@@ -47,7 +47,6 @@ import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 import { ProcessingService } from '../../../../../utils/src/lib/sysque-processing/sysque-processing.service';
 import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
-import { ContainmentTypes } from '@hcworkspace/sysque/shared/ui';
 import { SystemOperationsService } from '../system-operations/system-operations.service';
 
 @Component({
@@ -153,7 +152,9 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.showApplyBtn = false;
     this.isPanelSystem = false;
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-    this.dockedState.selectedSystem = '';
+    if (this.dockedState) {
+      this.dockedState.selectedSystem = '';
+    }
     this.facade.updateLocalStorage(GlobalConstants.DockableKey, true);
 
     this.proccessingService.systemsInfo$
@@ -456,41 +457,33 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     ).isClearance;
   }
 
-  private retrieveCategories(selectedSystem: string): void {
-    this.facade.notifyGetCategoryListAction(selectedSystem);
-    this.categoryList$ = this.facade.selectCategories();
-    this.categoryList$
-      .pipe(
-        filter((categories) => Object.keys(categories).length > 0),
-        takeUntil(this.closed$)
-      )
-      .subscribe((categories) => {
-        this.dockedState.categoryList = categories;
-        if (categories?.length > 0) {
-          this.dockedState.selectedCategory = categories[0].tabName;
-          this.selectedCategory = categories[0].tabName;
-        }
+  private async retrieveCategories(selectedSystem: string): Promise<void> {
+    this.dockedState.categoryList = await this.facade.getCategories(selectedSystem);
+    if (this.dockedState.categoryList?.length > 0) {
+      this.dockedState.selectedCategory = this.dockedState.categoryList[0].tabName;
+      this.selectedCategory = this.dockedState.categoryList[0].tabName;
+      this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+    }
 
-        if (this.selectedCategory !== undefined) {
-          this.facade.notifyGetFittingsListAction(
-            this.system,
-            this.selectedCategory,
-            this.facade.getSysQueConnectOnState()
-          );
-        }
+    if (this.selectedCategory !== undefined) {
+      this.facade.notifyGetFittingsListAction(
+        this.system,
+        this.selectedCategory,
+        this.facade.getSysQueConnectOnState()
+      );
+    }
 
-        this.isClearanceCategory = !(
-          this.selectedCategory === GlobalConstants.Conduit || this.selectedCategory === GlobalConstants.FieldFabConduit
-        );
-        if (this.isClearanceCategory) {
-          this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROCESS_FITTINGS_ONLY, 'true');
-        } else {
-          this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROCESS_FITTINGS_ONLY, this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY)?.onlyFittingProcess);
-        }
+    this.isClearanceCategory = !(
+      this.selectedCategory === GlobalConstants.Conduit || this.selectedCategory === GlobalConstants.FieldFabConduit
+    );
+    if (this.isClearanceCategory) {
+      this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROCESS_FITTINGS_ONLY, 'true');
+    } else {
+      this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROCESS_FITTINGS_ONLY, 
+        this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY)?.onlyFittingProcess);
+    }
 
-        this.toggleDirectTakeoffLocalStorage();
-        this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-      });
+    this.toggleDirectTakeoffLocalStorage();
   }
 
   public getUpdatedCircuit(event: any): void {
@@ -568,7 +561,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       return;
     }
 
-    if (this.dockedState.selectedSystem === this.previousSystem && this.dockedState.selectedCategory === e.value) {
+    if (!this.dockedState.selectedSystem ||
+      (this.dockedState.selectedSystem === this.previousSystem && this.dockedState.selectedCategory === e.value)) {
       return;
     }
 
@@ -914,20 +908,20 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         this.facade.getSysQueConnectOnState()
       )
     }
-   
+
     this.fittingList$
       .pipe(take(2))
       .subscribe((data) => {
-        const fittings = [];
-        data.forEach((item) => {
-          item.tooltipItems = this.facade.getTooltipItemInfo(item, this.selectedCategory);
-          fittings.push(item);
-        });
-        this.dockedState.fittingList = fittings;
-        this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+      const fittings = [];
+      data.forEach((item) => {
+        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.selectedCategory);
+        fittings.push(item);
       });
-      this.cd.detectChanges();
-    }
+      this.dockedState.fittingList = fittings;
+      this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+    });
+    this.cd.detectChanges();
+  }
 
   //#region Copy-Paste logic
 
