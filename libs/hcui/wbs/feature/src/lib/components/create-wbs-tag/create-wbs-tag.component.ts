@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule, DxTemplateModule } from 'devextreme-angular';
 
@@ -13,11 +13,11 @@ import { DxPopupModule, DxTemplateModule } from 'devextreme-angular';
   styleUrl: './create-wbs-tag.component.scss',
 })
 export class CreateWbsTagComponent {
-  private wbsApi = inject(HcuiWbsApi);
+  private wbsFacade = inject(WbsFacade);
 
-  visible = computed(() => this.wbsApi.isCreateWbsTagPopupVisible());
+  visible = computed(() => this.wbsFacade.isCreateWbsTagPopupVisible());
 
   closePopUp() {
-    this.wbsApi.isCreateWbsTagPopupVisible.set(false);
+    this.wbsFacade.isCreateWbsTagPopupVisible.set(false);
   }
 }

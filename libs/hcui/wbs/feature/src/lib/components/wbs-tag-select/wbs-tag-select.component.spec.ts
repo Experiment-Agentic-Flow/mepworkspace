@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import { WbsTagSelectComponent } from './wbs-tag-select.component';
@@ -22,10 +22,10 @@ describe('WbsTagSelectComponent', () => {
     { id: '4', name: 'WBS 1', treeId: '4', nodeName: 'Node 11', forestId: 'Forest 1' } as WbsNode,
     { id: '5', treeId: '1', nodeName: 'a                   b                   c', forestId: '1' },
   ];
-  let wbsApi;
+  let wbsFacade;
 
   beforeEach(() => {
-    wbsApi = {
+    wbsFacade = {
       isCreateWbsTagPopupVisible: signal(false)
     };
 
@@ -42,7 +42,7 @@ describe('WbsTagSelectComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
-        { provide: HcuiWbsApi, useValue: wbsApi }],
+        { provide: WbsFacade, useValue: wbsFacade }],
     }).compileComponents();
 
     component = undefined;
@@ -180,7 +180,7 @@ describe('WbsTagSelectComponent', () => {
   describe('onCreateNewTagClick', () => {
     it('should set isCreateWbsTagPopupVisible in webApi on true when create new tag is clicked', () => {
       createComponent({ wbsTags: wbsList });
-      const isCreateWbsTagPopupVisibleSpy = jest.spyOn(wbsApi.isCreateWbsTagPopupVisible, 'set');
+      const isCreateWbsTagPopupVisibleSpy = jest.spyOn(wbsFacade.isCreateWbsTagPopupVisible, 'set');
 
       component.onCreateNewTagClick();
 
