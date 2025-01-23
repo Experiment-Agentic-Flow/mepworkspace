@@ -43,9 +43,9 @@ export class CableFacade {
   groupedCablesSettings$ = this.store.pipe(select(CableSelectors.groupedCablesSettings));
   groupedCablesSettingsOptions$ = this.store.pipe(select(CableSelectors.groupedCablesSettingsOptions));
 
-  hasDetailsValidationErrors = this.store.selectSignal(CableSelectors.selectHasDetailsValidationErrors);
-  hasConnectionValidationErrors = this.store.selectSignal(CableSelectors.selectHasConnectionValidationErrors);
-  hasGroupingValidationErrors = this.store.selectSignal(CableSelectors.selectHasGroupingValidationErrors);
+  hasDetailsValidationErrorsSignal = this.store.selectSignal(CableSelectors.selectHasDetailsValidationErrors);
+  hasConnectionValidationErrorsSignal = this.store.selectSignal(CableSelectors.selectHasConnectionValidationErrors);
+  hasGroupingValidationErrorsSignal = this.store.selectSignal(CableSelectors.selectHasGroupingValidationErrors);
 
   applyEnabled$ = this.store.pipe(select(CableSelectors.isApplyEnabled));
   applying$ = this.store.pipe(select(CableSelectors.isApplying));

@@ -21,7 +21,7 @@ defineCustomElements();
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CableParallelCablesUi {
-  static validationGroup = 'CableParallelCablesUi';
+  static validationGroup = 'ParallelCables';
 
   parallelCables$: Observable<ParallelCablesSettings | undefined>;
   parallelCablesOptions$: Observable<ParallelCablesSettingsOptions | undefined>;

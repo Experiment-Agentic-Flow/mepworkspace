@@ -18,11 +18,10 @@
                 </modus-button>
 
                 <input id="noGrpdCables" 
-                    name="noGrpdCables" 
+                    name="{{noGroupedCablesInputName}}" 
                     type="number"
                     style="width: -webkit-fill-available" 
                     class="grouping-cable-text"
-                    #noGrpdCables
                     #noGrpdCablesModel="ngModel"
                     [(ngModel)]="grp.noInGrp"
                     (input)="onNoGrpdCablesEditing(noGrpdCablesModel, grp.opts)"
