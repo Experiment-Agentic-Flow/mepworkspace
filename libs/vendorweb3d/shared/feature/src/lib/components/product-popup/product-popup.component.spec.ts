@@ -211,7 +211,10 @@ describe('ProductPopupComponent', () => {
     it('should call initDownloadFiles with files when downloadFilesInit emits true', () => {
       component.productFilesList = [{ fileType: 'itm', fileName: 'file1', id: '1itm', productId: 1, image: '' }];
       component.ngOnInit();
-      downloadFilesService.downloadFilesInit.next(true);
+      downloadFilesService.downloadFilesInit.next({
+        screenType: DownloadScreenType.ProductPopup,
+        initDownload: true,
+      });
 
       expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(
         [component.productFilesList[0]],
@@ -319,7 +322,7 @@ describe('ProductPopupComponent', () => {
   it('should call switchPopup with true and RouteFolder when showRouteFolderPopup is called', () => {
     component['showRouteFolderPopup']();
 
-    expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.RouteFolder);
+    expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.RouteFolder, DownloadScreenType.ProductPopup);
   });
 
   it('should call showRouteFolderPopup when hidePopup is false', () => {

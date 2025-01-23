@@ -166,9 +166,12 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   initiateFileDownload(fileId: string | undefined = undefined): void {
     this.selectedFileId = fileId;
     if (!this.hideRoutePopup) {
-      this.popupControlService.switchPopup(true, PopupType.RouteFolder);
+      this.popupControlService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup);
     } else {
-      this.fileDownloadService.downloadFilesInit.next(true);
+      this.fileDownloadService.downloadFilesInit.next({
+        screenType: DownloadScreenType.DownloadPopup,
+        initDownload: true,
+      });
     }
   }
 
@@ -211,12 +214,20 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   }
 
   private initializeDownloadProcess(): void {
-    this.fileDownloadService.downloadFilesInit.next(false);
-    this.fileDownloadService.downloadFilesInit.pipe(takeUntil(this.unsubscribe$)).subscribe((initDownload) => {
-      if (initDownload) {
-        this.fileDownloadService.initDownloadFiles(this.getFilesToDownload(), DownloadScreenType.DownloadPopup);
-      }
+    this.fileDownloadService.downloadFilesInit.next({
+      screenType: DownloadScreenType.DownloadPopup,
+      initDownload: false,
     });
+    this.fileDownloadService.downloadFilesInit
+      .pipe(
+        filter((downloadInitState) => downloadInitState.screenType === DownloadScreenType.DownloadPopup),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((downloadInitState) => {
+        if (downloadInitState.initDownload) {
+          this.fileDownloadService.initDownloadFiles(this.getFilesToDownload(), DownloadScreenType.DownloadPopup);
+        }
+      });
     this.handleDownloadSuccess();
     this.handleDownloadFailure();
     this.handleBrowserNotSupportedError();
