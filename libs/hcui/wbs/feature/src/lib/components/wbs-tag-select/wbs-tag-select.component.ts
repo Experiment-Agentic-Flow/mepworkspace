@@ -13,7 +13,6 @@ import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
   imports: [
     FormsModule,
     CommonModule,
-    NgSelectComponent,
     NgSelectModule,
     DxTooltipModule,
     DxTemplateModule,

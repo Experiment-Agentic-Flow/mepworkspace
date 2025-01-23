@@ -1,9 +1,9 @@
-import { Component, computed, inject, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DxPopupModule, DxTemplateModule } from 'devextreme-angular';
-import { TranslocoModule } from '@ngneat/transloco';
+import { Component, computed, inject, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { TranslocoModule } from '@ngneat/transloco';
+import { DxPopupModule, DxTemplateModule } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-create-wbs-tag',
@@ -20,6 +20,4 @@ export class CreateWbsTagComponent {
   closePopUp() {
     this.wbsApi.isCreateWbsTagPopupVisible.set(false);
   }
-
-  onSubmit(): void { }
 }
