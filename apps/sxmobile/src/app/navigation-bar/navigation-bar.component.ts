@@ -1,0 +1,57 @@
+import { Component, Input } from '@angular/core';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
+import { Router } from '@angular/router';
+import { combineLatest, Subject, takeUntil } from 'rxjs';
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
+
+@Component({
+  selector: 'mep-navigation-bar',
+  templateUrl: './navigation-bar.component.html',
+  styleUrl: './navigation-bar.component.scss',
+})
+export class NavigationBarComponent {
+  @Input() selectedProjectId: string;
+  itemCount: number;
+  private unsubscribe$ = new Subject<void>();
+
+  get isQuickListRoute(): boolean {
+    return this.router.url === `/quick-list/${this.selectedProjectId}`;
+  }
+
+  get isProjectDetailsRoute(): boolean {
+    return this.router.url === `/projects/${this.selectedProjectId}`;
+  }
+
+  constructor(
+    private router: Router,
+    private quickListFacade: SxmobileQuickListFacade,
+    private projectsFacade: SxmobileProjectsFacade
+  ) {}
+
+  ngOnInit() {
+    this.subscribeOnQuickListItemCount();
+  }
+
+  private subscribeOnQuickListItemCount() {
+    combineLatest([this.projectsFacade.selectedProject$, this.quickListFacade.getQuickLists$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([selectedProject, quickLists]) => {
+        if (quickLists && selectedProject?.id) {
+          this.itemCount = quickLists[selectedProject.id]?.items?.length || 0;
+        }
+      });
+  }
+
+  projectIconClick() {
+    this.router.navigate([`/projects/${this.selectedProjectId}`]);
+  }
+
+  quickListIconClick() {
+    this.quickListFacade.setActiveQuickList(this.selectedProjectId);
+    this.router.navigate([`/quick-list/${this.selectedProjectId}`]);
+  }
+
+  requisitionsIconClick() {
+    this.router.navigate(['/requisitions']);
+  }
+}
