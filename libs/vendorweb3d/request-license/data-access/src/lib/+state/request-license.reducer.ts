@@ -17,6 +17,15 @@ export const initialState: RequestLicenseState = {
 
 export const requestLicenseReducer = createReducer(
   initialState,
+  on(requestLicenseActions.requestedLicenseEffectsInit, (state) => {
+    state = { ...state };
+    Object.keys(initialState).forEach((key) => {
+      if (state[key] === undefined || state[key] === null) {
+        state[key] = initialState[key];
+      }
+    });
+    return state;
+  }),
   on(requestLicenseActions.setRequestedLicense, (state, { value }) => {
     return {
       ...state,

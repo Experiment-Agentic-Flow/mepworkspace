@@ -37,7 +37,7 @@ export const downloadFilesInitialState: Vendorweb3dDownloadFilesState = {
 
 export const downloadFilesReducer = createReducer(
   downloadFilesInitialState,
-  on(downloadFilesActions.updateState, (state, { restoredState }) => ({
+  on(downloadFilesActions.updateDownloadsState, (state, { restoredState }) => ({
     ...state,
     ...restoredState,
   })),

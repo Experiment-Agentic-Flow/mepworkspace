@@ -44,4 +44,9 @@ describe('Product Actions', () => {
       expect(action.errorMessage).toBe(errorMessage);
     });
   });
+
+  it('should create productEffectsInit action', () => {
+    const action = ProductActions.productEffectsInit();
+    expect(action.type).toBe('[ProductDetails] Init');
+  });
 });

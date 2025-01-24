@@ -35,7 +35,7 @@ export class Vendorweb3dDownloadFilesEffects {
       map(([_, currentState]) => {
         const restoredState = this.stateRestoreService.restoreState(currentState, downloadFilesInitialState);
 
-        return DownloadFilesActions.updateState({ restoredState });
+        return DownloadFilesActions.updateDownloadsState({ restoredState });
       })
     )
   );
