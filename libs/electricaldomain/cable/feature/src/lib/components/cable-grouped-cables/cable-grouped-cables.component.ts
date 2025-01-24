@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, OnDestroy } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgModel } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -19,7 +19,7 @@ import { isNumberValid, validateNumberModel } from 'libs/electricaldomain/common
 export class CableGroupedCablesComponent implements OnInit {
   static validationGroup = 'GroupedCables';
 
-  readonly noGroupedCablesInputName:string = 'noGrpdCables';
+  readonly noGroupedCablesInputName: string = 'noGrpdCables';
 
   groupedNoInGroup$: Observable<number | undefined>;
   groupedNoInGroupOpts$: Observable<NumberOptions | undefined>;
@@ -36,21 +36,22 @@ export class CableGroupedCablesComponent implements OnInit {
   }
 
   ngOnInit() {
-    // We have to remove a possible validation error here because the grouped cables input control doesn't write invalid values to state,
-    // so the ValidationErrors dictionary can be out of sync with the input control when a new instance of the component is created:
-    this.cableFacade.updateGroupingValidationErrors(
-      true,
-      CableGroupedCablesComponent.validationGroup,
-      this.noGroupedCablesInputName);
+      const noInGroupWithOptions = this.cableFacade.noInGroupWithOptionsSignal();
+
+      if(noInGroupWithOptions.options){
+        const isValid = this.checkNoInGroupValid(noInGroupWithOptions.value, noInGroupWithOptions.options);
+ 
+        this.cableFacade.updateGroupingValidationErrors(
+          isValid,
+          CableGroupedCablesComponent.validationGroup,
+          this.noGroupedCablesInputName
+        );
+      }
+      else{
+        console.log("%cnoInGroupWithOptions:", "background:rgb(235, 248, 248); color: green;");
+        console.log(noInGroupWithOptions);
+      }
   }
-  // ngOnDestroy() {
-  //   // We have to remove a possible validation error here because the grouped cables input control doesn't write invalid values to state,
-  //   // so the ValidationErrors dictionary can be out of sync with the input control when a new instance of the component is created:
-  //   this.cableFacade.updateGroupingValidationErrors(
-  //     true,
-  //     CableGroupedCablesComponent.validationGroup,
-  //     this.noGroupedCablesInputName);
-  // }
 
   validateNoOfGroupedCablesModel = validateNumberModel;
 
@@ -59,7 +60,7 @@ export class CableGroupedCablesComponent implements OnInit {
     return this.isGrpdCablesValid;
   }
 
-  updateNoInGroup(change: number, model: NgModel, opts: NumberOptions): void {
+  updateNoInGroup(model: NgModel, change: number, opts: NumberOptions): void {
 
     const updatedValue = model.value + change;
     
@@ -78,11 +79,11 @@ export class CableGroupedCablesComponent implements OnInit {
   }
   
   onAddGrpdCable(model: NgModel, opts: NumberOptions): void {
-    this.updateNoInGroup(1, model, opts);
+    this.updateNoInGroup(model, 1, opts);
   }
   
   onRemoveGrpdCable(model: NgModel, opts: NumberOptions): void {
-    this.updateNoInGroup(-1, model, opts);
+    this.updateNoInGroup(model, -1, opts);
   }
   
   onNoGrpdCablesEditing(model: NgModel, opts: NumberOptions): void {
