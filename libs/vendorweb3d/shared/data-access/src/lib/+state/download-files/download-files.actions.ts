@@ -6,10 +6,17 @@ import {
   Paginated,
   ProductDetailsFile,
 } from '@hcworkspace/vendorweb3d/shared/model';
+import { Vendorweb3dDownloadFilesState } from './download-files.reducer';
 
 export const addDownloads = createAction('[Downloads] Add Download', props<{ productFiles: ProductDetailsFile[], screenType: string, addedItemsCount: number }>());
 export const removeDownload = createAction('[Downloads] Remove Download', props<{ productFileId: string }>());
 export const clearDownloadsList = createAction('[Downloads] Clear Downloads List');
+
+export const downloadsEffectsInit = createAction('[Downloads] Init');
+export const updateState = createAction(
+  '[Downloads] Update State',
+  props<{ restoredState: Vendorweb3dDownloadFilesState }>()
+);
 
 export const loadDownloadHistory = createAction(
   '[DownloadHistory] Load Download History',

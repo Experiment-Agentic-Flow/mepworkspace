@@ -2,18 +2,43 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Vendorweb3dDownloadFilesFacade } from './download-files.facade';
 import * as DownloadFilesActions from './download-files.actions';
-import { catchError, map, switchMap, tap, mergeMap } from 'rxjs/operators';
+import { catchError, map, switchMap, tap, mergeMap, withLatestFrom } from 'rxjs/operators';
 import { Observable, of } from 'rxjs';
 import { DownloadHistory, Paginated } from '@hcworkspace/vendorweb3d/shared/model';
 import { DownloadFilesService } from '../../services/download-files/download-files.services';
+import { Action, Store } from '@ngrx/store';
+import { StateRestoreService } from '../../services/state-restore/state-restore.service';
+import {
+  DOWNLOAD_FILES_FEATURE_KEY,
+  downloadFilesInitialState,
+  Vendorweb3dDownloadFilesState,
+} from './download-files.reducer';
 
 @Injectable()
 export class Vendorweb3dDownloadFilesEffects {
   constructor(
     protected actions$: Actions,
     protected downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
-    protected downloadFilesService: DownloadFilesService
+    protected downloadFilesService: DownloadFilesService,
+    protected stateRestoreService: StateRestoreService,
+    private store: Store<{ downloadFiles: Vendorweb3dDownloadFilesState }>
   ) {}
+
+  ngrxOnInitEffects(): Action {
+    return { type: DownloadFilesActions.downloadsEffectsInit.type };
+  }
+
+  initEffect$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DownloadFilesActions.downloadsEffectsInit),
+      withLatestFrom(this.store.select(DOWNLOAD_FILES_FEATURE_KEY)),
+      map(([_, currentState]) => {
+        const restoredState = this.stateRestoreService.restoreState(currentState, downloadFilesInitialState);
+
+        return DownloadFilesActions.updateState({ restoredState });
+      })
+    )
+  );
 
   loadDownloadHistory$ = createEffect(() =>
     this.actions$.pipe(
