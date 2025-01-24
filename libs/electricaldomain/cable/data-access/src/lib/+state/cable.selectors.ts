@@ -128,8 +128,32 @@ export const selectNoInParallelWithOptions = createSelector(
         return {
             value: state.cableEntity?.currentState?.parallelCablesSettings?.noInParallel ?? null,
             options: state.cableEntity?.options?.parallelCablesSettings?.noInParallel ?? null
-        };
+        } as NumberWithOptions;
     }
+);
+
+export const selectDepthOfLayWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.inGroundProperties?.depthOfLay ?? null,
+            options: state.cableEntity?.options?.inGroundProperties?.depthOfLay ?? null
+        } as NumberWithOptions;
+    }
+);
+
+export const selectOverrideCdWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.inGroundProperties?.overrideCd ?? null,
+            options: state.cableEntity?.options?.inGroundProperties?.overrideCd ?? null
+        } as NumberWithOptions;
+    }
+);
+export const selectShouldOverrideCd = createSelector(
+    getCableState,
+    (state: CableState) => state.cableEntity?.currentState?.inGroundProperties?.shouldOverrideCd ?? null
 );
 
 // =======================================================================================================================================

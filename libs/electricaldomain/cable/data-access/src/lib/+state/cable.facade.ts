@@ -78,8 +78,12 @@ export class CableFacade {
 
   noInParallelWithOptionsSignal = this.store.selectSignal(CableSelectors.selectNoInParallelWithOptions);
 
-  //=============================================================================================================================
+  depthOfLayWithOptionsSignal = this.store.selectSignal(CableSelectors.selectDepthOfLayWithOptions);
 
+  overrideCdWithOptionsSignal = this.store.selectSignal(CableSelectors.selectOverrideCdWithOptions);
+  shouldOverrideCdSignal = this.store.selectSignal(CableSelectors.selectShouldOverrideCd);
+
+  //=============================================================================================================================
 
   groupedNoInGroup$ = this.store.pipe(select(CableSelectors.groupedNoInGroup));
   groupedNoInGroupOpts$ = this.store.pipe(select(CableSelectors.groupedNoInGroupOpts));
