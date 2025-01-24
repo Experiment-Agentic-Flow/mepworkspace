@@ -72,6 +72,8 @@ export class CableFacade {
 
   parallelCables$ = this.store.pipe(select(CableSelectors.parallelCables));
 
+  noInGroupWithOptionsSignal = this.store.selectSignal(CableSelectors.selectNoInGroupWithOptions);
+
   groupedNoInGroup$ = this.store.pipe(select(CableSelectors.groupedNoInGroup));
   groupedNoInGroupOpts$ = this.store.pipe(select(CableSelectors.groupedNoInGroupOpts));
 

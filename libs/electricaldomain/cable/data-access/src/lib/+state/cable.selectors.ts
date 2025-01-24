@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { CABLE_FEATURE_KEY, CableState } from './cable.reducer';
-import { Dictionary } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Dictionary, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 // Lookup the 'Cable' feature state managed by NgRx
 export const getCableState = createFeatureSelector<CableState>(CABLE_FEATURE_KEY);
@@ -101,6 +101,16 @@ export const isApplyEnabled = createSelector(
     selectIsCpcChecked,
     (isLoaded, isApplying, error, hasValidationErrors, isCpcChecked) =>
         isLoaded && !isApplying && (error === null) && !hasValidationErrors && isCpcChecked
+);
+
+export const selectNoInGroupWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.groupedCablesSettings?.noInGroup ?? null,
+            options: state.cableEntity?.options?.groupedCablesSettings?.noInGroup ?? null
+        } as NumberWithOptions;
+    }
 );
 
 // =======================================================================================================================================
