@@ -83,6 +83,10 @@ export class CableFacade {
   overrideCdWithOptionsSignal = this.store.selectSignal(CableSelectors.selectOverrideCdWithOptions);
   shouldOverrideCdSignal = this.store.selectSignal(CableSelectors.selectShouldOverrideCd);
 
+  distanceWithOptionsSignal = this.store.selectSignal(CableSelectors.selectDistanceWithOptions);
+
+  overrideCiWithOptionsSignal = this.store.selectSignal(CableSelectors.selectOverrideCiWithOptions);
+
   //=============================================================================================================================
 
   groupedNoInGroup$ = this.store.pipe(select(CableSelectors.groupedNoInGroup));
