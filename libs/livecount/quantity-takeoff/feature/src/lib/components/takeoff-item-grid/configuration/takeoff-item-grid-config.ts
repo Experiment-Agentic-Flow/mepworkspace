@@ -230,6 +230,7 @@ export class TakeoffItemGridConfig {
       case ValidEditOperations.sorting: {
         return event.value !== null || (event.value === null && event.previousValue !== null);
       }
+      default: return false;
     }
   }
 
