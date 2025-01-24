@@ -88,7 +88,7 @@ describe('MultiDownloadToolbarComponent', () => {
 
   it('should call switchPopup when showRouteFolderPopup is invoked', () => {
     component['showRouteFolderPopup']();
-    expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.RouteFolder);
+    expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.RouteFolder, DownloadScreenType.ProductView);
   });
 
   it('should add files to download list', () => {
@@ -101,7 +101,7 @@ describe('MultiDownloadToolbarComponent', () => {
     component.downloadOption = MultiDownloadOptions.ITM;
 
     component.ngOnInit();
-    downloadFilesService.downloadFilesInit.next(true);
+    downloadFilesService.downloadFilesInit.next({ screenType: DownloadScreenType.ProductView, initDownload: true });
 
     expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(
       [{ productId: 1, id: '1itm', fileType: 'itm', fileName: 'ABB', image: '' }],
@@ -141,9 +141,12 @@ describe('MultiDownloadToolbarComponent', () => {
 
       component.download(MultiDownloadOptions.ALL);
 
-      downloadFilesService.downloadFilesInit.next(true);
+      downloadFilesService.downloadFilesInit.next({ screenType: DownloadScreenType.ProductView, initDownload: true });
 
-      expect(downloadFilesInit).toHaveBeenCalledWith(true);
+      expect(downloadFilesInit).toHaveBeenCalledWith({
+        initDownload: true,
+        screenType: DownloadScreenType.ProductView,
+      });
       expect(component.isDownloadExpanded).toBe(false);
       expect(component.downloadOption).toBe(MultiDownloadOptions.ALL);
     });
