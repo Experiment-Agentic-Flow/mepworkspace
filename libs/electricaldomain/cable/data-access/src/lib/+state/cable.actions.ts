@@ -1,4 +1,4 @@
-import { createAction, createActionGroup, props } from '@ngrx/store';
+import { createAction, createActionGroup, emptyProps, props } from '@ngrx/store';
 import { ApplyResponse, ElectricalConnectionType, MaxDisconnectionTimeMode } from '../../../../../common/data-access/src/lib/common.models';
 import { CableConfig, CableEntity, CableEuroClassification, CableEuroClassificationOptions, CableLength, CableType, ConduitTrunkingMaterial, Cpc, EuroClass, GenericCpcConductor, GroupingArrangement,
     InstallationMethod, ReducedNeutral, SeparateCpcConductor, ViewCable} from './cable.models';
@@ -112,6 +112,13 @@ export const GroupingActions = createActionGroup({
     events: {
         'Grouping Valid': props<{ validationGroup:string, controlName: string }>(),
         'Grouping Invalid': props<{ validationGroup:string, controlName: string }>(),
+    }
+});
+export const LegacyActions = createActionGroup({
+    source: 'Legacy Settings',
+    events: {
+        'Legacy Valid': emptyProps(),
+        'Legacy Invalid': emptyProps(),
     }
 });
 export const CableLogicActions = createActionGroup({

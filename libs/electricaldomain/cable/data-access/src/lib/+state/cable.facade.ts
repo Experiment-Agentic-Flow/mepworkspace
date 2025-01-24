@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 
 import * as CableActions from './cable.actions';
-import { ConnectionActions, DetailsActions, GroupingActions } from './cable.actions';
+import { ConnectionActions, DetailsActions, GroupingActions, LegacyActions } from './cable.actions';
 import * as CableSelectors from './cable.selectors';
 import { CableConfig, CableEuroClassification, CableLength, ConduitTrunkingMaterial, Cpc, CpcOptions, GenericCpcConductor, GroupingArrangement, InstallationMethod, ReducedNeutral, SeparateCpcConductor } from './cable.models';
 import { ElectricalConnectionType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -72,7 +72,14 @@ export class CableFacade {
 
   parallelCables$ = this.store.pipe(select(CableSelectors.parallelCables));
 
+  //=============================================================================================================================
+
   noInGroupWithOptionsSignal = this.store.selectSignal(CableSelectors.selectNoInGroupWithOptions);
+
+  noInParallelWithOptionsSignal = this.store.selectSignal(CableSelectors.selectNoInParallelWithOptions);
+
+  //=============================================================================================================================
+
 
   groupedNoInGroup$ = this.store.pipe(select(CableSelectors.groupedNoInGroup));
   groupedNoInGroupOpts$ = this.store.pipe(select(CableSelectors.groupedNoInGroupOpts));
@@ -161,7 +168,7 @@ export class CableFacade {
   }
 
   updateApplyEnable(isApplyEnabled: boolean): void {
-    // this.store.dispatch(CableActions.setApplyEnabled({ isApplyEnabled }))
+    this.updateLegacyValidationErrors(isApplyEnabled);
   }
 
   updateShouldOverrideCa(shouldOverrideCa: boolean): void {
@@ -285,6 +292,15 @@ updateGroupingValidationErrors(isValid: boolean, validationGroup:string, control
   }
   else {
     this.store.dispatch(GroupingActions.groupingInvalid({ validationGroup: validationGroup, controlName: controlName }));
+  }
+}
+
+updateLegacyValidationErrors(isValid: boolean): void {
+  if (isValid) {
+    this.store.dispatch(LegacyActions.legacyValid());
+  }
+  else {
+    this.store.dispatch(LegacyActions.legacyInvalid());
   }
 }
 

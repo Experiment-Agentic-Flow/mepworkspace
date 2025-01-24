@@ -63,7 +63,7 @@ export const selectHasValidationErrors = createSelector(
 
 export const selectDetailsValidationErrors = createSelector(
     selectValidationErrors,
-    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Details']
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Details'] ?? {}
 );
 export const selectHasDetailsValidationErrors = createSelector(
     selectDetailsValidationErrors,
@@ -72,7 +72,7 @@ export const selectHasDetailsValidationErrors = createSelector(
 
 export const selectConnectionValidationErrors = createSelector(
     selectValidationErrors,
-    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Connection']
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Connection'] ?? {}
 );
 export const selectHasConnectionValidationErrors = createSelector(
     selectConnectionValidationErrors,
@@ -81,10 +81,19 @@ export const selectHasConnectionValidationErrors = createSelector(
 
 export const selectGroupingValidationErrors = createSelector(
     selectValidationErrors,
-    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Grouping']
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Grouping'] ?? {}
 );
 export const selectHasGroupingValidationErrors = createSelector(
     selectGroupingValidationErrors,
+    (validationErrors: Dictionary<string, boolean>) => Object.keys(validationErrors).length !== 0
+);
+
+export const selectLegacyValidationErrors = createSelector(
+    selectValidationErrors,
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Legacy'] ?? {}
+);
+export const selectHasLegacyValidationErrors = createSelector(
+    selectLegacyValidationErrors,
     (validationErrors: Dictionary<string, boolean>) => Object.keys(validationErrors).length !== 0
 );
 
@@ -110,6 +119,16 @@ export const selectNoInGroupWithOptions = createSelector(
             value: state.cableEntity?.currentState?.groupedCablesSettings?.noInGroup ?? null,
             options: state.cableEntity?.options?.groupedCablesSettings?.noInGroup ?? null
         } as NumberWithOptions;
+    }
+);
+
+export const selectNoInParallelWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.parallelCablesSettings?.noInParallel ?? null,
+            options: state.cableEntity?.options?.parallelCablesSettings?.noInParallel ?? null
+        };
     }
 );
 
