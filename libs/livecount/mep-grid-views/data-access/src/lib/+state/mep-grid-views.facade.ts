@@ -68,4 +68,8 @@ export class MepGridViewsFacade {
   setIsGridUpdated(isUpdated: boolean){
     this.store.dispatch(MepGridViewsActions.setIsGridUpdated({ isUpdated }));
   }
+
+  setDefaultView(defaultView: View){
+    this.store.dispatch(MepGridViewsActions.setDefaultView({ defaultView }));
+  }
 }

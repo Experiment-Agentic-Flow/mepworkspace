@@ -13,3 +13,8 @@ export interface PopupDescription {
   fileName: string;
   fileCount: number;
 }
+
+export interface PopupState {
+  screenType: string;
+  visible: boolean;
+}
