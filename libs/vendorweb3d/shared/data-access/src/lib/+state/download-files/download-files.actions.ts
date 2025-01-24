@@ -13,7 +13,7 @@ export const removeDownload = createAction('[Downloads] Remove Download', props<
 export const clearDownloadsList = createAction('[Downloads] Clear Downloads List');
 
 export const downloadsEffectsInit = createAction('[Downloads] Init');
-export const updateState = createAction(
+export const updateDownloadsState = createAction(
   '[Downloads] Update State',
   props<{ restoredState: Vendorweb3dDownloadFilesState }>()
 );
