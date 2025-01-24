@@ -17,8 +17,8 @@ Scenario: Discard Changes
   And the Edited text is not visible next to the current view name listed in the View Selector dropdown menu
 
 Examples:
-  | regionIndustry |
-  | LcQaVenkat     |
+  | regionIndustry | unitOfMeasure           |
+  | LcQaVenkat     | Imperial (feet, inches) |
 
 
 Scenario: Cancel Discard Changes
@@ -32,5 +32,5 @@ Scenario: Cancel Discard Changes
   And the Edited text remains visible next to the current view name listed in the View Selector dropdown menu
 
 Examples:
-  | regionIndustry |
-  | LcQaVenkat     |
+  | regionIndustry | unitOfMeasure           |
+  | LcQaVenkat     | Imperial (feet, inches) |

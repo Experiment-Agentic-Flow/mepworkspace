@@ -14,5 +14,5 @@ Scenario: Hide a column from the current view
   And the current view should turn to Edited state
 
 Examples:
-  | regionIndustry |
-  | LcQaVenkat     |
+  | regionIndustry | unitOfMeasure           |
+  | LcQaVenkat     | Imperial (feet, inches) |

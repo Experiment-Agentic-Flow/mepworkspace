@@ -14,8 +14,8 @@ Scenario: Save changes made to the current user-defined view
   And the Edited text is not visible next to the current view name listed in the View Selector dropdown menu
 
 Examples:
-  | regionIndustry |
-  | LcQaVenkat     |
+  | regionIndustry | unitOfMeasure           |
+  | LcQaVenkat     | Imperial (feet, inches) |
 
 
 Scenario: Modifications to the system view cannot be saved
@@ -26,5 +26,5 @@ Scenario: Modifications to the system view cannot be saved
   Then the Save Changes option is disabled
 
 Examples:
-  | regionIndustry |
-  | LcQaVenkat     |
+  | regionIndustry | unitOfMeasure           |
+  | LcQaVenkat     | Imperial (feet, inches) |
