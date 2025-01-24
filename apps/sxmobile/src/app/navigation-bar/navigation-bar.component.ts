@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component } from '@angular/core';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 import { Router } from '@angular/router';
 import { combineLatest, Subject, takeUntil } from 'rxjs';
@@ -10,7 +10,7 @@ import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-acce
   styleUrl: './navigation-bar.component.scss',
 })
 export class NavigationBarComponent {
-  @Input() selectedProjectId: string;
+  selectedProjectId: string;
   itemCount: number;
   private unsubscribe$ = new Subject<void>();
 
@@ -36,8 +36,9 @@ export class NavigationBarComponent {
     combineLatest([this.projectsFacade.selectedProject$, this.quickListFacade.getQuickLists$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([selectedProject, quickLists]) => {
-        if (quickLists && selectedProject?.id) {
-          this.itemCount = quickLists[selectedProject.id]?.items?.length || 0;
+        this.selectedProjectId = selectedProject?.id;
+        if (quickLists && this.selectedProjectId) {
+          this.itemCount = quickLists[this.selectedProjectId]?.items?.length || 0;
         }
       });
   }
