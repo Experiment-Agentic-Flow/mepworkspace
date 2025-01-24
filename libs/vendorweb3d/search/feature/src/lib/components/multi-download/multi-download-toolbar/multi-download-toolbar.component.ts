@@ -51,7 +51,10 @@ export class MultiDownloadToolbarComponent implements OnInit {
     if (!this.hideRoutePopup) {
       this.showRouteFolderPopup();
     } else {
-      this.fileDownloadService.downloadFilesInit.next(true);
+      this.fileDownloadService.downloadFilesInit.next({
+        screenType: DownloadScreenType.ProductView,
+        initDownload: true,
+      });
     }
   }
 
@@ -132,19 +135,27 @@ export class MultiDownloadToolbarComponent implements OnInit {
   }
 
   private showRouteFolderPopup(): void {
-    this.popupControlService.switchPopup(true, PopupType.RouteFolder);
+    this.popupControlService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.ProductView);
   }
 
   private initializeDownloadProcess(): void {
-    this.fileDownloadService.downloadFilesInit.next(false);
-    this.fileDownloadService.downloadFilesInit.pipe(takeUntil(this.unsubscribe$)).subscribe((initDownload) => {
-      if (initDownload) {
-        this.fileDownloadService.initDownloadFiles(
-          this.populateSelectedFilesList(this.selectedProducts, this.downloadOption),
-          DownloadScreenType.ProductView
-        );
-      }
+    this.fileDownloadService.downloadFilesInit.next({
+      screenType: DownloadScreenType.ProductView,
+      initDownload: false,
     });
+    this.fileDownloadService.downloadFilesInit
+      .pipe(
+        filter((downloadInitState) => downloadInitState.screenType === DownloadScreenType.ProductView),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((downloadInitState) => {
+        if (downloadInitState.initDownload) {
+          this.fileDownloadService.initDownloadFiles(
+            this.populateSelectedFilesList(this.selectedProducts, this.downloadOption),
+            DownloadScreenType.ProductView
+          );
+        }
+      });
   }
 
   private subscribeToDownloading(): void {

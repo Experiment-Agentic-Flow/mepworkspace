@@ -179,11 +179,14 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   }
 
   private showRouteFolderPopup(): void {
-    this.popupService.switchPopup(true, PopupType.RouteFolder);
+    this.popupService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.ProductPopup);
   }
 
   private startFileDownload(): void {
-    this.fileDownloadService.downloadFilesInit.next(true);
+    this.fileDownloadService.downloadFilesInit.next({
+      screenType: DownloadScreenType.ProductPopup,
+      initDownload: true,
+    });
   }
 
   private switchPopups(): void {
@@ -207,12 +210,20 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   }
 
   private initializeDownloadProcess(): void {
-    this.fileDownloadService.downloadFilesInit.next(false);
-    this.fileDownloadService.downloadFilesInit.pipe(takeUntil(this.unsubscribe$)).subscribe((initDownload) => {
-      if (initDownload) {
-        this.fileDownloadService.initDownloadFiles(this.getFilesToDownload(), DownloadScreenType.ProductPopup);
-      }
+    this.fileDownloadService.downloadFilesInit.next({
+      screenType: DownloadScreenType.ProductPopup,
+      initDownload: false,
     });
+    this.fileDownloadService.downloadFilesInit
+      .pipe(
+        filter((downloadInitState) => downloadInitState.screenType === DownloadScreenType.ProductPopup),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((downloadInitState) => {
+        if (downloadInitState.initDownload) {
+          this.fileDownloadService.initDownloadFiles(this.getFilesToDownload(), DownloadScreenType.ProductPopup);
+        }
+      });
 
     this.handleDownloadSuccess();
     this.handleDownloadFailure();
