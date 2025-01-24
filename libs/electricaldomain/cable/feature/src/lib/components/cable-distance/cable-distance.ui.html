@@ -9,13 +9,19 @@
                         <label class="label-text-normal" style="line-height: 32px;">{{t('cable.details.distance')}} (m)</label>
                     </div>
                     <div class="input-container medium"
-                        [ngClass]="{'error' : checkIfDistanceValid(cableThermalIns.settings.distance, cableThermalIns.opts.distance) === false }">
-                        <input inputmode="numeric" maxlength="10" type="number" name="distance" id="distance"
+                        [ngClass]="{'error' : !checkIfDistanceValid(distanceModel.value, cableThermalIns.opts.distance) }">
+
+                        <input id="distance"
+                            name="{{distanceInputName}}"
+                            type="number" 
+                            maxlength="10" 
+                            #distanceModel="ngModel"
                             [(ngModel)]="cableThermalIns.settings.distance"
-                            (change)="onUpdateDistance(cableThermalIns.settings.distance)"
-                            (keyup)="checkApplyBtnStatus()" />
+                            (input)="onDistanceEditing(distanceModel, cableThermalIns.opts.distance)" 
+                            (change)="onDistanceEditComplete(distanceModel.value, cableThermalIns.opts.distance)"
+                            />
                     </div>
-                    <label *ngIf="!checkIfDistanceValid(cableThermalIns.settings.distance, cableThermalIns.opts.distance)"
+                    <label *ngIf="!checkIfDistanceValid(distanceModel.value, cableThermalIns.opts.distance)"
                         class="sub-text error">{{t('cable.details.errors.distance',
                         {min:cableThermalIns.opts.distance.minValue, max: cableThermalIns.opts.distance.maxValue})}}</label>
                 </div>
@@ -31,20 +37,27 @@
                     </div>
                     <div class="modus-text-input" style="width: 240px; padding: 0px;"
                         [ngClass]="{'disabled' : cableThermalIns.settings.shouldOverrideCi === false}">
+
                         <div class="input-container medium correction-factor-input-text"
-                            [ngClass]="{'error' : checkIfCiValid(ci.value, cableThermalIns.opts.overrideCi) === false }">
-                            <input inputmode="numeric" maxlength="10" type="number" name="ci" id="ci" #ci
-                                [ngModel]="cableThermalIns.settings.shouldOverrideCi === true ? cableThermalIns.settings.overrideCi : cableThermalIns.calcValue" (ngModelChange)="cableThermalIns.settings.shouldOverrideCi === true ? cableThermalIns.settings.overrideCi : cableThermalIns.calcValue = $event"
-                                (change)="onUpdateOverrideCi(ci.value)" (keyup)="checkApplyBtnStatus()" />
+                            [ngClass]="{'error' : !checkIfCiValid(ciModel.value, cableThermalIns.opts.overrideCi) }">
+
+                            <input id="overrideCi" 
+                                name="{{overrideCiInputName}}" 
+                                type="number" 
+                                maxlength="10" 
+                                #ciModel="ngModel"
+                                [ngModel]="cableThermalIns.settings.shouldOverrideCi ? cableThermalIns.settings.overrideCi : cableThermalIns.calcValue" 
+                                (input)="onOverrideCiEditing(ciModel, cableThermalIns.opts.overrideCi)" 
+                                (change)="onOverrideCiEditComplete(ciModel.value, cableThermalIns.opts.overrideCi)" 
+                                />
                         </div>
-                        <label *ngIf="!checkIfCiValid(ci.value, cableThermalIns.opts.overrideCi)"
+                        <label *ngIf="!checkIfCiValid(ciModel.value, cableThermalIns.opts.overrideCi)"
                             class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor',
                             {deratingFactor:'Ci', min:cableThermalIns.opts.overrideCi.minValue,
                             max:cableThermalIns.opts.overrideCi.maxValue})}}
                         </label>
                     </div>
                 </div>
-
             </div>
         </div>
     </div>

@@ -1,10 +1,10 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Observable } from 'rxjs';
 import { CableFacade, CableThermalInsulation, CableThermalInsulationOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgModel } from '@angular/forms';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { TranslocoDirective } from '@ngneat/transloco';
 
@@ -16,7 +16,12 @@ import { TranslocoDirective } from '@ngneat/transloco';
   styleUrls: ['./cable-distance.ui.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class CableDistanceUi {
+export class CableDistanceUi implements OnInit {
+  static validationGroup = 'Distance';
+
+  readonly distanceInputName: string = 'distance';
+  readonly overrideCiInputName: string = 'overrideCi';
+
   cableThermalInsulation$: Observable<CableThermalInsulation | undefined>;
   cableThermalInsulationOptions$: Observable<CableThermalInsulationOptions | undefined>;
   calculatedCi$: Observable<number | undefined>;
@@ -31,31 +36,106 @@ export class CableDistanceUi {
     this.isDistanceValid = true;
     this.isOverrideCiValid = true;
   }
+  ngOnInit() {
+      const distanceWithOptions = this.cableFacade.distanceWithOptionsSignal();
 
+      if(distanceWithOptions.options){
 
-  checkIfDistanceValid(distance: number, distanceOpts: NumberOptions): boolean {
+        const isValid = this.checkIfDistanceValid(distanceWithOptions.value, distanceWithOptions.options);
+ 
+        this.cableFacade.updateDetailsValidationErrors(
+          isValid,
+          CableDistanceUi.validationGroup,
+          this.distanceInputName
+        );
+      }
+      // else{
+      //   console.log("%cdistanceWithOptions:", "background:rgb(235, 248, 248); color: green;");
+      //   console.log(distanceWithOptions);
+      // }
+
+      const overrideCiWithOptions = this.cableFacade.overrideCiWithOptionsSignal();
+
+      if(overrideCiWithOptions.options){
+
+        const isValid = this.checkIfCiValid(overrideCiWithOptions.value, overrideCiWithOptions.options);
+ 
+        this.cableFacade.updateDetailsValidationErrors(
+          isValid,
+          CableDistanceUi.validationGroup,
+          this.overrideCiInputName
+        );
+      }
+      // else{
+      //   console.log("%coverrideCiWithOptions:", "background:rgb(235, 248, 248); color: green;");
+      //   console.log(overrideCiWithOptions);
+      // }
+  }
+
+  checkIfDistanceValid(distance: number | null, distanceOpts: NumberOptions): boolean {
+
     this.isDistanceValid = isNumberValid(distance, distanceOpts);
     return this.isDistanceValid;
   }
 
-  checkIfCiValid(ci: string, ciOpts: NumberOptions): boolean {
-    this.isOverrideCiValid = isNumberValid(Number(ci), ciOpts);
+  checkIfCiValid(overrideCi: number | null, overrideCiOpts: NumberOptions): boolean {
+
+    this.isOverrideCiValid = isNumberValid(overrideCi, overrideCiOpts);
     return this.isOverrideCiValid;
   }
 
-  onUpdateDistance(distance: number): void {
-    if (this.isDistanceValid) {
+  checkApplyBtnStatus() : void {
+     this.cableFacade.updateApplyEnable( this.isOverrideCiValid && this.isDistanceValid ); 
+  }
+  onDistanceEditing(model: NgModel, opts: NumberOptions): void {
+ 
+    const isValid = this.checkIfDistanceValid(model.value, opts);
+ 
+    this.cableFacade.updateDetailsValidationErrors(
+      isValid,
+      CableDistanceUi.validationGroup,
+      model.name
+    );
+  }
+
+  // onUpdateDistance(distance: number): void {
+  //   if (this.isDistanceValid) {
+  //     this.cableFacade.distanceUpdated(distance);
+  //   }
+  // }
+  onDistanceEditComplete(distance: number | null, opts: NumberOptions): void {
+ 
+    const isValid = this.checkIfDistanceValid(distance, opts);
+ 
+    if ((distance !== null) && isValid) {
       this.cableFacade.distanceUpdated(distance);
     }
   }
 
-  onUpdateOverrideCi(overrideCiValue: string): void {
-    if (this.isOverrideCiValid) {
-      this.cableFacade.overrideCiUpdated(Number(overrideCiValue));
-    }
+  onOverrideCiEditing(model: NgModel, opts: NumberOptions): void {
+ 
+    const isValid = this.checkIfCiValid(model.value, opts);
+ 
+    this.cableFacade.updateDetailsValidationErrors(
+      isValid,
+      CableDistanceUi.validationGroup,
+      model.name
+    );
   }
 
-  checkApplyBtnStatus() : void { this.cableFacade.updateApplyEnable( this.isOverrideCiValid && this.isDistanceValid ); }
+  // onUpdateOverrideCi(overrideCiValue: string): void {
+  //   if (this.isOverrideCiValid) {
+  //     this.cableFacade.overrideCiUpdated(Number(overrideCiValue));
+  //   }
+  // }
+  onOverrideCiEditComplete(overrideCi: number | null, opts: NumberOptions): void {
+ 
+    const isValid = this.checkIfCiValid(overrideCi, opts);
+ 
+    if ((overrideCi !== null) && isValid) {
+      this.cableFacade.overrideCiUpdated(overrideCi);
+    }
+  }
 
   onUpdateShouldOverrideCi(updatedValue: boolean) { this.cableFacade.updateShouldOverrideCi(updatedValue);
   }

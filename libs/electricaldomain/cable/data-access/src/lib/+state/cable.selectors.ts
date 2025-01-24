@@ -156,6 +156,28 @@ export const selectShouldOverrideCd = createSelector(
     (state: CableState) => state.cableEntity?.currentState?.inGroundProperties?.shouldOverrideCd ?? null
 );
 
+
+export const selectDistanceWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.thermalInsulation?.distance ?? null,
+            options: state.cableEntity?.options?.thermalInsulation?.distance ?? null
+        } as NumberWithOptions;
+    }
+);
+
+export const selectOverrideCiWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.thermalInsulation?.overrideCi ?? null,
+            options: state.cableEntity?.options?.thermalInsulation?.overrideCi ?? null
+        } as NumberWithOptions;
+    }
+);
+
+
 // =======================================================================================================================================
 
 export const groupedNoInGroup = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings?.noInGroup);
