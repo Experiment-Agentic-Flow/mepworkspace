@@ -28,6 +28,7 @@ import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/quantity-takeoff-manager-overview.component';
 import { TakeoffContainerComponent } from './quantity-takeoff-container.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('TakeoffContainerComponent', () => {
   let autocountFacade: AutocountFacade;
@@ -125,6 +126,7 @@ describe('TakeoffContainerComponent', () => {
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: QuantityTakeoffManagerFacade, useValue: quantityTakeoffManagerFacade },
       ],
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();
   });
 

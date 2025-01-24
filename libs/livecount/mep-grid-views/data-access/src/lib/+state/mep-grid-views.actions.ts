@@ -102,3 +102,8 @@ export const setIsGridUpdated = createAction(
   '[MepGridViews] Set IsGridUpdated',
   props<{ isUpdated: boolean }>()
 );
+
+export const setDefaultView = createAction(
+  '[MepGridViews] Set Default View',
+  props<{ defaultView: View }>()
+);

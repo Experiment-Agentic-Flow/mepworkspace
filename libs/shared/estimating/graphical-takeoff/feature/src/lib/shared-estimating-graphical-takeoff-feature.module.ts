@@ -53,6 +53,7 @@ import { FiltersAndViewsPanelComponent } from './components/filters-and-views-pa
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
 import { KeyboardShortcutsComponent } from './components/keyboard-shortcuts/keyboard-shortcuts.component';
 import { MainGraphicalTakeoffToolbarComponent } from './components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
+import { MeasurementSummaryComponent } from './components/measurement-summary/measurement-summary.component';
 import { ToolbarButtonsComponent } from './components/toolbar-buttons/toolbar-buttons.component';
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { featureScopeFactory } from './transloco.scope';
@@ -121,6 +122,7 @@ import { featureScopeFactory } from './transloco.scope';
     DrawingsListPanelItemComponent,
     KeyboardShortcutsComponent,
     ToolbarButtonsComponent,
+    MeasurementSummaryComponent,
   ],
   exports: [
     DetachedGraphicalTakeoffComponent,
@@ -134,6 +136,7 @@ import { featureScopeFactory } from './transloco.scope';
     MainGraphicalTakeoffToolbarComponent,
     CanvasToolbarComponent,
     KeyboardShortcutsComponent,
+    MeasurementSummaryComponent,
   ],
   providers: [
     {

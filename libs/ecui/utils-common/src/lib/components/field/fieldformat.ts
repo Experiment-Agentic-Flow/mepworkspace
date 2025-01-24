@@ -1,4 +1,4 @@
-import { DataType } from "./datatype";
+import { DataType } from '@mescius/wijmo';
 
 export enum FieldFormatShow {
     Hide = 0,
