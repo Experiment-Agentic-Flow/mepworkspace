@@ -13,8 +13,8 @@ Scenario: Update Description of a 3D Takeoff element in the Takeoff Manager Tabl
   Then the updated description should be displayed in the takeoff manger
     
 Examples:
-  | regionIndustry |
-  | LcQaVenkat     |
+  | regionIndustry | unitOfMeasure           |
+  | LcQaVenkat     | Imperial (feet, inches) |
 
 @LcProjects
 Scenario: Update Description of a 3D Takeoff Item in the Takeoff Manager Table
@@ -28,8 +28,8 @@ Scenario: Update Description of a 3D Takeoff Item in the Takeoff Manager Table
   Then the updated description should be displayed in the takeoff manger
     
 Examples:
-  | regionIndustry |
-  | LcQaVenkat     |
+  | regionIndustry | unitOfMeasure           |
+  | LcQaVenkat     | Imperial (feet, inches) |
 
 @ignore
 @LcProjects
@@ -45,8 +45,8 @@ Scenario: Add New Element with Updated Item Level Description
   Then the side panel should show Updated Description as the default description
     
 Examples:
-  | regionIndustry |
-  | LcQaVenkat     |
+  | regionIndustry | unitOfMeasure           |
+  | LcQaVenkat     | Imperial (feet, inches) |
 
 
 Scenario: Update Description of a Takeoff Item in the Takeoff Manager Table

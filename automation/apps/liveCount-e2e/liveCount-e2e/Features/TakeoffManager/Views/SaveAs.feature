@@ -15,8 +15,8 @@ Scenario: Exit the Save New View dialog without saving
   And the Edited text remains visible next to the view name in the View Selector dropdown
 
 Examples:
-  | regionIndustry |
-  | LcQaVenkat     |
+  | regionIndustry | unitOfMeasure           |
+  | LcQaVenkat     | Imperial (feet, inches) |
 
 
 Scenario: Save the current view as a user-defined view
@@ -29,8 +29,8 @@ Scenario: Save the current view as a user-defined view
   And the newly created view is selected in the View Selector dropdown, and the Item type column is hidden
 
 Examples:
-  | regionIndustry |
-  | LcQaVenkat     |
+  | regionIndustry | unitOfMeasure           |
+  | LcQaVenkat     | Imperial (feet, inches) |
 
 
 
