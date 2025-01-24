@@ -47,10 +47,6 @@ export class CableGroupedCablesComponent implements OnInit {
           this.noGroupedCablesInputName
         );
       }
-      else{
-        console.log("%cnoInGroupWithOptions:", "background:rgb(235, 248, 248); color: green;");
-        console.log(noInGroupWithOptions);
-      }
   }
 
   validateNoOfGroupedCablesModel = validateNumberModel;
