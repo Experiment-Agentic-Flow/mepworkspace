@@ -138,7 +138,7 @@ const routes: Routes = [
     canActivate: [MepAuthenticateGuard],
     data: {
       headerDropdown: true,
-      quickList: true,
+      navigationBar: true,
     },
   },
   {

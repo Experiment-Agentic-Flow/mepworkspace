@@ -22,10 +22,6 @@
     <div class="header-icon-wrapper search-icon-wrapper" *ngIf="search" (click)="searchIconClick()">
       <img id="search" src="../assets/images/search.svg">
     </div>
-    <div class="header-icon-wrapper quick-list-icon-wrapper" *ngIf="quickList" (click)="quickListIconClick()">
-      <img id="quick-list" src="../assets/images/quick-list-black.svg">
-      <span class="quick-list-badge" *ngIf="itemCount">{{ itemCount }}</span>
-    </div>
   </div>
   <ng-container *ngIf="keepSearchValue">
     <div [style.display]="searchBoxVisible ? 'flex' : 'none'">
@@ -43,4 +39,5 @@
     </div>
   </ng-container>
   <mep-layout [navSettingsIconsVisible]="true"></mep-layout>
+  <mep-navigation-bar [selectedProjectId]="selectedProjectId" *ngIf="navigationBar"></mep-navigation-bar>
 </div>
