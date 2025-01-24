@@ -13,7 +13,6 @@ import {
   AnnotationGroupType,
   CrudOperation,
   DescriptionByTakeoffIds,
-  DrawingCompareConfig,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
@@ -63,7 +62,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   disableBottomPanel$ = new BehaviorSubject(false);
   selectedEstimateLineItem: EstimateLineItem;
-  drawingCompareConfig: DrawingCompareConfig;
   private splitSizeStorageKey: string;
   isSpinnerVisible = new BehaviorSubject<boolean>(false);
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
@@ -640,16 +638,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
   }
 
-  onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
+  onActivateDrawingCompareMode(): void {
     this.onToggleSpinner(true);
     this.isDrawingCompareMode = true;
-    this.drawingCompareConfig = config;
     this.navigationFacade.setIsSidebarShown(false);
   }
 
   onDeactivateDrawingCompareMode(event: { success?: boolean; message: string }): void {
     this.isDrawingCompareMode = false;
-    this.drawingCompareConfig = undefined;
     this.navigationFacade.setIsSidebarShown(true);
 
     //If message is null then the user pressed cancel, so no error required
