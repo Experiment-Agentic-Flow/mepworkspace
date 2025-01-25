@@ -1,6 +1,6 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgModel } from '@angular/forms';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { TranslocoDirective } from '@ngneat/transloco';
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
@@ -19,7 +19,10 @@ defineCustomElements();
   templateUrl: './cable-grouped-derating.component.html',
   styleUrls: ['./cable-grouped-derating.component.scss'],
 })
-export class CableGroupedDeratingComponent {
+export class CableGroupedDeratingComponent implements OnInit {
+  static validationGroup = 'GroupedDerating';
+
+  readonly overrideCgInputName: string = 'overrideCg';
 
   overrideCg$: Observable<number | undefined>;
   overrideCgOpts$: Observable<NumberOptions | undefined>;
@@ -37,23 +40,47 @@ export class CableGroupedDeratingComponent {
     this.isOverrideCgValid = true;
   }
 
+  ngOnInit() {
+      const overrideCgWithOptions = this.cableFacade.overrideCgWithOptionsSignal();
+
+      if(overrideCgWithOptions.options){
+
+        const isValid = this.checkIfCgValid(overrideCgWithOptions.value, overrideCgWithOptions.options);
+ 
+        this.cableFacade.updateGroupingValidationErrors(
+          isValid,
+          CableGroupedDeratingComponent.validationGroup,
+          this.overrideCgInputName
+        );
+      }
+  }
+
   onUpdateShouldOverrideCg(updatedValue: boolean) {
     this.cableFacade.updateShouldOverrideCg(updatedValue);
   }
 
-  checkIfCgValid(cg: string, opts: NumberOptions) : boolean {
-    this.isOverrideCgValid = isNumberValid(Number(cg), opts);
+  checkIfCgValid(cg: number | null, opts: NumberOptions) : boolean {
+    this.isOverrideCgValid = isNumberValid(cg, opts);
     return this.isOverrideCgValid;
   }
 
-  checkApplyBtnStatus() : void {
-    this.cableFacade.updateApplyEnable( this.isOverrideCgValid );
+  onOverrideCgEditing(model: NgModel, opts: NumberOptions): void {
+ 
+    const isValid = this.checkIfCgValid(model.value, opts);
+ 
+    this.cableFacade.updateGroupingValidationErrors(
+      isValid,
+      CableGroupedDeratingComponent.validationGroup,
+      model.name
+    );
   }
 
-  onUpdateOverrideCg(overrideCaValue: string): void {
-    if (this.isOverrideCgValid) {
-      this.cableFacade.updateOverrideCg(Number(overrideCaValue));
+  onOverrideCgEditComplete(overrideCg: number | null, opts: NumberOptions): void {
+ 
+    const isValid = this.checkIfCgValid(overrideCg, opts);
+ 
+    if ((overrideCg !== null) && isValid) {
+      this.cableFacade.updateOverrideCg(overrideCg);
     }
   }
-
 }

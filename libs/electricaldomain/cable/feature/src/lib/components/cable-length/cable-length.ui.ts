@@ -1,11 +1,11 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { AllowanceType, CableFacade, CableLength, CableLengthOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { Observable } from 'rxjs';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgModel } from '@angular/forms';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { MatChipsModule } from '@angular/material/chips';
 import { TranslocoDirective } from '@ngneat/transloco';
@@ -20,7 +20,11 @@ defineCustomElements();
   styleUrls: ['./cable-length.ui.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
   })
-export class CableLengthUi {
+export class CableLengthUi implements OnInit {
+  static validationGroup = 'CableLength';
+
+  readonly cableLengthInputName: string = 'designLength';
+  readonly overrideDesignAllowanceInputName: string = 'overrideDesignAllowance';
 
   length$: Observable<CableLength | undefined>;
   lengthOptions$: Observable<CableLengthOptions | undefined>;
@@ -36,10 +40,81 @@ export class CableLengthUi {
     this.calcDesignAllowance = 0;
     // this.totalLength = 0;
   }
+  
+  ngOnInit() {
+      const cableLengthWithOptions = this.cableFacade.cableLengthWithOptionsSignal();
+
+      if(cableLengthWithOptions.options){
+
+        const isValid = this.checkIfDesignLengthValid(cableLengthWithOptions.value, cableLengthWithOptions.options);
+ 
+        this.cableFacade.updateDetailsValidationErrors(
+          isValid,
+          CableLengthUi.validationGroup,
+          this.cableLengthInputName
+        );
+      }
+
+      const overrideDesignAllowanceWithOptions = this.cableFacade.overrideDesignAllowanceWithOptionsSignal();
+
+      if(overrideDesignAllowanceWithOptions.options){
+
+        const isValid = this.checkIfDesignAllowanceValid(
+          overrideDesignAllowanceWithOptions.value,
+          overrideDesignAllowanceWithOptions.options
+        );
+ 
+        this.cableFacade.updateDetailsValidationErrors(
+          isValid,
+          CableLengthUi.validationGroup,
+          this.overrideDesignAllowanceInputName
+        );
+      }
+  }
+
+  onCableLengthEditing(model: NgModel, opts: NumberOptions): void {
+ 
+    const isValid = this.checkIfDesignLengthValid(model.value, opts);
+ 
+    this.cableFacade.updateDetailsValidationErrors(
+      isValid && this.isDesignAllowanceValid,
+      CableLengthUi.validationGroup,
+      model.name
+    );
+  }
+
+  onCableLengthEditComplete(cableLength: CableLength, opts: NumberOptions): void {
+ 
+    const isValid = this.checkIfDesignLengthValid(cableLength.length, opts);
+ 
+    if ((cableLength.length !== null) && isValid) {
+      this.updateCableLength(cableLength);
+    }
+  }
 
   updateCableLength(cableLength: CableLength) {
     this.cableFacade.updateCableLength(cableLength);
     this.calculateLengths(cableLength);
+  }
+
+  onOverrideDesignAllowanceEditing(model: NgModel, opts: NumberOptions): void {
+ 
+    const isValid = this.checkIfDesignAllowanceValid(model.value, opts);
+ 
+    this.cableFacade.updateDetailsValidationErrors(
+      isValid,
+      CableLengthUi.validationGroup,
+      model.name
+    );
+  }
+
+  onOverrideDesignAllowanceEditComplete(cableLength: CableLength, opts: NumberOptions): void {
+ 
+    const isValid = this.checkIfDesignAllowanceValid(cableLength.overrideDesignAllowance, opts);
+ 
+    if ((cableLength.overrideDesignAllowance !== null) && isValid) {
+      this.updateCableLength(cableLength);
+    }
   }
 
   updateOverrideDesignAllowance(overrideVal: boolean, cableLength: CableLength): void {
@@ -56,18 +131,14 @@ export class CableLengthUi {
 
   }
 
-  checkApplyBtnStatus(): void {
-    this.cableFacade.updateApplyEnable(this.isDesignLengthValid && this.isDesignAllowanceValid);
-  }
-
-  checkIfDesignLengthValid(length: number, opts: NumberOptions): boolean {
-    this.isDesignLengthValid = length !== null && isNumberValid(length, opts);
+  checkIfDesignLengthValid(length: number | null, opts: NumberOptions): boolean {
+    this.isDesignLengthValid = (length !== null) && isNumberValid(length, opts);
     return this.isDesignLengthValid;
   }
 
-  checkIfDesignAllowanceValid(allowance: number, opts: NumberOptions): boolean {
+  checkIfDesignAllowanceValid(allowance: number | null, opts: NumberOptions): boolean {
 
-    this.isDesignAllowanceValid = allowance !== null && isNumberValid(allowance, opts);
+    this.isDesignAllowanceValid = (allowance !== null) && isNumberValid(allowance, opts);
     return this.isDesignAllowanceValid;
   }
 

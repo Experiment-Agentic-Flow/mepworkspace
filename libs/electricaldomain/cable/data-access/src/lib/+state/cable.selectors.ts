@@ -121,7 +121,6 @@ export const selectNoInGroupWithOptions = createSelector(
         } as NumberWithOptions;
     }
 );
-
 export const selectNoInParallelWithOptions = createSelector(
     getCableState,
     (state: CableState) => {
@@ -131,7 +130,6 @@ export const selectNoInParallelWithOptions = createSelector(
         } as NumberWithOptions;
     }
 );
-
 export const selectDepthOfLayWithOptions = createSelector(
     getCableState,
     (state: CableState) => {
@@ -141,7 +139,6 @@ export const selectDepthOfLayWithOptions = createSelector(
         } as NumberWithOptions;
     }
 );
-
 export const selectOverrideCdWithOptions = createSelector(
     getCableState,
     (state: CableState) => {
@@ -155,8 +152,6 @@ export const selectShouldOverrideCd = createSelector(
     getCableState,
     (state: CableState) => state.cableEntity?.currentState?.inGroundProperties?.shouldOverrideCd ?? null
 );
-
-
 export const selectDistanceWithOptions = createSelector(
     getCableState,
     (state: CableState) => {
@@ -166,7 +161,6 @@ export const selectDistanceWithOptions = createSelector(
         } as NumberWithOptions;
     }
 );
-
 export const selectOverrideCiWithOptions = createSelector(
     getCableState,
     (state: CableState) => {
@@ -177,6 +171,45 @@ export const selectOverrideCiWithOptions = createSelector(
     }
 );
 
+export const selectOverrideCgWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.groupedCablesSettings?.overrideCg ?? null,
+            options: state.cableEntity?.options?.groupedCablesSettings?.overrideCg ?? null
+        } as NumberWithOptions;
+    }
+);
+
+export const selectSpacingWithRangeOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.groupedCablesSettings?.spacing ?? null,
+            options: state.cableEntity?.options?.groupedCablesSettings?.spacing.rangeOptions ?? null
+        } as NumberWithOptions;
+    }
+);
+
+export const selectCableLengthWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.cableLength?.length ?? null,
+            options: state.cableEntity?.options?.cableLength?.length ?? null
+        } as NumberWithOptions;
+    }
+);
+
+export const selectOverrideDesignAllowanceWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.cableLength?.overrideDesignAllowance ?? null,
+            options: state.cableEntity?.options?.cableLength?.overrideDesignAllowance ?? null
+        } as NumberWithOptions;
+    }
+);
 
 // =======================================================================================================================================
 
