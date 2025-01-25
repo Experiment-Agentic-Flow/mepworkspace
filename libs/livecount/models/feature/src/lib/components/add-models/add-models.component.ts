@@ -1,13 +1,14 @@
-import { Component, EventEmitter, OnInit, Output, Signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, OnDestroy, OnInit, Output, Signal } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
 import { AddModelDetails, PropertyInfo, QuantityMappingDetail, Template } from '@hcworkspace/livecount/models/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { filter, firstValueFrom, map, Observable, take } from 'rxjs';
+import { filter, firstValueFrom, map, Observable, Subject, take, takeUntil } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '@hcworkspace/livecount/models/feature';
+import { AddModelDialogService } from '../../add-model-dialog-services/add-model-dialog.service';
 import { DialogService } from '@ngneat/dialog';
 import { SaveTemplateComponent } from '../save-template/save-template.component';
 
@@ -16,7 +17,7 @@ import { SaveTemplateComponent } from '../save-template/save-template.component'
   templateUrl: './add-models.component.html',
   styleUrls: ['./add-models.component.scss'],
 })
-export class AddModelsComponent implements OnInit {
+export class AddModelsComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
   isMetricJob: boolean = false;
   selectedModelDetails: {
@@ -30,20 +31,24 @@ export class AddModelsComponent implements OnInit {
     selectedCustomerId: string;
   };
   selectedItemTypes: string[] = [];
-  selectedProperties: PropertyInfo[] = [];
+  selectedProperties: string[] = [];
   selectedToiBuilderProperties: string[] = [];
   mappedQuantities: QuantityMappingDetail[] = [];
-  selectedTemplate = "";
+  selectedTemplate: Template;
   templates$ = this.modelsFacade.templates$;
   public currentStep: AddModelSteps = AddModelSteps.ModelSelection;
   public addModelSteps = AddModelSteps;
-  public readonly isTemplateFlagEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_AddModelTemplate);
-  
+  public readonly isTemplateFlagEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.LC_AddModelTemplate
+  );
+  private unsubscribe$ = new Subject<void>();
+
   constructor(
     private modelsFacade: ModelsFacade,
     private estimatesApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
     private dialog: DialogService,
+    private addModelDialogService: AddModelDialogService
   ) {
     this.estimatesApi.selectedEstimate$
       .pipe(
@@ -54,9 +59,30 @@ export class AddModelsComponent implements OnInit {
         this.isMetricJob = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
       });
   }
-  
+
   public ngOnInit(): void {
     this.modelsFacade.getAllTemplates();
+    this.addModelDialogService.resetState();
+
+    this.addModelDialogService.selectedItemTypes$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedItemTypes) => {
+      this.selectedItemTypes = selectedItemTypes.map((itemType) => itemType.id);
+    });
+
+    this.addModelDialogService.selectedModelProperties$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((selectedModelProperties) => {
+        this.selectedProperties = selectedModelProperties.map((property) => property.id);
+      });
+
+    this.addModelDialogService.mappedQuantities$.pipe(takeUntil(this.unsubscribe$)).subscribe((mappedQuantities) => {
+      this.mappedQuantities = mappedQuantities;
+    });
+
+    this.addModelDialogService.selectedToiBuilderProperties$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((selectedToiBuilderProperties) => {
+        this.selectedToiBuilderProperties = selectedToiBuilderProperties;
+      });
   }
 
   continueToAddItemTypes(selectedModelDetails: {
@@ -73,23 +99,19 @@ export class AddModelsComponent implements OnInit {
     this.moveToNextStep();
   }
 
-  continueToAddProperties(selectedItemTypes: string[]) {
-    this.selectedItemTypes = selectedItemTypes;
+  continueToAddProperties() {
     this.moveToNextStep();
   }
 
-  continueToMapQuantities(selectedProperties: PropertyInfo[]) {
-    this.selectedProperties = selectedProperties;
+  continueToMapQuantities() {
     this.moveToNextStep();
   }
 
-  continueToAddToiBuilderProperties(mappedQuantities: QuantityMappingDetail[]) {
-    this.mappedQuantities = mappedQuantities;
+  continueToAddToiBuilderProperties() {
     this.moveToNextStep();
   }
 
-  async addModel(selectedToiBuilderProperties: string[]): Promise<void> {
-    this.selectedToiBuilderProperties = selectedToiBuilderProperties;
+  async addModel(): Promise<void> {
     this.emitClose();
     await this.checkAndSaveTemplate();
     this.processModel();
@@ -113,7 +135,7 @@ export class AddModelsComponent implements OnInit {
               id: null,
               name: templateName,
               itemTypes: this.selectedItemTypes,
-              modelProperties: this.selectedProperties.map((property) => property.id),
+              modelProperties: this.selectedProperties,
               quantityMappings: this.mappedQuantities,
               groupProperties: this.selectedToiBuilderProperties,
             };
@@ -143,7 +165,7 @@ export class AddModelsComponent implements OnInit {
                 customerId: this.selectedModelDetails.selectedCustomerId,
                 groupProperties: this.selectedToiBuilderProperties,
                 itemTypes: this.selectedItemTypes,
-                modelProperties: this.selectedProperties.map((property) => property.id),
+                modelProperties: this.selectedProperties,
                 quantityMappings: this.mappedQuantities,
                 isMetricJob: this.isMetricJob,
               };
@@ -157,6 +179,10 @@ export class AddModelsComponent implements OnInit {
       });
   }
 
+  onTemplateChange(event: Template) {
+    this.addModelDialogService.setSelectedTemplate(event);
+  }
+
   public emitClose() {
     this.close.emit();
   }
@@ -166,8 +192,13 @@ export class AddModelsComponent implements OnInit {
   }
 
   private moveToNextStep(): void {
-    if(this.currentStep !== AddModelSteps.TOIBuilder) {
+    if (this.currentStep !== AddModelSteps.TOIBuilder) {
       this.currentStep += 1;
     }
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
   }
 }
