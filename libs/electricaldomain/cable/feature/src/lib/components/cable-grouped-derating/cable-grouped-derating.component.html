@@ -23,16 +23,24 @@
 
                 <div class="modus-text-input" [ngClass]="{'readonly' : cgSettings.shouldOverride === false}"
                     *transloco="let t" style="padding: 0px;width: 276px;">
-                    <div class="input-container medium cable-temp-input-text modus-text-input-custom" [ngClass]="{'readonly' : cgSettings.shouldOverride === false, 
-                            'error' : checkIfCgValid(cg.value, cgSettings.overrideOpts) === false}" >
-
-                        <input inputmode="numeric" maxlength="10" type="number" name="cg" id="cg" #cg
-                            [ngModel]="cgSettings.shouldOverride === true ? cgSettings.override : cgSettings.calcValue" (ngModelChange)="cgSettings.shouldOverride === true ? cgSettings.override : cgSettings.calcValue = $event"
-                            (change)="onUpdateOverrideCg(cg.value)" (keyup)="checkApplyBtnStatus()"
+                    <div class="input-container medium cable-temp-input-text modus-text-input-custom" 
+                        [ngClass]="{
+                            'readonly' : cgSettings.shouldOverride === false, 
+                            'error' : !checkIfCgValid(cgModel.value, cgSettings.overrideOpts)
+                        }">
+                        <input id="overrideCg" 
+                            name="{{overrideCgInputName}}" 
+                            type="number" 
+                            maxlength="10" 
+                            #cgModel="ngModel"
+                            [ngModel]="cgSettings.shouldOverride === true ? cgSettings.override : cgSettings.calcValue"
                             [readonly]="cgSettings.shouldOverride === false" 
-                            value = "{{cg.value | number: '1.1-4'}}" />
+                            (input)="onOverrideCgEditing(cgModel, cgSettings.overrideOpts)"
+                            (change)="onOverrideCgEditComplete(cgModel.value, cgSettings.overrideOpts)" 
+                            value="{{cgModel.value | number: '1.1-4'}}" 
+                            />
                     </div>
-                    <label *ngIf="!checkIfCgValid(cg.value, cgSettings.overrideOpts)"
+                    <label *ngIf="!checkIfCgValid(cgModel.value, cgSettings.overrideOpts)"
                         class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor',
                         {deratingFactor:'Cg', min:cgSettings.overrideOpts.minValue,
                         max:cgSettings.overrideOpts.maxValue})}}

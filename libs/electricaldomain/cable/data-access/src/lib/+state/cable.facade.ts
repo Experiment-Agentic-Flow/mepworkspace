@@ -87,6 +87,14 @@ export class CableFacade {
 
   overrideCiWithOptionsSignal = this.store.selectSignal(CableSelectors.selectOverrideCiWithOptions);
 
+  overrideCgWithOptionsSignal = this.store.selectSignal(CableSelectors.selectOverrideCgWithOptions);
+
+  spacingWithRangeOptionsSignal = this.store.selectSignal(CableSelectors.selectSpacingWithRangeOptions);
+
+  cableLengthWithOptionsSignal = this.store.selectSignal(CableSelectors.selectCableLengthWithOptions);
+
+  overrideDesignAllowanceWithOptionsSignal = this.store.selectSignal(CableSelectors.selectOverrideDesignAllowanceWithOptions);
+
   //=============================================================================================================================
 
   groupedNoInGroup$ = this.store.pipe(select(CableSelectors.groupedNoInGroup));
