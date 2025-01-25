@@ -1,24 +1,27 @@
-import { Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { MappingQuantities } from '../../../../assets/default-data/mapping-quantities';
 import { QuantityField } from '@hcworkspace/livecount/models/model';
+import { getQuantityFields } from '@hcworkspace/livecount/models/data-access';
 
 @Component({
   selector: 'mep-add-takeoff-quantity',
   templateUrl: './add-takeoff-quantity.component.html',
   styleUrl: './add-takeoff-quantity.component.scss',
 })
-export class AddTakeoffQuantityComponent {
+export class AddTakeoffQuantityComponent implements OnInit, OnChanges {
   @Output() applyFields = new EventEmitter<QuantityField[]>();
   @Input() selectedQuantityFields: QuantityField[] = [];
 
   dropdownOpen: boolean = false;
-  quantityFields: QuantityField[] = Object.keys(MappingQuantities).map((key) => {
-    return { id: key, name: MappingQuantities[key] };
-  });
+  quantityFields: QuantityField[] = [];
   appliedFields: QuantityField[] = [];
   disabled: boolean = true;
 
   constructor() {}
+
+  ngOnInit() {
+    this.quantityFields = getQuantityFields();
+  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.selectedQuantityFields) {
@@ -59,11 +62,16 @@ export class AddTakeoffQuantityComponent {
       document.removeEventListener('click', this.closeDropdownIfClickedOutside.bind(this), true);
     }
   }
+
   closeDropdownIfClickedOutside(event: MouseEvent): void {
     const dropdownElement = document.getElementById('addTakeoffQuantityContainer');
     if (dropdownElement && !dropdownElement.contains(event.target as Node)) {
       this.dropdownOpen = false;
       document.removeEventListener('click', this.closeDropdownIfClickedOutside.bind(this), true);
     }
+  }
+
+  isSelected(field: QuantityField): boolean {
+    return this.selectedQuantityFields.some((selectedField) => selectedField.id === field.id);
   }
 }

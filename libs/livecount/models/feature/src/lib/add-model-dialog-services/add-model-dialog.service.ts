@@ -4,15 +4,15 @@ import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { BehaviorSubject, filter, Subject, takeUntil } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { getPropertiesForAdditionalPSet } from '@hcworkspace/livecount/models/data-access';
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 
 @Injectable({
   providedIn: 'root',
 })
-export class AddModelDialogService {
+export class AddModelDialogService implements OnDestroy {
   unsubscribe$ = new Subject<void>();
-  allItemTypes: ItemType[] = [];
 
+  allItemTypes = new BehaviorSubject<ItemType[]>([]);
   allModelProperties = new BehaviorSubject<PropertyInfo[]>([]);
   selectedTemplate = new BehaviorSubject<Template | undefined>(undefined);
   selectedItemTypes = new BehaviorSubject<ItemType[]>([]);
@@ -20,6 +20,7 @@ export class AddModelDialogService {
   mappedQuantities = new BehaviorSubject<QuantityMappingDetail[]>([]);
   selectedToiBuilderProperties = new BehaviorSubject<string[]>([]);
 
+  allItemTypes$ = this.allItemTypes.asObservable();
   allModelProperties$ = this.allModelProperties.asObservable();
   selectedTemplate$ = this.selectedTemplate.asObservable();
   selectedItemTypes$ = this.selectedItemTypes.asObservable();
@@ -36,7 +37,7 @@ export class AddModelDialogService {
 
   initialize() {
     const itemTypes = this.quantityTakeoffService.getItemTypes();
-    this.selectedItemTypes.next(itemTypes);
+    this.allItemTypes.next(itemTypes);
 
     this.stateService.model3DProperties$
       .pipe(
@@ -60,7 +61,7 @@ export class AddModelDialogService {
       )
       .subscribe((template) => {
         if (template) {
-          const selectedItemTypes = this.allItemTypes.filter((type) => template.itemTypes.includes(type.id));
+          const selectedItemTypes = this.allItemTypes.getValue().filter((type) => template.itemTypes.includes(type.id));
           const selectedModelProperties = this.allModelProperties.getValue().filter((property) => template.modelProperties.includes(property.id));
           const mappedQuantities = template.quantityMappings;
           const selectedToiBuilderProperties = template.groupProperties;
@@ -93,7 +94,15 @@ export class AddModelDialogService {
     this.selectedToiBuilderProperties.next(selectedToiBuilderProperties);
   }
 
-  destroy() {
+  resetState() {
+    this.selectedTemplate.next(undefined);
+    this.selectedItemTypes.next([]);
+    this.selectedModelProperties.next([]);
+    this.mappedQuantities.next([]);
+    this.selectedToiBuilderProperties.next([]);
+  }
+
+  ngOnDestroy(): void {
     this.unsubscribe$.next();
     this.unsubscribe$.complete();
   }

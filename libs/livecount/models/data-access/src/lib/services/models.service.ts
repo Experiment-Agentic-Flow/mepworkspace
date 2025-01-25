@@ -1,11 +1,12 @@
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { AddModelDetails, AdditionalPsets, Model3D, PresentationLayersPsetProperties, ProductPsetProperties, PropertyInfo, ReferenceObjectPsetProperties, Update3DModelRequest, add3DModelTakeoffItemsInput } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, AdditionalPsets, Model3D, PresentationLayersPsetProperties, ProductPsetProperties, PropertyInfo, QuantityField, ReferenceObjectPsetProperties, Update3DModelRequest, add3DModelTakeoffItemsInput } from '@hcworkspace/livecount/models/model';
 import { HttpClient } from '@angular/common/http';
 import { Models3DConfig } from '../config/models.config';
 import { switchMap } from 'rxjs/operators';
 import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
 import { TRIMBLE_MODEL_API_URI } from '@hcworkspace/shared/platform/tokens';
+import { MappingQuantities } from 'libs/livecount/models/feature/src/lib/assets/default-data/mapping-quantities';
 
 @Injectable({
   providedIn: 'root',
@@ -92,4 +93,10 @@ export function getPropertiesForAdditionalPSet(setName: AdditionalPsets): Proper
 
   return Object.values(propertyType)
     .map((name) => ({ id: `${name},${setName}`, name, setName, type: 'string'}));
+}
+
+export function getQuantityFields(): QuantityField[] {
+  return Object.keys(MappingQuantities).map((key) => {
+    return { id: key, name: MappingQuantities[key] };
+  });
 }

@@ -1,18 +1,22 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../../transloco.scope';
 import { PropertyInfo, QuantityField, QuantityMappingDetail } from '@hcworkspace/livecount/models/model';
 import { MappingQuantities } from '../../../assets/default-data/mapping-quantities';
+import { getQuantityFields } from '@hcworkspace/livecount/models/data-access';
+import { combineLatest, Subject, takeUntil } from 'rxjs';
+import { AddModelDialogService } from '../../../add-model-dialog-services/add-model-dialog.service';
 
 @Component({
   selector: 'mep-map-quantities',
   templateUrl: './map-quantities.component.html',
   styleUrl: './map-quantities.component.scss',
 })
-export class MapQuantitiesComponent implements OnChanges {
+export class MapQuantitiesComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
-  @Output() continue = new EventEmitter<QuantityMappingDetail[]>();
-  @Input() selectedProperties: PropertyInfo[];
+  @Output() continue = new EventEmitter();
+  quantityFields: QuantityField[] = [];
+  private unsubscribe$ = new Subject<void>();
   showMessage: boolean = true;
   description: string;
   selectedQuantityFields: QuantityField[] = [];
@@ -20,13 +24,25 @@ export class MapQuantitiesComponent implements OnChanges {
   mappedQuantities: { [key: string]: string[] } = {};
   excludedTypes = ['boolean', 'datetime', 'logical', 'string'];
 
-  constructor(private translocoService: TranslocoService) {
+  constructor(
+    private translocoService: TranslocoService,
+    private addModelDialogService: AddModelDialogService
+  ) {
     this.description = this.translocoService.translate(`${featureScopeName}.newModelList.mapQuantities.description`);
   }
 
-  ngOnChanges() {
-    this.quantityProperties = this.selectedProperties.filter((property) => !this.excludedTypes.includes(property.type));
-    this.reconcileSelectedProperties();
+  ngOnInit() {
+    combineLatest([this.addModelDialogService.selectedModelProperties$, this.addModelDialogService.mappedQuantities$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([selectedModelProperties, mappedQuantities]) => {
+        this.quantityProperties = selectedModelProperties.filter(
+          (property) => !this.excludedTypes.includes(property.type)
+        );
+        if (mappedQuantities) {
+          this.configureMappingsAndSelectedQuantityFields(mappedQuantities);
+        }
+        this.reconcileSelectedProperties();
+      });
   }
 
   cancel() {
@@ -35,26 +51,26 @@ export class MapQuantitiesComponent implements OnChanges {
 
   onContinue() {
     const quantityMappingDetails: QuantityMappingDetail[] = Object.keys(this.mappedQuantities)
-      .filter(key => this.mappedQuantities[key].length > 0)
-      .map(key => ({
+      .filter((key) => this.mappedQuantities[key].length > 0)
+      .map((key) => ({
         quantityName: key as MappingQuantities,
         mappingFields: this.mappedQuantities[key],
       }));
-
-    this.continue.emit(quantityMappingDetails);
+    this.addModelDialogService.setMappedQuantities(quantityMappingDetails);
+    this.continue.emit();
   }
 
   addQuantityFields(selectedFields: QuantityField[]) {
     this.selectedQuantityFields = selectedFields;
     this.showMessage = this.selectedQuantityFields.length < 1;
 
-    Object.keys(this.mappedQuantities).forEach(key => {
-      if (!this.selectedQuantityFields.some(field => field.id === key)) {
+    Object.keys(this.mappedQuantities).forEach((key) => {
+      if (!this.selectedQuantityFields.some((field) => field.id === key)) {
         delete this.mappedQuantities[key];
       }
-    })
+    });
   }
-  
+
   //This is included to update the map quantities if any changes are made to the selected properties using the back button.
   reconcileSelectedProperties() {
     Object.keys(this.mappedQuantities).forEach((key) => {
@@ -62,6 +78,22 @@ export class MapQuantitiesComponent implements OnChanges {
         this.quantityProperties.some((property) => property.id === quantityId)
       );
     });
+  }
+
+  configureMappingsAndSelectedQuantityFields(quantityMappings: QuantityMappingDetail[]) {
+    this.mappedQuantities = {};
+    this.quantityFields = getQuantityFields();
+    this.selectedQuantityFields = [];
+
+    quantityMappings.forEach((qtyMapping) => {
+      this.mappedQuantities[qtyMapping.quantityName] = qtyMapping.mappingFields;
+      const matchingField = this.quantityFields.find((field) => field.id === qtyMapping.quantityName);
+      if (matchingField) {
+        this.selectedQuantityFields.push(matchingField);
+      }
+    });
+
+    this.showMessage = this.selectedQuantityFields.length < 1;
   }
 
   deleteField(quantityFieldId: string) {
@@ -72,8 +104,14 @@ export class MapQuantitiesComponent implements OnChanges {
 
   onTagRemoval(quantityPropertyId: string, quantityFieldId: string) {
     if (this.mappedQuantities[quantityFieldId]) {
-      this.mappedQuantities[quantityFieldId] = this.mappedQuantities[quantityFieldId].filter((item) => item !== quantityPropertyId);
+      this.mappedQuantities[quantityFieldId] = this.mappedQuantities[quantityFieldId].filter(
+        (item) => item !== quantityPropertyId
+      );
     }
   }
 
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
+  }
 }
