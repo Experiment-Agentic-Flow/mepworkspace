@@ -170,7 +170,6 @@ export const selectOverrideCiWithOptions = createSelector(
         } as NumberWithOptions;
     }
 );
-
 export const selectOverrideCgWithOptions = createSelector(
     getCableState,
     (state: CableState) => {
@@ -180,7 +179,6 @@ export const selectOverrideCgWithOptions = createSelector(
         } as NumberWithOptions;
     }
 );
-
 export const selectSpacingWithRangeOptions = createSelector(
     getCableState,
     (state: CableState) => {
@@ -190,7 +188,6 @@ export const selectSpacingWithRangeOptions = createSelector(
         } as NumberWithOptions;
     }
 );
-
 export const selectCableLengthWithOptions = createSelector(
     getCableState,
     (state: CableState) => {
@@ -200,7 +197,6 @@ export const selectCableLengthWithOptions = createSelector(
         } as NumberWithOptions;
     }
 );
-
 export const selectOverrideDesignAllowanceWithOptions = createSelector(
     getCableState,
     (state: CableState) => {
@@ -209,6 +205,28 @@ export const selectOverrideDesignAllowanceWithOptions = createSelector(
             options: state.cableEntity?.options?.cableLength?.overrideDesignAllowance ?? null
         } as NumberWithOptions;
     }
+);
+export const selectSoilThermalResistivityWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.inGroundProperties?.soilThermalResistivity ?? null,
+            options: state.cableEntity?.options?.inGroundProperties?.soilThermalResistivity ?? null
+        } as NumberWithOptions;
+    }
+);
+export const selectOverrideCsWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.inGroundProperties?.overrideCs ?? null,
+            options: state.cableEntity?.options?.inGroundProperties?.overrideCs ?? null
+        } as NumberWithOptions;
+    }
+);
+export const selectShouldOverrideCs = createSelector(
+    getCableState,
+    (state: CableState) => state.cableEntity?.currentState?.inGroundProperties?.shouldOverrideCs ?? null
 );
 
 // =======================================================================================================================================

@@ -95,6 +95,11 @@ export class CableFacade {
 
   overrideDesignAllowanceWithOptionsSignal = this.store.selectSignal(CableSelectors.selectOverrideDesignAllowanceWithOptions);
 
+  soilThermalResistivityWithOptionsSignal = this.store.selectSignal(CableSelectors.selectSoilThermalResistivityWithOptions);
+
+  overrideCsWithOptionsSignal = this.store.selectSignal(CableSelectors.selectOverrideCsWithOptions);
+  shouldOverrideCsSignal = this.store.selectSignal(CableSelectors.selectShouldOverrideCs);
+
   //=============================================================================================================================
 
   groupedNoInGroup$ = this.store.pipe(select(CableSelectors.groupedNoInGroup));
