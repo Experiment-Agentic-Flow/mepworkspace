@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { CABLE_FEATURE_KEY, CableState } from './cable.reducer';
-import { Dictionary, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Dictionary, NumberWithOptions, ElectableNumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 // Lookup the 'Cable' feature state managed by NgRx
 export const getCableState = createFeatureSelector<CableState>(CABLE_FEATURE_KEY);
@@ -144,13 +144,10 @@ export const selectOverrideCdWithOptions = createSelector(
     (state: CableState) => {
         return {
             value: state.cableEntity?.currentState?.inGroundProperties?.overrideCd ?? null,
-            options: state.cableEntity?.options?.inGroundProperties?.overrideCd ?? null
-        } as NumberWithOptions;
+            options: state.cableEntity?.options?.inGroundProperties?.overrideCd ?? null,
+            elected: state.cableEntity?.currentState?.inGroundProperties?.shouldOverrideCd ?? null
+        } as ElectableNumberWithOptions;
     }
-);
-export const selectShouldOverrideCd = createSelector(
-    getCableState,
-    (state: CableState) => state.cableEntity?.currentState?.inGroundProperties?.shouldOverrideCd ?? null
 );
 export const selectDistanceWithOptions = createSelector(
     getCableState,
@@ -220,13 +217,10 @@ export const selectOverrideCsWithOptions = createSelector(
     (state: CableState) => {
         return {
             value: state.cableEntity?.currentState?.inGroundProperties?.overrideCs ?? null,
-            options: state.cableEntity?.options?.inGroundProperties?.overrideCs ?? null
-        } as NumberWithOptions;
+            options: state.cableEntity?.options?.inGroundProperties?.overrideCs ?? null,
+            elected: state.cableEntity?.currentState?.inGroundProperties?.shouldOverrideCs ?? null
+        } as ElectableNumberWithOptions;
     }
-);
-export const selectShouldOverrideCs = createSelector(
-    getCableState,
-    (state: CableState) => state.cableEntity?.currentState?.inGroundProperties?.shouldOverrideCs ?? null
 );
 
 // =======================================================================================================================================

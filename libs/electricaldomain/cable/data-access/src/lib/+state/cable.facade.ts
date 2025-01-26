@@ -81,7 +81,6 @@ export class CableFacade {
   depthOfLayWithOptionsSignal = this.store.selectSignal(CableSelectors.selectDepthOfLayWithOptions);
 
   overrideCdWithOptionsSignal = this.store.selectSignal(CableSelectors.selectOverrideCdWithOptions);
-  shouldOverrideCdSignal = this.store.selectSignal(CableSelectors.selectShouldOverrideCd);
 
   distanceWithOptionsSignal = this.store.selectSignal(CableSelectors.selectDistanceWithOptions);
 
@@ -98,7 +97,6 @@ export class CableFacade {
   soilThermalResistivityWithOptionsSignal = this.store.selectSignal(CableSelectors.selectSoilThermalResistivityWithOptions);
 
   overrideCsWithOptionsSignal = this.store.selectSignal(CableSelectors.selectOverrideCsWithOptions);
-  shouldOverrideCsSignal = this.store.selectSignal(CableSelectors.selectShouldOverrideCs);
 
   //=============================================================================================================================
 
