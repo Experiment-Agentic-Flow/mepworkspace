@@ -31,6 +31,7 @@ export class UnitComponent implements OnInit, OnDestroy {
   unitTypes: UnitTypeVM[] = [];
   unitSystems: UnitSystemVM[] = [];
   unitsLoaded = false;
+  unitsLoadFailed = false;
   unsubscribe = new Subject<void>();
   getElementText = this.translation.translate;
   customTypeString = 'custom';
@@ -111,11 +112,7 @@ export class UnitComponent implements OnInit, OnDestroy {
           const unitRow = this.allUnits.find(unit => unit.unit.id === createdRecord.id);
           if (unitRow) {
             UnitVM.copyConvertAndDimension(unitRow.unit, createdRecord);   
-            this.showSnackbar(
-              this.translation.translate('units.addSuccess'),
-              SnackbarEntryMessageType.Success,
-              SnackbarEntryActionType.None
-            );                             
+            this.showSnackbar(this.translation.translate('units.addSuccess'));                             
           }
         }
         this.unitsFacade.clearCreatedUnit();        
@@ -162,7 +159,13 @@ export class UnitComponent implements OnInit, OnDestroy {
       //tslint:disable-next-line: deprecation
       .subscribe((error: { id: string; message: string; type: string }) => {
         if (error) {
-          if (error.id && error.message) {
+          if (error.type === 'load') {
+            this.showSnackbar(
+              this.translation.translate('units.loadFailed'),
+              SnackbarEntryMessageType.Error
+            );
+            this.unitsLoadFailed = true;           
+          } else if (error.id && error.message) {
             const unitRow = this.allUnits.find(unit => unit.unit.id === error.id);
             if (unitRow) {
               if (error.type === 'delete') {
@@ -176,17 +179,15 @@ export class UnitComponent implements OnInit, OnDestroy {
                 unitRow.pendingRestore = false;
               }  else if (error.type === 'create') {
                 this.showSnackbar(
-                  "Save Failed", // TODO: LOC //this.translation.translate('units.deleteSuccess'),
-                  SnackbarEntryMessageType.Error,
-                  SnackbarEntryActionType.None
+                  this.translation.translate('units.saveFailed'),
+                  SnackbarEntryMessageType.Error
                 );
-              }  else if (error.type === 'edit') {
+              } else if (error.type === 'edit') {
                 this.showSnackbar(
-                  "Update Failed", // TODO: LOC //this.translation.translate('units.deleteSuccess'),
-                  SnackbarEntryMessageType.Error,
-                  SnackbarEntryActionType.None
+                  this.translation.translate('units.updateFailed'),
+                  SnackbarEntryMessageType.Error
                 );              
-              }
+              } 
             }
           }
 
@@ -297,7 +298,7 @@ export class UnitComponent implements OnInit, OnDestroy {
   setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
     this.breadcrumbItems.push(
-      BreadcrumbItem.createRouteItem(this.translation.translate('units.breadcrumbTitle'), '/libraries/units')
+      BreadcrumbItem.createRouteItem(this.translation.translate('units.breadcrumbTitle'), '/libraries/system-tables')
     );
     this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(this.translation.translate('units.breadcrumbTableName')));
   }
@@ -393,8 +394,8 @@ export class UnitComponent implements OnInit, OnDestroy {
 
   showSnackbar(
     message: string,
-    messageType: SnackbarEntryMessageType,
-    actionType: SnackbarEntryActionType,
+    messageType = SnackbarEntryMessageType.Success,
+    actionType = SnackbarEntryActionType.None,
     data?: any,
     action?: any
   ) {

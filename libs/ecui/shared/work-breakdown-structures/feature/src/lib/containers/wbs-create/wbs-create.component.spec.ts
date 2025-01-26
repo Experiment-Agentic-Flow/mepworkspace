@@ -4,16 +4,17 @@ import { WbsCreateComponent, WbsClientInfo } from './wbs-create.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { StoreModule, Store } from '@ngrx/store';
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { of } from 'rxjs';
 //import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Router } from '@angular/router';
-import { WbsCreateHierarchyLevel, WbsTypeClients, WbsHierarchyDto, WbsTypeDto, WbsTypeService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsCreateHierarchyLevel, WbsTypeClients, WbsHierarchyDto, WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { PrimaryButtonComponent, TextInputComponent, PlusMinusTextInputComponent, InputLabelComponent, TextInputErrorComponent, SecondaryButtonComponent, TextInputLogic, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { ErrorMessagesComponent, FormatParse } from '@hcworkspace/ecui/utils-common';
 import { WbsComponent } from '../wbs/wbs.component';
+import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe('WbsCreateComponent', () => {
   let component: WbsCreateComponent;
@@ -45,15 +46,6 @@ describe('WbsCreateComponent', () => {
       }
     };
   */
-    const wbsTypeServiceStub = <any>{
-      addHierarchy(wbsTypes: WbsTypeDto[]) {
-        return of(wbsTypes);
-      },
-      getWbsTypes() {
-        return of([]);
-      },      
-    };
-
     await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
@@ -84,9 +76,7 @@ describe('WbsCreateComponent', () => {
       ],
       providers: [
         { provide: Store },
-        { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
-        //{ provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }
-        //{ provide: Router, useValue: { url: [{ path: 'WbsCreate' }] } }
+        WbsLoadSaveServiceStub.provide(),
       ]
     }).compileComponents();
   });
@@ -129,10 +119,10 @@ describe('WbsCreateComponent', () => {
       expect(enabled).toBe(false);
 
       component.nameLogic.errorCode = "hello"
-      component.wbsTypesCreationError(undefined);
+      component.wbsHierarchyCreationError(undefined);
       expect(component.nameLogic.errorCode).toBe("hello");
 
-      component.wbsTypesCreationError({status: 409});
+      component.wbsHierarchyCreationError({status: 409} as HttpErrorResponse);
       expect(component.nameLogic.errorCode).toBe("wbsAlreadyExists");
     });
 

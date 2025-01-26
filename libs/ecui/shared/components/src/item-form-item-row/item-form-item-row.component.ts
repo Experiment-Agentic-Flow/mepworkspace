@@ -556,6 +556,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
     values[nameof<ItemDto>('costs')] = costs;
 
+    // TODO: cleanup wbses
     // gather up any assigned wbs ids
     if (this.itemRow.item['wbses'] && this.itemRow.item['wbses'] != undefined) {
       let wbsItemIds: { [wbsTypeCode: string]: string } = {};
@@ -563,6 +564,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         const wbsItem = this.itemRow.item['wbses'][wbsTypeCode];
         wbsItemIds = { ...wbsItemIds, [wbsItem.wbsType.code]: wbsItem.id };
       });
+      //TODO: cleanup wbses
       values[nameof<ItemDto>('workBreakDownIds')] = wbsItemIds;
     }
 

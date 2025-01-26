@@ -16,12 +16,10 @@ import {
   EstimateItemService,
   EstimateTotalsService
 } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { ItemFormCostRowComponent, ItemFormItemRowComponent, ItemFormGrandRowComponent } from '@hcworkspace/ecui/shared/components';
 import { UiCommonModule, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { WbsRowComponent } from 'libs/ecui/ui-common/src/lib/components/wbs-row/wbs-row';
-import { WbsType } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/models/viewmodel/wbstype';
-import { WbsTypeClients, WbsTypeDto } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/models/dto/wbstype';
+import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Estimate } from '../../data/Estimate';
 import { EstimateDataSource } from '../../data/EstimateDataSource';
 import { EstimateItem } from '../../data/EstimateItem';
@@ -142,12 +140,14 @@ describe('ItemExplorerComponent', () => {
     EstimateDataSource.buildMockEstimate(estimate);
     const item = new Item();
     const wbsTypes = [];
+    const wbsHierarchies = [];
     const keyQuantityTypes = [];
     const costCenters = [];
     const formulas = [];
     const units = [];
 
     const collections: ItemRowCollections = {
+      wbsHierarchies: wbsHierarchies,
       wbsTypes: wbsTypes,
       costCenters: costCenters,
       systemCostTypes: systemCostTypes,

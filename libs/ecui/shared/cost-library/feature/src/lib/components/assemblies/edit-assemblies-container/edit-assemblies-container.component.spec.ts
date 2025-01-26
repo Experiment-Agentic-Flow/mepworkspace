@@ -13,7 +13,7 @@ import {
   AssemblyToggleItem,
   CostLibraryConfig
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { Wbs, WbsHierarchy, WbsType as WbsTypeVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsHierarchy, WbsType, WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AddEstimateTakeoffItem, BrowserListItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -144,7 +144,6 @@ describe(EditAssembliesContainerComponent.name, () => {
 
     component.assembly = new Assembly();
     component.assembly.id = '1234';
-    component.assembly.formulaMetaData =  '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": [], "formulasUsed": [], "errors": []}';
     component.assembly.members = [];
     component.assembly.variables = [];
 
@@ -201,7 +200,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("Test 1", 2);
     component.library.wbsHierarchies.push(wbsHierarchy);
 
-    expect(component.selectedHierWbsTypes.length).toBe(1);
+    expect(component.selectedWbsHierarchies.length).toBe(1);
 
     expect(component.wbsHierarchies.length).toBeGreaterThan(0);
     expect(component.showWbs).toBe(false);
@@ -209,10 +208,10 @@ describe(EditAssembliesContainerComponent.name, () => {
     // else part
     component.library.wbsHierarchies = [];
 
-    expect(component.selectedHierWbsTypes.length).toBe(0);
+    expect(component.selectedWbsHierarchies.length).toBe(0);
 
     component.library.wbsHierarchies = undefined;
-    expect(component.selectedHierWbsTypes.length).toBe(0);
+    expect(component.selectedWbsHierarchies.length).toBe(0);
 
     component.assembly = undefined;
     expect(component.showWbs).toBe(true);
@@ -237,7 +236,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     expect(component.selectedFlatWbsTypes.length).toBe(0);
 
     component.library.wbsHierarchies = undefined;
-    expect(component.selectedHierWbsTypes.length).toBe(0);
+    expect(component.selectedWbsHierarchies.length).toBe(0);
   });
 
   it('should collapse Wbs lists', () => {
@@ -266,7 +265,7 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   it('On suggestion selected', () => {
-    component.assembly.wbses = {};
+    component.assembly.wbsItemsByCode = {};
     component.assemblyMember = new AssemblyMember();
     component.assemblyMember.id = '1';
     component.assembly.formulaMetaData =
@@ -285,7 +284,7 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   it('On variable name and note change', () => {
-    component.assembly.wbses = {};
+    component.assembly.wbsItemsByCode = {};
     component.assembly.formulaMetaData =
       '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": [], "formulasUsed": [], "errors": []}';
     component.assemblyMember = new AssemblyMember();
@@ -358,7 +357,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
     const assemblyMemberData = BrowserListItem.createFromItemDto(itemDto, "").toAddEstimateTakeoffItem();
 
-    component.assembly.wbses = {};
+    component.assembly.wbsItemsByCode = {};
 
     component.assemblyMember = new AssemblyMember();
     component.onSetMemberItem(new AddEstimateTakeoffItem());
@@ -376,6 +375,9 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   it('setAssembly data', () => {
+    component.setAssembly = undefined;
+    expect(component.assembly).toBeDefined();
+
     let assembly = new Assembly();
     assembly.id = '1';
     assembly.code = '1';
@@ -840,18 +842,18 @@ describe(EditAssembliesContainerComponent.name, () => {
   it('should remove deleted wbses', () => {  
     component.removeWbsHierarchyIds = undefined;
 
-    let wbsItem = new Wbs();
+    let wbsItem = new WbsItem();
     wbsItem.id = "001";
-    wbsItem.wbsType = new WbsTypeVM();
+    wbsItem.wbsType = new WbsType();
     wbsItem.wbsType.code = 'testWbs';
     wbsItem.wbsType.wbsHierarchyId = 'removewbs';
     component.removeWbsHierarchyIds = ['removewbs'];
 
-    component.assembly.wbses = { ['testWbs']: wbsItem };
+    component.assembly.wbsItemsByCode = { ['testWbs']: wbsItem };
     component.removeWbsHierarchyIds = ['remove'];
 
     component.removeWbsHierarchyIds = ['removewbs'];
-    expect(component.assembly.wbses[wbsItem.wbsType.code]).toBeUndefined();
+    expect(component.assembly.wbsItemsByCode[wbsItem.wbsType.code]).toBeUndefined();
   });
 
   it("to String Safe",()=>{
@@ -904,7 +906,6 @@ describe(EditAssembliesContainerComponent.name, () => {
     
     component.assembly = new Assembly();
     component.assembly.id = '1234';
-    component.assembly.formulaMetaData = 'formula 1';
 
     let member1 = new AssemblyMember();
     member1.id = undefined;

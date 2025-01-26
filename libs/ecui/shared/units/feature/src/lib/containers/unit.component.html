@@ -57,7 +57,7 @@
       </div>
       <div *ngIf="showSpace" style="height: 50px;"></div>
     </div>
-    <twineworkspace-spinner [loading]="!unitsLoaded"></twineworkspace-spinner>
+    <twineworkspace-spinner [loading]="!unitsLoaded && !unitsLoadFailed"></twineworkspace-spinner>
   </div>
 </div>
 

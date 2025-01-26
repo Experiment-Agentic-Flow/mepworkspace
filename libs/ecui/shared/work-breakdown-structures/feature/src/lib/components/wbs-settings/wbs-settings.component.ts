@@ -1,18 +1,17 @@
 import { Component, OnInit, Input, ViewChild, OnDestroy } from '@angular/core';
 import { ChangeType, FieldPath, JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import {
   WbsTypeClients,
-  WbsItemsFacade,
   HierarchyLevel,
   WbsCreationComponentConsts,
   WbsSettingsVM,
-  WbsType as WbsTypeVM,
-  WbsTypeDto,
+  WbsHierarchy, 
+  WbsType,
+  WbsLoadSaveService,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import {
   BaseModalData,
@@ -27,7 +26,6 @@ import {
   SnackbarEntryMessageType,
 } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
-import { WbsHierarchyNotifier, WbsTypeNotifier } from "../../containers/wbs/wbs.component";
 
 @Component({
   selector: 'twineworkspace-wbssettings',
@@ -39,15 +37,15 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   @ViewChild('wbsTypeNameInput') wbsTypeNameInput: TextInputComponent;
   @ViewChild('wbsTypeCantChangeOnlineModal') wbsTypeCantChangeOnlineModal: BsSimpleModalComponent;
 
-  wbsType: WbsTypeVM;
-  wbsTypes: WbsTypeVM[] = [];
+  wbsHierarchy: WbsHierarchy;
+  wbsTypes: WbsType[] = [];
   estimateWbs = false;
   showSpace = false;
 
   public nameLogic = new TextInputLogic();
   public numberOfLevelsLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.Integer);
   public levels: HierarchyLevel[] = [];
-  private allWbsTypes: WbsTypeDto[];
+  private allBareWbsHierarchies: {id: string, name: string, wbsTypeClient: WbsTypeClients, clientId: string}[]; // this is just so we can check for duplicate name // WbsHierarchy[]
   onlineFocused = false;
   lastModified: Date;
   lastModifiedBy: string;
@@ -66,27 +64,27 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   }
 
   loadWbsSettingsData(value: WbsSettingsVM, isValidateBlur: boolean) {
-    this.wbsType = value.wbsHierarchy;
+    this.wbsHierarchy = value.wbsHierarchy;
     this.wbsTypes = value.wbsTypes;
     this.duplicatedName = undefined;
-    this.wbsTypeIsOnline = this.wbsType.isOnline;
+    this.wbsTypeIsOnline = this.wbsHierarchy.isOnline;
 
     if (!this.lastModified && !this.lastModifiedBy) {
       this.lastModified = value.lastModified;
       this.lastModifiedBy = value.lastModifiedBy;
     }
 
-    if (this.wbsType.wbsTypeClient === WbsTypeClients.estimate) {
+    if (this.wbsHierarchy.wbsTypeClient === WbsTypeClients.estimate) {
       this.estimateWbs = true;
     }
 
-    if (this.wbsType && this.wbsType.name) {
-      this.nameLogic.setInitialValue(this.wbsType.name);
+    if (this.wbsHierarchy && this.wbsHierarchy.name) {
+      this.nameLogic.setInitialValue(this.wbsHierarchy.name);
     }
 
     if (this.wbsTypes && this.wbsTypes.length > 0) {
       this.numberOfLevelsLogic.setInitialValue(this.wbsTypes.length);
-      this.levels = (this.wbsTypes as WbsTypeVM[]).map((wt, index) => {
+      this.levels = (this.wbsTypes).map((wt, index) => {
         const hierarchyLevel = new HierarchyLevel();
         hierarchyLevel.id = wt.id;
         hierarchyLevel.nameLogic.setInitialValue(wt.name);
@@ -101,10 +99,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   }
 
   constructor(
-    public systemWbsesFacade: SystemwbsesFacade,
-    public wbsItemsFacade: WbsItemsFacade,
-    public wbsTypeNotifier: WbsTypeNotifier,
-    private wbsHierarchyNotifier: WbsHierarchyNotifier,        
+    public wbsLoadSave: WbsLoadSaveService,
     private costLibraryService: CostLibraryService,
     private translation: TranslocoService,
     private readonly _snackbarService: SnackbarService
@@ -113,83 +108,99 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.systemWbsesFacade.allSystemWbses$.pipe(takeUntil(this.ngUnsubscrbe)).subscribe(
-      (data) => {
-        this.allWbsTypes = data;
-      },
-      (error) => console.log('Error getting Wbs Types', error)
-    );
+    this.wbsLoadSave.getBareWbsHierarchies().pipe(takeUntil(this.ngUnsubscrbe)).subscribe((wbsHierarchies) => {
+      this.allBareWbsHierarchies = wbsHierarchies ?? [];
+    });
 
-    this.systemWbsesFacade.getUpdated$.pipe(takeUntil(this.ngUnsubscrbe)).subscribe((updatedWbsType) => {
-      if (this.wbsType && updatedWbsType) {
-        this.lastModified = updatedWbsType.lastModified;
-        this.lastModifiedBy = updatedWbsType.lastModifiedBy;
+    this.wbsLoadSave.wbsTypeUpdated$.pipe(takeUntil(this.ngUnsubscrbe)).subscribe((update) => {
+      if (update) {
+        this.wbsLoadSave.clearUpdatedWbsType();
+      }
+    });
 
-        if (this.wbsType.id === updatedWbsType.id) {
-          if (this.wbsTypeIsOnline != updatedWbsType.isOnline) {
-            if (updatedWbsType.isOnline) {
-              this.showSnackbar(
-                this.translation.translate('libraries.systemLevelTables.snackBar.successfullySetToOnline'),
-                SnackbarEntryActionType.None,
-                SnackbarEntryMessageType.Success,
-                undefined
-              );
-            } else {
-              this.showSnackbar(
-                this.translation.translate('libraries.systemLevelTables.snackBar.successfullySetToOffline'),
-                SnackbarEntryActionType.None,
-                SnackbarEntryMessageType.Success,
-                undefined
-              );
-            }
-          }
-          if (this.nameLogic.hasError) {
-            this.wbsType.isOnline = updatedWbsType.isOnline;
-            this.wbsTypeIsOnline = updatedWbsType.isOnline;
-            this.nameLogic.setInitialValue(this.nameLogic.value);
-          } else {
-            this.wbsType.name = updatedWbsType.name;
-            this.wbsType.isOnline = updatedWbsType.isOnline;
-            this.wbsTypeIsOnline = updatedWbsType.isOnline;
-            this.nameLogic.setInitialValue(this.wbsType.name);
-          }
-        } else {
-          const index = this.wbsTypes.findIndex((wh) => wh.id === updatedWbsType.id);
-          if (index > -1) {
-            this.wbsTypes[index].name = updatedWbsType.name;
-            this.levels[index].nameLogic.setInitialValue(updatedWbsType.name);
-            this.levels[index].nameLogic.dirty = false;
+    this.wbsLoadSave.wbsHierarchyUpdated$.pipe(takeUntil(this.ngUnsubscrbe)).subscribe((update) => {
+      if (update) {
+        this.wbsHierarchyUpdate(update);
+
+      }
+    });
+
+    this.wbsLoadSave.wbsItemUpdated$.pipe(takeUntil(this.ngUnsubscrbe)).subscribe((update) => {
+      if (update) {
+        this.duplicatedName = undefined;
+        this.lastModified = update.wbsItem.lastModified;
+        this.lastModifiedBy = update.wbsItem.lastModifiedBy;
+        //this.wbsItemsFacade.clearUpdatedWbsItem();
+      }
+    });
+
+    this.wbsLoadSave.wbsHierarchyUpdateFailed$.subscribe((failure) => {
+      if (failure) {
+        if (failure.id == this.wbsHierarchy.id) {
+          if (failure.error.status === 409) {
+            this.duplicatedName = this.nameLogic.value;
+            this.nameLogic.errorCode = 'wbsAlreadyExists';
+            this.nameLogic.focused = true;
+            this.wbsLoadSave.clearUpdateWbsTypeFailed();
           }
         }
+        this.wbsLoadSave.clearUpdateWbsHierarchyFailed();          
       }
     });
 
-    this.wbsItemsFacade.getUpdated$.pipe(takeUntil(this.ngUnsubscrbe)).subscribe((updatedWbs) => {
-      if (updatedWbs) {
-        this.duplicatedName = undefined;
-        this.lastModified = updatedWbs.lastModified;
-        this.lastModifiedBy = updatedWbs.lastModifiedBy;
-        this.wbsItemsFacade.clearUpdatedWbsItem();
-      }
-    });
-
-    this.systemWbsesFacade.updateError$.subscribe((error) => {
-      if (error != undefined && error.status === 409) {
-        this.duplicatedName = this.nameLogic.value;
-        this.nameLogic.errorCode = 'wbsAlreadyExists';
-        this.nameLogic.focused = true;
-        this.systemWbsesFacade.clearWbsTypeUpdateError();
-      }
-    });
-
-    this.wbsItemsFacade.deletedWbsItem$.pipe(takeUntil(this.ngUnsubscrbe)).subscribe((id) => {
-      if (id) {
+    this.wbsLoadSave.wbsItemDeleted$.pipe(takeUntil(this.ngUnsubscrbe)).subscribe((deleted) => {
+      if (deleted) {
         this.lastModified = new Date();
       }
     });
 
     this.nameLogic.validateKey = () => this.validateNameKey();
     this.nameLogic.validateBlur = () => this.validateNameBlur();
+  }
+
+  wbsHierarchyUpdate(update: {wbsHierarchy: WbsHierarchy, patch: JsonPatch}) {
+    if (this.wbsHierarchy && update.wbsHierarchy) {
+      this.lastModified = update.wbsHierarchy.lastModified;
+      this.lastModifiedBy = update.wbsHierarchy.lastModifiedBy;
+
+      if (this.wbsHierarchy.id === update.wbsHierarchy.id) {
+        if (update.patch.items.any(item => item.path.includes("isOnline"))) {
+          if (update.wbsHierarchy.isOnline) {
+            this.showSnackbar(
+              this.translation.translate('libraries.systemLevelTables.snackBar.successfullySetToOnline'),
+              SnackbarEntryActionType.None,
+              SnackbarEntryMessageType.Success,
+              undefined
+            );
+          } else {
+            this.showSnackbar(
+              this.translation.translate('libraries.systemLevelTables.snackBar.successfullySetToOffline'),
+              SnackbarEntryActionType.None,
+              SnackbarEntryMessageType.Success,
+              undefined
+            );
+          }
+        }
+
+        if (this.nameLogic.hasError) {
+          this.wbsHierarchy.isOnline = update.wbsHierarchy.isOnline;
+          this.wbsTypeIsOnline = update.wbsHierarchy.isOnline;
+          this.nameLogic.setInitialValue(this.nameLogic.value);
+        } else {
+          this.wbsHierarchy.name = update.wbsHierarchy.name;
+          this.wbsHierarchy.isOnline = update.wbsHierarchy.isOnline;
+          this.wbsTypeIsOnline = update.wbsHierarchy.isOnline;
+          this.nameLogic.setInitialValue(this.wbsHierarchy.name);
+        }
+      } else {
+        const index = this.wbsTypes.findIndex((wh) => wh.id === update.wbsHierarchy.id);
+        if (index > -1) {
+          this.wbsTypes[index].name = update.wbsHierarchy.name;
+          this.levels[index].nameLogic.setInitialValue(update.wbsHierarchy.name);
+          this.levels[index].nameLogic.dirty = false;
+        }
+      }
+    }
   }
 
   languageChanged() {
@@ -199,10 +210,6 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.ngUnsubscrbe.next();
     this.ngUnsubscrbe.complete();
-    this.systemWbsesFacade.clearUpdatedWbsType();
-    this.wbsItemsFacade.clearUpdatedWbsItem();
-
-    this.systemWbsesFacade.clearWbsTypeUpdateError();
     this.translationLanguageChanged.destroy();
   }
 
@@ -261,15 +268,15 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
     }
 
     let nameInUse1 = false;
-    if (this.allWbsTypes) {
-      for (let ix = 0; ix < this.allWbsTypes.length; ++ix) {
-        const wbsType = this.allWbsTypes[ix];
+    if (this.allBareWbsHierarchies) {
+      for (let ix = 0; ix < this.allBareWbsHierarchies.length; ++ix) {
+        const wbsHierarchy = this.allBareWbsHierarchies[ix];
         if (
-          wbsType.id !== this.wbsType.id &&
-          (wbsType.clientId === this.wbsType.clientId || // both are system, or both in same estimate
-           !wbsType.clientId && this.wbsType.clientId || // this estimate has same as in system
-           wbsType.clientId && !this.wbsType.clientId) && // this system same as in an estimate
-           FieldUtils.toLocaleLowerCase(wbsType.name.trim()) === FieldUtils.toLocaleLowerCase(this.nameLogic.value.trim())
+          wbsHierarchy.id !== this.wbsHierarchy.id &&
+          (wbsHierarchy.clientId === this.wbsHierarchy.clientId || // both are system, or both in same estimate
+           !wbsHierarchy.clientId && this.wbsHierarchy.clientId || // this estimate has same as in system
+           wbsHierarchy.clientId && !this.wbsHierarchy.clientId) && // this system same as in an estimate
+           FieldUtils.toLocaleLowerCase(wbsHierarchy.name.trim()) === FieldUtils.toLocaleLowerCase(this.nameLogic.value.trim())
         ) {
           nameInUse1 = true;
           break;
@@ -292,19 +299,19 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   }
 
   changeName() {
-    if (!this.nameLogic.hasError && this.wbsType.name !== this.nameLogic.value) {
+    if (!this.nameLogic.hasError && this.wbsHierarchy.name !== this.nameLogic.value) {
       this.saveSettings();
     }
   }
 
   toggleOnline($event) {
-    this.wbsType.isOnline = $event;
-    if (!this.wbsType.isOnline) {
-      this.costLibraryService.checkWbsTypeIsInUseAndOnline(this.wbsType.id).subscribe(
+    this.wbsHierarchy.isOnline = $event;
+    if (!this.wbsHierarchy.isOnline) {
+      this.costLibraryService.checkWbsTypeIsInUseAndOnline(this.wbsHierarchy.id).subscribe(
         (result) => {
           if (result) {
             setTimeout(() => {
-              this.wbsType.isOnline = !$event;
+              this.wbsHierarchy.isOnline = !$event;
             }, 0);
 
             this.showCantChangeOnlineModal();
@@ -329,7 +336,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
 
   onKeyUpOnline(event: KeyboardEvent) {
     if (event.key === KeyboardEventKey.Enter) {
-      this.toggleOnline(!this.wbsType.isOnline);
+      this.toggleOnline(!this.wbsHierarchy.isOnline);
     }
   }
 
@@ -362,19 +369,19 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   saveSettings() {
     const patch = new JsonPatch();
     const newWbsName = this.nameLogic.value.trim();
-    if (this.wbsType.name !== newWbsName && !this.nameLogic.hasError) {
-      const oldWbsName = this.wbsType.name;
+    if (this.wbsHierarchy.name !== newWbsName && !this.nameLogic.hasError) {
+      const oldWbsName = this.wbsHierarchy.name;
       
       patch.replace('/name', newWbsName);
-      this.wbsType.name = newWbsName;
-      this.wbsTypeNotifier.itemsUpdated.emit({ wbsTypeId: this.wbsType.id, changeType: ChangeType.Update,  fieldName: FieldPath.nameof<WbsTypeVM>("name"), oldValue: oldWbsName, newValue: newWbsName});
+      this.wbsHierarchy.name = newWbsName;
+      //this.wbsTypeNotifier.itemsUpdated.emit({ wbsTypeId: this.wbsHierarchy.id, changeType: ChangeType.Update,  fieldName: FieldPath.nameof<WbsType>("name"), oldValue: oldWbsName, newValue: newWbsName});
 
       // in case we trimmed of some spaces, update UI 
       if (this.nameLogic.value != newWbsName)
         this.nameLogic.setValueDirect(newWbsName);
     }
-    patch.replace('/isOnline', this.wbsType.isOnline);
-    this.systemWbsesFacade.updateWbsType(this.wbsType.id, patch);
+    patch.replace('/isOnline', this.wbsHierarchy.isOnline);
+    this.wbsLoadSave.updateWbsHierarchy(this.wbsHierarchy, patch);
 
     this.levels.forEach((level, ix) => {
       if (level.nameLogic.dirty && !level.nameLogic.hasError) {
@@ -386,8 +393,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
           patchLevel.replace('/name', newWbsName);
           wbsType.name = newWbsName;
           
-          this.wbsTypeNotifier.itemsUpdated.emit({ wbsTypeId: wbsType.id, changeType: ChangeType.Update,  fieldName: FieldPath.nameof<WbsTypeVM>("name"), oldValue: oldWbsName, newValue: newWbsName});
-          this.systemWbsesFacade.updateWbsType(level.id, patchLevel);
+          this.wbsLoadSave.updateWbsType(wbsType, patchLevel);
           // in case we trimmed of some spaces, update UI 
           if (level.nameLogic.value != newWbsName)
             level.nameLogic.setValueDirect(newWbsName);          

@@ -1,8 +1,9 @@
 import { Injectable, OnDestroy } from "@angular/core";
 import { DisplayCategory, RepositoryById } from "@hcworkspace/ecui/utils-common";
 import { ViewState, ViewTableRowsChangedReason, UndoRedoStack, ViewInfo, AddSubtractZero } from "@hcworkspace/ecui/ui-common";
-import { WbsDto as WbsItemDto, WbsService } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
-import { WbsTypeDto, WbsTypeClients } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
+import { WbsEstimateIntersectDto, WbsHierarchy as WbsHierarchyVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsLoadSaveService } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
+import { WbsTypeClients } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 //import { CostType, CostTypeDto } from "@hcworkspace/ecui/shared/cost-types/data-access";
 import { ViewInfoLoader } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader";
 import { DefaultViewRecManager } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/default-view-rec-manager";
@@ -31,10 +32,8 @@ import { DefaultTwineViews } from "../../../views/DefaultTwineViews";
 import { TotalsPageItemDto } from "../../../data/totalspageitemdto";
 import { CostType } from "../../../data/CostType";
 import { Formula } from "@hcworkspace/ecui/shared/formulas/model";
-import { WbsEstimateIntersectDto } from "libs/ecui/shared/work-breakdown-structures/data-access/src/lib/models/dto/wbs-estimate-intersect";
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { EstimatingEntity } from "../../../data/TwineRec";
-import { WbsItemNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
 import { TakeoffCalculatorService } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
 import { CategorizeFields } from "../../../data/categorize-fields";
 
@@ -55,10 +54,9 @@ export class Transition {
     private allWbsItemFields: FieldInfo[] = [];
     public estimateViewRecManager: EstimateViewRecManager;
     private _mepEstimateDto: MEPEstimateDto;
-    private wbsTypeDtos: WbsTypeDto[];
+    private wbsHierarchyVMs: WbsHierarchyVM[];
     private costTypeDtos: CostTypeDto[];
     private keyQuantityTypes: KeyQuantityType[];
-    private wbsItemDtos: WbsItemDto[];
     private wbsEstimateIntersectDtos: WbsEstimateIntersectDto[];
     private translationLanguageChanged: TranslationLanguageChanged;
     private totalsForThisView: string;
@@ -81,9 +79,9 @@ export class Transition {
         public viewInfoLoader: ViewInfoLoader,
         private estimateTotalsService: EstimateTotalsService,
         public takeoffCalculatorService: TakeoffCalculatorService,        
-        private wbsService: WbsService,
-        private eiNotifier: EstimateItemNotifier,
-        private wbsItemNotifier: WbsItemNotifier) {
+        public wbsLoadSave: WbsLoadSaveService,
+        private eiNotifier: EstimateItemNotifier) {
+        //private wbsItemNotifier: WbsItemNotifier) {
 
         this.viewInfoLoader.upgradeOnLoad = (vi) => this.upgradeViewInfo(vi);
     
@@ -204,11 +202,10 @@ export class Transition {
         this.estimateDataSourceParts = new EstimateDataSourceParts();
         this.estimateDataSourceParts.estimateItems = undefined;
         this.estimateDataSourceParts.totalsPageItems = undefined;
-        this.estimateDataSourceParts.wbsItems = undefined;
+        this.estimateDataSourceParts.wbsHierarchies = undefined;
         this.estimateDataSourceParts.wbsEstimateIntersectDtos = undefined;
         this.estimateDataSourceParts.keyQuantityTypes = undefined;
         this.estimateDataSourceParts.costTypes = undefined;
-        this.estimateDataSourceParts.systemWbsTypes = undefined;
     }
 
     addEstimateItems(estimate: Estimate, estimateItems: EstimateItem[], alreadyWiredUp = false) {
@@ -303,7 +300,7 @@ export class Transition {
     private loadEstimateFromMepEstimateDto() {
         if (this._mepEstimateDto && this._estimate && this.estimateService && this.estimateItemsService && this.estimateTotalsService) {
             this.estimateViewRecManager.estimateDataAccess = new EstimateDataAccess(this._mepEstimateDto, this.estimate, this.estimateService, this.estimateItemsService, 
-                this.estimateTotalsService, this.wbsService, this.eiNotifier, this.wbsItemNotifier);
+                this.estimateTotalsService, this.wbsLoadSave, this.eiNotifier);//, this.wbsItemNotifier);
             this._estimate.fromMepEstimateDto(this._mepEstimateDto);
             if ( ! this._estimate.info.alternateBaseEstimateName)
                 this._estimate.info.alternateBaseEstimateName = this.translation.translate("estimates.estimate.alternate.baseEstimateName");            
@@ -377,10 +374,10 @@ export class Transition {
         if (this.estimate &&
             this.estimateDataSourceParts.estimateItems &&
             this.estimate.totalsPageItems && this.estimate.totalsPageItems.length &&
-            this.wbsItemDtos &&
+            //this.wbsItemVMs &&
             this.costTypeDtos &&
             this.keyQuantityTypes &&
-            this.wbsTypeDtos &&
+            this.wbsHierarchyVMs &&
             this.wbsEstimateIntersectDtos) {
             this.estimateDataIsReady();
         }
@@ -402,8 +399,7 @@ export class Transition {
 
             this.estimateDataSourceParts.costTypes = this.getCostTypes(estimate);
             this.estimateDataSourceParts.keyQuantityTypes = this.getKeyQuantityTypes(estimate);
-            this.estimateDataSourceParts.wbsTypes = this.getWbsTypes(estimate);
-            this.estimateDataSourceParts.wbsItems = this.getWbsItems(estimate);
+            this.estimateDataSourceParts.wbsHierarchies = this.getWbsHierarchies();
             this.estimateDataSourceParts.totalsPageItems = estimate.totalsPageItems.getAll();
             this.estimateDataSourceParts.wbsEstimateIntersectDtos = this.wbsEstimateIntersectDtos;
 
@@ -441,13 +437,13 @@ export class Transition {
         }
     }
 
-    public loadNewWbsTypes(wbsTypeDtos: WbsTypeDto[]) {
+    public loadNewWbsHierarchy(wbsHierachy: WbsHierarchyVM, viewRecTypeId: TypeId) {
       try {
           const estimate = this.estimate;
           const estimateDataSourceParts = new EstimateDataSourceParts(); 
-          estimateDataSourceParts.wbsTypes = this.wbsTypeDtosToWbsTypes(estimate, wbsTypeDtos);
+          estimateDataSourceParts.wbsHierarchies = [wbsHierachy];
           this.estimateLoader.loadMongo(estimate, estimateDataSourceParts);
-          let wbsTypeBottom = estimate.wbsTypes.getById(wbsTypeDtos.last().id);
+          let wbsTypeBottom = estimate.wbsTypes.getById(wbsHierachy.wbsTypes.last().id);
           let wbsTypeCodeBottom = wbsTypeBottom.code;
           
           estimate.estimateItems.forEach(ei => {
@@ -458,7 +454,9 @@ export class Transition {
           });
 
           this.setupFieldInfos(estimate);
-          this.loadFieldDisplayCategories(TypeId.EstimateItem);
+          const displayCategories = this.loadFieldDisplayCategories(viewRecTypeId);
+          this.viewState.insertColumnManager.displayCategories = [...displayCategories];
+
           //updated viewRecFieldInfos from which the field information is fetched while inserting the column
           this.viewState.viewRecFieldInfos = this.allEstimateItemFields;       
       } catch (error) {
@@ -466,10 +464,13 @@ export class Transition {
       }
     }
 
-    public refreshFieldInfoOnWbsDelete() {
+    public refreshFieldInfoOnWbsDelete(viewRecTypeId: TypeId) {
         const estimate = this.estimate;
         this.setupFieldInfos(estimate);
-        this.loadFieldDisplayCategories(TypeId.EstimateItem);
+
+        const displayCategories = this.loadFieldDisplayCategories(viewRecTypeId);
+        this.viewState.insertColumnManager.displayCategories = [...displayCategories];
+
         this.viewState.viewRecFieldInfos = this.allEstimateItemFields;
     }
 
@@ -585,100 +586,21 @@ export class Transition {
         this.estimatePartAdded();
     }
 
-    setWbsTypes(wbsTypeDtos: WbsTypeDto[], estimateId: string) {
-        this.wbsTypeDtos = wbsTypeDtos;
-        if ( ! wbsTypeDtos)
+    setWbsHierarchies(wbsHierarchyVMs: WbsHierarchyVM[], estimateId: string) {
+      this.wbsHierarchyVMs = wbsHierarchyVMs;
+      if ( ! wbsHierarchyVMs)
             return;
 
-
-        this.wbsTypeDtos = wbsTypeDtos.filter(wt =>
+      this.wbsHierarchyVMs = wbsHierarchyVMs.filter(wt =>
             (wt.wbsTypeClient === WbsTypeClients.system) ||
             (wt.wbsTypeClient === WbsTypeClients.estimate && wt.clientId === estimateId)
         );
+
         this.estimatePartAdded();
     }
 
-    getWbsTypes(estimate: Estimate): WbsType[] {
-        let wbsTypes: WbsType[] = [];
-
-        if (this.wbsTypeDtos) {
-          wbsTypes = this.wbsTypeDtosToWbsTypes(estimate, this.wbsTypeDtos);
-        }
-        
-        return wbsTypes;
-      }
-
-      private wbsTypeDtosToWbsTypes(estimate: Estimate, wbsTypeDtos: WbsTypeDto[]) : WbsType[] { 
-          let wbsTypes: WbsType[] = [];
-
-          try { 
-                wbsTypeDtos.forEach(wbsTypeDto => {
-                    const wbsType = new WbsType(estimate, wbsTypeDto.id, wbsTypeDto.name, wbsTypeDto.code, 0, wbsTypeDto.parentWorkBreakDownTypeId);
-                    wbsType.defaultObjectKeys().forEach(key => {
-                        if (wbsType[key] === undefined && wbsTypeDto[key] !== undefined)
-                            wbsType[key] = wbsTypeDto[key];
-                    });
-
-                    // fix buggy
-                    if (wbsType.wbsTypeClient === WbsTypeClients.estimate)
-                        wbsType.isOnline = true;
-
-                    if ( ! WbsTypeDto.isHierarchyWbsType(wbsTypeDto)) {
-                        const wbsHierachy = wbsTypeDtos.firstOrDefault(dto => WbsTypeDto.isHierarchyWbsType(dto) && dto.rootWorkBreakDownTypeId === wbsTypeDto.rootWorkBreakDownTypeId);
-                        if (wbsHierachy) {
-                            wbsType.wbsHierarchyId = wbsHierachy.id;
-
-                            wbsTypes.push(wbsType);
-                        }
-                    }
-                    else {
-                        wbsType.wbsHierarchyId = wbsTypeDto.rootWorkBreakDownTypeId;
-                        //wbsType["rootWorkBreakDownTypeId"] = wbsTypeDto.rootWorkBreakDownTypeId;
-                        wbsTypes.push(wbsType);
-                    }
-                });
-            } catch (error) {
-                //alert("oops: setWbsTypes: " + JSON.stringify(error));
-            }
-
-        return wbsTypes;
-    }
-
-    setWbsItems(wbsItemDtos: WbsItemDto[]) {
-        this.wbsItemDtos = wbsItemDtos;
-        if ( ! wbsItemDtos)
-            return;
-
-        //this assumes wbstypes have already been loaded and filtered to only include system and this estimate's wbstypes
-        const wbsTypeIds: string[] = [];
-        if (this.wbsTypeDtos) {
-            this.wbsTypeDtos.forEach(wt => wbsTypeIds.push(wt.id));
-        }
-
-        //filter out wbses that are from other estimates by checking the wbstypeid
-        this.wbsItemDtos = wbsItemDtos.filter(w => wbsTypeIds.includes(w.workBreakDownTypeId));
-        this.estimatePartAdded();
-    }
-
-    getWbsItems(estimate: Estimate): WbsItem[] {
-        const wbsItems: WbsItem[] = [];
-
-        if (this.wbsItemDtos) {
-            try {
-                this.wbsItemDtos.forEach(wi => {
-                    const wbsItem = new WbsItem(estimate, wi.id,  wi.code, wi.name, wi.workBreakDownTypeId, wi.parentWorkBreakDownId);
-                    wbsItem.defaultObjectKeys().forEach(key => {
-                        if (wbsItem[key] === undefined && wi[key] !== undefined)
-                            wbsItem[key] = wi[key];
-                    });
-
-                    wbsItems.push(wbsItem);
-                });
-            } catch (error) {
-                //alert("oops: setWbsItems: " + JSON.stringify(error));
-            }
-        }
-        return wbsItems;
+    getWbsHierarchies():WbsHierarchyVM[] {
+      return this.wbsHierarchyVMs;
     }
 
     setWbsEstimateIntersects(wbsEstimateIntersectDtos: WbsEstimateIntersectDto[]) {

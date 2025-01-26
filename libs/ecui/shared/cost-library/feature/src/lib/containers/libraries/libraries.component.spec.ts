@@ -28,33 +28,6 @@ describe(LibrariesComponent.name, () => {
     get flagsLoaded$() { return of(true) }
   };
 
-  const systemWbsesFacadeStub = <any>{
-    get allSystemWbses$() {
-      return of([]);
-    },
-    get error$() {
-      return of(undefined);
-    },
-    get isSystemWbsesLoaded$(){
-      return of([]);
-    },
-    get deletedWbsType$() {
-      return of([]);
-    },
-    get getUpdated$() {
-      return of(undefined);
-    },
-    get getSelectedWbsTypes$() {
-      return of(undefined);
-    },
-    clearSelectedWbsTypes() { },
-    clearDeletedWbsType() { },
-    loadAllSystemWbses() { },
-    selectWbsTypes() { },
-    deleteWbsType() { },
-    updateWbsType() { }
-  };
-
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [
@@ -91,7 +64,6 @@ describe(LibrariesComponent.name, () => {
         { provide: Store },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
-        { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
         { provide: CostLibraryConfig, useValue: {} }
       ]
     }).compileComponents();

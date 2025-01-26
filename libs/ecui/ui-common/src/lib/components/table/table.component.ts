@@ -55,6 +55,7 @@ export class TableComponent implements OnInit {
   @Input() notSortable = false; // if true, this will prevent focusing or sorting of the header
   @Input() notDraggable = false; // if true, this will prevent notDraggable
   @Input() showRowToggleColumn: boolean;
+  @Input() showRowToggleColumnLast: boolean = false;  
   @Input() rowToggleColumnName = "";
   @Input() validateInputField: TableValidateInputField;
   @Input() emptyStateData: EmptyStateData; 
@@ -372,11 +373,8 @@ export class TableComponent implements OnInit {
     if (this.moreMenuItemIsDisabled(menuItem))
       return;
 
-    if (menuItem === MoreKeys.Delete || menuItem === MoreKeys.Edit) {
-      this.onMoreMenuItem.emit({ row: row, menuItem: menuItem });
-    } else if (menuItem === MoreKeys.Duplicate) {
-      this.onMoreMenuItem.emit({ row: row, menuItem: menuItem });
-
+    this.onMoreMenuItem.emit({ row: row, menuItem: menuItem });
+    if (menuItem === MoreKeys.Duplicate) {
       // propagating row click event when duplicating item from more menu
       // tslint:disable-next-line: deprecation
       // event?.stopPropagation();

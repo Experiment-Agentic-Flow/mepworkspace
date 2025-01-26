@@ -17,7 +17,6 @@ import {
   ItemUpdate
 } from '@hcworkspace/ecui/shared/cost-library/feature';
 
-import { Wbs, WbsHierarchy, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import {
@@ -36,11 +35,13 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Observable, of, throwError } from 'rxjs';
 import { WbsType as WbsTypeEst, Estimate, EstimateItem, EstimateComponent } from '@hcworkspace/ecui/shared/estimates/feature';
-import { WbsItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { WbsItem as WbsItemEst } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { DataEntryMode, DataType, FieldPath, TextInputRules } from '@hcworkspace/ecui/utils-common';
 import { TextInputLogic, TextInputLogicMode, UiCommonModule, TrackableChangeUpdate, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService  } from '@hcworkspace/ecui/ui-common';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
+import { WbsHierarchy, WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe(ItemFormItemRowComponent.name, () => {
   let component: ItemFormItemRowComponent;
@@ -530,7 +531,7 @@ describe(ItemFormItemRowComponent.name, () => {
     wbsType.code = 'minor';
     wbsType.name = 'Minor';
 
-    const wbs = new WbsItem('1', '1');
+    const wbs = new WbsItemEst('1', '1');
     wbs.wbsType = (wbsType as unknown) as WbsTypeEst;
     wbs.wbsTypeId = wbsType.id;
 
@@ -641,7 +642,8 @@ describe(ItemFormItemRowComponent.name, () => {
     item.isTaxable = true,
     item.costs = {},
     item.wbses = {}
-    component.itemRow.item['wbses'] = {'101': new WbsItem('1','2')};
+    // TODO: cleanup wbses
+    component.itemRow.item['wbses'] = {'101': new WbsItemEst('1','2')};
     component['valueChanged']('1', 'description', DataType.String, 'Something completely different');
 
     component.itemRow.item = new EstimateItem(new Estimate('1','estimate'),'1');
@@ -698,20 +700,20 @@ describe(ItemFormItemRowComponent.name, () => {
 
   it("should get wbsType Selected Ids",()=>{
     const item = new Item();
-    const wbs = new Wbs();
+    const wbs = new WbsItem();
     wbs.id = "1";
     wbs.code = "101";
     wbs.name = "wbs";
-    wbs.parent = undefined;
-    wbs.wbsType = new WbsType('1','101','wbs');
+    wbs.parentWbsItem = undefined;
+    wbs.wbsType = new WbsType(new WbsTypeDto("1","101","wbs"));
     wbs.wbsType.wbsHierarchy = new WbsHierarchy();
-    wbs.wbsType.wbsHierarchy.id = '1';
+    wbs.wbsType.wbsHierarchy.id = "1";
 
-    const id = ItemFormItemRowComponent.generateElementId(undefined, '');
-    item.wbses = {'wbs': wbs}
+    const id = ItemFormItemRowComponent.generateElementId(undefined, "");
+    item.wbses = {"wbs": wbs}
     expect(component.wbsTypeSelectedIds(item)).toEqual([]);
 
-    component.itemRow.collections.wbsTypes.push(new WbsType('1','101','wbs'));
+    component.itemRow.collections.wbsTypes.push(new WbsType(new WbsTypeDto("1","101","wbs")));
     expect(component.wbsTypeSelectedIds(item).length).toEqual(1);
 
   });

@@ -122,7 +122,7 @@
                     #searchComboBox
                     style="width:100%"
                     id="searchComboBox"
-                    [itemsSource]="recentSearchSource"
+                    [itemsSource]="searchState.recentSearchSource"
                     [inheritBackground]="true"
                     [placeholder]="browsingForItems ? tl('addFromCostLibraryBrowser.searchBarPlaceholderItems') : tl('addFromCostLibraryBrowser.searchBarPlaceholderAssemblies')"
                     (onItem)="onSearchSelection($event)"
@@ -138,8 +138,8 @@
                     iconSize="24px"
                     [isCssNoBorder]="false"
                     [editable]="true"
-                    [text]="searchText"
-                    [selectedValue]="searchText"
+                    [text]="searchState.searchInputText"
+                    [selectedValue]="searchState.searchInputText"
                     (focus)="deselectSelectedSearchItem($event)"
                   ></bs-combo-box>                  
                 </div>
@@ -172,12 +172,12 @@
 
                   </secondary-button>
                   <icon-button [isSvgIcon]="true" [icon]="'matchcase.svg'" [id]="'matchcase'"
-                    [title]="tl('find.matchCase')" (onButton)="onSearchMatchCaseClick()" [iconColor]="'#0063A3'" [pressed]="searchMatchCase"
+                    [title]="tl('find.matchCase')" (onButton)="onSearchMatchCaseClick()" [iconColor]="'#0063A3'" [pressed]="searchState.matchCase"
                     [pressedColor]="'#0063A3'">
                   </icon-button>
                   <icon-button [isSvgIcon]="true" [icon]="'matchwholeword.svg'" [id]="'matchwholeword'"
                     [title]="tl('find.matchWholeWord')" (onButton)="onSearchMatchWholeWordClick()" [iconColor]="'#0063A3'"
-                    [pressed]="searchMatchWholeWord" [pressedColor]="'#0063A3'">
+                    [pressed]="searchState.matchWholeWord" [pressedColor]="'#0063A3'">
                   </icon-button>                  
                 </div>
               </div>
@@ -205,8 +205,9 @@
             <div id="estimate-wbs-item-card" class="card h-100 mw-100 rounded-0 card-border">
               <twineworkspace-estimate-wbs-item-container
                 *ngIf="displayedWbsItems?.length > 0; else noWbses"
-                [wbses]="displayedWbsItems"
+                [wbsItems]="displayedWbsItems"
                 [leafWbsHierarchyId]="leafWbsHierarchyId"
+                (wbsItemClicked)="wbsItemClicked($event)"
               >
               </twineworkspace-estimate-wbs-item-container>
             </div>
@@ -410,7 +411,7 @@
                       *ngIf="attribute.included"
                       [id]="'attribute' + attribute.wbsHierarchy.id"
                       [attribute]="attribute"
-                      [allWbsDtos]="allWbsDtos"
+                      [allWbsItems]="allWbsItems"
                       [selectedTakeoffItems]="selectedTakeoffItems"
                       (removeAttributeEvent)="onRemoveAttribute($event)"
                       (expandAttributeEvent)="onExpandAttribute($event)"

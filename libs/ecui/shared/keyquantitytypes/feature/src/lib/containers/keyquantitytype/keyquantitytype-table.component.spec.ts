@@ -202,12 +202,22 @@ describe('KeyQuantityTypeTableComponent', () => {
 
     component.onNonRowClick();
     expect(component.selectedKeyQuantityType === row1).toBeFalsy();
+  });
 
+  it('should getAllSucceeded', () => {
     let dto = new KeyQuantityTypeDto();
     dto.isDeleted = true;
     component.getAllSucceeded([dto]);
 
     expect(component.selectedKeyQuantityType).toBeFalsy();
+  });
+  
+  it('should getAllFailed', () => {
+    let dto = new KeyQuantityTypeDto();
+    dto.isDeleted = true;
+    component.getAllFailed({status: 404});
+
+    expect(component.keyQuantityTypesLoadError).toBeTruthy();
   });
 
   it('should initializeEmptyState', () => {

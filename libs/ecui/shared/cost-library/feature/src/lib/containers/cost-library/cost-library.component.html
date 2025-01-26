@@ -19,36 +19,54 @@
               <div class="col-auto centerVertical" style="margin-left: 10px;">
 
                   <!-- Find logic starts-->
-                  <ng-container *ngIf="showFind">
-                    <div class="mr-5">
-                      <text-input #findTextInput [id]="'find-text-input'" [textInput]="findLogic" [placeHolder]="tl('costLibrary.find')"
-                        [isCssMedium]="true" [inheritBackground]="false" [isCssNoBorder]="false" [dontCompleteWhenLoseFocus]="true"
-                        [leftIcon]="'search'" (onKey)="findTextOnKeyDown($event)" [isBubbleErrorToolTip]="true" [maxLength]="undefined"
-                        [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [escapeKeyReverts]="false"
-                        [backgroundColor]="'white'" [divWidth]="'300px'"></text-input>
+                  <ng-container *ngIf="searchState.showSearch">
+                    <div class="mr-1">
+                      <bs-combo-box
+                        #searchComboBox
+                        style="width:100%"
+                        id="searchComboBox"
+                        [itemsSource]="searchState.recentSearchSource"
+                        [inheritBackground]="true"
+                        [placeholder]="tl('searchPlaceholder')"
+                        (onItem)="onSearchSelection($event)"
+                        (editTextChanged)="onSearchedTextChanged($event)"
+                        height="32px"
+                        width="100%"
+                        menuWidth="100%"
+                        menuHeight="auto"
+                        fontSize="14px"
+                        icon="arrow_drop_down"
+                        iconColor="#8C8B96"
+                        itemFontSize="14px"
+                        iconSize="24px"
+                        [isCssNoBorder]="false"
+                        [editable]="true"
+                        [text]="searchState.searchInputText"
+                        [selectedValue]="searchState.searchInputText"
+                        (enterKeyPressed)="onSearchGo()"
+                      ></bs-combo-box>  
                     </div>
-                    <icon-button [isSvgIcon]="false" [icon]="'chevron_down'" [id]="'findNext'"
-                      [title]="tl('costLibrary.findNext')" (onButton)="onFindNext()" [iconColor]="'#0063A3'"
-                      [pressedColor]="'#0063A3'">
+                    <icon-button [isSvgIcon]="false" icon="arrow_forward" id="searchGo"
+                      [disabled]=" ! searchState.searchInputText"
+                      [title]="tl('search.searchGo')" (onButton)="onSearchGo()" iconColor="#0063A3" pressedColor="#0063A3">
                     </icon-button>
-                    <icon-button [isSvgIcon]="false" [icon]="'chevron_up'" [id]="'findPrevious'"
-                      [title]="tl('costLibrary.findPrevious')" (onButton)="onFindPrevious()" [iconColor]="'#0063A3'"
-                      [pressedColor]="'#0063A3'">
+                    <icon-button [isSvgIcon]="false" icon="clear" id="searchClear"
+                      [title]="tl('search.searchClear')" (onButton)="onSearchClear()" iconColor="#0063A3"pressedColor="#0063A3">
                     </icon-button>
                     <icon-button [isSvgIcon]="true" [icon]="'matchcase.svg'" [id]="'matchcase'"
-                      [title]="tl('costLibrary.matchCase')" (onButton)="onmatchcaseClick()" [iconColor]="'#0063A3'" [pressed]="findMatchCase"
-                      [pressedColor]="'#0063A3'">
+                      [title]="tl('search.matchCase')" (onButton)="onMatchCaseClick()" iconColor="#0063A3" pressedColor="#0063A3"
+                      [pressed]="searchState.matchCase">
                     </icon-button>
-                    <div class="mr-5">
-                      <icon-button [isSvgIcon]="true" [icon]="'matchwholeword.svg'" [id]="'matchwholeword'"
-                        [title]="tl('costLibrary.matchWholeWord')" (onButton)="onmatchwholewordClick()" [iconColor]="'#0063A3'"
-                        [pressed]="findMatchWholeWord" [pressedColor]="'#0063A3'">
+                    <div class="mr-2">
+                      <icon-button [isSvgIcon]="true" [icon]="'matchwholeword.svg'" id="matchwholeword"
+                        [title]="tl('search.matchWholeWord')" (onButton)="onMatchWholeWordClick()" iconColor="#0063A3"
+                        [pressed]="searchState.matchWholeWord" pressedColor="#0063A3">
                       </icon-button>
                     </div>
                   </ng-container>
                   
                   <icon-button id="find" icon="search" class="library-icon"
-                    title="{{ 'Find' | transloco }}" pressedColor="#217CBB" [pressed]="showFind" (onButton)="toggleFind()">
+                    [title]="tl('searchButton')" pressedColor="#217CBB" [pressed]="searchState.showSearch" (onButton)="toggleSearch()">
                   </icon-button>
                   <!-- Find logic ends-->
                   
@@ -139,7 +157,8 @@
               <!--<input type="file" id="fileImport" [accept]="accept" hidden="hidden" (change)="setFile($event)" (click)="$event.target.value=null" *ngIf="itemSelected"/>-->
             </div>
             <div #chipPanelRow class="row chip-panels" style="margin-top: 20px">
-              <div class="col-6 pr-3">
+              <!-- <div class="col-6 pr-3"> -->
+              <div class="col pr-3">
                 <chip-panel
                   #panelWbsTypes
                   id="panelWbsTypes"
