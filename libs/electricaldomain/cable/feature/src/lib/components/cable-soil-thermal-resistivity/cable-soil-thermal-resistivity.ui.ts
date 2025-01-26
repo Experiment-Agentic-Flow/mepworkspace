@@ -56,14 +56,13 @@ export class CableSoilThermalResistivityUi implements OnInit {
       }
 
       const overrideCsWithOptions = this.cableFacade.overrideCsWithOptionsSignal();
-      const shouldOverrideCs = this.cableFacade.shouldOverrideCsSignal();
 
-      if(overrideCsWithOptions.options && (shouldOverrideCs != null)) {
+      if(overrideCsWithOptions.options && (overrideCsWithOptions.elected != null)) {
 
         const isValid = this.checkIfCsValid(
           overrideCsWithOptions.value, 
           overrideCsWithOptions.options, 
-          shouldOverrideCs
+          overrideCsWithOptions.elected
         );
  
         this.cableFacade.updateDetailsValidationErrors(

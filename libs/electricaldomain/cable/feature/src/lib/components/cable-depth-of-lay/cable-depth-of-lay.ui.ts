@@ -56,14 +56,13 @@ export class CableDepthOfLayUi implements OnInit {
     }
 
     const overrideCdWithOptions = this.cableFacade.overrideCdWithOptionsSignal();
-    const shouldOverrideCd = this.cableFacade.shouldOverrideCdSignal();
 
-    if(overrideCdWithOptions.options && (shouldOverrideCd != null)){
+    if(overrideCdWithOptions.options && (overrideCdWithOptions.elected != null)){
 
       const isValid = this.checkIfCdValid(
         overrideCdWithOptions.value, 
         overrideCdWithOptions.options, 
-        shouldOverrideCd
+        overrideCdWithOptions.elected
       );
 
       this.cableFacade.updateDetailsValidationErrors(
