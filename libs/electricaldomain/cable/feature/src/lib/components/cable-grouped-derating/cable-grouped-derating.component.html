@@ -28,8 +28,8 @@
                             'readonly' : cgSettings.shouldOverride === false, 
                             'error' : !checkIfCgValid(cgModel.value, cgSettings.overrideOpts)
                         }">
-                        <input id="overrideCg" 
-                            name="{{overrideCgInputName}}" 
+                        <input id="cg" 
+                            name="{{cgInputName}}" 
                             type="number" 
                             maxlength="10" 
                             #cgModel="ngModel"

@@ -20,7 +20,7 @@ export class CableDistanceUi implements OnInit {
   static validationGroup = 'Distance';
 
   readonly distanceInputName: string = 'distance';
-  readonly overrideCiInputName: string = 'overrideCi';
+  readonly ciInputName: string = 'ci';
 
   cableThermalInsulation$: Observable<CableThermalInsulation | undefined>;
   cableThermalInsulationOptions$: Observable<CableThermalInsulationOptions | undefined>;
@@ -49,10 +49,6 @@ export class CableDistanceUi implements OnInit {
           this.distanceInputName
         );
       }
-      // else{
-      //   console.log("%cdistanceWithOptions:", "background:rgb(235, 248, 248); color: green;");
-      //   console.log(distanceWithOptions);
-      // }
 
       const overrideCiWithOptions = this.cableFacade.overrideCiWithOptionsSignal();
 
@@ -63,13 +59,9 @@ export class CableDistanceUi implements OnInit {
         this.cableFacade.updateDetailsValidationErrors(
           isValid,
           CableDistanceUi.validationGroup,
-          this.overrideCiInputName
+          this.ciInputName
         );
       }
-      // else{
-      //   console.log("%coverrideCiWithOptions:", "background:rgb(235, 248, 248); color: green;");
-      //   console.log(overrideCiWithOptions);
-      // }
   }
 
   checkIfDistanceValid(distance: number | null, distanceOpts: NumberOptions): boolean {
@@ -98,11 +90,6 @@ export class CableDistanceUi implements OnInit {
     );
   }
 
-  // onUpdateDistance(distance: number): void {
-  //   if (this.isDistanceValid) {
-  //     this.cableFacade.distanceUpdated(distance);
-  //   }
-  // }
   onDistanceEditComplete(distance: number | null, opts: NumberOptions): void {
  
     const isValid = this.checkIfDistanceValid(distance, opts);
@@ -123,11 +110,6 @@ export class CableDistanceUi implements OnInit {
     );
   }
 
-  // onUpdateOverrideCi(overrideCiValue: string): void {
-  //   if (this.isOverrideCiValid) {
-  //     this.cableFacade.overrideCiUpdated(Number(overrideCiValue));
-  //   }
-  // }
   onOverrideCiEditComplete(overrideCi: number | null, opts: NumberOptions): void {
  
     const isValid = this.checkIfCiValid(overrideCi, opts);

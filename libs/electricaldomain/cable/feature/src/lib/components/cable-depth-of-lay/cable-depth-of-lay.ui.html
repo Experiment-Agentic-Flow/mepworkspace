@@ -40,8 +40,8 @@
                         <div class="input-container medium correction-factor-input-text"
                             [ngClass]="{'error' : !checkIfCdValid(cdModel.value, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd) }">
 
-                            <input id="overrideCd"
-                                name="{{overrideCdInputName}}"
+                            <input id="cd"
+                                name="{{cdInputName}}"
                                 type="number" 
                                 maxlength="10" 
                                 #cdModel="ngModel"

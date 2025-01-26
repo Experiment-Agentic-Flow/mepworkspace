@@ -24,7 +24,7 @@ export class CableLengthUi implements OnInit {
   static validationGroup = 'CableLength';
 
   readonly cableLengthInputName: string = 'designLength';
-  readonly overrideDesignAllowanceInputName: string = 'overrideDesignAllowance';
+  readonly overrideDesignAllowanceInputName: string = 'designAllowance';
 
   length$: Observable<CableLength | undefined>;
   lengthOptions$: Observable<CableLengthOptions | undefined>;

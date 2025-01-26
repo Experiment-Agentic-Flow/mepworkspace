@@ -79,29 +79,29 @@
                         style="width: 240px; padding: 0px;">
                         <div class="input-container medium correction-factor-input-text"
                             [ngClass]="{
-                                'error' : !checkIfCsValid(overrideCsModel.value, inGroudProperties.opts.overrideCs, inGroudProperties.settings.shouldOverrideCs)
+                                'error' : !checkIfCsValid(csModel.value, inGroudProperties.opts.overrideCs, inGroudProperties.settings.shouldOverrideCs)
                             }">
 
-                            <input id="overrideCs" 
-                                name="{{overrideCsInputName}}" 
+                            <input id="cs" 
+                                name="{{csInputName}}" 
                                 type="number" 
                                 maxlength="10" 
-                                #overrideCsModel="ngModel"
+                                #csModel="ngModel"
                                 [ngModel]="inGroudProperties.settings.shouldOverrideCs === true ? inGroudProperties.settings.overrideCs : inGroudProperties.calcValue" 
                                 (input)="onOverrideCsEditing(
-                                    overrideCsModel, 
+                                    csModel, 
                                     inGroudProperties.opts.overrideCs, 
                                     inGroudProperties.settings.shouldOverrideCs
                                 )" 
                                 (change)="onOverrideCsEditComplete(
-                                    overrideCsModel.value, 
+                                    csModel.value, 
                                     inGroudProperties.opts.overrideCs,
                                     inGroudProperties.settings.shouldOverrideCs
                                 )"
                                 />
                         </div>
                         <label
-                            *ngIf="!checkIfCsValid(overrideCsModel.value, inGroudProperties.opts.overrideCs, inGroudProperties.settings.shouldOverrideCs)"
+                            *ngIf="!checkIfCsValid(csModel.value, inGroudProperties.opts.overrideCs, inGroudProperties.settings.shouldOverrideCs)"
                             class="sub-text error" style="line-height: normal">
                             {{t('cable.details.errors.overriddenDeratingFactor', {deratingFactor:'Cs', min: inGroudProperties.opts.overrideCs.minValue,
                             max: inGroudProperties.opts.overrideCs.maxValue})}}</label>

@@ -20,7 +20,7 @@ export class CableDepthOfLayUi implements OnInit {
   static validationGroup = 'DepthOfLay';
 
   readonly depthOfLayInputName: string = 'depthOfLay';
-  readonly overrideCdInputName: string = 'overrideCd';
+  readonly cdInputName: string = 'cd';
 
   inGroudProperties$: Observable<InGroundProperties | undefined>;
   inGroudPropertiesOptions$: Observable<InGroundPropertiesOptions | undefined>;
@@ -68,7 +68,7 @@ export class CableDepthOfLayUi implements OnInit {
       this.cableFacade.updateDetailsValidationErrors(
         isValid,
         CableDepthOfLayUi.validationGroup,
-        this.overrideCdInputName
+        this.cdInputName
       );
     }
   }
@@ -83,7 +83,7 @@ export class CableDepthOfLayUi implements OnInit {
     const isValid = this.checkIfDepthOfLayValid(model.value, opts);
  
     this.cableFacade.updateDetailsValidationErrors(
-      isValid && this.isOverrideCdValid,
+      isValid,
       CableDepthOfLayUi.validationGroup,
       model.name
     );

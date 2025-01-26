@@ -36,7 +36,7 @@ export class CableSoilThermalResistivityUi implements OnInit {
   static validationGroup = 'SoilThermalResistivity';
 
   readonly soilThermalResistivityInputName: string = 'soilThermalResistivity';
-  readonly overrideCsInputName: string = 'overrideCs';
+  readonly csInputName: string = 'cs';
 
   ngOnInit() {
       const soilThermalResistivityWithOptions = this.cableFacade.soilThermalResistivityWithOptionsSignal();
@@ -68,7 +68,7 @@ export class CableSoilThermalResistivityUi implements OnInit {
         this.cableFacade.updateDetailsValidationErrors(
           isValid,
           CableSoilThermalResistivityUi.validationGroup,
-          this.overrideCsInputName
+          this.csInputName
         );
       }
   }
