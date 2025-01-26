@@ -41,8 +41,8 @@
                         <div class="input-container medium correction-factor-input-text"
                             [ngClass]="{'error' : !checkIfCiValid(ciModel.value, cableThermalIns.opts.overrideCi) }">
 
-                            <input id="overrideCi" 
-                                name="{{overrideCiInputName}}" 
+                            <input id="ci" 
+                                name="{{ciInputName}}" 
                                 type="number" 
                                 maxlength="10" 
                                 #ciModel="ngModel"

@@ -22,7 +22,7 @@ defineCustomElements();
 export class CableGroupedDeratingComponent implements OnInit {
   static validationGroup = 'GroupedDerating';
 
-  readonly overrideCgInputName: string = 'overrideCg';
+  readonly cgInputName: string = 'cg';
 
   overrideCg$: Observable<number | undefined>;
   overrideCgOpts$: Observable<NumberOptions | undefined>;
@@ -50,7 +50,7 @@ export class CableGroupedDeratingComponent implements OnInit {
         this.cableFacade.updateGroupingValidationErrors(
           isValid,
           CableGroupedDeratingComponent.validationGroup,
-          this.overrideCgInputName
+          this.cgInputName
         );
       }
   }
