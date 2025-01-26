@@ -58,19 +58,19 @@ export class CableDepthOfLayUi implements OnInit {
     const overrideCdWithOptions = this.cableFacade.overrideCdWithOptionsSignal();
     const shouldOverrideCd = this.cableFacade.shouldOverrideCdSignal();
 
-    if(overrideCdWithOptions.options){
+    if(overrideCdWithOptions.options && (shouldOverrideCd != null)){
 
-      const isValid = this.checkIfCdValid(overrideCdWithOptions.value, overrideCdWithOptions.options, shouldOverrideCd ?? true);
+      const isValid = this.checkIfCdValid(
+        overrideCdWithOptions.value, 
+        overrideCdWithOptions.options, 
+        shouldOverrideCd
+      );
 
       this.cableFacade.updateDetailsValidationErrors(
         isValid,
         CableDepthOfLayUi.validationGroup,
         this.overrideCdInputName
       );
-    }
-    else{
-      console.log("%coverrideCdWithOptions:", "background:rgb(235, 248, 248); color: green;");
-      console.log(overrideCdWithOptions);
     }
   }
 
@@ -79,30 +79,22 @@ export class CableDepthOfLayUi implements OnInit {
     return this.isDepthOfLayValid;
   }
 
-  // checkApplyBtnStatus() : void {
-  //   this.cableFacade.updateApplyEnable( this.isOverrideCdValid && this.isDepthOfLayValid );
-  // }
   onDepthOfLayEditing(model: NgModel, opts: NumberOptions): void {
  
-    const isDepthOfLayValid = this.checkIfDepthOfLayValid(model.value, opts);
+    const isValid = this.checkIfDepthOfLayValid(model.value, opts);
  
     this.cableFacade.updateDetailsValidationErrors(
-      isDepthOfLayValid && this.isOverrideCdValid,
+      isValid && this.isOverrideCdValid,
       CableDepthOfLayUi.validationGroup,
       model.name
     );
   }
 
-  // onUpdateDepthOfLay(dol: number): void {
-  //   if (this.isDepthOfLayValid) {
-  //     this.cableFacade.depthOfLayUpdated(dol);
-  //   }
-  // }
   onDepthOfLayEditComplete(depthOfLay: number | null, opts: NumberOptions): void {
  
-    const isDepthOfLayValid = this.checkIfDepthOfLayValid(depthOfLay, opts);
+    const isValid = this.checkIfDepthOfLayValid(depthOfLay, opts);
  
-    if ((depthOfLay !== null) && isDepthOfLayValid) {
+    if ((depthOfLay !== null) && isValid) {
       this.cableFacade.depthOfLayUpdated(depthOfLay);
     }
   }
