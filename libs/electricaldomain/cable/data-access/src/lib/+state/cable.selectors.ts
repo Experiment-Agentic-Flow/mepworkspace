@@ -222,6 +222,25 @@ export const selectOverrideCsWithOptions = createSelector(
         } as ElectableNumberWithOptions;
     }
 );
+export const selectTemperatureWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.cableThermalSettings?.temperature ?? null,
+            options: state.cableEntity?.options?.cableThermalSettings?.temperature ?? null
+        } as NumberWithOptions;
+    }
+);
+export const selectOverrideCaWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.cableThermalSettings?.overrideCa ?? null,
+            options: state.cableEntity?.options?.cableThermalSettings?.overrideCa ?? null,
+            elected: state.cableEntity?.currentState?.cableThermalSettings?.shouldOverrideCa ?? null
+        } as ElectableNumberWithOptions;
+    }
+);
 
 // =======================================================================================================================================
 
