@@ -1,11 +1,11 @@
-import { AttributeComponent } from "./attribute.component";
+import { AttributeComponent, Breadcrumb } from "./attribute.component";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { WbsAttribute } from "../models/wbs-attribute";
 import { FormsModule } from "@angular/forms";
 import { AddEstimateTakeoffItem } from "@hcworkspace/ecui/shared/estimates/data-access";
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import { ElementRef } from "@angular/core";
-import { ChangeType } from "@hcworkspace/ecui/utils-common";
+import { ChangeType, JsonPatch } from "@hcworkspace/ecui/utils-common";
 import { WbsHierarchy, WbsItem, WbsType } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { WbsLoadSaveServiceStub } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { WbsTypeDto } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
@@ -622,7 +622,48 @@ it('should find First Complete Path', () => {
   component.allWbsItems = [];
 
   expect(component.findFirstCompletePath(wbs)).toBeUndefined();
-})
+});
+
+it("should codeAndNameText", () => {
+  expect(component.codeAndNameText("a", "b")).toBe("a b");
+  expect(component.codeAndNameText("", "b")).toBe("b");
+  expect(component.codeAndNameText("a", "")).toBe("a");
+});
+
+it("should wbsItemUpdated", () => {
+  setupComponent();  
+  let update =  {wbsItem: component.attribute.wbsHierarchy.wbsTypes[0].wbsItems[0], patch: new JsonPatch() };
+  let spy = spyOn(component, "wbsItemNameOrCodeChanged");
+  component.wbsItemUpdated(update);
+  expect(spy).not.toHaveBeenCalled();
+});
+
+it("should wbsItemUpdated 2", () => {
+  setupComponent();  
+  let update =  {wbsItem: component.attribute.wbsHierarchy.wbsTypes[0].wbsItems[0], patch: new JsonPatch() };
+  let spy = spyOn(component, "wbsItemNameOrCodeChanged");
+  update.patch.replace("name", "hello");
+  component.wbsItemUpdated(update);
+  expect(spy).toHaveBeenCalled();
+});
+
+it("should wbsTypeOrHierachyNamedChanged", () => {
+  setupComponent();  
+  component.wbsTypeOrHierachyNamedChanged(component.attribute.wbsHierarchy.id, "new name");
+  component.wbsTypeOrHierachyNamedChanged("~abc~", "new name");
+  component.wbsTypeOrHierachyNamedChanged(component.attribute.wbsHierarchy.wbsTypes[0].id, "new name");
+  expect(component.attribute.wbsHierarchy.name).toBe("new name");
+});
+
+it("should wbsItemNameOrCodeChanged", () => {
+  setupComponent();  
+  let breadcrumb = new Breadcrumb();
+  breadcrumb.wbsItem = new WbsItem();
+  component.breadcrumbs = [breadcrumb];
+  component.wbsItemNameOrCodeChanged(component.attribute.wbsHierarchy.wbsTypes[0].wbsItems[0]);
+  component.wbsTypeOrHierachyNamedChanged("~abc~", "new name");
+  component.wbsTypeOrHierachyNamedChanged(component.attribute.wbsHierarchy.wbsTypes[0].id, "new name");
+});
 
 afterAll(() => {
   fixture.destroy();

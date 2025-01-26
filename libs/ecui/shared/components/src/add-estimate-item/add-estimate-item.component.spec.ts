@@ -1887,6 +1887,44 @@ describe('AddEstimateItemComponent', () => {
     //   ).not.toBeTruthy();
     // });
 
+    it('should onSearchMatchCaseClick', () => {
+      component.searchState.matchCase = false;
+      component.onSearchMatchCaseClick();
+      expect(component.searchState.matchCase).toBeTruthy();
+    });
+  
+    it('should onSearchMatchWholeWordClick', () => {
+      component.searchState.matchWholeWord = false;
+      component.onSearchMatchWholeWordClick();
+      expect(component.searchState.matchWholeWord).toBeTruthy();
+    });
+
+    it('should onSearchedTextChanged', () => {
+      component.searchState.searchInputText = "";
+      component.onSearchedTextChanged("a");
+      expect(component.searchState.searchInputText).toBeTruthy();
+    });
+
+    it('should onSearchSelection', () => {
+      component.searchState.searchInputText = "";
+      component.onSearchSelection("a");
+      expect(component.searchState.searchInputText).toBeTruthy();
+    });
+
+    it('should onSearchResultsHeaderInvoked', () => {
+      component.selectedWbsHierarchyId = "a";
+      component.flatWbsItems = [ {id: "a"} as BrowserListWbsItem];
+      let item = new BrowserListItem();
+      item.id = 'a';
+      item.isWbsItemHeader = true;
+      component.onSearchResultsHeaderInvoked(item);
+    });
+
+    it('should getNoneWbsDto', () => {
+      expect(component.getNoneWbsDto().code).toBe("");
+    });
+
+
     it('close other opened accordian while opening other Attribute', () => {
       let wh1 = WbsHierarchy.createSimpleHierarchy('test1');
       let wh2 = WbsHierarchy.createSimpleHierarchy('test2');
