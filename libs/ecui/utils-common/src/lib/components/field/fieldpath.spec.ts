@@ -80,6 +80,17 @@ describe('FieldPath', () => {
         expect(value.length).toBeGreaterThan(0);
     });
 
+
+    it('countPathParts', () => {
+        const length = FieldPath.countPathParts("a.b.c");
+        expect(length).toBe(3);
+    });
+
+    it('sortPropertyPaths', () => {
+        const path = FieldPath.sortPropertyPaths(["c", "a"]);
+        expect(path[0]).toBe("a");
+    });
+
     it('getPropertyPathsFromObject', () => {
         let value = FieldPath.getPropertyPathsFromObject({hello: "1", goodbye: "2"});
         expect(value.length).toBe(2);

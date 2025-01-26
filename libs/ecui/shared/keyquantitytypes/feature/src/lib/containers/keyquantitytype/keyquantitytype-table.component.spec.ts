@@ -21,6 +21,8 @@ import {
   MoreMenuComponent,
   TableComponent,
   MoreKeys,
+  SnackbarEntryActionType,
+  SnackbarEntryMessageType,
 } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { MockComponent } from 'ng-mocks';
@@ -240,5 +242,10 @@ describe('KeyQuantityTypeTableComponent', () => {
 
     component.disableTableCreateButton(false);
     expect(component.disableCreateButton).toBe(false);
-  })
+  });
+
+  it('should showSnackbar', () => {
+    component.showSnackbar("message", SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry, {});
+  });
+
 });
