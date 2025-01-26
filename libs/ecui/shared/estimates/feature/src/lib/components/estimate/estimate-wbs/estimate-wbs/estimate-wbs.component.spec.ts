@@ -19,6 +19,8 @@ import { WbsHierarchy } from '../../../../data/WbsHierarchy';
 import { WbsType } from '../../../../data/WbsType';
 import { WbsServiceStub } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
 import { ChangeType, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
+import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsLoadSaveService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe('EstimateWbsComponent', () => {
   let component: EstimateWbsComponent;
@@ -26,21 +28,6 @@ describe('EstimateWbsComponent', () => {
   let estimate: Estimate;
 
   beforeEach(async() => {
-    const systemWbsesFacadeStub = <any>{
-      get allSystemWbses$() {
-        return of([]);
-      },
-      get getUpdated$() {
-        return of({});
-      },
-      clearSelectedWbsTypes() {},
-      get deletedWbsType$() {
-        return of();
-      },
-      clearDeletedWbsType() {},
-      deleteWbsType() {},
-      loadAllSystemWbses() {}
-    };
     const estimateServiceStub = <any>{
       get() {
         return of([]);
@@ -66,11 +53,11 @@ describe('EstimateWbsComponent', () => {
       declarations: [EstimateWbsComponent],
       providers: [
         { provide: Store },
-        { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
         { provide: EstimatesConfig, useValue: {} },
         { provide: EstimateService, useFactory: () => estimateServiceStub },
         { provide: EstimateItemService },
         WbsServiceStub.provide(),
+        WbsLoadSaveServiceStub.provide(),
         { provide: EstimateTotalsService }
       ]
     }).compileComponents();
@@ -127,16 +114,8 @@ describe('EstimateWbsComponent', () => {
   //   expect(component.wbsHierarchies.length).toBe(0);
   // });
 
-  it('should open create panel', () => {
-    const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    //const spy1 = spyOn(systemWbsesFacade, 'clearSelectedWbsTypes');
-    const spy = spyOn(component.createPanelView, 'emit');
-    component.onOpenSidePanel();
-    expect(spy).toHaveBeenCalled();
-    //expect(spy1).toHaveBeenCalled();
-  });
 
-  it('should show the snackbar', () => {
+  it('should nor show the snackbar with wbsHierarchyDeleted$ undefined ', () => {
     component.showSnackbar('snackbar');
     fixture.detectChanges();
     expect(component.showSnackbar).toBeTruthy();
@@ -144,8 +123,8 @@ describe('EstimateWbsComponent', () => {
     component.showSnackbar('snackbar');
     expect(component.showSnackbar).toBeTruthy();
 
-    const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    const spy = spyOnProperty(systemWbsesFacade, 'deletedWbsType$', 'get');
+    const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
+    const spy = spyOnProperty(wbsLoadSave, 'wbsHierarchyDeleted$', 'get');
     spy.and.returnValue(of(undefined) as any);
     spyOn(component, 'showSnackbar');
     component.ngOnInit();
@@ -155,9 +134,9 @@ describe('EstimateWbsComponent', () => {
   it('should get deleted wbs id and display snackbar', () => {
     estimate = new Estimate('@test1', 'test estimate 1');
     component.wbsHierarchyToDelete = new WbsHierarchy(estimate, "1", "Test", "test", [new WbsType(estimate, "2", "", "")]);
-    const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    const spy = spyOnProperty(systemWbsesFacade, 'deletedWbsType$', 'get');
-    spy.and.returnValue(of('123') as any);
+    const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
+    const spy = spyOnProperty(wbsLoadSave, 'wbsHierarchyDeleted$', 'get');
+    spy.and.returnValue(of(component.wbsHierarchyToDelete.id) as any);
     spyOn(component, 'showSnackbar');
     component.ngOnInit();
     expect(component.showSnackbar).toHaveBeenCalled();
@@ -165,8 +144,8 @@ describe('EstimateWbsComponent', () => {
 
   it('else part of more clicked', () => {
     estimate = new Estimate('21', 'test 1');
-    const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    const spy = spyOn(systemWbsesFacade, 'deleteWbsType');
+    const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
+    const spy = spyOn(wbsLoadSave, 'deleteWbsHierarchy');
 
     component.estimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
 
@@ -222,8 +201,8 @@ describe('EstimateWbsComponent', () => {
     component.estimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
     component.wbsHierarchyToDelete = wbsHierarchy;
 
-    const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    const spy = spyOn(systemWbsesFacade, 'deleteWbsType');
+    const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
+    const spy = spyOn(wbsLoadSave, 'deleteWbsHierarchy');
 
     component.confirmDeleteOk();
     expect(spy).toHaveBeenCalled();
@@ -241,8 +220,8 @@ describe('EstimateWbsComponent', () => {
     component.deleteLowestWbsTypeId = wbsTypes[0].id;
     component.estimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
 
-    const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    const spy = spyOn(systemWbsesFacade, 'deleteWbsType');
+    const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
+    const spy = spyOn(wbsLoadSave, 'deleteWbsHierarchy');
 
     component.confirmDeleteOk();
     expect(spy).toHaveBeenCalled();
@@ -264,74 +243,4 @@ describe('EstimateWbsComponent', () => {
     expect(openWbsItemsEmitSpy).toHaveBeenCalled();
   });
 
-  describe('getUpdated$', () => {
-    it('should assign updated wbstype name to wbs hierarchy name and emit updated wbstype code', () => {
-      estimate = new Estimate('est-1', 'est name 1');
-      EstimateDataSource.buildMockEstimate(estimate, 1);
-      const wbsHierarchy = new WbsHierarchy(estimate.id, 'wt-1', 'wt name 1');
-      estimate.wbsHierarchies.add(wbsHierarchy);
-
-      let wbsTypeDto = new WbsTypeDto();
-      wbsTypeDto.id = 'wt-1';
-      wbsTypeDto.name = 'wt name 1 updated';
-      wbsTypeDto.code = 'wt-code';
-      let wbsTypeNotifierEmitSpy = spyOn(component['wbsTypeNotifier']['itemsUpdated'], 'emit');
-
-      const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-      spyOnProperty(systemWbsesFacade, 'getUpdated$', 'get').and.returnValue(of(wbsTypeDto));
-
-      fixture = TestBed.createComponent(EstimateWbsComponent);
-      component = fixture.componentInstance;
-      component.estimate = estimate;
-      fixture.detectChanges();
-
-      const wbsHierarchyName = component.estimate.wbsHierarchies.getById(wbsHierarchy.id).name;
-      expect(wbsHierarchyName).toBe(wbsTypeDto.name);
-      expect(wbsTypeNotifierEmitSpy).toHaveBeenCalledWith({
-        wbsTypeId: wbsTypeDto.id,
-        changeType: ChangeType.Update,
-        fieldName: WbsType.nameof('name'),
-        oldValue: 'wt name 1',
-        newValue: wbsTypeDto.name,
-      });
-    });
-
-    it('should assign updated wbstype name to wbs hierarchy wbs types name and emit wbs hierarchy code', () => {
-      estimate = new Estimate('est-1', 'est name 1');
-      EstimateDataSource.buildMockEstimate(estimate, 1);
-      const wbsTypes = estimate.wbsTypes.getAll();
-
-      const wbsHierarchy = new WbsHierarchy(estimate.id, wbsTypes[0].id, wbsTypes[0].name, wbsTypes[0].code);
-      const wbsType = new WbsType(estimate.id, 'wt-1', wbsTypes[0].name, wbsTypes[0].code);
-      wbsHierarchy.wbsTypes = [wbsType];
-
-      estimate.wbsHierarchies.add(wbsHierarchy);
-
-      let wbsTypeDto = new WbsTypeDto();
-      wbsTypeDto.id = 'wt-1';
-      wbsTypeDto.name = 'wt-name-updated';
-      wbsTypeDto.code = wbsTypes[0].code;
-      wbsTypeDto.parentWorkBreakDownTypeId = 'parent-id';
-      wbsTypeDto.rootWorkBreakDownTypeId = wbsHierarchy.id;
-      let wbsTypeNotifierEmitSpy = spyOn(component['wbsTypeNotifier']['itemsUpdated'], 'emit');
-
-      const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-      spyOnProperty(systemWbsesFacade, 'getUpdated$', 'get').and.returnValue(of(wbsTypeDto));
-
-      fixture = TestBed.createComponent(EstimateWbsComponent);
-      component = fixture.componentInstance;
-      component.estimate = estimate;
-      fixture.detectChanges();
-
-      const hierarchy = component.estimate.wbsHierarchies.getById(wbsHierarchy.id);
-      expect(hierarchy.wbsTypes[0].name).toBe(wbsType.name);
-      expect(wbsTypeNotifierEmitSpy).toHaveBeenCalledWith({
-        wbsTypeId: wbsTypeDto.id,
-        changeType: ChangeType.Update,
-        fieldName: WbsType.nameof('name'),
-        oldValue: hierarchy.name,
-        newValue: wbsTypeDto.name,
-      });
-    });
-  });
 });

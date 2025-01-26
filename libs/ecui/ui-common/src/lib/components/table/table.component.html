@@ -92,7 +92,7 @@
           <th *ngIf="showRowNumberColumn" [style.width.px]="rowNumberColumnWidthPx"></th>
           <th *ngIf="showDragVertIcon" [style.width]="'20px'"></th>
           <th
-            *ngIf="showRowToggleColumn"
+            *ngIf="showRowToggleColumn && ! showRowToggleColumnLast"
             [style.width.px]="rowToggleColumnWidthPx"
             [style.vertical-align]="'middle'"
             [style.height]="'32px'"
@@ -108,11 +108,23 @@
                 [fieldName]="columnInfo.fieldName"
                 [isCssMedium]="true"
                 [label]="columnInfo.label"
+                [align]="columnInfo.align ? columnInfo.align : 'left'"
                 [columnHeadersLogic]="columnHeadersLogic"
                 [notSortable]="notSortable"
               ></sorting-column-header>
             </th>
           </ng-container>
+          <th
+            *ngIf="showRowToggleColumn && showRowToggleColumnLast"
+            [style.width.px]="rowToggleColumnWidthPx"
+            [style.vertical-align]="'middle'"
+            [style.height]="'32px'"
+            class="useEllipses"
+            title="{{rowToggleColumnName}}"
+          >
+            {{ rowToggleColumnName }}
+          </th>
+
           <th *ngIf=" ! moreMenuAsToolbarButtons"  [style.width.px]="30"></th>
         </tr>
       </thead>
@@ -139,21 +151,31 @@
           [cdkDragDisabled]="!isDraggable(rowIndex)"
           class="ellipses"
           cdkDragLockAxis="y"
-          (click)="onRowClick($event, row, rowIndex)"
-          (dblclick)="onDoubleClick($event, row, rowIndex)"
-          (keyup)="onRowKeyUp($event, row)"
-          (keydown)="onRowKeyDown($event, row,rowIndex)" 
-          (keypress)="onKeyPress($event)"
         >
+<!-- 
+        (click)="onRowClick($event, row, rowIndex)"
+        (dblclick)="onDoubleClick($event, row, rowIndex)"
+        (keyup)="onRowKeyUp($event, row)"
+        (keydown)="onRowKeyDown($event, row,rowIndex)" 
+        (keypress)="onKeyPress($event)"
+ -->
+
+
         <td *ngIf="showDragVertIcon" [style.width]="'20px'" [style.cursor]="getDragCursor(rowIndex)">
           <div *ngIf="isDraggable(rowIndex)">
             <img src="assets/images/drag.svg" style="color: #6A6E79;"/>           
           </div>
         </td>
-        <td *ngIf="showRowNumberColumn" [style.width.px]="rowNumberColumnWidthPx" data-placement="top" title="{{ '' + (rowIndex + 1) }}">
+        <td *ngIf="showRowNumberColumn"  style="cursor: pointer" [style.width.px]="rowNumberColumnWidthPx" data-placement="top" title="{{ '' + (rowIndex + 1) }}"
+          (click)="onRowClick($event, row, rowIndex)"
+          (dblclick)="onDoubleClick($event, row, rowIndex)"
+          (keyup)="onRowKeyUp($event, row)"
+          (keydown)="onRowKeyDown($event, row,rowIndex)" 
+          (keypress)="onKeyPress($event)"            
+        >
           <div style.text-align="'right'">{{ '' + (rowIndex + 1) }}</div>
         </td>
-          <td *ngIf="showRowToggleColumn" [style.width.px]="rowToggleColumnWidthPx" data-placement="top">
+          <td *ngIf="showRowToggleColumn && !showRowToggleColumnLast" [style.width.px]="rowToggleColumnWidthPx" data-placement="top">
             <div (click)="toggleClicked(row)" click-on-enter-or-space tabindex="0" style="width: 32px; height: 32px;">
               <div *ngIf="getToggleVisible(row)" style="cursor: pointer;">
                 <div *ngIf="getToggleState(row)">
@@ -171,13 +193,20 @@
           <td
             *ngFor="let columnInfo of columnInfos; let columnIndex = index"
             [style.width.px]="columnInfo.width"
+            style="cursor: pointer"
             data-placement="top"
             title="{{ row[columnInfo.fieldDisplayName] }}"
+            (click)="onRowClick($event, row, rowIndex)"
+            (dblclick)="onDoubleClick($event, row, rowIndex)"
+            (keyup)="onRowKeyUp($event, row)"
+            (keydown)="onRowKeyDown($event, row,rowIndex)" 
+            (keypress)="onKeyPress($event)"                
           >
             <div
               *ngIf="isTextColumn(columnInfo) && columnHeadersLogic.rows.length > 0"
-              class="useEllipses"
+              class="useEllipses" [style.text-align]="columnInfo.align ? columnInfo.align : 'left'"
               [title]="getFormattedFieldText(row, columnInfo)"
+         
             >
               {{ getFormattedFieldText(row, columnInfo) }}
             </div>
@@ -208,10 +237,26 @@
               ></i>
             </span>
           </td>
+          <td *ngIf="showRowToggleColumn && showRowToggleColumnLast" [style.width.px]="rowToggleColumnWidthPx" data-placement="top">
+            <div (click)="toggleClicked(row)" click-on-enter-or-space tabindex="0" style="width: 32px; height: 32px;">
+              <div *ngIf="getToggleVisible(row)" style="cursor: pointer;">
+                <div *ngIf="getToggleState(row)">
+                  <i class="ticons ticons-toggle_on" style="color: #005f9e;font-size:32px"></i>
+                </div>
+                <div *ngIf="!getToggleState(row)">
+                  <i class="ticons ticons-toggle_off" style="color: #bfbfc6;font-size:32px"></i>
+                </div>
+              </div>
+              <div *ngIf="!getToggleVisible(row)">
+                <i style="font-size:32px"></i>
+              </div>
+            </div>
+          </td>
+
           <td *ngIf=" ! moreMenuAsToolbarButtons"
             [ngStyle]="{ 'background-color': isSelectedRow(row) ? 'rgb(188, 213, 231) !important' : '' }"
             [style.text-align]="'right'"
-            [style.width.px]="30"
+            [style.width.px]="10"
             class="more-menu"
           >
             <more-menu *ngIf="getMoremenuVisible(row)"

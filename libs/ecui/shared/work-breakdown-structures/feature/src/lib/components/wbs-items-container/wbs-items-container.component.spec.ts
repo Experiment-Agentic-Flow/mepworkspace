@@ -11,15 +11,14 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
-import { WbsItemsFacade } from '../../../../../data-access/src/lib/+state/wbs-items.facade';
 import { WorkBreakdownStructuresConfig } from '../../../../../data-access/src/lib/config/work-breakdown-structures.config';
 import { EditingWbsRow } from '../../../../../data-access/src/lib/models/wbs-model';
-import { WbsServiceStub } from '../../../../../data-access/src/lib/services/wbs.service.spec';
 import { WbsComponent } from '../../containers/wbs/wbs.component';
 import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
 import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wbs-settings-level.component';
 import { WbsSettingsComponent } from '../wbs-settings/wbs-settings.component';
 import { WbsItemsContainerComponent } from './wbs-items-container.component';
+import { WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 const config: EstimatesConfig = <any>{ estimateURI: 'https://dev-estimateTest' };
 
@@ -34,19 +33,6 @@ describe('WbsItemsContainerComponent', () => {
   };  
 
   beforeEach(async() => {
-    const wbsItemsFacadeStub = <any>{
-      get getCreated$() {
-        return of(undefined);
-      },
-      get createdId$() {
-        return of(undefined);
-      },
-      get getUpdated$() {
-        return of(undefined);
-      },
-      clearCreatedWbsItem: () => {},
-      clearUpdatedWbsItem: () => {}
-    };
 
     await TestBed.configureTestingModule({
       imports: [
@@ -74,9 +60,6 @@ describe('WbsItemsContainerComponent', () => {
       ],
       providers: [
         { provide: Store },
-        { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
-        WbsServiceStub.provide(),
-        { provide: SystemwbsesFacade },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:60888/wbs' } },
         { provide: WorkBreakdownStructuresConfig, useValue: { wbsURI: 'http://localhost:60888/wbs' } },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },        
@@ -88,7 +71,7 @@ describe('WbsItemsContainerComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(WbsItemsContainerComponent);
     component = fixture.componentInstance;
-    component.setLevel = new EditingWbsRow();
+    component.setLevel = new EditingWbsRow(new WbsItem());
     fixture.detectChanges();
   });
 

@@ -18,9 +18,8 @@ import {
 import { ElementRef, SimpleChange } from '@angular/core';
 import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { Cost as CostItem, Cost as CostVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { of, throwError } from 'rxjs';
-import { WbsType as WbsTypeVM, Wbs as WbsVM, WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsType, WbsItem, WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import {
   BsComponentModalComponent,
   MoreKeys,
@@ -102,34 +101,46 @@ describe(ItemRowContainerComponent.name, () => {
     item.id = '1';
     item.wbses = {};
 
-    const wbsTypes: WbsTypeVM[] = [];
+    const wbsHierarchy = new WbsHierarchy();
 
-    let wbsType = new WbsTypeVM();
+    const wbsTypes: WbsType[] = [];
+
+    let wbsType = new WbsType();
     wbsType.code = '1001';
     wbsType.id = '1';
     wbsType.name = 'wbsType 1';
     wbsType.isJobCostCategory = false;
     wbsType.isOnline = true;
     wbsType.order = 3;
+    wbsType.wbsHierarchy = wbsHierarchy;
     wbsTypes.push(wbsType);
 
-    wbsType = new WbsTypeVM();
+    wbsType = new WbsType();
     wbsType.code = '1002';
     wbsType.id = '2';
     wbsType.name = 'wbsType 2';
     wbsType.isJobCostCategory = false;
     wbsType.isOnline = true;
     wbsType.order = 1;
+    wbsType.wbsHierarchy = wbsHierarchy;
     wbsTypes.push(wbsType);
 
-    wbsType = new WbsTypeVM();
+    wbsType = new WbsType();
     wbsType.code = '1003';
     wbsType.id = '3';
     wbsType.name = 'wbsType 3';
     wbsType.isJobCostCategory = false;
     wbsType.isOnline = true;
     wbsType.order = 2;
+    wbsType.wbsHierarchy = wbsHierarchy;
     wbsTypes.push(wbsType);
+
+    wbsHierarchy.id = "wh";
+    wbsHierarchy.code = "wh";
+    wbsHierarchy.name = "wh";
+    wbsHierarchy.wbsTypes = wbsTypes;
+    const wbsHierarchies: WbsHierarchy[] = [wbsHierarchy];
+    
 
     const mockCostTypes = CostTypeTemplates.getMockCostTypes();
 
@@ -137,21 +148,21 @@ describe(ItemRowContainerComponent.name, () => {
     // const fieldChanged = new EventEmitter<object>();
     const systemCostTypes = mockCostTypes; //: CostType[] = [];
     const updated$ = undefined;
-    const wbses = [];
+    //const wbses = [];
 
-    let wbs = new WbsVM();
+    let wbs = new WbsItem();
     wbs.name = 'General Conditions';
     wbs.wbsType = wbsTypes[0];
     wbs.id = '1';
     wbs.code = '1001';
-    wbses.push(wbs);
+    // wbses.push(wbs);
 
-    wbs = new WbsVM();
-    wbs.name = 'Slab';
-    wbs.wbsType = wbsTypes[1];
-    wbs.id = '2';
-    wbs.code = '1002';
-    wbses.push(wbs);
+    // wbs = new WbsItemVM();
+    // wbs.name = 'Slab';
+    // wbs.wbsType = wbsTypes[1];
+    // wbs.id = '2';
+    // wbs.code = '1002';
+    // wbses.push(wbs);
 
     const costCenters: CostCenterVM[] = [
       { id: '1', name: 'East', libraryId: '1', order: 2 },
@@ -166,6 +177,7 @@ describe(ItemRowContainerComponent.name, () => {
 
     const collections: ItemRowCollections = {
       wbsTypes: wbsTypes,
+      wbsHierarchies: wbsHierarchies,
       costCenters: costCenters,
       systemCostTypes: systemCostTypes,
       //wbses: wbses,
@@ -179,10 +191,10 @@ describe(ItemRowContainerComponent.name, () => {
       units: units
     };
 
-    comp.itemRow = new ItemRow(item, collections, wbses);
+    comp.itemRow = new ItemRow(item, collections, []);
 
     comp.item.description = descriptionText;
-    const itemRow = new ItemRow(item, collections, wbses);
+    const itemRow = new ItemRow(item, collections, []);
 
     item.description = descriptionText;
     item.takeoffUnit = 'each';
@@ -218,6 +230,7 @@ describe(ItemRowContainerComponent.name, () => {
   });
 
   it('should have right id for new row', () => {
+    expect(comp.item).toBeDefined();
     comp.item.id = 'test_item_id';
     // New row must be expanded
     comp.expanded.itemRow = comp.itemRow;
@@ -475,12 +488,12 @@ describe(ItemRowContainerComponent.name, () => {
     selectedChip.isOnline = true;
     comp.selectedChipWbsHierarchies.push(selectedChip);
 
-    expect(comp.selectedHierWbsTypes.length).toBe(1);
+    expect(comp.selectedWbsHierarchies.length).toBe(1);
 
     // else part
     comp.selectedChipWbsHierarchies.clear();
 
-    expect(comp.selectedHierWbsTypes.length).toBe(0);
+    expect(comp.selectedWbsHierarchies.length).toBe(0);
   });
 
   it('should return selected flat wbs types', () => {
@@ -517,7 +530,6 @@ describe(ItemRowContainerComponent.name, () => {
       itemRow: new SimpleChange(undefined, comp.itemRow, true),
       updated$: new SimpleChange(undefined, comp.updated$, true)
     });
-
     comp.item.code = 'ABC';
     comp.expanded.itemRow = comp.itemRow;
     fixture.detectChanges();
@@ -759,8 +771,8 @@ describe(ItemRowContainerComponent.name, () => {
   });
 
   xit('should show these wbs types', () => {
-    const wbsTypes: WbsTypeVM[] = [];
-    const wbsType = new WbsTypeVM();
+    const wbsTypes: WbsType[] = [];
+    const wbsType = new WbsType();
     wbsType.id = '2';
     wbsType.name = 'wbsType 1';
     wbsType.isJobCostCategory = false;
@@ -803,8 +815,8 @@ describe(ItemRowContainerComponent.name, () => {
   });
 
   it('should load Item Row Wbs Items', () => {
-    const wbsTypes: WbsTypeVM[] = [];
-    const wbsType = new WbsTypeVM();
+    const wbsTypes: WbsType[] = [];
+    const wbsType = new WbsType();
     wbsType.id = '1';
     wbsType.name = 'wbsType 1';
     wbsType.isJobCostCategory = false;
@@ -814,8 +826,8 @@ describe(ItemRowContainerComponent.name, () => {
 
     comp.itemRow.showTheseWbsTypes(wbsTypes);
 
-    const wbses: WbsVM[] = [];
-    const wbs = new WbsVM();
+    const wbses: WbsItem[] = [];
+    const wbs = new WbsItem();
     wbs.id = '1';
     wbs.code = '100';
     wbs.wbsType = wbsType;

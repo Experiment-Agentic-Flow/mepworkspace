@@ -22,7 +22,7 @@ import {
   WbsTypeClients,
   WbsTypeService,
   WbsService,
-  WbsDto,
+  WbsItemDto,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 import { EstDataCloner } from './estimate-data-cloner';
@@ -84,11 +84,14 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   allEstimateWbsTypes: WbsTypeDto[];
   isEstimateRestore = false;
 
-  // these two will get loaded on demand if the user does something that needs them (e.g delete/duplicate estimate).
+  // These two members of the wbsCache will get loaded on demand if the user does something that needs them (e.g delete/duplicate estimate).
   // do not reference these directly, use getAllHierarchyWbsTypes() and getAllWbses();
+  // NOTE: this wbsCache works outside of the WbsLoadSaveService singleton.  It exists sole to improve performance of 
+  // cloning estimates.
+  // The code for cloonining estimates needs to be rewritten, and include a merge mode
   public wbsCache: {
     allHierarchyWbsTypes: WbsTypeDto[];
-    allWbses: WbsDto[];
+    allWbses: WbsItemDto[];
   } = { allHierarchyWbsTypes: undefined, allWbses: undefined };
 
   focused = false;
@@ -293,7 +296,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   // first time called.  This is only needed when you delete or clone an estimate,
   // so we don't want to have to always do this
   getAllHierarchyWbsTypes(): Observable<WbsTypeDto[]> {
-    if (this.wbsCache.allHierarchyWbsTypes) return of(this.wbsCache.allHierarchyWbsTypes);
+    if (this.wbsCache.allHierarchyWbsTypes) 
+      return of(this.wbsCache.allHierarchyWbsTypes);
 
     const loadAndCopy = map((dtos: WbsTypeDto[]) => {
       this.wbsCache.allHierarchyWbsTypes = dtos.filter((wbsTypeDto) => WbsTypeDto.isHierarchyWbsType(wbsTypeDto));
@@ -306,15 +310,15 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   // Subscribe to this observable to get the wbs items.  The values will be cached after the
   // first time called.  This is only needed when you clone an estimate,
   // so we don't want to have to always do this
-  getAllWbsItems(): Observable<WbsDto[]> {
+  getAllWbsItems(): Observable<WbsItemDto[]> {
     if (this.wbsCache.allWbses) return of(this.wbsCache.allWbses);
 
-    const loadAndCopy = map((dtos: WbsDto[]) => {
+    const loadAndCopy = map((dtos: WbsItemDto[]) => {
       this.wbsCache.allWbses = dtos;
       return this.wbsCache.allWbses;
     });
 
-    return loadAndCopy(this.wbsService.getWbses()).pipe(first());
+    return loadAndCopy(this.wbsService.getWbsItems()).pipe(first());
   }
 
   getProjects() {

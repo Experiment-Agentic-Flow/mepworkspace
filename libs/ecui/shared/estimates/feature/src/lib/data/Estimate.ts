@@ -49,9 +49,9 @@ export class EstInfo {
     estimateName: string; // this shadows the actial estimate name, but is here so we have a fieldName for a FieldInfo
     projectSize: number;
     projectUnit: string;
-    attributeWbsTypeIds: string[];
+    attributeWbsTypeIds: string[] = [];
      // A WBS can be an alternate in estimate A but not in B, so store type IDs here. Storing alternate status/others is FU.
-     alternateWbsTypeIds: string[];
+    alternateWbsTypeIds: string[] = [];
     alternateBaseEstimateName: string; 
 }
 

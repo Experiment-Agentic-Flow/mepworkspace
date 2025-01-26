@@ -9,7 +9,7 @@ import { of, throwError } from 'rxjs';
 import { Variable } from '@hcworkspace/ecui/shared/formulas/model'
 import { AssembliesContainerComponent } from './assemblies-container.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Wbs as WbsVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { UiCommonModule, MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { AssemblyDto, AssemblyMember } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Router } from '@angular/router';
@@ -114,7 +114,7 @@ describe('AssembliesContainerComponent', () => {
     assembly.description = 'sample';
     assembly.members = [];
     assembly.variables = [];
-    assembly.wbses = {};
+    assembly.wbsItemsByCode = {};
     component.assemblies = [];
 
     component.assemblies.push(assembly.toDto());
@@ -128,7 +128,7 @@ describe('AssembliesContainerComponent', () => {
     const assembly = new Assembly();
     assembly.id = '2';
     assembly.description = 'sample assembly';
-    assembly.wbses = {};
+    assembly.wbsItemsByCode = {};
 
     const member = new AssemblyMember();
     member.description = 'sample assembly member';
@@ -159,7 +159,7 @@ describe('AssembliesContainerComponent', () => {
     const assembly = new Assembly();
     assembly.id = '1';
     assembly.description = 'sample';
-    assembly.wbses = {};
+    assembly.wbsItemsByCode = {};
     assembly.members = [];
     assembly.variables = [];
     component.assemblies = [];
@@ -211,15 +211,16 @@ describe('AssembliesContainerComponent', () => {
 
   it('navigateToAssembly', () => {
     const library = new LibraryDataVM();
-    const systemWbses: WbsVM[] = [];
-    const systemWbs = new WbsVM();
-    systemWbs.id = '1';
-    systemWbs.libraryId = '1';
-    systemWbs.parentWorkBreakDownId = '12';
-    systemWbses.push(systemWbs);
-    library.systemWbses = systemWbses;
-
+    // const systemWbses: WbsVM[] = [];
+    // const systemWbs = new WbsVM();
+    // systemWbs.id = '1';
+    // systemWbs.libraryId = '1';
+    // systemWbs.parentWorkBreakDownId = '12';
+    // systemWbses.push(systemWbs);
+    // library.systemWbses = systemWbses;
     component.library = library;
+    component.library.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("1")];
+
     const assemblies: AssemblyDto[] = [];
     const assembly = new AssemblyDto();
     assembly.id = '1';
@@ -233,13 +234,13 @@ describe('AssembliesContainerComponent', () => {
 
   it('should edit assembly', () => {
     const library = new LibraryDataVM();
-    const systemWbses: WbsVM[] = [];
-    const systemWbs = new WbsVM();
-    systemWbs.id = '1';
-    systemWbs.libraryId = '1';
-    systemWbs.parentWorkBreakDownId = '12';
-    systemWbses.push(systemWbs);
-    library.systemWbses = systemWbses;
+    // const systemWbses: WbsItem[] = [];
+    // const systemWbs = new WbsItem();
+    // systemWbs.id = '1';
+    // systemWbs.libraryId = '1';
+    // systemWbs.parentWorkBreakDownId = '12';
+    // systemWbses.push(systemWbs);
+    // library.systemWbses = systemWbses;
 
     component.library = library;
     const assemblies: AssemblyDto[] = [];
