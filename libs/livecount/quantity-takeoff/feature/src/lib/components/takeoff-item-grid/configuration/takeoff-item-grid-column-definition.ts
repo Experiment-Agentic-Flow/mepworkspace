@@ -151,10 +151,9 @@ export class TakeoffItemGridColumnDefinition {
       return [];
     }
 
-    const regex = new RegExp(value, `i`);
     const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
     const matchingFileIds: string[] = documentNames
-      .filter((document) => regex.test(document.name))
+      .filter((document) => document.name?.toLowerCase().includes(value.toLowerCase()))
       .map((document) => document.id);
 
     if (matchingFileIds.length === 0) {
