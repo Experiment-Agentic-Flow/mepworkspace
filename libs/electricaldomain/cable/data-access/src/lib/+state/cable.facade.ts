@@ -98,6 +98,10 @@ export class CableFacade {
 
   overrideCsWithOptionsSignal = this.store.selectSignal(CableSelectors.selectOverrideCsWithOptions);
 
+  temperatureWithOptionsSignal = this.store.selectSignal(CableSelectors.selectTemperatureWithOptions);
+
+  overrideCaWithOptionsSignal = this.store.selectSignal(CableSelectors.selectOverrideCaWithOptions);
+
   //=============================================================================================================================
 
   groupedNoInGroup$ = this.store.pipe(select(CableSelectors.groupedNoInGroup));

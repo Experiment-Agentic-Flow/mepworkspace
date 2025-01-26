@@ -576,3 +576,11 @@ export type ValueWithOptions<Value, Options> = {
 }
 
 export type NumberWithOptions = ValueWithOptions<number, NumberOptions>;
+
+export type ElectableValueWithOptions<Value, Options> = {
+    value: Value | null;
+    options: Options | null;
+    elected : boolean | null;
+}
+
+export type ElectableNumberWithOptions = ElectableValueWithOptions<number, NumberOptions>;
