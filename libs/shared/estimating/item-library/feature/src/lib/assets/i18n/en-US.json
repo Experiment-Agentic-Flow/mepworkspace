@@ -8,6 +8,7 @@
     "uploadAreaErrorMessage": "Only .zip files are supported",
     "cancel": "Cancel",
     "import": "Import",
+    "exportTool": "Get the file export tool",
     "retryImport": "Retry import",
     "uploadingFile": {
       "messageUploading": "Step 1 of 2, Uploading the file",
@@ -16,6 +17,7 @@
     },
     "percentComplete": "{{percent}}% complete",
     "estimatedTimeRemaining": "Estimated remaining time: {{estimatedTime}} minutes",
+    "lessThanAMinute": "Less than a minute remaining",
     "errorUploading": "Error uploading. Please try again",
     "errorProcessing": "Error processing the file",
     "importSuccess": "Data has been successfully imported",

@@ -1,4 +1,4 @@
-import { Model3D, PropertyInfo, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
+import { Model3D, PropertyInfo, Template, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import * as ModelsActions from './models.actions';
 import { ModelsState, initialState, modelsReducer } from './models.reducer';
 
@@ -173,6 +173,95 @@ describe('Models Reducer', () => {
       const action = ModelsActions.resetModel3DTakeoffItemsAdded();
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.model3DTakeoffItemsAdded).toBe(undefined);
+    });
+    it('should add a template on saveTemplateSuccess', () => {
+      const state: ModelsState = { ...initialState, templates: [] };
+      const template: Template = {
+        id: 'templateId',
+        name: 'templateName',
+        itemTypes: ['wall'],
+        modelProperties: [
+          'Assembly Code,Identity Data',
+          'NetSurfaceArea,Trimble Connect Quantity Data',
+          'NetVolume,Trimble Connect Quantity Data',
+        ],
+        quantityMappings: [
+          {
+            quantityName: 'Net Volume' as any,
+            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+          },
+          {
+            quantityName: 'Bottom Surface Area',
+            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+          },
+        ],
+        groupProperties: ['Assembly Code,Identity Data'],
+      };
+      const action = ModelsActions.saveTemplateSuccess({ template });
+      const result: ModelsState = modelsReducer(state, action);
+
+      expect(result.templates.length).toBe(1);
+      expect(result.templates[0]).toEqual(template);
+    });
+    it('should set templatesLoaded to false on getAllTemplates', () => {
+      const state: ModelsState = { ...initialState, templatesLoaded: true };
+      const action = ModelsActions.getAllTemplates();
+      const result: ModelsState = modelsReducer(state, action);
+
+      expect(result.templatesLoaded).toBe(false);
+    });
+    it('should set templates and templatesLoaded on getAllTemplatesSuccess', () => {
+      const state: ModelsState = { ...initialState, templates: [], templatesLoaded: false };
+      const templates: Template[] = [
+        {
+          id: 'templateId1',
+          name: 'templateName1',
+          itemTypes: ['wall'],
+          modelProperties: [
+            'Assembly Code,Identity Data',
+            'NetSurfaceArea,Trimble Connect Quantity Data',
+            'NetVolume,Trimble Connect Quantity Data',
+          ],
+          quantityMappings: [
+            {
+              quantityName: 'Net Volume' as any,
+              mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+            },
+            {
+              quantityName: 'Bottom Surface Area',
+              mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+            },
+          ],
+          groupProperties: ['Assembly Code,Identity Data'],
+        },
+        {
+          id: 'templateId2',
+          name: 'templateName2',
+          itemTypes: ['floor'],
+          modelProperties: [
+            'Assembly Code,Identity Data',
+            'NetSurfaceArea,Trimble Connect Quantity Data',
+            'NetVolume,Trimble Connect Quantity Data',
+          ],
+          quantityMappings: [
+            {
+              quantityName: 'Net Volume',
+              mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+            },
+            {
+              quantityName: 'Bottom Surface Area',
+              mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+            },
+          ],
+          groupProperties: ['Assembly Code,Identity Data'],
+        },
+      ];
+      const action = ModelsActions.getAllTemplatesSuccess({ templates });
+      const result: ModelsState = modelsReducer(state, action);
+
+      expect(result.templates.length).toBe(2);
+      expect(result.templates).toEqual(templates);
+      expect(result.templatesLoaded).toBe(true);
     });
   });
 });

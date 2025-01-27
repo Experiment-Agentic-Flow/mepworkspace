@@ -17,10 +17,11 @@ import { NavigationEnd, Router } from '@angular/router';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { Directive, ElementRef, Input, Renderer2 } from '@angular/core';
-import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 import { SidebarComponent } from './sidebar/sidebar.component';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 import { environment } from '../environments/environment';
+import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
+import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -33,6 +34,7 @@ describe('AppComponent', () => {
   let fixture: ComponentFixture<AppComponent>;
   let projectsFacade: SxmobileProjectsFacade;
   let quickListFacade: SxmobileQuickListFacade;
+  let requisitionsFacade: SxmobileRequisitionsFacade;
   let renderer2: Renderer2;
   let elementRef: ElementRef;
   let mockMepAuthenticateFacade: Partial<MepAuthenticateFacade>;
@@ -55,7 +57,6 @@ describe('AppComponent', () => {
     {
       id: '1',
       projectName: 'Westminster Building',
-      managerName: 'Tom Green',
       formattedAddress: '123 A St. Beverly Hills, CA 90210',
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
@@ -63,7 +64,6 @@ describe('AppComponent', () => {
     {
       id: '2',
       projectName: 'Children’s Hospital #223',
-      managerName: 'Tom Green',
       formattedAddress: '123 Hospital ln., Cambridge, AL, 89098',
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
@@ -111,6 +111,10 @@ describe('AppComponent', () => {
     quickListFacade = MockService(SxmobileQuickListFacade, {
       setActiveQuickList: jest.fn(),
       getQuickLists$: of(),
+    });
+
+    requisitionsFacade = MockService(SxmobileRequisitionsFacade, {
+      setActiveTabId: jest.fn(),
     });
 
     await TestBed.configureTestingModule({
@@ -163,6 +167,7 @@ describe('AppComponent', () => {
           useFactory: () => MockService<NavigationStateService>(NavigationStateService, navigationStateServiceStub),
         },
         { provide: SxmobileProjectsFacade, useValue: projectsFacade },
+        { provide: SxmobileRequisitionsFacade, useValue: requisitionsFacade },
         { provide: SxmobileQuickListFacade, useValue: quickListFacade },
         {
           provide: Renderer2,
@@ -198,7 +203,6 @@ describe('AppComponent', () => {
 
     expect(mockAptrinsicService.initializeGainsight).toHaveBeenCalledWith(environment.aptrinsicKey);
   });
-
 
   it('should return truncated searchPlaceholderTxt when in mobile view', () => {
     const searchPlaceholderTxt = 'This is a long search placeholder text for testing purposes';
@@ -329,6 +333,7 @@ describe('AppComponent', () => {
         {} as any,
         mockActivatedRoute,
         {} as any,
+        {} as any,
         {} as any
       );
     });
@@ -364,6 +369,7 @@ describe('AppComponent', () => {
         {} as any,
         {} as any,
         mockProjectsFacade,
+        {} as any,
         {} as any,
         {} as any,
         {} as any,
@@ -409,7 +415,18 @@ describe('AppComponent', () => {
         },
       } as any as ElementRef;
 
-      component = new AppComponent({} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any);
+      component = new AppComponent(
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any
+      );
     });
 
     it('should call searchSubject with event value when search input is not empty', () => {

@@ -11,6 +11,7 @@ export interface SxmobileRequisitionsState {
   requisitionBreadcrumbs: Breadcrumb[];
   selectedRequisitionId: string;
   selectedRequisitionDetails: RequisitionDetails;
+  activeTabId: number;
 }
 
 export interface RequisitionsPartialState {
@@ -29,6 +30,7 @@ export const initialState: SxmobileRequisitionsState = {
   requisitionBreadcrumbs: null,
   selectedRequisitionId: null,
   selectedRequisitionDetails: null,
+  activeTabId: null,
 };
 
 export const requisitionsReducer = createReducer(
@@ -76,6 +78,12 @@ export const requisitionsReducer = createReducer(
     return {
       ...state,
       selectedRequisitionDetails: null,
+    };
+  }),
+  on(requisitionsActions.setActiveTabId, (state, { tabId }) => {
+    return {
+      ...state,
+      activeTabId: tabId,
     };
   })
 );

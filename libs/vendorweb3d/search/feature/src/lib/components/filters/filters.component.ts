@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import {
   FilterItem,
   FILTERS_TYPES,
@@ -6,6 +6,7 @@ import {
   Filters,
   DEFAULT_FILTER_VALUE,
   FERGUSON_FEATURED_LABEL,
+  MIN_OPTIONS_TO_ENABLE_FILTER,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Subject, takeUntil } from 'rxjs';
@@ -17,14 +18,20 @@ import { ActivatedRoute } from '@angular/router';
   templateUrl: './filters.component.html',
   styleUrls: ['./filters.component.scss'],
 })
-export class FiltersComponent implements OnInit, OnChanges {
-  @Input() columns: number;
-  @Input() itemWidth: number;
-  @Input() margin: number;
+export class FiltersComponent implements OnInit {
+  @Input() width: number;
   filtersData: FilterData[];
   showClearBtn = false;
-  containerWidth: number;
+  showCategories = false;
   fergusonFilter = false;
+  defaultFilters: Filters = {
+    categories: [],
+    manufacturers: [],
+    materials: [],
+    installTypes: [],
+    productTypes: [],
+  };
+  readonly minOptions = MIN_OPTIONS_TO_ENABLE_FILTER;
   private unsubscribe = new Subject<void>();
 
   constructor(
@@ -34,12 +41,6 @@ export class FiltersComponent implements OnInit, OnChanges {
     private activatedRoute: ActivatedRoute
   ) {}
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.columns) {
-      this.calculateContainerWidth();
-    }
-  }
-
   ngOnInit() {
     this.subscribeToFiltersData();
     this.subscribeToQueryParams();
@@ -47,12 +48,22 @@ export class FiltersComponent implements OnInit, OnChanges {
 
   subscribeToFiltersData(): void {
     this.searchFacade.filtersData$.pipe(takeUntil(this.unsubscribe)).subscribe((filtersData) => {
-      this.filtersData = this.filtersAdapter(filtersData);
+      const filters = filtersData || this.defaultFilters;
+
+      if (!filtersData) {
+        const routeParams = Object.keys(this.activatedRoute.snapshot.queryParams);
+        const hasSavedParams = FILTERS_TYPES.some((filterParam) => routeParams.includes(filterParam));
+
+        hasSavedParams && this.clearFilters();
+      }
+
+      this.filtersData = this.filtersAdapter(filters);
     });
   }
 
   subscribeToQueryParams(): void {
     this.activatedRoute.queryParams.subscribe((params) => {
+      this.showCategories = params['showCategories'];
       this.fergusonFilter = params[FERGUSON_FEATURED_LABEL];
       this.showClearBtn = FILTERS_TYPES.some((type) => type in params);
     });
@@ -94,10 +105,10 @@ export class FiltersComponent implements OnInit, OnChanges {
   }
 
   private createFilterItems(capitalizedKey: string, items: string[]): FilterItem[] {
-    const data: FilterItem[] = items.map((item: string) => ({
-      key: item,
-      field: item,
-      value: `${capitalizedKey}: ${item}`,
+    const data: FilterItem[] = items.map((item: any) => ({
+      key: item.value,
+      field: item.value,
+      value: `${capitalizedKey}: ${item.value}`,
     }));
 
     data.unshift({
@@ -107,9 +118,6 @@ export class FiltersComponent implements OnInit, OnChanges {
     });
 
     return data;
-  }
-  private calculateContainerWidth(): void {
-    this.containerWidth = this.columns * this.itemWidth + this.margin * (this.columns - 1);
   }
 
   private capitalizeFirstLetter(string: string): string {

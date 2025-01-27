@@ -5,6 +5,8 @@ import { ItemTypeCellTemplateComponent } from '../templates/item-type-cell-templ
 import { StateService } from '../../../application-services/state.service';
 import { MockService } from 'ng-mocks';
 import { CustomCellTemplateComponent } from '../templates/custom-cell-template/custom-cell-template.component';
+import { InvisibleUnicode, invisibleUnicodeText } from '../../../constants/take-off-item-description.constants';
+import { ValidationCallbackData } from 'devextreme/common';
 
 describe('TakeoffItemGridColumnDefinition', () => {
   let stateService: StateService;
@@ -40,16 +42,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
           alignment: 'left',
           allowEditing: true,
           allowFiltering: true,
-          allowFixing: true,
-          validationRules: [{ type: 'required', message: 'caption' }],
-          asyncValidationFunctions: [''],
-          asyncValidationRuleData: [
-            {
-              data: { id: '1-1', itemDescription: 'Item 1' },
-              value: 'Item 1',
-            },
-          ],
-          asyncValidationRuleParams: [['id', 'itemDescription', 'Item 1']],
+          allowFixing: true
         },
       },
       {
@@ -90,30 +83,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
         const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
 
         Object.keys(testData.expected).forEach((key) => {
-          switch (key) {
-            case 'validationRules':
-              const rules = definitions[testData.propertyName].validationRules.filter((rule) => rule.type !== 'async');
-              expect(rules).toEqual(testData.expected.validationRules);
-              break;
-
-            case 'asyncValidationFunctions':
-              const asyncRules = definitions[testData.propertyName].validationRules.filter(
-                (rule) => rule.type === 'async'
-              );
-              asyncRules.forEach((asyncRule) => {
-                const ruleData = testData.expected.asyncValidationRuleData[0];
-
-                asyncRule.validationCallback(ruleData);
-              });
-              break;
-
-            case 'asyncValidationRuleData':
-            case 'asyncValidationRuleParams':
-              break;
-
-            default:
-              expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
-          }
+          expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
     });
@@ -178,5 +148,79 @@ describe('TakeoffItemGridColumnDefinition', () => {
     expect(columnConfigurations.allowSearch).toBeTrue();
     expect(columnConfigurations.customCellTemplate.templateName).toEqual('customCellTemplate');
     expect(columnConfigurations.customCellTemplate.component).toEqual(CustomCellTemplateComponent);
+  });
+
+  describe(TakeoffItemGridColumnDefinition.descriptionCustomValidation.name, () => {
+    const cases: { request: string; expected: boolean }[] = [
+      { request: null, expected: false },
+      { request: undefined, expected: false },
+      { request: '', expected: false },
+      { request: InvisibleUnicode.ZeroWidthSpace, expected: false },
+      { request: InvisibleUnicode.ZeroWidthNonJoiner, expected: false },
+      { request: InvisibleUnicode.ZeroWidthJoiner, expected: false },
+      { request: invisibleUnicodeText, expected: false },
+      { request: `aBc${InvisibleUnicode.ZeroWidthSpace}DeF`, expected: true },
+      { request: `aBc${InvisibleUnicode.ZeroWidthNonJoiner}DeF`, expected: true },
+      { request: `aBc${InvisibleUnicode.ZeroWidthJoiner}DeF`, expected: true },
+      { request: `aBc${invisibleUnicodeText}DeF`, expected: true },
+    ];
+
+    cases.forEach((testData) => {
+      it(`should return ${testData.expected} for ${testData.request}`, () => {
+        const result = TakeoffItemGridColumnDefinition.descriptionCustomValidation({
+          value: testData.request,
+        } as ValidationCallbackData);
+
+        expect(result).toEqual(testData.expected);
+      });
+    });
+  });
+
+  describe('documentNameFilterExpression', () => {
+    const document1 = { id: '1', name: 'aBcD' };
+    const document2 = { id: '2', name: 'dEfG' };
+    const document3 = { id: '3', name: 'bGhI' };
+
+    beforeEach(() => {
+      stateService.getAllDocumentNames = () => [document1, document2, document3];
+    });
+    
+    // null, undefined and blank cases
+    [ null, undefined, ' ', '' ].forEach(x => {
+      it(`should return empty array when filter is ${x}`, () => {
+        const result = TestBed.inject(TakeoffItemGridColumnDefinition).documentNameFilterExpression(x);
+
+        expect(result).toEqual([]);
+      });
+    });
+
+    // no match
+    it('should return the expected filter expression when there are NO matching text', () => {
+      const result = TestBed.inject(TakeoffItemGridColumnDefinition).documentNameFilterExpression('TextNotMatchingAnyDocumentName');
+
+      expect(result).toEqual(['jobModelId', '=', '']);
+    });
+
+    // match tests
+    [
+      // same case
+      { request: 'a', expectedFilter: [['jobModelId', '=', '1']] },
+      // lower case
+      { request: 'e', expectedFilter: [['jobModelId', '=', '2']] },
+      // upper case
+      { request: 'H', expectedFilter: [['jobModelId', '=', '3']] },
+      // matching 1 and 2
+      { request: 'd', expectedFilter: [['jobModelId', '=', '1'], "or", ['jobModelId', '=', '2']] },
+      // matching 1 and 3
+      { request: 'B', expectedFilter: [['jobModelId', '=', '1'], "or", ['jobModelId', '=', '3']] },
+      // matching 2 and 3
+      { request: 'g', expectedFilter: [['jobModelId', '=', '2'], "or", ['jobModelId', '=', '3']] },
+    ].forEach(x => {
+      it(`should return the expected filter expression when the filter text is ${x.request}`, () => {
+        const result = TestBed.inject(TakeoffItemGridColumnDefinition).documentNameFilterExpression(x.request);
+
+        expect(result).toEqual(x.expectedFilter);
+      });
+    })
   });
 });

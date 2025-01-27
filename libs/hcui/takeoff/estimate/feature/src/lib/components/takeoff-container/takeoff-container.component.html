@@ -53,8 +53,7 @@
   <div id="auditTrailContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.AuditTrail">
     <mep-takeoff-audit-trail
       (selectedItemId)="onSelectItemId($event)"
-      (duplicateItemPanelOpenChange)="onDuplicateItemPanelOpenChangeFromAuditTrail($event)"
-      [gridStoreKey]="auditTrailGridStoreKey"
+      (duplicateItemPanelOpenChange)="onDuplicateItemPanelOpenChangeFromAuditTrail($event)"      
       [hasGraphicalTakeoff]="hasGraphicalTakeoff"
     ></mep-takeoff-audit-trail>
   </div>

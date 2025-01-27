@@ -6,12 +6,12 @@ import {
   PRODUCTS_EMPTY_STATE,
   PRODUCTS_PAGINATED_OBJECT,
   PRODUCT_MOCK,
+  Product,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   MOCK_TREE_DATA_RESPONSE,
   TreeNode,
   FILTER_INITIAL_STATE,
-  FILTERS_DATA_MOCK,
   GRID_COLUMN_COUNT_THREE,
   SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
@@ -28,6 +28,7 @@ describe('Search Reducer', () => {
         filtersState: FILTER_INITIAL_STATE,
         filtersData: null,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
+        selectedProductsWithFiles: [],
       },
       action
     );
@@ -88,6 +89,14 @@ describe('Search Reducer', () => {
 
       expect(result.selectedSchedule).toEqual(mockSelectedSchedule);
     });
+
+    it('should clear the selected schedule in the state', () => {
+      const action = SearchActions.clearSelectedSchedule();
+
+      const result = searchReducer(initialState, action);
+
+      expect(result.selectedSchedule).toEqual({ path: '', schedulePath: '' });
+    });
   });
 
   describe('Toggle Tree View', () => {
@@ -120,6 +129,13 @@ describe('Search Reducer', () => {
       const action = SearchActions.loadProductsSuccess({
         products: PRODUCTS_PAGINATED_OBJECT,
         mode: SearchLoadTypes.New,
+        filters: {
+          categories: [],
+          manufacturers: [],
+          materials: [],
+          installTypes: [],
+          productTypes: [],
+        },
       });
 
       const newState = searchReducer(initialState, action);
@@ -143,6 +159,13 @@ describe('Search Reducer', () => {
       const action = SearchActions.loadProductsSuccess({
         products: PRODUCTS_PAGINATED_OBJECT,
         mode: SearchLoadTypes.Next,
+        filters: {
+          categories: [],
+          manufacturers: [],
+          materials: [],
+          installTypes: [],
+          productTypes: [],
+        },
       });
 
       const newState = searchReducer(initialStateNew, action);
@@ -153,6 +176,7 @@ describe('Search Reducer', () => {
       const action = SearchActions.loadProductsSuccess({
         products: PRODUCTS_EMPTY_STATE,
         mode: SearchLoadTypes.New,
+        filters: null,
       });
 
       const newState = searchReducer(initialState, action);
@@ -163,6 +187,7 @@ describe('Search Reducer', () => {
       const action = SearchActions.loadProductsSuccess({
         products: PRODUCTS_EMPTY_STATE,
         mode: SearchLoadTypes.Next,
+        filters: null,
       });
 
       const newState = searchReducer(initialState, action);
@@ -189,6 +214,13 @@ describe('Search Reducer', () => {
       const action = SearchActions.loadProductsSuccess({
         products: PRODUCTS_EMPTY_STATE,
         mode: SearchLoadTypes.New,
+        filters: {
+          categories: [],
+          manufacturers: [],
+          materials: [],
+          installTypes: [],
+          productTypes: [],
+        },
       });
 
       const newState = searchReducer(initialState, action);
@@ -200,6 +232,13 @@ describe('Search Reducer', () => {
       const action = SearchActions.loadProductsSuccess({
         products: null,
         mode: SearchLoadTypes.New,
+        filters: {
+          categories: [],
+          manufacturers: [],
+          materials: [],
+          installTypes: [],
+          productTypes: [],
+        },
       });
 
       const newState = searchReducer(initialState, action);
@@ -210,6 +249,13 @@ describe('Search Reducer', () => {
       const action = SearchActions.loadProductsSuccess({
         products: null,
         mode: SearchLoadTypes.Next,
+        filters: {
+          categories: [],
+          manufacturers: [],
+          materials: [],
+          installTypes: [],
+          productTypes: [],
+        },
       });
 
       const newState = searchReducer(initialState, action);
@@ -278,17 +324,67 @@ describe('Search Reducer', () => {
     });
   });
 
-  describe('Load Filters Data', () => {
-    it('should update the state with the load filters data', () => {
-      const action = SearchActions.loadFiltersDataSuccess({ filters: FILTERS_DATA_MOCK });
-      const newState = searchReducer(initialState, action);
-      expect(newState.filtersData.categories).toEqual(FILTERS_DATA_MOCK.categories);
+  describe('Select Products With Files', () => {
+    it('should add selected products to selectedProductsWithFiles list', () => {
+      const action = SearchActions.selectProductsWithFiles({ productFiles: MOCK_PRODUCTS });
+
+      const result = searchReducer(initialState, action);
+
+      expect(result.selectedProductsWithFiles).toEqual(MOCK_PRODUCTS);
     });
 
-    it('should handle null value', () => {
-      const action = SearchActions.loadFiltersDataSuccess({ filters: null });
-      const newState = searchReducer(initialState, action);
-      expect(newState.filtersData).toBeNull();
+    it('should remove product from selectedProductsWithFiles list', () => {
+      const selectedProductsWithFiles: Product[] = [
+        {
+          id: 1,
+          manufacturer: `manufacturer1`,
+          description: '',
+          productLine: '',
+          image: '',
+          path: '',
+          isFergusonApproved: false,
+          fileTypes: ['itm'],
+        },
+        {
+          id: 2,
+          manufacturer: `manufacturer1`,
+          description: '',
+          productLine: '',
+          image: '',
+          path: '',
+          isFergusonApproved: false,
+          fileTypes: ['itm'],
+        },
+      ];
+      const stateWithDownloads = {
+        ...initialState,
+        selectedProductsWithFiles,
+      };
+
+      const productIds = [1];
+      const action = SearchActions.removeSelectedProductsWithFiles({ productIds });
+      const result = searchReducer(stateWithDownloads, action);
+
+      expect(result.selectedProductsWithFiles).toEqual([
+        {
+          id: 2,
+          manufacturer: `manufacturer1`,
+          description: '',
+          productLine: '',
+          image: '',
+          path: '',
+          isFergusonApproved: false,
+          fileTypes: ['itm'],
+        },
+      ]);
+    });
+
+    it('should clear selected products', () => {
+      const action = SearchActions.clearSelectedProductsWithFiles();
+
+      const result = searchReducer(initialState, action);
+
+      expect(result.selectedProductsWithFiles).toEqual([]);
     });
   });
 });

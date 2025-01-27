@@ -20,7 +20,8 @@
       "labelUS": "Entfernung in Fuss",
       "labelMetric": "Entfernung in Metern",
       "placeholder": "Entfernung eingeben",
-      "setScale": "Masstab setzen"
+      "setScale": "Masstab setzen",
+      "clear": "Löschen"
     }
   },
   "linkedView": {
@@ -40,5 +41,8 @@
   },
   "saveOverlayModal": {
     "title": "Gespeicherte Überlagerungen"
+  },
+  "measurementSummary": {
+    "title": "Measurement Summary"
   }
 }

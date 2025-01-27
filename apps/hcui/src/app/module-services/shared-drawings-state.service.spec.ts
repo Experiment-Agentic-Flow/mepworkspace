@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { MockService } from 'ng-mocks';
@@ -10,6 +10,7 @@ import { EMPTY, of, take } from 'rxjs';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('SharedDrawingsStateService', () => {
   let exportService: ExportService;
@@ -106,7 +107,7 @@ describe('SharedDrawingsStateService', () => {
       const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
       annotationsFacadeStub.updateAnnotationsScale = () => {};
 
-      const updateAnnotationsScaleSpy = spyOn(annotationsFacadeStub, 'updateAnnotationsScale');
+      const updateAnnotationsScaleSpy = jest.spyOn(annotationsFacadeStub, 'updateAnnotationsScale');
       const subject = TestBed.inject(SharedDrawingsStateService);
       const scaleMultiplierRatio = 2.3333;
       subject.updateAnnotationsScale('ScaleId', scaleMultiplierRatio);
@@ -126,7 +127,7 @@ describe('SharedDrawingsStateService', () => {
       const mepAuthenticateFacadeStub = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacadeStub.clearSession = () => {};
 
-      const clearSessionSpy = spyOn(mepAuthenticateFacadeStub, 'clearSession');
+      const clearSessionSpy = jest.spyOn(mepAuthenticateFacadeStub, 'clearSession');
       const subject = TestBed.inject(SharedDrawingsStateService);
 
       subject.clearSession();
@@ -174,7 +175,7 @@ describe('SharedDrawingsStateService', () => {
 
         subject.getProject(projectId);
 
-        expect(projectsFacade.getProject).toHaveBeenCalledOnceWith(projectId);
+        expect(projectsFacade.getProject).toHaveBeenCalledExactlyOnceWith(projectId);
       });
     });
 

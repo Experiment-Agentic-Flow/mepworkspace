@@ -13,7 +13,7 @@ import {
   UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
-import { cold } from 'jasmine-marbles';
+import { cold } from 'jest-marbles';
 import { AddMatchesRequest, AutocountService } from './autocount.service';
 
 describe('AutocountService', () => {

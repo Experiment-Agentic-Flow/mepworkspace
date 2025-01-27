@@ -121,6 +121,24 @@ describe('SearchFacade', () => {
     });
   });
 
+  describe('searchResultsCleared$', () => {
+    it('should return the flag indicating that search results have been cleared', () => {
+      const mockStore = TestBed.inject(ScopedStore);
+      mockStore.select = jest.fn().mockName('select').mockImplementation((selector) => {
+        if (selector === SearchQuery.getSearchResultsCleared) {
+          return of(true);
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(SearchFacade);
+
+      const emits = [];
+      subject.searchResultsCleared$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toBeTrue();
+    });
+  });
+
   describe('totalResultsCount$', () => {
     it('should return the total count of search results', () => {
       const mockStore = TestBed.inject(ScopedStore);

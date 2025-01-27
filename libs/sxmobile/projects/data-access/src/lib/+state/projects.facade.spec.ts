@@ -6,7 +6,7 @@ import { SxmobileProjectsFacade } from './projects.facade';
 import { ProjectsPartialState } from './projects.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as ProjectsActions from './projects.actions';
-import { FacetsItem, IndustryType, PurchaseList, SortOrder } from '@hcworkspace/sxmobile/projects/model';
+import { FacetsItem, FilterType, IndustryType, PurchaseList, SortOrder } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
 
 describe('ProjectsFacade', () => {
@@ -18,7 +18,6 @@ describe('ProjectsFacade', () => {
     {
       id: '1',
       projectName: 'Westminster Building',
-      managerName: 'Tom Green',
       formattedAddress: '123 A St. Beverly Hills, CA 90210',
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
@@ -26,7 +25,6 @@ describe('ProjectsFacade', () => {
     {
       id: '2',
       projectName: 'Children’s Hospital #223',
-      managerName: 'Tom Green',
       formattedAddress: '123 Hospital ln., Cambridge, AL, 89098',
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
@@ -219,10 +217,10 @@ describe('ProjectsFacade', () => {
         id: 0,
         active: false,
       };
-      projectsFacade.applyDropdownFilter([facetsItem], 'material');
+      projectsFacade.applyDropdownFilter([facetsItem], FilterType.Material);
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.applyDropdownFilter({ items: [facetsItem], dropdownId: 'material' })
+        ProjectsActions.applyDropdownFilter({ items: [facetsItem], dropdownId: FilterType.Material })
       );
     });
   });
@@ -262,12 +260,12 @@ describe('ProjectsFacade', () => {
     it('should dispatch a toggleDropdownOptions action', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
 
-      projectsFacade.toggleDropdownOptions(true, 'material');
+      projectsFacade.toggleDropdownOptions(true, FilterType.Material);
 
       expect(store.dispatch).toHaveBeenCalledWith(
         ProjectsActions.toggleDropdownOptions({
           active: true,
-          dropdownId: 'material',
+          dropdownId: FilterType.Material,
         })
       );
     });
@@ -317,7 +315,7 @@ describe('ProjectsFacade', () => {
     it('should dispatch a loadProducts action', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
 
-      projectsFacade.loadProducts('testMode', 'testSearchText', 1, 1, {} as any);
+      projectsFacade.loadProducts('testMode', 'testSearchText', 1, 1);
 
       expect(store.dispatch).toHaveBeenCalled();
     });

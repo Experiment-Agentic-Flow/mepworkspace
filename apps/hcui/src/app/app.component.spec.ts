@@ -4,7 +4,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
-import { using } from 'jasmine-test-cases';
 import { MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
@@ -29,6 +28,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { environment } from '../environments/environment';
 import { AppComponent } from './app.component';
 import { menuType } from './menu/menu-type';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 const appSettingsConfig: ApplicationSettingsConfig = <any>{
   applicationSettingsURI: 'https://applicationsettingsTest',
@@ -42,9 +42,9 @@ describe('AppComponent', () => {
 
   beforeEach(() => {
     const storeStub = {
-      select: () => of(),
-      dispatch: jasmine.createSpy('Store.dispatch'),
-      pipe: () => of(),
+      select: jest.fn().mockReturnValue(of()),
+      dispatch: jest.fn(),
+      pipe: jest.fn().mockReturnValue(of()),
     };
 
     const appSettingsFacadeStub = <ApplicationSettingsFacade>{
@@ -122,7 +122,7 @@ describe('AppComponent', () => {
     fixture.detectChanges();
 
     const linkElement = document.createElement('link');
-    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(linkElement);
+    document.getElementById = jest.fn().mockReturnValue(linkElement);
   });
 
   function createComponent() {
@@ -174,25 +174,29 @@ describe('AppComponent', () => {
       expect(navigationFacade.setIsSidebarExpanded).toHaveBeenCalledWith(true);
     });
 
-    using
-      .cases([true, menuType.estimates], [true, menuType.projects], [true, menuType.home])
-      .it(
-        'it should set title to undefined if the menu type is not set or the project is not selected or the estimate is not selected',
-        (isMenuTypeLoaded, menuType) => {
-          navigationFacade.isMenuTypeLoaded$ = of(isMenuTypeLoaded);
-          navigationFacade.menuType$ = of(menuType);
+    const testCases = [
+      [true, 'estimates'],
+      [true, 'projects'],
+      [true, 'home'],
+    ];
 
-          const projectsFacade = TestBed.inject(ProjectsFacade);
-          projectsFacade.selectedProject$ = of(<ProjectResponse>{});
+    testCases.forEach(([isMenuTypeLoaded, menuType]) => {
+      it(`should set title to undefined for isMenuTypeLoaded: ${isMenuTypeLoaded} and menuType: ${menuType}`, () => {
+        const navigationFacade = TestBed.inject(NavigationFacade);
+        navigationFacade.isMenuTypeLoaded$ = of(isMenuTypeLoaded as boolean);
+        navigationFacade.menuType$ = of(menuType as string);
 
-          const estimatesFacade = TestBed.inject(EstimatesFacade);
-          estimatesFacade.selectedEstimate$ = of(<Estimate>{});
+        const projectsFacade = TestBed.inject(ProjectsFacade);
+        projectsFacade.selectedProject$ = of({} as ProjectResponse);
 
-          createComponent();
+        const estimatesFacade = TestBed.inject(EstimatesFacade);
+        estimatesFacade.selectedEstimate$ = of({} as Estimate);
 
-          expect(navigationFacade.setTitle).toHaveBeenCalledWith(undefined);
-        }
-      );
+        createComponent();
+
+        expect(navigationFacade.setTitle).toHaveBeenCalledWith(undefined);
+      });
+    });
 
     it('it should set user settings after the translations are loaded', () => {
       const translocoService = TestBed.inject(TranslocoService);
@@ -210,7 +214,7 @@ describe('AppComponent', () => {
       applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{ region: 'UK' });
 
       const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-      const translocoLocaleServiceSpy = spyOn(translocoLocaleService, 'setLocale');
+      const translocoLocaleServiceSpy = jest.spyOn(translocoLocaleService, 'setLocale');
       fixture.detectChanges();
 
       expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('en-GB');
@@ -223,7 +227,7 @@ describe('AppComponent', () => {
       applicationSettingsFacade.applicationSettings$ = of(<CompanySettings>{});
 
       const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-      const translocoLocaleServiceSpy = spyOn(translocoLocaleService, 'setLocale');
+      const translocoLocaleServiceSpy = jest.spyOn(translocoLocaleService, 'setLocale');
       fixture.detectChanges();
 
       expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('en-US');
@@ -234,7 +238,7 @@ describe('AppComponent', () => {
       mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
 
       const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
-      const aptrinsicSpyOn = spyOn(aptrinsicService, 'initializeGainsight');
+      const aptrinsicSpyOn = jest.spyOn(aptrinsicService, 'initializeGainsight');
 
       const fixture = TestBed.createComponent(AppComponent);
       const subject = fixture.componentInstance;
@@ -256,7 +260,7 @@ describe('AppComponent', () => {
       mepAuthenticateFacade.sessionToken$ = new BehaviorSubject<SessionToken>(sessionToken);
 
       const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
-      const aptrinsicSpyOn = spyOn(aptrinsicService, 'initializeGainsight');
+      const aptrinsicSpyOn = jest.spyOn(aptrinsicService, 'initializeGainsight');
 
       const fixture = TestBed.createComponent(AppComponent);
       const subject = fixture.componentInstance;
@@ -264,7 +268,7 @@ describe('AppComponent', () => {
 
       expect(aptrinsicSpyOn).toHaveBeenCalledWith(environment.aptrinsicKey);
 
-      aptrinsicSpyOn.calls.reset();
+      aptrinsicSpyOn.mockReset();
 
       sessionToken = {
         name: 'Test-Name',
@@ -281,7 +285,7 @@ describe('AppComponent', () => {
       const fixture = TestBed.createComponent(AppComponent);
       const app = fixture.componentInstance;
       const logRocketService = TestBed.inject(LogRocketService);
-      const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
+      const initLogRocketSpy = jest.spyOn(logRocketService, 'initLogRocket').mockImplementation(() => {});
       app.ngOnInit();
       expect(initLogRocketSpy).toHaveBeenCalled();
     });

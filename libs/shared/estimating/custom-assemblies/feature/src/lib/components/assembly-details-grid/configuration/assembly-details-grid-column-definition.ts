@@ -10,7 +10,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-template.component';
 import { FrequencyCellTemplateComponent } from './grid-templates/frequency-cell-template.component';
 import { Constants } from '../../../util/constants';
-
 export enum CalculationBaseTypeCombination {
   CountAndLength,
   All,
@@ -58,6 +57,7 @@ export class AssemblyDetailsGridColumnDefinition {
     allowFiltering: false,
     minWidth: 130,
     width: '40%',
+    allowHiding: false,
   });
 
   size = createColumnOptions({
@@ -94,6 +94,7 @@ export class AssemblyDetailsGridColumnDefinition {
       newData.calculationBase = value;
       this.updateSanitizedProps(newData, rowData, 'calculationBase');
     },
+    allowHiding: false,
   });
 
   get frequency(): MEPColumnOptions {
@@ -124,6 +125,7 @@ export class AssemblyDetailsGridColumnDefinition {
         newData[Constants.FREQUENCY] = value;
         this.updateSanitizedProps(newData, rowData, Constants.FREQUENCY);
       },
+      allowHiding: false,
     });
   }
 
@@ -146,8 +148,96 @@ export class AssemblyDetailsGridColumnDefinition {
         newData[Constants.QUANTITY] = value;
         this.updateSanitizedProps(newData, rowData, Constants.QUANTITY);
       },
+      allowHiding: false,
     });
   }
+
+  catalogNumber = createColumnOptions({
+    dataField: 'catalogNumber',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.catalogNumber'),
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: false,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 90,
+  });
+
+  manufacturerName = createColumnOptions({
+    dataField: 'manufacturerName',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.manufacturerName'),
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: false,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 90,
+  });
+
+  installationType = createColumnOptions({
+    dataField: 'installationType',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.installationType'),
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: false,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 90,
+  });
+
+  color = createColumnOptions({
+    dataField: 'color',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.color'),
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: false,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 90,
+  });
+
+  material = createColumnOptions({
+    dataField: 'material',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.material'),
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: false,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 90,
+  });
+
+  finish = createColumnOptions({
+    dataField: 'finish',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.finish'),
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: false,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 90,
+  });
+
+  totalPrice = createColumnOptions({
+    alignment: 'right',
+    dataField: 'price',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.totalPrice'),
+    calculateCellValue: (rowData) => rowData.price * rowData.quantity,
+    headerCellTemplate: 'currencyHeaderCell',
+    cellTemplate: 'precisionTwoCell',
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: false,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 120,
+  });
+
+  totalLabor = createColumnOptions({
+    alignment: 'right',
+    dataField: 'labor',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.totalLabor'),
+    calculateCellValue: (rowData) => rowData.labor * rowData.quantity,
+    cellTemplate: 'precisionTwoCell',
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: false,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 120,
+  });
 
   getQuantityValidations() {
     let validationRules = [];
@@ -202,7 +292,7 @@ export class AssemblyDetailsGridColumnDefinition {
   };
 
   private updateSanitizedProps(newData, rowData, key) {
-    /* 
+    /*
         If user wants to change modified data which is done during import process.
         After modification application should not show sanitized notification on UI
     */

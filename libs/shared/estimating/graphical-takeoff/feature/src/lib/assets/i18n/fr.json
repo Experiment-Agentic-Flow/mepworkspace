@@ -20,7 +20,8 @@
       "labelUS": "Distance en pieds",
       "labelMetric": "Distance en mètres",
       "placeholder": "Entrer la distance",
-      "setScale": "Configurer l'échelle"
+      "setScale": "Configurer l'échelle",
+      "clear": "Supprimer"
     }
   },
   "linkedView": {
@@ -40,5 +41,8 @@
   },
   "saveOverlayModal": {
     "title": "Superpositions enregistrées"
+  },
+  "measurementSummary": {
+    "title": "Aperçu des mesures"
   }
 }

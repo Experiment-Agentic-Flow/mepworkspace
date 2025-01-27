@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css?family=Open+Sans:600');
-@import '@grapecity/wijmo.styles/wijmo.css';
+@import '@mescius/wijmo.styles/wijmo.css';
 
 @import './styles/variables';
 @import './styles/bootstrap-overrides';
@@ -11,6 +11,15 @@
 @import 'trimbleThemes/core/font.scss';
 @import 'trimbleThemes/core/buttons.scss';
 @import 'trimbleThemes/core/inputs.scss';
+
+@font-face {
+	font-family: "trimble-icons";
+	src: url("../../../assets/shared/icons/trimble-icons.eot?#iefix") format("embedded-opentype"),
+       url("../../../assets/shared/icons/trimble-icons.woff") format("woff"),
+       url("../../../assets/shared/icons/trimble-icons.woff2") format("woff2"),
+       url("../../../assets/shared/icons/trimble-icons.ttf") format("truetype"),
+       url("../../../assets/shared/icons/trimble-icons.svg#trimble-icons") format("svg");
+}
 
 .ticksheetItemSelect.ng-dropdown-panel {
   width: auto !important;

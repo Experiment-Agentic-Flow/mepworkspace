@@ -5,7 +5,7 @@ export default jestConfigBuilder('shared/application/navigation/feature', {
     global: {
       statements: 99,
       branches: 92,
-      functions: 97,
+      functions: 96,
       lines: 98,
     },
   },

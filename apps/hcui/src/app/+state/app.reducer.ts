@@ -9,7 +9,10 @@ import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/applicatio
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawings/data-access';
+import {
+  DRAWINGS_FEATURE_KEY,
+  DRAWINGS_LOCAL_STORAGE_SYNC_KEYS,
+} from '@hcworkspace/shared/estimating/drawings/data-access';
 import { ESTIMATES_LOCAL_STORAGE_SYNC_KEYS } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { FEATURE_FLAGS_FEATURE_KEY } from '@hcworkspace/shared/feature-flags/data-access';
@@ -53,7 +56,6 @@ const commonKeys = [
   MEP_AUTHENTICATE_FEATURE_KEY,
   MCAA_FEATURE_KEY,
   APPLICATION_SETTINGS_FEATURE_KEY,
-  DRAWINGS_FEATURE_KEY,
   CUSTOMER_FEATURE_KEY,
   LICENSE_FEATURE_KEY,
   IPADDRESS_FEATURE_KEY,
@@ -70,8 +72,8 @@ const commonKeys = [
   FEATURE_FLAGS_FEATURE_KEY,
 ];
 
-const featureKeys = [...commonKeys, ESTIMATES_FEATURE_KEY];
-const localStorageSyncKeys = [...commonKeys, ESTIMATES_LOCAL_STORAGE_SYNC_KEYS];
+const featureKeys = [...commonKeys, ESTIMATES_FEATURE_KEY, DRAWINGS_FEATURE_KEY];
+const localStorageSyncKeys = [...commonKeys, ESTIMATES_LOCAL_STORAGE_SYNC_KEYS, DRAWINGS_LOCAL_STORAGE_SYNC_KEYS];
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state: State<AppState>, action: any) => {
@@ -106,16 +108,15 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
 
 export function clearState(reducer) {
   return function (state, action) {
-    if (action.type === MepAuthenticateActionTypes.CLEAR_TOKEN_FF) {
-      if (action.isClearLocalStorageEnabled) {
-        featureKeys.forEach((key) => (state[key] = undefined));
-      } else {
-        state = undefined;
-      }
-    }
-    return reducer(state, action);
+    if (action.type === MepAuthenticateActionTypes.CLEAR_TOKEN) {
+      featureKeys.forEach((key) => (state[key] = undefined));
   };
+  return reducer(state, action);
 }
+
+}
+
+
 
 //devnote: this allows logging of our ngrx to LogRocket: https://docs.logrocket.com/docs/ngrx-middleware
 const logrocketMiddleware = createNgrxMiddleware(LogRocket);

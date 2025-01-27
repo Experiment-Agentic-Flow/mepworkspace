@@ -1,7 +1,6 @@
 import { Component, Input, SimpleChange, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { AnnotationGroupType, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CanvasSettings,
@@ -39,7 +38,6 @@ describe('CanvasComponent', () => {
   let fixture: ComponentFixture<CanvasComponent>;
 
   let canvasManager: CanvasManager;
-  let drawingCompareApi: DrawingCompareApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
 
@@ -70,10 +68,6 @@ describe('CanvasComponent', () => {
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
-
-    drawingCompareApi = MockService(DrawingCompareApi, {
-      setDrawingCompareMode: jest.fn(),
-    });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       calculateCanvasViewPort$: EMPTY,
@@ -114,7 +108,6 @@ describe('CanvasComponent', () => {
       ],
       providers: [
         { provide: CanvasManager, useValue: canvasManager },
-        { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: AnnotationReverter, useFactory: () => annotationReverter },
         { provide: StateService, useValue: stateService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
@@ -144,7 +137,6 @@ describe('CanvasComponent', () => {
     setCanvasViewPortSpy = jest.spyOn(component, 'setCanvasViewPort').mockImplementation();
     calcCanvasSizeSpy = jest.spyOn(component, 'calculateCanvasSize').mockImplementation();
     jest.spyOn(component.dataChangedEvent, 'emit').mockImplementation(() => {});
-    jest.spyOn(component.inputRequiredEvent, 'emit').mockImplementation(() => {});
     jest.spyOn(component.notificationEvent, 'emit').mockImplementation(() => {});
     jest.spyOn(component, 'processCommand');
     jest.spyOn(window.console, 'log').mockImplementation(() => {});
@@ -628,26 +620,6 @@ describe('CanvasComponent', () => {
       createComponent().processCommand(mockModeCommand);
 
       expect(sharedGraphicalTakeoffFacade.toggleIsCrossHairEnabled).toHaveBeenCalledWith(!value);
-    });
-  });
-
-  describe('Drawing compare command', () => {
-    [
-      { state: false, toggle: 'on' },
-      { state: true, toggle: 'off' },
-    ].forEach((value) => {
-      it(`should turn ${value.toggle} drawing compare mode if commandArgs is true`, () => {
-        const command: CanvasCommand = {
-          category: TOOL_CATEGORY.drawing,
-          type: TOOL_TYPE.custom,
-          command: COMMAND.drawingCompare,
-          state: value.state,
-        };
-
-        createComponent().processCommand(command);
-
-        expect(drawingCompareApi.setDrawingCompareMode).toHaveBeenCalledWith(!value.state);
-      });
     });
   });
 

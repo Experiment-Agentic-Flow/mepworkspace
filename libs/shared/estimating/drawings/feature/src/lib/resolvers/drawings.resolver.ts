@@ -20,22 +20,10 @@ export class DrawingsResolver {
   ) {}
 
   resolve(): Observable<boolean> {
-    let selectedEstimateId;
-
     this.stateService.selectedEstimateId$.pipe(take(1)).subscribe((estimateId) => {
-      selectedEstimateId = estimateId;
       this.drawingsFacade.loadAll(estimateId);
       this.autocountApi.loadDoneAIDetectionsForEstimate(estimateId);
     });
-
-    this.drawingsFacade.loaded$
-      .pipe(
-        filter((x) => x === true),
-        take(1)
-      )
-      .subscribe((_) => {
-        this.drawingsFacade.getDrawingsWithAnnotations(selectedEstimateId);
-      });
 
     const waitForResolver = this.router.getCurrentNavigation().extras?.state?.waitForResolver ?? false;
     if (!waitForResolver) {

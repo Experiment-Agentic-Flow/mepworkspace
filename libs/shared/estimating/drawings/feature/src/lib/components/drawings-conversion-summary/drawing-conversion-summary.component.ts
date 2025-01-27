@@ -7,8 +7,11 @@ import { ConvertedDrawingStatus } from '@hcworkspace/shared/estimating/drawings/
   styleUrls: ['./drawing-conversion-summary.component.scss'],
 })
 export class DrawingConversionSummaryComponent {
+  @Input() selected: boolean = false;
+
   readonly drawingConversionResults: InputSignal<ConvertedDrawingStatus[]> = input([]);
-  
+  readonly drawingRecentlyFailedConversionResults: InputSignal<ConvertedDrawingStatus[]> = input([]);
+
   readonly drawingsConvertedSuccessfully = computed(() => {
     return this.drawingConversionResults().filter(x => x.completedSuccessfully).length;
   });
@@ -17,7 +20,4 @@ export class DrawingConversionSummaryComponent {
   readonly drawingConversionsFailed  = computed(() => {
     return this.drawingConversionResults().filter(x => !x.completedSuccessfully).length;
   });
-  
-
-  
 }

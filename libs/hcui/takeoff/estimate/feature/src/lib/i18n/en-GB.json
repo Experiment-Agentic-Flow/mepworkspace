@@ -17,8 +17,7 @@
   "changeNotSavedMessage": "Changes could not be saved",
   "duplicateButtonTooltip": "Duplicate",
   "disabledDuplicateButtonTooltip": "To duplicate, select a row",
-  "attachmentsButtonTooltip": "Attachments",
-  "disabledAttachmentsButtonTooltip": "To add attachments, select a row first",
+  "duplicateButtonTooltipInvalidSelection": "Your selection contains typicals. Typicals cannot be duplicated",
   "enabledReplaceButtonTooltip": "Replace item",
   "disabledReplaceButtonTooltip": "To replace an item, select one row",
   "disabledReplaceAssemblyTooltip": "Assemblies cannot be replaced",
@@ -75,11 +74,7 @@
     "workBreakdown": "Work Breakdown",
     "drawing": "Drawing",
     "noDrawing": "No drawing",
-    "attachments": "Attachments",
     "origin": "Origin"
-  },
-  "auditTrailAttachments": {
-    "title": "Attachments"
   },
   "deleteItem": {
     "successDelete": "{{itemDescription}} was successfully deleted from your estimate",
@@ -149,9 +144,12 @@
     "okButton": "Ok, I Understand"
   },
   "nextSummary": "Next: Summary",
-  "multipleDuplicateItemsPopUp": {
+  "multipleDuplicateItems": {
     "title": "Duplicate",
     "duplicateItems": "Duplicate",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "successDuplicate":"Successfully duplicated items",
+    "drawing": "Drawing",
+    "explanationText" : "Specify the new values or make no changes to retain the original values."
   }
 }

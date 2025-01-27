@@ -8,10 +8,10 @@ export const MEP_GRID_VIEWS_FEATURE_KEY = 'mepGridViews';
 export interface ViewsState {
   createViewPopupVisible: boolean;
   views: View[];
-  selectedView: View;
+  selectedViewId: string;
   gridViewUpdated: boolean;
   isApplicationSettingsGroupExists: boolean;
-  deletedView: View;
+  defaultView?: View;
 }
 
 export interface MepGridViewsPartialState {
@@ -21,10 +21,9 @@ export interface MepGridViewsPartialState {
 export const initialMepGridViewsState: ViewsState = {
   createViewPopupVisible: false,
   views: [],
-  selectedView: null,
+  selectedViewId: '',
   gridViewUpdated: false,
   isApplicationSettingsGroupExists: undefined,
-  deletedView: null,
 };
 
 const reducer = createReducer(
@@ -41,10 +40,10 @@ const reducer = createReducer(
     ...state,
     views: action.views,
   })),
-  on(MepGridViewsActions.saveMepGridViewSuccess, (state, action) => ({
+  on(MepGridViewsActions.saveMepGridViewSuccess, (state , action) => ({
     ...state,
     views: [...state.views, action.view],
-    selectedView: action.view,
+    selectedViewId: action.view.id,
   })),
   on(MepGridViewsActions.updateMepGridView, (state, _) => ({
     ...state,
@@ -58,13 +57,13 @@ const reducer = createReducer(
     return {
       ...state,
       views,
-      selectedView: action.view,
+      selectedViewId: action.view.id,
       gridViewUpdated: true,
     };
   }),
   on(MepGridViewsActions.setSelectedView, (state, action) => ({
     ...state,
-    selectedView: action.view,
+    selectedViewId: action.view.id,
   })),
   on(MepGridViewsActions.checkIsApplicationSettingsGroupExists, (state, action) => ({
     ...state,
@@ -79,18 +78,17 @@ const reducer = createReducer(
     gridViewUpdated: action.isUpdated,
   })),
   on(MepGridViewsActions.deleteMepGridViewSuccess, (state, action) => {
-    const views: View[] = cloneDeep(state.views);
-    const indexToDelete = views.findIndex((view) => view.id === action.deletedViewId);
-    const deletedView = views[indexToDelete];
-    views.splice(indexToDelete, 1);
-
+    const views: View[] = cloneDeep(state.views).filter(view => view.id !== action.deletedView.id);
     return {
       ...state,
       views,
-      selectedView: views[0],
-      deletedView,
+      selectedViewId: state.defaultView?.id ?? views[0]?.id
     };
-  })
+  }),
+  on(MepGridViewsActions.setDefaultView, (state, { defaultView } ) => ({
+    ...state,
+    defaultView
+  }))
 );
 
 export function mepGridViewsReducer(state: ViewsState | undefined, action: Action) {

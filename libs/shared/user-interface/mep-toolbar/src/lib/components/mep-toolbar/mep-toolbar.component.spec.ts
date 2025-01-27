@@ -30,7 +30,7 @@ describe('MepToolbarComponent', () => {
 
   describe('onToolbarItemClicked', () => {
     it('should emit actionItemClicked', () => {
-      const actionItemClickedEmitSpy = spyOn(component.actionItemClicked, 'emit');
+      const actionItemClickedEmitSpy = jest.spyOn(component.actionItemClicked, 'emit');
 
       component.onToolbarItemClicked('delete');
 

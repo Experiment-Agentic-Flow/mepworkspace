@@ -1,8 +1,9 @@
 @import 'trimbleThemes/theme.scss';
 @import 'ferguson-colors';
+@import 'breakpoints.scss';
 
 .home-page-footer {
-  height: 180px;
+  height: 160px;
   background: $primary-prog-grey1;
   color: $buildable-content-primary;
   padding: 32px 64px 32px 64px;
@@ -16,46 +17,37 @@
 }
 
 .home-page-footer-container {
+  width: 1152px;
+  height: 96px;
   display: flex;
-  align-items: flex-start;
-  height: 100%;
+  justify-content: space-between;
+  margin: 0 auto;
+
+  @include wide {
+    width: 1154px;
+    padding: 0;
+  }
 }
 
 .footer-branding {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  margin-right: 120px;
+  justify-content: space-between;
 }
 
 .copyright {
-  margin-top: auto;
   margin-bottom: 0;
   font-size: $font-size-14;
   font-weight: $font-weight-regular;
   color: $col_black;
+  line-height: 24px;
 }
 
-.footer-support {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  flex: 1;
-}
-
-.help-link {
-  font-size: $font-size-16;
+.help-link, .contact-us-link, .email-link {
+  font-size: $font-size-14;
   font-weight: $font-weight-semi-bold;
   color: $col_black;
   text-decoration: none;
-}
-
-.contact-us {
-  margin-top: auto;
-  margin-bottom: 0;
-  font-size: $font-size-16;
-  font-weight: $font-weight-semi-bold;
-  color: $col_black;
 }
 
 .help-link {
@@ -64,23 +56,26 @@
 
 .email-link {
   text-decoration: underline;
-  font-size: $font-size-16;
-  font-weight: $font-weight-semi-bold;
-  color: $col_black;
 }
 
 .footer-links {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  height: 100%;
+
+  &.footer-support {
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+  }
 
   ul {
+    padding-left: 0;
     margin-bottom: 0;
-    margin-right: 30px;
     list-style: none;
 
     li:not(:last-child) {
-      margin-bottom: 13px;
+      margin-bottom: 12px;
     }
   }
 
@@ -89,5 +84,6 @@
     font-size: $font-size-14;
     font-weight: $font-weight-bold;
     text-decoration: none;
+    line-height: 24px;
   }
 }
