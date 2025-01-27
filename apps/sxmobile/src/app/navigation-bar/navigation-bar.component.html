@@ -3,7 +3,7 @@
     <div class="navigation-bar-item-inner">
       <div>
         <i class="icon d-flex no-data-icon"
-           [ngClass]="{'nav-icon-folder-active':isProjectDetailsRoute, 'nav-icon-folder': !isProjectDetailsRoute}"></i>
+           [ngClass]="{'icon-navbar-folder-active':isProjectDetailsRoute, 'icon-navbar-folder': !isProjectDetailsRoute}"></i>
       </div>
       <div class="navigation-bar-item-inner-text">
         <span [ngClass]="{'active-route-text':isProjectDetailsRoute}">Project</span>
@@ -14,7 +14,7 @@
     <div class="navigation-bar-item-inner">
       <div>
         <i class="icon d-flex no-data-icon"
-           [ngClass]="{'nav-icon-quick-list-active':isQuickListRoute, 'nav-icon-quick-list': !isQuickListRoute}"></i>
+           [ngClass]="{'icon-navbar-quick-list-active':isQuickListRoute, 'icon-navbar-quick-list': !isQuickListRoute}"></i>
         <span class="quick-list-badge" *ngIf="itemCount">{{ itemCount }}</span>
       </div>
       <div class="navigation-bar-item-inner-text">
@@ -25,7 +25,7 @@
   <div class="navigation-bar-item" (click)="requisitionsIconClick()">
     <div class="navigation-bar-item-inner">
       <div>
-        <i class="icon nav-icon-clipboard d-flex no-data-icon"></i>
+        <i class="icon icon-navbar-clipboard d-flex no-data-icon"></i>
       </div>
       <div class="navigation-bar-item-inner-text">
         <span>Requisitions</span>
