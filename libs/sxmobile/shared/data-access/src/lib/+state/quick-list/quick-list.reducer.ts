@@ -20,7 +20,10 @@ export const initialState: SxmobileQuickListState = {
 
 export const quickListReducer = createReducer(
   initialState,
-
+  on(quickListActions.updateQuickListState, (state, { restoredState }) => ({
+    ...state,
+    ...restoredState,
+  })),
   on(quickListActions.setActiveQuickList, (state, action) => ({
     ...state,
     activeQuickList: action.activeQuickList,

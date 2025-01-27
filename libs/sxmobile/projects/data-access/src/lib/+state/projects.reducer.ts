@@ -132,6 +132,10 @@ export const mapFacets = (facets: FacetsItem[], active: boolean = false) =>
 
 export const projectsReducer = createReducer(
   initialState,
+  on(projectsActions.updateProjectsState, (state, { restoredState }) => ({
+    ...state,
+    ...restoredState,
+  })),
   on(projectsActions.setProjectsBreadcrumbs, (state, { projectBreadcrumbs }) => ({
     ...state,
     projectBreadcrumbs,
