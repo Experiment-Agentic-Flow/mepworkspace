@@ -4,7 +4,7 @@
   [multiple]="false"
   bindLabel="nodeName"
   [ngModel]="selectedTag()"
-  (change)="onTagChanged($event)"
+  (ngModelChange)="onTagChanged($event)"
   [notFoundText]="noWbsTagsFoundText()"
   (close)="onCloseNgSelect()"
   [closeOnSelect]="true"
