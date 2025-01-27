@@ -5,37 +5,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
-import { CableTypeComponent } from './components/cable-type/cable-type.component';
-import { CableEuroClassComponent } from './components/cable-euro-class/cable-euro-class.component';
-import { CableInstallationMethodComponent } from './components/cable-installation-method/cable-installation-method.component';
-import { CableLengthComponent } from './components/cable-length/cable-length.component';
-import { CableDepthOfLayComponent } from './components/cable-depth-of-lay/cable-depth-of-lay.component';
-import { CableSoilThermalResistivityComponent } from './components/cable-soil-thermal-resistivity/cable-soil-thermal-resistivity.component';
-import { CableConfigurationComponent } from './components/cable-configuration/cable-configuration.component';
-import { CableDistanceComponent } from './components/cable-distance/cable-distance.component';
-import { CableSizeAndRatingComponent } from './components/cable-size-and-rating/cable-size-and-rating.component';
-import { CableTemperatureComponent } from './components/cable-temperature/cable-temperature.component';
-import { CableNeutralConductorSizingComponent } from './components/cable-neutral-conductor-sizing/cable-neutral-conductor-sizing.component';
-import { CableComplianceRuleComponent } from './components/cable-compliance-rule/cable-compliance-rule.component';
-import { CableParallelCablesComponent } from "./components/cable-parallel-cables/cable-parallel-cables.component";
-import { CableArrangementComponent } from './components/cable-arrangement/cable-arrangement.component';
-import { CableSupportComponent } from './components/cable-support/cable-support.component';
-
 @NgModule({
-  declarations: [
-    CableTypeComponent,
-    CableEuroClassComponent,
-    CableInstallationMethodComponent,
-    CableLengthComponent,
-    CableDepthOfLayComponent,
-    CableSoilThermalResistivityComponent,
-    CableConfigurationComponent,
-    CableDistanceComponent,
-    CableSizeAndRatingComponent,
-    CableTemperatureComponent,
-    CableNeutralConductorSizingComponent,
-    CableComplianceRuleComponent,
-  ],
+  declarations: [ ],
   imports: [
     CommonModule,
     FormsModule,
