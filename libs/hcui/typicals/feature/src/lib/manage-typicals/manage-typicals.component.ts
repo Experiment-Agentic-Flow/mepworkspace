@@ -36,7 +36,7 @@ import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
     NgxTrimDirectiveModule,
     TypicalItemsGridComponent,
     WorkBreakdownQuantityGridComponent,
-    HcuiTypicalsDataAccessModule
+    HcuiTypicalsDataAccessModule,
   ],
   providers: [
     {
@@ -144,16 +144,20 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
           this.estimateLineItemIds = this.typicalDefinition.items.map((item) => item.id);
           this.manageTypicalsForm.get('typicalsName').setValue(this.typicalDefinition.typicalHeaderName);
           this.wbsTags = cloneDeep(this.typicalDefinition.tags);
-          this.selectedWbsCategory = { id: this.typicalDefinition.categoryId, name: this.typicalDefinition.categoryName };
+          this.selectedWbsCategory = {
+            id: this.typicalDefinition.categoryId,
+            name: this.typicalDefinition.categoryName,
+          };
 
-          this.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId:  this.typicalDefinition.typicalHeaderId };
+          this.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId: this.typicalDefinition.typicalHeaderId };
           this.showTypicalPopUp = true;
-
         });
     } else {
-      this.selectedEstimateLineItems = this.estimatesTakeoffApi.getSelectedItems();
-      this.estimateLineItemIds = this.selectedEstimateLineItems.map((item) => item.id);
-      this.showTypicalPopUp = true;
+      this.estimatesTakeoffApi.itemsLoaded$.subscribe(() => {
+        this.selectedEstimateLineItems = this.estimatesTakeoffApi.getSelectedItems();
+        this.estimateLineItemIds = this.selectedEstimateLineItems.map((item) => item.id);
+        this.showTypicalPopUp = true;
+      });
     }
 
     this.manageTypicalsForm.controls.typicalsName.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -174,7 +178,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
           this.isSpinnerVisible$ = of(false);
           this.typicalsFacade.resetTypical();
 
-          if(this.isEditTypicals) {
+          if (this.isEditTypicals) {
             this.showTypicalPopUp = true;
           }
         }
@@ -206,7 +210,11 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
 
     if (this.manageTypicalsForm.valid) {
       if (this.isEditTypicals) {
-        if (this.typicalName.value.localeCompare(this.typicalDefinition.typicalHeaderName, undefined, { sensitivity: 'base' }) !== 0) {
+        if (
+          this.typicalName.value.localeCompare(this.typicalDefinition.typicalHeaderName, undefined, {
+            sensitivity: 'base',
+          }) !== 0
+        ) {
           this.typicalsFacade.isExistingTypical({ estimateId: this.estimateId, name: this.typicalName?.value });
         } else {
           this.submitEditTypical();
@@ -240,9 +248,10 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
       this.editTypicalRequest.tags = this.wbsTags;
     }
 
-    if(this.estimateLineItemIds.length !== this.typicalDefinition.items.length) {
-      this.editTypicalRequest.items =
-        this.typicalDefinition.items.filter(item => this.estimateLineItemIds.includes(item.id));
+    if (this.estimateLineItemIds.length !== this.typicalDefinition.items.length) {
+      this.editTypicalRequest.items = this.typicalDefinition.items.filter((item) =>
+        this.estimateLineItemIds.includes(item.id)
+      );
     }
 
     this.typicalsFacade.editTypical(this.editTypicalRequest);
@@ -252,7 +261,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     this.selectedWbsCategory = category;
     this.wbsTags = [];
 
-    if(this.isEditTypicals) {
+    if (this.isEditTypicals) {
       this.editTypicalRequest.categoryId = category.id;
       this.editTypicalRequest.categoryName = category.name;
     }

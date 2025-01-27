@@ -222,9 +222,10 @@ export class EstimateTakeoffEffects {
         this.estimateItemService.getItemsByAnnotationGroupIds(action.annotationGroupIds).pipe(
           map((lineItems) => {
             this.selectedItemsSignalService.setSelectedItems(lineItems);
+            return EstimateTakeoffActions.getItemsByAnnotationGroupIdsSuccess({ items: lineItems });
           })
         )
       )
-    ), { dispatch: false }
+    )
   );
 }
