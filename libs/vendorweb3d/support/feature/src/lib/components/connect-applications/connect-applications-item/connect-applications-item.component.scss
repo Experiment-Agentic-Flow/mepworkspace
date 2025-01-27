@@ -20,6 +20,11 @@
     display: flex;
     justify-content: center;
 
+    img {
+      width: 16px;
+      height: 16px;
+    }
+
     div {
       width: auto;
       font-size: $font-size-12;

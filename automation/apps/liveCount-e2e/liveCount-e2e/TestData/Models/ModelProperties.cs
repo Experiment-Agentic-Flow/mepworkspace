@@ -2,6 +2,7 @@ namespace liveCount_e2e.TestData.Models
 {
   public class ModelProperties
   {
-    public string[] modelProperties { get; set; }
+    public string[] ModelProperties1 { get; set; }
+    public string[] ModelProperties2 { get; set; }
   }
 }
