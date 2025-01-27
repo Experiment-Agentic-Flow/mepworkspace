@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
+import { WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -20,7 +20,10 @@ export class TakeoffWbsBuilderService {
 
   //Set the wbs information and wbs metadata to the estimate line item
   private buildWbsForLineItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
-    //estimateLineItem.wbsMetadata = {}; //TODO: to be check if can be removed or not for old duplicate
+    if (!estimateLineItem.wbsMetadata) {
+      estimateLineItem.wbsMetadata = {}; //TODO: to be check if can be removed or not for old duplicate
+    }
+
     nodes.forEach((node) => {
       this.setPropertyAndMetadata(estimateLineItem, node);
     });
@@ -49,32 +52,70 @@ export class TakeoffWbsBuilderService {
     };
   }
 
-  getWbsTagsForLineItems(estimateLineItems: EstimateLineItem[]): WbsNodeExtended[] {
+  getWbsTagsForLineItems(estimateLineItems: EstimateLineItem[], wbsTreeList: WorkBreakdownTree[]): WbsNodeExtended[] {
     if (!estimateLineItems?.length) {
       return [];
     }
-    const wbsTags = [];
+    const wbsTags: WbsNodeExtended[] = [];
     estimateLineItems.forEach((estimateLineItem) => {
-      for (const key in estimateLineItem.wbsMetadata) {
-        const node = estimateLineItem.wbsMetadata[key];
-        if (wbsTags.some((tag) => tag.id === node.nodeId)) {
-          continue;
-        }
-        const existingTagInTree = wbsTags.find((tag) => tag.treeId === node.treeId && tag.id !== node.nodeId);
-        if (existingTagInTree) {
-          existingTagInTree.id = this.MULTIPLE_VALUES;
-          existingTagInTree.nodeName = 'Multiple Values'; //TODO: Translate
+      wbsTreeList.forEach((wbsTree) => {
+        const existingMetadataKey = this.findExistingMetadataKey(estimateLineItem, wbsTree);
+        if (existingMetadataKey) {
+          this.handleExistingMetadataKey(existingMetadataKey, estimateLineItem, wbsTree, wbsTags);
         } else {
-          wbsTags.push({
-            id: node.nodeId,
-            forestId: node.forestId,
-            treeId: node.treeId,
-            nodeName: estimateLineItem[key],
-            treeName: key === 'workBreakdown1' ? 'Work Breakdown' : key.charAt(0).toUpperCase() + key.slice(1),            
-          });
+          this.handleNoExistingMetadataKey(wbsTree, wbsTags);
         }
-      }
+      });
     });
     return wbsTags;
+  }
+
+  private findExistingMetadataKey(estimateLineItem: EstimateLineItem, wbsTree: WorkBreakdownTree) {
+    return (
+      estimateLineItem.wbsMetadata &&
+      Object.keys(estimateLineItem.wbsMetadata).find((key) => estimateLineItem.wbsMetadata[key].treeId === wbsTree.id)
+    );
+  }
+
+  private handleExistingMetadataKey(
+    existingMetadataKey: string,
+    estimateLineItem: EstimateLineItem,
+    wbsTree: WorkBreakdownTree,
+    wbsTags: WbsNodeExtended[]
+  ) {
+    const node = estimateLineItem.wbsMetadata[existingMetadataKey];
+    // Check if the node already exists in the wbsTags array
+    if (wbsTags.some((tag) => tag.id === node.nodeId)) {
+      return;
+    }
+    // Check if for the same tree id a different node already exists in the wbsTags 
+    const existingTag = wbsTags.find((tag) => tag.treeId === node.treeId && tag.id !== node.nodeId);
+    if (existingTag) {
+      existingTag.id = this.MULTIPLE_VALUES;
+      existingTag.nodeName = 'Multiple Values'; //TODO: Translate
+    } else {
+      wbsTags.push({
+        id: node.nodeId,
+        forestId: node.forestId,
+        treeId: node.treeId,
+        nodeName: estimateLineItem[existingMetadataKey],
+        treeName: wbsTree.name,
+      } as WbsNodeExtended);
+    }
+  }
+
+  private handleNoExistingMetadataKey(wbsTree: WorkBreakdownTree, wbsTags: WbsNodeExtended[]) {
+    // Check if the tree id already exists in the wbsTags without tag id
+    if (wbsTags.some((tag) => tag.treeId === wbsTree.id && !Boolean(tag.id))) {
+      return;
+    }
+    // Check if for the same tree id a different node already exists in the wbsTags 
+    const existingTag = wbsTags.find((tag) => tag.treeId === wbsTree.id && Boolean(tag.id));
+    if (existingTag) {
+      existingTag.id = this.MULTIPLE_VALUES;
+      existingTag.nodeName = 'Multiple Values'; //TODO: Translate
+    } else {
+      wbsTags.push({ treeId: wbsTree.id, treeName: wbsTree.name } as WbsNodeExtended);
+    }
   }
 }
