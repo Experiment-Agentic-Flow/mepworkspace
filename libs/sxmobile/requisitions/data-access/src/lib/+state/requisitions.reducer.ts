@@ -35,6 +35,10 @@ export const initialState: SxmobileRequisitionsState = {
 
 export const requisitionsReducer = createReducer(
   initialState,
+  on(requisitionsActions.updateRequisitionsState, (state, { restoredState }) => ({
+    ...state,
+    ...restoredState,
+  })),
   on(requisitionsActions.setRequisitionBreadcrumbs, (state, { requisitionBreadcrumbs }) => ({
     ...state,
     requisitionBreadcrumbs,

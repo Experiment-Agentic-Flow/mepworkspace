@@ -1,19 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Router } from '@angular/router';
-import { DEFAULT_SEARCH_PLACEHOLDER, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
+import { DEFAULT_SEARCH_PLACEHOLDER, PopupState, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
-import { debounceTime, fromEvent, Observable, Subject, takeUntil, tap } from 'rxjs';
+import { Observable, Subject, takeUntil } from 'rxjs';
 import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
 import { Vendorweb3dHomePageFacade } from '@hcworkspace/vendorweb3d/homepage/data-access';
-import {
-  CATEGORIES_PAGE_SIZE_DEFAULT,
-  CATEGORIES_PAGE_SIZE_ULTRA,
-  Category,
-  MANUFACTURERS_PAGE_SIZE_DEFAULT,
-  MANUFACTURERS_PAGE_SIZE_ULTRA,
-  ULTRA_RESOLUTION,
-} from '@hcworkspace/vendorweb3d/homepage/model';
+import { Category } from '@hcworkspace/vendorweb3d/homepage/model';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 
 @Component({
@@ -28,7 +21,7 @@ export class HomePageComponent implements OnInit {
   manufacturersLoadingError$: Observable<any>;
   manufacturersRedirectLink = '/search';
   manufacturersPageNum = 1;
-  manufacturersPageSize = MANUFACTURERS_PAGE_SIZE_DEFAULT;
+  manufacturersPageSize = 18;
   private unsubscribe$ = new Subject<void>();
 
   categoriesItems$: Observable<Category[]>;
@@ -37,11 +30,11 @@ export class HomePageComponent implements OnInit {
   isDownloadsPopupVisible$: Observable<boolean>;
   isSignInPopupVisible$: Observable<boolean>;
   isGuestPopupVisible$: Observable<boolean>;
-  isRoutePopupVisible$: Observable<boolean>;
   isFileReplacePopupVisible$: Observable<boolean>;
+  routePopupData: PopupState;
   categoriesRedirectLink = '/search';
   categoriesPageNum = 1;
-  categoriesPageSize = CATEGORIES_PAGE_SIZE_DEFAULT;
+  categoriesPageSize = 9;
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
@@ -53,17 +46,11 @@ export class HomePageComponent implements OnInit {
 
   ngOnInit() {
     this.searchFacade.clearSearchResults();
-
-    if (window.innerWidth >= ULTRA_RESOLUTION) {
-      this.setPageSize(MANUFACTURERS_PAGE_SIZE_ULTRA, CATEGORIES_PAGE_SIZE_ULTRA);
-    }
-
-    this.onWindowChange();
     this.loadItems();
+    this.subscribeToRouteFolderPopup();
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
     this.isGuestPopupVisible$ = this.popupControlService.showGuestPopup;
-    this.isRoutePopupVisible$ = this.popupControlService.showRouteFolderPopup;
     this.isFileReplacePopupVisible$ = this.popupControlService.showFileReplacePopup;
   }
 
@@ -80,32 +67,16 @@ export class HomePageComponent implements OnInit {
     this.categoriesLoadingError$ = this.homePageFacade.categoriesLoadingError$;
   }
 
-  onWindowChange(): void {
-    fromEvent(window, 'resize')
-      .pipe(
-        debounceTime(400),
-        tap((event: UIEvent) => {
-          const width = event.target['innerWidth'];
-          if (width >= ULTRA_RESOLUTION) {
-            this.setPageSize(MANUFACTURERS_PAGE_SIZE_ULTRA, CATEGORIES_PAGE_SIZE_ULTRA);
-          } else {
-            this.setPageSize(MANUFACTURERS_PAGE_SIZE_DEFAULT, CATEGORIES_PAGE_SIZE_DEFAULT);
-          }
-          this.loadItems();
-        }, takeUntil(this.unsubscribe$))
-      )
-      .subscribe();
-  }
-
-  setPageSize(manufacturersPageSize: number, categoriesPageSize: number): void {
-    this.manufacturersPageSize = manufacturersPageSize;
-    this.categoriesPageSize = categoriesPageSize;
-  }
-
   startSearchProcess(searchKey: string) {
     if (searchKey.trim()) {
       this.router.navigateByUrl(`/search?searchKey=${searchKey}&mode=${SearchViewModes.Filter}`);
     }
+  }
+
+  subscribeToRouteFolderPopup(): void {
+    this.popupControlService.showRouteFolderPopup
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((data) => (this.routePopupData = data));
   }
 
   ngOnDestroy(): void {

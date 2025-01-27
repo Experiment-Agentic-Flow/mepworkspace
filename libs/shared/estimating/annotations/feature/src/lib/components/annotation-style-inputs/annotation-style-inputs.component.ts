@@ -355,6 +355,19 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
           return !areInvalidControls;
         }),
         map((values) => {
+          const valuesClone = { ...values };
+
+          Object.keys(values).forEach((key) => {
+            const formControl = this.updateAnnotationStyleForm.get(key);
+
+            if (!formControl.dirty) {
+              delete valuesClone[key];
+            }
+          });
+
+          return valuesClone;
+        }),
+        map((values) => {
           Object.keys(values).forEach((key: string) => {
             if (values[key] === null || values[key] === undefined) {
               delete values[key];

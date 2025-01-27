@@ -262,10 +262,12 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
               .map((item) => item.id);
             selectedItemsIds.push(...additionalKeys);
           })
-        : Promise.resolve((selectedItemsIds = selectedItems.map((item) => item.id)));
+        : Promise.resolve().then(() => {
+            selectedItemsIds = selectedItems.map((item) => item.id);
+          });
 
     loadItems.then(() => {
-      selectedItemsIds.map((key) => store.remove(key));
+      selectedItemsIds.forEach((key) => store.remove(key));
       dataSource.reload();
       this.onItemRemoved.emit(selectedItemsIds);
     });

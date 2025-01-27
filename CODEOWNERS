@@ -15,7 +15,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Rocket                 lachlan_crawford@trimble.com damian_fernandes@trimble.com
 @@@A-Team                 stan_kislyuk@trimble.com max_vasserman@trimble.com thanh_pham@trimble.com
 @@@Blaze                  alexandra_runceanu@trimble.com andrew_rutter@trimble.com andrii_ovchar@trimble.com dana_scanteie@trimble.com dennis_ciorciari@trimble.com kathi_oke@trimble.com marius_golea@trimble.com michael_wermert@trimble.com patrick_treese@trimble.com stefania_bariz@trimble.com taras_lukhymenko@trimble.com tunde_czoguly@trimble.com vlad_dancu@trimble.com
-@@@BlackPanthers		  cosmin_rotariu@trimble.com gayathri_manivannan@trimble.com saisree_krishnarajendran@trimble.com poovinraj_rajan@trimble.com abarajithan_s@trimble.com mukeshkumar_jangir@trimble.com
+@@@BlackPanthers		  gayathri_manivannan@trimble.com saisree_krishnarajendran@trimble.com poovinraj_rajan@trimble.com abarajithan_s@trimble.com mukeshkumar_jangir@trimble.com
 @@@SysQue                  bianca_brinzoi@trimble.com emanuela_fenechiu@trimble.com hicham_hassani@trimble.com cristina_suliman@trimble.com mallikarjuna_dronadula@trimble.com vivek_srivastava@trimble.com teodora_anton@trimble.com gabriel_buleandra@trimble.com
 @@@SoftServe1              taras_lukhymenko@trimble.com andrii_ovchar@trimble.com marius_golea@trimble.com
 @@@SoftServe2              anastasiia_derkach@trimble.com taras_kukuliak@trimble.com oleksandr_yaremchuk@trimble.com marius_golea@trimble.com
@@ -25,8 +25,8 @@ CODEOWNERS               @@OwnersGroup
 
 apps/analytics-portal/                              @@Analytics
 apps/csui/		                                    @@Atom
-apps/ctui/                                          @@Atom
-apps/ecui/                                          @@Twine
+apps/ctui/                                          @@Beethoven
+apps/ecui/                                          @@Atom
 apps/electricaldomain-e2e/                          @@Rocket
 apps/electricaldomain/                              @@Rocket
 apps/fmsconnect/                                    @@A-Team
@@ -50,10 +50,10 @@ automation/shared/MEP.automation.graphicalTakeoff/  @@EstimationQAGroup @@PinkPa
 assets/estimation/                                  @@EstimationMepGroup
 
 libs/analytics-portal/data-sharing/                 @@Analytics
-libs/ctui/                                          @@Atom
+libs/ctui/                                          @@Beethoven
 libs/hangers/        		                        @@Pulsar
 libs/data-models/                                   @@EstimationMepGroup
-libs/ecui/                                          @@Twine
+libs/ecui/                                          @@Atom
 libs/sxui/                                          @@Blaze
 libs/sxmobile/                                      @@SoftServe1
 libs/vendorweb3d/                                   @@SoftServe2
@@ -114,7 +114,7 @@ libs/shared/estimating/annotations/	                @@PinkPanther @@Phoenix
 libs/shared/estimating/attachments/                 @@PinkPanther
 libs/shared/estimating/autocount/                   @@PinkPanther
 libs/shared/estimating/autorename/	                @@Willow
-libs/shared/estimating/custom-assemblies/           @@Atom
+libs/shared/estimating/custom-assemblies/           @@Beethoven
 libs/shared/estimating/drawing-compare/	            @@Phoenix
 libs/shared/estimating/drawings/                    @@PinkPanther
 libs/shared/estimating/estimates/                   @@Beethoven @@Quantum @@PinkPanther

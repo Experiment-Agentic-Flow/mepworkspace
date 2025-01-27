@@ -59,7 +59,9 @@
     "installationType":"Type d'installation",
     "color":"Couleur",
     "material":"Matériel",
-    "finish" :"Finition"
+    "finish" :"Finition",
+    "totalPrice": "Prix total",
+    "totalLabor": "Total de la main d'œuvre"
   },
   "assembliesBuilder": {
     "closeDialogTitle": "Quitter?",

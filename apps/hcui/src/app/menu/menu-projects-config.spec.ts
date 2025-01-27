@@ -92,11 +92,9 @@ describe('MenuProjectsConfig', () => {
     expect(emissions[0].menuBottom.length).toEqual(3);
   });
 
-  using
-    .cases([true, '123456'], [true, '123456'], [true, undefined], [true, null], [true, ''])
-    .it(
-      'should include the attachments menu in the following scenarios (hasProjectAttachmentsFeature, projectId)',
-      (hasProjectAttachmentsFeature, projectId) => {
+  ['123456', undefined, null, ''].forEach((projectId) => {
+    it(
+      'should include the attachments menu in the following scenarios (hasProjectAttachmentsFeature, projectId)', () => {
         const projectsFacade = TestBed.inject(ProjectsFacade);
         projectsFacade.selectedProjectId$ = of(projectId);
 
@@ -112,6 +110,8 @@ describe('MenuProjectsConfig', () => {
         expect(emissions[0].menuBottom.length).toEqual(3);
       }
     );
+  });
+
 
   ['123456', null, ''].forEach((projectId) => {
     it(`should not include the attachments menu when projectId is ${projectId}`, () => {

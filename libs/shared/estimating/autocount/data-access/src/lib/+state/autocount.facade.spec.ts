@@ -36,8 +36,8 @@ describe('AutocountFacade', () => {
     });
 
     store = TestBed.inject(Store) as MockStore<AutocountPartialState>;
-    spyOn(store, 'dispatch');
-    spyOn(store, 'select').and.returnValue(of({}));
+    jest.spyOn(store, 'dispatch').mockImplementation();
+    jest.spyOn(store, 'select').mockReturnValue(of({}));
   });
 
   it('activeDrawingSearches$ should return selected from store', (done) => {
@@ -46,7 +46,7 @@ describe('AutocountFacade', () => {
       { name: 'test2' } as SearchResult,
     ];
 
-    (store.select as jasmine.Spy).and.callFake((selector) => {
+    (store.select as jest.Mock).mockImplementation((selector) => {
       if (selector === AutocountSelectors.getActiveDrawingSearches) {
         return of(activeDrawingSearches);
       }
@@ -462,7 +462,7 @@ describe('AutocountFacade', () => {
       const expectedAction = AutocountActions.commitPendingMissedSymbols(pendingMissedSymbolsData, {
         matchesToAdd: [
           {
-            className: jasmine.stringContaining('missed-symbol_') as any,
+            className: expect.stringContaining('missed-symbol_'),
             centerX: 1,
             centerY: 2,
             confidence: 1,

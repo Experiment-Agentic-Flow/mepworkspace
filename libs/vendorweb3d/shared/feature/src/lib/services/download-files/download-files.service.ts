@@ -1,6 +1,9 @@
 import { Injectable } from '@angular/core';
 import {
   DownloadFile,
+  DownloadFilesData,
+  DownloadFilesInitState,
+  DownloadState,
   FileDownloadParams,
   FileDownloadResult,
   PopupResponse,
@@ -16,14 +19,14 @@ import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/
   providedIn: 'root',
 })
 export class DownloadFilesService {
-  downloadFilesInit = new BehaviorSubject<boolean>(false);
-  downloadFilesSuccess = new BehaviorSubject<string[]>([]);
-  downloadFilesFailed = new BehaviorSubject<string[]>([]);
+  downloadFilesInit = new BehaviorSubject<DownloadFilesInitState>({ screenType: '', initDownload: false });
+  downloadFilesSuccess = new BehaviorSubject<DownloadFilesData>({ screenType: '', ids: [] });
+  downloadFilesFailed = new BehaviorSubject<DownloadFilesData>({ screenType: '', ids: [] });
   successedDownloadedFilesIds: string[] = [];
   failedDownloadedFilesIds: string[] = [];
   stopDownload: boolean;
-  downloading = new BehaviorSubject<boolean>(false);
-  browserNotSupportError$ = new Subject<void>();
+  downloading = new BehaviorSubject<DownloadState>({ screenType: '', isDownloading: false });
+  browserNotSupportError = new Subject<string>();
   clearFilesSelection = new BehaviorSubject<boolean>(false);
   openHistoryTab = new BehaviorSubject<boolean>(false);
   cancelAllDownloadsWithExistingNames = false;
@@ -34,36 +37,38 @@ export class DownloadFilesService {
     private popupControlService: PopupControlService
   ) {}
 
-  async initDownloadFiles(files: ProductDetailsFile[]) {
+  async initDownloadFiles(files: ProductDetailsFile[], screenType: string) {
     try {
-      const directoryHandle = await this.openDirectoryPicker();
-      const fileChunks = this.chunkArray(files, 25);
+      const directoryHandle = await this.openDirectoryPicker(screenType);
+      if (directoryHandle) {
+        const fileChunks = this.chunkArray(files, 25);
 
-      for (const chunk of fileChunks) {
-        if (this.stopDownload) {
-          break;
+        for (const chunk of fileChunks) {
+          if (this.stopDownload) {
+            break;
+          }
+
+          const filesToDownload = this.prepareFilesToDownload(chunk);
+          this.downloadFilesFacade.clearDownloadFiles();
+          this.downloadFilesFacade.downloadFiles(filesToDownload);
+
+          this.downloading.next({ screenType, isDownloading: true });
+          const files = await firstValueFrom(
+            this.downloadFilesFacade.downloadFiles$.pipe(
+              filter((files) => !!files.length),
+              take(1)
+            )
+          );
+
+          await this.handleFileDownloads(files, directoryHandle);
         }
 
-        const filesToDownload = this.prepareFilesToDownload(chunk);
-        this.downloadFilesFacade.clearDownloadFiles();
-        this.downloadFilesFacade.downloadFiles(filesToDownload);
-
-        this.downloading.next(true);
-        const files = await firstValueFrom(
-          this.downloadFilesFacade.downloadFiles$.pipe(
-            filter((files) => !!files.length),
-            take(1)
-          )
-        );
-
-        await this.handleFileDownloads(files, directoryHandle);
+        this.downloadFilesSuccess.next({ screenType, ids: this.successedDownloadedFilesIds });
       }
-
-      this.downloadFilesSuccess.next(this.successedDownloadedFilesIds);
     } catch (error) {
-      this.downloadFilesFailed.next(this.failedDownloadedFilesIds);
+      this.downloadFilesFailed.next({ screenType, ids: this.failedDownloadedFilesIds });
     } finally {
-      this.downloading.next(false);
+      this.downloading.next({ screenType, isDownloading: false });
       this.resetObservables();
       this.resetValues();
     }
@@ -77,18 +82,18 @@ export class DownloadFilesService {
     return result;
   }
 
-  private async openDirectoryPicker(): Promise<FileSystemDirectoryHandle> {
+  private async openDirectoryPicker(screen: string): Promise<FileSystemDirectoryHandle> {
     const dirPickOpts = {
       mode: 'readwrite',
     };
     try {
       if (!('showDirectoryPicker' in window)) {
-        this.browserNotSupportError$.next();
+        this.browserNotSupportError.next(screen);
         throw new Error();
       }
 
       if (!('FileSystemWritableFileStream' in window)) {
-        this.browserNotSupportError$.next();
+        this.browserNotSupportError.next(screen);
         throw new Error();
       }
 
@@ -325,9 +330,9 @@ export class DownloadFilesService {
   }
 
   resetObservables(): void {
-    this.downloadFilesInit.next(false);
-    this.downloadFilesSuccess.next([]);
-    this.downloadFilesFailed.next([]);
+    this.downloadFilesInit.next({ screenType: '', initDownload: false });
+    this.downloadFilesSuccess.next({ screenType: '', ids: [] });
+    this.downloadFilesFailed.next({ screenType: '', ids: [] });
   }
 
   resetValues(): void {
