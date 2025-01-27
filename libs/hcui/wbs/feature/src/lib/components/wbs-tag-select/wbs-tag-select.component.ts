@@ -5,6 +5,7 @@ import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { CommonModule } from '@angular/common';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 @Component({
   selector: 'mep-wbs-tag-select',
@@ -21,32 +22,13 @@ import { CommonModule } from '@angular/common';
   templateUrl: './wbs-tag-select.component.html',
   styleUrl: './wbs-tag-select.component.scss',
 })
-export class WbsTagSelectComponent {
-  @Output() wbsTagSelectionChanged = new EventEmitter<WbsNodeExtended>();
-  // private readonly MULTIPLE_VALUES = 'Multiple Values';
-  // private translocoService = inject(TranslocoService);
-
+export class WbsTagSelectComponent {  
+  private wbsFacade = inject(WbsFacade);
   readonly wbsTags = input([], { transform: this.trimValues });
   readonly noWbsTagsFoundText = input<string>('');
-  //readonly selectedTagName = input<string>(undefined);
   readonly selectedTag = input<WbsNodeExtended>(undefined);
 
   searchText: WritableSignal<string> = signal('');
-
-  // readonly selectedTag = computed<WbsNode>(() => {
-  //   const tags = this.wbsTags();
-  //   const tagName = this.selectedTagName();
-
-  //   if (!tagName) {
-  //     return { nodeName: '' } as WbsNode;
-  //   }
-
-  //   if (tagName === this.MULTIPLE_VALUES) {
-  //     return { nodeName: this.translocoService.translate('workBreakdownStructure.multipleValues') } as WbsNode;
-  //   }
-
-  //   return tags.find((tag) => tag.nodeName === tagName) || ({ nodeName: tagName } as WbsNode);
-  // });
 
   filteredWbsTags = computed<WbsNode[]>(() => {
     const searchTerm = this.searchText()?.toLowerCase();
@@ -61,7 +43,7 @@ export class WbsTagSelectComponent {
     this.searchText.set('');
   }
 
-  onCloseNgSelect() {
+  onClose() {
     this.searchText.set('');
   }
 
@@ -75,7 +57,7 @@ export class WbsTagSelectComponent {
         treeName: this.selectedTag().treeName,
       } as WbsNodeExtended;
     }
-    this.wbsTagSelectionChanged.emit(newSelection);
+    this.wbsFacade.setSelectedNodesExtended([newSelection]);   
   }
 
   private trimValues(wbsNodes: WbsNode[]): WbsNode[] {

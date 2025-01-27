@@ -10,6 +10,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { HcuiWbsApiService } from 'libs/hcui/wbs/data-access/src/lib/api-services/hcui-wbs-api.service';
 
 @Component({
   selector: 'mep-takeoff-duplicate-multiple-items',
@@ -34,13 +35,12 @@ export class TakeoffDuplicateMultipleItemsComponent {
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private readonly selectedItemsSignalService = inject(SelectedItemsSignalService);
   private readonly takeoffWbsService = inject(TakeoffWbsBuilderService);
+  private readonly hcuiwbsApiService = inject(HcuiWbsApiService);
 
   private selectedEstimateLineItems = computed<EstimateLineItem[]>(() =>
     this.selectedItemsSignalService.getSelectedItems()
   );
-
-  // private readonly MULTIPLE_VALUES = 'Multiple Values';
-
+  
   isBusy = false;
 
   readonly selectedDrawingId = computed<string>(() => {
@@ -52,13 +52,7 @@ export class TakeoffDuplicateMultipleItemsComponent {
   readonly wbsTreeList = computed<WorkBreakdownTree[]>(() => {
     return this.hcuiEstimatesApi.estimateWbsTreeList();
   });
-
-  // selectedWbsTagByTreeName = computed<Map<string, string>>(() => {
-  //   if (this.visible()) {
-  //     return this.setSelectedWbsTags(this.selectedEstimateLineItems());
-  //   }
-  // });
-
+ 
   readonly selectedWbsTags = computed<WbsNodeExtended[]>(() => {
     if (this.visible()) {
       return this.takeoffWbsService.getWbsTagsForLineItems(this.selectedEstimateLineItems(), this.wbsTreeList());
@@ -73,23 +67,17 @@ export class TakeoffDuplicateMultipleItemsComponent {
         this.duplicationSuccess.emit();
       }
     });
-  }
 
-  // private setSelectedWbsTags(selectedItems: EstimateLineItem[]): Map<string, string> {
-  //   const selectedWbsTagByTreeName = new Map<string, string>();
-  //   selectedItems.forEach((item) => {
-  //     Object.keys(item).forEach((key) => {
-  //       if (key.includes('workBreakdown')) {
-  //         if (!selectedWbsTagByTreeName.has(key)) {
-  //           selectedWbsTagByTreeName.set(key, item[key]);
-  //         } else if (selectedWbsTagByTreeName.get(key) !== item[key]) {
-  //           selectedWbsTagByTreeName.set(key, this.MULTIPLE_VALUES);
-  //         }
-  //       }
-  //     });
-  //   });
-  //   return selectedWbsTagByTreeName;
-  // }
+    effect(() => {
+      const selectedNodesExtended = this.hcuiwbsApiService.selectedNodesExtended();
+      const nodesToUpdate = selectedNodesExtended.filter((node) => node.id);
+      const nodesToRemove = selectedNodesExtended.filter((node) => !node.id);
+      this.selectedEstimateLineItems().forEach((item) => {
+        this.takeoffWbsService.setWbsPropertiesForLineItem(item, nodesToUpdate);
+      });
+
+    });
+  }
 
   private setSelectedDrawingId(selectedItems: EstimateLineItem[]): string {
     const uniqueDrawingIds: string[] = [...new Set(selectedItems.map((item) => item.drawingId))];
@@ -114,10 +102,5 @@ export class TakeoffDuplicateMultipleItemsComponent {
       item.drawingId = selectedDrawing.id;
     });
   }
-
-  onWbsTagSelectionChanged($event: WbsNodeExtended) {
-    this.selectedEstimateLineItems().forEach((item) => {
-      this.takeoffWbsService.setWbsPropertiesForLineItem(item, [$event]);
-    });
-  }
+  
 }

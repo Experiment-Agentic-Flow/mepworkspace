@@ -14,8 +14,7 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
   styleUrl: './wbs-select.component.scss',
 })
 export class WbsSelectComponent {
-  @Output() wbsTagSelectionChanged = new EventEmitter<WbsNodeExtended>();
-  //selectedTagByTreeName = input<Map<string, string>>(new Map());
+  @Output() wbsTagSelectionChanged = new EventEmitter<WbsNodeExtended>();  
   selectedWbsTags = input<WbsNodeExtended[]>([]);
 
   private hcuiEstimatesApi = inject(HcuiEstimatesApi);
@@ -38,24 +37,9 @@ export class WbsSelectComponent {
     });
     return wbsTagsByWbsTreeId;
   });
-
-  // selectedWbsTagByTreeId = computed<Map<string, string>>(() => {
-  //   const selectedWbsTagByTreeId = new Map<string, string>();
-  //   this.wbsTreeList().forEach((wbsTree) => {
-  //     selectedWbsTagByTreeId.set(
-  //       wbsTree.id,
-  //       this.selectedTagByTreeName()?.get(this.lowercaseFirstLetter(wbsTree.name))
-  //     );
-  //   });
-  //   return selectedWbsTagByTreeId;
-  // });
-
+  
   selectedWbsTag(treeId: string): WbsNodeExtended {
     return this.selectedWbsTags()?.find((tag) => tag.treeId === treeId);
-  }
-
-  onWbsTagSelectionChanged($event: WbsNodeExtended) {
-    this.wbsTagSelectionChanged.emit($event);
   }
 
   private getTranslatedWbsTreeName(wbsTreeName: string): string {
@@ -68,8 +52,5 @@ export class WbsSelectComponent {
     
     return wbsTags;
   }
-  
-  // private lowercaseFirstLetter(name: string): string {
-  //   return name ? name.charAt(0).toLowerCase() + name.slice(1) : name;
-  // }
+    
 }
