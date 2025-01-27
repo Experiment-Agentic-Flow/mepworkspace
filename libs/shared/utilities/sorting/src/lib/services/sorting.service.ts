@@ -4,7 +4,7 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export class SortingService {
-  static sortTagsByNodeName<T>(data: T[], sortProperty: keyof T): T[] {
+  static sortDataByProperty<T>(data: T[], sortProperty: keyof T): T[] {
     const collapseWhitespace = (input: string): string => {
       return input.replace(/\s+/g, ' ').trim(); // search for all whitespace and replace with a single space
     };
