@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, input, signal, ViewChild, WritableSignal } from '@angular/core';
+import { Component, computed, inject, input, signal, viewChild, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
@@ -14,6 +14,7 @@ import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
     FormsModule,
     CommonModule,
     NgSelectModule,
+    NgSelectComponent,
     DxTooltipModule,
     DxTemplateModule,
     TranslocoModule,
@@ -22,7 +23,7 @@ import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
   styleUrl: './wbs-tag-select.component.scss',
 })
 export class WbsTagSelectComponent {
-  @ViewChild(NgSelectComponent) ngSelect: NgSelectComponent;
+  ngSelect = viewChild<NgSelectComponent>('ngSelect');
 
   private wbsFacade = inject(WbsFacade);
   readonly wbsTags = input([], { transform: this.trimValues });
@@ -59,7 +60,7 @@ export class WbsTagSelectComponent {
 
   onCreateNewTagClick() {
     this.wbsFacade.isCreateWbsTagPopupVisible.set(true);
-    this.ngSelect.close();
+    this.ngSelect().close();
   }
 
   private trimValues(wbsNodes: WbsNode[]): WbsNode[] {

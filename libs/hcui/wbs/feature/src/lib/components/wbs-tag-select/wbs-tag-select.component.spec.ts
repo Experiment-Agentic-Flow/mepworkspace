@@ -189,11 +189,11 @@ describe('WbsTagSelectComponent', () => {
 
     it('should close the dropdown when create new tag is clicked', () => {
       createComponent({ wbsTags: wbsList });
-      jest.spyOn(component.ngSelect, 'close');
+      jest.spyOn(component.ngSelect(), 'close');
 
       component.onCreateNewTagClick();
 
-      expect(component.ngSelect.close).toHaveBeenCalledTimes(1);
+      expect(component.ngSelect().close).toHaveBeenCalledTimes(1);
     });
   });
 });
