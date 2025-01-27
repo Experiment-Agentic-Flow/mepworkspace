@@ -71,15 +71,18 @@ describe(SpreadsheetClipboard.name, () => {
   });  
 
   it('should begin end', () => {
-    const cell = new SpreadsheetClipboardCell(0,0);
-    cell.value = "goodbye"
+    subject.clear();
+    const cell1 = SpreadsheetClipboard.createCellDataEntry(0,0,"name", DataType.String, "hello", "hello");
+    const cell2 = SpreadsheetClipboard.createCellDataEntry(0,1,"name", DataType.String, "goodbye", "goodbye");
+    cell1.value = "hello";
+    cell2.value = "goodbye";
 
     subject.startClipboardChange();
-    subject.addCell(cell);
-    subject.addCell(cell);
+    subject.addCell(cell1);
+    subject.addCell(cell2);
     subject.endClipboardChange();
 
-    expect(subject.clipboardAsText).toBe("goodbye\tgoodbye");
+    expect(subject.clipboardAsText).toBe("hello\tgoodbye\n");
 
     subject.clipboardRawTextEntry = "hello";
     expect(subject.clipboardRawTextEntry).toBe("hello");
