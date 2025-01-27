@@ -1,9 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ApplicationSettingsApiService } from './application-settings-state.service';
-import { hot } from 'jasmine-marbles';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('ApplicationSettingsApiService', () => {
@@ -29,5 +27,5 @@ describe('ApplicationSettingsApiService', () => {
     const subject = TestBed.inject(ApplicationSettingsApiService);
     expect(subject).toBeTruthy();
   });
- 
+
 });

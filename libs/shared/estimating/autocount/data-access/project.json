@@ -15,11 +15,9 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/estimating/autocount/data-access/src/test.ts",
-        "tsConfig": "libs/shared/estimating/autocount/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/autocount/data-access/karma.conf.js",
+        "jestConfig": "libs/shared/estimating/autocount/data-access/jest.config.ts",
         "codeCoverageExclude": ["**/quickcount/**"]
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-autocount-data-access"]
@@ -30,5 +28,5 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:shared", "type:data-access"]
+  "tags": ["scope:estimating", "type:data-access"]
 }

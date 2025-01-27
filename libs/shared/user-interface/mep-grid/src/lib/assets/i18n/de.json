@@ -3,7 +3,8 @@
     "showHideColumns": "Spalten anzeigen oder ausblenden",
     "columnPicker": {
       "itemRequired": "This item is mandatory and can't be hidden"
-    }
+    },
+    "reorderItems": "Set the order of rows in the grid"
   },
   "grouping": {
     "groupings": "Gruppierungen",

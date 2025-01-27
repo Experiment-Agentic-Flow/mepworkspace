@@ -40,6 +40,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -102,7 +103,10 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     private toastService: MepToastService,
     private dialogService: MepDialogService,
     private sessionStorage: SessionStorageService,
-  ) {}
+    private mepGridViewsApiService: MepGridViewsApi
+  ) {
+    this.mepGridViewsApiService.setDefaultView(this.defaultView)
+  }
 
   ngOnInit(): void {
     this.quantityTakeoffManagerFacade.setGridEdited(false);
@@ -227,21 +231,21 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
     this.stateService.isApplicationSettingsGroupExists$
       .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((exists) => exists != undefined)
+        filter((exists) => exists !== undefined),
+        take(1)
       )
       .subscribe((exists) => {
         if (exists) {
           this.stateService.getAllMepGridViews();
         } else {
-          this.stateService.saveMepGridView(this.defaultView);
+          this.stateService.setSelectedView(this.defaultView);
         }
       });
 
     this.stateService.selectedView$
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter((selectedView) => !!selectedView && selectedView?.id !== this.selectedView?.id)
+        filter((selectedView) => !!selectedView)
       )
       .subscribe((selectedView) => {
         this.selectedView = selectedView;
@@ -465,10 +469,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   private currentGridState(gridState: any) {
     if (this.validGridStateUpdate()) {
       if (this.selectedView?.id === this.defaultView.id && Object.keys(this.selectedView.gridConfig).length === 0) {
-        this.stateService.updateMepGridView(this.selectedView.id, 'Value', {
-          gridConfig: gridState,
-          isDefaultView: true,
-        });
+        this.mepGridViewsApiService.setDefaultView({ ...this.defaultView, gridConfig: gridState });
       }
       this.currentGridStateInfo = gridState;
       this.currentGridStateInfo.columns.forEach((col) => {

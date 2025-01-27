@@ -27,11 +27,12 @@ describe('ResultsPanelComponent', () => {
       selectedItems: [],
       setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => {},
       setSearchResults: (results: any[]) => {},
+      clearSearchResults: () => {},
       paginationMode: 'client',
       pageSize: undefined,
       pageChanged: new EventEmitter(),
       selectedItemsChanged: new EventEmitter(),
-      componentBusy: new EventEmitter(),
+      componentBusyChange: new EventEmitter(),
       rowDblClicked: new EventEmitter(),
       enableColumnFilter: false,
       enableMultiSelect: false,
@@ -52,12 +53,13 @@ describe('ResultsPanelComponent', () => {
 
     const searchFacadeStub = MockService(SearchFacade, {
       updateSearchTerm() {},
-      isSearching$: EMPTY,
-      pageSize$: EMPTY,
-      pageNumber$: EMPTY,
-      totalResultsCount$: EMPTY,
-      searchResults$: EMPTY,
-      selectedSearchResults$: EMPTY,
+      isSearching$: of(false),
+      pageSize$: of(0),
+      pageNumber$: of(0),
+      totalResultsCount$: of(0),
+      searchResults$: of([]),
+      searchResultsCleared$: of(false),
+      selectedSearchResults$: of({} as any),
       searchFailed$: of(false),
       updatePageSize() {},
     });
@@ -146,50 +148,72 @@ describe('ResultsPanelComponent', () => {
   });
 
   describe('Results Component Inputs', () => {
-    it('should set search results', () => {
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
-      searchProviderFacade.selectedSearchProvider$ = of(<any>{
-        id: '1',
-        searchAdapter: { paginationMode: 'client' },
+    describe('Search results', () => {
+      it('should clear the search results in the results component when results have been cleared in state', () => {
+        const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+        searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
+
+        const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+        searchFacade.searchResults$ = of([]);
+        searchFacade.searchResultsCleared$ = of(true);
+
+        resultsComponentMock.clearSearchResults = jest.fn().mockName('clearSearchResults');
+
+        const componentCreatorService = TestBed.inject(ComponentCreatorService);
+        componentCreatorService.loadComponent = () => of(resultsComponentMock);
+
+        const fixture = TestBed.createComponent(ResultsPanelComponent);
+        fixture.detectChanges();
+
+        expect(resultsComponentMock.clearSearchResults).toHaveBeenCalledOnce();
       });
 
-      const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
-      searchFacade.searchResults$ = of([]);
-      searchFacade.pageNumber$ = of(1);
-      searchFacade.totalResultsCount$ = of(1);
-
-      resultsComponentMock.setSearchResults = jest.fn().mockName('setSearchResults');
-
-      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-      componentCreatorService.loadComponent = () => of(resultsComponentMock);
-
-      const fixture = TestBed.createComponent(ResultsPanelComponent);
-      fixture.detectChanges();
-
-      expect(resultsComponentMock.setSearchResults).toHaveBeenCalledWith([]);
-    });
-
-    it('should set paged search results', () => {
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
-      searchProviderFacade.selectedSearchProvider$ = of(<any>{
-        id: '1',
-        searchAdapter: { paginationMode: 'server' },
+      it('should set non paged search results when configured with client side paging and results are available', () => {
+        const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+        searchProviderFacade.selectedSearchProvider$ = of(<any>{
+          id: '1',
+          searchAdapter: { paginationMode: 'client' },
+        });
+  
+        const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+        searchFacade.searchResults$ = of([]);
+        searchFacade.pageNumber$ = of(1);
+        searchFacade.totalResultsCount$ = of(1);
+  
+        resultsComponentMock.setSearchResults = jest.fn().mockName('setSearchResults');
+  
+        const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+        componentCreatorService.loadComponent = () => of(resultsComponentMock);
+  
+        const fixture = TestBed.createComponent(ResultsPanelComponent);
+        fixture.detectChanges();
+  
+        expect(resultsComponentMock.setSearchResults).toHaveBeenCalledWith([]);
       });
 
-      const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
-      searchFacade.searchResults$ = of([]);
-      searchFacade.totalResultsCount$ = of(9);
-      searchFacade.pageNumber$ = of(1);
+      it('should set paged search results when configured with server side paging and results are available', () => {
+        const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+        searchProviderFacade.selectedSearchProvider$ = of(<any>{
+          id: '1',
+          searchAdapter: { paginationMode: 'server' },
+        });
+  
+        const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
+        searchFacade.searchResults$ = of([]);
+        searchFacade.totalResultsCount$ = of(9);
+        searchFacade.pageNumber$ = of(1);
+  
+        resultsComponentMock.setPagedSearchResults = jest.fn().mockName('setPagedSearchResults');
+  
+        const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+        componentCreatorService.loadComponent = () => of(resultsComponentMock);
+  
+        const fixture = TestBed.createComponent(ResultsPanelComponent);
+        fixture.detectChanges();
+  
+        expect(resultsComponentMock.setPagedSearchResults).toHaveBeenCalledWith([], 1, 9);
+      });
 
-      resultsComponentMock.setPagedSearchResults = jest.fn().mockName('setPagedSearchResults');
-
-      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-      componentCreatorService.loadComponent = () => of(resultsComponentMock);
-
-      const fixture = TestBed.createComponent(ResultsPanelComponent);
-      fixture.detectChanges();
-
-      expect(resultsComponentMock.setPagedSearchResults).toHaveBeenCalledWith([], 1, 9);
     });
 
     [true, false].forEach((testCase) => {
@@ -529,13 +553,13 @@ describe('ResultsPanelComponent', () => {
       searchFacade.isSearching$ = of(false);
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-      resultsComponentMock.componentBusy = new EventEmitter();
+      resultsComponentMock.componentBusyChange = new EventEmitter();
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      resultsComponentMock.componentBusy.emit(true);
+      resultsComponentMock.componentBusyChange.emit(true);
       fixture.detectChanges();
 
       expect(fixture.componentInstance.isComponentBusy).toBeTruthy();
@@ -554,14 +578,14 @@ describe('ResultsPanelComponent', () => {
       searchFacade.isSearching$ = of(false);
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-      resultsComponentMock.componentBusy = new EventEmitter();
+      resultsComponentMock.componentBusyChange = new EventEmitter();
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.componentInstance.isComponentBusy = true;
       fixture.detectChanges();
 
-      resultsComponentMock.componentBusy.emit(false);
+      resultsComponentMock.componentBusyChange.emit(false);
       fixture.detectChanges();
 
       expect(fixture.componentInstance.isComponentBusy).toBeFalsy();
@@ -571,7 +595,7 @@ describe('ResultsPanelComponent', () => {
     });
   });
 
-  describe('Stop stream on provider change', () => {
+  describe('Stop streams on provider change', () => {
     it('should not set the paged results when provider has been changed', () => {
       const pageNumberSubject = new BehaviorSubject(1);
       const selectedSearchProviderSubject = new BehaviorSubject(<any>{

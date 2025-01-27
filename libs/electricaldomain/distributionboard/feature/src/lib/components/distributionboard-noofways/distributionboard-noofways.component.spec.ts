@@ -9,7 +9,7 @@ describe('DistributionboardNoofwaysComponent', () => {
   let component: DistributionboardNoofwaysComponent;
   let fixture: ComponentFixture<DistributionboardNoofwaysComponent>;
   const dbFacadeStub = MockService(DistributionBoardFacade);
-
+  
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -49,7 +49,7 @@ describe('DistributionboardNoofwaysComponent', () => {
       decimalPlaces: 0,
       additionalInfo: null
     };
-    expect(component.checkIfNoOfWaysValid(noOfWays, noOfWaysOptions)).toBeTrue();
+    expect(component.isNoOfWaysValid(noOfWays, noOfWaysOptions)).toBeTrue();
   });
 
   it('should no of ways be invalid', ()=>{
@@ -64,7 +64,7 @@ describe('DistributionboardNoofwaysComponent', () => {
       decimalPlaces: 0,
       additionalInfo: null
     };
-    expect(component.checkIfNoOfWaysValid(noOfWays, noOfWaysOptions)).toBeFalse();
+    expect(component.isNoOfWaysValid(noOfWays, noOfWaysOptions)).toBeFalse();
   });
 
   it('should update no of ways be called', ()=>{
@@ -81,7 +81,7 @@ describe('DistributionboardNoofwaysComponent', () => {
     };
 
     var spy = spyOn(dbFacadeStub, 'updateNoOfWays');
-    component.onUpdateNoOfWays(noOfWays, noOfWaysOptions);
+    component.onNoOfWaysEditComplete(noOfWays, noOfWaysOptions);
     expect(spy).toHaveBeenCalled();
   });
 
@@ -99,7 +99,7 @@ describe('DistributionboardNoofwaysComponent', () => {
     };
 
     var spy = spyOn(dbFacadeStub, 'updateNoOfWays');
-    component.onUpdateNoOfWays(noOfWays, noOfWaysOptions);
+    component.onNoOfWaysEditComplete(noOfWays, noOfWaysOptions);
     expect(spy).not.toHaveBeenCalled();
   });
 
@@ -117,7 +117,7 @@ describe('DistributionboardNoofwaysComponent', () => {
     };
 
     var spy = spyOn(dbFacadeStub, 'updateApplyEnable');
-    component.checkApplyBtnStatus(noOfWays, noOfWaysOptions);
+    component.onNoOfWaysEditComplete(noOfWays, noOfWaysOptions);
     expect(spy).toHaveBeenCalled();
   });
 

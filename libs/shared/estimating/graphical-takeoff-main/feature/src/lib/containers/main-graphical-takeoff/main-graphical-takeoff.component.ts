@@ -24,8 +24,7 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
   DetachedMessage,
-  DrawingCompareConfig,
-  defaultKnownLength
+  defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
@@ -62,8 +61,9 @@ import {
   CanvasCallback,
   CanvasCommand,
   CanvasToolSource,
+  CanvasTooltipInfo,
   LinkType,
-  patternSearchToolName
+  patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
@@ -95,7 +95,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() isCanvasToolbarDisabled: boolean = false; // TODO: not used atm, should be turned into an observable to be combined for graphicalTakeoffToolsDisabled$
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
 
-  @Output() activateDrawingCompareMode: EventEmitter<DrawingCompareConfig> = new EventEmitter<any>();
+  @Output() activateDrawingCompareMode = new EventEmitter<void>();
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data?: any }>();
   @Output() canvasLineItemAnnotationsUpdated = new EventEmitter<{
     annotationGroup: AnnotationGroup;
@@ -406,6 +406,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.drawingTab.toggleMenu();
       }
     });
+
+    this.sharedGraphicalTakeoffFacade.displayCanvasTooltip$.pipe(takeUntilDestroyed()).subscribe((tooltipInfo) => {
+      this.toggleHoverPanel(tooltipInfo);
+    });
   }
 
   private handleAddersAndElevations() {
@@ -592,13 +596,17 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.isMetric = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
     });
 
-    combineLatest([this.estimatesApi.selectedEstimate$, this.stylesFacade.jobStyles$])
-      .pipe(
-        take(1),
-        filter(([, jobStyles]) => jobStyles.length === 0)
-      )
-      .subscribe(([selectedEstimate]) => {
-        this.stylesFacade.loadJobStyles(selectedEstimate.id, selectedEstimate.industry);
+    this.estimatesApi.selectedEstimateId$
+      .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe))
+      .subscribe(async (estimateId) => {
+        const jobStyles = await firstValueFrom(this.stylesFacade.jobStyles$);
+
+        if (jobStyles.length > 0 && jobStyles[0].jobId === estimateId) {
+          return;
+        }
+
+        const selectedEstimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
+        this.stylesFacade.loadJobStyles(estimateId, selectedEstimate.industry);
       });
   }
 
@@ -718,19 +726,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onToolSelected(command: CanvasCommand) {
     if (command.callback) {
       command.callback();
-      return;
-    }
-
-    //TODO: this will go away when we refactor tools, HON-28005
-    if (command.id === CanvasToolSource.autoCountSearch) {
-      const tool = this.sharedGraphicalTakeoffApi.canvasTool();
-      if (tool?.name === patternSearchToolName && tool.source === CanvasToolSource.autoCountSearch) {
-        this.autocountFacade.closeContext();
-      } else {
-        // If a new primary search was initiated with the keyboard shortcut we still go via the autocount facade to set
-        // the appropriate context. The actual tool will be activated as a result of the context change.
-        this.autocountApi.drawPrimarySearch();
-      }
       return;
     }
 
@@ -870,9 +865,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback:
         this.handleAddersAndElevations();
-        break;
-      case CANVAS_CALLBACK_NAME.displayTooltipCallBack:
-        this.toggleHoverPanel(event.data.tooltipInfo);
         break;
       default: {
         this.canvasCallbackHandler.handleNotifyCallback(event, {
@@ -1039,31 +1031,31 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  private toggleHoverPanel(event) {
+  private toggleHoverPanel(info: CanvasTooltipInfo) {
     this.displayHoverPanel = false;
     this.hoverInfo = null;
 
-    if (event.display) {
+    if (info?.display) {
       this.drawingsApi.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
         let hoverInfo;
-        if (event.object.groupType === AnnotationGroupType.linkedView) {
-          if (!event.object.linkedView?.linkedViewPartnerDrawingId) {
+        if (info.groupType === AnnotationGroupType.linkedView) {
+          if (!info.linkedView?.linkedViewPartnerDrawingId) {
             return;
           }
 
-          hoverInfo = { linkedView: { ...event.object.linkedView } };
+          hoverInfo = { linkedView: { ...info.linkedView } };
           const drawing = drawings.find((drawing) => drawing.id === hoverInfo.linkedView.linkedViewPartnerDrawingId);
           hoverInfo.linkedView.linkDrawingName = drawing?.name;
         } else {
-          hoverInfo = { multiDrawingLink: { ...event.object.multiDrawingLink } };
+          hoverInfo = { multiDrawingLink: { ...info.multiDrawingLink } };
           const drawing = drawings.find((drawing) => drawing.id === hoverInfo.multiDrawingLink.linkRevisionId);
           hoverInfo.multiDrawingLink.linkDrawingName = drawing?.name;
         }
 
         this.displayHoverPanel = true;
         this.hoverInfo = hoverInfo;
-        this.hoverPanelPosition.left = event.coords.x + 'px';
-        this.hoverPanelPosition.top = event.coords.y + 'px';
+        this.hoverPanelPosition.left = info.coords.x + 'px';
+        this.hoverPanelPosition.top = info.coords.y + 'px';
       });
     }
   }

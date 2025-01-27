@@ -5,12 +5,11 @@ import * as ProjectsActions from './projects.actions';
 import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { SxmobileProjectsService } from '../services/projects.service';
-import { Paginated, PresetList, PropertyFilter, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { FilterType, Paginated, PresetList, PropertyFilter, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
-import {
-  SxmobileRequisitionsService
-} from "@hcworkspace/sxmobile/requisitions/data-access";
-import { FilterType } from "@hcworkspace/sxmobile/projects/model";
+import { StateRestoreService } from '@hcworkspace/sxmobile/shared/data-access';
+import { Action, Store } from '@ngrx/store';
+import { initialState, PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
 
 const mockProjectsResponse = {
   items: [],
@@ -61,8 +60,13 @@ export class SxmobileProjectsEffects {
     protected actions$: Actions,
     protected projectsFacade: SxmobileProjectsFacade,
     protected projectsService: SxmobileProjectsService,
-    protected requisitionsService: SxmobileRequisitionsService,
+    protected stateRestoreService: StateRestoreService,
+    private store: Store<{ [PROJECTS_FEATURE_KEY]: SxmobileProjectsState }>
   ) {}
+
+  ngrxOnInitEffects(): Action {
+    return { type: ProjectsActions.projectsStateUpdateInit.type };
+  }
 
   loadProjects$ = createEffect(() =>
     this.actions$.pipe(
@@ -149,7 +153,7 @@ export class SxmobileProjectsEffects {
           getFilters(FilterType.Size, activeFilters.size),
           getFilters(FilterType.Manufacturer, activeFilters.manufacturer),
           getFilters(FilterType.ItemType, activeFilters.itemType),
-        ].filter(item => item.values?.length);
+        ].filter((item) => item.values?.length);
 
         return this.projectsService
           .getProducts(
@@ -159,7 +163,7 @@ export class SxmobileProjectsEffects {
             action.pageSize,
             industry,
             sortOrder,
-            filters,
+            filters
           )
           .pipe(
             map((response) => {
@@ -199,7 +203,7 @@ export class SxmobileProjectsEffects {
           getParentFilters(action, FilterType.Size, activeFilters.size),
           getParentFilters(action, FilterType.Manufacturer, activeFilters.manufacturer),
           getParentFilters(action, FilterType.ItemType, activeFilters.itemType),
-        ].filter(item => item.values?.length);
+        ].filter((item) => item.values?.length);
 
         return this.projectsService
           .getProducts(
@@ -253,6 +257,18 @@ export class SxmobileProjectsEffects {
             );
           })
         );
+      })
+    )
+  );
+
+  initStateUpdate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.projectsStateUpdateInit),
+      withLatestFrom(this.store.select(PROJECTS_FEATURE_KEY)),
+      map(([_, currentState]) => {
+        const restoredState = this.stateRestoreService.restoreState(currentState, initialState);
+
+        return ProjectsActions.updateProjectsState({ restoredState });
       })
     )
   );

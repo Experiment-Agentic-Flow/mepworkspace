@@ -1,7 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 import { DownloadFilesService } from './download-files.service';
-import { DownloadFile, PopupResponse, PopupType, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  DownloadFile,
+  DownloadScreenType,
+  PopupResponse,
+  PopupType,
+  ProductDetailsFile,
+} from '@hcworkspace/vendorweb3d/shared/model';
 import { PopupControlService } from '../popup/popup-control.service';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
@@ -61,7 +67,7 @@ describe('DownloadFilesService', () => {
 
       downloadFiles$.next([{ productId: 1, path: 'test-path', fileDownloads: [] }]);
 
-      await service.initDownloadFiles(mockFiles);
+      await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup);
 
       expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
       expect(mockDownloadFilesFacade.clearDownloadFiles).toHaveBeenCalledTimes(1);
@@ -81,7 +87,7 @@ describe('DownloadFilesService', () => {
 
       downloadFiles$.next([{ productId: 1, path: 'test-path', fileDownloads: [] }]);
 
-      await service.initDownloadFiles(mockFiles);
+      await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup);
 
       expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
       expect(mockDownloadFilesFacade.clearDownloadFiles).not.toHaveBeenCalled();
@@ -96,7 +102,7 @@ describe('DownloadFilesService', () => {
 
       service.stopDownload = true;
 
-      await service.initDownloadFiles(mockFiles);
+      await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup);
 
       expect(mockDownloadFilesFacade.clearDownloadFiles).not.toHaveBeenCalled();
       expect(mockDownloadFilesFacade.downloadFiles).not.toHaveBeenCalled();
