@@ -3,6 +3,9 @@ import { CableDepthOfLayUi } from './cable-depth-of-lay.ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CableFacade, InGroundProperties, InGroundPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
+import { signal } from '@angular/core';
+import { ElectableNumberWithOptions, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { defNumberOptions } from '../../../test';
 
 describe('CableDepthOfLayUi', () => {
   let component: CableDepthOfLayUi;
@@ -64,6 +67,9 @@ describe('CableDepthOfLayUi', () => {
   let cableFacade : Partial<CableFacade> = {
     inGroudProperties$ : of(inGroudProperties),
     fetchedInGroundPropertiesOptions$ : of(inGroundPropertiesOpts),
+    depthOfLayWithOptionsSignal : signal<NumberWithOptions>({value: 1, options: defNumberOptions}),
+    updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },
+    overrideCdWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
   };
 
   beforeEach(async () => {
