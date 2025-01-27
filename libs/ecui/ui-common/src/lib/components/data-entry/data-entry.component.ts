@@ -1,12 +1,6 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core";
 import { DataEntryMode } from "@hcworkspace/ecui/utils-common";
-//import { TextInputLogic, TextInputLogicMode } from "common/components/TextInputLogic";
 import { DataEntryLogic } from "./data-entry-logic";
-//import { AutoCompleteComponent } from "common/components/AutoCompleteComponent";
-
-//import { NameSearchType, SearchProvider, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
-//import { FieldValueRec } from 'app/estimating/spreadsheet/view/ViewUtils'
-//import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
 
 @Component({
     // tslint:disable-next-line: component-selector
