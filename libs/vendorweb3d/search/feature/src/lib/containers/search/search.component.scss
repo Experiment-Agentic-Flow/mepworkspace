@@ -1,17 +1,5 @@
 @import 'trimbleThemes/theme.scss';
 @import 'ferguson-colors.scss';
-@import 'breakpoints.scss';
-
-@mixin slideIn($start-position) {
-  @keyframes slideIn {
-    from {
-      transform: translateX(#{$start-position});
-    }
-    to {
-      transform: translateX(0);
-    }
-  }
-}
 
 .search-container {
   .search-view-container {
@@ -25,33 +13,8 @@
 
   .categories-container {
     padding: 10px;
-    min-width: 915px;
+    width: 1170px;
     margin: 0 auto;
-
-    @include regular {
-      margin: 0 64px 0 auto;
-    }
-
-    @include wide {
-      margin: 0 248px 0 auto;
-    }
-
-    &.opened-tree-view{
-      @include regular {
-        @include slideIn(-286px);
-        animation: slideIn 0.5s ease-in-out;
-      }
-
-      @include wide {
-        @include slideIn(-102px);
-        animation: slideIn 0.5s ease-in-out;
-      }
-
-      @include ultra {
-        left: -175px;
-        position: relative;
-      }
-    }
 
     .total-result-count {
       margin: 0;
@@ -73,7 +36,6 @@
     font-size: 24px;
     font-weight: $font-weight-regular;
     color: $col_neutral_gray_10;
-    min-height: 36px;
   }
 
   .mep-spinner {

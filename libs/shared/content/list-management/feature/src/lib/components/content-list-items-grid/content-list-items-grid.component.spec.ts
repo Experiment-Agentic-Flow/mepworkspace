@@ -1239,4 +1239,17 @@ describe('ContentListItemsGridComponent', () => {
       expect(contextFacade.clearSanitizedView).toHaveBeenCalled();
     });
   });
+
+  describe('Reorder Items', () => {
+    [true, false].forEach((isReorderingEnabled) => {
+      it(`should ${isReorderingEnabled ? '' : 'not'} show the reorder button when the option to reorder items is ${isReorderingEnabled ? '' : 'not'} enabled`, () => {
+        initializeComponent(false, {
+          isReorderingEnabled: signal(isReorderingEnabled),
+        });
+        fixture.detectChanges();
+
+        expect(component.gridOptions.toolbarOptions.reorderItems.isVisible()).toEqual(isReorderingEnabled);
+      });
+    });
+  });
 });
