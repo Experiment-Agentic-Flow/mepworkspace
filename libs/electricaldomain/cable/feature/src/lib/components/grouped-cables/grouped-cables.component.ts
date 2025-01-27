@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CableEntity, CableFacade, GroupedCablesSettings, GroupedCablesSettingsOptions, ViewCable, setApplyEnabled, setLiableToSimOverload, setNoGroupedCircuits } from '@hcworkspace/electricaldomain/cable/data-access';
+import { CableEntity, CableFacade, GroupedCablesSettings, GroupedCablesSettingsOptions, setLiableToSimOverload, setNoGroupedCircuits } from '@hcworkspace/electricaldomain/cable/data-access';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { FormsModule } from '@angular/forms';
@@ -30,7 +30,7 @@ export class GroupedCablesComponent implements OnInit{
     this.cableGroupedCircuitsSettings$ = this.cableFacade.groupedCablesSettings$;
     this.cableGroupedCircuitsOptions$ = this.cableFacade.groupedCablesSettingsOptions$;
     //TODO: Check if the apply button should be enabled here when this approach is applied to other components.
-    this.store.dispatch(setApplyEnabled({isApplyEnabled: true})); //Enable the apply button.
+    // this.store.dispatch(setApplyEnabled({isApplyEnabled: true})); //Enable the apply button.
   }
 
   onUpdateNoGroupedCkts(noOfGroupedCkt : string, opts: GroupedCablesSettingsOptions) : void{
@@ -38,10 +38,10 @@ export class GroupedCablesComponent implements OnInit{
     var grpCktNo = parseInt(noOfGroupedCkt);
     if(isNumberValid(grpCktNo, opts.noInGroup)){
       this.store.dispatch(setNoGroupedCircuits({ noGroupedCircuits: grpCktNo}));
-      this.store.dispatch(setApplyEnabled({isApplyEnabled: true}));
+      // this.store.dispatch(setApplyEnabled({isApplyEnabled: true}));
       this.isGroupedCircuitNoValid = true;
     } else{
-      this.store.dispatch(setApplyEnabled({isApplyEnabled: false}));
+      // this.store.dispatch(setApplyEnabled({isApplyEnabled: false}));
       this.isGroupedCircuitNoValid = false;
     }
     

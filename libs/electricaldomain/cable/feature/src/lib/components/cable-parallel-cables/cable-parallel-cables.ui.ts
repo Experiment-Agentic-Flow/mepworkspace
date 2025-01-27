@@ -38,6 +38,8 @@ export class CableParallelCablesUi implements OnInit {
   ngOnInit() {
       const noParallelCablesWithOptions = this.cableFacade.noInParallelWithOptionsSignal();
 
+      console.log("%cnoParallelCablesWithOptions: %o", "background:rgb(235, 248, 248); color: green;", noParallelCablesWithOptions);
+
       if(noParallelCablesWithOptions.options){
 
         const isValid = this.checkParallelCableValid(noParallelCablesWithOptions.value, noParallelCablesWithOptions.options);
@@ -115,12 +117,6 @@ export class CableParallelCablesUi implements OnInit {
  
     const isValid = this.checkParallelCableValid(model.value, opts);
 
-    console.log("%c:model.value: %s", "background:rgb(235, 248, 248); color: green;", model.value);
-    console.log("%c:isValid: %s", "background:rgb(235, 248, 248); color: green;", isValid);
-    console.log("%c:opts:", "background:rgb(235, 248, 248); color: green;");
-    console.log(opts);
-
- 
     this.cableFacade.updateGroupingValidationErrors(
       isValid,
       CableParallelCablesUi.validationGroup,

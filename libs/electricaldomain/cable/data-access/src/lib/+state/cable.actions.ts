@@ -77,7 +77,6 @@ export const setNoOfSupports = createAction('[Set No of Supports]', props<{noOfS
 export const setOverrideCg = createAction('[Set Override Cg]', props<{overrideCg: number}>());
 export const setShouldOverrideCg = createAction('[Set Should Override Cg]', props<{shouldOverrideCg: boolean}>());
 export const setSpacing = createAction('[Set Spacing]', props<{spacing: number}>());
-// export const setApplyEnabled = createAction('[Enable Apply button]', props<{isApplyEnabled: boolean}>());
 export const setApplyingStatus = createAction('[Enable Applying]', props<{isApplying: boolean}>());
 
 export const updateConduitTrunkingMaterial = createAction('[Upd. Conduit Trunking Material]', props<{ctMat: ConduitTrunkingMaterial}>());
