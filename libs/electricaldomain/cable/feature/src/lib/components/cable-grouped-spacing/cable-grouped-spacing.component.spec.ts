@@ -3,7 +3,9 @@ import { CableGroupedSpacingComponent } from './cable-grouped-spacing.component'
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
-import { SpacingOptions, SpacingOptionsMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { NumberWithOptions, SpacingOptions, SpacingOptionsMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { signal } from '@angular/core';
+import { defNumberOptions } from '../../../test';
 
 describe('CableGroupedSpacingComponent', () => {
   let component: CableGroupedSpacingComponent;
@@ -30,7 +32,9 @@ describe('CableGroupedSpacingComponent', () => {
   }
   let cableFacade: Partial<CableFacade> = {
     spacing$ : of(0.25),
-    spacingOpts$ : of(spacingOpts)
+    spacingOpts$ : of(spacingOpts),
+    spacingWithRangeOptionsSignal : signal<NumberWithOptions>({value: 1, options: defNumberOptions}),
+    updateGroupingValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { }
   }
 
   beforeEach(async () => {
