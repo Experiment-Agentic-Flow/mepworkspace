@@ -69,10 +69,27 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
       SelectAndDeletePoint();
     }
 
+    [When(@"the estimator deletes third point")]
+    public void WhenTheEstimatorDeletesThirdPoint()
+    {
+      SelectAndDelete3rdPoint();
+    }
+
     private void SelectAndDeletePoint()
     {
       PointCoords deletePointCoords = new(407, 400);
       PointCoords[] selectPointCoords = { new(407, 400) };
+
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords);
+      _canvasAnnotationHelper.DeleteAnnotationWithDelete(deletePointCoords);
+      _waitHelper.PowerNap("large");
+    }
+
+    private void SelectAndDelete3rdPoint()
+    {
+      PointCoords deletePointCoords = new(607, 600);
+      PointCoords[] selectPointCoords = { new(607, 600) };
 
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords);
