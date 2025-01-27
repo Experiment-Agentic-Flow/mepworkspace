@@ -47,7 +47,6 @@ export class SxmobileQuickListEffects {
       withLatestFrom(this.store.select(QUICK_LIST_FEATURE_KEY)),
       map(([_, currentState]) => {
         const restoredState = this.stateRestoreService.restoreState(currentState, initialState);
-        console.log(currentState, initialState);
         return QuickListActions.updateQuickListState({ restoredState });
       })
     )
