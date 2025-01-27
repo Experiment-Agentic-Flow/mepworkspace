@@ -43,6 +43,7 @@ namespace liveCount_e2e
       _spinners = spinners;
     }
 
+    [When(@"And added a model to a job and navigated to the added model")]
     [Given(@"And added a model to a job and navigated to the added model")]
     public void GivenAndAddedAModelToAJobAndNavigatedToTheAddedModel_()
     {
