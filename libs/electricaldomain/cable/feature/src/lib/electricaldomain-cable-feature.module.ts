@@ -18,7 +18,6 @@ import { CableTemperatureComponent } from './components/cable-temperature/cable-
 import { CableNeutralConductorSizingComponent } from './components/cable-neutral-conductor-sizing/cable-neutral-conductor-sizing.component';
 import { CableComplianceRuleComponent } from './components/cable-compliance-rule/cable-compliance-rule.component';
 import { CableParallelCablesComponent } from "./components/cable-parallel-cables/cable-parallel-cables.component";
-import { GroupedCablesComponent } from './components/grouped-cables/grouped-cables.component';
 import { CableArrangementComponent } from './components/cable-arrangement/cable-arrangement.component';
 import { CableSupportComponent } from './components/cable-support/cable-support.component';
 
