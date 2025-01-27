@@ -48,7 +48,6 @@ describe('Feature Flags Selectors', () => {
     ].forEach(([flagsLoaded, flagsByGroupLoaded]) => {
       it(`getFlagsData() should get the current 'featureFlagsData' status when 'flagsLoaded' is ${flagsLoaded} or 'flagsByGroupLoaded' is ${flagsByGroupLoaded}`, () => {
         let testFeatureFlagData = { ...FeatureFlagsData.initialFeatureData };
-        testFeatureFlagData.IndirectLabor = true;
         storeState[FEATURE_FLAGS_FEATURE_KEY].featureFlagsData = testFeatureFlagData;
         storeState[FEATURE_FLAGS_FEATURE_KEY].flagsLoaded = flagsLoaded;
         storeState[FEATURE_FLAGS_FEATURE_KEY].flagsByGroupLoaded = flagsByGroupLoaded;
@@ -62,7 +61,6 @@ describe('Feature Flags Selectors', () => {
 
     it("getFlagsData() should get the 'initialFeatureData' when 'flagsLoaded' or 'flagsByGroupLoaded' are false", () => {
       let testFeatureFlagData = FeatureFlagsData.initialFeatureData;
-      testFeatureFlagData.IndirectLabor = true;
       storeState[FEATURE_FLAGS_FEATURE_KEY].featureFlagsData = testFeatureFlagData;
       storeState[FEATURE_FLAGS_FEATURE_KEY].flagsLoaded = false;
       storeState[FEATURE_FLAGS_FEATURE_KEY].flagsByGroupLoaded = false;

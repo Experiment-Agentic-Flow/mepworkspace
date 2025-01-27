@@ -124,6 +124,9 @@
     "model3D": "3D model",
     "varies": "Varieert"
   },
+  "itemDescription": {
+    "unassigned": "Niet toegewezen"
+  },
   "columnOptions": "Kolomopties",
   "downloadTakeoffData": {
     "tooltip": "Gegevens downloaden",

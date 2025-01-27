@@ -1,9 +1,6 @@
 Feature: MoveAssembly
 Drag and Drop an assembly into another folder
 
- @Ignore
-  # This scenario is under the "ignore" tag due to the bug HON-30182.
-
 Scenario: Move assembly
 	Given the estimator for <regionIndustry> has logged in
 	And the assemblies page has loaded

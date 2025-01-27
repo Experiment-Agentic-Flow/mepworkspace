@@ -1,8 +1,9 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { ICON_PATHS, TOGGLE_TEXT } from '@hcworkspace/vendorweb3d/search/model';
 import { SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-toolbar',
@@ -14,10 +15,12 @@ export class ToolbarComponent implements OnInit {
   isToggled = false;
   icon: string;
   text: string;
+  mode: string;
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
     private router: Router,
+    private activatedRoute: ActivatedRoute,
     private searchControlService: SearchControlService
   ) {}
 
@@ -26,14 +29,29 @@ export class ToolbarComponent implements OnInit {
       this.isToggled = browseCategory;
       this.setToggleButton();
     });
+
+    this.activatedRoute.queryParams.subscribe((params) => {
+      this.mode = params['mode'];
+    });
   }
 
   toggleButton(): void {
     this.isToggled = !this.isToggled;
     this.setToggleButton();
-    this.searchControlService.setIgnoreToggle(true);
-    this.setQuery(this.isToggled);
+    this.setIgnoreToggle();
+    const showCategories = this.isToggled ? true : null;
+    this.setQuery(showCategories);
     this.searchFacade.toggleTreeView(this.isToggled);
+    this.clearSelectedSchedule();
+    this.clearSelectedProducts();
+  }
+
+  setIgnoreToggle(): void {
+    if (!this.isToggled && this.mode === SearchViewModes.TreeView) {
+      this.searchControlService.setIgnoreToggle(false);
+    } else {
+      this.searchControlService.setIgnoreToggle(true);
+    }
   }
 
   setToggleButton() {
@@ -42,11 +60,22 @@ export class ToolbarComponent implements OnInit {
     this.text = TOGGLE_TEXT[state];
   }
 
-  setQuery(isToggled: boolean): void {
-    const queryParams = isToggled ? { showCategories: true } : { showCategories: null };
+  setQuery(showCategories?: boolean): void {
     this.router.navigate([], {
-      queryParams: queryParams,
+      queryParams: { showCategories: showCategories, path: null, mode: SearchViewModes.Filter },
       queryParamsHandling: 'merge',
     });
+  }
+
+  clearSelectedSchedule(): void {
+    if (!this.isToggled) {
+      this.searchFacade.clearSelectedSchedule();
+    }
+  }
+  
+  clearSelectedProducts(): void {
+    if (!this.isToggled) {
+      this.searchFacade.clearSelectedProductsWithFiles();
+    }
   }
 }

@@ -32,8 +32,8 @@ describe('TakeoffFavoritesStateService', () => {
     hcuiEstimatesFacade.selectedEstimateRegion$ = of('NA' as Region);
     const expectedConfig = { providerKey: 'favorites' } as any;
     const searchConfigFactory = TestBed.inject(FavoriteListsSearchConfigFactory);
-    spyOn(searchConfigFactory, 'getSearchConfig')
-      .and.returnValue(of(expectedConfig));
+    jest.spyOn(searchConfigFactory, 'getSearchConfig')
+      .mockReturnValue(of(expectedConfig));
 
     let configs = [];
     const subject = TestBed.inject(TakeoffFavoritesFeatureStateService);

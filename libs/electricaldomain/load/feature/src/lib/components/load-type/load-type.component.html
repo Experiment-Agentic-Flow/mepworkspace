@@ -1,134 +1,163 @@
-<div *ngIf="showLoadTypeForm()" class="table">
-    <!-- 1st row -->
-    <div class="row">
-        <!-- 1st column -->
-        <div class="col">
-            <!-- Id of the load type -->
-            <label class="common-content-area-section-header-text">{{getStringType()}}</label>
+@if (showLoadTypeForm()) {
+    <div class="table" *transloco="let t">
+        <!-- 1st row -->
+        <div class="row">
+            <!-- 1st column -->
+            <div class="col">
+                <!-- Id of the load type -->
+                <label class="common-content-area-section-header-text">{{t('load.type.type')}}</label>
+            </div>
+            <!-- 2nd column -->
+            <div class="col" style="padding-left:60px;">
+                <!-- Id of the load type -->
+                <mat-form-field style="width:700px;">
+                    <mat-select id="loadType" class="mat-select-type" [(ngModel)]="loadType!.id"
+                        (selectionChange)="onUpdateLoadTypeId()">
+                        <mat-option class="mat-option-type" *ngFor="let item of loadTypeOptions!.id.availableOptions"
+                            [value]="item.value" [disabled]="!item.available">
+                            {{item.description}}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+            </div>
         </div>
-        <!-- 2nd column -->
-        <div class="col" style="padding-left:60px;">
-            <!-- Id of the load type -->
-            <mat-form-field style="width:700px;">
-                <mat-select id="loadType" class="mat-select-type" [(ngModel)]="loadType!.id"
-                    (selectionChange)="onUpdateLoadTypeId()">
-                    <mat-option class="mat-option-type" *ngFor="let item of loadTypeOptions!.id.availableOptions"
-                        [value]="item.value" [disabled]="!item.available">
-                        {{item.description}}
-                    </mat-option>
-                </mat-select>
-            </mat-form-field>
+        <!-- 2nd row -->
+        <div class="row">
+            <!-- 1st column -->
+            <div class="col">
+            </div>
+            <!-- 2nd column -->
+            <div class="col" style="padding-left:60px;">
+                <!-- IsDomesticLighting -->
+                <div *ngIf="showIsDomesticLighting()" style="padding-bottom:10px;">
+                    <modus-checkbox id="isDomesticLighting" #isDomesticLighting [checked]="loadType!.isDomesticLighting"
+                        (checkboxClick)="onUpdateIsDomesticLighting(isDomesticLighting.checked)"
+                        [label]="t('load.type.domesticLightingCircuit')">
+                    </modus-checkbox>
+                </div>
+
+                <!-- SocketUsedByInstructedOrSkilledPerson -->
+                <!-- Sometimes this property is named "SocketSupervised" -->
+                <div *ngIf="showSocketUsedByInstructedOrSkilledPerson()" style="padding-bottom:10px;">
+                    <modus-checkbox id="socketUsedByInstructedOrSkilledPerson" #socketUsedByInstructedOrSkilledPerson
+                        [checked]="loadType!.socketUsedByInstructedOrSkilledPerson"
+                        (checkboxClick)="onUpdateSocketUsedByInstructedOrSkilledPerson(socketUsedByInstructedOrSkilledPerson.checked)"
+                        [label]="t('load.type.socketUsedByInstructedOrSkilledPerson')">
+                    </modus-checkbox>
+                </div>
+
+                <!-- SocketNotInDwelling -->
+                <!-- Sometimes this property is named "SocketSupervised" -->
+                <div *ngIf="showSocketNotInDwelling()" style="padding-bottom:10px;">
+                    <modus-checkbox id="socketNotInDwelling" #socketNotInDwelling [checked]="loadType!.socketNotInDwelling"
+                        (checkboxClick)="onUpdateSocketNotInDwelling(socketNotInDwelling.checked)"
+                        [label]="t('load.type.socketNotInDwelling')">
+                    </modus-checkbox>
+                </div>
+
+                <!-- SocketUsedUnderSupervision -->
+                <!-- Sometimes this property is named "SocketInstructed" -->
+                <div *ngIf="showSocketUsedUnderSupervision()" style="padding-bottom:10px;">
+                    <modus-checkbox id="socketUsedUnderSupervision" #socketUsedUnderSupervision
+                        [checked]="loadType!.socketUsedUnderSupervision"
+                        (checkboxClick)="onUpdateSocketUsedUnderSupervision(socketUsedUnderSupervision.checked)"
+                        [label]="t('load.type.socketUsedUnderSupervision')">
+                    </modus-checkbox>
+                </div>
+
+                <!-- SocketIsForSpecificEquipment -->
+                <!-- Sometimes this property is named "SocketIdentified" -->
+                @let socketIsForSpecificEquipmentMessage =
+                    (loadFacade.fetchedRegulation$ | async) == REGULATION.Nen || regulation == REGULATION.Nen2020
+                    ? t('load.type.socketIsForSpecificEquipmentNen')
+                    : t('load.type.socketIsForSpecificEquipmentNotNen');
+
+                <div *ngIf="showSocketIsForSpecificEquipment()" style="padding-bottom:10px;">
+                    <modus-checkbox id="socketIsForSpecificEquip" #socketIsForSpecificEquipment
+                        [checked]="loadType!.socketIsForSpecificEquipment"
+                        (checkboxClick)="onUpdateSocketIsForSpecificEquipment(socketIsForSpecificEquipment.checked)"
+                        [label]="socketIsForSpecificEquipmentMessage">
+                    </modus-checkbox>
+                </div>
+
+                <!-- 30mARcdIsRequiredMessage -->
+                @let is30mARcdRequiredMessage =
+                    (loadFacade.is30mARcdRequired$ | async) == true || null || undefined
+                    ? t('load.type.is30mARcdRequired')
+                    : t('load.type.is30mARcdNotRequired');
+                
+                <div *ngIf="show30mARcdIsRequiredMessage()">
+                    <div id="30mARcdIsRequiredMessage" class="protectionMessage">
+                        {{is30mARcdRequiredMessage}}
+                    </div>
+                    <div style="padding-bottom:10px;"></div>
+                </div>
+                
+                <!-- InstalledInLocationWhichRequiresAfdd -->
+                <div *ngIf="showInstalledInLocationWhichRequiresAfdd()" class="table" style="padding-bottom:10px;">
+                    <!-- 1st row -->
+                    <div class="row">
+                        <!-- 1st column -->
+                        <div class="col verticalAlignTop">
+                            <modus-checkbox id="installedInLocationWhichDoesNotRequireAfdd" #installedInLocationWhichDoesNotRequireAfdd
+                                [checked]="!loadType!.installedInLocationWhichRequiresAfdd"
+                                (checkboxClick)="onUpdateInstalledInLocationWhichRequiresAfdd(installedInLocationWhichDoesNotRequireAfdd.checked)">
+                            </modus-checkbox>
+                        </div>
+                        <!-- 2nd column -->
+                        <div class="col">
+                            <label class="whiteSpacePreWrap">
+                                {{t('load.type.installedInLocationWhichDoesNotRequireAfdd')}}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AfddIsRequiredMessage -->
+                @let isAfddRequiredMessage =
+                    (loadFacade.isAfddRequired$ | async) == true || null || undefined
+                    ? t('load.type.isAfddRequired')
+                    : t('load.type.isAfddNotRequired');
+                
+                <div *ngIf="showAfddIsRequiredMessage()">
+                    <div id="afddIsRequiredMessage" class="protectionMessage">
+                        {{isAfddRequiredMessage}}
+                    </div>
+                    <div style="padding-bottom:10px;"></div>
+                </div>
+
+                <!-- LengthToFirstFitting -->
+                @if(showLengthToFirstFitting()){
+                    <div id="lengthToFirstFittingBlock" class="modus-text-input">
+                        <div class="label-block">
+                            <label>{{t('load.type.lengthToFirstFitting')}} (m)</label>
+                        </div>
+                        <div class="input-container medium" style="width:160px; float:left;"
+                            [ngClass]="{'error' : isValidLengthToFirstFitting === false }">
+                            <input id="lengthToFirstFitting" inputmode="numeric" type="number" maxlength="10"
+                            placeholder="Length to First Fitting" name="lengthToFirstFitting"
+                            [(ngModel)]="lengthToFirstFitting" (change)="onUpdateLengthToFirstFitting()"/>
+                        </div>
+                        @if (!isValidLengthToFirstFitting) {
+                            @let decimalPlaces = loadTypeOptions?.lengthToFirstFitting?.decimalPlaces ?? maxDecimalPlaces;
+                            @let decimalPlacesFormat = '1.' + decimalPlaces + '-' + decimalPlaces;
+                            @let minComparison = loadTypeOptions?.lengthToFirstFitting?.minValueInclusive ? '≤' : '<';
+                            @let maxComparison = loadTypeOptions?.lengthToFirstFitting?.maxValueInclusive ? '≤' : '<';
+
+                            <label class="sub-text error">
+                                {{t('load.general.numberRangeError', {
+                                    propertyName: t('load.type.lengthToFirstFitting'),
+                                    decimalPlaces: loadTypeOptions!.lengthToFirstFitting.decimalPlaces,
+                                    min: loadTypeOptions!.lengthToFirstFitting.minValue | number: decimalPlacesFormat,
+                                    minComparison: minComparison,
+                                    max: loadTypeOptions!.lengthToFirstFitting.maxValue | number: decimalPlacesFormat,
+                                    maxComparison: maxComparison,
+                                    measurementUnit: 'm'})}}
+                            </label>
+                        }
+                    </div>
+                }
+            </div>
         </div>
     </div>
-    <!-- 2nd row -->
-    <div class="row">
-        <!-- 1st column -->
-        <div class="col">
-        </div>
-        <!-- 2nd column -->
-        <div class="col" style="padding-left:60px;">
-            <!-- IsDomesticLighting -->
-            <div *ngIf="showIsDomesticLighting()" style="padding-bottom:10px;">
-                <modus-checkbox id="isDomesticLighting" #isDomesticLighting [checked]="loadType!.isDomesticLighting"
-                    (checkboxClick)="onUpdateIsDomesticLighting(isDomesticLighting.checked)"
-                    label={{getStringIsDomesticLighting()}}>
-                </modus-checkbox>
-            </div>
-
-            <!-- SocketUsedByInstructedOrSkilledPerson -->
-            <!-- Sometimes this property is named "SocketSupervised" -->
-            <div *ngIf="showSocketUsedByInstructedOrSkilledPerson()" style="padding-bottom:10px;">
-                <modus-checkbox id="socketUsedByInstructedOrSkilledPerson" #socketUsedByInstructedOrSkilledPerson
-                    [checked]="loadType!.socketUsedByInstructedOrSkilledPerson"
-                    (checkboxClick)="onUpdateSocketUsedByInstructedOrSkilledPerson(socketUsedByInstructedOrSkilledPerson.checked)"
-                    label={{getStringSocketUsedByInstructedOrSkilledPerson()}}>
-                </modus-checkbox>
-            </div>
-
-            <!-- SocketNotInDwelling -->
-            <!-- Sometimes this property is named "SocketSupervised" -->
-            <div *ngIf="showSocketNotInDwelling()" style="padding-bottom:10px;">
-                <modus-checkbox id="socketNotInDwelling" #socketNotInDwelling [checked]="loadType!.socketNotInDwelling"
-                    (checkboxClick)="onUpdateSocketNotInDwelling(socketNotInDwelling.checked)"
-                    label={{getStringSocketNotInDwelling()}}>
-                </modus-checkbox>
-            </div>
-
-            <!-- SocketUsedUnderSupervision -->
-            <!-- Sometimes this property is named "SocketInstructed" -->
-            <div *ngIf="showSocketUsedUnderSupervision()" style="padding-bottom:10px;">
-                <modus-checkbox id="socketUsedUnderSupervision" #socketUsedUnderSupervision
-                    [checked]="loadType!.socketUsedUnderSupervision"
-                    (checkboxClick)="onUpdateSocketUsedUnderSupervision(socketUsedUnderSupervision.checked)"
-                    label={{getStringSocketUsedUnderSupervision()}}>
-                </modus-checkbox>
-            </div>
-
-            <!-- SocketIsForSpecificEquipment -->
-            <!-- Sometimes this property is named "SocketIdentified" -->
-            <div *ngIf="showSocketIsForSpecificEquipment()" style="padding-bottom:10px;">
-                <modus-checkbox id="socketIsForSpecificEquipment" #socketIsForSpecificEquipment
-                    [checked]="loadType!.socketIsForSpecificEquipment"
-                    (checkboxClick)="onUpdateSocketIsForSpecificEquipment(socketIsForSpecificEquipment.checked)"
-                    label={{getStringSocketIsForSpecificEquipment()}}>
-                </modus-checkbox>
-            </div>
-
-            <!-- 30mARcdIsRequiredMessage -->
-            <div *ngIf="show30mARcdIsRequiredMessage()">
-                <div id="30mARcdIsRequiredMessage" class="protectionMessage">
-                    {{getString30mARcdIsRequiredMessage()}}
-                </div>
-                <div style="padding-bottom:10px;"></div>
-            </div>
-            
-            <!-- InstalledInLocationWhichRequiresAfdd -->
-            <div *ngIf="showInstalledInLocationWhichRequiresAfdd()" class="table" style="padding-bottom:10px;">
-                <!-- 1st row -->
-                <div class="row">
-                    <!-- 1st column -->
-                    <div class="col verticalAlignTop">
-                        <modus-checkbox id="installedInLocationWhichDoesNotRequireAfdd" #installedInLocationWhichDoesNotRequireAfdd
-                            [checked]="!loadType!.installedInLocationWhichRequiresAfdd"
-                            (checkboxClick)="onUpdateInstalledInLocationWhichRequiresAfdd(installedInLocationWhichDoesNotRequireAfdd.checked)">
-                        </modus-checkbox>
-                    </div>
-                    <!-- 2nd column -->
-                    <div class="col">
-                        <label class="whiteSpacePreWrap">
-                            {{getStringInstalledInLocationWhichDoesNotRequireAfdd()}}
-                        </label>
-                    </div>
-                </div>
-            </div>
-
-            <!-- AfddIsRequiredMessage -->
-            <div *ngIf="showAfddIsRequiredMessage()">
-                <div id="afddIsRequiredMessage" class="protectionMessage">
-                    {{getStringAfddIsRequiredMessage()}}
-                </div>
-                <div style="padding-bottom:10px;"></div>
-            </div>
-
-            <!-- LengthToFirstFitting -->
-            <div *ngIf="showLengthToFirstFitting()" class="modus-text-input" style="width:760px; display:flow;">
-                <div style="width:150px; float:left; vertical-align:middle; line-height:27px;">
-                    <label>{{ getStringLengthToFirstFittingCircuit() }}</label>
-                </div>
-                <div class="input-container medium" style="width:160px; float:left;"
-                    [ngClass]="{'error' : isValidLengthToFirstFitting === false }">
-                    <input id="lengthToFirstFitting" inputmode="numeric" type="number" maxlength="10"
-                        placeholder="Length to First Fitting" name="lengthToFirstFitting"
-                        [(ngModel)]="lengthToFirstFitting" (change)="onUpdateLengthToFirstFitting()"/>
-                </div>
-                <label *ngIf="!isValidLengthToFirstFitting" class="sub-text error">Length to First Fitting must be a
-                    number with a maximum of
-                    {{loadTypeOptions!.lengthToFirstFitting.decimalPlaces}} decimal places, such that
-                    {{loadTypeOptions!.lengthToFirstFitting.minValue| number: '1.2-2'}}
-                    m &lt; Length to First Fitting &le;
-                    {{loadTypeOptions!.lengthToFirstFitting.maxValue| number: '1.2-2'}} m.
-                </label>
-            </div>
-        </div>
-    </div>
-</div>
+}

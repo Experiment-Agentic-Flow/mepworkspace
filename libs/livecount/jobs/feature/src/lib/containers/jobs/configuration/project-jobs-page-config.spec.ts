@@ -1,12 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { EstimationStatusTypes, ProjectJobsPageConfig } from './project-jobs-page-config';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
-import { of } from 'rxjs';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { JobsPageStatusColumnDefinition } from './jobs-page-status-column-definition';
+import { EstimationStatusTypes, ProjectJobsPageConfig } from './project-jobs-page-config';
 
 describe('JobsGridConfig', () => {
   let jobsPageConfig: ProjectJobsPageConfig;
@@ -57,13 +55,18 @@ describe('JobsGridConfig', () => {
 
   it('should filter estimates with no projectId when projectId is NO_PROJECT and hasProjectsFeatureOnLC is true', () => {
     const estimates = [
-      { id: '1', projectId: 'project1', status: EstimationStatusTypes.None }, { id: '2', projectId: null, status: EstimationStatusTypes.None },
-      { id: '3', projectId: undefined, status: 'Draft'},
-      { id: '4', projectId: '', status: 'Lost'},
+      { id: '1', projectId: 'project1', status: EstimationStatusTypes.None },
+      { id: '2', projectId: null, status: EstimationStatusTypes.None },
+      { id: '3', projectId: undefined, status: 'Draft' },
+      { id: '4', projectId: '', status: 'Lost' },
     ] as EstimateInfo[];
     const result = jobsPageConfig.configurePage(true, NO_PROJECT, estimates);
 
-    expect(result).toEqual([{ id: '2', projectId: null, status: EstimationStatusTypes.None }, { id: '3', projectId: undefined, status: EstimationStatusTypes.None }, { id: '4', projectId: '', status: EstimationStatusTypes.None },] as EstimateInfo[]);
+    expect(result).toEqual([
+      { id: '2', projectId: null, status: EstimationStatusTypes.None },
+      { id: '3', projectId: undefined, status: EstimationStatusTypes.None },
+      { id: '4', projectId: '', status: EstimationStatusTypes.None },
+    ] as EstimateInfo[]);
   });
 
   it('should filter estimates with matching projectId when projectId is not null', () => {
@@ -89,11 +92,6 @@ describe('JobsGridConfig', () => {
     expect(jobsPageConfig.storageKey).toEqual('jobs-user-state');
   });
 
-  it('should have resetSelectedData method that is empty', () => {
-    jobsPageConfig.resetSelectedData();
-    expect.anything(); // the method body is empty so there is nothing to assert
-  });
-
   it('should change the estimate status as "None" for unknown statuses', () => {
     const estimates = [
       { id: '1', projectId: 'project1', status: 'Draft' },
@@ -103,5 +101,4 @@ describe('JobsGridConfig', () => {
 
     expect(result).toEqual([{ id: '1', projectId: 'project1', status: EstimationStatusTypes.None }] as EstimateInfo[]);
   });
-
 });

@@ -1,5 +1,7 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import {
   GetSession,
@@ -13,14 +15,19 @@ import {
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
@@ -36,6 +43,10 @@ describe('LoginEffects', () => {
   let authenticateApi: AuthenticateApi;
   let router: Router;
   let estimatesFacade: EstimatesFacade;
+  let estimatesApi: EstimatesApi;
+  let mepDialogService: MepDialogService;
+  let projectsApi: ProjectsApi;
+  let livecountJobsFacade: LivecountJobsFacade;
 
   beforeEach(() => {
     customerFacade = MockService(CustomerFacade);
@@ -57,7 +68,34 @@ describe('LoginEffects', () => {
       hasIdToken$: EMPTY,
     });
 
+    projectsApi = MockService(ProjectsApi, {
+      deletedProjectsIds$: of([]),
+    });
+
+    mepDialogService = MockService(MepDialogService, {
+      customDialog: () => ({
+        afterClosed$: EMPTY,
+      }),
+    });
+
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimateProjectId$: EMPTY,
+    });
+
+    livecountJobsFacade = MockService(LivecountJobsFacade, {
+      isOnEditJob: signal(false),
+    });
+
     TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
       providers: [
         LoginEffects,
         { provide: Router, useValue: router },
@@ -65,6 +103,10 @@ describe('LoginEffects', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagApi },
         { provide: AuthenticateApi, useFactory: () => authenticateApi },
+        { provide: ProjectsApi, useValue: projectsApi },
+        { provide: MepDialogService, useValue: mepDialogService },
+        { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: LivecountJobsFacade, useValue: livecountJobsFacade },
 
         provideMockActions(() => actions$),
       ],
@@ -174,33 +216,92 @@ describe('LoginEffects', () => {
     );
   });
 
-  it(`should navigate to "${ROUTE_PATHS.MODELS}" route when has access to LC_3dQuantityTakeoff FF and on "${
-    EstimateActions.selectEstimateSuccess({ estimate: { id: '' } as Estimate }).type
-  }"`, (done) => {
-    featureFlagApi.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: true });
+  describe('navigateFromEstimateSelectedToDrawings', () => {
+    [
+      { LC_3dQuantityTakeoffValue: false, routePath: ROUTE_PATHS.DRAWINGS },
+      { LC_3dQuantityTakeoffValue: true, routePath: ROUTE_PATHS.MODELS },
+    ].forEach(({ LC_3dQuantityTakeoffValue, routePath }) => {
+      it(`should navigate to "${routePath}" route when not has access to LC_3dQuantityTakeoff FF and the selected project is not included in the deleted projects list`, (done) => {
+        featureFlagApi.featureFlagData$ = of({ LC_3dQuantityTakeoff: LC_3dQuantityTakeoffValue } as FeatureToggleData);
+        projectsApi.deletedProjectsIds$ = of([]);
+        estimatesApi.selectedEstimateProjectId$ = of('id1');
+        jest.spyOn(livecountJobsFacade, 'isOnEditJob').mockReturnValue(false);
 
-    actions$ = of({ type: EstimateActions.selectEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
+        actions$ = of({ type: EstimateActions.selectEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
 
-    const effects = TestBed.inject(LoginEffects);
+        const effects = TestBed.inject(LoginEffects);
 
-    effects.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
-      expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.MODELS], { state: { waitForResolver: false } });
-      done();
+        effects.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
+          expect(router.navigate).toHaveBeenCalledWith([routePath], { state: { waitForResolver: false } });
+          done();
+        });
+      });
     });
-  });
 
-  it(`should navigate to "${ROUTE_PATHS.DRAWINGS}" route when not has access to LC_3dQuantityTakeoff FF and on "${
-    EstimateActions.selectEstimateSuccess({ estimate: { id: '' } as Estimate }).type
-  }"`, (done) => {
-    featureFlagApi.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: false });
+    [
+      { LC_3dQuantityTakeoffValue: false, routePath: ROUTE_PATHS.DRAWINGS },
+      { LC_3dQuantityTakeoffValue: true, routePath: ROUTE_PATHS.MODELS },
+    ].forEach(({ LC_3dQuantityTakeoffValue, routePath }) => {
+      it(`should navigate to "${routePath}" route when has not access to LC_3dQuantityTakeoff FF and edit job popup is open`, (done) => {
+        featureFlagApi.featureFlagData$ = of({ LC_3dQuantityTakeoff: LC_3dQuantityTakeoffValue } as FeatureToggleData);
+        projectsApi.deletedProjectsIds$ = of(['id1', 'id2']);
+        estimatesApi.selectedEstimateProjectId$ = of('id1');
+        jest.spyOn(livecountJobsFacade, 'isOnEditJob').mockReturnValue(true);
 
-    actions$ = of({ type: EstimateActions.selectEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
+        actions$ = of({ type: EstimateActions.selectEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
 
-    const effects = TestBed.inject(LoginEffects);
+        const effects = TestBed.inject(LoginEffects);
+        2;
+        effects.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
+          expect(router.navigate).toHaveBeenCalledWith([routePath], { state: { waitForResolver: false } });
+          done();
+        });
+      });
+    });
 
-    effects.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
-      expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
-      done();
+    it(`should open the project unavailable dialog and redirect to "${ROUTE_PATHS.DRAWINGS}" after dialog was closed`, (done) => {
+      featureFlagApi.featureFlagData$ = of({ LC_3dQuantityTakeoff: false } as FeatureToggleData);
+      projectsApi.deletedProjectsIds$ = of(['id1', 'id2']);
+      estimatesApi.selectedEstimateProjectId$ = of('id1');
+      jest.spyOn(livecountJobsFacade, 'isOnEditJob').mockReturnValue(false);
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
+
+      actions$ = of({ type: EstimateActions.selectEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
+
+      const effects = TestBed.inject(LoginEffects);
+
+      effects.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
+        expect(mepDialogService.customDialog).toHaveBeenCalledWith({
+          isCloseDisabled: false,
+          dialogHeight: 'auto',
+          dialogMinHeight: '120px',
+          title: 'projects.projectUnavailable.title',
+          message: 'projects.projectUnavailable.message',
+          primaryButtonText: 'projects.projectUnavailable.okButtonMessage',
+          dialogWidth: '475px',
+          useInnerHTML: true,
+        } as MEPDialogOptions);
+        expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
+        done();
+      });
+    });
+
+    it(`should not open the project unavailable dialog if edit job popup is open`, (done) => {
+      featureFlagApi.featureFlagData$ = of({ LC_3dQuantityTakeoff: false } as FeatureToggleData);
+      projectsApi.deletedProjectsIds$ = of(['id1', 'id2']);
+      estimatesApi.selectedEstimateProjectId$ = of('id1');
+      jest.spyOn(livecountJobsFacade, 'isOnEditJob').mockReturnValue(true);
+      jest.spyOn(mepDialogService, 'customDialog');
+
+      actions$ = of({ type: EstimateActions.selectEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
+
+      const effects = TestBed.inject(LoginEffects);
+
+      effects.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
+        expect(mepDialogService.customDialog).not.toHaveBeenCalled();
+        expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
+        done();
+      });
     });
   });
 

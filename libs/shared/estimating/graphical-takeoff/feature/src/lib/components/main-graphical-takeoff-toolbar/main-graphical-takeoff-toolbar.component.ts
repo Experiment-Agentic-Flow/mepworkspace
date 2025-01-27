@@ -3,17 +3,17 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { COMMAND, scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { Subject } from 'rxjs';
+import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { StateService } from '../../application-services/state.service';
 import { ToolsService } from '../../services/tools.service';
-import { GraphicalTakeoffToolbar } from '../canvas-toolbar/graphical-takeoff-toolbar';
+import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 
 @Component({
@@ -21,7 +21,7 @@ import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config'
   templateUrl: './main-graphical-takeoff-toolbar.component.html',
   styleUrls: ['./main-graphical-takeoff-toolbar.component.scss'],
 })
-export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolbar implements OnDestroy {
+export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
   @ViewChild(DrawingScaleSelectComponent) scaleSelector: DrawingScaleSelectComponent;
   @ViewChild('styleSelector') styleSelector: StyleSelectorComponent;
   @ViewChild('layerSelector') layerSelector: LayerSelectorComponent;
@@ -43,20 +43,30 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
   }>();
   @Output() toolSelected = new EventEmitter<any>();
 
-  readonly drawingTools = this.toolsService.getDrawingTools();
   readonly debugTools = this.toolsService.getDebugTools();
 
   readonly takeoffEditingDisabled = this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled;
+
+  readonly enableAreaTool = toSignal(this.stateService.enableAreaTool$);
+  readonly enableAutoCountTool = toSignal(this.stateService.enableAutoCountTool$);
 
   readonly workspacesButtonsDataSource = [
     this.toolbarButtonsConfig.rectangularWorkspace,
     this.toolbarButtonsConfig.polygonWorkspace,
   ];
 
-  readonly takeoffButtonsDataSource = [
-    this.toolbarButtonsConfig.lengthTakeoff,
-    this.toolbarButtonsConfig.manualCountTakeoff,
-  ];
+  readonly takeoffButtonsDataSource = computed(() => {
+    const data: ToolbarButtonData[] = [];
+    if (this.enableAreaTool()) {
+      data.push(this.toolbarButtonsConfig.areaTakeoff);
+    }
+    data.push(this.toolbarButtonsConfig.lengthTakeoff);
+    data.push(this.toolbarButtonsConfig.manualCountTakeoff);
+    if (this.enableAutoCountTool()) {
+      data.push(this.toolbarButtonsConfig.autoCount);
+    }
+    return data;
+  });
 
   readonly nonTakeoffButtonsDataSource = [
     this.toolbarButtonsConfig.polygon,
@@ -79,54 +89,48 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
     this.toolbarButtonsConfig.polar,
   ];
 
+  private readonly enableInAppMeasurementSummary = computed(
+    () =>
+      this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_InAppMeasurementSummary)() &&
+      !this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_3dQuantityTakeoff)()
+  );
+
+  readonly drawingUtilitySettingsDataSource = computed(() => {
+    const data: ToolbarButtonData[] = [];
+
+    data.push(this.toolbarButtonsConfig.drawingCompare);
+    data.push(this.toolbarButtonsConfig.renameCurrentDrawing);
+    data.push(this.toolbarButtonsConfig.measurementSummary);
+
+    if (this.enableInAppMeasurementSummary()) {
+      data.push(this.toolbarButtonsConfig.inAppMeasurementSummary);
+    }
+
+    data.push(this.toolbarButtonsConfig.downloadActiveDrawing);
+
+    return data;
+  });
+
+  readonly unsubscribe$ = new Subject<void>();
+
   constructor(
-    drawingCompareApi: DrawingCompareApi,
-    private drawingsApi: DrawingsApi,
     private toolbarButtonsConfig: ToolbarButtonsConfig,
     protected stateService: StateService,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    toolsService: ToolsService
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private toolsService: ToolsService,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
-    super(drawingCompareApi, false, sharedGraphicalTakeoffFacade, toolsService);
-
-    this.drawingsApi.renameContext$.pipe(takeUntilDestroyed()).subscribe((renameDrawingContext) => {
-      const renameDrawingTool = this.drawingTools.find((tool) => tool.command === COMMAND.renameCurrentDrawing);
-      if (renameDrawingTool) {
-        renameDrawingTool.state = renameDrawingContext !== 'none';
-      }
-    });
-
     this.sharedGraphicalTakeoffFacade.openLayerSelector$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.openLayerSelector();
     });
     this.sharedGraphicalTakeoffFacade.openStyleSelector$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.openStyleSelector();
     });
-
-    const enableAreaTool = toSignal(this.stateService.enableAreaTool$)();
-    const enableAutoCountTool = toSignal(this.stateService.enableAutoCountTool$)();
-
-    if (enableAreaTool) {
-      this.takeoffButtonsDataSource.unshift(this.toolbarButtonsConfig.areaTakeoff);
-    }
-
-    if (enableAutoCountTool) {
-      this.takeoffButtonsDataSource.push(this.toolbarButtonsConfig.autoCount);
-    }
-
     effect(() => {
       const isDebugToolsEnabled = this.isDebugToolsEnabled();
       this.debugTools.forEach((tool) => {
         if (tool.command === COMMAND.toggleDebugTools) {
           tool.state = isDebugToolsEnabled;
-        }
-      });
-    });
-
-    effect(() => {
-      this.drawingTools.forEach((tool) => {
-        if (tool.command === COMMAND.drawingCompare) {
-          tool.enabled = !this.takeoffEditingDisabled();
         }
       });
     });
@@ -145,7 +149,10 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
   }
 
   onCalibrateClicked() {
-    this.sharedGraphicalTakeoffFacade.setPendingCalibration({ drawingId: this.activeDrawing().id });
+    this.sharedGraphicalTakeoffFacade.setCanvasTool(
+      { name: scaleCalibrationToolName, pendingCalibration: { drawingId: this.activeDrawing().id, scale: undefined } },
+      false
+    );
   }
 
   openScaleSelector() {

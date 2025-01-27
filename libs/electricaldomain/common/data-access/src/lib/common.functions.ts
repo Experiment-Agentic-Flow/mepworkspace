@@ -1,6 +1,7 @@
-import { TranslocoService } from "@ngneat/transloco";
+import { NgModel, ValidationErrors } from '@angular/forms';
+import { TranslocoService, isNumber } from "@ngneat/transloco";
 import { Observable, throwError } from "rxjs";
-import { ElectricalConnectionType, NumberOptions, ProtectiveDevice, SelectionOption, SystemEarthing } from './common.models';
+import { DefaultRegulation, ElectricalConnectionType, NumberOptions, ProtectiveDevice, Regulation, RegulatoryAuthority, SelectionOption, SystemEarthing } from './common.models';
 
 /**
 * Determines the Phase count of the ConnectionType
@@ -44,7 +45,11 @@ export const isTnSystemEarthing = (systemEarthing: SystemEarthing): boolean => {
  * @param ignoreDecimalPlaces Flag to determine whether or not to check the decimal places
  * @returns true if the value of type number is valid based on the numberOptions.
  */
-export const isNumberValid = (value: number, numberOptions: NumberOptions, ignoreDecimalPlaces: boolean = true): boolean => {
+export const isNumberValid = (value: number | null, numberOptions: NumberOptions, ignoreDecimalPlaces: boolean = true): boolean => {
+  if(!isNumber(value)){
+    return false;
+  }
+
   if (isNaN(value)) {
     return false;
   }
@@ -99,43 +104,16 @@ export const countDecimals = (value: number): number => {
 };
 
 /**
- * Creates the proper validation error message for value of type number based on the numberOptions.
- * @param propertyName
- * @param includePropertyMeasurementUnit
- * @param propertyMeasurementUnit
- * @param numberOptions
- * @returns the proper validation error message for value of type number based on the numberOptions.
- */
-export const numberValidationError = (propertyName: string, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions): string => {
-  var measurementUnitText = includePropertyMeasurementUnit ? (" " + propertyMeasurementUnit) : "";
-
-  var typeText = "";
-  // (numberOptions.decimalPlaces === undefined || numberOptions.decimalPlaces === 0), checks if the number must be an integer.
-  if (numberOptions.decimalPlaces === undefined || numberOptions.decimalPlaces === 0) {
-    typeText = "an integer, which is "
-  }
-  else if (numberOptions.decimalPlaces !== undefined && numberOptions.decimalPlaces > 0) {
-    typeText = "a number with a maximum of " + numberOptions.decimalPlaces + " decimal places, which is "
-  }
-
-  return propertyName + " must be " + typeText +
-    (numberOptions.minValueInclusive ? 'greater than or equal to ' : 'greater than ') + numberOptions.minValue +
-    measurementUnitText + " and " +
-    (numberOptions.maxValueInclusive ? 'less than or equal to ' : 'less than ') + numberOptions.maxValue +
-    measurementUnitText + ".";
-};
-
-/**
-* Creates the proper validation error message for value of type integer number based on the numberOptions.
+* Creates the proper localized validation error message for value of type number based on the numberOptions.
 * @param propertyName
 * @param value
 * @param includePropertyMeasurementUnit
 * @param propertyMeasurementUnit
 * @param numberOptions
 * @param translocoService
-* @returns the proper validation error message for value of type integer number based on the numberOptions.
+* @returns the proper localized validation error message for value of type number based on the numberOptions.
 */
-export const numberIntegerValidationError = (propertyName: string, value: number, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions,
+export const numberValidationError = (propertyName: string, value: number, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions,
   translocoService: TranslocoService): string => {
   if (!Number.isInteger(value)) {
     // (numberOptions.decimalPlaces !== undefined && numberOptions.decimalPlaces === 0), checks if the number must be an integer.
@@ -190,10 +168,86 @@ export const numberValidationErrorShort = (propertyName: string, numberOptions: 
   var minComparison = numberOptions.minValueInclusive ? "≤" : "<";
   var maxComparison = numberOptions.maxValueInclusive ? "≤" : "<";
 
-  return `${decimalPlaceFormatter(numberOptions.minValue, decimalPlaces)} 
-  ${minComparison} ${propertyName} ${maxComparison} 
-  ${decimalPlaceFormatter(numberOptions.maxValue, decimalPlaces)}`;
+  return `${decimalPlaceFormatter(numberOptions.minValue, decimalPlaces)} ${minComparison} ${propertyName} ${maxComparison} ${decimalPlaceFormatter(numberOptions.maxValue, decimalPlaces)}`;
 };
+
+/**
+  * Validates a numeric model based on specified criteria and updates the model's validation state.
+  * 
+  * This function checks if the provided value meets the validation criteria such as being a valid number,
+  * required status, and whether it must be an integer. If the value does not meet the criteria, it updates
+  * the model's error state by calling `setNumberErrors`.
+  * 
+  * Note: The function always returns `true`, enabling it to be used in an '@if' statement.
+  * 
+  * @param {NgModel} model - The Angular `NgModel` instance associated with the numeric input. This model is
+  *                          updated if the validation fails.
+  * @param {number | null} value - The numeric value to validate. Can be `null` if no value is provided.
+  * @param {boolean} isValueValid - A flag indicating if the provided value is considered valid based on
+  *                                 custom validation logic outside this function.
+  * @param {boolean} isRequired - Specifies whether the value is required. If `true`, a `null` value is
+  *                               considered invalid.
+  * @param {boolean} mustBeInteger - Indicates whether the value must be an integer. This flag can be used
+  *                                  for additional validation but is not directly checked within this function.
+  * 
+  * @returns {boolean} Always returns `true`. The actual validation effect is applied through `setNumberErrors`.
+  */
+export const validateNumberModel = (model: NgModel, value: number | null, isValueValid: boolean, isRequired: boolean, mustBeInteger: boolean): boolean => {
+
+  let isModelValid = (value !== null) ? isValueValid : !isRequired;
+
+  if (!isModelValid) {
+    setNumberErrors(model, value, isRequired, mustBeInteger);
+  }
+
+  return true;
+}
+    
+/**
+ * Updates the validation errors of a numeric input model based on specific criteria.
+ * 
+ * This function assesses the provided value against criteria such as whether it is required and whether it
+ * must be an integer. Based on these checks, it constructs an object of validation errors and applies these
+ * errors to the model's control. This effectively updates the model's state to reflect the validation status
+ * of the input.
+ * 
+ * The function handles three specific validation scenarios:
+ * 1. Marks the control as not valid by default.
+ * 2. If the value is `null` and the field is required, it adds a 'required' error.
+ * 3. If the value is not `null` and must be an integer but is not, it adds a 'notInteger' error.
+ * 
+ * @param {NgModel} model - The Angular `NgModel` instance associated with the numeric input. This model's
+ *                          control is updated with the appropriate validation errors.
+ * @param {number | null} value - The numeric value to validate. Can be `null` if no value is provided.
+ * @param {boolean} isRequired - Specifies whether the value is required. If `true` and the value is `null`,
+ *                               a 'required' error is added to the model's control.
+ * @param {boolean} mustBeInteger - Indicates whether the value must be an integer. If `true` and the value
+ *                                  is not an integer, a 'notInteger' error is added to the model's control.
+ * 
+ * @returns {void} This function does not return a value. It updates the model's control with validation errors.
+ */
+export const setNumberErrors = (model: NgModel, value: number | null, isRequired: boolean, mustBeInteger: boolean): void => {
+
+  const updatedErrors: ValidationErrors = { ...(model.control.errors || {}) };
+  
+  // Mark the input control as not valid:
+  updatedErrors['notValid'] = true;
+
+    // Check that a number has been entered:
+  if (value === null) {
+    if (isRequired) {
+      updatedErrors['errorRequired'] = true;
+    }
+  }
+  else { // (value !== null)
+    // Check that the number is an integer:
+    if (mustBeInteger && (!Number.isInteger(value))) {
+      updatedErrors['errorNotInteger'] = true;
+    }
+  }
+
+  model.control.setErrors(updatedErrors);
+}
 
 /**
  * Calculate the value for voltage drop setting limit percent
@@ -234,7 +288,7 @@ export const calcVoltageDropVoltageLimit = (singlePhaseVoltage: number, limitPer
  * @returns return formatted value e.g. value is 123.45678 and allowedDecimalPlaces is 4 then formatted value is 123.4568
  */
 export const decimalPlaceFormatter = (value: number, allowedDecimalPlaces: number): number => {
-  return Number(value.toFixed(allowedDecimalPlaces));
+  return Number(value?.toFixed(allowedDecimalPlaces));
 }
 
 /**
@@ -332,4 +386,32 @@ export const getDeviceName = (device: ProtectiveDevice | null, auto: string): st
   }
 
   return pdName;
+}
+
+//Temporary solution
+export function convertRegulationToRegAuth (regulation: Regulation | null | undefined): RegulatoryAuthority {
+
+  const reg = regulation ?? DefaultRegulation;
+  switch (reg) {
+    case Regulation.Uk:
+      return RegulatoryAuthority.UK;
+    case Regulation.UkAmendment2:
+      return RegulatoryAuthority.UKAMD2;
+    case Regulation.Addc:
+      return RegulatoryAuthority.ADDC;
+    case Regulation.Dewa:
+      return RegulatoryAuthority.DEWA;
+    case Regulation.Iec:
+      return RegulatoryAuthority.IEC;
+    case Regulation.Nen:
+      return RegulatoryAuthority.NEN;
+    case Regulation.Nen2020:
+      return RegulatoryAuthority.NEN2020;
+    case Regulation.Vde:
+      return RegulatoryAuthority.VDE;
+      
+  }
+
+  return RegulatoryAuthority.UKAMD2;
+
 }

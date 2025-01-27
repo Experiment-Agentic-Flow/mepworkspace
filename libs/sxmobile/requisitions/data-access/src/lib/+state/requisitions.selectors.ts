@@ -7,10 +7,12 @@ const getAllRequisitions = createSelector(getRequisitionsState, (state) => state
 const getRequisitionId = createSelector(getRequisitionsState, (state) => state?.selectedRequisitionId);
 const getRequisitionDetails = createSelector(getRequisitionsState, (state) => state?.selectedRequisitionDetails);
 const getRequisitionBreadcrumbs = createSelector(getRequisitionsState, (state) => state?.requisitionBreadcrumbs);
+const getActiveTabId = createSelector(getRequisitionsState, (state) => state?.activeTabId);
 
 export const requisitionsQuery = {
   getAllRequisitions,
   getRequisitionBreadcrumbs,
   getRequisitionDetails,
   getRequisitionId,
+  getActiveTabId,
 };

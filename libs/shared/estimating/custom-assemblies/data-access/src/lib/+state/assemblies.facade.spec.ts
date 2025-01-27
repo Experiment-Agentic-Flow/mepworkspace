@@ -56,6 +56,12 @@ describe('AssembliesFacade', () => {
       labor: 5,
       priceUnit: 2,
       laborUnit: 1,
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: 'installationType',
+      color: 'color',
+      material: 'material',
+      finish: 'finish',
     },
     {
       id: '2',
@@ -71,6 +77,12 @@ describe('AssembliesFacade', () => {
       labor: 10,
       priceUnit: 4,
       laborUnit: 2,
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: 'installationType',
+      color: 'color',
+      material: 'material',
+      finish: 'finish',
     },
     {
       id: '3',
@@ -86,11 +98,17 @@ describe('AssembliesFacade', () => {
       labor: 15,
       priceUnit: 6,
       laborUnit: 3,
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: 'installationType',
+      color: 'color',
+      material: 'material',
+      finish: 'finish',
     },
   ];
 
   const router: Router = {
-    navigate: () => {},
+    navigate: () => { },
   } as any;
   let store: MockStore<AssembliesPartialState>;
 
@@ -111,7 +129,7 @@ describe('AssembliesFacade', () => {
   afterEach(() => {
     TestBed.inject(MockStore).resetSelectors();
   });
-  
+
   describe('setSelectedCategories', () => {
     it(`should dispatch a setSelectedCategories action`, () => {
       const subject = TestBed.inject(AssembliesFacade);
@@ -250,6 +268,12 @@ describe('AssembliesFacade', () => {
       labor: 5,
       priceUnit: 2,
       laborUnit: 1,
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: 'installationType',
+      color: 'color',
+      material: 'material',
+      finish: 'finish',
     };
 
     subject.addAssemblyItem(assemblyItem);
@@ -274,6 +298,12 @@ describe('AssembliesFacade', () => {
         labor: 5,
         priceUnit: 2,
         laborUnit: 1,
+        catalogNumber: 'catalogNumber',
+        manufacturerName: 'manufacturerName',
+        installationType: 'installationType',
+        color: 'color',
+        material: 'material',
+        finish: 'finish',
       },
     ];
 

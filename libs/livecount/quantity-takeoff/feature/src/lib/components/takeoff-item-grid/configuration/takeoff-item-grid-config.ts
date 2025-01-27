@@ -27,6 +27,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { QuantitiesUnitTypeMapping } from '../../../assets/default-data/quantities-unit-type-mapping';
 import { UnitDefinitions, UnitTypes } from '../../../assets/default-data/unit-definitions';
+import { invisibleUnicodeText } from '../../../constants/take-off-item-description.constants';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -48,6 +49,7 @@ export class TakeoffItemGridConfig {
     ValidEditOperations.resizing,
     ValidEditOperations.sorting,
   ];
+  private itemDescriptionForUnassigned = this.translocoService.translate(`quantityTakeoffFeature.itemDescription.unassigned`);
 
   constructor(
     private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
@@ -206,6 +208,8 @@ export class TakeoffItemGridConfig {
         if (cell.value === OriginType.varies) {
           return this.translocoService.translate(`quantityTakeoffFeature.varies`);
         }
+      case this.takeoffItemGridColumnDefinition.itemDescription.dataField:
+        return (cell.value as string)?.replace(invisibleUnicodeText, this.itemDescriptionForUnassigned);
       default:
         return cell.value;
     }

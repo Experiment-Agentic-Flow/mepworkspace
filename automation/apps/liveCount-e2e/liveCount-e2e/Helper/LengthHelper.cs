@@ -188,6 +188,7 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysVerticalTakeoffValueField(elevationValue);
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+      _waitHelper.PowerNap("medium");
     }
 
     #endregion Scaled Length Methods
@@ -199,11 +200,13 @@ namespace liveCount_e2e.Helper
       PointCoords[] xyPointCoordsAddToRun = { new(300, 150), new(400, 85) };
       PointCoords[] xyPointCoordsSelect = { new(85, 85) };
 
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsSelect);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(250, 85, "addToRun");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsAddToRun);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       Assert.Equal(previousValue, _graphicalTakeoffIsometricPage.ReturnTextPreviousRunQuantityText());
       SetIsometricLengthAnnotationQuantity("25");
+      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsSelect);
       _waitHelper.PowerNap("medium");
     }

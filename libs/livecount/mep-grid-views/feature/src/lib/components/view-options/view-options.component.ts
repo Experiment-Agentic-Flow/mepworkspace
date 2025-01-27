@@ -55,7 +55,7 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
         this.viewSettingsGroupKey = viewSettingsGroupKey;
       });
 
-      this.mepGridViewsFacade.deletedView$
+      this.mepGridViewsFacade.deleteMepGridViewSuccessEvent$
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((deletedView) => !!deletedView)

@@ -353,6 +353,7 @@ describe('DrawingCompareSidePanelComponent', () => {
             revisedDrawingColor: 'test-revised-color',
             revisedDrawingTransparency: 35,
             revisedDrawingMatrix: { a: 6, b: 5, c: 4, d: 3, tx: 2, ty: 1 },
+            initialDrawingRotation: -90
           } as DrawingOverlay;
           component.overlaysForDrawing = [{ id: '123', name: 'Test1' }, expectedOverlay] as DrawingOverlay[];
 
@@ -366,6 +367,7 @@ describe('DrawingCompareSidePanelComponent', () => {
             activeColor: 'test-initial-color',
             overlayOpacity: 0.65,
             activeOpacity: 1,
+            overlayRotation: -90
           });
           expect(canvasManager.removeOverlayImage).not.toHaveBeenCalled();
           expect(component.currentOverlay).toEqual(expectedOverlay);
@@ -702,13 +704,12 @@ describe('DrawingCompareSidePanelComponent', () => {
     it('should emit realignClicked when realign drawings is clicked', () => {
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
       const component = fixture.componentInstance;
-      const overlay: DrawingOverlay = { name: 'test' } as DrawingOverlay;
       fixture.detectChanges();
 
       jest.spyOn(component.realignClicked, 'emit');
-      component.onRealignDrawingsClicked(overlay);
+      component.onRealignDrawingsClicked();
 
-      expect(component.realignClicked.emit).toHaveBeenCalledWith(overlay);
+      expect(component.realignClicked.emit).toHaveBeenCalled();
     });
   });
 });

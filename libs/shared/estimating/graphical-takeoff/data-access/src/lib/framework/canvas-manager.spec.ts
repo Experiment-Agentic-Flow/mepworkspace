@@ -44,7 +44,6 @@ import {
   MultiPageRunInfo,
   ObjectConnection,
   patternSearchToolName,
-  scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -1072,6 +1071,61 @@ describe('CanvasManager', () => {
         overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         activeColor: '#id8946',
         overlayColor: '#rd1234',
+        overlayRotation: -90
+      });
+
+      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', {
+        crossOrigin: 'anonymous',
+        globalCompositeOperation: 'multiply',
+      });
+      expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
+      expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
+        { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        -90,
+        '#rd1234',
+        1
+      );
+
+      const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
+        .pipe(take(1))
+        .toPromise();
+      afterImageLoadedCallback(backgroundImage);
+      expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
+    });
+
+    it('should load the overlay image but set the rotation to 0 if overlayRotation is falsy', async () => {
+      const backgroundImage = {
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+
+      const overlayImage = {
+        left: 200,
+        top: 150,
+        width: 2048,
+        height: 4096,
+        originX: 'center',
+        originY: 'center',
+        dispose: jest.fn().mockName('overlayImage.dispose') as any,
+      } as fabric.Image;
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      canvasManager.init(initOptions);
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
+
+      await canvasManager.setOverlayImage({
+        invertOverlayMatrix: false,
+        overlayDrawingPath: 'revised.image.url',
+        overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        activeColor: '#id8946',
+        overlayColor: '#rd1234',
+        overlayRotation: null
       });
 
       expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', {
@@ -1378,17 +1432,12 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('calibrateScaleMode()', () => {
+  describe('setCalibrationKnownLength()', () => {
     it('should disable annotations on canvas', () => {
       const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.calibrateScaleMode({} as CalibrationKnownLength);
+      canvasManager.setCalibrationKnownLength({} as CalibrationKnownLength);
 
-      expect(Utilities.disableAll).toHaveBeenCalled();
       expect(ActiveCanvas.knownLength).toEqual({} as CalibrationKnownLength);
-      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
-        { name: scaleCalibrationToolName },
-        false
-      );
     });
   });
 
@@ -1445,16 +1494,6 @@ describe('CanvasManager', () => {
       canvasManager.teardown();
 
       expect(sharedGraphicalTakeoffFacade.toggleIsCanvasViewportSet).toHaveBeenCalledWith(false);
-    });
-  });
-
-  describe('cleanupCalibration()', () => {
-    it('should enable annotations on canvas', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.cleanupCalibration();
-
-      expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cleanupCalibration);
-      expect(utilities.setAllObjectsSelectionBehavior).toHaveBeenCalled();
     });
   });
 
@@ -1988,8 +2027,7 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     });
 
-    it('should callback to calibrate scale with updated calibrated detail scale', () => {
-      const invokeSpy = jest.spyOn(CallbackInvoker, 'invokeCalibrateWorkspaceCallback');
+    it('should set the canvas too as scale calibration with updated calibrated detail scale', () => {
       groupObj2 = {
         groupId: 'gid2',
         id: 'go2',
@@ -2005,7 +2043,7 @@ describe('CanvasManager', () => {
       };
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.updateObjectDetailScale(properties);
-      expect(invokeSpy).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalled();
     });
   });
 

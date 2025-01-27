@@ -2,16 +2,17 @@ import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { fetch } from '@ngrx/router-store/data-persistence';
 import { of } from 'rxjs';
-import { catchError, map, mapTo, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, map, mapTo, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 
 import * as ProjectActions from './project.actions';
 import { CreateProjectResponse, Project, ProjectCalculation } from '../models/project.models';
 import { ViewProjectService } from '../services/viewproject.services';
 import { CreateEventService } from '../services/createevents.services';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Injectable()
 export class ProjectEffects {
-  initializeProject$ = createEffect(() =>
+  getProject$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectActions.initializeProject),
       switchMap((action) => {
@@ -19,36 +20,50 @@ export class ProjectEffects {
           map((response: Project) =>
             ProjectActions.initializeProjectSuccess({ projectId: action.projectId, project: response })
           ),
-          catchError((error) => of(ProjectActions.initializeProjectFailure({ error })))
+          catchError((errorResponse: HttpErrorResponse) =>
+            of(
+              ProjectActions.initializeProjectFailure({
+                error: `${errorResponse.status}: ${errorResponse.error}`,
+              })
+            )
+          )
         );
       })
     )
   );
 
-  initializeProjectCalculation$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ProjectActions.initializeProjectCalculation),
-      switchMap((action) => {
-        return this.viewProjectService.getProjectCalculations(action.projectId).pipe(
-          map((response: ProjectCalculation) =>
-            ProjectActions.initializeProjectCalculationSuccess({ projectId: action.projectId, projectCalculation: response })
-          ),
-          catchError((error) => of(ProjectActions.initializeProjectCalculationFailure({ error })))
-        );
-      })
-    )
-  );
-  initializeMyProjects$ = createEffect(() =>
+  getMyProjects$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectActions.initializeMyProjects),
       switchMap((action) => {
         return this.viewProjectService.getMyProjects().pipe(
-          map((response: string[]) =>
-            ProjectActions.initializeMyProjectsSuccess({ projectIds: response })
-          ),
+          map((response: string[]) => ProjectActions.initializeMyProjectsSuccess({ projectIds: response })),
           catchError((error) => of(ProjectActions.initializeMyProjectsFailure({ error })))
         );
       })
+    )
+  );
+
+  getProjectCalculations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectActions.initializeProjectCalculation),
+      switchMap((action) =>
+        this.viewProjectService.getProjectCalculations(action.projectId).pipe(
+          map((response: ProjectCalculation) =>
+            ProjectActions.initializeProjectCalculationSuccess({
+              projectId: action.projectId,
+              projectCalculation: response,
+            })
+          ),
+          catchError((errorResponse: HttpErrorResponse) =>
+            of(
+              ProjectActions.initializeProjectCalculationFailure({
+                error: `${errorResponse.status}: ${errorResponse.error}`,
+              })
+            )
+          )
+        )
+      )
     )
   );
 
@@ -57,9 +72,7 @@ export class ProjectEffects {
       ofType(ProjectActions.deleteProject),
       switchMap((action) => {
         return this.createEventService.deleteProject(action.projectId).pipe(
-          map((response: string) =>
-            ProjectActions.deleteProjectSuccess({ projectId: action.projectId })
-          ),
+          map((response: string) => ProjectActions.deleteProjectSuccess({ projectId: action.projectId })),
           catchError((error) => of(ProjectActions.deleteProjectFailure({ error })))
         );
       })
@@ -102,12 +115,18 @@ export class ProjectEffects {
     this.actions$.pipe(
       ofType(ProjectActions.createConnection),
       switchMap((action) => {
-        return this.createEventService.createConnection(action.projectId, action.component1Id, action.component1ConnectorId, action.component2Id, action.component2ConnectorId).pipe(
-          map((response: string) =>
-            ProjectActions.createConnectionSuccess({ projectId: action.projectId })
-          ),
-          catchError((error) => of(ProjectActions.createConnectionFailure({ error })))
-        );
+        return this.createEventService
+          .createConnection(
+            action.projectId,
+            action.component1Id,
+            action.component1ConnectorId,
+            action.component2Id,
+            action.component2ConnectorId
+          )
+          .pipe(
+            map((response: string) => ProjectActions.createConnectionSuccess({ projectId: action.projectId })),
+            catchError((error) => of(ProjectActions.createConnectionFailure({ error })))
+          );
       })
     )
   );
@@ -116,12 +135,18 @@ export class ProjectEffects {
     this.actions$.pipe(
       ofType(ProjectActions.deleteConnection),
       switchMap((action) => {
-        return this.createEventService.deleteConnection(action.projectId, action.component1Id, action.component1ConnectorId, action.component2Id, action.component2ConnectorId).pipe(
-          map((response: string) =>
-            ProjectActions.deleteConnectionSuccess({ projectId: action.projectId })
-          ),
-          catchError((error) => of(ProjectActions.deleteConnectionFailure({ error })))
-        );
+        return this.createEventService
+          .deleteConnection(
+            action.projectId,
+            action.component1Id,
+            action.component1ConnectorId,
+            action.component2Id,
+            action.component2ConnectorId
+          )
+          .pipe(
+            map((response: string) => ProjectActions.deleteConnectionSuccess({ projectId: action.projectId })),
+            catchError((error) => of(ProjectActions.deleteConnectionFailure({ error })))
+          );
       })
     )
   );
@@ -133,7 +158,7 @@ export class ProjectEffects {
         return this.createEventService.createProject(action.name, action.regulation).pipe(
           map((response: CreateProjectResponse) =>
             ProjectActions.createProjectSuccess({
-              projectId: response.projectId
+              projectId: response.projectId,
             })
           ),
           catchError((error) => of(ProjectActions.createProjectFailure({ error })))
@@ -142,7 +167,7 @@ export class ProjectEffects {
     )
   );
 
-  requestCalculate$ = createEffect(() =>
+  calculateProject$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectActions.requestCalculate),
       switchMap((action) => {
@@ -152,7 +177,13 @@ export class ProjectEffects {
               response: response
             })
           ),
-          catchError((error) => of(ProjectActions.requestCalculateFailure({ error })))
+          catchError((errorResponse: HttpErrorResponse) =>
+            of(
+              ProjectActions.requestCalculateFailure({
+                error: `${errorResponse.status}: ${errorResponse.error}`,
+              })
+            )
+          )
         );
       })
     )

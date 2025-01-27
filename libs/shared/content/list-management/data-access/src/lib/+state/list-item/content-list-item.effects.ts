@@ -135,7 +135,12 @@ export class ContentListItemEffects {
 
   sanitizedItemsCount$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ListsActions.loadLists, ListItemActions.itemUpdatedSuccess, ListItemActions.itemDeletedSuccess),
+      ofType(
+        ListsActions.loadLists,
+        ListItemActions.itemUpdatedSuccess,
+        ListItemActions.itemDeletedSuccess,
+        ListsActions.listDeletedSuccess
+      ),
       switchMap(() => {
         return this.contentListManagementService.sanitizedItemsCount().pipe(
           map((count: number) => {

@@ -51,7 +51,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   WBS_CUSTOMER_KEY = 'MepWbsCustomerForest';
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
-  isFeatureMCAALabour$: Observable<boolean>;
 
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   estimateForm: FormGroup;
@@ -66,6 +65,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   currentLaborUnit: LaborUnits;
   currentMeasuringUnit: string;
   isOnSubmit = false;
+  isEnterPressed = false;
   referenceWbsTreeListForRegion: WbsReferenceData[] = [];
   isSpinnerVisible$: Observable<boolean>;
   isMCAAValid: boolean;
@@ -103,23 +103,22 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       .subscribe((isActionResultSuccessfull) => {
         this.isPopUpVisible = !isActionResultSuccessfull;
       });
-    this.mcaaAuthDetails$ = this.estimateStateService.mcaaAuthDetails$;
-    this.isFeatureMCAALabour$ = this.estimateStateService.featureMCAALabor$;
 
-    combineLatest([this.isFeatureMCAALabour$, this.mcaaAuthDetails$])
-      .pipe(
-        takeWhile(() => this.isAlive),
-        map(([isFeatureMCAALabour, mcaaAuthDetails]) => {
-          if (isFeatureMCAALabour && mcaaAuthDetails.mcaaTokenExpired === false && !this.isUkLicense) {
-            return true;
-          }
-          return false;
-        })
-      )
-      .subscribe((result) => {
-        this.isMCAAValid = result;
+    this.estimateFacade.createEstimateInformation$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((createEstimateInformation) => {
+        if (!createEstimateInformation?.success) {
+          this.isEnterPressed = false;
+        }
       });
 
+    this.mcaaAuthDetails$ = this.estimateStateService.mcaaAuthDetails$;
+
+    this.mcaaAuthDetails$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((mcaaAuthDetails) => {
+        this.isMCAAValid = mcaaAuthDetails.mcaaTokenExpired === false && !this.isUkLicense;
+      });
     this.createNewProjectOption = <any>{
       name: this.translocoService.translateObject('mepEstimates.createNewProject'),
       isCreateNewProjectOption: true,
@@ -215,6 +214,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.currentStatus = null;
     this.currentLaborUnit = null;
     this.isOnSubmit = false;
+    this.isEnterPressed = false;
     this.isPopUpVisible = false;
   }
 
@@ -398,14 +398,17 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   onSubmit(): void {
     this.isOnSubmit = true;
-    if (this.isEstimateDataFormInvalid()) {
+
+    //checking if the form is invalid or the "Enter" key was already pressed to not create multiple estimates
+    if (this.isEstimateDataFormInvalid() || this.isEnterPressed) {
       return;
     }
-    this.mapFormFieldsToViewModel();
-    let isTemplateEstimateSelected =
-      this.selectedTemplateEstimateInfo != null && this.selectedTemplateEstimateInfo.id != null;
 
-    if (isTemplateEstimateSelected || this.isNewEstimate) {
+    this.isEnterPressed = true;
+
+    this.mapFormFieldsToViewModel();
+
+    if (this.isNewEstimate) {
       let projectInfo: { projectId: string; projectName: string; trimbleConnectLicenseId: string } = {
         projectId: this.selectedProjectId,
       } as any;

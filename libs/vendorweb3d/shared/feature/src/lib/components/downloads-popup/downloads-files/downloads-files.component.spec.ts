@@ -4,6 +4,7 @@ import { DxDataGridModule } from 'devextreme-angular';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
 import { ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { ImageFallbackDirective } from '../../../directives/image-fallback.directive';
+import { OptionChangedEvent } from 'devextreme/ui/data_grid';
 
 const MOCK_FILES: ProductDetailsFile[] = [
   { id: '1', fileName: 'File1.pdf', fileType: 'PDF', image: '' },
@@ -47,5 +48,43 @@ describe('DownloadsFilesComponent', () => {
     const event = { data: { id: 2 } };
     component.onLoad(event);
     expect(emitSpy).toHaveBeenCalledWith(2);
+  });
+
+  it('should set product file image loaded state', () => {
+    component.productFilesImageLoadStateMap = {};
+
+    component.setFileImageLoadedState('testId');
+
+    expect(component.productFilesImageLoadStateMap['testId']).toBeTruthy();
+  });
+
+  it('should clear file image loaded state', () => {
+    component.productFilesImageLoadStateMap = {
+      key1: 'testId',
+      key2: 'testId2',
+    };
+
+    const mockEvent = {
+      fullName: 'paging.pageIndex',
+    } as OptionChangedEvent;
+
+    component.clearProductFilesImageLoadStateMap(mockEvent);
+
+    expect(Object.keys(component.productFilesImageLoadStateMap).length).toEqual(0);
+  });
+
+  it('should not clear file image loaded state for other events', () => {
+    component.productFilesImageLoadStateMap = {
+      key1: 'testId',
+      key2: 'testId2',
+    };
+
+    const mockEvent = {
+      fullName: 'some.other.option',
+    } as OptionChangedEvent;
+
+    component.clearProductFilesImageLoadStateMap(mockEvent);
+
+    expect(Object.keys(component.productFilesImageLoadStateMap).length).toEqual(2);
   });
 });

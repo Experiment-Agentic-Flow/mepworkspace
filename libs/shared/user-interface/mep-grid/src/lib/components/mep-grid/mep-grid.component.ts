@@ -1,6 +1,7 @@
 import {
   AfterViewInit,
   Component,
+  computed,
   ContentChildren,
   ElementRef,
   EventEmitter,
@@ -10,11 +11,17 @@ import {
   OnInit,
   Output,
   QueryList,
+  Signal,
+  signal,
   TemplateRef,
   Type,
-  ViewChild
+  ViewChild,
 } from '@angular/core';
-import { MEPToolbarItem, defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  MEPToolbarItem,
+  defaultCustomButtonToolbarItem,
+  getDefaultCustomButtonToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
@@ -22,7 +29,7 @@ import DataSource from 'devextreme/data/data_source';
 import dxDataGrid, { CellPreparedEvent, Column, EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import $ from 'jquery';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
-import { map, takeUntil, tap } from 'rxjs/operators';
+import { filter, map, takeUntil, tap } from 'rxjs/operators';
 import { MepGridApi } from '../../models/mep-grid-api';
 import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.service';
 import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
@@ -31,6 +38,7 @@ import { MEPColumnOptions, addOrRemoveReadOnlyCSS, rowSelectorColumn } from './o
 import { MEPGridOptions } from './options/grid-options';
 import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPTemplateDirective } from './templates/mep-template.directive';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-grid',
@@ -62,17 +70,22 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   allGroups: GroupingSelectionModel[] = [];
   groupByColumns: string[] = [];
   isRowSelected = false;
+  private isReorderingItems = signal(false);
+  private isReorderingDisabled: Signal<boolean>;
+  allowItemReordering: Signal<boolean>;
 
   private destroyed$: Subject<void> = new Subject();
   private customCellTemplateComponents = [];
   private renderedGridHeight;
   private readonly toolbarHeightOffset = 45;
   private readonly disabledColor = '#F1F1F6';
+  private isGridEmpty: Signal<boolean>;
 
   constructor(
     private translocoService: TranslocoService,
     private mepGridRowEditingService: MepGridRowEditingService
   ) {
+    this.isGridEmpty = toSignal(this.isDataGridEmpty$);
   }
 
   onSaved(e) {
@@ -126,6 +139,17 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     }
 
     this.performFilterRowTranslations();
+
+    this.isReorderingDisabled = computed(
+      () => this.gridOptions.toolbarOptions.reorderItems.isDisabled() || this.isGridEmpty()
+    );
+
+    this.allowItemReordering = computed(
+      () =>
+        this.gridOptions.toolbarOptions.reorderItems.isVisible() &&
+        !this.isReorderingDisabled() &&
+        this.isReorderingItems()
+    );
   }
 
   ngAfterViewInit() {
@@ -256,6 +280,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       }
 
       this.setupConsumerToolbarItems(toolbarItems);
+
+      this.setupReorderItems(toolbarItems);
 
       if (this.gridOptions.toolbarOptions.showColumnGrouping) {
         this.setupGridGroupSelectionPicker(toolbarItems);
@@ -425,6 +451,42 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     } as MEPToolbarItem);
   }
 
+  private setupReorderItems(gridToolbarItems: any[]) {
+    const reorderItemsId = 'reorderItems';
+
+    this.dxGrid.instance.columnOption(rowSelectorColumn.name, 'visible', this.gridOptions.selection.showRowSelector);
+
+    this.dxGrid.onOptionChanged
+      .pipe(
+        filter((option) => option.fullName === 'rowDragging.showDragIcons'),
+        takeUntil(this.destroyed$)
+      )
+      .subscribe((e) => {
+        this.dxGrid.instance.columnOption(
+          rowSelectorColumn.name,
+          'visible',
+          !e.value && this.gridOptions.selection.showRowSelector
+        );
+      });
+
+    gridToolbarItems.unshift(
+      getDefaultCustomButtonToolbarItem({
+        id: reorderItemsId,
+        location: 'before',
+        isVisible: this.gridOptions.toolbarOptions.reorderItems.isVisible,
+        isDisabled: this.isReorderingDisabled,
+        tooltip: signal(this.translocoService.translate('mepGrid.toolbar.reorderItems')),
+        imageSrc: 'assets/shared/images/content-ordering.svg',
+        templateClass: computed(() =>
+          this.isReorderingItems() && !this.isReorderingDisabled() ? 'reorder-items-active' : ''
+        ),
+        itemClicked: () => {
+          this.isReorderingItems.set(!this.isReorderingItems());
+        },
+      })
+    );
+  }
+
   // HON-25925 - Move functionality into column picker setup service
   private setupGridColumnPickerItems() {
     this.columnPickerItems = [];
@@ -481,6 +543,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       isSelected: !!isVisibleColumn(column),
       children: parentColumn ? column.columns : [],
       isIndeterminate: notAllChildrenSelected && !!isVisibleColumn(column),
+      disabled: !column.allowHiding,
     };
   }
 

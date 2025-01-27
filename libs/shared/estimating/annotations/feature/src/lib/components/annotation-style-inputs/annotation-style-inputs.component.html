@@ -3,7 +3,7 @@
     <div class="form-group">
       <label class="theme-input-label theme-input-required-asterisk">{{ t('pointStyle') }}</label>
       <mep-symbol-point-selector
-        [selectedAnnotation]="selectedAnnotation"
+        [selectedAnnotations]="selectedAnnotations$ | async"
         (onPointStyleChanged)="onPointStyleChanged($event)"
       ></mep-symbol-point-selector>
     </div>
@@ -15,12 +15,15 @@
         type="number"
         class="theme-input"
         formControlName="radius"
-        placeholder=""
+        placeholder="{{ differentValues.areDifferentValuesForRadius ? t('multipleValues') : '' }}"
         min="1"
         max="200"
         onkeydown="return event.keyCode !== 190"
       />
-      <label class="theme-input-error-message" *ngIf="this.formControls.radius.errors?.required">
+      <label
+        class="theme-input-error-message"
+        *ngIf="this.formControls.radius.dirty && this.formControls.radius.errors?.required"
+      >
         {{ t('pointSizeRequired') }}
       </label>
       <label
@@ -38,7 +41,8 @@
       <dx-select-box [items]="fontFamilyList" formControlName="fontFamily"> </dx-select-box>
     </div>
   </div>
-  <div class="properties-container" *ngIf="(canApplyFontSize$ | async) || (canApplyFontWeight | async)">
+
+  <div class="properties-container" *ngIf="(canApplyFontSize$ | async) || (canApplyFontWeight$ | async)">
     <div class="form-group" *ngIf="canApplyFontSize$ | async">
       <label class="theme-input-label">{{ t('fontSize') }}</label>
       <dx-select-box [items]="fontSizeList" formControlName="fontSize"> </dx-select-box>
@@ -49,6 +53,7 @@
       </dx-select-box>
     </div>
   </div>
+
   <div class="properties-container" *ngIf="canApplyLinePattern$ | async">
     <div class="form-group">
       <label class="theme-input-label">{{ t('linePattern') }}</label>
@@ -57,15 +62,28 @@
         formControlName="linePattern"
         displayExpr="label"
         valueExpr="linePatternType"
+        placeholder="{{ differentValues.areDifferentValuesForLinePattern ? t('multipleValues') : '' }}"
       >
       </dx-select-box>
     </div>
   </div>
+
   <div class="properties-container" *ngIf="canApplyStrokeWidth$ | async">
     <div class="form-group">
       <label class="theme-input-label theme-input-required-asterisk">{{ getWidthLabel$ | async }}</label>
-      <input type="number" class="theme-input" placeholder="" formControlName="strokeWidth" min="0.1" max="50" />
-      <label class="theme-input-error-message" *ngIf="this.formControls.strokeWidth.errors?.required">
+      <input
+        type="number"
+        class="theme-input"
+        placeholder="{{ differentValues.areDifferentValuesForStrokeWidth ? t('multipleValues') : '' }}"
+        formControlName="strokeWidth"
+        min="0.1"
+        max="50"
+      />
+
+      <label
+        class="theme-input-error-message"
+        *ngIf="this.formControls.strokeWidth.dirty && this.formControls.strokeWidth.errors?.required"
+      >
         {{ getStrokeWidthRequiredMessage$ | async }}
       </label>
       <label
@@ -76,6 +94,40 @@
       </label>
     </div>
   </div>
+
+  <div class="properties-container" *ngIf="canApplyPointAngle$ | async">
+    <div id="angle-input-container" class="form-group">
+      <label class="theme-input-label theme-input-required-asterisk">{{ t('pointAngle') }}</label>
+      <input
+        #angleInput
+        id="angleInput"
+        type="number"
+        class="theme-input"
+        formControlName="angle"
+        min="0"
+        max="359"
+        step="1"
+        (input)="onAngleInputChange($event)"
+        placeholder="{{ differentValues.areDifferentValuesForAngle ? t('multipleValues') : '' }}"
+      />
+      <span class="degree-symbol" [hidden]="degreeSymbolStyle.hidden" [ngStyle]="{ left: degreeSymbolStyle.left }"
+        >°</span
+      >
+      <label
+        class="theme-input-error-message"
+        *ngIf="this.formControls.angle.dirty && this.formControls.angle.errors?.required"
+      >
+        {{ t('pointAngleRequired') }}
+      </label>
+      <label
+        class="theme-input-error-message"
+        *ngIf="this.formControls.angle.errors?.min || this.formControls.angle.errors?.max"
+      >
+        {{ t('pointAngleValidation') }}
+      </label>
+    </div>
+  </div>
+
   <div class="properties-container" *ngIf="canApplyTransparency$ | async">
     <div class="form-group">
       <label class="theme-input-label">{{ t('transparency') }}</label>
@@ -88,7 +140,14 @@
     <div class="properties-container">
       <div class="form-group">
         <label class="theme-input-label">{{ t('pointText') }}</label>
-        <input type="text" class="theme-input" placeholder="" formControlName="pointText" maxlength="26" />
+        <input
+          #pointTextInput
+          type="text"
+          class="theme-input"
+          placeholder="{{ differentValues.areDifferentValuesForPointText ? t('multipleValues') : '' }}"
+          formControlName="pointText"
+          maxlength="26"
+        />
       </div>
     </div>
 

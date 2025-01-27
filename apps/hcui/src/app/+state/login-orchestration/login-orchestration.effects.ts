@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   updateApplicationForWbs,
   updateApplicationForWbsSuccess,
@@ -72,7 +72,8 @@ export class LoginOrchestrationEffects {
     private aptrinsicService: AptrinsicService,
     private orchestrationFacade: OrchestrationFacade,
     private tokenParserService: TokenParserService,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
+    private activatedRoute: ActivatedRoute 
   ) {}
 
   userAccessError$ = createEffect(
@@ -209,7 +210,15 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(OrchestrationActions.navigateToHome),
       tap(() => {
-        this.router.navigate(['all-estimates']);
+        const returnUrl = this.activatedRoute.snapshot.queryParams['returnUrl']
+        if(returnUrl?.includes("create-estimate")) {
+          this.router.navigateByUrl(returnUrl);
+        }
+        else{
+          this.router.navigate(['all-estimates']);
+        }
+
+   
       }),
       switchMap(() =>
         of(ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }))

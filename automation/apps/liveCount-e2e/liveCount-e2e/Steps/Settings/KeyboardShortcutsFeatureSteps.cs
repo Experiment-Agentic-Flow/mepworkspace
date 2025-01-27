@@ -50,7 +50,7 @@ namespace liveCount_e2e.Steps.Settings
         "i", "j", "k", "l", "m", "n", "o"};
 
     private static string[] customShortCutsCanvas = {
-        "?", "4", "3", "5", "f", "o", "2", "1", "e",
+        "?", "2", "1", "e", "4", "3", "5", "f", "o",
         "b", "c", "d", "a", "7", "8", "9", "6",
         "g", "h", "i", "j", "k", "l", "m", "n"};
 
@@ -69,7 +69,9 @@ namespace liveCount_e2e.Steps.Settings
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _keyboardShortcutPage.ClickKeyboardShortcutsLink();
       _keyboardShortcutPage.WaitForKeyboardShortcutsGrid();
-      _waitHelper.PowerNap();
+      _keyboardShortcutPage.ClickResetToDefaultsButton();
+      _keyboardShortcutPage.ClickSaveButton();
+      _waitHelper.PowerNap("large");
       Assert.Equal(defaultShortCutKeys, _keyboardShortcutsHelper.ReturnTextOfAllSettingsKeyboardShortCuts());
     }
 
@@ -79,6 +81,7 @@ namespace liveCount_e2e.Steps.Settings
       _waitHelper.PowerNap();
       _keyboardShortcutPage.ClickResetToDefaultsButton();
       _keyboardShortcutPage.ClickSaveButton();
+      _waitHelper.PowerNap("large");
       Assert.Equal(defaultShortCutKeys, _keyboardShortcutsHelper.ReturnTextOfAllSettingsKeyboardShortCuts());
     }
 

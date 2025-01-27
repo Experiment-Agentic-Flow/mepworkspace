@@ -87,7 +87,6 @@ describe('RegionSelectionComponent', () => {
           useFactory: () =>
             MockService(StateService, {
               customer$: of(<any>{ accountId: 'testId123' }),
-              hvacIndustryEnabled$: of(false),
             }),
         },
         {

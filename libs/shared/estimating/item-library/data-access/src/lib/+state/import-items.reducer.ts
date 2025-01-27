@@ -10,6 +10,7 @@ export const IMPORT_ITEMS_FEATURE_KEY = 'importItemLibrary';
 
 export interface ImportItemsState {
   selectedFile: UploadFile;
+  progressMultiplier: number;
 }
 
 export interface ImportItemsPartialState {
@@ -18,6 +19,7 @@ export interface ImportItemsPartialState {
 
 export const initialImportItemsState: ImportItemsState = {
   selectedFile: undefined,
+  progressMultiplier: 0,
 };
 
 const reducer = createReducer(
@@ -131,6 +133,37 @@ const reducer = createReducer(
       },
     };
   }),
+  on(ImportItemsActions.collectionExtractionInProgress, (state, action) => {
+    var newState = { ...state };
+    // The processing stage is currently divided into 3 steps:
+    // 1. Extraction of data
+    // 2. Post-processing of the extracted data
+    // 3. Staging of the data
+    // The current action provides an estimated time remaining for steps 1 and 2, but not for step 3, as that has its own action.
+    // To compensate we can apply a multiplier based on which step we are approaching
+    if (state.progressMultiplier === 0) {
+      // Initially we start with a multipler of 3 as we have two further steps (weighted evenly for now)
+      newState.progressMultiplier = 3;
+    } else if (state.progressMultiplier === 3 && action.estimatedTimeRemaining <1) {
+      // As we approach the end of step one we reduce the weighting by 1 for updates being sent by step 2
+      newState.progressMultiplier = 2;
+    }
+
+    // Calculate the time remaining using the weighting.
+    // Additionally at this point we can't have less than a minute as there is still the staging step to be completed, 
+    // so we also maintain a minimum value of 1 * weighting value.
+    //
+    // Note: We still have a large jump on start of step 2 but this will be improved in a future ticket
+    var timeRemaining = (action.estimatedTimeRemaining || 1) * newState.progressMultiplier;
+    
+    newState.selectedFile = {
+      ...state.selectedFile,
+      importStatus: ImportItemsStatus.collectionExtractionInProgress,
+      estimatedTimeRemaining: timeRemaining,
+    };
+
+    return newState;
+  }),
   on(ImportItemsActions.collectionExtracted, (state) => ({
     ...state,
     selectedFile: {
@@ -153,14 +186,20 @@ const reducer = createReducer(
       hasError: true,
     },
   })),
-  on(ImportItemsActions.dataStagingInProgress, (state) => ({
-    ...state,
-    selectedFile: {
+  on(ImportItemsActions.dataStagingInProgress, (state, action) => {
+    var newState = { ...state };
+    newState.progressMultiplier = 0; // At this step we no longer need a multiplier as there are no further processing steps
+    newState.selectedFile = {
       ...state.selectedFile,
-      progressValue: state.selectedFile.progressValue + 2,
+      progressValue: action.estimatedTimeRemaining
+        ? state.selectedFile.progressValue
+        : state.selectedFile.progressValue + 2,
       importStatus: ImportItemsStatus.dataStagingInProgress,
-    },
-  })),
+      estimatedTimeRemaining: action.estimatedTimeRemaining,
+    };
+
+    return newState;
+  }),
   on(ImportItemsActions.dataStagingFailed, (state) => ({
     ...state,
     selectedFile: {
@@ -186,14 +225,14 @@ const reducer = createReducer(
   })),
   on(ImportItemsActions.confirmingImportFailed, ImportItemsActions.confirmImportFailed, (state) => ({
     ...state,
-    selectedFile: undefined
+    selectedFile: undefined,
   })),
   on(ImportItemsActions.importCompletedSuccess, (state) => ({
     ...state,
     selectedFile: {
       ...state.selectedFile,
       importStatus: ImportItemsStatus.importSuccess,
-    }
+    },
   })),
   on(ImportItemsActions.dataAlreadyExtracted, (state) => ({
     ...state,
@@ -207,8 +246,8 @@ const reducer = createReducer(
     ...state,
     selectedFile: {
       ...state.selectedFile,
-      importStatus: ImportItemsStatus.importCancelling
-    }
+      importStatus: ImportItemsStatus.importCancelling,
+    },
   }))
 );
 

@@ -1,29 +1,25 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductTileComponent } from './product-tile.component';
+import { ProductTileType, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import {
-  ProductTilePosition,
-  ProductTileType,
-  PurchaseList,
-  VirtualProduct,
-} from '@hcworkspace/sxmobile/projects/model';
-import { ProcurementProject, QuantityUom } from '@hcworkspace/sxmobile/shared/model';
+  MOCK_PURCHASE_LIST_ITEMS,
+  ProcurementProject,
+  ProductItem,
+  QuantityUom,
+} from '@hcworkspace/sxmobile/shared/model';
 import { EMPTY, of } from 'rxjs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { Router } from '@angular/router';
-import { MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
 import { MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
-const MOCK_ITEM: VirtualProduct = {
-  data: {
-    id: '1',
-  },
+const MOCK_ITEM: ProductItem = {
+  id: '1',
+  thumbnail: 'thumbnail1',
 };
 
 const MOCKED_TYPE = ProductTileType.Search;
-const MOCKED_ITEM_HEIGHT = 100;
-const MOCKED_POSITION = ProductTilePosition.Absolute;
 
 describe('ProductTileComponent', () => {
   let component: ProductTileComponent;
@@ -32,7 +28,6 @@ describe('ProductTileComponent', () => {
   const mockSelectProject = {
     id: '1',
     projectName: 'Westminster Building',
-    managerName: 'Tom Green',
     formattedAddress: '123 A St. Beverly Hills, CA 90210',
     createdAt: new Date('01 July 2001').toDateString(),
     startDate: new Date('17 July 2001').toDateString(),
@@ -43,8 +38,8 @@ describe('ProductTileComponent', () => {
     { id: '2', name: 'Product B', quantity: 5, quantityUom: QuantityUom.FT },
   ];
 
-  const mockProduct = { id: '1', name: 'Product A', quantity: 3 };
-  const mockProductNotInQuickList = { id: '3', name: 'Product C', quantity: null };
+  const mockProduct = { id: '1', name: 'Product A', quantity: 3, thumbnail: 'thumbnail1' };
+  const mockProductNotInQuickList = { id: '3', name: 'Product C', quantity: null, thumbnail: 'thumbnail1' };
   const mockPurchaseLists: PurchaseList[] = [
     {
       id: '1',
@@ -73,7 +68,6 @@ describe('ProductTileComponent', () => {
     setProjectBreadcrumbs: jest.fn(),
     projectBreadcrumbsChanged: jest.fn(),
     allProducts$: EMPTY,
-    allProductsItems$: EMPTY,
     loadProducts: jest.fn(),
   });
 
@@ -98,8 +92,6 @@ describe('ProductTileComponent', () => {
     component = fixture.componentInstance;
     component.item = MOCK_ITEM;
     component.type = MOCKED_TYPE;
-    component.itemHeight = MOCKED_ITEM_HEIGHT;
-    component.position = MOCKED_POSITION;
 
     component.quickList = mockQuickList;
 
@@ -116,14 +108,6 @@ describe('ProductTileComponent', () => {
 
   it('should set type property', () => {
     expect(component.type).toBe(MOCKED_TYPE);
-  });
-
-  it('should set itemHeight property', () => {
-    expect(component.itemHeight).toBe(MOCKED_ITEM_HEIGHT);
-  });
-
-  it('should set position property', () => {
-    expect(component.position).toBe(MOCKED_POSITION);
   });
 
   it('should set proper selectedList', () => {

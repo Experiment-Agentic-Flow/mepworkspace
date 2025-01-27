@@ -5,7 +5,7 @@
             *ngIf="isConcealedInWall(compRules.opts) || isConcealedInCeiling(compRules.opts)">
             <ng-container *transloco="let t">
                 <div class="complaince-header-chip-sub-container">
-                    <label class="compliance-text">{{t('cable.details.concealCables')}} in {{isConcealedInCeiling(compRules.opts) ?
+                    <label class="compliance-text">{{t('cable.details.concealCables')}} {{isConcealedInCeiling(compRules.opts) ?
                         t('cable.details.cielingsOrFloors') : t('cable.details.wallsOrPartitions')}}</label>
                     <mat-chip id="complaint" class="compliance-chip" disableRipple="true" editable="false"
                         highlighted="true" [ngClass]="{'compliant': isCompliant(compRules.setting, compRules.opts)}">

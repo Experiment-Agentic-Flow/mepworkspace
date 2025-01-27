@@ -10,26 +10,34 @@ import {
 } from '@hcworkspace/shared/content/unified-search/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { AssemblyTakeoffPanelComponent } from 'libs/hcui/takeoff/assemblies/feature/src/lib/components/assembly-takeoff-panel/assembly-takeoff-panel.component';
-import { LibraryTakeoffPanelComponent } from 'libs/hcui/takeoff/library/feature/src/lib/components/library-takeoff-panel/library-takeoff-panel.component';
+import { AssemblyTakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
+import { LibraryTakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/library/feature';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import { TakeoffFavoritesFeatureStateServiceInterface } from '../application-services/state.service';
 import { FavoriteTakeoffSearchComponent } from './favorite-takeoff-search.component';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 describe('FavoriteTakeoffSearchComponent', () => {
-  beforeEach(async() => {
-    const stateServiceStub = MockService(TakeoffFavoritesFeatureStateServiceInterface, {
+  let stateService: TakeoffFavoritesFeatureStateServiceInterface;
+  let libraryTakeoffFacade: LibraryTakeoffFacade;
+  let assemblyTakeoffFacade: AssemblyTakeoffFacade;
+  let coreTakeoffFacade: CoreTakeoffFacade;
+
+  beforeEach(() => {
+    stateService = MockService(TakeoffFavoritesFeatureStateServiceInterface, {
       searchProviderConfigs$: EMPTY,
     });
 
-    const libraryTakeoffFacade = MockService(LibraryTakeoffFacade);
-    const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade);
-    const coreTakeoffFacade = MockService(CoreTakeoffFacade, {
+    libraryTakeoffFacade = MockService(LibraryTakeoffFacade);
+    assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade);
+    coreTakeoffFacade = MockService(CoreTakeoffFacade, {
       takeoffFinished$: EMPTY
     });
 
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -46,10 +54,10 @@ describe('FavoriteTakeoffSearchComponent', () => {
         MockComponent(AssemblyTakeoffPanelComponent),
       ],
       providers: [
-        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
-        { provide: LibraryTakeoffFacade, useFactory: () => libraryTakeoffFacade },
-        { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacade },
-        { provide: TakeoffFavoritesFeatureStateServiceInterface, useFactory: () => stateServiceStub },
+        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
+        { provide: LibraryTakeoffFacade, useValue: libraryTakeoffFacade },
+        { provide: AssemblyTakeoffFacade, useValue: assemblyTakeoffFacade },
+        { provide: TakeoffFavoritesFeatureStateServiceInterface, useValue: stateService },
       ],
     }).compileComponents();
   });
@@ -63,7 +71,6 @@ describe('FavoriteTakeoffSearchComponent', () => {
 
   describe('Takeoff Search', () => {
     it('should add the content search configuration for each content provider', () => {
-      const stateService = TestBed.inject(TakeoffFavoritesFeatureStateServiceInterface);
       const providerSearchConfigs = [
         { providerKey: 'library1' },
         { providerKey: 'library2' },
@@ -82,8 +89,7 @@ describe('FavoriteTakeoffSearchComponent', () => {
 
     describe('Library Favorite Item', () => {
       it('should call takeoffLibraryContent when the item selected originates from item library and favorites', () => {
-        const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
-        spyOn(libraryTakeoffFacade, 'takeoffLibraryContent');
+        jest.spyOn(libraryTakeoffFacade, 'takeoffLibraryContent');
         const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
         fixture.detectChanges();
 
@@ -95,8 +101,7 @@ describe('FavoriteTakeoffSearchComponent', () => {
       });
 
       it('should NOT call takeoffLibraryContent when the item selected does not originate from item library', () => {
-        const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
-        spyOn(libraryTakeoffFacade, 'takeoffLibraryContent');
+        jest.spyOn(libraryTakeoffFacade, 'takeoffLibraryContent');
         const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
 
         // Act
@@ -134,7 +139,7 @@ describe('FavoriteTakeoffSearchComponent', () => {
 
       it('should display a toast error message to notify the user that historical Luckins Favorite items cannot be taken off', () => {
         const toastService = TestBed.inject(MepToastService);
-        spyOn(toastService, 'error');
+        jest.spyOn(toastService, 'error');
         const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
         fixture.detectChanges();
 
@@ -147,7 +152,6 @@ describe('FavoriteTakeoffSearchComponent', () => {
 
       it('should hide the takeoff panel after takeoff is finished', () => {
         const takeoffFinishedSubject = new Subject<void>();
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
         coreTakeoffFacade.takeoffFinished$ = takeoffFinishedSubject.asObservable();
         const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
         fixture.componentInstance.showLibraryItemPanel = true;
@@ -167,8 +171,7 @@ describe('FavoriteTakeoffSearchComponent', () => {
       const testCases = [Catalog.Assemblies, Catalog.AssemblyLibrary];
       testCases.forEach((assemblyCatalog) => {
         it(`should call takeoffAssembly when the item selected originates from ${assemblyCatalog}`, () => {
-          const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
-          spyOn(assemblyTakeoffFacade, 'takeoffAssembly');
+          jest.spyOn(assemblyTakeoffFacade, 'takeoffAssembly');
           const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
 
           // Act
@@ -179,8 +182,7 @@ describe('FavoriteTakeoffSearchComponent', () => {
         });
 
         it(`should NOT call takeoffAssembly when the item selected does not originate from ${assemblyCatalog}`, () => {
-          const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
-          spyOn(assemblyTakeoffFacade, 'takeoffAssembly');
+          jest.spyOn(assemblyTakeoffFacade, 'takeoffAssembly');
           const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
 
           // Act
@@ -218,7 +220,6 @@ describe('FavoriteTakeoffSearchComponent', () => {
 
         it('should hide the assembly takeoff panel after takeoff has finished', () => {
           const takeoffFinishedSubject = new Subject<void>();
-          const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
           coreTakeoffFacade.takeoffFinished$ = takeoffFinishedSubject.asObservable();
           const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
           fixture.componentInstance.showAssemblyPanel = true;

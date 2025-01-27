@@ -138,7 +138,7 @@ describe('ContentListTreeComponent', () => {
           data: expectedLists,
         }),
       });
-      expect(component.contentListTreeDataSource.store).toEqual(expectedContentListTreeDataSource.store);
+      expect(component.contentListTreeDataSource().store).toEqual(expectedContentListTreeDataSource.store);
     });
 
     it('should set selectedList', () => {
