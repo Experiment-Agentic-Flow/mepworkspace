@@ -39,7 +39,6 @@ export class LinkedViewService implements OnDestroy {
       }
     });
   }
-  
 
   setCurrentStep() {
     const canvasTool = this.sharedGraphicalTakeoffFacade.canvasTool();

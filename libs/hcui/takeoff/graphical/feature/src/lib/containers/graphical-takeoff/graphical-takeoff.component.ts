@@ -691,6 +691,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       switch (linkingProgress) {
         case LinkedViewStep.notStarted:
         case LinkedViewStep.secondLinkAdded:
+        case undefined:
           this.openAndEnableBottomPanel();
           break;
         case LinkedViewStep.started:
