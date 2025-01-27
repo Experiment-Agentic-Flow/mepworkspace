@@ -34,7 +34,7 @@ const getWbsByRegionTier = createSelector(
 const getWbsByRegion = createSelector(
   getAllWbsReferenceData,
   (wbsReferenceData: WbsReferenceData[], props: { region: string }) =>
-    wbsReferenceData ? wbsReferenceData.filter((data) => data.region === props.region ) : null
+    wbsReferenceData ? wbsReferenceData.filter((data) => data.region === props.region) : null
 );
 
 const getWbsByIndustryRegionTier = createSelector(
@@ -53,7 +53,9 @@ const getAdditionalTreesToCreate = createSelector(getWbsState, (state) => state.
 const getNodesLoaded = createSelector(getWbsState, (state) => state.nodesLoaded);
 const getSelectedNodesExtended = createSelector(getWbsState, (state) => state.selectedNodesExtended);
 
-const getAllWbsNodes = createSelector(getWbsState, (state) => SortingService.sortTagsByNodeName(state.activeNodes.concat(state.deletedNodes), 'nodeName'));
+const getAllWbsNodes = createSelector(getWbsState, (state) =>
+  SortingService.sortDataByProperty(state.activeNodes.concat(state.deletedNodes), 'nodeName')
+);
 
 //getActiveNodes - returns the default nodes and customer nodes
 //a default node is always considered active because is managed by the application and not the customer
@@ -68,9 +70,12 @@ const getDefaultNodeCopies = createSelector(getWbsState, (state) =>
 //getFilteredActiveNodes - returns filtered active nodes (default nodes and customer nodes) which are still active
 //a default node is not active if it is copied in defaultNodeCopies array and has the deleted property set to true
 const getFilteredActiveNodes = createSelector(getActiveNodes, getDefaultNodeCopies, (activeNodes, defaultNodeCopies) =>
-  SortingService.sortTagsByNodeName(activeNodes.filter(
-    (node) => !defaultNodeCopies.some((defaultNode) => defaultNode.id === node.id && defaultNode.deleted === true)
-  ), 'nodeName')
+  SortingService.sortDataByProperty(
+    activeNodes.filter(
+      (node) => !defaultNodeCopies.some((defaultNode) => defaultNode.id === node.id && defaultNode.deleted === true)
+    ),
+    'nodeName'
+  )
 );
 
 //WBS progress

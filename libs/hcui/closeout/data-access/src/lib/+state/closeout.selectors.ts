@@ -148,16 +148,16 @@ const getLoadedBreakdown = createSelector(
   getCloseoutState,
   (state: CloseoutState) => state.breakdownLoaded);
 
-const getBreakdown = createSelector(
-  getCloseoutState,
-  getLoadedBreakdown,
-  (state: CloseoutState, isLoaded) => {
+const getBreakdown = createSelector(getCloseoutState, getLoadedBreakdown, (state: CloseoutState, isLoaded) => {
+  if (isLoaded) {
     const clonedBreakdown = cloneDeep(state.breakdown);
 
-    if (isLoaded) SortingService.sortTagsByNodeName(clonedBreakdown.wbsBreakdowns, 'name');
+    clonedBreakdown.wbsBreakdowns = SortingService.sortDataByProperty(clonedBreakdown.wbsBreakdowns, 'name');
+    return clonedBreakdown;
+  }
 
-    return isLoaded ? clonedBreakdown : null;
-  });
+  return null;
+});
 
 const getGlobalFactor = createSelector(
   getCloseoutState,

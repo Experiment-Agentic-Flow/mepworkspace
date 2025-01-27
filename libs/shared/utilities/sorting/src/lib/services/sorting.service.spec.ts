@@ -14,75 +14,69 @@ describe('SortingService', () => {
     expect(service).toBeTruthy();
   });
 
-  // it('should sort the tags by node name alphabetically and logically', () => {
-  //   const data = [
-  //     { id: '1', nodeName: 'test' },
-  //     { id: '2', nodeName: 'Test' },
-  //     { id: '3', nodeName: 'test 12' },
-  //     { id: '4', nodeName: 'a     b    c    f' },
-  //     { id: '5', nodeName: 'test 14' },
-  //     { id: '6', nodeName: 'test 1' },
-  //     { id: '7', nodeName: 'a  b    c    d  e' },
-  //   ];
+  it('should sort data by the specified property', () => {
+    const data = [
+      { id: 3, name: 'testC' },
+      { id: 1, name: 'testA' },
+      { id: 2, name: 'testB' },
+    ];
 
-  //   const expectedData = [
-  //     { id: '7', nodeName: 'a  b    c    d  e' },
-  //     { id: '4', nodeName: 'a     b    c    f' },
-  //     { id: '1', nodeName: 'test' },
-  //     { id: '2', nodeName: 'Test' },
-  //     { id: '6', nodeName: 'test 1' },
-  //     { id: '3', nodeName: 'test 12' },
-  //     { id: '5', nodeName: 'test 14' },
-  //   ];
+    const sortedData = SortingService.sortDataByProperty(data, 'name');
+    expect(sortedData).toEqual([
+      { id: 1, name: 'testA' },
+      { id: 2, name: 'testB' },
+      { id: 3, name: 'testC' },
+    ]);
+  });
 
-  //   const result = wbsQuery.getFilteredActiveNodes(storeState);
+  it('should handle null or undefined properties', () => {
+    const data = [
+      { id: 3, name: 'testC' },
+      { id: 4, name: null },
+      { id: 1, name: 'testA' },
+      { id: 5, name: undefined },
+    ];
 
-  //   expect(result).toEqual(expectedWbsNodes);
-  // });
+    const sortedData = SortingService.sortDataByProperty(data, 'name');
+    expect(sortedData).toEqual([
+      { id: 1, name: 'testA' },
+      { id: 3, name: 'testC' },
+      { id: 4, name: null },
+      { id: 5, name: undefined },
+    ]);
+  });
 
-  // it('should sort alphabetically and put null values at the end of the list', () => {
-  //   storeState.workBreakdownStructures.defaultNodeCopies = [];
-  //   storeState.workBreakdownStructures.activeNodes = [
-  //     { id: '1', nodeName: 'test' } as WbsNode,
-  //     { id: '2', nodeName: null } as WbsNode,
-  //     { id: '3', nodeName: 'Test' } as WbsNode,
-  //     { id: '4', nodeName: 'test 14' } as WbsNode,
-  //     { id: '5', nodeName: 'test 1' } as WbsNode,
-  //   ];
-    
-  //   const expectedWbsNodes = [
-  //     { id: '1', nodeName: 'test' } as WbsNode,
-  //     { id: '3', nodeName: 'Test' } as WbsNode,
-  //     { id: '5', nodeName: 'test 1' } as WbsNode,
-  //     { id: '4', nodeName: 'test 14' } as WbsNode,
-  //     { id: '2', nodeName: null } as WbsNode,
-  //   ];
+  it('should collapse whitespace in property values', () => {
+    const data = [
+      { id: 3, name: 'testC' },
+      { id: 2, name: 'test  B    C' },
+      { id: 1, name: '  testA  ' },
+      { id: 5, name: 'test A C' },
+      { id: 4, name: 'test  A' },
+    ];
 
-  //   const result = wbsQuery.getFilteredActiveNodes(storeState);
+    const sortedData = SortingService.sortDataByProperty(data, 'name');
+    expect(sortedData).toEqual([
+      { id: 4, name: 'test  A' },
+      { id: 5, name: 'test A C' },
+      { id: 2, name: 'test  B    C' },
+      { id: 1, name: '  testA  ' },
+      { id: 3, name: 'testC' },
+    ]);
+  });
 
-  //   expect(result).toEqual(expectedWbsNodes);
-  // });
+  it('should sort numerically', () => {
+    const data = [
+      { id: 3, name: 'test 10' },
+      { id: 1, name: 'test 2' },
+      { id: 2, name: 'test 1' },
+    ];
 
-  // it('should sort alphabetically and put undefined values at the end of the list', () => {
-  //   storeState.workBreakdownStructures.defaultNodeCopies = [];
-  //   storeState.workBreakdownStructures.activeNodes = [
-  //     { id: '1', nodeName: 'test' } as WbsNode,
-  //     { id: '2', nodeName: undefined } as WbsNode,
-  //     { id: '3', nodeName: 'Test' } as WbsNode,
-  //     { id: '4', nodeName: 'test 14' } as WbsNode,
-  //     { id: '5', nodeName: 'test 1' } as WbsNode,
-  //   ];
-
-  //   const expectedWbsNodes = [
-  //     { id: '1', nodeName: 'test' } as WbsNode,
-  //     { id: '3', nodeName: 'Test' } as WbsNode,
-  //     { id: '5', nodeName: 'test 1' } as WbsNode,
-  //     { id: '4', nodeName: 'test 14' } as WbsNode,
-  //     { id: '2', nodeName: undefined } as WbsNode,
-  //   ];
-
-  //   const result = wbsQuery.getFilteredActiveNodes(storeState);
-
-  //   expect(result).toEqual(expectedWbsNodes);
-  // });
+    const sortedData = SortingService.sortDataByProperty(data, 'name');
+    expect(sortedData).toEqual([
+      { id: 2, name: 'test 1' },
+      { id: 1, name: 'test 2' },
+      { id: 3, name: 'test 10' },
+    ]);
+  });
 });
