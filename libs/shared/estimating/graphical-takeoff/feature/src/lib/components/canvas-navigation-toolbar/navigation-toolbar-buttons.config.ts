@@ -1,6 +1,7 @@
 import { computed, Injectable } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -17,6 +18,7 @@ export class NavigationToolbarButtonsConfig {
   constructor(
     private annotationsApi: AnnotationsApi,
     private drawingsApi: DrawingsApi,
+    private drawingCompareApi: DrawingCompareApi,
     private drawingViewsApi: DrawingViewsApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
@@ -30,12 +32,24 @@ export class NavigationToolbarButtonsConfig {
     map(([loadedDrawingId, selectedDrawing]) => Boolean(selectedDrawing && selectedDrawing.id === loadedDrawingId))
   );
 
+  private readonly drawingCompareAlignmentInProgress$ = toObservable(this.drawingCompareApi.isAlignmentInProgress);
+
+  private readonly canvasBackgroundNotReady$ = combineLatest([
+    this.selectedDrawingLoaded$,
+    this.drawingCompareAlignmentInProgress$,
+  ]).pipe(
+    map(([selectedDrawingLoaded, drawingCompareAlignmentInProgress]) => {
+      // during drawing compare we can't use loadedDrawingId to check if background is loaded
+      return !selectedDrawingLoaded && !drawingCompareAlignmentInProgress;
+    })
+  );
+
   readonly select: ToolbarButtonData = {
     onClick: () => {
       this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.select);
     },
     isActive$: toObservable(computed(() => this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.select)),
-    isDisabled$: this.selectedDrawingLoaded$.pipe(map((selectedDrawingLoaded) => !selectedDrawingLoaded)),
+    isDisabled$: this.canvasBackgroundNotReady$,
     tooltipText$: of(this.translocoService.translate('takeoff.footer.select')),
     icon$: of({ svgSrc: this.assetPath('select.svg') }),
     dataTestId: 'canvasToolSelect',
@@ -50,7 +64,7 @@ export class NavigationToolbarButtonsConfig {
       this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.pan);
     },
     isActive$: toObservable(computed(() => this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan)),
-    isDisabled$: this.selectedDrawingLoaded$.pipe(map((selectedDrawingLoaded) => !selectedDrawingLoaded)),
+    isDisabled$: this.canvasBackgroundNotReady$,
     tooltipText$: of(this.translocoService.translate('takeoff.footer.pan')),
     icon$: of({ svgSrc: this.assetPath('pan.svg') }),
     dataTestId: 'canvasToolPan',
@@ -65,7 +79,7 @@ export class NavigationToolbarButtonsConfig {
       this.sharedGraphicalTakeoffFacade.zoomCanvasWithStep(1.25);
     },
     isActive$: of(false),
-    isDisabled$: this.selectedDrawingLoaded$.pipe(map((selectedDrawingLoaded) => !selectedDrawingLoaded)),
+    isDisabled$: this.canvasBackgroundNotReady$,
     tooltipText$: of(this.translocoService.translate('takeoff.footer.zoomIn')),
     icon$: of({ svgSrc: this.assetPath('zoom-in.svg') }),
     dataTestId: 'canvasToolZoomIn',
@@ -76,7 +90,7 @@ export class NavigationToolbarButtonsConfig {
       this.sharedGraphicalTakeoffFacade.zoomCanvasWithStep(-1.25);
     },
     isActive$: of(false),
-    isDisabled$: this.selectedDrawingLoaded$.pipe(map((selectedDrawingLoaded) => !selectedDrawingLoaded)),
+    isDisabled$: this.canvasBackgroundNotReady$,
     tooltipText$: of(this.translocoService.translate('takeoff.footer.zoomOut')),
     icon$: of({ svgSrc: this.assetPath('zoom-out.svg') }),
     dataTestId: 'canvasToolZoomOut',
@@ -87,7 +101,7 @@ export class NavigationToolbarButtonsConfig {
       this.sharedGraphicalTakeoffFacade.zoomCanvasToActualSize();
     },
     isActive$: of(false),
-    isDisabled$: this.selectedDrawingLoaded$.pipe(map((selectedDrawingLoaded) => !selectedDrawingLoaded)),
+    isDisabled$: this.canvasBackgroundNotReady$,
     tooltipText$: of(this.translocoService.translate('takeoff.footer.actualSize')),
     icon$: of({ svgSrc: this.assetPath('actual-size.svg') }),
     dataTestId: 'canvasToolZoomActualSize',
@@ -98,7 +112,7 @@ export class NavigationToolbarButtonsConfig {
       this.sharedGraphicalTakeoffFacade.zoomCanvasToFitViewport();
     },
     isActive$: of(false),
-    isDisabled$: this.selectedDrawingLoaded$.pipe(map((selectedDrawingLoaded) => !selectedDrawingLoaded)),
+    isDisabled$: this.canvasBackgroundNotReady$,
     tooltipText$: of(this.translocoService.translate('takeoff.footer.fitToWindow')),
     icon$: of({ svgSrc: this.assetPath('fitToWindow.svg') }),
     dataTestId: 'canvasToolFitToWindow',
@@ -128,8 +142,8 @@ export class NavigationToolbarButtonsConfig {
       this.drawingsApi.rotateSelectedDrawing(-90);
     },
     isActive$: of(false),
-    isDisabled$: combineLatest([this.selectedDrawingLoaded$, this.canRotateDrawing$]).pipe(
-      map(([selectedDrawingLoaded, canRotate]) => !selectedDrawingLoaded || !canRotate)
+    isDisabled$: combineLatest([this.canvasBackgroundNotReady$, this.canRotateDrawing$]).pipe(
+      map(([canvasBackgroundNotReady, canRotate]) => canvasBackgroundNotReady || !canRotate)
     ),
     tooltipText$: this.canRotateDrawing$.pipe(
       map((canRotate) =>
@@ -147,8 +161,8 @@ export class NavigationToolbarButtonsConfig {
       this.drawingsApi.rotateSelectedDrawing(90);
     },
     isActive$: of(false),
-    isDisabled$: combineLatest([this.selectedDrawingLoaded$, this.canRotateDrawing$]).pipe(
-      map(([selectedDrawingLoaded, canRotate]) => !selectedDrawingLoaded || !canRotate)
+    isDisabled$: combineLatest([this.canvasBackgroundNotReady$, this.canRotateDrawing$]).pipe(
+      map(([canvasBackgroundNotReady, canRotate]) => canvasBackgroundNotReady || !canRotate)
     ),
     tooltipText$: this.canRotateDrawing$.pipe(
       map((canRotate) =>
