@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Router } from '@angular/router';
-import { DEFAULT_SEARCH_PLACEHOLDER, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
+import { DEFAULT_SEARCH_PLACEHOLDER, PopupState, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
-import { Observable, Subject } from 'rxjs';
+import { Observable, Subject, takeUntil } from 'rxjs';
 import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
 import { Vendorweb3dHomePageFacade } from '@hcworkspace/vendorweb3d/homepage/data-access';
 import { Category } from '@hcworkspace/vendorweb3d/homepage/model';
@@ -30,8 +30,8 @@ export class HomePageComponent implements OnInit {
   isDownloadsPopupVisible$: Observable<boolean>;
   isSignInPopupVisible$: Observable<boolean>;
   isGuestPopupVisible$: Observable<boolean>;
-  isRoutePopupVisible$: Observable<boolean>;
   isFileReplacePopupVisible$: Observable<boolean>;
+  routePopupData: PopupState;
   categoriesRedirectLink = '/search';
   categoriesPageNum = 1;
   categoriesPageSize = 9;
@@ -47,10 +47,10 @@ export class HomePageComponent implements OnInit {
   ngOnInit() {
     this.searchFacade.clearSearchResults();
     this.loadItems();
+    this.subscribeToRouteFolderPopup();
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
     this.isGuestPopupVisible$ = this.popupControlService.showGuestPopup;
-    this.isRoutePopupVisible$ = this.popupControlService.showRouteFolderPopup;
     this.isFileReplacePopupVisible$ = this.popupControlService.showFileReplacePopup;
   }
 
@@ -71,6 +71,12 @@ export class HomePageComponent implements OnInit {
     if (searchKey.trim()) {
       this.router.navigateByUrl(`/search?searchKey=${searchKey}&mode=${SearchViewModes.Filter}`);
     }
+  }
+
+  subscribeToRouteFolderPopup(): void {
+    this.popupControlService.showRouteFolderPopup
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((data) => (this.routePopupData = data));
   }
 
   ngOnDestroy(): void {
