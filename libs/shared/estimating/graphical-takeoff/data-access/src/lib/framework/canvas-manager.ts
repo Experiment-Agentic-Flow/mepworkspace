@@ -388,10 +388,6 @@ export class CanvasManager {
     this.keyboardEventsHandler.unbindDocumentEvents();
   }
 
-  setNextLinkedView(view: any) {
-    ActiveCanvas.nextLinkedView = view;
-  }
-
   setAdderValue(adderValue: number) {
     ActiveCanvas.adderValue = adderValue;
   }
@@ -435,7 +431,7 @@ export class CanvasManager {
     });
   }
 
-  forEachCanvas(func: (canvas: fabric.MepCanvas) => void) {
+  private forEachCanvas(func: (canvas: fabric.MepCanvas) => void) {
     func(ActiveCanvas.backgroundCanvas);
     func(ActiveCanvas.canvas);
     func(ActiveCanvas.foregroundCanvas);
@@ -825,64 +821,6 @@ export class CanvasManager {
     ActiveCanvas.canvas.selection = this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.select;
   }
 
-  updateAnnotationTakeoffId(object: any, takeoffId: string) {
-    const objectsToSave = [];
-    if (object.groupId) {
-      const objects = ActiveCanvas.canvas.getObjects() as any;
-
-      for (const obj in objects) {
-        if (objects.hasOwnProperty(obj)) {
-          if (objects[obj].groupId === object.groupId) {
-            objects[obj].set({
-              takeoffId: takeoffId,
-            });
-
-            this.utilities.setObjectSpecialStyle(objects[obj]);
-
-            objectsToSave.push(objects[obj]);
-          }
-        }
-      }
-    } else {
-      object.set({
-        takeoffId: takeoffId,
-      });
-
-      this.utilities.setObjectSpecialStyle(object);
-
-      objectsToSave.push(object);
-    }
-    ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
-    this.bindObjectDecorations();
-    objectsToSave.length = 0;
-  }
-
-  updateAnnotationCountedByGroupId(groupId: string, isCounted: boolean) {
-    const objectsToSave = [];
-
-    const objects = ActiveCanvas.canvas.getObjects() as any;
-
-    for (const obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].groupId.toLowerCase() === groupId.toLowerCase()) {
-          objects[obj].set({
-            counted: isCounted,
-          });
-
-          this.utilities.setObjectSpecialStyle(objects[obj]);
-
-          objectsToSave.push(objects[obj]);
-        }
-      }
-    }
-
-    ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
-    this.bindObjectDecorations();
-    objectsToSave.length = 0;
-  }
-
   updateAnnotationProperties(properties: AnnotationPropertiesToUpdate) {
     const group = Selector.getObjectGroup(properties.groupId) as FabricAnnotation[];
     group.forEach((obj) => {
@@ -1069,7 +1007,7 @@ export class CanvasManager {
     }
   }
 
-  updateLayerIdOnGroup(objectGroup, layerId: string) {
+  private updateLayerIdOnGroup(objectGroup, layerId: string) {
     const objectsToSave = [];
     objectGroup.forEach((obj) => {
       if (obj) {
@@ -1276,22 +1214,6 @@ export class CanvasManager {
     }
   }
 
-  showAnnotationsByTakeoffId(takeoffIds: any) {
-    const resultsToSave = [];
-    const objects = ActiveCanvas.canvas.getObjects() as any;
-    for (const obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        if (includes(takeoffIds, objects[obj].takeoffId)) {
-          objects[obj].set({ visible: true, hidden: false });
-          if (objects[obj].decorations) objects[obj].showDecorations(true);
-          resultsToSave.push(objects[obj]);
-        }
-      }
-    }
-    this.dataSerializer.saveObjects(resultsToSave, { isNew: false, unCount: false, notify: true, context: null });
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
   disableSelectionByGroupType(groupType: string) {
     this.forEachObject((obj) => {
       if (obj.groupType === groupType) {
@@ -1301,19 +1223,6 @@ export class CanvasManager {
           hasBorders: false,
         });
       }
-    });
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
-  disableAllObjectsSelection() {
-    this.forEachObject((obj) => {
-      obj.set({
-        selectable: false,
-        hasControls: false,
-        hasBorders: false,
-        lockMovementX: true,
-        lockMovementY: true,
-      });
     });
     ActiveCanvas.canvas.requestRenderAll();
   }
@@ -1336,39 +1245,12 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  disableAnnotationGroupSelection(annotationGroupId: string) {
-    this.clearSelection();
-    this.forEachObject((obj) => {
-      if (obj.groupId === annotationGroupId) {
-        obj.set({
-          selectable: false,
-          hasControls: false,
-          hasBorders: false,
-        });
-      }
-    });
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
   setAllObjectsSelectionBehavior() {
     this.utilities.setAllObjectsSelectionBehavior();
   }
 
-  resetTakeoffSelectionBehavior() {
-    this.forEachObject((obj) => {
-      if (this.annotationObjectInfo.isLinked(obj)) {
-        this.utilities.setObjectSelectionBehavior(obj);
-      }
-    });
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
   clearSelection() {
     this.utilities.clearSelection();
-  }
-
-  resetZoom() {
-    ActiveCanvas.setZoom(1);
   }
 
   endRun(continueRun: boolean) {
@@ -1386,10 +1268,6 @@ export class CanvasManager {
   sendElevationChange(elevation: number) {
     ActiveCanvas.canvas.fire(Constants.EVENTS.setElevation, { elevation: elevation });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.setElevation, { elevation: elevation });
-  }
-
-  deleteAnnotation(deleteObject: any, removeGroup: boolean) {
-    this.annotationDeleteProcessor.deleteObject(deleteObject, removeGroup);
   }
 
   removeReviewAnnotations() {
@@ -1417,13 +1295,6 @@ export class CanvasManager {
   setCalibrateKnownLength(knownLength: CalibrationKnownLength) {
     ActiveCanvas.knownLength = knownLength;
     ActiveCanvas.canvas.fire(Constants.EVENTS.calculateCalibration);
-  }
-
-  setDrawingRotation(rotation: number) {
-    const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    if (rotation && backgroundImage) {
-      backgroundImage.setAngle(rotation);
-    }
   }
 
   async setOverlayImage(options: {
@@ -1624,10 +1495,6 @@ export class CanvasManager {
     });
 
     this.dataSerializer.saveAnnotationGroups(saveObjects, {});
-  }
-
-  connectObject(object: any, connections: ObjectConnection[]) {
-    this.connection.connect(object, connections);
   }
 
   toggleDebugTools() {
