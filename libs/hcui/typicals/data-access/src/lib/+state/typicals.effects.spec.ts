@@ -193,9 +193,7 @@ describe('TypicalsEffects', () => {
       effects.editTypical$.subscribe((result) => resultData.push(result));
 
       expect(serviceSpy).toHaveBeenCalledTimes(2);
-      expect(resultData[0]).toEqual(
-        AnnotationCommands.deleteAnnotationGroupsByItemIdsFromTypical( ['1', '2', '3'] )
-      );
+      expect(resultData[0]).toEqual(AnnotationCommands.deleteAnnotationGroupsByItemIdsFromTypical(['1', '2', '3']));
     });
 
     it('should call editTypical() method and dispatch typicalError action when service result is not Ok on edit', () => {
@@ -235,12 +233,12 @@ describe('TypicalsEffects', () => {
 
   describe('deleteTypicalLinkedAnnotationSuccess$', () => {
     it('should dispatch editTypicalSuccess when receiving deleteAnnotationGroupsByItemIdsFromTypicalSuccess', () => {
-      actions$ = hot('-a-', { 
-        a: AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess()
+      actions$ = hot('-a-', {
+        a: AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(),
       });
-      
-      const expected = cold('-b-', { 
-        b: TypicalsActions.editTypicalSuccess({ response: true })
+
+      const expected = cold('-b-', {
+        b: TypicalsActions.editTypicalSuccess({ response: true }),
       });
 
       effects = TestBed.inject(TypicalsEffects);
@@ -250,12 +248,12 @@ describe('TypicalsEffects', () => {
 
   describe('deleteTypicalLinkedAnnotationError$', () => {
     it('should dispatch typicalError when receiving deleteAnnotationGroupsByItemIdsFromTypicalError', () => {
-      actions$ = hot('-a-', { 
-        a: AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError()
+      actions$ = hot('-a-', {
+        a: AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError(),
       });
-      
-      const expected = cold('-b-', { 
-        b: TypicalsActions.typicalError()
+
+      const expected = cold('-b-', {
+        b: TypicalsActions.typicalError(),
       });
 
       effects = TestBed.inject(TypicalsEffects);
