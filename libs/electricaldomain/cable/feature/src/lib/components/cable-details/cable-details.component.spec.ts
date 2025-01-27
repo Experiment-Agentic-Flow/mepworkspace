@@ -2,9 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableDetailsComponent } from './cable-details.component';
 import { AllowanceType, CableConfig, CableEuroClassificationOptions, CableFacade, CableLength, CableLengthOptions, CableSize, CableSizeOptions, CableThermalInsulation, CableThermalInsulationOptions, CableThermalProperties, CableThermalPropertiesOptions, CableTypeOptions, ComplianceRuleOptions, ConduitTrunkingMaterial, ConduitTrunkingMaterialOptions, GroupingArrangement, InGroundProperties, InGroundPropertiesOptions, InstallationMethod, InstallationMethodOptions, NeutralSizeConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ElectableNumberWithOptions, NumberWithOptions, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { of } from 'rxjs';
+import { defNumberOptions } from '../../../test';
 
 describe('CableDetailsComponent', () => {
   let component: CableDetailsComponent;
@@ -310,7 +311,19 @@ describe('CableDetailsComponent', () => {
     spacing$: undefined,
     spacingOpts$: undefined,
     conduitTrunkingMaterial$: of(ConduitTrunkingMaterial.Metal),
-    conduitTrunkingMaterialOpts$: of(cndTrnkMatOpts)
+    conduitTrunkingMaterialOpts$: of(cndTrnkMatOpts),
+    distanceWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
+    noInParallelWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
+    overrideCiWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
+    temperatureWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
+    overrideCaWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
+    cableLengthWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
+    overrideDesignAllowanceWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
+    depthOfLayWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
+    overrideCdWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
+    soilThermalResistivityWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
+    overrideCsWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
+    updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },
   }
   beforeEach(async () => {
     await TestBed.configureTestingModule({
