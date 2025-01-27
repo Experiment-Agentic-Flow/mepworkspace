@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { of, ReplaySubject, throwError } from 'rxjs';
+import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { SxmobileQuickListEffects } from './quick-list.effects';
 import { SxmobileQuickListFacade } from './quick-list.facade';
 import { SxmobileRequisitionsService } from '@hcworkspace/sxmobile/requisitions/data-access';
@@ -9,6 +9,7 @@ import { MockService } from 'ng-mocks';
 import * as QuickListActions from './quick-list.actions';
 import { CreateRequisitionRequest } from '@hcworkspace/sxmobile/shared/model';
 import { HttpResponse } from '@angular/common/http';
+import { Store } from '@ngrx/store';
 
 const REQUISITION_MOCK: CreateRequisitionRequest = {
   projectId: '1',
@@ -33,6 +34,11 @@ describe('ProjectsEffects', () => {
       },
     };
 
+    const storeStub = {
+      select: () => EMPTY,
+      dispatch: () => {},
+    } as any;
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -40,6 +46,7 @@ describe('ProjectsEffects', () => {
         { provide: SxmobileQuickListFacade, useFactory: () => projectsFacadeStub },
         { provide: MOBILE_PROCUREMENT_BASE_URI, useFactory: () => 'http://mobile-procurement/v1' },
         { provide: SxmobileRequisitionsService, useFactory: () => serviceStub },
+        { provide: Store, useValue: storeStub },
         provideMockActions(() => actions$),
       ],
     });
