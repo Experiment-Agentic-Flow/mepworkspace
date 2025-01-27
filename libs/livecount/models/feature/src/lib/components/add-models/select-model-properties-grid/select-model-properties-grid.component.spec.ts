@@ -6,8 +6,9 @@ import { SelectModelPropertiesGridConfig } from './configuration/select-model-pr
 import dxDataGrid from 'devextreme/ui/data_grid';
 import { StateService } from '../../../application-services/state.service';
 import { SelectModelPropertiesColumnDefinition } from './configuration/select-model-properties-grid-column-definition';
-import { Subject } from 'rxjs';
-import { PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { of, Subject } from 'rxjs';
+import { AdditionalPsets, PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { getPropertiesForAdditionalPSet } from '@hcworkspace/livecount/models/data-access';
 
 interface TestSubject {
   component: SelectModelPropertiesGridComponent;
@@ -17,47 +18,57 @@ interface TestSubject {
   columnDefinitions: SelectModelPropertiesColumnDefinition;
 }
 
+let testSubject: Partial<TestSubject> = {};
+
 describe(SelectModelPropertiesGridComponent.name, () => {
-  const mepGridDeselectAllSpy = jasmine.createSpyObj<dxDataGrid<any, any>>(['deselectAll']);
-  const mepGridElementRefSpy = jasmine.createSpyObj<HTMLElement>(['querySelectorAll']);
-  mepGridElementRefSpy.querySelectorAll.and.returnValue([] as any);
+  const mepGridDeselectAllSpy: jest.Mocked<Partial<dxDataGrid<any, any>>> = {
+    'deselectAll': jest.fn()
+  };
+  const mepGridElementRefSpy: jest.Mocked<Partial<HTMLElement>> = {
+    'querySelectorAll': jest.fn()
+  };
+  mepGridElementRefSpy.querySelectorAll.mockReturnValue([] as any);
   const mepGridMock: Partial<MEPGridComponent> = {
     dxGrid: { instance: mepGridDeselectAllSpy } as any,
-    dxGridElementRef: { nativeElement: mepGridElementRefSpy },
+    dxGridElementRef: { nativeElement: mepGridElementRefSpy as HTMLElement },
   };
-  const translocoServiceSpy = jasmine.createSpyObj<TranslocoService>(['translate']);
-  const stateServiceSpy = jasmine.createSpyObj<StateService>(['model3DProperties$']);
+  const translocoServiceSpy: jest.Mocked<Partial<TranslocoService>> = {
+    'translate': jest.fn()
+  };
+  const stateServiceSpy: Partial<StateService> = {
+    'model3DProperties$': of()
+  };
 
-  beforeEach(function (this: TestSubject) {
-    this.translocoService = translocoServiceSpy;
-    this.columnDefinitions = new SelectModelPropertiesColumnDefinition(translocoServiceSpy);
-    this.selectModelPropertiesGridConfig = new SelectModelPropertiesGridConfig(this.columnDefinitions);
-    this.stateService = stateServiceSpy;
-    this.component = new SelectModelPropertiesGridComponent(
-      this.stateService,
-      this.translocoService,
-      this.selectModelPropertiesGridConfig
+  beforeEach(() => {
+    testSubject.translocoService = translocoServiceSpy as any;
+    testSubject.columnDefinitions = new SelectModelPropertiesColumnDefinition(translocoServiceSpy as any);
+    testSubject.selectModelPropertiesGridConfig = new SelectModelPropertiesGridConfig(testSubject.columnDefinitions);
+    testSubject.stateService = stateServiceSpy as any;
+    testSubject.component = new SelectModelPropertiesGridComponent(
+      testSubject.stateService,
+      testSubject.translocoService,
+      testSubject.selectModelPropertiesGridConfig
     );
 
-    this.component.mepGrid = mepGridMock as any;
+    testSubject.component.mepGrid = mepGridMock as any;
   });
 
   describe('constructor', () => {
     beforeEach(() => {
-      translocoServiceSpy.translate.calls.reset();
+      translocoServiceSpy.translate.mockReset();
     });
 
-    it('should do the translation and set description text', function (this: TestSubject) {
+    it('should do the translation and set description text', () => {
       const expectedTranslation = 'Does not matter';
-      translocoServiceSpy.translate.and.returnValue(expectedTranslation);
+      translocoServiceSpy.translate.mockReturnValue(expectedTranslation);
 
       const _ = new SelectModelPropertiesGridComponent(
-        stateServiceSpy,
-        translocoServiceSpy,
-        this.selectModelPropertiesGridConfig
+        stateServiceSpy as StateService,
+        translocoServiceSpy as any,
+        testSubject.selectModelPropertiesGridConfig
       );
 
-      expect(translocoServiceSpy.translate).toHaveBeenCalledOnceWith(
+      expect(translocoServiceSpy.translate).toHaveBeenCalledExactlyOnceWith(
         'modelsFeature.newModelList.selectProperties.description'
       );
     });
@@ -71,123 +82,131 @@ describe(SelectModelPropertiesGridComponent.name, () => {
 
     afterAll(() => modelsPropertiesSubject.complete())
 
-    it('should setup subscription to get 3D model properties', fakeAsync(function(this: TestSubject) {
-        const gridConfigurationSpy = spyOn(this.component as any, `configureGridOptions`).and.callThrough();
-        this.component.properties = [];
-        this.component.ngOnInit();
+    it('should setup subscription to get 3D model properties', fakeAsync(() => {
+        const gridConfigurationSpy = jest.spyOn(testSubject.component as any, `configureGridOptions`);
+        testSubject.component.properties = [];
+        testSubject.component.ngOnInit();
         
         const propertiesToEmit: PropertyInfo[] = [ { id: 'id', name: 'name', setName: 'setName', type: 'type' } ];
         expect(gridConfigurationSpy).not.toHaveBeenCalled();
         modelsPropertiesSubject.next(propertiesToEmit)
         tick();
 
-        expect(this.component.properties).toEqual(propertiesToEmit);
+        expect(testSubject.component.properties.sort((a, b) => a.id.localeCompare(b.id))).toEqual(
+          propertiesToEmit.concat(
+            [
+              ...getPropertiesForAdditionalPSet(AdditionalPsets.ReferenceObject),
+              ...getPropertiesForAdditionalPSet(AdditionalPsets.PresentationLayers),
+              ...getPropertiesForAdditionalPSet(AdditionalPsets.Product),
+            ]
+          ).sort((a, b) => a.id.localeCompare(b.id))
+        );
         expect(gridConfigurationSpy).toHaveBeenCalled();
     }));
 
-    it('gridoptions onSelectedChanged should trigger the private method onRowSelectionChanged', fakeAsync(function(this: TestSubject) {
-        const rowSelectMethodSpy = spyOn(this.component, 'onRowSelectionChanged');
-        spyOn(this.component as any, `configureGridOptions`).and.callThrough();
-        this.component.properties = [];
-        this.component.ngOnInit();
+    it('gridoptions onSelectedChanged should trigger the private method onRowSelectionChanged', fakeAsync(() => {
+        const rowSelectMethodSpy = jest.spyOn(testSubject.component, 'onRowSelectionChanged');
+        jest.spyOn(testSubject.component as any, `configureGridOptions`);
+        testSubject.component.properties = [];
+        testSubject.component.ngOnInit();
         const propertiesToEmit: PropertyInfo[] = [ { id: 'id', name: 'name', setName: 'setName', type: 'type' } ];
         modelsPropertiesSubject.next(propertiesToEmit)
         tick();
 
-        this.component.gridOptions.onSelectionChanged({ selectedRowsData: [] } as any);
+        testSubject.component.gridOptions.onSelectionChanged({ selectedRowsData: [] } as any);
 
         expect(rowSelectMethodSpy).toHaveBeenCalled();
     }));
   });
 
   describe('onRowSelectionChanged', () => {
-    let disableSelectionOnUnSelectedRowsSpy: jasmine.Spy;
-    let enableSelectionOnDisabledRowsSpy: jasmine.Spy;
+    let disableSelectionOnUnSelectedRowsSpy: jest.SpyInstance;
+    let enableSelectionOnDisabledRowsSpy: jest.SpyInstance;
 
-    beforeEach(function(this: TestSubject) {
-        disableSelectionOnUnSelectedRowsSpy = spyOn(this.component as any, 'disableSelectionOnUnSelectedRows').and.callThrough();
-        enableSelectionOnDisabledRowsSpy = spyOn(this.component as any, 'enableSelectionOnDisabledRows').and.callThrough();
+    beforeEach(() => {
+        disableSelectionOnUnSelectedRowsSpy = jest.spyOn(testSubject.component as any, 'disableSelectionOnUnSelectedRows');
+        enableSelectionOnDisabledRowsSpy = jest.spyOn(testSubject.component as any, 'enableSelectionOnDisabledRows');
     });
 
-    it('should set the selected properties', function(this: TestSubject) {
-        this.component.selectedProperties = [];
+    it('should set the selected properties', () => {
+        testSubject.component.selectedProperties = [];
 
         const propertiesToSet = [ { id: 'id1', name: 'name', setName: 'setName', type: 'type' } ];
-        this.component[`onRowSelectionChanged`]({ selectedRowsData: propertiesToSet });
+        testSubject.component[`onRowSelectionChanged`]({ selectedRowsData: propertiesToSet });
 
-        expect(this.component.selectedProperties).toEqual(propertiesToSet);
+        expect(testSubject.component.selectedProperties).toEqual(propertiesToSet);
         expect(disableSelectionOnUnSelectedRowsSpy).not.toHaveBeenCalled();
         expect(enableSelectionOnDisabledRowsSpy).toHaveBeenCalled();
     });
 
     it('should disable all unchecked row selection checkboxes, when maximum rows have been selected', fakeAsync(function(this: TestSubject){
-        this.component.selectedProperties = [];
+        testSubject.component.selectedProperties = [];
 
         const propertiesToSet: PropertyInfo[] = Array.from(
-            { length: this.component[`maxProperties`] },
+            { length: testSubject.component[`maxProperties`] },
             (_, i) => ({
                 id: `id${i}`,
                 name: `name`,
                 setName: 'setname',
                 type: 'type'
             }));
-        this.component[`onRowSelectionChanged`]({ selectedRowsData: propertiesToSet });
+        testSubject.component[`onRowSelectionChanged`]({ selectedRowsData: propertiesToSet });
         tick(200);
 
-        expect(this.component.selectedProperties).toEqual(propertiesToSet);
+        expect(testSubject.component.selectedProperties).toEqual(propertiesToSet);
         expect(disableSelectionOnUnSelectedRowsSpy).toHaveBeenCalled();
         expect(enableSelectionOnDisabledRowsSpy).not.toHaveBeenCalled();
     }));
 
     it('should enable all disabled row selection checkboxes, when a row is deselected post having maximum selection', fakeAsync(function(this: TestSubject){
         const maximumProperties: PropertyInfo[] = Array.from(
-            { length: this.component[`maxProperties`] },
+            { length: testSubject.component[`maxProperties`] },
             (_, i) => ({
                 id: `id${i}`,
                 name: `name`,
                 setName: 'setname',
                 type: 'type'
             }));
-        this.component.selectedProperties = maximumProperties.map(x => ({ ...x }));
+        testSubject.component.selectedProperties = maximumProperties.map(x => ({ ...x }));
 
         const propertiesToSet = maximumProperties.slice(1); // discard the first element and take the others
-        this.component[`onRowSelectionChanged`]({ selectedRowsData: propertiesToSet });
+        testSubject.component[`onRowSelectionChanged`]({ selectedRowsData: propertiesToSet });
         tick(200);
 
-        expect(this.component.selectedProperties).toEqual(propertiesToSet);
+        expect(testSubject.component.selectedProperties).toEqual(propertiesToSet);
         expect(disableSelectionOnUnSelectedRowsSpy).not.toHaveBeenCalled();
         expect(enableSelectionOnDisabledRowsSpy).toHaveBeenCalled();
     }));
   });
 
   describe('cancelAddPropertiesModal', () => {
-    it('should emit close event', function(this: TestSubject) {
-        const closeEmitSpy = spyOn(this.component.close, 'emit');
+    it('should emit close event', () => {
+        const closeEmitSpy = jest.spyOn(testSubject.component.close, 'emit');
 
-        this.component.cancelAddPropertiesModal();
+        testSubject.component.cancelAddPropertiesModal();
 
         expect(closeEmitSpy).toHaveBeenCalled();
     });
   });
 
   describe('onContinueToMapQuantities', () => {
-    it('should emit continue event with the selected properties', function(this: TestSubject) {
-        const continueEmitSpy = spyOn(this.component.continue, 'emit');
+    it('should emit continue event with the selected properties', () => {
+        const continueEmitSpy = jest.spyOn(testSubject.component.continue, 'emit');
         const properties = [ { id: 'id', name: 'name', setName: 'setName', type: 'type' } ];
-        this.component.selectedProperties = properties;
+        testSubject.component.selectedProperties = properties;
 
-        this.component.onContinueToMapQuantities();
+        testSubject.component.onContinueToMapQuantities();
 
         expect(continueEmitSpy).toHaveBeenCalledWith(properties);
     });
   });
 
   describe('ngOnDestroy', () => {
-    it('should emit a value on the observable used to unsubscribe all subscriptions', function(this: TestSubject) {
-        const nextCall = spyOn(this.component[`unsubscribe$`], 'next').and.callThrough();
-        const completeCall = spyOn(this.component[`unsubscribe$`], 'complete').and.callThrough();
+    it('should emit a value on the observable used to unsubscribe all subscriptions', () => {
+        const nextCall = jest.spyOn(testSubject.component[`unsubscribe$`], 'next');
+        const completeCall = jest.spyOn(testSubject.component[`unsubscribe$`], 'complete');
 
-        this.component.ngOnDestroy();
+        testSubject.component.ngOnDestroy();
         
         expect(nextCall).toHaveBeenCalled();
         expect(completeCall).toHaveBeenCalled();

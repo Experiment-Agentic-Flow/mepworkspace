@@ -5,8 +5,8 @@ import { MatChipsModule } from '@angular/material/chips';
 import { SupplyEntity, SupplyFacade, setFaultLevelFaultCurrent, setFaultLevelPowerFactor, setFaultLevelRe, setFaultLevelXe, setFaultLevelZe, setProtectiveEquipotentialBonding, setSystemEarthing } from '@hcworkspace/electricaldomain/supply/data-access';
 import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
-import { FaultLevelOptions, FaultLevels, NumberOptions, SelectionOptions, SystemEarthing, TtEarthingSettings } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { decimalPlaceFormatter, isNumberValid, numberValidationError } from "../../../../../../common/data-access/src/lib/common.functions";
+import { FaultLevelOptions, FaultLevels, SelectionOptions, SystemEarthing, TtEarthingSettings } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { decimalPlaceFormatter, isNumberValid } from "../../../../../../common/data-access/src/lib/common.functions";
 
 @Component({
   selector: 'mep-supply-fault-levels',
@@ -458,10 +458,6 @@ this.supplyFacade.fetchedSystemEarthingOptions$.pipe().subscribe(sysEarthOpts =>
 
     // Update the IsValidEarthFaultLevels output
     this.isValidEarthFaultLevels.emit(IsValidEarthFaultLevels);
-  }
-
-  numberValidationError(propertyName: string, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions): string {
-    return numberValidationError(propertyName, includePropertyMeasurementUnit, propertyMeasurementUnit, numberOptions);
   }
 
   enableProtectiveEquipotentialBonding(systemEarthing: SystemEarthing){

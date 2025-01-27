@@ -1,6 +1,5 @@
 import { fakeAsync } from '@angular/core/testing';
 import { LayerNode, LayerTemplate, LayerTreeResponse } from '@hcworkspace/shared/estimating/annotation-layers/model';
-import { using } from 'jasmine-test-cases';
 import * as LayersActions from './layers.actions';
 import { LayersState, initialState, reducer } from './layers.reducer';
 
@@ -38,7 +37,7 @@ describe('Layers Reducer', () => {
   });
 
   describe('Layer Actions to Verify', () => {
-    using.cases(true, false).it(
+    test.each([true, false])(
       'toggleManageLayerSlider set value as given',
       fakeAsync((value) => {
         const state = { manageLayersVisible: !value };
@@ -48,7 +47,7 @@ describe('Layers Reducer', () => {
       })
     );
 
-    using.cases(true, false).it(
+    test.each([true, false])(
       'toggleCreateLayerDialog set value as given',
       fakeAsync((value) => {
         const state = { isCreateOrEditLayerPopupVisible: !value };
@@ -420,6 +419,44 @@ describe('Layers Reducer', () => {
         isCreateOrEditLayerPopupVisible: false,
       };
       expect(result).toEqual(expected);
+    }));
+
+    it('should update layer style when setLayerStyleSuccess is received', fakeAsync(() => {
+      const initialState = {
+        layers: [
+          <LayerNode>{
+            id: 'layer-1',
+            metadata: {},
+          },
+          <LayerNode>{
+            id: 'layer-2',
+            metadata: {},
+          },
+        ],
+      };
+      const action = LayersActions.setLayerStyleSuccess({
+        layerId: 'layer-1',
+        styleId: 'new-style-id',
+      });
+
+      const result = reducer(<any>initialState, action);
+
+      const expectedState = {
+        layers: [
+          <LayerNode>{
+            id: 'layer-1',
+            metadata: {
+              styleReferenceId: 'new-style-id',
+            },
+          },
+          <LayerNode>{
+            id: 'layer-2',
+            metadata: {},
+          },
+        ],
+      };
+
+      expect(result).toEqual(expectedState);
     }));
 
     it('should update activeLayerId as default when it is same as deleted layer id', fakeAsync(() => {

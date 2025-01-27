@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import * as ModelsActions from './models.actions';
 import { ModelsQuery } from './models.selectors';
-import { AddModelDetails, Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D, Template, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 
 @Injectable({
   providedIn: 'root',
@@ -15,6 +15,8 @@ export class ModelsFacade {
   model3DTakeoffItemsAdded$ = this.store.select(ModelsQuery.getModel3DTakeoffItemsAdded);
   model3DTakeoffItemsAdding$ = this.store.select(ModelsQuery.getModel3DTakeoffItemsAdding);
   model3DProperties$ = this.store.select(ModelsQuery.getModel3DProperties);
+  templates$ = this.store.select(ModelsQuery.getTemplates);
+  templatesLoaded$ = this.store.select(ModelsQuery.getTemplatesLoaded);
   constructor(private store: Store<any>) {}
 
   loadModels(estimateId: string) {
@@ -43,5 +45,13 @@ export class ModelsFacade {
 
   loadModelProperties(modelId: string) {
     this.store.dispatch(ModelsActions.loadModelProperties({ modelId }));
+  }
+
+  saveTemplate(template: Template) {
+    this.store.dispatch(ModelsActions.saveTemplate({ template }));
+  }
+
+  getAllTemplates() {
+    this.store.dispatch(ModelsActions.getAllTemplates());
   }
 }

@@ -20,22 +20,7 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
   flagsLoaded$ = this.featureFlagsFacade.flagsLoaded$;
 
   isNALicenseFlag$ = this.featureFlagsFacade.isNALicenseFlag$;
-  featureMCAALabor$ = this.featureFlagsFacade.featureMCAALabor$;
   isEUContent$ = this.featureFlagsFacade.isEUContent$;
-  featureDuplicateRowAuditTrail$ = this.featureFlagsFacade.featureDuplicateRowAuditTrail$;
-  featureLineItemAttachments$ = this.featureFlagsFacade.featureLineItemAttachments$;
-  featureLMP$ = this.featureFlagsFacade.featureLMP$;
-
-  featureAutomaticFittings$ = this.featureFlagsFacade.featureAutomaticFittings$;
-  featureImproveFavorites$ = this.featureFlagsFacade.featureImproveFavorites$;
-  featureHvacIndustry$ = this.featureFlagsFacade.featureHvacIndustry$;
-  featureHvacDynamicForms$ = this.featureFlagsFacade.featureHvacDynamicForms$;
-  featureDevRecommendedTakeoff$ = this.featureFlagsFacade.featureDevRecommendedTakeoff$;
-  featureTruEstDevTopazPriceUpdateMock$ = this.featureFlagsFacade.featureTruEstDevTopazPriceUpdateMock$;
-  featureCalculationsStateMachine$ = this.featureFlagsFacade.featureCalculationsStateMachine$;
-
-
-  featureDevTypicals$ = this.featureFlagsFacade.featureDevTypicals$;
 
   constructor(private featureFlagsFacade: FeatureFlagsFacade) {}
 

@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
+import { CancelRunData, WorkspaceToCreate } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
@@ -7,12 +8,14 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
-import { SaveWorkspaceCallbackData } from '../core/callback.data';
 import Utilities from '../core/utilities';
 import { WorkspaceAnnotationToolHandler } from './workspace-annotation.tool-handler';
 
 describe('WorkspaceAnnotationToolHandler', () => {
   class BaseWorkspaceTool extends WorkspaceAnnotationToolHandler {
+    cancelRun(args: { isExternal?: boolean }): CancelRunData {
+      return {};
+    }
     isActive(): boolean {
       return false;
     }
@@ -38,8 +41,6 @@ describe('WorkspaceAnnotationToolHandler', () => {
 
     canvas = FabricCanvasMock.getCanvas();
 
-    jest.spyOn(CallbackInvoker, 'invokeCalibrateWorkspaceCallback');
-    jest.spyOn(CallbackInvoker, 'invokeCreateWorkspaceCallback');
     jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
   });
 
@@ -68,9 +69,9 @@ describe('WorkspaceAnnotationToolHandler', () => {
 
         subject.testEndRun(workspace);
 
-        expect(CallbackInvoker.invokeCreateWorkspaceCallback).toHaveBeenCalled();
-        const data = jest.spyOn(CallbackInvoker, 'invokeCreateWorkspaceCallback').mock
-          .lastCall[0] as SaveWorkspaceCallbackData;
+        expect(sharedGraphicalTakeoffFacade.setWorkspaceToCreate).toHaveBeenCalled();
+        const data = jest.spyOn(sharedGraphicalTakeoffFacade, 'setWorkspaceToCreate').mock
+          .lastCall[0] as WorkspaceToCreate;
         expect(data.workspace).toBe(workspace);
       });
 
@@ -79,8 +80,8 @@ describe('WorkspaceAnnotationToolHandler', () => {
           const workspace = { id: 'workspaceId' };
 
           subject.testEndRun(workspace);
-          const data = jest.spyOn(CallbackInvoker, 'invokeCreateWorkspaceCallback').mock
-            .lastCall[0] as SaveWorkspaceCallbackData;
+          const data = jest.spyOn(sharedGraphicalTakeoffFacade, 'setWorkspaceToCreate').mock
+            .lastCall[0] as WorkspaceToCreate;
 
           data.saveCallback();
 
@@ -91,8 +92,8 @@ describe('WorkspaceAnnotationToolHandler', () => {
           const workspace = { id: 'workspaceId', detailScale: { id: 'not' + SCALE_TO_BE_CALIBRATED_ID } };
 
           subject.testEndRun(workspace);
-          const data = jest.spyOn(CallbackInvoker, 'invokeCreateWorkspaceCallback').mock
-            .lastCall[0] as SaveWorkspaceCallbackData;
+          const data = jest.spyOn(sharedGraphicalTakeoffFacade, 'setWorkspaceToCreate').mock
+            .lastCall[0] as WorkspaceToCreate;
 
           data.saveCallback();
 
@@ -104,18 +105,18 @@ describe('WorkspaceAnnotationToolHandler', () => {
             const workspace = { id: 'workspaceId' } as any;
 
             subject.testEndRun(workspace);
-            const createData = jest.spyOn(CallbackInvoker, 'invokeCreateWorkspaceCallback').mock
-              .lastCall[0] as SaveWorkspaceCallbackData;
+            const createData = jest.spyOn(sharedGraphicalTakeoffFacade, 'setWorkspaceToCreate').mock
+              .lastCall[0] as WorkspaceToCreate;
 
             workspace.detailScale = { id: SCALE_TO_BE_CALIBRATED_ID };
             createData.saveCallback();
 
-            expect(CallbackInvoker.invokeCalibrateWorkspaceCallback).toHaveBeenCalled();
+            expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalled();
             return {
               workspace,
               createData,
-              calibrateData: jest.spyOn(CallbackInvoker, 'invokeCreateWorkspaceCallback').mock
-                .lastCall[0] as SaveWorkspaceCallbackData,
+              calibrateData: jest.spyOn(sharedGraphicalTakeoffFacade, 'setWorkspaceToCreate').mock
+                .lastCall[0] as WorkspaceToCreate,
             };
           }
 
@@ -154,19 +155,19 @@ describe('WorkspaceAnnotationToolHandler', () => {
             const workspace = { id: 'workspaceId' } as any;
 
             subject.testEndRun(workspace);
-            const createData = jest.spyOn(CallbackInvoker, 'invokeCreateWorkspaceCallback').mock
-              .lastCall[0] as SaveWorkspaceCallbackData;
+            const createData = jest.spyOn(sharedGraphicalTakeoffFacade, 'setWorkspaceToCreate').mock
+              .lastCall[0] as WorkspaceToCreate;
 
             workspace.detailScale = { id: 'Old Detail Scale' };
             const detailScale = { id: SCALE_TO_BE_CALIBRATED_ID };
             createData.saveCallback(detailScale);
 
-            expect(CallbackInvoker.invokeCalibrateWorkspaceCallback).toHaveBeenCalled();
+            expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalled();
             return {
               workspace,
               createData,
-              calibrateData: jest.spyOn(CallbackInvoker, 'invokeCreateWorkspaceCallback').mock
-                .lastCall[0] as SaveWorkspaceCallbackData,
+              calibrateData: jest.spyOn(sharedGraphicalTakeoffFacade, 'setWorkspaceToCreate').mock
+                .lastCall[0] as WorkspaceToCreate,
             };
           }
 
@@ -183,8 +184,8 @@ describe('WorkspaceAnnotationToolHandler', () => {
         const workspace = { id: 'workspaceId', canvas: FabricCanvasMock.getCanvas() };
 
         subject.testEndRun(workspace);
-        const data = jest.spyOn(CallbackInvoker, 'invokeCreateWorkspaceCallback').mock
-          .lastCall[0] as SaveWorkspaceCallbackData;
+        const data = jest.spyOn(sharedGraphicalTakeoffFacade, 'setWorkspaceToCreate').mock
+          .lastCall[0] as WorkspaceToCreate;
 
         data.cancelCallback();
 

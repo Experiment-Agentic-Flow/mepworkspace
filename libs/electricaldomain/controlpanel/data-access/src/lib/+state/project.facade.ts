@@ -20,6 +20,8 @@ export class ProjectFacade {
   isRefreshed$ = this.store.pipe(select(ProjectSelectors.isRefreshed));
   createdProject$ = this.store.pipe(select(ProjectSelectors.createdProject));
 
+  errorMessage = this.store.selectSignal(ProjectSelectors.selectErrorMessage);
+
   constructor(private readonly store: Store) {
     this.init();
   }

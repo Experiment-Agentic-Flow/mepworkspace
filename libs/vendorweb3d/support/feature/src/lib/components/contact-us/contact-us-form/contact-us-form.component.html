@@ -1,5 +1,5 @@
 <div class="contact-us-form">
-  <form [formGroup]="contactUsForm">
+  <form [formGroup]="contactUsForm" (ngSubmit)="onSubmit()">
     <div class="input-container">
       <label>Full Name</label>
       <dx-text-box
@@ -60,9 +60,15 @@
       ></dx-text-area>
     </div>
 
-    <div class="input-container">
-      <label>Security Check</label>
-    </div>
+    <altcha-widget
+      challengeurl="{{challengeUrl}}"
+      formControlName="challenge"
+      ngDefaultControl
+      floating
+      hidelogo
+      hidefooter
+      (statechange)="onAltchaComplete($event)"
+    ></altcha-widget>
 
     <dx-button
       class="btn btn-submit"

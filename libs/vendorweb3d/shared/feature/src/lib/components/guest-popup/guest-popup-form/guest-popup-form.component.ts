@@ -1,6 +1,6 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { FormValidTypes, GuestTerms, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
+import { EMAIL_PATTERN, FormValidTypes, GuestTerms, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { GuestTermsService } from '../../../services/guest-terms/guest-terms.service';
 import { PopupControlService } from '../../../services/popup/popup-control.service';
 import { Vendorweb3dGuestTermsFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
@@ -59,7 +59,7 @@ export class GuestPopupFormComponent implements OnInit {
   setupForm(): void {
     this.guestForm = this.formBuilder.group({
       fullName: ['', [Validators.required, Validators.maxLength(128)]],
-      email: ['', [Validators.required, Validators.maxLength(256), Validators.email]],
+      email: ['', [Validators.required, Validators.maxLength(256), Validators.pattern(EMAIL_PATTERN)]],
       companyName: ['', Validators.maxLength(128)],
       termsAgreement: [false, Validators.requiredTrue],
       challenge: [null],

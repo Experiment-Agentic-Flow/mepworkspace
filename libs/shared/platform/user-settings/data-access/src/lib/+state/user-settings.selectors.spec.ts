@@ -7,6 +7,7 @@ describe('SharedUserSettingsDataAccess Selectors', () => {
   let storeStateNotLoaded;
 
   beforeEach(() => {
+    jest.clearAllMocks();
     storeState = {
       userSettings: {
         settings: {

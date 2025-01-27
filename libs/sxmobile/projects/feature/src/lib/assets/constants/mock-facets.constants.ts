@@ -114,4 +114,21 @@ export const MOCK_FACETS: Facets = {
       count: 444,
     },
   ],
+  itemType: [
+    {
+      name: 'itemType 1',
+      value: '11111',
+      count: 222,
+    },
+    {
+      name: 'itemType 2',
+      value: '22222',
+      count: 333,
+    },
+    {
+      name: 'itemType 3',
+      value: '3333',
+      count: 444,
+    },
+  ],
 };

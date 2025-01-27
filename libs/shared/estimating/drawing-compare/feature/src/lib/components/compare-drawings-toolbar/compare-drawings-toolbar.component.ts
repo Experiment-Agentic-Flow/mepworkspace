@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 
 @Component({
@@ -9,11 +9,7 @@ import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/
   styleUrls: ['./compare-drawings-toolbar.component.scss'],
 })
 export class CompareDrawingsToolbarComponent {
-  @Input() originalDrawingName: string;
-  @Input() revisedDrawingName: string;
-  @Input() drawingCompareMode: DrawingCompareMode;
   @Input() isInManualAlignMode: boolean;
-  @Input() isInRealignMode: boolean;
   @Input() manualAlignStep: ManualAlignStep;
   @Input() isNextBtnDisabled: boolean;
   @Input() canCopyAllAnnotations: boolean;
@@ -26,17 +22,21 @@ export class CompareDrawingsToolbarComponent {
   @Output() saveOverlay = new EventEmitter<void>();
   @Output() realignDrawingOverlay = new EventEmitter<void>();
 
-  constructor(private annotationsFacade: AnnotationsFacade) {}
+  readonly drawingCompareConfig = this.drawingCompareFacade.drawingCompareConfig;
 
-  DrawingCompareMode: any = DrawingCompareMode;
+  constructor(
+    private annotationsFacade: AnnotationsFacade,
+    private drawingCompareFacade: DrawingCompareFacade
+  ) {}
+
   isAutoAlignComplete$ = this.annotationsFacade.isAutoAlignComplete$;
 
   get showCopyAllAnnotationsButton() {
-    return !this.isInManualAlignMode && !this.isInRealignMode && this.canCopyAllAnnotations;
+    return !this.isInManualAlignMode && !this.drawingCompareConfig().realignMode && this.canCopyAllAnnotations;
   }
 
   get showSaveOverlayButton() {
-    return !this.isInManualAlignMode && !this.isInRealignMode;
+    return !this.isInManualAlignMode && !this.drawingCompareConfig().realignMode;
   }
 
   get saveOverlayButtonIsPrimary() {

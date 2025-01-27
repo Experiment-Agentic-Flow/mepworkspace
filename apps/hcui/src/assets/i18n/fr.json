@@ -989,6 +989,7 @@
     "deleteTag": "Supprimer une étiquette",
     "tagName": "Nom de l'étiquette",
     "selectTagToDelete": "Pour supprimer une étiquette, sélectionnez une ligne",
+    "noTagsFound": "Pas d'étiquettes trouvées",
     "treeNames": {
       "Work Breakdown": "Subdivision",
       "WorkBreakdown2": "Système",

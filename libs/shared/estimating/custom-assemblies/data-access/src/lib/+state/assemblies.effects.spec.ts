@@ -72,7 +72,7 @@ describe('AssembliesEffects', () => {
     });
 
     const router: Router = {
-      navigate: () => {},
+      navigate: () => { },
     } as any;
 
     TestBed.configureTestingModule({
@@ -127,6 +127,12 @@ describe('AssembliesEffects', () => {
         labor: 0,
         priceUnit: 0,
         laborUnit: 0,
+        catalogNumber: 'catalogNumber',
+        manufacturerName: 'manufacturerName',
+        installationType: 'installationType',
+        color: 'color',
+        material: 'material',
+        finish: 'finish',
       };
 
       const response = cold('a', { a: [item] });
@@ -1003,7 +1009,7 @@ describe('AssembliesEffects', () => {
         a: AssembliesActions.duplicateAssembly({ createAssemblyRequest }),
       });
 
-      expect(subject.duplicateAssembly$).toSatisfyOnFlush(() => {});
+      expect(subject.duplicateAssembly$).toSatisfyOnFlush(() => { });
     });
   });
 

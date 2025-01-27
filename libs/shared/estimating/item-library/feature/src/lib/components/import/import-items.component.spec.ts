@@ -14,6 +14,7 @@ import { By } from '@angular/platform-browser';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { AngularSvgIconModule, SvgIconComponent } from 'angular-svg-icon';
 import { WithoutFileExtensionPipe } from '@hcworkspace/shared/utilities/file';
+import { IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/item-library/tokens';
 
 describe('ImportItemsComponent', () => {
   let component: ImportItemsComponent;
@@ -43,7 +44,13 @@ describe('ImportItemsComponent', () => {
         MockModule(AngularSvgIconModule),
       ],
       declarations: [ImportItemsComponent],
-      providers: [{ provide: ImportItemsFacade, useFactory: () => importItemsFacadeStub }],
+      providers: [
+        { provide: ImportItemsFacade, useFactory: () => importItemsFacadeStub },
+        {
+          provide: IMPORT_ITEMS_EXPORT_TOOL_LINK,
+          useValue: 'importItemsExportToolLink',
+        },
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   }));
@@ -124,21 +131,24 @@ describe('ImportItemsComponent', () => {
       expect(fileUploader.visible).toBeFalsy();
     });
 
-    it('should emit start file import event when choose file from file uploader', () => {
-      const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      jest.spyOn(importItemsFacade, 'startImport');
-      const fileUploader = fixture.debugElement
-        .query(By.directive(DxFileUploaderComponent))
-        .injector.get(DxFileUploaderComponent);
-
-      const file = new File([''], 'test.zip', {
-        type: 'application/x-zip-compressed',
+    ['application/x-zip-compressed', 'application/zip'].forEach(testFileType => {
+      it(`should emit start file import event when choose file of type ${testFileType} from file uploader`, () => {
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        jest.spyOn(importItemsFacade, 'startImport');
+        const fileUploader = fixture.debugElement
+          .query(By.directive(DxFileUploaderComponent))
+          .injector.get(DxFileUploaderComponent);
+  
+        const file = new File([''], 'test.zip', {
+          type: testFileType,
+        });
+        fileUploader.onValueChanged.emit({ value: [file] } as any);
+  
+        expect(importItemsFacade.startImport).toHaveBeenCalledWith(file);
       });
-      fileUploader.onValueChanged.emit({ value: [file] } as any);
-
-      expect(importItemsFacade.startImport).toHaveBeenCalledWith(file);
-    });
-
+  
+    })
+    
     it('should not emit start import event when file uploader value changed without choosing file', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       jest.spyOn(importItemsFacade, 'startImport');
@@ -289,7 +299,7 @@ describe('ImportItemsComponent', () => {
 
       const selectedFileName = fixture.debugElement.query(By.css('.uploading-file-area .selected-file-area .name'))
         .nativeElement as HTMLDivElement;
-      expect(selectedFileName.innerHTML).toEqual('test');
+      expect(selectedFileName.innerHTML).toContain('test');
     });
 
     it('should emit and event to signify the upload should be cancelled when the delete button is clicked during uploading', () => {
@@ -388,6 +398,7 @@ describe('ImportItemsComponent', () => {
       jest.spyOn(translocoService, 'translate');
 
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      importItemsFacade.importStatus = signal(ImportItemsStatus.awaitingFileUpload);
       importItemsFacade.selectedFile = signal({
         id: '1',
         file: new File([''], 'test.zip'),
@@ -410,16 +421,139 @@ describe('ImportItemsComponent', () => {
       );
     });
 
-    it('should hide the estimated time remaining when awaiting confirmation i.e. processing complete', () => {
+    it('should show less than a minute remaining when file is processing', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate');
+
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      importItemsFacade.selectedFile = signal({ file: {} } as any);
-      importItemsFacade.importStatus = signal(ImportItemsStatus.dataStaged);
+      importItemsFacade.importStatus = signal(ImportItemsStatus.awaitingFileUpload);
+      importItemsFacade.selectedFile = signal({
+        id: '1',
+        file: new File([''], 'test.zip'),
+        progressValue: 50,
+        estimatedTimeRemaining: 0,
+        uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
+        hasError: false,
+      });
+
+      initComponent();
+
+      expect(translocoService.translate).toHaveBeenNthCalledWith(
+        5,
+        'itemLibrary.importItems.lessThanAMinute',
+        undefined,
+        'en'
+      );
+    });
+
+    it('should NOT show estimated time remaining when the time remaining is undefined', () => {
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      importItemsFacade.selectedFile = signal({
+        id: '1',
+        file: new File([''], 'test.zip'),
+        progressValue: 50,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
+        hasError: false,
+      });
+      importItemsFacade.importStatus = signal(ImportItemsStatus.awaitingFileUpload);
 
       initComponent();
 
       const timeRemainingElement = fixture.debugElement.query(By.css('.estimated-time'));
 
       expect(timeRemainingElement).toBeNull();
+    });
+
+    [
+      {
+        importStatus: ImportItemsStatus.awaitingFileUpload,
+        isEstimatedTimeRemainingVisible: true,
+      },
+      {
+        importStatus: ImportItemsStatus.fileUploadCompleted,
+        isEstimatedTimeRemainingVisible: true,
+      },
+      {
+        importStatus: ImportItemsStatus.fileExtractionInProgress,
+        isEstimatedTimeRemainingVisible: true,
+      },
+      {
+        importStatus: ImportItemsStatus.collectionExtractionInProgress,
+        isEstimatedTimeRemainingVisible: true,
+      },
+      {
+        importStatus: ImportItemsStatus.collectionExtracted,
+        isEstimatedTimeRemainingVisible: true,
+      },
+      {
+        importStatus: ImportItemsStatus.fileExtractionCompleted,
+        isEstimatedTimeRemainingVisible: true,
+      },
+      {
+        importStatus: ImportItemsStatus.fileExtractionFailed,
+        isEstimatedTimeRemainingVisible: false,
+      },
+      {
+        importStatus: ImportItemsStatus.dataStagingInProgress,
+        isEstimatedTimeRemainingVisible: true,
+      },
+      {
+        importStatus: ImportItemsStatus.dataStagingFailed,
+        isEstimatedTimeRemainingVisible: false,
+      },
+      {
+        importStatus: ImportItemsStatus.dataStaged,
+        isEstimatedTimeRemainingVisible: false,
+      },
+      {
+        importStatus: ImportItemsStatus.confirmingImport,
+        isEstimatedTimeRemainingVisible: false,
+      },
+      {
+        importStatus: ImportItemsStatus.confirmingImportFailed,
+        isEstimatedTimeRemainingVisible: false,
+      },
+      {
+        importStatus: ImportItemsStatus.importSuccess,
+        isEstimatedTimeRemainingVisible: false,
+      },
+      {
+        importStatus: ImportItemsStatus.dataAlreadyExtracted,
+        isEstimatedTimeRemainingVisible: false,
+      },
+      {
+        importStatus: ImportItemsStatus.importCancelling,
+        isEstimatedTimeRemainingVisible: false,
+      },
+    ].forEach(({ importStatus, isEstimatedTimeRemainingVisible }) => {
+      it(`should ${
+        isEstimatedTimeRemainingVisible ? 'show' : 'hide'
+      } the estimated time remaining when the import status is ${importStatus}`, () => {
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile = signal({
+          id: '1',
+          file: new File([''], 'test.zip'),
+          progressValue: 50,
+          estimatedTimeRemaining: 10,
+          uploadStartTime: new Date().getTime(),
+          importStatus: undefined,
+          hasError: false,
+        });
+        importItemsFacade.importStatus = signal(importStatus);
+
+        initComponent();
+
+        const timeRemainingElement = fixture.debugElement.query(By.css('.estimated-time'));
+
+        if (isEstimatedTimeRemainingVisible) {
+          expect(timeRemainingElement).toBeTruthy();
+        } else {
+          expect(timeRemainingElement).toBeNull();
+        }
+      });
     });
   });
 
@@ -681,6 +815,32 @@ describe('ImportItemsComponent', () => {
       importButton.click();
 
       expect(component.importClicked.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('Export Tool Button', () => {
+    const queryExportToolButton = () =>
+      fixture.debugElement.query(By.css(`[data-test-button='export-tool-download']`))
+        .nativeElement as HTMLButtonElement;
+
+    it('should navigate to the export tool', () => {
+      initComponent();
+      const windowSpy = jest.spyOn(window, 'open').mockReturnValue({} as Window);
+
+      const exportToolButton = queryExportToolButton();
+      exportToolButton.click();
+
+      expect(windowSpy).toHaveBeenCalledWith('importItemsExportToolLink', '_blank');
+    });
+
+    it('should be visible when there is no selected file', () => {
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      importItemsFacade.selectedFile = signal(undefined);
+      initComponent();
+
+      const exportToolButton = queryExportToolButton();
+
+      expect(exportToolButton).not.toBeNull();
     });
   });
 });

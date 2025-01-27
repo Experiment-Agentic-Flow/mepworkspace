@@ -332,17 +332,18 @@
       (click)="rowHeaderWasClicked($event, cell.row)"
       (dblclick)="rowHeaderWasDblClicked($event, cell.row)"
       >
+       <!-- Setting padding to rowHeightBase/2 as the cell.row.height keep increasing -->
       <div class="col align-items-start"
         [style.backgroundColor]="rowHeaderBackgroundColor(cell.row.index)"
-        [style.padding-top]="9+(cell.row.height-rowHeightBase)/2 + 'px'"
-        [style.padding-bottom]="30+(cell.row.height-rowHeightBase)/2 + 'px'"
+        [style.padding-top]="rowHeightBase/2 + 'px'"
+        [style.padding-bottom]="rowHeightBase/2 + 'px'"
       >
       {{ getRowHeaderIcon(cell.row) }}
       </div>
       <div class="col align-items-end"
         [style.backgroundColor]="rowHeaderBackgroundColor(cell.row.index)"
-        [style.padding-top]="9+(cell.row.height-rowHeightBase)/2 + 'px'"
-        [style.padding-bottom]="30+(cell.row.height-rowHeightBase)/2 + 'px'"
+        [style.padding-top]="rowHeightBase/2 + 'px'"
+        [style.padding-bottom]="rowHeightBase/2 + 'px'"
       >
       {{ getRowHeaderText(cell.row) }}
       </div>

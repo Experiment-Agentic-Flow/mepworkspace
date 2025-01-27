@@ -1,5 +1,6 @@
+<ng-container *transloco="let t">
 <div class="cable-type-container" *ngIf="{typeId: cableTypeId$ | async , opt: cableTypeIdOpts$ | async} as cblType">
-    <label *transloco="let t" class="cable-type-label cable-type-label-text" style="flex: none;">{{t('cable.details.cableType')}}</label>
+    <label class="cable-type-label cable-type-label-text" style="flex: none;">{{t('cable.details.cableType')}}</label>
     <div class="cable-type-input-and-button-container" *ngIf="cblType !== undefined && cblType.typeId !== undefined">
         <!--*NgIf here can cause delays in loading CableType field-->
         <div class="cable-type-input-and-button-frame">
@@ -21,7 +22,8 @@
 
                 </mat-select>
             </div>
-            <modus-button id="changeCableType" button-style="outline" color="primary" style="padding-bottom: 4px;">Change</modus-button>
+            <modus-button id="changeCableType" button-style="outline" color="primary" style="padding-bottom: 4px;">{{t('cable.details.change')}}</modus-button>
         </div>
     </div>
 </div>
+</ng-container>

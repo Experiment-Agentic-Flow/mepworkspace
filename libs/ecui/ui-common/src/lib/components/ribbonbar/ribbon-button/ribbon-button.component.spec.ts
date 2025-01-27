@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Tooltip } from '@grapecity/wijmo';
+import { Tooltip } from '@mescius/wijmo';
 import { UiCommonModule } from '../../../ui-common.module';
 import { CommandRouter } from '../../ui-commands/services/command-router';
 import { RibbonButtonCommand } from '../ribbon-commands';

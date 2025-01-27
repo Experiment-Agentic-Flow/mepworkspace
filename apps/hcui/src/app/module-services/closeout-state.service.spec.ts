@@ -59,7 +59,7 @@ describe('CloseoutStateService', () => {
 
   it('should export estimate on click', () => {
     const exportEstimateFacade: EstimateExportFacade = TestBed.inject(EstimateExportFacade);
-    const exportSpy = spyOn(exportEstimateFacade, 'exportEstimate');
+    const exportSpy = jest.spyOn(exportEstimateFacade, 'exportEstimate');
 
     const subject: CloseoutStateApiService = TestBed.inject(CloseoutStateApiService);
     const estimate: any = {};
@@ -71,8 +71,7 @@ describe('CloseoutStateService', () => {
 
   it('should set allEstimates$ to value of allEstimatesInfo$ from the estimateFacade', () => {
     const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    spyOnProperty(estimatesFacade, 'allEstimatesInfo$').and.returnValue(of([]));
-
+    jest.spyOn(estimatesFacade, 'allEstimatesInfo$',"get").mockReturnValue(of([]));
     const emits = [];
     const subject = TestBed.inject(CloseoutStateApiService);
     subject.allEstimates$.subscribe((e) => emits.push(e));
@@ -82,8 +81,8 @@ describe('CloseoutStateService', () => {
 
   it('should set currency$ to value of currency$ from the estimateFacade', () => {
     const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    spyOnProperty(estimatesFacade, 'currency$').and.returnValue(of('USD' as Currency));
 
+    jest.spyOn(estimatesFacade, 'currency$',"get").mockReturnValue(of('USD' as Currency));
     const emits = [];
     const subject = TestBed.inject(CloseoutStateApiService);
     subject.currency$.subscribe((e) => emits.push(e));
@@ -98,8 +97,8 @@ describe('CloseoutStateService', () => {
       color: 'red',
     };
     const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    spyOnProperty(estimatesFacade, 'wbsTreeList$').and.returnValue(of([tree]));
 
+    jest.spyOn(estimatesFacade, 'wbsTreeList$',"get").mockReturnValue(of([tree]));
     const emits = [];
     const subject = TestBed.inject(CloseoutStateApiService);
     subject.estimateWbsTreeList$.subscribe((e) => emits.push(e));
@@ -113,8 +112,8 @@ describe('CloseoutStateService', () => {
       name: 'drawingName',
     };
     const drawingsFacade = TestBed.inject(DrawingsFacade);
-    spyOnProperty(drawingsFacade, 'allActiveDrawings$').and.returnValue(of([drawing]));
 
+    jest.spyOn(drawingsFacade, 'allActiveDrawings$',"get").mockReturnValue(of([drawing]));
     const emits = [];
     const subject = TestBed.inject(CloseoutStateApiService);
     subject.allActiveDrawings$.subscribe((e) => emits.push(e));
@@ -128,8 +127,8 @@ describe('CloseoutStateService', () => {
       name: 'drawingName',
     };
     const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    spyOnProperty(estimatesFacade, 'selectedEstimatePhysicalDrawings$').and.returnValue(of([physicalDrawing]));
 
+    jest.spyOn(estimatesFacade, 'selectedEstimatePhysicalDrawings$',"get").mockReturnValue(of([physicalDrawing]));
     const emits = [];
     const subject = TestBed.inject(CloseoutStateApiService);
     subject.selectedEstimatePhysicalDrawings$.subscribe((e) => emits.push(e));

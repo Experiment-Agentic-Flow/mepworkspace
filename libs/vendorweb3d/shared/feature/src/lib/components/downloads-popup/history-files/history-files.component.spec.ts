@@ -7,6 +7,7 @@ import { DOWNLOAD_HISTORY_EMPTY_STATE, DOWNLOAD_HISTORY_PAGINATED_OBJECT } from 
 import { DownloadFilesService } from '../../../services/download-files/download-files.service';
 import { ImageFallbackDirective } from '../../../directives/image-fallback.directive';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { OptionChangedEvent } from 'devextreme/ui/data_grid';
 
 describe('HistoryFilesComponent', () => {
   let component: HistoryFilesComponent;
@@ -94,5 +95,43 @@ describe('HistoryFilesComponent', () => {
     expect(mockDataGrid.instance.clearSelection).toHaveBeenCalled();
     expect(mockDataGrid.instance.selectRows).toHaveBeenCalledWith([1, 2, 3], true);
     expect(component.singleAddedFilesIds).toEqual([]);
+  });
+
+  it('should set product file image loaded state', () => {
+    component.productFilesImageLoadStateMap = {};
+
+    component.setFileImageLoadedState('testId');
+
+    expect(component.productFilesImageLoadStateMap['testId']).toBeTruthy();
+  });
+
+  it('should clear file image loaded state', () => {
+    component.productFilesImageLoadStateMap = {
+      key1: 'testId',
+      key2: 'testId2',
+    };
+
+    const mockEvent = {
+      fullName: 'paging.pageIndex',
+    } as OptionChangedEvent;
+
+    component.clearProductFilesImageLoadStateMap(mockEvent);
+
+    expect(Object.keys(component.productFilesImageLoadStateMap).length).toEqual(0);
+  });
+
+  it('should not clear file image loaded state for other events', () => {
+    component.productFilesImageLoadStateMap = {
+      key1: 'testId',
+      key2: 'testId2',
+    };
+
+    const mockEvent = {
+      fullName: 'some.other.option',
+    } as OptionChangedEvent;
+
+    component.clearProductFilesImageLoadStateMap(mockEvent);
+
+    expect(Object.keys(component.productFilesImageLoadStateMap).length).toEqual(2);
   });
 });

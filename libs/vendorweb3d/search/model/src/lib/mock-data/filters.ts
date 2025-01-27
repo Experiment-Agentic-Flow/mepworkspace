@@ -108,3 +108,56 @@ export const FILTER_DATA_ADAPTED_MOCK: FilterData[] = [
     ],
   },
 ];
+
+export const FILTERS_TEST_DATA_MOCK = {
+  categories: [
+    {
+      name: 'Category1',
+      value: 'Category1',
+      count: null,
+    },
+    {
+      name: 'Category2',
+      value: 'Category2',
+      count: null,
+    },
+  ],
+  manufacturers: [
+    {
+      name: 'Manufacturer1',
+      value: 'Manufacturer1',
+      count: null,
+    },
+  ],
+  materials: [
+    {
+      name: 'Material1',
+      value: 'Material1',
+      count: null,
+    },
+    {
+      name: 'Material2',
+      value: 'Material2',
+      count: null,
+    },
+    {
+      name: 'Material3',
+      value: 'Material3',
+      count: null,
+    },
+  ],
+  installTypes: [
+    {
+      name: 'Type1',
+      value: 'Type1',
+      count: null,
+    },
+  ],
+  productTypes: [
+    {
+      name: 'ProductType1',
+      value: 'ProductType1',
+      count: null,
+    },
+  ],
+};

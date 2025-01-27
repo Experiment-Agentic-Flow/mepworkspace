@@ -7,6 +7,7 @@ import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 describe('ColumnFactory', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     const scopes = [];
     TestBed.configureTestingModule({
       imports: [
@@ -70,24 +71,25 @@ describe('ColumnFactory', () => {
       const validTranslationKey = `columns.${expectedColumn.dataField}`;
       const transloco = TestBed.inject(TranslocoService);
 
-      spyOn(transloco, 'selectTranslate')
-        .withArgs(jasmine.anything(), jasmine.anything(), undefined)
-        .and.returnValue(of(''))
-        .withArgs(validTranslationKey, jasmine.anything(), undefined)
-        .and.returnValue(of(expectedColumn.caption));
+      jest.spyOn(transloco, 'selectTranslate').mockImplementation((key) => {
+        if (key === validTranslationKey) {
+          return of(expectedColumn.caption);
+        }
+        return of('');
+      });
 
       const subject = TestBed.inject(ColumnFactory);
       let columns: MEPColumnOptions[];
       subject.getColumns().subscribe((result) => (columns = result));
 
-      expect(columns).toEqual(jasmine.arrayContaining([jasmine.objectContaining(expectedColumn)]));
+      expect(columns).toEqual(expect.arrayContaining([expect.objectContaining(expectedColumn)]));
     });
   });
 
   it(`should not leave any active translation subscriptions`, () => {
     const translateSubject = new BehaviorSubject('');
     const transloco = TestBed.inject(TranslocoService);
-    spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
+    jest.spyOn(transloco, 'selectTranslate').mockReturnValue(translateSubject.asObservable());
 
     const subject = TestBed.inject(ColumnFactory);
     subject.getColumns().subscribe();
@@ -99,7 +101,7 @@ describe('ColumnFactory', () => {
     const subject = TestBed.inject(ColumnFactory);
     let columns: MEPColumnOptions[];
     subject.getColumns().subscribe((result) => (columns = result));
-    
+
     const columnConfiguration = columns.find((c) => c.caption === 'columns.unitPrice');
     expect(columnConfiguration.headerCellTemplate).toEqual('currencyHeaderCell');
   });
@@ -110,11 +112,11 @@ describe('ColumnFactory', () => {
     translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
 
     const transloco = TestBed.inject(TranslocoService);
-    const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
+    const selectTranslateSpy = jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
 
     const subject = TestBed.inject(ColumnFactory);
     subject.getColumns().subscribe();
 
-    expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
+    expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
   });
 });
