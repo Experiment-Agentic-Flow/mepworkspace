@@ -87,8 +87,8 @@ describe('FieldPath', () => {
     });
 
     it('sortPropertyPaths', () => {
-        const path = FieldPath.sortPropertyPaths(["c", "a"]);
-        expect(path[0]).toBe("a");
+        const path = FieldPath.sortPropertyPaths(["c", "a.b"]);
+        expect(path[0]).toBe("a.b");
     });
 
     it('getPropertyPathsFromObject', () => {

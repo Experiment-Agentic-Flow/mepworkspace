@@ -28,10 +28,10 @@ describe('ValueToText', () => {
   beforeEach(() => {});
 
   it('should create', () => {
-    let vtt = new ValueToText('value', 'text');
+    let vtt = new ValueToText("value", "text");
 
     expect(vtt).toBeTruthy();
 
-    expect(ValueToText.lookupValueText([vtt], "a")).toBeTruthy();
+    expect(ValueToText.lookupValueText([vtt], "value")).toBeTruthy();
   });
 });
