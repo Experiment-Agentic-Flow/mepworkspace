@@ -10,6 +10,7 @@ import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/requisitions/
 import { mockRequisitions } from '../assets/constants/mock-requisition-items.const';
 import { Paginated, RequisitionDetails, RequisitionStatuses } from '@hcworkspace/sxmobile/requisitions/model';
 import * as RequisitionsActions from './requisitions.actions';
+import { Store } from '@ngrx/store';
 
 describe('SxmobileRequisitionsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -33,6 +34,11 @@ describe('SxmobileRequisitionsEffects', () => {
       },
     };
 
+    const storeStub = {
+      select: () => EMPTY,
+      dispatch: () => {},
+    } as any;
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -40,6 +46,7 @@ describe('SxmobileRequisitionsEffects', () => {
         { provide: SxmobileRequisitionsFacade, useFactory: () => requisitionsFacadeStub },
         { provide: MOBILE_PROCUREMENT_BASE_URI, useFactory: () => 'http://mobile-procurement/v1' },
         { provide: SxmobileRequisitionsService, useFactory: () => serviceStub },
+        { provide: Store, useValue: storeStub },
         provideMockActions(() => actions$),
       ],
     });

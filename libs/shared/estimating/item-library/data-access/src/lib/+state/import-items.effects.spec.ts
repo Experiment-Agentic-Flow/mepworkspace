@@ -60,7 +60,7 @@ describe('ImportItemsEffects', () => {
     const selectedFile = createSelectedFile();
     [ImportItemsActions.startImport({ file: selectedFile.file }), ImportItemsActions.retryImport].forEach(
       (testAction) => {
-        it('should dispatch a createSignalRHub action when startImport action is recieved', () => {
+        it('should dispatch a createSignalRHub action when startImport action is received', () => {
           jest.spyOn(ngrxSignalr, 'createSignalRHub');
           const subject = TestBed.inject(ImportItemsEffects);
           const emits = [];
@@ -121,7 +121,7 @@ describe('ImportItemsEffects', () => {
       },
       {
         importStatus: ImportItemsStatus.dataStagingInProgress,
-        action: ImportItemsActions.dataStagingInProgress(),
+        action: ImportItemsActions.dataStagingInProgress({ estimatedTimeRemaining: 100 }),
       },
       {
         importStatus: ImportItemsStatus.dataStagingFailed,

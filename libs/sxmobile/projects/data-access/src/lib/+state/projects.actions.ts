@@ -2,6 +2,7 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import { createAction, props } from '@ngrx/store';
 import {
   FacetsItem,
+  FilterType,
   IndustryType,
   Paginated,
   PaginatedProducts,
@@ -10,7 +11,7 @@ import {
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
-import { FilterType } from "@hcworkspace/sxmobile/projects/model";
+import { SxmobileProjectsState } from '@hcworkspace/sxmobile/projects/data-access';
 
 export const setProjectsBreadcrumbs = createAction(
   '[Projects] Set Projects BreadCrumbs',
@@ -113,25 +114,36 @@ export const toggleDropdownOptions = createAction(
 
 export const loadProducts = createAction(
   '[Search] Load Products',
-  props<{ mode: string; searchText: string; pageSize: number; pageNumber: number; }>()
+  props<{ mode: string; searchText: string; pageSize: number; pageNumber: number }>()
 );
 
 export const loadProductsSuccess = createAction(
   '[Search] Load Products Success',
-  props<{ products: PaginatedProducts<ProductItem>; mode: string; }>()
+  props<{ products: PaginatedProducts<ProductItem>; mode: string }>()
 );
 
 export const updateChildFilters = createAction(
   '[Search] Update Child Filters',
-  props<{ filterType: FilterType; parentFilters: FilterType[]; searchText: string; pageSize: number; pageNumber: number; }>()
+  props<{
+    filterType: FilterType;
+    parentFilters: FilterType[];
+    searchText: string;
+    pageSize: number;
+    pageNumber: number;
+  }>()
 );
 
 export const updateChildFiltersSuccess = createAction(
   '[Search] Update Child Filters Success',
-  props<{ products: PaginatedProducts<ProductItem>; filterType: FilterType; }>()
+  props<{ products: PaginatedProducts<ProductItem>; filterType: FilterType }>()
 );
 
-export const updateChildFiltersFailure = createAction('[Search] Update Child Filters Failure', props<{ errorMessage: any }>());
+export const updateChildFiltersFailure = createAction(
+  '[Search] Update Child Filters Failure',
+  props<{
+    errorMessage: any;
+  }>()
+);
 
 export const updateChildFiltersEmptyResponse = createAction('[Search] Update Child Filters Empty Response');
 
@@ -154,3 +166,9 @@ export const loadProjectByIdFailure = createAction(
 export const refreshFacets = createAction('[Projects] Refresh facets');
 
 export const clearAllFilters = createAction('[Projects] Clear All Filters');
+
+export const projectsStateUpdateInit = createAction('[Projects] Projects State Update Init');
+export const updateProjectsState = createAction(
+  '[Requisitions] Update Projects State',
+  props<{ restoredState: SxmobileProjectsState }>()
+);

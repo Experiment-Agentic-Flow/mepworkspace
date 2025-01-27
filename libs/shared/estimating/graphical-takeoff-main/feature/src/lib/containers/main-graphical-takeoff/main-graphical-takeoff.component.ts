@@ -24,7 +24,6 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
   DetachedMessage,
-  DrawingCompareConfig,
   defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
@@ -96,7 +95,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() isCanvasToolbarDisabled: boolean = false; // TODO: not used atm, should be turned into an observable to be combined for graphicalTakeoffToolsDisabled$
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
 
-  @Output() activateDrawingCompareMode: EventEmitter<DrawingCompareConfig> = new EventEmitter<any>();
+  @Output() activateDrawingCompareMode = new EventEmitter<void>();
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data?: any }>();
   @Output() canvasLineItemAnnotationsUpdated = new EventEmitter<{
     annotationGroup: AnnotationGroup;

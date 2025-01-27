@@ -4,7 +4,7 @@ import { FieldValueGetter } from "../field/fieldinfo"
 // TODO: use intl
 import { Globalize } from "@mescius/wijmo";
 import { Translation, TranslocoService } from "@ngneat/transloco";
-import { DataType } from "../field/datatype";
+import { DataType } from '@mescius/wijmo';
 import { LocaleId } from "./LocalizationManager";
 import { FieldUtils } from "../field/field-utils";
 //import { LocaleId } from "@hcworkspace/ecui/utils-common";
@@ -185,7 +185,7 @@ export class FormatParse {
 
                 // for some reason 'currencyDisplay: "symbol"' is not allowed.  However, "symbol" is the default setting, so we will just remove the entry 
                 //intlNumberFormat = new Intl.NumberFormat(locale, { useGrouping: groupSep, minimumFractionDigits: digits, maximumFractionDigits: digits, style: "currency", currency: currencyCode, currencySign: currencySign, currencyDisplay: "symbol" });
-                intlNumberFormat = new Intl.NumberFormat(locale, { useGrouping: groupSep, minimumFractionDigits: digits, maximumFractionDigits: digits, style: "currency", currency: currencyCode, currencySign: currencySign });
+                intlNumberFormat = new Intl.NumberFormat(locale, { useGrouping: groupSep, minimumFractionDigits: digits, maximumFractionDigits: digits, style: "currency", currency: currencyCode });
                 break;
 
             case FieldFormatMode.NumberFixedDecimal:

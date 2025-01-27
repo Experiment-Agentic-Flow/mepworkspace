@@ -1,4 +1,24 @@
+import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { createAction, props } from '@ngrx/store';
+
+export const drawingCompareActivated = createAction(
+  '[Drawing Compare] Activated',
+  props<{ drawingCompareConfig: DrawingCompareConfig }>()
+);
+
+export const drawingCompareDeactivated = createAction(
+  '[Drawing Compare] Deactivated'
+);
+
+export const realignDrawingActivated = createAction(
+  '[Drawing Compare] Realign Drawing Activated',
+  props<{ realignDrawingOverlay: DrawingOverlay }>()
+);
+
+export const realignDrawingDeactivated = createAction(
+  '[Drawing Compare] Realign Drawing Deactivated'
+);
 
 export const toggleNewVersionOverlay = createAction(
   '[Drawing Compare] Toggle New Version Overlay',
@@ -11,6 +31,6 @@ export const toggleNewVersionToast = createAction(
 );
 
 export const setDrawingCompareMode = createAction(
-  '[Drawing Compare] Drawing Compare Mode',
+  '[Drawing Compare] Set Drawing Compare Mode',
   props<{ isActive: boolean }>()
 );
