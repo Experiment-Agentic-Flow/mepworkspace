@@ -1,10 +1,17 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as RequisitionsActions from './requisitions.actions';
-import { catchError, concatMap, map } from 'rxjs/operators';
+import { catchError, concatMap, map, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { SxmobileRequisitionsService } from '../services/requisitions.service';
 import { Paginated, RequisitionDetails } from '@hcworkspace/sxmobile/requisitions/model';
+import { Action, Store } from '@ngrx/store';
+import { StateRestoreService } from '@hcworkspace/sxmobile/shared/data-access';
+import {
+  initialState,
+  REQUISITIONS_FEATURE_KEY,
+  SxmobileRequisitionsState,
+} from '@hcworkspace/sxmobile/requisitions/data-access';
 
 const emptyRequisitionResponse = {
   items: [],
@@ -19,8 +26,26 @@ const emptyRequisitionResponse = {
 export class SxmobileRequisitionsEffects {
   constructor(
     protected actions$: Actions,
-    protected requisitionsService: SxmobileRequisitionsService
+    protected requisitionsService: SxmobileRequisitionsService,
+    protected stateRestoreService: StateRestoreService,
+    private store: Store<{ [REQUISITIONS_FEATURE_KEY]: SxmobileRequisitionsState }>
   ) {}
+
+  ngrxOnInitEffects(): Action {
+    return { type: RequisitionsActions.requisitionStateUpdateInit.type };
+  }
+
+  initStateUpdate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(RequisitionsActions.requisitionStateUpdateInit),
+      withLatestFrom(this.store.select(REQUISITIONS_FEATURE_KEY)),
+      map(([_, currentState]) => {
+        const restoredState = this.stateRestoreService.restoreState(currentState, initialState);
+
+        return RequisitionsActions.updateRequisitionsState({ restoredState });
+      })
+    )
+  );
 
   loadRequisitions$ = createEffect(() =>
     this.actions$.pipe(
