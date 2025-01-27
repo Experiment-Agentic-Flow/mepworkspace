@@ -734,20 +734,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       .map((item) => item.annotationGroupId);
 
     this.estimateTakeoffFacade.getItemsByAnnotationGroupIds(validAnnotationGroupIds);
+    // else actions.itemsLoaded
 
     // Navigating to the named outlet
     this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
   }
-
-  // getSelectedItems() {
-  //   const selectedRows = this.cloneSelectedRows();
-
-  //   const validAnnotationGroupIds = selectedRows
-  //     .filter((item) => item.annotationGroupId)
-  //     .map((item) => item.annotationGroupId);
-
-  //   this.estimateTakeoffFacade.getItemsByAnnotationGroupIds(validAnnotationGroupIds);
-  // }
 
   //Prevent the user from editing the typicals cells
   onEditingStart(event) {

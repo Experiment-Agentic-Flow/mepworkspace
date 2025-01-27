@@ -31,6 +31,9 @@ export class EstimateTakeoffFacade {
     itemDescription: string;
     lineItemType: AnnotationGroupType;
   }>;
+
+  itemsLoaded$: Observable<void>;
+
   broadcastRefreshAuditTrailGrid$: Observable<void>;
   toggleTakeoff$: Observable<{ toggleTakeoff: boolean }> = this.actions$.pipe(
     ofType(EstimateTakeoffActions.toggleTakeoff)
@@ -45,6 +48,7 @@ export class EstimateTakeoffFacade {
     this.broadcastRefreshAuditTrailGrid$ = this.actions$.pipe(
       ofType(EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid)
     );
+    this.itemsLoaded$ = this.actions$.pipe(ofType(EstimateTakeoffActions.getItemsByAnnotationGroupIdsSuccess)); // || itemsLoaded
   }
 
   clearSelectedLineItem() {
