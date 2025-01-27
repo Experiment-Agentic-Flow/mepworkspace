@@ -9,7 +9,7 @@
     [disabled]="isDisabled"
     [ngModel]="selectedDrawing()"
     [searchable]="false"
-    (change)="onSelectedDrawingChanged($event)"
+    (ngModelChange)="onSelectedDrawingChanged($event)"
     [notFoundText]="t('notFoundText')"
     [closeOnSelect]="true"
     (close)="onCloseDrawingSelect()"
