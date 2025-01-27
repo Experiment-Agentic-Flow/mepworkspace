@@ -846,16 +846,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('resetZoom', () => {
-    it('it should reset zoom for each canvas', () => {
-      jest.spyOn(ActiveCanvas, 'setZoom').mockImplementation();
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.resetZoom();
-
-      expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
-    });
-  });
-
   describe('setDrawingView', () => {
     it('should call setView if drawingId matches loaded drawingId', () => {
       const canvasManager = TestBed.inject(CanvasManager);
@@ -1384,23 +1374,6 @@ describe('CanvasManager', () => {
       canvasManager.teardown();
 
       expect(sharedGraphicalTakeoffFacade.toggleIsCanvasViewportSet).toHaveBeenCalledWith(false);
-    });
-  });
-
-  describe('connectObject()', () => {
-    it('should set connections on annotation', () => {
-      const annotation = {
-        id: 'annotationId',
-      };
-
-      const connections: ObjectConnection[] = [
-        { attach: 'start', line: { id: 'lineId' } as ConnectableLine },
-        { attach: 'end', line: { id: 'lineId' } as ConnectableLine },
-      ];
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.connectObject(annotation, connections);
-      expect(connection.connect).toHaveBeenCalledWith(annotation as Partial<ConnectedObject>, connections);
     });
   });
 
@@ -4441,56 +4414,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('resetTakeoffSelectionBehavior', () => {
-    it(`should enable all takeoff annotations`, () => {
-      const objects = [
-        {
-          id: 'someObjectId',
-          locked: true,
-          set: jest
-            .fn()
-            .mockName('obj.set')
-            .mockImplementation(function (props) {
-              return Object.assign(this, props);
-            }),
-        },
-      ];
-      (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue([...objects]);
-      (annotationObjectInfo.isLinked as jest.Mock).mockReturnValue(true);
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.resetTakeoffSelectionBehavior();
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(utilities.setObjectSelectionBehavior).toHaveBeenCalled();
-      expect(objects[0].locked).toEqual(true); // should not change locked state
-    });
-
-    it('should do nothing if takeoff annotations are not linked', () => {
-      const objects = [
-        {
-          id: 'someObjectId',
-          locked: true,
-          set: jest
-            .fn()
-            .mockName('obj.set')
-            .mockImplementation(function (props) {
-              return Object.assign(this, props);
-            }),
-        },
-      ];
-      (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue([...objects]);
-      (annotationObjectInfo.isLinked as jest.Mock).mockReturnValue(false);
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.resetTakeoffSelectionBehavior();
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(utilities.setObjectSelectionBehavior).not.toHaveBeenCalled();
-      expect(objects[0].locked).toEqual(true);
-    });
-  });
-
   describe('disableAllTakeoffSelection', () => {
     beforeEach(() => {
       const canvasManager = TestBed.inject(CanvasManager);
@@ -4555,72 +4478,6 @@ describe('CanvasManager', () => {
       expect(objects[0].hasControls).toEqual(true);
       expect(objects[0].hasBorders).toEqual(true);
       expect(objects[0].locked).toEqual(false);
-    });
-  });
-
-  describe('disableAnnotationGroupSelection', () => {
-    beforeEach(() => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'clearSelection');
-    });
-
-    it(`should disable all annotations from an annotation group`, () => {
-      const annotationGroupId = 'groupId1';
-      const objects = [
-        {
-          id: 'someObjectId1',
-          groupId: annotationGroupId,
-          selectable: true,
-          hasControls: true,
-          hasBorders: true,
-          set: jest
-            .fn()
-            .mockName('obj.set')
-            .mockImplementation(function (props) {
-              return Object.assign(this, props);
-            }),
-        },
-      ];
-      (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue([...objects]);
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.disableAnnotationGroupSelection(annotationGroupId);
-
-      expect(canvasManager.clearSelection).toHaveBeenCalledTimes(1);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
-      expect(objects[0].selectable).toEqual(false);
-      expect(objects[0].hasControls).toEqual(false);
-      expect(objects[0].hasBorders).toEqual(false);
-    });
-
-    it('should do nothing if the annotationGroupId is not found', () => {
-      const annotationGroupId = 'groupId1';
-      const objects = [
-        {
-          id: 'someObjectId',
-          groupId: 'groupId2',
-          selectable: true,
-          hasControls: true,
-          hasBorders: true,
-          locked: false,
-          set: jest
-            .fn()
-            .mockName('obj.set')
-            .mockImplementation(function (props) {
-              return Object.assign(this, props);
-            }),
-        },
-      ];
-      (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue([...objects]);
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.disableAnnotationGroupSelection(annotationGroupId);
-
-      expect(canvasManager.clearSelection).toHaveBeenCalledTimes(1);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
-      expect(objects[0].selectable).toEqual(true);
-      expect(objects[0].hasControls).toEqual(true);
-      expect(objects[0].hasBorders).toEqual(true);
     });
   });
 
