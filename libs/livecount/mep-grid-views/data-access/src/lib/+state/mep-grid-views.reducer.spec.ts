@@ -35,7 +35,7 @@ describe('mepGridViewsReducer', () => {
     const state = mepGridViewsReducer(initialMepGridViewsState, action);
 
     expect(state.views).toEqual([newView]);
-    expect(state.selectedView).toEqual(newView);
+    expect(state.selectedViewId).toEqual(newView.id);
   });
 
   it('should update MEP grid view success', () => {
@@ -44,7 +44,7 @@ describe('mepGridViewsReducer', () => {
     const state = mepGridViewsReducer({ ...initialMepGridViewsState, views }, action);
 
     expect(state.views).toEqual([defaultView, view1, updatedView]);
-    expect(state.selectedView).toEqual(updatedView);
+    expect(state.selectedViewId).toEqual(updatedView.id);
     expect(state.gridViewUpdated).toEqual(true);
   });
 
@@ -52,7 +52,7 @@ describe('mepGridViewsReducer', () => {
     const action = MepGridViewsActions.setSelectedView({ view: view2 });
     const state = mepGridViewsReducer({ ...initialMepGridViewsState, views }, action);
 
-    expect(state.selectedView).toEqual(view2);
+    expect(state.selectedViewId).toEqual(view2.id);
   });
 
   it('should check if application settings group exists', () => {
@@ -91,11 +91,19 @@ describe('mepGridViewsReducer', () => {
   });
 
   it('should delete selected view and set selected view as default on delete view success', () => {
-    const action = MepGridViewsActions.deleteMepGridViewSuccess({ deletedViewId: view2.id });
+    const action = MepGridViewsActions.deleteMepGridViewSuccess({ deletedView: view2 });
     const state = mepGridViewsReducer({ ...initialMepGridViewsState, views }, action);
 
     expect(state.views.length).toEqual(2);
-    expect(state.selectedView).toEqual(defaultView);
-    expect(state.deletedView).toEqual(view2);
+    expect(state.selectedViewId).toEqual(defaultView.id);
   });
+
+  describe('setDefaultView', () => {
+    it('should set the sent view as the default view', () => {
+      const action = MepGridViewsActions.setDefaultView({ defaultView });
+      const state = mepGridViewsReducer({ ...initialMepGridViewsState, views }, action);
+
+      expect(state.defaultView).toEqual(defaultView);
+    });
+  })
 });

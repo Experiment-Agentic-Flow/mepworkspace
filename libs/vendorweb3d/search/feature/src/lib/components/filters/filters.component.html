@@ -1,21 +1,23 @@
-<div class="filters-container" [style.width.px]="containerWidth">
+<div class="filters-container" [style.width.px]="width">
   <mep-filter-item
     *ngFor="let filter of filtersData"
     [filters]="filter.data"
     [filterType]="filter.type"
+    [showCategories]="showCategories"
   ></mep-filter-item>
 
-  <div class="ferguson-switch-filter" [ngClass]="{'active': fergusonFilter}">
+  <div class="ferguson-switch-filter" [ngClass]="{'active': fergusonFilter, 'disabled-switcher': filtersData[0].data?.length < minOptions || showCategories}">
     <div>Ferguson Featured</div>
     <dx-switch
       [value]="fergusonFilter"
       switchedOnText=""
       switchedOffText=""
       (onValueChanged)="switchFergusonFilter($event.value)"
+      [disabled]="filtersData[0].data?.length < minOptions || showCategories"
     ></dx-switch>
   </div>
 
-  <ng-container *ngIf="showClearBtn">
+  <ng-container *ngIf="showClearBtn && !showCategories">
     <dx-button
       icon="/assets/images/icons/close-bold-outline.svg"
       class="btn outlined"

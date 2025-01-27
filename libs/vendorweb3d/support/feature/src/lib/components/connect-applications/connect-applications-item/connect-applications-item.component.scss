@@ -1,0 +1,45 @@
+@import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
+
+.connect-applications-item {
+  width: 322px;
+  height: 40px;
+  background-color: $buildable-content-primary;
+  border-radius: 4px;
+  border: none;
+  padding: 8px;
+  display: flex;
+  gap: 4px;
+  cursor: pointer;
+
+  &.child {
+    width: auto;
+    height: 32px;
+    margin-bottom: 8px;
+    padding: 8px 8px 8px 10px;
+    display: flex;
+    justify-content: center;
+
+    img {
+      width: 16px;
+      height: 16px;
+    }
+
+    div {
+      width: auto;
+      font-size: $font-size-12;
+      line-height: 16px;
+      padding: 0;
+    }
+  }
+
+  div {
+    width: 278px;
+    font-size: $font-size-14;
+    font-weight: $font-weight-regular;
+    letter-spacing: 0.15px;
+    line-height: 24px;
+    color: $primaty-prog-white;
+    padding: 0 8px;
+  }
+}

@@ -5,10 +5,8 @@ import { StateService } from '@hcworkspace/shared/application/navigation/feature
 import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { Observable, combineLatest, of } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 import { MenuConfigFactory } from './../menu/menu-config-factory';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
@@ -18,8 +16,6 @@ export class NavigationStateService implements StateService {
   canSignOut$: Observable<boolean>;
   userName$: Observable<string>;
   companyName$: Observable<string>;
-  showMyTrimbleAccountMenuLink$: Observable<boolean>;
-  myTrimbleAccountURI$: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
   headerText$: Observable<string>;
 
@@ -37,22 +33,6 @@ export class NavigationStateService implements StateService {
     this.canSignOut$ = this.mepAuthenticationFacade.hasIdToken$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.companyName$ = this.customerFacade.customer$.pipe(map((customer) => customer?.accountName));
-
-    this.showMyTrimbleAccountMenuLink$ = of(Boolean(environment.lmpURI));
-
-    this.myTrimbleAccountURI$ = combineLatest([this.featureFlagsApi.isEmsV4$, this.licenseFacade.license$]).pipe(
-      filter(([isEmsV4, license]) => license != null),
-      map(([isEmsV4, license]) => {
-        let myTrimbleURI = environment.lmpURI;
-        if (license.licenseType == LicenseType.EmsPooled) {
-          return myTrimbleURI;
-        }
-        if (isEmsV4) {
-          myTrimbleURI = environment.myTrimbleURI;
-        }
-        return myTrimbleURI;
-      })
-    );
 
     this.menuOptions$ = combineLatest([
       this.navigationFacade.menuType$,

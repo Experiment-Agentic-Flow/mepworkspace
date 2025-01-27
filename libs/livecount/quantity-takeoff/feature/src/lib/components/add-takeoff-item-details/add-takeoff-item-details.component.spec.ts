@@ -12,6 +12,8 @@ import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { CommonModule } from '@angular/common';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('AddTakeoffItemDetailsComponent', () => {
   let component: AddTakeoffItemDetailsComponent;
@@ -42,7 +44,8 @@ describe('AddTakeoffItemDetailsComponent', () => {
              defaultLang: 'en',
           }
         }),
-        FormsModule, ReactiveFormsModule, MockModule(NgSelectModule)
+        FormsModule, ReactiveFormsModule, MockModule(NgSelectModule),
+        CommonModule
       ],
       declarations: [AddTakeoffItemDetailsComponent, MockComponent(NgSelectComponent)],
       providers: [
@@ -50,6 +53,7 @@ describe('AddTakeoffItemDetailsComponent', () => {
         { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
         { provide: QuantityTakeoffItemQuantitiesFacade, useFactory: () => quantityTakeoffItemQuantitiesFacadeStub },
       ],
+      schemas: [ NO_ERRORS_SCHEMA ]
     }).compileComponents();
   });
 
@@ -67,30 +71,30 @@ describe('AddTakeoffItemDetailsComponent', () => {
 
   it('should update the emit new Description on Description Change', () => {
     let facade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
-    let descSpy = spyOn(facade, 'descriptionUpdated');
-    let emitterSpy = spyOn(component.descriptionChanged, 'emit');
+    let descSpy = jest.spyOn(facade, 'descriptionUpdated');
+    let emitterSpy = jest.spyOn(component.descriptionChanged, 'emit');
 
     let desc = 'new Desc';
     component.onDescriptionChange(desc);
-    expect(descSpy).toHaveBeenCalledOnceWith(desc);
-    expect(emitterSpy).toHaveBeenCalledOnceWith(desc);
+    expect(descSpy).toHaveBeenCalledExactlyOnceWith(desc);
+    expect(emitterSpy).toHaveBeenCalledExactlyOnceWith(desc);
   });
 
   it('should update the updated Item type on change ', () => {
     let facade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
-    let spy = spyOn(facade, 'itemTypeUpdated');
-    let emitterSpy = spyOn(component.itemTypeChanged, 'emit');
+    let spy = jest.spyOn(facade, 'itemTypeUpdated');
+    let emitterSpy = jest.spyOn(component.itemTypeChanged, 'emit');
 
     component.itemDetailsForm.setValue({ description: 'new', itemType: QuantityTakeoffItemType.other });
     component.onItemTypeChange(QuantityTakeoffItemType.other);
-    expect(spy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.other);
-    expect(emitterSpy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.other);
+    expect(spy).toHaveBeenCalledExactlyOnceWith(QuantityTakeoffItemType.other);
+    expect(emitterSpy).toHaveBeenCalledExactlyOnceWith(QuantityTakeoffItemType.other);
     expect(component.itemType.value).toEqual(QuantityTakeoffItemType.other);
   });
 
   it('should clear item details', () => {
     let quantityTakeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
-    let clearItemDetailsSpy = spyOn(quantityTakeoffItemDetailsFacade, 'clearItemDetails');
+    let clearItemDetailsSpy = jest.spyOn(quantityTakeoffItemDetailsFacade, 'clearItemDetails');
 
     let fixture = TestBed.createComponent(AddTakeoffItemDetailsComponent);
     let component = fixture.componentInstance;
@@ -105,7 +109,7 @@ describe('AddTakeoffItemDetailsComponent', () => {
 
   it('should not clear item details', () => {
     let quantityTakeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
-    let clearItemDetailsSpy = spyOn(quantityTakeoffItemDetailsFacade, 'clearItemDetails');
+    let clearItemDetailsSpy = jest.spyOn(quantityTakeoffItemDetailsFacade, 'clearItemDetails');
 
     let fixture = TestBed.createComponent(AddTakeoffItemDetailsComponent);
     let component = fixture.componentInstance;
@@ -209,9 +213,9 @@ describe('AddTakeoffItemDetailsComponent', () => {
   it('should set the takeoff element details', () => {
     
     let quantityTakeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
-    let updateParentIdSpy = spyOn(quantityTakeoffItemDetailsFacade, 'updateParentId');
-    let itemTypeUpdatedSpy = spyOn(quantityTakeoffItemDetailsFacade, 'itemTypeUpdated');
-    let emitterSpy = spyOn(component.itemTypeChanged, 'emit')
+    let updateParentIdSpy = jest.spyOn(quantityTakeoffItemDetailsFacade, 'updateParentId');
+    let itemTypeUpdatedSpy = jest.spyOn(quantityTakeoffItemDetailsFacade, 'itemTypeUpdated');
+    let emitterSpy = jest.spyOn(component.itemTypeChanged, 'emit')
     const quantityTakeoffItem = {
       id: 'qti-id',
       itemDescription: 'QTI Description',
@@ -230,9 +234,9 @@ describe('AddTakeoffItemDetailsComponent', () => {
     expect(component.itemDetailsForm.controls.description.setValue('description (2)'));
     expect(component.itemDetailsForm.controls.itemType.setValue('wall'));
     expect(component.itemDetailsForm.controls.itemType.disabled);
-    expect(updateParentIdSpy).toHaveBeenCalledOnceWith(quantityTakeoffItem.id);
-    expect(itemTypeUpdatedSpy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.wall);
-    expect(emitterSpy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.wall);
+    expect(updateParentIdSpy).toHaveBeenCalledExactlyOnceWith(quantityTakeoffItem.id);
+    expect(itemTypeUpdatedSpy).toHaveBeenCalledExactlyOnceWith(QuantityTakeoffItemType.wall);
+    expect(emitterSpy).toHaveBeenCalledExactlyOnceWith(QuantityTakeoffItemType.wall);
   });
 
 });

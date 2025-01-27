@@ -6,12 +6,14 @@ export interface Product {
   image: string;
   path: string;
   isFergusonApproved: boolean;
+  fileTypes: string[];
+  selected?: boolean;
 }
 
-export interface ProductListConfig {
+export interface ProductCardConfig {
   perPage: number;
   itemHeight: number;
-  itemWidth: number;
+  itemWidth?: number;
   rows: number;
   margin: number;
 }

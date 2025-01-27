@@ -4,10 +4,6 @@
         "applyBtn": "Apply",
         "applyingState": "Applying"
     },
-    "general": {
-        "auto": "Auto",
-        "manual": "Manual"
-    },
     "navigation": {
         "overview": "Overview",
         "details": "Details",
@@ -17,7 +13,9 @@
     },
     "details": {
         "cableType": "Cable Type",
+        "change": "Change",
         "euroClass": "Euro class",
+        "euroClassToolTip": "Class Aca = A product applying for class Aca shall be tested in accordance with EN ISO 1716.\n\nClass B1ca = A product applying for class B1ca shall be tested in accordance with EN 60332-1-2. Products satisfying the EN 60332-1-2 criteria, shall additionally be tested in accordance with EN 50399 (30 kW flame source).\n\nClasses B2ca, Cca, Dca = A product applying for class Dca, Cca or B2ca shall be tested in accordance with EN 60332-1-2. Products satisfying the EN 60332-1-2 criteria, shall additionally be tested in accordance with EN 50399 (20,5 kW flame source).\n\nClass Eca = A product applying for class Eca shall be tested in accordance with EN 60332-1-2.\n\nClass Fca = Has not been included in Electricaldomain as it is not a valid cable option under Electricaldomain",
         "smokeProduction": "Smoke Production",
         "flamingDroplets": "Flaming Droplets",
         "acidity": "Acidity",
@@ -30,6 +28,8 @@
         "designLength": "Design Length",
         "cableLength": "Cable Length",
         "designAllowance": "Design allowance",
+        "resetDesignAllowance": "Reset design allowance",
+        "setDesignAllowance": "Set design allowance",
         "meters": "meters",
         "percentage": "percentage",
         "overriddenDesignAllowance": "Overridden Design allowance",
@@ -41,7 +41,7 @@
         "complies2Reg": "Complies with regulation {{reg1}} and/or {{reg2}}",
         "complies1Reg": "Complies with regulation {{reg1}}",
         "concealCables": "Cables concealed  in ",
-        "cielingsOrFloors": "cielings or floors",
+        "ceilingsOrFloors": "ceilings or floors",
         "wallsOrPartitions": "walls or partitions",
         "compliant": "Compliant",
         "nonCompliant": "Non-Compliant",
@@ -65,7 +65,7 @@
         "fixed": "Fixed"
     },
     "grouping": {
-        "parallelCables": "Parallel cables",
+        "parallelCables": "Parallel Cables",
         "noOfParallelCables": "Numbers of cables in parallel (per phase)",
         "spacedMoreThan": "Spaced more than two cable diameter (grouping not applied)",
         "noInGroup": "Grouped Cables",
@@ -78,7 +78,7 @@
         "notApplicable": "N/A",
         "errors": {
             "spacing": "Spacing should be a number between {{min}} and {{max}}.",
-            "noInGroup": "No. in group should be an integar between {{min}} and {{max}}.",
+            "noInGroup": "No. in group should be an integer between {{min}} and {{max}}.",
             "parallelCables": "No. of parallel cables should be an integer between {{min}} and {{max}}."
         }
     },

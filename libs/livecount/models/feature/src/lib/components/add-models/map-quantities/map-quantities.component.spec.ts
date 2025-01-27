@@ -6,6 +6,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { AddTakeoffQuantityComponent } from './add-takeoff-quantity/add-takeoff-quantity.component';
 import { MockComponent } from 'ng-mocks';
 import { MappingQuantities } from '../../../assets/default-data/mapping-quantities';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe(MapQuantitiesComponent.name, () => {
   let component: MapQuantitiesComponent;
@@ -29,6 +30,7 @@ describe(MapQuantitiesComponent.name, () => {
         DxTagBoxModule
       ],
       providers: [provideMockStore()],
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();
   });
 
@@ -42,8 +44,8 @@ describe(MapQuantitiesComponent.name, () => {
     component.ngOnChanges();
     fixture.detectChanges();
 
-    spyOn(component.close, 'emit');
-    spyOn(component.continue, 'emit');
+    jest.spyOn(component.close, 'emit').mockImplementation(() => {});
+    jest.spyOn(component.continue, 'emit').mockImplementation(() => {});
   }
 
   it('should create', () => {

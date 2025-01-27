@@ -1,18 +1,25 @@
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { ConvertedDrawingStatus, Drawing, DrawingOverlay, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  ConvertedDrawingStatus,
+  Drawing,
+  DrawingOverlay,
+  DrawingsSelection,
+  DrawingsSelectionOptions,
+  RenameDrawingContext,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import { isEqual } from 'lodash';
 import {
   beginConversionError,
-  calibratedScaleSaved,
   clearDrawings,
   clearSelectedDrawing,
   clearSelectedDrawingIds,
   convertDrawingError,
   convertDrawingSuccess,
+  convertDrawings,
   deleteDrawingOverlaySuccess,
   deleteDrawingSuccess,
   deleteDrawingsSuccess,
+  dismissFailedConversionSummary,
   drawingsLoaded,
   editDrawingMatrixSuccess,
   editDrawingName,
@@ -23,7 +30,6 @@ import {
   editDrawingRotationError,
   editDrawingScale,
   editDrawingScaleError,
-  setScaleDetectionVerified,
   editDrawingStatus,
   editDrawingStatusError,
   editDrawingVersionText,
@@ -53,17 +59,25 @@ import {
   selectDrawingIds,
   selectNextSelectedDrawing,
   selectPreviouslySelectedDrawing,
+  setCurrentDrawingsSelection,
   setDrawingHasAnnotations,
   setDrawingHasNoAnnotations,
   setDrawingsListFilterText,
   setRenameDrawingContext,
+  setScaleDetectionVerified,
   sortDrawings,
   updateDrawingOverlaySuccess,
-  convertDrawings,
-  resetConvertDrawings,
+  resetDrawingsConverted,
+  resetTotalDrawingsToConvert,
 } from './drawings.actions';
 
 export const DRAWINGS_FEATURE_KEY = 'drawings';
+
+export const DRAWINGS_LOCAL_STORAGE_SYNC_KEYS: {
+  [DRAWINGS_FEATURE_KEY]: (keyof DrawingsState)[];
+} = {
+  [DRAWINGS_FEATURE_KEY]: ['drawingsList', 'idsOfDrawingsWithAnnotations', 'activeSort'],
+};
 
 export interface DrawingsState {
   convertingList: Partial<Drawing>[];
@@ -75,11 +89,10 @@ export interface DrawingsState {
   drawingsList: Drawing[];
   previousSelectedIds: string[];
   nextSelectedIds: string[];
-  scales: Scale[];
+
   selectedId?: string; // which Drawings record has been selected
-  selectedDrawingScaleId?: string; // selected drawing scale
-  calibratedDrawingScale?: Scale;
-  loaded: boolean; // has the Drawings list been loaded
+  currentDrawingsSelection: DrawingsSelection;
+
   error?: any; // last none error (if any)
   busy?: boolean;
 
@@ -103,9 +116,9 @@ export const initialState: DrawingsState = {
   drawingsList: [],
   previousSelectedIds: [],
   nextSelectedIds: [],
-  loaded: false,
-  scales: [],
-  selectedDrawingScaleId: null,
+
+  currentDrawingsSelection: { type: DrawingsSelectionOptions.all },
+
   selectedDrawingIds: [],
   busy: false,
 
@@ -123,15 +136,7 @@ export const initialState: DrawingsState = {
 const reducer = createReducer(
   initialState,
   on(effectsInit, (state) => {
-    // Remove any converting items when ngrx bootstraps
-    // (otherwise stale data may be restored from local storage)
-    state = { 
-      ...state, 
-      busy: false, 
-      convertingList: [],
-      drawingsConverted: [],
-      totalDrawingsToConvert: 0, 
-    };
+    state = { ...state };
 
     // restore initial values for keys that are not already in state
     // (otherwise state restored from local storage may not contain those properties leading to runtime errors)
@@ -140,6 +145,9 @@ const reducer = createReducer(
         state[key] = initialState[key];
       }
     });
+
+    // select the first drawing when drawingsList is restored from local storage (on browser refresh)
+    state.selectedId ||= getDigitalDrawingIdOrDefault(state.drawingsList);
 
     return state;
   }),
@@ -159,7 +167,7 @@ const reducer = createReducer(
     let updatedConvertingList = [...state.convertingList];
     let updatedDrawingsConverted = [...state.drawingsConverted];
     let convertedDrawing;
-    
+
     if (action.convertId === null) {
       // don't know which file was converted so just remove the first one
       convertedDrawing = updatedConvertingList.shift();
@@ -176,11 +184,11 @@ const reducer = createReducer(
       drawingsConverted: updatedDrawingsConverted,
     };
   }),
-  on(saveDocumentToConvertError,beginConversionError, (state, action) => {
+  on(saveDocumentToConvertError, beginConversionError, (state, action) => {
     let updatedConvertingList = [...state.convertingList];
     let updatedDrawingsConverted = [...state.drawingsConverted];
     let convertedDrawing;
-    
+
     convertedDrawing = updatedConvertingList.find((drawing) => drawing.id === action.drawingId);
     updatedConvertingList = updatedConvertingList.filter((drawing) => drawing.id !== action.drawingId);
 
@@ -195,7 +203,7 @@ const reducer = createReducer(
   on(convertDrawingError, (state, action) => {
     let updatedConvertingList = [...state.convertingList];
     let updatedDrawingsConverted = [...state.drawingsConverted];
-    
+
     const convertedDrawing = updatedConvertingList.find((drawing) => drawing.id === action.convertId);
     updatedConvertingList = updatedConvertingList.filter((drawing) => drawing.id !== action.convertId);
     updatedDrawingsConverted.push({ name: convertedDrawing?.name, completedSuccessfully: false });
@@ -206,41 +214,43 @@ const reducer = createReducer(
       drawingsConverted: updatedDrawingsConverted,
     };
   }),
-  on(convertDrawings, (state, action) => {
-    if (state.drawingsConverted.length === state.totalDrawingsToConvert) {
-      return {
-        ...state,
-        totalDrawingsToConvert: action.totalDrawingsToConvert,
-        drawingsConverted: [],
-      };
-    }
-    else{
-      return {
-        ...state,
-        totalDrawingsToConvert: action.totalDrawingsToConvert + state.totalDrawingsToConvert,
-      };
-    }
-  }),
-  on(resetConvertDrawings, (state) => {
+  on(convertDrawings, (state, action) => ({
+    ...state,
+    totalDrawingsToConvert: action.totalDrawingsToConvert + state.totalDrawingsToConvert,
+  })),
+  on(resetTotalDrawingsToConvert, (state) => {
     if (state.drawingsConverted.length === state.totalDrawingsToConvert) {
       return {
         ...state,
         totalDrawingsToConvert: 0,
-        drawingsConverted: [],
       }
-    }
-    else{
+    } else {
       return {
         ...state,
       }
     }
   }),
+  on(resetDrawingsConverted, (state) => {
+    if (state.totalDrawingsToConvert === 0) {
+      return {
+        ...state,
+        drawingsConverted: [],
+      };
+    } else {
+      return {
+        ...state,
+      };
+    }
+  }),
+  on(dismissFailedConversionSummary, (state) => ({
+    ...state,
+    totalDrawingsToConvert: 0,
+    drawingsConverted: [],
+  })),
   on(loadDrawings, (state) => ({
     ...state,
     drawingsList: [],
-    selectedDrawingScaleId: null,
     selectedDrawingIds: [],
-    loaded: false,
   })),
   on(refreshDrawingsSuccess, (state, action) => {
     const changes = state.idsOfDrawingsWithAnnotations.map((drawingId) => {
@@ -266,7 +276,6 @@ const reducer = createReducer(
       previousSelectedIds,
       nextSelectedIds,
       selectedId,
-      loaded: true,
     };
   }),
   on(drawingsLoaded, (state, action) => {
@@ -295,7 +304,6 @@ const reducer = createReducer(
       previousSelectedIds: previousSelectedIds.filter((d) => drawingIds.includes(d)),
       nextSelectedIds: nextSelectedIds.filter((d) => drawingIds.includes(d)),
       selectedId,
-      loaded: true,
     };
   }),
   on(selectDrawing, (state, action) => {
@@ -308,7 +316,6 @@ const reducer = createReducer(
     return {
       ...state,
       selectedId: action.drawingId,
-      selectedDrawingScaleId: null,
       previousSelectedIds,
       nextSelectedIds,
     };
@@ -316,16 +323,23 @@ const reducer = createReducer(
   on(clearSelectedDrawing, (state, action) => ({
     ...state,
     selectedId: null,
-    selectedDrawingScaleId: null,
   })),
+  on(setCurrentDrawingsSelection, (state, action) => {
+    if (isEqual(state.currentDrawingsSelection, action.currentDrawingsSelection)) {
+      return state;
+    }
+
+    return {
+      ...state,
+      currentDrawingsSelection: action.currentDrawingsSelection,
+    };
+  }),
   on(clearDrawings, (state) => ({
     ...state,
     drawingsList: [],
     previousSelectedIds: [],
     nextSelectedIds: [],
-    selectedDrawingScaleId: null,
     selectedDrawingIds: [],
-    loaded: false,
     selectedId: null,
   })),
   on(deleteDrawingSuccess, (state, action) => {
@@ -459,9 +473,7 @@ const reducer = createReducer(
     const changes = [
       {
         drawingId: action.drawingId,
-        changes: [
-          { property: <keyof Drawing>'isScaleDetectionVerified', value: action.status },
-        ],
+        changes: [{ property: <keyof Drawing>'isScaleDetectionVerified', value: action.status }],
       },
     ];
     return {
@@ -497,15 +509,6 @@ const reducer = createReducer(
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'transformMatrix', action.matrix),
   })),
-  on(calibratedScaleSaved, (state, action) => {
-    const oldScales = state.scales.filter((d) => d.drawingId !== state.selectedId);
-    const newScalesList = [...oldScales, action.calibratedScale];
-    return {
-      ...state,
-      scales: newScalesList,
-      selectedDrawingScaleId: action.calibratedScale.id,
-    };
-  }),
   on(saveLegend, (state, action) => {
     const changes = [
       {
@@ -525,7 +528,6 @@ const reducer = createReducer(
   })),
   on(clearSelectedDrawingIds, (state, action) => ({
     ...state,
-    selectedDrawingScaleId: null,
     selectedDrawingIds: [],
   })),
   on(getDrawingsWithAnnotations, (state, action) => ({

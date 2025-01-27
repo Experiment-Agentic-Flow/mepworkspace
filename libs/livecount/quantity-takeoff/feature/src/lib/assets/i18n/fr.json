@@ -124,6 +124,9 @@
     "model3D": "modèle 3D",
     "varies": "Varie"
   },
+  "itemDescription": {
+    "unassigned": "Non attribué"
+  },
   "columnOptions": "Options de colonne",
   "downloadTakeoffData": {
     "tooltip": "Télécharger les données de relevé de quantité",

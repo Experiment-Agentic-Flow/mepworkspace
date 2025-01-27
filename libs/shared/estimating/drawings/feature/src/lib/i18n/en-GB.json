@@ -25,7 +25,9 @@
     "drawingsConverted": "drawings converted",
     "drawingsSuccessfullyConverted": "drawings successfully converted.",
     "conversionsFailed": "conversions failed",
-    "drawingsFailedConversion": "drawings failed conversion."
+    "drawingsFailedConversion": "drawings failed conversion.",
+    "drawingsFailedConversionPopover": "These drawings failed converting",
+    "dismiss": "Dismiss"
   },
   "takeoff": {
     "uploadNewDrawing": "Upload new drawing",
@@ -196,7 +198,8 @@
     "uploadYourDrawingsModalTitle": "Upload your drawings",
     "isometricMultiPageWarningToast": "You cannot continue the run on an isometric scale drawing. Please select another drawing.",
     "detachedWindowTooltip": "Open in new tab",
-    "noDrawing": "No drawing"
+    "noDrawing": "No drawing",
+    "notFoundText": "No items found"
   },
   "linkEstimate": {
     "messageLeft": "In order to add files to the ",

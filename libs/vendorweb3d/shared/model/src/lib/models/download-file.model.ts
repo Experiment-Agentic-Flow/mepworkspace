@@ -1,3 +1,5 @@
+import { ProductDetailsFile } from './product.model';
+
 export interface FileDownload {
   fileType: string;
   downloadUrl: string;
@@ -22,4 +24,25 @@ export interface FileDownloadResult {
   fileType: string;
   productId: number;
   imageBlob?: Blob;
+}
+
+export interface DownloadState {
+  screenType: string;
+  isDownloading: boolean;
+}
+
+export interface DownloadFilesData {
+  screenType: string;
+  ids: string[];
+}
+
+export interface DownloadFilesInitState {
+  screenType: string;
+  initDownload: boolean;
+}
+
+export interface ScreenDownloads {
+  items: ProductDetailsFile[];
+  screenType: string;
+  addedItemsCount: number;
 }

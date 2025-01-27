@@ -74,8 +74,8 @@ namespace liveCount_e2e.Helper
 
       // Clicks the Continue button after selecting the model file
       _waitHelper.PowerNap("medium");
-      _modelsPage.ClickAddModelConfirmButton();
-
+      _modelsPage.ClickAddModelConfirmButtonInAddModelDialog();
+      
       // Deselect all the selected item types
       _modelsPage.SelectOrDeselectAllItemTypeCheckBoxes();
 
@@ -101,11 +101,11 @@ namespace liveCount_e2e.Helper
       _modelsPage.ClickAddModelContinueButton();
 
       //Select the TOI Builder
+      string layer = "Layer1.Material";
+      layer = _modelProperties.modelProperties[1];
+      _modelsPage.SelectOrDeselectAPropertyStructureDropdownItemsByValue(new string[] { layer });
 
-      string material = _modelProperties.modelProperties[1];
-      _modelsPage.SelectOrDeselectAPropertyStructureDropdownItemsByValue(new string[] { material });
-
-      _modelsPage.ClickAddModelContinueButton();
+      _modelsPage.ClickAddModelConfirmButton();
 
       //  _modelsPage.ClickApplyFieldsButton();
       _toastsPage.WaitForVisibilityOfToastMessage();
@@ -131,7 +131,7 @@ namespace liveCount_e2e.Helper
         _projectHelper.OpenProject(ProjectName);
 
         //Delete all Jobs
-        _jobsHelper.DeleteAllJobs();
+        _jobsHelper.DeleteAllJobsFromProject();
 
         // Create a job
         var unitOfMeasure = "Imperial (feet, inches)";

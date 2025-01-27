@@ -1,4 +1,4 @@
-import { DataType } from './datatype';
+import { DataType } from '@mescius/wijmo';
 import { FieldInfo } from './fieldinfo';
 import { TemplateFieldInfo } from './template-fieldinfo';
 

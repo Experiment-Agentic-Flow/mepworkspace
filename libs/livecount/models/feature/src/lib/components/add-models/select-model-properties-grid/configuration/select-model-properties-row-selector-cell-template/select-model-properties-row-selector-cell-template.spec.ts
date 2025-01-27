@@ -8,12 +8,16 @@ describe(SelectModelPropertiesRowSelectorCellTemplate.name, () => {
       deselectRows: (keys: string[]) => {},
     }
   };
-  let selectRowSpy: jasmine.Spy;
-  let deSelectRowSpy: jasmine.Spy;
+  let selectRowSpy: jest.SpyInstance;
+  let deSelectRowSpy: jest.SpyInstance;
 
   beforeEach(() => {
-    selectRowSpy = spyOn(cellObject.component, 'selectRows');
-    deSelectRowSpy = spyOn(cellObject.component, 'deselectRows');
+    selectRowSpy = jest.spyOn(cellObject.component, 'selectRows');
+    deSelectRowSpy = jest.spyOn(cellObject.component, 'deselectRows');
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   it('should call selectRows on the data grid component to relay the selection, when checkbox is checked', () => {
@@ -21,7 +25,7 @@ describe(SelectModelPropertiesRowSelectorCellTemplate.name, () => {
 
     component.onValueChanged(cellObject, { value: true });
 
-    expect(selectRowSpy).toHaveBeenCalledOnceWith([cellObject.key], true);
+    expect(selectRowSpy).toHaveBeenCalledExactlyOnceWith([cellObject.key], true);
     expect(deSelectRowSpy).not.toHaveBeenCalled();
   });
 
@@ -30,7 +34,7 @@ describe(SelectModelPropertiesRowSelectorCellTemplate.name, () => {
 
     component.onValueChanged(cellObject, { value: false });
 
-    expect(deSelectRowSpy).toHaveBeenCalledOnceWith([cellObject.key]);
+    expect(deSelectRowSpy).toHaveBeenCalledExactlyOnceWith([cellObject.key]);
     expect(selectRowSpy).not.toHaveBeenCalled();
   });
 });

@@ -14,10 +14,10 @@ export class ConsumeAnnotationCommandsEffects {
     private toastService: MepToastService
   ) {}
 
-  syncDeletedAnnotationGroup$ = createEffect(
+  syncDeletedAnnotationGroups$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AnnotationCommands.syncDeletedAnnotationGroup),
+        ofType(AnnotationCommands.syncDeletedAnnotationGroups),
         map(() => {
           this.toastService.success(
             this.translocoService.translate('sharedAnnotationsDataAccess.deleteTakeoff.successDelete')

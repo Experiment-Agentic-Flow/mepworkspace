@@ -6,9 +6,16 @@ import { CellValidationComponent } from '../templates/cell-validation/cell-valid
 import { CellValidationEditTemplateComponent } from '../templates/cell-validation-edit-template/cell-validation-edit-template.component';
 import { StateService } from '../../../application-services/state.service';
 import { CustomCellTemplateComponent } from '../templates/custom-cell-template/custom-cell-template.component';
+import { stripInvisibleUnicodeCharacters } from '../../../constants/take-off-item-description.constants';
+import { ValidationCallbackData } from 'devextreme/common';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridColumnDefinition {
+
+  public static descriptionCustomValidation = function(cellData: ValidationCallbackData) {
+    return stripInvisibleUnicodeCharacters(cellData.value ?? '') !== ''
+  }
+
   constructor(
     private translocoService: TranslocoService,
     private stateService: StateService
@@ -34,6 +41,11 @@ export class TakeoffItemGridColumnDefinition {
         type: 'required',
         message: this.translocoService.translate('quantityTakeoffFeature.validations.itemDescription.isRequired'),
       }),
+      {
+        type: 'custom',
+        validationCallback: TakeoffItemGridColumnDefinition.descriptionCustomValidation,
+        message: this.translocoService.translate('quantityTakeoffFeature.validations.itemDescription.isRequired')
+      }
     ],
   });
 
@@ -134,10 +146,21 @@ export class TakeoffItemGridColumnDefinition {
   }
 
   documentNameFilterExpression(value) {
+    // a blank text is not checked against the document names
+    if ((value?.trim() ?? '') === '') {
+      return [];
+    }
+
     const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
     const matchingFileIds: string[] = documentNames
-      .filter((document) => document.name.includes(value))
+      .filter((document) => document.name?.toLowerCase().includes(value.toLowerCase()))
       .map((document) => document.id);
+
+    if (matchingFileIds.length === 0) {
+      // This represents a query having no corresponding records
+      return ['jobModelId', '=', ''];
+    }
+
     const query = [];
     for (let index = 0; index < matchingFileIds.length - 1; index++) {
       query.push(['jobModelId', '=', matchingFileIds[index]]);

@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
-  AssembliesNAContentProvider,
   DiscoveryHvacRectangularProvider,
   DiscoveryHvacRoundProvider,
   RecommendedItemsContentProvider,
@@ -16,22 +15,21 @@ import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimatin
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ContentProviderFactory } from './content-provider.factory';
+import { signal } from '@angular/core';
 
 describe('ContentProviderFactory ', () => {
   let mockItemLibraryContentProvider;
-  let discoveryAssembliesContentProvider;
-  let featureFlagsApiStub: FeatureFlagsApi;
   let trimbleLibraryContentProvider: TrimbleLibraryContentProvider;
   let trimbleLibraryAssembliesContentProvider: TrimbleLibraryAssembliesContentProvider;
   let trimbleLibraryWorkbenchAssembliesContentProvider: TrimbleLibraryWorkbenchAssembliesContentProvider;
+  const featureFlagsApiStub = MockService(FeatureFlagsApi,{
+    getFlagStatus: () => signal(false),
+  });
+
   beforeEach(() => {
-    featureFlagsApiStub = {
-      featureHvacIndustry$: of(false),
-    } as FeatureFlagsApi;
     const itemLibraryContentProvider = {};
     const hvacRectangularProvider = {};
     const hvacRoundProvider = {};
@@ -59,6 +57,7 @@ describe('ContentProviderFactory ', () => {
           provide: TrimbleLibraryWorkbenchAssembliesContentProvider,
           useValue: trimbleLibraryWorkbenchAssembliesContentProvider,
         },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
       ],
     });
 
@@ -123,7 +122,7 @@ describe('ContentProviderFactory ', () => {
       const hvacRoundProvider = TestBed.inject(DiscoveryHvacRoundProvider);
       hvacRoundProvider.providerKey = 'round';
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApi.featureHvacIndustry$ = of(true);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -139,7 +138,7 @@ describe('ContentProviderFactory ', () => {
       const hvacRoundProvider = TestBed.inject(DiscoveryHvacRoundProvider);
       hvacRoundProvider.providerKey = 'round';
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApi.featureHvacIndustry$ = of(false);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -203,7 +202,7 @@ describe('ContentProviderFactory ', () => {
   describe('favoritesContentProviders$', () => {
     it('should unsubscribe', () => {
       const subject = TestBed.inject(ContentProviderFactory);
-      const unsubscribeSpy = spyOn(subject.unsubscribe$, 'next');
+      const unsubscribeSpy = jest.spyOn(subject.unsubscribe$, 'next');
 
       subject.ngOnDestroy();
 

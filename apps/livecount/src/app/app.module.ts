@@ -100,7 +100,7 @@ import {
   StateService as TermsStateServiceInterface,
 } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
-import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { ENVIRONMENT_APPLICATION_ID, ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -265,6 +265,10 @@ import { TranslocoHttpLoader } from './transloco.loader';
     {
       provide: TERMS_CONFIG_COMMON_TAG,
       useFactory: () => env.environment.termsCommonTag,
+    },
+    {
+      provide: ENVIRONMENT_APPLICATION_ID,
+      useFactory: () => env.environment.applicationId,
     },
     translocoLoader,
     { provide: Window, useFactory: () => window },

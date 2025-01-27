@@ -62,7 +62,6 @@ describe('CanvasToolsHandler', () => {
         [Constants.EVENTS.setElevation, 'setElevation'],
         ['path:created', 'onPathCreated'],
         [Constants.EVENTS.calculateCalibration, 'calculateCalibration'],
-        [Constants.EVENTS.cleanupCalibration, 'cleanupCalibration'],
       ] as [string, string][]
     ).forEach(([eventName, handlerName]) => {
       it(`if tool defines the ${handlerName} method, it should register it on canvas "${eventName}"`, () => {

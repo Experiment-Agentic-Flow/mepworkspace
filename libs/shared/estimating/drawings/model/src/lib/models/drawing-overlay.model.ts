@@ -14,4 +14,5 @@ export interface DrawingOverlay {
     revisedDrawingMatrix?: TransformMatrix;
     revisedDrawingColor?: string;
     revisedDrawingTransparency?: number; // ranges from 0 to 100
+    initialDrawingRotation?: number;
 }

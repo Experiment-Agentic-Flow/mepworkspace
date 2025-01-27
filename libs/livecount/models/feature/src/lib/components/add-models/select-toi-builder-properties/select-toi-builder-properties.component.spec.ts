@@ -35,8 +35,8 @@ describe(SelectToiBuilderPropertiesComponent.name, () => {
     component.ngOnChanges();
     fixture.detectChanges();
 
-    spyOn(component.close, 'emit');
-    spyOn(component.continue, 'emit');
+    jest.spyOn(component.close, 'emit').mockImplementation(() => {});
+    jest.spyOn(component.continue, 'emit').mockImplementation(() => {});
   }
 
   it('should create', () => {

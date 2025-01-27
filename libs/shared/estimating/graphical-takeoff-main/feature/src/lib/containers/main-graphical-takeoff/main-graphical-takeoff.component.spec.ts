@@ -29,7 +29,7 @@ import {
   AnnotationGroupType,
   CountTakeoffAnnotation,
   DetachedMessage,
-  MeasurementReportRequest,
+  MultiDrawingLink,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
@@ -56,13 +56,12 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasManager,
   LinkedViewService,
-  SaveWorkspaceCallbackData,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
@@ -74,24 +73,23 @@ import {
   CanvasNavigationToolbarComponent,
   DataHandlerOptions,
   DrawingCanvasSnackbarService,
-  ExportService,
   GraphicalTakeoffKeyboardShortcutConfig,
   HoverPanelComponent,
   KeyboardShortcutData,
   KeyboardShortcutsComponent,
   MainGraphicalTakeoffToolbarComponent,
+  MeasurementSummaryComponent,
   NotifyHandlerOptions,
   QuantityEventData,
   ToolsProvider,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
   CANVAS_CALLBACK_NAME,
-  CANVAS_CALLBACK_TYPE,
-  COMMAND,
   CanvasCallback,
   CanvasCommand,
   CanvasTool,
   CanvasToolSource,
+  CanvasTooltipInfo,
   LinkType,
   MultiPageRunInfo,
   patternSearchToolName,
@@ -136,7 +134,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let drawingsApi: DrawingsApi;
   let estimatesApi: EstimatesApi;
-  let exportService: ExportService;
   let linkedViewService: LinkedViewService;
   let multiWindowService: MultiWindowService;
   let scalesService: ScalesService;
@@ -152,20 +149,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   beforeEach(() => {
     toolsProvider = MockService(ToolsProvider, {
       actualSize: { id: 'actual-size' } as CanvasCommand,
-      autoCount: { id: 'auto-count' } as CanvasCommand,
-      autoCountSearch: {
-        id: CanvasToolSource.autoCountSearch,
-        tool: { source: CanvasToolSource.autoCountSearch },
-      } as CanvasCommand,
       fitToWindow: { id: 'fit-to-window' } as CanvasCommand,
-      polar: { id: 'polar' } as CanvasCommand,
-      drawingCompare: { id: 'canvasDrawingCompare' } as CanvasCommand,
-      lengthTakeoffAnnotation: { id: 'length-takeoff-annotation' } as CanvasCommand,
-      manualCountTakeoffAnnotation: {
-        id: 'manual-count-takeoff-annotation',
-        command: COMMAND.manualRenameCurrentDrawing,
-      } as CanvasCommand,
-      renameCurrentDrawing: { id: 'rename-current-drawing', command: COMMAND.renameCurrentDrawing } as CanvasCommand,
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
@@ -258,10 +242,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     spyOnAllFunctions(autocountFacade);
     autocountFacade.activeContext = signal({ type: AutocountContextType.None } as AutocountContext);
 
-    exportService = MockService(ExportService);
-    spyOnAllFunctions(exportService);
-    jest.spyOn(exportService, 'exportDrawingWithAnnotations').mockImplementation(() => Promise.resolve());
-
     multiWindowService = MockService(MultiWindowService);
     jest.spyOn(multiWindowService, 'onMessage').mockReturnValue(EMPTY as Observable<Message>);
 
@@ -350,6 +330,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       canvasTool: signal<CanvasTool>(undefined),
+      displayCanvasTooltip$: EMPTY,
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -463,7 +444,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(CanvasAlertComponent),
         MockComponent(CanvasComponent),
         MockComponent(CanvasLayoutComponent),
-        MockComponent(CreateWorkspacePopupComponent),
         MockComponent(DebugToolsPanelComponent),
         MockComponent(DrawingTabComponent),
         MockComponent(DrawingCompareSetupContainerComponent),
@@ -485,6 +465,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(CalibrateScalePaneComponent),
         MockComponent(KeyboardShortcutsComponent),
         MockComponent(FoundScaleAiNotificationComponent),
+        MockComponent(CreateWorkspacePopupComponent),
+        MockComponent(MeasurementSummaryComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -514,7 +496,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: DrawingViewsApi, useValue: drawingViewsApi },
         { provide: EstimatesApi, useValue: estimatesApi },
-        { provide: ExportService, useValue: exportService },
         { provide: GraphicalTakeoffKeyboardShortcutConfig, useValue: keyboardShortcutConfig },
         { provide: LinkedViewService, useValue: linkedViewService },
         { provide: MepToastService, useValue: toastService },
@@ -1325,7 +1306,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           jest.spyOn(component, 'processCommand');
         });
 
-        const simpleCommandNames: (keyof ToolsProvider)[] = ['actualSize', 'autoCount', 'fitToWindow', 'polar'];
+        const simpleCommandNames: (keyof ToolsProvider)[] = ['actualSize', 'fitToWindow'];
         simpleCommandNames.forEach((simpleCommandName) =>
           it(`should set given ${simpleCommandName} command as active`, () => {
             component.onToolSelected(toolsProvider[simpleCommandName] as CanvasCommand);
@@ -1333,14 +1314,6 @@ describe('MainGraphicalTakeoffComponent', () => {
             expect(component.processCommand).toHaveBeenCalledWith(toolsProvider[simpleCommandName] as CanvasCommand);
           })
         );
-
-        it('should not begin the linked view process and not remove any temporary linked views if the tool selected is not linkedView', () => {
-          jest.spyOn(linkedViewService, 'beginLinkingViews').mockImplementation(() => {});
-
-          component.onToolSelected(toolsProvider['autoCount']);
-
-          expect(linkedViewService.beginLinkingViews).not.toHaveBeenCalled();
-        });
 
         it(`should not call process command when the command has callback function`, () => {
           const dummyCanvasCommand = <CanvasCommand>{
@@ -1353,174 +1326,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
           expect(dummyCanvasCommand.callback).toHaveBeenCalledTimes(1);
           expect(component.processCommand).not.toHaveBeenCalled();
-        });
-
-        describe('renameCurrentDrawing', () => {
-          it(`when rename drawing context was 'none', it should show rename menu (set context to 'chooseManualOrAuto')`, () => {
-            (drawingsApi.renameContext$ as BehaviorSubject<RenameDrawingContext>).next('none');
-
-            const autoRenameApi = TestBed.inject(AutoRenameApi);
-            jest.spyOn(autoRenameApi, 'cancelAutoRename');
-            const renameCanvasCommand = <CanvasCommand>{
-              id: 'command-id',
-              command: COMMAND.renameCurrentDrawing,
-            };
-
-            component.onToolSelected(renameCanvasCommand);
-
-            expect(drawingsApi.setRenameDrawingContext).toHaveBeenCalledWith('chooseManualOrAuto');
-          });
-
-          it(`when rename drawing context was 'auto', it should cancel auto rename and set context to 'none'`, () => {
-            (drawingsApi.renameContext$ as BehaviorSubject<RenameDrawingContext>).next('auto');
-
-            const autoRenameApi = TestBed.inject(AutoRenameApi);
-            jest.spyOn(autoRenameApi, 'cancelAutoRename');
-            const renameCanvasCommand = <CanvasCommand>{
-              id: 'command-id',
-              command: COMMAND.renameCurrentDrawing,
-            };
-
-            component.onToolSelected(renameCanvasCommand);
-
-            expect(autoRenameApi.cancelAutoRename).toHaveBeenCalled();
-            expect(drawingsApi.setRenameDrawingContext).toHaveBeenCalledWith('none');
-          });
-        });
-
-        it(`should set show manual rename drawing form when command is manualRenameCurrentDrawing`, () => {
-          const autoRenameApi = TestBed.inject(AutoRenameApi);
-          jest.spyOn(autoRenameApi, 'cancelAutoRename');
-          const renameCanvasCommand = <CanvasCommand>{
-            id: 'command-id',
-            command: COMMAND.manualRenameCurrentDrawing,
-          };
-
-          component.onToolSelected(renameCanvasCommand);
-
-          expect(drawingsApi.setRenameDrawingContext).toHaveBeenCalledWith('manual');
-        });
-
-        describe('downloadActiveDrawing', () => {
-          it('should export the active drawing with filtered annotations if annotations are NOT hidden', (done) => {
-            const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
-            annotationsFacade.annotationGroups$ = annotationGroups$;
-
-            const canvasCommand = <CanvasCommand>{
-              id: 'command-id',
-              command: COMMAND.downloadActiveDrawing,
-            };
-            component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
-            jest.spyOn(sharedGraphicalTakeoffApi, 'areAnnotationsHidden').mockReturnValue(false);
-
-            component.onToolSelected(canvasCommand);
-
-            setTimeout(() => {
-              expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', []);
-              expect(component.processCommand).not.toHaveBeenCalled();
-
-              done();
-            });
-          });
-
-          it('should export the active drawing without any annotations if annotations are hidden', fakeAsync(() => {
-            let resolvePromise;
-            const promise = new Promise<void>((resolve) => {
-              resolvePromise = resolve;
-            });
-            jest.spyOn(exportService, 'exportDrawingWithAnnotations').mockImplementation(() => promise);
-
-            const canvasCommand = <CanvasCommand>{
-              id: 'command-id',
-              command: COMMAND.downloadActiveDrawing,
-            };
-            component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
-            jest.spyOn(sharedGraphicalTakeoffApi, 'areAnnotationsHidden').mockReturnValue(true);
-
-            component.onToolSelected(canvasCommand);
-
-            expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined);
-            expect(component.processCommand).not.toHaveBeenCalled();
-          }));
-        });
-
-        it(`should call getMeasurementReportData when the command is measurementSummary`, () => {
-          const estimate = {
-            id: 'estId1',
-            name: 'Floor 1 estimate',
-          } as Estimate;
-
-          estimatesApi.selectedEstimate$ = of(estimate);
-          estimatesApi.selectedEstimateId$ = of(estimate.id);
-          drawingsApi.allActiveDrawings$ = of([
-            { name: 'drawing 1', id: 'drId1', scale: { drawingUoM: { name: 'Meter' } } },
-            { name: 'drawing 2', id: 'drId2', scale: { drawingUoM: { name: 'Feet' } } },
-          ] as Drawing[]);
-          annotationLayersApi.layers$ = of([
-            { id: 'layerId1', nodeName: 'Layer1' },
-            { id: 'layerId2', nodeName: 'Layer2' },
-          ] as LayerNode[]);
-
-          const expectedMeasurementReportRequestObject: MeasurementReportRequest = {
-            estimateId: 'estId1',
-            drawings: {
-              ['drId1']: { name: 'drawing 1', unitOfMeasure: 'Meter' },
-              ['drId2']: { name: 'drawing 2', unitOfMeasure: 'Feet' },
-            },
-            layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
-          };
-
-          component.ngOnInit();
-          fixture.detectChanges();
-
-          component.onToolSelected({
-            id: 'command-id',
-            command: COMMAND.measurementSummary,
-          } as CanvasCommand);
-
-          expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalled();
-          expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalledTimes(1);
-          expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalledWith(
-            expectedMeasurementReportRequestObject,
-            estimate.name
-          );
-          expect(component.processCommand).not.toHaveBeenCalled();
-        });
-
-        it('should set the selected estimate on ngOnInit', () => {
-          const estimate: Estimate = <any>{
-            id: 'id',
-            name: 'estimateName',
-            measurementSystem: MeasurementSystem.MetricScale,
-          };
-
-          estimatesApi.selectedEstimate$ = of(estimate);
-          component.selectedEstimateName = null;
-          component.ngOnInit();
-          fixture.detectChanges();
-          expect(component.selectedEstimateName).toEqual('estimateName');
-        });
-
-        describe('autoCountSearch tool', () => {
-          it('should draw primary search if tool is not already active', () => {
-            jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool').mockReturnValue(undefined);
-
-            createComponent().onToolSelected(toolsProvider.autoCountSearch);
-
-            expect(autocountApi.drawPrimarySearch).toHaveBeenCalled();
-          });
-
-          it('should close the autocount context if tool is already active', () => {
-            jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool').mockReturnValue({
-              name: patternSearchToolName,
-              source: CanvasToolSource.autoCountSearch,
-              secondarySearchArea: undefined,
-            });
-
-            createComponent().onToolSelected(toolsProvider.autoCountSearch);
-
-            expect(autocountFacade.closeContext).toHaveBeenCalled();
-          });
         });
       });
 
@@ -1581,27 +1386,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('onNotifyUser()', () => {
-      describe('presentCalibratedScaleCallBack', () => {
-        it('should focus calibrate pane input after 5ms', fakeAsync(() => {
-          const element = { focus: jest.fn() };
-          jest.spyOn(document, 'getElementById').mockImplementation(((elementId) => {
-            if (elementId === 'paneInput') {
-              return element;
-            }
-            return null;
-          }) as any);
-
-          createComponent().onNotifyUser({
-            name: CANVAS_CALLBACK_NAME.presentCalibratedScaleCallBack,
-            data: {},
-          } as CanvasCallback);
-          expect(element.focus).not.toHaveBeenCalled();
-
-          tick(5);
-          expect(element.focus).toHaveBeenCalled();
-        }));
-      });
-
       describe('endRunCallBack', () => {
         it('should emit canvas callback and call toggleAdderMode(false)', () => {
           createComponent();
@@ -2062,49 +1846,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         };
 
         expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
-      });
-    });
-
-    describe('onCanvasInputRequiredEvent()', () => {
-      describe('on "createWorkspaceCallback"', () => {
-        it('should display create workspace popup', () => {
-          createComponent();
-          const popup: CreateWorkspacePopupComponent = fixture.debugElement.query(
-            By.directive(CreateWorkspacePopupComponent)
-          ).componentInstance;
-
-          jest.spyOn(popup, 'display');
-          component.onCanvasInputRequiredEvent({
-            name: CANVAS_CALLBACK_NAME.createWorkspaceCallback,
-            type: CANVAS_CALLBACK_TYPE.input,
-            data: { workspace: { id: 'workspaceId' } },
-          });
-
-          expect(popup.display).toHaveBeenCalledWith({ workspace: { id: 'workspaceId' } } as SaveWorkspaceCallbackData);
-        });
-      });
-
-      describe('on "calibrateWorkspaceCallback"', () => {
-        it('should start workspace calibration', () => {
-          createComponent();
-          jest.spyOn(component.sharedGraphicalTakeoffFacade, 'setPendingCalibration').mockImplementation();
-
-          const data = {
-            workspace: { id: 'workspaceId' },
-            saveCallback: () => {},
-            cancelCallback: () => {},
-          } as SaveWorkspaceCallbackData;
-          component.onCanvasInputRequiredEvent({
-            name: CANVAS_CALLBACK_NAME.calibrateWorkspaceCallback,
-            type: CANVAS_CALLBACK_TYPE.input,
-            data,
-          });
-
-          expect(component.sharedGraphicalTakeoffFacade.setPendingCalibration).toHaveBeenCalledWith({
-            saveCallback: data.saveCallback,
-            cancelCallback: data.cancelCallback,
-          });
-        });
       });
     });
   });
@@ -2787,58 +2528,80 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
     });
 
-    it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is not linkedView', fakeAsync(() => {
-      drawingsApi.allActiveDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
-      createComponent();
+    describe('toggleHoverPanel', () => {
+      it('should display hover panel and set hoverInfo when display=true and groupType is not linkedView', fakeAsync(() => {
+        drawingsApi.allActiveDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
 
-      const multiDrawingLink = {
-        linkRevisionId: 'drawingId',
-      };
-      const data = {
-        tooltipInfo: {
+        const displayCanvasTooltipSubject = new Subject<any>();
+        sharedGraphicalTakeoffFacade.displayCanvasTooltip$ = displayCanvasTooltipSubject.asObservable();
+
+        createComponent();
+
+        const multiDrawingLink: MultiDrawingLink = {
+          linkRevisionId: 'drawingId',
+          allCounts: [],
+          linkDrawingName: 'drawing name',
+          linkGroupId: 'groupId',
+          linkPointId: 'pointId',
+          thisDrawingName: 'this drawing name',
+          thisRevisionId: 'thisRevisionId',
+        };
+
+        const canvasTooltipInfo: CanvasTooltipInfo = {
+          coords: new fabric.Point(1, 1),
           display: true,
-          object: { multiDrawingLink },
-          coords: { x: 1, y: 1 },
-        },
-      };
-      const event = { name: CANVAS_CALLBACK_NAME.displayTooltipCallBack, data: data } as CanvasCallback;
-      component.onNotifyUser(event);
-      expect(component.hoverInfo).toEqual({
-        multiDrawingLink: { linkRevisionId: 'drawingId', linkDrawingName: 'drawing name' },
-      });
-      expect(component.displayHoverPanel).toBeTruthy();
-    }));
+          groupType: AnnotationGroupType.lengthTakeoff,
+          multiDrawingLink,
+        };
 
-    it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is linkedView', fakeAsync(() => {
-      drawingsApi.allActiveDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
+        displayCanvasTooltipSubject.next(canvasTooltipInfo);
 
-      createComponent();
-      const data = {
-        tooltipInfo: {
+        expect(component.hoverInfo).toEqual({
+          multiDrawingLink: { ...multiDrawingLink, linkDrawingName: 'drawing name' },
+        });
+        expect(component.displayHoverPanel).toBeTruthy();
+      }));
+
+      it('should display hover panel and set hoverInfo when received canvasTooltipInfo with display=true and groupType is linkedView', fakeAsync(() => {
+        drawingsApi.allActiveDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
+
+        const displayCanvasTooltipSubject = new Subject<any>();
+        sharedGraphicalTakeoffFacade.displayCanvasTooltip$ = displayCanvasTooltipSubject.asObservable();
+
+        createComponent();
+
+        const canvasTooltipInfo: CanvasTooltipInfo = {
+          coords: new fabric.Point(1, 1),
           display: true,
-          object: { groupType: 'linkedView', linkedView: { linkedViewPartnerDrawingId: 'drawingId' } },
-          coords: { x: 1, y: 1 },
-        },
-      };
-      const event = { name: CANVAS_CALLBACK_NAME.displayTooltipCallBack, data } as CanvasCallback;
-      component.onNotifyUser(event);
-      expect(component.hoverInfo).toEqual(
-        expect.objectContaining({
-          linkedView: { linkedViewPartnerDrawingId: 'drawingId', linkDrawingName: 'drawing name' },
-        })
-      );
-      expect(component.displayHoverPanel).toBeTruthy();
-    }));
+          groupType: AnnotationGroupType.linkedView,
+          linkedView: {
+            linkedViewPartnerDrawingId: 'drawingId',
+            linkedViewPartnerGroupId: 'groupId',
+            viewport: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          },
+        };
 
-    it('should hide hover panel and clear hoverInfo when displayTooltipCallBack received with display=false', fakeAsync(() => {
-      const data = { tooltipInfo: { display: false } };
-      const event = { name: CANVAS_CALLBACK_NAME.displayTooltipCallBack, data: data } as CanvasCallback;
+        displayCanvasTooltipSubject.next(canvasTooltipInfo);
 
-      createComponent().onNotifyUser(event);
+        expect(component.hoverInfo).toEqual(
+          expect.objectContaining({
+            linkedView: {
+              ...canvasTooltipInfo.linkedView,
+              linkDrawingName: 'drawing name',
+            },
+          })
+        );
+        expect(component.displayHoverPanel).toBeTruthy();
+      }));
 
-      expect(component.hoverInfo).toBe(null);
-      expect(component.displayHoverPanel).toBeFalsy();
-    }));
+      it('should hide hover panel and clear hoverInfo when received undefined displayCanvasTooltip', fakeAsync(() => {
+        sharedGraphicalTakeoffFacade.displayCanvasTooltip$ = of();
+        createComponent();
+
+        expect(component.hoverInfo).toBe(null);
+        expect(component.displayHoverPanel).toBeFalsy();
+      }));
+    });
 
     it('should handle change drawing', () => {
       createComponent();

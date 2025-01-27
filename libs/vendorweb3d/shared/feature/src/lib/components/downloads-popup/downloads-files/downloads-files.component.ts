@@ -6,6 +6,7 @@ import {
   ProductFileTypeEnum,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { OptionChangedEvent } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-downloads-files',
@@ -24,6 +25,7 @@ export class DownloadsFilesComponent {
   dataSource: ProductDetailsFile[];
   contentType = DownloadsPopupContentType;
   singleAddedFilesIds: number[] = [];
+  productFilesImageLoadStateMap = {};
 
   readonly fileTypeIconsMap = {
     [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
@@ -39,5 +41,15 @@ export class DownloadsFilesComponent {
 
   onLoad(event) {
     this.load.emit(event.data.id);
+  }
+
+  setFileImageLoadedState(id: string): void {
+    this.productFilesImageLoadStateMap[id] = true;
+  }
+
+  clearProductFilesImageLoadStateMap(event: OptionChangedEvent): void {
+    if (event.fullName === 'paging.pageIndex') {
+      this.productFilesImageLoadStateMap = {};
+    }
   }
 }

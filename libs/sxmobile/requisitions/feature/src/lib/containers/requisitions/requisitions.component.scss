@@ -63,6 +63,8 @@
           }
 
           .requisition-project-name {
+            word-break: break-all;
+
             @media screen and (max-width: 767px) {
               order: 1;
             }
@@ -107,6 +109,7 @@
         .item-description-container {
           .icon {
             margin-right: 8px;
+            min-width: 16px;
           }
 
           .item-description {
@@ -120,6 +123,8 @@
             font-size: $font-size-12;
             color: $col_trimble_brand_neutral_gray;
             line-height: 18px;
+            word-break: break-all;
+            min-width: 66px;
           }
         }
       }

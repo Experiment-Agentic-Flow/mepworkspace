@@ -4,17 +4,29 @@ import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facad
 import { MockService } from 'ng-mocks';
 import { provideMockStore } from '@ngrx/store/testing';
 import { RouterModule } from '@angular/router';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('LoadLoadingComponent', () => {
   let component: LoadLoadingComponent;
   let fixture: ComponentFixture<LoadLoadingComponent>;
   let loadFacadeStub: LoadFacade;
 
+  // Next:
   beforeEach(async () => {
     loadFacadeStub = MockService(LoadFacade);
     await TestBed.configureTestingModule({
-      imports: [LoadLoadingComponent, RouterModule.forRoot([])],
-      providers: [{provide: LoadFacade, loadFacadeStub}, provideMockStore()]
+      imports: [
+        LoadLoadingComponent,
+        RouterModule.forRoot([]),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
+      providers: [{ provide: LoadFacade, loadFacadeStub }, provideMockStore()]
     }).compileComponents();
   });
 

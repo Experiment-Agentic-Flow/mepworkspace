@@ -25,7 +25,9 @@
     "drawingsConverted": "dessins convertis",
     "drawingsSuccessfullyConverted": "dessins convertis avec succès.",
     "conversionsFailed": "conversions échouées",
-    "drawingsFailedConversion": "dessins n'ont pas pu être convertis."
+    "drawingsFailedConversion": "dessins n'ont pas pu être convertis.",
+    "drawingsFailedConversionPopover": "Ces dessins n'ont pas pu être convertis",
+    "dismiss": "Rejeter"
   },
   "takeoff": {
     "uploadNewDrawing": "Télécharger un nouveau dessin",
@@ -196,7 +198,8 @@
     "uploadYourDrawingsModalTitle": "Télécharger vos dessins",
     "isometricMultiPageWarningToast": "Vous ne pouvez pas continuer l'exécution sur un dessin à l'échelle isométrique. Veuillez sélectionner un autre dessin.",
     "detachedWindowTooltip": "Ouvrir dans un nouvel onglet",
-    "noDrawing": "Aucun dessin"
+    "noDrawing": "Aucun dessin",
+    "notFoundText": "Aucun article trouvé"
   },
   "linkEstimate": {
     "messageLeft": "In order to add files to the ",

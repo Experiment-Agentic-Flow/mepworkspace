@@ -6,7 +6,12 @@ import { Vendorweb3dSearchFacade } from './search.facade';
 import * as SearchActions from './search.actions';
 import { SearchPartialState } from './search.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { MOCK_RECORD_COUNT, MOCK_SEARCH_KEY, MOCK_START_INDEX } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  MOCK_PRODUCTS,
+  MOCK_RECORD_COUNT,
+  MOCK_SEARCH_KEY,
+  MOCK_START_INDEX,
+} from '@hcworkspace/vendorweb3d/shared/model';
 import { FILTER_INITIAL_STATE, GRID_COLUMN_COUNT_THREE, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('SearchFacade', () => {
@@ -37,12 +42,12 @@ describe('SearchFacade', () => {
   });
 
   describe('Tree Data', () => {
-    it('loadTreeData should dispatch a loadTreeData action', () => {
+    it('should dispatch loadTreeData action', () => {
       searchFacade.loadTreeData();
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadTreeData());
     });
 
-    it('toggleTreeView should dispatch a toggleTreeView action', () => {
+    it('should dispatch toggleTreeView action', () => {
       searchFacade.toggleTreeView(true);
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.toggleTreeView({ toggleTreeView: true }));
     });
@@ -54,7 +59,7 @@ describe('SearchFacade', () => {
   });
 
   describe('Schedule', () => {
-    it('selectSchedule should dispatch a selectSchedule action', () => {
+    it('should dispatch selectSchedule action', () => {
       const path = '0\\0\\0';
       const schedulePath = 'ABB\\Steel';
       searchFacade.selectSchedule(path, schedulePath);
@@ -62,10 +67,15 @@ describe('SearchFacade', () => {
         SearchActions.selectSchedule({ selectedSchedule: { path, schedulePath } })
       );
     });
+
+    it('should dispatch clearSelectedSchedule action', () => {
+      searchFacade.clearSelectedSchedule();
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.clearSelectedSchedule());
+    });
   });
 
   describe('Product Management', () => {
-    it('loadProducts should dispatch a loadProducts action', () => {
+    it('should dispatch loadProducts action', () => {
       searchFacade.loadProducts(SearchLoadTypes.New, MOCK_SEARCH_KEY, MOCK_RECORD_COUNT, MOCK_START_INDEX, []);
       expect(store.dispatch).toHaveBeenCalledWith(
         SearchActions.loadProducts({
@@ -78,14 +88,14 @@ describe('SearchFacade', () => {
       );
     });
 
-    it('clearSearchResults should dispatch an action to clear search results from state', () => {
+    it('should dispatch clearSearchResults action', () => {
       searchFacade.clearSearchResults();
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.clearSearchResults());
     });
   });
 
   describe('Grid and Filters', () => {
-    it('setGridColumnCount should dispatch an action to set grid column count', () => {
+    it('should dispatch setGridColumnCount action', () => {
       searchFacade.setGridColumnCount(GRID_COLUMN_COUNT_THREE);
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setGridColumnCount({ count: GRID_COLUMN_COUNT_THREE }));
     });
@@ -95,12 +105,7 @@ describe('SearchFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setGridColumnCount({ count: null }));
     });
 
-    it('should dispatch loadFilters', () => {
-      searchFacade.loadFilters();
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadFiltersData());
-    });
-
-    it('setFiltersState should dispatch an action to set filters', () => {
+    it('should dispatch setFiltersState action', () => {
       searchFacade.setFiltersState(FILTER_INITIAL_STATE);
       expect(store.dispatch).toHaveBeenCalledWith(
         SearchActions.setFiltersState({ filtersState: FILTER_INITIAL_STATE })
@@ -110,6 +115,26 @@ describe('SearchFacade', () => {
     it('should dispatch an action to set null filters', () => {
       searchFacade.setFiltersState(null);
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setFiltersState({ filtersState: null }));
+    });
+  });
+
+  describe('Multiselect Products', () => {
+    it('should dispatch selectProductsWithFiles action', () => {
+      searchFacade.selectProductsWithFiles(MOCK_PRODUCTS);
+      expect(store.dispatch).toHaveBeenCalledWith(
+        SearchActions.selectProductsWithFiles({ productFiles: MOCK_PRODUCTS })
+      );
+    });
+
+    it('should dispatch removeSelectedProductsWithFiles action', () => {
+      const productIds = [1344];
+      searchFacade.removeSelectedProductsWithFiles(productIds);
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.removeSelectedProductsWithFiles({ productIds }));
+    });
+
+    it('should dispatch clearSelectedProductsWithFiles action', () => {
+      searchFacade.clearSelectedProductsWithFiles();
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.clearSelectedProductsWithFiles());
     });
   });
 });

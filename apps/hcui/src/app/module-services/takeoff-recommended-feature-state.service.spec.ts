@@ -8,7 +8,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 
 describe('TakeoffRecommendedFeatureStateService', () => {
   beforeEach(() => {
-    const recommendedItemsContentProvider = MockService(RecommendedItemsContentProvider, { 
+    const recommendedItemsContentProvider = MockService(RecommendedItemsContentProvider, {
       contentSearchConfig: <any>{
           providerName: 'Recommended'
         }
@@ -59,7 +59,7 @@ describe('TakeoffRecommendedFeatureStateService', () => {
   it('should set current annotation group', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     const annotationGroup = <any>{ group: 'A' };
-    spyOn(annotationsFacade, 'setCurrentAnnotationGroup');
+    jest.spyOn(annotationsFacade, 'setCurrentAnnotationGroup');
     const subject = TestBed.inject(TakeoffRecommendedFeatureStateService) as TakeoffRecommendedFeatureStateService;
 
     subject.setCurrentAnnotationGroup(annotationGroup);

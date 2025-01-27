@@ -13,7 +13,7 @@ export class EstimateTakeoffEffects {
   constructor(
     private actions$: Actions<EstimateTakeoffActions.EstimateTakeoffActionsUnion>,
     private estimateItemService: EstimateLineItemService,
-    private toastService: ToastService,
+    private toastService: ToastService,    
     private translocoService: TranslocoService
   ) {}
 
@@ -62,6 +62,25 @@ export class EstimateTakeoffEffects {
                 itemDescription: action.lineItem.itemDescription,
               })
             );
+            return of(EstimateTakeoffActions.estimateTakeoffError());
+          })
+        )
+      )
+    )
+  );
+
+  duplicateEstimateLineItems$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.duplicateEstimateLineItems),
+      concatMap((action) =>
+        this.estimateItemService.duplicateEstimateLineItems(action.estimateId, action.lineItems).pipe(
+          map((_) => {
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoffFeature.multipleDuplicateItems.successDuplicate')
+            );
+            return EstimateTakeoffActions.duplicateEstimateLineItemsSuccess();
+          }),
+          catchError(() => {
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )
@@ -178,11 +197,15 @@ export class EstimateTakeoffEffects {
 
         return this.estimateItemService.replaceEstimateLineItem(requestData).pipe(
           map(() => {
-            this.toastService.success(this.translocoService.translate('estimateTakeoffFeature.replaceItem.successReplace'));
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoffFeature.replaceItem.successReplace')
+            );
             return EstimateTakeoffActions.replaceEstimateLineItemSuccess();
           }),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.replaceItem.failedReplace'));
+            this.toastService.error(
+              this.translocoService.translate('estimateTakeoffFeature.replaceItem.failedReplace')
+            );
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         );

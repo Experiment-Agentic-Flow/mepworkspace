@@ -64,6 +64,12 @@ describe('Assemblies Selectors', () => {
           labor: 1,
           priceUnit: 1,
           laborUnit: 1,
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
         },
       ];
       storeState.assemblies.trackingAssemblyItems = trackingAssemblyItems;
@@ -89,6 +95,12 @@ describe('Assemblies Selectors', () => {
         labor: 1,
         priceUnit: 1,
         laborUnit: 1,
+        catalogNumber: 'catalogNumber',
+        manufacturerName: 'manufacturerName',
+        installationType: 'installationType',
+        color: 'color',
+        material: 'material',
+        finish: 'finish',
       },
       {
         id: '2',
@@ -104,6 +116,12 @@ describe('Assemblies Selectors', () => {
         labor: 1,
         priceUnit: 1,
         laborUnit: 1,
+        catalogNumber: 'catalogNumber',
+        manufacturerName: 'manufacturerName',
+        installationType: 'installationType',
+        color: 'color',
+        material: 'material',
+        finish: 'finish',
       },
     ];
     storeState.assemblies.assemblyItems = items;

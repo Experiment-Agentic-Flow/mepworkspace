@@ -60,7 +60,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   isListSelected = signal(false);
   isListReadOnly = signal(false);
   sanitizedItemsCount: Signal<number>;
-  contentListTreeDataSource: DataSource;
+  contentListTreeDataSource: WritableSignal<DataSource>;
   noDataText: string;
   selectedList: Signal<ContentList>;
   selectedRowKeys = signal([]);
@@ -86,20 +86,13 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     this.onAdd = this.onAdd.bind(this);
 
     this.noDataText = this.translocoService.translate(`${featureScopeName}.contentListsTree.noData`);
-    effect(
-      () =>
-        (this.contentListTreeDataSource = new DataSource({
-          store: new ArrayStore({
-            key: 'id',
-            data: this.contentListFacade.lists(),
-          }),
-        }))
-    );
-
     this.selectedList = this.contentListFacade.selectedList;
     this.isListSelected = computed(() => !!this.contentListFacade.selectedList()) as any;
     this.isListReadOnly = computed(() => this.contentListFacade.selectedList()?.isSeeded) as any;
     this.selectedRowKeys = computed(() => [this.contentListFacade.selectedList()?.id]) as any;
+    this.contentListTreeDataSource = computed(
+      () => new DataSource({ store: new ArrayStore({ key: 'id', data: this.contentListFacade.lists() }) })
+    ) as any;
 
     effect(() => (this.expandedRowKeys = this.contentListFacade.expandedListIds()));
 

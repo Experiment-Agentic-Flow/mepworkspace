@@ -17,8 +17,7 @@
   "changeNotSavedMessage": "Les modifications n'ont pas pu être enregistrées",
   "duplicateButtonTooltip": "Dupliquer",
   "disabledDuplicateButtonTooltip": "Pour dupliquer, sélectionnez une ligne",
-  "attachmentsButtonTooltip": "Pièces jointes",
-  "disabledAttachmentsButtonTooltip": "Pour ajouter des pièces jointes, sélectionnez d'abord une ligne",
+  "duplicateButtonTooltipInvalidSelection": "Votre sélection contient des typiques. Les typiques ne peuvent pas être dupliqués",
   "enabledReplaceButtonTooltip": "Remplacer l'article",
   "disabledReplaceButtonTooltip": "Pour remplacer un article, sélectionnez une ligne",
   "disabledReplaceAssemblyTooltip": "Impossible de remplacer les assemblages",
@@ -75,11 +74,7 @@
     "workBreakdown": "Subdivision",
     "drawing": "Dessin",
     "noDrawing": "Aucun dessin",
-    "attachments": "Pièces jointes",
     "origin": "Origine"
-  },
-  "auditTrailAttachments": {
-    "title": "Pièces jointes"
   },
   "deleteItem": {
     "successDelete": "{{itemDescription}} a bien été supprimé de votre offre",
@@ -149,9 +144,12 @@
     "okButton": "OK, je comprends"
   },
   "nextSummary": "Suivant : Aperçu",
-  "multipleDuplicateItemsPopUp": {
+  "multipleDuplicateItems": {
     "title": "Dupliquer",
     "duplicateItems": "Dupliquer",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "successDuplicate": "Articles dupliqués avec succès",
+    "drawing": "Drawing",
+    "explanationText" : "Spécifiez les nouvelles valeurs ou ne faites aucun changement pour conserver les valeurs d'origine."
   }
 }

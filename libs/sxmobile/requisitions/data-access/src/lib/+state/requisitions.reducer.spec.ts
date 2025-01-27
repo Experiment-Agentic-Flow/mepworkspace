@@ -5,6 +5,7 @@ import { initialState, requisitionsReducer } from './requisitions.reducer';
 import { mockRequisitions } from '../assets/constants/mock-requisition-items.const';
 import { Paginated, RequisitionDetails } from '@hcworkspace/sxmobile/requisitions/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { requisitionTabsConst } from '@hcworkspace/sxmobile/shared/model';
 
 describe('Requisitions Reducer', () => {
   const mockBreadcrumbs = [
@@ -35,6 +36,7 @@ describe('Requisitions Reducer', () => {
         requisitionBreadcrumbs: null,
         selectedRequisitionId: null,
         selectedRequisitionDetails: null,
+        activeTabId: null,
       },
       action
     );
@@ -165,6 +167,16 @@ describe('Requisitions Reducer', () => {
       const result = requisitionsReducer(initialStateWithDetails, action);
 
       expect(result.selectedRequisitionDetails).toBeNull();
+    });
+  });
+
+  describe('setActiveTabId', () => {
+    it('should set active tab id for the requisitions page', () => {
+      const tabId = requisitionTabsConst.Submitted.id;
+      const action = RequisitionsActions.setActiveTabId({ tabId });
+      const result = requisitionsReducer(initialState, action);
+
+      expect(result.activeTabId).toEqual(tabId);
     });
   });
 });

@@ -1,0 +1,24 @@
+@import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
+
+.navbar-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  background-color: $buildable-content-secondary;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 16px;
+  cursor: pointer;
+
+  &.active {
+    background-color: #859AA4;
+  }
+}
+
+::ng-deep {
+  .dx-tooltip-wrapper.dx-popover-wrapper.dx-position-bottom .dx-popover-arrow {
+    inset: -10px auto auto 64px !important;
+  }
+}

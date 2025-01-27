@@ -1,12 +1,12 @@
+import { fakeAsync, TestBed } from '@angular/core/testing';
+import { ORGANIZER_URI } from '@hcworkspace/hcui/wbs/tokens';
 import { EMPTY, of } from 'rxjs';
-import { TestBed } from '@angular/core/testing';
 import { WbsStateService } from '../application-services/wbs-state.service';
 import { OrganizerClient } from './organizer.client';
-import { ORGANIZER_URI } from '@hcworkspace/hcui/wbs/tokens';
 
 describe('OrganizerClient', () => {
   const wbsStateService: WbsStateService = <any>{
-    accessToken$: EMPTY
+    accessToken$: EMPTY,
   };
 
   beforeEach(() =>
@@ -15,8 +15,8 @@ describe('OrganizerClient', () => {
       providers: [
         OrganizerClient,
         { provide: ORGANIZER_URI, useFactory: () => 'https://org-test.uri.com' },
-        { provide: WbsStateService, useFactory: () => wbsStateService }
-      ]
+        { provide: WbsStateService, useFactory: () => wbsStateService },
+      ],
     })
   );
 
@@ -30,7 +30,7 @@ describe('OrganizerClient', () => {
     const TOKEN: string = '1234567890';
     wbsStateService.accessToken$ = of(TOKEN);
 
-    const organizerURI = TestBed.inject(ORGANIZER_URI) + "/";
+    const organizerURI = TestBed.inject(ORGANIZER_URI) + '/';
 
     const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
 
@@ -44,17 +44,18 @@ describe('OrganizerClient', () => {
   });
 
   const cases = [
-      {
-        token:null,
-      },
-      {
-        token: undefined
-      }
-    ];
-  cases.forEach((testData) => {
-    it('should NOT populate config when token is undefined', () => {
+    {
+      token: null,
+    },
+    {
+      token: undefined,
+    },
+  ];
+  test.each([cases])(
+    'should NOT populate config when token is undefined',
+    fakeAsync((value) => {
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      wbsStateService.accessToken$ = of(testData.token);
+      wbsStateService.accessToken$ = of(value.token);
 
       const organizerURI = TestBed.inject(ORGANIZER_URI);
 
@@ -65,8 +66,8 @@ describe('OrganizerClient', () => {
 
       expect(orgClient.config.credentials).toBeUndefined();
       expect(orgClient.config.serviceUri).toBeDefined(); //serviceUri is always set with default value
-    });
-  });
+    })
+  );
 
   it('should set isAlive on false when ngOnDestroy is called', () => {
     const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);

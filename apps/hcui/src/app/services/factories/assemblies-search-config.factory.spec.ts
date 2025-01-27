@@ -54,10 +54,9 @@ describe('AssembliesSearchConfigFactory', () => {
 
   it('should provide Trimble Library search configuration for UK when UK license is used', (done) => {
     featureFlagsApi.isUkLicenseFlag$ = of(true);
-    spyOn(applicationSettingsApi, 'region').and.returnValue('UK' as Region);
-    spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
-      .withArgs(TopazComponentProvider.UK, LaborUnits.TrimbleLabor, 'UK')
-      .and.returnValue(of(trimbleLibrarySearchConfig));
+    jest.spyOn(applicationSettingsApi, 'region').mockReturnValue('UK' as Region);
+    jest.spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
+      .mockReturnValue(of(trimbleLibrarySearchConfig));
     const subject = TestBed.inject(AssembliesSearchConfigFactory);
 
     let config;
@@ -76,10 +75,9 @@ describe('AssembliesSearchConfigFactory', () => {
 
   it('should provide Trimble Library search configuration for NA when UK license is not used', (done) => {
     featureFlagsApi.isUkLicenseFlag$ = of(false);
-    spyOn(applicationSettingsApi, 'region').and.returnValue('US' as Region);
-    spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
-      .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor, 'US')
-      .and.returnValue(of(trimbleLibrarySearchConfig));
+    jest.spyOn(applicationSettingsApi, 'region').mockReturnValue('US' as Region);
+    jest.spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
+      .mockReturnValue(of(trimbleLibrarySearchConfig));
     const subject = TestBed.inject(AssembliesSearchConfigFactory);
 
     let config;

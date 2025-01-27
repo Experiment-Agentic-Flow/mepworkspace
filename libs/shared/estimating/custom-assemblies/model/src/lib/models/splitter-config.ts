@@ -1,12 +1,13 @@
 export interface SplitterConfig {
   name: SplitterType;
-  columns: {    
+  columns: {
     size: number;
     minSize: number;
-    rows: {      
+    rows: {
       size: number;
       minSize: number;
     }[];
+    sizeBeforeCollapse?: number;
   }[];
 }
 

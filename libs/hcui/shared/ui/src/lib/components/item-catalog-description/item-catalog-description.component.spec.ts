@@ -1,6 +1,8 @@
 import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { ReactiveFormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
 import { ItemCatalogDescriptionComponent } from './item-catalog-description.component';
 
 describe('ItemCatalogDescriptionComponent', () => {
@@ -20,6 +22,8 @@ describe('ItemCatalogDescriptionComponent', () => {
              defaultLang: 'en',
           }
         }),
+        CommonModule,
+        ReactiveFormsModule
       ],
       declarations: [ItemCatalogDescriptionComponent],
       providers: [
@@ -73,7 +77,7 @@ describe('ItemCatalogDescriptionComponent', () => {
     }));
 
     it('should emit itemDescriptionChanged on handleItemDescriptionChanged()', fakeAsync(() => {
-      spyOn(component.itemDescriptionChanged, 'emit');
+      jest.spyOn(component.itemDescriptionChanged, 'emit');
 
       component.handleItemDescriptionChanged(<any>{ target: { value: 'item' } });
       fixture.detectChanges();

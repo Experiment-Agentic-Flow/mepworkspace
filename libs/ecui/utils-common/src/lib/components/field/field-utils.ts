@@ -1,7 +1,7 @@
 import { FieldInfo, FieldInfoBase, FieldValueGetter, ValueToText } from "./fieldinfo"
 import { SortCompare, SortCompareMode } from './sortinfo'
 import { TwineException } from "../common/twineexception";
-import { DataType } from "./datatype"
+import { DataType } from '@mescius/wijmo';
 import { FieldPath } from "./fieldpath";
 import { FormatParse } from "../localization/formatparse";
 import { Guid } from "guid-typescript";
