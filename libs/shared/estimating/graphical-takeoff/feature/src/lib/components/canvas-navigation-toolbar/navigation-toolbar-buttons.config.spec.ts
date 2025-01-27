@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -18,6 +19,7 @@ import { NavigationToolbarButtonsConfig } from './navigation-toolbar-buttons.con
 describe('NavigationToolbarButtonsConfig', () => {
   let annotationsApi: AnnotationsApi;
   let drawingsApi: DrawingsApi;
+  let drawingCompareApi: DrawingCompareApi;
   let drawingViewsApi: DrawingViewsApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
@@ -34,6 +36,10 @@ describe('NavigationToolbarButtonsConfig', () => {
       rotateSelectedDrawing() {},
     });
     spyOnAllFunctions(drawingsApi);
+
+    drawingCompareApi = MockService(DrawingCompareApi, {
+      isAlignmentInProgress: signal(false),
+    });
 
     drawingViewsApi = MockService(DrawingViewsApi, {});
 
@@ -53,6 +59,7 @@ describe('NavigationToolbarButtonsConfig', () => {
       providers: [
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: DrawingViewsApi, useValue: drawingViewsApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
@@ -85,16 +92,22 @@ describe('NavigationToolbarButtonsConfig', () => {
       expect(await firstValueFrom(select.isActive$)).toBe(false);
     });
 
-    it('should be disabled if selected drawing is not loaded on canvas', async () => {
+    it('should be disabled if selected drawing is not loaded on canvas and drawing compare alignment is not in progress', async () => {
       drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
       const loadedDrawingId$ = new BehaviorSubject('test-drawing-id');
       sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
+      const isAlignmentInProgress = signal(false);
+      jest.spyOn(drawingCompareApi, 'isAlignmentInProgress').mockImplementation(isAlignmentInProgress);
 
       const { select } = config();
       expect(await firstValueFrom(select.isDisabled$)).toBe(false);
 
       loadedDrawingId$.next('another-drawing-id');
       expect(await firstValueFrom(select.isDisabled$)).toBe(true);
+
+      loadedDrawingId$.next('test-drawing-id');
+      isAlignmentInProgress.set(true);
+      expect(await firstValueFrom(select.isDisabled$)).toBe(false);
     });
   });
 
@@ -118,16 +131,22 @@ describe('NavigationToolbarButtonsConfig', () => {
       expect(await firstValueFrom(pan.isActive$)).toBe(false);
     });
 
-    it('should be disabled if selected drawing is not loaded on canvas', async () => {
+    it('should be disabled if selected drawing is not loaded on canvas and drawing compare alignment is not in progress', async () => {
       drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
       const loadedDrawingId$ = new BehaviorSubject('test-drawing-id');
       sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
+      const isAlignmentInProgress = signal(false);
+      jest.spyOn(drawingCompareApi, 'isAlignmentInProgress').mockImplementation(isAlignmentInProgress);
 
       const { pan } = config();
       expect(await firstValueFrom(pan.isDisabled$)).toBe(false);
 
       loadedDrawingId$.next('another-drawing-id');
       expect(await firstValueFrom(pan.isDisabled$)).toBe(true);
+
+      loadedDrawingId$.next('test-drawing-id');
+      isAlignmentInProgress.set(true);
+      expect(await firstValueFrom(pan.isDisabled$)).toBe(false);
     });
   });
 
@@ -138,16 +157,22 @@ describe('NavigationToolbarButtonsConfig', () => {
       expect(sharedGraphicalTakeoffFacade.zoomCanvasWithStep).toHaveBeenCalledWith(1.25);
     });
 
-    it('should be disabled if selected drawing is not loaded on canvas', async () => {
+    it('should be disabled if selected drawing is not loaded on canvas and drawing compare alignment is not in progress', async () => {
       drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
       const loadedDrawingId$ = new BehaviorSubject('test-drawing-id');
       sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
+      const isAlignmentInProgress = signal(false);
+      jest.spyOn(drawingCompareApi, 'isAlignmentInProgress').mockImplementation(isAlignmentInProgress);
 
       const { zoomIn } = config();
       expect(await firstValueFrom(zoomIn.isDisabled$)).toBe(false);
 
       loadedDrawingId$.next('another-drawing-id');
       expect(await firstValueFrom(zoomIn.isDisabled$)).toBe(true);
+
+      loadedDrawingId$.next('test-drawing-id');
+      isAlignmentInProgress.set(true);
+      expect(await firstValueFrom(zoomIn.isDisabled$)).toBe(false);
     });
   });
 
@@ -158,16 +183,22 @@ describe('NavigationToolbarButtonsConfig', () => {
       expect(sharedGraphicalTakeoffFacade.zoomCanvasWithStep).toHaveBeenCalledWith(-1.25);
     });
 
-    it('should be disabled if selected drawing is not loaded on canvas', async () => {
+    it('should be disabled if selected drawing is not loaded on canvas and drawing compare alignment is not in progress', async () => {
       drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
       const loadedDrawingId$ = new BehaviorSubject('test-drawing-id');
       sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
+      const isAlignmentInProgress = signal(false);
+      jest.spyOn(drawingCompareApi, 'isAlignmentInProgress').mockImplementation(isAlignmentInProgress);
 
       const { zoomOut } = config();
       expect(await firstValueFrom(zoomOut.isDisabled$)).toBe(false);
 
       loadedDrawingId$.next('another-drawing-id');
       expect(await firstValueFrom(zoomOut.isDisabled$)).toBe(true);
+
+      loadedDrawingId$.next('test-drawing-id');
+      isAlignmentInProgress.set(true);
+      expect(await firstValueFrom(zoomOut.isDisabled$)).toBe(false);
     });
   });
 
