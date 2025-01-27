@@ -1,4 +1,5 @@
-import { WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { Signal } from '@angular/core';
+import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { Observable } from "rxjs";
 
 /**
@@ -8,4 +9,5 @@ export abstract class HcuiWbsApi {
   wbsNodesList$: Observable<WbsNode[]>;
   allWbsNodesList$: Observable<WbsNode[]>;
   customerForestId$: Observable<string>;
+  selectedNodesExtended: Signal<WbsNodeExtended[]>;
 }
