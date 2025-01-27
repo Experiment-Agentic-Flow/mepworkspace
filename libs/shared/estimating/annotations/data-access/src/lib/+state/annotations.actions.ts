@@ -12,7 +12,6 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createAction, props, union } from '@ngrx/store';
 
 export const ANNOTATIONS_ACTIONS_SOURCE = 'Annotations';
@@ -116,13 +115,6 @@ export const updateAnnotationGroupSuccess = createAction(
   '[Annotations] Update Annotation Group Success',
   (payload: AnnotationGroup) => ({ payload })
 );
-
-export const setActiveCanvasCommand = createAction(
-  '[Annotations] Set Active Canvas Command',
-  (payload: CanvasCommand) => ({ payload })
-);
-
-export const clearActiveCanvasCommand = createAction('[Annotations] Clear Active Canvas Command');
 
 export const updateAnnotationScale = createAction(
   '[Annotations] Update Annotations Scale',
@@ -481,8 +473,6 @@ const allAnnotationActions = union({
   saveNonTakeoffAnnotations,
   saveNonTakeoffAnnotationsSuccess,
   saveNonTakeoffAnnotationsError,
-  setActiveCanvasCommand,
-  clearActiveCanvasCommand,
   updateAnnotationScale,
   updateAnnotationScaleSuccess,
   updateAnnotationScaleFailure,

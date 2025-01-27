@@ -633,6 +633,39 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('zoomCanvasToActualSize', () => {
+    it('should dispatch', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.zoomCanvasToActualSize();
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.zoomCanvasToActualSize());
+    });
+  });
+
+  describe('zoomCanvasToFitViewport', () => {
+    it('should dispatch', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.zoomCanvasToFitViewport();
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.zoomCanvasToFitViewport());
+    });
+  });
+
+  describe('zoomCanvasToActualSize', () => {
+    it('should dispatch', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.zoomCanvasWithStep(1.25);
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.zoomCanvasWithStep({ step: 1.25 }));
+    });
+  });
+
   describe('setElevationValue', () => {
     it('should dispatch action to set elevation value', () => {
       const store = TestBed.inject(Store);

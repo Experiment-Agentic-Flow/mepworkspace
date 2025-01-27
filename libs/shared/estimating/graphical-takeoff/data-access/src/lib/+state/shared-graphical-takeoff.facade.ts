@@ -322,6 +322,18 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.changeCanvasMode({ mode }));
   }
 
+  zoomCanvasWithStep(step: number) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.zoomCanvasWithStep({ step }));
+  }
+
+  zoomCanvasToActualSize() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.zoomCanvasToActualSize());
+  }
+
+  zoomCanvasToFitViewport() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.zoomCanvasToFitViewport());
+  }
+
   setElevationValue(elevationValue: number) {
     this.store.dispatch(SharedGraphicalTakeoffActions.setElevationValue({ elevationValue }));
   }
