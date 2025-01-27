@@ -22,7 +22,7 @@ import { CommonModule } from '@angular/common';
   styleUrl: './wbs-tag-select.component.scss',
 })
 export class WbsTagSelectComponent {
-  @Output() wbsTagSelectionChanged = new EventEmitter<WbsNode>();
+  @Output() wbsTagSelectionChanged = new EventEmitter<WbsNodeExtended>();
   // private readonly MULTIPLE_VALUES = 'Multiple Values';
   // private translocoService = inject(TranslocoService);
 
@@ -48,20 +48,6 @@ export class WbsTagSelectComponent {
   //   return tags.find((tag) => tag.nodeName === tagName) || ({ nodeName: tagName } as WbsNode);
   // });
 
-  private readonly treeId = computed<string>(() => {
-    if (!this.wbsTags()?.length) {
-      return '';
-    }
-    return this.wbsTags()[0].treeId;
-  });
-
-  private readonly forestId = computed<string>(() => {
-    if (!this.wbsTags()?.length) {
-      return '';
-    }
-    return this.wbsTags()[0].forestId;
-  });
-
   filteredWbsTags = computed<WbsNode[]>(() => {
     const searchTerm = this.searchText()?.toLowerCase();
     return this.wbsTags().filter((tag) => tag.nodeName.toLowerCase().includes(searchTerm));
@@ -80,9 +66,14 @@ export class WbsTagSelectComponent {
   }
 
   onTagChanged(selectedWbsTag: WbsNode) {
-    let newSelection = selectedWbsTag;
+    let newSelection: WbsNodeExtended;
     if (!selectedWbsTag) {
-      newSelection = { nodeName: '', treeId: this.treeId(), forestId: this.forestId() } as WbsNode;
+      newSelection = { treeId: this.selectedTag().treeId, treeName: this.selectedTag().treeName } as WbsNodeExtended;
+    } else {
+      newSelection = {
+        ...selectedWbsTag,
+        treeName: this.selectedTag().treeName,
+      } as WbsNodeExtended;
     }
     this.wbsTagSelectionChanged.emit(newSelection);
   }

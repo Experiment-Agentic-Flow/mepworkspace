@@ -7,8 +7,9 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
+import { WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 @Component({
   selector: 'mep-takeoff-duplicate-multiple-items',
@@ -30,6 +31,7 @@ export class TakeoffDuplicateMultipleItemsComponent {
 
   private readonly estimateTakeoffFacade = inject(EstimateTakeoffFacade);
   private readonly estimateApi = inject(EstimatesApi);
+  private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private readonly selectedItemsSignalService = inject(SelectedItemsSignalService);
   private readonly takeoffWbsService = inject(TakeoffWbsBuilderService);
 
@@ -41,10 +43,14 @@ export class TakeoffDuplicateMultipleItemsComponent {
 
   isBusy = false;
 
-  selectedDrawingId = computed<string>(() => {
+  readonly selectedDrawingId = computed<string>(() => {
     if (this.visible()) {
       return this.setSelectedDrawingId(this.selectedEstimateLineItems());
     }
+  });
+
+  readonly wbsTreeList = computed<WorkBreakdownTree[]>(() => {
+    return this.hcuiEstimatesApi.estimateWbsTreeList();
   });
 
   // selectedWbsTagByTreeName = computed<Map<string, string>>(() => {
@@ -53,11 +59,11 @@ export class TakeoffDuplicateMultipleItemsComponent {
   //   }
   // });
 
-  selectedWbsTags = computed<WbsNodeExtended[]>(() => {
+  readonly selectedWbsTags = computed<WbsNodeExtended[]>(() => {
     if (this.visible()) {
-      return this.takeoffWbsService.getWbsTagsForLineItems(this.selectedEstimateLineItems());
-    }    
-  })
+      return this.takeoffWbsService.getWbsTagsForLineItems(this.selectedEstimateLineItems(), this.wbsTreeList());
+    }
+  });
 
   constructor() {
     effect(() => {
@@ -109,7 +115,7 @@ export class TakeoffDuplicateMultipleItemsComponent {
     });
   }
 
-  onWbsTagSelectionChanged($event: WbsNodeExtended) {   
+  onWbsTagSelectionChanged($event: WbsNodeExtended) {
     this.selectedEstimateLineItems().forEach((item) => {
       this.takeoffWbsService.setWbsPropertiesForLineItem(item, [$event]);
     });

@@ -69,7 +69,7 @@
       </div>
     </ng-template>
     <ng-template ng-label-tmp let-item="item">
-      <span [ngClass]="{ 'italic-text': selectedDrawing().id === MULTIPLE_VALUES }">{{ item.name }}</span>
+      <span [ngClass]="{ 'italic-text': selectedDrawing()?.id === MULTIPLE_VALUES }">{{ item.name }}</span>
     </ng-template>
   </ng-select>
 </div>

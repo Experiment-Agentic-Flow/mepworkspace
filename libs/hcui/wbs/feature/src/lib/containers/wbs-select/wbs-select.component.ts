@@ -54,14 +54,8 @@ export class WbsSelectComponent {
     return this.selectedWbsTags()?.find((tag) => tag.treeId === treeId);
   }
 
-  onWbsTagSelectionChanged($event: WbsNode) {
-    const selectedWbsNode: WbsNodeExtended = {
-      ...$event,
-      treeName: this.wbsTreeList()?.find((tree) => tree.id === $event.treeId).name,
-      color: '',
-      isSelected: false,
-    };
-    this.wbsTagSelectionChanged.emit(selectedWbsNode);
+  onWbsTagSelectionChanged($event: WbsNodeExtended) {
+    this.wbsTagSelectionChanged.emit($event);
   }
 
   private getTranslatedWbsTreeName(wbsTreeName: string): string {
@@ -75,7 +69,7 @@ export class WbsSelectComponent {
     return wbsTags;
   }
   
-  private lowercaseFirstLetter(name: string): string {
-    return name ? name.charAt(0).toLowerCase() + name.slice(1) : name;
-  }
+  // private lowercaseFirstLetter(name: string): string {
+  //   return name ? name.charAt(0).toLowerCase() + name.slice(1) : name;
+  // }
 }
