@@ -27,6 +27,7 @@ describe('CableGroupedCablesComponent', () => {
     groupedNoInGroupOpts$: of(grpNoInGrpOpts),
     groupedIsLiableToSimLoad$: of(true),
     groupedIsLiableToSimLoadOpts$: of(grpSimOverloadOpts), 
+    updateGroupingValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { }
   }
 
   beforeEach(async () => {

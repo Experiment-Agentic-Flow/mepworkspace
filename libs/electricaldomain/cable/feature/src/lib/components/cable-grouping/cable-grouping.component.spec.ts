@@ -102,7 +102,8 @@ describe('CableGroupingComponent', () => {
     groupedIsLiableToSimLoadOpts$: of(grpSimOverloadOpts),
     groupedNoOfSupportsOpts$: of(spcOpts),
     groupingArrangementOpts$: of(arrOpts),
-    spacingOpts$: of(spacingOpts)
+    spacingOpts$: of(spacingOpts),
+    updateGroupingValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { }
   }
 
 
