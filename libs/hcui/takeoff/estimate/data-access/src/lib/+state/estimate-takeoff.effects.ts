@@ -221,11 +221,23 @@ export class EstimateTakeoffEffects {
       switchMap((action) =>
         this.estimateItemService.getItemsByAnnotationGroupIds(action.annotationGroupIds).pipe(
           map((lineItems) => {
-            this.selectedItemsSignalService.setSelectedItems(lineItems);
+            const selectedItems = this.selectedItemsSignalService.getSelectedItems();
+            const allSelectedItems = selectedItems.concat(lineItems);
+            this.selectedItemsSignalService.setSelectedItems(allSelectedItems);
             return EstimateTakeoffActions.getItemsByAnnotationGroupIdsSuccess({ items: lineItems });
           })
         )
       )
     )
   );
+
+  // loadItems$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(EstimateTakeoffActions.loadItems),
+  //     map(() => {
+  //       console.log("loadItems effect")
+  //       return EstimateTakeoffActions.itemsLoadedSuccess();
+  //     })
+  //   )
+  // );
 }

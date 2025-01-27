@@ -153,7 +153,8 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
           this.showTypicalPopUp = true;
         });
     } else {
-      this.estimatesTakeoffApi.itemsLoaded$.subscribe(() => {
+      this.estimatesTakeoffApi.itemsLoaded$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+        console.log("manage typical items loaded");
         this.selectedEstimateLineItems = this.estimatesTakeoffApi.getSelectedItems();
         this.estimateLineItemIds = this.selectedEstimateLineItems.map((item) => item.id);
         this.showTypicalPopUp = true;

@@ -48,7 +48,8 @@ export class EstimateTakeoffFacade {
     this.broadcastRefreshAuditTrailGrid$ = this.actions$.pipe(
       ofType(EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid)
     );
-    this.itemsLoaded$ = this.actions$.pipe(ofType(EstimateTakeoffActions.getItemsByAnnotationGroupIdsSuccess)); // || itemsLoaded
+    console.log("estimate-takeoff facade constructor")
+    this.itemsLoaded$ = this.actions$.pipe(ofType(EstimateTakeoffActions.getItemsByAnnotationGroupIdsSuccess)); //loadItems
   }
 
   clearSelectedLineItem() {
@@ -131,5 +132,10 @@ export class EstimateTakeoffFacade {
         lineItemType,
       })
     );
+  }
+
+  loadItems(isLoaded){
+    console.log("dispatch loadItems")
+    this.store.dispatch(EstimateTakeoffActions.loadItems({isLoaded: isLoaded}));
   }
 }
