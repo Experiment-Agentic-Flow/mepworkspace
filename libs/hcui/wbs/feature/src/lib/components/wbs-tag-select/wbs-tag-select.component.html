@@ -23,14 +23,12 @@
           autocomplete="off"
         />
         <button
-          id="btnClear"
           #btnClear
           *ngIf="searchText() !== ''"
-          class="theme-input-icon clear ticons ticons-clear"
+          class="btn-clear theme-input-icon clear ticons ticons-clear"
           (click)="onClearSearch()"
         >
           <dx-tooltip
-            id="btnClearTooltip"
             [target]="btnClear"
             position="top"
             showEvent="dxhoverstart"
