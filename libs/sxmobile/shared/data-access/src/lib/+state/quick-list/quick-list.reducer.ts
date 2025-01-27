@@ -7,6 +7,7 @@ export const QUICK_LIST_FEATURE_KEY = 'quickList';
 export interface SxmobileQuickListState {
   quickLists: {};
   activeQuickList: string;
+  testProperty: string;
 }
 
 export interface QuickListPartialState {
@@ -16,6 +17,7 @@ export interface QuickListPartialState {
 export const initialState: SxmobileQuickListState = {
   quickLists: {},
   activeQuickList: null,
+  testProperty: 'none',
 };
 
 export const quickListReducer = createReducer(
