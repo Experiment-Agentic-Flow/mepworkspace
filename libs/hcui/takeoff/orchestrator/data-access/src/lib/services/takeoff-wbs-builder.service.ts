@@ -52,6 +52,24 @@ export class TakeoffWbsBuilderService {
     };
   }
 
+  removeWbsPropertiesForLineItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
+    if (nodes == null || nodes.length <= 0) {
+      return;
+    }
+    nodes.forEach((node) => {
+      this.removePropertyAndMetadata(estimateLineItem, node);
+    });
+  }
+
+  private removePropertyAndMetadata(estimateLineItem: EstimateLineItem, node: WbsNodeExtended) {
+    const wbsProperty =
+      node.treeName === 'Work Breakdown'
+        ? 'workBreakdown1'
+        : node.treeName.charAt(0).toLowerCase() + node.treeName.slice(1);
+    estimateLineItem[wbsProperty] = null;
+    delete estimateLineItem.wbsMetadata[wbsProperty];
+  }
+
   getWbsTagsForLineItems(estimateLineItems: EstimateLineItem[], wbsTreeList: WorkBreakdownTree[]): WbsNodeExtended[] {
     if (!estimateLineItems?.length) {
       return [];
