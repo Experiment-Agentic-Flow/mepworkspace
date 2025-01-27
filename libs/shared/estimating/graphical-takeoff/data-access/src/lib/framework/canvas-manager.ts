@@ -435,10 +435,6 @@ export class CanvasManager {
     });
   }
 
-  fitToViewport() {
-    ActiveCanvas.fitToViewport();
-  }
-
   forEachCanvas(func: (canvas: fabric.MepCanvas) => void) {
     func(ActiveCanvas.backgroundCanvas);
     func(ActiveCanvas.canvas);
@@ -470,7 +466,7 @@ export class CanvasManager {
         this.setView(this.nextViewport);
         this.nextViewport = null;
       } else {
-        this.fitToViewport();
+        ActiveCanvas.fitToViewport();
       }
     }
 
@@ -751,7 +747,7 @@ export class CanvasManager {
     return enlivenedObjects;
   }
 
-  toggleShadows(state: boolean) {
+  private toggleShadows(state: boolean) {
     Config.renderShadows = state;
     const objects = ActiveCanvas.canvas.getObjects();
 
@@ -813,7 +809,7 @@ export class CanvasManager {
     ActiveCanvas.setPosition(positionSettings);
   }
 
-  changeMode(mode: MODES) {
+  private changeMode(mode: MODES) {
     if (this.sharedGraphicalTakeoffFacade.canvasMode() === mode) {
       this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.select);
     } else {
@@ -959,31 +955,6 @@ export class CanvasManager {
     }
 
     return true;
-  }
-
-  updateObjectText(properties: any) {
-    let objectsGroup = [];
-    const objectsToSave = [];
-
-    if (properties.groupId) {
-      objectsGroup = Selector.getObjectGroup(properties.groupId);
-    }
-
-    objectsGroup.forEach((obj: any) => {
-      obj.set({
-        fontSize: properties.fontSize,
-        fontFamily: properties.fontFamily,
-        text: properties.text,
-      });
-      this.utilities.setObjectSpecialStyle(obj);
-      obj.dirty = true;
-      objectsToSave.push(obj);
-    });
-
-    ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
-    this.bindObjectDecorations();
-    objectsToSave.length = 0;
   }
 
   updateObjectsNoteText(changes: { groupId: string; text: string }[]) {
@@ -1400,61 +1371,11 @@ export class CanvasManager {
     ActiveCanvas.setZoom(1);
   }
 
-  changeZoom(step: number) {
-    if (!step) {
-      return;
-    }
-
-    let zoom = ActiveCanvas.backgroundCanvas.getZoom();
-    if (step > 0) {
-      zoom *= step;
-    } else {
-      zoom /= step;
-    }
-    zoom = Math.abs(zoom);
-    if (zoom > Config.MAX_ZOOM_LEVEL) zoom = Config.MAX_ZOOM_LEVEL;
-    if (zoom < 0.1) zoom = 0.1;
-
-    const width = (ActiveCanvas.backgroundCanvas.width || 0) / 2;
-    const height = (ActiveCanvas.backgroundCanvas.height || 0) / 2;
-    const point = new fabric.Point(width, height);
-
-    ActiveCanvas.zoomToPoint(point, zoom);
-  }
-
-  setActualSize() {
-    const position: PositionSettings = {
-      scale: 1,
-      x: 0,
-      y: 0,
-    };
-
-    const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    if (image) {
-      position.x = (image.width / 2) * image.scaleX - image.left;
-      position.y = (image.height / 2) * image.scaleY - image.top;
-    }
-
-    ActiveCanvas.setPosition(position);
-  }
-
   endRun(continueRun: boolean) {
     this.changeMode(MODES.select);
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     this.resumeActiveTool();
-  }
-
-  endCurrentPageRun(continueRun: boolean) {
-    this.changeMode(MODES.select);
-    ActiveCanvas.canvas.fire(Constants.EVENTS.endCurrentPageRun, {
-      continueRun: continueRun,
-      isMultiPageRun: true,
-    });
-    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endCurrentPageRun, {
-      continueRun: continueRun,
-      isMultiPageRun: true,
-    });
   }
 
   undoInRun() {
@@ -1707,10 +1628,6 @@ export class CanvasManager {
 
   connectObject(object: any, connections: ObjectConnection[]) {
     this.connection.connect(object, connections);
-  }
-
-  toggleAutoCountResults() {
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback);
   }
 
   toggleDebugTools() {

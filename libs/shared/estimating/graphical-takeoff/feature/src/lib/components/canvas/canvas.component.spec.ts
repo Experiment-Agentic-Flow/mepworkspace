@@ -16,13 +16,8 @@ import {
 import {
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
-  COMMAND,
   CanvasCallback,
-  CanvasCommand,
   CanvasTool,
-  MODES,
-  TOOL_CATEGORY,
-  TOOL_TYPE,
   scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -166,25 +161,6 @@ describe('CanvasComponent', () => {
     beforeEach(() => {
       component = createComponent();
     });
-
-    it('should handle canvas command changes', fakeAsync(() => {
-      const mockModeCommand: CanvasCommand = {
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.changeTool,
-        commandArgs: 'args',
-        category: TOOL_CATEGORY.commands,
-        name: 'mockymock',
-      };
-      component.canvasCommand = mockModeCommand;
-
-      component.ngOnChanges({
-        canvasCommand: new SimpleChange(null, component.canvasCommand, true),
-      });
-      flush();
-
-      fixture.detectChanges();
-      expect(component.processCommand).toHaveBeenCalled();
-    }));
 
     it('should handle activeDrawing changes and load drawing', () => {
       (sharedGraphicalTakeoffFacade.whenViewportIsSet as jest.Mock).mockImplementation((callback) => {
@@ -522,149 +498,6 @@ describe('CanvasComponent', () => {
     createComponent().callbackDelegate(callback);
 
     expect(window.console.log).toHaveBeenCalled();
-  });
-
-  it('should process a mode command', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.mode,
-      command: COMMAND.setDrawingScale,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      name: 'mockymock',
-    };
-
-    createComponent().processCommand(mockModeCommand);
-
-    expect(component.canvasManager.changeMode).toHaveBeenCalled();
-  });
-
-  it('should process a toggle shadows command', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.toggleShadows,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      state: false,
-      name: 'mockymock',
-      tool: null,
-    };
-
-    createComponent().processCommand(mockModeCommand);
-
-    expect(component.canvasManager.toggleShadows).toHaveBeenCalled();
-  });
-
-  it('should process a toggle mode command', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.toggleMode,
-      commandArgs: MODES.pan,
-      category: TOOL_CATEGORY.commands,
-      state: false,
-      name: MODES.pan,
-    };
-
-    createComponent().processCommand(mockModeCommand);
-
-    expect(component.canvasManager.changeMode).toHaveBeenCalled();
-  });
-
-  [true, false].forEach((value) => {
-    it('should process a toggle polar command', () => {
-      const mockModeCommand: CanvasCommand = {
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.togglePolar,
-        commandArgs: 'args',
-        category: TOOL_CATEGORY.commands,
-        state: value,
-        name: 'mockymock',
-        tool: null,
-      };
-
-      createComponent().processCommand(mockModeCommand);
-
-      expect(sharedGraphicalTakeoffFacade.setPolarMode).toHaveBeenCalledWith(!value);
-    });
-  });
-
-  [true, false].forEach((value) => {
-    it('should process a toggle pointText command', () => {
-      const mockModeCommand: CanvasCommand = {
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.togglePointText,
-        commandArgs: 'args',
-        category: TOOL_CATEGORY.commands,
-        state: value,
-        name: 'mockymock',
-        tool: null,
-      };
-
-      createComponent().processCommand(mockModeCommand);
-
-      expect(sharedGraphicalTakeoffFacade.setPointText).toHaveBeenCalledWith(!value);
-    });
-  });
-
-  [true, false].forEach((value) => {
-    it('should process a toggle crosshair command', () => {
-      const mockModeCommand: CanvasCommand = {
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.toggleCrosshair,
-        commandArgs: 'args',
-        category: TOOL_CATEGORY.modes,
-        state: value,
-        name: 'mockymock',
-        tool: null,
-      };
-
-      createComponent().processCommand(mockModeCommand);
-
-      expect(sharedGraphicalTakeoffFacade.toggleIsCrossHairEnabled).toHaveBeenCalledWith(!value);
-    });
-  });
-
-  it('should log to console if command is not handled', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.changeToolProperties,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      state: false,
-      name: 'mockymock',
-      tool: null,
-    };
-
-    createComponent().processCommand(mockModeCommand);
-
-    expect(window.console.log).toHaveBeenCalled();
-  });
-
-  it('should process a simple command', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.simple,
-      command: COMMAND.setActualSize,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      name: 'mockymock',
-    };
-
-    createComponent().processCommand(mockModeCommand);
-
-    expect(component.canvasManager.setActualSize).toHaveBeenCalled();
-  });
-
-  it('should process an annotation command', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.annotation,
-      command: COMMAND.changeTool,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      name: 'mockymock',
-    };
-
-    createComponent().processCommand(mockModeCommand);
-
-    expect(sharedGraphicalTakeoffFacade.toggleCanvasTool).toHaveBeenCalled();
   });
 
   describe('foreground canvas status', () => {

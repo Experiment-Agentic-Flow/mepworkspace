@@ -16,12 +16,6 @@ import {
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  CanvasCommand,
-  COMMAND,
-  TOOL_CATEGORY,
-  TOOL_TYPE,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Guid } from 'guid-typescript';
 import * as annotationsActions from './annotations.actions';
 import { annotationsReducer, AnnotationsState, initialState } from './annotations.reducer';
@@ -848,9 +842,7 @@ describe('Annotations Reducer', () => {
         });
       });
 
-      it('should not modify other state variables (such as active command; see HON-20077)', () => {
-        const previousActiveCommand = { command: COMMAND.addImage } as CanvasCommand;
-
+      it('should not modify other state variables (such as isDetailsPanelPinned; see HON-20077)', () => {
         const state = {
           ...initialState,
           drawingId: 'test-drawingId',
@@ -860,7 +852,7 @@ describe('Annotations Reducer', () => {
               estimateLineItemId: null,
             } as AnnotationGroup,
           ],
-          activeCommand: previousActiveCommand,
+          isDetailsPanelPinned: true,
         };
         deepFreeze(state);
 
@@ -870,7 +862,7 @@ describe('Annotations Reducer', () => {
         } as AnnotationGroup);
         const result: AnnotationsState = annotationsReducer(state, action);
 
-        expect(result.activeCommand).toBe(previousActiveCommand);
+        expect(result.isDetailsPanelPinned).toBe(true);
       });
 
       it('should not add saved annotation group to list if it is from a different drawing', () => {
@@ -2406,29 +2398,6 @@ describe('Annotations Reducer', () => {
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
       expect(result.isAnnotationGroupError).toBe(true);
-    });
-  });
-
-  describe('canvas active command actions', () => {
-    it('should set activeCommand when setActiveCanvasCommand action is executed.', () => {
-      const newCommand: CanvasCommand = {
-        id: '1',
-        command: COMMAND.changeTool,
-        type: TOOL_TYPE.annotation,
-        category: TOOL_CATEGORY.annotations,
-      };
-      const state = { ...initialState };
-      const action = annotationsActions.setActiveCanvasCommand(newCommand);
-      const result: AnnotationsState = annotationsReducer(state, action);
-      expect(result.activeCommand.id).toBe('1');
-    });
-  });
-
-  describe('clear activeCanvasCommand', () => {
-    it('should remove an active command if clearActiveCanvasCommand action is executed', () => {
-      const state = { ...initialState, activeCommand: <any>{} };
-      const result: AnnotationsState = annotationsReducer(state, annotationsActions.clearActiveCanvasCommand());
-      expect(result.activeCommand).toEqual(null);
     });
   });
 

@@ -120,21 +120,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   allDrawings: Drawing[];
   showDrawingsPanel = false;
 
-  canRotate$ = combineLatest([
-    this.annotationsFacade.annotationGroups$,
-    this.activeDrawing$,
-    this.drawingViewsApi.allViews$,
-  ]).pipe(
-    map(([annotationGroups, activeDrawing, drawingViews]) => {
-      return Boolean(
-        !annotationGroups.length &&
-          activeDrawing &&
-          !activeDrawing.transformMatrix &&
-          !drawingViews.some((view) => view.drawingId === this.activeDrawing.id)
-      );
-    })
-  );
-
   readonly multipleAnnotationGroupsSelectedConfig$: Observable<SnackbarConfig> =
     this.annotationsFacade.selectedAnnotationGroups$.pipe(
       map((selectedAnnotationGroups) => selectedAnnotationGroups.length),
@@ -191,9 +176,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly hasVisibleAnnotations$ = this.activeAnnotations$.pipe(
     map((activeAnnotations) => activeAnnotations.some((annotation) => annotation.hidden !== true))
   );
-
-  readonly activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
-  activeCommand: CanvasCommand = null;
 
   readonly isMultiPageRunInProgress = this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress;
   isMultiPageRunDrawingChanged = false;
@@ -476,7 +458,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private startSubscriptions() {
-    this.streamActiveCanvasCommand();
     this.streamActiveScale();
 
     this.annotationLayersApi.layers$.pipe(takeUntil(this.unsubscribe)).subscribe((layers) => {
@@ -654,14 +635,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   streamActiveScale() {
     this.drawingsApi.activeDrawingScale$.pipe(takeUntil(this.unsubscribe)).subscribe((activeScale) => {
       this.isScaleSet = !!activeScale;
-    });
-  }
-
-  streamActiveCanvasCommand() {
-    this.activeCommand$.pipe(takeUntil(this.unsubscribe)).subscribe((command) => {
-      if (command?.executeImmediately) {
-        this.activeCommand = command;
-      }
     });
   }
 

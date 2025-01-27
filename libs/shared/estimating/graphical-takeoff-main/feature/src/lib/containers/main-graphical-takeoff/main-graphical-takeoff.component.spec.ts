@@ -148,8 +148,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   beforeEach(() => {
     toolsProvider = MockService(ToolsProvider, {
-      actualSize: { id: 'actual-size' } as CanvasCommand,
-      fitToWindow: { id: 'fit-to-window' } as CanvasCommand,
+      debugTool: { id: 'debug-tool' } as CanvasCommand,
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
@@ -317,7 +316,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     spyOnAllFunctions(canvasManager);
 
     annotationsFacade = MockService(AnnotationsFacade, {
-      activeCanvasCommand$: EMPTY,
       annotationGroups$: of([]),
       currentAnnotation$: EMPTY,
       isAnnotationScaleUpdated$: EMPTY,
@@ -1183,54 +1181,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       }));
     });
 
-    describe('canRotate$', () => {
-      it('should only be true when there are no annotations and no views and a drawing is selected and not resulted from compare', async () => {
-        const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
-        annotationsFacade.annotationGroups$ = annotationGroups$;
-
-        const selectedDrawing$ = new BehaviorSubject<Drawing>({ id: 'drawingId' } as Drawing);
-        drawingsApi.selectedDrawing$ = selectedDrawing$;
-
-        const drawingViewsApi = TestBed.inject(DrawingViewsApi);
-        const allViews$ = new BehaviorSubject<View[]>([]);
-        drawingViewsApi.allViews$ = allViews$;
-
-        createComponent();
-        expect(await firstValueFrom(component.canRotate$)).toBe(true);
-
-        annotationGroups$.next([{} as AnnotationGroup]);
-        selectedDrawing$.next({ id: 'drawingId' } as Drawing);
-        expect(await firstValueFrom(component.canRotate$)).toBe(false);
-
-        annotationGroups$.next([]);
-        selectedDrawing$.next({
-          id: 'drawingId',
-          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        } as Drawing);
-        expect(await firstValueFrom(component.canRotate$)).toBe(false);
-
-        annotationGroups$.next([]);
-        selectedDrawing$.next(null);
-        expect(await firstValueFrom(component.canRotate$)).toBe(false);
-
-        annotationGroups$.next([]);
-        selectedDrawing$.next({ id: 'drawingId' } as Drawing);
-        allViews$.next([
-          {
-            id: 'mockViewId1',
-            name: 'MockView1',
-            drawingId: 'drawingId',
-          },
-          {
-            id: 'mockViewId2',
-            name: 'MockView2',
-            drawingId: 'drawingId',
-          },
-        ] as View[]);
-        expect(await firstValueFrom(component.canRotate$)).toBe(false);
-      });
-    });
-
     describe('isScaleSet', () => {
       it('should not set isScaleSet to true if activeDrawingScale$ has no data', () => {
         createComponent();
@@ -1256,57 +1206,13 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('canvas toolbar', () => {
-      it('should stream the active canvas command on ngOnInit', () => {
-        const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: true };
-        annotationsFacade.activeCanvasCommand$ = of(dummyCanvasCommand);
-
-        createComponent();
-        component.activeCommand = null;
-
-        jest.spyOn(component, 'streamActiveCanvasCommand');
-
-        component.ngOnInit();
-        fixture.detectChanges();
-
-        expect(component.streamActiveCanvasCommand).toHaveBeenCalled(); //TODO: assert what streamActiveCanvasCommand does
-      });
-
-      it('streamActiveCanvasCommand emit should set the activeCommand on the component when executeImmediately', fakeAsync(() => {
-        createComponent();
-        const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: true };
-        (component as any).activeCommand$ = of(dummyCanvasCommand);
-
-        component.activeCommand = null;
-
-        component.streamActiveCanvasCommand();
-        fixture.detectChanges();
-
-        flush();
-
-        expect(component.activeCommand).toEqual(dummyCanvasCommand);
-      }));
-
-      it('streamActiveCanvasCommand emit should NOT set the activeCommand on the component when NOT executeImmediately', fakeAsync(() => {
-        createComponent();
-        const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false };
-        (component as any).activeCommand$ = of(dummyCanvasCommand);
-
-        component.activeCommand = null;
-
-        component.streamActiveCanvasCommand();
-        fixture.detectChanges();
-
-        flush();
-
-        expect(component.activeCommand).toEqual(null);
-      }));
       describe('onToolSelected', () => {
         beforeEach(() => {
           createComponent();
           jest.spyOn(component, 'processCommand');
         });
 
-        const simpleCommandNames: (keyof ToolsProvider)[] = ['actualSize', 'fitToWindow'];
+        const simpleCommandNames: (keyof ToolsProvider)[] = ['debugTool'];
         simpleCommandNames.forEach((simpleCommandName) =>
           it(`should set given ${simpleCommandName} command as active`, () => {
             component.onToolSelected(toolsProvider[simpleCommandName] as CanvasCommand);
@@ -1500,17 +1406,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           component.onNotifyUser(event);
 
           expect(adderModeSpy).toHaveBeenCalledWith(false);
-        });
-      });
-
-      describe('toggleAutoCountResults', () => {
-        it('should toggle toggle listing AutoCount results', () => {
-          createComponent();
-
-          const event = { name: CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback } as CanvasCallback;
-          component.onNotifyUser(event);
-
-          expect(autocountFacade.toggleListingResults).toHaveBeenCalled();
         });
       });
 
