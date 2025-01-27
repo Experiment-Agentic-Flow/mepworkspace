@@ -39,6 +39,7 @@ describe('WbsSelectComponent', () => {
         { provide: WbsFacade, useValue: wbsFacade },
       ],
     }).compileComponents();
+
     hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
   });
 
