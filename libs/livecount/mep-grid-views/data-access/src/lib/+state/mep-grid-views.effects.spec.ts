@@ -1,7 +1,7 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { Observable, of, throwError } from 'rxjs';
+import { firstValueFrom, Observable, of, throwError } from 'rxjs';
 
 import * as MepGridViewsActions from './mep-grid-views.actions';
 import { MepGridViewsEffects } from './mep-grid-views.effects';
@@ -268,15 +268,14 @@ describe('MepGridViewsEffects', () => {
   });
 
   describe('setSelectedView$', () => {
+    const view1: View = { id: '1', name: 'View1', gridConfig: {}, isDefaultView: false };
+    const defaultView = { id: '2', name: 'View2', gridConfig: {}, isDefaultView: true };
+    
     it('should set the session storage view if it is present', () => {
-      const views: View[] = [
-        { id: '1', name: 'View1', gridConfig: {}, isDefaultView: false },
-        { id: '2', name: 'View2', gridConfig: {}, isDefaultView: true }
-      ];
-      const action = MepGridViewsActions.getAllMepGridViewsSuccess({ views });
-      const completion = MepGridViewsActions.setSelectedView({ view: views[0] });
-  
-      sessionStorageService.get.mockReturnValue('View1');
+      storeSelectSpy.mockReturnValue(of(defaultView));
+      sessionStorageService.get.mockReturnValue(view1.name);
+      const action = MepGridViewsActions.getAllMepGridViewsSuccess({ views: [view1] });
+      const completion = MepGridViewsActions.setSelectedView({ view: view1 });
   
       actions$ = hot('-a-', { a: action });
       const expected = hot('-b-', { b: completion });
@@ -285,12 +284,9 @@ describe('MepGridViewsEffects', () => {
     });
   
     it('shouls set the deafult view if the session storage view is not present', () => {
-      const views: View[] = [
-        { id: '1', name: 'View1', gridConfig: {}, isDefaultView: false },
-        { id: '2', name: 'View2', gridConfig: {}, isDefaultView: true }
-      ];
-      const action = MepGridViewsActions.getAllMepGridViewsSuccess({ views });
-      const completion = MepGridViewsActions.setSelectedView({ view: views[1] });
+      storeSelectSpy.mockReturnValue(of(defaultView));
+      const action = MepGridViewsActions.getAllMepGridViewsSuccess({ views: [view1] });
+      const completion = MepGridViewsActions.setSelectedView({ view: defaultView });
   
       sessionStorageService.get.mockReturnValue('NonExistentView');
   
@@ -301,12 +297,10 @@ describe('MepGridViewsEffects', () => {
     });
 
     it('should set the first index of the views array if both default view and session storage view is not present', () => {
-      const views: View[] = [
-        { id: '1', name: 'View1', gridConfig: {}, isDefaultView: false },
-        { id: '2', name: 'View2', gridConfig: {}, isDefaultView: false }
-      ];
-      const action = MepGridViewsActions.getAllMepGridViewsSuccess({ views });
-      const completion = MepGridViewsActions.setSelectedView({ view: views[0] });
+      const defaultView = undefined
+      storeSelectSpy.mockReturnValue(of(defaultView));
+      const action = MepGridViewsActions.getAllMepGridViewsSuccess({ views: [view1] });
+      const completion = MepGridViewsActions.setSelectedView({ view: view1 });
   
       sessionStorageService.get.mockReturnValue('NonExistentView');
   

@@ -13,16 +13,10 @@ import { DrawingCompareFacade } from '../+state/drawing-compare.facade';
   providedIn: 'root',
 })
 export class DrawingCompareApiService implements DrawingCompareApi {
-  showNewVersionOverlay$ = this.drawingCompareFacade.showNewVersionOverlay$; //TODO: Remove since it does not need to be public HON-29716
-
   drawingCompareMode = this.drawingCompareFacade.drawingCompareMode;
   drawingCompareMode$ = this.drawingCompareFacade.drawingCompareMode$;
 
   constructor(private drawingCompareFacade: DrawingCompareFacade) {}
-
-  toggleNewVersionOverlay(value: boolean): void {
-    this.drawingCompareFacade.toggleNewVersionOverlay(value);
-  }
 
   setDrawingCompareMode(value: boolean): void {
     this.drawingCompareFacade.setDrawingCompareMode(value);

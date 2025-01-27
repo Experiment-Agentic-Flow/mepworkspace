@@ -15,9 +15,9 @@
     [showColumnHeaders]="false"
     [(selectedRowKeys)]="selectedRowKeys"
     [(expandedRowKeys)]="expandedNodeKeys"
-    (onRowCollapsed)="onRowCollapsed($event)"
-    (onRowExpanded)="onRowExpanded($event)"
-    (onCellClick)="onCellClick($event)"
+    (onRowCollapsed)="onFilterRowCollapsed($event)"
+    (onRowExpanded)="onFilterRowExpanded($event)"
+    (onCellClick)="onFilterCellClicked($event)"
   >
     <dxi-column dataField="id" [visible]="false"></dxi-column>
     <dxi-column dataField="parentId" [visible]="false"></dxi-column>

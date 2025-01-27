@@ -6,7 +6,6 @@ import { DxDataGridModule, DxScrollViewModule, DxTooltipModule, DxTreeListModule
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SearchBarComponent } from './default-components/search-bar/search-bar.component';
-import { SearchFilterComponent } from './default-components/search-filter/search-filter.component';
 import { SearchBreadcrumbComponent } from './default-components/search-breadcrumb/search-breadcrumb.component';
 import { ResultsGridComponent } from './default-components/search-results/results-grid.component';
 import { CategorySelectorComponent } from './custom-components/category-selector/category-selector.component';
@@ -44,7 +43,6 @@ import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error
   ],
   exports: [
     SearchBarComponent,
-    SearchFilterComponent,
     ResultsGridComponent,
     CategorySelectorComponent,
     SearchBreadcrumbComponent,
@@ -56,7 +54,6 @@ import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error
   ],
   declarations: [
     SearchBarComponent,
-    SearchFilterComponent,
     ResultsGridComponent,
     CategorySelectorComponent,
     SearchBreadcrumbComponent,

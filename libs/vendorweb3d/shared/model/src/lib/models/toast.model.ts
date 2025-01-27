@@ -7,7 +7,7 @@ export interface ToastConfig {
   icon?: string;
 }
 
-export enum TostMode {
+export enum ToastMode {
   Success = 'Success',
   Error = 'Error',
 }
