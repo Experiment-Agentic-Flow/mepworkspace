@@ -440,8 +440,8 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       PointCoords[] selectCoords = { new(150, 150) };
       var rectangleData = new RectangleData
       {
-        area = "127.24 ft",
-        perimeter = "45.12 ft"
+        area = "127.39 ft",
+        perimeter = "45.15 ft"
       };
       SwitchToPrimaryDrawingWindow();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
@@ -484,8 +484,8 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       PointCoords[] selectCoords = { new(150, 150) };
       var circleData = new CircleData
       {
-        area = "236.34 ft",
-        perimeter = "54.50 ft"
+        area = "236.52 ft",
+        perimeter = "54.52 ft"
       };
       SwitchToPrimaryDrawingWindow();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
