@@ -458,8 +458,9 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   private async retrieveCategories(selectedSystem: string): Promise<void> {
-    this.dockedState.categoryList = await this.facade.getCategories(selectedSystem);
-    if (this.dockedState.categoryList?.length > 0) {
+    const categoryList = await this.facade.getCategories(selectedSystem);
+    if (categoryList.length > 0) {
+      this.dockedState.categoryList = categoryList;
       this.dockedState.selectedCategory = this.dockedState.categoryList[0].tabName;
       this.selectedCategory = this.dockedState.categoryList[0].tabName;
       this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
