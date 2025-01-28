@@ -515,6 +515,51 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     });
   });
 
+  describe('zoomCanvasWithStep$', () => {
+    it('should zoom canvas with step', () => {
+      jest.spyOn(ActiveCanvas, 'changeZoom').mockClear();
+
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.zoomCanvasWithStep({ step: 1.25 }),
+      });
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+
+      expect(effects.zoomCanvasWithStep$).toSatisfyOnFlush(() => {
+        expect(ActiveCanvas.changeZoom).toHaveBeenCalledWith(1.25);
+      });
+    });
+  });
+
+  describe('zoomToActualSize$', () => {
+    it('should zoom canvas with step', () => {
+      jest.spyOn(ActiveCanvas, 'setActualSize').mockClear();
+
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.zoomCanvasToActualSize(),
+      });
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+
+      expect(effects.zoomToActualSize$).toSatisfyOnFlush(() => {
+        expect(ActiveCanvas.setActualSize).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('zoomToActualSize$', () => {
+    it('should zoom canvas with step', () => {
+      jest.spyOn(ActiveCanvas, 'fitToViewport').mockClear();
+
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.zoomCanvasToFitViewport(),
+      });
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+
+      expect(effects.zoomToFitViewport$).toSatisfyOnFlush(() => {
+        expect(ActiveCanvas.fitToViewport).toHaveBeenCalled();
+      });
+    });
+  });
+
   describe('nextDrawingViewport$', () => {
     it('should set drawing view port on canvasManager and change the selected drawing if loadedDrawing is different', () => {
       const drawingViewport: DrawingViewport = {
