@@ -442,6 +442,20 @@ export const deleteAnnotationGroupsByItemIdsError = createAction(
   '[Annotations] Delete Annotation Groups By Item ids Error'
 );
 
+export const deleteAnnotationGroupsByItemIdsFromTypical = createAction(
+  '[Annotations] Delete Annotation Groups By Item ids from typical',
+  (payload: string[]) => ({ payload })
+);
+
+export const deleteAnnotationGroupsByItemIdsFromTypicalSuccess = createAction(
+  '[Annotations] Delete Annotation Groups By Item ids from typical Success',
+  (payload: string[]) => ({ payload })
+);
+
+export const deleteAnnotationGroupsByItemIdsFromTypicalError = createAction(
+  '[Annotations] Delete Annotation Groups By Item ids from typical Error'
+);
+
 export const setOrderAndSaveAnnotationGroups = createAction(
   '[Annotations] Set Order And Save Annotation Groups',
   (groupIds: string[], orderDirection: OrderDirection) => ({
@@ -555,6 +569,9 @@ const allAnnotationActions = union({
   deleteAnnotationGroupsByItemIds,
   deleteAnnotationGroupsByItemIdsSuccess,
   deleteAnnotationGroupsByItemIdsError,
+  deleteAnnotationGroupsByItemIdsFromTypical,
+  deleteAnnotationGroupsByItemIdsFromTypicalSuccess,
+  deleteAnnotationGroupsByItemIdsFromTypicalError,
   promptDeleteLinkedGroupId,
   deleteLinkedGroupCancelled,
   deleteLinkedGroupConfirmed,
