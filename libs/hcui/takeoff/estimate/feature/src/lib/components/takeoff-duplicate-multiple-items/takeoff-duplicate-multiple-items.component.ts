@@ -70,8 +70,7 @@ export class TakeoffDuplicateMultipleItemsComponent {
 
     effect(() => {
       if (this.visible()) {
-        const selectedNodesExtended = this.hcuiwbsApiService.selectedNodesExtended();
-        console.log('selectedNodesExtended', selectedNodesExtended);
+        const selectedNodesExtended = this.hcuiwbsApiService.selectedNodesExtended();        
         const nodesToUpdate = selectedNodesExtended.filter((node) => node.id);
         const nodesToRemove = selectedNodesExtended.filter((node) => !node.id);
         this.selectedEstimateLineItems().forEach((item) => {

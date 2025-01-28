@@ -39,10 +39,7 @@ export class TakeoffWbsBuilderService {
   }
 
   private setPropertyAndMetadata(estimateLineItem: EstimateLineItem, node: WbsNodeExtended) {
-    const wbsProperty =
-      node.treeName === 'Work Breakdown'
-        ? 'workBreakdown1'
-        : node.treeName.charAt(0).toLowerCase() + node.treeName.slice(1);
+    const wbsProperty = this.getProperty(node);
     estimateLineItem[wbsProperty] = node.nodeName;
     estimateLineItem.wbsMetadata[wbsProperty] = {
       nodeId: node.id,
@@ -62,12 +59,15 @@ export class TakeoffWbsBuilderService {
   }
 
   private removePropertyAndMetadata(estimateLineItem: EstimateLineItem, node: WbsNodeExtended) {
-    const wbsProperty =
-      node.treeName === 'Work Breakdown'
-        ? 'workBreakdown1'
-        : node.treeName.charAt(0).toLowerCase() + node.treeName.slice(1);
+    const wbsProperty = this.getProperty(node);
     estimateLineItem[wbsProperty] = null;
     delete estimateLineItem.wbsMetadata[wbsProperty];
+  }
+
+  private getProperty(node: WbsNodeExtended) {
+    return node.treeName === 'Work Breakdown'
+      ? 'workBreakdown1'
+      : node.treeName.charAt(0).toLowerCase() + node.treeName.slice(1);
   }
 
   getWbsTagsForLineItems(estimateLineItems: EstimateLineItem[], wbsTreeList: WorkBreakdownTree[]): WbsNodeExtended[] {
@@ -106,7 +106,7 @@ export class TakeoffWbsBuilderService {
     if (wbsTags.some((tag) => tag.id === node.nodeId)) {
       return;
     }
-    // Check if for the same tree id a different node already exists in the wbsTags 
+    // Check if for the same tree id a different node already exists in the wbsTags
     const existingTag = wbsTags.find((tag) => tag.treeId === node.treeId && tag.id !== node.nodeId);
     if (existingTag) {
       existingTag.id = this.MULTIPLE_VALUES;
@@ -127,7 +127,7 @@ export class TakeoffWbsBuilderService {
     if (wbsTags.some((tag) => tag.treeId === wbsTree.id && !Boolean(tag.id))) {
       return;
     }
-    // Check if for the same tree id a different node already exists in the wbsTags 
+    // Check if for the same tree id a different node already exists in the wbsTags
     const existingTag = wbsTags.find((tag) => tag.treeId === wbsTree.id && Boolean(tag.id));
     if (existingTag) {
       existingTag.id = this.MULTIPLE_VALUES;
