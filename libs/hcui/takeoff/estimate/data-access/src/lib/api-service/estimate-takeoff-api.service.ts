@@ -20,7 +20,6 @@ export class EstimateTakeoffApiService implements EstimateTakeoffApi {
     itemDescription: string;
     lineItemType: AnnotationGroupType;
   }>;
-  readonly itemsLoaded$: Observable<void>;
   readonly toggleTakeoff$: Observable<{ toggleTakeoff: boolean }>;
 
   constructor(
@@ -28,7 +27,6 @@ export class EstimateTakeoffApiService implements EstimateTakeoffApi {
     private selectedItemsSignalService: SelectedItemsSignalService
   ) {
     this.linkAnnotation$ = this.estimateTakeoffFacade.linkAnnotation$;
-    this.itemsLoaded$ = this.estimateTakeoffFacade.itemsLoaded$;
     this.toggleTakeoff$ = this.estimateTakeoffFacade.toggleTakeoff$;
   }
 

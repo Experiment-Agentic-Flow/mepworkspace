@@ -140,11 +140,6 @@ export const getItemsByAnnotationGroupIds = createAction(
   props<{ annotationGroupIds: string[] }>()
 );
 
-export const getItemsByAnnotationGroupIdsSuccess = createAction(
-  '[EstimateTakeoff] Get Items By Annotation Group Ids Success',
-  props<{ items: EstimateLineItem[] }>()
-);
-
 export const saveLineItemsSuccess = createAction(
   '[EstimateTakeoff] Save Line Item Success',
   props<{ lineItems: EstimateLineItem[] }>()
@@ -170,7 +165,8 @@ export const linkAnnotation = createAction(
 );
 
 export const toggleTakeoff = createAction('[EstimateTakeoff] Toggle Takeoff', props<{ toggleTakeoff: boolean }>());
-export const loadItems = createAction('[EstimateTakeoff] Load Items', props<{isLoaded: boolean}>());
+export const loadItems = createAction('[EstimateTakeoff] Load Items', props<{selectedItems: EstimateLineItem[]}>());
+export const itemsLoadedSuccess = createAction('[EstimateTakeoff] Items Loaded Success');
 
 const estimateTakeoffActions = union({
   clearSelectedLineItem,
@@ -210,7 +206,8 @@ const estimateTakeoffActions = union({
   editAssemblySuccess,
   linkAnnotation,
   toggleTakeoff,
-  loadItems
+  loadItems,
+  itemsLoadedSuccess
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
