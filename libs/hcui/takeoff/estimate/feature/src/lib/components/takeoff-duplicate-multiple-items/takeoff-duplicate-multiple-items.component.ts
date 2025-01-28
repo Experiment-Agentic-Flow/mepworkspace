@@ -35,7 +35,7 @@ export class TakeoffDuplicateMultipleItemsComponent {
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private readonly selectedItemsSignalService = inject(SelectedItemsSignalService);
   private readonly takeoffWbsService = inject(TakeoffWbsBuilderService);
-  private readonly hcuiwbsApiService = inject(HcuiWbsApiService);
+  private readonly hcuiWbsApiService = inject(HcuiWbsApiService);
 
   isBusy = false;
 
@@ -80,12 +80,13 @@ export class TakeoffDuplicateMultipleItemsComponent {
   onSubmit(): void {
     this.isBusy = true;
 
-    const selectedNodesExtended = this.hcuiwbsApiService.selectedNodesExtended();
+    const selectedNodesExtended = this.hcuiWbsApiService.selectedNodesExtended();
     const selectEstimateLineItems = this.selectedItemsSignalService.getSelectedItems();
     const tagsToUpdate = selectedNodesExtended.filter(
       (node) => node.id && node.id !== this.takeoffWbsService.MULTIPLE_VALUES
     );
     const tagsToRemove = selectedNodesExtended.filter((node) => !node.id);
+
     selectEstimateLineItems.forEach((item) => {
       this.takeoffWbsService.setWbsPropertiesForLineItem(item, tagsToUpdate);
     });
