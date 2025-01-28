@@ -746,9 +746,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK_NAME.endRunCallBack:
         this.canvasCallback.emit(event);
         break;
-      case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:
-        this.autocountFacade.toggleListingResults();
-        break;
       case CANVAS_CALLBACK_NAME.toggleDebugToolsCallback:
         this.toggleDebugToolsPanel();
         break;
@@ -901,10 +898,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onMultiPageRunCancelled(): void {
     this.canvasManager.cancelRun(false);
-  }
-
-  onMergeModeActivated(): void {
-    this.snackbarService.toggleAnnotationMerge(true);
   }
 
   onMergeModeCancelled(): void {
