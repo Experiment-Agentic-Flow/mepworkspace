@@ -4,7 +4,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { CostLibrariesFacade, CostLibraryConfig, SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibrariesFacade, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { BsConfirmModalComponent, BsDropdownComponent, BsSimpleModalComponent, ComboTitleComponent, PrimaryButtonComponent, SectionHeaderComponent, SpinnerComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';

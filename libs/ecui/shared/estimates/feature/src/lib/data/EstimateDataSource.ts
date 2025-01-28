@@ -21,7 +21,6 @@ export class EstimateDataSourceParts {
     wbsHierarchies: Array<WbsHierarchyVM>;
     wbsHierarchiesMock: Array<WbsHierarchy>;
     wbsTypesMock: Array<WbsType>;
-    //systemWbsTypes: Array<WbsType>;
     wbsItemsMock: Array<WbsItem>;
     wbsEstimateIntersectDtos: Array<WbsEstimateIntersectDto>;
     wbsLinks: Array<WbsLink>;
@@ -39,7 +38,6 @@ export class EstimateDataSourceParts {
       this.totalsPageItems = [];        
       this.wbsHierarchies = [];
       this.wbsTypesMock = [];
-      //this.systemWbsTypes = [];
       this.wbsItemsMock = [];
       this.wbsLinks = [];
       this.keyQuantityTypes = [];
@@ -170,7 +168,7 @@ export class EstimateDataSource {
     
             // creating unassigned records is much easier if the parent unassigned item exists before tryimng to make the children.
             // so we build a list in ancestor order to do that
-            //allWbsTypes = estimate.wbsTypes.getAll();
+
             const ancestorOrder: WbsType[] = [];
             // build a list where the first items are level 0, next are level 1, then level 2, etc.
             while (ancestorOrder.length < allWbsTypes.length) {

@@ -46,22 +46,6 @@ Chrome Headless 77.0.3844.0 (Windows 10): Executed 106 of 297 (1 FAILED) (skippe
 describe(EditAssembliesContainerComponent.name, () => {
   let component: EditAssembliesContainerComponent;
   let fixture: ComponentFixture<EditAssembliesContainerComponent>;
-  //   let units = new UnitOfMeasureAndMetadata();
-  //   let unit = new UnitDto();
-  //   unit.unit = 'sqft';
-  //   units.uom = new Array<UnitDto>();
-  //   units.uom.push(unit);
-  //   unit = new UnitDto();
-  //   unit.unit = 'meter';
-  //   units.uom.push(unit);
-
-  //   const unitsFacadeStub = <any>{
-  //     get allUnitOfMeasureAndMetadata$() {
-  //       return of(units);
-  //     },
-  //     loadAllUnitOfMeasureAndMetadata() {}
-  //     };
-
   const assembliesFacadeStub = <any>{
     addAssembly: (value: any) => {},
     createdAssembly: () => {},
@@ -193,8 +177,6 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   it('should return selected hier wbs types', () => {
-    //component.library.systemWbsTypes = new Array<WbsTypeVM>();
-    //component.library.wbsTypes = new Array<WbsTypeVM>();
     component.library.wbsHierarchies = [];
 
     const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("Test 1", 2);
@@ -218,7 +200,6 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   it('should return selected flat wbs types', () => {
-    //component.library.systemWbsTypes = new Array<WbsTypeVM>();
     expect(component.selectedFlatWbsTypes.length).toBe(0);
     component.library.wbsHierarchies = [];
 

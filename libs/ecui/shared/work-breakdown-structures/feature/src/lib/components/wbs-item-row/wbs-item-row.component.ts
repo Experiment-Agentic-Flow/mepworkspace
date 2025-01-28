@@ -305,9 +305,6 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
       this.wbsLoadSave.clearCreatedWbsItem();
     }
-
-
-    //this.wbsItemsFacade.clearCreatedWbsItem();
   }
 
   wbsItemUpdateSucceeded(update: { wbsItem: WbsItem, patch: JsonPatch} ) {
@@ -319,7 +316,6 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
           this.wbsItemWasUpdated(this.wbsRow.estimate, this.wbsRow.wbs);
 
       this.wbsLoadSave.clearUpdatedWbsItem();
-      //this.wbsItemsFacade.clearUpdatedWbsItem();
     }
   }
 
@@ -397,7 +393,6 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
     if (patch.items.length > 0) {
       this.wbsLoadSave.updateWbsItem(wbsRow.wbs, patch);
-      //this.wbsItemsFacade.editWbsItem(wbsRow.wbs.wbsItemDto, patch);
     }
   }
 

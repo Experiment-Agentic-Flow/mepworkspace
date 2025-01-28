@@ -5,8 +5,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { StoreModule, Store } from '@ngrx/store';
 import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
-import { of } from 'rxjs';
-//import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Router } from '@angular/router';
@@ -21,31 +19,7 @@ describe('WbsCreateComponent', () => {
   let fixture: ComponentFixture<WbsCreateComponent>;
 
   beforeEach(async() => {
-    /*
-    const systemWbsesFacadeStub = <any>{
-      get allSystemWbses$() {
-        return of([]);
-      },
 
-      get getSelectedWbsTypes$() {
-        return of([]);
-      },
-
-      get createdId$() {
-        return of([]);
-      },
-
-      loadAllSystemWbses() {},
-      clearSelectedWbsTypes() {},
-      createWbs(wbs: any) {
-        return of([]);
-      },
-
-      get error$() {
-        return of([]);
-      }
-    };
-  */
     await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
@@ -93,13 +67,6 @@ describe('WbsCreateComponent', () => {
   });
 
   describe('onInit', () => {
-    /* removing test that does nothing
-    it('should assign systemwbses observables.', () => {
-      const systemWbsesFacadeStub = TestBed.get(SystemwbsesFacade);
-      spyOnProperty(systemWbsesFacadeStub, 'allSystemWbses$').and.returnValue(of([]));
-    });
-    */
-
     it('should call createDefaultWbsHierarchyName, nextButtonDisabled, wbsTypesCreationError', () => {
       component.wbsClientInfo = new WbsClientInfo(WbsTypeClients.system, "","");
 
@@ -126,18 +93,6 @@ describe('WbsCreateComponent', () => {
       expect(component.nameLogic.errorCode).toBe("wbsAlreadyExists");
     });
 
-    // it('should call ngOnInit()-allSystemWbses', () => {
-    //   const wbsHierarchy: String[] = [];
-    //   for (let i = 0; i < 4; i++) {
-    //     wbsHierarchy[i] = 'wbsHierarchy' + i;
-    //   }
-    //   const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    //   const spy = spyOnProperty(systemWbsesFacade, 'allSystemWbses$').and.returnValue(of(wbsHierarchy));
-
-    //   component.ngOnInit();
-    //   expect(spy).toHaveBeenCalled();
-    // });
-
     xit('should call ngOnInit()-getSelectedWbsTypes', () => {
       const selectedWbsTypes: WbsTypeDto[] = [
         {
@@ -162,8 +117,6 @@ describe('WbsCreateComponent', () => {
           clientId: undefined
         }
       ];
-      // const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-      // const spy = spyOnProperty(systemWbsesFacade, 'getSelectedWbsTypes$').and.returnValue(of(selectedWbsTypes));
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate')
       spyOnProperty(router, 'url').and.returnValue('/wbs/123');
@@ -181,9 +134,7 @@ describe('WbsCreateComponent', () => {
 
       component.wbsClientInfo = new WbsClientInfo(WbsTypeClients.estimate, '2', 'estimate-wbs');
       component.allEstimateHierarchyNames = [wbsType.name];
-      //const spy1 = spyOnProperty(systemWbsesFacade, 'allSystemWbses$').and.returnValue(of(component.allEstimateWbses));
       component.ngOnInit();
-      //expect(spy1).toHaveBeenCalled();
 
       component.wbsClientInfo = new WbsClientInfo(WbsTypeClients.estimate, '2', 'alternate');
       component.ngOnInit();
@@ -215,10 +166,6 @@ describe('WbsCreateComponent', () => {
           clientId: undefined
         }
       ];
-      //const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-      //const spy = spyOnProperty(systemWbsesFacade, 'getSelectedWbsTypes$').and.returnValue(of(selectedWbsTypes));
-      //component.ngOnInit();
-      //expect(spy).toHaveBeenCalled();
 
       selectedWbsTypes[0].wbsTypeClient = WbsTypeClients.estimate;
       component.noRouting = true;
@@ -226,9 +173,6 @@ describe('WbsCreateComponent', () => {
     })
 
     it('should assign wbses observables.', () => {
-      // const systemWbsesFacadeStub = TestBed.inject(SystemwbsesFacade);
-      // spyOnProperty(systemWbsesFacadeStub, 'allSystemWbses$').and.returnValue(of([]));
-
       const testFixture = TestBed.createComponent(WbsCreateComponent);
       const subject = testFixture.componentInstance;
       testFixture.detectChanges();
@@ -274,16 +218,6 @@ describe('WbsCreateComponent', () => {
     expect(component.nameLogic.errorCode).toBeTruthy();
     expect(component.nameLogic.errorCode).toBe('fieldMustBeFewerChars');
   });
-
-  // it('Should test call on ngOnInit - error$', () => {
-  //   const error: any = { status: 409 };
-  //   const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-  //   spyOnProperty(systemWbsesFacade, 'error$', 'get').and.returnValue(of(error));
-
-  //   component.ngOnInit();
-  //   expect(component.nameLogic.errorCode).toBe('wbsAlreadyExists');
-  //   expect(component.nameLogic.focused).toBe(true);
-  // });
 
   it('should not create wbs with more than max char length', () => {
     const maxLength = WbsHierarchyDto.constraints.name.maxLength;
@@ -530,12 +464,9 @@ it("should be focused out", () => {
   });
 
   it('should find duplicate Wbs Name', () => {
-    //const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    //const spy = spyOn(systemWbsesFacade, 'createWbs');
     component.nameLogic.value = 'wbs';
     component.wbsClientInfo = new WbsClientInfo(WbsTypeClients.estimate, '2', 'estimate-wbs');
     component.createWbs();
-    //expect(spy).toHaveBeenCalled();
 
     component.nameLogic.value = 'wbs';
     component.nameLogic.validateBlur();

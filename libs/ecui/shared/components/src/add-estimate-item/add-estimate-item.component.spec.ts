@@ -417,8 +417,6 @@ describe('AddEstimateItemComponent', () => {
   it('should check estimateCostLibraryChanged and estimateWbsChanged', () => {
     component.costLibraries = [];
 
-    //const systemWbsesFacadeStub = TestBed.inject(SystemwbsesFacade);
-    //const selectWbsTypes = spyOn(systemWbsesFacadeStub, 'selectWbsTypes');
     const costLibrary = { id: '1', workBreakdownTypeIds: ['1'] } as CostLibraryDto;
     component.costLibraries.push(costLibrary);
 
@@ -477,8 +475,6 @@ describe('AddEstimateItemComponent', () => {
     expect(component.costLibraries[0].workBreakdownTypeIds).toBe(undefined);
     expect(component.wbsHierarchiesAndNone.length).toBe(1);
 
-    //const systemWbsesFacadeStub = TestBed.inject(SystemwbsesFacade);
-    //const selectWbsTypes = spyOn(systemWbsesFacadeStub, 'selectWbsTypes');
     component.costLibraries = [];
     costLibrary = { id: '1', workBreakdownTypeIds: ['1'] } as CostLibraryDto;
     component.costLibraries = [costLibrary];
@@ -495,7 +491,6 @@ describe('AddEstimateItemComponent', () => {
 
   it('should check ngOnInit - AllCostLibraries and AllSystemWbses', () => {
     const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
-    //const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
 
     const costCenters: CostCenterDto[] = [];
     const costCenter = new CostCenterDto();
@@ -524,7 +519,6 @@ describe('AddEstimateItemComponent', () => {
     ];
 
     spyOn(costLibraryServiceStub, 'getCostLibrariesWithCostCenters').and.returnValue(of(costLibraries) as any);
-    //spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
 
     component.selectedCostLibraryId = costLibraries[0].id;
     component.ngOnInit();

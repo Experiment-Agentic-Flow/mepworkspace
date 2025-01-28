@@ -211,13 +211,6 @@ describe('AssembliesContainerComponent', () => {
 
   it('navigateToAssembly', () => {
     const library = new LibraryDataVM();
-    // const systemWbses: WbsVM[] = [];
-    // const systemWbs = new WbsVM();
-    // systemWbs.id = '1';
-    // systemWbs.libraryId = '1';
-    // systemWbs.parentWorkBreakDownId = '12';
-    // systemWbses.push(systemWbs);
-    // library.systemWbses = systemWbses;
     component.library = library;
     component.library.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("1")];
 
@@ -234,14 +227,6 @@ describe('AssembliesContainerComponent', () => {
 
   it('should edit assembly', () => {
     const library = new LibraryDataVM();
-    // const systemWbses: WbsItem[] = [];
-    // const systemWbs = new WbsItem();
-    // systemWbs.id = '1';
-    // systemWbs.libraryId = '1';
-    // systemWbs.parentWorkBreakDownId = '12';
-    // systemWbses.push(systemWbs);
-    // library.systemWbses = systemWbses;
-
     component.library = library;
     const assemblies: AssemblyDto[] = [];
     const assembly = new AssemblyDto();

@@ -130,7 +130,6 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
         this.duplicatedName = undefined;
         this.lastModified = update.wbsItem.lastModified;
         this.lastModifiedBy = update.wbsItem.lastModifiedBy;
-        //this.wbsItemsFacade.clearUpdatedWbsItem();
       }
     });
 

@@ -391,31 +391,7 @@ describe('WbsComponent', () => {
     expect(component.wbsRows[4].wbs.id).toBe('1');
     expect(component.wbsRows[5].wbs.id).toBe('4');
   });
-/*
-  it('Should call Deleted WBS Item on ngOnInit- deletedWbsItem', () => {
-    const wbsItemsFacade = TestBed.inject(WbsItemsFacade);
-    const deletedWbsItemSpy = spyOnProperty(wbsItemsFacade, 'deletedWbsItem$', 'get');
-    deletedWbsItemSpy.and.returnValue(of('1') as any);
-    const snackBarSpy = spyOn(component, 'showSnackbar');
-    const clearWbsItemsStateSpy = spyOn(wbsItemsFacade, 'clearWbsItemsState');
 
-    component.ngOnInit();
-    expect(clearWbsItemsStateSpy).toHaveBeenCalled();
-    expect(snackBarSpy).toHaveBeenCalled();
-  });
-
-  it('Else part - Should call Deleted WBS Item on ngOnInit- deletedWbsItem', () => {
-    const wbsItemsFacade = TestBed.inject(WbsItemsFacade);
-    const deletedWbsItemSpy = spyOnProperty(wbsItemsFacade, 'deletedWbsItem$', 'get');
-    deletedWbsItemSpy.and.returnValue(of(undefined) as any);
-    spyOn(component, 'showSnackbar');
-    const clearWbsItemsStateSpy = spyOn(wbsItemsFacade, 'clearWbsItemsState');
-
-    component.ngOnInit();
-    expect(clearWbsItemsStateSpy).toHaveBeenCalled();
-    expect(component.showSnackbar).not.toHaveBeenCalled();
-  });
-*/
   it('breadcrumbClicked', () => {
     component.breadcrumbClicked();
 

@@ -167,8 +167,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   takeoffList: AddEstimateTakeoffItem[] = [];
   maxCharItemsOrAssemblies: string = '';
   itemCodeStyleWidth: number;
-  //allWbsTypes$: Observable<WbsTypeDto[]>;
-  //allWbsDtos$: Observable<WbsItemDto[]>;
   selectedTakeoffItemIndex = -1;
   index = -1;
   readonly numberConfig = new NumberConfig();

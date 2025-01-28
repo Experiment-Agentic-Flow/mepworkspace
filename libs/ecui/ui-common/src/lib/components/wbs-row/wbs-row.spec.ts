@@ -64,12 +64,6 @@ describe(WbsRowComponent.name, () => {
     fixture = TestBed.createComponent(WbsRowComponent);
     comp = fixture.componentInstance;
 
-    // set up the component's inputs
-    // TODO: Fix these
-    //comp.library = new LibraryDataVM();
-
-    //comp.library.systemWbsTypes = [];
-
     //wbstypes three level hierarchy
     const wt0 = new WbsType();
     wt0.id = '1';
