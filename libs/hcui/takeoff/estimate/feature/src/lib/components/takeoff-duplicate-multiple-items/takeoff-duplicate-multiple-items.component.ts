@@ -37,15 +37,11 @@ export class TakeoffDuplicateMultipleItemsComponent {
   private readonly takeoffWbsService = inject(TakeoffWbsBuilderService);
   private readonly hcuiwbsApiService = inject(HcuiWbsApiService);
 
-  private selectedEstimateLineItems = computed<EstimateLineItem[]>(() =>
-    this.selectedItemsSignalService.getSelectedItems()
-  );
-
   isBusy = false;
 
   readonly selectedDrawingId = computed<string>(() => {
     if (this.visible()) {
-      return this.setSelectedDrawingId(this.selectedEstimateLineItems());
+      return this.setSelectedDrawingId(this.selectedItemsSignalService.getSelectedItems());
     }
   });
 
@@ -55,7 +51,10 @@ export class TakeoffDuplicateMultipleItemsComponent {
 
   readonly selectedWbsTags = computed<WbsNodeExtended[]>(() => {
     if (this.visible()) {
-      return this.takeoffWbsService.getWbsTagsForLineItems(this.selectedEstimateLineItems(), this.wbsTreeList());
+      return this.takeoffWbsService.getWbsTagsForLineItems(
+        this.selectedItemsSignalService.getSelectedItems(),
+        this.wbsTreeList()
+      );
     }
   });
 
@@ -65,20 +64,6 @@ export class TakeoffDuplicateMultipleItemsComponent {
         this.isBusy = false;
         this.closePopUp();
         this.duplicationSuccess.emit();
-      }
-    });
-
-    effect(() => {
-      if (this.visible()) {
-        const selectedNodesExtended = this.hcuiwbsApiService.selectedNodesExtended();        
-        const nodesToUpdate = selectedNodesExtended.filter((node) => node.id);
-        const nodesToRemove = selectedNodesExtended.filter((node) => !node.id);
-        this.selectedEstimateLineItems().forEach((item) => {
-          this.takeoffWbsService.setWbsPropertiesForLineItem(item, nodesToUpdate);
-        });
-        this.selectedEstimateLineItems().forEach((item) => {
-          this.takeoffWbsService.removeWbsPropertiesForLineItem(item, nodesToRemove);
-        });
       }
     });
   }
@@ -95,14 +80,27 @@ export class TakeoffDuplicateMultipleItemsComponent {
   onSubmit(): void {
     this.isBusy = true;
 
+    const selectedNodesExtended = this.hcuiwbsApiService.selectedNodesExtended();
+    const selectEstimateLineItems = this.selectedItemsSignalService.getSelectedItems();
+    const tagsToUpdate = selectedNodesExtended.filter(
+      (node) => node.id && node.id !== this.takeoffWbsService.MULTIPLE_VALUES
+    );
+    const tagsToRemove = selectedNodesExtended.filter((node) => !node.id);
+    selectEstimateLineItems.forEach((item) => {
+      this.takeoffWbsService.setWbsPropertiesForLineItem(item, tagsToUpdate);
+    });
+    selectEstimateLineItems.forEach((item) => {
+      this.takeoffWbsService.removeWbsPropertiesForLineItem(item, tagsToRemove);
+    });
+
     this.estimateTakeoffFacade.duplicateEstimateLineItems(
       this.estimateApi.selectedEstimateId(),
-      this.selectedEstimateLineItems()
+      selectEstimateLineItems
     );
   }
 
   onDrawingSelectionChanged(selectedDrawing) {
-    this.selectedEstimateLineItems().forEach((item) => {
+    this.selectedItemsSignalService.getSelectedItems().forEach((item) => {
       item.drawingId = selectedDrawing.id;
     });
   }
