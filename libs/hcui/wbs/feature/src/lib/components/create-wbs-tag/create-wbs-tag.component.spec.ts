@@ -7,12 +7,12 @@ import { CreateWbsTagComponent } from './create-wbs-tag.component';
 describe('CreateWbsTagComponent', () => {
   let component: CreateWbsTagComponent;
   let fixture: ComponentFixture<CreateWbsTagComponent>;
-  let wbsFacade;
+  let wbsFacade: WbsFacade;
 
   beforeEach(async () => {
     wbsFacade = {
       isCreateWbsTagPopupVisible: signal(false)
-    };
+    } as WbsFacade;
 
     await TestBed.configureTestingModule({
       imports: [
