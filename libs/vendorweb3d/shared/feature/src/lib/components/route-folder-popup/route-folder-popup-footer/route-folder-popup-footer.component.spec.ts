@@ -9,6 +9,7 @@ import { DownloadFilesService } from '../../../services/download-files/download-
 import { Subject } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { DownloadScreenType } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('RouteFolderPopupFooterComponent', () => {
   let component: RouteFolderPopupFooterComponent;
@@ -42,6 +43,7 @@ describe('RouteFolderPopupFooterComponent', () => {
     component = fixture.componentInstance;
     popupControlService = TestBed.inject(PopupControlService);
     downloadFilesService = TestBed.inject(DownloadFilesService);
+    component.screenType = DownloadScreenType.ProductView;
     fixture.detectChanges();
   });
 
@@ -54,7 +56,10 @@ describe('RouteFolderPopupFooterComponent', () => {
     jest.spyOn(downloadFilesService.downloadFilesInit, 'next');
     component.close();
     expect(component.closePopup.emit).toHaveBeenCalled();
-    expect(downloadFilesService.downloadFilesInit.next).toHaveBeenCalled();
+    expect(downloadFilesService.downloadFilesInit.next).toHaveBeenCalledWith({
+      initDownload: true,
+      screenType: DownloadScreenType.ProductView,
+    });
   });
 
   it('should call setHideRoutePopup with true when event value is true', () => {

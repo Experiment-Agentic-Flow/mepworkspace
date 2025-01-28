@@ -4,7 +4,7 @@ import {
   AssemblyDetailsGridColumnDefinition,
   CalculationBaseTypeCombination,
 } from './assembly-details-grid-column-definition';
-import { CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyItemUi, CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Constants } from '../../../util/constants';
 
 describe('AssemblyDetailsGridColumnDefinition', () => {
@@ -158,6 +158,28 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
           allowSorting: false,
           allowFiltering: false,
           width: 90,
+        },
+      },
+      {
+        propertyName: 'totalPrice',
+        expected: {
+          dataField: 'price',
+          caption: 'caption',
+          allowResizing: false,
+          allowSorting: false,
+          allowFiltering: false,
+          width: 120,
+        },
+      },
+      {
+        propertyName: 'totalLabor',
+        expected: {
+          dataField: 'labor',
+          caption: 'caption',
+          allowResizing: false,
+          allowSorting: false,
+          allowFiltering: false,
+          width: 120,
         },
       },
     ];
@@ -380,4 +402,20 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       expect((newData.sanitizedProps || {}).hasOwnProperty(Constants.QUANTITY)).toBeFalsy();
     });
   });
+  describe('total labor column', () => {
+    it('should return the correct total labor when call calculateCellValue', () => {
+      const assemblyGridDefinition = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const item = { labor: 10, quantity: 5 } as AssemblyItemUi;
+      expect(assemblyGridDefinition['totalLabor'].calculateCellValue(item)).toEqual(item.labor * item.quantity);
+    });
+  });
+
+  describe('total price column ', () => {
+    it('should return the correct total price when call calculateCellValue', () => {
+      const assemblyGridDefinition = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const item = { price: 10, quantity: 5 } as AssemblyItemUi;
+      expect(assemblyGridDefinition['totalPrice'].calculateCellValue(item)).toEqual(item.price * item.quantity);
+
+    });
+  })
 });

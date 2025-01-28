@@ -6,9 +6,9 @@ Scenario: When at least one of the Quantities in a Takeoff Item is linked to an 
   When the estimator opens the Add Takeoff Item side panel, enters the Item Description, selects Window from the Item Type dropdown, and links the Count quantity to an annotation
   Then the estimator shouldn't be able to change the Item Type in the New Takeoff Item side panel
 
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcQaVenkat     | Metric (centimeters, meters) |
+Examples:
+  | regionIndustry | unitOfMeasure                |
+  | LcQaVenkat     | Metric (centimeters, meters) |
 
 @ignore
 Scenario: The quantity field's value as well as the linked annotation should be removed when you click the Clear icon
@@ -20,9 +20,9 @@ Scenario: The quantity field's value as well as the linked annotation should be 
   Then the Count quantity cell for the added Takeoff Item should be empty
   And the annotation linked to the Count quantity field should be deleted
 
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcQaVenkat     | Metric (centimeters, meters) |
+Examples:
+  | regionIndustry | unitOfMeasure                |
+  | LcQaVenkat     | Metric (centimeters, meters) |
 
 Scenario: The quantity field can't be manually edited once the estimator has started annotating the drawing
   Given the estimator for <regionIndustry> has logged in
@@ -30,9 +30,9 @@ Scenario: The quantity field can't be manually edited once the estimator has sta
   When the estimator opens the Add Takeoff Item side panel, enters the Item Description, selects Window from the Item Type dropdown, and links the Count quantity to an annotation
   Then the Count quantity field should be disabled for editing
 
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcQaVenkat     | Metric (centimeters, meters) |
+Examples:
+  | regionIndustry | unitOfMeasure                |
+  | LcQaVenkat     | Metric (centimeters, meters) |
 
 Scenario: Linking an annotation to the quantity should override any existing manual entry in the quantity field.
   Given the estimator for <regionIndustry> has logged in
@@ -41,6 +41,6 @@ Scenario: Linking an annotation to the quantity should override any existing man
   When the estimator links the Count quantity to an annotation
   Then the value entered in the Count quantity field should be overridden by the value of the linked annotation
 
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcQaVenkat     | Metric (centimeters, meters) |
+Examples:
+  | regionIndustry | unitOfMeasure                |
+  | LcQaVenkat     | Metric (centimeters, meters) |

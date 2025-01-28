@@ -4,7 +4,7 @@
       [hasBottomPanel]="false"
       (canvasCallback)="onCanvasCallback($event)"
       (canvasLineItemAnnotationsUpdated)="onCanvasLineItemAnnotationsUpdated($event)"
-      (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"
+      (activateDrawingCompareMode)="onActivateDrawingCompareMode()"
     >
       <ng-template #actionBarTemplate>
         <mep-link-takeoff class="action-bar"></mep-link-takeoff>
@@ -16,7 +16,6 @@
     <mep-drawing-compare-align-container
       (deactivateDrawingCompare)="onDeactivateDrawingCompareMode($event)"
       (toggleSpinner)="onToggleSpinner($event)"
-      [drawingCompareConfig]="drawingCompareConfig"
     ></mep-drawing-compare-align-container>
   </ng-container>
 </div>

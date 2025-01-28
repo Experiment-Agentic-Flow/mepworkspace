@@ -15,6 +15,8 @@ export const getPageNumber = createSelector(searchState, (state) => state.pageNu
 
 export const getSearchFailed = createSelector(searchState, (state) => state.searchFailed);
 
+export const getSearchResultsCleared = createSelector(searchState, (state) => state.searchResultsCleared);
+
 export const getTotalResultsCount = createSelector(searchState, (state) => state.totalResultsCount);
 
 export const getSelectedSearchResults = createSelector(searchState, (state) => state.selectedSearchResultsKeys ?? []);

@@ -1,14 +1,8 @@
 $wideResolution: 1920px;
 $ultraResolution: 2560px;
 
-@mixin regular {
-  @media (max-width: $wideResolution - 1) {
-    @content;
-  }
-}
-
 @mixin wide {
-  @media (min-width: $wideResolution) and (max-width: $ultraResolution - 1) {
+  @media (min-width: $wideResolution) and (max-width: $ultraResolution) {
     @content;
   }
 }

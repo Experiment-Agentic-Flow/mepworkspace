@@ -7,7 +7,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { PopupType, Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
@@ -78,6 +78,7 @@ import {
   KeyboardShortcutData,
   KeyboardShortcutsComponent,
   MainGraphicalTakeoffToolbarComponent,
+  MeasurementSummaryComponent,
   NotifyHandlerOptions,
   QuantityEventData,
   ToolsProvider,
@@ -465,6 +466,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(KeyboardShortcutsComponent),
         MockComponent(FoundScaleAiNotificationComponent),
         MockComponent(CreateWorkspacePopupComponent),
+        MockComponent(MeasurementSummaryComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -1848,35 +1850,61 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
   describe('load job styles in ngOnInit', () => {
-    it('should load job styles when they are not loaded', () => {
-      const stylesFacade = TestBed.inject(StylesFacade);
+    it('should load job styles when they are not loaded', fakeAsync(() => {
       stylesFacade.jobStyles$ = of([]);
-      const loadJobStylesSpy = jest.spyOn(stylesFacade, 'loadJobStyles');
-      const estimate: Estimate = <any>{
+
+      const estimate: Estimate = {
         id: 'id',
         name: 'estimateName',
         industry: DiscriminatorIndustry.Electrical,
-      };
-      const estimatesApi = TestBed.inject(EstimatesApi);
+      } as Estimate;
       estimatesApi.selectedEstimate$ = of(estimate);
+      estimatesApi.selectedEstimateId$ = of(estimate.id);
+
+      const loadJobStylesSpy = jest.spyOn(stylesFacade, 'loadJobStyles').mockImplementation();
 
       createComponent();
+
+      flush();
 
       expect(loadJobStylesSpy).toHaveBeenCalledWith(estimate.id, estimate.industry);
-    });
+    }));
 
-    it('should not load job styles when they are already loaded', () => {
-      const stylesFacade = TestBed.inject(StylesFacade);
-      stylesFacade.jobStyles$ = of(<any>[{ id: '1', jobId: 'job-id', name: 'style-name' }]);
-      const loadJobStylesSpy = jest.spyOn(stylesFacade, 'loadJobStyles');
+    it('should load job styles when they are loaded for another job', fakeAsync(() => {
+      stylesFacade.jobStyles$ = of([
+        { id: '1', jobId: 'job-id', name: 'style-name-1' } as Style,
+        { id: '2', jobId: 'job-id', name: 'style-name-2' } as Style,
+      ]);
+      const estimate: Estimate = {
+        id: 'id',
+        name: 'estimateName',
+        industry: DiscriminatorIndustry.Electrical,
+      } as Estimate;
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimate$ = of(estimate);
+      estimatesApi.selectedEstimateId$ = of(estimate.id);
 
-      const stateService = TestBed.inject(StateService);
-      estimatesApi.selectedEstimateId$ = of('estimate-id');
+      const loadJobStylesSpy = jest.spyOn(stylesFacade, 'loadJobStyles').mockImplementation();
 
       createComponent();
 
+      flush();
+
+      expect(loadJobStylesSpy).toHaveBeenCalledWith(estimate.id, estimate.industry);
+    }));
+
+    it('should not load job styles when they are already loaded for the same job', fakeAsync(() => {
+      stylesFacade.jobStyles$ = of([{ id: '1', jobId: 'job-id', name: 'style-name' } as Style]);
+      estimatesApi.selectedEstimateId$ = of('job-id');
+
+      const loadJobStylesSpy = jest.spyOn(stylesFacade, 'loadJobStyles').mockImplementation();
+
+      createComponent();
+
+      flush();
+
       expect(loadJobStylesSpy).not.toHaveBeenCalled();
-    });
+    }));
   });
 
   describe('styleLevel setup in ngOnInit', () => {
