@@ -1518,5 +1518,53 @@
     "TotalPrice": "47.53",
     "Manufacturer": "Trimble Generic",
     "Area": ""
+  },
+  //64 Assembly Library with company labor with Neca Labor
+  {
+    "AssemblyDescription": "AssemblyNameHCUI",
+    "CatalogNumber": "",
+    "Count": "1.00",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "AssemblyNameHCUI",
+    "Source": "Assembly Library",
+    "Labor": "0.002",
+    "NetPrice": "7.58",
+    "Origin": "Manual",
+    "Price": "7.58",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "TotalLabor": "0.002",
+    "TotalPrice": "7.58",
+    "SearchString": "AssemblyNameHCUI",
+    "MeasureType": "Count Based",
+    "Quantity": "1.00",
+    "Area": "",
+    "Size": "",
+    "Manufacturer": ""
+  },
+  //65 Assembly Library with company labor with Trimble Labor
+  {
+    "AssemblyDescription": "AssemblyNameHCUI",
+    "CatalogNumber": "",
+    "Count": "2.00",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "SinglePage",
+    "ItemDescription": "AssemblyNameHCUI",
+    "Source": "Assembly Library",
+    "Labor": "0.200",
+    "NetPrice": "7.58",
+    "Origin": "Manual",
+    "Price": "7.58",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "TotalLabor": "0.400",
+    "TotalPrice": "15.16",
+    "SearchString": "AssemblyNameHCUI",
+    "MeasureType": "Count Based",
+    "Quantity": "1.00",
+    "Area": "",
+    "Size": "",
+    "Manufacturer": ""
   }
 ]
