@@ -57,6 +57,8 @@ import { EstimateTakeoffComponent } from './containers/estimate-takeoff/estimate
 import { featureScopeFactory } from './transloco.scope';
 import { TypicalDropdownComponent } from '@hcworkspace/hcui/typicals/feature';
 import { TakeoffDuplicateMultipleItemsComponent } from './components/takeoff-duplicate-multiple-items/takeoff-duplicate-multiple-items.component';
+import { TakeoffAuditTrailMasterDetailFactoryComponent } from './components/takeoff-audit-trail-master-detail-factory/takeoff-audit-trail-master-detail-factory.component';
+import { TakeoffAuditTrailAssemblyDetailGridComponent } from './components/takeoff-audit-trail-assembly-detail-grid/takeoff-audit-trail-assembly-detail-grid.component';
 
 @NgModule({
   imports: [
@@ -121,6 +123,8 @@ import { TakeoffDuplicateMultipleItemsComponent } from './components/takeoff-dup
     SourceCellTemplateComponent,
     TakeoffContainerComponent,
     UnableToEditAssemblyPopup,
+    TakeoffAuditTrailMasterDetailFactoryComponent,
+    TakeoffAuditTrailAssemblyDetailGridComponent
   ],
   providers: [
     TakeoffAuditTrailGridConfigFactory,
