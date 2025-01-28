@@ -22,8 +22,8 @@ import {
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { filter, first, map, skip, startWith, take, takeUntil } from 'rxjs/operators';
-import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
+import { delayWhen, filter, first, map, skip, startWith, take, takeUntil, tap } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, interval, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
 import $ from 'jquery';
@@ -111,6 +111,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   ngOnInit(): void {
     this.quantityTakeoffManagerFacade.setGridEdited(false);
 
+
     this.stateService.selectedEstimateId$
       .pipe(
         takeUntil(this.unsubscribe$),
@@ -122,6 +123,24 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.takeoffItems = this.gridConfig.getDataSourceConfiguration(selectedEstimateId);
         //grid options set up
         this.setUpGridOptions();
+        this.quantityTakeoffManagerFacade.columnOptions$
+          .pipe(
+            filter((x) => x !== undefined),
+            delayWhen(() =>
+              interval(100).pipe(
+                filter(() => Boolean(this.gridOptions.columns)),
+                take(1)
+              )
+            ),
+            take(1)
+          )
+          .subscribe(() => {
+            this.defaultView = {
+              ...this.defaultView,
+              gridConfig: { ...this.defaultView.gridConfig, columns: this.getDefaultViewColumns() },
+            };
+            this.mepGridViewsApiService.setDefaultView(this.defaultView);
+          });
       });
 
     this.quantityTakeoffManagerFacade.columnOptions$
@@ -248,14 +267,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         filter((selectedView) => !!selectedView)
       )
       .subscribe((selectedView) => {
-        const previousSelectedView = this.selectedView;
-        this.selectedView = selectedView;
         this.sessionStorage.set(USER_SELECTED_VIEW, selectedView.name);
-        if (previousSelectedView && selectedView.isDefaultView && !selectedView.gridConfig?.columns) {
-          this.mepGridViewsApiService.setDefaultView({ ...this.selectedView, gridConfig: { ...this.selectedView.gridConfig, columns: this.getDefaultViewColumns() } });
-          this.stateService.setSelectedView({ ...this.selectedView, gridConfig: { ...this.selectedView.gridConfig, columns: this.getDefaultViewColumns() } });
-          return;
-        }
+        this.selectedView = selectedView;
         this.updateGridState();
       });
 
@@ -381,7 +394,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.editing.trimValues = true;
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.stateStoring.customLoad = async () => {
-      console.log('Loading');
       return this.stateService.loadSelectedViewGridConfig
     };
     this.gridOptions.stateStoring.customSave = (e) => this.currentGridState(e);
@@ -478,7 +490,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   private currentGridState(gridState: any) {
     if (this.validGridStateUpdate()) {
       if (this.selectedView?.id === this.defaultView.id && Object.keys(this.selectedView.gridConfig).length === 0) {
-        console.log('setting Gridstate', gridState);
         this.mepGridViewsApiService.setDefaultView({ ...this.defaultView, gridConfig: gridState });
       }
       this.currentGridStateInfo = gridState;
@@ -735,6 +746,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       ...this.gridConfig.columnsToShow,
     ];
 
+
     return this.gridOptions.columns.map((column) => {
       const newColumn = { ...column, visible: currentVisibleColumns.includes(column.name)  };
       if (newColumn.visible) {
@@ -789,7 +801,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     } else if (!this.isGridEdited && eventName) {
       this.isGridEdited = this.gridConfig.validateGridEditEvent(event);
     }
-    console.log('Setting Edited', this.isGridEdited, this.selectedView);
     this.quantityTakeoffManagerFacade.setGridEdited(this.isGridEdited && this.selectedView?.gridConfig?.columns);
   }
 
