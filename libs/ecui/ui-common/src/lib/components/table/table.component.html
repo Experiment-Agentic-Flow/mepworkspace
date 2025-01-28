@@ -91,16 +91,6 @@
         <tr style="background-color: #f9f9fb;">
           <th *ngIf="showRowNumberColumn" [style.width.px]="rowNumberColumnWidthPx"></th>
           <th *ngIf="showDragVertIcon" [style.width]="'20px'"></th>
-          <th
-            *ngIf="showRowToggleColumn && ! showRowToggleColumnLast"
-            [style.width.px]="rowToggleColumnWidthPx"
-            [style.vertical-align]="'middle'"
-            [style.height]="'32px'"
-            class="useEllipses"
-            title="{{rowToggleColumnName}}"
-          >
-            {{ rowToggleColumnName }}
-          </th>
           <ng-container *ngFor="let columnInfo of columnInfos">
             <th [style.width.px]="columnInfo.width">
               <sorting-column-header
@@ -114,17 +104,6 @@
               ></sorting-column-header>
             </th>
           </ng-container>
-          <th
-            *ngIf="showRowToggleColumn && showRowToggleColumnLast"
-            [style.width.px]="rowToggleColumnWidthPx"
-            [style.vertical-align]="'middle'"
-            [style.height]="'32px'"
-            class="useEllipses"
-            title="{{rowToggleColumnName}}"
-          >
-            {{ rowToggleColumnName }}
-          </th>
-
           <th *ngIf=" ! moreMenuAsToolbarButtons"  [style.width.px]="30"></th>
         </tr>
       </thead>
@@ -175,33 +154,33 @@
         >
           <div style.text-align="'right'">{{ '' + (rowIndex + 1) }}</div>
         </td>
-          <td *ngIf="showRowToggleColumn && !showRowToggleColumnLast" [style.width.px]="rowToggleColumnWidthPx" data-placement="top">
-            <div (click)="toggleClicked(row)" click-on-enter-or-space tabindex="0" style="width: 32px; height: 32px;">
-              <div *ngIf="getToggleVisible(row)" style="cursor: pointer;">
-                <div *ngIf="getToggleState(row)">
-                  <i class="ticons ticons-toggle_on" style="color: #005f9e;font-size:32px"></i>
-                </div>
-                <div *ngIf="!getToggleState(row)">
-                  <i class="ticons ticons-toggle_off" style="color: #bfbfc6;font-size:32px"></i>
-                </div>
-              </div>
-              <div *ngIf="!getToggleVisible(row)">
-                <i style="font-size:32px"></i>
-              </div>
-            </div>
-          </td>
           <td
             *ngFor="let columnInfo of columnInfos; let columnIndex = index"
             [style.width.px]="columnInfo.width"
             style="cursor: pointer"
             data-placement="top"
             title="{{ row[columnInfo.fieldDisplayName] }}"
-            (click)="onRowClick($event, row, rowIndex)"
-            (dblclick)="onDoubleClick($event, row, rowIndex)"
-            (keyup)="onRowKeyUp($event, row)"
-            (keydown)="onRowKeyDown($event, row,rowIndex)" 
+            (click)="onRowClick($event, row, rowIndex, columnIndex)"
+            (dblclick)="onDoubleClick($event, row, rowIndex, columnIndex)"
+            (keyup)="onRowKeyUp($event, row, rowIndex, columnIndex)"
+            (keydown)="onRowKeyDown($event, row, rowIndex, columnIndex)" 
             (keypress)="onKeyPress($event)"                
           >
+            <div *ngIf="columnIndex === toggleColumnIndex">
+                <div click-on-enter-or-space tabindex="0" style="width: 32px; height: 32px;">
+                  <div *ngIf="getToggleVisible(row)" style="cursor: pointer;">
+                    <div *ngIf="getToggleState(row)">
+                      <i class="ticons ticons-toggle_on" style="color: #005f9e;font-size:32px"></i>
+                    </div>
+                    <div *ngIf="!getToggleState(row)">
+                      <i class="ticons ticons-toggle_off" style="color: #bfbfc6;font-size:32px"></i>
+                    </div>
+                  </div>
+                  <div *ngIf="!getToggleVisible(row)">
+                    <i style="font-size:32px"></i>
+                  </div>
+                </div>
+            </div>
             <div
               *ngIf="isTextColumn(columnInfo) && columnHeadersLogic.rows.length > 0"
               class="useEllipses" [style.text-align]="columnInfo.align ? columnInfo.align : 'left'"
@@ -237,22 +216,6 @@
               ></i>
             </span>
           </td>
-          <td *ngIf="showRowToggleColumn && showRowToggleColumnLast" [style.width.px]="rowToggleColumnWidthPx" data-placement="top">
-            <div (click)="toggleClicked(row)" click-on-enter-or-space tabindex="0" style="width: 32px; height: 32px;">
-              <div *ngIf="getToggleVisible(row)" style="cursor: pointer;">
-                <div *ngIf="getToggleState(row)">
-                  <i class="ticons ticons-toggle_on" style="color: #005f9e;font-size:32px"></i>
-                </div>
-                <div *ngIf="!getToggleState(row)">
-                  <i class="ticons ticons-toggle_off" style="color: #bfbfc6;font-size:32px"></i>
-                </div>
-              </div>
-              <div *ngIf="!getToggleVisible(row)">
-                <i style="font-size:32px"></i>
-              </div>
-            </div>
-          </td>
-
           <td *ngIf=" ! moreMenuAsToolbarButtons"
             [ngStyle]="{ 'background-color': isSelectedRow(row) ? 'rgb(188, 213, 231) !important' : '' }"
             [style.text-align]="'right'"
@@ -279,27 +242,6 @@
               [innerHtml]="emptyStateData.innerHtml">
             </twineworkspace-empty-state>
           </ng-container>          
-          <!-- <ng-container *ngIf="emptyStateData && ! emptyStateData.useEmptyStateComponent">
-            <td class="empty-icon" [ngStyle]="{ 'padding-bottom': fullSize ? '150px' : '0px' }">
-              <img
-                src="{{'../assets/images/' + emptyStateData.icon }}"
-                attr.aria-label="Icon"
-                class="empty-mat-icon"
-                inline="true"
-              />
-            </td>
-            <td class="empty-message" [ngClass]="fullSize ? 'empty-text-width' : ''">
-              <tr class="empty-table-title">
-                {{
-                  emptyStateData.title
-                }}
-              </tr>
-              <tr class="section-message">
-                <div *ngIf="emptyStateData.innerText">{{emptyStateData.innerText}}</div>
-                <div *ngIf="emptyStateData.innerHtml" [innerHtml]="emptyStateData.innerHtml"></div>
-              </tr>
-            </td>
-          </ng-container>           -->
         </tr>
       </tbody>
     </table>

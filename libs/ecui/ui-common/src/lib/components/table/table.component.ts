@@ -54,9 +54,13 @@ export class TableComponent implements OnInit {
   @Input() showDragVertIcon = false;
   @Input() notSortable = false; // if true, this will prevent focusing or sorting of the header
   @Input() notDraggable = false; // if true, this will prevent notDraggable
-  @Input() showRowToggleColumn: boolean;
-  @Input() showRowToggleColumnLast: boolean = false;  
-  @Input() rowToggleColumnName = "";
+  // @Input() showRowToggleColumn: boolean;
+  // @Input() showRowToggleColumnLast: boolean = false;  
+  // @Input() rowToggleColumnName = "";
+  // @Input() rowToggleFieldName = "";
+
+  @Input() rowToggleColumnFieldName = "";
+
   @Input() validateInputField: TableValidateInputField;
   @Input() emptyStateData: EmptyStateData; 
   @Input() fullSize = false;
@@ -134,6 +138,7 @@ export class TableComponent implements OnInit {
   private digitWidth: number;
   public textInputFieldNames: string[];
   //public toolbarHelper: ToolbarHelper;
+  public toggleColumnIndex = -1;
 
   resizable = true;
 
@@ -144,8 +149,12 @@ export class TableComponent implements OnInit {
     this.digitWidth = metrics.width;
   }
 
-  ngOnInit() {
+  
 
+  ngOnInit() {
+    if (this.rowToggleColumnFieldName) {
+      this.toggleColumnIndex = this.columnInfos.findIndex(ci => ci.fieldName === this.rowToggleColumnFieldName);
+    }
   }
 
   scrollSelectedTableRowIntoView(row: {id: string}, focus = false) {
@@ -268,9 +277,8 @@ export class TableComponent implements OnInit {
   }
 
   isIconColumn(columnInfo: ColumnInfo): boolean {
-    // TODO: remove this temp code
-    //if (columnInfo.fieldName === this.columnNameForDotIcon)
-    //  return true;
+    if (columnInfo.fieldName === this.rowToggleColumnFieldName)
+      return true;
 
     if (columnInfo.displayAsIcon)
       return true;
@@ -330,21 +338,29 @@ export class TableComponent implements OnInit {
     this.onRowOrderChange.emit(orderEvent);
   }
 
-  onRowClick(event: Event, row: {id: string}, rowIndex:number) {
+  onRowClick(event: Event, row: {id: string}, rowIndex:number, columnIndex: number) {
     if (this.notDraggable) {
        event.stopPropagation();
     }
     if (!this.isDisabledRow(rowIndex)) {
+      if (columnIndex == this.toggleColumnIndex) {
+        this.toggleClicked(row);
+      } else {
        this.rowClick.emit({row: row});
+      }
     }
   }
 
-  onDoubleClick(event: Event, row: {id: string}, rowIndex:number) {
+  onDoubleClick(event: Event, row: {id: string}, rowIndex:number, columnIndex: number) {
     if (this.notDraggable) {
        event.stopPropagation();
     }
     if (!this.isDisabledRow(rowIndex)) {
-       this.rowDoubleClick.emit({row: row });
+      if (columnIndex == this.toggleColumnIndex) {
+        // do nothing
+      } else {
+        this.rowDoubleClick.emit({row: row });
+      }
     }
   }
 
@@ -396,7 +412,7 @@ export class TableComponent implements OnInit {
     }
   }
 
-  onRowKeyUp(event: KeyboardEvent, row?: { id: string }) {
+  onRowKeyUp(event: KeyboardEvent, row?: { id: string }, rowIndex?: number, columnIndex?: number) {
 
     if (event.ctrlKey && event.key === "f") {
       event.stopPropagation();
@@ -408,7 +424,7 @@ export class TableComponent implements OnInit {
   }
 
 
-  onRowKeyDown(event: KeyboardEvent, row?: { id: string }, rowIndex?:number) {
+  onRowKeyDown(event: KeyboardEvent, row?: { id: string }, rowIndex?:number, columnIndex?:number) {
 
     if (event.ctrlKey && event.key === "f") {
       this.findState.setFocusToTextInput(this.id + "-");
@@ -420,8 +436,8 @@ export class TableComponent implements OnInit {
       return;
 
     if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
-      this.onRowClick(event, row, rowIndex);
-      this.onDoubleClick(event, row, rowIndex);
+      this.onRowClick(event, row, rowIndex, columnIndex);
+      this.onDoubleClick(event, row, rowIndex, columnIndex);
     } else if (event.key === KeyboardEventKey.Delete) {
       const menuItem = MoreKeys.Delete;
       this.onMoreMenuItem.emit({ row: row, menuItem: menuItem });
