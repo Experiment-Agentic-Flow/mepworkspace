@@ -1,5 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { LOAD_FEATURE_KEY, LoadState, loadAdapter } from './load.reducer';
+import { Dictionary } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 // Lookup the 'Load' feature state managed by NgRx
 export const getLoadState = createFeatureSelector<LoadState>(LOAD_FEATURE_KEY);
@@ -23,3 +24,70 @@ export const supplySecondaryV1Actual = createSelector(getLoadState, (state: Load
 export const voltageDropLimitPercentage = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.currentState?.voltageDrop?.limitPercentage);
 export const connectionType = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.currentState?.connectionType);
 export const connectionTypeOpts = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.connectionType);
+
+export const selectIsApplying = createSelector(
+    getLoadState,
+    (state: LoadState) => state.isApplying
+);
+
+export const selectError = createSelector(
+    getLoadState,
+    (state: LoadState) => state.error ?? null
+);
+
+export const selectValidationErrors = createSelector(
+    getLoadState,
+    (state: LoadState) => state.validationErrors
+);
+export const selectHasValidationErrors = createSelector(
+    selectValidationErrors,
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => {
+        return !Object.values(validationErrors).every(subDictionary => Object.keys(subDictionary).length === 0);
+    }
+);
+
+export const selectDetailsValidationErrors = createSelector(
+    selectValidationErrors,
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Details'] ?? {}
+);
+export const selectHasDetailsValidationErrors = createSelector(
+    selectDetailsValidationErrors,
+    (validationErrors: Dictionary<string, boolean>) => Object.keys(validationErrors).length !== 0
+);
+
+export const selectConnectionValidationErrors = createSelector(
+    selectValidationErrors,
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Connection'] ?? {}
+);
+export const selectHasConnectionValidationErrors = createSelector(
+    selectConnectionValidationErrors,
+    (validationErrors: Dictionary<string, boolean>) => Object.keys(validationErrors).length !== 0
+);
+
+export const selectVoltageDropValidationErrors = createSelector(
+    selectValidationErrors,
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['VoltageDrop'] ?? {}
+);
+export const selectHasVoltageDropValidationErrors = createSelector(
+    selectVoltageDropValidationErrors,
+    (validationErrors: Dictionary<string, boolean>) => Object.keys(validationErrors).length !== 0
+);
+
+export const selectLegacyValidationErrors = createSelector(
+    selectValidationErrors,
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Legacy'] ?? {}
+);
+export const selectHasLegacyValidationErrors = createSelector(
+    selectLegacyValidationErrors,
+    (validationErrors: Dictionary<string, boolean>) => Object.keys(validationErrors).length !== 0
+);
+
+export const isApplyEnabled = createSelector(
+    isLoaded,
+    selectIsApplying,
+    selectError,
+    selectHasValidationErrors,
+    (isLoaded, isApplying, error, hasValidationErrors) =>
+        isLoaded && !isApplying && (error === null) && !hasValidationErrors
+);
+
