@@ -315,35 +315,6 @@ describe('CanvasComponent', () => {
       expect(options.activeUserName).toBe('test-user-name');
     }));
 
-    it('should initialize canvas manager adderValue with current adder or elevation value when value is defined', fakeAsync(() => {
-      jest.spyOn(annotationsApi, 'currentAdderOrElevationValue').mockReturnValue(14);
-
-      createComponent().ngOnInit();
-      tick();
-
-      expect(canvasManager.init).toHaveBeenCalled();
-
-      const options = (canvasManager.init as jest.Mock).mock.calls[
-        (canvasManager.init as jest.Mock).mock.calls.length - 1
-      ][0] as Parameters<CanvasManager['init']>[0];
-      expect(options.adderValue).toBe(14);
-    }));
-
-    it('should initialize canvas manager adderValue with adder value from settings when current adder or elevation value is not defined', fakeAsync(() => {
-      jest.spyOn(annotationsApi, 'currentAdderOrElevationValue').mockReturnValue(null);
-      stateService.canvasSettings = signal({ adderValue: 5 } as CanvasSettings);
-
-      createComponent().ngOnInit();
-      tick();
-
-      expect(canvasManager.init).toHaveBeenCalled();
-
-      const options = (canvasManager.init as jest.Mock).mock.calls[
-        (canvasManager.init as jest.Mock).mock.calls.length - 1
-      ][0] as Parameters<CanvasManager['init']>[0];
-      expect(options.adderValue).toBe(5);
-    }));
-
     it('should initialize canvas manager with defaults if inputs are not set', fakeAsync(() => {
       createComponent().userSettings = null;
       component.ngOnInit();
@@ -359,7 +330,6 @@ describe('CanvasComponent', () => {
       expect(options.detached).toBe(false);
       expect(options.polarCountEnabled).toBe(false);
       expect(options.snapAngles).toEqual([0, 45, 90, 135, 180, 225, 270, 315, 360]);
-      expect(options.adderValue).toBe(0);
       expect(options.showAdderAndElevation).toBe(undefined);
       expect(options.callback).toBe(component.callbackDelegate);
       expect(options.perimeterText).toBe('canvas.perimeter');

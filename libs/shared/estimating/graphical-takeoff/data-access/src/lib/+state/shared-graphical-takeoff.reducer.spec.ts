@@ -1,5 +1,6 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -27,6 +28,50 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       expect(result.canvasTool).toEqual({ name: AnnotationGroupType.arrow });
       expect(result.mergeMode).toEqual(false);
       expect(result.splitMode).toEqual(false);
+    });
+  });
+
+  describe('toggleAddersAndElevations', () => {
+    it('should toggle the vertical length if canvas tool is length and the scale of the loaded drawing is not isometric', () => {
+      const result = sharedGraphicalTakeoffReducer(
+        {
+          ...initialSharedGraphicalTakeoffState,
+          canvasTool: { name: AnnotationGroupType.lengthTakeoff },
+          loadedDrawing: { scale: { scaleType: ScaleType.Imperial } } as Drawing,
+          verticalLengthEnabled: false,
+        },
+        SharedGraphicalTakeoffActions.toggleAddersAndElevations()
+      );
+
+      expect(result.verticalLengthEnabled).toBe(true);
+    });
+
+    it('should not toggle the vertical length if canvas tool is not length', () => {
+      const result = sharedGraphicalTakeoffReducer(
+        {
+          ...initialSharedGraphicalTakeoffState,
+          canvasTool: { name: AnnotationGroupType.arrow },
+          loadedDrawing: { scale: { scaleType: ScaleType.Imperial } } as Drawing,
+          verticalLengthEnabled: false,
+        },
+        SharedGraphicalTakeoffActions.toggleAddersAndElevations()
+      );
+
+      expect(result.verticalLengthEnabled).toBe(false);
+    });
+
+    it('should not toggle the vertical length if the scale of the loaded drawing is isometric', () => {
+      const result = sharedGraphicalTakeoffReducer(
+        {
+          ...initialSharedGraphicalTakeoffState,
+          canvasTool: { name: AnnotationGroupType.lengthTakeoff },
+          loadedDrawing: { scale: { scaleType: ScaleType.NoScale } } as Drawing,
+          verticalLengthEnabled: false,
+        },
+        SharedGraphicalTakeoffActions.toggleAddersAndElevations()
+      );
+
+      expect(result.verticalLengthEnabled).toBe(false);
     });
   });
 
@@ -354,30 +399,6 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
 
       expect(result.dpi).toBe(dpi);
-    });
-  });
-
-  describe('setElevationValue', () => {
-    it('should set elevation value', () => {
-      const result = sharedGraphicalTakeoffReducer(
-        {
-          ...initialSharedGraphicalTakeoffState,
-          elevationValue: 33,
-        },
-        SharedGraphicalTakeoffActions.setElevationValue({ elevationValue: 55 })
-      );
-
-      expect(result.elevationValue).toBe(55);
-    });
-  });
-
-  describe('toggleAdderElevationPane', () => {
-    it('should set isAdderElevationPaneVisible', () => {
-      const action = SharedGraphicalTakeoffActions.toggleAdderElevationPane();
-
-      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
-
-      expect(result.isAdderElevationPaneVisible).toBe(true);
     });
   });
 

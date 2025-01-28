@@ -1,10 +1,6 @@
-@if (isAdderElevationPaneVisible()) {
+@if (verticalLengthEnabled()) {
   <form [formGroup]="adderElevationForm" id="adderElevationForm">
-    <div
-      id="adderElevationPanel"
-      [class.open]="isAdderElevationPaneVisible()"
-      *transloco="let t; read: 'sharedAnnotations.adderElevationPane'"
-    >
+    <div id="adderElevationPanel" *transloco="let t; read: 'sharedAnnotations.adderElevationPane'">
       <div id="innerDiv">
         <label id="adderElevationLabel"> {{ adderElevationMode() === 'Adder' ? t('adder') : t('elevation') }}</label>
         <dx-tooltip target="#adderElevationLabel" showEvent="dxhoverstart" hideEvent="dxhoverend" position="right">
@@ -19,7 +15,7 @@
           valueChangeEvent="keyup"
           formControlName="adderOrElevationValue"
           format="{{
-            adderElevationMode() === 'Elevation' && adderOrElevationValue === null ? '#,###.##' : '#,##0.##'
+            adderElevationMode() === 'Elevation' && adderOrElevationValue() === null ? '#,###.##' : '#,##0.##'
           }}"
           (onFocusIn)="onFocusIn($event)"
         >
@@ -30,7 +26,7 @@
             class="theme-button-primary"
             id="commitButton"
             type="submit"
-            [disabled]="adderElevationForm.invalid || !commitButtonEnabled"
+            [disabled]="adderElevationForm.invalid || !commitButtonEnabled()"
             (click)="onSubmit()"
           >
             {{ t('commit') }}

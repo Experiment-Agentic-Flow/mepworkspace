@@ -257,7 +257,6 @@ export class CanvasManager {
     snapAngles: number[];
     detached: boolean;
     polarCountEnabled?: boolean;
-    adderValue: number;
     showAdderAndElevation?: boolean;
     callback: (typeof CallbackInvoker)['invoke'];
     perimeterText: string;
@@ -295,7 +294,6 @@ export class CanvasManager {
     ActiveUser.user.id = options.activeUserId;
     ActiveUser.user.name = options.activeUserName;
     Config.snapAngles = options.snapAngles;
-    ActiveCanvas.adderValue = options.adderValue;
     Config.showAdderAndElevation = options.showAdderAndElevation !== false;
     PolarUtils.polarCountEnabled = Boolean(options.polarCountEnabled);
 
@@ -392,18 +390,9 @@ export class CanvasManager {
     ActiveCanvas.nextLinkedView = view;
   }
 
-  setAdderValue(adderValue: number) {
-    ActiveCanvas.adderValue = adderValue;
-  }
-
   setElevation(elevationValue: number) {
-    this.sharedGraphicalTakeoffFacade.setElevationValue(elevationValue);
-    ActiveCanvas.isElevationMode = true;
-    this.sendElevationChange(elevationValue);
-  }
-
-  setAdderModeOnCanvas(enabled: boolean) {
-    ActiveCanvas.isInAdderMode = enabled;
+    ActiveCanvas.canvas.fire(Constants.EVENTS.setElevation, { elevation: elevationValue });
+    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.setElevation, { elevation: elevationValue });
   }
 
   setManualAlignStep(step: ManualAlignStep) {
@@ -1456,11 +1445,6 @@ export class CanvasManager {
   undoInRun() {
     ActiveCanvas.canvas.fire(Constants.EVENTS.undoInRun);
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.undoInRun);
-  }
-
-  sendElevationChange(elevation: number) {
-    ActiveCanvas.canvas.fire(Constants.EVENTS.setElevation, { elevation: elevation });
-    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.setElevation, { elevation: elevation });
   }
 
   deleteAnnotation(deleteObject: any, removeGroup: boolean) {

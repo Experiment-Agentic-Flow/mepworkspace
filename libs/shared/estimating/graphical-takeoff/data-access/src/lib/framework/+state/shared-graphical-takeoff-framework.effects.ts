@@ -224,30 +224,6 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     { dispatch: false }
   );
 
-  toggleAddersAndElevations$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(SharedGraphicalTakeoffActions.toggleAddersAndElevations),
-        withLatestFrom(this.drawingsApi.activeDrawingScale$, this.stateService.canvasSettings$),
-        tap(([_, activeDrawingScale, canvasSettings]) => {
-          const activeTool = this.sharedGraphicalTakeoffFacade.canvasTool();
-          const isIsometric = activeDrawingScale?.scaleType === ScaleType.NoScale;
-
-          if (activeTool?.name === AnnotationGroupType.lengthTakeoff && !isIsometric) {
-            this.sharedGraphicalTakeoffFacade.toggleAdderElevationPane();
-
-            const adderOrElevationMode = canvasSettings.verticalLength;
-            if (adderOrElevationMode === verticalLength.adder) {
-              this.canvasManager.setAdderModeOnCanvas(!ActiveCanvas.isInAdderMode);
-            } else if (adderOrElevationMode === verticalLength.elevation) {
-              this.canvasManager.setAdderModeOnCanvas(false);
-            }
-          }
-        })
-      ),
-    { dispatch: false }
-  );
-
   updateCurrentAdderOrElevationValue$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -260,9 +236,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
         map(([{ currentAdderOrElevationValue }, canvasSettings]) => {
           const adderOrElevationMode = canvasSettings.verticalLength;
 
-          if (adderOrElevationMode === verticalLength.adder) {
-            this.canvasManager.setAdderValue(currentAdderOrElevationValue);
-          } else if (adderOrElevationMode === verticalLength.elevation) {
+          if (adderOrElevationMode === verticalLength.elevation) {
             this.canvasManager.setElevation(currentAdderOrElevationValue);
           }
         })

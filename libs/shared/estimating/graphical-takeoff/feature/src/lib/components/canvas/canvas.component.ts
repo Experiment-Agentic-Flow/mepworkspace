@@ -13,7 +13,6 @@ import {
   computed,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -81,13 +80,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   private unsubscribe$ = new Subject<void>();
   private canvasMaxZoomLevel: number;
-  private readonly adderValue = computed(
-    () => this.annotationsApi.currentAdderOrElevationValue() ?? this.stateService.canvasSettings().adderValue
-  );
 
   constructor(
     private annotationReverter: AnnotationReverter,
-    private annotationsApi: AnnotationsApi,
     public canvasManager: CanvasManager,
     private stateService: StateService,
     private translocoService: TranslocoService,
@@ -126,7 +121,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         detached: this.detachedMode,
         polarCountEnabled: this.polarSettings.polarCountEnabled,
         snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
-        adderValue: this.adderValue(),
         showAdderAndElevation: showVerticalLength,
         callback: this.callbackDelegate,
         perimeterText: this.translocoService.translate('canvas.perimeter'),
