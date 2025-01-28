@@ -64,9 +64,22 @@ export class SxmobileProjectsEffects {
     private store: Store<{ [PROJECTS_FEATURE_KEY]: SxmobileProjectsState }>
   ) {}
 
+  // temporary commented
   ngrxOnInitEffects(): Action {
     return { type: ProjectsActions.projectsStateUpdateInit.type };
   }
+
+  initStateUpdate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.projectsStateUpdateInit),
+      withLatestFrom(this.store.select(PROJECTS_FEATURE_KEY)),
+      map(([_, currentState]) => {
+        const restoredState = this.stateRestoreService.restoreState(currentState, initialState);
+
+        return ProjectsActions.updateProjectsState({ restoredState });
+      })
+    )
+  );
 
   loadProjects$ = createEffect(() =>
     this.actions$.pipe(
@@ -257,18 +270,6 @@ export class SxmobileProjectsEffects {
             );
           })
         );
-      })
-    )
-  );
-
-  initStateUpdate$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ProjectsActions.projectsStateUpdateInit),
-      withLatestFrom(this.store.select(PROJECTS_FEATURE_KEY)),
-      map(([_, currentState]) => {
-        const restoredState = this.stateRestoreService.restoreState(currentState, initialState);
-
-        return ProjectsActions.updateProjectsState({ restoredState });
       })
     )
   );

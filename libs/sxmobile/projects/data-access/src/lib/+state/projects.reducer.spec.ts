@@ -405,7 +405,7 @@ describe('Projects Reducer', () => {
 
       const newState = projectsReducer(mockInitialStateWithIndustries, action);
 
-      expect(newState.presetLists.items.length).toBe(4);
+      expect(newState.presetLists.items.length).toBe(2);
       expect(newState.presetListsIndustries).toEqual([IndustryType.E, IndustryType.P]);
       expect(newState.selectedPresetListsIndustry).toEqual(IndustryType.E);
     });
@@ -921,6 +921,51 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(currentState, action);
 
       expect(newState.searchText).toBe(null);
+    });
+  });
+
+  describe('updateProjectsState', () => {
+    const mockRestoredState = {
+      ...initialState,
+      searchText: 'test',
+    };
+    it('should update the state with the restored state', () => {
+      const action = ProjectsActions.updateProjectsState({
+        restoredState: mockRestoredState,
+      });
+
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...initialState,
+        ...mockRestoredState,
+      });
+    });
+
+    it('should correctly override only the parts of state provided in the restored state', () => {
+      const action = ProjectsActions.updateProjectsState({
+        restoredState: {
+          ...initialState,
+          projects: mockProjectsResponse,
+        },
+      });
+
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState.projects).toEqual(mockProjectsResponse);
+      expect(newState.presetLists).toEqual(initialState.presetLists);
+    });
+
+    it('should not modify state if restoredState is empty', () => {
+      const action = ProjectsActions.updateProjectsState({
+        restoredState: {
+          ...initialState,
+        },
+      });
+
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState).toEqual(initialState);
     });
   });
 });

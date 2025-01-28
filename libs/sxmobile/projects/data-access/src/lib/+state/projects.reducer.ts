@@ -205,7 +205,11 @@ export const projectsReducer = createReducer(
       ...state,
       presetLists: {
         ...action.presetLists,
-        items: [...state?.presetLists?.items, ...(action?.presetLists?.items ?? [])],
+        items: [
+          ...new Map(
+            [...(state?.presetLists?.items ?? []), ...(action?.presetLists?.items ?? [])].map((item) => [item.id, item])
+          ).values(),
+        ],
       },
       presetListsIndustries,
       selectedPresetListsIndustry,
@@ -216,7 +220,14 @@ export const projectsReducer = createReducer(
       ...state,
       purchaseLists: {
         ...action.purchaseLists,
-        items: [...state?.purchaseLists?.items, ...(action?.purchaseLists?.items ?? [])],
+        items: [
+          ...new Map(
+            [...(state?.purchaseLists?.items ?? []), ...(action?.purchaseLists?.items ?? [])].map((item) => [
+              item.id,
+              item,
+            ])
+          ).values(),
+        ],
       },
     };
   }),

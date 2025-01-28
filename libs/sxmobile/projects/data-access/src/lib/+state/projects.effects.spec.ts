@@ -11,11 +11,14 @@ import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/toke
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { MockService } from 'ng-mocks';
 import { Store } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { initialState, PROJECTS_FEATURE_KEY } from '@hcworkspace/sxmobile/projects/data-access';
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
   let effects: SxmobileProjectsEffects;
   let service: SxmobileProjectsService;
+  let store: MockStore;
 
   const mockProjects: ProcurementProject[] = [
     {
@@ -116,16 +119,57 @@ describe('ProjectsEffects', () => {
         { provide: SxmobileProjectsService, useFactory: () => serviceStub },
         { provide: Store, useValue: storeStub },
         provideMockActions(() => actions$),
+        provideMockStore({
+          selectors: [
+            {
+              selector: PROJECTS_FEATURE_KEY,
+              value: {},
+            },
+          ],
+        }),
       ],
     });
 
     effects = TestBed.inject(SxmobileProjectsEffects);
     service = TestBed.inject(SxmobileProjectsService);
+    store = TestBed.inject(MockStore);
   });
 
   it('should be created', () => {
     const effects = TestBed.inject(SxmobileProjectsEffects);
     expect(effects).toBeTruthy();
+  });
+
+  describe('ngrxOnInitEffects', () => {
+    it('should dispatch projectsStateUpdateInit action on initialization', () => {
+      const result = effects.ngrxOnInitEffects();
+      expect(result).toEqual({ type: ProjectsActions.projectsStateUpdateInit.type });
+    });
+  });
+
+  describe('initStateUpdate$', () => {
+    it('should dispatch updateProjectsState with the restored state', () => {
+      const currentState = {
+        ...initialState,
+        presetListsIndustries: ['testIndustry'],
+      };
+
+      const restoredState = {
+        ...initialState,
+        presetListsIndustries: ['testIndustry'],
+      };
+
+      jest.spyOn(effects['stateRestoreService'], 'restoreState').mockReturnValue(restoredState);
+
+      jest.spyOn(store, 'select').mockReturnValue(of(currentState));
+
+      let result: any;
+      effects.initStateUpdate$.subscribe((action) => (result = action));
+
+      actions$.next(ProjectsActions.projectsStateUpdateInit());
+
+      expect(result).toEqual(ProjectsActions.updateProjectsState({ restoredState }));
+    });
   });
 
   describe('loadProjects$', () => {
