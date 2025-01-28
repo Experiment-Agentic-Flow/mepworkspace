@@ -22,8 +22,6 @@ import { DxPopupModule } from 'devextreme-angular';
   styleUrl: './takeoff-duplicate-multiple-items.component.scss',
 })
 export class TakeoffDuplicateMultipleItemsComponent implements OnChanges {
-
-
   @Input() visible: boolean;
   @Output() isPopUpOpen = new EventEmitter<boolean>();
   @Output() duplicationSuccess = new EventEmitter();
