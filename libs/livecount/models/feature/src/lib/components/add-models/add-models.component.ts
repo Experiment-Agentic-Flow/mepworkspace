@@ -96,7 +96,7 @@ export class AddModelsComponent implements OnInit {
   }
 
   private async checkAndSaveTemplate(): Promise<void> {
-    if (this.isTemplateFlagEnabled()) {
+    if (!this.selectedTemplate && this.isTemplateFlagEnabled()) {
       const template = await firstValueFrom(this.showSaveTemplatePrompt());
       if (template) {
         this.modelsFacade.saveTemplate(template);

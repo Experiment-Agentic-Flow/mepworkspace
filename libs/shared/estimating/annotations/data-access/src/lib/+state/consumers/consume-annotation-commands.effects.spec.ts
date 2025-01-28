@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
-import {  
+import {
   AnnotationGroupSaveObject,
   CrudOperation,
   UnlinkTakeoffId,
@@ -60,18 +60,18 @@ describe('ConsumeAnnotationCommandsEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('syncDeletedAnnotationGroup$', () => {
-    it('should show delete success toast message on syncDeletedAnnotationGroup action', () => {
+  describe('syncDeletedAnnotationGroups$', () => {
+    it('should show delete success toast message on syncDeletedAnnotationGroups action', () => {
       const successMessage = 'delete success message';
       const args = 'sharedAnnotationsDataAccess.deleteTakeoff.successDelete';
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(successMessage);
 
-      const deletedAnnotationGroupId = 'test-id';
+      const deletedAnnotationGroupIds = ['test-id'];
       actions$ = hot('a', {
-        a: AnnotationCommands.syncDeletedAnnotationGroup(deletedAnnotationGroupId),
+        a: AnnotationCommands.syncDeletedAnnotationGroups(deletedAnnotationGroupIds),
       });
 
-      effects.syncDeletedAnnotationGroup$.subscribe();
+      effects.syncDeletedAnnotationGroups$.subscribe();
       getTestScheduler().flush();
 
       expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);
@@ -144,6 +144,22 @@ describe('ConsumeAnnotationCommandsEffects', () => {
       });
 
       expect(effects.saveAnnotationGroups$).toBeObservable(expected);
+    });
+  });
+
+  describe('deleteAnnotationGroupsByItemIdsFromTypical$', () => {
+    it('should dispatch deleteAnnotationGroupsByItemIdsFromTypical action from AnnotationCommands', () => {
+      const deletedLineItemIdsWithLinkedAnnotations = ['id1', 'id2'];
+  
+      actions$ = hot('a', {
+        a: AnnotationCommands.deleteAnnotationGroupsByItemIdsFromTypical(deletedLineItemIdsWithLinkedAnnotations)
+      });
+  
+      const expected = hot('a', {
+        a: AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypical(deletedLineItemIdsWithLinkedAnnotations)
+      });
+  
+      expect(effects.deleteAnnotationGroupsByItemIdsFromTypical$).toBeObservable(expected);
     });
   });
 });
