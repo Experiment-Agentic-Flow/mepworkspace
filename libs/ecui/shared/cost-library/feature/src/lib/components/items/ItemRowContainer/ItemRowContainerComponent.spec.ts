@@ -99,7 +99,7 @@ describe(ItemRowContainerComponent.name, () => {
 
     const item = new ItemVM();
     item.id = '1';
-    item.wbses = {};
+    item.wbsItemsByCode = {};
 
     const wbsHierarchy = new WbsHierarchy();
 
@@ -180,7 +180,6 @@ describe(ItemRowContainerComponent.name, () => {
       wbsHierarchies: wbsHierarchies,
       costCenters: costCenters,
       systemCostTypes: systemCostTypes,
-      //wbses: wbses,
       keyQuantityTypes: [],
       labEqDbs: [],
       labEqCrews: [], 
@@ -207,7 +206,7 @@ describe(ItemRowContainerComponent.name, () => {
     cost.unitCost = 10;
     cost.costCenter = { id: '1', name: 'East', libraryId: '1', order: 2 };
     item.costs[systemCostTypes[0].code] = cost;
-    item.wbses[wbsTypes[0].code] = wbs;
+    item.wbsItemsByCode[wbsTypes[0].code] = wbs;
 
     comp.itemRow = itemRow;
 

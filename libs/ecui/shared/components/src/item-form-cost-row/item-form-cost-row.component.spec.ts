@@ -95,7 +95,7 @@ describe(ItemFormCostRowComponent.name, () => {
     const item = new Item();
     item.id = '1';
     item.costs = {};
-    item.wbses = {};
+    item.wbsItemsByCode = {};
 
     // wireup the costitem
     //const costType = new CostType();
@@ -299,7 +299,7 @@ describe(ItemFormCostRowComponent.name, () => {
     const item = new Item();
     item.id = '1';
     item.costs = {};
-    item.wbses = {};
+    item.wbsItemsByCode = {};
 
     // use material because it has a unit, and that will exercise some code
     const costType = CostTypeTemplates.getMockCostTypes()[2];
@@ -364,7 +364,7 @@ describe(ItemFormCostRowComponent.name, () => {
     const item = new Item();
     item.id = '1';
     item.costs = {};
-    item.wbses = {};
+    item.wbsItemsByCode = {};
 
     const costType = CostTypeTemplates.getMockCostTypes()[1];
 

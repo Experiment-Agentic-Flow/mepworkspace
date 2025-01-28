@@ -336,6 +336,8 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
 
     if (this.isAssembly) {
       const assemblyDto = this.dto as AssemblyDto;
+      const members = assemblyDto.members ?? [];      
+      
       estimateItem = new EstimateItemParentHeader(estimate, '');
       estimateItem.fromDto(this.dto);
 
@@ -347,8 +349,8 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
       estimateItem.takeoffUnit = this.unit;
       estimateItem.formulaId = '';
 
-      for (let index = 0; index < assemblyDto.members.length; ++index) {
-        const assemblyMember = assemblyDto.members[index];
+      for (let index = 0; index < members.length; ++index) {
+        const assemblyMember = members[index];
         const memberItemDto = this.assemblyMembersResolved[index];
 
         // TODO: Find out why memberItemDto can be undefined
@@ -450,7 +452,8 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
     estimateTakeoffItem.costLibraryId = costLibraryId;
     if (browserListItem.isAssembly) {
       const assemblyDto = takeoffItem.dto as AssemblyDto;
-      assemblyDto.members.forEach((member) => {
+      const members = assemblyDto.members ?? [];      
+      members.forEach((member) => {
         if (member.items && member.items.length > 0) {
           const itemDto = costLibraryItemLookup(member.items[0].itemId);
           if (itemDto) {

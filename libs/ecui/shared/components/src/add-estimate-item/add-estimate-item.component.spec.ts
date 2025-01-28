@@ -1281,16 +1281,6 @@ describe('AddEstimateItemComponent', () => {
     lowestWbsType.wbsItems = [wbs];
 
     component.wbsHierarchies = [wbsHierarchy];
-    // const wbses = [];
-    // const wbs = new WbsTypeDto();
-    // wbs.id = '1';
-    // wbs.code = 'code_test';
-    // wbs.name = 'code name';
-    // wbs.parentWorkBreakDownTypeId = '1';
-    // wbs.order = 1;
-    // wbs.wbses = [new WbsDto()];
-    // wbs.wbses[0].id = '1';
-    // wbses.push(wbs);
 
     let itemDto = new ItemDto();
     itemDto.id = '1';
@@ -1349,10 +1339,9 @@ describe('AddEstimateItemComponent', () => {
     assemblyDto1.libraryId = '1';
     assemblyDto1.id = '2';
     assemblyDto1.description = "new";
-    //TODO: cleanup wbses    
-    assemblyDto1["wbses"] = { ['wbs']: 'wbs' };
+   
+    assemblyDto1.workBreakDownIds = { ['wbs']: 'wbs' };
     assemblyDto1.members = [new AssemblyMember()];
-
 
     component.searchText = 'test';
     component.selectedCostLibraryId = '1';

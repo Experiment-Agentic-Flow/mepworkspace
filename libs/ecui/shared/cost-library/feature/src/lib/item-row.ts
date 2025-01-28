@@ -94,7 +94,7 @@ export interface Item {
   isTaxable: boolean;
   partNumber: string;
   costItemsByCode: { [costTypeCode: string]: CostItem };
-  wbsItemsByCode: { [wbsTypeCode: string]: object };
+  wbsItemsByCode: { [wbsTypeCode: string]: WbsItem };
 }
 
 // this object is used by the updated$ observables to communicate changes

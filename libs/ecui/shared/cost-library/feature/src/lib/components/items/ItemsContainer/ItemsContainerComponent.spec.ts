@@ -378,7 +378,7 @@ describe(ItemsContainerComponent.name, () => {
       jobCostCategoryWbsItems.push(wbs);
     }
 
-    item.wbses = { ['1']: jobCostCategoryWbsItems[0] };
+    item.wbsItemsByCode = { ['1']: jobCostCategoryWbsItems[0] };
     const library = new LibraryDataVM();
     library.id = 'L1';
     library.name = 'Library 1';
