@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, OnDestroy, OnInit, Output, Signal } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
-import { AddModelDetails, PropertyInfo, QuantityMappingDetail, Template } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, QuantityMappingDetail, Template } from '@hcworkspace/livecount/models/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { filter, firstValueFrom, map, Observable, Subject, take, takeUntil } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';

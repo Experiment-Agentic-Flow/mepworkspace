@@ -6,7 +6,6 @@ import { Models3DConfig } from '../config/models.config';
 import { switchMap } from 'rxjs/operators';
 import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
 import { TRIMBLE_MODEL_API_URI } from '@hcworkspace/shared/platform/tokens';
-import { MappingQuantities } from 'libs/livecount/models/feature/src/lib/assets/default-data/mapping-quantities';
 
 @Injectable({
   providedIn: 'root',
@@ -94,6 +93,33 @@ export function getPropertiesForAdditionalPSet(setName: AdditionalPsets): Proper
   return Object.values(propertyType)
     .map((name) => ({ id: `${name},${setName}`, name, setName, type: 'string'}));
 }
+
+export enum MappingQuantities {
+  length = 'Length',
+  width = 'Width',
+  height = 'Height',
+  netVolume = 'Net Volume',
+  grossVolume = 'Gross Volume',
+  bottomSurfaceArea = 'Bottom Surface Area',
+  topSurfaceArea = 'Top Surface Area',
+  endsSurfaceArea = 'Ends Surface Area',
+  referenceSideOpeningSurfaceArea = 'Reference Side Surface Area',
+  oppositeReferenceSideOpeningSurfaceArea = 'Opposite Reference Side Surface Area',
+  perimeter = 'Perimeter',
+  edgePerimeter = 'Edge Perimeter',
+  edgeSurfaceArea = 'Edge Surface Area',
+  holeCount = 'Hole Count',
+  holePerimeter = 'Hole Perimeter',
+  holeSurfaceArea = 'Hole Surface Area',
+  referenceSideSurfaceArea = 'Reference Side Opening Surface Area',
+  oppositeReferenceSideSurfaceArea = 'Opposite Reference Opening Side Surface Area',
+  verticalSurfaceArea = 'Vertical Surface Area',
+  elementSurfaceArea = 'Element Surface Area',
+  floorSurfaceArea = 'Floor Surface Area',
+  treadSurfaceArea = 'Tread Surface Area',
+  sideSurfaceArea = 'Side Surface Area',
+}
+
 
 export function getQuantityFields(): QuantityField[] {
   return Object.keys(MappingQuantities).map((key) => {

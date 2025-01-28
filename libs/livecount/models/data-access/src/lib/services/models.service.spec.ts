@@ -1,11 +1,18 @@
 import { Store } from '@ngrx/store';
-import { getPropertiesForAdditionalPSet, ModelsService } from './models.service';
+import { getPropertiesForAdditionalPSet, getQuantityFields, ModelsService } from './models.service';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Models3DConfig } from '../config/models.config';
-import { AdditionalPsets, AddModelDetails, Model3D, PresentationLayersPsetProperties, ProductPsetProperties, PropertyInfo, ReferenceObjectPsetProperties, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
+import { AdditionalPsets, AddModelDetails, Model3D, PresentationLayersPsetProperties, ProductPsetProperties, PropertyInfo, QuantityField, ReferenceObjectPsetProperties, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
 import { TRIMBLE_MODEL_API_URI } from '@hcworkspace/shared/platform/tokens';
+
+jest.mock('@hcworkspace/livecount/models/data-access', () => ({
+  MappingQuantities: {
+    length: 'Length',
+    width: 'Width'
+  }
+}));
 
 describe('ModelsService', () => {
   const models3DConfig: Models3DConfig = <any>{
@@ -256,5 +263,41 @@ describe(getPropertiesForAdditionalPSet.name, () => {
     const result = getPropertiesForAdditionalPSet(setName);
 
     expect(result).toEqual(expectedValue);
+  });
+
+  describe('getQuantityFields', () => {
+    it('should return an array of QuantityField objects', () => {
+      // Arrange
+      jest.mock('@hcworkspace/livecount/models/data-access', () => ({
+        MappingQuantities: {
+          length: 'Length',
+          width: 'Width'
+        }
+      }));
+      const expectedFields: QuantityField[] = [
+        { id: 'length', name: 'Length' },
+        { id: 'width', name: 'Width' }
+      ];
+  
+      // Act
+      const result = getQuantityFields();
+  
+      // Assert
+      expect(result).toEqual(expectedFields);
+    });
+  
+    it('should return an empty array if MappingQuantities is not defined', () => {
+      // Arrange
+      jest.mock('@hcworkspace/livecount/models/data-access', () => ({
+        MappingQuantities: {}
+      }));
+  
+      // Act
+      jest.clearAllMocks();
+      const result = getQuantityFields();
+  
+      // Assert
+      expect(result).toEqual([]);
+    });
   });
 });

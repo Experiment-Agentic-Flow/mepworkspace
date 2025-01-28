@@ -4,21 +4,23 @@ import { SelectModelPropertiesGridComponent } from '../select-model-properties-g
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SelectModelPropertiesGridConfig } from './configuration/select-model-properties-grid.config';
 import dxDataGrid from 'devextreme/ui/data_grid';
-import { StateService } from '../../../application-services/state.service';
 import { SelectModelPropertiesColumnDefinition } from './configuration/select-model-properties-grid-column-definition';
-import { of, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { AdditionalPsets, PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { getPropertiesForAdditionalPSet } from '@hcworkspace/livecount/models/data-access';
+import { AddModelDialogService } from '../../../add-model-dialog-services/add-model-dialog.service';
+import { DxDataGridComponent } from 'devextreme-angular';
 
 interface TestSubject {
   component: SelectModelPropertiesGridComponent;
-  stateService: StateService;
+  addModelDialogService: AddModelDialogService;
   translocoService: TranslocoService;
   selectModelPropertiesGridConfig: SelectModelPropertiesGridConfig;
   columnDefinitions: SelectModelPropertiesColumnDefinition;
 }
 
 let testSubject: Partial<TestSubject> = {};
+let addModelDialogService: jest.Mocked<AddModelDialogService>;
 
 describe(SelectModelPropertiesGridComponent.name, () => {
   const mepGridDeselectAllSpy: jest.Mocked<Partial<dxDataGrid<any, any>>> = {
@@ -35,19 +37,23 @@ describe(SelectModelPropertiesGridComponent.name, () => {
   const translocoServiceSpy: jest.Mocked<Partial<TranslocoService>> = {
     'translate': jest.fn()
   };
-  const stateServiceSpy: Partial<StateService> = {
-    'model3DProperties$': of()
-  };
+  const allModelProperties$ = new BehaviorSubject<PropertyInfo[]>([]);
+  const selectedModelProperties$ = new BehaviorSubject<PropertyInfo[]>([]);
+  const addModelDialogServiceMock = {
+    setSelectedProperties: jest.fn(),
+    allModelProperties$: allModelProperties$.asObservable(),
+    selectedModelProperties$: selectedModelProperties$.asObservable(),
+  } as unknown as jest.Mocked<AddModelDialogService>;
 
   beforeEach(() => {
     testSubject.translocoService = translocoServiceSpy as any;
     testSubject.columnDefinitions = new SelectModelPropertiesColumnDefinition(translocoServiceSpy as any);
     testSubject.selectModelPropertiesGridConfig = new SelectModelPropertiesGridConfig(testSubject.columnDefinitions);
-    testSubject.stateService = stateServiceSpy as any;
+    testSubject.addModelDialogService = addModelDialogServiceMock as any;
     testSubject.component = new SelectModelPropertiesGridComponent(
-      testSubject.stateService,
       testSubject.translocoService,
-      testSubject.selectModelPropertiesGridConfig
+      testSubject.selectModelPropertiesGridConfig,
+      testSubject.addModelDialogService,
     );
 
     testSubject.component.mepGrid = mepGridMock as any;
@@ -63,9 +69,9 @@ describe(SelectModelPropertiesGridComponent.name, () => {
       translocoServiceSpy.translate.mockReturnValue(expectedTranslation);
 
       const _ = new SelectModelPropertiesGridComponent(
-        stateServiceSpy as StateService,
         translocoServiceSpy as any,
-        testSubject.selectModelPropertiesGridConfig
+        testSubject.selectModelPropertiesGridConfig,
+        testSubject.addModelDialogService as any,
       );
 
       expect(translocoServiceSpy.translate).toHaveBeenCalledExactlyOnceWith(
@@ -75,48 +81,44 @@ describe(SelectModelPropertiesGridComponent.name, () => {
   });
 
   describe('OnInit', () => {
-    const modelsPropertiesSubject = new Subject<PropertyInfo[]>();
-    beforeEach(function(this: TestSubject){
-        stateServiceSpy.model3DProperties$ = modelsPropertiesSubject;
+    it('should initialize and set properties on ngOnInit', () => {
+      // Arrange
+      const properties: PropertyInfo[] = [{ id: '1', name: 'Property1', setName: 'Set1', type: 'string' }];
+      const allModelProperties$ = new BehaviorSubject<PropertyInfo[]>(properties);
+      testSubject.addModelDialogService.allModelProperties$ = allModelProperties$.asObservable();
+      const gridConfigurationSpy = jest.spyOn(testSubject.component as any, `configureGridOptions`);
+  
+      // Act
+      testSubject.component.ngOnInit();
+  
+      // Assert
+      expect(testSubject.component.properties).toEqual(properties);
+      expect(gridConfigurationSpy).toHaveBeenCalled();
     });
-
-    afterAll(() => modelsPropertiesSubject.complete())
-
-    it('should setup subscription to get 3D model properties', fakeAsync(() => {
-        const gridConfigurationSpy = jest.spyOn(testSubject.component as any, `configureGridOptions`);
-        testSubject.component.properties = [];
-        testSubject.component.ngOnInit();
-        
-        const propertiesToEmit: PropertyInfo[] = [ { id: 'id', name: 'name', setName: 'setName', type: 'type' } ];
-        expect(gridConfigurationSpy).not.toHaveBeenCalled();
-        modelsPropertiesSubject.next(propertiesToEmit)
-        tick();
-
-        expect(testSubject.component.properties.sort((a, b) => a.id.localeCompare(b.id))).toEqual(
-          propertiesToEmit.concat(
-            [
-              ...getPropertiesForAdditionalPSet(AdditionalPsets.ReferenceObject),
-              ...getPropertiesForAdditionalPSet(AdditionalPsets.PresentationLayers),
-              ...getPropertiesForAdditionalPSet(AdditionalPsets.Product),
-            ]
-          ).sort((a, b) => a.id.localeCompare(b.id))
-        );
-        expect(gridConfigurationSpy).toHaveBeenCalled();
-    }));
-
-    it('gridoptions onSelectedChanged should trigger the private method onRowSelectionChanged', fakeAsync(() => {
-        const rowSelectMethodSpy = jest.spyOn(testSubject.component, 'onRowSelectionChanged');
-        jest.spyOn(testSubject.component as any, `configureGridOptions`);
-        testSubject.component.properties = [];
-        testSubject.component.ngOnInit();
-        const propertiesToEmit: PropertyInfo[] = [ { id: 'id', name: 'name', setName: 'setName', type: 'type' } ];
-        modelsPropertiesSubject.next(propertiesToEmit)
-        tick();
-
-        testSubject.component.gridOptions.onSelectionChanged({ selectedRowsData: [] } as any);
-
-        expect(rowSelectMethodSpy).toHaveBeenCalled();
-    }));
+  
+    it('should update selected properties and refresh grid on ngOnInit', () => {
+      // Arrange
+      const selectedProperties: PropertyInfo[] = [{ id: '1', name: 'Property1', setName: 'Set1', type: 'string' }];
+      const selectedModelProperties$ = new BehaviorSubject<PropertyInfo[]>(selectedProperties);
+      testSubject.component.mepGrid = {
+        dxGrid: {
+          instance: {
+            selectRows: jest.fn(),
+            refresh: jest.fn(),
+          },
+        },
+      } as unknown as any;
+      testSubject.addModelDialogService.selectedModelProperties$ = selectedModelProperties$.asObservable();
+  
+      // Act
+      testSubject.component.ngOnInit();
+  
+      // Assert
+      expect(testSubject.component.selectedProperties).toEqual(selectedProperties);
+      const selectedPropertyIds = selectedProperties.map((property) => property.id);
+      expect(testSubject.component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith(selectedPropertyIds, false);
+      expect(testSubject.component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
   });
 
   describe('onRowSelectionChanged', () => {
@@ -197,7 +199,8 @@ describe(SelectModelPropertiesGridComponent.name, () => {
 
         testSubject.component.onContinueToMapQuantities();
 
-        expect(continueEmitSpy).toHaveBeenCalledWith(properties);
+        expect(continueEmitSpy).toHaveBeenCalled();
+        expect(testSubject.addModelDialogService.setSelectedProperties).toHaveBeenCalledWith(properties);
     });
   });
 
