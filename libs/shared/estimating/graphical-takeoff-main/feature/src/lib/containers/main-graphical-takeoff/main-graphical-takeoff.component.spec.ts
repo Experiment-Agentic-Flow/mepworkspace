@@ -1044,21 +1044,14 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('onLinkedViewCancelled', () => {
-    it('Should cancel run and reset any current linked views in progress ', () => {
-      jest.spyOn(linkedViewService, 'resetTemporaryLinkedViews');
+    it('Should cancel the linked view run ', () => {
+      jest.spyOn(linkedViewService, 'cancel');
 
       createComponent();
       component.onLinkedViewCancelled();
 
-      expect(canvasManager.cancelRun).toHaveBeenCalledWith(null);
-      expect(linkedViewService.resetTemporaryLinkedViews).toHaveBeenCalled();
-    });
-
-    it('should hide the linked view next snackbar', () => {
-      createComponent().onLinkedViewCancelled();
-
-      expect(drawingCanvasSnackbarService.toggleLinkedViewFirst).toHaveBeenCalledWith(false);
-    });
+      expect(linkedViewService.cancel).toHaveBeenCalled()
+    });   
   });
 
   describe('created with defaults', () => {

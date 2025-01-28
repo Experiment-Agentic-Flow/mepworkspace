@@ -1941,6 +1941,7 @@ describe('GraphicalTakeoffComponent', () => {
       { linkedViewStep: LinkedViewStep.firstLinkAdded, expectedResults: [true, false] },
       { linkedViewStep: LinkedViewStep.secondLinkAdded, expectedResults: [false, true] },
       { linkedViewStep: LinkedViewStep.notStarted, expectedResults: [false, true] },
+      { linkedViewStep: undefined, expectedResults: [false, true] },
     ].forEach((testCase) => {
       it(`should ${testCase.expectedResults[0] ? 'close and disable' : 'open and enable'} the bottom panel when the LinkedView is ${testCase.linkedViewStep}`, () => {
         const linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
