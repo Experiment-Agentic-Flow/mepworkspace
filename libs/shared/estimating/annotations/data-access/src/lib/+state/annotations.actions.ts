@@ -420,7 +420,7 @@ export const getMeasurementReportDataError = createAction('[Annotations] Measure
 
 export const deleteTakeoffSuccess = createAction(
   '[Annotations] Delete Takeoff Success',
-  (deletedAnnotationGroupId: string) => ({ deletedAnnotationGroupId })
+  (deletedAnnotationGroupIds: string[]) => ({ deletedAnnotationGroupIds })
 );
 
 export const unlinkAnnotationSuccess = createAction(
@@ -440,6 +440,20 @@ export const deleteAnnotationGroupsByItemIdsSuccess = createAction(
 
 export const deleteAnnotationGroupsByItemIdsError = createAction(
   '[Annotations] Delete Annotation Groups By Item ids Error'
+);
+
+export const deleteAnnotationGroupsByItemIdsFromTypical = createAction(
+  '[Annotations] Delete Annotation Groups By Item ids from typical',
+  (payload: string[]) => ({ payload })
+);
+
+export const deleteAnnotationGroupsByItemIdsFromTypicalSuccess = createAction(
+  '[Annotations] Delete Annotation Groups By Item ids from typical Success',
+  (payload: string[]) => ({ payload })
+);
+
+export const deleteAnnotationGroupsByItemIdsFromTypicalError = createAction(
+  '[Annotations] Delete Annotation Groups By Item ids from typical Error'
 );
 
 export const setOrderAndSaveAnnotationGroups = createAction(
@@ -555,6 +569,9 @@ const allAnnotationActions = union({
   deleteAnnotationGroupsByItemIds,
   deleteAnnotationGroupsByItemIdsSuccess,
   deleteAnnotationGroupsByItemIdsError,
+  deleteAnnotationGroupsByItemIdsFromTypical,
+  deleteAnnotationGroupsByItemIdsFromTypicalSuccess,
+  deleteAnnotationGroupsByItemIdsFromTypicalError,
   promptDeleteLinkedGroupId,
   deleteLinkedGroupCancelled,
   deleteLinkedGroupConfirmed,

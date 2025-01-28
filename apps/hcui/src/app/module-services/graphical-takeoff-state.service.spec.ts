@@ -229,7 +229,7 @@ describe('GraphicalTakeoffStateService', () => {
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
     jest.spyOn(takeoffOrchestratorFacade, 'startDeleteTakeoff');
     const deleteInformation = {
-      estimateLineItemId: 'eliId1',
+      estimateLineItemIdList: ['eliId1'],
       estimateId: 'estId1',
       annotationGroupIdList: ['annotationGroupId1'],
     };
