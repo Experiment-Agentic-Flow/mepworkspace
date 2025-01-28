@@ -131,23 +131,19 @@ describe('LoginEffects', () => {
     });
   });
 
-  describe('LC_AllJobsPage', () => {
-    [
-      { allJobsPageFlag: true, isStandaloneBrowserApp: true, expectedNavigationPath: ROUTE_PATHS.ALL_JOBS },
-      { allJobsPageFlag: false, isStandaloneBrowserApp: true, expectedNavigationPath: ROUTE_PATHS.JOBS },
-      { allJobsPageFlag: true, isStandaloneBrowserApp: false, expectedNavigationPath: ROUTE_PATHS.JOBS },
-    ].forEach((testCase) => {
-      it(`should navigate to home page route on [Orchestration] Navigate to home`, (done) => {
-        featureFlagApi.featureFlagData$ = of(<any>{ LC_AllJobsPage: testCase.allJobsPageFlag });
-        authenticateApi.hasIdToken$ = of(testCase.isStandaloneBrowserApp);
-        actions$ = of({ type: '[Orchestration] Navigate to home' });
+  [
+    { isStandaloneBrowserApp: true, expectedNavigationPath: ROUTE_PATHS.ALL_JOBS },
+    { isStandaloneBrowserApp: false, expectedNavigationPath: ROUTE_PATHS.JOBS },
+  ].forEach((testCase) => {
+    it(`should navigate to home page route on [Orchestration] Navigate to home`, (done) => {
+      authenticateApi.hasIdToken$ = of(testCase.isStandaloneBrowserApp);
+      actions$ = of({ type: '[Orchestration] Navigate to home' });
 
-        const effects = TestBed.inject(LoginEffects);
-        effects.navigateToHome$.subscribe(() => {
-          expectNavigatedTo(testCase.expectedNavigationPath);
+      const effects = TestBed.inject(LoginEffects);
+      effects.navigateToHome$.subscribe(() => {
+        expectNavigatedTo(testCase.expectedNavigationPath);
 
-          done();
-        });
+        done();
       });
     });
   });
