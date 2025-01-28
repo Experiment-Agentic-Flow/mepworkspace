@@ -1,31 +1,61 @@
 import { TestBed } from '@angular/core/testing';
 
 import { SortingService } from './sorting.service';
+import { LOCALE_ID } from '@angular/core';
 
 describe('SortingService', () => {
   let service: SortingService;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(SortingService);
-  });
-
   it('should be created', () => {
+    service = TestBed.inject(SortingService);
     expect(service).toBeTruthy();
   });
 
   it('should sort data by the specified property', () => {
     const data = [
-      { id: 3, name: 'testC' },
-      { id: 1, name: 'testA' },
-      { id: 2, name: 'testB' },
+      { id: 1, name: 'test 23' },
+      { id: 18, name: '   test  1  ' },
+      { id: 2, name: 'test 8' },
+      { id: 4, name: 'a            b   c       d' },
+      { id: 3, name: 'test 11' },
+      { id: 9, name: 'area 1:500' },
+      { id: 5, name: 'a    b    d    f' },
+      { id: 13, name: 'floor 1' },
+      { id: 19, name: '   test  11  ' },
+      { id: 12, name: '01area' },
+      { id: 14, name: 'floor 1 area 1' },
+      { id: 6, name: 'a    b    d    e' },
+      { id: 10, name: 'area 1:499' },
+      { id: 8, name: 'test' },
+      { id: 15, name: 'floor 1 area 10' },
+      { id: 13, name: '2area' },
+      { id: 16, name: 'floor 10 area 1' },
+      { id: 7, name: 'Test' },
+      { id: 11, name: '_test' },
     ];
 
     const sortedData = SortingService.sortDataByProperty(data, 'name');
+
     expect(sortedData).toEqual([
-      { id: 1, name: 'testA' },
-      { id: 2, name: 'testB' },
-      { id: 3, name: 'testC' },
+      { id: 11, name: '_test' },
+      { id: 12, name: '01area' },
+      { id: 13, name: '2area' },
+      { id: 4, name: 'a            b   c       d' },
+      { id: 6, name: 'a    b    d    e' },
+      { id: 5, name: 'a    b    d    f' },
+      { id: 10, name: 'area 1:499' },
+      { id: 9, name: 'area 1:500' },
+      { id: 13, name: 'floor 1' },
+      { id: 14, name: 'floor 1 area 1' },
+      { id: 15, name: 'floor 1 area 10' },
+      { id: 16, name: 'floor 10 area 1' },
+      { id: 8, name: 'test' },
+      { id: 7, name: 'Test' },
+      { id: 18, name: '   test  1  ' },
+      { id: 2, name: 'test 8' },
+      { id: 3, name: 'test 11' },
+      { id: 19, name: '   test  11  ' },
+      { id: 1, name: 'test 23' },
     ]);
   });
 
@@ -46,37 +76,64 @@ describe('SortingService', () => {
     ]);
   });
 
-  it('should collapse whitespace in property values', () => {
-    const data = [
-      { id: 3, name: 'testC' },
-      { id: 2, name: 'test  B    C' },
-      { id: 1, name: '  testA  ' },
-      { id: 5, name: 'test A C' },
-      { id: 4, name: 'test  A' },
-    ];
+  [
+    {
+      locale: 'en-GB',
+      items: [
+        { id: 4, name: 'test 1,201' },
+        { id: 2, name: 'test 1,200.003' },
+        { id: 1, name: 'test 1,200' },
+        { id: 3, name: 'test 1,200.010' },
+      ],
+      expected: [
+        { id: 1, name: 'test 1,200' },
+        { id: 2, name: 'test 1,200.003' },
+        { id: 3, name: 'test 1,200.010' },
+        { id: 4, name: 'test 1,201' },
+      ],
+    },
+    {
+      locale: 'en-US',
+      items: [
+        { id: 4, name: 'test 1,201' },
+        { id: 2, name: 'test 1,200.50' },
+        { id: 1, name: 'test 1,000' },
+        { id: 3, name: 'test 1,200.51' },
+      ],
+      expected: [
+        { id: 1, name: 'test 1,000' },
+        { id: 2, name: 'test 1,200.50' },
+        { id: 3, name: 'test 1,200.51' },
+        { id: 4, name: 'test 1,201' },
+      ],
+    },
+    {
+      locale: 'fr',
+      items: [
+        { id: 4, name: 'test 1 201,01' },
+        { id: 2, name: 'test 1 200,49' },
+        { id: 1, name: 'test 1 201' },
+        { id: 3, name: 'test 1 200,50' },
+      ],
+      expected: [
+        { id: 2, name: 'test 1 200,49' },
+        { id: 3, name: 'test 1 200,50' },
+        { id: 1, name: 'test 1 201' },
+        { id: 4, name: 'test 1 201,01' },
+      ],
+    },
+  ].forEach((value) => {
+    describe('locales', () => {
+      beforeEach(() => {
+        TestBed.configureTestingModule({
+          providers: [{ provide: LOCALE_ID, useValue: value.locale }],
+        });
+      });
+      it('should sort numerically based on specified locale', () => {
+        const sortedData = SortingService.sortDataByProperty(value.items, 'name');
 
-    const sortedData = SortingService.sortDataByProperty(data, 'name');
-    expect(sortedData).toEqual([
-      { id: 4, name: 'test  A' },
-      { id: 5, name: 'test A C' },
-      { id: 2, name: 'test  B    C' },
-      { id: 1, name: '  testA  ' },
-      { id: 3, name: 'testC' },
-    ]);
-  });
-
-  it('should sort numerically', () => {
-    const data = [
-      { id: 3, name: 'test 10' },
-      { id: 1, name: 'test 2' },
-      { id: 2, name: 'test 1' },
-    ];
-
-    const sortedData = SortingService.sortDataByProperty(data, 'name');
-    expect(sortedData).toEqual([
-      { id: 2, name: 'test 1' },
-      { id: 1, name: 'test 2' },
-      { id: 3, name: 'test 10' },
-    ]);
+        expect(sortedData).toEqual(value.expected);
+      });
+    });
   });
 });
