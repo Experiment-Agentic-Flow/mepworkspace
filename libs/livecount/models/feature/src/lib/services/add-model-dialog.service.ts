@@ -1,14 +1,13 @@
-import { AdditionalPsets, PropertyInfo, QuantityMappingDetail, Template } from '@hcworkspace/livecount/models/model';
+import { AdditionalPsets, PropertyInfo, QuantityField, QuantityMappingDetail, Template } from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { BehaviorSubject, filter, Subject, takeUntil } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { getPropertiesForAdditionalPSet } from '@hcworkspace/livecount/models/data-access';
 import { Injectable, OnDestroy } from '@angular/core';
+import { MappingQuantities } from '../assets/default-data/mapping-quantities';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class AddModelDialogService implements OnDestroy {
   unsubscribe$ = new Subject<void>();
 
@@ -106,4 +105,10 @@ export class AddModelDialogService implements OnDestroy {
     this.unsubscribe$.next();
     this.unsubscribe$.complete();
   }
+}
+
+export function getQuantityFields(): QuantityField[] {
+  return Object.keys(MappingQuantities).map((key) => {
+    return { id: key, name: MappingQuantities[key] };
+  });
 }

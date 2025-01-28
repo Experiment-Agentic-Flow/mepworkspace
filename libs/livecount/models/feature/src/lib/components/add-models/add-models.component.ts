@@ -8,7 +8,7 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '@hcworkspace/livecount/models/feature';
-import { AddModelDialogService } from '../../add-model-dialog-services/add-model-dialog.service';
+import { AddModelDialogService } from '../../services/add-model-dialog.service';
 import { DialogService } from '@ngneat/dialog';
 import { SaveTemplateComponent } from '../save-template/save-template.component';
 
@@ -16,6 +16,7 @@ import { SaveTemplateComponent } from '../save-template/save-template.component'
   selector: 'mep-add-models',
   templateUrl: './add-models.component.html',
   styleUrls: ['./add-models.component.scss'],
+  providers: [AddModelDialogService],
 })
 export class AddModelsComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();

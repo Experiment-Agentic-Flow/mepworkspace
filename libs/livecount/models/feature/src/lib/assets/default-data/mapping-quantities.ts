@@ -23,4 +23,3 @@ export enum MappingQuantities {
     treadSurfaceArea = 'Tread Surface Area',
     sideSurfaceArea = 'Side Surface Area',
   }
-  

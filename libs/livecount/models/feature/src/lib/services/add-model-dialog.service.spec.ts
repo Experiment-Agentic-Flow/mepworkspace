@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { AddModelDialogService } from './add-model-dialog.service';
+import { AddModelDialogService, getQuantityFields } from './add-model-dialog.service';
 import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { StateService } from '../application-services/state.service';
-import { BehaviorSubject, Observable, of } from 'rxjs';
-import { AdditionalPsets, PropertyInfo, QuantityMappingDetail, Template } from '@hcworkspace/livecount/models/model';
+import { BehaviorSubject } from 'rxjs';
+import { AdditionalPsets, PropertyInfo, QuantityField, QuantityMappingDetail, Template } from '@hcworkspace/livecount/models/model';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { getPropertiesForAdditionalPSet, MappingQuantities } from '@hcworkspace/livecount/models/data-access';
+import { getPropertiesForAdditionalPSet } from '@hcworkspace/livecount/models/data-access';
+import { MappingQuantities } from '../assets/default-data/mapping-quantities';
 
 describe('AddModelDialogService', () => {
   let service: AddModelDialogService;
@@ -162,5 +163,29 @@ describe('AddModelDialogService', () => {
     // Assert
     expect(service.unsubscribe$.next).toHaveBeenCalled();
     expect(service.unsubscribe$.complete).toHaveBeenCalled();
+  });
+
+  
+
+  describe('getQuantityFields', () => {
+    it('should return an array of QuantityField objects', () => {
+      // Arrange
+      jest.mock('@hcworkspace/livecount/models/data-access', () => ({
+        MappingQuantities: {
+          length: 'Length',
+          width: 'Width'
+        }
+      }));
+      const expectedFields: QuantityField[] = [
+        { id: 'length', name: 'Length' },
+        { id: 'width', name: 'Width' }
+      ];
+  
+      // Act
+      const result = getQuantityFields();
+  
+      // Assert
+      expect(result).toEqual(expectedFields);
+    });
   });
 });

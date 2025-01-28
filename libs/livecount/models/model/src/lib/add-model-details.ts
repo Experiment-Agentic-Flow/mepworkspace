@@ -1,4 +1,4 @@
-import { MappingQuantities } from "@hcworkspace/livecount/models/data-access";
+import { MappingQuantities } from "libs/livecount/models/feature/src/lib/assets/default-data/mapping-quantities";
 
 export interface AddModelDetails {
   id: string;

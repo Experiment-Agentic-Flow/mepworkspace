@@ -5,11 +5,9 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SelectModelPropertiesGridConfig } from './configuration/select-model-properties-grid.config';
 import dxDataGrid from 'devextreme/ui/data_grid';
 import { SelectModelPropertiesColumnDefinition } from './configuration/select-model-properties-grid-column-definition';
-import { BehaviorSubject, of, Subject } from 'rxjs';
-import { AdditionalPsets, PropertyInfo } from '@hcworkspace/livecount/models/model';
-import { getPropertiesForAdditionalPSet } from '@hcworkspace/livecount/models/data-access';
-import { AddModelDialogService } from '../../../add-model-dialog-services/add-model-dialog.service';
-import { DxDataGridComponent } from 'devextreme-angular';
+import { BehaviorSubject } from 'rxjs';
+import { PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { AddModelDialogService } from '../../../services/add-model-dialog.service';
 
 interface TestSubject {
   component: SelectModelPropertiesGridComponent;

@@ -3,7 +3,7 @@ import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../../transloco.scope';
 import { filter, Subject, takeUntil } from 'rxjs';
-import { AddModelDialogService } from '../../../add-model-dialog-services/add-model-dialog.service';
+import { AddModelDialogService } from '../../../services/add-model-dialog.service';
 
 @Component({
   selector: 'mep-select-model-item-types',

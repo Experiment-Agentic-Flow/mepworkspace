@@ -5,7 +5,7 @@ import { featureScopeName } from '../../../transloco.scope';
 import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SelectModelPropertiesGridConfig } from './configuration/select-model-properties-grid.config';
-import { AddModelDialogService } from '../../../add-model-dialog-services/add-model-dialog.service';
+import { AddModelDialogService } from '../../../services/add-model-dialog.service';
 
 @Component({
   selector: 'mep-select-model-properties-grid',

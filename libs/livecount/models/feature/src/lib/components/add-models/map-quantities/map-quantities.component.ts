@@ -2,10 +2,9 @@ import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, S
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../../transloco.scope';
 import { PropertyInfo, QuantityField, QuantityMappingDetail } from '@hcworkspace/livecount/models/model';
-import { getQuantityFields, MappingQuantities } from '@hcworkspace/livecount/models/data-access';
 import { combineLatest, Subject, takeUntil } from 'rxjs';
-import { AddModelDialogService } from '../../../add-model-dialog-services/add-model-dialog.service';
-
+import { AddModelDialogService, getQuantityFields } from '../../../services/add-model-dialog.service';
+import { MappingQuantities } from '../../../assets/default-data/mapping-quantities';
 @Component({
   selector: 'mep-map-quantities',
   templateUrl: './map-quantities.component.html',
