@@ -1,49 +1,38 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsTagSelectComponent } from './wbs-tag-select.component';
-import { WbsNode } from '@hcworkspace/hcui/wbs/model';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 
 describe('WbsTagSelectComponent', () => {
   let component: WbsTagSelectComponent;
   let fixture: ComponentFixture<WbsTagSelectComponent>;
   const wbsList: WbsNode[] = [
-    { id: '1', name: 'WBS 1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNode,
-    { id: '2', name: 'WBS 2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNode,
-    { id: '3', name: 'WBS 3', treeId: '3', nodeName: 'Node 3', forestId: 'Forest 3' } as WbsNode,
-    { id: '4', name: 'WBS 1', treeId: '4', nodeName: 'Node 11', forestId: 'Forest 1' } as WbsNode,
+    { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' },
+    { id: '2', treeId: '1', nodeName: 'Node 2', forestId: 'Forest 2' },
+    { id: '3', treeId: '1', nodeName: 'Node 3', forestId: 'Forest 3' },
+    { id: '4', treeId: '1', nodeName: 'Node 11', forestId: 'Forest 1' },
     { id: '5', treeId: '1', nodeName: '  a                   b                   c  ', forestId: '1' },
-  ];
+  ] as WbsNode[];
   const wbsTrimmedSpacesList: WbsNode[] = [
-    { id: '1', name: 'WBS 1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNode,
-    { id: '2', name: 'WBS 2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNode,
-    { id: '3', name: 'WBS 3', treeId: '3', nodeName: 'Node 3', forestId: 'Forest 3' } as WbsNode,
-    { id: '4', name: 'WBS 1', treeId: '4', nodeName: 'Node 11', forestId: 'Forest 1' } as WbsNode,
+    { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' },
+    { id: '2', treeId: '1', nodeName: 'Node 2', forestId: 'Forest 2' },
+    { id: '3', treeId: '1', nodeName: 'Node 3', forestId: 'Forest 3' },
+    { id: '4', treeId: '1', nodeName: 'Node 11', forestId: 'Forest 1' },
     { id: '5', treeId: '1', nodeName: 'a                   b                   c', forestId: '1' },
-  ];
+  ] as WbsNode[];
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      imports: [
-        WbsTagSelectComponent,
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          },
-        }),
-      ],
-    }).compileComponents();
-
     component = undefined;
     fixture = undefined;
   });
 
-  function createComponent(inputs: { wbsTags?: WbsNode[] } = {}) {
+  function createComponent(inputs: { wbsTags?: WbsNode[]; selectedTag?: WbsNodeExtended | null } = {}) {
     fixture = TestBed.createComponent(WbsTagSelectComponent);
     component = fixture.componentInstance;
     if ('wbsTags' in inputs) {
       fixture.componentRef.setInput('wbsTags', inputs.wbsTags);
+    }
+    if ('selectedTag' in inputs) {
+      fixture.componentRef.setInput('selectedTag', inputs.selectedTag);
     }
     fixture.detectChanges();
   }
@@ -51,12 +40,6 @@ describe('WbsTagSelectComponent', () => {
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
-  });
-
-  it('should not break when no wbsList is provided-empty list is  default', () => {
-    createComponent();
-
-    expect(component.filteredWbsTags()).toEqual([]);
   });
 
   it('should trim nodeName properties for input signal', () => {
@@ -68,53 +51,21 @@ describe('WbsTagSelectComponent', () => {
   describe('onSearchTextChanged', () => {
     it('should set searchText and update filteredWbsTags', () => {
       createComponent({ wbsTags: wbsList });
-      const expected = 'node 1';
+      const searchText = 'node 1';
 
-      component.onSearchTextChanged(expected);
+      component.onSearchTextChanged(searchText);
 
-      expect(component.searchText()).toEqual(expected);
+      expect(component.searchText()).toEqual(searchText);
       expect(component.filteredWbsTags()).toEqual([
-        { id: '1', name: 'WBS 1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNode,
-        { id: '4', name: 'WBS 1', treeId: '4', nodeName: 'Node 11', forestId: 'Forest 1' } as WbsNode,
-      ]);
-    });
-  });
-
-  describe('onClearSearch', () => {
-    it('clearSearch should set searchText to empty and filteredWbsTags must be set to initial list', () => {
-      createComponent({ wbsTags: wbsList });
-      component.onSearchTextChanged('previous searched text');
-
-      component.onClearSearch();
-
-      expect(component.searchText()).toEqual('');
-      expect(component.filteredWbsTags()).toEqual(wbsTrimmedSpacesList);
-    });
-  });
-
-  describe('onCloseNgSelect', () => {
-    it('onCloseNgSelect should clear searchText and filteredWbsTags must be set to initial list', () => {
-      createComponent({ wbsTags: wbsList });
-      component.onSearchTextChanged('previous searched text');
-
-      component.onCloseNgSelect();
-
-      expect(component.searchText()).toEqual('');
-      expect(component.filteredWbsTags()).toEqual(wbsTrimmedSpacesList);
-    });
-  });
-
-  describe('filteredWbsTags()', () => {
-    it('should trim nodeName properties', () => {
-      createComponent({ wbsTags: wbsList });
-
-      expect(component.filteredWbsTags()).toEqual(wbsTrimmedSpacesList);
+        { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' },
+        { id: '4', treeId: '1', nodeName: 'Node 11', forestId: 'Forest 1' },
+      ] as WbsNode[]);
     });
 
     it('should show all items if searchText is empty', () => {
       createComponent({ wbsTags: wbsList });
-      const expected = '';
-      component.onSearchTextChanged(expected);
+      const searchText = '';
+      component.onSearchTextChanged(searchText);
 
       expect(component.filteredWbsTags()).toEqual(wbsTrimmedSpacesList);
     });
@@ -136,46 +87,90 @@ describe('WbsTagSelectComponent', () => {
     });
   });
 
-  describe('selectedTag', () => {
-    it('should return a tag with empty nodeName when selectedTagName is undefined', () => {
+  describe('onClearSearch', () => {
+    it('clearSearch should set searchText to empty and filteredWbsTags must be set to initial list', () => {
       createComponent({ wbsTags: wbsList });
-      fixture.componentRef.setInput('selectedTagName', undefined);
-      fixture.detectChanges();
+      component.onSearchTextChanged('previous searched text');
 
-      expect(component.selectedTag()).toEqual({ nodeName: '' } as WbsNode);
+      component.onClearSearch();
+
+      expect(component.searchText()).toEqual('');
+      expect(component.filteredWbsTags()).toEqual(wbsTrimmedSpacesList);
+    });
+  });
+
+  describe('onClose', () => {
+    it('should clear searchText and filteredWbsTags must be set to initial list', () => {
+      createComponent({ wbsTags: wbsList });
+      component.onSearchTextChanged('previous searched text');
+
+      component.onClose();
+
+      expect(component.searchText()).toEqual('');
+      expect(component.filteredWbsTags()).toEqual(wbsTrimmedSpacesList);
+    });
+  });
+
+  describe('filteredWbsTags()', () => {
+    it('should trim nodeName properties', () => {
+      createComponent({ wbsTags: wbsList });
+
+      expect(component.filteredWbsTags()).toEqual(wbsTrimmedSpacesList);
     });
 
-    it('should return a tag with translated multiple values nodeName when selectedTagName is MULTIPLE_VALUES', () => {
-      const multipleValues = 'Multiple Values';
-      const translocoService = TestBed.inject(TranslocoService);
-      jest
-        .spyOn(translocoService, 'translate')
-        .mockImplementation(() => 'workBreakdownStructure.multipleValues')
-        .mockReturnValue(multipleValues);
+    it('should not break when no wbsList is provided-empty list is default', () => {
+      createComponent();
 
-      createComponent({ wbsTags: wbsList });
-      fixture.componentRef.setInput('selectedTagName', multipleValues);
-      fixture.detectChanges();
+      expect(component.filteredWbsTags()).toEqual([]);
+    });
+  });
 
-      expect(component.selectedTag()).toEqual({ nodeName: multipleValues } as WbsNode);
+  describe('onTagChanged', () => {
+    it('should emit selected tag extended with the tree name of initial selection', () => {
+      const initialSelection = {
+        id: '4',
+        treeId: '1',
+        nodeName: 'Node 11',
+        forestId: 'Forest 1',
+        treeName: 'Tree 1',
+      } as WbsNodeExtended;
+      createComponent({ wbsTags: wbsList, selectedTag: initialSelection });
+      jest.spyOn(component.wbsTagSelectionChanged, 'emit');
+
+      component.onTagChanged(wbsList[0]);
+
+      const newSelection = {
+        id: '1',
+        treeId: '1',
+        nodeName: 'Node 1',
+        forestId: 'Forest 1',
+        treeName: initialSelection.treeName,
+      } as WbsNodeExtended;
+
+      expect(component.wbsTagSelectionChanged.emit).toHaveBeenCalledWith(newSelection);
     });
 
-    it('should return the matching tag when selectedTagName matches a tag', () => {
-      createComponent({ wbsTags: wbsList });
-      const selectedTagName = 'Node 1';
-      fixture.componentRef.setInput('selectedTagName', selectedTagName);
-      fixture.detectChanges();
+    [null, undefined].forEach((selectedTag) => {
+      it('should emit an empty tag extended with the tree information from initial selection if selected tag was cleared', () => {
+        const initialSelection = {
+          id: '4',
+          treeId: '1',
+          nodeName: 'Node 11',
+          forestId: 'Forest 1',
+          treeName: 'Tree 1',
+        } as WbsNodeExtended;
+        createComponent({ wbsTags: wbsList, selectedTag: initialSelection });
+        jest.spyOn(component.wbsTagSelectionChanged, 'emit');
 
-      expect(component.selectedTag()).toEqual(wbsTrimmedSpacesList[0]);
-    });
+        component.onTagChanged(selectedTag);
 
-    it('should return a node with selectedTagName if no matching tag is found', () => {
-      createComponent({ wbsTags: wbsList });
-      const selectedTagName = 'Node 101';
-      fixture.componentRef.setInput('selectedTagName', selectedTagName);
-      fixture.detectChanges();
+        const newSelection = {
+          treeId: '1',
+          treeName: initialSelection.treeName,
+        } as WbsNodeExtended;
 
-      expect(component.selectedTag()).toEqual({ nodeName: selectedTagName } as WbsNode);
+        expect(component.wbsTagSelectionChanged.emit).toHaveBeenCalledWith(newSelection);
+      });
     });
   });
 });
