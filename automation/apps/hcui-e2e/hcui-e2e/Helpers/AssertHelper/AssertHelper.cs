@@ -426,22 +426,43 @@ namespace hcui_e2e.Helpers.AssertHelper
         assertionFailures.Add($"{propertyName} mismatch | Expected: {expected}, Actual: {actual}");
       }
 
-      void AssertEqual(string propertyName, string expected, string actual)
+      void AssertEqual(string propertyName, string expected, string actual, bool compareDateOnly = false)
       {
         try
         {
-          Assert.Equal(expected, actual);
+          if (compareDateOnly)
+          {
+            var expectedDate = DateTime.Parse(expected).Date;
+            var actualDate = DateTime.Parse(actual).Date;
+
+            if (expectedDate != actualDate)
+            {
+              AddFailure(propertyName, expectedDate.ToString("MM/dd/yyyy"), actualDate.ToString("MM/dd/yyyy"));
+            }
+          }
+          else
+          {
+            Assert.Equal(expected, actual);
+          }
         }
         catch (Exception)
         {
           AddFailure(propertyName, expected, actual);
         }
       }
-
       AssertEqual("Assemblies Description", estimateAssemblyName, _contentSearchPage.ReturnTextForEstimateAssembliesDescription());
-      AssertEqual("Created Date", DateTime.Today.ToString("MM/dd/yyyy"), _contentSearchPage.ReturnTextForEstimateAssembliesCreatedDate());
-      AssertEqual("Modified Date", DateTime.Today.ToString("MM/dd/yyyy"), _contentSearchPage.ReturnTextForEstimateAssembliesModifiedDate());
-
+      AssertEqual(
+          "Created Date",
+          DateTime.Today.ToString("MM/dd/yyyy"),
+          _contentSearchPage.ReturnTextForEstimateAssembliesCreatedDate(),
+          compareDateOnly: true
+      );
+      AssertEqual(
+          "Modified Date",
+          DateTime.Today.ToString("MM/dd/yyyy"),
+          _contentSearchPage.ReturnTextForEstimateAssembliesModifiedDate(),
+          compareDateOnly: true
+      );
       if (assertionFailures.Any())
       {
         throw new AggregateException("One or more assertion errors occurred:", assertionFailures.Select(f => new Exception(f)));
