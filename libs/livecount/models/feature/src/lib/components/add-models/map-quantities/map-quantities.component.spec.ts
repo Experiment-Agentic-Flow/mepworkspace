@@ -11,7 +11,7 @@ import { PropertyInfo, QuantityMappingDetail } from '@hcworkspace/livecount/mode
 import { MappingQuantities } from '../../../assets/default-data/mapping-quantities';
 import { AddModelDialogService, getQuantityFields } from '../../../services/add-model-dialog.service';
 
-jest.mock('@hcworkspace/livecount/models/data-access', () => ({
+jest.mock('../../../services/add-model-dialog.service', () => ({
   getQuantityFields: jest.fn(),
 }));
 
@@ -51,6 +51,7 @@ describe(MapQuantitiesComponent.name, () => {
       ],
       schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();
+    
     addModelDialogService = TestBed.inject(AddModelDialogService) as jest.Mocked<AddModelDialogService>;
   });
 

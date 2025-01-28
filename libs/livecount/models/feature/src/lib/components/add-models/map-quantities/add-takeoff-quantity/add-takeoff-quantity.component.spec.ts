@@ -8,7 +8,7 @@ import { QuantityField } from '@hcworkspace/livecount/models/model';
 import { MockComponent } from 'ng-mocks';
 import { getQuantityFields } from '../../../../services/add-model-dialog.service';
 
-jest.mock('@hcworkspace/livecount/models/data-access', () => ({
+jest.mock('../../../../services/add-model-dialog.service', () => ({
   getQuantityFields: jest.fn(),
 }));
 
