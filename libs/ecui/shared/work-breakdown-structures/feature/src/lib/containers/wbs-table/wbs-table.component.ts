@@ -52,7 +52,7 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
   public emptyStateData: EmptyStateData;
   public tableGetRowInfo: TableGetRowInfo;
   public initialSortFieldName = "";
-  public activateColumnName = "";
+  public activateColumnFieldName = "";
   public findState: FindState;
   wbsHierarchiesLoaded: boolean = false;
   wbsHierarchiesLoadFailed: boolean = false;
@@ -301,13 +301,10 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
         return;
 
     const wbsHierarchy = event.row;
-    // Now we are using a column to activate/deactvate
-    // if (event.menuItem === WbsMoreKeys.statusOnline || event.menuItem === WbsMoreKeys.statusOffline ||
-    //     event.menuItem === MoreKeys.TurnOn || event.menuItem === MoreKeys.TurnOff) {
-    //   const turnOn = event.menuItem === WbsMoreKeys.statusOnline || event.menuItem === MoreKeys.TurnOn;
-    //   this.changeWbsTypeOnlineStatus(event.row, turnOn);
-    // } else 
-    if (event.menuItem === WbsMoreKeys.deleteWbsHierarchy) {
+    if (event.menuItem === MoreKeys.TurnOn || event.menuItem === MoreKeys.TurnOff) {
+      const turnOn = event.menuItem === MoreKeys.TurnOn;
+      this.changeWbsTypeOnlineStatus(event.row, turnOn);
+    } else if (event.menuItem === WbsMoreKeys.deleteWbsHierarchy) {
       this.wbsHierarchyToDelete = wbsHierarchy;
       if (!wbsHierarchy.isDefault) {
           this.promptForDelete(wbsHierarchy);
@@ -345,10 +342,10 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
         this.createColumnInfo(FieldPath.nameof<WbsHierarchy>("name"), this.translate("wbsHierarchyHeader.name"), 60, DataType.String),
         this.createColumnInfo(FieldPath.nameof<WbsHierarchy>("createdBy"), this.translate("wbsHierarchyHeader.createdBy"), 60, DataType.String),
         this.createColumnInfo(FieldPath.nameof<WbsHierarchy>("lastModified"), this.translate("wbsHierarchyHeader.dateModified"), 30, DataType.Date),
-        //this.createColumnInfo(FieldPath.nameof<WbsHierarchy>("isOnline"), this.translate("wbsHierarchyHeader.isOnline"), 10, DataType.Boolean),
+        this.createColumnInfo(FieldPath.nameof<WbsHierarchy>("isOnline"), this.translate("wbsHierarchyHeader.isOnline"), 10, DataType.Boolean),
       ];
 
-      this.activateColumnName = this.translate("wbsHierarchyHeader.isOnline");
+      this.activateColumnFieldName = FieldPath.nameof<WbsHierarchy>("isOnline");
 
       this.initialSortFieldName = this.wbsHierarchyColumnInfos[0].fieldName;
   }
