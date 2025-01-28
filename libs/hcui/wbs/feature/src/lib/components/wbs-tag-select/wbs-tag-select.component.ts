@@ -1,11 +1,10 @@
-import { Component, computed, EventEmitter, inject, input, Output, signal, WritableSignal } from '@angular/core';
+import { Component, computed, EventEmitter, input, Output, signal, WritableSignal } from '@angular/core';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
-import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoModule } from '@ngneat/transloco';
 import { CommonModule } from '@angular/common';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 @Component({
   selector: 'mep-wbs-tag-select',
