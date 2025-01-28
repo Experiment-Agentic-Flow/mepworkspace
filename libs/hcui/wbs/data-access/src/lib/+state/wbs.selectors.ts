@@ -1,7 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WBS_FEATURE_KEY, WbsState } from './wbs.reducer';
-import { Tier } from '@hcworkspace/hcui/wbs/model';
+import { Tier, WbsNode } from '@hcworkspace/hcui/wbs/model';
 
 const getWbsState = createFeatureSelector<WbsState>(WBS_FEATURE_KEY);
 
@@ -67,9 +67,9 @@ const getDefaultNodeCopies = createSelector(getWbsState, (state) =>
 //getFilteredActiveNodes - returns filtered active nodes (default nodes and customer nodes) which are still active
 //a default node is not active if it is copied in defaultNodeCopies array and has the deleted property set to true
 const getFilteredActiveNodes = createSelector(getActiveNodes, getDefaultNodeCopies, (activeNodes, defaultNodeCopies) =>
-  activeNodes.filter(
+  sortTagsByNodeName(activeNodes.filter(
     (node) => !defaultNodeCopies.some((defaultNode) => defaultNode.id === node.id && defaultNode.deleted === true)
-  )
+  ))
 );
 
 //WBS progress
@@ -98,3 +98,35 @@ export const wbsQuery = {
   getCustomerTrees,
   getAllWbsNodes,
 };
+
+function sortTagsByNodeName(tags: WbsNode[]): WbsNode[] {
+  const collapseWhitespace = (input: string): string => {
+    return input.replace(/\s+/g, ' ').trim(); // search for all whitespace and replace with a single space
+  };
+
+  const mappedTags = new Map<string, string>();
+
+  tags.forEach((tag) => {
+    // tags with empty string are allowed to be added in dictionary
+    if (tag.nodeName != null && !mappedTags.has(tag.nodeName)) {
+      mappedTags.set(tag.nodeName, collapseWhitespace(tag.nodeName));
+    }
+  });
+
+  tags.sort((a, b) => {
+    if (a.nodeName == null) {
+      return 1;
+    }
+
+    if (b.nodeName == null) {
+      return -1;
+    }
+
+    return mappedTags
+      .get(a.nodeName)
+      .toLowerCase()
+      .localeCompare(mappedTags.get(b.nodeName).toLowerCase(), undefined, { numeric: true, sensitivity: 'base' });
+  });
+
+  return tags;
+}

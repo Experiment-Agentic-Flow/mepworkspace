@@ -244,6 +244,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
 
   submitEditTypical() {
     this.isSpinnerVisible$ = of(true);
+    let deletedLineItemIdsWithLinkedAnnotations: string[] = [];
 
     if (!isEqual(this.wbsTags, this.typicalDefinition.tags)) {
       this.editTypicalRequest.tags = this.wbsTags;
@@ -253,9 +254,13 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
       this.editTypicalRequest.items = this.typicalDefinition.items.filter((item) =>
         this.estimateLineItemIds.includes(item.id)
       );
+
+      deletedLineItemIdsWithLinkedAnnotations = this.typicalDefinition.items
+        .filter((item) => !this.estimateLineItemIds.includes(item.id) && item.annotationGroupId)
+        .map((item) => item.id);
     }
 
-    this.typicalsFacade.editTypical(this.editTypicalRequest);
+    this.typicalsFacade.editTypical(this.editTypicalRequest, deletedLineItemIdsWithLinkedAnnotations);
   }
 
   onCategoryChanged(category: { id: string; name: string }) {

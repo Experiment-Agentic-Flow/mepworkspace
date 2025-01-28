@@ -54,7 +54,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
   @Output() selectedItemsChanged: EventEmitter<Array<{ id: string }>> = new EventEmitter();
-  @Output() componentBusy: EventEmitter<boolean> = new EventEmitter();
+  @Output() componentBusyChange: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
 
   private results$ = new BehaviorSubject({ data: [], pageNumber: 0, totalCount: 0 });
@@ -65,6 +65,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   private unableLoadData$ = this.unableLoadDataSubject.asObservable();
   private contentReadySubject = new BehaviorSubject<boolean>(false);
   private contentReady$ = this.contentReadySubject.asObservable();
+  private readonly noDataText: '';
 
   constructor(
     private translocoService: TranslocoService,
@@ -84,6 +85,10 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
           this.unableLoadDataTemplate
         );
       });
+
+    this.noDataText = this.translocoService.translateObject(
+      'contentSearch.defaultComponents.searchResults.noResultsText'
+    );
   }
 
   ngOnInit(): void {
@@ -126,7 +131,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
                 })
               )
               .subscribe({
-                next: (result) => resolve(result),
+                next: (result) => { resolve(result) },
                 error: () => reject(),
               });
           })
@@ -152,9 +157,8 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     );
     this.gridOptions.errorRowEnabled = false;
 
-    this.gridOptions.noDataText = this.translocoService.translateObject(
-      'contentSearch.defaultComponents.searchResults.noResultsText'
-    );
+    this.gridOptions.noDataText = '';
+
     this.gridOptions.showColumnLines = false;
     this.gridOptions.wordWrapEnabled = false;
     this.gridOptions.headerFilter = {
@@ -185,6 +189,15 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     }
   }
 
+  clearSearchResults() {
+    if (this.gridDataSource) {
+      this.resultsGrid.dxGrid.instance.option('noDataText', '');
+      this.gridDataSource.pageIndex(0);
+      this.results$.next({ data: [], pageNumber: 0, totalCount: 0 });
+      this.gridDataSource.reload();
+    }
+  }
+
   onRowDblClicked() {
     this.rowDblClicked.emit();
   }
@@ -193,24 +206,16 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.setPagedSearchResults(results, 1, results.length);
   }
 
-  setPagedSearchResults(results: any[], pageNumber: number, totalCount: number) {
-    // After changing page we immediately get a call to this function with the current page data
-    // followed by a subsequent call with the data for the page that was requested
-    //
-    // When a search is performed we receive two invocations of this method. The first has a totalCount but no data
-    // the second has the data and the totalCount. The below is a workaround for that scenario.
-    //
-    // Both of the above issues should be fixed upstream.
-    if ((results.length === 0 && totalCount > 0) || (results.length > 0 && totalCount === 0) || !this.gridDataSource) {
-      return;
-    }
-
+  async setPagedSearchResults(results: any[], pageNumber: number, totalCount: number) {
     if (results.length > 0) {
       this.emitComponentBusy(true);
     }
+    else {
+      this.resultsGrid.dxGrid.instance.option('noDataText', this.noDataText);
+    }
 
     // Need to clear the current page index when receiving data for first page and we are not currently on the first page
-    // e.g. a new search was performed or search was cleared
+    // e.g. a new search was performed
     if (pageNumber === 1 && this.gridDataSource.pageIndex() >= 1) {
       this.gridDataSource.pageIndex(0);
     }
@@ -221,7 +226,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     // When data is received due to actions from outside of the component i.e. not from having changed page,
     // we need to notify the grid to load the data into the store.
     if (!this.isPageLoading) {
-      this.gridDataSource.reload();
+      await this.gridDataSource.reload();
     }
   }
 
@@ -266,7 +271,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
   private emitComponentBusy(isBusy: boolean) {
     if (!this.showBeginYourSearchImage) {
-      this.componentBusy.emit(isBusy);
+      this.componentBusyChange.emit(isBusy);
     }
   }
 }

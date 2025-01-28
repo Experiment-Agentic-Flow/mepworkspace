@@ -457,6 +457,20 @@ export class ToolbarButtonsConfig {
     dataTestId: 'canvasMeasurementSummary',
   };
 
+  readonly inAppMeasurementSummary: ToolbarButtonData = {
+    onClick: () => {
+      const isInAppMeasurementSummaryEnabled = this.sharedGraphicalTakeoffFacade.isInAppMeasurementSummaryEnabled();
+      this.sharedGraphicalTakeoffFacade.toggleIsInAppMeasurementSummaryEnabled(!isInAppMeasurementSummaryEnabled);
+    },
+    isActive$: this.sharedGraphicalTakeoffFacade.isInAppMeasurementSummaryEnabled$.pipe(
+      map((isInAppMeasurementSummaryEnabled) => isInAppMeasurementSummaryEnabled)
+    ),
+    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
+    tooltipText$: of(this.translocoService.translate('canvas.measurementSummary')),
+    icon$: of({ svgSrc: this.assetPath('measurement-summary.svg') }),
+    dataTestId: 'canvasInAppMeasurementSummary',
+  };
+
   readonly downloadActiveDrawing: ToolbarButtonData = {
     onClick: () => {
       this.sharedGraphicalTakeoffFacade.downloadActiveDrawing();

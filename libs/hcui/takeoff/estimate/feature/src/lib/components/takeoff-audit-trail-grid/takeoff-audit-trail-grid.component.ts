@@ -197,7 +197,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         mode: 'multiple',
         selectAllMode: 'page',
         allowSelectAll: true,
-        showCheckBoxesMode: 'none',
+        showCheckBoxesMode: 'onClick',
       });
     }
 
@@ -667,20 +667,21 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   deleteSelectedRows() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
-    const estimateLineItem = selectedRowsData[0] as EstimateLineItem;
 
-    if (estimateLineItem.annotationGroupId && estimateLineItem.isAutomaticFitting) {
-      //set annotationGroupId to null to delete automatic fittings using saga.
-      //there is no implementation for updating annotation after estimateLineItem is deleted, so the annotation will keep the estimateLineItemId that was deleted
-      estimateLineItem.annotationGroupId = null;
-      // added deselect to resolve a possible broken state if the audit fails to delete with only one item
-      dxGridInstance.deselectAll();
+    for (const estimateLineItem of selectedRowsData) {
+      if (estimateLineItem.annotationGroupId && estimateLineItem.isAutomaticFitting) {
+        //set annotationGroupId to null to delete automatic fittings using saga.
+        //there is no implementation for updating annotation after estimateLineItem is deleted, so the annotation will keep the estimateLineItemId that was deleted
+        estimateLineItem.annotationGroupId = null;
+        // added deselect to resolve a possible broken state if the audit fails to delete with only one item
+        dxGridInstance.deselectAll();
+      }
     }
 
     this.stateService.startDeleteTakeoff({
-      estimateLineItemId: estimateLineItem.id,
-      annotationGroupIdList: estimateLineItem.annotationGroupId ? [estimateLineItem.annotationGroupId] : null,
-      estimateId: estimateLineItem.estimateId,
+      estimateLineItemIdList: selectedRowsData.map((row) => row.id),
+      annotationGroupIdList: selectedRowsData.map((row) => row.annotationGroupId).filter((id) => id != null),
+      estimateId: selectedRowsData[0].estimateId,
     });
     this.onToggleSpinner(true);
   }

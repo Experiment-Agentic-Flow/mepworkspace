@@ -45,7 +45,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
     trimbleContentExplorerGridColumnDefinition.discountMultiplier = { dataField: 'discountMultiplier' };
     trimbleContentExplorerGridColumnDefinition.netPrice = { dataField: 'netPrice' };
     trimbleContentExplorerGridColumnDefinition.customLabor = { dataField: 'customLabor' };
-    trimbleContentExplorerGridColumnDefinition.laborQuantity  = { dataField: 'laborQuantity' };
+    trimbleContentExplorerGridColumnDefinition.laborQuantity = { dataField: 'laborQuantity' };
     applicationSettingsApi = MockService(ApplicationSettingsApi, {
       region: signal('US' as Region),
     });
@@ -182,10 +182,6 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
     it("should configure the grid's height to expand to the size of its parent", () => {
       expect(grid.gridOptions.height).toEqual('100%');
-    });
-
-    it('should display a message when there are no results to be displayed', () => {
-      expect(grid.gridOptions.noDataText).toBeDefined();
     });
 
     it('should display row highlighting when hovered over', () => {
@@ -543,7 +539,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
   describe('onContentReady', () => {
     it('should emit component busy false when grid content is ready', () => {
       component.showBeginYourSearchImage = false;
-      const spy = jest.spyOn(component.componentBusy, 'emit');
+      const spy = jest.spyOn(component.componentBusyChange, 'emit');
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
       grid.gridOptions.onContentReady({} as any);
@@ -558,11 +554,11 @@ describe('TrimbleContentExplorerGridComponent', () => {
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const gridDataSource = grid.gridOptions.dataSource as DataSource;
       jest.spyOn(gridDataSource, 'reload');
-      jest.spyOn(component.componentBusy, 'emit');
+      jest.spyOn(component.componentBusyChange, 'emit');
 
       component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
 
-      expect(component.componentBusy.emit).toHaveBeenCalledWith(true);
+      expect(component.componentBusyChange.emit).toHaveBeenCalledWith(true);
     });
 
     it('should emit component is busy when totalCount greater than zero', () => {
@@ -570,11 +566,11 @@ describe('TrimbleContentExplorerGridComponent', () => {
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const gridDataSource = grid.gridOptions.dataSource as DataSource;
       jest.spyOn(gridDataSource, 'reload');
-      jest.spyOn(component.componentBusy, 'emit');
+      jest.spyOn(component.componentBusyChange, 'emit');
 
       component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
 
-      expect(component.componentBusy.emit).toHaveBeenCalledWith(true);
+      expect(component.componentBusyChange.emit).toHaveBeenCalledWith(true);
     });
 
     it('should reset page index to zero when page number is 1 and grid page index is greater than one', () => {
@@ -586,26 +582,6 @@ describe('TrimbleContentExplorerGridComponent', () => {
       component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
 
       expect(gridDataSource.pageIndex).toHaveBeenCalledWith(0);
-    });
-
-    it('should not reload grid if results empty and total count is greater than zero', () => {
-      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      const gridDataSource = grid.gridOptions.dataSource as DataSource;
-      jest.spyOn(gridDataSource, 'reload');
-
-      component.setPagedSearchResults([], 1, 20);
-
-      expect(gridDataSource.reload).not.toHaveBeenCalled();
-    });
-
-    it('should not reload grid if results not empty and total count is zero', () => {
-      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      const gridDataSource = grid.gridOptions.dataSource as DataSource;
-      jest.spyOn(gridDataSource, 'reload');
-
-      component.setPagedSearchResults([{ id: '1' }] as DiscoveryItem[], 1, 0);
-
-      expect(gridDataSource.reload).not.toHaveBeenCalled();
     });
 
     it('should reload grid and reset status of loaded extended data', () => {
@@ -648,6 +624,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
         expect(component.pageChanged.emit).toHaveBeenCalledWith({ pageNumber: 2, pageSize: 1 });
       }));
+
       it('should return no data when there are no topaz items from the result', fakeAsync(() => {
         const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
         const component = fixture.componentInstance;
@@ -656,9 +633,13 @@ describe('TrimbleContentExplorerGridComponent', () => {
             columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
           }),
         };
+
         fixture.detectChanges();
         component.resultsGrid = {
           dxGrid: {
+            instance: {
+              option: () => {},
+            },
             pager: {
               visible: false,
             },
@@ -675,6 +656,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
         expect(resultData).toEqual(expectedResult);
       }));
+
       describe('setCustomProperties', () => {
         it('should call extend discovery items with custom properties with the result of search and should refresh on true', fakeAsync(() => {
           const expectedItem = {
@@ -732,10 +714,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
           tick(100);
 
           expect(resultData).toEqual(expectedResult);
-          expect(trimbleContentExplorerHelperServiceSpy).toHaveBeenCalledWith(
-            mockSearchResults,
-            true
-          );
+          expect(trimbleContentExplorerHelperServiceSpy).toHaveBeenCalledWith(mockSearchResults, true);
         }));
 
         it('should call extend discovery items with custom properties without refresh if second search use same ids as first search', fakeAsync(() => {
@@ -795,10 +774,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
           gridDataSource.load().then((data) => (resultData = data));
           tick(100);
 
-          expect(trimbleContentExplorerHelperServiceSpy).toHaveBeenCalledWith(
-            mockSearchResults,
-            false
-          );
+          expect(trimbleContentExplorerHelperServiceSpy).toHaveBeenCalledWith(mockSearchResults, false);
         }));
 
         it('should call extend discovery items with custom properties with should refresh on true if first time load data fail', fakeAsync(() => {
@@ -860,10 +836,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
           gridDataSource.load().then((data) => (resultData = data));
           tick(100);
 
-          expect(trimbleContentExplorerHelperServiceSpy).toHaveBeenCalledWith(
-            mockSearchResults,
-            true
-          );
+          expect(trimbleContentExplorerHelperServiceSpy).toHaveBeenCalledWith(mockSearchResults, true);
         }));
 
         it('should call replaceNoDataElement to display warning template when unableLoadData$ and contentReady$ are true', fakeAsync(() => {
@@ -890,7 +863,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
           component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
 
-          gridDataSource.load().then((data) => (component.gridContentReady({})));
+          gridDataSource.load().then((data) => component.gridContentReady({}));
           tick(100);
 
           expect(mepGridHelperServiceSpy).toHaveBeenCalledWith(
@@ -924,7 +897,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
           component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
 
-          gridDataSource.load().then((data) => (component.gridContentReady({})));
+          gridDataSource.load().then((data) => component.gridContentReady({}));
           tick(100);
 
           expect(mepGridHelperServiceSpy).toHaveBeenCalledTimes(0);
@@ -1592,4 +1565,45 @@ describe('TrimbleContentExplorerGridComponent', () => {
       expect(component.gridOptions.currencySymbol).toEqual(testCase.expected);
     });
   });
+
+  describe('Clear Search Results', () => {
+    beforeEach(() => {
+      component.resultsGrid = {
+        dxGrid: {
+          instance: {
+            option: () => {},
+          },
+        },
+      } as any;
+    })
+    it('should not display a message that no results were found when results are cleared', () => {
+      jest.spyOn(component.resultsGrid.dxGrid.instance, 'option');
+
+      component.clearSearchResults();
+
+      expect(component.resultsGrid.dxGrid.instance.option).toHaveBeenCalledWith('noDataText', '');
+    });
+
+    it('should clear the current page index', () => {
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+      jest.spyOn(gridDataSource, 'reload');
+      jest.spyOn(gridDataSource, 'pageIndex').mockReturnValue(2 as any);
+
+      component.clearSearchResults();
+
+      expect(gridDataSource.pageIndex).toHaveBeenCalledWith(0);
+    });
+
+    it('should update the grid to show as empty', fakeAsync(() => {
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+      component.setSearchResults([ { id: '1' } as any]); // load some data
+      tick(100);
+
+      component.clearSearchResults();
+
+      expect(gridDataSource.items()).toEqual([]);
+    }));
+  })
 });

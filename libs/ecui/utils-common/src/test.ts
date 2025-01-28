@@ -1,9 +1,11 @@
-// This file is required by karma.conf.js and loads recursively all the .spec and framework files
+import 'jest-preset-angular/setup-jest';
 
-import 'zone.js';
-import 'zone.js/testing';
-import { getTestBed } from '@angular/core/testing';
-import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@angular/platform-browser-dynamic/testing';
+//Load all extensions as they are using .prototype
+import '../src/lib/components/extensions/array-extensions';
+import '../src/lib/components/extensions/keyboard-event-extensions';
+import '../src/lib/components/extensions/mouse-event-extensions';
+import '../src/lib/components/extensions/object-extensions';
+import '../src/lib/components/extensions/string-extensions';
+import '../src/lib/components/extensions/string-utils';
 
-// First, initialize the Angular testing environment.
-getTestBed().initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting());
+import '../../ui-common/src/lib/components/change-history/change-history-row/change-history-row'

@@ -32,6 +32,9 @@ import {
   deleteAnnotationGroupsByItemIds,
   deleteAnnotationGroupsByItemIdsError,
   deleteAnnotationGroupsByItemIdsSuccess,
+  deleteAnnotationGroupsByItemIdsFromTypical,
+  deleteAnnotationGroupsByItemIdsFromTypicalSuccess,
+  deleteAnnotationGroupsByItemIdsFromTypicalError,
   deleteLinkedGroupCancelled,
   deleteLinkedGroupConfirmed,
   deleteLinkedViewAnnotationsSuccess,
@@ -437,6 +440,7 @@ export function annotationsReducer(
     }
 
     case deleteAnnotationGroupByEstimateLineItemId.type:
+    case deleteAnnotationGroupsByItemIdsFromTypical.type:
     case deleteAnnotationGroupsByItemIds.type: {
       state = {
         ...state,
@@ -492,6 +496,7 @@ export function annotationsReducer(
       break;
     }
     case deleteAnnotationGroupByEstimateLineItemIdError.type:
+    case deleteAnnotationGroupsByItemIdsFromTypicalError.type:
     case deleteAnnotationGroupsByItemIdsError.type: {
       state = {
         ...state,
@@ -961,13 +966,10 @@ export function annotationsReducer(
       break;
     }
     case deleteTakeoffSuccess.type:
-    case AnnotationCommands.syncDeletedAnnotationGroup.type: {
-      const annotationGroups = state.annotationGroups.filter((group) => {
-        if (group.id === action.deletedAnnotationGroupId) {
-          return false;
-        }
-        return true;
-      });
+    case AnnotationCommands.syncDeletedAnnotationGroups.type: {
+      const annotationGroups = state.annotationGroups.filter(
+        (group) => !action.deletedAnnotationGroupIds.includes(group.id)
+      );
 
       state = {
         ...state,
@@ -975,7 +977,8 @@ export function annotationsReducer(
       };
       break;
     }
-    case deleteAnnotationGroupsByItemIdsSuccess.type: {
+    case deleteAnnotationGroupsByItemIdsSuccess.type:
+    case deleteAnnotationGroupsByItemIdsFromTypicalSuccess.type: {
       let drawingId: string;
 
       const listWithDeletedGroupRemoved = state.annotationGroups.filter((group) => {

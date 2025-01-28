@@ -3,11 +3,6 @@ import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer'
 import { FacetsItem } from '@hcworkspace/sxmobile/projects/model';
 
 const getActiveFacets = (facets: FacetsItem[]) => {
-  // this condition should be treated as all facets selected
-  if (facets?.every((item) => item.active) || facets?.every((item) => !item.active)) {
-    return [];
-  }
-  // otherwise return active items
   return facets?.filter((item) => item.active)?.map((item) => item.value);
 };
 
