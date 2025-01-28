@@ -310,6 +310,7 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
     public void SearchForItemLibrary(string contentSource)
     {
       CommonStepsToSelectContentSourceFromLibrary(contentSource);
+      _waitHelper.PowerNap("large");
       _contentSearchPage.ClickFirstItemListName();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
