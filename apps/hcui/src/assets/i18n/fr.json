@@ -990,6 +990,7 @@
     "tagName": "Nom de l'étiquette",
     "selectTagToDelete": "Pour supprimer une étiquette, sélectionnez une ligne",
     "noTagsFound": "Pas d'étiquettes trouvées",
+    "multipleValues": "<i>< Valeurs multiples ></i>",
     "treeNames": {
       "Work Breakdown": "Subdivision",
       "WorkBreakdown2": "Système",
