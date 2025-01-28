@@ -31,14 +31,14 @@ export class AnnotationsApiService implements AnnotationsApi {
   readonly deleteLinkedGroupConfirmed$ = this.actions$.pipe(
     ofType(AnnotationActions.deleteLinkedGroupConfirmed),
     map((action) => action.annotationGroup)
-  );
+  );   
 
   constructor(
     private actions$: Actions,
     private annotationsFacade: AnnotationsFacade,
     private annotationsService: AnnotationsService
   ) {}
-
+  
   promptDeleteLinkedGroup(annotationGroupId: string): void {
     this.annotationsFacade.promptDeleteLinkedGroup(annotationGroupId);
   }
