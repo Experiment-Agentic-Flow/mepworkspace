@@ -197,7 +197,7 @@ describe('UnitsRowContainerComponent', () => {
     expect(component.unitRow).toBeDefined();
     expect(component.unitSystems).toBeDefined();
     expect(component.unitTypes).toBeDefined();
-    expect(component.allUnits).toBeDefined();
+    expect(component.allUnitRows).toBeDefined();
     expect(component.unitRow.divUnitRow).toBeDefined();
   })
 
@@ -207,7 +207,7 @@ describe('UnitsRowContainerComponent', () => {
     expect(component.borderBottom).toBeNull();
     component.setUnit = allUnits[1];
     expect(component.toolTipName).toBe('cm');
-    component.allUnits.push(newUnit);
+    component.allUnitRows.push(newUnit);
     component.setUnit = newUnit;
     expect(component.toolTipUnitName).toBe('');
     expect(component.toolTipAliasName).toBe('');
@@ -249,7 +249,7 @@ describe('UnitsRowContainerComponent', () => {
 
   it('should perform delete with associate unit check', () => {
     //new unit delete
-    component.allUnits.push(newUnit);
+    component.allUnitRows.push(newUnit);
     component.setUnit = newUnit;
     spyOn(component.newRowDelete, 'emit');
     const hasErrorEmitSpy = spyOn(component.hasError,"emit");
@@ -290,7 +290,7 @@ describe('UnitsRowContainerComponent', () => {
     expect(component.unitRow.isExpanded).toBeFalsy();
     component.onKeyupExpandOrCollapse({ key: KeyboardEventKey.Tab } as KeyboardEvent);
     expect(component.unitRow.isExpanded).toBeFalsy();
-    component.allUnits[1].codeLogic.errorCode = 'errorCode';
+    component.allUnitRows[1].codeLogic.errorCode = 'errorCode';
     component.onKeyupExpandOrCollapse({ key: KeyboardEventKey.Space } as KeyboardEvent);
     expect(component.unitRow.isExpanded).toBeFalsy();
   });
@@ -317,7 +317,7 @@ describe('UnitsRowContainerComponent', () => {
   });
 
   it('should check save changes - new unit 1', () => {
-    component.allUnits.push(newUnit);
+    component.allUnitRows.push(newUnit);
     component.setUnit = newUnit;
     const unitsFacade = TestBed.inject(UnitsFacade);
     spyOn(unitsFacade, 'createUnit');
@@ -333,7 +333,7 @@ describe('UnitsRowContainerComponent', () => {
   });
 
   it('should check save changes - new unit 2', () => {
-    component.allUnits.push(newUnit);
+    component.allUnitRows.push(newUnit);
     component.setUnit = newUnit;
     const unitsFacade = TestBed.inject(UnitsFacade);
     spyOn(unitsFacade, 'createUnit');
@@ -398,11 +398,11 @@ describe('UnitsRowContainerComponent', () => {
     let valid = component.unitRow.codeLogic.validateBlur();
     expect(valid).toBeTruthy();
 
-    component.allUnits[1].codeLogic.errorCode = 'errorcode';
+    component.allUnitRows[1].codeLogic.errorCode = 'errorcode';
     valid = component.unitRow.codeLogic.validateBlur();
     expect(valid).toBeFalsy();
 
-    component.allUnits[1].codeLogic.errorCode = '';
+    component.allUnitRows[1].codeLogic.errorCode = '';
     component.unitRow.codeLogic.setInitialValue('    ');
     component.unitRow.codeLogic.validateBlur();
     expect(component.unitRow.codeLogic.errorCode).toBe('fieldIsRequired');
@@ -412,7 +412,7 @@ describe('UnitsRowContainerComponent', () => {
     component.unitRow.codeLogic.validateBlur();
     expect(component.unitRow.codeLogic.errorCode).toBe('unitAlreadyExists');
 
-    component.allUnits[1].aliasesLogic.setInitialValue('cm1');
+    component.allUnitRows[1].aliasesLogic.setInitialValue('cm1');
     component.unitRow.codeLogic.setInitialValue('cm1');
     component.unitRow.codeLogic.validateBlur();
     expect(component.unitRow.codeLogic.errorCode).toBe('unitAliasAlreadyExistsinUnit');
@@ -447,11 +447,11 @@ describe('UnitsRowContainerComponent', () => {
     let valid = component.unitRow.aliasesLogic.validateBlur();
     expect(valid).toBeTruthy();
 
-    component.allUnits[1].aliasesLogic.errorCode = 'errorcode';
+    component.allUnitRows[1].aliasesLogic.errorCode = 'errorcode';
     valid = component.unitRow.aliasesLogic.validateBlur();
     expect(valid).toBeFalsy();
 
-    component.allUnits[1].aliasesLogic.errorCode = '';
+    component.allUnitRows[1].aliasesLogic.errorCode = '';
     component.unitRow.aliasesLogic.setInitialValue('    ');
     component.unitRow.aliasesLogic.validateBlur();
     expect(component.unitRow.aliasesLogic.value).toBe('');
@@ -467,7 +467,7 @@ describe('UnitsRowContainerComponent', () => {
     component.unitRow.aliasesLogic.validateBlur();
     expect(component.unitRow.aliasesLogic.errorCode).toBe('unitAliasMaxCharacter');
 
-    component.allUnits[1].aliasesLogic.setInitialValue('cm1');
+    component.allUnitRows[1].aliasesLogic.setInitialValue('cm1');
     component.unitRow.aliasesLogic.setInitialValue('cm1     ');
     component.unitRow.aliasesLogic.validateBlur();
     expect(component.unitRow.aliasesLogic.errorCode).toBe('unitAliasAlreadyDefinedInAnotherAlias');
@@ -492,11 +492,11 @@ describe('UnitsRowContainerComponent', () => {
     let valid = component.unitRow.nameLogic.validateBlur();
     expect(valid).toBeTruthy();
 
-    component.allUnits[1].nameLogic.errorCode = 'errorCode';
+    component.allUnitRows[1].nameLogic.errorCode = 'errorCode';
     valid = component.unitRow.nameLogic.validateBlur();
     expect(valid).toBeFalsy();
 
-    component.allUnits[1].nameLogic.errorCode = '';
+    component.allUnitRows[1].nameLogic.errorCode = '';
     component.unitRow.nameLogic.setInitialValue('m    ');
     valid = component.unitRow.nameLogic.validateBlur();
     expect(valid).toBeTruthy();
@@ -508,12 +508,12 @@ describe('UnitsRowContainerComponent', () => {
     expect(component.unitRowPageX).toBe(20);
     expect(component.unitRowPageY).toBe(20);
 
-    component.allUnits[1].codeLogic.errorCode = 'errorCode';
-    spyOn(component.allUnits[1], 'setFocusOnErrorElement');
+    component.allUnitRows[1].codeLogic.errorCode = 'errorCode';
+    spyOn(component.allUnitRows[1], 'setFocusOnErrorElement');
     component.onUnitRowFocus({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent);
-    expect(component.allUnits[1].setFocusOnErrorElement).toHaveBeenCalled();
+    expect(component.allUnitRows[1].setFocusOnErrorElement).toHaveBeenCalled();
 
-    component.allUnits[1].codeLogic.errorCode = '';
+    component.allUnitRows[1].codeLogic.errorCode = '';
     component.unitRow.unit.id = undefined;
     component.unitRow.isRowSelected = false;
     component.unitRow.isCreateSave = true;

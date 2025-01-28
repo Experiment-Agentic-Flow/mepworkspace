@@ -125,8 +125,8 @@
                     [itemsSource]="searchState.recentSearchSource"
                     [inheritBackground]="true"
                     [placeholder]="browsingForItems ? tl('addFromCostLibraryBrowser.searchBarPlaceholderItems') : tl('addFromCostLibraryBrowser.searchBarPlaceholderAssemblies')"
-                    (onItem)="onSearchSelection($event)"
-                    (editTextChanged)="onSearchedTextChanged($event)"
+                    (onItem)="searchState.onSearchedTextChanged($event)"
+                    (editTextChanged)="searchState.onSearchedTextChanged($event)"
                     height="32px"
                     width="100%"
                     menuWidth="100%"
@@ -150,7 +150,7 @@
                     title="{{tl('searchButton')}}"
                     [rightIcon]="false"
                     height="32px"
-                    (onButton)="onSearch()"
+                    (onButton)="onSearchGo()"
                     [isColorChanged]="true"
                     [disabled]="searchButtonDisabled"                    
                     style="margin-right: 8px"
@@ -172,11 +172,11 @@
 
                   </secondary-button>
                   <icon-button [isSvgIcon]="true" [icon]="'matchcase.svg'" [id]="'matchcase'"
-                    [title]="tl('find.matchCase')" (onButton)="onSearchMatchCaseClick()" [iconColor]="'#0063A3'" [pressed]="searchState.matchCase"
+                    [title]="tl('search.matchCase')" (onButton)="searchState.onSearchMatchCaseClicked()" [iconColor]="'#0063A3'" [pressed]="searchState.matchCase"
                     [pressedColor]="'#0063A3'">
                   </icon-button>
                   <icon-button [isSvgIcon]="true" [icon]="'matchwholeword.svg'" [id]="'matchwholeword'"
-                    [title]="tl('find.matchWholeWord')" (onButton)="onSearchMatchWholeWordClick()" [iconColor]="'#0063A3'"
+                    [title]="tl('search.matchWholeWord')" (onButton)="searchState.onSearchMatchWholeWordClicked()" [iconColor]="'#0063A3'"
                     [pressed]="searchState.matchWholeWord" [pressedColor]="'#0063A3'">
                   </icon-button>                  
                 </div>

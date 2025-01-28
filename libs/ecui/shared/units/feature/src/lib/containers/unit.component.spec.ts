@@ -188,14 +188,14 @@ describe('UnitComponent', () => {
     component = fixture.componentInstance;
     allUnits = allUnitDtos.map(unitDto => {
       const unitVM = new UnitVM();
-      unitVM.loadFromDto(unitDto);
+      unitVM.loadFromDto(unitDto, component.unitTypes, component.unitSystems);
       return EditingUnitRow.fromUnitVM(unitVM, allUnitDtos);
     });
     newUnit = new EditingUnitRow();
     newUnit.unit = new UnitVM();
-    newUnit.unitTypeId = '2';
-    newUnit.unitSystemId = '3';
-    component.allUnits = [...allUnits];
+    newUnit.unitType.id = '2';
+    newUnit.unitSystem.id = '3';
+    component.allUnitRows = [...allUnits];
     component.allUnitsDto = [...allUnitDtos];
     component.unitTypes = [
       ...unitTypes.map(ut => {
@@ -219,7 +219,7 @@ describe('UnitComponent', () => {
   });
 
   it('should check ngOnInit calls - allUnitOfMeasureAndMetadata', () => {
-    component.allUnits = [];
+    component.allUnitRows = [];
     component.allUnitsDto = [];
     const unitOfMeasureAndMetadata: UnitOfMeasureAndMetadata = {
       uom: [...allUnitDtos],
@@ -230,7 +230,7 @@ describe('UnitComponent', () => {
     const allUnits = spyOnProperty(unitsFacade, 'allUnitOfMeasureAndMetadata$', 'get');
     allUnits.and.returnValue(of(unitOfMeasureAndMetadata) as any);
     component.ngOnInit();
-    expect(component.allUnits.length).toBe(allUnitDtos.length);
+    expect(component.allUnitRows.length).toBe(allUnitDtos.length);
     expect(component.allUnitsDto.length).toBe(allUnitDtos.length);
     expect(component.unitTypes.length).toBe(unitTypes.length);
     expect(component.unitSystems.length).toBe(unitSystems.length);
@@ -240,16 +240,16 @@ describe('UnitComponent', () => {
     const unitsFacade = TestBed.inject(UnitsFacade);
     const snackbarService = TestBed.inject(SnackbarService);
     const deletedUnit = spyOnProperty(unitsFacade, 'deletedUnit$', 'get');
-    component.allUnits[1].pendingDelete = true;
+    component.allUnitRows[1].pendingDelete = true;
     deletedUnit.and.returnValue(of('2') as any);
     component.ngOnInit();
-    expect(component.allUnits[1].pendingDelete).toBeFalsy();
+    expect(component.allUnitRows[1].pendingDelete).toBeFalsy();
     expect(component.snackBarIsOpen).toBeTruthy();
     spyOn(unitsFacade, 'restoreUnit');
     snackbarService.invokeAction();
-    expect(component.allUnits[1].unit.isDeleted).toBeFalsy();
-    expect(component.allUnits[1].pendingRestore).toBeTruthy();
-    expect(unitsFacade.restoreUnit).toHaveBeenCalledWith(component.allUnits[1].unit.id);
+    expect(component.allUnitRows[1].unit.isDeleted).toBeFalsy();
+    expect(component.allUnitRows[1].pendingRestore).toBeTruthy();
+    expect(unitsFacade.restoreUnit).toHaveBeenCalledWith(component.allUnitRows[1].unit.id);
   });
 
   it('should check ngOnInit calls - deletedUnit 2', () => {
@@ -285,26 +285,26 @@ describe('UnitComponent', () => {
     unitsError.and.returnValue(of({ id: '2', message: '424-UnitDeleteError', type: 'delete' }) as any);
     component.unitCantDeleteModal = undefined;
     component.ngOnInit();
-    expect(component.allUnits[1].pendingDelete).toBeFalsy();
+    expect(component.allUnitRows[1].pendingDelete).toBeFalsy();
   });
 
   it('should check ngOnInit calls - errorUnit 4', () => {
     const unitsFacade = TestBed.inject(UnitsFacade);
     const unitsError = spyOnProperty(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
     unitsError.and.returnValue(of({ id: '2', message: 'UnitDeleteError', type: 'delete' }) as any);
-    component.allUnits[1].pendingDelete = true;
+    component.allUnitRows[1].pendingDelete = true;
     component.ngOnInit();
-    expect(component.allUnits[1].pendingDelete).toBeFalsy();
+    expect(component.allUnitRows[1].pendingDelete).toBeFalsy();
   });
 
   it('should check ngOnInit calls - errorUnit 5', () => {
     const unitsFacade = TestBed.inject(UnitsFacade);
     const unitsError = spyOnProperty(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
     unitsError.and.returnValue(of({ id: '2', message: 'UnitRestoreError', type: 'restore' }) as any);
-    component.allUnits[1].pendingRestore = true;
+    component.allUnitRows[1].pendingRestore = true;
     component.ngOnInit();
-    expect(component.allUnits[1].pendingRestore).toBeFalsy();
-    expect(component.allUnits[1].unit.isDeleted).toBeTruthy();
+    expect(component.allUnitRows[1].pendingRestore).toBeFalsy();
+    expect(component.allUnitRows[1].unit.isDeleted).toBeTruthy();
   });
 
   it('should check ngOnInit calls - errorUnit 6', () => {
@@ -367,10 +367,10 @@ describe('UnitComponent', () => {
   it('should check ngOnInit calls - restoreUnit 1', () => {
     const unitsFacade = TestBed.inject(UnitsFacade);
     const restoredUnit = spyOnProperty(unitsFacade, 'restoredUnit$', 'get');
-    component.allUnits[1].pendingRestore = true;
+    component.allUnitRows[1].pendingRestore = true;
     restoredUnit.and.returnValue(of('2') as any);
     component.ngOnInit();
-    expect(component.allUnits[1].pendingRestore).toBeFalsy();
+    expect(component.allUnitRows[1].pendingRestore).toBeFalsy();
   });
 
   it('should check ngOnInit calls - restoreUnit 2', () => {
@@ -393,13 +393,13 @@ describe('UnitComponent', () => {
 //*/
   it('should check new row delete', () => {
     component.onNewRowDelete(allUnits[1]);
-    expect(component.allUnits.length).toBe(7);
-    expect(component.allUnits.find(unit => unit.unit.id === '2')).toBeUndefined();
+    expect(component.allUnitRows.length).toBe(7);
+    expect(component.allUnitRows.find(unit => unit.unit.id === '2')).toBeUndefined();
   });
 
   it('should check unit cant delete ok click', () => {
-    const unit = component.allUnits[0];
-    component.allUnits = [component.allUnits[0]];
+    const unit = component.allUnitRows[0];
+    component.allUnitRows = [component.allUnitRows[0]];
     spyOn(unit, 'setFocusOnErrorElement');
     component.unitCantDeleteOkClick();
     expect(unit.setFocusOnErrorElement).not.toHaveBeenCalled();
@@ -416,114 +416,114 @@ describe('UnitComponent', () => {
   });
 
   it('should check add unit 1', () => {
-    component.allUnits = [];
+    component.allUnitRows = [];
     component.addUnit();
-    expect(component.allUnits.length).toBe(1);
+    expect(component.allUnitRows.length).toBe(1);
     expect(component.hasUnitError).toBeTruthy();
     component.addUnit();
-    expect(component.allUnits.length).toBe(1);
+    expect(component.allUnitRows.length).toBe(1);
   });
 
   it('should check add unit 2', () => {
-    component.allUnits = [component.allUnits[2]];
+    component.allUnitRows = [component.allUnitRows[2]];
     component.addUnit();
-    expect(component.allUnits.length).toBe(2);
-    expect(component.allUnits[1].unitTypeId).toBe('2');
-    expect(component.allUnits[1].unitSystemId).toBe('3');
-    expect(component.allUnits[1].defaultConversionUnitCode).toBeUndefined();
-    expect(component.allUnits[1].targetUnitID).toBe(component.allUnits[0].unit.id);
+    expect(component.allUnitRows.length).toBe(2);
+    expect(component.allUnitRows[1].unitTypeId).toBe('2');
+    expect(component.allUnitRows[1].unitSystemId).toBe('3');
+    expect(component.allUnitRows[1].defaultConversionUnitCode).toBeUndefined();
+    expect(component.allUnitRows[1].targetUnitID).toBe(component.allUnitRows[0].unit.id);
   });
 
   it('should check add unit - mock editing unit row to check focus', () => {
-    component.allUnits = [];
+    component.allUnitRows = [];
     const newUnit = allUnits[0];
     newUnit.unit.id = undefined;
     newUnit.unitInput = new TextInputComponent({ detectChanges: () => {} } as ChangeDetectorRef);
     const fromUnitVM = spyOn(EditingUnitRow, 'fromUnitVM');
     fromUnitVM.and.returnValue(newUnit as any);
     component.addUnit();
-    expect(component.allUnits.length).toBe(1);
+    expect(component.allUnitRows.length).toBe(1);
   });
 
   //Some weirdness happening not calling both function in setTimeout. So i seperated it.
   it('should check add unit- mock editing unit row to check scrollIntoView', () => {
-    component.allUnits = [];
+    component.allUnitRows = [];
     const newUnit = allUnits[0];
     newUnit.unit.id = undefined;
     newUnit.divUnitRow = document.createElement('div');
     const fromUnitVM = spyOn(EditingUnitRow, 'fromUnitVM');
     fromUnitVM.and.returnValue(newUnit as any);
     component.addUnit();
-    expect(component.allUnits.length).toBe(1);
+    expect(component.allUnitRows.length).toBe(1);
   });
 
   it('should check setup units', () => {
     component.setUpUnits([]);
-    expect(component.allUnits.length).toBe(0);
-    component.allUnits = [allUnits[0]];
+    expect(component.allUnitRows.length).toBe(0);
+    component.allUnitRows = [allUnits[0]];
     component.setUpUnits([allUnitDtos[1]]);
-    expect(component.allUnits.length).toBe(1);
-    expect(component.allUnits[0].unit.id).toBe('2');
+    expect(component.allUnitRows.length).toBe(1);
+    expect(component.allUnitRows[0].unit.id).toBe('2');
     component.setUpUnits([allUnitDtos[1]]);
-    component.allUnits[0].codeLogic.errorCode = 'errorCode';
-    spyOn(component.allUnits[0], 'applyVMChanges');
+    component.allUnitRows[0].codeLogic.errorCode = 'errorCode';
+    spyOn(component.allUnitRows[0], 'applyVMChanges');
     component.setUpUnits([allUnitDtos[1]]);
-    expect(component.allUnits[0].applyVMChanges).not.toHaveBeenCalled();
-    component.allUnits[0].codeLogic.errorCode = '';
-    component.allUnits[0].unit.id = undefined;
-    component.allUnits[0].unitInput = new TextInputComponent({ detectChanges: () => {} } as ChangeDetectorRef);
-    component.allUnits[0].unitInput.input = {
+    expect(component.allUnitRows[0].applyVMChanges).not.toHaveBeenCalled();
+    component.allUnitRows[0].codeLogic.errorCode = '';
+    component.allUnitRows[0].unit.id = undefined;
+    component.allUnitRows[0].unitInput = new TextInputComponent({ detectChanges: () => {} } as ChangeDetectorRef);
+    component.allUnitRows[0].unitInput.input = {
       nativeElement: {
         focus: () => {}
       }
     };
-    component.allUnits[0].isCreateSave = true;
+    component.allUnitRows[0].isCreateSave = true;
     component.setUpUnits([allUnitDtos[1]]);
-    expect(component.allUnits[0].isCreateSave).toBeFalsy();
+    expect(component.allUnitRows[0].isCreateSave).toBeFalsy();
   });
 
   it('should check setup units - with lastfocuselement', () => {
     component.setUpUnits([]);
-    expect(component.allUnits.length).toBe(0);
-    component.allUnits = [allUnits[0]];
+    expect(component.allUnitRows.length).toBe(0);
+    component.allUnitRows = [allUnits[0]];
     component.setUpUnits([allUnitDtos[1]]);
-    expect(component.allUnits.length).toBe(1);
-    expect(component.allUnits[0].unit.id).toBe('2');
-    component.allUnits[0].unit.id = undefined;
-    component.allUnits[0].divUnitRow = document.createElement('div');
-    component.allUnits[0].lastFocusElement = document.createElement('div');
-    component.allUnits[0].divUnitRow.append(component.allUnits[0].lastFocusElement);
-    component.allUnits[0].isCreateSave = true;
+    expect(component.allUnitRows.length).toBe(1);
+    expect(component.allUnitRows[0].unit.id).toBe('2');
+    component.allUnitRows[0].unit.id = undefined;
+    component.allUnitRows[0].divUnitRow = document.createElement('div');
+    component.allUnitRows[0].lastFocusElement = document.createElement('div');
+    component.allUnitRows[0].divUnitRow.append(component.allUnitRows[0].lastFocusElement);
+    component.allUnitRows[0].isCreateSave = true;
     component.setUpUnits([allUnitDtos[1]]);
-    expect(component.allUnits[0].isCreateSave).toBeFalsy();
-    component.allUnits[0].unit.id = undefined;
-    component.allUnits[0].isCreateSave = true;
+    expect(component.allUnitRows[0].isCreateSave).toBeFalsy();
+    component.allUnitRows[0].unit.id = undefined;
+    component.allUnitRows[0].isCreateSave = true;
     component.setUpUnits([allUnitDtos[1]]);
-    expect(component.allUnits[0].isCreateSave).toBeFalsy();
+    expect(component.allUnitRows[0].isCreateSave).toBeFalsy();
   });
 
   it('should check setup units 3 - new unit without focus element', () => {
     component.setUpUnits([]);
-    expect(component.allUnits.length).toBe(0);
-    component.allUnits = [allUnits[0]];
+    expect(component.allUnitRows.length).toBe(0);
+    component.allUnitRows = [allUnits[0]];
     component.setUpUnits([allUnitDtos[1]]);
-    expect(component.allUnits.length).toBe(1);
-    expect(component.allUnits[0].unit.id).toBe('2');
-    component.allUnits[0].unit.id = undefined;
-    component.allUnits[0].isCreateSave = true;
+    expect(component.allUnitRows.length).toBe(1);
+    expect(component.allUnitRows[0].unit.id).toBe('2');
+    component.allUnitRows[0].unit.id = undefined;
+    component.allUnitRows[0].isCreateSave = true;
     component.setUpUnits([allUnitDtos[1]]);
-    expect(component.allUnits[0].isCreateSave).toBeFalsy();
+    expect(component.allUnitRows[0].isCreateSave).toBeFalsy();
   });
 
   it('should cover showSpaceOnNewRowError',()=>{
     component.showSpace = false;
-    component.allUnits = allUnits;
-    component.allUnits[component.allUnits.length - 1].divUnitRow = undefined;
+    component.allUnitRows = allUnits;
+    component.allUnitRows[component.allUnitRows.length - 1].divUnitRow = undefined;
     component.showSpaceOnNewRowError(true);
     expect(component.showSpace).toBeTruthy();
 
     component.showSpace = false;
-    component.allUnits[component.allUnits.length - 1].divUnitRow = {} as HTMLElement;
+    component.allUnitRows[component.allUnitRows.length - 1].divUnitRow = {} as HTMLElement;
     component.showSpaceOnNewRowError(true);
     expect(component.showSpace).toBeTruthy();
   })

@@ -1,6 +1,6 @@
 <div *transloco="let tl; read: 'units.rowExpanded'" style="padding: 16px; background-color: #ECF3F8; border-left: 5px solid #F5F5F5;">
   <div class="card pl-4 pr-2 pt-2 pb-2 mw-100" [style.border-left]="'5px solid #009AD9'">
-    <ng-container *ngIf="unitRow?.unitSystemId !== noneUnitSystemId">
+    <ng-container *ngIf="unitRow?.unitSystem.id !== noneUnitSystemId">
       <div class="row">
         <div id="converting-units-title" class="col pb-2" style="font-weight: 600;">
           {{tl('convertingUnitsTitle')}}
@@ -22,7 +22,7 @@
                 [selectedValue]="defaultConversionUnits?.length > 0 ? unitRow?.defaultConversionUnitCode : undefined"
                 textPath="code" keyPath="code" 
                 (onItem)="onSetConversionUnit($event)" [icon]="'arrow_drop_down'"
-                [disabled]="isDisabled || unitRow?.unitSystemId === noneUnitSystemId">
+                [disabled]="isDisabled || unitRow?.unitSystem.id === noneUnitSystemId">
               </bs-combo-box>
             </div>
           </div>

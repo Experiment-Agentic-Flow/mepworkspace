@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, ElementRef, OnDestroy } from '@angular/core';
-import { UnitsFacade, EditingUnitRow, UnitOfMeasureToFrom, UnitService } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitsFacade, EditingUnitRow, UnitOfMeasureToFrom, UnitService, UnitTypeTypeName } from '@hcworkspace/ecui/shared/units/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeUntil, filter } from 'rxjs/operators';
@@ -48,9 +48,9 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
       this.checkIsAssoicatedUnit();
     }
   }
-  @Input('allUnits') set setAllUnits(value: EditingUnitRow[]) {
+  @Input('allUnitRows') set setAllUnits(value: EditingUnitRow[]) {
     if (value) {
-      this.allUnits = value;
+      this.allUnitRows = value;
       this.loadDefaultTargetUnits();
       this.loadDefaultConversionUnits();
       this.checkIsAssoicatedUnit();
@@ -116,7 +116,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
   @ViewChild('unitRowExpandCollapse') unitRowExpandCollapse: ElementRef;
 
   unitRow: EditingUnitRow;
-  allUnits: EditingUnitRow[];
+  allUnitRows: EditingUnitRow[];
   unitTypes: UnitTypeVM[];
   unitSystems: UnitSystemVM[];
   moreItems: DropdownItem[] = [];
@@ -179,7 +179,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
       this.unitRow.isExpanded = !this.unitRow.isExpanded;
 
       if (this.unitRow.isExpanded) {
-        this.allUnits.forEach(unit => {
+        this.allUnitRows.forEach(unit => {
           unit.isExpanded = unit.unit.id === this.unitRow.unit.id;
         });
 
@@ -221,7 +221,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
   aliasCodesChanged() {
     const codes = UnitVM.parseAliasCodes(this.unitRow.aliasesLogic.value.trim());
     const backToString = UnitVM.stringifyAliasCodes(codes);
-    if (backToString !== this.unitRow.unit.aliasCodes ?? "")
+    if (backToString !== this.unitRow.unit.aliasCodes)
       this.saveChanges();
   }
 
@@ -230,7 +230,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
       if (this.unitRow.isNewUnit) {
         this.unitRow.isCreateSave = true;
         this.unitRow.unit.definition = this.getDefinition(this.unitRow);
-        this.unitsFacade.createUnit(this.unitRow.toUnitVM(this.unitTypes).toDto());
+        this.unitsFacade.createUnit(this.unitRow.toUnitVM().toDto());
         /*
         let dto = this.unitRow.toUnitVM(this.unitTypes).toDto();
         this.unitService.add(dto).subscribe(
@@ -262,8 +262,8 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
         this.applyChanges(this.unitRow);
       }
     }
-    const index = this.allUnits.findIndex(unit => unit === this.unitRow);
-    const isSpaceNeeded = this.unitRow.unitHasError && this.allUnits.length - 1 === index ? true : false;
+    const index = this.allUnitRows.findIndex(unit => unit === this.unitRow);
+    const isSpaceNeeded = this.unitRow.unitHasError && this.allUnitRows.length - 1 === index ? true : false;
     this.hasError.emit(isSpaceNeeded);
   }
 
@@ -285,10 +285,10 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
         patch.replace('code', unitRow.unitCode);
       }
 
-      if (unitRow.unitTypeId !== unitRow.unit.unitTypeId) {
-        patch.replace('unitTypeId', unitRow.unitTypeId);
+      if (unitRow.unitType.id !== unitRow.unit.unitType.id) {
+        patch.replace('unitTypeId', unitRow.unitType.id);
 
-        let unitType = this.unitTypes.find(ut => ut.id == unitRow.unitTypeId);
+        let unitType = this.unitTypes.find(ut => ut.id == unitRow.unitType.id);
 
         if (unitType) {
           patch.replace('dimensionLength', unitType.dimensionLength);
@@ -298,8 +298,8 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
         }
       }
 
-      if (unitRow.unitSystemId !== unitRow.unit.unitSystemId) {
-        patch.replace('unitSystemId', unitRow.unitSystemId);
+      if (unitRow.unitSystem.id !== unitRow.unit.unitSystem.id) {
+        patch.replace('unitSystemId', unitRow.unitSystem.id);
       }
 
       if (unitRow.defaultConversionUnitCode !== undefined) {
@@ -316,7 +316,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
     }
 
     if (patch.items.length > 0) {
-      this.unitsFacade.editUnit(unitRow.toUnitVM(this.unitTypes).toDto(), patch);
+      this.unitsFacade.editUnit(unitRow.toUnitVM().toDto(), patch);
       /*
       this.unitService.update(unitRow.unit.id, patch).subscribe(
         (result: UnitDto) => {
@@ -382,7 +382,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
     }
 
     if (
-      this.allUnits.any(i => !i.unit.isDeleted && i.unit.id !== this.unitRow.unit.id && i.unitCode === this.unitRow.unitCode)
+      this.allUnitRows.any(i => !i.unit.isDeleted && i.unit.id !== this.unitRow.unit.id && i.unitCode === this.unitRow.unitCode)
     ) {
       this.unitRow.codeLogic.errorCode = 'unitAlreadyExists';
       return false;
@@ -400,7 +400,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
       }
     //}
 
-    const units = this.allUnits.find(
+    const units = this.allUnitRows.find(
       i =>
         !i.unit.isDeleted &&
         i.unit.id !== this.unitRow.unit.id &&
@@ -453,7 +453,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
         return false;
       }
 
-      const units = this.allUnits.filter(
+      const units = this.allUnitRows.filter(
         i =>
           !i.unit.isDeleted &&
           i.unit.id !== this.unitRow.unit.id &&
@@ -475,7 +475,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
         }
 
         if (
-          this.allUnits.any(
+          this.allUnitRows.any(
             unit =>
               !unit.unit.isDeleted &&
               unit.unit.id !== this.unitRow.unit.id &&
@@ -536,7 +536,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
       return this.unitRow.isCreateSave;
     }
 
-    return this.allUnits.any(
+    return this.allUnitRows.any(
       unit =>
         !unit.unit.isDeleted &&
         unit.unit.id !== this.unitRow.unit.id &&
@@ -545,15 +545,15 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
   }
 
   onChangeType(unitTypeId: string) {
-    this.unitRow.unitTypeId = unitTypeId;
-    //this.unitRow.unit.unitTypeId = unitTypeId;
     let unitType = this.unitTypes.find(ut => ut.id == unitTypeId);
+    this.unitRow.unitType = unitType;
+    //this.unitRow.unit.unitTypeId = unitTypeId;
 
     this.unitRow.targetUnitID = undefined;
     this.loadLocalUnitSystems();
     const localUnitSystems = this.localUnitSystems.filter(lus => lus.visible);
-    const lus = this.localUnitSystems.find(lus => lus.key === this.unitRow.unitSystemId);
-    this.onChangeSystem(lus == undefined || !lus.visible ? localUnitSystems[0].key : this.unitRow.unitSystemId, false);
+    const lus = this.localUnitSystems.find(lus => lus.key === this.unitRow.unitSystem.id);
+    this.onChangeSystem(lus == undefined || !lus.visible ? localUnitSystems[0].key : this.unitRow.unitSystem.id, false);
 
     setTimeout(() => {
       this.loadDefaultTargetUnits();
@@ -571,7 +571,8 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
   }
 
   onChangeSystem(unitSystemId: string, saveChanges: boolean = true) {
-    this.unitRow.unitSystemId = unitSystemId;
+    let unitSystem = this.unitSystems.find(us => us.id == unitSystemId);
+    this.unitRow.unitSystem = unitSystem;
     //this.unitRow.unit.unitSystemId = unitSystemId;
     this.unitRow.defaultConversionUnitCode = undefined;
 
@@ -597,7 +598,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
         this.newRowDelete.emit(this.unitRow);
       } else {
         if (
-          this.allUnits.any(
+          this.allUnitRows.any(
             u =>
               (u.targetUnitID === this.unitRow.unit.id || u.unit.defaultConversionUnitCode === this.unitRow.unit.code) &&
               !u.unit.isDeleted &&
@@ -671,14 +672,14 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
     if (
       this.unitRow &&
       this.noneUnitSystemId &&
-      this.unitRow.unitTypeId &&
+      this.unitRow.unitType &&
       this.unitTypes &&
       this.unitTypes.length > 0 &&
       this.localUnitSystems &&
       this.localUnitSystems.length > 0
     ) {
-      const noneUnitTypes: string[] = ['count', 'money', 'time'];
-      const unitType: UnitTypeVM = this.unitTypes.find(ut => ut.id === this.unitRow.unitTypeId);
+      const noneUnitTypes: string[] = [UnitTypeTypeName.Count, UnitTypeTypeName.Money, UnitTypeTypeName.Time];
+      const unitType = this.unitRow.unitType;
 
       if (unitType) {
         const isNoneUnitType = noneUnitTypes.indexOf(FieldUtils.toLocaleLowerCase(unitType.typeName)) > -1;
@@ -690,9 +691,9 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
   }
 
   private loadDefaultConversionUnits() {
-    if (this.allUnits && this.allUnits.length > 0 && this.unitRow && this.unitRow.unitSystemId !== this.noneUnitSystemId) {
-      this.defaultConversionUnits = this.allUnits.filter(
-        au => !au.unit.isDeleted && au.unit.id !== this.unitRow.unit.id && au.unit.unitTypeId === this.unitRow.unitTypeId && au.unitSystemId !== this.unitRow.unitSystemId
+    if (this.allUnitRows && this.allUnitRows.length > 0 && this.unitRow && this.unitRow.unitSystem.id !== this.noneUnitSystemId) {
+      this.defaultConversionUnits = this.allUnitRows.filter(
+        au => !au.unit.isDeleted && au.unit.id !== this.unitRow.unit.id && au.unit.unitType.id === this.unitRow.unitType.id && au.unitSystem.id !== this.unitRow.unitSystem.id
       ).map(u => u.unit);
     } else {
       this.defaultConversionUnits = [];
@@ -700,14 +701,14 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
   }
 
   private loadDefaultTargetUnits() {
-    if (this.allUnits && this.allUnits.length > 0 && this.unitRow) {
-      this.targetUnits = this.allUnits
+    if (this.allUnitRows && this.allUnitRows.length > 0 && this.unitRow) {
+      this.targetUnits = this.allUnitRows
         .filter(
-          au => !au.unit.isDeleted && au.unit.id !== this.unitRow.unit.id && au.unit.unitTypeId == this.unitRow.unitTypeId)
+          au => !au.unit.isDeleted && au.unit.id !== this.unitRow.unit.id && au.unit.unitType.id == this.unitRow.unitType.id)
         .map(u => u.unit);
 
         if (this.unitRow.unit.dimensionLength > 1) {
-          this.allUnits.forEach(unitRow => {
+          this.allUnitRows.forEach(unitRow => {
             if (unitRow.unit.dimensionLength === 1 /*&& unitRow.unit.isBaseUnit*/) {
               let unitPower = new UnitVM();
               Object.assign(unitPower, unitRow.unit);
@@ -740,7 +741,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
         }, 0);
       }
     } else {
-      const unit = this.allUnits.find(unit => unit.unitHasError);
+      const unit = this.allUnitRows.find(unit => unit.unitHasError);
 
       if (unit) {
         unit.setFocusOnErrorElement();
@@ -770,22 +771,12 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
   }
 
   get unitType(): UnitTypeVM {
-    if (this.unitRow && this.unitRow.unit && this.unitRow.unit.unitTypeId) {
-      const unitType = this.unitTypes.find(ut => ut.id === this.unitRow.unit.unitTypeId);
-      if (unitType) {
-        return unitType;
-      }
-    }
-
-    return undefined;
+    return this.unitRow?.unit?.unitType;
   }
 
   get unitSystemName(): string {
-    if (this.unitRow && this.unitRow.unit && this.unitRow.unit.unitSystemId) {
-      const unitSystem = this.unitSystems.find(us => us.id === this.unitRow.unit.unitSystemId);
-      if (unitSystem) {
-        return unitSystem.localizedSystemName;
-      }
+    if (this.unitRow?.unit?.unitSystem) {
+      return this.unitRow?.unit?.unitSystem.localizedSystemName;
     }
 
     return '';
@@ -796,8 +787,8 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
   }
 
   checkIsAssoicatedUnit() {
-    if (this.unitRow && !this.unitRow.isNewUnit && this.allUnits && this.allUnits.length > 0) {
-      this.unitRow.isAssociatedWithOtherUnit = this.allUnits.any(unitRow => {
+    if (this.unitRow && !this.unitRow.isNewUnit && this.allUnitRows && this.allUnitRows.length > 0) {
+      this.unitRow.isAssociatedWithOtherUnit = this.allUnitRows.any(unitRow => {
         const utf = new UnitOfMeasureToFrom();
         utf.fromDefinition(unitRow.unit.definition, undefined);
         return (
