@@ -131,7 +131,9 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void SetLinePattern(string linePattern)
     {
       _graphicalTakeoffAnnotationSidePanelPage.ClickLinePatternDropdown();
+      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificLinePatternInDropdown(linePattern);
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       Thread.Sleep(2000);
     }
 
