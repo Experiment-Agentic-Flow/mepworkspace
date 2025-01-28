@@ -1,5 +1,4 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
-import { MappingQuantities } from '../../../../assets/default-data/mapping-quantities';
 import { QuantityField } from '@hcworkspace/livecount/models/model';
 import { getQuantityFields } from '@hcworkspace/livecount/models/data-access';
 
