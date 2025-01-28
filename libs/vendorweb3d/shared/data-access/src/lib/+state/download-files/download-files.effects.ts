@@ -21,7 +21,7 @@ export class Vendorweb3dDownloadFilesEffects {
     protected downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     protected downloadFilesService: DownloadFilesService,
     protected stateRestoreService: StateRestoreService,
-    private store: Store<{ downloadFiles: Vendorweb3dDownloadFilesState }>
+    protected store: Store<{ downloadFiles: Vendorweb3dDownloadFilesState }>
   ) {}
 
   ngrxOnInitEffects(): Action {

@@ -2,8 +2,6 @@ import { initialState, homePageReducer } from '@hcworkspace/vendorweb3d/homepage
 import { Action } from '@ngrx/store';
 import * as HomePageActions from './homepage.actions';
 import { categoriesMockData } from '@hcworkspace/vendorweb3d/homepage/model';
-import * as ManufacturersActions from '../../../../../manufacturers/data-access/src/lib/+state/manufacturers.actions';
-import { manufacturersReducer } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 
 describe('HomePage Reducer', () => {
   it('should return the initial state', () => {
@@ -19,7 +17,7 @@ describe('HomePage Reducer', () => {
           pageSize: null,
         },
         loading: false,
-        errorMessage: null
+        errorMessage: null,
       },
       action
     );
@@ -27,12 +25,49 @@ describe('HomePage Reducer', () => {
     expect(result).toStrictEqual(initialState);
   });
 
+  describe('Update Home Page State', () => {
+    it('should update the state with the restored state', () => {
+      const restoredState = {
+        categoriesData: {
+          itemCount: 2,
+          totalPages: null,
+          totalItems: null,
+          items: [],
+          pageNumber: null,
+          pageSize: null,
+        },
+        loading: false,
+        errorMessage: null,
+      };
+
+      const action = HomePageActions.updateHomePageState({ restoredState });
+      const currentState = {
+        ...initialState,
+        categoriesData: {
+          itemCount: 2,
+          totalPages: null,
+          totalItems: null,
+          items: [],
+          pageNumber: null,
+          pageSize: null,
+        },
+      };
+
+      const newState = homePageReducer(currentState, action);
+
+      expect(newState).toEqual({
+        ...currentState,
+        ...restoredState,
+      });
+    });
+  });
+
   describe('Load Categories', () => {
     it('should update the state with the load categories', () => {
       const props = {
         pageNum: 1,
         pageSize: 10,
-        apiVer: '1.0'
+        apiVer: '1.0',
       };
       const action = HomePageActions.loadCategories(props);
 
@@ -60,6 +95,6 @@ describe('HomePage Reducer', () => {
 
       expect(result.loading).toBeFalsy();
       expect(result.errorMessage).toEqual(errorMessage);
-    })
+    });
   });
 });

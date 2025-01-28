@@ -6,14 +6,14 @@ import {
   MOCK_START_INDEX,
   PRODUCTS_PAGINATED_OBJECT,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import {
-  FILTER_INITIAL_STATE,
-  FILTERS_DATA_MOCK,
-  GRID_COLUMN_COUNT_THREE,
-  SearchLoadTypes,
-} from '@hcworkspace/vendorweb3d/search/model';
+import { FILTER_INITIAL_STATE, GRID_COLUMN_COUNT_THREE, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Actions', () => {
+  it('should create searchEffectsInit action', () => {
+    const action = SearchActions.searchEffectsInit();
+    expect(action.type).toBe('[Search] Init');
+  });
+
   it('should create loadTreeData action', () => {
     const action = SearchActions.loadTreeData();
     expect(action.type).toBe('[TreeView] Load Tree Data');
@@ -116,7 +116,6 @@ describe('Search Actions', () => {
     expect(action.filtersState).toBe(filtersState);
   });
 
-  
   it('should create selectProductsWithFiles action with payload', () => {
     const action = SearchActions.selectProductsWithFiles({ productFiles: MOCK_PRODUCTS });
     expect(action.type).toBe('[Products] Select Products With Files');
