@@ -1,4 +1,4 @@
-<ng-container *ngIf="showNewVersionToast$ | async">
+<ng-container *ngIf="showNewVersionToast()">
   <mep-feature-snackbar
     id="newVersionSnackbar"
     *transloco="let t; read: 'sharedDrawingCompareFeature.drawingNewVersion'"
@@ -58,5 +58,5 @@
   [isOpen]="showDrawingCompareSidePanel()"
   (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
   (compareDrawingClicked)="onCompareDrawingClicked()"
-  (realignClicked)="realignDrawings($event)"
+  (realignClicked)="realignDrawings()"
 ></mep-drawing-compare-side-panel>

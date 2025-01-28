@@ -46,7 +46,7 @@ export class SearchEffects extends ScopedEffects {
 
       return !action.searchTerm;
     }),
-    mapTo(SearchActions.searchCancelled())
+    map(() => SearchActions.searchCancelled())
   );
 
   pagedSearch$ = this.createScopedEffect(() =>

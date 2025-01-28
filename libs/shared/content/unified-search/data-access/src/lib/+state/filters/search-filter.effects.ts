@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { merge, of, race } from 'rxjs';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { SearchFilterFacade } from './search-filter.facade';
-import { map, catchError, switchMap, withLatestFrom, mapTo, filter, takeUntil, take } from 'rxjs/operators';
+import { map, catchError, switchMap, withLatestFrom, filter, takeUntil } from 'rxjs/operators';
 import { SearchProviderFacade } from '../providers/search-provider.facade';
 import * as SearchActions from '../search/search.actions';
 import * as SearchFilterActions from './search-filter.actions';
@@ -25,14 +25,14 @@ export class SearchFilterEffects extends ScopedEffects {
     ofType(SearchProviderActions.searchProviderSelected, SearchActions.searchTermUpdated),
     withLatestFrom(this.searchProviderFacade.selectedSearchProvider$),
     filter(([, selectedProvider]) => !selectedProvider.searchAdapter.filterCategoriesSupported),
-    mapTo(SearchFilterActions.categorySearchCancelled())
+    map(() => SearchFilterActions.categorySearchCancelled())
   );
 
   cancelLoadFilterSubCategories$ = this.scopeActions$.pipe(
     ofType(SearchProviderActions.searchProviderSelected, SearchActions.searchTermUpdated),
     withLatestFrom(this.searchProviderFacade.selectedSearchProvider$),
     takeUntil(this.unsubscribe),
-    mapTo(SearchFilterActions.categorySearchCancelled())
+    map(() =>SearchFilterActions.categorySearchCancelled())
   );
 
   beginFilterSearch$ = this.createScopedEffect(() =>
@@ -46,11 +46,13 @@ export class SearchFilterEffects extends ScopedEffects {
         if (selectedSearchProvider.searchAdapter.categorySearchLevel === 'all' && selectedFilters.length > 0) {
           return true;
         }
-
+        
+        // Only dispatch search action when the selected filter is a leaf node
         const lastSelectedFilter = [...selectedFilters].pop();
-        return lastSelectedFilter && !lastSelectedFilter.hasChildren;
+        var isLeafFilter = lastSelectedFilter && !lastSelectedFilter.hasChildren;
+        return isLeafFilter; 
       }),
-      mapTo(SearchFilterActions.filterSearch())
+      map(() => SearchFilterActions.filterSearch())
     )
   );
 
