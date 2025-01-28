@@ -21,6 +21,7 @@ export class EstimateTakeoffFacade {
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
   isLineItemDuplicated$ = this.store.select(estimateTakeoffQuery.getIsDuplicatedSuccessfully);
   isDuplicatedSuccessfully = this.store.selectSignal(estimateTakeoffQuery.getIsDuplicatedSuccessfully);
+  isDuplicatedFailure = this.store.selectSignal(estimateTakeoffQuery.getIsLineItemError);
   isLineItemError$ = this.store.select(estimateTakeoffQuery.getIsLineItemError);
 
   selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);

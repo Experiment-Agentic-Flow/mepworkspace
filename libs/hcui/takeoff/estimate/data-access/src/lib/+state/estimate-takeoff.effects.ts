@@ -13,7 +13,7 @@ export class EstimateTakeoffEffects {
   constructor(
     private actions$: Actions<EstimateTakeoffActions.EstimateTakeoffActionsUnion>,
     private estimateItemService: EstimateLineItemService,
-    private toastService: ToastService,    
+    private toastService: ToastService,
     private translocoService: TranslocoService
   ) {}
 
@@ -81,6 +81,9 @@ export class EstimateTakeoffEffects {
             return EstimateTakeoffActions.duplicateEstimateLineItemsSuccess();
           }),
           catchError(() => {
+            this.toastService.error(
+              this.translocoService.translate('estimateTakeoffFeature.multipleDuplicateItems.duplicationFailure')
+            );
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )

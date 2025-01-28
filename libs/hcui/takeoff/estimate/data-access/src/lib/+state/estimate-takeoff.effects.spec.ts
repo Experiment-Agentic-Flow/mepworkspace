@@ -156,6 +156,8 @@ describe('EstimateTakeoffEffects', () => {
       ];
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = jest.spyOn(estimateItemService, 'duplicateEstimateLineItems').mockReturnValue(of(true));
+      const toastServiceStub = TestBed.inject(ToastService);
+      const duplicateToastSpy = jest.spyOn(toastServiceStub, 'success');
 
       actions$.next(EstimateTakeoffActions.duplicateEstimateLineItems({ estimateId, lineItems }));
       const effect = TestBed.inject(EstimateTakeoffEffects);
@@ -165,6 +167,7 @@ describe('EstimateTakeoffEffects', () => {
       expect(emits[0]).toEqual(EstimateTakeoffActions.duplicateEstimateLineItemsSuccess());
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(duplicateToastSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should dispatch estimateTakeoffError action on duplicate when there is an error thrown by estimateItemService.duplicateEstimateLineItems()', (done) => {
@@ -177,13 +180,16 @@ describe('EstimateTakeoffEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const errorMessage = { message: '500 Server error', status: 500 };
       jest.spyOn(estimateItemService, 'duplicateEstimateLineItems').mockReturnValue(throwError(errorMessage));
+      const toastServiceStub = TestBed.inject(ToastService);
+      const duplicateToastSpy = jest.spyOn(toastServiceStub, 'error');
 
       actions$.next(EstimateTakeoffActions.duplicateEstimateLineItems({ estimateId, lineItems }));
-      
+
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
-      effect.duplicateEstimateLineItems$.subscribe((result) => {       
+      effect.duplicateEstimateLineItems$.subscribe((result) => {
         expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+        expect(duplicateToastSpy).toHaveBeenCalledTimes(1);
         done();
       });
     });

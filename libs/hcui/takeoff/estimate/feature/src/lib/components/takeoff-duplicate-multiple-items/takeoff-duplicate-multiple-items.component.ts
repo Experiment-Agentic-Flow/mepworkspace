@@ -1,4 +1,4 @@
-import { Component, effect, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, effect, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
@@ -7,6 +7,8 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 
 @Component({
   selector: 'mep-takeoff-duplicate-multiple-items',
@@ -22,6 +24,8 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
   styleUrl: './takeoff-duplicate-multiple-items.component.scss',
 })
 export class TakeoffDuplicateMultipleItemsComponent implements OnChanges {
+
+
   @Input() visible: boolean;
   @Output() isPopUpOpen = new EventEmitter<boolean>();
   @Output() duplicationSuccess = new EventEmitter();
@@ -34,12 +38,16 @@ export class TakeoffDuplicateMultipleItemsComponent implements OnChanges {
   isBusy = false;
   selectedDrawingId: string;
 
-  constructor() {
+  constructor( private cd: ChangeDetectorRef ) {
     effect(() => {
       if (this.estimateTakeoffFacade.isDuplicatedSuccessfully()) {
         this.isBusy = false;
         this.closePopUp();
         this.duplicationSuccess.emit();
+      }
+      if(this.estimateTakeoffFacade.isDuplicatedFailure()){
+        this.isBusy = false;
+        this.cd.markForCheck();
       }
     });
   }
