@@ -33,6 +33,8 @@ export class MapQuantitiesComponent implements OnInit, OnDestroy {
     combineLatest([this.addModelDialogService.selectedModelProperties$, this.addModelDialogService.mappedQuantities$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([selectedModelProperties, mappedQuantities]) => {
+        console.log('selectedModelProperties', selectedModelProperties);
+        console.log('mappedQuantities', mappedQuantities);
         this.quantityProperties = selectedModelProperties.filter(
           (property) => !this.excludedTypes.includes(property.type)
         );
@@ -71,6 +73,7 @@ export class MapQuantitiesComponent implements OnInit, OnDestroy {
 
   //This is included to update the map quantities if any changes are made to the selected properties using the back button.
   reconcileSelectedProperties() {
+    console.log('reconcileSelectedProperties', JSON.stringify(this.mappedQuantities));
     Object.keys(this.mappedQuantities).forEach((key) => {
       this.mappedQuantities[key] = this.mappedQuantities[key].filter((quantityId) =>
         this.quantityProperties.some((property) => property.id === quantityId)
