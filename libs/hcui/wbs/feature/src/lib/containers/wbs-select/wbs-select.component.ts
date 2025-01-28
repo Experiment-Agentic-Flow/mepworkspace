@@ -40,7 +40,6 @@ export class WbsSelectComponent {
   constructor() {
     effect(
       () => {
-        console.log('Selected WBS Tags:', this.selectedWbsTags());
         this.wbsFacade.setSelectedNodesExtended(this.selectedWbsTags());
       },
       { allowSignalWrites: true }
@@ -52,8 +51,9 @@ export class WbsSelectComponent {
   }
 
   onWbsTagSelectionChanged(selectedTag: WbsNodeExtended) {
-    const updatedTags = this.selectedWbsTags().map((tag) => (tag.treeId === selectedTag.treeId ? selectedTag : tag));
-    console.log('Selected WBS Tags:', updatedTags);
+    const updatedTags = this.wbsFacade
+      .selectedNodesExtended()
+      .map((tag) => (tag.treeId === selectedTag.treeId ? selectedTag : tag));
     this.wbsFacade.setSelectedNodesExtended(updatedTags);
   }
 
