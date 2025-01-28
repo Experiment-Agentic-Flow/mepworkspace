@@ -39,8 +39,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   tabletView = false;
   selectedProjectId: string;
   allUserProjectsItems: ProcurementProject[];
-  quickList: boolean = false;
-  itemCount: number;
+  navigationBar: boolean = false;
   search: boolean = false;
   searchBoxVisible: boolean = false;
   isSidebarExpanded: boolean = false;
@@ -86,7 +85,6 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscribeOnProjectsItems();
     this.handleSearchIconVisibility();
     this.subscribeOnSearch();
-    this.subscribeOnQuickListItemCount();
     this.navigationFacade.setIsSidebarExpanded(false);
     this.keepSearchValueOnRefresh();
 
@@ -175,7 +173,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
         this.keepSearchValue = data['keepSearchValue'];
         this.keepSearchValue$.next(true);
         this.search = data['search'];
-        this.quickList = data['quickList'];
+        this.navigationBar = data['navigationBar'];
         if (!this.keepSearchValue) {
           this.searchBoxVisible = false;
         }
@@ -188,16 +186,6 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       this.projectsFacade.setSearchText(this.searchText);
       this.projectsFacade.isProductsSearchTriggered$.next(true);
     });
-  }
-
-  private subscribeOnQuickListItemCount() {
-    combineLatest([this.projectsFacade.selectedProject$, this.quickListFacade.getQuickLists$])
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([selectedProject, quickLists]) => {
-        if (quickLists && selectedProject?.id) {
-          this.itemCount = quickLists[selectedProject.id]?.items?.length || 0;
-        }
-      });
   }
 
   @HostListener('window:resize', ['$event'])

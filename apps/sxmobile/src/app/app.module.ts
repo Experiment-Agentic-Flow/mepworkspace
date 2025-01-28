@@ -65,11 +65,13 @@ import { SidebarComponent } from "./sidebar/sidebar.component";
 import { SxmobileRequisitionsDataAccessModule } from "@hcworkspace/sxmobile/requisitions/data-access";
 import { SxmobileRequisitionsFeatureModule } from "@hcworkspace/sxmobile/requisitions/feature";
 import { SxmobileQuickListFeatureModule } from '@hcworkspace/sxmobile/quick-list/feature';
+import { NavigationBarComponent } from "./navigation-bar/navigation-bar.component";
 
 @NgModule({
   declarations: [
     AppComponent,
     SidebarComponent,
+    NavigationBarComponent
   ],
   imports: [
     AppEndpointModule,

@@ -49,7 +49,7 @@ export const projectRoutes: Route[] = [
     resolve: { data: ProjectListsResolverService },
     data: {
       headerDropdown: true,
-      quickList: true,
+      navigationBar: true,
     },
   },
   {
@@ -60,7 +60,7 @@ export const projectRoutes: Route[] = [
       headerDropdown: true,
       search: true,
       keepSearchValue: true,
-      quickList: true,
+      navigationBar: true,
     },
   },
   {
@@ -70,7 +70,7 @@ export const projectRoutes: Route[] = [
     data: {
       headerDropdown: true,
       keepSearchValue: true,
-      quickList: true,
+      navigationBar: true,
     },
   },
 ];
