@@ -25,12 +25,10 @@ export const getCanvasMode = createSelector(getSharedGraphicalTakeoffState, (sta
 
 export const getCanvasTool = createSelector(getSharedGraphicalTakeoffState, (state) => state.canvasTool);
 
-export const getIsAdderElevationPaneOpen = createSelector(
+export const getVerticalLengthEnabled = createSelector(
   getSharedGraphicalTakeoffState,
-  (state) => state.isAdderElevationPaneVisible
+  (state) => state.verticalLengthEnabled
 );
-
-export const getElevationValue = createSelector(getSharedGraphicalTakeoffState, (state) => state.elevationValue);
 
 export const getPendingCalibration = createSelector(getCanvasTool, (canvasTool) =>
   canvasTool?.name === scaleCalibrationToolName ? canvasTool.pendingCalibration : undefined

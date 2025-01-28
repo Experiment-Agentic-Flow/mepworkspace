@@ -41,8 +41,6 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Clear Multi Page Run Info': emptyProps(),
     'Reset Canvas Tool': emptyProps(),
     'Change Canvas Mode': props<{ mode: MODES }>(),
-    'Toggle Adder Elevation Pane': emptyProps(),
-    'Set Elevation Value': props<{ elevationValue: number }>(),
     'Set Point Text': props<{ isActive: boolean }>(),
     'Toggle Annotations': emptyProps(),
     'Enable Takeoff Editing': emptyProps(),

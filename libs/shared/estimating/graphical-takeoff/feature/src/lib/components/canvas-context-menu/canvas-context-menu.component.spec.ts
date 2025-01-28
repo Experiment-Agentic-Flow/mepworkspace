@@ -85,7 +85,7 @@ describe('CanvasContextMenuComponent', () => {
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       takeoffInProgress: signal(undefined),
-      isAdderElevationPaneVisible: signal(false),
+      verticalLengthEnabled: signal(false),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -299,9 +299,9 @@ describe('CanvasContextMenuComponent', () => {
 
         describe('AddersAndElevations', () => {
           describe('Adders (vertical length is type Adder)', () => {
-            it('should show enable adders item if canToggleAddersAndElevations is true and isAdderElevationPaneVisible is false', () => {
+            it('should show enable adders item if canToggleAddersAndElevations is true and verticalLengthEnabled is false', () => {
               (contextProcessor.canToggleAddersAndElevations as any).mockReturnValue(true);
-              jest.spyOn(sharedGraphicalTakeoffFacade, 'isAdderElevationPaneVisible').mockReturnValue(false);
+              jest.spyOn(sharedGraphicalTakeoffFacade, 'verticalLengthEnabled').mockReturnValue(false);
 
               createComponent();
               component.onShowing(e);
@@ -337,9 +337,9 @@ describe('CanvasContextMenuComponent', () => {
               expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).not.toHaveBeenCalled();
             });
 
-            it('should show disable adders item if canToggleAddersAndElevations is true and isAdderElevationPaneVisible is true', () => {
+            it('should show disable adders item if canToggleAddersAndElevations is true and verticalLengthEnabled is true', () => {
               (contextProcessor.canToggleAddersAndElevations as any).mockReturnValue(true);
-              jest.spyOn(sharedGraphicalTakeoffFacade, 'isAdderElevationPaneVisible').mockReturnValue(true);
+              jest.spyOn(sharedGraphicalTakeoffFacade, 'verticalLengthEnabled').mockReturnValue(true);
 
               createComponent();
               component.onShowing(e);
@@ -360,9 +360,9 @@ describe('CanvasContextMenuComponent', () => {
               createComponent();
             });
 
-            it('should show enable elevations menu-item if canToggleAddersAndElevations is true and isAdderElevationPaneVisible is false', () => {
+            it('should show enable elevations menu-item if canToggleAddersAndElevations is true and verticalLengthEnabled is false', () => {
               (contextProcessor.canToggleAddersAndElevations as any).mockReturnValue(true);
-              jest.spyOn(sharedGraphicalTakeoffFacade, 'isAdderElevationPaneVisible').mockReturnValue(false);
+              jest.spyOn(sharedGraphicalTakeoffFacade, 'verticalLengthEnabled').mockReturnValue(false);
 
               component.onShowing(e);
 
@@ -397,9 +397,9 @@ describe('CanvasContextMenuComponent', () => {
               expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).not.toHaveBeenCalled();
             });
 
-            it('should show disable elevations menu-item if canToggleAddersAndElevations is true and isAdderElevationPaneVisible is true', () => {
+            it('should show disable elevations menu-item if canToggleAddersAndElevations is true and verticalLengthEnabled is true', () => {
               (contextProcessor.canToggleAddersAndElevations as any).mockReturnValue(true);
-              jest.spyOn(sharedGraphicalTakeoffFacade, 'isAdderElevationPaneVisible').mockReturnValue(true);
+              jest.spyOn(sharedGraphicalTakeoffFacade, 'verticalLengthEnabled').mockReturnValue(true);
 
               component.onShowing(e);
 

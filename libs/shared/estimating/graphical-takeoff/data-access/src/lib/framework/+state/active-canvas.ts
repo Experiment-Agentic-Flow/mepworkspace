@@ -430,10 +430,6 @@ export default class ActiveCanvas {
   static subJobId: string;
   static industry: string;
 
-  static adderValue = 0;
-  static isInAdderMode = false;
-  static isElevationMode = false;
-
   static manualAlignStep: ManualAlignStep = null;
 
   static nextLinkedView: any = null;

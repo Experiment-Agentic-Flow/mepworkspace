@@ -27,7 +27,9 @@ describe('SharedGraphicalTakeoffApiService', () => {
       canvasTool: signal(undefined),
       loadedDrawingId$: of('drawing-id'),
       annotationsLoaded$: EMPTY,
-      isAdderElevationPaneVisible: signal(false),
+      verticalLengthEnabled: signal(false),
+      adderOrElevationValue: signal(0),
+      isElevationEnabled: signal(false),
       isMigratingCompanyStylesInProgress$: EMPTY,
       takeoffEditingDisabled: signal(undefined),
       isInitializedCanvasManager$: EMPTY,
@@ -155,9 +157,19 @@ describe('SharedGraphicalTakeoffApiService', () => {
     });
   });
 
-  it('isAdderElevationPaneVisible should be sharedGraphicalTakeoffFacade.isAdderElevationPaneVisible', () => {
+  it('verticalLengthEnabled should be sharedGraphicalTakeoffFacade.verticalLengthEnabled', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-    expect(api.isAdderElevationPaneVisible).toBe(sharedGraphicalTakeoffFacade.isAdderElevationPaneVisible);
+    expect(api.verticalLengthEnabled).toBe(sharedGraphicalTakeoffFacade.verticalLengthEnabled);
+  });
+
+  it('adderOrElevationValue should be sharedGraphicalTakeoffFacade.adderOrElevationValue', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.adderOrElevationValue).toBe(sharedGraphicalTakeoffFacade.adderOrElevationValue);
+  });
+
+  it('isElevationEnabled should be sharedGraphicalTakeoffFacade.isElevationEnabled', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.isElevationEnabled).toBe(sharedGraphicalTakeoffFacade.isElevationEnabled);
   });
 
   it('mergeMode should get sharedGraphicalTakeoffFacade.mergeMode', () => {

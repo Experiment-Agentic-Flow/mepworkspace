@@ -343,14 +343,14 @@ export class CanvasContextMenuComponent {
   }
 
   private getAdderMenuItemText() {
-    if (!this.sharedGraphicalTakeoffFacade.isAdderElevationPaneVisible()) {
+    if (!this.sharedGraphicalTakeoffFacade.verticalLengthEnabled()) {
       return this.translocoService.translate('canvas.contextMenu.adder.enable');
     }
     return this.translocoService.translate('canvas.contextMenu.adder.disable');
   }
 
   private getElevationMenuItemText() {
-    if (!this.sharedGraphicalTakeoffFacade.isAdderElevationPaneVisible()) {
+    if (!this.sharedGraphicalTakeoffFacade.verticalLengthEnabled()) {
       return this.translocoService.translate('canvas.contextMenu.elevation.enable');
     }
     return this.translocoService.translate('canvas.contextMenu.elevation.disable');

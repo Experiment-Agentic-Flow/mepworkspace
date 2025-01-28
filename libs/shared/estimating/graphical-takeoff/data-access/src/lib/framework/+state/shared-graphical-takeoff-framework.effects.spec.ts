@@ -4,13 +4,11 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
-  AnnotationGroupType,
   CountTakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasSettings, verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -485,110 +483,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     });
   });
 
-  describe('toggleAddersAndElevations$', () => {
-    it('should not toggle the adders and elevation pane and set the adder mode on canvas if the active drawing scale is Isometric', () => {
-      actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.toggleAddersAndElevations(),
-      });
-
-      jest.spyOn(drawingsApi, 'activeDrawingScale$', 'get').mockReturnValue(
-        of({
-          scaleType: ScaleType.NoScale,
-        } as Scale)
-      );
-      stateService.canvasSettings$ = of({ verticalLength: verticalLength.adder } as CanvasSettings);
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      expect(effects.toggleAddersAndElevations$).toSatisfyOnFlush(() => {
-        expect(sharedGraphicalTakeoffFacade.toggleAdderElevationPane).not.toHaveBeenCalled();
-        expect(canvasManager.setAdderModeOnCanvas).not.toHaveBeenCalled();
-      });
-    });
-
-    it('should not toggle the adders and elevation pane and set the adder mode on canvas if the active tool is not length takeoff', () => {
-      actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.toggleAddersAndElevations(),
-      });
-
-      jest.spyOn(drawingsApi, 'activeDrawingScale$', 'get').mockReturnValue(
-        of({
-          scaleType: ScaleType.Imperial,
-        } as Scale)
-      );
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockReturnValue({ name: AnnotationGroupType.arrow });
-      stateService.canvasSettings$ = of({ verticalLength: verticalLength.adder } as CanvasSettings);
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      expect(effects.toggleAddersAndElevations$).toSatisfyOnFlush(() => {
-        expect(sharedGraphicalTakeoffFacade.toggleAdderElevationPane).not.toHaveBeenCalled();
-        expect(canvasManager.setAdderModeOnCanvas).not.toHaveBeenCalled();
-      });
-    });
-
-    it('should toggle the adders and elevation pane if the active drawing scale is not Isometric and the active tool is length takeoff', () => {
-      actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.toggleAddersAndElevations(),
-      });
-
-      jest.spyOn(drawingsApi, 'activeDrawingScale$', 'get').mockReturnValue(
-        of({
-          scaleType: ScaleType.Imperial,
-        } as Scale)
-      );
-      jest
-        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-        .mockReturnValue({ name: AnnotationGroupType.lengthTakeoff });
-      stateService.canvasSettings$ = of({ verticalLength: verticalLength.adder } as CanvasSettings);
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      expect(effects.toggleAddersAndElevations$).toSatisfyOnFlush(() => {
-        expect(sharedGraphicalTakeoffFacade.toggleAdderElevationPane).toHaveBeenCalled();
-      });
-    });
-
-    [
-      { adderOrElevationMode: verticalLength.adder, enabled: !ActiveCanvas.isInAdderMode },
-      { adderOrElevationMode: verticalLength.elevation, enabled: false },
-    ].forEach(({ adderOrElevationMode, enabled }) => {
-      it('should set the adder mode on canvas if the active drawing scale is not Isometric and the active tool is length takeoff', () => {
-        actions$ = hot('-a', {
-          a: SharedGraphicalTakeoffActions.toggleAddersAndElevations(),
-        });
-
-        jest.spyOn(drawingsApi, 'activeDrawingScale$', 'get').mockReturnValue(
-          of({
-            scaleType: ScaleType.Imperial,
-          } as Scale)
-        );
-        jest
-          .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-          .mockReturnValue({ name: AnnotationGroupType.lengthTakeoff });
-        stateService.canvasSettings$ = of({ verticalLength: adderOrElevationMode } as CanvasSettings);
-
-        effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-        expect(effects.toggleAddersAndElevations$).toSatisfyOnFlush(() => {
-          expect(canvasManager.setAdderModeOnCanvas).toHaveBeenCalledWith(enabled);
-        });
-      });
-    });
-  });
-
   describe('updateCurrentAdderOrElevationValue$', () => {
-    it('should set adder value when adder or elevation mode is Adder', () => {
-      const currentAdderOrElevationValue = 5;
-      actions$ = hot('-a', {
-        a: AnnotationsActions.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue),
-      });
-      stateService.canvasSettings$ = of({ verticalLength: verticalLength.adder } as CanvasSettings);
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager$', 'get').mockReturnValue(of(true));
-
-      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-
-      expect(effects.updateCurrentAdderOrElevationValue$).toSatisfyOnFlush(() => {
-        expect(canvasManager.setAdderValue).toHaveBeenCalledWith(currentAdderOrElevationValue);
-      });
-    });
-
     it('should set elevation value when adder or elevation mode is Elevation', () => {
       const currentAdderOrElevationValue = 5;
       actions$ = hot('-a', {
@@ -615,7 +510,6 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
 
       expect(effects.updateCurrentAdderOrElevationValue$).toSatisfyOnFlush(() => {
-        expect(canvasManager.setAdderValue).not.toHaveBeenCalled();
         expect(canvasManager.setElevation).not.toHaveBeenCalled();
       });
     });
