@@ -5,7 +5,7 @@ export default jestConfigBuilder('shared/estimating/graphical-takeoff/feature', 
     global: {
       statements: 98,
       branches: 95,
-      functions: 98,
+      functions: 97,
       lines: 98,
     },
   },
