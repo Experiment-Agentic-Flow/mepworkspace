@@ -1,18 +1,18 @@
+import { signal, SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TakeoffDuplicateMultipleItemsComponent } from './takeoff-duplicate-multiple-items.component';
-import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
-import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { ChangeDetectorRef, signal, SimpleChange } from '@angular/core';
-import { SharedUserInterfaceMepSpinnerModule, SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import {
   DrawingSelectionComponent,
   SharedDrawingsFeatureModule,
 } from '@hcworkspace/shared/estimating/drawings/feature';
-import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { SharedUserInterfaceMepSpinnerModule, SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
+import { TakeoffDuplicateMultipleItemsComponent } from './takeoff-duplicate-multiple-items.component';
 
 describe('TakeoffDuplicateMultipleItemsComponent', () => {
   let component: TakeoffDuplicateMultipleItemsComponent;
@@ -20,7 +20,6 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
   let estimateTakeoffFacade: EstimateTakeoffFacade;
   let estimateApi: EstimatesApi;
   let selectedItemsSignalService: SelectedItemsSignalService;
-  let changeDetectorRef: ChangeDetectorRef;
 
   beforeEach(async () => {
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade, {
@@ -49,10 +48,6 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
 
     spyOnAllFunctions(selectedItemsSignalService);
 
-    changeDetectorRef = MockService(ChangeDetectorRef, {
-      markForCheck() {},
-    });
-
     await TestBed.configureTestingModule({
       declarations: [
         TakeoffDuplicateMultipleItemsComponent,
@@ -76,8 +71,7 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
         { provide: TRANSLOCO_SCOPE, useValue: 'estimateTakeoffFeature' },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
         { provide: EstimatesApi, useValue: estimateApi },
-        { provide: SelectedItemsSignalService, useValue: selectedItemsSignalService },
-        { provide: ChangeDetectorRef, useValue: changeDetectorRef }
+        { provide: SelectedItemsSignalService, useValue: selectedItemsSignalService }
       ],
     }).compileComponents();
   });

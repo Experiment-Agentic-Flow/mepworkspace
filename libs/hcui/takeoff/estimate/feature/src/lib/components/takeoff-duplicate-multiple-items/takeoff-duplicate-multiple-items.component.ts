@@ -1,14 +1,12 @@
-import { ChangeDetectorRef, Component, DestroyRef, effect, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
-import { TranslocoModule } from '@ngneat/transloco';
-import { DxPopupModule } from 'devextreme-angular';
-import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { ChangeDetectorRef, Component, effect, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter } from 'rxjs';
+import { TranslocoModule } from '@ngneat/transloco';
+import { DxPopupModule } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-takeoff-duplicate-multiple-items',
