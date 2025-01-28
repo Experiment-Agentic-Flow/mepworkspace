@@ -2,6 +2,7 @@ import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import {
@@ -13,19 +14,13 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { GraphicalTakeoffKeyboardShortcutConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import {
-  CANVAS_CALLBACK_NAME,
-  CanvasCommand,
-  MiscFabricGroupType,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { CANVAS_CALLBACK_NAME, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepDialogService, defaultDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
-import { Subject, combineLatest } from 'rxjs';
-import { filter, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { FeatureFlags } from '../../../../../drawing-compare-flags';
+import { Subject } from 'rxjs';
+import { skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 
@@ -40,7 +35,6 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   @Output() deactivateDrawingCompare = new EventEmitter<{ success?: boolean; message: string }>();
   @Output() toggleSpinner = new EventEmitter<boolean>();
 
-  activeCommand: CanvasCommand = null;
   estimateId = null;
   manualAlignStep1Annotations: Annotation[] = [];
   manualAlignStep2Annotations: Annotation[] = [];
@@ -135,7 +129,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
         }
 
         //Create a new reference for the returned matrix to avoid changing the original matrix
-        this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig(), {...returnedMatrix}).then((loaded) => {
+        this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig(), { ...returnedMatrix }).then((loaded) => {
           if (loaded) {
             this.toggleSpinner.emit(false);
           } else {
@@ -167,7 +161,6 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
         this.versionDrawingsApi.orchestrateCopyAnnotationsToNewDrawingsCompleted();
       }
     });
-
 
     this.drawingsApi.allActiveDrawings$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       if (this.refreshDrawingsInProgress) {
@@ -444,14 +437,6 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     //call cancel run to make sure the run is cancelled correctly.
     //the call back will then call cancelManualAlignMode
     this.canvasManager.cancelRun(false);
-  }
-
-  onToolSelected(command: CanvasCommand): void {
-    if (!command) {
-      return;
-    }
-
-    this.activeCommand = command;
   }
 
   onNotifyUser(event): void {

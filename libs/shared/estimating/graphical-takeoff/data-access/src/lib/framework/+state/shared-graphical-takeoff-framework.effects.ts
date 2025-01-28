@@ -238,6 +238,39 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     { dispatch: false }
   );
 
+  zoomCanvasWithStep$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.zoomCanvasWithStep),
+        tap(({ step }) => {
+          ActiveCanvas.changeZoom(step);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  zoomToActualSize$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.zoomCanvasToActualSize),
+        tap(() => {
+          ActiveCanvas.setActualSize();
+        })
+      ),
+    { dispatch: false }
+  );
+
+  zoomToFitViewport$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.zoomCanvasToFitViewport),
+        tap(() => {
+          ActiveCanvas.fitToViewport();
+        })
+      ),
+    { dispatch: false }
+  );
+
   nextDrawingViewport$ = createEffect(
     () =>
       this.actions$.pipe(

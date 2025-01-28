@@ -1,7 +1,9 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
-import { MockService } from 'ng-mocks';
+import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { DrawingCompareFacade } from '../+state/drawing-compare.facade';
 import { DrawingCompareApiService } from './drawing-compare-api.service';
 
@@ -11,6 +13,7 @@ describe('DrawingCompareApiService', () => {
   beforeEach(() => {
     drawingCompareFacade = MockService(DrawingCompareFacade, {
       setDrawingCompareMode: jest.fn(),
+      drawingCompareConfig: signal(null),
     });
 
     TestBed.configureTestingModule({
@@ -43,6 +46,19 @@ describe('DrawingCompareApiService', () => {
       subject.setDrawingCompareMode(true);
 
       expect(drawingCompareFacade.setDrawingCompareMode).toHaveBeenCalledWith(true);
+    });
+  });
+
+  describe('isAlignmentInProgress', () => {
+    it('should return true if config is defined', () => {
+      const config = signal<DrawingCompareConfig>(null);
+      jest.spyOn(drawingCompareFacade, 'drawingCompareConfig').mockImplementation(config);
+
+      const subject = TestBed.inject(DrawingCompareApiService);
+      expect(subject.isAlignmentInProgress()).toEqual(false);
+
+      config.set({} as DrawingCompareConfig);
+      expect(subject.isAlignmentInProgress()).toEqual(true);
     });
   });
 });

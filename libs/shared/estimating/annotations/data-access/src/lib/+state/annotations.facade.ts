@@ -15,7 +15,6 @@ import {
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Store } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
 import { Observable, firstValueFrom, of } from 'rxjs';
@@ -82,7 +81,6 @@ export class AnnotationsFacade {
   isAnnotationGroupUpdated$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupUpdated);
   isAnnotationGroupDeleted$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupDeleted);
   isAnnotationGroupError$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupError);
-  activeCanvasCommand$ = this.store.select(this.annotationsSelectors.getActiveCanvasCommand);
   isAnnotationScaleUpdated$ = this.store.select(this.annotationsSelectors.getIsAnnotationScaleUpdated);
   annotationGroupType$ = this.store.select(this.annotationsSelectors.getAnnotationGroupType);
   currentAdderOrElevationValue$ = this.store.select(this.annotationsSelectors.getCurrentAdderOrElevationValue);
@@ -275,14 +273,6 @@ export class AnnotationsFacade {
 
   mergeSaveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
     this.store.dispatch(AnnotationActions.mergeSaveAnnotationGroups(annotationGroups));
-  }
-
-  setActiveCanvasCommand(command: CanvasCommand) {
-    this.store.dispatch(AnnotationActions.setActiveCanvasCommand(command));
-  }
-
-  clearActiveCanvasCommand() {
-    this.store.dispatch(AnnotationActions.clearActiveCanvasCommand());
   }
 
   updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number) {

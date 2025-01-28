@@ -1,49 +1,50 @@
-<div class="side-bar" [class.toolbar-disabled]="disabled" *transloco="let t; read: 'sharedAnnotations'">
-  <div *ngIf="!isInDrawingCompareMode">
+<div class="side-bar" *transloco="let t; read: 'sharedAnnotations'">
+  @if (!isInDrawingCompareMode()) {
     <button
       id="drawingsList"
       type="button"
       [ngClass]="{ btnactive: drawingsActive }"
       class="btn btn-light"
+      [disabled]="disabled"
       (keyup)="$event.preventDefault(); $event.stopPropagation()"
       (click)="onDrawingsSelected()"
       title="{{ t('drawingsPanel.drawings') }}"
     >
       <svg-icon class="canvas-toolbar-svg-icon" src="/assets/estimation/images/select-drawings.svg"></svg-icon>
     </button>
-  </div>
+  }
 
-  <mep-canvas-toolbar [tools]="navigationTools" (toolSelectedEvent)="onToolSelected($event)" [stackVertical]="true">
-  </mep-canvas-toolbar>
-  <ng-container *ngIf="!isInDrawingCompareMode">
-    <div *ngIf="!detachedMode">
+  <mep-toolbar-buttons [dataSource]="navButtonsDataSource()"></mep-toolbar-buttons>
+
+  @if (!isInDrawingCompareMode()) {
+    @if (!detachedMode) {
       <button
         id="filterAnnotations"
         type="button"
         [ngClass]="{ btnactive: filterActive }"
         class="btn btn-light"
+        [disabled]="disabled"
         (keyup)="$event.preventDefault(); $event.stopPropagation()"
         (click)="onFilterSelected()"
         title="{{ t('filters.annotationFilters') }}"
       >
         <svg-icon class="canvas-toolbar-svg-icon" src="/assets/estimation/images/filter.svg"></svg-icon>
       </button>
-    </div>
+    }
+
     <button
       id="views"
       type="button"
       [ngClass]="{ btnactive: viewsActive }"
       class="btn btn-light"
+      [disabled]="disabled"
       (keyup)="$event.preventDefault(); $event.stopPropagation()"
       (click)="onViewsSelected()"
       title="{{ t('views.views') }}"
     >
       <svg-icon class="canvas-toolbar-svg-icon" src="/assets/estimation/images/views.svg"></svg-icon>
     </button>
-    <mep-drawing-rotation
-      [activeDrawing]="activeDrawing"
-      [canRotate]="canRotate"
-      [stackVertical]="true"
-    ></mep-drawing-rotation>
-  </ng-container>
+
+    <mep-toolbar-buttons [dataSource]="rotationButtonsDataSource"></mep-toolbar-buttons>
+  }
 </div>
