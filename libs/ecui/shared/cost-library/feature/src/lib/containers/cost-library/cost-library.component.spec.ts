@@ -1499,30 +1499,6 @@ describe(CostLibraryComponent.name, () => {
     expect(component.busy).toBeFalsy();
   });
 
-  it('should onMatchCaseClick', () => {
-    component.searchState.matchCase = false;
-    component.onMatchCaseClick();
-    expect(component.searchState.matchCase).toBeTruthy();
-  });
-
-  it('should onMatchWholeWordClick', () => {
-    component.searchState.matchWholeWord = false;
-    component.onMatchWholeWordClick();
-    expect(component.searchState.matchWholeWord).toBeTruthy();
-  });
-
-  it('should onSearchSelection', () => {
-    component.searchState.searchInputText = "";
-    component.onSearchSelection("hello");
-    expect(component.searchState.searchInputText).toBe("hello");
-  });
-
-  it('should onSearchedTextChanged', () => {
-    component.searchState.searchInputText = "";
-    component.onSearchedTextChanged("hello");
-    expect(component.searchState.searchInputText).toBe("hello");
-  });
-
   it('should onSearchClear', () => {
     const spy = spyOn(component, 'updateSearchResult');
 
@@ -1557,12 +1533,6 @@ describe(CostLibraryComponent.name, () => {
     component.searchState.searchInputText = "hello";
     component.onSearchGo();
     expect(spy).toHaveBeenCalled();
-  });
-
-  it('should toggleSearch', () => {
-    component.searchState.showSearch = false;
-    component.toggleSearch();
-    expect(component.searchState.showSearch).toBe(true);
   });
 
   it('should display the merge dialog popup while click on merge', () => {

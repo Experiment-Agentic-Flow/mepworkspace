@@ -260,6 +260,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.costCenterInput.validatorKey = () => this.validateCostCenterInputKey();
     this.costCenterInput.validatorBlur = () => this.validateCostCenterInputBlur();
     this.costCenterInput.showError = false;
+    this.searchState.notifyStateChanged = () => {this.saveUserAppData()};
   }
 
   ngOnInit() {
@@ -1673,29 +1674,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         this.mergeClLists.push(item);
       }
     });
-  }
-
-
-  toggleSearch() {
-    this.searchState.showSearch = !this.searchState.showSearch;
-  }
-
-  onMatchCaseClick() {
-    this.searchState.matchCase = ! this.searchState.matchCase;
-    this.saveUserAppData();
-  }
-
-  onMatchWholeWordClick() {
-    this.searchState.matchWholeWord = ! this.searchState.matchWholeWord;
-    this.saveUserAppData();
-  }
-
-  onSearchSelection(event: string) {
-    this.searchState.searchInputText = event;
-  } 
-
-  onSearchedTextChanged(event: string) {
-    this.searchState.searchInputText = event;
   }
 
   onSearchClear() {

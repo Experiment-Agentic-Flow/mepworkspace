@@ -1321,7 +1321,7 @@ describe('AddEstimateItemComponent', () => {
     component.wbsTypeLevels = wbsHierarchy.wbsTypes;
     //component.wbsTypeLevels.push(wbsType1);
 
-    component.onSearch();
+    component.onSearchGo();
     expect(component.displayedItemsOrAssemblies.length).toBe(2+1);
     const wbsItem = new BrowserListWbsItem();
     wbsItem.id = '1';
@@ -1377,12 +1377,12 @@ describe('AddEstimateItemComponent', () => {
     bli2.id = '1';
     bli2.code = "123";
     component.displayedItemsOrAssemblies = [bli2];
-    component.onSearch();
+    component.onSearchGo();
     expect(component.takeoffList.length).toBe(0);
 
     assemblyDto.code = "test";
     component.allAssemblies = [assemblyDto, assemblyDto1];
-    component.onSearch();
+    component.onSearchGo();
     expect(component.takeoffList.length).toBe(0);
   });
 
@@ -1886,30 +1886,6 @@ describe('AddEstimateItemComponent', () => {
     //       .disabled
     //   ).not.toBeTruthy();
     // });
-
-    it('should onSearchMatchCaseClick', () => {
-      component.searchState.matchCase = false;
-      component.onSearchMatchCaseClick();
-      expect(component.searchState.matchCase).toBeTruthy();
-    });
-  
-    it('should onSearchMatchWholeWordClick', () => {
-      component.searchState.matchWholeWord = false;
-      component.onSearchMatchWholeWordClick();
-      expect(component.searchState.matchWholeWord).toBeTruthy();
-    });
-
-    it('should onSearchedTextChanged', () => {
-      component.searchState.searchInputText = "";
-      component.onSearchedTextChanged("a");
-      expect(component.searchState.searchInputText).toBeTruthy();
-    });
-
-    it('should onSearchSelection', () => {
-      component.searchState.searchInputText = "";
-      component.onSearchSelection("a");
-      expect(component.searchState.searchInputText).toBeTruthy();
-    });
 
     it('should onSearchResultsHeaderInvoked', () => {
       component.selectedWbsHierarchyId = "a";

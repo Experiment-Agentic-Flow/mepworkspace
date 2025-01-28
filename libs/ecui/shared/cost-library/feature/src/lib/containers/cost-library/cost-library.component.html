@@ -28,8 +28,8 @@
                         [itemsSource]="searchState.recentSearchSource"
                         [inheritBackground]="true"
                         [placeholder]="tl('searchPlaceholder')"
-                        (onItem)="onSearchSelection($event)"
-                        (editTextChanged)="onSearchedTextChanged($event)"
+                        (onItem)="searchState.onSearchedTextChanged($event)"
+                        (editTextChanged)="searchState.onSearchedTextChanged($event)"
                         height="32px"
                         width="100%"
                         menuWidth="100%"
@@ -54,12 +54,12 @@
                       [title]="tl('search.searchClear')" (onButton)="onSearchClear()" iconColor="#0063A3"pressedColor="#0063A3">
                     </icon-button>
                     <icon-button [isSvgIcon]="true" [icon]="'matchcase.svg'" [id]="'matchcase'"
-                      [title]="tl('search.matchCase')" (onButton)="onMatchCaseClick()" iconColor="#0063A3" pressedColor="#0063A3"
+                      [title]="tl('search.matchCase')" (onButton)="searchState.onMatchCaseClicked()" iconColor="#0063A3" pressedColor="#0063A3"
                       [pressed]="searchState.matchCase">
                     </icon-button>
                     <div class="mr-2">
                       <icon-button [isSvgIcon]="true" [icon]="'matchwholeword.svg'" id="matchwholeword"
-                        [title]="tl('search.matchWholeWord')" (onButton)="onMatchWholeWordClick()" iconColor="#0063A3"
+                        [title]="tl('search.matchWholeWord')" (onButton)="searchState.onMatchWholeWordClicked()" iconColor="#0063A3"
                         [pressed]="searchState.matchWholeWord" pressedColor="#0063A3">
                       </icon-button>
                     </div>

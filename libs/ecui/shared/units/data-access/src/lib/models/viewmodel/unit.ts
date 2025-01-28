@@ -1,4 +1,6 @@
 import { UnitDto } from "../dto/unit-dto";
+import { UnitSystem } from "./unitsystem";
+import { UnitType } from "./unittype";
 
 export class Unit {
   id: string;
@@ -6,8 +8,8 @@ export class Unit {
   aliasCodes: string;
   name: string;
   definition: string;
-  unitTypeId: string;
-  unitSystemId: string;
+  unitType: UnitType;
+  unitSystem: UnitSystem;
   isDeleted: boolean;
   isDefault: boolean; //not sure what this is for
   isBaseUnit: boolean;
@@ -17,6 +19,11 @@ export class Unit {
 
   // reworked fields
   code: string;
+
+  // these are localized
+  get unitTypeName(): string { return this.unitType.localizedTypeName; };
+  get unitSystemName(): string { return this.unitSystem.localizedSystemName; };
+
   defaultConversionUnitCode: string;
   unitSystemIndex: number;
   //aliasCodes: string;
@@ -27,13 +34,13 @@ export class Unit {
   dimensionWeight: number;
   dimensionMoney: number;
 
-  static fromDto(dto: UnitDto): Unit {
+  static fromDto(dto: UnitDto, unitTypes:UnitType[], unitSystems: UnitSystem[]): Unit {
     const vm = new Unit();
-    vm.loadFromDto(dto);
+    vm.loadFromDto(dto, unitTypes, unitSystems);
     return vm;
   }
 
-  loadFromDto(dto: UnitDto) {
+  loadFromDto(dto: UnitDto, unitTypes:UnitType[], unitSystems: UnitSystem[]) {
     this.id = dto.id;
     this.code = dto.code;
 
@@ -45,8 +52,8 @@ export class Unit {
     this.name = dto.name;
     this.definition = dto.definition;
     //this.abbreviations = dto.abbreviations;
-    this.unitSystemId = dto.unitSystemId;
-    this.unitTypeId = dto.unitTypeId;
+    this.unitSystem = unitSystems.find(us => us.id == dto.unitSystemId) ?? unitSystems[0];
+    this.unitType = unitTypes.find(us => us.id == dto.unitTypeId) ?? unitTypes[0];
     this.isDeleted = dto.isDeleted;
     this.isDefault = dto.isDefault;
     this.isBaseUnit = dto.isBaseUnit;
@@ -105,8 +112,8 @@ export class Unit {
     dto.name = this.name;
     //dto.abbreviations = this.aliasCodes;
     dto.definition = this.definition;
-    dto.unitTypeId = this.unitTypeId;
-    dto.unitSystemId = this.unitSystemId;
+    dto.unitTypeId = this.unitType.id;
+    dto.unitSystemId = this.unitSystem.id;
     dto.isDefault = this.isDefault; // still no idea what this is for...
     dto.isBaseUnit = this.isBaseUnit;
     //dto.defaultConversionUnitID = undefined;//this.defaultConversionUnitID;
@@ -119,7 +126,7 @@ export class Unit {
   }
 
   static unitTypesMatch(unit1: Unit, unit2: Unit) {
-    if (unit1.unitTypeId && unit1.unitTypeId === unit2.unitTypeId)
+    if (unit1.unitType.id && unit1.unitType.id === unit2.unitType.id)
       return true;
 
     return Unit.unitDimensionsMatch(unit1, unit2);

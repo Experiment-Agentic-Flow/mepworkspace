@@ -1672,21 +1672,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.searchState.searchInputText = value;
   }
 
-  onSearchMatchCaseClick() {
-    this.searchState.matchCase = !this.searchState.matchCase;
-    this.writeAppDataSettings();
-  }
-
-  onSearchMatchWholeWordClick() {
-    this.searchState.matchWholeWord = !this.searchState.matchWholeWord;
-    this.writeAppDataSettings();
-  }
-
-  onSearchedTextChanged(event: string) {
-    this.searchText = event;
-  }
-
-  onSearch() {
+  onSearchGo() {
     if (this.searchText.trim()) {
       this.searchState.addToRecentText(this.searchText);
       this.onSearchWbsItems();
@@ -1864,43 +1850,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     return matchedItem;
   }
 
-  /*
-  onKeyUpSearch(event: KeyboardEvent) {
-    const dropdownList = document.getElementsByClassName('dropdown-item useEllipses centerVertical item-height');
-    if (event.key === KeyboardEventKey.Enter) {
-      this.onSearch();
-      this.dropdownIndex = -1;
-      // let element = document.getElementById('searchTextInput');
-      // if (element) element.focus();
-    } else {
-      if (event.key === KeyboardEventKey.ArrowDown) {
-        for (let i = this.dropdownIndex + 1; i < dropdownList.length; i++) {
-          if (!dropdownList[i].classList.contains('field-disabled') && !dropdownList[i].classList.contains('header')) {
-            if (this.dropdownIndex < dropdownList.length) {
-              const element = dropdownList[i] as HTMLElement;
-              if (element)
-                element.focus();
-              this.dropdownIndex = i;
-              return;
-            }
-          }
-        }
-      } else if (event.key === KeyboardEventKey.ArrowUp) {
-        for (let i = this.dropdownIndex - 1; i >= 0; i--) {
-          if (!dropdownList[i].classList.contains('field-disabled') && !dropdownList[i].classList.contains('header')) {
-            if (this.dropdownIndex >= 0) {
-              const element = dropdownList[i] as HTMLElement;
-              if (element)
-                element.focus();
-              this.dropdownIndex = i;
-              return;
-            }
-          }
-        }
-      }
-    }
-  }
-*/
   get searchButtonDisabled(): boolean {
     return !this.searchText?.trim();
   }
@@ -1971,27 +1920,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
     //this.searchSource = [];
     this.showNoDataFound = false;
-    //this.wbsHeadingCode = '';
+
   }
-  /*
-  closeSearchDropdown(event: FocusEvent) {
-    if (
-      event.relatedTarget == null ||
-      (this.searchPanel && !this.searchPanel.nativeElement.contains(event.relatedTarget as HTMLElement))
-    ) {
-      const dropDown = document.getElementById('searchList');
-      if (dropDown.classList.contains('show')) 
-        dropDown.classList.remove('show');
-    }
-    this.isSearchFieldOnFocus = false;
-  }
-*/
-  // onSearchedTextChanged() {
-  //   if (this.searchedInputText !== this.searchText) {
-  //     //this.searchSource = [];
-  //     this.showNoDataFound = false;
-  //   }
-  // }
 
   get browsingForItems() {
     return this.browsingForItemsOrAssemblies == AddEstimateBrowseType.Item;
@@ -2180,10 +2110,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       if (this.itemCodeStyleWidth > 109) this.itemCodeStyleWidth = 109;
     }
     return iconsUsed;
-  }
-
-  onSearchSelection(event: string) {
-    this.searchText = event;
   }
 }
 
