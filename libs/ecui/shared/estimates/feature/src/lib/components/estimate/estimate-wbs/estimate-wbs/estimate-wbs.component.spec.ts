@@ -4,17 +4,13 @@ import { EstimateWbsComponent } from './estimate-wbs.component';
 import { of } from 'rxjs';
 import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
-import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { Router } from '@angular/router';
 import { EstimateService, MEPEstimateDto, EstimateItemService, EstimatesConfig, EstimateTotalsService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UiCommonModule, SnackbarEntryActionType, SnackbarEntryMessageType, MoreKeys } from '@hcworkspace/ecui/ui-common';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 import { Estimate, EstimateDataAccess, EstimateDataSource } from '@hcworkspace/ecui/shared/estimates/feature';
-import { WbsTypeClients, WbsTypeDto } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/models/dto/wbstype';
 import { WbsHierarchy } from '../../../../data/WbsHierarchy';
 import { WbsType } from '../../../../data/WbsType';
 import { WbsServiceStub } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
@@ -75,45 +71,6 @@ describe('EstimateWbsComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  //no longer needed
-  // it('should check ngOnInit - AllSystemWbses, delete wbstype', () => {
-  //   component.estimate = new Estimate('3', 'test');
-  //   component.estimate.projectId = '1';
-  //   component.estimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
-
-  //   const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-  //   const wbses = [];
-  //   let wbs = new WbsTypeDto();
-  //   wbs.id = '1';
-  //   wbs.isOnline = true;
-  //   wbs.wbsTypeClient = WbsTypeClients.system;
-  //   wbses.push(wbs);
-
-  //   wbs = new WbsTypeDto();
-  //   wbs.id = '2';
-  //   wbs.isOnline = true;
-  //   wbs.wbsTypeClient = WbsTypeClients.estimate;
-  //   wbs.clientId = '3';
-  //   wbses.push(wbs);
-
-  //   //spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
-  //   component.ngOnInit();
-  //   expect(component.wbsHierarchies.length).toBe(0);
-
-  //   component.estimate = new Estimate('4', 'test1');
-  //   component.estimate.projectId = '1';
-
-  //   component.notifyOpenWbsItems(wbs);
-  // });
-
-  // it('should check else part of ngOnInit - AllSystemWbses', () => {
-  //   const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-  //   spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(undefined));
-  //   component.ngOnInit();
-  //   expect(component.wbsHierarchies.length).toBe(0);
-  // });
-
 
   it('should nor show the snackbar with wbsHierarchyDeleted$ undefined ', () => {
     component.showSnackbar('snackbar');
@@ -178,18 +135,6 @@ describe('EstimateWbsComponent', () => {
     component.onPromptDelete(false);
     expect(spy).toHaveBeenCalled();
   });
-
-  // it('should navigate to wbs page', () => {
-  //   const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-  //   const spy = spyOn(systemWbsesFacade, 'clearSelectedWbsTypes');
-  //   const router = TestBed.inject(Router);
-  //   const routerSpy = spyOn(router, 'navigate');
-  //   component.onKeyUpNavigateToWBSPage({ key: KeyboardEventKey.Enter } as KeyboardEvent, '123');
-  //   component.onKeyUpNavigateToWBSPage({ key: KeyboardEventKey.Space } as KeyboardEvent, '123');
-  //   component.onKeyUpNavigateToWBSPage({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent, '123');
-  //   expect(spy).toHaveBeenCalled();
-  //   expect(routerSpy).toHaveBeenCalled();
-  // });
 
   it('Should call deleteWbsType once user confirm to delete in popup', () => {
     estimate = new Estimate('@test', 'test estimate');

@@ -249,8 +249,6 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
       if (deleted) {
         this.deleteWbsItemSucceeded(deleted.wbsItemId);
       }
-
-      //this.wbsItemsFacade.clearWbsItemsState();
     });
   }
 
@@ -262,7 +260,6 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   importSucceeded() {
     // Reload after successful import
     this.busy = true;
-    //this.wbsLoadSave.resetWbsHierarchy(this.wbsHierarchyId);
     this.wbsLoadSave.getWbsHierarchy(this.wbsHierarchyId).subscribe(wh => this.loadFromHierarchy(wh));
     EditingWbsRow.errorId = "";
     this.showSnackbar(this.translation.translate("wbs.itemsContainer.wbsImported"));

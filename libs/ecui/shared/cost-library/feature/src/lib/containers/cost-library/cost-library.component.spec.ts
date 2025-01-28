@@ -188,21 +188,6 @@ describe(CostLibraryComponent.name, () => {
   wbsHierarchy.wbsTypes = [wbsType];
   wbsType.wbsHierarchy = wbsHierarchy;
 
-  // const wbsDto = new WbsDto();
-  // wbsDto.id = '1';
-  // wbsDto.code = '100_1';
-  // wbsDto.name = 'General Conditions';
-  //systemWbsDtos.push(wbsDto);
-
-  // const wbsTypeDto = new WbsTypeDto();
-  // wbsTypeDto.id = '1';
-  // wbsTypeDto.code = '1_10';
-  // wbsTypeDto.name = 'Wbs Type 1';
-  // wbsTypeDto.isJobCostCategory = true;
-  // wbsTypeDto.wbses = [];
-  // wbsTypeDto.wbses.push(wbsDto);
-  //systemWbsTypeDtos.push(wbsTypeDto);
-
   const costDto = new CostDto();
   costDto.code = '007';
   costDto.costTypeId = '1';

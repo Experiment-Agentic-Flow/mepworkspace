@@ -330,17 +330,7 @@ describe('WbsHierarchyTableComponent', () => {
     //expect(spy).toHaveBeenCalled();
     expect(wbsLoadSaveStub.updateWbsHierarchy).toHaveBeenCalledWith(allWbsHierarchies[0], patch);
   })
-/*
-  it('change online settings', () => {
-    const wbsLoadSaveStub = TestBed.inject(WbsLoadSave);
-    const wbsType = new WbsTypeDto();
-    wbsType.id = '2';
-    wbsType.name = 'test';
-    const spy = spyOnProperty(systemWbsesFacade, 'getUpdated$').and.returnValue(of(wbsType) as any);
-    component.changeOnlineSettings(allWbsHierarchies[0], true);
-    expect(spy).toHaveBeenCalled();
-  })
-*/
+
   it('showDeleteConfirmModalData', () => {
 
     showCalled = false;

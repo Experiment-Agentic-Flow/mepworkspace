@@ -1,22 +1,19 @@
 import { Component, OnInit, Output, EventEmitter, OnDestroy, Input, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { Router } from '@angular/router';
-import { WbsLoadSaveService, WbsTypeClients, WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsLoadSaveService, WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { ChangeType, FieldPath, TrackableChange, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { DropdownItem } from 'libs/ecui/ui-common/src/lib/components/bs-dropdown/base-dropdown/base-dropdown';
 import { BsConfirmModalComponent, ConfirmModalData } from 'libs/ecui/ui-common/src/lib/components/modals/bs-confirm-modal.component/bs-confirm-modal.component';
 import { SnackbarService } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar.service';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar-entry';
 import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 import { ChangeMethod } from '@hcworkspace/ecui/ui-common';
 import { Estimate } from '../../../../data/Estimate';
 import { EstimateDataAccess } from '../../../../services/EstimateDataAccess';
 import { WbsHierarchy } from '../../../../data/WbsHierarchy';
-import { WbsType } from '../../../../data/WbsType';
 import { EstimateChangeHelper } from '../../helpers/EstimateChangeHelper';
 
 @Component({
@@ -78,8 +75,6 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
           this.wbsHierarchyToDelete = undefined;
         }
       }
-
-      //this.systemWbsesFacade.clearDeletedWbsType();
     });
 
     this.wbsLoadSave.wbsHierarchyDeleteFailed$.pipe(takeUntil(this.unsubscribe)).subscribe(failure => {
@@ -100,7 +95,6 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
   }
 
   onOpenSidePanel() {
-    //this.systemWbsesFacade.clearSelectedWbsTypes();
     this.createPanelView.emit({caller: 'estimate-wbs', wbsType: WbsTypeClients.estimate});
   }
 

@@ -243,7 +243,6 @@ describe('EstimatesComponent', () => {
     component.wbsCache.allHierarchyWbsTypes = [new WbsTypeDto()];
     component.wbsCache.allHierarchyWbsTypes[0].clientId = component.estimates[0].id;
     component.wbsCache.allHierarchyWbsTypes[0].wbsTypeClient = WbsTypeClients.estimate;
-    //const wbsFacadeStub = TestBed.inject(SystemwbsesFacade);
 
     component.moreClicked(component.estimates[0].id, MoreKeys.Delete);
     fixture.detectChanges();

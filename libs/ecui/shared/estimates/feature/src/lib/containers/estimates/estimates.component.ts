@@ -133,7 +133,6 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     private readonly translation: TranslocoService,
     // TODO: Replace facade w/ servce in future
     private readonly estimatesFacade: EstimatesFacade,
-    //private readonly systemWbsesFacade: SystemwbsesFacade,
     private readonly wbsTypeService: WbsTypeService,
     private readonly wbsService: WbsService,
     private readonly projectService: ProjectService,
@@ -266,30 +265,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       }
     });
 
-    //To clear the delete estimate wbstype snackbar
-    //this.systemWbsesFacade.deletedWbsType$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((id: string) => {
-    //  this.systemWbsesFacade.clearDeletedWbsType();
-    //});
-
-    // let item = new DropdownItem(this.translation.translate('duplicate'));
-    // item.key = MoreKeys.Duplicate;
-    // this.menuItems.push(item);
-
-    // item = new DropdownItem(this.translation.translate('delete'));
-    // item.key = MoreKeys.Delete;
-    // this.menuItems.push(item);
-
     this.getProjects();
     this.estimatesFacade.loadAll();
-
-    // this.systemWbsesFacade.allSystemWbses$.subscribe(data => {
-    //   if (data) {
-    //     this.allRootWbsTypes = data;
-    //   }
-    // });
-    // this.systemWbsesFacade.loadAllSystemWbses();
-
-    // this.wbsService.get<WbsDto[]>().subscribe(data => (this.allWbses = data));
   }
 
   // Subscribe to this observable to get the hierarchy wbs types.  The values will be cached after the

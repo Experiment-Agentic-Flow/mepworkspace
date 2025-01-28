@@ -123,11 +123,7 @@ describe('WbsSettingsComponent', () => {
     const error: any = { status: 409 };
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
     spyOnProperty(wbsLoadSaveStub, 'wbsHierarchyUpdateFailed$', 'get').and.returnValue(of({error: error, id: component.wbsHierarchy.id}) as any);
-    // let wbsItemsFacade=TestBed.get(WbsItemsFacade);
-    //const spy = spyOn(component, 'wbsHierarchyUpdate');
-
     component.ngOnInit();
-    //expect(spy).toHaveBeenCalled();
     expect(component.nameLogic.focused).toBeTruthy();
     
   });

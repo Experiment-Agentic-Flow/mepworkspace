@@ -2,7 +2,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { CostLibraryConfig, SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { EstimatesConfig } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UnitRepository } from "@hcworkspace/ecui/shared/units/data-access";
 import { BsConfirmModalComponent, BsSimpleModalComponent, MoreMenuComponent, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';

@@ -126,12 +126,10 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     });
 
 
-    //this.systemWbsesFacade.loadAllSystemWbses();
-    //this.systemWbsesFacade.allSystemWbses$.subscribe(result => {
-      // allSystemWbses$ result is an array of all the system top level
-      // "hierarchy" wbsTypes, not all the system wbsTypes nor all the system wbses,
-      // Probably need to rename some of these things
-      //
+    // allSystemWbses$ result is an array of all the system top level
+    // "hierarchy" wbsTypes, not all the system wbsTypes nor all the system wbses,
+    // Probably need to rename some of these things
+    //
     this.wbsLoadSave.getWbsHierarchies().subscribe(wbsHierarchies => {
 
       if (this.wbsClientInfo) {

@@ -155,7 +155,6 @@ import {
 import {
   CostLibrariesFacade,
   DuplicateImage,
-  SystemwbsesFacade,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { EstimateChangeHelper } from './helpers/EstimateChangeHelper';
 import { ManageTotalsPageItemComponent } from './manage-totalspageitem/manage-totalspageitem.component';
@@ -470,7 +469,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private commandRouter: CommandRouter,
     private readonly estimatesFacade: EstimatesFacade,
     private itemService: CostLibraryItemService,
-    private readonly systemWbsesFacade: SystemwbsesFacade,
     private readonly estimateItemHistoryService: EstimateItemHistoryService,
     private costLibraryFacade: CostLibrariesFacade,
     private stateService: StateService,
@@ -1223,21 +1221,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         .sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
     });
 
-    this.systemWbsesFacade.deletedWbsType$.pipe(takeUntil(this.unsubscribe)).subscribe((wbsTypeId: string) => {
-      if (wbsTypeId) {
-        this.estimate.wbsTypes.forEach((wt) => {
-          if (wt && wt.wbsHierarchyId === wbsTypeId) {
-            this.estimate.wbsTypes.removeById(wt.id);
-            if(wt.wbsHierarchy?.code === this.selectedEstimateViewId) {
-              this.checkDefaultViewId(); 
-              this.changeView(this.selectedEstimateViewId);
-            }
-          }
-        });
-        this.systemWbsesFacade.clearDeletedWbsType();
-      }
-    });
-
     this.estimatesFacade.allEstimates$.pipe(takeUntil(this.unsubscribe)).subscribe((estimates) => {
       if (estimates && estimates.length > 0 && this.estimate && this.estimate.projectId) {
         const projectEstimates = estimates.filter((item) => item.projectId === this.estimate.projectId);
@@ -1784,7 +1767,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     });
 
     this.editingWbsInEstimateWbsHierarchyId = undefined;
-    //this.systemWbsesFacade.clearSelectedWbsTypes();
 
     const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault((wh) => wh.id === wbsHierarchyId);
     if (wbsHierarchy) {

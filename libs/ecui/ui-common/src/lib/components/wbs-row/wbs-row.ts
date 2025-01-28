@@ -373,7 +373,6 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
       this.droplists[ix] = null;
     }
 
-    //let wbsType = this.library.systemWbsTypes.find( w => w.id == wbsTypeId );
     let wbs: WbsItem;
     const level = this._wbsTypes.findIndex(wt => wt.id === wbsTypeId);
     const wbsType = this._wbsTypes[level];
@@ -655,12 +654,6 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
       evt.stopPropagation();
     }
   }
-
-  /*
-    private findWbsTypeChild(wbsTypeCode: string) : WbsTypeVM {
-        return this.library.systemWbsTypes.find( w => w.parent && w.parent.code == wbsTypeCode);
-    }
-    */
 
   private setUpWbsTypes() {
     if (this.wbsHierarchy) 

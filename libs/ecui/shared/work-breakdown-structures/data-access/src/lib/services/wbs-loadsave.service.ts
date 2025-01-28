@@ -7,8 +7,6 @@ import { WbsItemDto} from "../models/dto/wbs";
 import { catchError, map, tap } from "rxjs/operators";
 import { WbsType, WbsItem, WbsHierarchy } from "../models/viewmodel/wbs-hierarchy-type-item";
 import { FieldUtils, JsonPatch } from "@hcworkspace/ecui/utils-common";
-//import { WbsItemsFacade } from "../+state/wbs-items.facade";
-//import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { HttpErrorResponse } from "@angular/common/http";
 import { WbsEstimateIntersectDto } from "../models/dto/wbs-estimate-intersect";
 import { Guid } from "guid-typescript";
@@ -119,8 +117,6 @@ export class WbsLoadSaveService  {
   constructor(
     private readonly wbsTypeService: WbsTypeService,
     private readonly wbsItemService: WbsService)
-    //private readonly wbsTypesFacade: SystemwbsesFacade,
-    //private readonly wbsItemsFacade: WbsItemsFacade)
     {
  
     }
@@ -340,18 +336,8 @@ export class WbsLoadSaveService  {
       
       let wbsItems: WbsItem[] = [];
       wbsTypeDtos.forEach(wt => {
-          // turns out we have some old code that relies on checking instanceof, need to clean that up at smome point
-          // if ( ! (wt instanceof WbsTypeDto))
-          //   Object.setPrototypeOf(wt, WbsTypeDto.prototype);
-
         if (wbsItemDtos && !wt.wbses) {
           wt.wbses = wbsItemDtos.filter(wi => wi.workBreakDownTypeId == wt.id);
-
-          // // turns out we have some old code that relies on checking instanceof, need to clean that up at smome point
-          // wt.wbses.forEach(wi => {
-          //   if ( ! (wi instanceof WbsItemDto))
-          //     Object.setPrototypeOf(wi, WbsItemDto.prototype);
-          // });
         }
         
         wt.wbses.forEach(wi => wbsItems.push(new WbsItem(wi)));
@@ -392,19 +378,6 @@ export class WbsLoadSaveService  {
       return wbsHierarchy;
     }
 
-
-    // private createWbsHierarchies2(wbsTypeDtos: WbsTypeDto[], wbsItemDtos: WbsDto[]): WbsHierarchy[] {
-    //   this.allWbsHierarchies = WbsHierarchy.getHierarchiesFromWbsTypeDtos(wbsTypeDtos);
-      
-    //   this.allWbsTypes = [];
-    //   this.allWbsHierarchies.forEach(wh => wh.wbsTypes.forEach(wt => this.allWbsTypes.push(wt)));
-
-    //   this.allWbsItems = wbsItemDtos.map(dto => new WbsItem(dto));
-    //   WbsItem.buildHierarchy(this.allWbsTypes, this.allWbsItems);
-
-    //   return this.allWbsHierarchies;        
-    // }
-
     private addWbsHierarchyFromWbsTypeDtos(wbsTypeDtos: WbsTypeDto[]) {
       const wbsHierarchies = WbsHierarchy.getHierarchiesFromWbsTypeDtos(wbsTypeDtos);
       if (wbsHierarchies?.length) {
@@ -420,21 +393,6 @@ export class WbsLoadSaveService  {
         this.wbsHierarchyCreated$.next(wbsHierarchy);      
       }
     }    
-
-    // private addWbsItemFromDto(wbsItemDto: WbsDto) {
-    //   const wbsItem = new WbsItem(wbsItemDto);
-    //   if (this.wbsTypes) {
-    //     wbsItem.wbsType = this.wbsTypes.firstOrDefault(wt => wt.id == wbsItem.wbsItemDto.workBreakDownTypeId);
-    //   }
-    //   if (this.wbsItems)
-    //     wbsItem.parentWbsItem = this.wbsItems.firstOrDefault(wi => wi.id == wbsItem.wbsItemDto.parentWorkBreakDownId);
-      
-    //   wbsItem.wbsType.wbsItems.push(wbsItem);
-    //     if (this.wbsItems)
-    //       this.wbsItems.push(wbsItem);
-
-    //     this.wbsItemCreated$.next(wbsItem);
-    // }    
 
     public createWbsHierarchy(wbsHierarchyToCreate: WbsHierarchy) {
       if ( ! wbsHierarchyToCreate.id) 
@@ -490,7 +448,6 @@ export class WbsLoadSaveService  {
           this.wbsItemCreateFailed$.next({id: wbsItem.id, error: error});
         }
       });
-      //this.wbsItemsFacade.createWbsItem(wbsItemDto);
     }
 
 
@@ -504,10 +461,6 @@ export class WbsLoadSaveService  {
           tap((values) => { this.wbsItemIntersectsUpdated$.next(values); })
         );
     }
-
-    // addOrUpdateWbsEstimateIntersects(intersects: WbsEstimateIntersectDto[]): Observable<WbsEstimateIntersectDto[]> {
-    //   return this.wbsItemService.addOrUpdateWbsEstimateIntersects(intersects);
-    // }  
 
     deleteWbsEstimateIntersects(intersects: WbsEstimateIntersectDto[]): Observable<boolean> {
       const ids = intersects.map(i => i.id);

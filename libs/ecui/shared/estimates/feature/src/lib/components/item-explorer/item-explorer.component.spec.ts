@@ -6,7 +6,7 @@ import {
 import { of, throwError } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { /*SystemwbsesFacade, */CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitsFacade, UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -74,11 +74,6 @@ describe('ItemExplorerComponent', () => {
         return of(item);
       }
     };
-    // const systemWbsesFacadeStub = <any>{
-    //   get allSystemWbses$() {
-    //     return of([]);
-    //   }
-    // };
     const estimateTotalsServiceStub = <any>{
 
     };
@@ -116,12 +111,6 @@ describe('ItemExplorerComponent', () => {
         { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
         { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        //{ provide: SharedEstimateService, useFactory: () => sharedEstimateServiceStub },
-        // { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
-        // {
-        //   provide: SystemwbsesFacade,
-        //   useFactory: () => systemWbsesFacadeStub
-        // },
         { provide: CostLibraryConfig, useValue: {} },
         {
           provide: EstimateTotalsService,
@@ -195,8 +184,6 @@ describe('ItemExplorerComponent', () => {
 
   it('should filterWbsTypes', () => {
     // tslint:disable-next-line: deprecation
-    //const systemWbsesFacade = TestBed.get(SystemwbsesFacade);
-
     const wbses: WbsHierarchy[] = [];
     let wbs = new WbsHierarchy("estid", '1', "code1", "name1");
     wbs.id = '1';
@@ -213,14 +200,12 @@ describe('ItemExplorerComponent', () => {
     component.wbsHierarchies = wbses;
 
     component.estimateItem = new EstimateItem('3', '3');
-    //spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
     component.filterWbsTypes();
     expect(component.wbsTypes).toBeDefined();
   });
 
   it('should filterWbsTypes', () => {
     // tslint:disable-next-line: deprecation
-    //const systemWbsesFacade = TestBed.get(SystemwbsesFacade);
     const wbses = [];
     const wbs = new WbsHierarchy("estid", "2", "code2", "name2");
     wbs.id = '2';
@@ -231,7 +216,6 @@ describe('ItemExplorerComponent', () => {
     component.wbsHierarchies = wbses;
 
     component.estimateItem = new EstimateItem('2', '3');
-    //spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
     component.filterWbsTypes();
     expect(wbs.clientId).not.toEqual('2');
   });
@@ -312,20 +296,6 @@ describe('ItemExplorerComponent', () => {
       fieldName: 'flags',
       values: {}
     });
-  });
-
-  xit('else part with ngOnInit', () => {
-    // tslint:disable-next-line: deprecation
-    //const systemWbsesFacade = TestBed.get(SystemwbsesFacade);
-    //spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(undefined));
-
-    // tslint:disable-next-line: deprecation
-    // const unitsFacade = TestBed.get(UnitsFacade);
-    // const unit = new UnitOfMeasureAndMetadata();
-    // unit.uom = [new UnitDto()];
-    // const spy3 = spyOnProperty(unitsFacade, 'allUnitOfMeasureAndMetadata$', 'get').and.returnValue(of(unit));
-    // component.ngOnInit();
-    // expect(spy3).toHaveBeenCalled();
   });
 
   it('should set estimate item', () => {
