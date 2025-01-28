@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, EventEmitter, inject, input, Output } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsTagSelectComponent } from '../../components/wbs-tag-select/wbs-tag-select.component';
@@ -13,7 +13,7 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
   templateUrl: './wbs-select.component.html',
   styleUrl: './wbs-select.component.scss',
 })
-export class WbsSelectComponent {  
+export class WbsSelectComponent {
   selectedWbsTags = input<WbsNodeExtended[]>([]);
 
   private hcuiEstimatesApi = inject(HcuiEstimatesApi);
@@ -36,13 +36,25 @@ export class WbsSelectComponent {
     });
     return wbsTagsByWbsTreeId;
   });
-  
+
+  constructor() {
+    effect(
+      () => {
+        console.log('Selected WBS Tags:', this.selectedWbsTags());
+        this.wbsFacade.setSelectedNodesExtended(this.selectedWbsTags());
+      },
+      { allowSignalWrites: true }
+    );
+  }
+
   selectedWbsTag(treeId: string): WbsNodeExtended {
     return this.selectedWbsTags()?.find((tag) => tag.treeId === treeId);
   }
 
   onWbsTagSelectionChanged(selectedTag: WbsNodeExtended) {
-    this.wbsFacade.setSelectedNodesExtended([selectedTag]);    
+    const updatedTags = this.selectedWbsTags().map((tag) => (tag.treeId === selectedTag.treeId ? selectedTag : tag));
+    console.log('Selected WBS Tags:', updatedTags);
+    this.wbsFacade.setSelectedNodesExtended(updatedTags);
   }
 
   private getTranslatedWbsTreeName(wbsTreeName: string): string {
@@ -50,10 +62,8 @@ export class WbsSelectComponent {
   }
 
   private getWbsTagsByWbsTreeId(wbsTreeId: string): WbsNode[] {
-    const wbsTags = this.wbsNodes
-      .filter((node) => node.treeId === wbsTreeId);
-    
+    const wbsTags = this.wbsNodes.filter((node) => node.treeId === wbsTreeId);
+
     return wbsTags;
   }
-    
 }
