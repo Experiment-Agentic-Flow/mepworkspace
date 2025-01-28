@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { AddModelsComponent } from './add-models.component';
-import { MappingQuantities, ModelsFacade } from '@hcworkspace/livecount/models/data-access';
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxPopupModule, DxScrollViewComponent } from 'devextreme-angular';
@@ -9,15 +9,19 @@ import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/esti
 import { BehaviorSubject, of } from 'rxjs';
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { CUSTOM_ELEMENTS_SCHEMA, signal, WritableSignal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, InjectionToken, signal, WritableSignal } from '@angular/core';
 import { DialogRef, DialogService } from '@ngneat/dialog';
 import { SaveTemplateComponent } from '../save-template/save-template.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { FeatureFlags } from '../../../../../models-flags';
-import { AddModelDialogService } from '../../add-model-dialog-services/add-model-dialog.service';
+import { AddModelDialogService } from '../../services/add-model-dialog.service';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyInfo, QuantityMappingDetail } from '@hcworkspace/livecount/models/model';
 import { add } from 'date-fns';
+import { MappingQuantities } from '../../assets/default-data/mapping-quantities';
+
+// Define the ENVIRONMENT_TYPE token
+export const ENVIRONMENT_TYPE = new InjectionToken<string>('ENVIRONMENT_TYPE');
 
 describe(AddModelsComponent.name, () => {
   let component: AddModelsComponent;
@@ -80,7 +84,8 @@ describe(AddModelsComponent.name, () => {
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: DialogService, useValue: dialogServiceStub },
-        { provide: AddModelDialogService, useValue: addModelDialogServiceMock}
+        { provide: AddModelDialogService, useValue: addModelDialogServiceMock},
+        { provide: ENVIRONMENT_TYPE, useValue: 'test' },
       ],
       schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();

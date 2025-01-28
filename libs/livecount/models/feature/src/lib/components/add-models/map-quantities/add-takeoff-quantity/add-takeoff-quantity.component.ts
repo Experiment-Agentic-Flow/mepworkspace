@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { QuantityField } from '@hcworkspace/livecount/models/model';
-import { getQuantityFields } from '@hcworkspace/livecount/models/data-access';
+import { getQuantityFields } from '../../../../services/add-model-dialog.service';
 
 @Component({
   selector: 'mep-add-takeoff-quantity',

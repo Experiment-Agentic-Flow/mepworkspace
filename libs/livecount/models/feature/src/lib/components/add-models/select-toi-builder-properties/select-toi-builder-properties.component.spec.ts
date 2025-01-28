@@ -4,9 +4,9 @@ import { SelectToiBuilderPropertiesComponent } from './select-toi-builder-proper
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Mock, MockComponent } from 'ng-mocks';
 import { DxTagBoxComponent, DxTagBoxModule } from 'devextreme-angular';
-import { AddModelDialogService } from '../../../add-model-dialog-services/add-model-dialog.service';
 import { BehaviorSubject } from 'rxjs';
 import { PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { AddModelDialogService } from '../../../services/add-model-dialog.service';
 
 describe(SelectToiBuilderPropertiesComponent.name, () => {
   let component: SelectToiBuilderPropertiesComponent;

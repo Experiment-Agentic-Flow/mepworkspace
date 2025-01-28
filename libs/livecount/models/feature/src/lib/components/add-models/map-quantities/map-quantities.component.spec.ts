@@ -6,11 +6,10 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { AddTakeoffQuantityComponent } from './add-takeoff-quantity/add-takeoff-quantity.component';
 import { MockComponent } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { AddModelDialogService } from '../../../add-model-dialog-services/add-model-dialog.service';
 import { BehaviorSubject } from 'rxjs';
 import { PropertyInfo, QuantityMappingDetail } from '@hcworkspace/livecount/models/model';
-import { getQuantityFields } from '@hcworkspace/livecount/models/data-access';
 import { MappingQuantities } from '../../../assets/default-data/mapping-quantities';
+import { AddModelDialogService, getQuantityFields } from '../../../services/add-model-dialog.service';
 
 jest.mock('@hcworkspace/livecount/models/data-access', () => ({
   getQuantityFields: jest.fn(),

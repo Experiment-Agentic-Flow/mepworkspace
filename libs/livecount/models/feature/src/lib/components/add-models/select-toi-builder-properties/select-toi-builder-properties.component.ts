@@ -3,7 +3,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../../transloco.scope';
 import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { combineLatest, Subject, takeUntil } from 'rxjs';
-import { AddModelDialogService } from '../../../add-model-dialog-services/add-model-dialog.service';
+import { AddModelDialogService } from '../../../services/add-model-dialog.service';
 
 @Component({
   selector: 'mep-select-toi-builder-properties',

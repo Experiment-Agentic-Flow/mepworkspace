@@ -4,4 +4,4 @@ export * from './lib/components/model-grid/model-grid.component';
 export * from './lib/resolvers/models.resolver';
 export * from './lib/application-services/state.service';
 export * from  '../../models-flags';
-export * from './lib/add-model-dialog-services/add-model-dialog.service';
+export * from './lib/services/add-model-dialog.service';

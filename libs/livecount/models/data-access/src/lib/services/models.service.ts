@@ -93,36 +93,3 @@ export function getPropertiesForAdditionalPSet(setName: AdditionalPsets): Proper
   return Object.values(propertyType)
     .map((name) => ({ id: `${name},${setName}`, name, setName, type: 'string'}));
 }
-
-export enum MappingQuantities {
-  length = 'Length',
-  width = 'Width',
-  height = 'Height',
-  netVolume = 'Net Volume',
-  grossVolume = 'Gross Volume',
-  bottomSurfaceArea = 'Bottom Surface Area',
-  topSurfaceArea = 'Top Surface Area',
-  endsSurfaceArea = 'Ends Surface Area',
-  referenceSideOpeningSurfaceArea = 'Reference Side Surface Area',
-  oppositeReferenceSideOpeningSurfaceArea = 'Opposite Reference Side Surface Area',
-  perimeter = 'Perimeter',
-  edgePerimeter = 'Edge Perimeter',
-  edgeSurfaceArea = 'Edge Surface Area',
-  holeCount = 'Hole Count',
-  holePerimeter = 'Hole Perimeter',
-  holeSurfaceArea = 'Hole Surface Area',
-  referenceSideSurfaceArea = 'Reference Side Opening Surface Area',
-  oppositeReferenceSideSurfaceArea = 'Opposite Reference Opening Side Surface Area',
-  verticalSurfaceArea = 'Vertical Surface Area',
-  elementSurfaceArea = 'Element Surface Area',
-  floorSurfaceArea = 'Floor Surface Area',
-  treadSurfaceArea = 'Tread Surface Area',
-  sideSurfaceArea = 'Side Surface Area',
-}
-
-
-export function getQuantityFields(): QuantityField[] {
-  return Object.keys(MappingQuantities).map((key) => {
-    return { id: key, name: MappingQuantities[key] };
-  });
-}

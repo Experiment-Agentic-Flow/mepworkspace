@@ -7,11 +7,10 @@ import { StateService } from '@hcworkspace/livecount/quantity-takeoff/data-acces
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { BehaviorSubject, of } from 'rxjs';
 import { provideMockStore } from '@ngrx/store/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { AddModelDialogService } from '../../../add-model-dialog-services/add-model-dialog.service';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { set } from 'date-fns';
+import { AddModelDialogService } from '../../../services/add-model-dialog.service';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('SelectModelItemTypesComponent', () => {
   let component: SelectModelItemTypesComponent;
