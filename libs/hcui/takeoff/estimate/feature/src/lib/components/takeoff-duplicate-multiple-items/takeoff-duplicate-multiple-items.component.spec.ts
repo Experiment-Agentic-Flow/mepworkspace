@@ -6,7 +6,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { signal, SimpleChange } from '@angular/core';
+import { ChangeDetectorRef, signal, SimpleChange } from '@angular/core';
 import { SharedUserInterfaceMepSpinnerModule, SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import {
   DrawingSelectionComponent,
@@ -20,10 +20,14 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
   let estimateTakeoffFacade: EstimateTakeoffFacade;
   let estimateApi: EstimatesApi;
   let selectedItemsSignalService: SelectedItemsSignalService;
+  let changeDetectorRef: ChangeDetectorRef;
 
   beforeEach(async () => {
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade, {
       get isDuplicatedSuccessfully() {
+        return signal(null);
+      },
+      get isDuplicatedFailure() {
         return signal(null);
       },
     });
@@ -44,6 +48,10 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
     });
 
     spyOnAllFunctions(selectedItemsSignalService);
+
+    changeDetectorRef = MockService(ChangeDetectorRef, {
+      markForCheck() {},
+    });
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -69,6 +77,7 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
         { provide: EstimatesApi, useValue: estimateApi },
         { provide: SelectedItemsSignalService, useValue: selectedItemsSignalService },
+        { provide: ChangeDetectorRef, useValue: changeDetectorRef }
       ],
     }).compileComponents();
   });
@@ -209,5 +218,31 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
 
       expect(component.isBusy).toBe(false);
     });
+
+    it('should set isBusy to false when is duplicate failure', () => {
+      const isDuplicatedFailure = signal(false);
+      jest.spyOn(estimateTakeoffFacade, 'isDuplicatedFailure').mockImplementation(isDuplicatedFailure);
+
+      createComponent();
+
+      isDuplicatedFailure.set(true);
+      component.isBusy = true;
+      fixture.detectChanges();
+
+      expect(component.isBusy).toBe(false);
+    });
+
+    // it('should trigger change detection when is duplicate failure', () => {
+    //   const isDuplicatedFailure = signal(false);
+    //   jest.spyOn(estimateTakeoffFacade, 'isDuplicatedFailure').mockImplementation(isDuplicatedFailure);
+    //   const spy = jest.spyOn(changeDetectorRef, 'markForCheck');
+
+    //   createComponent();
+
+    //   isDuplicatedFailure.set(true);
+    //   fixture.detectChanges();
+
+    //   expect(spy).toHaveBeenCalledTimes(1);
+    // });
   });
 });
