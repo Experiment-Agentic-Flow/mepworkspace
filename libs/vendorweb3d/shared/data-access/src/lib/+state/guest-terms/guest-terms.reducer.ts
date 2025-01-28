@@ -17,15 +17,10 @@ export const initialGuestTermsState: GuestTermsState = {
 
 export const guestTermsReducer = createReducer(
   initialGuestTermsState,
-  on(guestTermsActions.guestTermsEffectsInit, (state) => {
-    state = { ...state };
-    Object.keys(initialGuestTermsState).forEach((key) => {
-      if (state[key] === undefined || state[key] === null) {
-        state[key] = initialGuestTermsState[key];
-      }
-    });
-    return state;
-  }),
+  on(guestTermsActions.updateGuestTermsState, (state, { restoredState }) => ({
+    ...state,
+    ...restoredState,
+  })),
   on(guestTermsActions.setGuestTerms, (state, { value }) => {
     return {
       ...state,

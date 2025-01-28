@@ -29,6 +29,10 @@ export const initialState: ManufacturersState = {
 
 export const manufacturersReducer = createReducer(
   initialState,
+  on(manufacturersActions.updateManufecturersState, (state, { restoredState }) => ({
+    ...state,
+    ...restoredState,
+  })),
   on(manufacturersActions.loadManufacturers, (state, { pageNum, pageSize, apiVer }) => {
     return {
       ...state,

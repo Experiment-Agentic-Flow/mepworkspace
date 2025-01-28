@@ -1,5 +1,4 @@
 import * as ProductActions from './product.actions';
-import { manufacturersMockData } from '@hcworkspace/vendorweb3d/manufacturers/model';
 import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('Product Actions', () => {

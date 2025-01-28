@@ -27,6 +27,66 @@ describe('Download Files Reducer', () => {
     expect(result).toStrictEqual(downloadFilesInitialState);
   });
 
+  describe('Update Downloads State', () => {
+    it('should update the state with the restored state', () => {
+      const restoredState = {
+        downloadHistory: {
+          items: null,
+          itemCount: 2,
+          totalPages: 1,
+          totalItems: 2,
+          pageNumber: 1,
+          pageSize: 10,
+          loading: false,
+        },
+        downloadsList: {
+          items: null,
+          screenType: DownloadScreenType.ProductView,
+          addedItemsCount: 2,
+        },
+        downloadFiles: null,
+        downloadCSV: 'test.csv',
+      };
+
+      const action = DownloadFilesActions.updateDownloadsState({ restoredState });
+      const currentState = {
+        ...downloadFilesInitialState,
+        downloadHistory: {
+          ...downloadFilesInitialState.downloadHistory,
+          loading: true,
+        },
+      };
+
+      const newState = downloadFilesReducer(currentState, action);
+
+      expect(newState).toEqual({
+        ...currentState,
+        ...restoredState,
+      });
+    });
+
+    it('should preserve state properties not included in the restored state', () => {
+      const restoredState = {
+        ...downloadFilesInitialState,
+        downloadCSV: 'test1.csv',
+      };
+
+      const action = DownloadFilesActions.updateDownloadsState({ restoredState });
+      const currentState = {
+        ...downloadFilesInitialState,
+        downloadCSV: 'test1.csv',
+      };
+
+      const newState = downloadFilesReducer(currentState, action);
+
+      expect(newState).toEqual({
+        ...currentState,
+        ...restoredState,
+      });
+      expect(newState.downloadHistory).toEqual(currentState.downloadHistory);
+    });
+  });
+
   describe('Add Downloads', () => {
     it('should add product files to downloadsList', () => {
       const productFiles: ProductDetailsFile[] = [
