@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { effect, Injectable, OnDestroy } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
@@ -31,7 +31,14 @@ export class LinkedViewService implements OnDestroy {
     private annotationsFacade: AnnotationsFacade,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private canvasManager: CanvasManager
-  ) {}
+  ) {
+
+    effect(() => {
+      if (this.sharedGraphicalTakeoffFacade.canvasTool()?.name !== AnnotationGroupType.linkedView) {
+        this.temporaryLinks = [];
+      }
+    });
+  }
 
   setCurrentStep() {
     const canvasTool = this.sharedGraphicalTakeoffFacade.canvasTool();
@@ -68,8 +75,8 @@ export class LinkedViewService implements OnDestroy {
     }
 
     if (currentStep === LinkedViewStep.secondLinkAdded) {
-      this.canvasManager.endRun(false);
       this.saveLinkedView();
+      this.canvasManager.endRun(false);
     }
   }
 
@@ -91,16 +98,9 @@ export class LinkedViewService implements OnDestroy {
     );
   }
 
-  resetTemporaryLinkedViews() {
+  cancel() {
     this.temporaryLinks = [];
-    this.sharedGraphicalTakeoffFacade.setCanvasTool(
-      {
-        name: AnnotationGroupType.linkedView,
-        paused: false,
-        currentStep: LinkedViewStep.notStarted,
-      },
-      false
-    );
+    this.sharedGraphicalTakeoffFacade.cancelRun(false);
   }
 
   isLinkingInProgress(): boolean {

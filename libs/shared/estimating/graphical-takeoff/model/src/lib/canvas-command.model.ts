@@ -34,59 +34,13 @@ export interface CanvasCommand {
 }
 
 export enum TOOL_TYPE {
-  view = 'view',
-  mode = 'mode',
-  annotation = 'annotation',
-  annotationList = 'annotationList',
-  toggle = 'toggle',
-  drawing = 'drawing',
-  simple = 'simple',
-  state = 'state',
   debug = 'debug',
 }
 
 export enum TOOL_CATEGORY {
-  views = 'views',
-  modes = 'modes',
-  annotations = 'annotations',
-  commands = 'commands',
-  singleUseCommand = 'singleUseCommand',
-  drawing = 'drawing',
   debug = 'debug',
 }
 
 export enum COMMAND {
-  drawAnnotation = 'drawAnnotation',
-  changeZoom = 'changeZoom',
-  changeMode = 'changeMode',
-  changeTool = 'changeTool',
-  changeToolProperties = 'changeToolProperties',
-  toggleAutoCountResults = 'toggleAutoCountResults',
-  toggleMode = 'toggleMode',
-  toggleShadows = 'toggleShadows',
-  toggleCrosshair = 'toggleCrosshair',
-  togglePolar = 'togglePolar',
-  togglePointText = 'togglePointText',
-  toolActivationRequested = 'toolActivationRequested',
-  endCurrentPageRun = 'endCurrentPageRun',
-  updateObjectAdderElevationValue = 'updateObjectAdderElevationValue',
-  updateObjectText = 'updateObjectText',
-  updateObjectLabel = 'updateObjectLabel',
-  updateObjectDetailScale = 'updateObjectDetailScale',
-  setActualSize = 'setActualSize',
-  fitToViewport = 'fitToViewport',
-  setDrawingScale = 'setDrawingScale',
-  updateRun = 'updateRun',
-  linkedView = 'linkedView',
-  /**
-   * Command to export svg markup of all annotations on canvas.
-   * @fires CANVAS_CALLBACK_NAME.svgExported
-   */
-  svgExport = 'svgExport',
-  updateObjectLayer = 'updateObjectLayer',
-  updateTotalIsoLength = 'updateTotalIsoLength',
   toggleDebugTools = 'toggleDebugTools',
-  addImage = 'addImage',
-  drawingCompareReset = 'drawingCompareReset',
-  manualRenameCurrentDrawing = 'manualRenameCurrentDrawing',
 }
