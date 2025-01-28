@@ -530,7 +530,8 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
   // This only happen for cost library items
   private addItem(itemKeyFieldName: string, itemKeyValue: string) {
-    if (!(this.item instanceof CLItem)) return;
+    if (!(this.item instanceof CLItem)) 
+      return;
 
     const values = {};
     values[itemKeyFieldName] = itemKeyValue;
@@ -556,15 +557,14 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
     values[nameof<ItemDto>('costs')] = costs;
 
-    // TODO: cleanup wbses
     // gather up any assigned wbs ids
-    if (this.itemRow.item['wbses'] && this.itemRow.item['wbses'] != undefined) {
+    if (this.itemRow.item.wbsItemsByCode && this.itemRow.item.wbsItemsByCode != undefined) {
       let wbsItemIds: { [wbsTypeCode: string]: string } = {};
-      Object.keys(this.itemRow.item['wbses']).forEach(wbsTypeCode => {
-        const wbsItem = this.itemRow.item['wbses'][wbsTypeCode];
+      Object.keys(this.itemRow.item.wbsItemsByCode).forEach(wbsTypeCode => {
+        const wbsItem = this.itemRow.item.wbsItemsByCode[wbsTypeCode];
         wbsItemIds = { ...wbsItemIds, [wbsItem.wbsType.code]: wbsItem.id };
       });
-      //TODO: cleanup wbses
+      
       values[nameof<ItemDto>('workBreakDownIds')] = wbsItemIds;
     }
 

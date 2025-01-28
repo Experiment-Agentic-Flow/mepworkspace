@@ -641,9 +641,9 @@ describe(ItemFormItemRowComponent.name, () => {
     item.imageId = '1',
     item.isTaxable = true,
     item.costs = {},
-    item.wbses = {}
-    // TODO: cleanup wbses
-    component.itemRow.item['wbses'] = {'101': new WbsItemEst('1','2')};
+    item.wbsItemsByCode = {}
+
+    component.itemRow.item.wbsItemsByCode = {'101': new WbsItemEst('1','2')};
     component['valueChanged']('1', 'description', DataType.String, 'Something completely different');
 
     component.itemRow.item = new EstimateItem(new Estimate('1','estimate'),'1');
@@ -710,7 +710,7 @@ describe(ItemFormItemRowComponent.name, () => {
     wbs.wbsType.wbsHierarchy.id = "1";
 
     const id = ItemFormItemRowComponent.generateElementId(undefined, "");
-    item.wbses = {"wbs": wbs}
+    item.wbsItemsByCode = {"wbs": wbs}
     expect(component.wbsTypeSelectedIds(item)).toEqual([]);
 
     component.itemRow.collections.wbsTypes.push(new WbsType(new WbsTypeDto("1","101","wbs")));

@@ -53,15 +53,13 @@ static readonly importableFieldNames: string[] = [
   isAssemblyHeader: boolean;
   formulaId: string;
   costs: { [costTypeCode: string]: CostVM };
-  wbses: { [wbsTypeCode: string]: WbsItem };
+  wbsItemsByCode: { [wbsTypeCode: string]: WbsItem };
   isDeleted: boolean;
   isTaxable: boolean;
 
   // make it easier to code against both estmateItems and CL Items
   get costItemsByCode(): { [costTypeCode: string]: CostVM } { return this.costs};
   set costItemsByCode(value: { [costTypeCode: string]: CostVM }) {this.costs = value};
-  get wbsItemsByCode(): { [wbsTypeCode: string]: WbsItem } { return this.wbses};
-  set wbsItemsByCode(value: { [wbsTypeCode: string]: WbsItem }) { this.wbses = value};
 
   static fromDto(
     dto: ItemDto,

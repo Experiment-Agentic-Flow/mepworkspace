@@ -68,12 +68,6 @@ export class AttributeComponent implements OnInit, OnDestroy {
         const bottomWbsType = this.attribute.wbsHierarchy.wbsTypes.last();
         let assignedWbsId: string;
 
-        // If assembly become Takeoff item
-        // TODO: cleanup wbses
-        if (this._selectedTakeoffItem[ix].hasOwnProperty('wbses')) {
-          this.convertWbsesToworkBreakDownIds(ix);
-        }
-
         assignedWbsId = this._selectedTakeoffItem[ix].workBreakDownIds[bottomWbsType.code];
 
         if (assignedWbsId) {
@@ -330,11 +324,6 @@ export class AttributeComponent implements OnInit, OnDestroy {
       // so unassign this wbs from the selected Takeoff item until the user selects a bottom level wbs.
       if (this._selectedTakeoffItem) {
         for (let i = 0; i < this._selectedTakeoffItem.length; i++) {
-          // If assembly become Takeoff item
-          // TODO: cleanup wbses          
-          if (this._selectedTakeoffItem[i].hasOwnProperty('wbses')) {
-            this.convertWbsesToworkBreakDownIds(i);
-          }
 
           // if (this._selectedTakeoffItem[i].workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code]) {
           //   delete this._selectedTakeoffItem[i].workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code];
@@ -449,12 +438,6 @@ export class AttributeComponent implements OnInit, OnDestroy {
       //unassign this attribute from the selected Takeoff item
       if (this._selectedTakeoffItem) {
         for (let i = 0; i < this._selectedTakeoffItem.length; i++) {
-          // If assembly become Takeoff item
-          // TODO: cleanup wbses          
-          if (this._selectedTakeoffItem[i].hasOwnProperty('wbses')) {
-            this.convertWbsesToworkBreakDownIds(i);
-          }
-
           const lowestLevelCode = this.attribute.wbsHierarchy.wbsTypes.last().code;
           if (this._selectedTakeoffItem[i].workBreakDownIds[lowestLevelCode]) {
             delete this._selectedTakeoffItem[i].workBreakDownIds[lowestLevelCode];
@@ -494,12 +477,6 @@ export class AttributeComponent implements OnInit, OnDestroy {
       //assign this different wbs to the selected Takeoff item
       if (this._selectedTakeoffItem) {
         for (let i = 0; i < this._selectedTakeoffItem.length; i++) {
-          // If assembly become Takeoff item
-          // TODO: cleanup wbses          
-          if (this._selectedTakeoffItem[i].hasOwnProperty('wbses')) {
-            this.convertWbsesToworkBreakDownIds(i);
-          }
-
           this._selectedTakeoffItem[i].workBreakDownIds[this.attribute.wbsHierarchy.wbsTypes.last().code] = wbs.id;
 
           if( this._selectedTakeoffItem[i].isAssembly) {
@@ -539,12 +516,6 @@ export class AttributeComponent implements OnInit, OnDestroy {
         //assign this wbs to the Takeoff item
         if (this._selectedTakeoffItem) {
           for (let i = 0; i < this._selectedTakeoffItem.length; i++) {
-            // If assembly become Takeoff item
-            // TODO: cleanup wbses
-            if (this._selectedTakeoffItem[i].hasOwnProperty('wbses')) {
-              this.convertWbsesToworkBreakDownIds(i);
-            }
-
             this._selectedTakeoffItem[i].workBreakDownIds[this.attribute.wbsHierarchy.wbsTypes.last().code] = wbs.id;
             // MEPTW-3129 - Attribute wbs to the member
             if( this._selectedTakeoffItem[i].isAssembly) {
@@ -625,13 +596,5 @@ export class AttributeComponent implements OnInit, OnDestroy {
     }
 
     return false;
-  }
-
-  // Since Assembly has wbses property, this method will help us to convert the key 'wbses' to 'workBreakDownIds'
-  convertWbsesToworkBreakDownIds(index: number) {
-    // TODO: cleanup wbses    
-    delete Object.assign(this._selectedTakeoffItem[index], {
-      ['workBreakDownIds']: this._selectedTakeoffItem[index]['wbses']
-    })['wbses'];
   }
 }
