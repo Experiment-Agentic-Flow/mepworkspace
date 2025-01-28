@@ -33,6 +33,17 @@ export class LoadFacade {
   connectionType$ = this.store.pipe(select(LoadSelectors.connectionType));
   connectionTypeOptions$ = this.store.pipe(select(LoadSelectors.connectionTypeOpts));
 
+  //=============================================================================================================================
+
+  hasDetailsValidationErrorsSignal = this.store.selectSignal(LoadSelectors.selectHasDetailsValidationErrors);
+  hasConnectionValidationErrorsSignal = this.store.selectSignal(LoadSelectors.selectHasConnectionValidationErrors);
+  hasVoltageDropValidationErrorsSignal = this.store.selectSignal(LoadSelectors.selectHasVoltageDropValidationErrors);
+  
+  applyEnabledSignal = this.store.selectSignal(LoadSelectors.isApplyEnabled);
+  applyingSignal = this.store.pipe(select(LoadSelectors.selectIsApplying));
+
+  //=============================================================================================================================
+
   updateConnectionType(connectionType: ElectricalConnectionType): void {
     this.store.dispatch(LoadActions.setConnectionType({ connectionType }));
   }

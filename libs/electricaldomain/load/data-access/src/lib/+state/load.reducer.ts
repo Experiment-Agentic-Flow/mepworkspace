@@ -1,18 +1,22 @@
 import { EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { Action, createReducer, on } from '@ngrx/store';
-import { ButtonStatus } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+
+import { Dictionary } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import * as LoadActions from './load.actions';
 import { CalculatedValues, LoadEntity } from './load.models';
+import { ConnectionActions, DetailsActions, LegacyActions, VoltageDropActions } from './load.actions';
 
 export const LOAD_FEATURE_KEY = 'load';
 
-export interface LoadState extends LoadEntity, ButtonStatus {
+export interface LoadState extends LoadEntity {
   loadId?: string | undefined; // which Load record has been selected
   loaded: boolean; // has the Load list been loaded
   error?: string | null; // last known error (if any)
   projectId?: string | undefined;
   loadEntity?: LoadEntity;
   calculatedValues?: CalculatedValues;
+  validationErrors: Dictionary<string, Dictionary<string, boolean>>;
+  isApplying: boolean;
 }
 
 export interface LoadPartialState {
@@ -24,7 +28,7 @@ export const loadAdapter: EntityAdapter<LoadEntity> = createEntityAdapter<LoadEn
 export const initialLoadState: LoadState = loadAdapter.getInitialState({
   // set initial required properties
   loaded: false,
-  isApplyEnabled: false,
+  validationErrors: {},
   isApplying: false
 });
 
@@ -37,6 +41,7 @@ const reducer = createReducer(
     loadId: loadId,
     loaded: true,
     loadEntity: load,
+    validationErrors: {},
     calculatedValues:
     {
       ...state.calculatedValues,
@@ -55,6 +60,7 @@ const reducer = createReducer(
     ...state,
     loaded: true,
     loadEntity: load,
+    validationErrors: {},
     calculatedValues:
     {
       ...state.calculatedValues,
@@ -431,7 +437,98 @@ const reducer = createReducer(
     }
   })),
 
-  on(LoadActions.calculateCurrentFailure, (state, { error }) => ({ ...state, error, loaded: true }))
+  on(LoadActions.calculateCurrentFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+
+// =======================================================================================================================================
+
+  on(DetailsActions.detailsInvalid, (state: LoadState, { validationGroup, controlName }) => ({
+    ...state,
+    validationErrors: {
+      ...state.validationErrors,
+      ['Details']: {
+        ...(state.validationErrors['Details'] ?? {}),
+        [`${validationGroup}.${controlName}`]: true,
+      },
+    },
+  })),
+  on(DetailsActions.detailsValid, (state: LoadState, { validationGroup, controlName }) => ({
+    ...state,
+    validationErrors: {
+      ...state.validationErrors,
+      ['Details']: (
+        ({[`${validationGroup}.${controlName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
+      )(state.validationErrors['Details'] ?? {}),
+    },
+  })),
+
+// =======================================================================================================================================
+
+  on(ConnectionActions.connectionInvalid, (state: LoadState, { validationGroup, controlName }) => ({
+    ...state,
+    validationErrors: {
+      ...state.validationErrors,
+      ['Connection']: {
+        ...(state.validationErrors['Connection'] ?? {}),
+        [`${validationGroup}.${controlName}`]: true,
+      },
+    },
+  })),
+  on(ConnectionActions.connectionValid, (state: LoadState, { validationGroup, controlName }) => ({
+    ...state,
+    validationErrors: {
+      ...state.validationErrors,
+      ['Connection']: (
+        ({[`${validationGroup}.${controlName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
+      )(state.validationErrors['Connection'] ?? {}),
+    },
+  })),
+
+// =======================================================================================================================================
+
+  on(VoltageDropActions.voltageDropInvalid, (state: LoadState, { validationGroup, controlName }) => ({
+  ...state,
+  validationErrors: {
+    ...state.validationErrors,
+    ['VoltageDrop']: {
+      ...(state.validationErrors['VoltageDrop'] ?? {}),
+      [`${validationGroup}.${controlName}`]: true,
+    },
+  },
+  })),
+  on(VoltageDropActions.voltageDropValid, (state: LoadState, { validationGroup, controlName }) => ({
+  ...state,
+  validationErrors: {
+    ...state.validationErrors,
+    ['VoltageDrop']: (
+      ({[`${validationGroup}.${controlName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
+    )(state.validationErrors['VoltageDrop'] ?? {}),
+  },
+  })),
+
+// =======================================================================================================================================
+
+  on(LegacyActions.legacyInvalid, (state: LoadState) => ({
+  ...state,
+  validationErrors: {
+    ...state.validationErrors,
+    ['Legacy']: {
+      ...(state.validationErrors['Legacy'] ?? {}),
+      ['Legacy']: true,
+    },
+  },
+  })),
+  on(LegacyActions.legacyValid, (state: LoadState) => ({
+  ...state,
+  validationErrors: {
+    ...state.validationErrors,
+    ['Legacy']: (
+      ({['Legacy']: removedKey, ...remainingDictionary }) => remainingDictionary
+    )(state.validationErrors['Legacy'] ?? {}),
+  },
+  })),
+
+// =======================================================================================================================================
 );
 
 export function loadReducer(state: LoadState | undefined, action: Action) {
