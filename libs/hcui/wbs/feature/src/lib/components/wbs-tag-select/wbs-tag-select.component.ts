@@ -27,6 +27,8 @@ export class WbsTagSelectComponent {
   readonly wbsTags = input([], { transform: this.trimValues });
   readonly noWbsTagsFoundText = input<string>('');
   readonly selectedTag = input<WbsNodeExtended>(undefined);
+  
+  readonly MULTIPLE_VALUES = 'Multiple Values';
 
   searchText: WritableSignal<string> = signal('');
 

@@ -110,7 +110,7 @@ export class TakeoffWbsBuilderService {
     const existingTag = wbsTags.find((tag) => tag.treeId === node.treeId && tag.id !== node.nodeId);
     if (existingTag) {
       existingTag.id = this.MULTIPLE_VALUES;
-      existingTag.nodeName = 'Multiple Values'; //TODO: Translate
+      existingTag.nodeName = this.translocoService.translate('takeoffOrchestrator.multipleValues');
     } else {
       wbsTags.push({
         id: node.nodeId,
@@ -131,7 +131,7 @@ export class TakeoffWbsBuilderService {
     const existingTag = wbsTags.find((tag) => tag.treeId === wbsTree.id && Boolean(tag.id));
     if (existingTag) {
       existingTag.id = this.MULTIPLE_VALUES;
-      existingTag.nodeName = 'Multiple Values'; //TODO: Translate
+      existingTag.nodeName = this.translocoService.translate('takeoffOrchestrator.multipleValues');
     } else {
       wbsTags.push({ treeId: wbsTree.id, treeName: wbsTree.name } as WbsNodeExtended);
     }
