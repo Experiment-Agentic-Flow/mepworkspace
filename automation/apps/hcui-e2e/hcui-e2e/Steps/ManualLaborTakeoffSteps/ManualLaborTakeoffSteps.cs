@@ -59,11 +59,13 @@ namespace hcui_e2e.Steps.ManualLaborTakeoffSteps
     {
       SetLaborSteps("ElectricalLabor2");
     }
+
     [When(@"the estimator take off a count item without drawing and labor three")]
     public void WhenTheEstimatorTakeOffACountItemWithoutDrawingAndLaborThree()
     {
       SetLaborSteps("ElectricalLabor3");
     }
+
     [When(@"the estimator take off a count item without drawing and labor neca normal")]
     public void WhenTheEstimatorTakeOffACountItemWithoutDrawingAndLaborNecaNormal()
     {
@@ -72,6 +74,7 @@ namespace hcui_e2e.Steps.ManualLaborTakeoffSteps
       _itemLibraryHelper.TakeoffItem(itemlibraryData[0], quantity);
       _commonHelper.CommonStepsAfterTakeoff();
     }
+
     [When(@"the estimator take off a count item without drawing and labor neca difficult")]
     public void WhenTheEstimatorTakeOffACountItemWithoutDrawingAndLaborNecaDifficult()
     {
@@ -80,6 +83,7 @@ namespace hcui_e2e.Steps.ManualLaborTakeoffSteps
       _itemLibraryHelper.TakeoffItem(itemlibraryData[0], quantity);
       _commonHelper.CommonStepsAfterTakeoff();
     }
+
     [When(@"the estimator take off a count item without drawing and labor neca very difficult")]
     public void WhenTheEstimatorTakeOffACountItemWithoutDrawingAndLaborNecaVeryDifficult()
     {
