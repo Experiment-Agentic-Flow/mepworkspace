@@ -22,8 +22,8 @@ import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
   templateUrl: './wbs-tag-select.component.html',
   styleUrl: './wbs-tag-select.component.scss',
 })
-export class WbsTagSelectComponent {  
-  private wbsFacade = inject(WbsFacade);
+export class WbsTagSelectComponent {
+  @Output() wbsTagSelectionChanged = new EventEmitter<WbsNodeExtended>();
   readonly wbsTags = input([], { transform: this.trimValues });
   readonly noWbsTagsFoundText = input<string>('');
   readonly selectedTag = input<WbsNodeExtended>(undefined);
@@ -57,7 +57,7 @@ export class WbsTagSelectComponent {
         treeName: this.selectedTag().treeName,
       } as WbsNodeExtended;
     }
-    this.wbsFacade.setSelectedNodesExtended([newSelection]);   
+    this.wbsTagSelectionChanged.emit(newSelection);
   }
 
   private trimValues(wbsNodes: WbsNode[]): WbsNode[] {

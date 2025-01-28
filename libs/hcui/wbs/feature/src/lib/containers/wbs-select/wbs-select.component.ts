@@ -13,8 +13,7 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
   templateUrl: './wbs-select.component.html',
   styleUrl: './wbs-select.component.scss',
 })
-export class WbsSelectComponent {
-  @Output() wbsTagSelectionChanged = new EventEmitter<WbsNodeExtended>();  
+export class WbsSelectComponent {  
   selectedWbsTags = input<WbsNodeExtended[]>([]);
 
   private hcuiEstimatesApi = inject(HcuiEstimatesApi);
@@ -40,6 +39,10 @@ export class WbsSelectComponent {
   
   selectedWbsTag(treeId: string): WbsNodeExtended {
     return this.selectedWbsTags()?.find((tag) => tag.treeId === treeId);
+  }
+
+  onWbsTagSelectionChanged(selectedTag: WbsNodeExtended) {
+    this.wbsFacade.setSelectedNodesExtended([selectedTag]);    
   }
 
   private getTranslatedWbsTreeName(wbsTreeName: string): string {
