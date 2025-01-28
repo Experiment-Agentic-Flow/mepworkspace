@@ -22,12 +22,12 @@ describe('WbsTagSelectComponent', () => {
     { id: '4', name: 'WBS 1', treeId: '4', nodeName: 'Node 11', forestId: 'Forest 1' } as WbsNode,
     { id: '5', treeId: '1', nodeName: 'a                   b                   c', forestId: '1' },
   ];
-  let wbsFacade;
+  let wbsFacade: WbsFacade;
 
   beforeEach(() => {
     wbsFacade = {
       isCreateWbsTagPopupVisible: signal(false)
-    };
+    } as WbsFacade;
 
     TestBed.configureTestingModule({
       imports: [

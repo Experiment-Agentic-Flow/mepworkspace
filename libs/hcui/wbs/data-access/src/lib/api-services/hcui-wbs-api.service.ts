@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy, signal, WritableSignal } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { HcuiWbsApi } from '../../../../api/src';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { Observable } from 'rxjs';

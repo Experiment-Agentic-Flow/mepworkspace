@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { WbsNode } from '@hcworkspace/hcui/wbs/model';
-import { EMPTY, of } from 'rxjs';
-import { WbsFacade } from '../+state/wbs.facade';
 import { HcuiWbsApiService } from './hcui-wbs-api.service';
+import { WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { WbsFacade } from '../+state/wbs.facade';
+import { EMPTY, of } from 'rxjs';
 
 describe('HcuiWbsApiService', () => {
   beforeEach(() => {
