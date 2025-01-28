@@ -17,9 +17,9 @@ export class PublishAnnotationEventsEffects {
     )
   );
 
-  syncDeletedAnnotationGroup$ = createEffect(() =>
+  syncDeletedAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationCommands.syncDeletedAnnotationGroup),
+      ofType(AnnotationCommands.syncDeletedAnnotationGroups),
       map(() => {
         return AnnotationEvents.annotationGroupDeleted();
       })

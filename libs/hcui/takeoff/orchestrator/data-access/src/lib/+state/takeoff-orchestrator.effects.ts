@@ -247,8 +247,8 @@ export class TakeoffOrchestratorEffects {
       ofType(TakeoffOrchestratorActions.startDeleteTakeoff),
       withLatestFrom(this.annotationsFacade.annotationGroups$),
       map(([action, annotationGroups]) => {
-        let estimateLineItemIdsToDelete = [action.deleteItem.estimateLineItemId];
-        const annotationGroupIdList = action.deleteItem.annotationGroupIdList;
+        let estimateLineItemIdsToDelete = action.deleteItems.estimateLineItemIdList;
+        const annotationGroupIdList = action.deleteItems.annotationGroupIdList;
         if (annotationGroupIdList != null) {
           const takeoffIds = new Set<string>();
           annotationGroupIdList.forEach((groupId) => {
@@ -261,13 +261,13 @@ export class TakeoffOrchestratorEffects {
             }
           });
            //get the line item id from the action and the fittings ids from the annotation group
-          estimateLineItemIdsToDelete = [...new Set([action.deleteItem.estimateLineItemId, ...takeoffIds])];
+          estimateLineItemIdsToDelete = [...new Set([...action.deleteItems.estimateLineItemIdList, ...takeoffIds])];
         }
         return TakeoffOrchestratorActions.deleteTakeoff({
-          deleteItem: {
+          deleteItems: {
             estimateLineItemIdList: estimateLineItemIdsToDelete,
             annotationGroupIdList: annotationGroupIdList,
-            estimateId: action.deleteItem.estimateId,
+            estimateId: action.deleteItems.estimateId,
           },
         });
       })
@@ -278,14 +278,14 @@ export class TakeoffOrchestratorEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.deleteTakeoff),
       switchMap((action) =>
-        this.takeoffOrchestratorService.deleteTakeoff(action.deleteItem).pipe(
+        this.takeoffOrchestratorService.deleteTakeoff(action.deleteItems).pipe(
           switchMap(() => {
             return EMPTY;
           }),
           catchError((error) => {
             return of(
               TakeoffOrchestratorActions.deleteTakeoffFailed({
-                deleteErrorInformation: { errorMessage: error, annotationGroupIdList: action.deleteItem.annotationGroupIdList },
+                deleteErrorInformation: { errorMessage: error, annotationGroupIdList: action.deleteItems.annotationGroupIdList },
               })
             );
           })

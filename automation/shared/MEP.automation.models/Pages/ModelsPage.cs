@@ -9,8 +9,11 @@ namespace liveCount_e2e.Pages.Models
 {
   public class ModelsPage : BasePageModel
   {
-    public ModelsPage(WebDriverManager webDriverManager) : base(webDriverManager)
+    private WaitHelper _waitHelper;
+
+    public ModelsPage(WebDriverManager webDriverManager, WaitHelper waitHelper) : base(webDriverManager)
     {
+      _waitHelper = waitHelper;
     }
 
     #region // By Locators
@@ -99,7 +102,7 @@ namespace liveCount_e2e.Pages.Models
 
       if (ActionsHelper.IsElementDisplayed(titleLocator))
       {
-        By _byPropertyCheckboxes = By.XPath($"//td[@class='read-only-cell' and div[@title='Volume' or @title='Layer1.Material']]/preceding-sibling::td[1]");
+        By _byPropertyCheckboxes = By.XPath($"//td[@class='read-only-cell' and div[@title='Volume' or @title='Layer1.Material' or @title='NetVolume' or @title='NetSideArea' or @title='Length' or @title='Assembly Description']]/preceding-sibling::td[1]");
         ActionsHelper.Click(_byPropertyCheckboxes);
       }
     }
@@ -141,20 +144,21 @@ namespace liveCount_e2e.Pages.Models
     public void ClickApplyFieldsButton() => ActionsHelper.Click(_byApplyButton);
 
     //Map the properties to takeoff quantities
-    public void MapPropertiesToTakeoffQuantities(string[] properties)
+    public void MapPropertiesToTakeoffQuantities(string[] properties, int[] index)
     {
-      ClickTakeoffQuantityTextBox();
-      SelectPropertiesMappingDropdownItem(properties);
+      for (int i = 0; i < properties.Length; i++)
+      {
+        ClickTakeoffQuantityTextBox(index[i]);
+        _waitHelper.PowerNap("medium");
+        SelectPropertiesMappingDropdownItem(properties[i]);
+      }
     }
 
-    public void ClickTakeoffQuantityTextBox() => ActionsHelper.Click(_byTakeoffQuantityTextBox);
+    public void ClickTakeoffQuantityTextBox(int index) => ActionsHelper.Click(_byTakeoffQuantityTextBox, index);
 
-    public void SelectPropertiesMappingDropdownItem(string[] properties)
+    public void SelectPropertiesMappingDropdownItem(string property)
     {
-      foreach (string property in properties)
-      {
-        ActionsHelper.ClickOnEqualText(_byPropertiesMappingDropdown, property);
-      }
+      ActionsHelper.ClickOnEqualText(_byPropertiesMappingDropdown, property);
     }
 
     public void ClickPropertyStructureDropdown() => ActionsHelper.Click(_byPropertyStructureDropdown);

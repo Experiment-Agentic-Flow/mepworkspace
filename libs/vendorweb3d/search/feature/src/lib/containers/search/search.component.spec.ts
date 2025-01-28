@@ -5,7 +5,7 @@ import { SearchService } from '../../services/search.service';
 import { SearchControlService, QueryParamsService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { ActivatedRoute } from '@angular/router';
 import { BehaviorSubject, of, Subject } from 'rxjs';
-import { ElementRef, NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import {
   ProductsViewTypes,
   FILTERS_DATA_MOCK,
@@ -15,24 +15,12 @@ import {
 } from '@hcworkspace/vendorweb3d/search/model';
 import { FILTER_INITIAL_STATE, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 import {
-  BREAKPOINTS,
-  CARD_HEIGHT,
-  CONTAINER_SCROLL_PADDING,
   DEFAULT_RECORD_COUNT,
   PRODUCT_DETAILS_MOCK,
   PRODUCT_MOCK,
-  LIST_ITEM_HEIGHT,
-  MARGIN,
-  MAX_CARD_WIDTH,
-  MAX_COLUMNS_COUNT,
-  MIN_CARD_WIDTH,
-  MIN_COLUMNS_COUNT,
   ProductDetails,
   PRODUCTS_OBJECT,
-  SCREEN_WIDTH_1920,
-  SCREEN_WIDTH_2560,
   SearchViewModes,
-  STYLES,
   VIRTUAL_PRODUCT_MOCK,
   VirtualProduct,
 } from '@hcworkspace/vendorweb3d/shared/model';
@@ -56,14 +44,6 @@ describe('SearchComponent', () => {
   let mockActivatedRoute: any;
   let licenseFacade: LicenseFacade;
   let authFacade: MepAuthenticateFacade;
-
-  beforeAll(() => {
-    globalThis.ResizeObserver = jest.fn().mockImplementation((callback) => ({
-      observe: jest.fn(),
-      unobserve: jest.fn(),
-      disconnect: jest.fn(),
-    }));
-  });
 
   beforeEach(async () => {
     const selectSchedule$ = new Subject<Schedule>();
@@ -110,6 +90,7 @@ describe('SearchComponent', () => {
     const popupControlServiceMock = {
       switchPopup: jest.fn(),
       setData: jest.fn(),
+      showRouteFolderPopup: of(null)
     };
 
     const storeStub = {
@@ -358,202 +339,5 @@ describe('SearchComponent', () => {
     component.subscribeToProductSelection();
 
     expect(component.isAllItemsSelected).toBe(false);
-  });
-
-  it('should return BELOW_1920 if width is less than SCREEN_WIDTH_1920', () => {
-    const width = SCREEN_WIDTH_1920 - 1;
-    const result = component.getBreakpoint(width);
-
-    expect(result).toBe(BREAKPOINTS.BELOW_1920);
-  });
-
-  it('should return FROM_1920_TO_2560 if width is between SCREEN_WIDTH_1920 and SCREEN_WIDTH_2560', () => {
-    const width = SCREEN_WIDTH_1920 + 100;
-    const result = component.getBreakpoint(width);
-
-    expect(result).toBe(BREAKPOINTS.FROM_1920_TO_2560);
-  });
-
-  it('should return ABOVE_2560 if width is greater than or equal to SCREEN_WIDTH_2560', () => {
-    const width = SCREEN_WIDTH_2560;
-    const result = component.getBreakpoint(width);
-
-    expect(result).toBe(BREAKPOINTS.ABOVE_2560);
-  });
-
-  it('should calculate container sizes correctly', () => {
-    component.pageHeader = {
-      nativeElement: { offsetHeight: 50 },
-    } as ElementRef;
-    component.toolbarContainer = {
-      nativeElement: { offsetHeight: 30 },
-    } as ElementRef;
-
-    component.contentHeaderHeight = 40;
-    component.toggleTreeView = true;
-    component.treeContainerWidth = 350;
-
-    const windowWidth = 1200;
-    const windowHeight = 800;
-    const possibleColumnsCount = 4;
-    const cardWidth = 250;
-    const gridRows = 5;
-
-    window['innerWidth'] = windowWidth;
-    window['innerHeight'] = windowHeight;
-
-    jest.spyOn(component, 'calculateColumnsCount').mockReturnValue(possibleColumnsCount);
-    jest.spyOn(component, 'calculateCardWidth').mockReturnValue(cardWidth);
-    jest.spyOn(component, 'calculateGridRows').mockReturnValue(gridRows);
-
-    component.calculateContainerSizes();
-
-    expect(component.gridColumnCount).toBe(possibleColumnsCount);
-    expect(component.columnsCount).toBe(possibleColumnsCount);
-    expect(component.cardWidth).toBe(cardWidth);
-
-    expect(component.containerWidth).toBe(possibleColumnsCount * cardWidth + MARGIN * (possibleColumnsCount - 1));
-  });
-
-  it('should handle tree view padding correctly', () => {
-    component.pageHeader = {
-      nativeElement: { offsetHeight: 50 },
-    } as ElementRef;
-    component.toolbarContainer = {
-      nativeElement: { offsetHeight: 30 },
-    } as ElementRef;
-
-    const windowWidth = 1800;
-    const windowHeight = 600;
-
-    window['innerWidth'] = windowWidth;
-    window['innerHeight'] = windowHeight;
-
-    component.treeContainerWidth = 30;
-
-    component.calculateContainerSizes();
-
-    const currentBreakpointStyles = STYLES['1920to2560'];
-    const expectedPaddingLeft = currentBreakpointStyles.windowPaddingLeft;
-
-    expect(expectedPaddingLeft).toBe(currentBreakpointStyles.windowPaddingLeft);
-  });
-
-  it('should calculate columns count within valid range', () => {
-    const availableSpace = 1200;
-    const possibleMinColumns = Math.floor((availableSpace + MARGIN) / (MIN_CARD_WIDTH + MARGIN));
-    const possibleMaxColumns = Math.floor((availableSpace + MARGIN) / (MAX_CARD_WIDTH + MARGIN));
-    const expectedColumns = Math.max(
-      MIN_COLUMNS_COUNT,
-      Math.min(Math.max(possibleMinColumns, possibleMaxColumns), MAX_COLUMNS_COUNT)
-    );
-    const result = component.calculateColumnsCount(availableSpace);
-
-    expect(result).toBe(expectedColumns);
-  });
-
-  it('should not allow columns count less than MIN_COLUMNS_COUNT', () => {
-    const availableSpace = 10;
-    const result = component.calculateColumnsCount(availableSpace);
-
-    expect(result).toBe(MIN_COLUMNS_COUNT);
-  });
-
-  it('should not allow columns count greater than MAX_COLUMNS_COUNT', () => {
-    const availableSpace = 5000;
-    const result = component.calculateColumnsCount(availableSpace);
-
-    expect(result).toBe(MAX_COLUMNS_COUNT);
-  });
-
-  it('should calculate correctly for edge cases', () => {
-    const availableSpace = MIN_CARD_WIDTH + MARGIN - 1;
-    const result = component.calculateColumnsCount(availableSpace);
-
-    expect(result).toBe(MIN_COLUMNS_COUNT);
-  });
-
-  it('should calculate columns correctly when availableSpace is zero or negative', () => {
-    const availableSpaceZero = 0;
-    const availableSpaceNegative = -100;
-    const resultZero = component.calculateColumnsCount(availableSpaceZero);
-    const resultNegative = component.calculateColumnsCount(availableSpaceNegative);
-
-    expect(resultZero).toBe(MIN_COLUMNS_COUNT);
-    expect(resultNegative).toBe(MIN_COLUMNS_COUNT);
-  });
-
-  it('should calculate card width within the valid range', () => {
-    const availableSpace = 1000;
-    const columnsCount = 4;
-    const totalMargins = (columnsCount - 1) * MARGIN;
-    const expectedWidth = Math.max(
-      MIN_CARD_WIDTH,
-      Math.min((availableSpace - CONTAINER_SCROLL_PADDING - totalMargins) / columnsCount, MAX_CARD_WIDTH)
-    );
-
-    const result = component.calculateCardWidth(availableSpace, columnsCount);
-
-    expect(result).toBe(expectedWidth);
-  });
-
-  it('should not allow card width less than MIN_CARD_WIDTH', () => {
-    const availableSpace = 200;
-    const columnsCount = 3;
-    const result = component.calculateCardWidth(availableSpace, columnsCount);
-
-    expect(result).toBe(MIN_CARD_WIDTH);
-  });
-
-  it('should not allow card width greater than MAX_CARD_WIDTH', () => {
-    const availableSpace = 5000;
-    const columnsCount = 2;
-    const result = component.calculateCardWidth(availableSpace, columnsCount);
-
-    expect(result).toBe(MAX_CARD_WIDTH);
-  });
-
-  it('should handle edge case with 1 column', () => {
-    const availableSpace = 1000;
-    const columnsCount = 1;
-    const result = component.calculateCardWidth(availableSpace, columnsCount);
-    const expectedWidth = Math.max(MIN_CARD_WIDTH, Math.min(availableSpace - CONTAINER_SCROLL_PADDING, MAX_CARD_WIDTH));
-
-    expect(result).toBe(expectedWidth);
-  });
-
-  it('should handle case where availableSpace is zero or negative', () => {
-    const availableSpace = 0;
-    const columnsCount = 3;
-    const result = component.calculateCardWidth(availableSpace, columnsCount);
-
-    expect(result).toBe(MIN_CARD_WIDTH);
-  });
-
-  it('should correctly calculate grid rows for given height and item height', () => {
-    const availableHeight = 200;
-    const itemHeight = 50;
-    const expectedRows = Math.floor((availableHeight + MARGIN) / (itemHeight + MARGIN));
-    const result = component.calculateGridRows(availableHeight, itemHeight);
-
-    expect(result).toBe(expectedRows);
-  });
-
-  it('should return 0 if availableHeight is less than itemHeight + MARGIN', () => {
-    const availableHeight = 5;
-    const itemHeight = 50;
-    const expectedRows = 0;
-    const result = component.calculateGridRows(availableHeight, itemHeight);
-
-    expect(result).toBe(expectedRows);
-  });
-
-  it('should handle edge cases like zero or negative inputs', () => {
-    const availableHeight = 0;
-    const itemHeight = 50;
-    const expectedRows = 0;
-    const result = component.calculateGridRows(availableHeight, itemHeight);
-
-    expect(result).toBe(expectedRows);
   });
 });

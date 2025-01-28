@@ -18,6 +18,8 @@ namespace MEP.automation.settings.Pages
 
     private By __byHighlighterWidth = By.CssSelector("[data-test-field=\"highlighterWidth\"]");
     private By _byAddStylesButton = By.CssSelector("[class=\"theme-button-primary\"]");
+    private By _byCancelButtonCreateStyle = By.CssSelector("[class=\"btn btn-secondary\"]");
+    private By _byCanvasLCNStyle = By.CssSelector("[title='_CanvasStyle']");
     private By _byCloseButtonCreateStyle = By.CssSelector("[class=\"dx-icon dx-icon-close\"]");
     private By _byColorPicker = By.CssSelector("[class=\"colorPicker color-picker-box ng-untouched ng-pristine ng-valid\"]");
     private By _byCompanyJobStylesLink = By.CssSelector("[class=\"nav-item\"]");
@@ -28,8 +30,8 @@ namespace MEP.automation.settings.Pages
     private By _byDeleteStyleButton = By.Id("deleteButton");
     private By _byDuplicatedCustomStyle = By.CssSelector("[title='_DuplicatedCompanyStyle']");
     private By _ByDuplicateStyleButton = By.CssSelector("[class=\"ticons ticons-file_copy action-icon btn image-button\"]");
-    private By _byEditStyleButton = By.Id("editButton");
     private By _byEditLCNStyle = By.CssSelector("[title='_EditNameStyle']");
+    private By _byEditStyleButton = By.Id("editButton");
     private By _byHighlighterWidth = By.CssSelector("[formcontrolname='highlighterWidth']");
     private By _byImportStylesButton = By.CssSelector("[class=\"btn btn-secondary action-button\"]");
     private By _byIndustryComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
@@ -75,13 +77,17 @@ namespace MEP.automation.settings.Pages
 
     #region Methods
 
-    public void ClearEditStyleNameField() => ActionsHelper.Clear(_byStyleNameField);
-
     public void ClearEditPointTextField() => ActionsHelper.Clear(_byPointTextField);
+
+    public void ClearEditStyleNameField() => ActionsHelper.Clear(_byStyleNameField);
 
     public void ClearStylesListSearchField() => ActionsHelper.Clear(_byStylesListSearchField);
 
     public void ClickAddStylesButton() => ActionsHelper.Click(_byAddStylesButton);
+
+    public void ClickCancelButtonCreateStyle() => ActionsHelper.Click(_byCancelButtonCreateStyle);
+
+    public void ClickCanvasLcnStyle() => ActionsHelper.Click(_byCanvasLCNStyle);
 
     public void ClickCloseButtonCreateStyle() => ActionsHelper.Click(_byCloseButtonCreateStyle);
 
@@ -100,6 +106,7 @@ namespace MEP.automation.settings.Pages
     public void ClickDuplicatedCustomStyle() => ActionsHelper.Click(_byDuplicatedCustomStyle);
 
     public void ClickDuplicateStyleButton() => ActionsHelper.Click(_ByDuplicateStyleButton);
+
     public void ClickEditLcnStyle() => ActionsHelper.Click(_byEditLCNStyle);
 
     public void ClickEditStyleButton() => ActionsHelper.Click(_byEditStyleButton);
@@ -155,9 +162,12 @@ namespace MEP.automation.settings.Pages
       ActionsHelper.ClickOnEqualText(_byPointStyleComboBox, pointStyle);
     }
 
+    public bool IsCanvasCustomStyleVisible() => ActionsHelper.IsElementVisible(_byCanvasLCNStyle, 4000);
+
     public bool IsDuplicatedCustomStyleVisible() => ActionsHelper.IsElementVisible(_byDuplicatedCustomStyle, 2000);
 
     public bool IsLcnCustomStyleVisible() => ActionsHelper.IsElementVisible(_byCustomLCNStyle, 4000);
+
     public bool IsLcnEditStyleVisible() => ActionsHelper.IsElementVisible(_byEditLCNStyle, 4000);
 
     public void IsSettingsOverlayDisabledInvisible() => ActionsHelper.IsElementInvisible(_bySettingsOverlayDisabled);
@@ -217,6 +227,8 @@ namespace MEP.automation.settings.Pages
     public void SendKeysStyleNameField(string styleNameField) => ActionsHelper.SendKeys(_byStyleNameField, styleNameField);
 
     public void SendKeysStylesListSearchField(string styleName) => ActionsHelper.SendKeys(_byStylesListSearchField, styleName);
+
+    public void WaitUntilCanvasStyleElementRemoved() => WaitHelper.WaitUntilElementIsInvisible(_byCanvasLCNStyle);
 
     public void WaitUntilCustomStyleElementRemoved() => WaitHelper.WaitUntilElementIsInvisible(_byCustomLCNStyle);
 
