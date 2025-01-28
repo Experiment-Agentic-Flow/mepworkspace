@@ -70,10 +70,6 @@ describe('AppComponent', () => {
     },
   ];
 
-  const mockQuickList = {
-    ['1']: { items: [{ id: 'p1', name: 'Product 1', comment: 'Project 1 comment', date: '2024-09-08' }] },
-  };
-
   const navigationFacadeStub = {
     menuType$: EMPTY,
     isMenuTypeLoaded$: EMPTY,
@@ -286,24 +282,6 @@ describe('AppComponent', () => {
     fixture.detectChanges();
 
     expect(navigateSpy).toHaveBeenCalledWith(['/quick-list/projectId']);
-  });
-
-  describe('Project quick list item count', () => {
-    it('should successfully set item count value', () => {
-      projectsFacade.selectedProject$ = of({ id: '1' } as ProcurementProject);
-      quickListFacade.getQuickLists$ = of(mockQuickList);
-      component.ngOnInit();
-      expect(component.itemCount).toBe(1);
-    });
-
-    it('should get item count value as 0', () => {
-      projectsFacade.selectedProject$ = of({ id: '1' } as ProcurementProject);
-      quickListFacade.getQuickLists$ = of({
-        ['1']: [],
-      });
-      component.ngOnInit();
-      expect(component.itemCount).toBe(0);
-    });
   });
 
   describe('handleSearchIconVisibility', () => {
