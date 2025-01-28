@@ -231,18 +231,5 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
 
       expect(component.isBusy).toBe(false);
     });
-
-    // it('should trigger change detection when is duplicate failure', () => {
-    //   const isDuplicatedFailure = signal(false);
-    //   jest.spyOn(estimateTakeoffFacade, 'isDuplicatedFailure').mockImplementation(isDuplicatedFailure);
-    //   const spy = jest.spyOn(changeDetectorRef, 'markForCheck');
-
-    //   createComponent();
-
-    //   isDuplicatedFailure.set(true);
-    //   fixture.detectChanges();
-
-    //   expect(spy).toHaveBeenCalledTimes(1);
-    // });
   });
 });
