@@ -8,6 +8,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
 import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
+import { Router } from '@angular/router';
 
 @Injectable()
 export class EstimateTakeoffEffects {
@@ -16,7 +17,8 @@ export class EstimateTakeoffEffects {
     private estimateItemService: EstimateLineItemService,
     private selectedItemsSignalService: SelectedItemsSignalService,
     private toastService: ToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private router: Router,
   ) {}
 
   createEstimateLineItem$ = createEffect(() =>
@@ -224,20 +226,39 @@ export class EstimateTakeoffEffects {
             const selectedItems = this.selectedItemsSignalService.getSelectedItems();
             const allSelectedItems = selectedItems.concat(lineItems);
             this.selectedItemsSignalService.setSelectedItems(allSelectedItems);
-            return EstimateTakeoffActions.getItemsByAnnotationGroupIdsSuccess({ items: lineItems });
+            return EstimateTakeoffActions.itemsLoadedSuccess();
           })
         )
       )
     )
   );
 
-  // loadItems$ = createEffect(() =>
-  //   this.actions$.pipe(
-  //     ofType(EstimateTakeoffActions.loadItems),
-  //     map(() => {
-  //       console.log("loadItems effect")
-  //       return EstimateTakeoffActions.itemsLoadedSuccess();
-  //     })
-  //   )
-  // );
+  loadItems$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.loadItems),
+      map((action) => {
+        const selectedItemsWithoutAnnotation = action.selectedItems.filter((item) => !item.annotationGroupId);
+        this.selectedItemsSignalService.setSelectedItems(selectedItemsWithoutAnnotation);
+
+        const validAnnotationGroupIds = Array.from(new Set(action.selectedItems
+          .filter((item) => item.annotationGroupId)
+          .map((item) => item.annotationGroupId)));
+
+        if(validAnnotationGroupIds.length > 0){
+          return EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds: validAnnotationGroupIds });
+        } 
+        return EstimateTakeoffActions.itemsLoadedSuccess();
+      })
+    )
+  );
+  
+  itemsLoadedSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.itemsLoadedSuccess),
+      map(() => {
+        // Navigating to the named outlet
+        this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
+      })
+    ), { dispatch: false }
+  );
 }

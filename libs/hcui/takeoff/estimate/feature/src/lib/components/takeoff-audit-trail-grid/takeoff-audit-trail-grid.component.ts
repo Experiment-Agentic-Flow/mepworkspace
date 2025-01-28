@@ -726,22 +726,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   openCreateTypicalsDialog() {
-    const selectedRows = this.cloneSelectedRows();
-    const selectedItemsWithoutAnnotation = selectedRows.filter((item) => !item.annotationGroupId);
-    this.selectedItemsSignalService.setSelectedItems(selectedItemsWithoutAnnotation);
-
-    const validAnnotationGroupIds = selectedRows
-      .filter((item) => item.annotationGroupId)
-      .map((item) => item.annotationGroupId);
-
-    if(validAnnotationGroupIds.length > 0){
-      this.estimateTakeoffFacade.getItemsByAnnotationGroupIds(validAnnotationGroupIds);
+    const selectedItems = this.cloneSelectedRows();
+    if (this.isTypicalsGraphicalTakeoffEnabled()) {
+      this.estimateTakeoffFacade.loadItems(selectedItems);
     } else {
-      this.estimateTakeoffFacade.loadItems(true);
+      this.selectedItemsSignalService.setSelectedItems(selectedItems);
+      // Navigating to the named outlet
+      this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
     }
-
-    // Navigating to the named outlet
-    this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
   }
 
   //Prevent the user from editing the typicals cells

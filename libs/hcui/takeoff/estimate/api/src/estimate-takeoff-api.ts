@@ -8,9 +8,7 @@ export abstract class EstimateTakeoffApi {
     itemDescription: string;
     lineItemType: AnnotationGroupType;
   }>;
-
-  abstract itemsLoaded$: Observable<void>;
-
+  
   abstract toggleTakeoff$: Observable<{ toggleTakeoff: boolean }>;
   abstract getSelectedItems(): EstimateLineItem[];
   abstract setSelectedItems(items: EstimateLineItem[]): void;
