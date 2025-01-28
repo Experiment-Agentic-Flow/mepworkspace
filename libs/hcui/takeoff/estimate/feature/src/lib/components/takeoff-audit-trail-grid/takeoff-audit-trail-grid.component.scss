@@ -26,3 +26,8 @@
     }
   }
 }
+
+:host ::ng-deep #auditTrailGrid .dx-command-select {
+  width: $spacing-06;
+  min-width: $spacing-06;
+}

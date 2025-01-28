@@ -7,7 +7,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { PopupType, Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
@@ -148,8 +148,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   beforeEach(() => {
     toolsProvider = MockService(ToolsProvider, {
-      actualSize: { id: 'actual-size' } as CanvasCommand,
-      fitToWindow: { id: 'fit-to-window' } as CanvasCommand,
+      debugTool: { id: 'debug-tool' } as CanvasCommand,
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
@@ -317,7 +316,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     spyOnAllFunctions(canvasManager);
 
     annotationsFacade = MockService(AnnotationsFacade, {
-      activeCanvasCommand$: EMPTY,
       annotationGroups$: of([]),
       currentAnnotation$: EMPTY,
       isAnnotationScaleUpdated$: EMPTY,
@@ -330,7 +328,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       canvasTool: signal<CanvasTool>(undefined),
-      displayCanvasTooltip$: EMPTY,
+      canvasTooltip: signal<CanvasTooltipInfo>(null),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -1044,21 +1042,14 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('onLinkedViewCancelled', () => {
-    it('Should cancel run and reset any current linked views in progress ', () => {
-      jest.spyOn(linkedViewService, 'resetTemporaryLinkedViews');
+    it('Should cancel the linked view run ', () => {
+      jest.spyOn(linkedViewService, 'cancel');
 
       createComponent();
       component.onLinkedViewCancelled();
 
-      expect(canvasManager.cancelRun).toHaveBeenCalledWith(null);
-      expect(linkedViewService.resetTemporaryLinkedViews).toHaveBeenCalled();
-    });
-
-    it('should hide the linked view next snackbar', () => {
-      createComponent().onLinkedViewCancelled();
-
-      expect(drawingCanvasSnackbarService.toggleLinkedViewFirst).toHaveBeenCalledWith(false);
-    });
+      expect(linkedViewService.cancel).toHaveBeenCalled()
+    });   
   });
 
   describe('created with defaults', () => {
@@ -1183,54 +1174,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       }));
     });
 
-    describe('canRotate$', () => {
-      it('should only be true when there are no annotations and no views and a drawing is selected and not resulted from compare', async () => {
-        const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
-        annotationsFacade.annotationGroups$ = annotationGroups$;
-
-        const selectedDrawing$ = new BehaviorSubject<Drawing>({ id: 'drawingId' } as Drawing);
-        drawingsApi.selectedDrawing$ = selectedDrawing$;
-
-        const drawingViewsApi = TestBed.inject(DrawingViewsApi);
-        const allViews$ = new BehaviorSubject<View[]>([]);
-        drawingViewsApi.allViews$ = allViews$;
-
-        createComponent();
-        expect(await firstValueFrom(component.canRotate$)).toBe(true);
-
-        annotationGroups$.next([{} as AnnotationGroup]);
-        selectedDrawing$.next({ id: 'drawingId' } as Drawing);
-        expect(await firstValueFrom(component.canRotate$)).toBe(false);
-
-        annotationGroups$.next([]);
-        selectedDrawing$.next({
-          id: 'drawingId',
-          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        } as Drawing);
-        expect(await firstValueFrom(component.canRotate$)).toBe(false);
-
-        annotationGroups$.next([]);
-        selectedDrawing$.next(null);
-        expect(await firstValueFrom(component.canRotate$)).toBe(false);
-
-        annotationGroups$.next([]);
-        selectedDrawing$.next({ id: 'drawingId' } as Drawing);
-        allViews$.next([
-          {
-            id: 'mockViewId1',
-            name: 'MockView1',
-            drawingId: 'drawingId',
-          },
-          {
-            id: 'mockViewId2',
-            name: 'MockView2',
-            drawingId: 'drawingId',
-          },
-        ] as View[]);
-        expect(await firstValueFrom(component.canRotate$)).toBe(false);
-      });
-    });
-
     describe('isScaleSet', () => {
       it('should not set isScaleSet to true if activeDrawingScale$ has no data', () => {
         createComponent();
@@ -1256,57 +1199,13 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('canvas toolbar', () => {
-      it('should stream the active canvas command on ngOnInit', () => {
-        const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: true };
-        annotationsFacade.activeCanvasCommand$ = of(dummyCanvasCommand);
-
-        createComponent();
-        component.activeCommand = null;
-
-        jest.spyOn(component, 'streamActiveCanvasCommand');
-
-        component.ngOnInit();
-        fixture.detectChanges();
-
-        expect(component.streamActiveCanvasCommand).toHaveBeenCalled(); //TODO: assert what streamActiveCanvasCommand does
-      });
-
-      it('streamActiveCanvasCommand emit should set the activeCommand on the component when executeImmediately', fakeAsync(() => {
-        createComponent();
-        const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: true };
-        (component as any).activeCommand$ = of(dummyCanvasCommand);
-
-        component.activeCommand = null;
-
-        component.streamActiveCanvasCommand();
-        fixture.detectChanges();
-
-        flush();
-
-        expect(component.activeCommand).toEqual(dummyCanvasCommand);
-      }));
-
-      it('streamActiveCanvasCommand emit should NOT set the activeCommand on the component when NOT executeImmediately', fakeAsync(() => {
-        createComponent();
-        const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false };
-        (component as any).activeCommand$ = of(dummyCanvasCommand);
-
-        component.activeCommand = null;
-
-        component.streamActiveCanvasCommand();
-        fixture.detectChanges();
-
-        flush();
-
-        expect(component.activeCommand).toEqual(null);
-      }));
       describe('onToolSelected', () => {
         beforeEach(() => {
           createComponent();
           jest.spyOn(component, 'processCommand');
         });
 
-        const simpleCommandNames: (keyof ToolsProvider)[] = ['actualSize', 'fitToWindow'];
+        const simpleCommandNames: (keyof ToolsProvider)[] = ['debugTool'];
         simpleCommandNames.forEach((simpleCommandName) =>
           it(`should set given ${simpleCommandName} command as active`, () => {
             component.onToolSelected(toolsProvider[simpleCommandName] as CanvasCommand);
@@ -1500,17 +1399,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           component.onNotifyUser(event);
 
           expect(adderModeSpy).toHaveBeenCalledWith(false);
-        });
-      });
-
-      describe('toggleAutoCountResults', () => {
-        it('should toggle toggle listing AutoCount results', () => {
-          createComponent();
-
-          const event = { name: CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback } as CanvasCallback;
-          component.onNotifyUser(event);
-
-          expect(autocountFacade.toggleListingResults).toHaveBeenCalled();
         });
       });
 
@@ -1850,35 +1738,61 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
   describe('load job styles in ngOnInit', () => {
-    it('should load job styles when they are not loaded', () => {
-      const stylesFacade = TestBed.inject(StylesFacade);
+    it('should load job styles when they are not loaded', fakeAsync(() => {
       stylesFacade.jobStyles$ = of([]);
-      const loadJobStylesSpy = jest.spyOn(stylesFacade, 'loadJobStyles');
-      const estimate: Estimate = <any>{
+
+      const estimate: Estimate = {
         id: 'id',
         name: 'estimateName',
         industry: DiscriminatorIndustry.Electrical,
-      };
-      const estimatesApi = TestBed.inject(EstimatesApi);
+      } as Estimate;
       estimatesApi.selectedEstimate$ = of(estimate);
+      estimatesApi.selectedEstimateId$ = of(estimate.id);
+
+      const loadJobStylesSpy = jest.spyOn(stylesFacade, 'loadJobStyles').mockImplementation();
 
       createComponent();
+
+      flush();
 
       expect(loadJobStylesSpy).toHaveBeenCalledWith(estimate.id, estimate.industry);
-    });
+    }));
 
-    it('should not load job styles when they are already loaded', () => {
-      const stylesFacade = TestBed.inject(StylesFacade);
-      stylesFacade.jobStyles$ = of(<any>[{ id: '1', jobId: 'job-id', name: 'style-name' }]);
-      const loadJobStylesSpy = jest.spyOn(stylesFacade, 'loadJobStyles');
+    it('should load job styles when they are loaded for another job', fakeAsync(() => {
+      stylesFacade.jobStyles$ = of([
+        { id: '1', jobId: 'job-id', name: 'style-name-1' } as Style,
+        { id: '2', jobId: 'job-id', name: 'style-name-2' } as Style,
+      ]);
+      const estimate: Estimate = {
+        id: 'id',
+        name: 'estimateName',
+        industry: DiscriminatorIndustry.Electrical,
+      } as Estimate;
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimate$ = of(estimate);
+      estimatesApi.selectedEstimateId$ = of(estimate.id);
 
-      const stateService = TestBed.inject(StateService);
-      estimatesApi.selectedEstimateId$ = of('estimate-id');
+      const loadJobStylesSpy = jest.spyOn(stylesFacade, 'loadJobStyles').mockImplementation();
 
       createComponent();
 
+      flush();
+
+      expect(loadJobStylesSpy).toHaveBeenCalledWith(estimate.id, estimate.industry);
+    }));
+
+    it('should not load job styles when they are already loaded for the same job', fakeAsync(() => {
+      stylesFacade.jobStyles$ = of([{ id: '1', jobId: 'job-id', name: 'style-name' } as Style]);
+      estimatesApi.selectedEstimateId$ = of('job-id');
+
+      const loadJobStylesSpy = jest.spyOn(stylesFacade, 'loadJobStyles').mockImplementation();
+
+      createComponent();
+
+      flush();
+
       expect(loadJobStylesSpy).not.toHaveBeenCalled();
-    });
+    }));
   });
 
   describe('styleLevel setup in ngOnInit', () => {
@@ -2532,8 +2446,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should display hover panel and set hoverInfo when display=true and groupType is not linkedView', fakeAsync(() => {
         drawingsApi.allActiveDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
 
-        const displayCanvasTooltipSubject = new Subject<any>();
-        sharedGraphicalTakeoffFacade.displayCanvasTooltip$ = displayCanvasTooltipSubject.asObservable();
+        const canvasTooltip = signal<CanvasTooltipInfo>(null);
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTooltip').mockImplementation(canvasTooltip);
 
         createComponent();
 
@@ -2554,7 +2468,8 @@ describe('MainGraphicalTakeoffComponent', () => {
           multiDrawingLink,
         };
 
-        displayCanvasTooltipSubject.next(canvasTooltipInfo);
+        canvasTooltip.set(canvasTooltipInfo);
+        fixture.detectChanges();
 
         expect(component.hoverInfo).toEqual({
           multiDrawingLink: { ...multiDrawingLink, linkDrawingName: 'drawing name' },
@@ -2562,11 +2477,11 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(component.displayHoverPanel).toBeTruthy();
       }));
 
-      it('should display hover panel and set hoverInfo when received canvasTooltipInfo with display=true and groupType is linkedView', fakeAsync(() => {
+      it('should display hover panel and set hoverInfo when display=true and groupType is linkedView', fakeAsync(() => {
         drawingsApi.allActiveDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
 
-        const displayCanvasTooltipSubject = new Subject<any>();
-        sharedGraphicalTakeoffFacade.displayCanvasTooltip$ = displayCanvasTooltipSubject.asObservable();
+        const canvasTooltip = signal<CanvasTooltipInfo>(null);
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTooltip').mockImplementation(canvasTooltip);
 
         createComponent();
 
@@ -2581,7 +2496,8 @@ describe('MainGraphicalTakeoffComponent', () => {
           },
         };
 
-        displayCanvasTooltipSubject.next(canvasTooltipInfo);
+        canvasTooltip.set(canvasTooltipInfo);
+        fixture.detectChanges();
 
         expect(component.hoverInfo).toEqual(
           expect.objectContaining({
@@ -2594,8 +2510,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(component.displayHoverPanel).toBeTruthy();
       }));
 
-      it('should hide hover panel and clear hoverInfo when received undefined displayCanvasTooltip', fakeAsync(() => {
-        sharedGraphicalTakeoffFacade.displayCanvasTooltip$ = of();
+      it('should hide hover panel and clear hoverInfo when canvas tooltip is null', fakeAsync(() => {
+        const canvasTooltip = signal<CanvasTooltipInfo>(null);
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTooltip').mockImplementation(canvasTooltip);
         createComponent();
 
         expect(component.hoverInfo).toBe(null);
