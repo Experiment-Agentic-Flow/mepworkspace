@@ -95,6 +95,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isMultipleDeleteEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_MultipleDeleteAuditTrail
   );
+  isExpandAssembliesEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_ExpandAssemblies
+  );
   isTypicalsGraphicalTakeoffEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_TypicalsGraphicalTakeoff
   );
@@ -164,6 +167,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   private createGridOptions() {
+    if (this.isExpandAssembliesEnabled()){
+      this.gridOptions.masterDetail = {
+        enabled: true,
+        template: 'expandedRowTemplate',
+      };
+    }
+    
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = true;
@@ -213,6 +223,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+    this.gridOptions.onRowPrepared = (event) => this.onRowPrepared(event);
 
     this.gridOptions.columns.find((col) => col.dataField === 'catalog').lookup = {
       dataSource: (options) => {
@@ -240,6 +251,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;
   }
+
+  onRowPrepared(e) {  
+    if (this.isExpandAssembliesEnabled()){
+      //To remove the expand/collapse icon for non assembly rows
+      if (e.rowType === "data" && !e.data.isAssembly) {  
+        e.rowElement.querySelector(".dx-command-expand").firstChild.classList.remove("dx-datagrid-group-closed");  
+        e.rowElement.querySelector(".dx-command-expand").classList.remove("dx-datagrid-expand");  
+      }  
+    }
+}  
 
   private prepareGridToolBar() {
     this.gridOptions.toolbarOptions.items = [
