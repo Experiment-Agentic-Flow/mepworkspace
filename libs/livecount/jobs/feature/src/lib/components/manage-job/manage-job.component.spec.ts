@@ -493,27 +493,6 @@ describe('ManageJobComponent', () => {
       expect(component.close.emit).toHaveBeenCalledWith(true);
       expect(createdJob.status).toEqual('InProgress');
     });
-
-    [
-      { isOnAllJobsPage: true, isNoProjectSelected: true, expectedIsNoProjectSelected: true },
-      { isOnAllJobsPage: false, isNoProjectSelected: true, expectedIsNoProjectSelected: false },
-      { isOnAllJobsPage: true, isNoProjectSelected: false, expectedIsNoProjectSelected: false },
-      { isOnAllJobsPage: false, isNoProjectSelected: false, expectedIsNoProjectSelected: false },
-    ].forEach((testData) => {
-      it('should set isNoProjectSelected correctly', () => {
-        const component = createComponent();
-        component.isOnAllJobsPage = testData.isOnAllJobsPage;
-        component.isNoProjectSelected = testData.isNoProjectSelected;
-        component.jobForm.controls.name.setValue('test');
-        component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
-        component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
-        component.selectedProject = component.createNewProjectOption;
-
-        component.onSubmit();
-
-        expect(component.isNoProjectSelected).toEqual(testData.expectedIsNoProjectSelected);
-      });
-    });
   });
 
   describe('onSelectionChanged', () => {

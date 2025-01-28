@@ -1,5 +1,5 @@
 <div id="graphicalTakeoffContainer" [mepSpinner]="isSpinnerVisible" mepSpinnerSize="large" mepSpinnerPosition="centre">
-  <ng-container *ngIf="!isDrawingCompareMode">
+  @if (!isDrawingCompareAlignmentInProgress()) {
     <mep-main-graphical-takeoff
       [hasBottomPanel]="false"
       (canvasCallback)="onCanvasCallback($event)"
@@ -10,12 +10,10 @@
         <mep-link-takeoff class="action-bar"></mep-link-takeoff>
       </ng-template>
     </mep-main-graphical-takeoff>
-  </ng-container>
-
-  <ng-container *ngIf="isDrawingCompareMode">
+  } @else {
     <mep-drawing-compare-align-container
       (deactivateDrawingCompare)="onDeactivateDrawingCompareMode($event)"
       (toggleSpinner)="onToggleSpinner($event)"
     ></mep-drawing-compare-align-container>
-  </ng-container>
+  }
 </div>

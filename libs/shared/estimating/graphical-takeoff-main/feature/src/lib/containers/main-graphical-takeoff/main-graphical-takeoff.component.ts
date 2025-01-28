@@ -71,7 +71,7 @@ import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar'
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -119,21 +119,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   activeDrawing: Drawing = null;
   allDrawings: Drawing[];
   showDrawingsPanel = false;
-
-  canRotate$ = combineLatest([
-    this.annotationsFacade.annotationGroups$,
-    this.activeDrawing$,
-    this.drawingViewsApi.allViews$,
-  ]).pipe(
-    map(([annotationGroups, activeDrawing, drawingViews]) => {
-      return Boolean(
-        !annotationGroups.length &&
-          activeDrawing &&
-          !activeDrawing.transformMatrix &&
-          !drawingViews.some((view) => view.drawingId === this.activeDrawing.id)
-      );
-    })
-  );
 
   readonly multipleAnnotationGroupsSelectedConfig$: Observable<SnackbarConfig> =
     this.annotationsFacade.selectedAnnotationGroups$.pipe(
@@ -191,9 +176,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly hasVisibleAnnotations$ = this.activeAnnotations$.pipe(
     map((activeAnnotations) => activeAnnotations.some((annotation) => annotation.hidden !== true))
   );
-
-  readonly activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
-  activeCommand: CanvasCommand = null;
 
   readonly isMultiPageRunInProgress = this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress;
   isMultiPageRunDrawingChanged = false;
@@ -407,7 +389,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.sharedGraphicalTakeoffFacade.displayCanvasTooltip$.pipe(takeUntilDestroyed()).subscribe((tooltipInfo) => {
+    effect(() => {
+      const tooltipInfo = this.sharedGraphicalTakeoffFacade.canvasTooltip();
       this.toggleHoverPanel(tooltipInfo);
     });
   }
@@ -468,14 +451,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onLinkedViewCancelled() {
-    this.linkedViewService.resetTemporaryLinkedViews();
-    this.cancelRun();
-    this.snackbarService.toggleLinkedViewFirst(false);
-    this.snackbarService.toggleLinkedViewSecond(false);
+    this.linkedViewService.cancel();
   }
 
   private startSubscriptions() {
-    this.streamActiveCanvasCommand();
     this.streamActiveScale();
 
     this.annotationLayersApi.layers$.pipe(takeUntil(this.unsubscribe)).subscribe((layers) => {
@@ -596,13 +575,17 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.isMetric = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
     });
 
-    combineLatest([this.estimatesApi.selectedEstimate$, this.stylesFacade.jobStyles$])
-      .pipe(
-        take(1),
-        filter(([, jobStyles]) => jobStyles.length === 0)
-      )
-      .subscribe(([selectedEstimate]) => {
-        this.stylesFacade.loadJobStyles(selectedEstimate.id, selectedEstimate.industry);
+    this.estimatesApi.selectedEstimateId$
+      .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe))
+      .subscribe(async (estimateId) => {
+        const jobStyles = await firstValueFrom(this.stylesFacade.jobStyles$);
+
+        if (jobStyles.length > 0 && jobStyles[0].jobId === estimateId) {
+          return;
+        }
+
+        const selectedEstimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
+        this.stylesFacade.loadJobStyles(estimateId, selectedEstimate.industry);
       });
   }
 
@@ -653,14 +636,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   streamActiveScale() {
     this.drawingsApi.activeDrawingScale$.pipe(takeUntil(this.unsubscribe)).subscribe((activeScale) => {
       this.isScaleSet = !!activeScale;
-    });
-  }
-
-  streamActiveCanvasCommand() {
-    this.activeCommand$.pipe(takeUntil(this.unsubscribe)).subscribe((command) => {
-      if (command?.executeImmediately) {
-        this.activeCommand = command;
-      }
     });
   }
 
