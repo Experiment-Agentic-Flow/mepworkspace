@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, effect, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, computed, effect, EventEmitter, inject, input, Output } from '@angular/core';
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -7,16 +7,6 @@ import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
-
-import { Component, computed, effect, EventEmitter, inject, input, Output } from '@angular/core';
-import { TranslocoModule } from '@ngneat/transloco';
-import { DxPopupModule } from 'devextreme-angular';
-import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
-import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
   selector: 'mep-takeoff-duplicate-multiple-items',
@@ -66,7 +56,7 @@ export class TakeoffDuplicateMultipleItemsComponent {
         this.closePopUp();
         this.duplicationSuccess.emit();
       }
-      if(this.estimateTakeoffFacade.isDuplicatedFailure()){
+      if(this.estimateTakeoffFacade.isLineItemError()){
         this.isBusy = false;
         this.cd.markForCheck();
       }
