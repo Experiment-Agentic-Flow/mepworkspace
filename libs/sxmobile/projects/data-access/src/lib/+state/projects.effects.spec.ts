@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { of, ReplaySubject, throwError } from 'rxjs';
+import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { SxmobileProjectsEffects } from './projects.effects';
 import { SxmobileProjectsFacade } from './projects.facade';
 import { SxmobileProjectsService } from '../services/projects.service';
@@ -10,7 +10,7 @@ import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { MockService } from 'ng-mocks';
-import { SxmobileRequisitionsService } from '@hcworkspace/sxmobile/requisitions/data-access';
+import { Store } from '@ngrx/store';
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -102,14 +102,10 @@ describe('ProjectsEffects', () => {
       },
     };
 
-    const requisitionsServiceStub: SxmobileRequisitionsService = <any>{
-      submitRequisition() {
-        return of([]);
-      },
-      getRequisitions() {
-        return of([]);
-      },
-    };
+    const storeStub = {
+      select: () => EMPTY,
+      dispatch: () => {},
+    } as any;
 
     TestBed.configureTestingModule({
       imports: [],
@@ -118,7 +114,7 @@ describe('ProjectsEffects', () => {
         { provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: MOBILE_PROCUREMENT_BASE_URI, useFactory: () => 'http://mobile-procurement/v1' },
         { provide: SxmobileProjectsService, useFactory: () => serviceStub },
-        { provide: SxmobileRequisitionsService, useFactory: () => requisitionsServiceStub },
+        { provide: Store, useValue: storeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -453,7 +449,7 @@ describe('ProjectsEffects', () => {
         expect(result).toEqual(
           ProjectsActions.updateChildFiltersSuccess({
             products: response.body as any,
-            filterType: FilterType.Size
+            filterType: FilterType.Size,
           })
         );
         done();
