@@ -72,7 +72,7 @@ import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar'
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -597,13 +597,17 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.isMetric = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
     });
 
-    combineLatest([this.estimatesApi.selectedEstimate$, this.stylesFacade.jobStyles$])
-      .pipe(
-        take(1),
-        filter(([, jobStyles]) => jobStyles.length === 0)
-      )
-      .subscribe(([selectedEstimate]) => {
-        this.stylesFacade.loadJobStyles(selectedEstimate.id, selectedEstimate.industry);
+    this.estimatesApi.selectedEstimateId$
+      .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe))
+      .subscribe(async (estimateId) => {
+        const jobStyles = await firstValueFrom(this.stylesFacade.jobStyles$);
+
+        if (jobStyles.length > 0 && jobStyles[0].jobId === estimateId) {
+          return;
+        }
+
+        const selectedEstimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
+        this.stylesFacade.loadJobStyles(estimateId, selectedEstimate.industry);
       });
   }
 
