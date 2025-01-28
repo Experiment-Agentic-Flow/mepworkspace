@@ -412,5 +412,5 @@ LocalEnv.json
 #AppExecutionEnv.json
 appsettings.localhost.json
 
-# This is a Rider file
-automation/.idea/.idea.mepworkspace-e2e/.idea/workspace.xml
+# ignore Rider files
+/.idea

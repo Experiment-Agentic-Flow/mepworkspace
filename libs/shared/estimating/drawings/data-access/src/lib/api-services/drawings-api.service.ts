@@ -93,6 +93,12 @@ export class DrawingsApiService implements DrawingsApi {
     this.drawingsFacade.selectDrawing(drawingId);
   }
 
+  rotateSelectedDrawing(rotation: number): void {
+    const drawing = this.drawingsFacade.selectedDrawing();
+    const newRotation = (drawing.rotation + rotation) % 360;
+    this.drawingsFacade.editDrawingRotation(drawing.id, newRotation, drawing.rotation);
+  }
+
   saveCalibratedDrawingScale(calibratedScale: Scale) {
     this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
   }

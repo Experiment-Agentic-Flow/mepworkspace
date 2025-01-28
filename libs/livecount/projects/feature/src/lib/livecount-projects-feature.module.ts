@@ -10,7 +10,6 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { ManageProjectComponent } from './components/manage-project/manage-project.component';
 import { ProjectsComponent } from './components/projects/projects.component';
-import { featureScopeFactory } from './transloco.scope';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 export const projectRoutes: Route[] = [{ path: '', component: ProjectsComponent, canActivate: [MepAuthenticateGuard] }];
@@ -26,13 +25,6 @@ export const projectRoutes: Route[] = [{ path: '', component: ProjectsComponent,
     FormsModule,
     ScrollingModule,
   ],
-  declarations: [ProjectsComponent, ManageProjectComponent],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-  ],
+  declarations: [ProjectsComponent, ManageProjectComponent]
 })
 export class LivecountProjectsFeatureModule {}

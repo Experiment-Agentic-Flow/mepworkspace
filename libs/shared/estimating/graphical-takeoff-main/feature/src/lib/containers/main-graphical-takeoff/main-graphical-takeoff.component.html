@@ -88,7 +88,6 @@
       id="canvas"
       [activeDrawing]="activeDrawing$ | async"
       [userSettings]="this.defaultUserSettings"
-      [canvasCommand]="activeCommand"
       [activeAnnotations]="activeAnnotations$ | async"
       (notificationEvent)="onNotifyUser($event)"
       (dataChangedEvent)="onDataChanged($event)"
@@ -117,9 +116,7 @@
     <mep-canvas-navigation-toolbar
       id="sidePanelToolbar"
       [activeDrawing]="activeDrawing"
-      [canRotate]="canRotate$ | async"
       [disabled]="navigationToolsDisabled$ | async"
-      (toolSelected)="onToolSelected($event)"
       (filterSelected)="onFilterSelected($event)"
       (viewsSelected)="onViewsSelected($event)"
       (drawingsSelected)="onDrawingsSelected($event)"

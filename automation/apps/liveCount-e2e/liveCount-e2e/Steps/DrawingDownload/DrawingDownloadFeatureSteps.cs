@@ -76,7 +76,9 @@ namespace liveCount_e2e.Steps.DrawingDownload
 
       // Get the file size in KB and validate it
       var fileSizeInKb = FileDownloadHelper.GetDownloadedFileSizeInKb(fileName);
-      Assert.Equal(60, fileSizeInKb);
+
+      // Actual file size is 60.9 KB, but sometimes it can be 61 KB on linux due to rounding
+      Assert.True(fileSizeInKb == 60 || fileSizeInKb == 61);
     }
 
     [When(@"the estimator downloads the active drawing with annotations from the canvas")]
