@@ -168,7 +168,7 @@ export class OrchestrationEffects {
       withLatestFrom(this.featureFlagsApi.featureFlagData$.pipe(map((featureFlags) => ({
         model3DAccess: featureFlags.LC_3dQuantityTakeoff
       })))),
-      mergeMap(( model3DAccess ) => {
+      mergeMap(( [_, { model3DAccess }] ) => {
         const routePath = model3DAccess ? ROUTE_PATHS.MODELS : ROUTE_PATHS.DRAWINGS;
         this.router.navigate([routePath], { state: { waitForResolver: false } });
         return [
