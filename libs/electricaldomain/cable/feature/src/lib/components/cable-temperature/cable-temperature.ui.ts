@@ -1,4 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgModel } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -31,6 +32,8 @@ export class CableTemperatureUi implements OnInit {
   cableThermalSettingsOptions$: Observable<CableThermalPropertiesOptions | undefined>;
   calculatedCa$: Observable<number | undefined>;
 
+  overrideCa: number | null = null;
+
   private isTempValid: boolean;
   private isOverrideCaValid: boolean;
 
@@ -40,6 +43,8 @@ export class CableTemperatureUi implements OnInit {
     this.calculatedCa$ = cableFacade.fetchedCalculatedCa$;
     this.isTempValid = true;
     this.isOverrideCaValid = true;
+
+    cableFacade.thermalSettings$.pipe(takeUntilDestroyed()).subscribe(ctp => this.overrideCa = ctp?.overrideCa ?? null);
   }
 
   ngOnInit() {
@@ -58,9 +63,13 @@ export class CableTemperatureUi implements OnInit {
 
       const overrideCaWithOptions = this.cableFacade.overrideCaWithOptionsSignal();
 
-      if(overrideCaWithOptions.options) {
+      if(overrideCaWithOptions.options && (overrideCaWithOptions.elected != null)) {
 
-        const isValid = this.checkIfCaValid(overrideCaWithOptions.value, overrideCaWithOptions.options);
+        const isValid = this.checkIfCaValid(
+          overrideCaWithOptions.value, 
+          overrideCaWithOptions.options, 
+          overrideCaWithOptions.elected
+        );
  
         this.cableFacade.updateDetailsValidationErrors(
           isValid,
@@ -77,8 +86,8 @@ export class CableTemperatureUi implements OnInit {
     return this.isTempValid;
   }
 
-  checkIfCaValid(ca: number | null, caOpts: NumberOptions): boolean {
-    this.isOverrideCaValid = isNumberValid(ca, caOpts);
+  checkIfCaValid(ca: number | null, opts: NumberOptions, shouldOverrideCa: boolean): boolean {
+    this.isOverrideCaValid = shouldOverrideCa ? isNumberValid(ca, opts) : true;
     return this.isOverrideCaValid;
   }
 
@@ -102,9 +111,9 @@ export class CableTemperatureUi implements OnInit {
     }
   }
 
-  onOverrideCaEditing(model: NgModel, opts: NumberOptions): void {
+  onOverrideCaEditing(model: NgModel, opts: NumberOptions, shouldOverrideCa: boolean): void {
  
-    const isValid = this.checkIfCaValid(model.value, opts);
+    const isValid = this.checkIfCaValid(model.value, opts, shouldOverrideCa);
  
     this.cableFacade.updateDetailsValidationErrors(
       isValid,
@@ -113,9 +122,9 @@ export class CableTemperatureUi implements OnInit {
     );
   }
 
-  onOverrideCaEditComplete(overrideCa: number | null, opts: NumberOptions): void {
+  onOverrideCaEditComplete(overrideCa: number | null, opts: NumberOptions, shouldOverrideCa: boolean): void {
  
-    const isValid = this.checkIfCaValid(overrideCa, opts);
+    const isValid = this.checkIfCaValid(overrideCa, opts, shouldOverrideCa);
  
     if ((overrideCa !== null) && isValid) {
       this.cableFacade.overrideCaUpdated(overrideCa);
