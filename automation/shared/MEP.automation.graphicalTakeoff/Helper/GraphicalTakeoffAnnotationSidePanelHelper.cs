@@ -42,6 +42,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAnnotationSidePanelPage.ClickSaveStyleChangesButton();
       Assert.Equal("Please enter a unique style name", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextDuplicateStyleNameWarning());
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysJobStyleNameField("_CanvasStyle");
+      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickSaveStyleChangesButton();
     }
 
@@ -130,7 +131,9 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void SetLinePattern(string linePattern)
     {
       _graphicalTakeoffAnnotationSidePanelPage.ClickLinePatternDropdown();
+      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificLinePatternInDropdown(linePattern);
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       Thread.Sleep(2000);
     }
 
@@ -160,7 +163,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     {
       _graphicalTakeoffAnnotationSidePanelPage.ClickPointTextField();
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysToPointTextField(pointText);
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _waitHelper.PowerNap("large");
     }
@@ -182,6 +185,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void SetPointTransparency(int transparencySliderValue)
     {
       _graphicalTakeoffAnnotationSidePanelPage.MoveSidePanelTransparencySlider(transparencySliderValue);
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _waitHelper.PowerNap("large");
     }
 
