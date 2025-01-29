@@ -14,6 +14,7 @@ import {
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
   CancelRunData,
   TakeoffInProgress,
@@ -34,6 +35,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { filter, firstValueFrom, map, race, Subject, take, withLatestFrom } from 'rxjs';
 import { FeatureFlags } from '../../../../graphical-takeoff-flags';
+import { StateService } from '../application-services/state.service';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
 
@@ -50,8 +52,25 @@ export class SharedGraphicalTakeoffFacade {
     private readonly annotationSerializer: AnnotationSerializer,
     private readonly estimatesApi: EstimatesApi,
     private readonly featureFlagsApi: FeatureFlagsApi,
+    private readonly stateService: StateService,
     private readonly store: Store
   ) {}
+
+  readonly adderOrElevationValue = computed(() => {
+    const adderOrElevationMode = this.stateService.canvasSettings().verticalLength;
+    const currentAdderOrElevationValue = this.annotationsApi.currentAdderOrElevationValue();
+    const settingsAdderValue = this.stateService.canvasSettings().adderValue;
+
+    return currentAdderOrElevationValue || (adderOrElevationMode === verticalLength.adder ? settingsAdderValue : 0);
+  });
+
+  readonly isAdderEnabled = computed(
+    () => this.verticalLengthEnabled() && this.stateService.canvasSettings().verticalLength === verticalLength.adder
+  );
+
+  readonly isElevationEnabled = computed(
+    () => this.verticalLengthEnabled() && this.stateService.canvasSettings().verticalLength === verticalLength.elevation
+  );
 
   annotationsLoaded$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.annotationsLoaded));
   cancelRunSuccess$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.cancelRunSuccess));
@@ -93,7 +112,7 @@ export class SharedGraphicalTakeoffFacade {
   takeoffInProgress$ = this.store.select(SharedGraphicalTakeoffSelectors.getTakeoffInProgress);
   takeoffInProgress = toSignal(this.takeoffInProgress$);
 
-  elevationValue = toSignal(this.store.pipe(select(SharedGraphicalTakeoffSelectors.getElevationValue)));
+  verticalLengthEnabled = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getVerticalLengthEnabled));
 
   multiPageRunInfo$ = this.store.select(SharedGraphicalTakeoffSelectors.getMultiPageRunInfo);
   multiPageRunInfo = toSignal(this.multiPageRunInfo$);
@@ -332,10 +351,6 @@ export class SharedGraphicalTakeoffFacade {
 
   zoomCanvasToFitViewport() {
     this.store.dispatch(SharedGraphicalTakeoffActions.zoomCanvasToFitViewport());
-  }
-
-  setElevationValue(elevationValue: number) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.setElevationValue({ elevationValue }));
   }
 
   setMultiPageRunInfo(multiPageRunInfo: MultiPageRunInfo) {

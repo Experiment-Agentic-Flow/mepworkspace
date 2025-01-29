@@ -5,7 +5,10 @@ import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-s
 import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { FabricManualCountTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  FabricLengthTakeoffCircleAnnotation,
+  FabricManualCountTakeoffAnnotation,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { fabric } from 'fabric';
@@ -40,14 +43,17 @@ describe('objectFactory', () => {
       get takeoffInProgress() {
         return signal(undefined);
       },
-      get elevationValue() {
-        return signal(0);
-      },
       get loadedDrawingId() {
         return signal('test-drawing-id');
       },
       get isIsometric() {
         return signal(false);
+      },
+      get isElevationEnabled() {
+        return signal(false);
+      },
+      get adderOrElevationValue() {
+        return signal(5);
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -302,6 +308,28 @@ describe('objectFactory', () => {
     it('should set radius based on given diameter is valid', () => {
       const result = objectFactory.buildCircleForReview({}, 10, 10, 30);
       expect(result.radius).toEqual(15);
+    });
+  });
+
+  describe('elevationValue', () => {
+    it('should get the elevation value if elevation is enabled', () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'isElevationEnabled').mockImplementation(signal(true));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'adderOrElevationValue').mockImplementation(signal(10));
+
+      const objectFactory = TestBed.inject(ObjectFactory);
+      const result = objectFactory.buildCircle({}, 11, 12) as FabricLengthTakeoffCircleAnnotation;
+
+      expect(result.elevation).toBe(10);
+    });
+
+    it('should set the elevation value with 0 if elevation is not enabled', () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'isElevationEnabled').mockImplementation(signal(false));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'adderOrElevationValue').mockImplementation(signal(10));
+
+      const objectFactory = TestBed.inject(ObjectFactory);
+      const result = objectFactory.buildCircle({}, 11, 12) as FabricLengthTakeoffCircleAnnotation;
+
+      expect(result.elevation).toBe(0);
     });
   });
 });

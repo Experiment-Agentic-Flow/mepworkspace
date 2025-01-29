@@ -1,16 +1,11 @@
-import {
-  Component,
-  EventEmitter,
-  forwardRef,
-  Input,
-  OnChanges,
-  OnInit,
-  Output,
-  SimpleChanges,
-  ViewChild,
-} from '@angular/core';
+import { Component, computed, effect, forwardRef, ViewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, NG_VALIDATORS, Validators } from '@angular/forms';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DxNumberBoxComponent } from 'devextreme-angular';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-adder-elevation-pane',
@@ -24,80 +19,68 @@ import { DxNumberBoxComponent } from 'devextreme-angular';
     },
   ],
 })
-export class AdderElevationPaneComponent implements OnInit, OnChanges {
-  @Input() paneOpen: boolean;
-  @Input() adderOrElevationValue: number = 0;
-  @Input() adderElevationMode: string;
-  @Output() valueSubmitted = new EventEmitter();
-
+export class AdderElevationPaneComponent {
   @ViewChild(DxNumberBoxComponent) adderElevationNumberInput: DxNumberBoxComponent;
 
-  adderElevationForm!: FormGroup;
-  commitButtonDisabled = true;
+  readonly adderElevationMode = computed(() => this.stateService.canvasSettings().verticalLength);
+  readonly adderOrElevationValue = this.sharedGraphicalTakeoffApi.adderOrElevationValue;
+  readonly verticalLengthEnabled = this.sharedGraphicalTakeoffApi.verticalLengthEnabled;
+
+  readonly adderElevationForm = this.createAdderElevationForm();
+  private readonly currentFormValue = toSignal(this.adderElevationControl.valueChanges);
+
+  readonly commitButtonEnabled = computed(() => this.adderOrElevationValue() !== this.currentFormValue());
 
   get adderElevationControl() {
     return this.adderElevationForm.get('adderOrElevationValue');
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (
-      changes.adderOrElevationValue &&
-      ((this.adderElevationMode === 'Elevation' && changes.adderOrElevationValue.currentValue === null) ||
-        typeof changes.adderOrElevationValue.currentValue === 'number')
-    ) {
-      this.adderElevationForm?.patchValue({ adderOrElevationValue: changes.adderOrElevationValue.currentValue });
-    }
+  constructor(
+    private annotationsFacade: AnnotationsFacade,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private stateService: StateService
+  ) {
+    effect(() => {
+      const adderOrElevationValue = this.adderOrElevationValue();
 
-    if (changes.paneOpen?.currentValue) {
-      setTimeout(() => {
-        this.adderElevationNumberInput.instance.focus();
-      }, 10);
-    }
-  }
+      this.adderElevationForm?.patchValue({ adderOrElevationValue: adderOrElevationValue });
+    });
 
-  ngOnInit(): void {
-    this.createAdderElevationForm();
-  }
+    effect(() => {
+      const verticalLengthEnabled = this.verticalLengthEnabled();
 
-  createAdderElevationForm(): void {
-    const validators = [Validators.required, Validators.minLength(1), Validators.max(9999)];
-    if (this.adderElevationMode === 'Adder') {
-      validators.push(Validators.min(0.01)); // ensure non-zero positive values
-    }
-    if (this.adderElevationMode === 'Elevation') {
-      validators.push(Validators.min(-9999));
-    }
-
-    let formValue = this.adderOrElevationValue;
-
-    if (
-      (this.adderElevationMode === 'Elevation' && !this.adderOrElevationValue === null) ||
-      this.adderOrElevationValue === 0
-    ) {
-      formValue = null;
-    }
-
-    this.adderElevationForm = new FormGroup({
-      adderOrElevationValue: new FormControl(formValue, validators),
+      if (verticalLengthEnabled) {
+        setTimeout(() => {
+          this.adderElevationNumberInput.instance.focus();
+        }, 10);
+      }
     });
   }
 
-  enableCommitButton() {
-    this.commitButtonDisabled = false;
+  private createAdderElevationForm() {
+    const validators = [Validators.required, Validators.minLength(1), Validators.max(9999)];
+    if (this.adderElevationMode() === verticalLength.adder) {
+      validators.push(Validators.min(0.01)); // ensure non-zero positive values
+    }
+    if (this.adderElevationMode() === verticalLength.elevation) {
+      validators.push(Validators.min(-9999));
+    }
+
+    return new FormGroup({
+      adderOrElevationValue: new FormControl(this.adderOrElevationValue(), validators),
+    });
   }
 
   onSubmit() {
-    this.valueSubmitted.emit(this.adderElevationControl.value);
-    this.commitButtonDisabled = true;
+    this.annotationsFacade.updateCurrentAdderOrElevationValue(this.adderElevationControl.value);
   }
 
   onValueChanged(e) {
-    this.commitButtonDisabled = false;
     this.adderElevationControl.setValue(e.value);
   }
 
-  onFocusIn(e){
-    let inputEl = e.element.querySelector(".dx-texteditor-input");  
+  onFocusIn(e) {
+    let inputEl = e.element.querySelector('.dx-texteditor-input');
     inputEl.select();
   }
 }
