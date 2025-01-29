@@ -29,7 +29,7 @@ Scenario: Estimator changes the drawing scale and uses Add to Run to add a point
    Given the estimator for <regionIndustry> has logged in
    And the estimator draws a default scale rectangular workspace with length based annotation within workspace and Separates Windows
    When the estimator updates the scale of the workspace to none default
-   And the estimator adds a point to a the length annotation
+   And the estimator adds a point to the length annotation
    Then the length based Trade Service item is updated in the Audit Trail using the changed workspace scale and added point
 
      Examples:
@@ -40,7 +40,7 @@ Scenario: Estimator changes the drawing scale and uses Add Point to insert a poi
    Given the estimator for <regionIndustry> has logged in
    And the estimator draws a default scale rectangular workspace with length based annotation within workspace and Separates Windows
    When the estimator updates the scale of the workspace to none default
-   When the estimator Adds Point in a the length annotation
+   When the estimator Adds Point into the length annotation
    Then the length based Trade Service item is updated in the Audit Trail using the changed workspace scale and with inserted point 
 
      Examples:
