@@ -16,7 +16,7 @@
             <input
               *ngIf="isNameEditing; else nameTpml"
               formControlName="name"
-              maxlength="150"
+              maxlength="{{maxRequisitionNameLength}}"
               class="theme-input input-with-clear width-100"
               (blur)="onNameChangeFocusOut()"
               #editNameInput

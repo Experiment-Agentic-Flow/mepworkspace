@@ -42,7 +42,6 @@ export class ConnectApplicationsComponent implements OnInit {
       case ConnectAppTypesEnum.Fabrication:
         this.isFabricationExpanded = true;
         break;
-
       case ConnectAppTypesEnum.Revit:
         this.isRevitExpanded = true;
         break;

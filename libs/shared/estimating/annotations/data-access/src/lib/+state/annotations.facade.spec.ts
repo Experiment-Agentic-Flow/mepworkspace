@@ -12,7 +12,6 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MemoizedSelector, Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
@@ -335,27 +334,6 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('setActiveCanvasCommand', () => {
-    it('setActiveCanvasCommand should dispatch a setActiveCanvasCommand action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const facade = TestBed.inject(AnnotationsFacade);
-      const command: CanvasCommand = <any>{ id: '1', name: 'test Command' };
-      facade.setActiveCanvasCommand(command);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setActiveCanvasCommand(command));
-    });
-  });
-
-  describe('clearActiveCanvasCommand', () => {
-    it('clearActiveCanvasCommand should dispath a clearActiveCanvasCommand action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const facade = TestBed.inject(AnnotationsFacade);
-      facade.clearActiveCanvasCommand();
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearActiveCanvasCommand());
-    });
-  });
-
   describe('updateAnnotationsScale', () => {
     it('updateAnnotationsScale should dispatch a updateAnnotationScale action', () => {
       const storeStub = TestBed.inject(Store);
@@ -401,6 +379,16 @@ describe('AnnotationsFacade', () => {
       const emits = [];
       subject.currentAdderOrElevationValue$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual(789.12);
+    });
+  });
+
+  describe('currentAdderOrElevationValue', () => {
+    it('should return the current adder or elevation value for that estimate', () => {
+      fakeSelector(annotationsSelectors.getCurrentAdderOrElevationValue, of(789.12));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      expect(subject.currentAdderOrElevationValue()).toEqual(789.12);
     });
   });
 
@@ -1100,7 +1088,7 @@ describe('AnnotationsFacade', () => {
       });
     });
   });
- 
+
   describe('linkAnnotationGroup', () => {
     it('should dispatch linkAnnotationGroup', () => {
       const storeStub = TestBed.inject(Store);

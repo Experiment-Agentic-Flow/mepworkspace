@@ -16,7 +16,7 @@ export const isExistingTypical = createAction('[Typicals] Is Existing Typical', 
 
 export const editTypical = createAction(
   '[Typicals] Edit Typical',
-  props<{ typicalData: TypicalDefinition }>()
+  props<{ typicalData: TypicalDefinition, deletedLineItemIdsWithLinkedAnnotations: string[] }>()
 );
 
 export const addItemsToTypical = createAction('[Typicals] Add Items To Typical', props<{ typicalInfo: {typicalHeaderId: string; typicalDefinitionIds: string[] }}>());
@@ -46,7 +46,7 @@ const typicalsActions = union({
   getTypicalDefinitionSuccess,
   addItemsToTypical,
   addItemsToTypicalSuccess,
-  typicalError,
+  typicalError
 });
 
 export type TypicalsActionsUnion = typeof typicalsActions;
