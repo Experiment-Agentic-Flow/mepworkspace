@@ -27,6 +27,16 @@ export const editAssemblySuccess = createAction(
   props<{ assembly: EstimateLineItem }>()
 );
 
+export const getAssemblyLineItemDetails  = createAction(
+  '[EstimateTakeoff] Get Assembly Line Item Details',
+  props<{ estimateId: string; assemblyLineItemId: string }>()
+);
+
+export const assemblyLineItemDetailsLoaded  = createAction(
+  '[EstimateTakeoff] Assembly Line Item Details Loaded',
+  props<{ assemblyContents: EstimateLineItem[], assemblyLineItemId: string }>()
+);
+
 export const deleteLineItem = createAction('[EstimateTakeoff] Delete Line Item', props<{ itemId: string }>());
 
 export const deleteLineItemsByAnnotations = createAction(
@@ -198,6 +208,8 @@ const estimateTakeoffActions = union({
   editAssemblySuccess,
   linkAnnotation,
   toggleTakeoff,
+  getAssemblyLineItemDetails,
+  assemblyLineItemDetailsLoaded,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
