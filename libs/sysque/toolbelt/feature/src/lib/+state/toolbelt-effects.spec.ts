@@ -13,8 +13,6 @@ import { BackendService } from '../../../../utils/src/lib/sysque-backend/backend
 import { CurateSearchService } from '../../../../utils/src/lib/sysque-backend/curate-search.service';
 import { initialState } from './tool-belt.reducer';
 import {
-  getCategoryListAction,
-  getCategoryListActionSuccess,
   InitializeSystemInfo,
   InitializeSystemInfoSuccess,
   InitializeHangerSpecifications,
@@ -338,15 +336,6 @@ describe('ToolbeltEffects', () => {
     const spy = jest.spyOn(backendService, 'sendClosePopupAction');
     effects.SendClosePopupAction$.subscribe((res) => {
       expect(res).toEqual(sendClosePopupActionSuccess({ response: res.response }));
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  it('should populate categories', () => {
-    actions$ = of(getCategoryListAction);
-    const spy = jest.spyOn(dataInitializerService, 'InitializeCategoryList');
-    effects.CategoryListAction$.subscribe((res) => {
-      expect(res).toEqual(getCategoryListActionSuccess({ categoryList: res.categoryList }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

@@ -1,6 +1,6 @@
 import { EventEmitter, signal } from '@angular/core';
 import { ListItemOptions } from './list-item-options';
-import { cloneDeep } from 'lodash';
+import { cloneDeep, merge } from 'lodash';
 
 /**
  * Options for configuration of the content list management feature
@@ -46,7 +46,7 @@ export const defaultContentListOptions: ContentListOptions = {
 };
 
 export const createContentListOptions = (options: PartialContentListOptions): ContentListOptions => {
-  const contentListOptions = cloneDeep(defaultContentListOptions);
-  const defaultOptions = { ...contentListOptions, ...options } as ContentListOptions;
-  return defaultOptions;
+  const defaultOptions = cloneDeep(defaultContentListOptions);
+  const contentListOptions = merge(defaultOptions, options);
+  return contentListOptions;
 };

@@ -12,15 +12,9 @@
   </mep-compare-drawings-toolbar>
 
   <mep-canvas-layout>
-    <mep-canvas
-      id="drawingCompareCanvas"
-      [canvasCommand]="activeCommand"
-    ></mep-canvas>
+    <mep-canvas id="drawingCompareCanvas"></mep-canvas>
 
-    <mep-canvas-navigation-toolbar
-      [isInDrawingCompareMode]="true"
-      (toolSelected)="onToolSelected($event)"
-    ></mep-canvas-navigation-toolbar>
+    <mep-canvas-navigation-toolbar [isInDrawingCompareMode]="true"></mep-canvas-navigation-toolbar>
   </mep-canvas-layout>
 </div>
 

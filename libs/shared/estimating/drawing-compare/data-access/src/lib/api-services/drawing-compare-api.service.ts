@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { computed, Injectable } from '@angular/core';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingCompareFacade } from '../+state/drawing-compare.facade';
 
@@ -16,6 +16,8 @@ export class DrawingCompareApiService implements DrawingCompareApi {
   activeContext = this.drawingCompareFacade.activeContext;
   drawingCompareMode = this.drawingCompareFacade.drawingCompareMode;
   drawingCompareMode$ = this.drawingCompareFacade.drawingCompareMode$;
+
+  readonly isAlignmentInProgress = computed(() => Boolean(this.drawingCompareFacade.drawingCompareConfig()));
 
   constructor(private drawingCompareFacade: DrawingCompareFacade) {}
 
