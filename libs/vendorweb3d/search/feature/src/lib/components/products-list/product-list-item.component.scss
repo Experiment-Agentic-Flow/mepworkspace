@@ -3,6 +3,7 @@
 
 .list-item {
   display: flex;
+  justify-content: space-between;
   align-items: center;
   width: 99%;
   border: 1px solid $col_neutral_gray_0;
@@ -84,10 +85,6 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
     line-height: 1.7;
-  }
-
-  .review {
-    margin-left: auto;
   }
 }
 

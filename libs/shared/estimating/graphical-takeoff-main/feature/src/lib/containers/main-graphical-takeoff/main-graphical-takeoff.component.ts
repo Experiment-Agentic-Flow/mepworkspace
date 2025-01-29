@@ -19,7 +19,7 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AdderElevationPaneComponent, ScalesService } from '@hcworkspace/shared/estimating/annotations/feature';
+import { ScalesService } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
   AnnotationGroup,
   AnnotationGroupType,
@@ -71,7 +71,7 @@ import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar'
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -81,7 +81,6 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./main-graphical-takeoff.component.scss'],
 })
 export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
-  @ViewChild('adderElevationPane') adderElevationPane: AdderElevationPaneComponent;
   @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
   @ViewChild('mainToolbar') mainToolbar: MainGraphicalTakeoffToolbarComponent;
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
@@ -119,21 +118,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   activeDrawing: Drawing = null;
   allDrawings: Drawing[];
   showDrawingsPanel = false;
-
-  canRotate$ = combineLatest([
-    this.annotationsFacade.annotationGroups$,
-    this.activeDrawing$,
-    this.drawingViewsApi.allViews$,
-  ]).pipe(
-    map(([annotationGroups, activeDrawing, drawingViews]) => {
-      return Boolean(
-        !annotationGroups.length &&
-          activeDrawing &&
-          !activeDrawing.transformMatrix &&
-          !drawingViews.some((view) => view.drawingId === this.activeDrawing.id)
-      );
-    })
-  );
 
   readonly multipleAnnotationGroupsSelectedConfig$: Observable<SnackbarConfig> =
     this.annotationsFacade.selectedAnnotationGroups$.pipe(
@@ -192,9 +176,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     map((activeAnnotations) => activeAnnotations.some((annotation) => annotation.hidden !== true))
   );
 
-  readonly activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
-  activeCommand: CanvasCommand = null;
-
   readonly isMultiPageRunInProgress = this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress;
   isMultiPageRunDrawingChanged = false;
 
@@ -242,13 +223,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly enableAddersElevation$ = this.stateService.enableAddersElevation$;
   readonly selectedAddersElevation$ =
     this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
-  adderCanvasValue = 0;
+
   adderElevationMode: '' | 'Elevation' | 'Adder' = '';
-  adderOrElevationValue? = 0;
-  canvasSettingsAdderValue = 0;
-  isAddersAndElevationsEnabled = false;
-  isInAdderMode = false;
-  showAdderElevationPane = false;
 
   isIsometric = false;
   isIsoQuantityHandled = true;
@@ -380,23 +356,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
 
     effect(() => {
-      const canvasToolName = this.sharedGraphicalTakeoffApi.canvasTool()?.name;
-      if (
-        canvasToolName === AnnotationGroupType.lengthTakeoff &&
-        this.adderElevationMode === 'Elevation' &&
-        this.adderOrElevationValue !== null &&
-        this.adderOrElevationValue !== 0
-      ) {
-        this.adderElevationPane?.enableCommitButton();
-      }
-
-      if (canvasToolName !== AnnotationGroupType.lengthTakeoff) {
-        this.toggleAdderElevationPane(false);
-        this.toggleAdderMode(false);
-      }
-    });
-
-    effect(() => {
       const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
       this.isOpenAddImage = tool?.name === AnnotationGroupType.image;
     });
@@ -407,26 +366,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.sharedGraphicalTakeoffFacade.displayCanvasTooltip$.pipe(takeUntilDestroyed()).subscribe((tooltipInfo) => {
+    effect(() => {
+      const tooltipInfo = this.sharedGraphicalTakeoffFacade.canvasTooltip();
       this.toggleHoverPanel(tooltipInfo);
     });
   }
 
-  private handleAddersAndElevations() {
-    this.toggleAdderElevationPane(!this.showAdderElevationPane);
-    if (this.adderElevationMode === 'Adder') {
-      this.toggleAdderMode(!this.isInAdderMode);
-    }
-    if (this.adderElevationMode === 'Elevation') {
-      this.toggleAdderMode(false);
-    }
-  }
-
   ngOnInit(): void {
-    this.stateService.enableAddersElevation$.pipe(take(1)).subscribe((enableAddersElevation) => {
-      this.isAddersAndElevationsEnabled = enableAddersElevation;
-    });
-
     this.startSubscriptions();
 
     (this.multiWindowService.onMessage() as Observable<DetachedMessage>)
@@ -468,14 +414,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onLinkedViewCancelled() {
-    this.linkedViewService.resetTemporaryLinkedViews();
-    this.cancelRun();
-    this.snackbarService.toggleLinkedViewFirst(false);
-    this.snackbarService.toggleLinkedViewSecond(false);
+    this.linkedViewService.cancel();
   }
 
   private startSubscriptions() {
-    this.streamActiveCanvasCommand();
     this.streamActiveScale();
 
     this.annotationLayersApi.layers$.pipe(takeUntil(this.unsubscribe)).subscribe((layers) => {
@@ -551,18 +493,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
       });
 
-    combineLatest([this.stateService.canvasSettings$, this.annotationsApi.currentAdderOrElevationValue$])
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([settings, currentAdderOrElevationValue]) => {
-        this.adderElevationMode = settings.verticalLength;
-        if (this.adderElevationMode === 'Adder') {
-          this.canvasSettingsAdderValue = currentAdderOrElevationValue ?? settings.adderValue;
-        } else if (this.adderElevationMode === 'Elevation') {
-          this.canvasSettingsAdderValue = currentAdderOrElevationValue;
-        }
-        this.setDefaultAddersValue();
-      });
-
     this.handleSymbolPointToolCancelled();
 
     combineLatest([this.activeDrawing$, this.sharedGraphicalTakeoffApi.multiPageRunInfo$])
@@ -596,13 +526,17 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.isMetric = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
     });
 
-    combineLatest([this.estimatesApi.selectedEstimate$, this.stylesFacade.jobStyles$])
-      .pipe(
-        take(1),
-        filter(([, jobStyles]) => jobStyles.length === 0)
-      )
-      .subscribe(([selectedEstimate]) => {
-        this.stylesFacade.loadJobStyles(selectedEstimate.id, selectedEstimate.industry);
+    this.estimatesApi.selectedEstimateId$
+      .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe))
+      .subscribe(async (estimateId) => {
+        const jobStyles = await firstValueFrom(this.stylesFacade.jobStyles$);
+
+        if (jobStyles.length > 0 && jobStyles[0].jobId === estimateId) {
+          return;
+        }
+
+        const selectedEstimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
+        this.stylesFacade.loadJobStyles(estimateId, selectedEstimate.industry);
       });
   }
 
@@ -654,26 +588,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.drawingsApi.activeDrawingScale$.pipe(takeUntil(this.unsubscribe)).subscribe((activeScale) => {
       this.isScaleSet = !!activeScale;
     });
-  }
-
-  streamActiveCanvasCommand() {
-    this.activeCommand$.pipe(takeUntil(this.unsubscribe)).subscribe((command) => {
-      if (command?.executeImmediately) {
-        this.activeCommand = command;
-      }
-    });
-  }
-
-  onAdderOrElevationValueSubmitted(value) {
-    this.adderOrElevationValue = value;
-    if (this.adderElevationMode === 'Adder') {
-      this.adderCanvasValue = value;
-    }
-    if (this.adderElevationMode === 'Elevation') {
-      this.setElevation(this.adderOrElevationValue);
-    }
-
-    this.annotationsApi.updateCurrentAdderOrElevationValue(value);
   }
 
   /*Fires when the drawing is changed from the drawings tab.
@@ -832,9 +746,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK_NAME.endRunCallBack:
         this.canvasCallback.emit(event);
         break;
-      case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:
-        this.autocountFacade.toggleListingResults();
-        break;
       case CANVAS_CALLBACK_NAME.toggleDebugToolsCallback:
         this.toggleDebugToolsPanel();
         break;
@@ -858,9 +769,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
             break;
           }
         }
-        break;
-      case CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback:
-        this.handleAddersAndElevations();
         break;
       default: {
         this.canvasCallbackHandler.handleNotifyCallback(event, {
@@ -992,33 +900,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.canvasManager.cancelRun(false);
   }
 
-  onMergeModeActivated(): void {
-    this.snackbarService.toggleAnnotationMerge(true);
-  }
-
   onMergeModeCancelled(): void {
     this.sharedGraphicalTakeoffApi.setMergeMode(false);
   }
 
   onSplitModeCancelled(): void {
     this.sharedGraphicalTakeoffApi.setSplitMode(false);
-  }
-
-  toggleAdderMode(state: boolean): void {
-    this.isInAdderMode = state;
-  }
-
-  toggleAdderElevationPane(state: boolean): void {
-    this.showAdderElevationPane = state;
-  }
-
-  setElevation(elevation: number): void {
-    this.canvasManager.setElevation(elevation);
-  }
-
-  private setDefaultAddersValue(): void {
-    this.adderOrElevationValue = this.canvasSettingsAdderValue;
-    this.adderCanvasValue = this.canvasSettingsAdderValue;
   }
 
   private cancelRun(): void {

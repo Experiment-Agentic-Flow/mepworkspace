@@ -18,6 +18,7 @@ namespace MEP.automation.settings.Helper
 
     //Data
     private CustomStyleProperties customStyleProperties = JsonConvert.DeserializeObject<List<CustomStyleProperties>>(File.ReadAllText(@"TestData/CustomStyleProperties.json"))[0];
+
     private EditStyleProperties editStyleProperties = JsonConvert.DeserializeObject<List<EditStyleProperties>>(File.ReadAllText(@"TestData/EditStyleProperties.json"))[0];
 
     public SettingsStyleHelper(ScenarioContext scenarioContext, SettingsStylesPage settingsStylePage, WaitHelper waitHelper)
@@ -84,28 +85,19 @@ namespace MEP.automation.settings.Helper
       _waitHelper.PowerNap("large");
     }
 
-    public void DeleteEditJobAndCompanyStyle()
+    public void DeleteCanvasStyleByName(string styleName)
     {
-      _settingsStylePage.ClickSettingsStyleTab();
-      _settingsStylePage.ClickJobStylesLink();
+      _settingsStylePage.SendKeysStylesListSearchField(styleName);
       _waitHelper.PowerNap("large");
-      _settingsStylePage.SendKeysStylesListSearchField(editStyleProperties.styleName);
+      _settingsStylePage.IsCanvasCustomStyleVisible();
+      _settingsStylePage.ClickCanvasLcnStyle();
+      _settingsStylePage.ClickCanvasLcnStyle();
       _waitHelper.PowerNap("large");
-      _settingsStylePage.IsLcnEditStyleVisible();
-      _settingsStylePage.ClickEditLcnStyle();
       _settingsStylePage.ClickDeleteStyleButton();
       _settingsStylePage.ClickConfirmDeleteStyleButton();
-      _settingsStylePage.WaitUntilCustomStyleElementRemoved();
-      _waitHelper.PowerNap("large");
-      _settingsStylePage.ClickCompanyStylesLink();
-      _settingsStylePage.ClickEditLcnStyle();
-      _settingsStylePage.ClickEditStyleButton();
-      _settingsStylePage.ClearEditStyleNameField();
-      DefineStyleName(customStyleProperties.styleName);
-      CreateCustomStyle();
-      _waitHelper.PowerNap("large");
-      DeleteCustomStyleIfOneExists();
-      _waitHelper.PowerNap("large");
+      _settingsStylePage.WaitUntilCanvasStyleElementRemoved();
+      // adding a small sleep to ensure style is actually deleted server side for next run
+      _waitHelper.PowerNap("xlarge");
     }
 
     public void DeleteCustomStyleIfOneExists()
@@ -146,6 +138,7 @@ namespace MEP.automation.settings.Helper
         // when no custom style exists, then move on to to create new custom style
       }
     }
+
     public void DeleteDuplicatedStyle()
     {
       _settingsStylePage.ClearStylesListSearchField();
@@ -161,12 +154,72 @@ namespace MEP.automation.settings.Helper
       DeleteAnyStyleByName(customStyleProperties.styleName);
     }
 
+    public void DeleteEditJobAndCompanyStyle()
+    {
+      _settingsStylePage.ClickSettingsStyleTab();
+      _settingsStylePage.ClickJobStylesLink();
+      _waitHelper.PowerNap("large");
+      _settingsStylePage.SendKeysStylesListSearchField(editStyleProperties.styleName);
+      _waitHelper.PowerNap("large");
+      _settingsStylePage.IsLcnEditStyleVisible();
+      _settingsStylePage.ClickEditLcnStyle();
+      _settingsStylePage.ClickDeleteStyleButton();
+      _settingsStylePage.ClickConfirmDeleteStyleButton();
+      _settingsStylePage.WaitUntilCustomStyleElementRemoved();
+      _waitHelper.PowerNap("large");
+      _settingsStylePage.ClickCompanyStylesLink();
+      _settingsStylePage.ClickEditLcnStyle();
+      _settingsStylePage.ClickEditStyleButton();
+      _settingsStylePage.ClearEditStyleNameField();
+      DefineStyleName(customStyleProperties.styleName);
+      CreateCustomStyle();
+      _waitHelper.PowerNap("large");
+      DeleteCustomStyleIfOneExists();
+      _waitHelper.PowerNap("large");
+    }
+
     public void DuplicateStyle()
     {
       _settingsStylePage.ClickCustomLcnStyle();
       _settingsStylePage.ClickDuplicateStyleButton();
       DefineStyleName(customStyleProperties.duplicateCompanyStyleName);
       _settingsStylePage.ClickCreateDefinedStyleButton();
+    }
+
+    public void EditCompanySettingStyle()
+    {
+      _settingsStylePage.ClickCustomLcnStyle();
+      // small sleep to let dialog render
+      //_waitHelper.PowerNap("large");
+      _settingsStylePage.ClickEditStyleButton();
+      _settingsStylePage.ClearEditStyleNameField();
+      DefineStyleName(editStyleProperties.styleName);
+      SelectStyleIndustry(editStyleProperties.industry);
+      _settingsStylePage.ClickPointStyleDropdown();
+      _settingsStylePage.ClickSpecificRecordStylePointStyleDropdown(editStyleProperties.pointType);
+      _settingsStylePage.ClickLinePatternDropdown();
+      _settingsStylePage.ClickSpecificRecordLinePatternInDropdown(editStyleProperties.linePattern);
+      _settingsStylePage.SendKeysPointSizeField(editStyleProperties.pointSize);
+      _settingsStylePage.SendKeysStrokeWidthField(editStyleProperties.strokeWidth);
+      _settingsStylePage.ClearEditPointTextField();
+      _settingsStylePage.SendKeysPointTextField(editStyleProperties.pointText);
+      _settingsStylePage.SendKeysHighlighterWidth(editStyleProperties.highlighterWidth);
+      _settingsStylePage.MoveTransparencySlider(editStyleProperties.transparencyFiftyPercent);
+      EditCompanyStyleColor();
+      CreateCustomStyle();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void EditCompanyStyleColor()
+    {
+      _settingsStylePage.ClickPickLineColorSelector();
+      _settingsStylePage.ClickPickLineColorGreen();
+      _settingsStylePage.ClickPickHighlighterColorSelector();
+      _settingsStylePage.ClickPickHighlighterColorRed();
+      _settingsStylePage.ClickPickPointColorSelector();
+      _settingsStylePage.ClickPickPointColorBlue();
+      _settingsStylePage.ClickPickFillColorSelector();
+      _settingsStylePage.ClickPickFillColorOrange();
     }
 
     public void ImportCompanyStyleToJobStyles()
@@ -228,42 +281,6 @@ namespace MEP.automation.settings.Helper
       Assert.Equal("#FFD200", _settingsStylePage.ReturnTextHighlighterColorValue());
       Assert.Equal("#9900ff", _settingsStylePage.ReturnTextPointColorValue());
       Assert.Equal("#ff00ff", _settingsStylePage.ReturnTextFillColorValue());
-    }
-
-    public void EditCompanyStyleColor()
-    {
-      _settingsStylePage.ClickPickLineColorSelector();
-      _settingsStylePage.ClickPickLineColorGreen();
-      _settingsStylePage.ClickPickHighlighterColorSelector();
-      _settingsStylePage.ClickPickHighlighterColorRed();
-      _settingsStylePage.ClickPickPointColorSelector();
-      _settingsStylePage.ClickPickPointColorBlue();
-      _settingsStylePage.ClickPickFillColorSelector();
-      _settingsStylePage.ClickPickFillColorOrange();
-    }
-
-    public void EditCompanySettingStyle()
-    {
-      _settingsStylePage.ClickCustomLcnStyle();
-      // small sleep to let dialog render
-      //_waitHelper.PowerNap("large");
-      _settingsStylePage.ClickEditStyleButton();
-      _settingsStylePage.ClearEditStyleNameField();
-      DefineStyleName(editStyleProperties.styleName);
-      SelectStyleIndustry(editStyleProperties.industry);
-      _settingsStylePage.ClickPointStyleDropdown();
-      _settingsStylePage.ClickSpecificRecordStylePointStyleDropdown(editStyleProperties.pointType);
-      _settingsStylePage.ClickLinePatternDropdown();
-      _settingsStylePage.ClickSpecificRecordLinePatternInDropdown(editStyleProperties.linePattern);
-      _settingsStylePage.SendKeysPointSizeField(editStyleProperties.pointSize);
-      _settingsStylePage.SendKeysStrokeWidthField(editStyleProperties.strokeWidth);
-      _settingsStylePage.ClearEditPointTextField();
-      _settingsStylePage.SendKeysPointTextField(editStyleProperties.pointText);
-      _settingsStylePage.SendKeysHighlighterWidth(editStyleProperties.highlighterWidth);
-      _settingsStylePage.MoveTransparencySlider(editStyleProperties.transparencyFiftyPercent);
-      EditCompanyStyleColor();
-      CreateCustomStyle();
-      _waitHelper.PowerNap("large");
     }
   }
 }

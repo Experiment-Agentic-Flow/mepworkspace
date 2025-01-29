@@ -266,7 +266,10 @@ describe('DownloadsPopupComponent', () => {
       popupControlService.hideRoutePopup.next(true);
       component.initiateFileDownload();
 
-      expect(downloadFilesInitSpy).toHaveBeenCalledWith(true);
+      expect(downloadFilesInitSpy).toHaveBeenCalledWith({
+        initDownload: true,
+        screenType: DownloadScreenType.DownloadPopup,
+      });
       expect(component.selectedFileId).toBeUndefined();
     });
 
@@ -277,7 +280,7 @@ describe('DownloadsPopupComponent', () => {
       component.initiateFileDownload('test-file-id');
 
       expect(component.selectedFileId).toBe('test-file-id');
-      expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupType.RouteFolder);
+      expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup);
     });
   });
 

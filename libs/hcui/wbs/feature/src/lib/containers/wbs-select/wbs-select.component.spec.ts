@@ -39,6 +39,7 @@ describe('WbsSelectComponent', () => {
         { provide: WbsFacade, useValue: wbsFacade },
       ],
     }).compileComponents();
+
     hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
   });
 
@@ -53,7 +54,21 @@ describe('WbsSelectComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('ngOnInit', () => {
+  it('should translate notFoundText of the ng-select if no wbs nodes found', () => {
+    const wbsNodes = [];
+    const notFoundText = 'not found';
+    const translocoService = TestBed.inject(TranslocoService);
+    jest.spyOn(translocoService, 'translate').mockReturnValue(notFoundText);
+    wbsFacade.wbsNodes = signal(wbsNodes);
+    const wbsTreeList = [{ id: '1' } as WorkBreakdownTree, { id: '2' } as WorkBreakdownTree] as WorkBreakdownTree[];
+    hcuiEstimatesApi.estimateWbsTreeList = signal(wbsTreeList);
+
+    initComponent();
+
+    expect(component.noWbsTagsFoundText).toEqual(notFoundText);
+  });
+
+  describe('wbsTreeList', () => {
     it('should get the wbs tree list of the estimate and sort them alphabetically', () => {
       const wbsTreeList = [
         { name: 'system' } as WorkBreakdownTree,
@@ -75,7 +90,7 @@ describe('WbsSelectComponent', () => {
 
       initComponent();
 
-      expect(component.wbsTreeList).toEqual(expectedWbsTreeList);
+      expect(component.wbsTreeList()).toEqual(expectedWbsTreeList);
     });
 
     it('should render wbs trees with translations', () => {
@@ -97,34 +112,44 @@ describe('WbsSelectComponent', () => {
       expect(labels[1].nativeElement.textContent).toBe('workBreakdownStructure.treeNames.phase');
       expect(labels[2].nativeElement.textContent).toBe('workBreakdownStructure.treeNames.system');
     });
+  });
 
+  describe('wbsTagsByWbsTreeId', () => {
     it('should map the nodes of each wbs tree to the wbs tree id', () => {
       const wbsNodes = [{ treeId: '1' } as WbsNode, { treeId: '2' } as WbsNode];
       wbsFacade.wbsNodes = signal(wbsNodes);
       const wbsTreeList = [{ id: '1' } as WorkBreakdownTree, { id: '2' } as WorkBreakdownTree] as WorkBreakdownTree[];
       hcuiEstimatesApi.estimateWbsTreeList = signal(wbsTreeList);
-
       const expectedWbsTagsByWbsTreeIdMap = new Map();
       expectedWbsTagsByWbsTreeIdMap.set('1', [{ treeId: '1' } as WbsNode]);
       expectedWbsTagsByWbsTreeIdMap.set('2', [{ treeId: '2' } as WbsNode]);
 
       initComponent();
-
-      expect(component.wbsTagsByWbsTreeId).toEqual(expectedWbsTagsByWbsTreeIdMap);
+      expect(component.wbsTagsByWbsTreeId()).toEqual(expectedWbsTagsByWbsTreeIdMap);
     });
+  });
 
-    it('should translate notFoundText of the ng-select if no wbs nodes found', () => {
-      const wbsNodes = [];
-      const notFoundText = 'not found';
-      const translocoService = TestBed.inject(TranslocoService);
-      jest.spyOn(translocoService, 'translate').mockReturnValue(notFoundText);
-      wbsFacade.wbsNodes = signal(wbsNodes);
-      const wbsTreeList = [{ id: '1' } as WorkBreakdownTree, { id: '2' } as WorkBreakdownTree] as WorkBreakdownTree[];
+  describe('selectedWbsTagByTreeId', () => {
+    it('should map the selected wbs tags to the wbs tree id', () => {
+      const wbsTreeList = [
+        { id: '1', name: 'Wbs1' } as WorkBreakdownTree,
+        { id: '2', name: 'Wbs2' } as WorkBreakdownTree,
+      ] as WorkBreakdownTree[];
       hcuiEstimatesApi.estimateWbsTreeList = signal(wbsTreeList);
-
       initComponent();
+      const selectedTagByTreeName = new Map<string, string>([
+        ['wbs1', 'tag1'],
+        ['wbs2', 'tag2'],
+      ]);
+      fixture.componentRef.setInput('selectedTagByTreeName', selectedTagByTreeName);
+      fixture.detectChanges();
 
-      expect(component.noWbsTagsFoundText).toEqual(notFoundText);
+      expect(component.selectedWbsTagByTreeId()).toEqual(
+        new Map<string, string>([
+          ['1', 'tag1'],
+          ['2', 'tag2'],
+        ])
+      );
     });
   });
 });

@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   AnnotationsFacade,
@@ -6,19 +7,17 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { StateService } from '../../../../application-services/state.service';
 import { MockService } from 'ng-mocks';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { StateService } from '../../../../application-services/state.service';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { signal } from '@angular/core';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 export default class JestHelper {
   static spyOnAllFunctions(service: any) {
@@ -33,7 +32,7 @@ export default class JestHelper {
 }
 
 describe('GraphicalTakeoffEffects', () => {
-  const featureFlagsApi = MockService(FeatureFlagsApi,{
+  const featureFlagsApi = MockService(FeatureFlagsApi, {
     getFlagStatus: () => signal(false),
   });
   let actions$: Observable<any>;
@@ -78,7 +77,6 @@ describe('GraphicalTakeoffEffects', () => {
       isAnnotationGroupError$: of(false),
       deleteAnnotationGroupById() {},
       loadAnnotationsForDrawing(drawingId) {},
-      setActiveCanvasCommand(command: CanvasCommand) {},
     };
 
     const annotationsServiceStub = {
@@ -99,8 +97,8 @@ describe('GraphicalTakeoffEffects', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [

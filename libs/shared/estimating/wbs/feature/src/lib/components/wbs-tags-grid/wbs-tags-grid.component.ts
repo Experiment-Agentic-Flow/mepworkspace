@@ -8,6 +8,7 @@ import {
   MEPGridComponent,
   MEPToolbarOptions,
   MepGridApi,
+  createToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   MEPToolbarItem,
@@ -53,8 +54,8 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
     };
   }
 
-  onCellClick(e){
-    if (this.mepGridApi.isNewRowActive() ) {
+  onCellClick(e) {
+    if (this.mepGridApi.isNewRowActive()) {
       e.event.stopImmediatePropagation();
       if (e.component.hasEditData()) {
         e.component.saveEditData();
@@ -105,7 +106,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
   }
 
   private getToolbarOptions() {
-    const toolBarOptions: MEPToolbarOptions = {
+    const toolBarOptions: MEPToolbarOptions = createToolbarOptions({
       visible: true,
       elementAttr: { id: 'wbsGridToolbar' },
       items: [
@@ -131,7 +132,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
       ],
       showColumnPicker: false,
       showColumnGrouping: false,
-    };
+    });
     return toolBarOptions;
   }
 

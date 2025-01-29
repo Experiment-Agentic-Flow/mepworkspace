@@ -40,14 +40,30 @@ describe('Typicals Actions', () => {
     expect(action.type).toBe('[Typicals] Is Existing Typical');
   });
 
-  it('should create an action to edit a typical', () => {
+  it('should create an action to edit a typical with a valid deletedLineItemIdsWithLinkedAnnotations', () => {
     const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typi' };
-    const action = TypicalsActions.editTypical({ typicalData });
+    const deletedLineItemIdsWithLinkedAnnotations = ['1', '2', '3'];
+    const action = TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations });
 
     expect(action.type).toBe('[Typicals] Edit Typical');
     expect(action.typicalData).toBeDefined();
     expect(action.typicalData.typicalHeaderId).toEqual('111');
     expect(action.typicalData.typicalHeaderName).toEqual('typi');
+    expect(action.deletedLineItemIdsWithLinkedAnnotations).toBeDefined();
+    expect(action.deletedLineItemIdsWithLinkedAnnotations).toEqual(['1', '2', '3']);
+  });
+  
+  it('should create an action to edit a typical without a valid deletedLineItemIdsWithLinkedAnnotations', () => {
+    const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typi' };
+    const deletedLineItemIdsWithLinkedAnnotations = [];
+    const action = TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations });
+
+    expect(action.type).toBe('[Typicals] Edit Typical');
+    expect(action.typicalData).toBeDefined();
+    expect(action.typicalData.typicalHeaderId).toEqual('111');
+    expect(action.typicalData.typicalHeaderName).toEqual('typi');
+    expect(action.deletedLineItemIdsWithLinkedAnnotations).toBeDefined();
+    expect(action.deletedLineItemIdsWithLinkedAnnotations).toEqual([]);
   });
 
   it('should create an action to signal successful editing of a typical', () => {

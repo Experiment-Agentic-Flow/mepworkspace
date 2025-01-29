@@ -13,6 +13,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import DataSource from 'devextreme/data/data_source';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { validateDevExtremeLicense } from 'devextreme-validator';
+import { signal } from '@angular/core';
 validateDevExtremeLicense();
 
 describe('TypicalItemsGridComponent', () => {
@@ -52,7 +53,7 @@ describe('TypicalItemsGridComponent', () => {
         },
       ],
       stateStoring: { storageKey: '' },
-      toolbarOptions: {},
+      toolbarOptions: { reorderItems: { isVisible: signal(false), isDisabled: signal(false) } },
     };
   };
 
@@ -497,9 +498,7 @@ describe('TypicalItemsGridComponent', () => {
 
     component.mepGrid.dxGrid = <any>{
       instance: <any>{
-        getSelectedRowsData: jest.fn().mockReturnValue([
-          { id: '2', catalogNumber: 'test2' }
-        ]),
+        getSelectedRowsData: jest.fn().mockReturnValue([{ id: '2', catalogNumber: 'test2' }]),
         getDataSource: jest.fn().mockImplementation(() => ({
           store: jest.fn().mockReturnValue({
             remove: jest.fn(),
@@ -562,31 +561,33 @@ describe('TypicalItemsGridComponent', () => {
     const gridInstanceMock = {
       getSelectedRowsData: jest.fn().mockReturnValue([
         { id: 55, annotationGroupId: 1, estimatelineitem: 'item1' },
-        { id: 66, annotationGroupId: null, estimatelineitem: 'item2' }
+        { id: 66, annotationGroupId: null, estimatelineitem: 'item2' },
       ]),
       getDataSource: jest.fn().mockReturnValue({
         store: jest.fn().mockReturnValue({
-          load: jest.fn().mockImplementation(() => Promise.resolve([
-            { id: 55, annotationGroupId: 1, estimatelineitem: 'item1' },
-            { id: 66, annotationGroupId: null, estimatelineitem: 'item2' }
-          ])),
+          load: jest.fn().mockImplementation(() =>
+            Promise.resolve([
+              { id: 55, annotationGroupId: 1, estimatelineitem: 'item1' },
+              { id: 66, annotationGroupId: null, estimatelineitem: 'item2' },
+            ])
+          ),
           remove: jest.fn().mockImplementation((key) => Promise.resolve()),
         }),
         reload: jest.fn(),
       }),
     };
-  
+
     component.mepGrid = {
       dxGrid: {
         instance: gridInstanceMock,
       },
     } as any;
-  
+
     const emitSpy = jest.spyOn(component.onItemRemoved, 'emit');
-  
+
     component.deleteSelectedRows();
     tick();
-  
+
     expect(gridInstanceMock.getSelectedRowsData).toHaveBeenCalled();
     expect(gridInstanceMock.getDataSource).toHaveBeenCalled();
     expect(gridInstanceMock.getDataSource().store().load).toHaveBeenCalled();
