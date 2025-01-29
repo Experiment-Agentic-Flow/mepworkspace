@@ -36,6 +36,7 @@ export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnD
   sourceFilterValues: CatalogTranslated[] = [];
   gridOptions: MEPGridOptions;
   originValues: OriginTranslated[] = [];
+  dataLoaded = false;
 
   constructor(
     private gridConfigFactory:  TakeoffAuditTrailAssemblyDetailGridConfigFactory,
@@ -47,17 +48,15 @@ export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnD
   ngOnInit(): void {
     this.estimateTakeoffFacade.getAssemblyLineItemsDetails(this.estimateId, this.assemblyLineItemId);
 
-    this.estimateTakeoffFacade.expandedAssemblyLineItems$.pipe(
-      takeUntil(this.unsubscribe$),
-      distinctUntilChanged()
-    )
+    this.estimateTakeoffFacade.expandedAssemblyLineItems$.pipe(takeUntil(this.unsubscribe$))
     .subscribe((expandedAssemblyLineItems) => {
-      if (expandedAssemblyLineItems) {
+      if (!this.dataLoaded && expandedAssemblyLineItems) {
         const lineItem = expandedAssemblyLineItems.find((item) => item.id === this.assemblyLineItemId);
         if (lineItem && this.gridOptions) {
-          this.gridOptions.dataSource = lineItem.children;          
+          this.gridOptions.dataSource = lineItem.children;
+          //Stop the grids from keep refreshing when scrolling the main audit trail grid
+          this.dataLoaded = true;          
           this.assemblyDetailGrid?.dxGrid?.instance.refresh();
-
         }
       }
     });
