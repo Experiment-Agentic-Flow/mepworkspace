@@ -382,6 +382,16 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('currentAdderOrElevationValue', () => {
+    it('should return the current adder or elevation value for that estimate', () => {
+      fakeSelector(annotationsSelectors.getCurrentAdderOrElevationValue, of(789.12));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      expect(subject.currentAdderOrElevationValue()).toEqual(789.12);
+    });
+  });
+
   describe('annotationQtyOrLinkChanged$', () => {
     it('should emit if no group was replaced', (done) => {
       const savedGroup0 = {

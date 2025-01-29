@@ -6,7 +6,6 @@ import { ISystemPanelFrameFacade } from '../../../../../data-access/src/lib/doma
 import { Store } from '@ngrx/store';
 import { Injectable } from '@angular/core';
 import {
-  selectCategories,
   selectFittings,
   selectSystemInfo,
   selectDockablePanelList,
@@ -18,7 +17,6 @@ import { Observable, from } from 'rxjs';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import {
-  getCategoryListAction,
   getFittingsListAction,
   initializeProjectList,
   sendPopupRoutingAction,
@@ -93,6 +91,10 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return this.dataInitializerService.checkPanelSystem(systemName);
   }
 
+  public getCategories(systemName: string): Promise<TabDescription[]> {
+    return this.dataInitializerService.initializeCategoryList(systemName);
+  }
+
   public getCircuitList(projectName: string, panelName: string): Promise<string[]> {
     return this.dataInitializerService.getCircuitList(projectName, panelName);
   }
@@ -138,14 +140,6 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
       getFittingsListAction({ systemName: system, category: category, isSysQueConnect: isSysQueConnect })
     );
     return this.store.select(selectFittings);
-  }
-
-  public notifyGetCategoryListAction(systemName: string): void {
-    this.store.dispatch(getCategoryListAction({ systemName: systemName }));
-  }
-
-  public selectCategories(): Observable<TabDescription[]> {
-    return this.store.select(selectCategories);
   }
 
   public updateLocalStorage(key: string, value: any): void {

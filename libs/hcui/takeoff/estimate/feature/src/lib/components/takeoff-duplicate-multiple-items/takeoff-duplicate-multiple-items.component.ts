@@ -1,16 +1,16 @@
-import { Component, computed, effect, EventEmitter, inject, input, Output } from '@angular/core';
-import { TranslocoModule } from '@ngneat/transloco';
-import { DxPopupModule } from 'devextreme-angular';
-import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { ChangeDetectorRef, Component, computed, effect, EventEmitter, inject, input, Output } from '@angular/core';
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { TranslocoModule } from '@ngneat/transloco';
+import { DxPopupModule } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-takeoff-duplicate-multiple-items',
@@ -49,12 +49,16 @@ export class TakeoffDuplicateMultipleItemsComponent {
     return this.hcuiEstimatesApi.estimateWbsTreeList();
   });
 
-  constructor() {
+  constructor( private cd: ChangeDetectorRef ) {
     effect(() => {
       if (this.estimateTakeoffFacade.isDuplicatedSuccessfully()) {
         this.isBusy = false;
         this.closePopUp();
         this.duplicationSuccess.emit();
+      }
+      if(this.estimateTakeoffFacade.isLineItemError()){
+        this.isBusy = false;
+        this.cd.markForCheck();
       }
     });
 

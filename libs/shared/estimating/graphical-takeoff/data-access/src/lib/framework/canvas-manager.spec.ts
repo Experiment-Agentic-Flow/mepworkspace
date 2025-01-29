@@ -1232,18 +1232,9 @@ describe('CanvasManager', () => {
   });
 
   describe('setElevation()', () => {
-    it('should set elevation value', () => {
+    it(`it should fire setElevation for each canvas`, () => {
       const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.setElevation(10);
-
-      expect(sharedGraphicalTakeoffFacade.setElevationValue).toHaveBeenCalledWith(10);
-    });
-  });
-
-  describe('sendElevationChange()', () => {
-    it(`it should fire sendElevationChange for each canvas`, () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.sendElevationChange(1);
+      canvasManager.setElevation(1);
 
       expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.setElevation, { elevation: 1 });
       expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.setElevation, { elevation: 1 });
@@ -1698,32 +1689,6 @@ describe('CanvasManager', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.toggleDebugTools();
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.toggleDebugToolsCallback);
-    });
-  });
-
-  describe('setAddersAndElevationModeOnCanvas', () => {
-    it(`should set ActiveCanvas adderElevationMode`, () => {
-      ActiveCanvas.isInAdderMode = false;
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.setAdderModeOnCanvas(true);
-      expect(ActiveCanvas.isInAdderMode).toEqual(true);
-    });
-  });
-
-  describe('toggleAddersAndElevationsMode', () => {
-    it(`should invoke addersOrElevationsModeCallback`, () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.toggleAddersAndElevationsMode();
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback);
-    });
-  });
-
-  describe('setAdderValue()', () => {
-    it('should set the canvas adder value to the passed in argument value', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.setAdderValue(89.41);
-
-      expect(ActiveCanvas.adderValue).toEqual(89.41);
     });
   });
 

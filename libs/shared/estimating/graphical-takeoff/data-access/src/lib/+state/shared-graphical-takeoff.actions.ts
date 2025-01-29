@@ -44,7 +44,6 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Zoom Canvas With Step': props<{ step: number }>(),
     'Zoom Canvas To Actual Size': emptyProps(),
     'Zoom Canvas To Fit Viewport': emptyProps(),
-    'Set Elevation Value': props<{ elevationValue: number }>(),
     'Set Point Text': props<{ isActive: boolean }>(),
     'Toggle Annotations': emptyProps(),
     'Enable Takeoff Editing': emptyProps(),
