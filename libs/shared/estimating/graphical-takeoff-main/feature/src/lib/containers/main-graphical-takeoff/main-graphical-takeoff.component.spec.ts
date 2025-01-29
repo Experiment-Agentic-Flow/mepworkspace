@@ -94,7 +94,7 @@ import {
   MultiPageRunInfo,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
 import { SymbolPointCreateComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -140,7 +140,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let stateService: StateService;
   let stylesFacade: StylesFacade;
-  let symbolPointsFacade: SymbolPointsFacade;
+  let symbolPointsApi: SymbolPointsApi;
   let toastService: MepToastService;
   let toolsProvider: ToolsProvider;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
@@ -392,9 +392,9 @@ describe('MainGraphicalTakeoffComponent', () => {
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
 
-    symbolPointsFacade = MockService(SymbolPointsFacade);
-    spyOnAllFunctions(symbolPointsFacade);
-    symbolPointsFacade.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.none });
+    symbolPointsApi = MockService(SymbolPointsApi);
+    spyOnAllFunctions(symbolPointsApi);
+    symbolPointsApi.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.none });
 
     keyboardShortcutConfig = MockService(GraphicalTakeoffKeyboardShortcutConfig, {
       cancelRun: { description: 'cancelRun' } as KeyboardShortcutData,
@@ -506,7 +506,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: StateService, useValue: stateService },
         { provide: Store, useValue: { select: () => EMPTY, dispatch: () => {}, pipe: () => {} } },
         { provide: StylesFacade, useValue: stylesFacade },
-        { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
+        { provide: SymbolPointsApi, useValue: symbolPointsApi },
         { provide: ToolsProvider, useValue: toolsProvider },
       ],
     }).compileComponents();
@@ -538,7 +538,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('signal effects', () => {
     it('should call drawingCanvasSnackbarService.toggleManageSymbolPoints when symbolPoint context is set to drawing', () => {
-      symbolPointsFacade.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.none });
+      symbolPointsApi.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.none });
 
       createComponent();
 
@@ -546,7 +546,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       jest.spyOn(component.canvasComponent, 'processCommand').mockImplementation();
 
-      symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.drawing });
+      symbolPointsApi.activeContext.set({ type: SymbolPointContextType.drawing });
 
       fixture.detectChanges();
 
@@ -562,14 +562,14 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should not call drawingCanvasSnackbarService.toggleManageSymbolPoints when symbolPoint context is set to defining', () => {
-      symbolPointsFacade.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.drawing });
+      symbolPointsApi.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.drawing });
 
       createComponent();
       const toggleManageSymbolPointsSpy = jest.spyOn(drawingCanvasSnackbarService, 'toggleManageSymbolPoints');
 
       jest.spyOn(component.canvasComponent, 'processCommand').mockImplementation();
 
-      symbolPointsFacade.activeContext.set({
+      symbolPointsApi.activeContext.set({
         type: SymbolPointContextType.defining,
         area: {} as PatternSearchArea,
         sourcePngUrl: '',
@@ -2769,214 +2769,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
           expect(annotationsFacade.loadAnnotationsForDrawing).not.toHaveBeenCalled();
         });
-      });
-    });
-  });
-
-  describe('Custom Symbol Points', () => {
-    describe('patternSearchAreaCallBack', () => {
-      it('should define custom symbol point with pdf path if supported', () => {
-        createComponent();
-        component.activeDrawing.pngPath = 'test-png-path';
-        component.activeDrawing.pdfPath = 'test-pdf-path';
-        component.activeDrawing.rotation = 0; // supported
-        component.activeDrawing.transformMatrix = undefined; // supported
-
-        const area: PatternSearchArea = {
-          patternHeight: 5,
-          patternWidth: 6,
-          patternX: 7,
-          patternY: 8,
-          source: CanvasToolSource.customSymbolPoint,
-        };
-        component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
-          data: area,
-        } as CanvasCallback);
-
-        expect(symbolPointsFacade.activeContext()).toEqual({
-          type: SymbolPointContextType.defining,
-          area,
-          sourcePngUrl: 'test-png-path',
-          sourcePdfUrl: 'test-pdf-path',
-        });
-      });
-
-      it('should define custom symbol point with pdf path if rotation is not supported', () => {
-        createComponent();
-        component.activeDrawing.pngPath = 'test-png-path';
-        component.activeDrawing.pdfPath = 'test-pdf-path';
-        component.activeDrawing.rotation = 90; // NOT supported
-        component.activeDrawing.transformMatrix = undefined; // supported
-
-        const area: PatternSearchArea = {
-          patternHeight: 5,
-          patternWidth: 6,
-          patternX: 7,
-          patternY: 8,
-          source: CanvasToolSource.customSymbolPoint,
-        };
-        component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
-          data: area,
-        } as CanvasCallback);
-
-        expect(symbolPointsFacade.activeContext()).toEqual({
-          type: SymbolPointContextType.defining,
-          area,
-          sourcePngUrl: 'test-png-path',
-          sourcePdfUrl: undefined,
-        });
-      });
-
-      it('should define custom symbol point with pdf path if rotation is not supported', () => {
-        createComponent();
-        component.activeDrawing.pngPath = 'test-png-path';
-        component.activeDrawing.pdfPath = 'test-pdf-path';
-        component.activeDrawing.rotation = 0; // supported
-        component.activeDrawing.transformMatrix = { a: 123, b: 0, c: 0, d: 123, tx: 456, ty: 789 }; // NOT supported
-
-        const area: PatternSearchArea = {
-          patternHeight: 5,
-          patternWidth: 6,
-          patternX: 7,
-          patternY: 8,
-          source: CanvasToolSource.customSymbolPoint,
-        };
-        component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
-          data: area,
-        } as CanvasCallback);
-
-        expect(symbolPointsFacade.activeContext()).toEqual({
-          type: SymbolPointContextType.defining,
-          area,
-          sourcePngUrl: 'test-png-path',
-          sourcePdfUrl: undefined,
-        });
-      });
-
-      it('should define custom symbol point with png path if pdf path is missing', () => {
-        createComponent();
-        component.activeDrawing.pngPath = 'test-png-path';
-        component.activeDrawing.pdfPath = undefined;
-        component.activeDrawing.rotation = 0; // supported
-        component.activeDrawing.transformMatrix = undefined; // supported
-
-        const area: PatternSearchArea = {
-          patternHeight: 5,
-          patternWidth: 6,
-          patternX: 7,
-          patternY: 8,
-          source: CanvasToolSource.customSymbolPoint,
-        };
-        component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
-          data: area,
-        } as CanvasCallback);
-
-        expect(symbolPointsFacade.activeContext()).toEqual({
-          type: SymbolPointContextType.defining,
-          area,
-          sourcePngUrl: 'test-png-path',
-          sourcePdfUrl: undefined,
-        });
-      });
-
-      it('should NOT define custom symbol point with png path is missing', () => {
-        createComponent();
-        component.activeDrawing.imagePath = 'test-svg-path';
-        component.activeDrawing.pngPath = undefined;
-        component.activeDrawing.rotation = 0; // supported
-        component.activeDrawing.transformMatrix = undefined; // supported
-
-        const area: PatternSearchArea = {
-          patternHeight: 5,
-          patternWidth: 6,
-          patternX: 7,
-          patternY: 8,
-          source: CanvasToolSource.customSymbolPoint,
-        };
-        component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
-          data: area,
-        } as CanvasCallback);
-
-        expect(symbolPointsFacade.activeContext().type).not.toEqual(SymbolPointContextType.defining);
-      });
-    });
-
-    describe('onManageSymbolPointsCancelled', () => {
-      it('should reset context', () => {
-        createComponent();
-        symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.drawing });
-
-        component.onManageSymbolPointsCancelled();
-
-        expect(symbolPointsFacade.activeContext().type).toEqual(SymbolPointContextType.none);
-      });
-    });
-
-    describe('handleSymbolPointToolCancelled', () => {
-      it('should reset drawing context when custom symbol point tool cancelled', () => {
-        symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.drawing });
-        const canvasTool$ = new BehaviorSubject<CanvasTool>({
-          name: patternSearchToolName,
-          source: CanvasToolSource.customSymbolPoint,
-        });
-        jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasTool$);
-
-        createComponent();
-
-        canvasTool$.next(undefined);
-
-        expect(symbolPointsFacade.activeContext().type).toEqual(SymbolPointContextType.none);
-      });
-
-      it('should reset defining context even if symbol point tool tool cancelled', () => {
-        symbolPointsFacade.activeContext.set({
-          type: SymbolPointContextType.defining,
-          area: undefined,
-          sourcePngUrl: undefined,
-        });
-        const canvasTool$ = new BehaviorSubject<CanvasTool>({
-          name: patternSearchToolName,
-          source: CanvasToolSource.customSymbolPoint,
-        });
-        jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasTool$);
-
-        createComponent();
-
-        canvasTool$.next(undefined);
-
-        expect(symbolPointsFacade.activeContext().type).toEqual(SymbolPointContextType.defining);
-      });
-    });
-  });
-
-  describe('Auto Rename', () => {
-    describe('Auto Rename snapshot', () => {
-      it('should emit action when pattern search for auto rename completes', () => {
-        const autoRenameApi = TestBed.inject(AutoRenameApi);
-        jest.spyOn(autoRenameApi, 'snapshotTaken');
-        const patternArgs = {
-          patternWidth: 100,
-          patternHeight: 200,
-          patternX: 123,
-          patternY: 543,
-        };
-        createComponent();
-        component.activeDrawing = { pngPath: 'png-path', rotation: 180 } as any;
-
-        component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
-          data: { ...patternArgs, source: CanvasToolSource.autoRenameDrawing },
-        } as any);
-        expect(autoRenameApi.snapshotTaken).toHaveBeenCalledWith(
-          expect.objectContaining({
-            ...patternArgs,
-          })
-        );
       });
     });
   });

@@ -28,9 +28,8 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
-import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { AutocountContextType, PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
@@ -65,7 +64,7 @@ import {
   LinkType,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -338,7 +337,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private annotationsApi: AnnotationsApi,
     private annotationSerializer: AnnotationSerializer,
     private authenticateApi: AuthenticateApi,
-    private autocountApi: AutocountApi,
     private autocountFacade: AutocountFacade, // TODO: AutocountApi
     private autoRenameApi: AutoRenameApi,
     private canvasCallbackHandler: CanvasCallbackHandler,
@@ -353,7 +351,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private stateService: StateService,
     private stylesFacade: StylesFacade,
-    private symbolPointsFacade: SymbolPointsFacade,
+    private symbolPointsApi: SymbolPointsApi,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
     public annotationsFacade: AnnotationsFacade,
@@ -361,7 +359,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     public snackbarService: DrawingCanvasSnackbarService
   ) {
     effect(() => {
-      const context = this.symbolPointsFacade.activeContext();
+      const context = this.symbolPointsApi.activeContext();
 
       // making use of untracked because handler may dispatch ngrx actions, leading to "Writing to signals is not allowed" errors
       untracked(() => {
@@ -616,9 +614,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe((isCustomSymbolPointToolActive) => {
         if (
           !isCustomSymbolPointToolActive &&
-          this.symbolPointsFacade.activeContext().type === SymbolPointContextType.drawing
+          this.symbolPointsApi.activeContext().type === SymbolPointContextType.drawing
         ) {
-          this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
+          this.symbolPointsApi.activeContext.set({ type: SymbolPointContextType.none });
         }
       });
   }
@@ -837,27 +835,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK_NAME.toggleDebugToolsCallback:
         this.toggleDebugToolsPanel();
-        break;
-      case CANVAS_CALLBACK_NAME.patternSearchAreaCallBack:
-        const patternSearchArea = event.data as PatternSearchArea;
-        switch (event.data.source) {
-          case CanvasToolSource.autoCountSearch: {
-            if (patternSearchArea.secondarySearchArea) {
-              this.autocountFacade.defineSecondarySearch(patternSearchArea);
-            } else {
-              this.autocountFacade.definePrimarySearch(patternSearchArea);
-            }
-            break;
-          }
-          case CanvasToolSource.autoRenameDrawing: {
-            this.autoRenameApi.snapshotTaken(patternSearchArea);
-            break;
-          }
-          case CanvasToolSource.customSymbolPoint: {
-            this.setSymbolPointContextToDefining(patternSearchArea);
-            break;
-          }
-        }
         break;
       case CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback:
         this.handleAddersAndElevations();
@@ -1084,22 +1061,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stylesFacade.toggleCreateStyleDialog();
   }
 
-  private setSymbolPointContextToDefining(patternSearchArea: PatternSearchArea) {
-    const drawing = this.activeDrawing;
-    if (!drawing.pngPath) {
-      return;
-    }
-
-    const supportsPdf = drawing.pdfPath && !drawing.transformMatrix && !drawing.rotation;
-    this.symbolPointsFacade.activeContext.set({
-      type: SymbolPointContextType.defining,
-      area: patternSearchArea,
-      sourcePngUrl: drawing.pngPath,
-      sourcePdfUrl: supportsPdf ? drawing.pdfPath : undefined,
-    });
-  }
-
   onManageSymbolPointsCancelled() {
-    this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
+    this.symbolPointsApi.activeContext.set({ type: SymbolPointContextType.none });
   }
 }
