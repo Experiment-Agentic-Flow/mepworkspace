@@ -119,14 +119,20 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       get isIsometric() {
         return signal(false);
       },
-      get elevationValue() {
-        return signal(0);
-      },
       get multiPageRunInfo() {
         return signal(undefined);
       },
       get takeoffInProgress() {
         return signal(undefined);
+      },
+      get verticalLengthEnabled() {
+        return signal(false);
+      },
+      get isAdderEnabled() {
+        return signal(false);
+      },
+      get adderOrElevationValue() {
+        return signal(0);
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -269,8 +275,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
   });
 
   afterEach(() => {
-    ActiveCanvas.isInAdderMode = false;
-    ActiveCanvas.adderValue = 0;
     Config.showPointText = true;
     Config.showSegmentLength = true;
   });
@@ -723,8 +727,8 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       });
 
       it('should build circles and lines with adder value', () => {
-        ActiveCanvas.isInAdderMode = true;
-        ActiveCanvas.adderValue = 45;
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'isAdderEnabled').mockImplementation(signal(true));
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'adderOrElevationValue').mockImplementation(signal(45));
 
         tool.onMouseUp({ e: event });
 
@@ -751,7 +755,8 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
       describe('pointText', () => {
         it('should add point text decoration, if active point text is defined and tool is NOT addition', () => {
-          ActiveCanvas.isInAdderMode = true;
+          jest.spyOn(sharedGraphicalTakeoffFacade, 'isAdderEnabled').mockImplementation(signal(true));
+          jest.spyOn(sharedGraphicalTakeoffFacade, 'verticalLengthEnabled').mockImplementation(signal(true));
           jest
             .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
             .mockImplementation(signal({ name: AnnotationGroupType.lengthTakeoff, addToGroupId: undefined }));
@@ -836,9 +841,8 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
           expect(addedCircle.showDecorations).not.toHaveBeenCalled();
         });
 
-        it('should set position of point text to top-right if not in addersAndElevationMode', () => {
-          ActiveCanvas.isInAdderMode = false;
-          ActiveCanvas.isElevationMode = false;
+        it('should set position of point text to top-right if vertical length is not enabled', () => {
+          jest.spyOn(sharedGraphicalTakeoffFacade, 'verticalLengthEnabled').mockImplementation(signal(false));
           jest
             .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
             .mockImplementation(signal({ name: AnnotationGroupType.lengthTakeoff, addToGroupId: undefined }));
@@ -1225,14 +1229,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         context: null,
         runEnded: true,
       });
-    });
-
-    it('should reset the adder mode', () => {
-      ActiveCanvas.isInAdderMode = true;
-
-      tool.endRun({});
-
-      expect(ActiveCanvas.isInAdderMode).toBeFalsy();
     });
 
     describe('if continuing run', () => {
@@ -1668,7 +1664,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       expect(sharedGraphicalTakeoffFacade.clearMultiPageRunInfo).toHaveBeenCalled();
     });
 
-    it('should call cancelRun() if are annotations to save', () => {
+    it('should call cancelRun() if there are not a minimum of 2 points and a line', () => {
       jest.spyOn(tool, 'cancelRun');
       tool.endRun({});
 
@@ -1732,14 +1728,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       for (let i = 0; i < destroyArgs.length; i++) {
         expect(destroyArgs[i]).toEqual(addedObjects[i]);
       }
-    });
-
-    it('should reset adderElevationMode', () => {
-      ActiveCanvas.isInAdderMode = true;
-
-      tool.cancelRun({});
-
-      expect(ActiveCanvas.isInAdderMode).toBeFalsy();
     });
   });
 
@@ -1881,14 +1869,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       for (let i = 0; i < destroyArgs.length; i++) {
         expect(destroyArgs[i]).toEqual(addedObjects[i]);
       }
-    });
-
-    it('should not reset adderElevationMode', () => {
-      ActiveCanvas.isInAdderMode = true;
-
-      tool.resetRun();
-
-      expect(ActiveCanvas.isInAdderMode).toBeTruthy();
     });
   });
 

@@ -1,4 +1,5 @@
-import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupType, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -17,7 +18,7 @@ export interface SharedGraphicalTakeoffState {
   showAddImageNoProjectPopup: boolean;
   canvasMode: MODES;
   canvasTool: CanvasTool;
-  elevationValue: number;
+  verticalLengthEnabled: boolean;
   loadedDrawing: Drawing;
   dpi: number;
   takeoffEditingEnabled: boolean;
@@ -44,7 +45,7 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   showAddImageNoProjectPopup: false,
   canvasMode: MODES.select,
   canvasTool: undefined,
-  elevationValue: 0,
+  verticalLengthEnabled: false,
   loadedDrawing: null,
   dpi: 96,
   takeoffEditingEnabled: true,
@@ -68,7 +69,15 @@ const reducer = createReducer(
     return { ...state, canvasTool: action.canvasTool, mergeMode: false, splitMode: false };
   }),
   on(SharedGraphicalTakeoffActions.resetCanvasTool, (state) => {
-    return { ...state, canvasTool: undefined };
+    return { ...state, canvasTool: undefined, verticalLengthEnabled: false };
+  }),
+  on(SharedGraphicalTakeoffActions.toggleAddersAndElevations, (state) => {
+    const isIsometric = state.loadedDrawing?.scale.scaleType === ScaleType.NoScale;
+    if (state.canvasTool?.name !== AnnotationGroupType.lengthTakeoff || isIsometric) {
+      return state;
+    }
+
+    return { ...state, verticalLengthEnabled: !state.verticalLengthEnabled };
   }),
   on(SharedGraphicalTakeoffActions.migrateCompanyStyles, (state) => {
     return { ...state, isMigratingCompanyStylesInProgress: true };
@@ -114,9 +123,6 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.toggleIsCrossHairEnabled, (state, action) => {
     return { ...state, isCrossHairEnabled: action.isEnabled };
-  }),
-  on(SharedGraphicalTakeoffActions.setElevationValue, (state, action) => {
-    return { ...state, elevationValue: action.elevationValue };
   }),
   on(SharedGraphicalTakeoffActions.setPendingCalibrationScale, (state, action) => {
     if (!state.canvasTool || state.canvasTool.name !== scaleCalibrationToolName) {

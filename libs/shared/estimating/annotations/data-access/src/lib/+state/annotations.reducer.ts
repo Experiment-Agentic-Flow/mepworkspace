@@ -11,7 +11,6 @@ import {
   UNKNOWN_USER,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Guid } from 'guid-typescript';
 import { cloneDeep } from 'lodash';
 import {
@@ -19,7 +18,6 @@ import {
   annotationsError,
   automaticallyAlignDrawingsError,
   automaticallyAlignDrawingsSuccess,
-  clearActiveCanvasCommand,
   clearSelectedAnnotations,
   commitPendingAnnotationGroup,
   commitPendingAnnotationGroupSuccess,
@@ -56,7 +54,6 @@ import {
   saveAnnotationGroupsSuccess,
   saveLinkedViewAnnotationsSuccess,
   saveNonTakeoffAnnotationsSuccess,
-  setActiveCanvasCommand,
   setAnnotationsVisibilityByGroupIdsSuccess,
   setAnnotationsVisibilityByTakeoffIdSuccess,
   setCurrentAnnotationGroup,
@@ -96,7 +93,6 @@ export interface AnnotationsState {
   isAnnotationGroupUpdated: boolean;
   isAnnotationGroupDeleted: boolean;
   isAnnotationGroupError: boolean;
-  activeCommand?: CanvasCommand;
   isAnnotationScaleUpdated: boolean;
   selectedAnnotationIds: string[];
   selectionFromExternal: boolean;
@@ -139,7 +135,6 @@ export const initialState: AnnotationsState = {
   isAnnotationGroupUpdated: false,
   isAnnotationGroupDeleted: false,
   isAnnotationGroupError: false,
-  activeCommand: null,
   isAnnotationScaleUpdated: false,
   selectedAnnotationIds: [],
   selectionFromExternal: false,
@@ -627,20 +622,6 @@ export function annotationsReducer(
       state = {
         ...state,
         isAnnotationGroupError: true,
-      };
-      break;
-    }
-    case setActiveCanvasCommand.type: {
-      state = {
-        ...state,
-        activeCommand: action.payload,
-      };
-      break;
-    }
-    case clearActiveCanvasCommand.type: {
-      state = {
-        ...state,
-        activeCommand: null,
       };
       break;
     }

@@ -29,6 +29,12 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   annotationsLoaded$ = this.sharedGraphicalTakeoffFacade.annotationsLoaded$.pipe(map(() => undefined));
 
+  verticalLengthEnabled = this.sharedGraphicalTakeoffFacade.verticalLengthEnabled;
+
+  adderOrElevationValue = this.sharedGraphicalTakeoffFacade.adderOrElevationValue;
+
+  isElevationEnabled = this.sharedGraphicalTakeoffFacade.isElevationEnabled;
+
   mergeMode = this.sharedGraphicalTakeoffFacade.mergeMode;
 
   splitMode = this.sharedGraphicalTakeoffFacade.splitMode;

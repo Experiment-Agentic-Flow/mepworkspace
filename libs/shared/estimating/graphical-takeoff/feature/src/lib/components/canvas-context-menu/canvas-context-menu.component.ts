@@ -29,7 +29,6 @@ import { StateService } from '../../application-services/state.service';
 export class CanvasContextMenuComponent {
   /** HTML selector for the target element where context menu event should be handled. */
   @Input() target: string;
-  @Input() adderElevationPaneOpen: boolean;
 
   private BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
   private useMergeSplitAnnotationsFeature = false;
@@ -344,14 +343,14 @@ export class CanvasContextMenuComponent {
   }
 
   private getAdderMenuItemText() {
-    if (!this.adderElevationPaneOpen) {
+    if (!this.sharedGraphicalTakeoffFacade.verticalLengthEnabled()) {
       return this.translocoService.translate('canvas.contextMenu.adder.enable');
     }
     return this.translocoService.translate('canvas.contextMenu.adder.disable');
   }
 
   private getElevationMenuItemText() {
-    if (!this.adderElevationPaneOpen) {
+    if (!this.sharedGraphicalTakeoffFacade.verticalLengthEnabled()) {
       return this.translocoService.translate('canvas.contextMenu.elevation.enable');
     }
     return this.translocoService.translate('canvas.contextMenu.elevation.disable');
