@@ -14,7 +14,6 @@ import {
   DownloadFilesData,
   DownloadScreenType,
   PopupType,
-  CONTAINER_SCROLL_PADDING,
   Product,
   ProductCardConfig,
   ProductCardPosition,
@@ -31,11 +30,11 @@ import {
 import {
   ProductsViewTypes,
   FilterParam,
-  GRID_COLUMN_COUNT_THREE,
   GRID_COLUMN_COUNT_FOUR,
-  GRID_COLUMN_COUNT_FIVE,
+  GRID_COLUMN_COUNT_THREE,
   PRODUCT_GRID_VIEW_SEARCH_CONFIG,
   PRODUCT_LIST_VIEW_SEARCH_CONFIG,
+  LIST_COLUMN_COUNT,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { combineLatest, filter, skip, Subject, takeUntil } from 'rxjs';
@@ -58,9 +57,6 @@ export class ProductsViewComponent implements OnInit, OnChanges {
   @Input() productsViewType: string;
   @Input() containerWidth: number;
   @Input() selectedProducts: Product[];
-  @Input() columnGridRows: number;
-  @Input() listGridRows: number;
-  @Input() cardWidth: number;
   @Output() loadProducts = new EventEmitter<boolean>();
   @Output() productClicked = new EventEmitter<VirtualProduct>();
   private readonly unsubscribe$ = new Subject<void>();
@@ -74,7 +70,7 @@ export class ProductsViewComponent implements OnInit, OnChanges {
   totalHeight = 0;
   startIndex = 0;
   endIndex = 0;
-  scrollPadding = CONTAINER_SCROLL_PADDING;
+  scrollPadding = 18;
   productsViewTypes = ProductsViewTypes;
   hasExtendedAccess: boolean;
   enhancedItems: Product[];
@@ -114,11 +110,6 @@ export class ProductsViewComponent implements OnInit, OnChanges {
       }
     }
 
-    if ((changes.columnGridRows || changes.cardWidth || changes.productsViewType) && !changes.columns) {
-      this.updateConfig();
-      this.initGrid();
-    }
-
     if (changes.items || changes.transformedFilters) {
       if (changes.items) {
         const selectedIds = new Set(this.selectedProducts.map((product) => product.id));
@@ -127,7 +118,7 @@ export class ProductsViewComponent implements OnInit, OnChanges {
           selected: selectedIds.has(item?.id),
         }));
       }
-      this.endIndex = this.endIndex !== 0 ? this.endIndex : this.config.rows * this.columns;
+      this.endIndex = this.endIndex !== 0 ? this.endIndex : this.config.rows;
       this.initGrid();
     }
 
@@ -227,12 +218,12 @@ export class ProductsViewComponent implements OnInit, OnChanges {
     this.setVirtualItems(this.startIndex, this.endIndex);
   }
 
-  recalculateGridIndex(previousColumnsCount: number): void {
+  recalculateGridIndex(previousValue: number): void {
     if (this.items.length <= this.config.rows * this.columns) {
       this.startIndex = 0;
     } else {
       const rowIndex = Math.ceil((this.startIndex + 1) / this.columns);
-      if (previousColumnsCount === 1) {
+      if (previousValue === 1) {
         this.startIndex = (rowIndex - 1) * this.config.rows;
       }
     }
@@ -240,18 +231,17 @@ export class ProductsViewComponent implements OnInit, OnChanges {
   }
 
   recalculateGridPositions(): void {
-    let scroll = 0;
+    const currentScrollPosition = this.productContainer.nativeElement.scrollTop;
+    const blockDifference =
+      this.config.itemHeight *
+      (this.endIndex / GRID_COLUMN_COUNT_THREE - Math.ceil(this.endIndex / GRID_COLUMN_COUNT_FOUR));
 
-    if (!this.startIndex || this.endIndex <= this.columns * this.config.rows) {
-      scroll = 0;
-    } else {
-      scroll = (this.config.itemHeight + this.config.margin) * (this.endIndex / this.columns);
-    }
+    const scrollAdjustment =
+      this.columns === GRID_COLUMN_COUNT_FOUR || this.columns === LIST_COLUMN_COUNT
+        ? -blockDifference
+        : blockDifference;
 
-    this.productContainer.nativeElement.scrollTo({
-      top: scroll,
-      behavior: 'smooth',
-    });
+    this.productContainer.nativeElement.scrollTo(0, currentScrollPosition + scrollAdjustment);
   }
 
   productClick(product: VirtualProduct): void {
@@ -259,13 +249,10 @@ export class ProductsViewComponent implements OnInit, OnChanges {
   }
 
   updateConfig(): void {
-    const isGridView = this.productsViewType === this.productsViewTypes.GridView;
-
-    this.config = isGridView
-      ? Object.assign({}, PRODUCT_GRID_VIEW_SEARCH_CONFIG)
-      : Object.assign({}, PRODUCT_LIST_VIEW_SEARCH_CONFIG);
-    this.config.rows = isGridView ? this.columnGridRows : this.listGridRows;
-    this.config.itemWidth = this.cardWidth;
+    this.config =
+      this.productsViewType === this.productsViewTypes.GridView
+        ? PRODUCT_GRID_VIEW_SEARCH_CONFIG
+        : PRODUCT_LIST_VIEW_SEARCH_CONFIG;
   }
 
   productSelected(product: Product): void {

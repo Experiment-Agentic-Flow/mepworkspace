@@ -47,7 +47,6 @@ namespace hcui_e2e.Steps.ContentSearch
     private Spinners _spinner;
     private TradeServiceHelper _tradeServiceHelper;
     private EstimateLineItemData _ukAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[40];
-    private EstimateLineItemData chContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[3];
     private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
     private EstimateLineItemData Cus_naElecLengthAssembliesContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[13];
     private EstimateLineItemData Cus_naElecLnCAssemblies = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[15];
@@ -61,29 +60,30 @@ namespace hcui_e2e.Steps.ContentSearch
     private EstimateLineItemData naElecLnCAssemblies_ = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[16];
     private EstimateLineItemData naElecLnCAssembliesContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[11];
     private string quantity = "  10  ";
-    private EstimateLineItemData ukContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[2];
     private int[] xyCoordsToScrollLeft = { 500, 0, 0, 0 };
-    private int[] xyCoordsToScrollRight = { 0, 0, 500, 0 };
-    public ContenteSearchStep(AssertHelper assertHelper, AuditTrailPage auditTrailPage,
-      CommonHelper commonHelper, ContentSearchPage contentSearchPage,
+
+    public ContenteSearchStep(
       AssembliesHelper assembliesHelper,
-      NavigationMenuPage navigationMenuPage,
-      TradeServiceHelper tradeServiceHelper,
+      AssertHelper assertHelper, AuditTrailPage auditTrailPage,
+      CommonHelper commonHelper, ContentSearchPage contentSearchPage,
       EstimateAssembliesHelper estimateAssembliesHelper,
+      NavigationMenuPage navigationMenuPage,
       ProjectHelper projectHelper,
-      ScenarioContext scenarioContext, Spinners spinner)
+      ScenarioContext scenarioContext, Spinners spinner,
+      TradeServiceHelper tradeServiceHelper
+      )
     {
+      _assembliesHelper = assembliesHelper;
       _assertHelper = assertHelper;
       _auditTrailPage = auditTrailPage;
       _commonHelper = commonHelper;
       _contentSearchPage = contentSearchPage;
+      _estimateAssembliesHelper = estimateAssembliesHelper;
       _navigationMenuPage = navigationMenuPage;
       _projectHelper = projectHelper;
-      _spinner = spinner;
       _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
-      _assembliesHelper = assembliesHelper;
+      _spinner = spinner;
       _tradeServiceHelper = tradeServiceHelper;
-      _estimateAssembliesHelper = estimateAssembliesHelper;
     }
 
     [Given(@"the estimator choose to take off a count based assembly")]
@@ -278,9 +278,7 @@ namespace hcui_e2e.Steps.ContentSearch
     public void ThenTheAssemblyIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
-
-      AssertHelper(_ukAssembly);
-
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _ukAssembly, 0);
       _projectHelper.DeleteAllProjects();
     }
 
@@ -289,7 +287,7 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
 
-      AssertHelper(_countBasedAssembly);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedAssembly, 0);
 
       _projectHelper.DeleteAllProjects();
     }
@@ -299,7 +297,7 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
-      AssertHelper(_naElecNECADifficultCountBasedTradeServiceItem);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _naElecNECADifficultCountBasedTradeServiceItem, 0);
 
       _projectHelper.DeleteAllProjects();
     }
@@ -309,7 +307,7 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
-      AssertHelper(_naElecNECANormalCountBasedTradeServiceItem);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _naElecNECANormalCountBasedTradeServiceItem, 0);
 
       _projectHelper.DeleteAllProjects();
     }
@@ -319,7 +317,7 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
-      AssertHelper(_naElecNECAVeryDifficultCountBasedTradeServiceItem);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _naElecNECAVeryDifficultCountBasedTradeServiceItem, 0);
 
       _projectHelper.DeleteAllProjects();
     }
@@ -329,16 +327,17 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
-      AssertHelper(_countBasedTradeServiceContent);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedTradeServiceContent, 0);
 
       _projectHelper.DeleteAllProjects();
     }
+
     [Then(@"the Audit Trail Grid contains the length and count based assembly item")]
     public void ThenTheAuditTrailGridContainsTheLengthAndCountBasedAssemblyItem()
     {
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
 
-      AssertHelper(_lengthAndCountBasedAssembly);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthAndCountBasedAssembly, 0);
 
       _projectHelper.DeleteAllProjects();
     }
@@ -348,7 +347,7 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
 
-      AssertHelper(_lengthBasedAssembly);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedAssembly, 0);
 
       _projectHelper.DeleteAllProjects();
     }
@@ -358,7 +357,7 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
 
-      AssertHelper(_lengthBasedTradeService);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedTradeService, 0);
 
       _projectHelper.DeleteAllProjects();
     }
@@ -368,7 +367,7 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
 
-      AssertHelper(_naMechCountBasedMCAATradeServiceItem);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _naMechCountBasedMCAATradeServiceItem, 0);
 
       _projectHelper.DeleteAllProjects();
     }
@@ -378,7 +377,7 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
 
-      AssertHelper(_naMechLengthBasedMCAATradeServiceItem);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _naMechLengthBasedMCAATradeServiceItem, 0);
 
       _projectHelper.DeleteAllProjects();
     }
@@ -408,6 +407,7 @@ namespace hcui_e2e.Steps.ContentSearch
       _auditTrailPage.ClickScrollBar(index);
       _auditTrailPage.MoveSummaryScrollbarToRight(xyCoordsToScrollLeft);
     }
+
     [Then(@"the length and count based assembly content is not displayed in the audit trail")]
     public void ThenTheLengthAndCountBasedAssemblyContentIsNotDisplayedInTheAuditTrail()
     {
@@ -435,6 +435,7 @@ namespace hcui_e2e.Steps.ContentSearch
       _auditTrailPage.ClickScrollBar(index);
       _auditTrailPage.MoveSummaryScrollbarToRight(xyCoordsToScrollLeft);
     }
+
     [Then(@"the length based assembly content is not displayed in the audit trail")]
     public void ThenTheLengthBasedAssemblyContentIsNotDisplayedInTheAuditTrail()
     {
@@ -453,6 +454,7 @@ namespace hcui_e2e.Steps.ContentSearch
       _auditTrailPage.ClickScrollBar(index);
       _auditTrailPage.MoveSummaryScrollbarToRight(xyCoordsToScrollLeft);
     }
+
     [Then(@"the length based Trade Service item is not displayed in the audit trail")]
     public void ThenTheLengthBasedTradeServiceItemIsNotDisplayedInTheAuditTrail()
     {
@@ -629,6 +631,7 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _assembliesHelper.DrilldownToUKAssembly();
     }
+
     [When(@"the estimator searches for a count based assembly")]
     public void WhenTheEstimatorSearchesForACountBasedAssembly()
     {
@@ -658,6 +661,7 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _tradeServiceHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
     }
+
     [When(@"the estimator searches for a UK assembly")]
     public void WhenTheEstimatorSearchesForAUKAssembly()
     {
@@ -699,6 +703,7 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _tradeServiceHelper.SearchContent(_naMechLengthBasedMCAATradeServiceItem, _scenarioRegionIndustry);
     }
+
     [When(@"the estimator takes off a count based Trade service item")]
     public void WhenTheEstimatorTakesOffACountBasedTradeServiceItem()
     {
@@ -714,6 +719,7 @@ namespace hcui_e2e.Steps.ContentSearch
       WhenTheEstimatorSearchesForLengthBasedTradeService();
       WhenTheEstimatorTakesOffTheLengthBasedTradeServiceContent();
     }
+
     [When(@"the estimator takes off the count based assembly content")]
     public void WhenTheEstimatorTakesOffTheCountBasedAssemblyContent()
     {
@@ -767,6 +773,7 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _commonHelper.Takeoff(_naMechLengthBasedMCAATradeServiceItem, quantity, true, _scenarioRegionIndustry);
     }
+
     [When(@"the estimator take off the item")]
     [When(@"the estimator takes off the Trade Service content")]
     public void WhenTheEstimatorTakesOffTheTradeServiceContent()
@@ -785,53 +792,7 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _commonHelper.CancelTakeoffContent(_countBasedAssembly, quantity, true);
     }
-    private void AssertHelper(EstimateLineItemData contentIndustry)
-    {
-      Assert.Equal(contentIndustry.CatalogNumber, _auditTrailPage.ReturnTextForCatalogNumber(index));
 
-      Assert.Equal(contentIndustry.ItemDescription, _auditTrailPage.ReturnTextForItemDescription(index));
-
-      if (contentIndustry != chContent)
-      {
-        Assert.Equal(contentIndustry.Size, _auditTrailPage.ReturnTextForSize(index));
-      }
-      if (!string.IsNullOrEmpty(contentIndustry.Area))
-      {
-        Assert.Equal(contentIndustry.Area, _auditTrailPage.ReturnTextForArea(index));
-      }
-      Assert.Equal(contentIndustry.Drawing, _auditTrailPage.ReturnTextForDrawing(index));
-      _auditTrailPage.ClickScrollBar(contentIndustry.Drawing == "No drawing" ? index : index + 1);
-      _auditTrailPage.MoveSummaryScrollbarToRight(xyCoordsToScrollRight);
-
-      if (contentIndustry.MeasureType == "Count Based")
-      {
-        Assert.Equal(contentIndustry.Quantity, _auditTrailPage.ReturnTextForCount(index));
-      }
-      else
-      {
-        Assert.Equal(contentIndustry.Quantity, _auditTrailPage.ReturnTextForLength(index));
-      }
-
-      Assert.Equal(contentIndustry.Price, _auditTrailPage.ReturnTextForPrice(index));
-
-      Assert.Equal(contentIndustry.DiscountMultiplier, _auditTrailPage.ReturnTextForDiscountMultiplier(index));
-
-      Assert.Equal(contentIndustry.NetPrice, _auditTrailPage.ReturnTextForNetPrice(index));
-
-      Assert.Equal(contentIndustry.Labor, _auditTrailPage.ReturnTextForLaborHrs(index));
-
-      Assert.Equal(contentIndustry.PriceUnit, _auditTrailPage.ReturnTextForPriceUnit(index));
-
-      Assert.Equal(contentIndustry.LaborUnit, _auditTrailPage.ReturnTextForLaborUnit(index));
-
-      Assert.Equal(contentIndustry.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
-
-      Assert.Equal(contentIndustry.TotalLabor, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
-
-      Assert.Equal(contentIndustry.Origin, _auditTrailPage.ReturnTextForOrigin(index));
-
-      Assert.Equal(contentIndustry.Source, _auditTrailPage.ReturnTextForSource(index));
-    }
     private void AssertHelperforDrilldown(EstimateLineItemData contentIndustry)
     {
       Assert.Equal(contentIndustry.CatalogNumber, _contentSearchPage.CatalogNumber());
