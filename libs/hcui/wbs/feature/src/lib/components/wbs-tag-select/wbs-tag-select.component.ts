@@ -1,10 +1,11 @@
-import { Component, computed, EventEmitter, input, Output, signal, WritableSignal } from '@angular/core';
+import { Component, computed, inject, input, signal, WritableSignal } from '@angular/core';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { CommonModule } from '@angular/common';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 @Component({
   selector: 'mep-wbs-tag-select',
@@ -21,12 +22,12 @@ import { CommonModule } from '@angular/common';
   templateUrl: './wbs-tag-select.component.html',
   styleUrl: './wbs-tag-select.component.scss',
 })
-export class WbsTagSelectComponent {
-  @Output() wbsTagSelectionChanged = new EventEmitter<WbsNodeExtended>();
+export class WbsTagSelectComponent {  
   readonly wbsTags = input([], { transform: this.trimValues });
   readonly noWbsTagsFoundText = input<string>('');
   readonly selectedTag = input<WbsNodeExtended>(undefined);
-  
+  private wbsFacade = inject(WbsFacade);
+
   readonly MULTIPLE_VALUES = 'Multiple Values';
 
   searchText: WritableSignal<string> = signal('');
@@ -58,7 +59,10 @@ export class WbsTagSelectComponent {
         treeName: this.selectedTag().treeName,
       } as WbsNodeExtended;
     }
-    this.wbsTagSelectionChanged.emit(newSelection);
+    const updatedTags = this.wbsFacade
+      .selectedNodesExtended()
+      .map((tag) => (tag.treeId === newSelection.treeId ? newSelection : tag));
+    this.wbsFacade.setSelectedNodesExtended(updatedTags);
   }
 
   private trimValues(wbsNodes: WbsNode[]): WbsNode[] {

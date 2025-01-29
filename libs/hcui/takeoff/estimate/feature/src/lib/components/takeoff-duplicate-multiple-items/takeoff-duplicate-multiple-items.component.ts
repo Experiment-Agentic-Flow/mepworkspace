@@ -7,10 +7,10 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { HcuiWbsApiService } from 'libs/hcui/wbs/data-access/src/lib/api-services/hcui-wbs-api.service';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 
 @Component({
   selector: 'mep-takeoff-duplicate-multiple-items',
@@ -35,7 +35,7 @@ export class TakeoffDuplicateMultipleItemsComponent {
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private readonly selectedItemsSignalService = inject(SelectedItemsSignalService);
   private readonly takeoffWbsService = inject(TakeoffWbsBuilderService);
-  private readonly hcuiWbsApiService = inject(HcuiWbsApiService);
+  private readonly hcuiWbsApi = inject(HcuiWbsApi);
 
   isBusy = false;
 
@@ -49,15 +49,6 @@ export class TakeoffDuplicateMultipleItemsComponent {
     return this.hcuiEstimatesApi.estimateWbsTreeList();
   });
 
-  readonly selectedWbsTags = computed<WbsNodeExtended[]>(() => {
-    if (this.visible()) {
-      return this.takeoffWbsService.getWbsTagsForLineItems(
-        this.selectedItemsSignalService.getSelectedItems(),
-        this.wbsTreeList()
-      );
-    }
-  });
-
   constructor() {
     effect(() => {
       if (this.estimateTakeoffFacade.isDuplicatedSuccessfully()) {
@@ -66,6 +57,17 @@ export class TakeoffDuplicateMultipleItemsComponent {
         this.duplicationSuccess.emit();
       }
     });
+
+    effect(
+      () => {
+        const selectedWbsTags = this.takeoffWbsService.getWbsTagsForLineItems(
+          this.selectedItemsSignalService.getSelectedItems(),
+          this.wbsTreeList()
+        );
+        this.hcuiWbsApi.setSelectedNodesExtended(selectedWbsTags);
+      },
+      { allowSignalWrites: true }
+    );
   }
 
   private setSelectedDrawingId(selectedItems: EstimateLineItem[]): string {
@@ -80,7 +82,7 @@ export class TakeoffDuplicateMultipleItemsComponent {
   onSubmit(): void {
     this.isBusy = true;
 
-    const selectedNodesExtended = this.hcuiWbsApiService.selectedNodesExtended();
+    const selectedNodesExtended = this.hcuiWbsApi.selectedNodesExtended();
     const selectEstimateLineItems = this.selectedItemsSignalService.getSelectedItems();
     const tagsToUpdate = selectedNodesExtended.filter(
       (node) => node.id && node.id !== this.takeoffWbsService.MULTIPLE_VALUES

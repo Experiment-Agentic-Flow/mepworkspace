@@ -21,6 +21,10 @@ export class HcuiWbsApiService implements HcuiWbsApi, OnDestroy {
     this.selectedNodesExtended = this.wbsFacade.selectedNodesExtended;
   }
 
+  setSelectedNodesExtended(wbsNodesExtended: WbsNodeExtended[]) {
+    this.wbsFacade.setSelectedNodesExtended(wbsNodesExtended);
+  }
+
   ngOnDestroy() {
     this.alive = false;
   }
