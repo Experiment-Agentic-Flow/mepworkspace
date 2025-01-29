@@ -1,9 +1,9 @@
+import { Signal } from '@angular/core';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
@@ -19,6 +19,7 @@ export abstract class StateService {
   abstract currentDrawingScale$: Observable<any>;
   abstract enableAddersElevation$: Observable<boolean>;
   abstract canvasSettings$: Observable<CanvasSettings>;
+  abstract canvasSettings: Signal<CanvasSettings>;
   abstract isMetric$: Observable<boolean>;
   abstract isCurrentDrawingScaleIsometric$: Observable<boolean>;
   abstract showFlyoutForCurrentRun$: Observable<boolean>;

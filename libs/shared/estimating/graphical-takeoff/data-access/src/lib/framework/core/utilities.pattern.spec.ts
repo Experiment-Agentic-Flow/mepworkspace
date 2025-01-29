@@ -72,22 +72,16 @@ describe('PatternUtils', () => {
   });
 
   describe('createSecondarySearchAreaRectangle()', () => {
-    let command;
+    let secondarySearchArea;
     let options;
     beforeEach(() => {
-      command = {
-        tool: {
-          name: 'autocount',
-          secondarySearchArea: {
-            searchId: 'searchId',
-            centerX: 1,
-            centerY: 2,
-            height: 3,
-            width: 4,
-            orientation: 0,
-          },
-        },
-        command: COMMAND.drawAnnotation,
+      secondarySearchArea = {
+        searchId: 'searchId',
+        centerX: 1,
+        centerY: 2,
+        height: 3,
+        width: 4,
+        orientation: 0,
       };
       options = {
         groupId: 'searchId',
@@ -132,7 +126,7 @@ describe('PatternUtils', () => {
       jest.spyOn(Calculate, 'is90DegreesRotation').mockReturnValue(true);
 
       const result = patternUtils.createSecondarySearchAreaRectangle({
-        ...command.tool.secondarySearchArea,
+        ...secondarySearchArea,
         orientation: 30,
       });
       const buildRectangleOptions = jest.spyOn(objectFactory, 'buildRectangle').mock.lastCall[0];
@@ -158,7 +152,7 @@ describe('PatternUtils', () => {
       jest.spyOn(calculate, 'getCanvasCoordsFromPatternCoords').mockReturnValue(coords);
       jest.spyOn(Calculate, 'is90DegreesRotation').mockReturnValue(true);
 
-      const result = patternUtils.createSecondarySearchAreaRectangle(command.tool.secondarySearchArea);
+      const result = patternUtils.createSecondarySearchAreaRectangle(secondarySearchArea);
       const buildRectangleOptions = jest.spyOn(objectFactory, 'buildRectangle').mock.lastCall[0];
 
       expect(result).toEqual({
@@ -189,14 +183,10 @@ describe('PatternUtils', () => {
         jest.spyOn(calculate, 'getCanvasCoordsFromPatternCoords').mockReturnValue(coords);
         jest.spyOn(Calculate, 'is90DegreesRotation').mockReturnValue(is90DegreesRotation);
 
-        patternUtils.createSecondarySearchAreaRectangle(command.tool.secondarySearchArea);
-        let expectedWidth = is90DegreesRotation
-          ? command.tool.secondarySearchArea.height
-          : command.tool.secondarySearchArea.width;
+        patternUtils.createSecondarySearchAreaRectangle(secondarySearchArea);
+        let expectedWidth = is90DegreesRotation ? secondarySearchArea.height : secondarySearchArea.width;
         expectedWidth = expectedWidth / (PATTERN_IMAGE_DPI / 96);
-        let expectedHeight = is90DegreesRotation
-          ? command.tool.secondarySearchArea.width
-          : command.tool.secondarySearchArea.height;
+        let expectedHeight = is90DegreesRotation ? secondarySearchArea.width : secondarySearchArea.height;
         expectedHeight = expectedHeight / (PATTERN_IMAGE_DPI / 96);
 
         expect(spyBuildRectangle).toHaveBeenCalledWith(options, coords.y, coords.x, expectedWidth, expectedHeight);
