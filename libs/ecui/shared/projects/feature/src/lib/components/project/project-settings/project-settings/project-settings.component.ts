@@ -1,6 +1,5 @@
 import { Component, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
-//import { WjInputDate } from '@mescius/wijmo.angular2.input';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -13,7 +12,7 @@ import {
 import { TextInputLogic, TextInputLogicMode, UnitSearchProvider, NameSearchProvider, SuggestionSelection, NameSearchType, KeyboardEventKey, TextInputComponent } from '@hcworkspace/ecui/ui-common';
 import { DateTimeFormats, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { FileHelper } from '../../../../../../../../../utils-common/src/lib/components/file-helper/file-helper';
+import { FileHelper } from '@hcworkspace/ecui/utils-common';
 
 @Component({
   selector: 'twineworkspace-project-settings',
@@ -22,7 +21,6 @@ import { FileHelper } from '../../../../../../../../../utils-common/src/lib/comp
 })
 export class ProjectSettingsComponent {
   @ViewChild('projectNameInput') projectNameInput: TextInputComponent;
-  //@ViewChild('wjStartDate') wjStartDate: WjInputDate;
   @Output() projectNameChanged = new EventEmitter<string>();
   @Output() projectSettingsSaved = new EventEmitter<boolean>();
 
