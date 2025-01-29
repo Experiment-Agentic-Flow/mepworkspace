@@ -92,10 +92,22 @@ describe(SelectModelPropertiesGridComponent.name, () => {
         selectedProperties
       );
 
+      testSubject.component.mepGrid = {
+        dxGrid: {
+          instance: {
+            selectRows: jest.fn(),
+            refresh: jest.fn()
+          }
+        }
+      } as any;
+
+      // Act
       testSubject.component.ngOnInit();
 
+      // Assert
       expect(testSubject.component.properties).toEqual(properties);
       expect(testSubject.component.selectedProperties).toEqual(selectedProperties);
+      expect(testSubject.component.mepGrid?.dxGrid?.instance?.refresh).toHaveBeenCalled();
     });
 
     it('should configure grid options', () => {

@@ -8,10 +8,6 @@ import { QuantityField } from '@hcworkspace/livecount/models/model';
 import { MockComponent } from 'ng-mocks';
 import { getQuantityFields } from '../../../../services/add-model-dialog.service';
 
-jest.mock('../../../../services/add-model-dialog.service', () => ({
-  getQuantityFields: jest.fn(),
-}));
-
 describe('AddTakeoffQuantityComponent', () => {
   let component: AddTakeoffQuantityComponent;
   let fixture: ComponentFixture<AddTakeoffQuantityComponent>;
@@ -51,18 +47,37 @@ describe('AddTakeoffQuantityComponent', () => {
   describe('ngOnInit', () => {
     it('should initialize quantity fields on ngOnInit', () => {
       // Arrange
-      const quantityFields = [
-        { id: 'Quantity1', name: 'Quantity Field 1' },
-        { id: 'Quantity2', name: 'Quantity Field 2' },
+      const expectedQuantityFields: QuantityField[] = [
+        { id: 'length', name: 'Length' },
+        { id: 'width', name: 'Width' },
+        { id: 'height', name: 'Height' },
+        { id: 'netVolume', name: 'Net Volume' },
+        { id: 'grossVolume', name: 'Gross Volume' },
+        { id: 'bottomSurfaceArea', name: 'Bottom Surface Area' },
+        { id: 'topSurfaceArea', name: 'Top Surface Area' },
+        { id: 'endsSurfaceArea', name: 'Ends Surface Area' },
+        { id: 'referenceSideOpeningSurfaceArea', name: 'Reference Side Surface Area' },
+        { id: 'oppositeReferenceSideOpeningSurfaceArea', name: 'Opposite Reference Side Surface Area' },
+        { id: 'perimeter', name: 'Perimeter' },
+        { id: 'edgePerimeter', name: 'Edge Perimeter' },
+        { id: 'edgeSurfaceArea', name: 'Edge Surface Area' },
+        { id: 'holeCount', name: 'Hole Count' },
+        { id: 'holePerimeter', name: 'Hole Perimeter' },
+        { id: 'holeSurfaceArea', name: 'Hole Surface Area' },
+        { id: 'referenceSideSurfaceArea', name: 'Reference Side Opening Surface Area' },
+        { id: 'oppositeReferenceSideSurfaceArea', name: 'Opposite Reference Opening Side Surface Area' },
+        { id: 'verticalSurfaceArea', name: 'Vertical Surface Area' },
+        { id: 'elementSurfaceArea', name: 'Element Surface Area' },
+        { id: 'floorSurfaceArea', name: 'Floor Surface Area' },
+        { id: 'treadSurfaceArea', name: 'Tread Surface Area' },
+        { id: 'sideSurfaceArea', name: 'Side Surface Area' },
       ];
-      (getQuantityFields as jest.Mock).mockReturnValue(quantityFields);
   
       // Act
       component.ngOnInit();
   
       // Assert
-      expect(getQuantityFields).toHaveBeenCalled();
-      expect(component.quantityFields).toEqual(quantityFields);
+      expect(component.quantityFields).toEqual(expectedQuantityFields);
     });
   });
 

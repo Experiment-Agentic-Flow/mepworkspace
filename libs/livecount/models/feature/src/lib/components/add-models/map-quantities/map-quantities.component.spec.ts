@@ -1,15 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MapQuantitiesComponent } from './map-quantities.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxPopupModule, DxTagBoxComponent, DxTagBoxModule } from 'devextreme-angular';
+import {
+  DxPopupModule,
+  DxScrollViewComponent,
+  DxScrollViewModule,
+  DxTagBoxComponent,
+  DxTagBoxModule,
+  DxTemplateModule,
+} from 'devextreme-angular';
 import { provideMockStore } from '@ngrx/store/testing';
 import { AddTakeoffQuantityComponent } from './add-takeoff-quantity/add-takeoff-quantity.component';
 import { MockComponent } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { PropertyInfo, QuantityMappingDetail } from '@hcworkspace/livecount/models/model';
-import { MappingQuantities } from '../../../assets/default-data/mapping-quantities';
-import { AddModelDialogService, getQuantityFields } from '../../../services/add-model-dialog.service';
+import { AddModelDialogService } from '../../../services/add-model-dialog.service';
 
 describe(MapQuantitiesComponent.name, () => {
   let component: MapQuantitiesComponent;
@@ -22,9 +28,14 @@ describe(MapQuantitiesComponent.name, () => {
       selectedModelProperties$: new BehaviorSubject<PropertyInfo[]>([]),
       mappedQuantities$: new BehaviorSubject<QuantityMappingDetail[]>([]),
     };
-    
+
     await TestBed.configureTestingModule({
-      declarations: [MapQuantitiesComponent, AddTakeoffQuantityComponent, MockComponent(DxTagBoxComponent)],
+      declarations: [
+        MapQuantitiesComponent,
+        AddTakeoffQuantityComponent,
+        MockComponent(DxTagBoxComponent),
+        MockComponent(DxScrollViewComponent),
+      ],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -35,6 +46,8 @@ describe(MapQuantitiesComponent.name, () => {
         }),
         DxPopupModule,
         DxTagBoxModule,
+        DxScrollViewModule,
+        DxTemplateModule,
       ],
       providers: [provideMockStore(), { provide: AddModelDialogService, useValue: addModelDialogServiceMock }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -61,6 +74,8 @@ describe(MapQuantitiesComponent.name, () => {
   describe('ngOnInit', () => {
     it('should initialize and set quantity properties on ngOnInit', () => {
       // Arrange
+      createComponent();
+
       const selectedModelProperties: PropertyInfo[] = [
         { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
         { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
@@ -75,28 +90,30 @@ describe(MapQuantitiesComponent.name, () => {
         { quantityName: 'length', mappingFields: ['Length,Other'] },
         { quantityName: 'width', mappingFields: ['Width,Other'] },
       ];
-      
       (addModelDialogService.selectedModelProperties$ as BehaviorSubject<PropertyInfo[]>).next(selectedModelProperties);
       (addModelDialogService.mappedQuantities$ as BehaviorSubject<QuantityMappingDetail[]>).next(quantityMappings);
 
-      // Act
-      createComponent();
       component.excludedTypes = ['string'];
+      jest.spyOn(component, 'configureMappingsAndSelectedQuantityFields');
+
+      // Act
+      component.ngOnInit();
 
       // Assert
       expect(component.configureMappingsAndSelectedQuantityFields).toHaveBeenCalledWith(quantityMappings);
       expect(component.quantityProperties).toEqual([
         { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
-        { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' }]);
-        expect(component.selectedQuantityFields).toEqual([
-          { id: 'length', name: 'Length' },
-          { id: 'width', name: 'Width' },
-        ])
-        expect(component.mappedQuantities).toEqual({
-          length: ['Length,Other'],
-          width: ['Width,Other'],
-        });
-        expect(component.showMessage).toBeFalse();
+        { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
+      ]);
+      expect(component.selectedQuantityFields).toEqual([
+        { id: 'length', name: 'Length' },
+        { id: 'width', name: 'Width' },
+      ]);
+      expect(component.mappedQuantities).toEqual({
+        length: ['Length,Other'],
+        width: ['Width,Other'],
+      });
+      expect(component.showMessage).toBeFalse();
     });
   });
 
@@ -202,7 +219,9 @@ describe(MapQuantitiesComponent.name, () => {
 
       component.reconcileSelectedProperties();
 
-      expect(component.mappedQuantities).toEqual({ width: ['Width on side 1,Dimensions'] });
+      expect(component.mappedQuantities).toEqual(
+        { length: [], width: ['Width on side 1,Dimensions'] },
+      );
     });
   });
 
@@ -216,7 +235,7 @@ describe(MapQuantitiesComponent.name, () => {
       component.quantityFields = [
         { id: 'length', name: 'Length' },
         { id: 'width', name: 'Width' },
-        { id: 'height', name: 'Height' }
+        { id: 'height', name: 'Height' },
       ];
 
       // Act
