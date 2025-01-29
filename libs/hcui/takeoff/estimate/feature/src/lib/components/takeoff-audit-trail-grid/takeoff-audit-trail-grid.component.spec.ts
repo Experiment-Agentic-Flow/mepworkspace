@@ -1790,7 +1790,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('openCreateTypicalsDialog', () => {
-    it('should call router.navigate', () => {
+    it('should call router.navigate when isTypicalsGraphicalTakeoff is disabled ', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -1840,6 +1840,36 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([{ id: '1', quantity: 10 }] as any);
       expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call estimateTakeoffFacade.loadItems with selected items when isTypicalsGraphicalTakeoff is enabled', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation(() => signal(true));
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+
+      const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }];
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: mockData,
+        },
+      });
+
+      fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getSelectedRowsData: jest.fn().mockReturnValue([{ id: '1', quantity: 10 }]),
+        },
+      };
+      fixture.detectChanges();
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
+
+      component.openCreateTypicalsDialog();
+
+      expect(estimateTakeoffFacade.loadItems).toHaveBeenCalledWith([{ id: '1', quantity: 10 }]);
     });
   });
 

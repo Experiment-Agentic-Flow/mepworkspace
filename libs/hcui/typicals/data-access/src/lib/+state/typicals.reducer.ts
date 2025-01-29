@@ -1,8 +1,6 @@
 import { Action, createReducer, on } from '@ngrx/store';
 import * as TypicalsActions from './typicals.actions';
 import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 export const TYPICALS_FEATURE_KEY = 'typicals';
 
@@ -13,7 +11,6 @@ export interface TypicalsState {
   isExistingTypical: boolean;
   typicalDefinition: TypicalDefinition;
   isErrorOnTypical: boolean;
-  //itemsList: EstimateLineItem[];
 }
 
 export interface TypicalsPartialState {
@@ -27,7 +24,6 @@ export const initialState: TypicalsState = {
   isExistingTypical: undefined,
   typicalDefinition: undefined,
   isErrorOnTypical: undefined,
-  //items
 };
 
 export const reducer = createReducer(

@@ -206,6 +206,7 @@ const estimateTakeoffActions = union({
   editAssemblySuccess,
   linkAnnotation,
   toggleTakeoff,
+  getItemsByAnnotationGroupIds,
   loadItems,
   itemsLoadedSuccess
 });
