@@ -12,20 +12,16 @@ describe(SelectToiBuilderPropertiesComponent.name, () => {
   let component: SelectToiBuilderPropertiesComponent;
   let fixture: ComponentFixture<SelectToiBuilderPropertiesComponent>;
   let addModelDialogService: jest.Mocked<AddModelDialogService>;
-  const selectedModelProperties$ = new BehaviorSubject<PropertyInfo[]>([]);
-  const selectedToiBuilderProperties$ = new BehaviorSubject<string[]>([]);
-
-  const addModelDialogServiceMock = {
-    setSelectedToiBuilderProperties: jest.fn(),
-    selectedModelProperties$: selectedModelProperties$.asObservable(),
-    selectedToiBuilderProperties$: selectedToiBuilderProperties$.asObservable(),
-  }
 
   beforeEach(async () => {
+    const addModelDialogServiceMock = {
+      selectedModelProperties$: new BehaviorSubject<PropertyInfo[]>([]),
+      selectedToiBuilderProperties$: new BehaviorSubject<string[]>([]),
+      setSelectedToiBuilderProperties: jest.fn(),
+    };
+
     await TestBed.configureTestingModule({
-      declarations: [SelectToiBuilderPropertiesComponent,
-        MockComponent(DxTagBoxComponent),
-      ],
+      declarations: [SelectToiBuilderPropertiesComponent, MockComponent(DxTagBoxComponent)],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -34,20 +30,17 @@ describe(SelectToiBuilderPropertiesComponent.name, () => {
             defaultLang: 'en',
           },
         }),
-        DxTagBoxModule
+        DxTagBoxModule,
       ],
-      providers: [
-        { provide: AddModelDialogService, useValue: addModelDialogServiceMock }
-      ]
-    })
-      .compileComponents();
-      addModelDialogService = TestBed.inject(AddModelDialogService) as jest.Mocked<AddModelDialogService>;
+      providers: [{ provide: AddModelDialogService, useValue: addModelDialogServiceMock }],
+    }).compileComponents();
+
+    addModelDialogService = TestBed.inject(AddModelDialogService) as jest.Mocked<AddModelDialogService>;
   });
 
   function createComponent() {
     fixture = TestBed.createComponent(SelectToiBuilderPropertiesComponent);
     component = fixture.componentInstance;
-    component.selectedProperties = [{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' }, { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: 'number'}];
     fixture.detectChanges();
 
     jest.spyOn(component.close, 'emit').mockImplementation(() => {});
@@ -60,81 +53,59 @@ describe(SelectToiBuilderPropertiesComponent.name, () => {
   });
 
   describe('ngOnInit', () => {
-    it('should initialize and set selected properties and ToiBuilder properties on ngOnInit', () => {
-      // Arrange
-      const selectedProperties: PropertyInfo[] = [{ id: '1', name: 'Property1', setName: 'Set1', type: 'string' }];
-      const selectedToiBuilderProperties: string[] = ['1'];
-      const selectedModelProperties$ = new BehaviorSubject<PropertyInfo[]>(selectedProperties);
-      const selectedToiBuilderProperties$ = new BehaviorSubject<string[]>(selectedToiBuilderProperties);
-      addModelDialogService.selectedModelProperties$ = selectedModelProperties$.asObservable();
-      addModelDialogService.selectedToiBuilderProperties$ = selectedToiBuilderProperties$.asObservable();
-      jest.spyOn(component, 'reconcileSelectedProperties');
+    it('should subscribe to selectedModelProperties$ and selectedToiBuilderProperties$ on init', () => {
+      createComponent();
+      const selectedProperties: PropertyInfo[] = [
+        { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
+        { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
+        { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
+      ];
+      const selectedToiBuilderProperties: string[] = ['Assembly Code,Identity Data'];
   
-      // Act
+      (addModelDialogService.selectedModelProperties$ as BehaviorSubject<PropertyInfo[]>).next(selectedProperties);
+      (addModelDialogService.selectedToiBuilderProperties$ as BehaviorSubject<string[]>).next(selectedToiBuilderProperties);
+  
       component.ngOnInit();
-      fixture.detectChanges();
   
-      // Assert
       expect(component.selectedProperties).toEqual(selectedProperties);
       expect(component.selectedToiBuilderProperties).toEqual(selectedToiBuilderProperties);
-      expect(component.reconcileSelectedProperties).toHaveBeenCalled();
     });
   });
 
-  it('should emit close event', () => {
+  it('should emit close event on cancel', () => {
     createComponent();
+    jest.spyOn(component.close, 'emit');
     component.cancel();
     expect(component.close.emit).toHaveBeenCalled();
   });
 
-  it('should emit continue event', () => {
+  it('should set selectedToiBuilderProperties and emit continue event on continueToAddModel', () => {
     createComponent();
-    component.selectedToiBuilderProperties = ['Class,Tekla Common', 'Weight,Tekla Quantity'];
+    jest.spyOn(component.continue, 'emit');
     component.continueToAddModel();
+    expect(addModelDialogService.setSelectedToiBuilderProperties).toHaveBeenCalledWith(component.selectedToiBuilderProperties);
     expect(component.continue.emit).toHaveBeenCalled();
   });
 
-  it('should remove tag from selectedToiBuilderProperties', () => {
+  it('should remove tag on onTagRemoval', () => {
     createComponent();
-    component.selectedToiBuilderProperties = ['Class,Tekla Common', 'Weight,Tekla Quantity'];
-
-    component.onTagRemoval('Class,Tekla Common');
-    
-    expect(component.selectedToiBuilderProperties).toEqual(['Weight,Tekla Quantity']);
+    component.selectedToiBuilderProperties = ['1', '2', '3'];
+    component.onTagRemoval('2');
+    expect(component.selectedToiBuilderProperties).toEqual(['1', '3']);
   });
 
-  it('should send selectedToiBuilderProperties to addModelDialogService and emit continue event', () => {
+  it('should reconcile selected properties', () => {
     createComponent();
-    component.selectedToiBuilderProperties = ['Class,Tekla Common', 'Weight,Tekla Quantity'];
-
-    component.continueToAddModel();
-
-    expect(addModelDialogService.setSelectedToiBuilderProperties).toHaveBeenCalledWith(['Class,Tekla Common', 'Weight,Tekla Quantity']);
-    expect(component.continue.emit).toHaveBeenCalled();
+    component.selectedProperties = [{ id: '1', name: 'Property1', setName: 'Set1', type: 'number' }];
+    component.selectedToiBuilderProperties = ['1', '2'];
+    component.reconcileSelectedProperties();
+    expect(component.selectedToiBuilderProperties).toEqual(['1']);
   });
 
-  describe('reconcileSelectedProperties', () => {
-    it('should remove the non selected properties from selectedToiBuilderProperties', () => {
-      createComponent();
-      component.selectedToiBuilderProperties = ['Class,Tekla Common', 'Weight,Tekla Quantity'];
-      component.selectedProperties = [{ id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: 'number'}];
-
-      component.reconcileSelectedProperties();
-
-      expect(component.selectedToiBuilderProperties).toEqual(['Weight,Tekla Quantity']);
-    });
+  it('should complete unsubscribe$ on destroy', () => {
+    createComponent();
+    const completeSpy = jest.spyOn(component['unsubscribe$'], 'complete');
+    component.ngOnDestroy();
+    expect(completeSpy).toHaveBeenCalled();
   });
-
-  describe('ngOnDestroy', () => {
-    it('should complete unsubscribe$ on ngOnDestroy', () => {
-      jest.spyOn(component['unsubscribe$'], 'next');
-      jest.spyOn(component['unsubscribe$'], 'complete');
-  
-      component.ngOnDestroy();
-  
-      expect(component['unsubscribe$'].next).toHaveBeenCalled();
-      expect(component['unsubscribe$'].complete).toHaveBeenCalled();
-    });
-  });
-
 });

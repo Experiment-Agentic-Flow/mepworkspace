@@ -32,9 +32,7 @@ describe(AddModelsComponent.name, () => {
   let featureFlagSignalMock: WritableSignal<boolean>;
   let featureFlagsApi: FeatureFlagsApi;
   let addModelDialogService: jest.Mocked<AddModelDialogService>;
-  let stateService: jest.Mocked<StateService>;
 
-  let quantityTakeoffService: jest.Mocked<QuantityTakeoffService>;
   estimatesApiStub.selectedEstimate$ = of({
     measurementSystem: MeasurementSystem.MetricScale,
   } as Estimate);
@@ -43,30 +41,21 @@ describe(AddModelsComponent.name, () => {
       return { afterClosed$: of(undefined) };
     },
   };
-  const quantityTakeoffServiceMock = {
-    getItemTypes: jest.fn(),
-  } as unknown as jest.Mocked<QuantityTakeoffService>;
-  const selectedItemTypes$ = new BehaviorSubject<ItemType[]>([]);
-  const selectedModelProperties$ = new BehaviorSubject<PropertyInfo[]>([]);
-  const mappedQuantities$ = new BehaviorSubject<QuantityMappingDetail[]>([]);
-  const selectedToiBuilderProperties$ = new BehaviorSubject<string[]>([]);
-  const addModelDialogServiceMock = {
-    resetState: jest.fn(),
-    setSelectedTemplate: jest.fn(),
-    selectedItemTypes$: selectedItemTypes$.asObservable(),
-    selectedModelProperties$: selectedModelProperties$.asObservable(),
-    mappedQuantities$: mappedQuantities$.asObservable(),
-    selectedToiBuilderProperties$: selectedToiBuilderProperties$.asObservable(),
-  } as unknown as jest.Mocked<AddModelDialogService>;
-
-  const stateServiceMock = {
-    model3DProperties$: new BehaviorSubject<PropertyInfo[]>([]),
-  } as unknown as jest.Mocked<StateService>;
 
   beforeEach(async () => {
+    const addModelDialogServiceMock = {
+      resetState: jest.fn(),
+      selectedItemTypes$: new BehaviorSubject<ItemType[]>([]),
+      selectedModelProperties$: new BehaviorSubject<PropertyInfo[]>([]),
+      mappedQuantities$: new BehaviorSubject<QuantityMappingDetail[]>([]),
+      selectedToiBuilderProperties$: new BehaviorSubject<string[]>([]),
+      setSelectedTemplate: jest.fn(),
+    };
+
     modelsFacade = MockService(ModelsFacade) as jest.Mocked<ModelsFacade>;
     spyOnAllFunctions(modelsFacade);
     modelsFacade.templates$ = of([]);
+    modelsFacade.getAllTemplates = jest.fn();
     featureFlagSignalMock = signal(false);
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => featureFlagSignalMock,
@@ -122,64 +111,37 @@ describe(AddModelsComponent.name, () => {
   });
 
   describe('OnInit()', () => {
-    it('should initialize and reset state on ngOnInit', () => {
-      addModelDialogService.resetState.mockClear();
-
+    it('should call resetState and subscribe to observables on ngOnInit', () => {
+      createComponent();
+      const selectedItemTypes = [
+        { id: 'slab', name: 'Slab' },
+        { id: 'stair', name: 'Stair' },
+        { id: 'surface', name: 'Surface' },
+      ];
+      const selectedModelProperties = [
+        { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
+        { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
+        { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
+      ];
+      const mappedQuantities = [
+        { quantityName: 'length' as keyof typeof MappingQuantities, mappingFields: ['Length,Other'] },
+        { quantityName: 'width' as keyof typeof MappingQuantities, mappingFields: ['Width,Other'] },
+      ];
+      const selectedToiBuilderProperties = ['Assembly Code,Identity Data'];
+  
+      (addModelDialogService.selectedItemTypes$ as BehaviorSubject<ItemType[]>).next(selectedItemTypes);
+      (addModelDialogService.selectedModelProperties$ as BehaviorSubject<PropertyInfo[]>).next(selectedModelProperties);
+      (addModelDialogService.mappedQuantities$ as BehaviorSubject<QuantityMappingDetail[]>).next(mappedQuantities);
+      (addModelDialogService.selectedToiBuilderProperties$ as BehaviorSubject<string[]>).next(selectedToiBuilderProperties);
+  
       component.ngOnInit();
-
+  
+      expect(modelsFacade.getAllTemplates).toHaveBeenCalled();
       expect(addModelDialogService.resetState).toHaveBeenCalled();
-    });
-
-    it('should set selected item types from AddModelDialogService', () => {
-      const itemTypes: ItemType[] = [{ id: '1', name: 'Type1' }];
-      const selectedItemTypes$ = new BehaviorSubject<ItemType[]>(itemTypes);
-      addModelDialogService.selectedItemTypes$ = selectedItemTypes$.asObservable();
-
-      component.ngOnInit();
-      fixture.detectChanges();
-
-      expect(component.selectedItemTypes).toEqual(['1']);
-    });
-
-    it('should set selected properties from AddModelDialogService', () => {
-      const properties: PropertyInfo[] = [
-        {
-          id: 'Assembly Code,Identity Data',
-          name: 'Assembly Code',
-          setName: 'Identity Data',
-          type: 'string',
-        },
-      ];
-      const selectedModelProperties$ = new BehaviorSubject<PropertyInfo[]>(properties);
-      addModelDialogService.selectedModelProperties$ = selectedModelProperties$.asObservable();
-
-      component.ngOnInit();
-      fixture.detectChanges();
-
-      expect(component.selectedProperties).toEqual(['Assembly Code,Identity Data']);
-    });
-
-    it('should set mapped quantities from AddModelDialogService', () => {
-      const mappedQuantities: QuantityMappingDetail[] = [
-        { quantityName: MappingQuantities.netVolume, mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'] },
-      ];
-      const mappedQuantities$ = new BehaviorSubject<QuantityMappingDetail[]>(mappedQuantities);
-      addModelDialogService.mappedQuantities$ = mappedQuantities$.asObservable();
-
-      component.ngOnInit();
-      fixture.detectChanges();
-
+  
+      expect(component.selectedItemTypes).toEqual(selectedItemTypes.map((itemType) => itemType.id));
+      expect(component.selectedProperties).toEqual(selectedModelProperties.map((property) => property.id));
       expect(component.mappedQuantities).toEqual(mappedQuantities);
-    });
-
-    it('should set selected ToiBuilder properties from AddModelDialogService', () => {
-      const selectedToiBuilderProperties: string[] = ['Assembly Code,Identity Data'];
-      const selectedToiBuilderProperties$ = new BehaviorSubject<string[]>(selectedToiBuilderProperties);
-      addModelDialogService.selectedToiBuilderProperties$ = selectedToiBuilderProperties$.asObservable();
-
-      component.ngOnInit();
-      fixture.detectChanges();
-
       expect(component.selectedToiBuilderProperties).toEqual(selectedToiBuilderProperties);
     });
   });
@@ -257,12 +219,15 @@ describe(AddModelsComponent.name, () => {
 
       it(`should not be shown when add model is clicked and template is loaded`, async () => {
         component.selectedTemplate = {
-          id: 'id',
-          name: 'name',
-          itemTypes: [],
-          modelProperties: [],
-          quantityMappings: [],
-          groupProperties: [],
+          id: '1',
+          name: 'Template1',
+          itemTypes: ['objectType'],
+          modelProperties: ['Assembly Code,Identity Data', 'Length,Other', 'Width,Other'],
+          quantityMappings: [
+            { quantityName: 'length', mappingFields: ['Length,Other'] },
+            { quantityName: 'width', mappingFields: ['Width,Other'] },
+          ],
+          groupProperties: ['Assembly Code,Identity Data'],
         };
         await component.addModel();
 
@@ -288,14 +253,15 @@ describe(AddModelsComponent.name, () => {
           ];
           component.mappedQuantities = [
             {
-              quantityName: MappingQuantities.netVolume,
+              quantityName: 'netVolume',
               mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
             },
             {
-              quantityName: MappingQuantities.bottomSurfaceArea,
+              quantityName: 'bottomSurfaceArea',
               mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
             },
           ];
+          component.selectedToiBuilderProperties = ['Assembly Code,Identity Data'];
         });
 
         it('should save template', async () => {
@@ -312,11 +278,11 @@ describe(AddModelsComponent.name, () => {
             ],
             quantityMappings: [
               {
-                quantityName: MappingQuantities.netVolume,
+                quantityName: 'netVolume',
                 mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
               },
               {
-                quantityName: MappingQuantities.bottomSurfaceArea,
+                quantityName: 'bottomSurfaceArea',
                 mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
               },
             ],
@@ -533,12 +499,15 @@ describe(AddModelsComponent.name, () => {
 
     it('should set the selected template', () => {
       const template = {
-        id: 'id',
-        name: 'name',
-        itemTypes: [],
-        modelProperties: [],
-        quantityMappings: [],
-        groupProperties: [],
+        id: '1',
+        name: 'Template1',
+        itemTypes: ['objectType'],
+        modelProperties: ['Assembly Code,Identity Data', 'Length,Other', 'Width,Other'],
+        quantityMappings: [
+          { quantityName: 'length' as keyof typeof MappingQuantities, mappingFields: ['Length,Other'] },
+          { quantityName: 'width' as keyof typeof MappingQuantities, mappingFields: ['Width,Other'] },
+        ],
+        groupProperties: ['Assembly Code,Identity Data'],
       };
 
       component.onTemplateChange(template);

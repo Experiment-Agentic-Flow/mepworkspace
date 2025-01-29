@@ -11,29 +11,20 @@ import { PropertyInfo, QuantityMappingDetail } from '@hcworkspace/livecount/mode
 import { MappingQuantities } from '../../../assets/default-data/mapping-quantities';
 import { AddModelDialogService, getQuantityFields } from '../../../services/add-model-dialog.service';
 
-jest.mock('../../../services/add-model-dialog.service', () => ({
-  getQuantityFields: jest.fn(),
-}));
-
 describe(MapQuantitiesComponent.name, () => {
   let component: MapQuantitiesComponent;
   let fixture: ComponentFixture<MapQuantitiesComponent>;
   let addModelDialogService: jest.Mocked<AddModelDialogService>;
-  const selectedModelProperties$ = new BehaviorSubject<PropertyInfo[]>([]);
-  const mappedQuantities$ = new BehaviorSubject<QuantityMappingDetail[]>([]);
-
-  const addModelDialogServiceMock = {
-    setMappedQuantities: jest.fn(),
-    selectedModelProperties$: selectedModelProperties$.asObservable(),
-    mappedQuantities$: mappedQuantities$.asObservable(),
-  }
 
   beforeEach(async () => {
+    const addModelDialogServiceMock = {
+      setMappedQuantities: jest.fn(),
+      selectedModelProperties$: new BehaviorSubject<PropertyInfo[]>([]),
+      mappedQuantities$: new BehaviorSubject<QuantityMappingDetail[]>([]),
+    };
+    
     await TestBed.configureTestingModule({
-      declarations: [MapQuantitiesComponent,
-        AddTakeoffQuantityComponent,
-        MockComponent(DxTagBoxComponent)
-      ],
+      declarations: [MapQuantitiesComponent, AddTakeoffQuantityComponent, MockComponent(DxTagBoxComponent)],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -43,15 +34,12 @@ describe(MapQuantitiesComponent.name, () => {
           },
         }),
         DxPopupModule,
-        DxTagBoxModule
+        DxTagBoxModule,
       ],
-      providers: [
-        provideMockStore(),
-        { provide: AddModelDialogService, useValue: addModelDialogServiceMock }
-      ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      providers: [provideMockStore(), { provide: AddModelDialogService, useValue: addModelDialogServiceMock }],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
-    
+
     addModelDialogService = TestBed.inject(AddModelDialogService) as jest.Mocked<AddModelDialogService>;
   });
 
@@ -72,33 +60,43 @@ describe(MapQuantitiesComponent.name, () => {
 
   describe('ngOnInit', () => {
     it('should initialize and set quantity properties on ngOnInit', () => {
-      jest.mock('@hcworkspace/livecount/models/data-access', () => ({
-        MappingQuantities: {
-          length: 'Length',
-          width: 'Width'
-        }
-      }));
       // Arrange
       const selectedModelProperties: PropertyInfo[] = [
-        { id: '1', name: 'Property1', setName: 'Set1', type: 'string' },
-        { id: '2', name: 'Property2', setName: 'Set2', type: 'number' }
+        { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
+        { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
+        {
+          id: 'Assembly Code,Identity Data',
+          name: 'Assembly Code',
+          setName: 'Identity Data',
+          type: 'string',
+        },
       ];
-      const mappedQuantities: QuantityMappingDetail[] = [{ quantityName: MappingQuantities.length, mappingFields: ['field1'] }];
-      const selectedModelProperties$ = new BehaviorSubject<PropertyInfo[]>(selectedModelProperties);
-      const mappedQuantities$ = new BehaviorSubject<QuantityMappingDetail[]>(mappedQuantities);
-      component.excludedTypes = ['string'];
-      jest.spyOn(component, 'configureMappingsAndSelectedQuantityFields');
-      addModelDialogService.selectedModelProperties$ = selectedModelProperties$.asObservable();
-      addModelDialogService.mappedQuantities$ = mappedQuantities$.asObservable();  
+      const quantityMappings: QuantityMappingDetail[] = [
+        { quantityName: 'length', mappingFields: ['Length,Other'] },
+        { quantityName: 'width', mappingFields: ['Width,Other'] },
+      ];
+      
+      (addModelDialogService.selectedModelProperties$ as BehaviorSubject<PropertyInfo[]>).next(selectedModelProperties);
+      (addModelDialogService.mappedQuantities$ as BehaviorSubject<QuantityMappingDetail[]>).next(quantityMappings);
+
       // Act
-      component.ngOnInit();
-      fixture.detectChanges();
-  
+      createComponent();
+      component.excludedTypes = ['string'];
+
       // Assert
+      expect(component.configureMappingsAndSelectedQuantityFields).toHaveBeenCalledWith(quantityMappings);
       expect(component.quantityProperties).toEqual([
-        { id: '2', name: 'Property2', setName: 'Set2', type: 'number' }
-      ]);
-      expect(component.configureMappingsAndSelectedQuantityFields).toHaveBeenCalledWith(mappedQuantities);
+        { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
+        { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' }]);
+        expect(component.selectedQuantityFields).toEqual([
+          { id: 'length', name: 'Length' },
+          { id: 'width', name: 'Width' },
+        ])
+        expect(component.mappedQuantities).toEqual({
+          length: ['Length,Other'],
+          width: ['Width,Other'],
+        });
+        expect(component.showMessage).toBeFalse();
     });
   });
 
@@ -108,23 +106,17 @@ describe(MapQuantitiesComponent.name, () => {
     expect(component.close.emit).toHaveBeenCalled();
   });
 
-  
   describe('onContinue', () => {
     it('should map quantities and emit continue event', () => {
-      jest.mock('@hcworkspace/livecount/models/data-access', () => ({
-        MappingQuantities: {
-          length: 'Length',
-          width: 'Width'
-        }
-      }));
+      createComponent();
       // Arrange
       component.mappedQuantities = {
-        Length: ['Field1'],
-        Width: ['Field2']
+        length: ['Length,Other'],
+        width: ['Width,Other'],
       };
-      const expectedMappingDetails: QuantityMappingDetail[] = [
-        { quantityName: MappingQuantities.length, mappingFields: ['Field1'] },
-        { quantityName: MappingQuantities.width, mappingFields: ['Field2'] }
+      const quantityMappingDetails: QuantityMappingDetail[] = [
+        { quantityName: 'length', mappingFields: ['Length,Other'] },
+        { quantityName: 'width', mappingFields: ['Width,Other'] },
       ];
       jest.spyOn(component.continue, 'emit');
 
@@ -132,39 +124,32 @@ describe(MapQuantitiesComponent.name, () => {
       component.onContinue();
 
       // Assert
-      expect(addModelDialogService.setMappedQuantities).toHaveBeenCalledWith(expectedMappingDetails);
+      expect(addModelDialogService.setMappedQuantities).toHaveBeenCalledWith(quantityMappingDetails);
       expect(component.continue.emit).toHaveBeenCalled();
     });
 
     it('should not include quantities with empty mapping fields', () => {
-      jest.mock('@hcworkspace/livecount/models/data-access', () => ({
-        MappingQuantities: {
-          length: 'Length',
-          width: 'Width'
-        }
-      }));
       // Arrange
+      createComponent();
       component.mappedQuantities = {};
-      const expectedMappingDetails: QuantityMappingDetail[] = [];
+      const quantityMappingDetails: QuantityMappingDetail[] = [];
       jest.spyOn(component.continue, 'emit');
 
       // Act
       component.onContinue();
 
       // Assert
-      expect(addModelDialogService.setMappedQuantities).toHaveBeenCalledWith(expectedMappingDetails);
+      expect(addModelDialogService.setMappedQuantities).toHaveBeenCalledWith(quantityMappingDetails);
       expect(component.continue.emit).toHaveBeenCalled();
     });
   });
 
   it('should delete quantity field', () => {
     createComponent();
-    component.selectedQuantityFields = [
-      { id: 'length', name: 'Length' }
-    ];
+    component.selectedQuantityFields = [{ id: 'length', name: 'Length' }];
     component.mappedQuantities = {
-      length: ['Length,Other']
-    }
+      length: ['Length,Other'],
+    };
     component.deleteField(component.selectedQuantityFields[0].id);
     expect(component.selectedQuantityFields).toEqual([]);
     expect(component.mappedQuantities).toEqual({});
@@ -176,18 +161,18 @@ describe(MapQuantitiesComponent.name, () => {
     component.mappedQuantities = {
       length: ['Length,Other'],
       width: ['Width,Construction', 'Width on side 1,Dimensions'],
-      height: []
-    }
+      height: [],
+    };
     const selectedFields = [
       { id: 'length', name: 'Length' },
-      { id: 'width', name: 'Width' }
+      { id: 'width', name: 'Width' },
     ];
     component.addQuantityFields(selectedFields);
     expect(component.selectedQuantityFields).toEqual(selectedFields);
     expect(component.mappedQuantities).toEqual({
       length: ['Length,Other'],
-      width: ['Width,Construction', 'Width on side 1,Dimensions']
-    })
+      width: ['Width,Construction', 'Width on side 1,Dimensions'],
+    });
     expect(component.showMessage).toBeFalse();
   });
 
@@ -195,70 +180,64 @@ describe(MapQuantitiesComponent.name, () => {
     createComponent();
     component.mappedQuantities = {
       length: ['Length,Other'],
-      width: ['Width,Construction', 'Width on side 1,Dimensions']
-    }
+      width: ['Width,Construction', 'Width on side 1,Dimensions'],
+    };
     component.onTagRemoval('Width on side 1,Dimensions', 'width');
-    expect(component.mappedQuantities).toEqual(
-      {
-        length: ['Length,Other'],
-        width: ['Width,Construction']
-      }
-    );
+    expect(component.mappedQuantities).toEqual({
+      length: ['Length,Other'],
+      width: ['Width,Construction'],
+    });
   });
 
   describe('reconcileSelectedProperties', () => {
     it('should remove the non selected properties from mappedQuantities', () => {
       createComponent();
       component.mappedQuantities = {
-        length: ['Length,Other'],
-        width: ['Width,Construction', 'Width on side 1,Dimensions']
-      }
+        length: ['Length, Other'],
+        width: ['Width, Construction', 'Width on side 1,Dimensions'],
+      };
       component.quantityProperties = [
-        { id: 'Width on side 1,Dimensions', name: 'Width on side 1', setName: 'Dimensions', type: 'lengthMeasure' }
+        { id: 'Width on side 1,Dimensions', name: 'Width on side 1', setName: 'Dimensions', type: 'lengthMeasure' },
       ];
 
       component.reconcileSelectedProperties();
 
-      expect(component.mappedQuantities).toEqual({ length: [], width: ['Width on side 1,Dimensions'] });
+      expect(component.mappedQuantities).toEqual({ width: ['Width on side 1,Dimensions'] });
     });
   });
 
   describe('configureMappingsAndSelectedQuantityFields', () => {
     it('should configure mappings and selected quantity fields', () => {
-      jest.mock('@hcworkspace/livecount/models/data-access', () => ({
-        MappingQuantities: {
-          length: 'Length',
-          width: 'Width'
-        }
-      }));
       // Arrange
       const quantityMappings: QuantityMappingDetail[] = [
-        { quantityName: MappingQuantities.length, mappingFields: ['Length,Other'] },
-        { quantityName: MappingQuantities.width, mappingFields: ['Width,Construction', 'Width on side 1,Dimensions'] }
+        { quantityName: 'length', mappingFields: ['Length,Other'] },
+        { quantityName: 'width', mappingFields: ['Width,Construction', 'Width on side 1,Dimensions'] },
       ];
-      const quantityFields = [
-        { id: 'Length', name: 'Length,Other' },
-        { id: 'Width', name: 'Width,Construction, Width on side 1,Dimensions' }
+      component.quantityFields = [
+        { id: 'length', name: 'Length' },
+        { id: 'width', name: 'Width' },
+        { id: 'height', name: 'Height' }
       ];
-      (getQuantityFields as jest.Mock).mockReturnValue(quantityFields);
 
       // Act
       component.configureMappingsAndSelectedQuantityFields(quantityMappings);
 
       // Assert
       expect(component.mappedQuantities).toEqual({
-        Length: ['Length,Other'],
-        Width: ['Width,Construction','Width on side 1,Dimensions']
+        length: ['Length,Other'],
+        width: ['Width,Construction', 'Width on side 1,Dimensions'],
       });
-      expect(component.selectedQuantityFields).toEqual(quantityFields);
+      expect(component.selectedQuantityFields).toEqual([
+        { id: 'length', name: 'Length' },
+        { id: 'width', name: 'Width' },
+      ]);
       expect(component.showMessage).toBe(false);
     });
 
     it('should set showMessage to true if no quantity fields are selected', () => {
       // Arrange
       const quantityMappings: QuantityMappingDetail[] = [];
-      const quantityFields = [];
-      (getQuantityFields as jest.Mock).mockReturnValue(quantityFields);
+      component.quantityFields = [];
 
       // Act
       component.configureMappingsAndSelectedQuantityFields(quantityMappings);
@@ -274,9 +253,9 @@ describe(MapQuantitiesComponent.name, () => {
     it('should complete unsubscribe$ on ngOnDestroy', () => {
       jest.spyOn(component['unsubscribe$'], 'next');
       jest.spyOn(component['unsubscribe$'], 'complete');
-  
+
       component.ngOnDestroy();
-  
+
       expect(component['unsubscribe$'].next).toHaveBeenCalled();
       expect(component['unsubscribe$'].complete).toHaveBeenCalled();
     });
