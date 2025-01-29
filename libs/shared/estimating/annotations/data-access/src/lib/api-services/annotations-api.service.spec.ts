@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions } from '@ngrx/effects';
@@ -22,6 +23,7 @@ describe('AnnotationsApiService', () => {
         return EMPTY;
       },
       currentAdderOrElevationValue$: of(12345),
+      currentAdderOrElevationValue: signal(12345),
       get currentAnnotation$() {
         return of(undefined);
       },
@@ -107,6 +109,14 @@ describe('AnnotationsApiService', () => {
       api.currentAdderOrElevationValue$.subscribe((value) => emits.push(value));
 
       expect(emits[0]).toEqual(12345);
+    });
+  });
+
+  describe('currentAdderOrElevationValue', () => {
+    it('should return the current Adder Or Elevation Value', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+
+      expect(api.currentAdderOrElevationValue()).toEqual(12345);
     });
   });
 

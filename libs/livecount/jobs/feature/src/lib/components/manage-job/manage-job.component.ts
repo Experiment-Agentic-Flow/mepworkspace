@@ -172,12 +172,6 @@ export class ManageJobComponent implements OnInit, OnDestroy {
         }
       }
 
-      // Needed to fix an issue when creating a Job from the Jobs without a projects page
-      // Can be removed with the Jobs without project page
-      if (!this.isOnAllJobsPage) {
-        this.isNoProjectSelected = false;
-      }
-
       this.close.emit(true);
     }
   }
