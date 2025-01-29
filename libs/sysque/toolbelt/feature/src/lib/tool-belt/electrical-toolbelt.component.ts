@@ -108,7 +108,7 @@ export class ElectricalToolbeltComponent implements OnInit {
         else {
           this.processFittings = false;
         }
-        this.cdr.detectChanges();        
+        this.cdr.detectChanges();       
         this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
         this.selectedCategory = this.dockedState.selectedCategory;
         this.facade.updateOnlyFitting(this.selectedCategory, result as boolean);
@@ -141,7 +141,7 @@ export class ElectricalToolbeltComponent implements OnInit {
         return;
       }
       this.dockedState.onlyFittingProcess = this.processFittings;
-      this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+      this.facade.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     });
   }
 
