@@ -167,13 +167,13 @@ describe('UnitsRowContainerComponent', () => {
     component = fixture.componentInstance;
     allUnits = allUnitDtos.map(unitDto => {
       const unitVM = new UnitVM();
-      unitVM.loadFromDto(unitDto);
+      unitVM.loadFromDto(unitDto, unitTypes, unitSystems);
       return EditingUnitRow.fromUnitVM(unitVM, allUnitDtos);
     })
     newUnit = new EditingUnitRow();
     newUnit.unit = new UnitVM();
-    newUnit.unitTypeId = '2';
-    newUnit.unitSystemId = '3';
+    newUnit.unitType.id = '2';
+    newUnit.unitSystem.id = '3';    
     component.setAllUnits = allUnits;
     component.setUnit = allUnits[0];
     component.setDivUnitRow = document.createElement('div');
@@ -213,17 +213,13 @@ describe('UnitsRowContainerComponent', () => {
     expect(component.toolTipAliasName).toBe('');
     expect(component.toolTipName).toBe('');
     expect(component.borderBottom).toBe('none');
-    expect(component.unitType).toBeUndefined();
-    expect(component.unitSystemName).toBe('');
 
     //Wrong Unit Type Id and Unit System Id
-    component.unitRow.unitTypeId = '10';
-    component.unitRow.unitSystemId = '10';
-    component.unitRow.unit.unitTypeId = '10'
-    component.unitRow.unit.unitSystemId = '10'
+    component.unitRow.unitType.id = '10';
+    component.unitRow.unitSystem.id = '10';
+    component.unitRow.unit.unitType.id = '10'
+    component.unitRow.unit.unitSystem.id = '10'
     component.setUnit = component.unitRow;
-    expect(component.unitType).toBeUndefined();
-    expect(component.unitSystemName).toBe('');
 
     //IsDisable with error
     component.unitRow.codeLogic.errorCode = 'errorCode'
@@ -325,7 +321,7 @@ describe('UnitsRowContainerComponent', () => {
     component.saveChanges();
     expect(hasErrorEmitSpy).toHaveBeenCalled();
 
-    expect(unitsFacade.createUnit).toHaveBeenCalledWith(newUnit.toUnitVM(component.unitTypes).toDto());
+    expect(unitsFacade.createUnit).toHaveBeenCalledWith(newUnit.toUnitVM().toDto());
     expect(component.unitRow.isCreateSave).toBeTruthy();
     //Try to save new record again(isCreateSave will be true now)
     component.saveChanges();
@@ -352,7 +348,7 @@ describe('UnitsRowContainerComponent', () => {
     const patch = new JsonPatch();
     patch.replace('aliasCodes', component.unitRow.aliasCodes);
     patch.replace('name', component.unitRow.name);
-    expect(unitsFacade.editUnit).toHaveBeenCalledWith(component.unitRow.toUnitVM(component.unitTypes).toDto(), patch);
+    expect(unitsFacade.editUnit).toHaveBeenCalledWith(component.unitRow.toUnitVM().toDto(), patch);
   });
 
   it('should check save changes - update unit 2', () => {
@@ -364,8 +360,8 @@ describe('UnitsRowContainerComponent', () => {
     component.onChangeType('3');
     component.saveChanges();
     expect(unitsFacade.editUnit).toHaveBeenCalled();
-    expect(component.unitRow.unitTypeId).toBe('3');
-    expect(component.unitRow.unitSystemId).toBe('2');
+    expect(component.unitRow.unitType.id).toBe('3');
+    expect(component.unitRow.unitSystem.id).toBe('2');
     expect(component.localUnitSystems.filter(lus => lus.visible).length).toBe(2);
   });
 
@@ -373,7 +369,7 @@ describe('UnitsRowContainerComponent', () => {
     component.setUnit = allUnits[1];
     component.unitRow.codeLogic.setValueDirect('cm1');
     component.onChangeSystem('1');
-    expect(component.unitRow.unitSystemId).toBe('1');
+    expect(component.unitRow.unitSystem.id).toBe('1');
   });
 //*/
   it('should validate unit key', () => {
@@ -546,12 +542,12 @@ describe('UnitsRowContainerComponent', () => {
   it('should check changing unit type to length', () => {
     component.setUnit = allUnits[1];
     component.onChangeType('2');
-    expect(component.unitRow.unitSystemId).toBe('3');
+    expect(component.unitRow.unitSystem.id).toBe('3');
   })
 
   it('should check changing unit system to metric', () => {
     component.setUnit = allUnits[1];
     component.onChangeSystem('2');
-    expect(component.unitRow.unitTypeId).toBe('1');
+    expect(component.unitRow.unitType.id).toBe('1');
   })
 });

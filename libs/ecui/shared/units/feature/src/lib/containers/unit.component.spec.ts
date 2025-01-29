@@ -428,8 +428,8 @@ describe('UnitComponent', () => {
     component.allUnitRows = [component.allUnitRows[2]];
     component.addUnit();
     expect(component.allUnitRows.length).toBe(2);
-    expect(component.allUnitRows[1].unitTypeId).toBe('2');
-    expect(component.allUnitRows[1].unitSystemId).toBe('3');
+    expect(component.allUnitRows[1].unitType.id).toBe('2');
+    expect(component.allUnitRows[1].unitSystem.id).toBe('3');
     expect(component.allUnitRows[1].defaultConversionUnitCode).toBeUndefined();
     expect(component.allUnitRows[1].targetUnitID).toBe(component.allUnitRows[0].unit.id);
   });
@@ -526,5 +526,27 @@ describe('UnitComponent', () => {
     component.allUnitRows[component.allUnitRows.length - 1].divUnitRow = {} as HTMLElement;
     component.showSpaceOnNewRowError(true);
     expect(component.showSpace).toBeTruthy();
-  })
+  });
+
+  it('should onSearchGo', () => {
+    component.allUnitRows = allUnits; 
+    component.searchState.searchInputText = "acre";
+    component.onSearchGo();
+    expect(component.columnHeadersLogic.rows.length).toBe(1);
+  });
+
+  it('should onSearchClear', () => {
+    component.allUnitRows = allUnits; 
+    component.searchState.searchInputText = "acre";
+    component.onSearchClear();
+    expect(component.columnHeadersLogic.rows.length).toBe(component.allUnitRows.length);
+  });  
+
+  it('should resortedRows', () => {
+    component.columnHeadersLogic.rows = allUnits; 
+    component.displayedUnitRows = [];
+    component.resortedRows();
+    expect(component.displayedUnitRows.length).toBe(component.allUnitRows.length);
+  });  
+
 });

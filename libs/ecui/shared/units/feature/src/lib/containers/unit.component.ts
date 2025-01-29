@@ -218,7 +218,7 @@ export class UnitComponent implements OnInit, OnDestroy {
           unit.pendingRestore = false;
           unit.applyVMChanges(this.allUnitsDto, true);
           setTimeout(() => {
-            unit.divUnitRow.scrollIntoView();
+            unit.divUnitRow?.scrollIntoView();
           }, 0);
         }
         this.unitsFacade.clearRestoredUnit();
@@ -290,7 +290,7 @@ export class UnitComponent implements OnInit, OnDestroy {
       unit.unitType = this.unitTypes.find(ut => ut.typeName === UnitTypeTypeName.Count);
       unit.unitSystem = this.unitSystems.find(us => us.systemName === UnitSystemName.None);
       const unitRow = EditingUnitRow.fromUnitVM(unit, this.allUnitRows.map(e => e.unit));
-      const targetUnits = this.allUnitRows.filter(unit => unit.unitType.id === unit.unitType.id);
+      const targetUnits = this.allUnitRows.filter(unit => unit.unitType?.id === unit.unitType?.id);
 
       if (targetUnits && targetUnits.length > 0) {
         unitRow.targetUnitID = targetUnits[0].unit.id;
