@@ -22,7 +22,6 @@ import { Guid } from 'guid-typescript';
 import { Subject } from 'rxjs';
 import { skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
-import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 
 @Component({
   selector: 'mep-drawing-compare-align-container',
