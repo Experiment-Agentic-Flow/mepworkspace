@@ -148,27 +148,39 @@ describe('DrawingCompareFacade', () => {
     });
   });
 
-  describe('manualAlignNext', () => {
-    it('should dispatch drawing compare manual align next action', () => {
+  describe('closeContext', () => {
+    it('should dispatch drawing compare close context action', () => {
       const store = TestBed.inject(MockStore);
       const subject = TestBed.inject(DrawingCompareFacade);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-      subject.manualAlignNext();
+      subject.closeContext();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.manualAlignNext());
+      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.closeContext());
     });
   });
 
-  describe('manualAlignNextComplete', () => {
-    it('should dispatch drawing compare manual align next complete action', () => {
+  describe('manualAlignStep1', () => {
+    it('should dispatch drawing compare manual align step 1 action', () => {
       const store = TestBed.inject(MockStore);
       const subject = TestBed.inject(DrawingCompareFacade);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-      subject.manualAlignNextComplete();
+      subject.manualAlignStep1();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.manualAlignNextComplete());
+      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.manualAlignStep1());
+    });
+  });
+
+  describe('manualAlignStep2', () => {
+    it('should dispatch drawing compare manual align step 2 action', () => {
+      const store = TestBed.inject(MockStore);
+      const subject = TestBed.inject(DrawingCompareFacade);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      subject.manualAlignStep2();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.manualAlignStep2());
     });
   });
 });

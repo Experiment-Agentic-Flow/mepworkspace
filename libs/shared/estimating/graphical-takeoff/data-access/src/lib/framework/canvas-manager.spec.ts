@@ -89,7 +89,6 @@ import { CanvasToolHandler } from './tools/tool.handler';
 import { CanvasToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 
 describe('CanvasManager', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
@@ -119,7 +118,6 @@ describe('CanvasManager', () => {
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
-  let drawingCompareApi: DrawingCompareApi
 
   let spyResults;
   let spies;
@@ -195,10 +193,6 @@ describe('CanvasManager', () => {
 
     patternUtils = MockService(PatternUtils);
     spyOnAllFunctions(patternUtils);
-
-    drawingCompareApi = MockService(DrawingCompareApi, {
-      manualAlignNext() {},
-    });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
@@ -362,7 +356,6 @@ describe('CanvasManager', () => {
         { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
-        { provide: DrawingCompareApi, useValue: drawingCompareApi },
         // using actual implementation of RequestUtils
 
         // injected by tool classes (which are not mocked) with injector
@@ -4105,17 +4098,6 @@ describe('CanvasManager', () => {
       jest.spyOn(Selector, 'getObjectGroup').mockClear();
       canvasManager.updateObjectLengthById(properties);
       expect(Selector.getObjectGroup).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('nextOnDrawingCompare()', () => {
-    it('should call drawingCompareApi "manualAlignNext"', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      const drawingCompareApi = TestBed.inject(DrawingCompareApi);
-      jest.spyOn(drawingCompareApi, 'manualAlignNext');
-      canvasManager.nextOnDrawingCompare();
-
-      expect(drawingCompareApi.manualAlignNext).toHaveBeenCalled();
     });
   });
 

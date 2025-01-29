@@ -2,6 +2,11 @@ import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { createAction, props } from '@ngrx/store';
 
+
+export const closeContext = createAction(
+  '[Drawing Compare] Close Context'
+);
+
 export const drawingCompareActivated = createAction(
   '[Drawing Compare] Activated',
   props<{ drawingCompareConfig: DrawingCompareConfig }>()
@@ -11,12 +16,12 @@ export const drawingCompareDeactivated = createAction(
   '[Drawing Compare] Deactivated'
 );
 
-export const manualAlignNext = createAction(
-  '[Drawing Compare] Manual Align Next',
+export const manualAlignStep1 = createAction(
+  '[Drawing Compare] Manual Align Step 1'
 );
 
-export const manualAlignNextComplete = createAction(
-  '[Drawing Compare] Manual Align Next Complete'
+export const manualAlignStep2 = createAction(
+  '[Drawing Compare] Manual Align Step 2'
 );
 
 export const realignDrawingActivated = createAction(

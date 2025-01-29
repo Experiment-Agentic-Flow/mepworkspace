@@ -20,6 +20,8 @@ import { FabricLengthTakeoffAnnotation } from '@hcworkspace/shared/estimating/gr
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 
 @Component({
   selector: 'mep-canvas-context-menu',
@@ -38,6 +40,8 @@ export class CanvasContextMenuComponent {
   private canvasSettings: CanvasSettings;
   isIsometric = false;
 
+  readonly drawingCompareActiveContext = this.drawingCompareApi.activeContext;
+
   constructor(
     private annotationAddPointProcessor: AnnotationAddPointProcessor,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
@@ -51,7 +55,8 @@ export class CanvasContextMenuComponent {
     private keyboardEventsHandler: KeyboardEventsHandler,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private drawingCompareApi: DrawingCompareApi
   ) {
     combineLatest([
       this.stateService.enableMergeSplitAnnotations$,
@@ -317,7 +322,11 @@ export class CanvasContextMenuComponent {
         id: 'nextInDrawingCompareMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.next'),
         disabled: this.contextProcessor.nextDisabledInDrawingCompare(contextInfo),
-        callback: () => this.canvasManager.nextOnDrawingCompare(),
+        callback: () => {
+          (this.drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep1)
+            ? this.drawingCompareApi.manualAlignStep2()
+            : this.drawingCompareApi.closeContext()
+          },
       });
     }
   }

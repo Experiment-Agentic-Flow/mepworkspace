@@ -13,17 +13,21 @@ import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 export class DrawingCompareFacade {
   showNewVersionOverlay$ = this.store.select(DrawingCompareSelectors.getShowNewVersionOverlay);
 
+  activeContext$ = this.store.select(DrawingCompareSelectors.getActiveContext);
+  activeContext = toSignal(this.activeContext$);
+
   drawingCompareMode$ = this.store.select(DrawingCompareSelectors.getDrawingCompareMode);
   drawingCompareMode = toSignal(this.drawingCompareMode$);
-
-  drawingCompareManualAlignNext$ = this.store.select(DrawingCompareSelectors.getManualAlignNext);
-  drawingCompareManualAlignNext = toSignal(this.drawingCompareManualAlignNext$);
 
   drawingCompareConfig = this.store.selectSignal(DrawingCompareSelectors.getDrawingCompareConfig);
   realignDrawingOverlay = this.store.selectSignal(DrawingCompareSelectors.getRealignDrawingOverlay);
   showNewVersionToast = this.store.selectSignal(DrawingCompareSelectors.getShowNewVersionToast);
 
   constructor(private store: Store<DrawingComparePartialState>) {}
+
+  closeContext() {
+    this.store.dispatch(DrawingCompareActions.closeContext());
+  }
 
   drawingCompareActivated(drawingCompareConfig: DrawingCompareConfig) {
     this.store.dispatch(DrawingCompareActions.drawingCompareActivated({ drawingCompareConfig }));
@@ -33,12 +37,12 @@ export class DrawingCompareFacade {
     this.store.dispatch(DrawingCompareActions.drawingCompareDeactivated());
   }
 
-  manualAlignNext() {
-    this.store.dispatch(DrawingCompareActions.manualAlignNext());
+  manualAlignStep1() {
+    this.store.dispatch(DrawingCompareActions.manualAlignStep1());
   }
 
-  manualAlignNextComplete() {
-    this.store.dispatch(DrawingCompareActions.manualAlignNextComplete());
+  manualAlignStep2() {
+    this.store.dispatch(DrawingCompareActions.manualAlignStep2());
   }
 
   realignDrawingActivated(realignDrawingOverlay: DrawingOverlay) {

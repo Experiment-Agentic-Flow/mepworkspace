@@ -81,7 +81,6 @@ import { CanvasToolHandlersProvider } from './tools/canvas-tool-handlers.provide
 import { CanvasToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 
 export const LOAD_DRAWING_REQUEST_TAG = 'CanvasManager.loadDrawing';
 
@@ -138,8 +137,7 @@ export class CanvasManager {
     private translocoService: TranslocoService,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
-    private requestUtils: RequestUtils,
-    private drawingCompareApi: DrawingCompareApi
+    private requestUtils: RequestUtils
   ) {
     fabricExtensionsService.initialize();
 
@@ -1480,10 +1478,6 @@ export class CanvasManager {
         ObjectUtils.destroy(obj);
       }
     });
-  }
-
-  nextOnDrawingCompare() {
-    this.drawingCompareApi.manualAlignNext();
   }
 
   cancelRun(isExternal: boolean) {

@@ -2,13 +2,10 @@
   <mep-compare-drawings-toolbar
     [isInManualAlignMode]="isInManualAlignMode"
     [isNextBtnDisabled]="isNextBtnDisabled"
-    [manualAlignStep]="manualAlignStep"
     [canCopyAllAnnotations]="canCopyAllAnnotations"
     (cancelDrawingCompareMode)="onCancelDrawingCompareMode()"
-    (activateManualAlignMode)="onActivateManualAlignMode()"
     (copyAllAnnotations)="onCopyAllAnnotations()"
     (manualAlignCancel)="onManualAlignCancel()"
-    (manualAlignNext)="onManualAlignNextClick()"
     (saveOverlay)="onSaveOverlay()"
     (realignDrawingOverlay)="onRealignDrawingOverlay()"
   >
