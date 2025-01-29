@@ -5,7 +5,7 @@ import { MEPGridOptions, MEPGridComponent, createExtensionMethods } from '@hcwor
 import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
 import { cloneDeep } from 'lodash';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { combineLatest, Subject, take, takeUntil } from 'rxjs';
+import { combineLatest, distinctUntilChanged, Subject, take, takeUntil } from 'rxjs';
 import { TakeoffAuditTrailAssemblyDetailGridConfigFactory } from './configuration/takeoff-audit-trail-assembly-detail-grid-config-factory';
 import { TakeoffAuditTrailGridExtensionMethods } from '../takeoff-audit-trail-grid/configuration/takeoff-audit-trail-grid-extension-methods';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -32,13 +32,7 @@ export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnD
   @Input() estimateId;
   @Input() assemblyLineItemId;
   
-  private unsubscribe$ = new Subject<void>();
-  private gridState: any;
-  wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
-  estimateWbsTrees: WorkBreakdownTree[] = [];
- 
-
-  dataLoaded = false;
+  private unsubscribe$ = new Subject<void>();  
   sourceFilterValues: CatalogTranslated[] = [];
   gridOptions: MEPGridOptions;
   originValues: OriginTranslated[] = [];
@@ -51,28 +45,17 @@ export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnD
   ) { }
 
   ngOnInit(): void {
-    combineLatest([this.stateService.wbsNodes$, this.stateService.estimateWbsTrees$])
-    .pipe(takeUntil(this.unsubscribe$))
-    .subscribe(([wbsNodes, estimateTrees]) => {
-      estimateTrees.forEach((tree) => {
-        const categoryNodes = wbsNodes.filter((node) => node.treeId === tree.id);
-        this.wbsTreeActiveNodesDictionary[tree.name] = categoryNodes;
-      });
-    });
-
-    this.stateService.estimateWbsTrees$.pipe(take(1)).subscribe((estimateTrees) => {
-      this.estimateWbsTrees = estimateTrees;
-    });
-
     this.estimateTakeoffFacade.getAssemblyLineItemsDetails(this.estimateId, this.assemblyLineItemId);
 
-    this.estimateTakeoffFacade.expandedAssemblyLineItems$.pipe(takeUntil(this.unsubscribe$))
+    this.estimateTakeoffFacade.expandedAssemblyLineItems$.pipe(
+      takeUntil(this.unsubscribe$),
+      distinctUntilChanged()
+    )
     .subscribe((expandedAssemblyLineItems) => {
-      if (!this.dataLoaded && expandedAssemblyLineItems) {
+      if (expandedAssemblyLineItems) {
         const lineItem = expandedAssemblyLineItems.find((item) => item.id === this.assemblyLineItemId);
         if (lineItem && this.gridOptions) {
-          this.gridOptions.dataSource = lineItem.children;
-          this.dataLoaded = true;
+          this.gridOptions.dataSource = lineItem.children;          
           this.assemblyDetailGrid?.dxGrid?.instance.refresh();
 
         }
@@ -173,15 +156,6 @@ export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnD
   
     this.gridOptions.selection.showRowSelector = true;  
     this.gridOptions.toolbarOptions.visible = false;
-  }
-    
-  getWbsTreeNameFromDatafield(dataField: string) {
-    if (dataField === 'workBreakdown1') {
-      return 'Work Breakdown';
-    } else {
-      const fieldName = dataField.charAt(0).toUpperCase() + dataField.slice(1);
-      return fieldName;
-    }
   }
 
   ngOnDestroy() {
