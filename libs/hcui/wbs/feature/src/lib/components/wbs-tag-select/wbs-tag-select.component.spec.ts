@@ -1,10 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsTagSelectComponent } from './wbs-tag-select.component';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { MockService } from 'ng-mocks';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { signal } from '@angular/core';
 
 describe('WbsTagSelectComponent', () => {
   let component: WbsTagSelectComponent;
   let fixture: ComponentFixture<WbsTagSelectComponent>;
+
   const wbsList: WbsNode[] = [
     { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' },
     { id: '2', treeId: '1', nodeName: 'Node 2', forestId: 'Forest 2' },
@@ -20,9 +25,14 @@ describe('WbsTagSelectComponent', () => {
     { id: '5', treeId: '1', nodeName: 'a                   b                   c', forestId: '1' },
   ] as WbsNode[];
 
+  let wbsFacade: WbsFacade;
   beforeEach(() => {
-    component = undefined;
-    fixture = undefined;
+    wbsFacade = MockService(WbsFacade);
+    spyOnAllFunctions(wbsFacade);
+
+    TestBed.configureTestingModule({
+      providers: [{ provide: WbsFacade, useValue: wbsFacade }],
+    }).compileComponents();
   });
 
   function createComponent(inputs: { wbsTags?: WbsNode[]; selectedTag?: WbsNodeExtended | null } = {}) {
@@ -126,7 +136,7 @@ describe('WbsTagSelectComponent', () => {
   });
 
   describe('onTagChanged', () => {
-    it('should emit selected tag extended with the tree name of initial selection', () => {
+    it('should add selected tag with the tree name of initial selection and emit setSelectedNodesExtended', () => {
       const initialSelection = {
         id: '4',
         treeId: '1',
@@ -134,24 +144,44 @@ describe('WbsTagSelectComponent', () => {
         forestId: 'Forest 1',
         treeName: 'Tree 1',
       } as WbsNodeExtended;
+      const selectedNodesExtended = [
+        initialSelection,
+        {
+          id: '44',
+          treeId: '2',
+          nodeName: 'Node 44',
+          forestId: 'Forest 1',
+          treeName: 'Tree 2',
+        },
+      ] as WbsNodeExtended[];
+
       createComponent({ wbsTags: wbsList, selectedTag: initialSelection });
-      jest.spyOn(component.wbsTagSelectionChanged, 'emit');
+      wbsFacade.selectedNodesExtended = signal(selectedNodesExtended);
 
       component.onTagChanged(wbsList[0]);
 
-      const newSelection = {
-        id: '1',
-        treeId: '1',
-        nodeName: 'Node 1',
-        forestId: 'Forest 1',
-        treeName: initialSelection.treeName,
-      } as WbsNodeExtended;
+      const expectedSelectedNodesExtended = [
+        {
+          id: '1',
+          treeId: '1',
+          nodeName: 'Node 1',
+          forestId: 'Forest 1',
+          treeName: 'Tree 1',
+        },
+        {
+          id: '44',
+          treeId: '2',
+          nodeName: 'Node 44',
+          forestId: 'Forest 1',
+          treeName: 'Tree 2',
+        },
+      ] as WbsNodeExtended[];
 
-      expect(component.wbsTagSelectionChanged.emit).toHaveBeenCalledWith(newSelection);
+      expect(wbsFacade.setSelectedNodesExtended).toHaveBeenCalledWith(expectedSelectedNodesExtended);
     });
 
     [null, undefined].forEach((selectedTag) => {
-      it('should emit an empty tag extended with the tree information from initial selection if selected tag was cleared', () => {
+      it('should add an empty tag with the tree information from initial selection if selected tag was cleared and emit setSelectedNodesExtended', () => {
         const initialSelection = {
           id: '4',
           treeId: '1',
@@ -159,17 +189,38 @@ describe('WbsTagSelectComponent', () => {
           forestId: 'Forest 1',
           treeName: 'Tree 1',
         } as WbsNodeExtended;
+
+        const selectedNodesExtended = [
+          initialSelection,
+          {
+            id: '44',
+            treeId: '2',
+            nodeName: 'Node 44',
+            forestId: 'Forest 1',
+            treeName: 'Tree 2',
+          },
+        ] as WbsNodeExtended[];
+
         createComponent({ wbsTags: wbsList, selectedTag: initialSelection });
-        jest.spyOn(component.wbsTagSelectionChanged, 'emit');
+        wbsFacade.selectedNodesExtended = signal(selectedNodesExtended);
 
         component.onTagChanged(selectedTag);
 
-        const newSelection = {
-          treeId: '1',
-          treeName: initialSelection.treeName,
-        } as WbsNodeExtended;
+        const expectedSelectedNodesExtended = [
+          {
+            treeId: '1',
+            treeName: 'Tree 1',
+          },
+          {
+            id: '44',
+            treeId: '2',
+            nodeName: 'Node 44',
+            forestId: 'Forest 1',
+            treeName: 'Tree 2',
+          },
+        ] as WbsNodeExtended[];
 
-        expect(component.wbsTagSelectionChanged.emit).toHaveBeenCalledWith(newSelection);
+        expect(wbsFacade.setSelectedNodesExtended).toHaveBeenCalledWith(expectedSelectedNodesExtended);
       });
     });
   });
