@@ -17,6 +17,7 @@ describe('Projects Selectors', () => {
       quickList: {
         quickLists: QUICK_LIST_MOCK,
         activeQuickList: ACTIVE_QUICK_LIST_MOCK,
+        testProperty: 'none',
       },
     };
   });
@@ -26,6 +27,7 @@ describe('Projects Selectors', () => {
       const mockProjectsState: SxmobileQuickListState = {
         quickLists: {},
         activeQuickList: null,
+        testProperty: 'none',
       };
       const state = {
         [QUICK_LIST_FEATURE_KEY]: mockProjectsState,

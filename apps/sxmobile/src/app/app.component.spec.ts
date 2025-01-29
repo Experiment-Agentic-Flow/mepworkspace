@@ -21,6 +21,8 @@ import { SidebarComponent } from './sidebar/sidebar.component';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 import { environment } from '../environments/environment';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
+import { SwUpdate, VersionEvent } from '@angular/service-worker';
+import { Location } from '@angular/common';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 
 @Directive({ selector: '[mepSpinner]' })
@@ -39,6 +41,8 @@ describe('AppComponent', () => {
   let elementRef: ElementRef;
   let mockMepAuthenticateFacade: Partial<MepAuthenticateFacade>;
   let mockAptrinsicService: Partial<AptrinsicService>;
+  let mockSwUpdate: Partial<SwUpdate>;
+  let mockLocation: Partial<Location>;
 
   const windowMatchMediaMock = jest.fn().mockImplementation((query) => {
     return {
@@ -117,6 +121,18 @@ describe('AppComponent', () => {
       setActiveTabId: jest.fn(),
     });
 
+    mockSwUpdate = {
+      isEnabled: true,
+      versionUpdates: of({ type: 'VERSION_READY' } as VersionEvent),
+      activateUpdate: jest.fn(() => Promise.resolve(true)),
+      checkForUpdate: jest.fn(() => Promise.resolve(true)),
+    };
+
+    mockLocation = {
+      go: jest.fn(), // Mock the `go` method
+      path: jest.fn(() => '/test-path'), // Mock the `path` method
+    };
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -182,13 +198,21 @@ describe('AppComponent', () => {
         { provide: ElementRef, useValue: { nativeElement: mockElement } },
         { provide: MepAuthenticateFacade, useValue: mockMepAuthenticateFacade },
         { provide: AptrinsicService, useValue: mockAptrinsicService },
+        { provide: SwUpdate, useValue: mockSwUpdate },
+        { provide: Location, useValue: mockLocation },
       ],
     }).compileComponents();
+
+    jest.spyOn(window, 'confirm').mockImplementation(() => true);
 
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
     renderer2 = TestBed.inject(Renderer2);
     elementRef = TestBed.inject(ElementRef);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   it('should create the app', () => {
@@ -218,6 +242,57 @@ describe('AppComponent', () => {
     component['searchPlaceholderTxt'] = searchPlaceholderTxt;
 
     expect(component.searchPlaceholder).toEqual(searchPlaceholderTxt);
+  });
+
+  describe('ngOnInit', () => {
+    it('should call handleVersionUpdates and schedulePeriodicUpdateChecks when swUpdate.isEnabled is true', () => {
+      const handleVersionUpdatesSpy = jest.spyOn(fixture.componentInstance, 'handleVersionUpdates');
+      const schedulePeriodicUpdateChecksSpy = jest.spyOn(fixture.componentInstance, 'schedulePeriodicUpdateChecks');
+
+      fixture.componentInstance.ngOnInit();
+
+      expect(handleVersionUpdatesSpy).toHaveBeenCalled();
+      expect(schedulePeriodicUpdateChecksSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('handleVersionUpdates', () => {
+    it('should call swUpdate.activateUpdate and location.go when a new version is ready and user confirms', async () => {
+      jest.spyOn(window, 'confirm').mockImplementation(() => true); // Simulate user confirmation
+      const activateUpdateSpy = jest.spyOn(mockSwUpdate, 'activateUpdate');
+      const locationGoSpy = jest.spyOn(mockLocation, 'go');
+
+      await fixture.componentInstance.handleVersionUpdates();
+
+      expect(window.confirm).toHaveBeenCalledWith('A new version is available. Do you want to update?');
+      expect(activateUpdateSpy).toHaveBeenCalled();
+      expect(locationGoSpy).toHaveBeenCalledWith('/test-path');
+    });
+
+    it('should not call swUpdate.activateUpdate if user does not confirm', async () => {
+      jest.spyOn(window, 'confirm').mockImplementation(() => false); // Simulate user rejection
+      const activateUpdateSpy = jest.spyOn(mockSwUpdate, 'activateUpdate');
+      const locationGoSpy = jest.spyOn(mockLocation, 'go');
+
+      await fixture.componentInstance.handleVersionUpdates();
+
+      expect(window.confirm).toHaveBeenCalledWith('A new version is available. Do you want to update?');
+      expect(activateUpdateSpy).not.toHaveBeenCalled();
+      expect(locationGoSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('schedulePeriodicUpdateChecks', () => {
+    it('should call swUpdate.checkForUpdate periodically', (done) => {
+      const checkForUpdateSpy = jest.spyOn(mockSwUpdate, 'checkForUpdate');
+
+      fixture.componentInstance.schedulePeriodicUpdateChecks();
+
+      setTimeout(() => {
+        expect(checkForUpdateSpy).toHaveBeenCalled();
+        done();
+      }, 100);
+    });
   });
 
   describe('Project dropdown change', () => {
@@ -334,6 +409,8 @@ describe('AppComponent', () => {
         mockActivatedRoute,
         {} as any,
         {} as any,
+        {} as any,
+        {} as any,
         {} as any
       );
     });
@@ -369,6 +446,8 @@ describe('AppComponent', () => {
         {} as any,
         {} as any,
         mockProjectsFacade,
+        {} as any,
+        {} as any,
         {} as any,
         {} as any,
         {} as any,
@@ -416,6 +495,8 @@ describe('AppComponent', () => {
       } as any as ElementRef;
 
       component = new AppComponent(
+        {} as any,
+        {} as any,
         {} as any,
         {} as any,
         {} as any,

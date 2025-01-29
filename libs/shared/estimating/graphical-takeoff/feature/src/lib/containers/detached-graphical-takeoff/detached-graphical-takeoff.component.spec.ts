@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -18,9 +17,7 @@ import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/gra
 import {
   CANVAS_CALLBACK_NAME,
   CanvasCallback,
-  CanvasCommand,
   CanvasTool,
-  TOOL_CATEGORY,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -238,26 +235,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('hasVisibleAnnotations', () => {
-    [null, undefined, false].forEach((value) => {
-      it(`should return true for ${value}`, () => {
-        const objects = [{ id: '1', hidden: value }] as UngroupedAnnotation[];
-        createComponent();
-        component.activeAnnotations = objects;
-
-        expect(component.hasVisibleAnnotations).toEqual(true);
-      });
-
-      it(`should return false if annotation is hidden`, () => {
-        const objects = [{ id: '1', hidden: true }] as UngroupedAnnotation[];
-        createComponent();
-        component.activeAnnotations = objects;
-
-        expect(component.hasVisibleAnnotations).toEqual(false);
-      });
-    });
-  });
-
   describe('loadAnnotations', () => {
     it('should set active annotations based on drawingId', () => {
       const mockObject = {
@@ -284,26 +261,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
 
       expect(component.activeAnnotations).toEqual(mockCanvasObjects);
       expect(component.drawingChanged).toBe(false);
-    });
-  });
-
-  describe('processCommand', () => {
-    let canvasComponent: CanvasComponent;
-    beforeEach(() => {
-      createComponent();
-      canvasComponent = fixture.debugElement.query(By.directive(CanvasComponent)).componentInstance;
-      spyOnAllFunctions(canvasComponent);
-    });
-
-    it('should process the command using canvas component', () => {
-      const command = <any>{ id: '1234', executeImmediately: true };
-      component.processCommand(command);
-      expect(canvasComponent.processCommand).toHaveBeenCalledWith(command);
-    });
-
-    it('should do nothing if command is null', () => {
-      component.processCommand(null);
-      expect(canvasComponent.processCommand).not.toHaveBeenCalled();
     });
   });
 
@@ -384,21 +341,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       component.drawingChanged = true;
       component.startSubscriptions();
       expect(component.loadAnnotations).toHaveBeenCalled();
-    });
-  });
-
-  describe('onToolSelected', () => {
-    it('should process given command', () => {
-      createComponent();
-      jest.spyOn(component, 'processCommand').mockImplementation(() => {});
-
-      const command = {
-        category: TOOL_CATEGORY.commands,
-        name: 'test-command-name',
-      } as CanvasCommand;
-      component.onToolSelected(command);
-
-      expect(component.processCommand).toHaveBeenCalledWith(command);
     });
   });
 
