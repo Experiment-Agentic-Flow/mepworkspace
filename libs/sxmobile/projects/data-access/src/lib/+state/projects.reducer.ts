@@ -60,6 +60,15 @@ const defaultFilterStateItem = {
   shouldUpdate: null,
 };
 
+const emptyPaginatedState = {
+  items: [],
+  itemCount: null,
+  totalPages: null,
+  totalItems: null,
+  pageNumber: null,
+  pageSize: null,
+};
+
 const initialFilterState = Object.keys(FilterType).map(() => ({ ...defaultFilterStateItem }));
 
 export const initialState: SxmobileProjectsState = {
@@ -172,19 +181,22 @@ export const projectsReducer = createReducer(
   })),
   on(projectsActions.refreshPresetLists, (state) => ({
     ...state,
-    presetLists: initialState.presetLists,
+    presetLists: emptyPaginatedState,
   })),
   on(projectsActions.refreshPurchaseLists, (state) => ({
     ...state,
-    purchaseLists: initialState.purchaseLists,
+    purchaseLists: emptyPaginatedState,
   })),
   on(projectsActions.loadPresetListsSuccess, (state, action) => {
-    const presetListsIndustries: IndustryType[] = [
-      ...new Set([
-        ...state?.presetLists?.items.map((item) => item.industryType),
-        ...(action?.presetLists?.items?.map((item) => item.industryType) ?? []),
-      ]),
+    const allIndustries = [
+      ...(state?.presetLists?.items.map((item) => item.industryType) ?? []),
+      ...(action?.presetLists?.items?.map((item) => item.industryType) ?? []),
     ];
+
+    const presetListsIndustries: IndustryType[] = allIndustries.filter(
+      (industry, index, self) => self.indexOf(industry) === index
+    );
+
     // By default, when user first open the Purchase list switcher is set to "Electrical" (in case user has two industries available)
     let selectedPresetListsIndustry = presetListsIndustries.length > 1 ? IndustryType.E : presetListsIndustries[0];
 
@@ -368,7 +380,7 @@ export const projectsReducer = createReducer(
   on(projectsActions.refreshProducts, (state) => ({
     ...state,
     products: {
-      ...initialState.products,
+      ...emptyPaginatedState,
     },
   })),
 

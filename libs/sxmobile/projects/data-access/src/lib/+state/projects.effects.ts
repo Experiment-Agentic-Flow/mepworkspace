@@ -188,14 +188,19 @@ export class SxmobileProjectsEffects {
                 mode: action.mode,
               });
             }),
-            catchError((error) => {
-              return of(
-                ProjectsActions.loadProductsFailure({
-                  errorMessage: error,
-                })
-              );
-            })
+            catchError((error) =>
+              of(ProjectsActions.refreshProducts(), ProjectsActions.loadProductsFailure({ errorMessage: error }))
+            )
           );
+      })
+    )
+  );
+
+  loadProductsFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.loadProductsFailure),
+      switchMap((action) => {
+        return of(ProjectsActions.refreshProducts());
       })
     )
   );

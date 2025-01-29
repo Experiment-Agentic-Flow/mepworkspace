@@ -577,6 +577,43 @@ describe('Projects Reducer', () => {
         const newState = projectsReducer(initialState, action);
         expect(newState.products).toEqual(next.value);
       });
+
+      it('should update facets only for filter types not in filterState', () => {
+        const initialStateWithFilters = {
+          ...initialState,
+          filterState: [
+            {
+              type: FilterType.ItemType,
+              shouldUpdate: true,
+            },
+            {
+              type: FilterType.Material,
+              shouldUpdate: true,
+            },
+            {
+              type: FilterType.Size,
+              shouldUpdate: true,
+            },
+          ],
+          facets: {
+            commodity: [],
+            material: [],
+            size: [],
+            manufacturer: [],
+            itemType: [],
+          },
+        };
+
+        const action = ProjectsActions.loadProductsSuccess({
+          products: mockProductsResponse,
+          mode: SearchLoadTypes.New,
+        });
+
+        const newState = projectsReducer(initialStateWithFilters, action);
+
+        expect(newState.facets.material).toEqual([]);
+        expect(newState.facets.size).toEqual([]);
+      });
     });
   });
 
