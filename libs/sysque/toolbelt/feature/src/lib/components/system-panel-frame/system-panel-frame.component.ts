@@ -152,9 +152,11 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.showApplyBtn = false;
     this.isPanelSystem = false;
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-    if (this.dockedState) {
-      this.dockedState.selectedSystem = '';
+    if (!this.dockedState) {
+      this.dockedState = new SysqueElectricalState();
+      this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     }
+    this.dockedState.selectedSystem = '';
     this.facade.updateLocalStorage(GlobalConstants.DockableKey, true);
 
     this.proccessingService.systemsInfo$
@@ -473,6 +475,9 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         this.facade.getSysQueConnectOnState()
       );
     }
+
+    console.log('SystemPanelFrameComponent local process fittings only value is ' + this.dockedState.onlyFittingProcess);
+    console.log('SystemPanelFrameComponent storage process fittings only value is ' + this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY).onlyFittingProcess);
 
     this.isClearanceCategory = !(
       this.selectedCategory === GlobalConstants.Conduit || this.selectedCategory === GlobalConstants.FieldFabConduit
