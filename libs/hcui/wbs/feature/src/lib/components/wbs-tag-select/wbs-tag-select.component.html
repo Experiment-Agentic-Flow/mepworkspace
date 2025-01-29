@@ -5,8 +5,8 @@
     [searchable]="false"
     [multiple]="false"
     bindLabel="nodeName"
-    [ngModel]="selectedTag"
-    (change)="onTagChanged($event)"
+    [ngModel]="selectedTag()"
+    (ngModelChange)="onTagChanged($event)"
     [notFoundText]="noWbsTagsFoundText()"
     (close)="onCloseNgSelect()"
     [closeOnSelect]="true"
@@ -28,12 +28,7 @@
           class="btn-clear theme-input-icon clear ticons ticons-clear"
           (click)="onClearSearch()"
         >
-          <dx-tooltip
-            [target]="btnClear"
-            position="top"
-            showEvent="dxhoverstart"
-            hideEvent="dxhoverend"
-          >
+          <dx-tooltip [target]="btnClear" position="top" showEvent="dxhoverstart" hideEvent="dxhoverend">
             <div *dxTemplate="let data of 'content'">
               {{ tc('clear') }}
             </div>
@@ -53,8 +48,7 @@
     <ng-template ng-footer-tmp>
       <div class="btn create-tag" (click)="onCreateNewTagClick()">
         <i class="ticons ticons-add"></i>
-        <span>
-          {{ t('newWbsTag.createTag') }}</span>
+        <span> {{ t('newWbsTag.createTag') }}</span>
       </div>
     </ng-template>
   </ng-select>
