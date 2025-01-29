@@ -1032,7 +1032,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const event = {
         rowType: 'data',
-        data: { isAssembly: false },
+        data: { isAssembly: true },
         rowElement: rowElement,
       }
 
