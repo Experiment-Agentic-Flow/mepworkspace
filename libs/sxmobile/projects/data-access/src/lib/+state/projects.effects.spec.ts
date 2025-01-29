@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
+import { EMPTY, of, ReplaySubject, take, throwError, toArray } from 'rxjs';
 import { SxmobileProjectsEffects } from './projects.effects';
 import { SxmobileProjectsFacade } from './projects.facade';
 import { SxmobileProjectsService } from '../services/projects.service';
@@ -392,6 +392,47 @@ describe('ProjectsEffects', () => {
     });
   });
 
+  describe('loadProductsFailure$', () => {
+    it('should fetch project by ID and dispatch loadProjectByIdSuccess', () => {
+      let result;
+      effects.loadProductsFailure$.subscribe((action) => (result = action));
+
+      actions$.next(ProjectsActions.loadProductsFailure({ errorMessage: 'error' }));
+
+      expect(result).toEqual(ProjectsActions.refreshProducts());
+    });
+
+    it('should return 204(NoContent) response and dispatch loadProjectById action', () => {
+      const response = {
+        status: 204,
+        statusText: 'NoContent',
+        ok: false,
+        type: HttpEventType.Response,
+      };
+
+      jest.spyOn(service, 'getProjectById').mockReturnValue(of(response as HttpResponse<ProcurementProject>));
+
+      let result;
+      effects.loadProjectById$.subscribe((action) => (result = action));
+
+      actions$.next(ProjectsActions.loadProjectById({ projectId: '1' }));
+
+      expect(service.getProjectById).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.loadProjectByIdSuccess({ project: undefined }));
+    });
+
+    it('should dispatch loadProjectByIdFailure action when error is thrown from getProjectById on the service ', () => {
+      jest.spyOn(service, 'getProjectById').mockReturnValue(throwError('error'));
+      let result;
+      effects.loadProjectById$.subscribe((action) => (result = action));
+
+      actions$.next(ProjectsActions.loadProjectById({ projectId: '1' }));
+
+      expect(service.getProjectById).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.loadProjectByIdFailure({ errorMessage: 'error' }));
+    });
+  });
+
   describe('loadProducts$', () => {
     it('should dispatch loadProductsSuccess when getProducts succeeds', (done) => {
       const action = ProjectsActions.loadProducts({
@@ -458,12 +499,11 @@ describe('ProjectsEffects', () => {
       actions$ = new ReplaySubject(1);
       actions$.next(action);
 
-      effects.loadProducts$.subscribe((result) => {
-        expect(result).toEqual(
-          ProjectsActions.loadProductsFailure({
-            errorMessage: error,
-          })
-        );
+      effects.loadProducts$.pipe(take(2), toArray()).subscribe((results) => {
+        expect(results).toEqual([
+          ProjectsActions.refreshProducts(),
+          ProjectsActions.loadProductsFailure({ errorMessage: error }),
+        ]);
         done();
       });
     });
