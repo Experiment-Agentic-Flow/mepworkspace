@@ -23,7 +23,6 @@
     <mep-canvas
       id="canvas"
       [activeDrawing]="activeDrawing"
-      [canvasCommand]="activeCommand"
       [detachedMode]="true"
       [activeAnnotations]="activeAnnotations"
       (dataChangedEvent)="onDataChanged($event)"
@@ -34,9 +33,7 @@
     <mep-canvas-navigation-toolbar
       id="sidePanelToolbar"
       [activeDrawing]="activeDrawing"
-      [canRotate]="!hasVisibleAnnotations"
       (rotationChangedEvent)="onRotationChangedEvent($event)"
-      (toolSelected)="onToolSelected($event)"
       [detachedMode]="true"
       (viewsSelected)="onViewsSelected($event)"
       (drawingsSelected)="onDrawingsSelected($event)"
