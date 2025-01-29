@@ -131,6 +131,7 @@ export class ElectricalToolbeltComponent implements OnInit {
   }
 
   private initializeProcessOnlyStatus(): void {
+    this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
     this.facade.getProcessStatus();
     this.processStatus$ = this.facade.selectProcessFitting();
     this.processStatus$.subscribe((response) => {
@@ -140,7 +141,6 @@ export class ElectricalToolbeltComponent implements OnInit {
         return;
       }
       this.dockedState.onlyFittingProcess = this.processFittings;
-      this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
       this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     });
   }
