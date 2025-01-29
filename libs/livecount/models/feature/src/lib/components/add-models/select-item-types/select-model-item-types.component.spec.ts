@@ -15,23 +15,14 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 describe('SelectModelItemTypesComponent', () => {
   let component: SelectModelItemTypesComponent;
   let fixture: ComponentFixture<SelectModelItemTypesComponent>;
-  let stateService: StateService;
   let addModelDialogService: jest.Mocked<AddModelDialogService>;
-  const allItemTypes$ = new BehaviorSubject<ItemType[]>([]);
-  const selectedItemTypes$ = new BehaviorSubject<ItemType[]>([]);
-
-  const addModelDialogServiceMock = {
-    setSelectedItemTypes: jest.fn(),
-    allItemTypes$: allItemTypes$.asObservable(),
-    selectedItemTypes$: selectedItemTypes$.asObservable(),
-  }
 
   beforeEach(async () => {
-    stateService = MockService(StateService, {
-      selectedEstimateId$: of('selected_estimate_Id'),
-      accessToken$: of('access_token'),
-    });
-    spyOnAllFunctions(stateService);
+    const addModelDialogServiceMock = {
+      allItemTypes$: new BehaviorSubject<ItemType[]>([]),
+      selectedItemTypes$: new BehaviorSubject<ItemType[]>([]),
+      setSelectedItemTypes: jest.fn()
+    };
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -52,7 +43,6 @@ describe('SelectModelItemTypesComponent', () => {
       ],
       providers: [
         { provide: QUANTITY_TAKEOFF_BASE_URI, useFactory: () => 'http://quantityTakeoff.service' },
-        { provide: StateService, useValue: stateService },
         { provide: AddModelDialogService, useValue: addModelDialogServiceMock },
 
         provideMockStore(),
@@ -70,53 +60,40 @@ describe('SelectModelItemTypesComponent', () => {
     jest.spyOn(component.continue, 'emit').mockImplementation(() => {});
   }
 
+  it('should create', () => {
+    createComponent();
+    expect(component).toBeTruthy();
+  });
+
   describe('ngOnInit', () => {
-    it('should initialize and set item types on ngOnInit', () => {
-      // Arrange
-      const itemTypes: ItemType[] = [{ id: '1', name: 'Type1' }];
-      const allItemTypes$ = new BehaviorSubject<ItemType[]>(itemTypes);
-      addModelDialogService.allItemTypes$ = allItemTypes$.asObservable();
+    beforeEach(() => {
       createComponent();
-  
-      // Act
-      component.ngOnInit();
-  
-      // Assert
-      expect(component.itemTypes).toEqual(itemTypes);
-      expect(addModelDialogService.setSelectedItemTypes).toHaveBeenCalledWith(itemTypes);
+      ((component as any).initialSetupDone) = false;
     });
+    it('should subscribe to allItemTypes$ and selectedItemTypes$ on init', () => {
+      const itemTypes: ItemType[] = [{ id: '1', name: 'ItemType1' }];
+      const selectedItemTypes: ItemType[] = [{ id: '1', name: 'ItemType1' }];
   
-    it('should update selected item types after initial setup', () => {
-      // Arrange
-      const selectedItemTypes: ItemType[] = [{ id: '1', name: 'Type1' }];
-      const selectedItemTypes$ = new BehaviorSubject<ItemType[]>(selectedItemTypes);
-      addModelDialogService.selectedItemTypes$ = selectedItemTypes$.asObservable();
-      
-      // Act
+      (addModelDialogService.allItemTypes$ as BehaviorSubject<ItemType[]>).next(itemTypes);
+      (addModelDialogService.selectedItemTypes$ as BehaviorSubject<ItemType[]>).next(selectedItemTypes);
+  
       component.ngOnInit();
   
-      // Assert
+      expect(component.itemTypes).toEqual(itemTypes);
       expect(component.selectedItemTypes).toEqual(selectedItemTypes);
     });
   
-    it('should not update selected item types before initial setup', () => {
-      // Arrange
-      const selectedItemTypes: ItemType[] = [{ id: '1', name: 'Type1' }];
-      const selectedItemTypes$ = new BehaviorSubject<ItemType[]>([]);
-      addModelDialogService.selectedItemTypes$ = selectedItemTypes$.asObservable();
+    it('should set selected item types on initial setup', () => {
+      createComponent();
+      const itemTypes: ItemType[] = [{ id: '1', name: 'ItemType1' }];
   
-      // Act
+      ((addModelDialogService.allItemTypes$ as BehaviorSubject<ItemType[]>)).next(itemTypes);
+  
       component.ngOnInit();
   
-      // Assert
-      expect(component.selectedItemTypes).toEqual([]);
+      expect(addModelDialogService.setSelectedItemTypes).toHaveBeenCalledWith(itemTypes);
+      expect((component as any).initialSetupDone).toBe(true);
     });
-  });
-
-  it('should create', () => {
-    createComponent();
-
-    expect(component).toBeTruthy();
   });
 
   it('should emit close event', () => {
@@ -132,7 +109,7 @@ describe('SelectModelItemTypesComponent', () => {
     component.onContinueToSelectProperties();
 
     expect(addModelDialogService.setSelectedItemTypes).toHaveBeenCalledWith([{ id: '1', name: 'column' }]);
-    expect(component.continue.emit).toHaveBeenCalled;
+    expect(component.continue.emit).toHaveBeenCalled();
   });
 
   it('should add item type to selected item types', () => {

@@ -34,8 +34,6 @@ describe('AddTakeoffQuantityComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(AddTakeoffQuantityComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
   });
   function createComponent() {
     fixture = TestBed.createComponent(AddTakeoffQuantityComponent);
@@ -55,7 +53,7 @@ describe('AddTakeoffQuantityComponent', () => {
       // Arrange
       const quantityFields = [
         { id: 'Quantity1', name: 'Quantity Field 1' },
-        { id: 'Quantity2', name: 'Quantity Field 2' }
+        { id: 'Quantity2', name: 'Quantity Field 2' },
       ];
       (getQuantityFields as jest.Mock).mockReturnValue(quantityFields);
   

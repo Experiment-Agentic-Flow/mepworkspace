@@ -28,7 +28,7 @@ export interface QuantityField {
   name: string;
 }
 export interface QuantityMappingDetail {
-  quantityName: MappingQuantities;
+  quantityName: keyof typeof MappingQuantities;
   mappingFields: string[];
 }
 
