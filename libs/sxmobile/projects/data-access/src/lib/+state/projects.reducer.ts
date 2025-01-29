@@ -129,7 +129,7 @@ export const mapFacets = (facets: FacetsItem[], active: boolean = false) =>
   [...(facets ?? [])]
     .sort((a, b) => {
       if (a.name === null && a.value === null) return -1;
-      if (a.name === null && a.value === null) return 1;
+      if (b.name === null && b.value === null) return 1;
       return 0;
     })
     .map((item: FacetsItem, index: number) => ({
@@ -207,12 +207,15 @@ export const projectsReducer = createReducer(
     ) {
       selectedPresetListsIndustry = IndustryType.P;
     }
-
     // When user make selection inside Purchase list for industry Electrical/Plumbing, it should be saved across Purchase lists
     // So we shouldn't replace selectedPresetListsIndustry when user navigates to project details page second time (the selectedPresetListsIndustry should remain the same)
-    if (JSON.stringify(presetListsIndustries) === JSON.stringify(state.presetListsIndustries)) {
+    if (
+      JSON.stringify(presetListsIndustries) === JSON.stringify(state.presetListsIndustries) &&
+      !!state?.selectedPresetListsIndustry
+    ) {
       selectedPresetListsIndustry = state.selectedPresetListsIndustry;
     }
+
     return {
       ...state,
       presetLists: {
