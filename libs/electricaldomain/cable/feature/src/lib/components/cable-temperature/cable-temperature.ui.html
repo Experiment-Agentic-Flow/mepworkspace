@@ -58,26 +58,42 @@
                         </mep-electricaldomain-override-button>
                     </div>
                 </div>
-                <div class="modus-text-input"
-                    [ngClass]="{'disabled' : !cableTemp.settings.shouldOverrideCa}">
-                    <div class="input-container medium cable-temp-input-text"
-                        [ngClass]="{'error' : !checkIfCaValid(caModel.value, cableTemp.opts.overrideCa)}">
+                <div class="modus-text-input" [ngClass]="{'disabled' : !cableTemp.settings.shouldOverrideCa}">
 
-                        <input id="ca" 
-                            name="{{caInputName}}" 
-                            type="number" 
-                            maxlength="10" 
-                            #caModel="ngModel"
-                            [ngModel]="cableTemp.settings.shouldOverrideCa === true ? cableTemp.settings.overrideCa : cableTemp.calcValue" 
-                            (input)="onOverrideCaEditing(caModel, cableTemp.opts.overrideCa)" 
-                            (change)="onOverrideCaEditComplete(caModel.value, cableTemp.opts.overrideCa)" 
-                            />
-                    </div>
-                    <label *ngIf="!checkIfCaValid(caModel.value, cableTemp.opts.overrideCa)"
-                        class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor',
-                        {deratingFactor:'Ca', min:cableTemp.opts.overrideCa.minValue,
-                        max:cableTemp.opts.overrideCa.maxValue})}}
-                    </label>
+                    @if (cableTemp.settings.shouldOverrideCa) {
+                        <div class="input-container medium cable-temp-input-text"
+                            [ngClass]="{
+                                'error' : !checkIfCaValid(caModel.value, cableTemp.opts.overrideCa, cableTemp.settings.shouldOverrideCa)
+                            }">
+                            <input id="ca" 
+                                name="{{caInputName}}" 
+                                type="number" 
+                                maxlength="10" 
+                                #caModel="ngModel"
+                                [(ngModel)]="overrideCa" 
+                                (input)="onOverrideCaEditing(
+                                    caModel, 
+                                    cableTemp.opts.overrideCa, 
+                                    cableTemp.settings.shouldOverrideCa
+                                )" 
+                                (change)="onOverrideCaEditComplete(
+                                    caModel.value, 
+                                    cableTemp.opts.overrideCa, 
+                                    cableTemp.settings.shouldOverrideCa
+                                )" 
+                                />
+                        </div>
+                        <label *ngIf="!checkIfCaValid(caModel.value, cableTemp.opts.overrideCa, cableTemp.settings.shouldOverrideCa)"
+                            class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor',
+                            {deratingFactor:'Ca', min:cableTemp.opts.overrideCa.minValue,
+                            max:cableTemp.opts.overrideCa.maxValue})}}
+                        </label>
+                    }
+                    @else {
+                        <div class="input-container medium cable-temp-input-text">
+                            <input id="ca" name="ca" type="number" [value]="cableTemp.calcValue" />
+                        </div>
+                    }
                 </div>
             </div>
         </div>
