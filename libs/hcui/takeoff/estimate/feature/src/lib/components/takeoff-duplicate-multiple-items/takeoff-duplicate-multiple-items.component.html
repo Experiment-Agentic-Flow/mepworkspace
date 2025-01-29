@@ -19,7 +19,7 @@
     </dxi-toolbar-item>
 
     <div *dxTemplate="let data of 'content'" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
-      <div class="explanation-text">{{t('multipleDuplicateItems.explanationText')}}</div>
+      <div class="explanation-text">{{ t('multipleDuplicateItems.explanationText') }}</div>
       <div id="duplicateItemsDrawingsDropdown">
         <label class="theme-input-label">{{ t('multipleDuplicateItems.drawing') }} </label>
         <mep-drawing-selection
@@ -28,9 +28,7 @@
         >
         </mep-drawing-selection>
       </div>
-      <mep-wbs-select        
-        [selectedWbsTags]="selectedWbsTags()"        
-      ></mep-wbs-select>
+      <mep-wbs-select></mep-wbs-select>
     </div>
 
     <dxi-toolbar-item toolbar="bottom" location="after">

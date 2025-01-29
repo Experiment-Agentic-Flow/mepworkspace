@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, input } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsTagSelectComponent } from '../../components/wbs-tag-select/wbs-tag-select.component';
@@ -14,8 +14,6 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
   styleUrl: './wbs-select.component.scss',
 })
 export class WbsSelectComponent {
-  selectedWbsTags = input<WbsNodeExtended[]>([]);
-
   private hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private wbsFacade = inject(WbsFacade);
   private translocoService = inject(TranslocoService);
@@ -37,24 +35,8 @@ export class WbsSelectComponent {
     return wbsTagsByWbsTreeId;
   });
 
-  constructor() {
-    effect(
-      () => {
-        this.wbsFacade.setSelectedNodesExtended(this.selectedWbsTags());
-      },
-      { allowSignalWrites: true }
-    );
-  }
-
   selectedWbsTag(treeId: string): WbsNodeExtended {
-    return this.selectedWbsTags()?.find((tag) => tag.treeId === treeId);
-  }
-
-  onWbsTagSelectionChanged(selectedTag: WbsNodeExtended) {
-    const updatedTags = this.wbsFacade
-      .selectedNodesExtended()
-      .map((tag) => (tag.treeId === selectedTag.treeId ? selectedTag : tag));
-    this.wbsFacade.setSelectedNodesExtended(updatedTags);
+    return this.wbsFacade.selectedNodesExtended()?.find((tag) => tag.treeId === treeId);
   }
 
   private getTranslatedWbsTreeName(wbsTreeName: string): string {
@@ -62,8 +44,6 @@ export class WbsSelectComponent {
   }
 
   private getWbsTagsByWbsTreeId(wbsTreeId: string): WbsNode[] {
-    const wbsTags = this.wbsNodes.filter((node) => node.treeId === wbsTreeId);
-
-    return wbsTags;
+    return this.wbsNodes.filter((node) => node.treeId === wbsTreeId);
   }
 }

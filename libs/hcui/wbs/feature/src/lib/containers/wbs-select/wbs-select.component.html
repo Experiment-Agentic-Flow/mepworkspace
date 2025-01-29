@@ -4,8 +4,7 @@
     <mep-wbs-tag-select
       [wbsTags]="wbsTagsByWbsTreeId().get(wbsTree.id)"
       [selectedTag]="selectedWbsTag(wbsTree.id)"
-      [noWbsTagsFoundText]="noWbsTagsFoundText"
-      (wbsTagSelectionChanged)="onWbsTagSelectionChanged($event)"
+      [noWbsTagsFoundText]="noWbsTagsFoundText"      
     ></mep-wbs-tag-select>
   }
 </div>
