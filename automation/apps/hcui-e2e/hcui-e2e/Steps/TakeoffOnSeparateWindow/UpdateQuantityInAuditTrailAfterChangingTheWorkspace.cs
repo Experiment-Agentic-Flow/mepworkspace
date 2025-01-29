@@ -150,19 +150,19 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     [Then(@"the length based Trade Service item is updated in the Audit Trail using the workspace scale and new annotation length")]
     public void ThenTheLengthBasedTradeServiceItemIsUpdatedInTheAuditTrailUsingTheWorkspaceScaleAndNewAnnotationLength()
     {
-      _workspaceHelper.VerifyAuditTrail(_scenarioRegionIndustry, contentData[64], 0, false);
+      _workspaceHelper.VerifyAuditTrail(_scenarioRegionIndustry, contentData[66], 0, false);
     }
 
     [Then(@"the length based Trade Service item is updated in the Audit Trail using the changed workspace scale and deleted point")]
     public void ThenTheLengthBasedTradeServiceItemIsUpdatedInTheAuditTrailUsingTheChangedWorkspaceScaleAndDeletedPoint()
     {
-      _workspaceHelper.VerifyAuditTrail(_scenarioRegionIndustry, contentData[65], 0, false);
+      _workspaceHelper.VerifyAuditTrail(_scenarioRegionIndustry, contentData[67], 0, false);
     }
 
     [Then(@"the length based Trade Service item is updated in the Audit Trail using the changed workspace scale and added point")]
     public void ThenTheLengthBasedTradeServiceItemIsUpdatedInTheAuditTrailUsingTheChangedWorkspaceScaleAndAddedPoint()
     {
-      _workspaceHelper.VerifyAuditTrail(_scenarioRegionIndustry, contentData[66], 0, false);
+      _workspaceHelper.VerifyAuditTrail(_scenarioRegionIndustry, contentData[68], 0, false);
     }
 
     [Then(@"the length based Trade Service item is updated in the Audit Trail using the changed workspace scale and with inserted point")]
@@ -174,13 +174,13 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     [Then(@"the length based Trade Service item is updated in the Audit Trail using the changed workspace scale and exclude segment length based Trade Service item")]
     public void ThenTheLengthBasedTradeServiceItemIsUpdatedInTheAuditTrailUsingTheChangedWorkspaceScaleAndExcludeSegmentLengthBasedTradeServiceItem()
     {
-      _workspaceHelper.VerifyAuditTrail(_scenarioRegionIndustry, contentData[65], 0, false);
+      _workspaceHelper.VerifyAuditTrail(_scenarioRegionIndustry, contentData[67], 0, false);
     }
 
     [Then(@"the length based Trade Service item is updated in the Audit Trail using the changed workspace scale and include segment length based Trade Service item")]
     public void ThenTheLengthBasedTradeServiceItemIsUpdatedInTheAuditTrailUsingTheChangedWorkspaceScaleAndIncludeSegmentLengthBasedTradeServiceItem()
     {
-      _workspaceHelper.VerifyAuditTrail(_scenarioRegionIndustry, contentData[67], 0, false);
+      _workspaceHelper.VerifyAuditTrail(_scenarioRegionIndustry, contentData[69], 0, false);
     }
 
     [Then(@"the length based Trade Service item is updated in the Audit Trail using the drawing scale")]
