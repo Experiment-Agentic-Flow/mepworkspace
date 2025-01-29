@@ -6,7 +6,7 @@ import { Injectable } from '@angular/core';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
 import { Router } from '@angular/router';
 
@@ -15,9 +15,9 @@ export class EstimateTakeoffEffects {
   constructor(
     private actions$: Actions<EstimateTakeoffActions.EstimateTakeoffActionsUnion>,
     private estimateItemService: EstimateLineItemService,
-    private selectedItemsSignalService: SelectedItemsSignalService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
+    private selectedItemsSignalService: SelectedItemsSignalService,
     private router: Router,
   ) {}
 
@@ -227,6 +227,9 @@ export class EstimateTakeoffEffects {
             const allSelectedItems = selectedItems.concat(lineItems);
             this.selectedItemsSignalService.setSelectedItems(allSelectedItems);
             return EstimateTakeoffActions.itemsLoadedSuccess();
+          }),
+          catchError(() => {
+            return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )
       )

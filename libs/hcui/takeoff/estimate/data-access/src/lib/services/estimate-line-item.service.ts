@@ -204,12 +204,7 @@ export class EstimateLineItemService {
       `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/annotationGroupIds`,
       { params }
     );
-
-    items.subscribe((items) => {
-      console.log(items);
-
-    });
-
+    
     return items;
   }
 

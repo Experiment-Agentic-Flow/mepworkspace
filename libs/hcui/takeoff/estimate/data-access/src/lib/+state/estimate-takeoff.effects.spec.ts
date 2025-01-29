@@ -12,6 +12,8 @@ import { StateService } from '../application-services/state.service';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
+import { Router } from '@angular/router';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -65,6 +67,9 @@ describe('EstimateTakeoffEffects', () => {
       updateLineItemQuantities() {
         return EMPTY;
       },
+      getItemsByAnnotationGroupIds() {
+        return EMPTY;
+      }
     });
 
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
@@ -77,6 +82,18 @@ describe('EstimateTakeoffEffects', () => {
       error(message: string) {},
     };
 
+    const selectedItemsSignalService = MockService(SelectedItemsSignalService, {      
+      setSelectedItems: jest.fn(),
+      getSelectedItems: jest.fn(),
+      deleteSelectedItems: jest.fn(),
+    });
+
+    const router: Router = {
+      navigate: () => {},
+      get queryParams() {
+        return of({ isEditTypicals: false });
+      },
+    } as any;
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -93,6 +110,8 @@ describe('EstimateTakeoffEffects', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacadeStub },
         { provide: StateService, useValue: stateServiceStub },
+        { provide: SelectedItemsSignalService, useValue: selectedItemsSignalService },
+        { provide: Router, useFactory: () => router },
         provideMockActions(() => actions$),
       ],
     });
@@ -605,6 +624,122 @@ describe('EstimateTakeoffEffects', () => {
 
       expect(toastSpy).toHaveBeenCalledTimes(1);
       expect(toastSpy).toHaveBeenCalledWith('Failed to replace item(s)');
+    });
+  });
+
+  describe('getItemsByAnnotationGroupIds$', () => {
+    it('should call getItemsByAnnotationGroupIds() method and dispatch itemsLoadedSuccess() action when there are no errors', () => {
+      const lineItems: EstimateLineItem[] = [<any>
+        { id: '12345', itemDescription: 'item1', estimateId: '1', annotationGroupId:'annotationGroup1' },
+        { id: '67890', itemDescription: 'bend1', estimateId: '1', annotationGroupId:'annotationGroup1' },
+        { id: '6580', itemDescription: 'bend2', estimateId: '1', annotationGroupId:'annotationGroup1' },
+      ];
+      const annotationGroupIds = ['annotationGroup1'];
+      const selectedItems = [{ id: '485', itemDescription: 'item2', estimateId: '1' }];
+      actions$.next(EstimateTakeoffActions.getItemsByAnnotationGroupIds({annotationGroupIds}));
+
+      const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+      selectedItemsSignalService.getSelectedItems = jest.fn().mockReturnValue(selectedItems);
+
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      estimateItemService.getItemsByAnnotationGroupIds = jest.fn().mockReturnValue(of(lineItems));
+      
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.getItemsByAnnotationGroupIds$.subscribe((action) => emits.push(action));
+
+      expect(selectedItemsSignalService.getSelectedItems).toHaveBeenCalled();
+      expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([<any>
+        { id: '485', itemDescription: 'item2', estimateId: '1' },
+        { id: '12345', itemDescription: 'item1', estimateId: '1', annotationGroupId:'annotationGroup1' },
+        { id: '67890', itemDescription: 'bend1', estimateId: '1', annotationGroupId:'annotationGroup1' },
+        { id: '6580', itemDescription: 'bend2', estimateId: '1', annotationGroupId:'annotationGroup1'},
+      ]);
+      expect(emits[0]).toEqual(EstimateTakeoffActions.itemsLoadedSuccess());
+    });
+
+    it('should dispatch estimateTakeoffError action on getItemsByAnnotationGroupIds when there is an error thrown by estimateItemService.getItemsByAnnotationGroupIds()', () => {
+      const annotationGroupIds = ['annotationGroup1'];
+      actions$.next(EstimateTakeoffActions.getItemsByAnnotationGroupIds({annotationGroupIds}));
+
+      const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+      selectedItemsSignalService.getSelectedItems = jest.fn().mockReturnValue([]);
+
+      const errorMessage =  { message: '500 Server error', status: 500 };
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      jest.spyOn(estimateItemService, 'getItemsByAnnotationGroupIds').mockReturnValue(throwError(errorMessage));
+     
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.getItemsByAnnotationGroupIds$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+    });
+  });
+
+  describe('loadItems$', () => {
+    it('should dispatch itemsLoadedSuccess() action when there are no items with annotations selected', () => {
+      const selectedItems: EstimateLineItem[] = [
+        <any>{ id: '12345', itemDescription: 'item1', estimateId: '1' },
+        { id: '485', itemDescription: 'item2', estimateId: '1' },
+      ];
+
+      actions$.next(EstimateTakeoffActions.loadItems({ selectedItems }));
+
+      const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+      selectedItemsSignalService.setSelectedItems = jest.fn();
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.loadItems$.subscribe((action) => emits.push(action));
+
+      expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([
+        <any>{ id: '12345', itemDescription: 'item1', estimateId: '1' },
+        { id: '485', itemDescription: 'item2', estimateId: '1' },
+      ]);
+      expect(emits[0]).toEqual(EstimateTakeoffActions.itemsLoadedSuccess());
+    });
+
+    it('should dispatch getItemsByAnnotationGroupIds() action when there are items with annotations selected', () => {
+      const selectedItems: EstimateLineItem[] = [
+        <any>{ id: '12345', itemDescription: 'item1', estimateId: '1' },
+        { id: '485', itemDescription: 'item2', estimateId: '1', annotationGroupId: 'annotationGroup1' },
+      ];
+
+      actions$.next(EstimateTakeoffActions.loadItems({ selectedItems }));
+
+      const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+      selectedItemsSignalService.setSelectedItems = jest.fn();
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.loadItems$.subscribe((action) => emits.push(action));
+
+      expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([
+        <any>{ id: '12345', itemDescription: 'item1', estimateId: '1' },
+      ]);
+      expect(emits[0]).toEqual(EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds: ['annotationGroup1'] }));
+    });
+  });
+
+  describe('itemsLoadedSuccess$', () => {
+    it('should navigate to takeoff-typicals', () => {
+      actions$.next(EstimateTakeoffActions.itemsLoadedSuccess());
+
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate');
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.itemsLoadedSuccess$.subscribe((action) => emits.push(action));
+
+      expect(routerSpy).toHaveBeenCalledWith([{ outlets: { aux: 'takeoff-typicals' } }]);
+      expect(routerSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

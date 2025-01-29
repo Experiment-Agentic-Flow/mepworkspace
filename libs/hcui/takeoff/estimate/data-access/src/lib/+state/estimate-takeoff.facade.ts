@@ -31,7 +31,6 @@ export class EstimateTakeoffFacade {
     itemDescription: string;
     lineItemType: AnnotationGroupType;
   }>;
-
   broadcastRefreshAuditTrailGrid$: Observable<void>;
   toggleTakeoff$: Observable<{ toggleTakeoff: boolean }> = this.actions$.pipe(
     ofType(EstimateTakeoffActions.toggleTakeoff)
@@ -130,8 +129,7 @@ export class EstimateTakeoffFacade {
     );
   }
 
-  loadItems(selectedItems){
-    console.log("dispatch loadItems")
+  loadItems(selectedItems: EstimateLineItem[]) {
     this.store.dispatch(EstimateTakeoffActions.loadItems({selectedItems: selectedItems}));
   }
 }
