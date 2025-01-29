@@ -52,6 +52,21 @@ export abstract class SharedGraphicalTakeoffApi {
    */
   abstract readonly annotationsLoaded$: Observable<void>;
 
+  /**
+   * The value indicating if the vertical length is enabled.
+   */
+  abstract readonly verticalLengthEnabled: Signal<boolean>;
+
+  /**
+   * The value indicating if the vertical length is elevation.
+   */
+  abstract readonly isElevationEnabled: Signal<boolean>;
+
+  /**
+   * The value of the vertical length.
+   */
+  abstract readonly adderOrElevationValue: Signal<number>;
+
   abstract readonly mergeMode: Signal<boolean>;
 
   abstract readonly splitMode: Signal<boolean>;

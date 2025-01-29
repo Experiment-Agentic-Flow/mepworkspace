@@ -54,9 +54,9 @@ describe('ManageTypicalsComponent', () => {
     const estimateTakeoffApiStub = {
       selectedItems$: of([]),
       selectedTypical$: of({ id: 'id91292', name: 'name' }),
-      setSelectedItems : jest.fn(),
-      getSelectedItems : jest.fn().mockReturnValue([]),
-      deleteSelectedItems : jest.fn(),
+      setSelectedItems: jest.fn(),
+      getSelectedItems: jest.fn().mockReturnValue([]),
+      deleteSelectedItems: jest.fn(),
     };
 
     const wbsHcuiApiStub = {
@@ -142,7 +142,9 @@ describe('ManageTypicalsComponent', () => {
       expect(setSelectedItemsSpy).toHaveBeenCalledWith(mockItems);
       expect(component.wbsTags).toEqual(mockTags);
       expect(component.selectedWbsCategory).toEqual({ id: mockResponse.categoryId, name: mockResponse.categoryName });
-      expect(component.editTypicalRequest).toEqual(<TypicalDefinition>{ typicalHeaderId: mockResponse.typicalHeaderId });
+      expect(component.editTypicalRequest).toEqual(<TypicalDefinition>{
+        typicalHeaderId: mockResponse.typicalHeaderId,
+      });
       expect(component.showTypicalPopUp).toEqual(true);
     });
 
@@ -183,7 +185,7 @@ describe('ManageTypicalsComponent', () => {
     it('should call submitEditTypical method when typical name is unique and is in edit mode', () => {
       const submitEditTypicalSpy = jest.spyOn(component, 'submitEditTypical');
       component.isEditTypicals = true;
-      component.typicalName.setValue("typicalName");
+      component.typicalName.setValue('typicalName');
       component.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId: '1' };
 
       component.ngOnInit();
@@ -303,10 +305,10 @@ describe('ManageTypicalsComponent', () => {
       component.isEditTypicals = true;
       component.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId: '1' };
 
-      component.typicalDefinition = <TypicalDefinition> {
+      component.typicalDefinition = <TypicalDefinition>{
         typicalHeaderName: 'existingTypicalName',
-        tags:[],
-        items:[]
+        tags: [],
+        items: [],
       };
       component.typicalName.setValue('newTypicalName');
       component.onSubmit();
@@ -323,10 +325,10 @@ describe('ManageTypicalsComponent', () => {
       component.typicalName.setValue('existingTypicalName');
       component.isEditTypicals = true;
       component.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId: '1' };
-      component.typicalDefinition = <TypicalDefinition> {
+      component.typicalDefinition = <TypicalDefinition>{
         typicalHeaderName: 'existingTypicalName',
-        tags:[],
-        items:[]
+        tags: [],
+        items: [],
       };
 
       component.onSubmit();
@@ -384,9 +386,9 @@ describe('ManageTypicalsComponent', () => {
       const result = [];
       component.estimateLineItemIds = ['1', '2'];
       component.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId: '1' };
-      component.typicalDefinition = <TypicalDefinition> {
-        tags:[],
-        items:[]
+      component.typicalDefinition = <TypicalDefinition>{
+        tags: [],
+        items: [],
       };
 
       component.submitEditTypical();
@@ -409,11 +411,9 @@ describe('ManageTypicalsComponent', () => {
       ];
       component.wbsTags = wbsTags;
       component.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId: '1' };
-      component.typicalDefinition = <TypicalDefinition> {
-        tags:[
-          { id: '245', name: 'tag1', quantity: 7 },
-        ],
-        items: []
+      component.typicalDefinition = <TypicalDefinition>{
+        tags: [{ id: '245', name: 'tag1', quantity: 7 }],
+        items: [],
       };
 
       component.typicalName.setValue('newTypicalName');
@@ -421,11 +421,14 @@ describe('ManageTypicalsComponent', () => {
       component.submitEditTypical();
 
       expect(editTypicalSpy).toHaveBeenCalledTimes(1);
-      expect(editTypicalSpy).toHaveBeenCalledWith({
-        typicalHeaderId: '1',
-        items: [],
-        tags: wbsTags,
-      });
+      expect(editTypicalSpy).toHaveBeenCalledWith(
+        {
+          typicalHeaderId: '1',
+          items: [],
+          tags: wbsTags,
+        },
+        []
+      );
     });
 
     it('should call editTypical from typicals facade when the itemsList changed', () => {
@@ -435,13 +438,13 @@ describe('ManageTypicalsComponent', () => {
       component.estimateLineItemIds = ['1', '2'];
 
       component.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId: '1' };
-      component.typicalDefinition = <TypicalDefinition> {
+      component.typicalDefinition = <TypicalDefinition>{
         tags: [],
         items: [
-          { id: '1', itemDescription: 'item1' },
-          { id: '2', itemDescription: 'item2' },
-          { id: '3', itemDescription: 'item3' },
-        ]
+          { id: '1', itemDescription: 'item1', annotationGroupId: null },
+          { id: '2', itemDescription: 'item2', annotationGroupId: 'anno2' },
+          { id: '3', itemDescription: 'item3', annotationGroupId: 'anno3' },
+        ],
       };
 
       component.typicalName.setValue('newTypicalName');
@@ -449,13 +452,16 @@ describe('ManageTypicalsComponent', () => {
       component.submitEditTypical();
 
       expect(editTypicalSpy).toHaveBeenCalledTimes(1);
-      expect(editTypicalSpy).toHaveBeenCalledWith({
-        typicalHeaderId: '1',
-        items: [
-          { id: '1', itemDescription: 'item1' },
-          { id: '2', itemDescription: 'item2' },
-        ],
-      });
+      expect(editTypicalSpy).toHaveBeenCalledWith(
+        {
+          typicalHeaderId: '1',
+          items: [
+            { id: '1', itemDescription: 'item1', annotationGroupId: null },
+            { id: '2', itemDescription: 'item2', annotationGroupId: 'anno2' },
+          ],
+        },
+        ['3']
+      );
     });
 
     it(`should stop the spinner and not close PopUp when edit typical is failing`, () => {
@@ -552,7 +558,7 @@ describe('ManageTypicalsComponent', () => {
   it('should set the categoryId and categoryName for editTypicalRequest when the category is changed', () => {
     const newCategory = { id: '1234', name: 'categoryName' };
     component.isEditTypicals = true;
-    component.editTypicalRequest = <TypicalDefinition>{ };
+    component.editTypicalRequest = <TypicalDefinition>{};
 
     component.onCategoryChanged(newCategory);
 
@@ -588,7 +594,10 @@ describe('ManageTypicalsComponent', () => {
 
       component.ngOnInit();
 
-      expect(component.wbsTags).toEqual([{ id: '245', name: 'tag1', quantity: 8 }, { id: '123', name: 'tag2', quantity: 0 }]);
+      expect(component.wbsTags).toEqual([
+        { id: '245', name: 'tag1', quantity: 8 },
+        { id: '123', name: 'tag2', quantity: 0 },
+      ]);
     });
 
     it('should add the wbs tag in the list if it does not exist', () => {
@@ -638,7 +647,7 @@ describe('ManageTypicalsComponent', () => {
     component.onItemRemoved(['2']);
 
     expect(component.estimateLineItemIds).toEqual(['1', '3']);
-    expect(deleteSelectedItemsSpy).toHaveBeenCalledWith(['2'])
+    expect(deleteSelectedItemsSpy).toHaveBeenCalledWith(['2']);
   });
 
   it('should remove multiple estimateLineItemId from the list when multiple items are removed', () => {
@@ -657,6 +666,6 @@ describe('ManageTypicalsComponent', () => {
     component.onItemRemoved(['1', '3']);
 
     expect(component.estimateLineItemIds).toEqual(['2']);
-    expect(deleteSelectedItemsSpy).toHaveBeenCalledWith(['1', '3'])
+    expect(deleteSelectedItemsSpy).toHaveBeenCalledWith(['1', '3']);
   });
 });
