@@ -296,6 +296,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       PointCoords[] uncountedPoint = { new(150, 85) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(uncountedPoint);
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
       _graphicalTakeoffAnnotationSidePanelPage.ClickIncludeInCheckBox();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(uncountedPoint);
