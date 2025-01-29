@@ -22,6 +22,7 @@ export class EstimateTakeoffFacade {
   isLineItemDuplicated$ = this.store.select(estimateTakeoffQuery.getIsDuplicatedSuccessfully);
   isDuplicatedSuccessfully = this.store.selectSignal(estimateTakeoffQuery.getIsDuplicatedSuccessfully);
   isLineItemError$ = this.store.select(estimateTakeoffQuery.getIsLineItemError);
+  expandedAssemblyLineItems$ = this.store.select(estimateTakeoffQuery.getExpandedAssemblyLineItems);
 
   selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);
   isLineItemReplaced$ = this.store.select(estimateTakeoffQuery.getIsLineItemReplaced);
@@ -97,6 +98,10 @@ export class EstimateTakeoffFacade {
 
   setSelectedLineItemSize(size: string) {
     this.store.dispatch(EstimateTakeoffActions.setSelectedLineItemSize({ size }));
+  }
+
+  getAssemblyLineItemsDetails(estimateId: string, assemblyLineItemId: string) {
+    this.store.dispatch(EstimateTakeoffActions.getAssemblyLineItemDetails({ estimateId, assemblyLineItemId }));
   }
 
   replaceEstimateLineItem(
