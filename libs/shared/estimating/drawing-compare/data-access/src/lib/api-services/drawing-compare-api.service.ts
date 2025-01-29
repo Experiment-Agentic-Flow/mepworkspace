@@ -13,16 +13,25 @@ import { DrawingCompareFacade } from '../+state/drawing-compare.facade';
   providedIn: 'root',
 })
 export class DrawingCompareApiService implements DrawingCompareApi {
+  activeContext = this.drawingCompareFacade.activeContext;
   drawingCompareMode = this.drawingCompareFacade.drawingCompareMode;
   drawingCompareMode$ = this.drawingCompareFacade.drawingCompareMode$;
 
   constructor(private drawingCompareFacade: DrawingCompareFacade) {}
 
-  setDrawingCompareMode(value: boolean): void {
-    this.drawingCompareFacade.setDrawingCompareMode(value);
+  closeContext(): void {
+    this.drawingCompareFacade.closeContext();
   }
 
-  manualAlignNext(): void {
-    this.drawingCompareFacade.manualAlignNext();
+  manualAlignStep1(): void {
+    this.drawingCompareFacade.manualAlignStep1();
+  }
+
+  manualAlignStep2(): void {
+    this.drawingCompareFacade.manualAlignStep2();
+  }
+
+  setDrawingCompareMode(value: boolean): void {
+    this.drawingCompareFacade.setDrawingCompareMode(value);
   }
 }

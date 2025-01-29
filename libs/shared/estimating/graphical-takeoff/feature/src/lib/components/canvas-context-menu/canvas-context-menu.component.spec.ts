@@ -28,6 +28,8 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CanvasContextMenuComponent } from './canvas-context-menu.component';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 
 describe('CanvasContextMenuComponent', () => {
   let component: CanvasContextMenuComponent;
@@ -47,6 +49,7 @@ describe('CanvasContextMenuComponent', () => {
   let keyboardEventsHandler: KeyboardEventsHandler;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
+  let drawingCompareApi: DrawingCompareApi;
 
   beforeEach(() => {
     stateService = {
@@ -97,6 +100,12 @@ describe('CanvasContextMenuComponent', () => {
       },
     });
 
+    drawingCompareApi = MockService(DrawingCompareApi, {
+      activeContext: signal({ type: DrawingCompareContextType.None }),
+      manualAlignStep2() {},
+      closeContext() {},
+    });
+
     TestBed.configureTestingModule({
       declarations: [
         CanvasContextMenuComponent,
@@ -126,6 +135,7 @@ describe('CanvasContextMenuComponent', () => {
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
+        { provide: DrawingCompareApi, useValue: drawingCompareApi},
       ],
     }).compileComponents();
   });
@@ -222,11 +232,13 @@ describe('CanvasContextMenuComponent', () => {
         });
 
         describe('nextInDrawingCompareMenuItem', () => {
-          it('should show next item if run supports next and not disabled', () => {
+          it('should show next item and manual align step 2 if current step is 1, run supports next, and not disabled', () => {
+            drawingCompareApi.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep1 });
             (contextProcessor.canNextInDrawingCompare as any).mockReturnValue(true);
             (contextProcessor.nextDisabledInDrawingCompare as any).mockReturnValue(false);
 
             createComponent().onShowing(e);
+            jest.spyOn(drawingCompareApi, 'manualAlignStep2');
 
             const item = component.items.find((x) => x.id === 'nextInDrawingCompareMenuItem');
             expect(item).toBeDefined();
@@ -234,7 +246,24 @@ describe('CanvasContextMenuComponent', () => {
             expect(item.disabled).toBeFalse();
 
             item.callback();
-            expect(canvasManager.nextOnDrawingCompare).toHaveBeenCalledWith();
+            expect(drawingCompareApi.manualAlignStep2).toHaveBeenCalled();
+          });
+
+          it('should show next item and close context if current step is 2, run supports next, and not disabled', () => {
+            drawingCompareApi.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep2 });
+            (contextProcessor.canNextInDrawingCompare as any).mockReturnValue(true);
+            (contextProcessor.nextDisabledInDrawingCompare as any).mockReturnValue(false);
+
+            createComponent().onShowing(e);
+            jest.spyOn(drawingCompareApi, 'closeContext');
+
+            const item = component.items.find((x) => x.id === 'nextInDrawingCompareMenuItem');
+            expect(item).toBeDefined();
+            expect(item.text).toBe('canvas.contextMenu.next');
+            expect(item.disabled).toBeFalse();
+
+            item.callback();
+            expect(drawingCompareApi.closeContext).toHaveBeenCalled();
           });
 
           it('should disable next when run supports next but next has been disabled', () => {
@@ -250,14 +279,18 @@ describe('CanvasContextMenuComponent', () => {
           });
 
           it('should not show next item if run does not support undo', () => {
+            drawingCompareApi.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep1 });
             (contextProcessor.canNextInDrawingCompare as any).mockReturnValue(false);
             (contextProcessor.nextDisabledInDrawingCompare as any).mockReturnValue(false);
+            jest.spyOn(drawingCompareApi, 'manualAlignStep2');
+            jest.spyOn(drawingCompareApi, 'closeContext');
 
             createComponent().onShowing(e);
 
             const item = component.items.find((x) => x.id === 'undoInRunMenuItem');
             expect(item).not.toBeDefined();
-            expect(canvasManager.nextOnDrawingCompare).not.toHaveBeenCalled();
+            expect(drawingCompareApi.manualAlignStep2).not.toHaveBeenCalled();
+            expect(drawingCompareApi.closeContext).not.toHaveBeenCalled();
           });
         });
 

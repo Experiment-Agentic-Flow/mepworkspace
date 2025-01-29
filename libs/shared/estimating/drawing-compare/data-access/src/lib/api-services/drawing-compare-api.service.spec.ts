@@ -11,7 +11,9 @@ describe('DrawingCompareApiService', () => {
   beforeEach(() => {
     drawingCompareFacade = MockService(DrawingCompareFacade, {
       setDrawingCompareMode: jest.fn(),
-      manualAlignNext: jest.fn(),
+      closeContext: jest.fn(),
+      manualAlignStep1: jest.fn(),
+      manualAlignStep2: jest.fn(),
     });
 
     TestBed.configureTestingModule({
@@ -47,12 +49,30 @@ describe('DrawingCompareApiService', () => {
     });
   });
 
-  describe('manualAlignNext', () => {
-    it('should call manual align next', () => {
+  describe('manualAlignStep1', () => {
+    it('should call manual align step 1', () => {
       const subject = TestBed.inject(DrawingCompareApiService);
-      subject.manualAlignNext();
+      subject.manualAlignStep1();
 
-      expect(drawingCompareFacade.manualAlignNext).toHaveBeenCalled();
+      expect(drawingCompareFacade.manualAlignStep1).toHaveBeenCalled();
+    });
+  });
+
+  describe('manualAlignStep2', () => {
+    it('should call manual align step 2', () => {
+      const subject = TestBed.inject(DrawingCompareApiService);
+      subject.manualAlignStep2();
+
+      expect(drawingCompareFacade.manualAlignStep2).toHaveBeenCalled();
+    });
+  });
+
+  describe('closeContext', () => {
+    it('should call close context', () => {
+      const subject = TestBed.inject(DrawingCompareApiService);
+      subject.closeContext();
+
+      expect(drawingCompareFacade.closeContext).toHaveBeenCalled();
     });
   });
 });

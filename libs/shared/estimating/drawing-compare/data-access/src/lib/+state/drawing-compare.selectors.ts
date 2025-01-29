@@ -3,6 +3,11 @@ import { DRAWING_COMPARE_FEATURE_KEY, DrawingCompareState } from './drawing-comp
 
 export const getDrawingCompareState = createFeatureSelector<DrawingCompareState>(DRAWING_COMPARE_FEATURE_KEY);
 
+export const getActiveContext = createSelector(
+  getDrawingCompareState,
+  (state: DrawingCompareState) => state.activeContext
+);
+
 export const getShowNewVersionOverlay = createSelector(
   getDrawingCompareState,
   (state: DrawingCompareState) => state.showNewVersionOverlay
@@ -26,9 +31,4 @@ export const getDrawingCompareConfig = createSelector(
 export const getRealignDrawingOverlay = createSelector(
   getDrawingCompareState,
   (state: DrawingCompareState) => state.realignDrawingOverlay
-);
-
-export const getManualAlignNext = createSelector(
-  getDrawingCompareState,
-  (state: DrawingCompareState) => state.manualAlignNext
 );
