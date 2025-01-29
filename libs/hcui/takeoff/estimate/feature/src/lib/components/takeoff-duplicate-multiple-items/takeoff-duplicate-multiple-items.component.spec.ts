@@ -1,18 +1,18 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TakeoffDuplicateMultipleItemsComponent } from './takeoff-duplicate-multiple-items.component';
-import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { signal } from '@angular/core';
-import { SharedUserInterfaceMepSpinnerModule, SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import {
   DrawingSelectionComponent,
   SharedDrawingsFeatureModule,
 } from '@hcworkspace/shared/estimating/drawings/feature';
-import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { SharedUserInterfaceMepSpinnerModule, SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
+import { TakeoffDuplicateMultipleItemsComponent } from './takeoff-duplicate-multiple-items.component';
 
 describe('TakeoffDuplicateMultipleItemsComponent', () => {
   let component: TakeoffDuplicateMultipleItemsComponent;
@@ -24,6 +24,9 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
   beforeEach(() => {
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade, {
       get isDuplicatedSuccessfully() {
+        return signal(null);
+      },
+      get isLineItemError() {
         return signal(null);
       },
     });
@@ -66,7 +69,7 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
         { provide: TRANSLOCO_SCOPE, useValue: 'estimateTakeoffFeature' },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
         { provide: EstimatesApi, useValue: estimateApi },
-        { provide: SelectedItemsSignalService, useValue: selectedItemsSignalService },
+        { provide: SelectedItemsSignalService, useValue: selectedItemsSignalService }
       ],
     }).compileComponents();
   });
@@ -117,7 +120,7 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
       const multipleValues = 'Multiple Values';
       jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue(lineItems);
       createComponent();
-      
+
       fixture.componentRef.setInput('visible', true);
       fixture.detectChanges();
 
@@ -159,7 +162,7 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
       const expectedMap = new Map<string, string>([['workBreakdown2', multipleValues]]);
       jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue(lineItems);
       createComponent();
-      
+
       fixture.componentRef.setInput('visible', true);
       fixture.detectChanges();
 
@@ -178,7 +181,7 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
       ]);
       jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue(lineItems);
       createComponent();
-      
+
       fixture.componentRef.setInput('visible', true);
       fixture.detectChanges();
 
@@ -223,6 +226,19 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
       createComponent();
 
       isDuplicatedSuccessfully.set(true);
+      component.isBusy = true;
+      fixture.detectChanges();
+
+      expect(component.isBusy).toBe(false);
+    });
+
+    it('should set isBusy to false when is duplicate failure', () => {
+      const isLineItemError = signal(false);
+      jest.spyOn(estimateTakeoffFacade, 'isLineItemError').mockImplementation(isLineItemError);
+
+      createComponent();
+
+      isLineItemError.set(true);
       component.isBusy = true;
       fixture.detectChanges();
 
