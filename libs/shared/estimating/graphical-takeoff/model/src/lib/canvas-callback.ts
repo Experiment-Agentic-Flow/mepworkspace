@@ -12,7 +12,6 @@ export enum CANVAS_CALLBACK_NAME {
   deletePreventedCallBack = 'deletePreventedCallBack',
   endRunCallBack = 'endRunCallBack',
   nextOnDrawingCompareCallBack = 'nextOnDrawingCompareCallBack',
-  patternSearchAreaCallBack = 'patternSearchAreaCallBack',
   saveLinkedAnnotationGroupsCallBack = 'saveLinkedAnnotationGroupsCallBack',
   saveAnnotationsCallBack = 'saveAnnotationsCallBack',
   toggleAutoCountResultsCallback = 'toggleAutoCountResultsCallback',
