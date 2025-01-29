@@ -64,7 +64,6 @@ export class SxmobileProjectsEffects {
     private store: Store<{ [PROJECTS_FEATURE_KEY]: SxmobileProjectsState }>
   ) {}
 
-  // temporary commented
   ngrxOnInitEffects(): Action {
     return { type: ProjectsActions.projectsStateUpdateInit.type };
   }
