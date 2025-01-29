@@ -8,8 +8,8 @@ export class Unit {
   aliasCodes: string;
   name: string;
   definition: string;
-  unitType: UnitType;
-  unitSystem: UnitSystem;
+  unitType: UnitType = new UnitType();
+  unitSystem: UnitSystem = new UnitSystem();
   isDeleted: boolean;
   isDefault: boolean; //not sure what this is for
   isBaseUnit: boolean;
@@ -40,7 +40,7 @@ export class Unit {
     return vm;
   }
 
-  loadFromDto(dto: UnitDto, unitTypes:UnitType[], unitSystems: UnitSystem[]) {
+  loadFromDto(dto: UnitDto, unitTypes: UnitType[], unitSystems: UnitSystem[]) {
     this.id = dto.id;
     this.code = dto.code;
 

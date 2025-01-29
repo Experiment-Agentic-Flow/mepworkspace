@@ -1,17 +1,17 @@
-import { UnitOfMeasureToFrom, Unit as UnitVM } from '../models/viewmodel/unit';
+import { Unit, UnitOfMeasureToFrom, Unit as UnitVM } from '../models/viewmodel/unit';
 import { TextInputLogic, TextInputLogicMode, TextInputComponent } from '@hcworkspace/ecui/ui-common';
 import { UnitSystem, UnitType } from '../..';
 
 export class EditingUnitRow {
   //static splitString = ',';
-  unit: UnitVM;
+  unit: UnitVM = new Unit();
   codeLogic: TextInputLogic = new TextInputLogic();
   nameLogic: TextInputLogic = new TextInputLogic();
   aliasesLogic: TextInputLogic = new TextInputLogic();
   sourceValueLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V16");
   targetValueLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V16");
-  unitType: UnitType;
-  unitSystem: UnitSystem;
+  unitType: UnitType = new UnitType();
+  unitSystem: UnitSystem = new UnitSystem();
   //defaultConversionUnitID: string;
   defaultConversionUnitCode: string;
   targetUnitID: string;

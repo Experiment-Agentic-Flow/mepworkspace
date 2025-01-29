@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, ElementRef, OnDestroy } from '@angular/core';
-import { UnitsFacade, EditingUnitRow, UnitOfMeasureToFrom, UnitService, UnitTypeTypeName } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitsFacade, EditingUnitRow, UnitOfMeasureToFrom, UnitService, UnitTypeTypeName, UnitSystemName } from '@hcworkspace/ecui/shared/units/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeUntil, filter } from 'rxjs/operators';
@@ -83,7 +83,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
 
       this.unitSystems.sort((us1, us2) => FieldUtils.compareStrings(us2.systemName, us1.systemName));
 
-      const us = this.unitSystems.find(us => FieldUtils.toLocaleLowerCase(us.systemName) === 'none');
+      const us = this.unitSystems.find(us => us.systemName === UnitSystemName.None);
 
       if (us) {
         this.noneUnitSystemId = us.id;
@@ -547,7 +547,6 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
   onChangeType(unitTypeId: string) {
     let unitType = this.unitTypes.find(ut => ut.id == unitTypeId);
     this.unitRow.unitType = unitType;
-    //this.unitRow.unit.unitTypeId = unitTypeId;
 
     this.unitRow.targetUnitID = undefined;
     this.loadLocalUnitSystems();
@@ -682,7 +681,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
       const unitType = this.unitRow.unitType;
 
       if (unitType) {
-        const isNoneUnitType = noneUnitTypes.indexOf(FieldUtils.toLocaleLowerCase(unitType.typeName)) > -1;
+        const isNoneUnitType = noneUnitTypes.indexOf(unitType.typeName) > -1;
         this.localUnitSystems.forEach(item => {
           item.visible = isNoneUnitType ? item.key === this.noneUnitSystemId : item.key !== this.noneUnitSystemId;
         });
@@ -704,7 +703,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
     if (this.allUnitRows && this.allUnitRows.length > 0 && this.unitRow) {
       this.targetUnits = this.allUnitRows
         .filter(
-          au => !au.unit.isDeleted && au.unit.id !== this.unitRow.unit.id && au.unit.unitType.id == this.unitRow.unitType.id)
+          au => !au.unit.isDeleted && au.unit.id !== this.unitRow.unit.id && au.unit.unitType?.id == this.unitRow.unitType?.id)
         .map(u => u.unit);
 
         if (this.unitRow.unit.dimensionLength > 1) {
