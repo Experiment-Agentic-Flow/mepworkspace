@@ -20,8 +20,7 @@ export interface ISystemPanelFrameFacade {
   getAddFittingState(): SysqueElectricalState;
   getDockedState(): SysqueElectricalState;
   notifyGetFittingsListAction(system: string, category: string, isSysQueConnect: boolean): Observable<Item[]>;
-  notifyGetCategoryListAction(systemName: string): void;
-  selectCategories(): Observable<TabDescription[]>;
+  getCategories(systemName: string): Promise<TabDescription[]>;
   updateLocalStorage(key: string, value: any): any;
   sendPopupRoutingAction(route: string, width: number, height: number): any;
   selectFitting(): Observable<Item[]>;
