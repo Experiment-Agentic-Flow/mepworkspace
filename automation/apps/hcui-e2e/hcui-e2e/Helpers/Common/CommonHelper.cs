@@ -768,9 +768,9 @@ namespace hcui_e2e.Helpers.Common
       Takeoff(_countBasedAssembly, quantity, true);
     }
 
-    public void CommonStepsToTakeoffACountOnlyAssemblyInFullscreenWithCompanyNetPrice()
+    public void CommonStepsToTakeoffACountOnlyAssemblyInFullscreenWithCompanyNetPrice(bool notNeededWithNeca = true)
     {
-      CommonStepsTillTakeOffWithoutDrawings();
+      if (notNeededWithNeca) CommonStepsTillTakeOffWithoutDrawings();
       _assembliesHelper.SearchForAssembly(_countBasedAssemblyCompanyNetprice.Source, _countBasedAssemblyCompanyNetprice.SearchString);
       _waitHelper.PowerNap("large");
       Takeoff(_countBasedAssemblyCompanyNetprice, quantityAssembly, true);

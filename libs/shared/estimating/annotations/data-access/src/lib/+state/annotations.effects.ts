@@ -20,7 +20,7 @@ import { Store } from '@ngrx/store';
 import { format } from 'date-fns';
 import { cloneDeep } from 'lodash';
 import { EMPTY, Subject, of } from 'rxjs';
-import { catchError, concatMap, map, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, map, mergeMap, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
@@ -28,6 +28,7 @@ import { MeasurementReportService } from '../services/measurement-report.service
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsPartialState } from './annotations.reducer';
+import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 
 @Injectable()
 export class AnnotationsEffects implements OnInitEffects, OnDestroy {
@@ -664,6 +665,26 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           }),
           catchError((_) => {
             return of(AnnotationActions.deleteAnnotationGroupsByItemIdsError());
+          })
+        );
+      })
+    )
+  );
+
+  deleteAnnotationGroupsByItemIdsFromTypical$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypical),
+      concatMap((action) => {
+        return this.annotationsService.deleteAnnotationGroupsByItemIds(action.payload).pipe(
+          mergeMap(() => [
+            AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.payload),
+            AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(),
+          ]),
+          catchError((_) => {
+            return of(
+              AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalError(),
+              AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError()
+            );
           })
         );
       })

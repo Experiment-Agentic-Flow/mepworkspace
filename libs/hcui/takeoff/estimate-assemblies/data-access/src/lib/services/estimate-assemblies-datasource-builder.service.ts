@@ -1,13 +1,13 @@
 import { Inject, Injectable } from '@angular/core';
-import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import DataSource from 'devextreme/data/data_source';
 import { take, tap } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
 import { lastValueFrom } from 'rxjs';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Injectable({
   providedIn: 'root',
@@ -20,9 +20,10 @@ export class EstimateAssembliesDataSourceBuilderService {
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI: string,
     private toastService: MepToastService,
     private translocoService: TranslocoService,    
-    private stateService: StateService
+    private estimatesApi: EstimatesApi,
+    private authenticateApi: AuthenticateApi,
   ) {
-    this.stateService.selectedEstimateId$.subscribe((selectedEstimateId) => {
+    this.estimatesApi.selectedEstimateId$.subscribe((selectedEstimateId) => {
       this.selectedEstimateId = selectedEstimateId;
     });
   }
@@ -39,7 +40,7 @@ export class EstimateAssembliesDataSourceBuilderService {
       key: 'id',
       onBeforeSend: async (method: any, options: any) => {
         errorHandler = (error) => this.onErrorHandler(method, error);
-        const accessToken$ = this.stateService.accessToken$.pipe(
+        const accessToken$ = this.authenticateApi.accessToken$.pipe(
           tap((token) => (options.headers = { Authorization: `Bearer ${token}` })),
           take(1)
         );
