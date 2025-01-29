@@ -8,7 +8,7 @@ Scenario: Add Window based Takeoff Item with the Takeoff Quantities linked to an
   When the estimator performs a takeoff for a Window-based Item with the quantities linked to annotations on the drawing
   Then the new Takeoff Item should be added to the Takeoff Manager Table
 
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcQaVenkat     | Metric (centimeters, meters) |
+Examples:
+  | regionIndustry | unitOfMeasure                |
+  | LcQaVenkat     | Metric (centimeters, meters) |
 

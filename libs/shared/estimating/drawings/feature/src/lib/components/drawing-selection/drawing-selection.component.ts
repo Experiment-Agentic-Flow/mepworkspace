@@ -1,70 +1,57 @@
-import { Component, Input, OnInit, EventEmitter, Output } from '@angular/core';
+import { Component, Input, EventEmitter, Output, input, computed, inject, WritableSignal, signal } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { take } from 'rxjs/operators';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-drawing-selection',
   templateUrl: './drawing-selection.component.html',
   styleUrls: ['./drawing-selection.component.scss'],
 })
-export class DrawingSelectionComponent implements OnInit {
-  @Input() selectedDrawingId: string;
+export class DrawingSelectionComponent {
+  readonly selectedDrawingId = input<string>('');
   @Input() isDisabled;
-  @Output() selectedDrawingIdChange = new EventEmitter<string>();
-  @Output() drawingSelectionChanged = new EventEmitter<any>();
-  drawingSearchText = '';
-  selectedDrawing: any;
-  allDrawings: any[];
-  drawings: any[];
+  @Output() drawingSelectionChanged = new EventEmitter<Drawing>();
 
-  constructor(
-    private drawingsFacade: DrawingsFacade
-  ) {}
+  private drawingsFacade = inject(DrawingsFacade);
+  private translocoService = inject(TranslocoService);
+  readonly MULTIPLE_VALUES = 'Multiple Values';
 
-  ngOnInit() {
-    this.drawingsFacade.allActiveDrawings$
-      .pipe(take(1))
-      .subscribe((drawings) => {
-        this.drawings = drawings;
-        this.allDrawings = drawings;
-        this.allDrawings.some((drawing) =>
-          drawing.id === this.selectedDrawingId ? (this.selectedDrawing = drawing) : null
-        );
-      });
-  }
+  drawingSearchText: WritableSignal<string> = signal('');
+
+  readonly selectedDrawing = computed<Drawing>(() => {
+    const selectedId = this.selectedDrawingId();
+    if (selectedId === this.MULTIPLE_VALUES) {
+      return {
+        id: selectedId,
+        name: this.translocoService.translate('drawingsFeature.graphicalTakeoff.multipleValues'),
+      } as Drawing;
+    }
+    return this.drawingsFacade.allActiveDrawings().find((x) => x.id === selectedId);
+  });
+
+  readonly filteredSortedDrawings = computed<Drawing[]>(() => {
+    const allDrawings = this.drawingsFacade.allActiveDrawings();
+    const searchText = this.drawingSearchText()?.toLowerCase();
+
+    const filteredDrawings = allDrawings.filter((drawing) => drawing.name.toLowerCase().includes(searchText.toLowerCase()));
+
+    return filteredDrawings.sort((a, b) => (a.order > b.order ? 1 : a.order < b.order ? -1 : 0));
+  });
 
   onSelectedDrawingChanged(newSelection) {
-    this.selectedDrawingId = newSelection.id;
-    this.selectedDrawingIdChange.emit(this.selectedDrawingId);
     this.drawingSelectionChanged.emit(newSelection);
   }
 
   handleDrawingSearch(searchText) {
-    this.drawingSearchText = searchText;
-    this.filterDrawings(searchText);
+    this.drawingSearchText.set(searchText);
   }
 
   clearDrawingSearch() {
-    this.drawingSearchText = '';
-    this.filterDrawings('');
+    this.drawingSearchText.set('');
   }
 
   onCloseDrawingSelect() {
-    this.clearDrawingSearch();
-  }
-
-  filterDrawings(searchText: string) {
-    let sortedFiltered = [];
-    if (this.allDrawings && this.allDrawings.length > 0) {
-      if (searchText === '') {
-        sortedFiltered = this.allDrawings;
-      } else {
-        sortedFiltered = this.allDrawings.filter((drawing) =>
-          drawing.name.toLowerCase().includes(searchText.toLowerCase())
-        );
-      }
-      sortedFiltered = sortedFiltered.sort((a, b) => (a.order > b.order ? 1 : a.order < b.order ? -1 : 0));
-    }
-    this.drawings = sortedFiltered;
+    this.drawingSearchText.set('');
   }
 }

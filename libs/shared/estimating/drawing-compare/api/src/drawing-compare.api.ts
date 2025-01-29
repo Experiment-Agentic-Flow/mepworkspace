@@ -10,7 +10,6 @@ export abstract class DrawingCompareApi {
    * The value indicating the drawing compare active context.
    */
   activeContext: Signal<DrawingCompareContext>;
-
   /**
    * Emits the value indicating if drawing compare side panel is open or not.
    */
@@ -30,6 +29,15 @@ export abstract class DrawingCompareApi {
    * Set the drawing compare context to manual align step 2.
    */
   abstract manualAlignStep2(): void;
+
+  /**
+   * `true` if currently drawings are being aligned, `false` otherwise.
+   *
+   * The user can enter this mode by choosing 2 active drawings to align or by selecting an existing drawing overlay to
+   * realign. The alignment can be automatic or manual, and is performed on a screen separate from the graphical
+   * takeoff one.
+   */
+  readonly isAlignmentInProgress: Signal<boolean>;
 
   /**
    * Set the drawing compare side panel.

@@ -1109,27 +1109,6 @@ describe('DrawingCompareAlignContainerComponent ', () => {
     });
   });
 
-  describe('onToolSelected', () => {
-    it('should set the activeCommand on tool selection', () => {
-      const command = <any>{ id: 'canvasToolPan', executeImmediately: true };
-
-      createComponent();
-      component.onToolSelected(command);
-
-      expect(component.activeCommand).toEqual(command);
-    });
-
-    it('should do nothing if the command is falsy', () => {
-      createComponent();
-      const oldActiveCommand = <any>{ executeImmediately: true };
-      component.activeCommand = oldActiveCommand;
-
-      component.onToolSelected(null);
-
-      expect(component.activeCommand).toEqual(oldActiveCommand);
-    });
-  });
-
   describe('activeContext', () => {
     it('should call onManualAlignNextClick when next is selected using the contact menu', fakeAsync(() => {
       const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);

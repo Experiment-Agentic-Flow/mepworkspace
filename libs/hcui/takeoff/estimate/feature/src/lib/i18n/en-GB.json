@@ -150,6 +150,7 @@
     "cancel": "Cancel",
     "successDuplicate":"Successfully duplicated items",
     "drawing": "Drawing",
-    "explanationText" : "Specify the new values or make no changes to retain the original values."
+    "explanationText" : "Specify the new values or make no changes to retain the original values.",
+    "duplicationFailure": "Failed to duplicate items"
   }
 }
