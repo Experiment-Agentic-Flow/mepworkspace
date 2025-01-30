@@ -23,7 +23,7 @@ describe('App Reducer', () => {
         expect(action).toEqual({
           type: MepAuthenticateActionTypes.CLEAR_TOKEN,
         });
-        expect(state).toEqual(jasmine.objectContaining(result));
+        expect(state).toEqual(expect.objectContaining(result));
       };
 
       const originalState = {

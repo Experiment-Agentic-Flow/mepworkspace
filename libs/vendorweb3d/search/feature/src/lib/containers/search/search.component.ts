@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { Observable, skip, Subject, takeUntil, take, combineLatest } from 'rxjs';
+import { Observable, skip, Subject, takeUntil, take, combineLatest, filter, tap } from 'rxjs';
 import { SearchService } from '../../services/search.service';
 import { ProductsViewTypes, Filters, LIST_COLUMN_COUNT, Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import {
@@ -13,6 +13,7 @@ import {
   DEFAULT_RECORD_COUNT,
   MARGIN,
   PRODUCT_GRID_ITEM_WIDTH,
+  PopupState,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   DEFAULT_FILTER_VALUE,
@@ -31,6 +32,8 @@ import { ActivatedRoute, Params } from '@angular/router';
 import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { fromEvent, Subscription } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-search',
@@ -74,6 +77,8 @@ export class SearchComponent implements OnInit {
   isGuestPopupVisible$: Observable<boolean>;
   isFileReplacePopupVisible$: Observable<boolean>;
 
+  routePopupData: PopupState;
+
   constructor(
     private productFacade: Vendorweb3dProductFacade,
     private searchFacade: Vendorweb3dSearchFacade,
@@ -99,6 +104,7 @@ export class SearchComponent implements OnInit {
     this.subscribeToProducts();
     this.subscribeToFilters();
     this.subscribeToProductSelection();
+    this.subscribeToRouteFolderPopup();
     this.checkUserAccess();
 
     this.productDetails$ = this.productFacade.productDetails$;
@@ -107,7 +113,6 @@ export class SearchComponent implements OnInit {
     this.isProductPopupVisible$ = this.popupControlService.showProductPopup;
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
-    this.isRoutePopupVisible$ = this.popupControlService.showRouteFolderPopup;
     this.isGuestPopupVisible$ = this.popupControlService.showGuestPopup;
     this.isFileReplacePopupVisible$ = this.popupControlService.showFileReplacePopup;
   }
@@ -130,6 +135,7 @@ export class SearchComponent implements OnInit {
   subscribeToFilters(): void {
     this.searchFacade.filtersState$.pipe(takeUntil(this.unsubscribe)).subscribe((filtersState) => {
       this.transformedFilters = this.transformToFilters(filtersState);
+      this.searchFacade.clearSelectedProductsWithFiles();
       this.filtersState = filtersState;
 
       if (filtersState.touched) {
@@ -167,14 +173,19 @@ export class SearchComponent implements OnInit {
   }
 
   subscribeToSchedule(): void {
-    this.searchFacade.selectSchedule$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedSchedule: Schedule) => {
-      this.hasSelectedSchedule = !!selectedSchedule?.schedulePath;
-      if (this.hasSelectedSchedule) {
+    this.searchFacade.selectSchedule$
+      .pipe(
+        takeUntil(this.unsubscribe),
+        tap((selectedSchedule: Schedule) => {
+          this.hasSelectedSchedule = !!selectedSchedule?.schedulePath;
+        }),
+        filter((selectedSchedule: Schedule) => !!selectedSchedule?.schedulePath)
+      )
+      .subscribe((selectedSchedule: Schedule) => {
         const valuesToRemove = [...FILTERS_TYPES, 'searchKey'];
         this.queryParamsService.setTreeViewMode(valuesToRemove, selectedSchedule.schedulePath);
         this.runScheduleFilter(selectedSchedule.schedulePath);
-      }
-    });
+      });
   }
 
   subscribeToGridColumnCount(): void {
@@ -190,6 +201,12 @@ export class SearchComponent implements OnInit {
       this.isAllItemsSelected = !!products.length && products.length === this.items.length;
       this.selectedProducts = products;
     });
+  }
+
+  subscribeToRouteFolderPopup(): void {
+    this.popupControlService.showRouteFolderPopup
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((data) => (this.routePopupData = data));
   }
 
   handleCheckboxClick(event: boolean): void {
@@ -246,6 +263,7 @@ export class SearchComponent implements OnInit {
     const searchKey = searchQuery.trim();
     this.searchControlService.setIgnoreToggle(false);
     this.searchFacade.clearSearchResults();
+    this.searchFacade.clearSelectedSchedule();
     if (this.searchKey === searchKey && !this.isActiveSchedule) {
       this.loadProducts(searchKey);
     }
@@ -303,6 +321,7 @@ export class SearchComponent implements OnInit {
   }
 
   ngOnDestroy(): void {
+    this.searchFacade.clearSelectedSchedule();
     this.unsubscribe.next();
   }
 

@@ -19,19 +19,6 @@ export class ToolsService {
     });
   }
 
-  getNavigationTools() {
-    const tools: CanvasCommand[] = [];
-
-    tools.push(this.toolsProvider.select);
-    tools.push(this.toolsProvider.pan);
-    tools.push(this.toolsProvider.zoomIn);
-    tools.push(this.toolsProvider.zoomOut);
-    tools.push(this.toolsProvider.actualSize);
-    tools.push(this.toolsProvider.fitToWindow);
-
-    return tools;
-  }
-
   getDebugTools(): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
 

@@ -114,11 +114,6 @@ export class AnnotationsSelectors {
     (state: AnnotationsState) => state.isAnnotationScaleUpdated
   );
 
-  readonly getActiveCanvasCommand = createSelector(
-    this.getAnnotationsState,
-    (state: AnnotationsState) => state.activeCommand
-  );
-
   readonly getSelectedAnnotationIds = createSelector(this.getAnnotationsState, (state) => state.selectedAnnotationIds);
 
   private readonly getSelectedAnnotations = createSelector(

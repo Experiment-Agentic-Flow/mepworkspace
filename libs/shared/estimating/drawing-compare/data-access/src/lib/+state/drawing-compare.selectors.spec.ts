@@ -1,5 +1,7 @@
 import { initialDrawingCompareState } from './drawing-compare.reducer';
 import * as DrawingCompareSelectors from './drawing-compare.selectors';
+import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('DrawingCompare Selectors', () => {
   let state;
@@ -77,6 +79,55 @@ describe('DrawingCompare Selectors', () => {
 
       result = DrawingCompareSelectors.getDrawingCompareMode(state);
       expect(result).toEqual(true);
+    });
+  });
+
+  describe('getDrawingCompareConfig()', () => {
+    it('should return the current drawingCompareConfig state', () => {
+      const drawingCompareConfig: DrawingCompareConfig = {
+        originalDrawing: {id: 'drawing1'} as Drawing,
+        revisedDrawing: {id: 'drawing2'} as Drawing,
+        realignMode: true
+      }
+      const drawingCompareConfig2: DrawingCompareConfig = {
+        originalDrawing: {id: 'drawing3'} as Drawing,
+        revisedDrawing: {id: 'drawing4'} as Drawing,
+        realignMode: false
+      }
+
+      state.drawingCompare.drawingCompareConfig = drawingCompareConfig;
+      const result = DrawingCompareSelectors.getDrawingCompareConfig(state);
+      expect(result).toEqual(drawingCompareConfig);
+
+      const state2 = {
+        drawingCompare: {
+          ...initialDrawingCompareState,
+          drawingCompareConfig: drawingCompareConfig2
+        },
+      };
+
+      const result2 = DrawingCompareSelectors.getDrawingCompareConfig(state2);
+      expect(result2).toEqual(drawingCompareConfig2);
+    });
+  });
+
+  describe('getRealignDrawingOverlay()', () => {
+    it('should return the current realignDrawingOverlay state', () => {
+      const realignDrawingOverlay = {id: 'overlay1'} as DrawingOverlay;
+      const realignDrawingOverlay2 = {id: 'overlay2'} as DrawingOverlay;
+      state.drawingCompare.realignDrawingOverlay = realignDrawingOverlay;
+      const result = DrawingCompareSelectors.getRealignDrawingOverlay(state);
+      expect(result).toEqual(realignDrawingOverlay);
+
+      const state2 = {
+        drawingCompare: {
+          ...initialDrawingCompareState,
+          realignDrawingOverlay: realignDrawingOverlay2,
+        },
+      };
+
+      const result2 = DrawingCompareSelectors.getRealignDrawingOverlay(state2);
+      expect(result2).toEqual(realignDrawingOverlay2);
     });
   });
 });

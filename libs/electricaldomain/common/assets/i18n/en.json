@@ -30,6 +30,8 @@
     "error": {
         "error": "{{min}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}}.",
         "errorWithMeasurementUnit": "{{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}.",
+        "errorRequired": "A number is required.",
+        "errorNotInteger": "The number must be an integer.",
         "errorInteger": "{{propertyName}} must be an integer, such that {{min}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}}.",
         "errorIntegerWithMeasurementUnit": "{{propertyName}} must be an integer, such that {{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}."
     },

@@ -1,16 +1,20 @@
 <div class="compare-drawings-toolbar" *transloco="let t; read: 'sharedDrawingCompareFeature.compareDrawingsToolbar'">
   <div id="leftDiv" class="left-division">
-    <div id="saveOverlayDrawingNamesText" *ngIf="originalDrawingName && revisedDrawingName && !isInManualAlignMode" class="drawing-name-row">
-      <div class ="drawing-name-label">{{ originalDrawingName }}</div>
+    <div
+      id="saveOverlayDrawingNamesText"
+      *ngIf="drawingCompareConfig().originalDrawing.name && drawingCompareConfig().revisedDrawing.name && !isInManualAlignMode"
+      class="drawing-name-row"
+    >
+      <div class ="drawing-name-label">{{ drawingCompareConfig().originalDrawing.name }}</div>
       <div class ="versus-name-label">{{ t('versusAbbreviation') }}</div>
-      <div class ="drawing-name-label">{{ revisedDrawingName }}</div>
+      <div class ="drawing-name-label">{{ drawingCompareConfig().revisedDrawing.name }}</div>
     </div>
 
     <div id="drawing1Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep === 'step1'">
-      <div class="drawing-name">{{ originalDrawingName }}</div>
+      <div class="drawing-name">{{ drawingCompareConfig().originalDrawing.name }}</div>
     </div>
     <div id="drawing2Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep === 'step2'">
-      <div class="drawing-name">{{ revisedDrawingName }}</div>
+      <div class="drawing-name">{{ drawingCompareConfig().revisedDrawing.name }}</div>
     </div>
 
     <div>
@@ -64,7 +68,7 @@
     </button>
 
     <button
-      *ngIf="!isInManualAlignMode && isInRealignMode"
+      *ngIf="!isInManualAlignMode && drawingCompareConfig().realignMode"
       id="realignDrawingsButton"
       class="theme-button-primary"
       (click)="onRealignDrawingOverlay()"

@@ -114,8 +114,13 @@
       <ng-template #progressInfo>
         <div class="progress-info-area">
           <p class="percent-complete">{{ t('percentComplete', { percent: selectedFile().progressValue }) }}</p>
-          <p class="estimated-time" *ngIf="!isFileProcessing()">
-            | {{ t('estimatedTimeRemaining', { estimatedTime: selectedFile().estimatedTimeRemaining }) }}
+          <p class="estimated-time" *ngIf="isEstimatedTimeRemainingVisible()">
+            |
+            {{
+              selectedFile().estimatedTimeRemaining > 0
+                ? t('estimatedTimeRemaining', { estimatedTime: selectedFile().estimatedTimeRemaining })
+                : t('lessThanAMinute')
+            }}
           </p>
         </div>
       </ng-template>
@@ -123,6 +128,7 @@
   </div>
   <div class="buttons-area">
     <button
+      *ngIf="!selectedFile() || selectedFile().importStatus == ImportStatus.importSuccess"
       id="exportToolDownload"
       data-test-button="export-tool-download"
       class="theme-button-primary-outline"
