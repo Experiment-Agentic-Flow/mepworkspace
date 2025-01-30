@@ -1,14 +1,16 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsTagSelectComponent } from './wbs-tag-select.component';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { MockService } from 'ng-mocks';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { signal } from '@angular/core';
+import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('WbsTagSelectComponent', () => {
   let component: WbsTagSelectComponent;
   let fixture: ComponentFixture<WbsTagSelectComponent>;
+  let wbsFacade: WbsFacade;
 
   const wbsList: WbsNode[] = [
     { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' },
@@ -24,15 +26,28 @@ describe('WbsTagSelectComponent', () => {
     { id: '4', treeId: '1', nodeName: 'Node 11', forestId: 'Forest 1' },
     { id: '5', treeId: '1', nodeName: 'a                   b                   c', forestId: '1' },
   ] as WbsNode[];
-
-  let wbsFacade: WbsFacade;
+   
   beforeEach(() => {
-    wbsFacade = MockService(WbsFacade);
+    wbsFacade = MockService(WbsFacade) 
     spyOnAllFunctions(wbsFacade);
+    wbsFacade.isCreateWbsTagPopupVisible = signal(false);
 
     TestBed.configureTestingModule({
-      providers: [{ provide: WbsFacade, useValue: wbsFacade }],
+      imports: [
+        WbsTagSelectComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
+      providers: [
+        { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
+        { provide: WbsFacade, useValue: wbsFacade }],
     }).compileComponents();
+   
   });
 
   function createComponent(inputs: { wbsTags?: WbsNode[]; selectedTag?: WbsNodeExtended | null } = {}) {
@@ -222,6 +237,26 @@ describe('WbsTagSelectComponent', () => {
 
         expect(wbsFacade.setSelectedNodesExtended).toHaveBeenCalledWith(expectedSelectedNodesExtended);
       });
+    });
+  });
+
+  describe('onCreateNewTagClick', () => {
+    it('should set isCreateWbsTagPopupVisible in webApi on true when create new tag is clicked', () => {
+      createComponent({ wbsTags: wbsList });
+      const isCreateWbsTagPopupVisibleSpy = jest.spyOn(wbsFacade.isCreateWbsTagPopupVisible, 'set');
+
+      component.onCreateNewTagClick();
+
+      expect(isCreateWbsTagPopupVisibleSpy).toHaveBeenCalledWith(true);
+    });
+
+    it('should close the dropdown when create new tag is clicked', () => {
+      createComponent({ wbsTags: wbsList });
+      jest.spyOn(component.ngSelect(), 'close');
+
+      component.onCreateNewTagClick();
+
+      expect(component.ngSelect().close).toHaveBeenCalledTimes(1);
     });
   });
 });

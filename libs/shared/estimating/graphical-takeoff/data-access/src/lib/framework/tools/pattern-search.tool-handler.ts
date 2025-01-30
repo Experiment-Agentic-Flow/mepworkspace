@@ -1,17 +1,22 @@
 import { Injectable } from '@angular/core';
-import { PATTERN_IMAGE_DPI } from '@hcworkspace/shared/estimating/autocount/model';
+import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { PATTERN_IMAGE_DPI, PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
+  CanvasToolSource,
   MiscFabricGroupType,
   PatternSearchTool,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
+import { SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { FABRIC_MOUSE_EVENT_BUTTONS } from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackInvoker from '../core/callback-invoker';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
@@ -33,6 +38,10 @@ export class PatternSearchToolHandler extends CanvasToolHandler {
     private patternUtilities: PatternUtils,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
+    private autoCountApi: AutocountApi,
+    private autoRenameApi: AutoRenameApi,
+    private drawingsApi: DrawingsApi,
+    private symbolPointsApi: SymbolPointsApi,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
     super(sharedGraphicalTakeoffFacade);
@@ -128,7 +137,7 @@ export class PatternSearchToolHandler extends CanvasToolHandler {
 
       const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as PatternSearchTool;
 
-      CallbackInvoker.invokePatternSearchArea({
+      const patternSearchArea: PatternSearchArea = {
         patternWidth,
         patternHeight,
         patternX,
@@ -136,7 +145,26 @@ export class PatternSearchToolHandler extends CanvasToolHandler {
         points,
         secondarySearchArea: 'secondarySearchArea' in tool ? tool.secondarySearchArea : undefined,
         source: tool.source,
-      });
+      };
+
+      switch (tool.source) {
+        case CanvasToolSource.autoCountSearch: {
+          if (patternSearchArea.secondarySearchArea) {
+            this.autoCountApi.defineSecondarySearch(patternSearchArea);
+          } else {
+            this.autoCountApi.definePrimarySearch(patternSearchArea);
+          }
+          break;
+        }
+        case CanvasToolSource.autoRenameDrawing: {
+          this.autoRenameApi.snapshotTaken(patternSearchArea);
+          break;
+        }
+        case CanvasToolSource.customSymbolPoint: {
+          this.setSymbolPointContextToDefining(patternSearchArea);
+          break;
+        }
+      }
 
       this.resetToolState();
     }
@@ -173,5 +201,20 @@ export class PatternSearchToolHandler extends CanvasToolHandler {
     const patternHeight = height * vectorRasterDpiRatio;
 
     return { patternWidth, patternHeight, patternX: x, patternY: y };
+  }
+
+  private setSymbolPointContextToDefining(patternSearchArea: PatternSearchArea) {
+    const drawing = this.drawingsApi.selectedDrawing();
+    if (!drawing.pngPath) {
+      return;
+    }
+
+    const supportsPdf = drawing.pdfPath && !drawing.transformMatrix && !drawing.rotation;
+    this.symbolPointsApi.activeContext.set({
+      type: SymbolPointContextType.defining,
+      area: patternSearchArea,
+      sourcePngUrl: drawing.pngPath,
+      sourcePdfUrl: supportsPdf ? drawing.pdfPath : undefined,
+    });
   }
 }
