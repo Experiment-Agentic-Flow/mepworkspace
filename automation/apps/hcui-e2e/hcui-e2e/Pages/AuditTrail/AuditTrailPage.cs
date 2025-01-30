@@ -185,7 +185,7 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public string ReturnTextForTotalPrice(int index) => ActionsHelper.ReturnText(_byTotalPrice, index: index);
 
-    public void SelectDrawingFromDuplicatePanelList(string drawing, int index) => ActionsHelper.Click(_byDrawingListComboBox, index: index);
+    public void SelectDrawingFromDuplicatePanelList(string drawing) => ActionsHelper.Click(_byDrawingListComboBox);
 
     public void SelectWbs(string wbs)
     {
