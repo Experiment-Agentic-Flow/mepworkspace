@@ -9,7 +9,6 @@ export enum CANVAS_CALLBACK_NAME {
   deleteAnnotationCallBack = 'deleteAnnotationCallBack',
   deletePreventedCallBack = 'deletePreventedCallBack',
   endRunCallBack = 'endRunCallBack',
-  patternSearchAreaCallBack = 'patternSearchAreaCallBack',
   saveLinkedAnnotationGroupsCallBack = 'saveLinkedAnnotationGroupsCallBack',
   saveAnnotationsCallBack = 'saveAnnotationsCallBack',
   toggleDebugToolsCallback = 'toggleDebugToolsCallback',
