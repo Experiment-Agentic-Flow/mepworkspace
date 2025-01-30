@@ -1,12 +1,12 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { Subject, combineLatest } from 'rxjs';
+import { Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../../application-services/state.service';
-import { takeUntil, take } from 'rxjs/operators';
-import { TakeoffAuditTrailGridColumnDefinition } from '../../takeoff-audit-trail-grid/configuration/takeoff-audit-trail-grid-column-definition';
+import { takeUntil } from 'rxjs/operators';
 import { TakeoffAuditTrailAssemblyDetailGridColumnDefinition } from './takeoff-audit-trail-assembly-detail-grid-column-definition';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 /**
  * Wrapper class to inject the underlying grid view configuration
@@ -19,16 +19,11 @@ export class TakeoffAuditTrailAssemblyDetailGridNaElectricalConfig implements On
 
   constructor(
     private columnDefinitions: TakeoffAuditTrailAssemblyDetailGridColumnDefinition,
-    private stateService: StateService,
     private translocoService: TranslocoService
-  ) {
-    this.stateService.currencySymbol$.pipe(takeUntil(this.unsubscribe$)).subscribe((currencySymbol) => {
+  ) {    
       this.options = createGridOptions({
         columns: this.getGridColumns(),
       });
-
-      this.options.currencySymbol = currencySymbol;
-    });
   }
 
   private getGridColumns() {
