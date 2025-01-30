@@ -26,18 +26,19 @@ export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnD
   @Input() assemblyLineItemId;
   
   private unsubscribe$ = new Subject<void>();  
-  sourceFilterValues: CatalogTranslated[] = [];
   gridOptions: MEPGridOptions;
-  originValues: OriginTranslated[] = [];
   dataLoaded = false;
 
   constructor(
     private gridConfig: TakeoffAuditTrailAssemblyDetailGridConfig,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private auditTrailAssemblyDetailGridColumnDefinition: TakeoffAuditTrailAssemblyDetailGridColumnDefinition,
   ) { }
 
   ngOnInit(): void {
+    const options = this.gridConfig.options;
+    this.gridOptions =  cloneDeep(options);
+    this.createGridOptions();
+
     this.estimateTakeoffFacade.getAssemblyLineItemsDetails(this.estimateId, this.assemblyLineItemId);
 
     this.estimateTakeoffFacade.expandedAssemblyLineItems$.pipe(takeUntil(this.unsubscribe$))
@@ -48,83 +49,16 @@ export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnD
           this.gridOptions.dataSource = lineItem.children;
           //Stop the grids from keep refreshing when scrolling the main audit trail grid
           this.dataLoaded = true;          
-          this.assemblyDetailGrid?.dxGrid?.instance.refresh();
+         this.refreshGrid();
         }
       }
     });
-
-    const options = this.gridConfig.options;
-    this.gridOptions =  cloneDeep(options);
-    this.createGridOptions();
   }
 
-   getCountLengthInfo(cellData) {
-      let quantityToDisplay = null;
-      let isReadOnlyCell = false;
-      let shouldDisplayAnnotationIcon = true;
+  refreshGrid() {
+    this.assemblyDetailGrid?.dxGrid?.instance.refresh();
+  }
   
-      const currentLineItem: EstimateLineItem = cellData.data;
-      const columnName = cellData.column.name;
-      const isWithAnnotation = !!currentLineItem.annotationGroupId;
-      const isTypicalData = currentLineItem?.catalog === Catalog.Typical;
-  
-      switch (columnName) {
-        case 'count': {
-          if (
-            AssemblyType.Count === currentLineItem.assemblyType ||
-            AssemblyType.LengthAndCount === currentLineItem.assemblyType
-          ) {
-            quantityToDisplay = currentLineItem.assemblyCount;
-          } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Count) {
-            quantityToDisplay = currentLineItem.quantity;
-          } else {
-            isReadOnlyCell = true;
-            shouldDisplayAnnotationIcon = false;
-          }
-          break;
-        }
-        case 'length': {
-          if (
-            AssemblyType.Length === currentLineItem.assemblyType ||
-            AssemblyType.LengthAndCount === currentLineItem.assemblyType
-          ) {
-            quantityToDisplay = currentLineItem.assemblyLength;
-          } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
-            quantityToDisplay = currentLineItem.quantity;
-          } else {
-            isReadOnlyCell = true;
-            shouldDisplayAnnotationIcon = false;
-          }
-          break;
-        }
-      }
-  
-      isReadOnlyCell = isReadOnlyCell || isWithAnnotation || isTypicalData;
-      const showAnnotation = shouldDisplayAnnotationIcon && isWithAnnotation;
-  
-      return [quantityToDisplay, isReadOnlyCell, showAnnotation];
-    }
- 
-
-  lengthAndCountCellLookupData = (cell) => {
-    const lengthColumn = this.auditTrailAssemblyDetailGridColumnDefinition.length.dataField;
-    const countColumn = this.auditTrailAssemblyDetailGridColumnDefinition.count.dataField;
-    let quantityToDisplay = null;
-    let isReadOnlyCell = false;
-    let showAnnotation = false;
-
-    switch (cell.column.name) {
-      case lengthColumn:
-      case countColumn: {
-        [quantityToDisplay, isReadOnlyCell, showAnnotation] = this.getCountLengthInfo(cell);
-        return {
-          cellText: quantityToDisplay,
-          isReadOnly: isReadOnlyCell,
-          showAnnotationIcon: showAnnotation,
-        };
-      }
-    }
-  };
 
   private createGridOptions() {  
     this.gridOptions.width = '70%';  
@@ -136,10 +70,6 @@ export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnD
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.allowColumnReordering = false;
     this.gridOptions.filterRow.showOperationChooser = true;
-    this.gridOptions.extensionMethods = createExtensionMethods(<TakeoffAuditTrailGridExtensionMethods>{
-        lengthAndCountCellLookupData: this.lengthAndCountCellLookupData,
-    });
-   
     this.gridOptions.selection.showRowSelector = true;  
     this.gridOptions.toolbarOptions.visible = false;
   }

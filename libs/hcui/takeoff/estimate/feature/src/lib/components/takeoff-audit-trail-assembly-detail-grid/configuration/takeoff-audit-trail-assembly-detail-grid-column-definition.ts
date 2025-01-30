@@ -4,6 +4,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
+import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
@@ -74,12 +75,10 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
     dataField: 'length',
     name: 'length',
     width: 95,
-    customCellTemplate: {
-      templateName: 'countLengthTemplate',
-      component: CountLengthCellTemplateComponent,
-    },
+    cellTemplate: 'precisionTwoCell',
     allowSorting: false,
-    allowFiltering: false,   
+    allowFiltering: false,     
+    calculateDisplayValue: this.lengthCalculateDisplayValue.bind(this),
   });
 
   count = createColumnOptions({
@@ -88,11 +87,37 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
     dataField: 'count',
     name: 'count',
     width: 95,
-    customCellTemplate: {
-      templateName: 'countLengthTemplate',
-      component: CountLengthCellTemplateComponent,
-    },   
+    cellTemplate: 'precisionTwoCell',
     allowSorting: false,
     allowFiltering: false,     
+    calculateDisplayValue: this.countCalculateDisplayValue.bind(this),
   });
+
+  countCalculateDisplayValue(lineItem) {
+    if (
+      AssemblyType.Count === lineItem.assemblyType ||
+      AssemblyType.LengthAndCount === lineItem.assemblyType
+    ) {
+      return lineItem.assemblyCount;
+    } else if (lineItem.measureType.toLowerCase() === ItemMeasureType.Count) {
+      return lineItem.quantity;
+    } 
+    else {
+      return null;
+    }
+  }
+
+  lengthCalculateDisplayValue(lineItem) {
+    if (
+      AssemblyType.Length === lineItem.assemblyType ||
+      AssemblyType.LengthAndCount === lineItem.assemblyType
+    ) {
+      return lineItem.assemblyLength;
+    } else if (lineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
+      return lineItem.quantity;
+    } else {
+      return null
+    }
+   
+  }
 }
