@@ -6,7 +6,6 @@ import { CopyJobRequest } from '../models/copy-job-request';
 import * as jobsActions from './jobs.actions';
 import { LivecountJobsPartialState } from './jobs.reducer';
 import * as JobsSelectors from './jobs.selectors';
-import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable({
   providedIn: 'root',

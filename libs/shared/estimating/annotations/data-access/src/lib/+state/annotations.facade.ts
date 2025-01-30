@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   ActionType,
   AnnotationFilterState,
@@ -84,6 +85,7 @@ export class AnnotationsFacade {
   isAnnotationScaleUpdated$ = this.store.select(this.annotationsSelectors.getIsAnnotationScaleUpdated);
   annotationGroupType$ = this.store.select(this.annotationsSelectors.getAnnotationGroupType);
   currentAdderOrElevationValue$ = this.store.select(this.annotationsSelectors.getCurrentAdderOrElevationValue);
+  currentAdderOrElevationValue = toSignal(this.currentAdderOrElevationValue$);
   promptDeleteLinkedGroupId$ = this.store.select(this.annotationsSelectors.getPromptDeleteLinkedGroupId);
 
   annotationLength$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationGroup).pipe(
