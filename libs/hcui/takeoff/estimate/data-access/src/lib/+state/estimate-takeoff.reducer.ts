@@ -174,7 +174,7 @@ export function estimatesTakeoffReducer(
       break;
     }
     case EstimateTakeoffActions.assemblyLineItemDetailsLoaded.type: {
-      const expandedAssemblyLineItems = !!state.expandedAssemblyLineItems ? [...state.expandedAssemblyLineItems] : [];
+      const expandedAssemblyLineItems = [...state.expandedAssemblyLineItems];
       const assmeblyLineItem =  {} as EstimateLineItem;
       assmeblyLineItem.id = action.assemblyLineItemId;
       assmeblyLineItem.children = action.assemblyContents;

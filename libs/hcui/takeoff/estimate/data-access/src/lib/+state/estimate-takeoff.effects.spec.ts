@@ -12,6 +12,7 @@ import { EstimateLineItemService } from '../services/estimate-line-item.service'
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
+import { AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -71,6 +72,8 @@ describe('EstimateTakeoffEffects', () => {
       selectedLineItem$: EMPTY,
     });
 
+    const assemblyTakeoffService = MockService(AssemblyTakeoffService);
+
     const stateServiceStub = MockService(StateService, {});
     const toastServiceStub: ToastService = <any>{
       success(): any {},
@@ -93,6 +96,7 @@ describe('EstimateTakeoffEffects', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacadeStub },
         { provide: StateService, useValue: stateServiceStub },
+        { provide: AssemblyTakeoffService, useValue: assemblyTakeoffService },
         provideMockActions(() => actions$),
       ],
     });
@@ -265,6 +269,37 @@ describe('EstimateTakeoffEffects', () => {
 
       effect.createEstimateLineItem$.subscribe((result) => {
         expect(createToastSpy).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      });
+    });
+  });
+
+  describe('getAssemblyLineItemDetails$', () => {
+    it('should call getAssemblyContents() method and dispatch assemblyLineItemDetailsLoaded() action when service result is valid', () => {
+      const assemblyContents = [mockLineItem];
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      const serviceSpy = jest.spyOn(assemblyTakeoffService, 'getAssemblyContents').mockReturnValue(of(assemblyContents));
+
+
+      actions$.next(EstimateTakeoffActions.getAssemblyLineItemDetails({ estimateId: "12345",assemblyLineItemId: "5678" }));
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.getAssemblyLineItemDetails$.subscribe((action) => emits.push(action));
+      expect(emits[0]).toEqual(EstimateTakeoffActions.assemblyLineItemDetailsLoaded({ assemblyContents:assemblyContents, assemblyLineItemId: "5678" }));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call getAssemblyContents() method and dispatch an estimateTakeoffError() action when service throws an error', () => {
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      const errorMessage = { message: 'Server error', status: 500 };
+      jest.spyOn(assemblyTakeoffService, 'getAssemblyContents').mockReturnValue(throwError(errorMessage));
+     
+      actions$.next(EstimateTakeoffActions.getAssemblyLineItemDetails({ estimateId: "12345",assemblyLineItemId: "5678" }));
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+      
+      effect.getAssemblyLineItemDetails$.subscribe((result) => {
         expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       });
     });
