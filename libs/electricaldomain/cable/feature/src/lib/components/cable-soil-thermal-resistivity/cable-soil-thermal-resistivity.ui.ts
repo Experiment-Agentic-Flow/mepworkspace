@@ -8,6 +8,7 @@ import { FormsModule, NgModel } from '@angular/forms';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { TranslocoDirective } from '@ngneat/transloco';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-cable-soil-thermal-resistivity-ui',
@@ -22,6 +23,8 @@ export class CableSoilThermalResistivityUi implements OnInit {
   inGroudPropertiesOptions$: Observable<InGroundPropertiesOptions | undefined>;
   calculatedCs$: Observable<number | undefined>;
 
+  overrideCs: number | null = null;
+
   private isSoilThermalResistivityValid: boolean;
   private isOverrideCsValid: boolean;
 
@@ -31,6 +34,8 @@ export class CableSoilThermalResistivityUi implements OnInit {
     this.calculatedCs$ = cableFacade.fetchedCalculatedCs$;
     this.isSoilThermalResistivityValid = true;
     this.isOverrideCsValid = true;
+
+    cableFacade.inGroudProperties$.pipe(takeUntilDestroyed()).subscribe(igp => this.overrideCs = igp?.overrideCs ?? null);
   }
 
   static validationGroup = 'SoilThermalResistivity';

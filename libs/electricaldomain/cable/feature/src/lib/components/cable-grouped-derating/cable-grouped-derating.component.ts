@@ -8,6 +8,7 @@ import { Observable } from 'rxjs';
 import { BooleanOptions, NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 defineCustomElements();
 
@@ -29,6 +30,9 @@ export class CableGroupedDeratingComponent implements OnInit {
   shouldOverrideCg$: Observable<boolean | undefined>;
   shouldOverrideCgOpts$: Observable<BooleanOptions | undefined>;
   calculatedCg$: Observable<number | null | undefined>;
+
+  overrideCg: number | null = null;
+
   isOverrideCgValid: boolean;
 
   constructor(private cableFacade: CableFacade) {
@@ -38,6 +42,8 @@ export class CableGroupedDeratingComponent implements OnInit {
     this.shouldOverrideCg$ = cableFacade.shouldOverrideCg$;
     this.shouldOverrideCgOpts$ = cableFacade.shouldOverrideCgOpts$;
     this.isOverrideCgValid = true;
+
+    cableFacade.overrideCg$.pipe(takeUntilDestroyed()).subscribe(ocg => this.overrideCg = ocg ?? null);
   }
 
   ngOnInit() {
