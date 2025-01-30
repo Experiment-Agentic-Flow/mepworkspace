@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsSelectComponent } from './wbs-select.component';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { MockService } from 'ng-mocks';
-import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { WbsTagSelectComponent } from '../../components/wbs-tag-select/wbs-tag-select.component';
 import { By } from '@angular/platform-browser';
@@ -127,17 +127,6 @@ describe('WbsSelectComponent', () => {
 
       initComponent();
       expect(component.wbsTagsByWbsTreeId()).toEqual(expectedWbsTagsByWbsTreeIdMap);
-    });
-  });
-
-  describe('selectedWbsTag', () => {
-    it('should return the selected wbs tag corresponding to the wbs tree id', () => {
-      wbsFacade.selectedNodesExtended = signal([{ treeId: '1' } as WbsNodeExtended]);
-      initComponent();
-
-      const selectedWbsTag = component.selectedWbsTag('1');
-
-      expect(selectedWbsTag).toEqual({ treeId: '1' } as WbsNodeExtended);
     });
   });
 });

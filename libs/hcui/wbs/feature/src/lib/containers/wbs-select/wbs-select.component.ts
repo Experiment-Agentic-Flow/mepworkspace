@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsTagSelectComponent } from '../../components/wbs-tag-select/wbs-tag-select.component';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
@@ -34,10 +34,6 @@ export class WbsSelectComponent {
     });
     return wbsTagsByWbsTreeId;
   });
-
-  selectedWbsTag(treeId: string): WbsNodeExtended {
-    return this.wbsFacade.selectedNodesExtended()?.find((tag) => tag.treeId === treeId);
-  }
 
   private getTranslatedWbsTreeName(wbsTreeName: string): string {
     return this.translocoService.translate('workBreakdownStructure.treeNames.' + wbsTreeName);

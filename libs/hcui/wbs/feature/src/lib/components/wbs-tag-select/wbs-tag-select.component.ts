@@ -27,11 +27,19 @@ export class WbsTagSelectComponent {
 
   public readonly MULTIPLE_VALUES = 'Multiple Values';
   private wbsFacade = inject(WbsFacade);
-  readonly wbsTags = input([], { transform: this.trimValues });
   readonly noWbsTagsFoundText = input<string>('');
-  readonly selectedTag = input<WbsNodeExtended>(undefined);
+  readonly wbsTreeId = input<string>('');
 
   searchText: WritableSignal<string> = signal('');
+
+  wbsTags = computed<WbsNode[]>(() => {
+    const tags = this.wbsFacade.wbsNodes().filter((tag) => tag.treeId === this.wbsTreeId());
+    return this.trimValues(tags);
+  });
+
+  selectedTag = computed<WbsNodeExtended>(() => {
+    return this.wbsFacade.selectedNodesExtended()?.find((tag) => tag.treeId === this.wbsTreeId());
+  });
 
   filteredWbsTags = computed<WbsNode[]>(() => {
     const searchTerm = this.searchText()?.toLowerCase();
