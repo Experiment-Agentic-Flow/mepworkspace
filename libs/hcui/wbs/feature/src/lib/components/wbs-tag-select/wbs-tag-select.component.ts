@@ -1,7 +1,8 @@
-import { Component, computed, inject, input, signal, WritableSignal } from '@angular/core';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
+import { Component, computed, inject, input, signal, viewChild, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { CommonModule } from '@angular/common';
@@ -12,8 +13,8 @@ import { CommonModule } from '@angular/common';
   imports: [
     FormsModule,
     CommonModule,
-    NgSelectComponent,
     NgSelectModule,
+    NgSelectComponent,
     DxTooltipModule,
     DxTemplateModule,
     TranslocoModule,
@@ -22,13 +23,15 @@ import { CommonModule } from '@angular/common';
   styleUrl: './wbs-tag-select.component.scss',
 })
 export class WbsTagSelectComponent {
+  ngSelect = viewChild<NgSelectComponent>('ngSelect');
+
   private readonly MULTIPLE_VALUES = 'Multiple Values';
   private translocoService = inject(TranslocoService);
-
+  private wbsFacade = inject(WbsFacade);
   readonly wbsTags = input([], { transform: this.trimValues });
+
   readonly noWbsTagsFoundText = input<string>('');
   readonly selectedTagName = input<string>(undefined);
-
   searchText: WritableSignal<string> = signal('');
 
   readonly selectedTag = computed<WbsNode>(() => {
@@ -63,7 +66,12 @@ export class WbsTagSelectComponent {
     this.searchText.set('');
   }
 
-  onTagChanged(event: WbsNode) {}
+  onTagChanged(event: WbsNode) { }
+
+  onCreateNewTagClick() {
+    this.wbsFacade.isCreateWbsTagPopupVisible.set(true);
+    this.ngSelect().close();
+  }
 
   private trimValues(wbsNodes: WbsNode[]): WbsNode[] {
     return wbsNodes.map((tag) => ({
