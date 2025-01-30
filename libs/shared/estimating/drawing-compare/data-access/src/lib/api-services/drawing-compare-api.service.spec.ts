@@ -6,16 +6,18 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { DrawingCompareFacade } from '../+state/drawing-compare.facade';
 import { DrawingCompareApiService } from './drawing-compare-api.service';
+import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 
 describe('DrawingCompareApiService', () => {
   let drawingCompareFacade: DrawingCompareFacade;
 
   beforeEach(() => {
     drawingCompareFacade = MockService(DrawingCompareFacade, {
-      setDrawingCompareMode: jest.fn(),
+      activeContext: signal(null),
       drawingCompareConfig: signal(null),
       closeContext: jest.fn(),
       manualAlignStep2: jest.fn(),
+      setDrawingCompareMode: jest.fn(),
     });
 
     TestBed.configureTestingModule({
@@ -64,19 +66,23 @@ describe('DrawingCompareApiService', () => {
     });
   });
 
-  describe('manualAlignStep2', () => {
-    it('should call manual align step 2', () => {
+  describe('setNextManualAlignStep', () => {
+    it('should call manual align step 2 if in step 1', () => {
+      const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
+      drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep1 });
       const subject = TestBed.inject(DrawingCompareApiService);
-      subject.manualAlignStep2();
+
+      subject.setNextManualAlignStep();
 
       expect(drawingCompareFacade.manualAlignStep2).toHaveBeenCalled();
     });
-  });
 
-  describe('closeContext', () => {
-    it('should call close context', () => {
+    it('should call closeContext if in step 2', () => {
+      const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
+      drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep2 });
       const subject = TestBed.inject(DrawingCompareApiService);
-      subject.closeContext();
+
+      subject.setNextManualAlignStep();
 
       expect(drawingCompareFacade.closeContext).toHaveBeenCalled();
     });

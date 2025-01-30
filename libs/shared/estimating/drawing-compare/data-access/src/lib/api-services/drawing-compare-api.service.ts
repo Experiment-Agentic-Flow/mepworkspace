@@ -1,6 +1,7 @@
 import { computed, Injectable } from '@angular/core';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingCompareFacade } from '../+state/drawing-compare.facade';
+import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 
 /**
  * `DrawingCompareApiService`
@@ -21,15 +22,13 @@ export class DrawingCompareApiService implements DrawingCompareApi {
 
   constructor(private drawingCompareFacade: DrawingCompareFacade) {}
 
-  closeContext(): void {
-    this.drawingCompareFacade.closeContext();
-  }
-
-  manualAlignStep2(): void {
-    this.drawingCompareFacade.manualAlignStep2();
-  }
-
   setDrawingCompareMode(value: boolean): void {
     this.drawingCompareFacade.setDrawingCompareMode(value);
+  }
+
+  setNextManualAlignStep(): void {
+    (this.activeContext().type === DrawingCompareContextType.AlignmentManualStep1)
+      ? this.drawingCompareFacade.manualAlignStep2()
+      : this.drawingCompareFacade.closeContext()
   }
 }

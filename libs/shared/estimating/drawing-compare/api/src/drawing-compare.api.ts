@@ -31,17 +31,12 @@ export abstract class DrawingCompareApi {
   readonly isAlignmentInProgress: Signal<boolean>;
 
   /**
-   * Set the drawing compare context to none.
-   */
-  abstract closeContext(): void;
-
-  /**
-   * Set the drawing compare context to manual align step 2.
-   */
-  abstract manualAlignStep2(): void;
-
-  /**
    * Set the drawing compare side panel.
    */
   abstract setDrawingCompareMode(value: boolean): void;
+
+  /**
+   * Set the drawing compare context to next manual align step.
+   */
+  abstract setNextManualAlignStep(): void;
 }
