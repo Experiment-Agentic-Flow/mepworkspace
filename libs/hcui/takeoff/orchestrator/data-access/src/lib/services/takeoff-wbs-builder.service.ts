@@ -7,7 +7,7 @@ import { TranslocoService } from '@ngneat/transloco';
   providedIn: 'root',
 })
 export class TakeoffWbsBuilderService {
-  public readonly MULTIPLE_VALUES = 'Multiple Values';
+  private readonly MULTIPLE_VALUES = 'Multiple Values';
   constructor(private translocoService: TranslocoService) {}
 
   setWbsPropertiesForLineItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
@@ -21,7 +21,7 @@ export class TakeoffWbsBuilderService {
   //Set the wbs information and wbs metadata to the estimate line item
   private buildWbsForLineItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
     if (!estimateLineItem.wbsMetadata) {
-      estimateLineItem.wbsMetadata = {}; //TODO: to be check if can be removed or not for old duplicate
+      estimateLineItem.wbsMetadata = {};
     }
 
     nodes.forEach((node) => {

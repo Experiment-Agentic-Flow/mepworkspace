@@ -7,7 +7,6 @@ import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { CommonModule } from '@angular/common';
 
-
 @Component({
   selector: 'mep-wbs-tag-select',
   standalone: true,
@@ -23,18 +22,15 @@ import { CommonModule } from '@angular/common';
   templateUrl: './wbs-tag-select.component.html',
   styleUrl: './wbs-tag-select.component.scss',
 })
-
 export class WbsTagSelectComponent {
   ngSelect = viewChild<NgSelectComponent>('ngSelect');
 
-  public readonly MULTIPLE_VALUES = 'Multiple Values';  
+  public readonly MULTIPLE_VALUES = 'Multiple Values';
   private wbsFacade = inject(WbsFacade);
   readonly wbsTags = input([], { transform: this.trimValues });
-
   readonly noWbsTagsFoundText = input<string>('');
-  readonly selectedTag = input<WbsNodeExtended>(undefined);  
-  
-  readonly selectedTagName = input<string>(undefined);
+  readonly selectedTag = input<WbsNodeExtended>(undefined);
+
   searchText: WritableSignal<string> = signal('');
 
   filteredWbsTags = computed<WbsNode[]>(() => {
