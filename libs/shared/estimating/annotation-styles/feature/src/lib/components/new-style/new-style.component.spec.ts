@@ -13,6 +13,7 @@ import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockModule, MockService } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
@@ -54,19 +55,7 @@ describe('NewStyleComponent', () => {
   let fixture: ComponentFixture<NewStyleComponent>;
   const formBuilder: FormBuilder = new FormBuilder();
 
-  const stylesFacadeStub = {
-    createCompanyStyle: () => {},
-    createJobStyle: () => {},
-    createCompanyStyleForNewLayer: () => {},
-    createJobStyleForNewLayer: () => {},
-    toggleCreateStyleDialog() {},
-    editCompanyStyle: () => {},
-    editJobStyle: () => {},
-    companyStyles$: of(),
-    jobStyles$: of(),
-    layerIdForNewStyle$: of('layer-id'),
-    layerNameForNewStyle$: of('layer-name'),
-  };
+  let stylesFacade: StylesFacade;
 
   const SYMBOL_POINTS_MOCK = [
     {
@@ -228,6 +217,21 @@ describe('NewStyleComponent', () => {
   });
 
   beforeEach(async () => {
+    stylesFacade = MockService(StylesFacade, {
+      createCompanyStyle: () => {},
+      createJobStyle: () => {},
+      createCompanyStyleForNewLayer: () => {},
+      createJobStyleForNewLayer: () => {},
+      toggleCreateStyleDialog() {},
+      editCompanyStyle: () => {},
+      editJobStyle: () => {},
+      companyStyles$: of(),
+      jobStyles$: of(),
+      layerIdForNewStyle$: of('layer-id'),
+      layerNameForNewStyle$: of('layer-name'),
+    });
+    spyOnAllFunctions(stylesFacade);
+
     await TestBed.configureTestingModule({
       imports: [
         MockModule(ColorPickerModule),
@@ -236,8 +240,8 @@ describe('NewStyleComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         FormsModule,
         ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
@@ -252,14 +256,11 @@ describe('NewStyleComponent', () => {
         FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: TranslocoService },
-        { provide: StylesFacade, useFactory: () => stylesFacadeStub },
+        { provide: StylesFacade, useValue: stylesFacade },
         { provide: SymbolPointsFacade, useFactory: () => symbolPointsFacadeStub },
         { provide: StateService, useValue: stateService },
       ],
     }).compileComponents();
-
-    stylesFacadeStub.layerIdForNewStyle$ = of(null);
-    stylesFacadeStub.layerNameForNewStyle$ = of(null);
   });
 
   afterEach(() => jest.restoreAllMocks());
@@ -268,6 +269,8 @@ describe('NewStyleComponent', () => {
     fixture = TestBed.createComponent(NewStyleComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+
+    return component;
   }
 
   it('should create', () => {
@@ -298,7 +301,7 @@ describe('NewStyleComponent', () => {
   });
 
   it('style name should be equal with layer name for new style', () => {
-    stylesFacadeStub.layerNameForNewStyle$ = of('layer-name-for-new-style');
+    stylesFacade.layerNameForNewStyle$ = of('layer-name-for-new-style');
 
     createComponent();
     expect(component.styleForm.value.name).toEqual('layer-name-for-new-style');
@@ -315,11 +318,9 @@ describe('NewStyleComponent', () => {
 
   describe('onClose', () => {
     it('should call toggleCreateStyleDialog() on style facade when user clicks on cancel', () => {
-      const stylesFacade = TestBed.inject(StylesFacade);
-      const expectedSpy = jest.spyOn(stylesFacade, 'toggleCreateStyleDialog');
+      const expectedSpy = jest.spyOn(stylesFacade, 'toggleCreateStyleDialog').mockImplementation();
 
-      createComponent();
-      component.onClose();
+      createComponent().onClose();
 
       expect(expectedSpy).toHaveBeenCalled();
     });
@@ -438,13 +439,15 @@ describe('NewStyleComponent', () => {
     );
 
     it('should create a company style when form is valid', () => {
+      stylesFacade.layerIdForNewStyle$ = of(null);
+      jest.spyOn(stylesFacade, 'createCompanyStyle');
+
       createComponent();
       component.styleForm.patchValue(NEW_COMPANY_STYLE_FORM_DATA_MOCK);
       component.style = null;
       component.styleLevel = StyleLevel.Company;
       jest.spyOn(component.styleForm, 'invalid', 'get').mockReturnValue(false);
-      const stylesFacade = TestBed.inject(StylesFacade);
-      jest.spyOn(stylesFacade, 'createCompanyStyle');
+
       component.onCreateStyle();
 
       expect(component.styleForm.invalid).toEqual(false);
@@ -452,6 +455,9 @@ describe('NewStyleComponent', () => {
     });
 
     it('should create a job style when form is valid', () => {
+      stylesFacade.layerIdForNewStyle$ = of(null);
+      jest.spyOn(stylesFacade, 'createCompanyStyle');
+
       const stateService = TestBed.inject(StateService);
       stateService.selectedEstimate$ = of({ id: 'job-id' } as Estimate);
 
@@ -460,8 +466,7 @@ describe('NewStyleComponent', () => {
       component.style = null;
       component.styleLevel = StyleLevel.Job;
       jest.spyOn(component.styleForm, 'invalid', 'get').mockReturnValue(false);
-      const stylesFacade = TestBed.inject(StylesFacade);
-      jest.spyOn(stylesFacade, 'createJobStyle');
+
       component.onCreateStyle();
 
       expect(component.styleForm.invalid).toEqual(false);
@@ -469,9 +474,6 @@ describe('NewStyleComponent', () => {
     });
 
     it('should create company style for new layer when layer id is provided', () => {
-      stylesFacadeStub.layerIdForNewStyle$ = of('layer-id');
-      stylesFacadeStub.layerNameForNewStyle$ = of('layer-name');
-
       createComponent();
 
       component.styleForm.patchValue(NEW_COMPANY_STYLE_FORM_DATA_MOCK);
@@ -490,8 +492,6 @@ describe('NewStyleComponent', () => {
     });
 
     it('should create job style for new layer when layer id is provided', () => {
-      stylesFacadeStub.layerIdForNewStyle$ = of('layer-id');
-      stylesFacadeStub.layerNameForNewStyle$ = of('layer-name');
       stateService.selectedEstimate$ = of({ id: 'job-id' } as Estimate);
 
       createComponent();
