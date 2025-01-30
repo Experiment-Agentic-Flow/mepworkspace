@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal, WritableSignal } from '@angular/core';
 import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode, WbsNodeExtended, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
 import { Store } from '@ngrx/store';
@@ -21,7 +21,7 @@ export class WbsFacade {
   allWbsReferenceData$ = this.store.select(wbsQuery.getAllWbsReferenceData);
   customerForestId$ = this.store.select(wbsQuery.getForestId);
   wbsNodes$ = this.store.select(wbsQuery.getFilteredActiveNodes);
-  wbsNodes= toSignal(this.wbsNodes$);
+  wbsNodes = toSignal(this.wbsNodes$);
   deletedWbsNodes$ = this.store.select(wbsQuery.getDeletedNodes);
   isWbsUpdateInProgress$ = this.store.select(wbsQuery.getIsWbsUpdateInProgress);
   lastCreatedNode$ = this.store.select(wbsQuery.getLastCreatedNode);
@@ -30,7 +30,8 @@ export class WbsFacade {
   selectedNodesExtended$ = this.store.select(wbsQuery.getSelectedNodesExtended);
   selectedNodesExtended = toSignal(this.selectedNodesExtended$);
   selectedCategory$ = this.store.select(wbsQuery.getSelectedCategory);
-  allWbsNodes$ = this.store.select(wbsQuery.getAllWbsNodes);  
+  allWbsNodes$ = this.store.select(wbsQuery.getAllWbsNodes);
+  isCreateWbsTagPopupVisible: WritableSignal<boolean> = signal(false);
 
   tagCreatedSuccess$ = this.actions$.pipe(
     ofType(WbsActions.bulkUpdateNodesSuccess),
@@ -59,7 +60,7 @@ export class WbsFacade {
   constructor(
     private actions$: Actions,
     private store: Store<WbsPartialState>
-  ) {}
+  ) { }
 
   bulkUpdateNodes(wbsNodes: WbsNode[], forestId: string, treeId: string) {
     this.store.dispatch(WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: forestId, treeId: treeId }));

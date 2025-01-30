@@ -1,13 +1,19 @@
-import { signal } from '@angular/core';
+import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CanvasToolSource,
   MiscFabricGroupType,
   MODES,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
+import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
@@ -20,7 +26,6 @@ import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { FABRIC_MOUSE_EVENT_BUTTONS } from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackInvoker from '../core/callback-invoker';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PatternUtils } from '../core/utilities.pattern';
@@ -36,6 +41,10 @@ describe('PatternSearchToolHandler', () => {
   let workspaceUtil: WorkspaceUtil;
   let patternUtils: PatternUtils;
   let calculate: Calculate;
+  let autocountApi: AutocountApi;
+  let autoRenameApi: AutoRenameApi;
+  let drawingsApi: DrawingsApi;
+  let symbolPointsApi: SymbolPointsApi;
 
   let canvas: MepCanvas;
   let rectangle: fabric.Rect;
@@ -46,8 +55,6 @@ describe('PatternSearchToolHandler', () => {
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
     canvas = FabricCanvasMock.getCanvas();
     canvas.getPointer = jest.fn().mockReturnValue({ x: 10, y: 20 });
-
-    jest.spyOn(CallbackInvoker, 'invokePatternSearchArea').mockImplementation();
 
     calculate = MockService(Calculate);
     spyOnAllFunctions(calculate);
@@ -100,6 +107,29 @@ describe('PatternSearchToolHandler', () => {
 
     ActiveMode.isPanning = false;
 
+    symbolPointsApi = MockService(SymbolPointsApi, {
+      activeContext: {
+        set: jest.fn().mockName('symbolPointApi.activeContext.set') as any,
+      } as WritableSignal<SymbolPointContext>,
+    });
+    spyOnAllFunctions(symbolPointsApi);
+
+    autocountApi = MockService(AutocountApi, {
+      definePrimarySearch: jest.fn(),
+      defineSecondarySearch: jest.fn(),
+    });
+    spyOnAllFunctions(autocountApi);
+
+    autoRenameApi = MockService(AutoRenameApi, { snapshotTaken: jest.fn() });
+    spyOnAllFunctions(autoRenameApi);
+
+    drawingsApi = MockService(DrawingsApi, {
+      get selectedDrawing() {
+        return signal(null);
+      },
+    });
+    spyOnAllFunctions(drawingsApi);
+
     patternSearchTool = TestBed.configureTestingModule({
       providers: [
         { provide: Calculate, useValue: calculate },
@@ -109,6 +139,10 @@ describe('PatternSearchToolHandler', () => {
         { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: AutocountApi, useValue: autocountApi },
+        { provide: AutoRenameApi, useValue: autoRenameApi },
+        { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: SymbolPointsApi, useValue: symbolPointsApi },
       ],
     }).inject(PatternSearchToolHandler);
     patternSearchTool.initialize(canvas);
@@ -171,8 +205,8 @@ describe('PatternSearchToolHandler', () => {
         patternX: 906.8932885381269,
         patternY: 3998.8774218347644,
       };
-      expect(CallbackInvoker.invokePatternSearchArea).toHaveBeenCalled();
-      const actualArea = jest.spyOn(CallbackInvoker, 'invokePatternSearchArea').mock.lastCall[0];
+      expect(autocountApi.definePrimarySearch).toHaveBeenCalled();
+      const actualArea = jest.spyOn(autocountApi, 'definePrimarySearch').mock.lastCall[0];
       expect(actualArea.patternWidth).toBeCloseTo(expectedArea.patternWidth);
       expect(actualArea.patternHeight).toBeCloseTo(expectedArea.patternHeight);
       expect(actualArea.patternX).toBeCloseTo(expectedArea.patternX);
@@ -200,15 +234,15 @@ describe('PatternSearchToolHandler', () => {
         patternX: 906.8932885381269,
         patternY: 3998.8774218347644,
       };
-      expect(CallbackInvoker.invokePatternSearchArea).toHaveBeenCalled();
-      const actualArea: PatternSearchArea = jest.spyOn(CallbackInvoker, 'invokePatternSearchArea').mock.lastCall[0];
+      expect(autocountApi.definePrimarySearch).toHaveBeenCalled();
+      const actualArea = jest.spyOn(autocountApi, 'definePrimarySearch').mock.lastCall[0];
       expect(actualArea.patternWidth).toBeCloseTo(expectedArea.patternWidth);
       expect(actualArea.patternHeight).toBeCloseTo(expectedArea.patternHeight);
       expect(actualArea.patternX).toBeCloseTo(expectedArea.patternX);
       expect(actualArea.patternY).toBeCloseTo(expectedArea.patternY);
     });
 
-    it('should include secondary area in callback pattern area for 90 degrees rotation', () => {
+    it('should include secondary area in pattern area for 90 degrees rotation', () => {
       const canvasObjects = [
         {
           id: 'someObjectId',
@@ -255,13 +289,13 @@ describe('PatternSearchToolHandler', () => {
 
       patternSearchTool.onMouseUp({ button: 1 });
 
-      expect(CallbackInvoker.invokePatternSearchArea).toHaveBeenCalled();
-      const actualArea: PatternSearchArea = jest.spyOn(CallbackInvoker, 'invokePatternSearchArea').mock.lastCall[0];
+      expect(autocountApi.defineSecondarySearch).toHaveBeenCalled();
+      const actualArea = jest.spyOn(autocountApi, 'defineSecondarySearch').mock.lastCall[0];
       expect(actualArea.secondarySearchArea).toEqual(secondarySearchArea);
       expect(spyResetToolState).toHaveBeenCalled();
     });
 
-    it('should include secondary area in callback pattern area for 45 degrees rotation', () => {
+    it('should include secondary area in pattern area for 45 degrees rotation', () => {
       const canvasObjects = [
         {
           id: 'someObjectId',
@@ -308,13 +342,13 @@ describe('PatternSearchToolHandler', () => {
 
       patternSearchTool.onMouseUp({ button: 1 });
 
-      expect(CallbackInvoker.invokePatternSearchArea).toHaveBeenCalled();
-      const actualArea: PatternSearchArea = jest.spyOn(CallbackInvoker, 'invokePatternSearchArea').mock.lastCall[0];
+      expect(autocountApi.defineSecondarySearch).toHaveBeenCalled();
+      const actualArea = jest.spyOn(autocountApi, 'defineSecondarySearch').mock.lastCall[0];
       expect(actualArea.secondarySearchArea).toEqual(secondarySearchArea);
       expect(spyResetToolState).toHaveBeenCalled();
     });
 
-    it('should include secondary area in callback pattern area for 30 degrees rotation', () => {
+    it('should include secondary area in pattern area for 30 degrees rotation', () => {
       const canvasObjects = [
         {
           id: 'someObjectId',
@@ -361,13 +395,13 @@ describe('PatternSearchToolHandler', () => {
 
       patternSearchTool.onMouseUp({ button: 1 });
 
-      expect(CallbackInvoker.invokePatternSearchArea).toHaveBeenCalled();
-      const actualArea: PatternSearchArea = jest.spyOn(CallbackInvoker, 'invokePatternSearchArea').mock.lastCall[0];
+      expect(autocountApi.defineSecondarySearch).toHaveBeenCalled();
+      const actualArea = jest.spyOn(autocountApi, 'defineSecondarySearch').mock.lastCall[0];
       expect(actualArea.secondarySearchArea).toEqual(secondarySearchArea);
       expect(spyResetToolState).toHaveBeenCalled();
     });
 
-    it('should set points in callback pattern area when pattern search area is over workspace', () => {
+    it('should set points in pattern area when pattern search area is over workspace', () => {
       jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
         signal({
           name: patternSearchToolName,
@@ -393,8 +427,8 @@ describe('PatternSearchToolHandler', () => {
 
       patternSearchTool.onMouseUp({ button: 1 });
 
-      expect(CallbackInvoker.invokePatternSearchArea).toHaveBeenCalled();
-      const actualArea: PatternSearchArea = jest.spyOn(CallbackInvoker, 'invokePatternSearchArea').mock.lastCall[0];
+      expect(autocountApi.definePrimarySearch).toHaveBeenCalled();
+      const actualArea = jest.spyOn(autocountApi, 'definePrimarySearch').mock.lastCall[0];
       expect(actualArea.points).toEqual(workspacePoints);
 
       expect(workspaceUtil.getWorkspaceForAnnotation).toHaveBeenCalledWith(rectangle);
@@ -402,7 +436,7 @@ describe('PatternSearchToolHandler', () => {
       expect(calculate.getPatternCoordsFromCanvasCoords).toHaveBeenCalledTimes(workspacePoints.length + 1);
     });
 
-    it('should include tool source property in callback args', () => {
+    it('should include tool source property in args', () => {
       jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
         signal({
           name: patternSearchToolName,
@@ -415,7 +449,7 @@ describe('PatternSearchToolHandler', () => {
 
       patternSearchTool.onMouseUp({ button: 1 });
 
-      const patternArgs = jest.spyOn(CallbackInvoker, 'invokePatternSearchArea').mock.lastCall[0];
+      const patternArgs = jest.spyOn(autoRenameApi, 'snapshotTaken').mock.lastCall[0];
 
       expect(patternArgs.source).toEqual(CanvasToolSource.autoRenameDrawing);
     });
@@ -423,12 +457,12 @@ describe('PatternSearchToolHandler', () => {
     [NaN, 0].forEach((value) =>
       it('should not invokePatternSearchArea for invalid coordinates', () => {
         const coord = { x: value, y: value };
-        jest.spyOn(CallbackInvoker, 'invokePatternSearchArea').mockClear();
+        jest.spyOn(autoRenameApi, 'snapshotTaken').mockClear();
         calculate.getPatternCoordsFromCanvasCoords = jest.fn().mockReturnValue(coord);
 
         patternSearchTool.onMouseUp({ button: 1 });
 
-        expect(CallbackInvoker.invokePatternSearchArea).not.toHaveBeenCalled();
+        expect(autoRenameApi.snapshotTaken).not.toHaveBeenCalled();
       })
     );
 
@@ -454,5 +488,112 @@ describe('PatternSearchToolHandler', () => {
         expect(spyResetToolState).not.toHaveBeenCalled();
       })
     );
+
+    it('should set symbol point context to defining for custom symbol point', () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
+        signal({
+          name: patternSearchToolName,
+          source: CanvasToolSource.customSymbolPoint,
+          secondarySearchArea: undefined,
+        })
+      );
+
+      const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
+      calculate.getPatternCoordsFromCanvasCoords = jest.fn().mockReturnValue(coord);
+
+      const drawing = {
+        pngPath: 'path/to/png',
+        pdfPath: 'path/to/pdf',
+        transformMatrix: null,
+        rotation: null,
+      } as Drawing;
+
+      jest.spyOn(drawingsApi, 'selectedDrawing').mockImplementation(signal(drawing));
+
+      patternSearchTool.onMouseUp({ button: 1 });
+
+      const expectedArea: PatternSearchArea = {
+        patternWidth: 44.139926967601895,
+        patternHeight: 82.16144821692168,
+        patternX: 906.8932885381269,
+        patternY: 3998.8774218347644,
+        points: [],
+        secondarySearchArea: undefined,
+        source: CanvasToolSource.customSymbolPoint,
+      };
+
+      expect(symbolPointsApi.activeContext.set).toHaveBeenCalledWith({
+        type: SymbolPointContextType.defining,
+        area: expectedArea,
+        sourcePngUrl: drawing.pngPath,
+        sourcePdfUrl: drawing.pdfPath,
+      });
+    });
+
+    it('should not set symbol point context if drawing has no pngPath', () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
+        signal({
+          name: patternSearchToolName,
+          source: CanvasToolSource.customSymbolPoint,
+          secondarySearchArea: undefined,
+        })
+      );
+
+      const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
+      calculate.getPatternCoordsFromCanvasCoords = jest.fn().mockReturnValue(coord);
+
+      const drawing = {
+        pngPath: null,
+        pdfPath: 'path/to/pdf',
+        transformMatrix: null,
+        rotation: null,
+      } as Drawing;
+
+      jest.spyOn(drawingsApi, 'selectedDrawing').mockImplementation(signal(drawing));
+
+      patternSearchTool.onMouseUp({ button: 1 });
+
+      expect(symbolPointsApi.activeContext.set).not.toHaveBeenCalled();
+    });
+
+    it('should not set symbol point context if drawing has no pdfPath and has transformMatrix or rotation', () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
+        signal({
+          name: patternSearchToolName,
+          source: CanvasToolSource.customSymbolPoint,
+          secondarySearchArea: undefined,
+        })
+      );
+
+      const coord = { x: 906.8932885381269, y: 3998.8774218347644 };
+      calculate.getPatternCoordsFromCanvasCoords = jest.fn().mockReturnValue(coord);
+
+      const drawing = {
+        id: 'draw_123',
+        pngPath: 'path/to/png',
+        pdfPath: null,
+        transformMatrix: { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 },
+        rotation: 90,
+      } as Drawing;
+
+      jest.spyOn(drawingsApi, 'selectedDrawing').mockImplementation(signal(drawing));
+
+      patternSearchTool.onMouseUp({ button: 1 });
+
+      expect(symbolPointsApi.activeContext.set).toHaveBeenCalledWith({
+        type: SymbolPointContextType.defining,
+        area: {
+          patternWidth: 44.139926967601895,
+          patternHeight: 82.16144821692168,
+          patternX: 906.8932885381269,
+          patternY: 3998.8774218347644,
+          points: [],
+          secondarySearchArea: undefined,
+          source: CanvasToolSource.customSymbolPoint,
+        },
+        sourcePngUrl: drawing.pngPath,
+        sourcePdfUrl: undefined,
+      });
+    });
   });
 });
