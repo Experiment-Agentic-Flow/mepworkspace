@@ -199,7 +199,7 @@ namespace hcui_e2e.Helpers.AuditTrail
     {
       _auditTrailPage.WaitForDrawingListDropdownOnDuplaicteToBeVisible();
       _auditTrailPage.ClickDrawingListDropdownOnDuplicate();
-      _auditTrailPage.SelectDrawingFromDuplicatePanelList(drawing, 2);
+      _auditTrailPage.SelectDrawingFromDuplicatePanelList(drawing);
     }
 
     public void VerifyMultipleDuplicateRows(List<EstimateLineItemData> auditTrailDataList)

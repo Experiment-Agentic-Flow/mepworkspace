@@ -26,7 +26,7 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
     private List<EstimateLineItemData> assemblyData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"));
     private List<EstimateLineItemData> auditTrailDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/UpdateAuditTrail.json"));
     private string countQuantity = "10";
-    private string drawing;
+    private string drawing = "SinglePage";
     private int index;
     private string lengthQuantity = "12.45";
     private string wbsTag;
