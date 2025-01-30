@@ -370,7 +370,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
       case GlobalConstants.ReportIssue: {
-        this.categoryFacade.showReportIssue(item.id);
+        this.categoryFacade.showReportIssue(item.id).subscribe();
         break;
       }
     }

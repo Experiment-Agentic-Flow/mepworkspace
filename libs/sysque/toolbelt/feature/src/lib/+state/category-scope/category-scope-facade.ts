@@ -92,8 +92,13 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     return this.localStorageService.getStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON);
   }
 
-  public sendDrawingOptions(drawingAction: string, drawingObjectProperties: DockableDrawingObject): Observable<boolean> {
-    return from<Promise<boolean>>(this.backendService.messageHandler.sendRequestAsync(drawingAction, [drawingObjectProperties]));
+  public sendDrawingOptions(
+    drawingAction: string,
+    drawingObjectProperties: DockableDrawingObject
+  ): Observable<boolean> {
+    return from<Promise<boolean>>(
+      this.backendService.messageHandler.sendRequestAsync(drawingAction, [drawingObjectProperties])
+    );
   }
 
   public getLocalStorageUpdate(): BehaviorSubject<string> {
@@ -108,8 +113,22 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 
-  public menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory: string, gaugeVariable: string, releaseVersion: string): any {
-    return new RightClickMenuUpdater().menuItemsUpdate(item, defaultCategory, windowName, selectedCategory, gaugeVariable, releaseVersion);
+  public menuItemsUpdate(
+    item: Item,
+    defaultCategory: string,
+    windowName: string,
+    selectedCategory: string,
+    gaugeVariable: string,
+    releaseVersion: string
+  ): any {
+    return new RightClickMenuUpdater().menuItemsUpdate(
+      item,
+      defaultCategory,
+      windowName,
+      selectedCategory,
+      gaugeVariable,
+      releaseVersion
+    );
   }
 
   public downloadFitting(itemId: string, releaseVersion: string, selectedSystem?: string): Observable<boolean> {
@@ -128,7 +147,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
       systemName,
       categoryName,
-      false
+      false,
     ]);
   }
 
@@ -269,11 +288,13 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     this.backendService.messageHandler.sendRequestAsync(GlobalConstants.SaveNewFittingsOrder, [
       items,
       systemName,
-      categoryName
+      categoryName,
     ]);
   }
 
-  public showReportIssue(fittingId: string): void {
-    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ShowReportIssue, [fittingId]);
+  public showReportIssue(fittingId: string): Observable<any> {
+    return from<Promise<any>>(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ShowReportIssue, [fittingId])
+    );
   }
 }
