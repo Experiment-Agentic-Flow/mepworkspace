@@ -20,25 +20,22 @@
         (ngModelChange)="onSearchTextChanged($event)"
         autocomplete="off"
       />
-      <button
-        id="btnClear"
-        #btnClear
-        *ngIf="searchText() !== ''"
-        class="theme-input-icon clear ticons ticons-clear"
-        (click)="onClearSearch()"
-      >
-        <dx-tooltip
-          id="btnClearTooltip"
-          [target]="btnClear"
-          position="top"
-          showEvent="dxhoverstart"
-          hideEvent="dxhoverend"
-        >
-          <div *dxTemplate="let data of 'content'">
-            {{ tc('clear') }}
-          </div>
-        </dx-tooltip>
-      </button>
+
+      @if (searchText() !== '') {
+        <button id="btnClear" #btnClear class="theme-input-icon clear ticons ticons-clear" (click)="onClearSearch()">
+          <dx-tooltip
+            id="btnClearTooltip"
+            [target]="btnClear"
+            position="top"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+          >
+            <div *dxTemplate="let data of 'content'">
+              {{ tc('clear') }}
+            </div>
+          </dx-tooltip>
+        </button>
+      }
     </div>
   </ng-template>
   <ng-template ng-label-tmp let-item="item">
