@@ -885,9 +885,9 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       fixture.whenStable().then(() => {
         expect(manualAlignStep1).toHaveBeenCalled();
         expect(component.currentMatrix).toEqual(resultMatrix);
+        expect(component.isInManualAlignMode).toBe(true);
       });
 
-      expect(component.isInManualAlignMode).toBe(true);
       expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, resultMatrix);
       expect(autoAlignSpy).not.toHaveBeenCalled();
     }));

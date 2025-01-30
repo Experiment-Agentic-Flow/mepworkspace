@@ -98,7 +98,6 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     this.snackbarService.hideAllSnackbars();
 
     if (this.drawingCompareConfig()?.realignMode) {
-      this.isInManualAlignMode = true;
       const realignMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
       this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig(), realignMatrix).then((loaded) => {
         if (loaded) {
@@ -107,6 +106,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
           this.onCancelDrawingCompareMode();
         }
         this.drawingCompareFacade.manualAlignStep1();
+        this.isInManualAlignMode = true;
         this.currentMatrix = realignMatrix;
       });
     } else {
@@ -173,8 +173,9 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     this.drawingCompareFacade.activeContext$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeContext) => {
       if (activeContext.type === DrawingCompareContextType.AlignmentManualStep1) {
         this.onActivateManualAlignMode();
-      } else if (activeContext.type === DrawingCompareContextType.None || activeContext.type === DrawingCompareContextType.AlignmentManualStep2) {
-        this.onManualAlignNextClick();
+      } else if ((this.isInManualAlignMode && activeContext.type === DrawingCompareContextType.None)
+          || activeContext.type === DrawingCompareContextType.AlignmentManualStep2) {
+            this.onManualAlignNextClick();
       }
     });
   }
