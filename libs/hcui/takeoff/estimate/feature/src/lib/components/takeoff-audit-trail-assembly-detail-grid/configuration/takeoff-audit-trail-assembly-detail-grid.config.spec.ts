@@ -1,19 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { of, ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-assembly-detail-grid-column-definition';
-import { TakeoffAuditTrailGridNaMechanicalConfig } from './takeoff-audit-trail-assembly-detail-grid-na-mechanical.config';
+import { TakeoffAuditTrailGridNaElectricalConfig } from './takeoff-audit-trail-assembly-detail-grid.config';
 
-describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
+describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
   let userIdSubject: ReplaySubject<string>;
-
   beforeEach(() => {
-    const translocoServiceStub = {
-      translate() {},
-    };
     currencySymbolSubject = new ReplaySubject(1);
     userIdSubject = new ReplaySubject(1);
 
@@ -52,23 +48,31 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
     };
 
     TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+             defaultLang: 'en',
+          }
+        }),
+      ],
       providers: [
-        TakeoffAuditTrailGridNaMechanicalConfig,
+        TakeoffAuditTrailGridNaElectricalConfig,
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
 
-  it('should provide currency to TakeoffAuditTrail grid for NA Mechanical', () => {
-    currencySymbolSubject.next('$m');
+  it('should provide currency to TakeoffAuditTrail grid for NA Electrical', () => {
+    currencySymbolSubject.next('$e');
 
-    const config = TestBed.inject(TakeoffAuditTrailGridNaMechanicalConfig);
-    expect(config.options.currencySymbol).toEqual('$m');
+    const config = TestBed.inject(TakeoffAuditTrailGridNaElectricalConfig);
+    expect(config.options.currencySymbol).toEqual('$e');
   });
 
-  it('should provide the right columns to TakeoffAuditTrail grid for NA Mechanical', () => {
+  it('should provide the right columns to TakeoffAuditTrail grid for NA Electrical', () => {
     const columnNames = [
       'catalogNumber',
       'itemDescription',
@@ -94,9 +98,9 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       'catalog',
     ];
 
-    currencySymbolSubject.next('$m');
+    currencySymbolSubject.next('$e');
 
-    const config = TestBed.inject(TakeoffAuditTrailGridNaMechanicalConfig);
+    const config = TestBed.inject(TakeoffAuditTrailGridNaElectricalConfig);
 
     expect(config.options.columns.length).toEqual(columnNames.length);
     columnNames.forEach((name, index) => {
@@ -104,41 +108,47 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
     });
   });
 
-  it('should provide the right source filter values to TakeoffAuditTrail grid for NA Mechanical', () => {
-    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
-    jest.spyOn(translocoService, 'translate');
+  it('should provide the right source filter values to TakeoffAuditTrail grid for NA Electrical', () => {
     const expectedSourceFilterValues: CatalogTranslated[] = [
       {
-        key: Catalog.BuildingData,
-        translation: translocoService.translate(`source.${Catalog.BuildingData}`),
+        key: Catalog.Assemblies,
+        translation: 'source.Assemblies'
       },
       {
         key: Catalog.Custom,
-        translation: translocoService.translate(`source.${Catalog.EstimateAssembly}`),
+        translation: 'source.EstimateItems',
       },
       {
         key: Catalog.ItemLibrary,
-        translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
+        translation: 'source.ItemLibrary',
       },
       {
-        key: Catalog.UpcCode,
-        translation: translocoService.translate(`source.${Catalog.UpcCode}`),
-      },
-      {
-        key: Catalog.EstimateAssembly,
-        translation: translocoService.translate(`source.${Catalog.EstimateAssembly}`),
+        key: Catalog.TopazNaElectrical,
+        translation: 'source.TopazNaElectrical',
       },
       {
         key: Catalog.CustomAssembly,
-        translation: translocoService.translate(`source.${Catalog.EstimateAssembly}`),
+        translation: 'source.EstimateAssembly',
+      },
+      {
+        key: Catalog.AssemblyLibrary,
+        translation: 'source.AssemblyLibrary',
+      },
+      {
+        key: Catalog.UpcCode,
+        translation: 'source.UPCCODE',
+      },
+      {
+        key: Catalog.EstimateAssembly,
+        translation: 'source.EstimateAssembly',
       },
       {
         key: Catalog.TopazComponent,
-        translation: translocoService.translate(`source.${Catalog.TopazComponent}`),
+        translation: 'source.TopazComponent',
       },
     ];
 
-    const config = TestBed.inject(TakeoffAuditTrailGridNaMechanicalConfig);
+    const config = TestBed.inject(TakeoffAuditTrailGridNaElectricalConfig);
     const result = config.getSourceFilterValues();
 
     expect(result).toEqual(expectedSourceFilterValues);

@@ -3,27 +3,20 @@ import { StateService } from '../../application-services/state.service';
 import { AssemblyType, Catalog, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { MEPGridOptions, MEPGridComponent, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
-import { cloneDeep } from 'lodash';
+import { cloneDeep, take } from 'lodash';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { combineLatest, distinctUntilChanged, Subject, take, takeUntil } from 'rxjs';
-import { TakeoffAuditTrailAssemblyDetailGridConfigFactory } from './configuration/takeoff-audit-trail-assembly-detail-grid-config-factory';
+import { Subject, takeUntil } from 'rxjs';
 import { TakeoffAuditTrailGridExtensionMethods } from '../takeoff-audit-trail-grid/configuration/takeoff-audit-trail-grid-extension-methods';
-import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { TakeoffAuditTrailAssemblyDetailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-assembly-detail-grid-na-electrical.config';
-import { TakeoffAuditTrailAssemblyDetailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-assembly-detail-grid-na-mechanical.config';
-import { TakeoffAuditTrailAssemblyDetailGridUkConfig } from './configuration/takeoff-audit-trail-assembly-detail-grid-uk.config';
 import { TakeoffAuditTrailAssemblyDetailGridColumnDefinition } from './configuration/takeoff-audit-trail-assembly-detail-grid-column-definition';
+import { TakeoffAuditTrailAssemblyDetailGridConfig } from './configuration/takeoff-audit-trail-assembly-detail-grid.config';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-assembly-detail-grid', 
   templateUrl: './takeoff-audit-trail-assembly-detail-grid.component.html',
   styleUrl: './takeoff-audit-trail-assembly-detail-grid.component.scss', 
    providers: [
-      TakeoffAuditTrailAssemblyDetailGridConfigFactory,   
-      TakeoffAuditTrailAssemblyDetailGridNaMechanicalConfig,
-      TakeoffAuditTrailAssemblyDetailGridNaElectricalConfig,
-      TakeoffAuditTrailAssemblyDetailGridUkConfig,
       TakeoffAuditTrailAssemblyDetailGridColumnDefinition,  
+      TakeoffAuditTrailAssemblyDetailGridConfig,
     ],
 })
 export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnDestroy {
@@ -39,8 +32,7 @@ export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnD
   dataLoaded = false;
 
   constructor(
-    private gridConfigFactory:  TakeoffAuditTrailAssemblyDetailGridConfigFactory,
-    private stateService: StateService,
+    private gridConfig: TakeoffAuditTrailAssemblyDetailGridConfig,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private auditTrailAssemblyDetailGridColumnDefinition: TakeoffAuditTrailAssemblyDetailGridColumnDefinition,
   ) { }
@@ -61,14 +53,9 @@ export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnD
       }
     });
 
-    this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$))
-    .subscribe((viewType) => {
-      const options = this.gridConfigFactory.getGridOptions(viewType);
-      this.gridOptions =  cloneDeep(options);
-      this.sourceFilterValues = this.gridConfigFactory.getSourceFilterValues(viewType);
-      this.originValues = this.gridConfigFactory.getOriginValues();
-      this.createGridOptions();
-    });
+    const options = this.gridConfig.options;
+    this.gridOptions =  cloneDeep(options);
+    this.createGridOptions();
   }
 
    getCountLengthInfo(cellData) {
@@ -152,7 +139,7 @@ export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnD
     this.gridOptions.extensionMethods = createExtensionMethods(<TakeoffAuditTrailGridExtensionMethods>{
         lengthAndCountCellLookupData: this.lengthAndCountCellLookupData,
     });
-  
+   
     this.gridOptions.selection.showRowSelector = true;  
     this.gridOptions.toolbarOptions.visible = false;
   }
