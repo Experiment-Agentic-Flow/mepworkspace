@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsSelectComponent } from './wbs-select.component';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { MockService } from 'ng-mocks';
-import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { WbsTagSelectComponent } from '../../components/wbs-tag-select/wbs-tag-select.component';
 import { By } from '@angular/platform-browser';
@@ -21,6 +21,7 @@ describe('WbsSelectComponent', () => {
 
     wbsFacade = MockService(WbsFacade);
     wbsFacade.wbsNodes = signal([]);
+    wbsFacade.selectedNodesExtended = signal([]);
 
     TestBed.configureTestingModule({
       imports: [
@@ -116,40 +117,27 @@ describe('WbsSelectComponent', () => {
 
   describe('wbsTagsByWbsTreeId', () => {
     it('should map the nodes of each wbs tree to the wbs tree id', () => {
-      const wbsNodes = [{ treeId: '1', nodeName: "" } as WbsNode, { treeId: '2', nodeName: "" } as WbsNode];
+      const wbsNodes = [{ treeId: '1', nodeName: '' } as WbsNode, { treeId: '2', nodeName: '' } as WbsNode];
       wbsFacade.wbsNodes = signal(wbsNodes);
       const wbsTreeList = [{ id: '1' } as WorkBreakdownTree, { id: '2' } as WorkBreakdownTree] as WorkBreakdownTree[];
       hcuiEstimatesApi.estimateWbsTreeList = signal(wbsTreeList);
       const expectedWbsTagsByWbsTreeIdMap = new Map();
-      expectedWbsTagsByWbsTreeIdMap.set('1', [{ treeId: '1', nodeName: "" } as WbsNode]);
-      expectedWbsTagsByWbsTreeIdMap.set('2', [{ treeId: '2', nodeName: "" } as WbsNode]);
+      expectedWbsTagsByWbsTreeIdMap.set('1', [{ treeId: '1', nodeName: '' } as WbsNode]);
+      expectedWbsTagsByWbsTreeIdMap.set('2', [{ treeId: '2', nodeName: '' } as WbsNode]);
 
       initComponent();
       expect(component.wbsTagsByWbsTreeId()).toEqual(expectedWbsTagsByWbsTreeIdMap);
     });
   });
 
-  describe('selectedWbsTagByTreeId', () => {
-    it('should map the selected wbs tags to the wbs tree id', () => {
-      const wbsTreeList = [
-        { id: '1', name: 'Wbs1' } as WorkBreakdownTree,
-        { id: '2', name: 'Wbs2' } as WorkBreakdownTree,
-      ] as WorkBreakdownTree[];
-      hcuiEstimatesApi.estimateWbsTreeList = signal(wbsTreeList);
+  describe('selectedWbsTag', () => {
+    it('should return the selected wbs tag corresponding to the wbs tree id', () => {
+      wbsFacade.selectedNodesExtended = signal([{ treeId: '1' } as WbsNodeExtended]);
       initComponent();
-      const selectedTagByTreeName = new Map<string, string>([
-        ['wbs1', 'tag1'],
-        ['wbs2', 'tag2'],
-      ]);
-      fixture.componentRef.setInput('selectedTagByTreeName', selectedTagByTreeName);
-      fixture.detectChanges();
 
-      expect(component.selectedWbsTagByTreeId()).toEqual(
-        new Map<string, string>([
-          ['1', 'tag1'],
-          ['2', 'tag2'],
-        ])
-      );
+      const selectedWbsTag = component.selectedWbsTag('1');
+
+      expect(selectedWbsTag).toEqual({ treeId: '1' } as WbsNodeExtended);
     });
   });
 });
