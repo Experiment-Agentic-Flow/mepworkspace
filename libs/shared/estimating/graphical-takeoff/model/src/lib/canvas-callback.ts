@@ -9,15 +9,11 @@ export enum CANVAS_CALLBACK_NAME {
   cancelDrawingCompareCallBack = 'cancelDrawingCompareCallBack',
   deleteAnnotationCallBack = 'deleteAnnotationCallBack',
   deletePreventedCallBack = 'deletePreventedCallBack',
-  endRunCallBack = 'endRunCallBack',
   nextOnDrawingCompareCallBack = 'nextOnDrawingCompareCallBack',
-  saveLinkedAnnotationGroupsCallBack = 'saveLinkedAnnotationGroupsCallBack',
-  saveAnnotationsCallBack = 'saveAnnotationsCallBack',
   toggleDebugToolsCallback = 'toggleDebugToolsCallback',
 }
 
 export enum CANVAS_CALLBACK_TYPE {
-  data = 'data',
   input = 'input',
   notify = 'notify',
   other = 'other',

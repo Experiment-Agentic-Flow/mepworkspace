@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   ActionType,
@@ -7,6 +8,7 @@ import {
   AnnotationGroupSaveObject,
   AnnotationGroupType,
   AnnotationPropertiesToUpdate,
+  CrudOperation,
   DescriptionByTakeoffIds,
   MeasurementReportRequest,
   OrderDirection,
@@ -396,6 +398,10 @@ export class AnnotationsFacade {
   }
 
   saveAnnotationGroupsByAction(annotationGroups: AnnotationGroupSaveObject[]) {
+    if (annotationGroups.length < 1) {
+      return;
+    }
+
     const actionType = annotationGroups[0].actionType;
     if (actionType === ActionType.split) {
       this.splitSaveAnnotationGroups(annotationGroups);
@@ -436,6 +442,43 @@ export class AnnotationsFacade {
 
   cancelDeleteLinkedGroup() {
     this.store.dispatch(AnnotationActions.deleteLinkedGroupCancelled());
+  }
+
+  handleGroupPersistence(data: AnnotationGroupPersistenceData) {
+    if (
+      data.groupsToCreate.some((group) => group.estimateLineItemId) ||
+      data.groupsToUpdate.some((group) => group.estimateLineItemId)
+    ) {
+      this.store.dispatch(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling(data));
+    } else {
+      this.persistGroups(data);
+    }
+  }
+
+  persistGroups(data: AnnotationGroupPersistenceData) {
+    const payload: AnnotationGroupSaveObject[] = [];
+    data.groupsToCreate.forEach((group) => {
+      payload.push({
+        annotationGroup: group,
+        actionType: data.actionType,
+        crudOperation: CrudOperation.save,
+      });
+    });
+    data.groupsToUpdate.forEach((group) => {
+      payload.push({
+        annotationGroup: group,
+        actionType: data.actionType,
+        crudOperation: CrudOperation.save,
+      });
+    });
+    data.groupIdsToDelete.forEach((groupIdToDelete) => {
+      payload.push({
+        annotationGroup: { id: groupIdToDelete, annotations: [] } as AnnotationGroup,
+        actionType: data.actionType,
+        crudOperation: CrudOperation.save,
+      });
+    });
+    this.saveAnnotationGroupsByAction(payload);
   }
 
   async confirmDeleteLinkedGroup() {

@@ -56,6 +56,7 @@ import { MainGraphicalTakeoffToolbarComponent } from './components/main-graphica
 import { MeasurementSummaryComponent } from './components/measurement-summary/measurement-summary.component';
 import { ToolbarButtonsComponent } from './components/toolbar-buttons/toolbar-buttons.component';
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
+import { QuantityPopupComponent } from './quantity-popup/quantity-popup.component';
 import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
@@ -122,6 +123,7 @@ import { featureScopeFactory } from './transloco.scope';
     DrawingsListPanelItemComponent,
     KeyboardShortcutsComponent,
     ToolbarButtonsComponent,
+    QuantityPopupComponent,
     MeasurementSummaryComponent,
   ],
   exports: [
@@ -136,6 +138,7 @@ import { featureScopeFactory } from './transloco.scope';
     MainGraphicalTakeoffToolbarComponent,
     CanvasToolbarComponent,
     KeyboardShortcutsComponent,
+    QuantityPopupComponent,
     MeasurementSummaryComponent,
   ],
   providers: [
