@@ -46,17 +46,23 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade {
   }
 
   public notifyGetCategoryListAction(systemName: string): Observable<TabDescription[]> {
-    if (!systemName) {
-      return;
-    }
-    return from<Promise<TabDescription[]>>(this.backendService.messageHandler.sendRequestAsync('GetCategories', [systemName]));
+  if (!systemName) {
+    return of([]);
   }
+
+  return from(
+    this.backendService.messageHandler.sendRequestAsync<TabDescription[]>(
+      'GetCategories',
+      [systemName]
+    )
+  );
+}
 
   public selectCategories(): Observable<TabDescription[]> {
     return this.store.pipe(select(selectCategories));
   }
 
-  public updateLocalStorage(key: string, value: any) {
+  public updateLocalStorage(key: string, value: any): void {
     this.localStorageService.updateStorage(key, value);
   }
 
@@ -72,19 +78,19 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade {
     this.stateManager.saveChanges(actionName);
   }
 
-  public resetFittingModeState() {
+  public resetFittingModeState(): void {
     this.stateManager.resetFittingMode();
   }
 
-  public resetManageState() {
+  public resetManageState(): void {
     this.stateManager.resetManageMode();
   }
 
-  public resetDockedState() {
+  public resetDockedState(): void {
     this.stateManager.getDockedModeState();
   }
 
-  public updateSystemList() {
+  public updateSystemList(): void {
     const addFittingState = this.getAddFittingState();
     this.store.dispatch(InitializeSystemInfo());
     this.store.select(selectSystemInfo).subscribe((data) => {
@@ -95,11 +101,16 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade {
   }
 
   public getFittings(systemName: string, categoryName: string): Observable<Item[]> {
-    return from<Promise<Item[]>>(this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
-      systemName,
-      categoryName,
-      false
-    ]));
+    return from(
+      this.backendService.messageHandler.sendRequestAsync<Item[]>(
+        GlobalConstants.GetFittingsBySystemNameAndCategory, 
+        [
+          systemName,
+          categoryName,
+          false
+        ]
+      )
+    );
   }
 
   public selectSystems(): Observable<SystemInfo[]> {

@@ -41,7 +41,7 @@ export interface ICategoryScopeFacade {
   updateManageDestStateFittingListProperty(state: SysqueElectricalState): void;
   updateLocalStorageForEditDuplicateAlert(key: string, value: any): void;
   saveNewFittingsOrder(items: ItemReorderInfo[], systemName: string, categoryName: string): void;
-  showReportIssue(fittingId: string): void;
+  showReportIssue(fittingId: string): Observable<any>;
 }
 
 export const CATEGORY_SCOPE_FACADE_TOKEN = new InjectionToken<ICategoryScopeFacade>('CATEGORY_SCOPE_FACADE_TOKEN');
