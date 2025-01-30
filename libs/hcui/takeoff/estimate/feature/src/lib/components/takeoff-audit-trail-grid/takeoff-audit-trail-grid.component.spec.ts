@@ -1842,7 +1842,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledTimes(1);
     });
 
-    it('should call estimateTakeoffFacade.loadItems with selected items when isTypicalsGraphicalTakeoff is enabled', () => {
+    it('should call estimateTakeoffFacade.loadTypicalItemsDialog with selected items when isTypicalsGraphicalTakeoff is enabled', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation(() => signal(true));
 
@@ -1869,7 +1869,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       component.openCreateTypicalsDialog();
 
-      expect(estimateTakeoffFacade.loadItems).toHaveBeenCalledWith([{ id: '1', quantity: 10 }]);
+      expect(estimateTakeoffFacade.loadTypicalItemsDialog).toHaveBeenCalledWith([{ id: '1', quantity: 10 }]);
     });
   });
 

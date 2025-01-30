@@ -224,11 +224,11 @@ export class EstimateTakeoffEffects {
       ofType(EstimateTakeoffActions.getItemsByAnnotationGroupIds),
       switchMap((action) =>
         this.estimateItemService.getItemsByAnnotationGroupIds(action.annotationGroupIds).pipe(
-          map((lineItems) => {
-            const selectedItems = this.selectedItemsSignalService.getSelectedItems();
-            const allSelectedItems = selectedItems.concat(lineItems);
+          map((lineItemsFromServer) => {
+            const selectedItemsFromMemory = this.selectedItemsSignalService.getSelectedItems();
+            const allSelectedItems = selectedItemsFromMemory.concat(lineItemsFromServer);
             this.selectedItemsSignalService.setSelectedItems(allSelectedItems);
-            return EstimateTakeoffActions.itemsLoadedSuccess();
+            return EstimateTakeoffActions.typicalItemsLoadedSuccess();
           }),
           catchError(() => {
             return of(EstimateTakeoffActions.estimateTakeoffError());
@@ -238,9 +238,9 @@ export class EstimateTakeoffEffects {
     )
   );
 
-  loadItems$ = createEffect(() =>
+  loadItemsForTypicalDialog$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.loadItems),
+      ofType(EstimateTakeoffActions.loadItemsForTypicalDialog),
       map((action) => {
         const selectedItemsWithoutAnnotation = action.selectedItems.filter((item) => !item.annotationGroupId);
         this.selectedItemsSignalService.setSelectedItems(selectedItemsWithoutAnnotation);
@@ -252,14 +252,14 @@ export class EstimateTakeoffEffects {
         if(validAnnotationGroupIds.length > 0){
           return EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds: validAnnotationGroupIds });
         } 
-        return EstimateTakeoffActions.itemsLoadedSuccess();
+        return EstimateTakeoffActions.typicalItemsLoadedSuccess();
       })
     )
   );
   
-  itemsLoadedSuccess$ = createEffect(() =>
+  typicalItemsLoadedSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.itemsLoadedSuccess),
+      ofType(EstimateTakeoffActions.typicalItemsLoadedSuccess),
       map(() => {
         // Navigating to the named outlet
         this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);

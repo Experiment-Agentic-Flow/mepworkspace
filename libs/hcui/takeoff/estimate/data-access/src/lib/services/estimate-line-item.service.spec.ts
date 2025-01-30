@@ -938,7 +938,7 @@ describe('EstimateLineItemService', () => {
   );
 
   describe('getAnnotationsByEstimateIdAndGroupTypes', () => {
-    it('should call the annotations service to get annotations by estimate id and group types', () => {
+    it('should call the annotations service to get the items by annotationGroupIds', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 

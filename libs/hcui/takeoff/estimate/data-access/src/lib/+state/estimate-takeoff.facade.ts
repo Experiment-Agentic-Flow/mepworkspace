@@ -130,7 +130,7 @@ export class EstimateTakeoffFacade {
     );
   }
 
-  loadItems(selectedItems: EstimateLineItem[]) {
-    this.store.dispatch(EstimateTakeoffActions.loadItems({selectedItems: selectedItems}));
+  loadTypicalItemsDialog(selectedItems: EstimateLineItem[]) {
+    this.store.dispatch(EstimateTakeoffActions.loadItemsForTypicalDialog({selectedItems: selectedItems}));
   }
 }

@@ -343,10 +343,10 @@ describe('EstimateTakeoffFacade', () => {
     jest.spyOn(storeMock, 'dispatch');
     const selectedItems: EstimateLineItem[] = [<any>{"id": "1"}];
 
-    subject.loadItems(selectedItems);
+    subject.loadTypicalItemsDialog(selectedItems);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.loadItems({ selectedItems: selectedItems })
+      EstimateTakeoffActions.loadItemsForTypicalDialog({ selectedItems: selectedItems })
     );
   });
 });
