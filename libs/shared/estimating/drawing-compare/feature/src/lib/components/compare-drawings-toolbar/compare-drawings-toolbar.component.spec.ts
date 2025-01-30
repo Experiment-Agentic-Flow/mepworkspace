@@ -114,6 +114,7 @@ describe('CompareDrawingsToolbarComponent', () => {
 
 
     component.isInManualAlignMode = false;
+    fixture.detectChanges();
 
     const element = fixture.debugElement.query(By.css('#drawing1Div'));
     expect(element).toBeFalsy();
