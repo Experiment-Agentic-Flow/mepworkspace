@@ -258,7 +258,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectPoint);
       _waitHelper.PowerNap("large");
-      _waitHelper.PowerNap("large");
     }
 
     [Then(@"the estimator merges the unlinked count into itself")]
@@ -287,6 +286,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _manualCountHelper.DrawTwoUnlinkedAnnotationGroups("UnlinkedManualCount", manualCountGroup1, "UnlinkedManualCount", manualCountGroup2);
       _manualCountHelper.MergeManualCountAnnotation(85, 85, manualCountMerge);
+      _waitHelper.PowerNap("large");
       _manualCountHelper.ManualCountPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _expectedLinkState, _basicDraw5Points);
     }
 
@@ -299,8 +299,10 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
       _graphicalTakeoffAnnotationSidePanelPage.ClickIncludeInCheckBox();
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(uncountedPoint);
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
+      _waitHelper.PowerNap("large");
       Assert.Equal(_uncountUnlinkedManualPoint.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
       _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
       Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
