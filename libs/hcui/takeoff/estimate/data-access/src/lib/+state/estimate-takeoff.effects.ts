@@ -1,12 +1,11 @@
-import { concatMap } from 'rxjs/operators';
-import { catchError, map } from 'rxjs/operators';
-import { EstimateLineItemService } from '../services/estimate-line-item.service';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Injectable } from '@angular/core';
-import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
+import { catchError, concatMap, map } from 'rxjs/operators';
+import { EstimateLineItemService } from '../services/estimate-line-item.service';
+import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 
 @Injectable()
@@ -14,7 +13,7 @@ export class EstimateTakeoffEffects {
   constructor(
     private actions$: Actions<EstimateTakeoffActions.EstimateTakeoffActionsUnion>,
     private estimateItemService: EstimateLineItemService,
-    private toastService: ToastService,    
+    private toastService: ToastService,
     private translocoService: TranslocoService,
     private assemblyTakeoffService: AssemblyTakeoffService,
   ) {}
@@ -83,6 +82,9 @@ export class EstimateTakeoffEffects {
             return EstimateTakeoffActions.duplicateEstimateLineItemsSuccess();
           }),
           catchError(() => {
+            this.toastService.error(
+              this.translocoService.translate('estimateTakeoffFeature.multipleDuplicateItems.duplicationFailure')
+            );
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )

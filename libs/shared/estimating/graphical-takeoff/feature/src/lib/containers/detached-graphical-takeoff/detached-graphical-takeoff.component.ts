@@ -12,7 +12,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CanvasCallback, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasCallback } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
@@ -36,8 +36,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   activeDrawing: Drawing = null;
   activeAnnotations: UngroupedAnnotation[] = null;
-  activeCommand: CanvasCommand = null;
-  activeCommand$: Observable<CanvasCommand>;
   annotations$: Observable<AnnotationGroup[]>;
   annotationGroups: AnnotationGroup[];
   drawingChanged = false;
@@ -88,8 +86,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     public sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
-    this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
-
     effect(() => {
       const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
       this.isOpenAddImage = tool?.name === AnnotationGroupType.image;
@@ -170,18 +166,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.drawingChanged = false;
   }
 
-  get hasVisibleAnnotations(): boolean {
-    return this.activeAnnotations?.filter((annotation) => annotation.hidden !== true).length > 0;
-  }
-
-  processCommand(command: CanvasCommand) {
-    if (!command) {
-      return;
-    }
-
-    this.canvasComponent.processCommand(command);
-  }
-
   onNotifyUser(event: CanvasCallback) {
     this.canvasCallbackHandler.handleNotifyCallback(event, {
       cannotDeleteMultiDrawingLinkCallback: () => {
@@ -197,8 +181,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onRotationChangedEvent(event) {
     this.activeDrawing.rotation = event;
   }
-
-  onToolSelected = (command: CanvasCommand) => this.processCommand(command);
 
   onSelectedDrawingChanged = (selectedDrawing) => {
     this.drawingsApi.selectDrawing(selectedDrawing.id);

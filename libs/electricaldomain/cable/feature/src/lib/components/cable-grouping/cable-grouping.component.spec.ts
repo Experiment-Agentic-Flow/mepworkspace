@@ -29,7 +29,9 @@ describe('CableGroupingComponent', () => {
       available: false,
       notAvailableReason: '',
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
+      additionalInfo: ""
     },
     isSpacedMoreThanTwo: {
       available: false,
@@ -44,7 +46,9 @@ describe('CableGroupingComponent', () => {
     available: true,
     notAvailableReason: '',
     decimalPlaces: 0,
-    additionalInfo: null
+    selectAlternativeStep: 1,
+    preferredAlternativeValue: 1,
+    additionalInfo: ""
   }
   let grpSimOverloadOpts: BooleanOptions = {
     available: true,
@@ -89,7 +93,9 @@ describe('CableGroupingComponent', () => {
       available: true,
       notAvailableReason: '',
       decimalPlaces: 2,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0.1,
+      additionalInfo: ""
     }
   }
 

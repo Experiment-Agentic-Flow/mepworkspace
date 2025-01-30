@@ -11,7 +11,7 @@ import { HcuiTakeoffFavoritesFeatureModule } from '@hcworkspace/hcui/takeoff/fav
 import { HcuiTakeoffHvacFeatureModule } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { HcuiTakeoffLibraryFeatureModule } from '@hcworkspace/hcui/takeoff/library/feature';
 import { HcuiTakeoffRecommendedFeatureModule } from '@hcworkspace/hcui/takeoff/recommended/feature';
-import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
+import { CreateWbsTagComponent, HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -106,6 +106,7 @@ import { TakeoffAuditTrailAssemblyDetailGridComponent } from './components/takeo
     HcuiTakeoffRecommendedFeatureModule,
     TypicalDropdownComponent,
     TakeoffDuplicateMultipleItemsComponent,
+    CreateWbsTagComponent,
   ],
   declarations: [
     EstimateTakeoffComponent,
