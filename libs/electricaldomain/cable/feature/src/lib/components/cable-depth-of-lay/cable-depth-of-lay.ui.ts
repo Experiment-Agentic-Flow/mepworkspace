@@ -7,6 +7,7 @@ import { FormsModule, NgModel } from '@angular/forms';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { TranslocoDirective } from '@ngneat/transloco';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-cable-depth-of-lay-ui',
@@ -26,6 +27,8 @@ export class CableDepthOfLayUi implements OnInit {
   inGroudPropertiesOptions$: Observable<InGroundPropertiesOptions | undefined>;
   calculatedCd$: Observable<number | undefined>;
 
+  overrideCd: number | null = null;
+
   private isDepthOfLayValid: boolean;
   private isOverrideCdValid: boolean;
 
@@ -35,6 +38,8 @@ export class CableDepthOfLayUi implements OnInit {
     this.calculatedCd$ = cableFacade.fetchedCalculatedCd$;
     this.isDepthOfLayValid = true;
     this.isOverrideCdValid = true;
+
+    cableFacade.inGroudProperties$.pipe(takeUntilDestroyed()).subscribe(igp => this.overrideCd = igp?.overrideCd ?? null);
   }
 
   ngOnInit() {
@@ -49,10 +54,6 @@ export class CableDepthOfLayUi implements OnInit {
         CableDepthOfLayUi.validationGroup,
         this.depthOfLayInputName
       );
-    }
-    else{
-      console.log("%cdepthOfLayWithOptions:", "background:rgb(235, 248, 248); color: green;");
-      console.log(depthOfLayWithOptions);
     }
 
     const overrideCdWithOptions = this.cableFacade.overrideCdWithOptionsSignal();

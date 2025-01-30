@@ -35,27 +35,35 @@
                             </mep-electricaldomain-override-button>
                         </div>
                     </div>
+
                     <div class="modus-text-input" style="width: 240px; padding: 0px;"
                         [ngClass]="{'disabled' : cableThermalIns.settings.shouldOverrideCi === false}">
+                        
+                        @if (cableThermalIns.settings.shouldOverrideCi) {
+                            <div class="input-container medium correction-factor-input-text"
+                                [ngClass]="{'error' : !checkIfCiValid(ciModel.value, cableThermalIns.opts.overrideCi) }">
 
-                        <div class="input-container medium correction-factor-input-text"
-                            [ngClass]="{'error' : !checkIfCiValid(ciModel.value, cableThermalIns.opts.overrideCi) }">
-
-                            <input id="ci" 
-                                name="{{ciInputName}}" 
-                                type="number" 
-                                maxlength="10" 
-                                #ciModel="ngModel"
-                                [ngModel]="cableThermalIns.settings.shouldOverrideCi ? cableThermalIns.settings.overrideCi : cableThermalIns.calcValue" 
-                                (input)="onOverrideCiEditing(ciModel, cableThermalIns.opts.overrideCi)" 
-                                (change)="onOverrideCiEditComplete(ciModel.value, cableThermalIns.opts.overrideCi)" 
-                                />
-                        </div>
-                        <label *ngIf="!checkIfCiValid(ciModel.value, cableThermalIns.opts.overrideCi)"
-                            class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor',
-                            {deratingFactor:'Ci', min:cableThermalIns.opts.overrideCi.minValue,
-                            max:cableThermalIns.opts.overrideCi.maxValue})}}
-                        </label>
+                                <input id="ci" 
+                                    name="{{ciInputName}}" 
+                                    type="number" 
+                                    maxlength="10" 
+                                    #ciModel="ngModel"
+                                    [(ngModel)]="overrideCi" 
+                                    (input)="onOverrideCiEditing(ciModel, cableThermalIns.opts.overrideCi)" 
+                                    (change)="onOverrideCiEditComplete(ciModel.value, cableThermalIns.opts.overrideCi)" 
+                                    />
+                            </div>
+                            <label *ngIf="!checkIfCiValid(ciModel.value, cableThermalIns.opts.overrideCi)"
+                                class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor',
+                                {deratingFactor:'Ci', min:cableThermalIns.opts.overrideCi.minValue,
+                                max:cableThermalIns.opts.overrideCi.maxValue})}}
+                            </label>
+                        }
+                        @else {
+                            <div class="input-container medium cable-temp-input-text">
+                                <input id="ci" name="ci" type="number" [value]="cableThermalIns.calcValue" />
+                            </div>
+                        }
                     </div>
                 </div>
             </div>
