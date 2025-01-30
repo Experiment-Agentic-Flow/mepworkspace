@@ -15,7 +15,6 @@ describe('DrawingCompareApiService', () => {
       setDrawingCompareMode: jest.fn(),
       drawingCompareConfig: signal(null),
       closeContext: jest.fn(),
-      manualAlignStep1: jest.fn(),
       manualAlignStep2: jest.fn(),
     });
 
@@ -62,15 +61,6 @@ describe('DrawingCompareApiService', () => {
 
       config.set({} as DrawingCompareConfig);
       expect(subject.isAlignmentInProgress()).toEqual(true);
-    });
-  });
-
-  describe('manualAlignStep1', () => {
-    it('should call manual align step 1', () => {
-      const subject = TestBed.inject(DrawingCompareApiService);
-      subject.manualAlignStep1();
-
-      expect(drawingCompareFacade.manualAlignStep1).toHaveBeenCalled();
     });
   });
 

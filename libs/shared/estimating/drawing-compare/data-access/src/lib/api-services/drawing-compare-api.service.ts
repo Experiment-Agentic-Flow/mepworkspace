@@ -25,10 +25,6 @@ export class DrawingCompareApiService implements DrawingCompareApi {
     this.drawingCompareFacade.closeContext();
   }
 
-  manualAlignStep1(): void {
-    this.drawingCompareFacade.manualAlignStep1();
-  }
-
   manualAlignStep2(): void {
     this.drawingCompareFacade.manualAlignStep2();
   }

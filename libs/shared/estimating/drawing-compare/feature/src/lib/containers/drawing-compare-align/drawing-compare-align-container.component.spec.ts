@@ -971,7 +971,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       expect(onActivateStep2ManualAlignModeSpy).toHaveBeenCalled();
     });
 
-    it('should call onManualAlignmentComplete() if on step 2 of manual align mode', () => {
+    it('should call onManualAlignmentComplete() if on step 2 is complete', () => {
       const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
       drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.None });
 
