@@ -165,8 +165,8 @@ export const linkAnnotation = createAction(
 );
 
 export const toggleTakeoff = createAction('[EstimateTakeoff] Toggle Takeoff', props<{ toggleTakeoff: boolean }>());
-export const loadItems = createAction('[EstimateTakeoff] Load Items', props<{selectedItems: EstimateLineItem[]}>());
-export const itemsLoadedSuccess = createAction('[EstimateTakeoff] Items Loaded Success');
+export const loadItemsForTypicalDialog = createAction('[EstimateTakeoff] Load Items For Typical Dialog', props<{selectedItems: EstimateLineItem[]}>());
+export const typicalItemsLoadedSuccess = createAction('[EstimateTakeoff] Typical Items Loaded Success');
 
 const estimateTakeoffActions = union({
   clearSelectedLineItem,
@@ -207,8 +207,8 @@ const estimateTakeoffActions = union({
   linkAnnotation,
   toggleTakeoff,
   getItemsByAnnotationGroupIds,
-  loadItems,
-  itemsLoadedSuccess
+  loadItemsForTypicalDialog,
+  typicalItemsLoadedSuccess
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

@@ -726,7 +726,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   openCreateTypicalsDialog() {
     const selectedItems = this.cloneSelectedRows();
     if (this.isTypicalsGraphicalTakeoffEnabled()) {
-      this.estimateTakeoffFacade.loadItems(selectedItems);
+      this.estimateTakeoffFacade.loadTypicalItemsDialog(selectedItems);
     } else {
       this.selectedItemsSignalService.setSelectedItems(selectedItems);
       // Navigating to the named outlet
