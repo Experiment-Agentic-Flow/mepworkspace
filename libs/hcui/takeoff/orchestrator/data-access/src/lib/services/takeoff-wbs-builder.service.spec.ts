@@ -293,7 +293,6 @@ describe('TakeoffWbsBuilderService', () => {
 
       takeoffWbsBuilderService.removeWbsPropertiesForLineItem(estimateLineItem, nodes);
 
-      console.log(estimateLineItem);
       expect(estimateLineItem.wbsMetadata).toEqual({
         workBreakdown4: {
           nodeId: '4',
