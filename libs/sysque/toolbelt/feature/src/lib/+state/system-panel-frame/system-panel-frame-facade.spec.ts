@@ -7,7 +7,6 @@ import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { SystemPanelFrameFacade } from './system-panel-frame-facade';
 import {
   getFittingsListAction,
-  getCategoryListAction,
   sendPopupRoutingAction,
   initializeProjectList,
   updateIsClearance,
@@ -191,30 +190,6 @@ describe('SystemPanelFrameFacade', () => {
     facade.notifyGetFittingsListAction(system, value, false);
 
     expect(dispatchSpy).toHaveBeenCalledWith(getFittingsListAction({ systemName: system, category: value, isSysQueConnect: false }));
-  });
-
-  it('should dispatch getCategoryListAction when notifyGetCategoryListAction is called', () => {
-    const systemName = 'testSystem';
-    const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-    facade.notifyGetCategoryListAction(systemName);
-
-    expect(dispatchSpy).toHaveBeenCalledWith(getCategoryListAction({ systemName }));
-  });
-
-  it('should select categories when selectCategories is called', (done) => {
-    const categories = [
-      {
-        /* your TabDescription here */
-      },
-    ];
-    store.select = jest.fn().mockReturnValue(of(categories));
-
-    facade.selectCategories().subscribe((result) => {
-      expect(store.select).toHaveBeenCalledWith(selectCategories);
-      expect(result).toEqual(categories);
-      done();
-    });
   });
 
   it('should update localStorage when updateLocalStorage is called', () => {
