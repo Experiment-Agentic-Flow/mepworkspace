@@ -83,7 +83,6 @@
       [userSettings]="this.defaultUserSettings"
       [activeAnnotations]="activeAnnotations$ | async"
       (notificationEvent)="onNotifyUser($event)"
-      (dataChangedEvent)="onDataChanged($event)"
     >
     </mep-canvas>
 
@@ -177,13 +176,7 @@
     [config]="snackbarService.annotationSplitConfig"
   ></mep-snackbar>
 
-  <mep-quantity-popup
-    [showQuantityPopup]="!isIsoQuantityHandled"
-    [previousQuantity]="previousAnnotationQuantity"
-    (quantitySubmitted)="onQuantitySubmitted($event)"
-    (quantityCanceled)="onQuantityCanceled()"
-  >
-  </mep-quantity-popup>
+  <mep-quantity-popup></mep-quantity-popup>
 
   <mep-snackbar
     *ngIf="snackbarService.linkExistingTakeoffConfig"
