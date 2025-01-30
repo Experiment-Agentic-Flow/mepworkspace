@@ -147,7 +147,7 @@ const reducer = createReducer(
     });
 
     // select the first drawing when drawingsList is restored from local storage (on browser refresh)
-    state.selectedId ||= state.drawingsList[0]?.id;
+    state.selectedId ||= getDigitalDrawingIdOrDefault(state.drawingsList);
 
     return state;
   }),

@@ -21,10 +21,15 @@
             <div *dxTemplate="let data of 'field'">
               <div class="drop-down-custom-field">
                 <img [src]="'/assets/images/icons/download-white.svg'" alt="Download icon" />
+                <div>
+                  {{appConnectors[item.id]}}
+                </div>
                 <dx-text-box
-                  [value]="appConnectors[item.id]"
+                  [value]=""
+                  [width]="0"
                   [readOnly]="true"
-                ></dx-text-box>
+                >
+                </dx-text-box>
               </div>
             </div>
             <ng-container *ngFor="let file of item.files">

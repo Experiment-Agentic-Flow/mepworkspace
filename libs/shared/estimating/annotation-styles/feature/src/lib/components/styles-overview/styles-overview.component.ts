@@ -1,12 +1,12 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PopupType, Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { take, takeWhile } from 'rxjs/operators';
+import { BehaviorSubject, firstValueFrom, Observable } from 'rxjs';
+import { distinctUntilChanged, filter, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { featureScopeName } from '../../transloco.scope';
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
@@ -57,20 +57,30 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
 
     this.stylesFacade.companyStyles$.pipe(takeWhile(() => this.alive)).subscribe((styles) => {
       this.companyStyles = styles;
-      this.setupDataSource(StyleLevel.Company);
+      if (this.activeTab === StyleLevel.Company) {
+        this.setupDataSource(this.activeTab);
+      }
     });
 
-    this.stylesFacade.jobStyles$.pipe(takeWhile(() => this.alive)).subscribe((styles) => {
-      if (styles.length < 1) {
-        this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
-          if (selectedEstimate) {
-            this.stylesFacade.loadJobStyles(selectedEstimate.id, selectedEstimate.industry);
-          }
-        });
-      }
+    this.stateService.selectedEstimate$
+      .pipe(
+        distinctUntilChanged(),
+        takeWhile(() => this.alive),
+        filter((selectedEstimate) => Boolean(selectedEstimate))
+      )
+      .subscribe(async (selectedEstimate) => {
+        const jobStyles = await firstValueFrom(this.stylesFacade.jobStyles$);
 
+        if (jobStyles.length > 0 && jobStyles[0].jobId === selectedEstimate.id) {
+          return;
+        }
+
+        this.stylesFacade.loadJobStyles(selectedEstimate.id, selectedEstimate.industry);
+      });
+
+    this.stylesFacade.jobStyles$.pipe(takeWhile(() => this.alive)).subscribe((styles) => {
       this.jobStyles = styles;
-      const tabLevel = styles?.length > 0 ? StyleLevel.Job : StyleLevel.Company;
+      const tabLevel = this.jobStyles.length > 0 ? StyleLevel.Job : StyleLevel.Company;
       this.setupStyleTabs(tabLevel);
       this.setupDataSource(this.activeTab);
     });

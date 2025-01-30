@@ -21,13 +21,13 @@ import { ToolbarButtonData } from './toolbar-buttons.component';
 export class ToolbarButtonsConfig {
   constructor(
     private autocountApi: AutocountApi,
+    private detachedWindowService: DetachedWindowService,
     private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
     private linkedViewService: LinkedViewService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
-    private translocoService: TranslocoService,
-    private detachedWindowService: DetachedWindowService
+    private translocoService: TranslocoService
   ) {}
 
   private readonly canDrawAnnotations$ = combineLatest([
