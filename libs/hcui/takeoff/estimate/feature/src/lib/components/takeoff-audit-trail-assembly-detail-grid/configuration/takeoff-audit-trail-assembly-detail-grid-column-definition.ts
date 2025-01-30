@@ -1,25 +1,15 @@
-import { Injectable, OnDestroy } from '@angular/core';
-import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { Injectable } from '@angular/core';
 import {
   createColumnOptions,
-  MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { Subject } from 'rxjs';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 
 @Injectable()
-export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition implements OnDestroy {
-  workBreakdownExtendedColumns: MEPColumnOptions[] = [];
-  private readonly unsubscribe$ = new Subject<void>();
-  drawings: Drawing[];
-  selectedEstimatePhysicalDrawings: PhysicalDrawing[];
+export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
 
   constructor(private translocoService: TranslocoService) {
   }
-
   
   catalogNumber = createColumnOptions({
     dataField: 'catalogNumber',
@@ -78,8 +68,6 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition implements OnDe
     allowFiltering: false,
   });
 
- 
-
   length = createColumnOptions({
     alignment: 'right',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.length'),
@@ -107,20 +95,4 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition implements OnDe
     allowSorting: false,
     allowFiltering: false,     
   });
-
-  source = createColumnOptions({
-    dataField: 'catalog',
-    caption: this.translocoService.translate('estimateTakeoffFeature.grid.source'),
-    customCellTemplate: {
-      templateName: 'sourceTemplate',
-      component: SourceCellTemplateComponent,
-    },
-    allowSorting: false,
-    allowFiltering: false,   
-  });
- 
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
-  }
- 
 }
