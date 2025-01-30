@@ -21,7 +21,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
-import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 
 @Component({
   selector: 'mep-canvas-context-menu',
@@ -38,8 +37,6 @@ export class CanvasContextMenuComponent {
   private isMultiPageRunsEnabled = false;
   private canvasSettings: CanvasSettings;
   isIsometric = false;
-
-  readonly drawingCompareActiveContext = this.drawingCompareApi.activeContext;
 
   constructor(
     private annotationAddPointProcessor: AnnotationAddPointProcessor,
@@ -321,11 +318,7 @@ export class CanvasContextMenuComponent {
         id: 'nextInDrawingCompareMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.next'),
         disabled: this.contextProcessor.nextDisabledInDrawingCompare(contextInfo),
-        callback: () => {
-          (this.drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep1)
-            ? this.drawingCompareApi.manualAlignStep2()
-            : this.drawingCompareApi.closeContext()
-          },
+        callback: () => this.drawingCompareApi.setNextManualAlignStep(),
       });
     }
   }
