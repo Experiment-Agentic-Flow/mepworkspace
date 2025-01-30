@@ -1,6 +1,9 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { WbsTagSelectComponent } from './wbs-tag-select.component';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { WbsTagSelectComponent } from './wbs-tag-select.component';
 
 describe('WbsTagSelectComponent', () => {
   let component: WbsTagSelectComponent;
@@ -19,10 +22,27 @@ describe('WbsTagSelectComponent', () => {
     { id: '4', name: 'WBS 1', treeId: '4', nodeName: 'Node 11', forestId: 'Forest 1' } as WbsNode,
     { id: '5', treeId: '1', nodeName: 'a                   b                   c', forestId: '1' },
   ];
+  let wbsFacade: WbsFacade;
 
   beforeEach(() => {
+    wbsFacade = {
+      isCreateWbsTagPopupVisible: signal(false)
+    } as WbsFacade;
+
     TestBed.configureTestingModule({
-      imports: [WbsTagSelectComponent],
+      imports: [
+        WbsTagSelectComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
+      providers: [
+        { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
+        { provide: WbsFacade, useValue: wbsFacade }],
     }).compileComponents();
 
     component = undefined;
@@ -94,37 +114,6 @@ describe('WbsTagSelectComponent', () => {
     });
   });
 
-  describe('onTagChange', () => {
-    it('should set the selectedTag with the selected value', () => {
-      const wbsNode = { id: '1', name: 'WBS 1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNode;
-
-      createComponent({ wbsTags: wbsList });
-      component.selectedTag = null;
-
-      component.onTagChanged(wbsNode);
-
-      expect(component.selectedTag).toEqual(wbsNode);
-    });
-
-    [null, undefined, { id: '1', treeWbsId: '1', nodeName2: 'Node 1', forestId: 'Forest 1' }].forEach((notWbsNode) => {
-      it(`should not select wbsTag when event is not a wbsNode object: ${notWbsNode}`, () => {
-        createComponent({ wbsTags: wbsList });
-        const firstSelectedWbs = {
-          id: '1',
-          name: 'WBS 1',
-          treeId: '1',
-          nodeName: 'Node 1',
-          forestId: 'Forest 1',
-        } as WbsNode;
-        component.selectedTag = firstSelectedWbs;
-
-        component.onTagChanged(notWbsNode as any);
-
-        expect(component.selectedTag).toEqual(firstSelectedWbs);
-      });
-    });
-  });
-
   describe('filteredWbsTags()', () => {
     it('should trim nodeName properties', () => {
       createComponent({ wbsTags: wbsList });
@@ -154,6 +143,69 @@ describe('WbsTagSelectComponent', () => {
       component.onSearchTextChanged(expected);
 
       expect(component.filteredWbsTags()).toEqual([]);
+    });
+  });
+
+  describe('selectedTag', () => {
+    it('should return a tag with empty nodeName when selectedTagName is undefined', () => {
+      createComponent({ wbsTags: wbsList });
+      fixture.componentRef.setInput('selectedTagName', undefined);
+      fixture.detectChanges();
+
+      expect(component.selectedTag()).toEqual({ nodeName: '' } as WbsNode);
+    });
+
+    it('should return a tag with translated multiple values nodeName when selectedTagName is MULTIPLE_VALUES', () => {
+      const multipleValues = 'Multiple Values';
+      const translocoService = TestBed.inject(TranslocoService);
+      jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementation(() => 'workBreakdownStructure.multipleValues')
+        .mockReturnValue(multipleValues);
+
+      createComponent({ wbsTags: wbsList });
+      fixture.componentRef.setInput('selectedTagName', multipleValues);
+      fixture.detectChanges();
+
+      expect(component.selectedTag()).toEqual({ nodeName: multipleValues } as WbsNode);
+    });
+
+    it('should return the matching tag when selectedTagName matches a tag', () => {
+      createComponent({ wbsTags: wbsList });
+      const selectedTagName = 'Node 1';
+      fixture.componentRef.setInput('selectedTagName', selectedTagName);
+      fixture.detectChanges();
+
+      expect(component.selectedTag()).toEqual(wbsTrimmedSpacesList[0]);
+    });
+
+    it('should return a node with selectedTagName if no matching tag is found', () => {
+      createComponent({ wbsTags: wbsList });
+      const selectedTagName = 'Node 101';
+      fixture.componentRef.setInput('selectedTagName', selectedTagName);
+      fixture.detectChanges();
+
+      expect(component.selectedTag()).toEqual({ nodeName: selectedTagName } as WbsNode);
+    });
+  });
+
+  describe('onCreateNewTagClick', () => {
+    it('should set isCreateWbsTagPopupVisible in webApi on true when create new tag is clicked', () => {
+      createComponent({ wbsTags: wbsList });
+      const isCreateWbsTagPopupVisibleSpy = jest.spyOn(wbsFacade.isCreateWbsTagPopupVisible, 'set');
+
+      component.onCreateNewTagClick();
+
+      expect(isCreateWbsTagPopupVisibleSpy).toHaveBeenCalledWith(true);
+    });
+
+    it('should close the dropdown when create new tag is clicked', () => {
+      createComponent({ wbsTags: wbsList });
+      jest.spyOn(component.ngSelect(), 'close');
+
+      component.onCreateNewTagClick();
+
+      expect(component.ngSelect().close).toHaveBeenCalledTimes(1);
     });
   });
 });

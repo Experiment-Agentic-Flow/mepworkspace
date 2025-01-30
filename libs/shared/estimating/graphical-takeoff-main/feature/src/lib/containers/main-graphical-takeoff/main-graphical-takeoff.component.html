@@ -59,14 +59,7 @@
       (scaleChangeCancelled)="onCalibrateScaleChangeCancelled()"
     ></mep-calibrate-scale>
 
-    <mep-adder-elevation-pane
-      #adderElevationPane
-      [paneOpen]="showAdderElevationPane"
-      [adderElevationMode]="adderElevationMode"
-      [adderOrElevationValue]="adderOrElevationValue"
-      (valueSubmitted)="onAdderOrElevationValueSubmitted($event)"
-    >
-    </mep-adder-elevation-pane>
+    <mep-adder-elevation-pane> </mep-adder-elevation-pane>
 
     <div *transloco="let d; read: 'sharedAnnotations.alert'" class="canvas-alert-container">
       <mep-canvas-alert *ngIf="takeoffEditingDisabled()" message="{{ d('canvasDisabled') }}"></mep-canvas-alert>
@@ -88,13 +81,9 @@
       id="canvas"
       [activeDrawing]="activeDrawing$ | async"
       [userSettings]="this.defaultUserSettings"
-      [canvasCommand]="activeCommand"
       [activeAnnotations]="activeAnnotations$ | async"
       (notificationEvent)="onNotifyUser($event)"
       (dataChangedEvent)="onDataChanged($event)"
-      [isInAdderMode]="isInAdderMode"
-      [adderValue]="adderCanvasValue"
-      [adderElevationPaneOpen]="showAdderElevationPane"
     >
     </mep-canvas>
 
@@ -117,9 +106,7 @@
     <mep-canvas-navigation-toolbar
       id="sidePanelToolbar"
       [activeDrawing]="activeDrawing"
-      [canRotate]="canRotate$ | async"
       [disabled]="navigationToolsDisabled$ | async"
-      (toolSelected)="onToolSelected($event)"
       (filterSelected)="onFilterSelected($event)"
       (viewsSelected)="onViewsSelected($event)"
       (drawingsSelected)="onDrawingsSelected($event)"
@@ -136,7 +123,7 @@
     <mep-autocount-container></mep-autocount-container>
 
     <mep-drawing-compare-setup-container
-      (activateDrawingCompareMode)="activateDrawingCompareMode.emit($event)"
+      (activateDrawingCompareMode)="activateDrawingCompareMode.emit()"
     ></mep-drawing-compare-setup-container>
   </mep-canvas-layout>
 </div>

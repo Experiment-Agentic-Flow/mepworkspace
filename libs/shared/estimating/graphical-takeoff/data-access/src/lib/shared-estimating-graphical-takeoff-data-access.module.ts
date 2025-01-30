@@ -24,7 +24,6 @@ import { featureScopeFactory } from './transloco.scope';
     TranslocoLocaleModule,
   ],
   providers: [
-    SharedGraphicalTakeoffFacade,
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,

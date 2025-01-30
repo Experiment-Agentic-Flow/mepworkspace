@@ -1,11 +1,9 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import {
-  AnnotationGroup,
-  AnnotationGroupSaveObject,
-  DrawingCompareConfig,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingCompareAlignContainerComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -23,6 +21,7 @@ import { LiveCountGraphicalTakeoffComponent } from './livecount-graphical-takeof
 describe('LiveCountGraphicalTakeoffComponent', () => {
   let annotationsFacade: AnnotationsFacade;
   let canvasManager: CanvasManager;
+  let drawingCompareApi: DrawingCompareApi;
   let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let navigationFacade: NavigationFacade;
@@ -47,6 +46,11 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
+    drawingCompareApi = MockService(DrawingCompareApi, {
+      isAlignmentInProgress: signal(false),
+    });
+    spyOnAllFunctions(drawingCompareApi);
+
     graphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       get takeoffInProgress$() {
         return of(null);
@@ -67,6 +71,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
         { provide: ToastService, useValue: toastService },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
         { provide: CanvasManager, useValue: canvasManager },
+        { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: SharedGraphicalTakeoffApi, useValue: graphicalTakeoffApi },
       ],
     }).compileComponents();
@@ -135,36 +140,11 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
   });
 
   describe('onActivateDrawingCompareMode()', () => {
-    it('should activate drawing compare mode, configure the drawings to use, hide the nav sidebar, and show the loading spinner', () => {
-      const drawingConfig = {
-        originalDrawing: { id: 'abc123' },
-        revisedDrawing: { id: 'def456' },
-        realignMode: false,
-      } as DrawingCompareConfig;
-
+    it('should activate drawing compare mode, hide the nav sidebar, and show the loading spinner', () => {
       jest.spyOn(component, 'onToggleSpinner');
-      component.onActivateDrawingCompareMode(drawingConfig);
 
-      expect(component.isDrawingCompareMode).toBe(true);
-      expect(component.drawingCompareConfig).toEqual(drawingConfig);
-      expect(component.drawingCompareConfig.realignMode).toBe(false);
-      expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
-      expect(component.onToggleSpinner).toHaveBeenCalledWith(true);
-    });
+      component.onActivateDrawingCompareMode();
 
-    it('should activate drawing compare mode and set realignMode to true', () => {
-      const drawingConfig = {
-        originalDrawing: { id: 'abc123' },
-        revisedDrawing: { id: 'def456' },
-        realignMode: true,
-      } as DrawingCompareConfig;
-
-      jest.spyOn(component, 'onToggleSpinner');
-      component.onActivateDrawingCompareMode(drawingConfig);
-
-      expect(component.isDrawingCompareMode).toBe(true);
-      expect(component.drawingCompareConfig).toEqual(drawingConfig);
-      expect(component.drawingCompareConfig.realignMode).toBe(true);
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
       expect(component.onToggleSpinner).toHaveBeenCalledWith(true);
     });
@@ -176,8 +156,6 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
 
       component.onDeactivateDrawingCompareMode(null);
 
-      expect(component.isDrawingCompareMode).toBe(false);
-      expect(component.drawingCompareConfig).toBeFalsy();
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(true);
       expect(component.onToggleSpinner).toHaveBeenCalledWith(false);
     });

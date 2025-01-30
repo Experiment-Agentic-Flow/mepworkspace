@@ -1,7 +1,9 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
-import { MockService } from 'ng-mocks';
+import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { DrawingCompareFacade } from '../+state/drawing-compare.facade';
 import { DrawingCompareApiService } from './drawing-compare-api.service';
 
@@ -10,12 +12,9 @@ describe('DrawingCompareApiService', () => {
 
   beforeEach(() => {
     drawingCompareFacade = MockService(DrawingCompareFacade, {
-      showNewVersionOverlay$: of(false),
-      toggleNewVersionOverlay: jest.fn(),
       setDrawingCompareMode: jest.fn(),
+      drawingCompareConfig: signal(null),
     });
-
-    jest.spyOn(drawingCompareFacade, 'toggleNewVersionOverlay');
 
     TestBed.configureTestingModule({
       providers: [
@@ -30,17 +29,6 @@ describe('DrawingCompareApiService', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  describe('showNewVersionOverlay$', () => {
-    it('should represent toggle state for new version overlay', () => {
-      drawingCompareFacade.showNewVersionOverlay$ = of(true);
-      const subject = TestBed.inject(DrawingCompareApiService);
-      let toggle: boolean = false;
-      subject.showNewVersionOverlay$.subscribe((value) => (toggle = value));
-
-      expect(toggle).toEqual(true);
-    });
-  });
-
   describe('drawingCompareMode$', () => {
     it('should return drawing compare mode', () => {
       drawingCompareFacade.drawingCompareMode$ = of(true);
@@ -52,21 +40,25 @@ describe('DrawingCompareApiService', () => {
     });
   });
 
-  describe('toggleNewVersionOverlay', () => {
-    it('should call drawing compare facade to toggle the new version drawing overlay', () => {
-      const subject = TestBed.inject(DrawingCompareApiService);
-      subject.toggleNewVersionOverlay(true);
-
-      expect(drawingCompareFacade.toggleNewVersionOverlay).toHaveBeenCalledWith(true);
-    });
-  });
-
   describe('setDrawingCompareMode', () => {
     it('should call set drawing compare mode', () => {
       const subject = TestBed.inject(DrawingCompareApiService);
       subject.setDrawingCompareMode(true);
 
       expect(drawingCompareFacade.setDrawingCompareMode).toHaveBeenCalledWith(true);
+    });
+  });
+
+  describe('isAlignmentInProgress', () => {
+    it('should return true if config is defined', () => {
+      const config = signal<DrawingCompareConfig>(null);
+      jest.spyOn(drawingCompareFacade, 'drawingCompareConfig').mockImplementation(config);
+
+      const subject = TestBed.inject(DrawingCompareApiService);
+      expect(subject.isAlignmentInProgress()).toEqual(false);
+
+      config.set({} as DrawingCompareConfig);
+      expect(subject.isAlignmentInProgress()).toEqual(true);
     });
   });
 });

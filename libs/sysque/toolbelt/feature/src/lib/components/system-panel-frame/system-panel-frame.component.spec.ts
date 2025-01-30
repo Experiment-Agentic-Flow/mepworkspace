@@ -57,9 +57,8 @@ describe('SystemPanelFrameComponent', () => {
   let systemOperationsService: jest.Mocked<SystemOperationsService>;
   facade = {} as ISystemPanelFrameFacade;
   facade.notifyGetFittingsListAction = jest.fn();
-  facade.notifyGetCategoryListAction = jest.fn();
-  facade.selectCategories = jest.fn().mockReturnValue(of([]));
   facade.selectFitting = jest.fn().mockReturnValue(of([]));
+  facade.getCategories = jest.fn().mockResolvedValue([]);
   facade.updateLocalStorage = jest.fn();
   facade.sendPopupRoutingAction = jest.fn();
   facade.selectSystems = jest.fn().mockReturnValue(of([]));
@@ -368,7 +367,6 @@ describe('SystemPanelFrameComponent', () => {
     );
     expect(facade.checkIfUnreferencedFamilies).toHaveBeenCalled();
     expect(component.dockedState.systemList[0].isClearance).toBeTruthy();
-    expect(component.onCategoryChanged).toHaveBeenCalled();
   });
 
   it('should update the panel list', (done) => {
@@ -826,8 +824,8 @@ describe('SystemPanelFrameComponent', () => {
 
       facade = {
         notifyGetFittingsListAction: jest.fn(),
-        notifyGetCategoryListAction: jest.fn(),
-        selectCategories: jest.fn().mockReturnValue(of([])),
+        notifyGetCategoryListAction: jest.fn(),        
+        getCategories: jest.fn().mockResolvedValue([]),
         selectFitting: jest.fn().mockReturnValue(of(mockFittingsList)),
         updateLocalStorage: jest.fn(),
         sendPopupRoutingAction: jest.fn(),
