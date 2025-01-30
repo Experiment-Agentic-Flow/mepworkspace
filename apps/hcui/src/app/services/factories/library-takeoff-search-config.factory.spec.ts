@@ -82,10 +82,13 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
         const expectedConfigs = [trimbleLibrarySearchConfig, libraryConfig];
 
         featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(true);
-        spyOn(applicationSettingsApi, 'region').and.returnValue(testCase.region);
-        spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
-          .withArgs(testCase.topazProvider, testCase.laborUnits, testCase.region)
-          .and.returnValue(of(trimbleLibrarySearchConfig));
+        jest.spyOn(applicationSettingsApi, 'region').mockReturnValue(testCase.region);
+        jest.spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig').mockImplementation((provider, laborUnits, region) => {
+          if (provider === testCase.topazProvider && laborUnits === testCase.laborUnits && region === testCase.region) {
+            return of(trimbleLibrarySearchConfig);
+          }
+          return of(null);
+        });
         estimateFacade.selectedEstimate$ = of({ industry: testCase.industry } as Estimate);
 
         let actualConfigs: ContentSearchProviderConfig[];
@@ -113,10 +116,13 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
       it(`should provide Item Library configuration and Trimble Library Configuration for US ${testCase.industry} and the estimate industry is ${testCase.industry}`, () => {
         const expectedConfigs = [trimbleLibrarySearchConfig, libraryConfig];
 
-        spyOn(applicationSettingsApi, 'region').and.returnValue(testCase.region);
-        spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
-          .withArgs(testCase.topazProvider, testCase.laborUnits, testCase.region)
-          .and.returnValue(of(trimbleLibrarySearchConfig));
+        jest.spyOn(applicationSettingsApi, 'region').mockReturnValue(testCase.region);
+        jest.spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig').mockImplementation((provider, laborUnits, region) => {
+          if (provider === testCase.topazProvider && laborUnits === testCase.laborUnits && region === testCase.region) {
+            return of(trimbleLibrarySearchConfig);
+          }
+          return of(null);
+        });
         estimateFacade.selectedEstimate$ = of({
           industry: testCase.industry,
           laborUnits: testCase.laborUnits,

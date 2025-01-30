@@ -5,12 +5,12 @@
     [maxHeight]="'calc(100vh - 64px)'"
     [dragEnabled]="false"
     [hideOnOutsideClick]="false"
-    [(visible)]="visible"
+    [visible]="visible()"
     [tabIndex]="-1"
     title="{{ t('multipleDuplicateItems.title') }}"
     id="multipleDuplicatePopup"
     [showCloseButton]="false"
-    [wrapperAttr]="{ class: 'custom-configuration' }"
+    [wrapperAttr]="{ class: 'duplicate-items-pop-up-wrapper' }"
   >
     <dxi-toolbar-item toolbar="top" location="after">
       <button id="closeMultipleDuplicateItemsPopup" type="button" class="btn close-icon-holder" (click)="closePopUp()">
@@ -19,11 +19,12 @@
     </dxi-toolbar-item>
 
     <div *dxTemplate="let data of 'content'" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
+      <div class="explanation-text">{{t('multipleDuplicateItems.explanationText')}}</div>
       <div id="duplicateItemsDrawingsDropdown">
         <label class="theme-input-label">{{ t('multipleDuplicateItems.drawing') }} </label>
-        <mep-drawing-selection [selectedDrawingId]="selectedDrawingId"> </mep-drawing-selection>
+        <mep-drawing-selection [selectedDrawingId]="selectedDrawingId()"> </mep-drawing-selection>
       </div>
-      <mep-wbs-select></mep-wbs-select>
+      <mep-wbs-select [selectedTagByTreeName]="selectedWbsTagByTreeName()"></mep-wbs-select>
     </div>
 
     <dxi-toolbar-item toolbar="bottom" location="after">

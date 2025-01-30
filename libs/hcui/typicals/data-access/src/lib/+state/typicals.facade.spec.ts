@@ -108,9 +108,10 @@ describe('Typicals Facade', () => {
     const subject = TestBed.inject(TypicalsFacade);
 
     const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typicalName' };
-    subject.editTypical(typicalData);
+    const deletedLineItemIdsWithLinkedAnnotations = ['1', '2', '3'];
+    subject.editTypical(typicalData, deletedLineItemIdsWithLinkedAnnotations);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.editTypical({ typicalData }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations }));
   });
 
   it('isTypicalSuccessfullyUpdated$ should return if the typical is updated based on selector from store', () => {

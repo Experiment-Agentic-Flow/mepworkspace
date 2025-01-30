@@ -61,7 +61,9 @@ export class JQueryEventToDomEventDirective implements OnChanges, OnDestroy {
   private cleanUpEvent(eventName: string) {
     eventName.split(',').forEach(tok => {
       tok = tok.trim();
-      if (tok.length) $(this._host.nativeElement).off(tok, this.eventHandler);
+      if (tok.length) {
+        $(this._host.nativeElement).off(tok, this.eventHandler);
+      }
     });
   }
 }

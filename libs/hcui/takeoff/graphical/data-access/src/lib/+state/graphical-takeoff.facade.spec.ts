@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';

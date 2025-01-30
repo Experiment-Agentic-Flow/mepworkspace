@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { of, ReplaySubject, throwError } from 'rxjs';
+import { EMPTY, of, ReplaySubject, take, throwError, toArray } from 'rxjs';
 import { SxmobileProjectsEffects } from './projects.effects';
 import { SxmobileProjectsFacade } from './projects.facade';
 import { SxmobileProjectsService } from '../services/projects.service';
@@ -10,18 +10,20 @@ import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { MockService } from 'ng-mocks';
-import { SxmobileRequisitionsService } from '@hcworkspace/sxmobile/requisitions/data-access';
+import { Store } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { initialState, PROJECTS_FEATURE_KEY } from '@hcworkspace/sxmobile/projects/data-access';
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
   let effects: SxmobileProjectsEffects;
   let service: SxmobileProjectsService;
+  let store: MockStore;
 
   const mockProjects: ProcurementProject[] = [
     {
       id: '1',
       projectName: 'Westminster Building',
-      managerName: 'Tom Green',
       formattedAddress: '123 A St. Beverly Hills, CA 90210',
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
@@ -29,7 +31,6 @@ describe('ProjectsEffects', () => {
     {
       id: '2',
       projectName: 'Children’s Hospital #223',
-      managerName: 'Tom Green',
       formattedAddress: '123 Hospital ln., Cambridge, AL, 89098',
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
@@ -104,14 +105,10 @@ describe('ProjectsEffects', () => {
       },
     };
 
-    const requisitionsServiceStub: SxmobileRequisitionsService = <any>{
-      submitRequisition() {
-        return of([]);
-      },
-      getRequisitions() {
-        return of([]);
-      },
-    };
+    const storeStub = {
+      select: () => EMPTY,
+      dispatch: () => {},
+    } as any;
 
     TestBed.configureTestingModule({
       imports: [],
@@ -120,18 +117,59 @@ describe('ProjectsEffects', () => {
         { provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: MOBILE_PROCUREMENT_BASE_URI, useFactory: () => 'http://mobile-procurement/v1' },
         { provide: SxmobileProjectsService, useFactory: () => serviceStub },
-        { provide: SxmobileRequisitionsService, useFactory: () => requisitionsServiceStub },
+        { provide: Store, useValue: storeStub },
         provideMockActions(() => actions$),
+        provideMockStore({
+          selectors: [
+            {
+              selector: PROJECTS_FEATURE_KEY,
+              value: {},
+            },
+          ],
+        }),
       ],
     });
 
     effects = TestBed.inject(SxmobileProjectsEffects);
     service = TestBed.inject(SxmobileProjectsService);
+    store = TestBed.inject(MockStore);
   });
 
   it('should be created', () => {
     const effects = TestBed.inject(SxmobileProjectsEffects);
     expect(effects).toBeTruthy();
+  });
+
+  describe('ngrxOnInitEffects', () => {
+    it('should dispatch projectsStateUpdateInit action on initialization', () => {
+      const result = effects.ngrxOnInitEffects();
+      expect(result).toEqual({ type: ProjectsActions.projectsStateUpdateInit.type });
+    });
+  });
+
+  describe('initStateUpdate$', () => {
+    it('should dispatch updateProjectsState with the restored state', () => {
+      const currentState = {
+        ...initialState,
+        presetListsIndustries: ['testIndustry'],
+      };
+
+      const restoredState = {
+        ...initialState,
+        presetListsIndustries: ['testIndustry'],
+      };
+
+      jest.spyOn(effects['stateRestoreService'], 'restoreState').mockReturnValue(restoredState);
+
+      jest.spyOn(store, 'select').mockReturnValue(of(currentState));
+
+      let result: any;
+      effects.initStateUpdate$.subscribe((action) => (result = action));
+
+      actions$.next(ProjectsActions.projectsStateUpdateInit());
+
+      expect(result).toEqual(ProjectsActions.updateProjectsState({ restoredState }));
+    });
   });
 
   describe('loadProjects$', () => {
@@ -354,6 +392,47 @@ describe('ProjectsEffects', () => {
     });
   });
 
+  describe('loadProductsFailure$', () => {
+    it('should fetch project by ID and dispatch loadProjectByIdSuccess', () => {
+      let result;
+      effects.loadProductsFailure$.subscribe((action) => (result = action));
+
+      actions$.next(ProjectsActions.loadProductsFailure({ errorMessage: 'error' }));
+
+      expect(result).toEqual(ProjectsActions.refreshProducts());
+    });
+
+    it('should return 204(NoContent) response and dispatch loadProjectById action', () => {
+      const response = {
+        status: 204,
+        statusText: 'NoContent',
+        ok: false,
+        type: HttpEventType.Response,
+      };
+
+      jest.spyOn(service, 'getProjectById').mockReturnValue(of(response as HttpResponse<ProcurementProject>));
+
+      let result;
+      effects.loadProjectById$.subscribe((action) => (result = action));
+
+      actions$.next(ProjectsActions.loadProjectById({ projectId: '1' }));
+
+      expect(service.getProjectById).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.loadProjectByIdSuccess({ project: undefined }));
+    });
+
+    it('should dispatch loadProjectByIdFailure action when error is thrown from getProjectById on the service ', () => {
+      jest.spyOn(service, 'getProjectById').mockReturnValue(throwError('error'));
+      let result;
+      effects.loadProjectById$.subscribe((action) => (result = action));
+
+      actions$.next(ProjectsActions.loadProjectById({ projectId: '1' }));
+
+      expect(service.getProjectById).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.loadProjectByIdFailure({ errorMessage: 'error' }));
+    });
+  });
+
   describe('loadProducts$', () => {
     it('should dispatch loadProductsSuccess when getProducts succeeds', (done) => {
       const action = ProjectsActions.loadProducts({
@@ -420,12 +499,11 @@ describe('ProjectsEffects', () => {
       actions$ = new ReplaySubject(1);
       actions$.next(action);
 
-      effects.loadProducts$.subscribe((result) => {
-        expect(result).toEqual(
-          ProjectsActions.loadProductsFailure({
-            errorMessage: error,
-          })
-        );
+      effects.loadProducts$.pipe(take(2), toArray()).subscribe((results) => {
+        expect(results).toEqual([
+          ProjectsActions.refreshProducts(),
+          ProjectsActions.loadProductsFailure({ errorMessage: error }),
+        ]);
         done();
       });
     });
@@ -455,7 +533,7 @@ describe('ProjectsEffects', () => {
         expect(result).toEqual(
           ProjectsActions.updateChildFiltersSuccess({
             products: response.body as any,
-            filterType: FilterType.Size
+            filterType: FilterType.Size,
           })
         );
         done();

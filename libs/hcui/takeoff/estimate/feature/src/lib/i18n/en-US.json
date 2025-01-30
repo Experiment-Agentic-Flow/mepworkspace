@@ -16,7 +16,7 @@
   "assemblyQuantityMessage": "Quantity cannot be 0",
   "changeNotSavedMessage": "Changes could not be saved",
   "duplicateButtonTooltip": "Duplicate",
-  "duplicateButtonTooltipNoRowSelected": "To duplicate, select a row",
+  "disabledDuplicateButtonTooltip": "To duplicate, select a row",
   "duplicateButtonTooltipInvalidSelection": "Your selection contains typicals. Typicals cannot be duplicated",
   "enabledReplaceButtonTooltip": "Replace item",
   "disabledReplaceButtonTooltip": "To replace an item, select one row",
@@ -149,6 +149,8 @@
     "duplicateItems": "Duplicate",
     "cancel": "Cancel",
     "successDuplicate":"Successfully duplicated items",
-    "drawing": "Drawing"
+    "drawing": "Drawing",
+    "explanationText" : "Specify the new values or make no changes to retain the original values.",
+    "duplicationFailure": "Failed to duplicate items"
   }
 }

@@ -21,13 +21,13 @@ import { ToolbarButtonData } from './toolbar-buttons.component';
 export class ToolbarButtonsConfig {
   constructor(
     private autocountApi: AutocountApi,
+    private detachedWindowService: DetachedWindowService,
     private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
     private linkedViewService: LinkedViewService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
-    private translocoService: TranslocoService,
-    private detachedWindowService: DetachedWindowService
+    private translocoService: TranslocoService
   ) {}
 
   private readonly canDrawAnnotations$ = combineLatest([
@@ -455,6 +455,20 @@ export class ToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('canvas.measurementSummary')),
     icon$: of({ svgSrc: this.assetPath('measurement-summary.svg') }),
     dataTestId: 'canvasMeasurementSummary',
+  };
+
+  readonly inAppMeasurementSummary: ToolbarButtonData = {
+    onClick: () => {
+      const isInAppMeasurementSummaryEnabled = this.sharedGraphicalTakeoffFacade.isInAppMeasurementSummaryEnabled();
+      this.sharedGraphicalTakeoffFacade.toggleIsInAppMeasurementSummaryEnabled(!isInAppMeasurementSummaryEnabled);
+    },
+    isActive$: this.sharedGraphicalTakeoffFacade.isInAppMeasurementSummaryEnabled$.pipe(
+      map((isInAppMeasurementSummaryEnabled) => isInAppMeasurementSummaryEnabled)
+    ),
+    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
+    tooltipText$: of(this.translocoService.translate('canvas.measurementSummary')),
+    icon$: of({ svgSrc: this.assetPath('measurement-summary.svg') }),
+    dataTestId: 'canvasInAppMeasurementSummary',
   };
 
   readonly downloadActiveDrawing: ToolbarButtonData = {

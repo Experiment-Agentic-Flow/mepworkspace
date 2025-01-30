@@ -704,13 +704,12 @@ describe('DrawingCompareSidePanelComponent', () => {
     it('should emit realignClicked when realign drawings is clicked', () => {
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
       const component = fixture.componentInstance;
-      const overlay: DrawingOverlay = { name: 'test' } as DrawingOverlay;
       fixture.detectChanges();
 
       jest.spyOn(component.realignClicked, 'emit');
-      component.onRealignDrawingsClicked(overlay);
+      component.onRealignDrawingsClicked();
 
-      expect(component.realignClicked.emit).toHaveBeenCalledWith(overlay);
+      expect(component.realignClicked.emit).toHaveBeenCalled();
     });
   });
 });
