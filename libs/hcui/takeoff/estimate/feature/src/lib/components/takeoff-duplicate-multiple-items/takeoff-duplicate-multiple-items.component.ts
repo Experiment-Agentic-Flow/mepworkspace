@@ -37,6 +37,8 @@ export class TakeoffDuplicateMultipleItemsComponent {
   private readonly takeoffWbsService = inject(TakeoffWbsBuilderService);
   private readonly hcuiWbsApi = inject(HcuiWbsApi);
 
+  private readonly MULTIPLE_VALUES = 'Multiple Values';
+
   isBusy = false;
 
   readonly selectedDrawingId = computed<string>(() => {
@@ -76,7 +78,7 @@ export class TakeoffDuplicateMultipleItemsComponent {
 
   private setSelectedDrawingId(selectedItems: EstimateLineItem[]): string {
     const uniqueDrawingIds: string[] = [...new Set(selectedItems.map((item) => item.drawingId))];
-    return uniqueDrawingIds.length > 1 ? this.takeoffWbsService.MULTIPLE_VALUES : uniqueDrawingIds[0];
+    return uniqueDrawingIds.length > 1 ? this.MULTIPLE_VALUES : uniqueDrawingIds[0];
   }
 
   closePopUp() {
@@ -89,7 +91,7 @@ export class TakeoffDuplicateMultipleItemsComponent {
     const selectedNodesExtended = this.hcuiWbsApi.selectedNodesExtended();
     const selectEstimateLineItems = this.selectedItemsSignalService.getSelectedItems();
     const tagsToUpdate = selectedNodesExtended.filter(
-      (node) => node.id && node.id !== this.takeoffWbsService.MULTIPLE_VALUES
+      (node) => node.id && node.id !== this.MULTIPLE_VALUES
     );
     const tagsToRemove = selectedNodesExtended.filter((node) => !node.id);
 
