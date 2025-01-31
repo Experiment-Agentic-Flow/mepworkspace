@@ -4,7 +4,6 @@ import { Observable } from "rxjs"
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { Formula } from "@hcworkspace/ecui/shared/formulas/model";
-//import { TaxableOptions } from "@hcworkspace/ecui/ui-common";
 
 export interface PlacesServiceClient {
     getPlaces(input: string): Observable<any>;
@@ -91,52 +90,6 @@ export class SearchProvider {
     }
 }
 
-// This provider is ASYNC!
-// Google Place Autocomplete API has to called on server side, or you'll get CORS-related error if on client side.
-// TODO: Uncomment when used
-/*export class PlaceSearchProvider extends SearchProvider {
-
-    // this needs to be assigned by the user of this search to a service client that has a getPlaces() method, for example a ProjectServiceClient or something similar
-    public client: PlacesServiceClient;
-
-    suggest(input: string, id?: string) {
-        // Don't clear suggestions in case some are BEING processed
-        if (input !== undefined && this.client) {
-            // Get suggestions if input and client are valid, even the former is empty
-            this.suggestImpl(input, id);
-        }
-
-        // Return -1 for async op
-        return -1;
-    }
-
-    protected suggestImpl(input: string, id?: string) {
-        // Get suggestions from Google Places/etc
-        // tslint:disable-next-line: deprecation
-        this.client.getPlaces(input).subscribe(
-            data => {
-                // Now clear existing ones
-                this.suggestions.clear();
-
-                if (data) {
-                    if (data.status === "OK") {
-                        data.predictions.forEach(p => {
-                            this.suggestions.push(new PlaceSearchType(p.description));
-                        });
-                        //console.log(`Got ${this.suggestions.length} suggestions for '${input}'`);
-                    } else if (data.status !== "ZERO_RESULTS") {
-                        console.log(`status=${data.status}`);
-                        // Display error if any
-                        if (data.error_message)
-                            this.suggestions.push(new PlaceSearchType(data.error_message));
-                    }
-                }
-                console.log(this.suggestions);
-                // Fire up event
-                this.suggested.emit(id);
-            });
-    }
-}*/
 
 // It's sync
 // Type can be: T extends {id, name}
@@ -271,15 +224,6 @@ export class UnitSearchProvider extends SearchProvider {
              const nst = new UnitSearchType(v, v.code);
              this.items.push(nst);
              this.suggestions.push(nst);
-
-        //     if (v.abbreviations && v.abbreviations.length > 0) {
-        //         const abbrs = v.abbreviations.split(',');
-        //         abbrs.forEach(abbr => {
-        //             let nst = new UnitSearchType(v, abbr);
-        //             this.items.push(nst);
-        //             this.suggestions.push(nst);
-        //         });
-        //     }
         });
         // But don't sort here
     }

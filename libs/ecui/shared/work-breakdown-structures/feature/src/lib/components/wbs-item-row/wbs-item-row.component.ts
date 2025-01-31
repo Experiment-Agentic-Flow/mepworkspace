@@ -1,4 +1,14 @@
-import { Component, OnInit, Input, ViewChild, ElementRef, OnDestroy, Output, EventEmitter, AfterViewChecked } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  Input,
+  ViewChild,
+  ElementRef,
+  OnDestroy,
+  Output,
+  EventEmitter,
+  AfterViewChecked,
+} from '@angular/core';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import {
   Wbs as WbsVM,
@@ -13,11 +23,15 @@ import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-a
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
-import { AutoCompleteComponent, ChangeMethod,NameSearchProvider,SuggestionSelection,UnitSearchProvider } from '@hcworkspace/ecui/ui-common';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 import {
-  SharedEstimateService,
-} from '@hcworkspace/ecui/shared/estimates/data-access';
+  AutoCompleteComponent,
+  ChangeMethod,
+  NameSearchProvider,
+  SuggestionSelection,
+  UnitSearchProvider,
+} from '@hcworkspace/ecui/ui-common';
+import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
+import { SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import {
   BaseModalData,
   BsConfirmModalComponent,
@@ -30,17 +44,23 @@ import {
   SnackbarService,
   TextInputComponent,
 } from '@hcworkspace/ecui/ui-common';
-import { ChangeType, FieldUtils, FocusHelper, TrackableChange, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import {
+  ChangeType,
+  FieldUtils,
+  FocusHelper,
+  TrackableChange,
+  TranslationLanguageChanged,
+} from '@hcworkspace/ecui/utils-common';
 import { EstimateDataAccess } from '@hcworkspace/ecui/shared/estimates/feature';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { WbsItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/WbsItem';
 import { EstimateChangeHelper } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/helpers/EstimateChangeHelper';
-import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
-import { WbsItemNotifier } from "../../containers/wbs/wbs.component";
+import { KeyQuantityType } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
+import { WbsItemNotifier } from '../../containers/wbs/wbs.component';
 
 @Component({
   // tslint:disable-next-line: component-selector
-  selector: "wbs-item-row",
+  selector: 'wbs-item-row',
   templateUrl: './wbs-item-row.component.html',
   styleUrls: ['./wbs-item-row.component.scss'],
 })
@@ -50,13 +70,13 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   wbsTypeClient: number;
   @Input() wbsTypes: WbsTypeVM[];
-  @Input("wbsTypeClient") set setWbsTypeClient(value: number) {
-      this.wbsTypeClient = value;
+  @Input('wbsTypeClient') set setWbsTypeClient(value: number) {
+    this.wbsTypeClient = value;
   }
 
   // this is defined when this panel is opened from the estimate (e.g. est specific, or system-level Alternate)
   @Input() estimateDataAccess: EstimateDataAccess;
-  
+
   private unsubscribe = new Subject<void>();
   deleteWbsId: string;
   keyQuantityTypes: KeyQuantityType[] = [];
@@ -78,23 +98,22 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   @Input() allWbses: EditingWbsRow[];
   @Input() parentWbses: EditingWbsRow[];
 
-  @Input("showKeyQuantityType") set setShowKeyQuantityType(value: boolean) {
+  @Input('showKeyQuantityType') set setShowKeyQuantityType(value: boolean) {
     this.showKeyQuantityType = value ?? false;
-  } 
+  }
 
-  @Input("showUnit") set setShowUnit(value: boolean) {
+  @Input('showUnit') set setShowUnit(value: boolean) {
     this.showUnit = value ?? false;
-  } 
+  }
 
-  @Input("keyQuantityTypes") set setkeyQuantityTypes(value: KeyQuantityType[]) {
+  @Input('keyQuantityTypes') set setkeyQuantityTypes(value: KeyQuantityType[]) {
     this.keyQuantityTypes = value ?? [];
     this.keyQuantityTypeSearchProvider.setItems(this.keyQuantityTypes);
-  }  
+  }
 
-  @Input("units") set setUnits(value: {code: string, name: string}[]) {
-    this.unitSearchProvider.setItems(value); 
-  } 
-
+  @Input('units') set setUnits(value: { code: string; name: string }[]) {
+    this.unitSearchProvider.setItems(value);
+  }
 
   @Output() wbsDelete = new EventEmitter<{ showLoader: boolean }>();
 
@@ -117,12 +136,12 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
       this.wbsRow.keyQuantityTypeAutoComplete = value;
     }
   }
-  @ViewChild('autoCompleteUnit')  
+  @ViewChild('autoCompleteUnit')
   set setAutoCompleteUnit(value: AutoCompleteComponent) {
     if (this.wbsRow) {
       this.wbsRow.unitAutoComplete = value;
     }
-  }  
+  }
   @ViewChild('wbsItemsDeleteConfirmModal') wbsItemsDeleteConfirmModal: BsConfirmModalComponent;
   @ViewChild('wbsItemsCantDeleteModal') wbsItemsCantDeleteModal: BsSimpleModalComponent;
   @ViewChild('wbsRowItem') wbsRowItem: ElementRef;
@@ -135,7 +154,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   public wbsCodeMinLength = WbsDto.constraints.code.minLength;
   public unitSearchProvider = new UnitSearchProvider();
   public keyQuantityTypeSearchProvider = new NameSearchProvider<KeyQuantityType>();
-  
+
   addWbsItemButtonLabel: string;
   moreMenuItems: DropdownItem[] = [];
   backgroundColor: string;
@@ -154,7 +173,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     //private unitRepository: UnitRepository,
     private changeHelper: EstimateChangeHelper,
     private wbsItemNotifier: WbsItemNotifier,
-    private sharedEstimateService: SharedEstimateService,
+    private sharedEstimateService: SharedEstimateService
     //private estimateService: EstimateService,
     //private estimateItemsService: EstimateItemService,
     //private estimateTotalsService: EstimateTotalsService
@@ -162,26 +181,26 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
     this.languageChanged();
-    
+
     this.focusHelper = new FocusHelper();
   }
 
   languageChanged() {
     this.loadMoreMenu();
     this.changeHelper.languageChanged();
-    this.addWbsItemButtonLabel = this.translation.translate("wbs.addChildWbsItemButtonToolTip");
-  }  
+    this.addWbsItemButtonLabel = this.translation.translate('wbs.addChildWbsItemButtonToolTip');
+  }
 
   static generateCodeElementId(wbsRow: EditingWbsRow) {
-    return "wbs-code-" + wbsRow?.wbs?.id;
+    return 'wbs-code-' + wbsRow?.wbs?.id;
   }
 
   static generateNameElementId(wbsRow: EditingWbsRow) {
-    return "wbs-name-" + wbsRow?.wbs?.id;
+    return 'wbs-name-' + wbsRow?.wbs?.id;
   }
 
   static generateUnitElementId(wbsRow: EditingWbsRow) {
-    return "wbs-unit-" + wbsRow?.wbs?.id;
+    return 'wbs-unit-' + wbsRow?.wbs?.id;
   }
 
   generateCodeElementId(wbsRow: EditingWbsRow) {
@@ -197,52 +216,32 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   get nameCssColClass(): string {
-    if (this.showUnit && this.showKeyQuantityType)
-      return "col-4";
-      
-    if (this.showUnit && ! this.showKeyQuantityType)
-      return "col-6";
-    
-    if ( ! this.showUnit && this.showKeyQuantityType)
-      return "col-5";
-  
-    return "col-7";
+    if (this.showUnit && this.showKeyQuantityType) return 'col-4';
+
+    if (this.showUnit && !this.showKeyQuantityType) return 'col-6';
+
+    if (!this.showUnit && this.showKeyQuantityType) return 'col-5';
+
+    return 'col-7';
   }
 
   ngOnInit() {
-    //this.unitRepository.getUnits().subscribe(units => this.unitSearchProvider.setItems(units) );
+    const element = this.wbsRow.codeInput?.input.nativeElement;
+    if (element) {
+      this.wbsRow.nameLogic.errorCode = '';
+      this.focusHelper.requestFocusOnElement(element);
+    }
 
-    //this.keyQuantityTypeSearchProvider.setItems([new KeyQuantityType("KQT test 1"), new KeyQuantityType("KQT test 2")]);
-    //this.keyQuantityTypeSearchProvider.setItems(this.keyQuantityTypes);
-    
-    // NOTE: SetTimeout is not reliable for setting focus in Angular.  Use focusHelper and ngAfterViewChecked
-    //setTimeout(() => {
-        const element = this.wbsRow.codeInput?.input.nativeElement;
-        if (element) {
-          this.wbsRow.nameLogic.errorCode = '';
-          this.focusHelper.requestFocusOnElement(element);
-          //element.focus();
-        }
-    //}, 350);
-    
     this.wbsItemsFacade.getCreated$.pipe(takeUntil(this.unsubscribe)).subscribe((createdRecord) => {
       if (createdRecord) {
-        if (
-          //createdRecord != undefined &&
-          this.wbsRow != undefined &&
-          this.wbsRow.wbs != undefined &&
-          //this.wbsRow.wbs.id == undefined &&
-          //this.wbsRow.code + this.wbsRow.name === createdRecord.code + createdRecord.name
-          this.wbsRow.wbs.id === createdRecord.id
-        ) {
+        if (this.wbsRow != undefined && this.wbsRow.wbs != undefined && this.wbsRow.wbs.id === createdRecord.id) {
           this.wbsRow.codeLogic.setInitialValue(createdRecord.code);
           this.wbsRow.nameLogic.setInitialValue(createdRecord.name);
           this.wbsRow.isNewWbsRow = false;
           this.wbsRow.isCreateSaving = false;
           EditingWbsRow.errorId = '';
 
-          if (this.wbsRow.estimate)
-            this.wbsItemWasAdded(this.wbsRow.estimate, this.wbsRow.wbs);
+          if (this.wbsRow.estimate) this.wbsItemWasAdded(this.wbsRow.estimate, this.wbsRow.wbs);
 
           this.showSnackbar(this.translation.translate('wbs.itemRowHeader.addSuccess'));
         }
@@ -257,8 +256,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
           this.wbsRow.wbs.lastModified = updatedRecord.lastModified;
           this.wbsRow.wbs.lastModifiedBy = updatedRecord.lastModifiedBy;
 
-          if (this.wbsRow.estimate)
-              this.wbsItemWasUpdated(this.wbsRow.estimate, this.wbsRow.wbs);
+          if (this.wbsRow.estimate) this.wbsItemWasUpdated(this.wbsRow.estimate, this.wbsRow.wbs);
 
           this.wbsItemsFacade.clearUpdatedWbsItem();
         }
@@ -270,12 +268,6 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
         this.wbsRow.estimate = estimate;
       }
     });
-
-    // this.sharedEstimateService.mepEstimate$.subscribe((mepEstimate) => {
-    //   if (mepEstimate) {
-    //     this.mepEstimate = mepEstimate;
-    //   }
-    // });
   }
 
   ngOnDestroy() {
@@ -304,7 +296,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   moreClicked(key: string) {
-    if (key ===  MoreKeys.Delete) {
+    if (key === MoreKeys.Delete) {
       if (this.wbsRow.isNewWbsRow) {
         this.deleteWbs();
       } else {
@@ -314,8 +306,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   saveOrUpdate(wbs: EditingWbsRow) {
-    if (!wbs.code && !wbs.name)
-      return;
+    if (!wbs.code && !wbs.name) return;
 
     if (wbs.isNewWbsRow && !wbs.wbsHasError) {
       wbs.isCreateSaving = true;
@@ -351,17 +342,17 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   validateCodeKey(): boolean {
     this.wbsRow.dirty = true;
-    this.wbsRow.codeLogic.errorCode = "";
+    this.wbsRow.codeLogic.errorCode = '';
 
     if (
-      this.wbsRow.nameLogic.errorCode === "eitherWbsItemCodeOrItemNameIsRequried" ||
-      this.wbsRow.nameLogic.errorCode === "wbsItemNameAlreadyExists"
+      this.wbsRow.nameLogic.errorCode === 'eitherWbsItemCodeOrItemNameIsRequried' ||
+      this.wbsRow.nameLogic.errorCode === 'wbsItemNameAlreadyExists'
     ) {
-      this.wbsRow.nameLogic.errorCode = "";
+      this.wbsRow.nameLogic.errorCode = '';
     }
 
     if (this.wbsRow.codeLogic.value != null && this.wbsRow.codeLogic.value.length > this.wbsCodeMaxLength) {
-      this.wbsRow.codeLogic.errorCode = "fieldMustBeFewerChars";
+      this.wbsRow.codeLogic.errorCode = 'fieldMustBeFewerChars';
       this.wbsRow.codeLogic.errorArgs = { maxLength: this.wbsCodeMaxLength };
       this.setErrorId();
       return false;
@@ -373,10 +364,10 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   validateNameKey(): boolean {
     this.wbsRow.dirty = true;
-    this.wbsRow.nameLogic.errorCode = "";
+    this.wbsRow.nameLogic.errorCode = '';
 
     if (this.wbsRow.nameLogic.value != null && this.wbsRow.nameLogic.value.length > this.wbsNameMaxLength) {
-      this.wbsRow.nameLogic.errorCode = "fieldMustBeFewerChars";
+      this.wbsRow.nameLogic.errorCode = 'fieldMustBeFewerChars';
       this.wbsRow.nameLogic.errorArgs = { maxLength: this.wbsNameMaxLength };
       this.setErrorId();
       return false;
@@ -386,27 +377,25 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     return true;
   }
 
-
   onUnitSelected(selected: SuggestionSelection) {
     const newValue = this.unitSearchProvider.getSelectedValue(selected);
     this.wbsRow.unitLogic.value = newValue;
     this.wbsRow.dirty = false;
     this.saveOrUpdate(this.wbsRow);
-}
+  }
 
   onUnitEntered() {
-    this.wbsRow.unitLogic.errorCode = "";
+    this.wbsRow.unitLogic.errorCode = '';
     if (this.wbsRow.unitLogic.hasValue) {
       const value = this.unitSearchProvider.getEnteredValue(this.wbsRow.unitLogic.value);
       if (!value) {
-        this.wbsRow.unitLogic.errorCode = "noMatchesFound";
+        this.wbsRow.unitLogic.errorCode = 'noMatchesFound';
       }
     } else {
-      if (this.wbsRow.wbs.unit)
-        this.wbsRow.unitLogic.dirty = true;
+      if (this.wbsRow.wbs.unit) this.wbsRow.unitLogic.dirty = true;
     }
 
-    if ( ! this.wbsRow.unitLogic.errorCode) {
+    if (!this.wbsRow.unitLogic.errorCode) {
       this.wbsRow.dirty = false;
       this.saveOrUpdate(this.wbsRow);
     }
@@ -417,37 +406,35 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     this.wbsRow.keyQuantityTypeLogic.value = newValue;
     this.wbsRow.dirty = false;
     this.saveOrUpdate(this.wbsRow);
-}
+  }
 
   onKeyQuantityTypeEntered() {
-    this.wbsRow.keyQuantityTypeLogic.errorCode = "";
+    this.wbsRow.keyQuantityTypeLogic.errorCode = '';
 
     if (this.wbsRow.keyQuantityTypeLogic.hasValue) {
       const value = this.keyQuantityTypeSearchProvider.getEnteredValue(this.wbsRow.keyQuantityTypeLogic.value);
       if (!value) {
-        this.wbsRow.keyQuantityTypeLogic.errorCode = "noMatchesFound";
+        this.wbsRow.keyQuantityTypeLogic.errorCode = 'noMatchesFound';
       }
     } else {
-      if (this.wbsRow.wbs.keyQuantityType)
-        this.wbsRow.keyQuantityTypeLogic.dirty = true;
+      if (this.wbsRow.wbs.keyQuantityType) this.wbsRow.keyQuantityTypeLogic.dirty = true;
     }
 
-    if ( ! this.wbsRow.keyQuantityTypeLogic.errorCode) {
+    if (!this.wbsRow.keyQuantityTypeLogic.errorCode) {
       this.wbsRow.dirty = false;
       this.saveOrUpdate(this.wbsRow);
     }
   }
 
   codeEditComplete(event: boolean): boolean {
-    if ( ! event)
-      return false;
+    if (!event) return false;
 
     const valid = this.validateCodeBlur();
     if (valid) {
       this.wbsRow.dirty = false;
       this.saveOrUpdate(this.wbsRow);
     }
-  }  
+  }
 
   validateCodeBlur(): boolean {
     if (this.wbsRow.codeLogic.value !== this.wbsRow.code) {
@@ -464,27 +451,19 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   nameEditComplete(event: boolean): boolean {
-    if ( ! event)
-      return false;
+    if (!event) return false;
 
     const valid = this.validateNameBlur();
     if (valid) {
       this.wbsRow.dirty = false;
       this.saveOrUpdate(this.wbsRow);
     }
-  }  
+  }
 
   validateNameBlur(): boolean {
     if (this.wbsRow.nameLogic.value !== this.wbsRow.name) {
       this.wbsRow.nameLogic.setValueDirect(this.wbsRow.name);
     }
-
-    // if (this.wbs.nameLogic.hasValue && this.wbs.nameLogic.value.length < this.wbsDescriptionMinLength) {
-    //   this.wbs.nameLogic.errorCode = 'fieldMustBeMoreChars';
-    //   this.wbs.nameLogic.errorArgs = { minLength: this.wbsDescriptionMinLength };
-    //   this.setErrorId();
-    //   return false;
-    // }
 
     if (this.hasDuplication()) {
       this.setErrorId();
@@ -499,18 +478,18 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     const siblingWbses: EditingWbsRow[] = this.getSiblingWbses();
     if (siblingWbses)
       return siblingWbses.filter((wbs) => wbs.wbs.id !== this.wbsRow.wbs.id).any((wbs) => this.checkDuplication(wbs));
-    
+
     return false;
   }
 
   checkDuplication(wbs: EditingWbsRow): boolean {
     if (this.wbsRow.codeLogic.value === wbs.codeLogic.value) {
-      if (this.wbsRow.codeLogic.value && this.wbsRow.codeLogic.value !== "") {
-        this.wbsRow.codeLogic.errorCode = "wbsItemCodeAlreadyExists";
+      if (this.wbsRow.codeLogic.value && this.wbsRow.codeLogic.value !== '') {
+        this.wbsRow.codeLogic.errorCode = 'wbsItemCodeAlreadyExists';
         return true;
       } else {
         if (this.wbsRow.nameLogic.value && this.wbsRow.nameLogic.value === wbs.nameLogic.value) {
-          this.wbsRow.nameLogic.errorCode = "wbsItemNameAlreadyExists";
+          this.wbsRow.nameLogic.errorCode = 'wbsItemNameAlreadyExists';
           return true;
         }
       }
@@ -520,14 +499,16 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   getAddRowButtonTooltip(wbsRow: EditingWbsRow) {
-    let parentLevelName = "";
-    let childLevelName = "";
+    let parentLevelName = '';
+    let childLevelName = '';
     if (wbsRow && wbsRow.levelNumber < this.wbsTypes.length) {
-      parentLevelName = this.wbsTypes[wbsRow.levelNumber-1].name;
+      parentLevelName = this.wbsTypes[wbsRow.levelNumber - 1].name;
       childLevelName = this.wbsTypes[wbsRow.levelNumber].name;
     }
 
-    return this.addWbsItemButtonLabel.replace("[[parentLevelName]]", parentLevelName).replace("[[childLevelName]]", childLevelName);
+    return this.addWbsItemButtonLabel
+      .replace('[[parentLevelName]]', parentLevelName)
+      .replace('[[childLevelName]]', childLevelName);
   }
 
   getBackgroundColor(levelNumber: number): string {
@@ -550,8 +531,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   addChildLevels() {
-    if (this.wbsRow.isNewWbsRow || this.wbsRow.wbsHasError || this.isDisabled) 
-      return;
+    if (this.wbsRow.isNewWbsRow || this.wbsRow.wbsHasError || this.isDisabled) return;
 
     this.wbsRow.children.forEach((wbs) => {
       wbs.isExpanded = false;
@@ -578,17 +558,10 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
       this.wbsRow.isExpanded = true;
     }
 
-
-    //setTimeout(() => {
-      if (wbsRow.codeInput && wbsRow.codeInput.input) {
-        const element = wbsRow.codeInput.input.nativeElement;
-        this.focusHelper.requestFocusOnElement(element);
-
-        //if (element) {
-        //  element.focus();
-        //}
-      }
-    //}, 0);
+    if (wbsRow.codeInput && wbsRow.codeInput.input) {
+      const element = wbsRow.codeInput.input.nativeElement;
+      this.focusHelper.requestFocusOnElement(element);
+    }
   }
 
   onTabAddChildLevel(event: KeyboardEvent) {
@@ -599,7 +572,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   getRowPadding(wbsRow: EditingWbsRow): number {
     const rowLevel = wbsRow ? wbsRow.levelNumber : 1;
-    const indent = rowLevel + 1;  // why + 1 and not -1? The level number is one-based, would expect - 1
+    const indent = rowLevel + 1; // why + 1 and not -1? The level number is one-based, would expect - 1
     return indent * 6;
   }
 
@@ -664,16 +637,6 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     if (!this.isDisabled) {
       if (EditingWbsRow.errorId === '' || !this.childrenHasError(this.wbsRow)) {
         this.wbsRow.isExpanded = !this.wbsRow.isExpanded;
-        // if (this.wbs.isExpanded) {
-        //   setTimeout(() => {
-        //     if (this.wbsRowItem) {
-        //       const divWbsRow = this.wbsRowItem.nativeElement as HTMLElement;
-        //       if (divWbsRow) {
-        //         divWbsRow.scrollIntoView();
-        //       }
-        //     }
-        //   }, 0);
-        // }
       }
     }
   }
@@ -731,26 +694,17 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   get isCodeOrDescriptionHasError(): boolean {
     const errorRow = this.allWbses.firstOrDefault((row) => row.wbsHasError);
-    if (errorRow) { 
+    if (errorRow) {
       return true;
     }
   }
 
   get isDisabled(): boolean {
     return false;
-    // if (this.wbsRow.wbsHasError) {
-    //   return false;
-    // }
-
-    // if (this.wbsRow.isNewParentWbs) {
-    //   return this.wbsRow.isCreateSave;
-    // }
-
-    // return EditingWbsRow.errorId !== '' && EditingWbsRow.errorId !== this.wbsRow.wbs.id;
   }
 
-  isDisabledCodeName() : boolean {
-   return this.wbsRow.isNewWbsRow ? this.wbsRow.isCreateSaving : false;
+  isDisabledCodeName(): boolean {
+    return this.wbsRow.isNewWbsRow ? this.wbsRow.isCreateSaving : false;
   }
 
   showWbsItemsDeleteConfirmModal() {
@@ -761,9 +715,11 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
       data.title = this.translation.translate('wbs.modalPopup.deleteConfirmationTitle');
       data.paragraphs = [this.translation.translate('wbs.modalPopup.deleteConfirmationDescription')];
 
-      const keywordToType = this.translation.translate("libraries.systemLevelTables.modalPopup.keywordToType");
+      const keywordToType = this.translation.translate('libraries.systemLevelTables.modalPopup.keywordToType');
       data.confirmText = keywordToType;
-      data.inputLabel = this.translation.translate("libraries.systemLevelTables.modalPopup.deleteText", { keywordToType: keywordToType });
+      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {
+        keywordToType: keywordToType,
+      });
 
       data.cancelText = this.translation.translate('cancel');
       data.okText = this.translation.translate('delete');
@@ -816,7 +772,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
           this.showSnackbar(this.translation.translate('somethingWentWrong'), SnackbarEntryMessageType.Error);
         }
       );
-    } else  if (this.estimateDataAccess) {
+    } else if (this.estimateDataAccess) {
       const estimate = this.estimateDataAccess.estimate;
       const wbsItem = this.wbsRow.wbs;
       const wbsType = wbsItem.wbsType;
@@ -887,39 +843,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     if (!this.isDisabled) {
       this.wbsRow.isRowSelected = true;
     }
-      // if (!this.wbs.wbsHasError) {
-      //   if (this.wbsRowPageX && this.wbsRowPageY && focusNeeded) {
-      //     setTimeout(() => {
-      //       const element = document.elementFromPoint(this.wbsRowPageX, this.wbsRowPageY) as HTMLElement;
-      //       this.focusHelper.requestFocusOnElement(element);
-
-      //       if (element) {
-      //         element.click();
-      //         element.focus();
-      //       }
-
-      //       this.wbsRowPageX = undefined;
-      //       this.wbsRowPageY = undefined;
-      //     }, 0);
-      //   }
-      // } else {
-      //   if ((event.currentTarget as HTMLElement).tabIndex === -1) {
-      //     this.wbs.setFocusOnErrorElement();
-      //   }
-      // }
-      // } else {
-      // const wbs = this.allWbses.find((wbs) => wbs.wbsHasError);
-
-      // if (wbs) {
-      //   wbs.setFocusOnErrorElement();
-      // }
-      // }
   }
-
-  // onWbsRowMouseDown(event: MouseEvent) {
-  //   this.wbsRowPageX = event.pageX;
-  //   this.wbsRowPageY = event.pageY;
-  // }
 
   wbsHierarchyNameClick(event) {
     this.wbsHierarchyNameFocusByClick = true;
@@ -930,15 +854,10 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
       if (!this.wbsRow.isRowSelected) {
         this.wbsRow.isRowSelected = true;
 
-        //setTimeout(() => {
-          if (this.wbsRow.codeInput && this.wbsRow.codeInput.input) {
-            const element = this.wbsRow.codeInput.input.nativeElement;
-            this.focusHelper.requestFocusOnElement(element);
-            // if (element) {
-            //   element.focus();
-            // }
-          }
-        //}, 0);
+        if (this.wbsRow.codeInput && this.wbsRow.codeInput.input) {
+          const element = this.wbsRow.codeInput.input.nativeElement;
+          this.focusHelper.requestFocusOnElement(element);
+        }
       } else {
         const wbs = this.allWbses.find((wbs) => wbs.wbsHasError);
 
@@ -976,24 +895,13 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     }
   }
 
-  onFocus(event: TextInputComponent) {
-    // if (event.textInput.errorCode) {
-    //   setTimeout(() => {
-    //     if (this.wbsRowItem) {
-    //       const divWbsRow = this.wbsRowItem.nativeElement as HTMLElement;
-    //       if (divWbsRow && Object.keys(divWbsRow).length > 0) {
-    //         divWbsRow.scrollIntoView();
-    //       }
-    //     }
-    //   }, 0);
-    // }
-  }
+  onFocus(event: TextInputComponent) {}
 
   getAllChildren(wbsItem: WbsItem, allChildren: WbsItem[]) {
     const children = wbsItem.getChildItems();
 
-    children.forEach(wi => allChildren.push(wi));
-    children.forEach(wi => this.getAllChildren(wi, allChildren));
+    children.forEach((wi) => allChildren.push(wi));
+    children.forEach((wi) => this.getAllChildren(wi, allChildren));
   }
 
   wbsItemWasDeleted(estimate: Estimate, wbsItemId: string) {
@@ -1003,88 +911,139 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
       let lowestLevelWbsItems: WbsItem[] = [];
 
       if (wbsItemToDelete.isLowestLevel) {
-          lowestLevelWbsItems.push(wbsItemToDelete);
+        lowestLevelWbsItems.push(wbsItemToDelete);
       } else {
-          this.getAllChildren(wbsItemToDelete, allChildren);
-          lowestLevelWbsItems = allChildren.filter(wi => wi.isLowestLevel && !wi.isUnassignedWbsItem);
+        this.getAllChildren(wbsItemToDelete, allChildren);
+        lowestLevelWbsItems = allChildren.filter((wi) => wi.isLowestLevel && !wi.isUnassignedWbsItem);
       }
 
-      if (this.estimateDataAccess)
-          this.estimateDataAccess.batchUpdateBegin();
-    
+      if (this.estimateDataAccess) this.estimateDataAccess.batchUpdateBegin();
+
       try {
         if (this.estimateDataAccess) {
-            estimate.estimateItems.forEach((ei) => {
-                lowestLevelWbsItems.forEach(wbsItem => {
-                    if (ei.wbsItemsByCode[wbsItem.wbsType.code] === wbsItem) {
-                        let trackableChangeUpdate = ei.assignWbsItemByWbsTypeCode(wbsItem.wbsType.code, undefined);
-                        trackableChangeUpdate.changeMethod = ChangeMethod.ReferencedItemDeleted;
-                        this.estimateDataAccess.updateItem(ei.typeId, ei, trackableChangeUpdate.baseChangeFieldName, trackableChangeUpdate, ChangeMethod.ReferencedItemDeleted);
-                        this.trackableChangeHappened(trackableChangeUpdate);
-                    }
-                });
+          estimate.estimateItems.forEach((ei) => {
+            lowestLevelWbsItems.forEach((wbsItem) => {
+              if (ei.wbsItemsByCode[wbsItem.wbsType.code] === wbsItem) {
+                let trackableChangeUpdate = ei.assignWbsItemByWbsTypeCode(wbsItem.wbsType.code, undefined);
+                trackableChangeUpdate.changeMethod = ChangeMethod.ReferencedItemDeleted;
+                this.estimateDataAccess.updateItem(
+                  ei.typeId,
+                  ei,
+                  trackableChangeUpdate.baseChangeFieldName,
+                  trackableChangeUpdate,
+                  ChangeMethod.ReferencedItemDeleted
+                );
+                this.trackableChangeHappened(trackableChangeUpdate);
+              }
             });
-          }
-      } catch {
-        this.showSnackbar(this.translation.translate("wbs.itemRowHeader.wbsItemDeleteEstimateItemUpdateFailed"), SnackbarEntryMessageType.Error);
-      } finally {
-
-          if (this.estimateDataAccess)
-            this.estimateDataAccess.batchUpdateEnd();
-
-          allChildren.forEach(wi => {
-            estimate.wbsItems.removeById(wi.id);
-            wi.wbsType.wbsItems.removeById(wi.id);
           });
+        }
+      } catch {
+        this.showSnackbar(
+          this.translation.translate('wbs.itemRowHeader.wbsItemDeleteEstimateItemUpdateFailed'),
+          SnackbarEntryMessageType.Error
+        );
+      } finally {
+        if (this.estimateDataAccess) this.estimateDataAccess.batchUpdateEnd();
 
-          estimate.wbsItems.removeById(wbsItemToDelete.id);
-          wbsItemToDelete.wbsType.wbsItems.removeById(wbsItemToDelete.id);
-          this.notifyWbsItemEntityChanged(wbsItemToDelete.wbsType.id, wbsItemToDelete.id, ChangeType.Delete);
+        allChildren.forEach((wi) => {
+          estimate.wbsItems.removeById(wi.id);
+          wi.wbsType.wbsItems.removeById(wi.id);
+        });
+
+        estimate.wbsItems.removeById(wbsItemToDelete.id);
+        wbsItemToDelete.wbsType.wbsItems.removeById(wbsItemToDelete.id);
+        this.notifyWbsItemEntityChanged(wbsItemToDelete.wbsType.id, wbsItemToDelete.id, ChangeType.Delete);
       }
     }
   }
 
-  wbsItemWasUpdated(estimate: Estimate, wbsItemChanged: {id: string; code: string; name: string; parentWbsItemId: string; wbsType: {id: string}}) {
-      const wbsItem = estimate ? estimate.wbsItems.getById(wbsItemChanged?.id) : undefined;
-      if (wbsItem) {
-        const oldCode = wbsItem.code;
-        const oldName = wbsItem.name;
+  wbsItemWasUpdated(
+    estimate: Estimate,
+    wbsItemChanged: { id: string; code: string; name: string; parentWbsItemId: string; wbsType: { id: string } }
+  ) {
+    const wbsItem = estimate ? estimate.wbsItems.getById(wbsItemChanged?.id) : undefined;
+    if (wbsItem) {
+      const oldCode = wbsItem.code;
+      const oldName = wbsItem.name;
 
-        // these are the only fields the user can edit 
-        const codeChanged = wbsItem.code !== wbsItemChanged.code;
-        const nameChanged = wbsItem.name !== wbsItemChanged.name;
-        wbsItem.code = wbsItemChanged.code;
-        wbsItem.name = wbsItemChanged.name;
+      // these are the only fields the user can edit
+      const codeChanged = wbsItem.code !== wbsItemChanged.code;
+      const nameChanged = wbsItem.name !== wbsItemChanged.name;
+      wbsItem.code = wbsItemChanged.code;
+      wbsItem.name = wbsItemChanged.name;
 
-        if (codeChanged)
-          this.notifyWbsItemEntityChanged(wbsItemChanged.wbsType.id, wbsItemChanged.id, ChangeType.Update, WbsItem.nameof("code"), oldCode, wbsItem.code);
-        if (nameChanged)
-          this.notifyWbsItemEntityChanged(wbsItemChanged.wbsType.id, wbsItemChanged.id, ChangeType.Update, WbsItem.nameof("name"), oldName, wbsItem.name);
-      }
+      if (codeChanged)
+        this.notifyWbsItemEntityChanged(
+          wbsItemChanged.wbsType.id,
+          wbsItemChanged.id,
+          ChangeType.Update,
+          WbsItem.nameof('code'),
+          oldCode,
+          wbsItem.code
+        );
+      if (nameChanged)
+        this.notifyWbsItemEntityChanged(
+          wbsItemChanged.wbsType.id,
+          wbsItemChanged.id,
+          ChangeType.Update,
+          WbsItem.nameof('name'),
+          oldName,
+          wbsItem.name
+        );
+    }
   }
 
-  wbsItemWasAdded(estimate: Estimate, wbsItemAdded: {id: string; code: string; name: string; parentWbsItemId: string; wbsType: {id: string}}) {
+  wbsItemWasAdded(
+    estimate: Estimate,
+    wbsItemAdded: { id: string; code: string; name: string; parentWbsItemId: string; wbsType: { id: string } }
+  ) {
     if (estimate && wbsItemAdded && (wbsItemAdded.code || wbsItemAdded.name)) {
-        const wbsType = estimate.wbsTypes.getById(wbsItemAdded.wbsType.id);
-        const wbsItemParent = estimate.wbsItems.getById(wbsItemAdded.parentWbsItemId);
-        const wbsItem = new WbsItem(estimate, wbsItemAdded.id, wbsItemAdded.code, wbsItemAdded.name, wbsType, wbsItemAdded.parentWbsItemId);
-        wbsItem.parentWbsItem = wbsItemParent;
-        estimate.wbsItems.add(wbsItem);
+      const wbsType = estimate.wbsTypes.getById(wbsItemAdded.wbsType.id);
+      const wbsItemParent = estimate.wbsItems.getById(wbsItemAdded.parentWbsItemId);
+      const wbsItem = new WbsItem(
+        estimate,
+        wbsItemAdded.id,
+        wbsItemAdded.code,
+        wbsItemAdded.name,
+        wbsType,
+        wbsItemAdded.parentWbsItemId
+      );
+      wbsItem.parentWbsItem = wbsItemParent;
+      estimate.wbsItems.add(wbsItem);
 
-        this.notifyWbsItemEntityChanged(wbsItemAdded.wbsType.id, wbsItemAdded.id, ChangeType.Add);
+      this.notifyWbsItemEntityChanged(wbsItemAdded.wbsType.id, wbsItemAdded.id, ChangeType.Add);
     }
   }
 
   trackableChangeHappened(change: TrackableChange) {
     if (change) {
-      const cm = this.changeHelper.toChangeModel(localStorage.getItem('userId'), localStorage.getItem('userName'), change);
+      const cm = this.changeHelper.toChangeModel(
+        localStorage.getItem('userId'),
+        localStorage.getItem('userName'),
+        change
+      );
       this.changeHelper.receiveChange(cm);
     }
   }
-  
-  public notifyWbsItemEntityChanged(wbsTypeId: string, wbsItemId: string, changeType: ChangeType, fieldName?: string, oldValue?: any, newValue?: any) {
-      if (this.wbsItemNotifier) {
-          this.wbsItemNotifier.itemsUpdated.emit({wbsTypeId: wbsTypeId, wbsItemId: wbsItemId, changeType: changeType, fieldName: fieldName, oldValue: oldValue, newValue: newValue});
-      }
-  }  
+
+  public notifyWbsItemEntityChanged(
+    wbsTypeId: string,
+    wbsItemId: string,
+    changeType: ChangeType,
+    fieldName?: string,
+    oldValue?: any,
+    newValue?: any
+  ) {
+    if (this.wbsItemNotifier) {
+      this.wbsItemNotifier.itemsUpdated.emit({
+        wbsTypeId: wbsTypeId,
+        wbsItemId: wbsItemId,
+        changeType: changeType,
+        fieldName: fieldName,
+        oldValue: oldValue,
+        newValue: newValue,
+      });
+    }
+  }
 }

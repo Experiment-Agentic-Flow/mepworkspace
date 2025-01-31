@@ -397,15 +397,6 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   }
 
   showSpaceAndScrollDown(value: boolean) {
-    // this.showSpace = value;
-    // setTimeout(() => {
-    //   if (value) {
-    //     const panel = document.getElementById('panel-content');
-    //     if (panel && Object.keys(panel).length > 0) {
-    //       panel.scrollTop = panel.scrollHeight;
-    //     }
-    //   }
-    // }, 0);
   }
   
   // Snackbar stuff

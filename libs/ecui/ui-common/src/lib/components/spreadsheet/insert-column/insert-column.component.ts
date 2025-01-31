@@ -12,10 +12,6 @@ import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput
 export class InsertColumnComponent implements AfterViewChecked{
 
   @ViewChild('insertColumnContainer') insertColumnContainer: ElementRef;
-  //insertColumns: { [key: string]: InsertEstimateItemColumn[] } = {};
-  //allcolumns = [];//allcolumns: InsertEstimateItemColumn[] = [];
-  //nonCategoryColumns: InsertEstimateItemColumn[] = [];
-  //categories: InsertColumnCategory[] = [];
   @Output() close = new EventEmitter();
   fieldSelectionMode: FieldInfoSelectionMode = FieldInfoSelectionMode.Multiple;
   fieldHeaderMode: FieldInfoHeaderMode = FieldInfoHeaderMode.GroupHeader;
@@ -42,34 +38,9 @@ export class InsertColumnComponent implements AfterViewChecked{
 
   init() {
     this.searchTextLogic.setInitialValue('');
-    // let knownCategories = ['', KnownCategory.visibleColumns().title, KnownCategory.wbsType().title]
-    // this.allcolumns = [...this._viewState.insertColumns.sort((c1, c2) => {
-    //   let index1 = knownCategories.indexOf((c1.category || '').trim());
-    //   let index2 = knownCategories.indexOf((c2.category || '').trim());
-
-    //   if (index1 >= 0 && index2 >= 0) {
-    //     let index = index1 - index2;
-    //     return ((index > 0) ? 1 : (index) < 0 ? -1 : 0);
-    //   }
-
-    //   return ((index1 > -1) ? -1 : (index2 > -1) ? 1 : 0);
-    // })];
     this.selectedIds = [];
-    //this.allcolumns = [ "dummy" ];
     }
 
-/*
-  onInsertColumn() {
-    let selectedColumns = this._viewState.insertColumns.filter(column => this.selectedIds.indexOf(column.binding) > -1);
-
-    if (selectedColumns && selectedColumns.length > 0) {
-      selectedColumns.forEach(column => { column.isAdded = true; });
-      this._viewState.onInsertColumn(...selectedColumns);
-
-      this.onClose();
-    }
-  }
-*/
   onInsertColumn() {
     if (this.insertColumnManager && this.insertColumnManager.insertedCallback)
       this.insertColumnManager.insertedCallback(this.selectedIds);

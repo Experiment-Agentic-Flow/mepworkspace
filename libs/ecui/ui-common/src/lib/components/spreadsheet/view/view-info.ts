@@ -466,13 +466,10 @@ export class ViewInfo {
   sorts: Array<ViewSortInfo>;
   conditions: Array<ViewConditionInfo>;
   grandTotalRowInfo: GrandTotalRowInfo | undefined;
-  //showDebugColumns: boolean;
-  //debugColumnNames: string[];
   freezeColumnsFieldName: string;
   changedByUser = false; // the user changed this view info in some way (added a column, change a column format, etc)
   descriptionOrNameFieldName: string; // This is whatever the user decides.  It is the field that gets indented for nested sorts, also the field where "Grand Total" goes on grand total rows
   viewRecTypeId: string;
-  //viewRecSubTypeCode: string; // just an idea for differntiating filter types further, so for a WbsItem filter, you could specify the WbsType.code
   defaultNumberFormat: string;
 
   constructor(
@@ -714,128 +711,6 @@ export class ViewInfo {
   public moveConditionInfo(indexFrom: number, indexTo: number): boolean {
     return this.moveCollectionItem(this.conditions, indexFrom, indexTo);
   }
-
-  /* Uncomment if needed
-    public static fromJsonString(json: string): ViewInfo {
-        let parsed = JSON.parse(json);
-
-        let view = parsed.view;
-
-        if (view == undefined) {
-            view = parsed;
-        }
-
-        const descriptionOrNameFieldName = view.descriptionOrNameFieldName;
-        const viewRecTypeId = view.viewRecTypeId;
-        const viewCols: ViewColumnInfo[] = new Array<ViewColumnInfo>();
-        const viewSorts: ViewSortInfo[] = new Array<ViewSortInfo>();
-        const viewConds: ViewConditionInfo[] = new Array<ViewConditionInfo>();
-        let ii: number;
-
-        for (ii = 0; ii < view.columns.length; ++ii) {
-            const jsonCol = view.columns[ii];
-            let fieldName = jsonCol.fieldName.replace(" ", ""); // make sure there are no stray spaces in the fieldName
-            let viewCol: ViewColumnInfo = new ViewColumnInfo(
-                fieldName,
-                jsonCol.fieldDisplayName,
-                jsonCol.dataType,
-                jsonCol.width,
-                jsonCol.align,
-                jsonCol.format);
-
-            // some less common columns...
-            viewCol.hidden = (jsonCol.hidden == true);
-            viewCol.locked = (jsonCol.locked == true);
-            viewCol.nonEditable = (jsonCol.nonEditable == true);
-            viewCol.readOnly = (jsonCol.readOnly == true);
-
-            viewCols[ii] = viewCol;
-        }
-
-        for (ii = 0; ii < view.sorts.length; ++ii) {
-            const jsonSort = view.sorts[ii];
-            const fieldName = jsonSort.fieldName.replace(" ", "");
-            const fieldDisplayName = jsonSort.fieldDisplayName.replace(" ", "");
-            const groupHeadDescripOrName: GroupOverrideDescripOrName = jsonSort.groupHeadDescripOrName;
-            const groupTailDescripOrName: GroupOverrideDescripOrName = jsonSort.groupTailDescripOrName;
-            const groupHeadOverrides: GroupOverride[] = jsonSort.groupHeadOverrides;
-            const groupTailOverrides: GroupOverride[] = jsonSort.groupTailOverrides;
-            const grouping = jsonSort.grouping;
-
-            let dataType = jsonSort.dataType;
-
-            const viewSort: ViewSortInfo = new ViewSortInfo(viewRecTypeId, fieldName, fieldDisplayName, dataType, grouping, groupHeadDescripOrName, groupHeadOverrides, groupTailDescripOrName, groupTailOverrides);
-
-            viewSort.separators = 0
-            if (typeof jsonSort.separators == "boolean")
-                viewSort.separators = jsonSort.separators ? 1 : 0;
-            else if (typeof jsonSort.separators == "number")
-                viewSort.separators = jsonSort.separators > 0 ? jsonSort.separators : 0;
-
-            viewSort.descending = jsonSort.descending;
-
-            viewSorts[ii] = viewSort;
-        }
-
-        let grandTotalRow: GrandTotalRowInfo | undefined;
-        if (view.grandTotalRow) {
-            let displayInColumn = view.grandTotalRow.displayInColumn.replace(" ", " ");
-            grandTotalRow = new GrandTotalRowInfo(view.grandTotalRow.showGrandTotal, displayInColumn, view.grandTotalRow.displayAs, view.grandTotalRow.displayAsIsCurlyKeys, view.grandTotalRow.showAsFirstRow);
-        }
-        const viewInfo = new ViewInfo(viewRecTypeId, view.name, descriptionOrNameFieldName, grandTotalRow, viewCols, viewSorts, viewConds);
-
-        if (view.freezeColumnsFieldName) {
-            // TODO: solve IE problem display in frozen column cell values
-            //viewInfo.freezeColumnsFieldName = view.freezeColumnsFieldName;
-        }
-
-        // if (view.viewRecSubTypeCode)
-        //     viewInfo.viewRecSubTypeCode = view.viewRecSubTypeCode;
-
-        viewInfo.id = view.id;
-        return viewInfo;
-    }*/
-
-  // this is from user interation with the grid control, so the changes were made and
-  // we just need to apply those changes to the ViewInfo
-  /*gridColumnsWereResized(gridColumns: Column[]): void {
-        let changed = false;
-        for (let ix = 0; ix < gridColumns.length; ++ix) {
-            let newWidth = gridColumns[ix].width;
-            if (this.columns[ix].width != newWidth) {
-                this.columns[ix].width = newWidth;
-                changed = true;
-            }
-        }
-
-        if (changed) {
-            this.changedByUser = true;
-        }
-    }
-
-    // this is from user interation with the grid control, so the changes were made and
-    // we just need to apply those changes to the ViewInfo
-    gridColumnsWereReordered(gridColumns: ColumnInfo[]) {
-        let changed = false;
-        let newOrder: ViewColumnInfo[] = [];
-        gridColumns.forEach(gridColumn => {
-            let match = this.columns.firstOrDefault(c => c.fieldName == gridColumn.fieldName);
-            if (match) {
-                newOrder.push(match);
-            }
-        });
-
-        for (let ix = 0; ix < newOrder.length; ++ix) {
-            if (this.columns[ix].fieldName != newOrder[ix].fieldName)
-                changed = true;
-        }
-
-        this.columns = newOrder;
-
-        if (changed) {
-            this.changedByUser = true;
-        }
-    }*/
 
   findInfosForWbsTypes(wbsTypeCodes: string[]): {
     columns: number[];

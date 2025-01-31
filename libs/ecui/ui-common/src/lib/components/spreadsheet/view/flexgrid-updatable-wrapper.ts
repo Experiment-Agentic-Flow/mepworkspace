@@ -42,15 +42,12 @@ export class FlexGridUpdatableWrapper {
 
       _flexGrid.draggedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
         this.reloadColumnsFromGrid();
-        //this._viewState.getViewInfo().gridColumnsWereReordered(this.columns);
         this._viewState.getViewStateColumns().reorderColumns(this.columns);
       });
 
       _flexGrid.resizedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
         this.reloadColumnsFromGrid();
-        //this._viewState.getViewInfo().gridColumnsWereResized([this._flexGrid.columns[e.col]]);
         this._viewState.getViewStateColumns().resizeColumns([this.columns[e.col]], [e.col]);
-        //s.autoSizeRows(0, s.rows.length, false);
       });
 
       _flexGrid.selectionChanging.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
@@ -532,24 +529,11 @@ export class FlexGridUpdatableWrapper {
     columnIndex: number,
     cell: HTMLElement
   ) {
-    //let cellTypeName = "???";
-
-    //
-    // make sure any property you change on the cell.style in this method is part
-    // of class CssStyleOverride and has an initial value return by CssStyleOverride.initialValues()
-    //
-
     Object.keys(this.itemStyleInitialValues).forEach((key) => {
       cell.style[key] = this.itemStyleInitialValues[key];
     });
 
     if (panel.cellType === CellType.Cell) {
-      // TODO: Uncomment if editRange is ever defined
-      /*const editRange = panel.grid.editRange;
-            const editMode = editRange && editRange.row === rowIndex && editRange.col === columnIndex;
-
-            if (editMode) return;*/
-
       const column = viewState.getColumns()[columnIndex];
       const row = viewState.getViewTable().getRowByIndex(rowIndex);
 
