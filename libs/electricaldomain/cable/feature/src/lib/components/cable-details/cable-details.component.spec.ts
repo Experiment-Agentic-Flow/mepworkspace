@@ -293,7 +293,7 @@ describe('CableDetailsComponent', () => {
     size$: of(size),
     complianceRules$: undefined,
     inGroudProperties$: of(inGroudProperties),
-    thermalInsulation$: undefined,
+    thermalInsulation$: of(thIns),
     parallelCables$: undefined,
     groupedNoInGroup$: undefined,
     groupedNoInGroupOpts$: undefined,
