@@ -195,13 +195,6 @@ namespace hcui_e2e.Helpers.AuditTrail
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
-    public void SelectDrawingFromDuplicateAssembly(string drawing)
-    {
-      _auditTrailPage.WaitForDrawingListDropdownOnDuplaicteToBeVisible();
-      _auditTrailPage.ClickDrawingListDropdownOnDuplicate();
-      _auditTrailPage.SelectDrawingFromDuplicatePanelList(drawing);
-    }
-
     public void VerifyMultipleDuplicateRows(List<EstimateLineItemData> auditTrailDataList)
     {
       for (int index = 0; index < auditTrailDataList.Count; index++)
