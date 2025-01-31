@@ -362,6 +362,8 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
       PointCoords[] selectPolygonCoords = { new(150, 150) };
 
       _canvasSetupHelper.SetScale(_imperialScales.threeSixteenthToOne, "canvas");
+      // small sleep for updated scale to be applied
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
       _assertHelper.PolygonAssertHelper(_areaPerimeterScaleUpdateCanvas);
     }
