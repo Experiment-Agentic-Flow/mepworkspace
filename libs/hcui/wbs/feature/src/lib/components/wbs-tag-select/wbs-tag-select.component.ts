@@ -32,11 +32,11 @@ export class WbsTagSelectComponent {
 
   searchText: WritableSignal<string> = signal('');
 
-  wbsTags = computed<WbsNode[]>(() => {
+  private readonly wbsTags = computed<WbsNode[]>(() => {
     const tags = this.wbsFacade.wbsNodes().filter((tag) => tag.treeId === this.wbsTreeId());
     return this.trimValues(tags);
   });
-
+  
   selectedTag = computed<WbsNodeExtended>(() => {
     return this.wbsFacade.selectedNodesExtended()?.find((tag) => tag.treeId === this.wbsTreeId());
   });
