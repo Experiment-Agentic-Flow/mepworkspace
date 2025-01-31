@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsSelectComponent } from './wbs-select.component';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { WbsTagSelectComponent } from '../../components/wbs-tag-select/wbs-tag-select.component';
@@ -20,9 +20,7 @@ describe('WbsSelectComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         WbsSelectComponent,
-        //workaround till Angular bug is fixed: "Incompatibility of MockComponent with new viewChild signal":
-        // https://github.com/help-me-mom/ng-mocks/issues/8634
-        WbsTagSelectComponent,
+        MockComponent(WbsTagSelectComponent),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
