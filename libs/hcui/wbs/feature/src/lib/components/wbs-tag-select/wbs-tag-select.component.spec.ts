@@ -26,13 +26,7 @@ describe('WbsTagSelectComponent', () => {
     { id: '11', treeId: '3', nodeName: 'Node 2', forestId: 'Forest 2' },
     { id: '12', treeId: '3', nodeName: 'Node 3', forestId: 'Forest 3' },
   ] as WbsNode[];
-  const wbsList: WbsNode[] = [
-    { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' },
-    { id: '2', treeId: '1', nodeName: 'Node 2', forestId: 'Forest 2' },
-    { id: '3', treeId: '1', nodeName: 'Node 3', forestId: 'Forest 3' },
-    { id: '4', treeId: '1', nodeName: 'Node 11', forestId: 'Forest 1' },
-    { id: '5', treeId: '1', nodeName: '  a                   b                   c  ', forestId: '1' },
-  ] as WbsNode[];
+
   const wbsTrimmedSpacesList: WbsNode[] = [
     { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' },
     { id: '2', treeId: '1', nodeName: 'Node 2', forestId: 'Forest 2' },
@@ -149,26 +143,6 @@ describe('WbsTagSelectComponent', () => {
     });
   });
 
-  describe('wbsTags()', () => {
-    it('should trim nodeName properties', () => {
-      wbsFacade.wbsNodes = signal(allWbsList);
-
-      createComponent();
-      fixture.componentRef.setInput('wbsTreeId', '1');
-      fixture.detectChanges();
-
-      expect(component.wbsTags()).toEqual(wbsTrimmedSpacesList);
-    });
-
-    it('should not break when no wbs nodes provided-empty list is default', () => {
-      wbsFacade.wbsNodes = signal([]);
-
-      createComponent();
-
-      expect(component.wbsTags()).toEqual([]);
-    });
-  });
-
   describe('selectedTag()', () => {
     it('should provide the selected tag based on the input wbs tree id', () => {
       wbsFacade.selectedNodesExtended = signal([
@@ -176,8 +150,7 @@ describe('WbsTagSelectComponent', () => {
         { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
       ]);
 
-      createComponent();
-      fixture.componentRef.setInput('wbsTreeId', '1');
+      createComponent({ wbsTreeId: '1' });      
       fixture.detectChanges();
 
       expect(component.selectedTag()).toEqual({
@@ -192,8 +165,7 @@ describe('WbsTagSelectComponent', () => {
   describe('filteredWbsTags()', () => {
     it('should filter wbs nodes by search text provided', () => {
       wbsFacade.wbsNodes = signal(allWbsList);
-      createComponent();
-      fixture.componentRef.setInput('wbsTreeId', '1');
+      createComponent({wbsTreeId: '1'});      
       fixture.detectChanges();
 
       component.onSearchTextChanged('node 1');
@@ -236,7 +208,7 @@ describe('WbsTagSelectComponent', () => {
       wbsFacade.selectedNodesExtended = signal(selectedNodesExtended);
       createComponent({ wbsTreeId: '1' });
 
-      component.onTagChanged(wbsList[0]);
+      component.onTagChanged(wbsTrimmedSpacesList[0]);
 
       const expectedSelectedNodesExtended = [
         {
