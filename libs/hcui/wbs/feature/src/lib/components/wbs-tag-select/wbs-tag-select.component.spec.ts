@@ -150,7 +150,7 @@ describe('WbsTagSelectComponent', () => {
         { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
       ]);
 
-      createComponent({ wbsTreeId: '1' });      
+      createComponent({ wbsTreeId: '1' });
       fixture.detectChanges();
 
       expect(component.selectedTag()).toEqual({
@@ -165,7 +165,7 @@ describe('WbsTagSelectComponent', () => {
   describe('filteredWbsTags()', () => {
     it('should filter wbs nodes by search text provided', () => {
       wbsFacade.wbsNodes = signal(allWbsList);
-      createComponent({wbsTreeId: '1'});      
+      createComponent({ wbsTreeId: '1' });
       fixture.detectChanges();
 
       component.onSearchTextChanged('node 1');
@@ -290,11 +290,11 @@ describe('WbsTagSelectComponent', () => {
     it('should close the dropdown when create new tag is clicked', () => {
       wbsFacade.wbsNodes = signal(allWbsList);
       createComponent({ wbsTreeId: '1' });
-      jest.spyOn(component.ngSelect(), 'close');
+      jest.spyOn(component.ngSelect, 'close');
 
       component.onCreateNewTagClick();
 
-      expect(component.ngSelect().close).toHaveBeenCalledTimes(1);
+      expect(component.ngSelect.close).toHaveBeenCalledTimes(1);
     });
   });
 });
