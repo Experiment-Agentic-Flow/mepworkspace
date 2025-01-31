@@ -3,22 +3,28 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { Assembly, ReplaceAssemblyRequest, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { AssembliesComponent } from './assemblies.component';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
   let fixture: ComponentFixture<AssembliesComponent>;
   let contentListManagementApiMock: ContentListManagementApi;
   let assembliesFacade: AssembliesFacade;
+  let estimatesApi: EstimatesApi;
 
   beforeEach(() => {
 
     contentListManagementApiMock = MockService(ContentListManagementApiService, {
       selectedList$: of({ id: '1', parentId: '2', description: 'description', hasChildren: false, isSeeded: true } as ContentList),
+    });
+
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimate$: EMPTY,
     });
 
     const defaultAssembliesConfig: SplitterConfig = {
@@ -46,14 +52,9 @@ describe('AssembliesComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [AssembliesComponent],
       providers: [
-        {
-          provide: ContentListManagementApiService, 
-          useValue: contentListManagementApiMock
-        },
-        {
-          provide: AssembliesFacade,
-          useValue: assembliesFacade,
-        },
+        { provide: ContentListManagementApiService, useValue: contentListManagementApiMock },
+        { provide: AssembliesFacade, useValue: assembliesFacade },
+        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     }).compileComponents();
 
@@ -76,6 +77,39 @@ describe('AssembliesComponent', () => {
 
     expect(component).toBeTruthy();
   });
+
+  describe('ngOnInit', () => {
+    it('should set the categories tag to Estimating:Designations_the estimate id if the assembly category is designation', () => {
+      initComponent();
+
+      estimatesApi.selectedEstimate$ = of(<any>{ id: '123456' });
+
+      component.categories = [];
+      component.assemblyCategory = 'designation';
+
+      fixture.detectChanges();
+      
+      component.ngOnInit();
+
+      expect(component.categories).toEqual(['Estimating:Designations_123456']);
+    });
+    
+    it('should set the categories tag to Estimating:Assemblies if the assembly category is not designation', () => {
+      initComponent();
+
+      estimatesApi.selectedEstimate$ = of(<any>{ id: '123456' });
+
+      component.categories = [];
+      component.assemblyCategory = 'test';
+
+      fixture.detectChanges();
+      
+      component.ngOnInit();
+
+      expect(component.categories).toEqual(['Estimating:Assemblies']);
+    });
+  });
+
 
   it('should have assembliesDragAndDropGroup set', () => {
     initComponent();
