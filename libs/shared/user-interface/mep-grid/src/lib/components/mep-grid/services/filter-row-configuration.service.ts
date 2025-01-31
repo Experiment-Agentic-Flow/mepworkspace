@@ -1,13 +1,9 @@
-import { Injectable } from "@angular/core";
-import { TranslocoService } from "@ngneat/transloco";
-import { FilterRow } from "devextreme/common/grids";
+import { Injectable } from '@angular/core';
+import { TranslocoService } from '@ngneat/transloco';
+import { FilterRow } from 'devextreme/common/grids';
 
-@Injectable({
-  providedIn: 'root',
-})
-
-export class FilterRowConfigurationService{
-
+@Injectable()
+export class FilterRowConfigurationService {
   public performFilterRowTranslations(filterRow: FilterRow, translocoService: TranslocoService) {
     filterRow.operationDescriptions = {
       between: translocoService.translate('mepGrid.filterRow.between'),
@@ -27,5 +23,4 @@ export class FilterRowConfigurationService{
 
     return filterRow;
   }
-
 }
