@@ -4,7 +4,6 @@ import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { librariesRoutes } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { estimatingRoutes } from '@hcworkspace/ecui/shared/estimates/feature';
 import { WbsCreateComponent, WbsComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
-// For development experimentation.
 import { SandBoxModule } from '@hcworkspace/ecui/utils-common';
 import { UnitComponent, UnitsResolver } from '@hcworkspace/ecui/shared/units/feature';
 import { FormulasComponent } from '@hcworkspace/ecui/shared/formulas/feature';
@@ -153,8 +152,6 @@ const appRoutes: Routes = [
     },
     resolve: { CustomerResolverService },
   },
-  // TODO: Probably should redirect to dashboard, but since we don't have that yet... libraries it is.
-  // { path: '**', redirectTo: 'libraries' },
 ];
 
 @NgModule({

@@ -171,14 +171,6 @@ export class ViewInfoLoader {
             });
         }
 
-        // and finally enterprise's
-        // TODO: Uncomment when ready
-        /*this.companyViews.forEach(vi => {
-            // Give them clone, for restoration when needed
-            let clone = ViewInfo.deepClone(vi);
-            list.push(clone);
-        });*/
-
         // Reset clones so that callers can pick up PVs
         this.clones = [...list];
         return this.clones;

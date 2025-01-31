@@ -280,25 +280,6 @@ describe(ItemRowContainerComponent.name, () => {
     expect(comp.showSnackbar).toBeTruthy();
   });
 
-  // it("should have default UI items", () => {
-  //   const helper = new TestHelper(fixture.debugElement);
-
-  //   // Select and expand the row
-  //   //comp.itemRow.isExpanded = true;
-  //   comp.expanded.itemRow = comp.itemRow;
-  //   fixture.detectChanges();
-
-  //   // Must have these
-  //   helper.mustHaveIds([comp.id, `${comp.id}-tab1`, `${comp.id}-tab2`/*, `${comp.id}-nocost`*/, `irmm-${comp.item.id}`]);
-  //   // Right tab states: Disabled since item is new
-  //   expect(comp.tabsComp.tabs[0].disabled).toBeTruthy()
-  //   expect(comp.tabsComp.tabs[1].disabled).toBeTruthy()
-
-  //   // Must have More
-  //   // TODO: Finish
-  //   helper.mustHaveIds([`irmm-${comp.itemRow.id}`]);
-  // });
-
   it('can go to 2nd tab', () => {
     // Select and expand the row
     //comp.itemRow.isExpanded = true;
@@ -361,15 +342,6 @@ describe(ItemRowContainerComponent.name, () => {
       costItems.push(costItem);
     });
 
-    // TODO: Finish
-    /*let grandItems = new Array<GrandCostItem>();
-    comp.library.costCenters.forEach(costCenter =>{
-      const grandItem = new GrandCostItem();
-      grandItem.total = 100;
-      grandItem.costCenter = costCenter;
-      grandItems.push(grandItem);
-    });*/
-
     comp.itemRow.showTheseCostCenters(comp.library.costCenters);
     // and it should have 2 cost rows
     comp.itemRow.loadItemRowCostItems(costItems);
@@ -378,22 +350,14 @@ describe(ItemRowContainerComponent.name, () => {
 
     expect(comp.itemRow.costItems.length).toBe(comp.library.costCenters.length);
 
-    //helper.cantHaveIds([`${comp.id}-nocost`]);
-    // helper.mustHaveIds(["crow-0", "crow-1"]); // TODO: , "grow-0", "grow-1"
-
     // Deselect the type and it should have no cost rows
     comp.itemRow.loadItemRowCostItems();
     fixture.detectChanges();
-
-    //helper.mustHaveIds([`${comp.id}-nocost`]);
-    //  helper.cantHaveIds(["crow-0", "crow-1"]); // TODO:, "grow-0", "grow-1"
-
     // Reselect the type but deselect centers
     comp.itemRow.loadItemRowCostItems(costItems);
     comp.itemRow.showTheseCostCenters(undefined);
 
     fixture.detectChanges();
-    // helper.mustHaveIds([`${comp.id}-nocost`]);
   });
 
   it('should have right background colors', () => {

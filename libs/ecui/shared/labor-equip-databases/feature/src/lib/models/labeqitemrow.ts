@@ -219,39 +219,6 @@ export class LabEqItemRow {
       );
     }
 
-    // this is just an idea to present to the team
-    if (bShowStatsColumns) {
-      /*
-      const numberOfTradesFieldName = FieldPath.nameof<LabEqItemRow>("numberOfTradesOrPieces");
-      const numberOfCrewsFieldName = FieldPath.nameof<LabEqItemRow>("numberOfCrewsOrFleets");
-      const numberOfRateTablesFieldName = FieldPath.nameof<LabEqItemRow>("numberOfRateTables");
-      const crewFleetQuantityFieldName = FieldPath.nameof<LabEqItemRow>("crewFleetQuantity");
-      const numberOfTradesLabel = "Trades"; // TODO: Loc
-      const numberOfCrewsLabel = "Crews";
-      const numberOfPiecesLabel = "Pieces"; // TODO: Loc
-      const numberOfFleetsLabel = "Fleets";
-      const crewQuantityLabel = "Crew Qty";
-      const fleetQuantityLabel = "Fleet Qty";
-      const numberOfRateTablesLabel = "Rate Tables";
-      const lastColumnInfo = labEqItemColumnInfos.last(); 
-
-      if (tableType == tableType.crews || tableType == tableType.fleets) {
-        const label = tableType == tableType.crews ? crewQuantityLabel : fleetQuantityLabel;
-        lastColumnInfo.width -= 10;
-        labEqItemColumnInfos.push(this.createColumnInfo(crewFleetQuantityFieldName, label, 10, DataType.Number));
-      } else if (tableType == tableType.rateTables) {
-        const label = isEquipment ? numberOfFleetsLabel : numberOfTradesLabel;
-        lastColumnInfo.width -= 10;
-        labEqItemColumnInfos.push(this.createColumnInfo(numberOfTradesFieldName, label, 10, DataType.Number));
-      } else if (tableType == tableType.databases) {
-        lastColumnInfo.width -= 30;
-        labEqItemColumnInfos.push(this.createColumnInfo(numberOfTradesFieldName, isEquipment ? numberOfPiecesLabel : numberOfTradesLabel, 10, DataType.Number));
-        labEqItemColumnInfos.push(this.createColumnInfo(numberOfCrewsFieldName, isEquipment ? numberOfFleetsLabel : numberOfCrewsLabel, 10, DataType.Number));
-        labEqItemColumnInfos.push(this.createColumnInfo(numberOfRateTablesFieldName, numberOfRateTablesLabel, 10, DataType.Number));
-      }
-*/
-    }
-
     labEqItemColumnInfos.push(this.createColumnInfo(lastModifiedFieldName, lastModifiedLabel, 30, DataType.Date));
     return labEqItemColumnInfos;
   }

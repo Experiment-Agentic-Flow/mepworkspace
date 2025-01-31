@@ -69,7 +69,6 @@ export class DefaultTwineViews {
       fieldInfo = this.masterWbsItemFieldList.firstOrDefault(f => f.fieldName === fieldName);
 
     if (!fieldInfo) {
-      // possible fallback logic here to make a best temp fit?
     }
 
     return fieldInfo;
@@ -77,18 +76,6 @@ export class DefaultTwineViews {
 
   static getWbsInUseCondition(): ViewConditionInfo {
     return undefined;
-
-    const condInUse = new ViewConditionInfo(
-      WbsItem.typeId,
-      WbsItem.nameof("isAssigned"),
-      "Is Assigned",
-      DataType.Boolean,
-      ConditionCriteria.EqualTo,
-      true
-    );
-
-    condInUse.booleanOr = false;
-    return condInUse;
   }
 
   static getIsWbsHierarchyConditions(wbsHierarchy: WbsHierarchy): ViewConditionInfo[] {
@@ -134,30 +121,9 @@ export class DefaultTwineViews {
     return conds;
   }
 
-
-
-
-  // given a list of fieldNames, make a list of columns, using the master field list
   private createColumns(fieldNames: string[], viewName: string, viewRecTypeId = TypeId.EstimateItem): ViewColumnInfo[] {
     const columns: ViewColumnInfo[] = [];
 
-    // DEBUG: can add fieldNames here that you want to see in the TWINE views while debugging
-    // TODO: Uncomment when needed
-    /*const debugColumnFieldNames: string[] = [
-
-      // seeing the ids of items is helpful for debugging all sorts of things!
-      //EstimateItem.nameof("id"),
-      //EstimateItem.nameof("order"),
-    ];
-
-    debugColumnFieldNames.forEach(fieldName => {
-      const fieldInfo = this.findField(fieldName, viewRecTypeId);
-      if (fieldInfo) {
-        const column = new ViewColumnInfo(fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType, fieldInfo.width, fieldInfo.align, fieldInfo.format);
-        Object.assign(column, fieldInfo);
-        columns.push(column);
-      }
-    });*/
 
     fieldNames.forEach(fieldName => {
       const fieldInfo = this.findField(fieldName, viewRecTypeId);
@@ -318,10 +284,6 @@ export class DefaultTwineViews {
       FieldPath.nameof<EstimateItem>("code")
     ];
 
-    //const conditionIsTrue = [
-      //this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("isCostItemPopulated")),
-    //];
-
     const conditionIsNonZero = [
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("conversionByUnit")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("unitCost")),
@@ -335,10 +297,6 @@ export class DefaultTwineViews {
 
     let conditions: ViewConditionInfo[] = [];
 
-    //if (conditionIsTrue && conditionIsTrue.length) {
-    //  conditions = conditions.concat(this.createSimpleConditions(conditionIsTrue, ConditionCriteria.EqualTo, true));
-    //}
-
     if (conditionIsNonZero && conditionIsNonZero.length) {
       conditions = conditions.concat(this.createSimpleConditions(conditionIsNonZero, ConditionCriteria.NotEqualTo, 0));
     }
@@ -348,7 +306,6 @@ export class DefaultTwineViews {
     view.name = this.translation.translate('estimates.views.twineViews.equipment');
     view.id = viewName;
 
-    //console.log(JSON.stringify(view.jsonAble()));
     return view;
   }
 
@@ -360,7 +317,6 @@ export class DefaultTwineViews {
 
     const columnFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      //FieldPath.nameof<EstimateItem>("code"),
       FieldPath.nameof<EstimateItem>("description"),
       FieldPath.nameof<EstimateItem>("takeoffQuantity"),
       FieldPath.nameof<EstimateItem>("takeoffUnit"),
@@ -372,7 +328,6 @@ export class DefaultTwineViews {
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("quantityAdjusted")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("unitCost")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("total")),
-      //FieldPath.nameof<EstimateItem>("total")
     ];
 
     const sortFieldNames = [
@@ -398,10 +353,6 @@ export class DefaultTwineViews {
 
     let conditions: ViewConditionInfo[] = [];
 
-    //if (conditionIsTrue && conditionIsTrue.length) {
-    //  conditions = conditions.concat(this.createSimpleConditions(conditionIsTrue, ConditionCriteria.EqualTo, true));
-    //}
-
     if (conditionIsNonZero && conditionIsNonZero.length) {
       conditions = conditions.concat(this.createSimpleConditions(conditionIsNonZero, ConditionCriteria.NotEqualTo, 0));
     }
@@ -411,7 +362,6 @@ export class DefaultTwineViews {
     view.name = this.translation.translate('estimates.views.twineViews.materials');
     view.id = viewName;
 
-    //console.log(JSON.stringify(view.jsonAble()));
     return view;
   }
 
@@ -423,7 +373,6 @@ export class DefaultTwineViews {
 
     const columnFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      //FieldPath.nameof<EstimateItem>("code"),
       FieldPath.nameof<EstimateItem>("description"),
       FieldPath.nameof<EstimateItem>("takeoffQuantity"),
       FieldPath.nameof<EstimateItem>("takeoffUnit"),
@@ -432,18 +381,12 @@ export class DefaultTwineViews {
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("quantity")), //hours
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("unitCost")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("total")),
-      //FieldPath.nameof<EstimateItem>("total")
     ];
 
     const sortFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
       FieldPath.nameof<EstimateItem>("code")
     ];
-
-    //const conditionIsTrue = [
-      //this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("isCostItemPopulated")),
-    //];
-
     const conditionIsNonZero = [
         this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("conversionByUnit")),
         this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("unitCost"))
@@ -455,10 +398,6 @@ export class DefaultTwineViews {
 
     let conditions: ViewConditionInfo[] = [];
 
-    //if (conditionIsTrue && conditionIsTrue.length) {
-    //  conditions = conditions.concat(this.createSimpleConditions(conditionIsTrue, ConditionCriteria.EqualTo, true));
-    //}
-
     if (conditionIsNonZero && conditionIsNonZero.length) {
       conditions = conditions.concat(this.createSimpleConditions(conditionIsNonZero, ConditionCriteria.NotEqualTo, 0));
     }
@@ -468,64 +407,8 @@ export class DefaultTwineViews {
     view.name = this.translation.translate('estimates.views.twineViews.subcontractor');
     view.id = viewName;
 
-    //console.log(JSON.stringify(view.jsonAble()));
     return view;
   }
-
-
-  // create the Other view
-  // TODO: Uncomment when needed
-  /*public createOtherView(): ViewInfo {
-    const viewName = "Other"
-    const costTypeCode: string = this.otherCostType ? this.otherCostType.code : "";
-    const keyWbsTypeCode: string = this.keyWbsType ? this.keyWbsType.code : "";
-
-    const columnFieldNames = [
-      this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      FieldPath.nameof<EstimateItem>("code"),
-      FieldPath.nameof<EstimateItem>("description"),
-      FieldPath.nameof<EstimateItem>("takeoffQuantity"),
-      FieldPath.nameof<EstimateItem>("takeoffUnit"),
-      this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("unitCost")),
-      this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("total")),
-      //FieldPath.nameof<EstimateItem>("total")
-    ];
-
-    const sortFieldNames = [
-      this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      FieldPath.nameof<EstimateItem>("code")
-    ];
-
-    //const conditionIsTrue = [
-      //this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("isCostItemPopulated")),
-    //];
-
-    const conditionIsNonZero = [
-        this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("unitCost"))
-    ];
-
-    const columns = this.createColumns(columnFieldNames, viewName);
-
-    const sorts = this.createSorts(sortFieldNames);
-
-    let conditions: ViewConditionInfo[] = [];
-
-    //if (conditionIsTrue && conditionIsTrue.length) {
-    //  conditions = conditions.concat(this.createSimpleConditions(conditionIsTrue, ConditionCriteria.EqualTo, true));
-    //}
-
-    if (conditionIsNonZero && conditionIsNonZero.length) {
-      conditions = conditions.concat(this.createSimpleConditions(conditionIsNonZero, ConditionCriteria.NotEqualTo, 0));
-    }
-    
-    const view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
-    view.type = ViewInfoType.TrimbleSupplied;
-    view.name = this.translation.translate('estimates.views.twineViews.other');
-    view.id = viewName;
-
-    //console.log(JSON.stringify(view.jsonAble()));
-    return view;
-  }*/
 
   // create the Unit Costs view
   public createUnitCostsView(): ViewInfo {
@@ -544,15 +427,10 @@ export class DefaultTwineViews {
       FieldPath.nameof<EstimateItem>("takeoffQuantity"),
       FieldPath.nameof<EstimateItem>("takeoffUnit"),
       this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("unitCost")),
-      //this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("total")),
       this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("unitCost")),
-      //this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("total")),
       this.makeCostFieldName(subcontractorCostTypeCode, FieldPath.nameof<CostItem>("unitCost")),
-      //this.makeCostFieldName(subcontractorCostTypeCode, FieldPath.nameof<CostItem>("total")),
       this.makeCostFieldName(equipmentCostTypeCode, FieldPath.nameof<CostItem>("unitCost")),
-      //this.makeCostFieldName(equipmentCostTypeCode, FieldPath.nameof<CostItem>("total")),
       this.makeCostFieldName(otherCostTypeCode, FieldPath.nameof<CostItem>("unitCost")),
-      //this.makeCostFieldName(otherCostTypeCode, FieldPath.nameof<CostItem>("total")),
       FieldPath.nameof<EstimateItem>("totalUnitCost"),
       FieldPath.nameof<EstimateItem>("total")
     ];
@@ -740,14 +618,11 @@ export class DefaultTwineViews {
       FieldPath.nameof<EstimateItem>("code")
     ];
 
-    //let conditionIsTrue = [
-    //];
-
     const columns = this.createColumns(columnFieldNames, viewName);
 
     const sorts = this.createSorts(sortFieldNames);
 
-    const conditions = [];//this.createNonZeroConditions(conditionNonZeroFieldNames);
+    const conditions = [];
 
     const view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
@@ -804,72 +679,8 @@ export class DefaultTwineViews {
     view.name = this.translation.translate('estimates.views.twineViews.incompleteTakeoff');
     view.id = viewName;
 
-    //console.log(JSON.stringify(view.jsonAble()));
     return view;
   }
-
-  // create the Incomplete Items view
-  // TODO: Uncomment when needed
-  /*public createTotalsByHierachyView(): ViewInfo {
-    const viewName = "Totals By Hierarchy"
-    const laborCostTypeCode: string = this.laborCostType ? this.laborCostType.code : "";
-    const equipmentCostTypeCode: string = this.equipCostType ? this.equipCostType.code : "";
-    const materialCostTypeCode: string = this.matCostType ? this.matCostType.code : "";
-    const subcontractorCostTypeCode: string = this.subsCostType ? this.subsCostType.code : "";
-    const otherCostTypeCode: string = this.otherCostType ? this.otherCostType.code : "";
-    const keyWbsTypeCode: string = this.keyWbsType ? this.keyWbsType.code : "";
-
-    const columnFieldNames = [
-      this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      FieldPath.nameof<EstimateItem>("code"),
-      FieldPath.nameof<EstimateItem>("description"),
-      FieldPath.nameof<EstimateItem>("takeoffQuantity"),
-      FieldPath.nameof<EstimateItem>("takeoffUnit"),
-      
-      this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("total")),
-      this.makeCostFieldName(subcontractorCostTypeCode, FieldPath.nameof<CostItem>("total")),
-      this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("total")),
-      this.makeCostFieldName(equipmentCostTypeCode, FieldPath.nameof<CostItem>("total")),
-      this.makeCostFieldName(otherCostTypeCode, FieldPath.nameof<CostItem>("total")),
-      FieldPath.nameof<EstimateItem>("totalUnitCost"),
-      FieldPath.nameof<EstimateItem>("total")
-    ];
-
-    const sortFieldNames = [
-      // this is the final sort, after we generat the hierachical sort
-      FieldPath.nameof<EstimateItem>("code")
-    ];
-
-    //let conditionNonZeroFieldNames = [
-    //    FieldPath.nameof<EstimateItem>("takeoffQuantity")
-    //];
-
-    const columns = this.createColumns(columnFieldNames, viewName);
-
-    const groupSorts = [];
-    const extraSorts = this.createSorts(sortFieldNames);
-    const conditions = [];
-
-    let keyWbsType = this.keyWbsType;
-    while (keyWbsType) {
-      const fieldNameCode = this.makeWbsFieldName(keyWbsType.code, FieldPath.nameof<WbsItem>("code"));
-      const fieldInfo = this.findField(fieldNameCode);
-      groupSorts.push(this.createWbsSortWithHeadingTotals(fieldInfo));
-      keyWbsType = keyWbsType.parentWbsType;
-    }
-
-    groupSorts.reverse();
-
-    const sorts = [...groupSorts, ...extraSorts];
-
-    const view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
-    view.type = ViewInfoType.TrimbleSupplied;
-    view.name = this.translation.translate('estimates.views.twineViews.labor');
-    view.id = viewName;
-
-    console.log(JSON.stringify(view));
-    return view;
-  }*/
 
   public createTotalsPageView(): ViewInfo {
     const viewName = "Totals Page"
@@ -904,7 +715,6 @@ export class DefaultTwineViews {
       FieldPath.makeObjectPath(FieldPath.nameof<WbsItem>("wbsType"), FieldPath.nameof<WbsType>("name")),
       FieldPath.nameof<WbsItem>("isAlternateActive"),
       FieldPath.nameof<WbsItem>("isAlternateChildrenExclusive"),
-      //FieldPath.nameof<WbsItem>("usedByCount"),
       FieldPath.nameof<WbsItem>("code"),
       FieldPath.nameof<WbsItem>("name"),
       FieldPath.nameof<WbsItem>("quantity"),
@@ -915,7 +725,6 @@ export class DefaultTwineViews {
 
     const sortFieldNames = [
       FieldPath.nameof<WbsItem>("order"),
-      //FieldPath.nameof<WbsItem>("name")
     ];
 
     const columns = this.createColumns(columnFieldNames, viewName, WbsItem.typeId);
@@ -1000,9 +809,6 @@ export class DefaultTwineViews {
   
     return false;
   }
-
-
-
 
   // temp hack;
   getViewByName(name: string): ViewInfo {

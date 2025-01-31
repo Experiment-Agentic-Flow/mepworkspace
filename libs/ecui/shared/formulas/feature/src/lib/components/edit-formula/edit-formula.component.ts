@@ -358,19 +358,6 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.changeFormulaName(name);
   }
 
-  // onChangeFormulaExpression() {
-  //   //TODO: validate the formula expression (aka formula definition)
-  //   if (this.formula && this.formula.formulaDefinition != this.formulaDefinition) {
-  //     this.formula.formulaDefinition = this.formulaDefinition;
-  //     this.saveFormula();
-  //   }
-  // }
-
-  // onFocusFormulaCard() {
-  //   this.selectedVariable = undefined;
-  //   this.showEditVariablePanel = false;
-  // }
-
   toStringSafe(value: any) {
     return typeof value === "string" ? value : "";
   }
@@ -382,14 +369,11 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
       return;
     }
 
-    // this.formula.variables.forEach(element => {
-    //   element.updateVariable = true;
-    // });
     if (this.formula.formulaMetaData.hasDefinitionError)
       validate = true;
 
     if (event.fieldName === 'name') {
-      const formulaNames = []; // TODO
+      const formulaNames = []; 
       const oldName = this.toStringSafe(event.oldValue);
       const newName = this.toStringSafe(event.newValue);
         
@@ -435,39 +419,19 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.formula.formulaMetaData.formulasUsed = result.supportFormulasReferenced ?? [];
   }
 
-  /*
-  onVariableUnitSelected(event: { fieldName: string; value: string }) {
-    if(event.fieldName == 'unit') {
-      this.updateVariable = true;
-    }
-    if (this.selectedVariable.unit !== event.value) {
-      this.selectedVariable.unit = event.value;
-      this.saveFormula();
-    }
-  }
-*/
-  addNewVariable(/*variableType: AssemblyVariableType*/) {
+
+  addNewVariable() {
     this.selectedVariableIsNew = true;
     this.selectedVariable = new Variable();
-    //this.selectedVariable.updateVariable = false;
     this.selectedVariable.id = Guid.create().toString();
     this.selectedVariable.name = this.variableUtilities.createDefaultName(this.formula.variables);
     this.selectedVariable.initialValue = 0;
     this.selectedVariable.minimum = 0;
     this.selectedVariable.maximum = 0;
 
-    //fix variableType being passed in as a string "0"
-    //TODO: fix this when we add specification variables feature (variableType = 1)
-    //this.selectedVariable.variableType = 0; //AssemblyVariableType.Dimensional;
-
     this.selectedVariable.order = 1 + this.formula.variables.map(f => f.order).max();
-    // this.formula.variables.forEach(element => {
-    //   element.updateVariable = true;
-    // });  
     this.formula.variables = [...this.formula.variables, this.selectedVariable];
     this.variables = [...this.formula.variables];
-    //this.tableComponent.addRow(this.assemblyVariable);
-    //this.variablesColumnHeadersLogic.rows = this.formula.variables;
     this.showEditVariablePanel = true;
     this.showCalculatorPanel = false;
     this.updateVariable = true;
@@ -543,7 +507,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
       return;
     }
 
-    const formulaNames = []; // TODO
+    const formulaNames = []; 
     let definition = this.formula.formulaDefinition;
     let validate = false;
 
@@ -559,7 +523,6 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
 
     let index = this.formula.variables.indexOf(variable);
     this.formula.variables.remove(this.deleteDefinedVariable);
-    //this.variablesColumnHeadersLogic.rows = this.formula.variables;
     this.formula.variables = [...this.formula.variables];
     if (this.formula.variables.length === 0) {
       this.selectedVariable = undefined;

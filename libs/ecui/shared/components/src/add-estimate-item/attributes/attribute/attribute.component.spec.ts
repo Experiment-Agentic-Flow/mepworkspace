@@ -11,19 +11,8 @@ import { ChangeType } from "@hcworkspace/ecui/utils-common";
 describe('AttributeComponent', () => {
   let component: AttributeComponent;
   let fixture: ComponentFixture<AttributeComponent>;
-  //let spy;
-
 
   function setupComponent() {
-    //takeoff items
-    // component.takeoffItems = [];
-    // let item = new AddEstimateTakeoffItem();
-    // item.workBreakDownIds = {};
-    // component.takeoffItems.push(item);
-    // const item = new AddEstimateTakeoffItem();
-    // item.workBreakDownIds = {};
-    // component.takeoffItems.push(item);
-
     //parent wbs type
     const wbsType = new WbsTypeDto();
     wbsType.id = '1';
@@ -131,15 +120,6 @@ describe('AttributeComponent', () => {
   }
 
   function setupComponentSimpleThreeLevel() {
-    //takeoff items
-    // component.takeoffItems = [];
-    // let item = new AddEstimateTakeoffItem();
-    // item.workBreakDownIds = {};
-    // component.takeoffItems.push(item);
-    // const item = new AddEstimateTakeoffItem();
-    // item.workBreakDownIds = {};
-    // component.takeoffItems.push(item);
-
     //parent wbs type
     const wbsType1 = new WbsTypeDto();
     wbsType1.id = '1';
@@ -275,9 +255,7 @@ it('should select wbs item', () => {
   takeoffItem.code = '101';
   takeoffItem.description = "item";
   takeoffItems.push(takeoffItem);
-  // component.takeoffItems =[];
 
-  // component.takeoffItems.push(takeoffItem);
   component.wbsAttributeDropdown = { nativeElement: document.createElement('input') } as ElementRef;
   component.setSelectedTakeoffItems(takeoffItems);
 
@@ -311,7 +289,6 @@ it('should display selected takeoff item\'s wbs assignment', () => {
   expect(component.title.endsWith("WBS 11")).toBeTruthy();
 
   setupComponentSimpleThreeLevel();
-  // const code = component.attribute.wbsTypeHierarchy.last().code;
   takeoffItems[0].workBreakDownIds = { ["3"]: "1" }
 
   component.clickWbs(0);
@@ -319,7 +296,6 @@ it('should display selected takeoff item\'s wbs assignment', () => {
   component.clickWbs(1);
 
   component.setSelectedTakeoffItems(undefined);
-  //expect(component.selectedTakeoffItems).toBe(undefined);
 });
 
 
@@ -330,9 +306,7 @@ it('should unselect (unassign) wbs item', () => {
   takeoffItem.isRowSelected = true;
   takeoffItem.id = '1';
   takeoffItems.push(takeoffItem);
-  // component.takeoffItems =[];
 
-  // component.takeoffItems.push(takeoffItem);
   component.setSelectedTakeoffItems(takeoffItems);
 
   let element = document.createElement("div");
@@ -552,9 +526,7 @@ it('should display selected takeoff item\'s (assembly) wbs assignment', () => {
   takeoffItem.id = '1';
   takeoffItem.workBreakDownIds = {};
   takeoffItems.push(takeoffItem);
-  // component.takeoffItems =[];
 
-  // component.takeoffItems.push(takeoffItem);
   component.setSelectedTakeoffItems(takeoffItems);
   component.clickWbs(0);
 
@@ -563,7 +535,6 @@ it('should display selected takeoff item\'s (assembly) wbs assignment', () => {
   expect(component.attribute.drilledWbsItems.length).toBe(2);
 
   component.setSelectedTakeoffItems(undefined);
-  //expect(component.selectedTakeoffItems).toBe(undefined);
 });
 
 it("on remove Attribute", () => {

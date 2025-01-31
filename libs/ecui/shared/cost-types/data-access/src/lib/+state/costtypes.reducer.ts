@@ -12,37 +12,7 @@ export const COSTTYPES_FEATURE_KEY = 'costtypes';
  *  Note: replace if already defined in another module
  */
 
-/* tslint:disable:no-empty-interface */
-/*
-export interface CostType {
-  id: string;
-  name: string;
-  lastModified: Date;
-  isNewCostCategory: boolean;
-  code: string;
-  order: number;
-  quantityAdjustmentMethod: number;
-  costAdjustmentMethod: number;
-  displayNameCode: string;
-  displayNameConversion: string;
-  displayNameConversionAdjusted: string;
-  displayNameQuantity: string;
-  displayNameQuantityAdjustment: string;
-  displayNameQuantityAdjustmentMethod: string;
-  displayNameQuantityAdjusted: string;
-  displayNameUnit: string;
-  displayNameRate: string;
-  displayNameCostAdjustment: string;
-  displayNameCostAdjustmentMethod: string;
-  displayNameRateAdjusted: string;
-  displayNameUnitCost: string;
-  displayNameUnitCostAdjusted: string;
-  displayNameTotal: string;
-  displayNameTotalAdjusted: string;
-  displayNameGrossUnitCost: string;
-  displayNameGrossTotal: string;
-}
-*/
+
 export interface CosttypesState {
   list: CostTypeDto[]; // list of Costtypes; analogous to a sql normalized table
   loaded: boolean; // has the Costtypes list been loaded

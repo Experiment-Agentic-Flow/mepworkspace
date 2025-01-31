@@ -13,23 +13,8 @@ describe('estimateViewRecManager', () => {
   let estimateViewRecManager: EstimateViewRecManager;
   let estimate: Estimate;
 
-  // beforeEach(async(() => {
-  //     TestBed.configureTestingModule({
-  //         imports: [
-  //           TranslocoTestingModule.forRoot({
-  //             langs: { en: {} },
-  //             translocoConfig: {
-  //               availableLangs: ['en'],
-  //                defaultLang: 'en',
-  //             }
-  //           }),
-  //         ],
-  //         providers: [TranslocoHelper.getServiceStub()]
-  //     }).compileComponents();
-  // }));
-
   beforeEach(() => {
-        estimate = new Estimate("", "");//TranslocoHelper.setup();
+        estimate = new Estimate("", "");
     EstimateDataSource.buildMockEstimate(estimate, 10);
 
     estimateViewRecManager = new EstimateViewRecManager(undefined, EstimateItem.typeId, undefined, undefined, new UndoRedoStack());
@@ -145,11 +130,9 @@ describe('estimateViewRecManager', () => {
 
     let fieldName = EstimateItem.nameof('wbsItemsByCode') + '.' + wbsType.code + '.code';
     estimateViewRecManager.fieldWasChanged(item, fieldName, undefined, ChangeMethod.CellEdit);
-    //estimateViewRecManager.fieldWasChanged(item, fieldName, 'changed', ChangeMethod.CellEdit);
 
     fieldName = EstimateItem.nameof('wbsItemsByCode') + '.' + wbsType.code + '.name';
     estimateViewRecManager.fieldWasChanged(item, fieldName, undefined, ChangeMethod.CellEdit);
-    //estimateViewRecManager.fieldWasChanged(item, fieldName, 'changed', ChangeMethod.CellEdit);
   });
 
   it('batchChange', () => {
@@ -198,10 +181,7 @@ describe('estimateViewRecManager', () => {
       )
     ).toBeDefined();
 
-    // else path
     estimateViewRecManager.fieldValueFormatter(ei, 'Q/T', 'any', DataType.Number, undefined, undefined);
-    //const costCenter = new CostCenter();
-    //estimateViewRecManager.fieldValueFormatter(costCenter, 'Q/T', 'any', DataType.String, undefined);
 
     const tpi = new TotalsPageItem(estimate, '1');
     expect(estimateViewRecManager.rowWasDeleted(tpi, ChangeMethod.RowDelete)).toBeTruthy();
@@ -210,9 +190,7 @@ describe('estimateViewRecManager', () => {
     tpri.totalsPageItem = tpi;
     expect(estimateViewRecManager.rowWasDeleted(tpri, ChangeMethod.RowDelete)).toBeTruthy();
 
-    // else path
     tpri.totalsPageItem = undefined;
     estimateViewRecManager.rowWasDeleted(tpri, ChangeMethod.RowDelete);
-    //estimateViewRecManager.rowWasDeleted(costCenter, ChangeMethod.RowDelete);
   });
 });

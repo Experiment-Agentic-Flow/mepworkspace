@@ -4,7 +4,7 @@ import { EstimateFieldsLoader } from '../data/EstimateFieldsLoader';
 import { EstimateFieldInfoTemplates } from '../data/EstimateFieldInfoTemplates';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { DataType } from "@hcworkspace/ecui/utils-common";
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { Estimate } from "../data/Estimate";
 import { WbsType } from '../data/WbsType';
 import { CostType } from '../data/CostType';
@@ -104,36 +104,7 @@ describe('DefaultTwineViews', () => {
         const lv = defaultTwineViews.createLaborView();
         expect(lv).toBeTruthy();
 
-        /*const costType = laborCostType;
-        const columnNames: string[] = [
-            EstimateItem.composeWbsItemFieldName(keyWbsType, CostItem.nameof("code")),
-            //EstimateItem.nameof("code"),
-            EstimateItem.nameof("description"),
-            EstimateItem.nameof("takeoffQuantity"),
-            EstimateItem.nameof("takeoffUnit"),
-
-            EstimateItem.composeCostItemFieldName(costType, CostItem.nameof("conversion")),
-            EstimateItem.composeCostItemFieldName(costType, CostItem.nameof("quantity")),
-            EstimateItem.composeCostItemFieldName(costType, CostItem.nameof("rate")),
-            EstimateItem.composeCostItemFieldName(costType, CostItem.nameof("unitCost")),
-            EstimateItem.composeCostItemFieldName(costType, CostItem.nameof("total")),
-        ];*/
-
-        // for (let ix = 0; ix < columnNames.length; ++ix) {
-        //     let name = columnNames[ix];
-        //     let nameInView = lv.columns[ix].fieldName;
-        //     console.log(name+" "+nameInView);
-        //     expect(nameInView == name).toBeTruthy();
-        // }
-
-        // TODO: and so on
     });
-
-    // TODO: Uncomment when needed
-    /*it('should create Other view', () => {
-        const view = defaultTwineViews.createOtherView();
-        expect(view).toBeTruthy();
-    });*/
 
     it('should create mat view', () => {
         const view = defaultTwineViews.createMaterialView();

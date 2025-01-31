@@ -291,7 +291,6 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     const patch = new JsonPatch();
     patch.replace('order', order);
 
-    //this.costtypefacade.editCostType(costTypeDto, patch);
     if (this.costTypeService) {
       this.costTypeService.update(costTypeDto.id, patch).subscribe(
         (data) => {
@@ -351,9 +350,6 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
         return a.costType.order - b.costType.order;
       });
       this.allCostTypes = [...this.allCostTypes];
-
-      //const orderEvent = { previousIndex: event.previousIndex, currentIndex: event.currentIndex, updatedTableRows: this.allCostTypes };
-      //this.onRowOrderChange.emit(orderEvent);
     }
   }
 
