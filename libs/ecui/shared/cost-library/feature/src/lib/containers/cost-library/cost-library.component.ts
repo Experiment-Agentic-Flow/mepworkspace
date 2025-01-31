@@ -1604,27 +1604,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   findTextIn(findIn: string, textToFind: string, findMatchCase: boolean, findMatchWholeWord: boolean): boolean {
     return FieldUtils.findTextIn(findIn, textToFind, findMatchCase, findMatchWholeWord);
-    /*
-    if (!findMatchCase) {
-      findIn = findIn.toLowerCase();
-    }
-
-    // for case-insensitive, textToFind must already have been converted to lower case when passed in (for efficiency)
-    const ix = findIn.indexOf(textToFind);
-
-    if (!findMatchWholeWord) return ix >= 0;
-
-    if (ix < 0) return false;
-
-    //whole word
-    if(findMatchWholeWord) {
-      const lengthOfFind = textToFind.length;
-      const lengthOfFindIn = findIn.length;
-      const before = ix === 0 || !findIn[ix - 1].isAlphaNumeric();
-      const after = ix + lengthOfFind === lengthOfFindIn || !findIn[ix + lengthOfFind].isAlphaNumeric();
-      return before && after;
-    }
-  */
   }
 
   findTextOnKeyDown(event: KeyboardEvent) {

@@ -501,12 +501,6 @@ export class RepositoryByKeys<T extends object> {
   public load(elems: T[]) {//} | Observable<T[]>) {
       if (Array.isArray(elems))
           elems.forEach(elem => this.add(elem));
-      // else if (elems instanceof Observable) {
-      //     elems.subscribe(elemsResolved => {
-      //         if (elemsResolved)
-      //             elemsResolved.forEach(elem => this.add(elem));
-      //     });
-      // }
   }
 }
 

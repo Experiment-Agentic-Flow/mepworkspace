@@ -1,16 +1,8 @@
 import { FieldFormat, FieldFormatShow, FieldFormatMode, FieldFormatBooleanMode, FieldFormatDateMode } from "../field/fieldformat"
 import { FieldValueGetter } from "../field/fieldinfo"
 
-// TODO: use intl
-import { Globalize } from "@mescius/wijmo";
-import { Translation, TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@ngneat/transloco";
 import { DataType } from '@mescius/wijmo';
-import { LocaleId } from "./LocalizationManager";
-import { FieldUtils } from "../field/field-utils";
-//import { LocaleId } from "@hcworkspace/ecui/utils-common";
-
-//import { Logger } from "../../../common/logging/Logger"
-//import { TwineException } from '../services/TwineException'
 
 // formatting and locale
 // Support for number formatting beyond what is typically offered.  We are using Intl rather than a common method
@@ -356,9 +348,6 @@ export class FormatParse {
             fieldFormat = new FieldFormat(formatString, DataType.Boolean);
             localeFormats._fieldFormats["Boolean." + formatString] = fieldFormat;
         }
-
-        // if (valueRec && fieldFormat.transformOperator)
-        //     value = FieldFormat.transformValue(value, fieldFormat.transformOperator, fieldFormat.transformOperand, false, valueRec, valueGetter);
 
         if (value)
             resultText = FormatParse.getYesText();
