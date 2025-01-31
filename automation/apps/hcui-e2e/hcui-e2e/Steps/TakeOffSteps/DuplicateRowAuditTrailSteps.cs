@@ -26,7 +26,7 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
     private WBSHelper _wbsHelper;
     private List<EstimateLineItemData> assemblyData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"));
     private List<EstimateLineItemData> auditTrailDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/UpdateAuditTrail.json"));
-    private DefaultDrawingScales scale = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[2];
+    private List<DefaultDrawingScales> scale = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"));
     private string countQuantity = "10";
     private int index;
     private string lengthQuantity = "12.45";
@@ -104,7 +104,7 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
       _auditTrailHelper.ClickDuplicateButtonInAuditTrailForGraphical(index);
       _auditTrailPage.EnterLengthForDuplicateAssembly(lengthQuantity);
       _waitHelper.PowerNap("large");
-     _auditTrailPage.SelectDrawingFromDuplicatePanelList(scale.oneEighthToOne);
+      _auditTrailPage.SelectDrawingFromDuplicatePanelList(scale[2].oneEighthToOne);
       _auditTrailHelper.DuplicateItem();
     }
 
