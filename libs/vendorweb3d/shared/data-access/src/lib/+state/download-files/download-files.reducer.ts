@@ -1,12 +1,12 @@
 import { createReducer, on } from '@ngrx/store';
 import * as downloadFilesActions from './download-files.actions';
-import { DownloadFile, DownloadHistory, Paginated, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { DownloadFile, DownloadHistory, Paginated, ScreenDownloads } from '@hcworkspace/vendorweb3d/shared/model';
 import { uniqBy } from 'lodash';
 
 export const DOWNLOAD_FILES_FEATURE_KEY = 'downloadFiles';
 
 export interface Vendorweb3dDownloadFilesState {
-  downloadsList: ProductDetailsFile[];
+  downloadsList: ScreenDownloads;
   downloadHistory: Paginated<DownloadHistory>;
   downloadFiles: DownloadFile[];
   downloadCSV: string;
@@ -26,20 +26,33 @@ export const downloadFilesInitialState: Vendorweb3dDownloadFilesState = {
     pageSize: null,
     loading: true,
   },
-  downloadsList: [],
+  downloadsList: {
+    items: [],
+    screenType: null,
+    addedItemsCount: null,
+  },
   downloadFiles: [],
   downloadCSV: null,
 };
 
 export const downloadFilesReducer = createReducer(
   downloadFilesInitialState,
-  on(downloadFilesActions.addDownloads, (state, { productFiles }) => ({
+  on(downloadFilesActions.addDownloads, (state, { productFiles, screenType }) => ({
     ...state,
-    downloadsList: uniqBy([...state.downloadsList, ...productFiles], 'id'),
+    downloadsList: {
+      ...state.downloadsList,
+      items: uniqBy([...state.downloadsList.items, ...productFiles], 'id'),
+      screenType: screenType,
+      addedItemsCount: productFiles.length,
+    },
   })),
   on(downloadFilesActions.removeDownload, (state, { productFileId }) => ({
     ...state,
-    downloadsList: state.downloadsList.filter((file) => file.id !== productFileId),
+    downloadsList: {
+      items: state.downloadsList.items.filter((file) => file.id !== productFileId),
+      screenType: state.downloadsList.screenType,
+      addedItemsCount: null,
+    },
   })),
   on(downloadFilesActions.clearDownloadsList, (state) => {
     return {

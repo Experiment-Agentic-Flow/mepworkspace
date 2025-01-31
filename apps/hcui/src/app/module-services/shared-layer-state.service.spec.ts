@@ -8,6 +8,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SharedLayerStateService } from './shared-layer-state.service';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('SharedLayerStateService', () => {
   let annotationsFacade: AnnotationsFacade;
@@ -92,7 +93,7 @@ describe('SharedLayerStateService', () => {
     const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
     annotationsFacadeStub.selectedAnnotationLayerChanged = () => {};
 
-    const facadeSpy = spyOn(annotationsFacadeStub, 'selectedAnnotationLayerChanged');
+    const facadeSpy = jest.spyOn(annotationsFacadeStub, 'selectedAnnotationLayerChanged');
     const subject = TestBed.inject(SharedLayerStateService);
 
     subject.selectedAnnotationLayerChanged(<any>{});

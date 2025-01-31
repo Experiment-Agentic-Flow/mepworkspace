@@ -72,9 +72,11 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       loading: false,
     },
   ];
+
   get isClearFiltersButtonVisible() {
     return this.dropdownButtons.some((dropdown) => dropdown.items.some((item) => item.active));
   }
+
   totalItems$: Observable<number>;
   toggleConfigs: ToggleConfigItem[] = [
     {
@@ -241,30 +243,29 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     const drodpdowns = [
       {
         id: FilterType.Commodity,
-        items$: this.projectsFacade.getFacetsCommodity$
+        items$: this.projectsFacade.getFacetsCommodity$,
       },
       {
         id: FilterType.Material,
-        items$: this.projectsFacade.getFacetsMaterial$
+        items$: this.projectsFacade.getFacetsMaterial$,
       },
       {
         id: FilterType.Size,
-        items$: this.projectsFacade.getFacetsSize$
+        items$: this.projectsFacade.getFacetsSize$,
       },
       {
         id: FilterType.Manufacturer,
-        items$: this.projectsFacade.getFacetsManufacturer$
+        items$: this.projectsFacade.getFacetsManufacturer$,
       },
       {
         id: FilterType.ItemType,
-        items$: this.projectsFacade.getFacetsItemType$
+        items$: this.projectsFacade.getFacetsItemType$,
       },
     ];
-    drodpdowns.forEach(drodpdown => {
-
+    drodpdowns.forEach((drodpdown) => {
       drodpdown.items$?.pipe(takeUntil(this.unsubscribe$)).subscribe((items) => {
         if (items?.length) {
-          const index = this.dropdownButtons.findIndex(item => item.id === drodpdown.id);
+          const index = this.dropdownButtons.findIndex((item) => item.id === drodpdown.id);
           if (index > -1) {
             this.dropdownButtons[index].items = items;
             this.dropdownButtons[index].loading = false;

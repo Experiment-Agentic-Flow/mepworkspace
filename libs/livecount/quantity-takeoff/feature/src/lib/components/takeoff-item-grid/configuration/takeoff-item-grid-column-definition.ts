@@ -146,10 +146,21 @@ export class TakeoffItemGridColumnDefinition {
   }
 
   documentNameFilterExpression(value) {
+    // a blank text is not checked against the document names
+    if ((value?.trim() ?? '') === '') {
+      return [];
+    }
+
     const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
     const matchingFileIds: string[] = documentNames
-      .filter((document) => document.name.includes(value))
+      .filter((document) => document.name?.toLowerCase().includes(value.toLowerCase()))
       .map((document) => document.id);
+
+    if (matchingFileIds.length === 0) {
+      // This represents a query having no corresponding records
+      return ['jobModelId', '=', ''];
+    }
+
     const query = [];
     for (let index = 0; index < matchingFileIds.length - 1; index++) {
       query.push(['jobModelId', '=', matchingFileIds[index]]);

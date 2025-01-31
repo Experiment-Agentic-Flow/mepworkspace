@@ -33,7 +33,7 @@ export class GeneralPageHeaderComponent implements OnInit, OnDestroy {
     this.checkUserAccess();
     this.isNotProduction = this.environmentsService.isNotProduction();
     this.downloadFilesFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((downloadList) => {
-      this.downloadListLength = downloadList.length;
+      this.downloadListLength = downloadList.items.length;
     });
   }
 

@@ -7,7 +7,7 @@ import {
   ProductDetailsFile,
 } from '@hcworkspace/vendorweb3d/shared/model';
 
-export const addDownloads = createAction('[Downloads] Add Download', props<{ productFiles: ProductDetailsFile[] }>());
+export const addDownloads = createAction('[Downloads] Add Download', props<{ productFiles: ProductDetailsFile[], screenType: string, addedItemsCount: number }>());
 export const removeDownload = createAction('[Downloads] Remove Download', props<{ productFileId: string }>());
 export const clearDownloadsList = createAction('[Downloads] Clear Downloads List');
 

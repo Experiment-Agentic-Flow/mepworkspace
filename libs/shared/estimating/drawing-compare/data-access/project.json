@@ -4,7 +4,7 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/drawing-compare/data-access/src",
   "prefix": "mep",
-  "tags": ["scope:shared", "type:data-access"],
+  "tags": ["scope:estimating", "type:data-access"],
   "generators": {
     "@schematics/angular:component": {
       "style": "scss"

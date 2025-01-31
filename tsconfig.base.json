@@ -219,6 +219,7 @@
       "@hcworkspace/livecount/graphical-takeoff/feature": ["libs/livecount/graphical-takeoff/feature/src/index.ts"],
       "@hcworkspace/livecount/jobs/data-access": ["libs/livecount/jobs/data-access/src/index.ts"],
       "@hcworkspace/livecount/jobs/feature": ["libs/livecount/jobs/feature/src/index.ts"],
+      "@hcworkspace/livecount/mep-grid-views/api": ["libs/livecount/mep-grid-views/api/src/index.ts"],
       "@hcworkspace/livecount/mep-grid-views/data-access": ["libs/livecount/mep-grid-views/data-access/src/index.ts"],
       "@hcworkspace/livecount/mep-grid-views/feature": ["libs/livecount/mep-grid-views/feature/src/index.ts"],
       "@hcworkspace/livecount/mep-grid-views/model": ["libs/livecount/mep-grid-views/model/src/index.ts"],
@@ -508,6 +509,7 @@
       ],
       "@hcworkspace/shared/estimating/item-library/tokens": ["libs/shared/estimating/item-library/tokens.ts"],
       "@hcworkspace/shared/estimating/item-library/util": ["libs/shared/estimating/item-library/util/src/index.ts"],
+      "@hcworkspace/shared/estimating/symbol-points/api": ["libs/shared/estimating/symbol-points/api/src/index.ts"],
       "@hcworkspace/shared/estimating/symbol-points/data-access": [
         "libs/shared/estimating/symbol-points/data-access/src/index.ts"
       ],
@@ -630,6 +632,7 @@
       "@hcworkspace/shared/utilities/image": ["libs/shared/utilities/image/src/index.ts"],
       "@hcworkspace/shared/utilities/pdf": ["libs/shared/utilities/pdf/src/index.ts"],
       "@hcworkspace/shared/utilities/region": ["libs/shared/utilities/region/src/index.ts"],
+      "@hcworkspace/shared/utilities/sorting": ["libs/shared/utilities/sorting/src/index.ts"],
       "@hcworkspace/shared/utilities/retry-strategy": ["libs/shared/utilities/retry-strategy/src/index.ts"],
       "@hcworkspace/shared/utilities/routing": ["libs/shared/utilities/routing/src/index.ts"],
       "@hcworkspace/shared/utilities/svg-loader": ["libs/shared/utilities/svg-loader/src/index.ts"],

@@ -4,7 +4,11 @@ import { map, filter, withLatestFrom, takeUntil } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
-import { SearchFacade, SearchFilterCategory, SearchFilterFacade, SearchProviderFacade } from '@hcworkspace/shared/content/unified-search/data-access';
+import {
+  SearchFacade,
+  SearchFilterFacade,
+  SearchProviderFacade,
+} from '@hcworkspace/shared/content/unified-search/data-access';
 import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content/unified-search/ui';
 import { SearchResultOptions } from './results-panel.options';
 import { ContentSearchEventKeys } from '../../../models/events/content-search-event-keys';
@@ -54,33 +58,39 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
     this.isSearching$ = this.searchFacade.isSearching$;
   }
 
-
   bindComponentInputs = (component: ISearchResultsPanelComponent) => {
-    combineLatest([
-      this.searchFacade.pageNumber$,
-      this.searchFacade.totalResultsCount$,
-      this.searchFacade.searchResults$,
-      this.searchFacade.searchFailed$
-    ])
+    this.searchFacade.searchFailed$.pipe(takeUntil(this.componentSubscriptionActive)).subscribe((searchFailed) => {
+      component.showDataLoadError = searchFailed;
+    });
+
+    this.searchFacade.searchResults$
       .pipe(
         takeUntil(this.componentSubscriptionActive),
-        withLatestFrom(this.searchProviderFacade.selectedSearchProvider$)
+        withLatestFrom(
+          this.searchFacade.pageNumber$,
+          this.searchFacade.totalResultsCount$,
+          this.searchProviderFacade.selectedSearchProvider$,
+          this.searchFacade.searchResultsCleared$
+        )
       )
-      .subscribe(([[pageNumber, totalCount, searchResults, searchFailed], provider]) => {
-        if (provider.searchAdapter.paginationMode === 'server') {
-          component.setPagedSearchResults(searchResults, pageNumber, totalCount);
+      .subscribe(([searchResults, pageNumber, totalCount, provider, searchResultsCleared]) => {
+        if (searchResultsCleared) {
+          component.clearSearchResults();
         } else {
-          component.setSearchResults(searchResults);
-        }
+          if (provider.searchAdapter.paginationMode === 'server') {
+            component.setPagedSearchResults(searchResults, pageNumber, totalCount);
+          } else {
+            component.setSearchResults(searchResults);
+          }
 
-        component.showDataLoadError = searchFailed;
-        
-        if (component.config?.enableSelectedItemHasNoResultsImage) {
-          component.showSelectedItemHasNoResultsImage = this.filterCategoryHasBeenSelected && (! searchResults || searchResults.length === 0);
-          if (component.showSelectedItemHasNoResultsImage) {
-            component.showBeginYourSearchImage = false;
-            component.showNothingToSearchForImage = false;
-          }    
+          if (component.config?.enableSelectedItemHasNoResultsImage) {
+            component.showSelectedItemHasNoResultsImage =
+              this.filterCategoryHasBeenSelected && (!searchResults || searchResults.length === 0);
+            if (component.showSelectedItemHasNoResultsImage) {
+              component.showBeginYourSearchImage = false;
+              component.showNothingToSearchForImage = false;
+            }
+          }
         }
       });
 
@@ -114,29 +124,37 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
       });
 
     if (component.config?.enableNothingToSearchForImage) {
-      combineLatest([this.searchFilterFacade.filterCategories$, this.searchFilterFacade.isLoadingfilters$]).pipe(takeUntil(this.componentSubscriptionActive)).subscribe(([filterCategories, isLoading]) => {
-        if (filterCategories) {
-          this.filterCategoryHasBeenSelected = false;
-          component.showSelectedItemHasNoResultsImage = false;    
-          component.showNothingToSearchForImage = filterCategories.length === 0 && ! isLoading;
-          component.showBeginYourSearchImage = ! component.showNothingToSearchForImage;
-        }
-      });
-    }
-    
-    if (component.config?.enableSelectedItemHasNoResultsImage) {
-      this.searchFilterFacade.selectedFilterCategories$.pipe(takeUntil(this.componentSubscriptionActive)).subscribe((selectedFilterCategories) => {
-        if (selectedFilterCategories?.length) {
-          this.filterCategoryHasBeenSelected = selectedFilterCategories.filter(item => !item.hasChildren).length > 0;
-        }
-      });
+      combineLatest([this.searchFilterFacade.filterCategories$, this.searchFilterFacade.isLoadingfilters$])
+        .pipe(takeUntil(this.componentSubscriptionActive))
+        .subscribe(([filterCategories, isLoading]) => {
+          if (filterCategories) {
+            this.filterCategoryHasBeenSelected = false;
+            component.showSelectedItemHasNoResultsImage = false;
+            component.showNothingToSearchForImage = filterCategories.length === 0 && !isLoading;
+            component.showBeginYourSearchImage = !component.showNothingToSearchForImage;
+          }
+        });
     }
 
-    this.searchFacade.isSearching$.pipe(takeUntil(this.componentSubscriptionActive)).subscribe((isSearching) => {
-      if (isSearching) {
+    if (component.config?.enableSelectedItemHasNoResultsImage) {
+      this.searchFilterFacade.selectedFilterCategories$
+        .pipe(takeUntil(this.componentSubscriptionActive))
+        .subscribe((selectedFilterCategories) => {
+          if (selectedFilterCategories?.length) {
+            this.filterCategoryHasBeenSelected =
+              selectedFilterCategories.filter((item) => !item.hasChildren).length > 0;
+          }
+        });
+    }
+
+    this.searchFacade.isSearching$
+      .pipe(
+        filter((isSearching) => !!isSearching),
+        takeUntil(this.componentSubscriptionActive)
+      )
+      .subscribe(() => {
         component.showBeginYourSearchImage = false;
-      }
-    });
+      });
 
     component.enableColumnFilter = this.options.enableColumnFilter;
     component.enableMultiSelect = this.options.enableMultiSelect;
@@ -158,7 +176,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
       this.searchFacade.updateSelectedSearchResults(selectedItemKeys);
     });
 
-    component.componentBusy
+    component.componentBusyChange
       .pipe(takeUntil(this.componentSubscriptionActive))
       .subscribe((isComponentBusy) => (this.isComponentBusy = isComponentBusy));
 

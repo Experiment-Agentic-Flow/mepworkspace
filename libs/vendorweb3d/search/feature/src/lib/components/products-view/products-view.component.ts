@@ -10,13 +10,23 @@ import {
   ElementRef,
 } from '@angular/core';
 import {
+  ActionType,
+  DownloadFilesData,
+  DownloadScreenType,
+  PopupType,
   Product,
   ProductCardConfig,
   ProductCardPosition,
   ProductTileType,
+  ToastConfig,
   VirtualProduct,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/feature';
+import {
+  DownloadFilesService,
+  PopupControlService,
+  ProductListScrollService,
+  ToastControlService,
+} from '@hcworkspace/vendorweb3d/shared/feature';
 import {
   ProductsViewTypes,
   FilterParam,
@@ -26,6 +36,11 @@ import {
   PRODUCT_LIST_VIEW_SEARCH_CONFIG,
   LIST_COLUMN_COUNT,
 } from '@hcworkspace/vendorweb3d/search/model';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { combineLatest, filter, skip, Subject, takeUntil } from 'rxjs';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Component({
   selector: 'mep-products-view',
@@ -41,8 +56,10 @@ export class ProductsViewComponent implements OnInit, OnChanges {
   @Input() transformedFilters: FilterParam[];
   @Input() productsViewType: string;
   @Input() containerWidth: number;
+  @Input() selectedProducts: Product[];
   @Output() loadProducts = new EventEmitter<boolean>();
   @Output() productClicked = new EventEmitter<VirtualProduct>();
+  private readonly unsubscribe$ = new Subject<void>();
 
   virtualItems: VirtualProduct[] = [];
   isLoading = false;
@@ -55,13 +72,31 @@ export class ProductsViewComponent implements OnInit, OnChanges {
   endIndex = 0;
   scrollPadding = 18;
   productsViewTypes = ProductsViewTypes;
+  hasExtendedAccess: boolean;
+  enhancedItems: Product[];
+  showToastNotification: boolean;
+  toastConfig: ToastConfig;
 
   protected readonly ProductTileType = ProductTileType;
   protected readonly ProductCardPosition = ProductCardPosition;
 
-  constructor(private productListScrollService: ProductListScrollService) {}
+  constructor(
+    private productListScrollService: ProductListScrollService,
+    private searchFacade: Vendorweb3dSearchFacade,
+    private licenseFacade: LicenseFacade,
+    private authenticateFacade: MepAuthenticateFacade,
+    private popupService: PopupControlService,
+    private toastControlService: ToastControlService,
+    private fileDownloadService: DownloadFilesService,
+    private downloadFilesFacade: Vendorweb3dDownloadFilesFacade
+  ) {}
 
   ngOnInit(): void {
+    this.checkUserAccess();
+    this.subscribeToDownloadsList();
+    this.handleDownloadSuccess();
+    this.handleDownloadFailure();
+    this.handleBrowserNotSupportedError();
     this.endIndex = this.config.rows * this.columns;
   }
 
@@ -76,6 +111,13 @@ export class ProductsViewComponent implements OnInit, OnChanges {
     }
 
     if (changes.items || changes.transformedFilters) {
+      if (changes.items) {
+        const selectedIds = new Set(this.selectedProducts.map((product) => product.id));
+        this.enhancedItems = changes.items.currentValue.map((item) => ({
+          ...item,
+          selected: selectedIds.has(item?.id),
+        }));
+      }
       this.endIndex = this.endIndex !== 0 ? this.endIndex : this.config.rows;
       this.initGrid();
     }
@@ -89,6 +131,31 @@ export class ProductsViewComponent implements OnInit, OnChanges {
     if (changes.containerWidth) {
       this.buildContainer();
     }
+
+    if (changes.selectedProducts) {
+      const selectedProducts = changes.selectedProducts;
+      this.enhancedItems = this.enhancedItems.map((item) => {
+        const shouldSelect = selectedProducts.currentValue.some((product: Product) => product.id === item.id);
+        return {
+          ...item,
+          selected: shouldSelect,
+        };
+      });
+      if (
+        selectedProducts.currentValue !== selectedProducts.previousValue &&
+        (selectedProducts.currentValue.length === this.items.length || !selectedProducts.currentValue.length)
+      ) {
+        this.initGrid();
+      }
+    }
+  }
+
+  private checkUserAccess(): void {
+    combineLatest([this.authenticateFacade.validAuthentication$, this.licenseFacade.licenseCheckedOut$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([isAuthenticated, hasLicense]: [boolean, boolean]) => {
+        this.hasExtendedAccess = isAuthenticated && hasLicense;
+      });
   }
 
   initGrid(): void {
@@ -114,21 +181,23 @@ export class ProductsViewComponent implements OnInit, OnChanges {
   }
 
   setVirtualItems(startIndex: number, endIndex: number): void {
-    this.virtualItems = [];
-    for (let index = startIndex; index < endIndex; index++) {
-      const row = this.productListScrollService.getRow(index);
-      const col = this.productListScrollService.getCol(index);
-      const offsetTop = this.productListScrollService.getOffsetTop(row);
-      const offsetLeft = this.productListScrollService.getOffsetLeft(col);
-      const data = this.items[index];
-      if (data) {
-        this.virtualItems.push({
-          offsetTop,
-          offsetLeft,
-          data,
-        });
+    if (this.enhancedItems) {
+      this.virtualItems = [];
+      for (let index = startIndex; index < endIndex; index++) {
+        const row = this.productListScrollService.getRow(index);
+        const col = this.productListScrollService.getCol(index);
+        const offsetTop = this.productListScrollService.getOffsetTop(row);
+        const offsetLeft = this.productListScrollService.getOffsetLeft(col);
+        const data = this.enhancedItems[index];
+        if (data) {
+          this.virtualItems.push({
+            offsetTop,
+            offsetLeft,
+            data,
+          });
+        }
+        this.loadNext(index);
       }
-      this.loadNext(index);
     }
   }
 
@@ -150,16 +219,15 @@ export class ProductsViewComponent implements OnInit, OnChanges {
   }
 
   recalculateGridIndex(previousValue: number): void {
-    if (this.columns === GRID_COLUMN_COUNT_FOUR && this.endIndex < this.config.rows * this.columns) {
-      this.endIndex = this.config.rows * this.columns;
+    if (this.items.length <= this.config.rows * this.columns) {
+      this.startIndex = 0;
+    } else {
+      const rowIndex = Math.ceil((this.startIndex + 1) / this.columns);
+      if (previousValue === 1) {
+        this.startIndex = (rowIndex - 1) * this.config.rows;
+      }
     }
-    if (
-      this.columns === GRID_COLUMN_COUNT_THREE &&
-      previousValue === GRID_COLUMN_COUNT_FOUR &&
-      this.endIndex <= this.config.rows * GRID_COLUMN_COUNT_FOUR
-    ) {
-      this.endIndex = this.config.rows * this.columns;
-    }
+    this.endIndex = this.startIndex + this.config.rows * this.columns;
   }
 
   recalculateGridPositions(): void {
@@ -176,7 +244,7 @@ export class ProductsViewComponent implements OnInit, OnChanges {
     this.productContainer.nativeElement.scrollTo(0, currentScrollPosition + scrollAdjustment);
   }
 
-  onProductClick(product: VirtualProduct): void {
+  productClick(product: VirtualProduct): void {
     this.productClicked.emit(product);
   }
 
@@ -185,5 +253,99 @@ export class ProductsViewComponent implements OnInit, OnChanges {
       this.productsViewType === this.productsViewTypes.GridView
         ? PRODUCT_GRID_VIEW_SEARCH_CONFIG
         : PRODUCT_LIST_VIEW_SEARCH_CONFIG;
+  }
+
+  productSelected(product: Product): void {
+    this.searchFacade.selectProductsWithFiles([product]);
+  }
+
+  productSelectRemoved(productId: number): void {
+    this.searchFacade.removeSelectedProductsWithFiles([productId]);
+  }
+
+  showToastNotificationChange(showToastNotification: boolean): void {
+    this.showToastNotification = showToastNotification;
+  }
+
+  openDownloadList(): void {
+    this.popupService.switchPopup(true, PopupType.Downloads);
+  }
+
+  openDownloadHistory(): void {
+    this.popupService.switchPopup(true, PopupType.Downloads);
+    this.fileDownloadService.openHistoryTab.next(true);
+  }
+
+  private handleBrowserNotSupportedError(): void {
+    this.fileDownloadService.browserNotSupportError
+      .pipe(
+        filter((screen) => screen === DownloadScreenType.ProductView),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.toastConfig = this.toastControlService.getBrowserNotSupportToastConfig('650px');
+        this.displayToastNotification();
+      });
+  }
+
+  private handleDownloadSuccess(): void {
+    this.fileDownloadService.downloadFilesSuccess
+      .pipe(
+        filter((status) => status.screenType === DownloadScreenType.ProductView),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((downloadFilesData: DownloadFilesData) => {
+        if (downloadFilesData.ids.length) {
+          this.toastConfig = this.toastControlService.getSuccessToastConfig(
+            ActionType.Download,
+            downloadFilesData.ids.length,
+            '560px',
+            this.hasExtendedAccess
+          );
+          this.searchFacade.clearSelectedProductsWithFiles();
+          this.displayToastNotification();
+        }
+      });
+  }
+
+  private handleDownloadFailure(): void {
+    this.fileDownloadService.downloadFilesFailed
+      .pipe(
+        filter((status) => status.screenType === DownloadScreenType.ProductView),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((downloadFilesData: DownloadFilesData) => {
+        if (downloadFilesData.ids.length) {
+          this.toastConfig = this.toastControlService.getFailedToastConfig(downloadFilesData.ids.length, '560px');
+          this.displayToastNotification();
+        }
+      });
+  }
+
+  private displayToastNotification(): void {
+    this.showToastNotification = true;
+  }
+
+  private subscribeToDownloadsList(): void {
+    this.downloadFilesFacade.downloadsList$
+      .pipe(
+        skip(1),
+        filter((downloadsList) => downloadsList.screenType === DownloadScreenType.ProductView),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((files) => {
+        this.toastConfig = this.toastControlService.getSuccessToastConfig(
+          ActionType.AddToDownload,
+          files.addedItemsCount,
+          '560px',
+          this.hasExtendedAccess
+        );
+        this.displayToastNotification();
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.searchFacade.clearSelectedProductsWithFiles();
   }
 }

@@ -3,12 +3,15 @@ import { DownloadFilesService } from '../../services/download-files/download-fil
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
   ActionType,
+  DownloadFilesData,
+  DownloadScreenType,
+  DownloadState,
   PopupType,
   ProductDetails,
   ProductDetailsFile,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { combineLatest, filter, Observable, Subject, takeUntil } from 'rxjs';
+import { combineLatest, filter, Subject, takeUntil } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
@@ -31,7 +34,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   showToastNotification: boolean = false;
   hasExtendedAccess: boolean;
   toastConfig: ToastConfig;
-  downloading$: Observable<boolean>;
+  downloading: boolean;
   hideRoutePopup: boolean;
 
   popupConfig = {
@@ -64,7 +67,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.initializeDownloadProcess();
     this.subscribeToHideRoutePopup();
     this.subscribeToGuestTerms();
-    this.downloading$ = this.fileDownloadService.downloading;
+    this.subscribeToDownloading();
   }
 
   closePopup(): void {
@@ -80,7 +83,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.selectedFileId = selectedFileId;
     this.setupToastConfig(ActionType.AddToDownload);
     this.displayToastNotification();
-    this.downloadFilesFacade.addDownloads(this.getFilesToDownload());
+    this.downloadFilesFacade.addDownloads(this.getFilesToDownload(), DownloadScreenType.ProductPopup);
   }
 
   initiateFileDownload(selectedFileId: string | undefined = undefined): void {
@@ -176,11 +179,14 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   }
 
   private showRouteFolderPopup(): void {
-    this.popupService.switchPopup(true, PopupType.RouteFolder);
+    this.popupService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.ProductPopup);
   }
 
   private startFileDownload(): void {
-    this.fileDownloadService.downloadFilesInit.next(true);
+    this.fileDownloadService.downloadFilesInit.next({
+      screenType: DownloadScreenType.ProductPopup,
+      initDownload: true,
+    });
   }
 
   private switchPopups(): void {
@@ -204,12 +210,20 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   }
 
   private initializeDownloadProcess(): void {
-    this.fileDownloadService.downloadFilesInit.next(false);
-    this.fileDownloadService.downloadFilesInit.pipe(takeUntil(this.unsubscribe$)).subscribe((initDownload) => {
-      if (initDownload) {
-        this.fileDownloadService.initDownloadFiles(this.getFilesToDownload());
-      }
+    this.fileDownloadService.downloadFilesInit.next({
+      screenType: DownloadScreenType.ProductPopup,
+      initDownload: false,
     });
+    this.fileDownloadService.downloadFilesInit
+      .pipe(
+        filter((downloadInitState) => downloadInitState.screenType === DownloadScreenType.ProductPopup),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((downloadInitState) => {
+        if (downloadInitState.initDownload) {
+          this.fileDownloadService.initDownloadFiles(this.getFilesToDownload(), DownloadScreenType.ProductPopup);
+        }
+      });
 
     this.handleDownloadSuccess();
     this.handleDownloadFailure();
@@ -218,12 +232,15 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
 
   private handleDownloadSuccess(): void {
     this.fileDownloadService.downloadFilesSuccess
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((downloadedProductIds) => {
-        if (downloadedProductIds.length) {
+      .pipe(
+        filter((status) => status.screenType === DownloadScreenType.ProductPopup),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((downloadFilesData: DownloadFilesData) => {
+        if (downloadFilesData.ids.length) {
           this.toastConfig = this.toastControlService.getSuccessToastConfig(
             ActionType.Download,
-            downloadedProductIds.length,
+            downloadFilesData.ids.length,
             '560px',
             this.hasExtendedAccess
           );
@@ -234,20 +251,39 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
 
   private handleDownloadFailure(): void {
     this.fileDownloadService.downloadFilesFailed
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((downloadedProductIds) => {
-        if (downloadedProductIds.length) {
-          this.toastConfig = this.toastControlService.getFailedToastConfig(downloadedProductIds.length, '560px');
+      .pipe(
+        filter((status) => status.screenType === DownloadScreenType.ProductPopup),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((downloadFilesData: DownloadFilesData) => {
+        if (downloadFilesData.ids.length) {
+          this.toastConfig = this.toastControlService.getFailedToastConfig(downloadFilesData.ids.length, '560px');
           this.displayToastNotification();
         }
       });
   }
 
   private handleBrowserNotSupportedError(): void {
-    this.fileDownloadService.browserNotSupportError$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastConfig = this.toastControlService.getBrowserNotSupportToastConfig('560px');
-      this.displayToastNotification();
-    });
+    this.fileDownloadService.browserNotSupportError
+      .pipe(
+        filter((screen) => screen === DownloadScreenType.ProductPopup),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.toastConfig = this.toastControlService.getBrowserNotSupportToastConfig('560px');
+        this.displayToastNotification();
+      });
+  }
+
+  private subscribeToDownloading(): void {
+    this.fileDownloadService.downloading
+      .pipe(
+        filter((status) => status.screenType === DownloadScreenType.ProductPopup),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((downloadState: DownloadState) => {
+        this.downloading = downloadState.isDownloading;
+      });
   }
 
   ngOnDestroy(): void {

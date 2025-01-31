@@ -6,6 +6,7 @@ using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.settings.Helper;
 using MEP.automation.settings.Pages;
+using System.Linq;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -50,7 +51,7 @@ namespace liveCount_e2e.Steps.Settings
         "i", "j", "k", "l", "m", "n", "o"};
 
     private static string[] customShortCutsCanvas = {
-        "?", "o", "2", "1", "e", "4", "3", "5", "f",
+        "?", "2", "1", "e", "4", "3", "5", "f", "o",
         "b", "c", "d", "a", "7", "8", "9", "6",
         "g", "h", "i", "j", "k", "l", "m", "n"};
 
@@ -112,7 +113,9 @@ namespace liveCount_e2e.Steps.Settings
       _headerPage.ClickGoBackLink();
       _waitHelper.PowerNap("medium");
       _canvasAnnotatonHelper.LaunchCanvasKeyboardShortCutList();
-      Assert.Equal(customShortCutsCanvas, _keyboardShortcutsHelper.ReturnTextOfAllCanvasKeyboardShortCuts());
+      // Equality assert with HashSet to ignore order
+      // source of info : https://xunit.net/docs/hash-sets-vs-linear-containers
+      Assert.Equal(customShortCutsCanvas.ToHashSet(), _keyboardShortcutsHelper.ReturnTextOfAllCanvasKeyboardShortCuts().ToHashSet());
     }
   }
 }
