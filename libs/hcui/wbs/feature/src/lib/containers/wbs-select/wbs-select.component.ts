@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsTagSelectComponent } from '../../components/wbs-tag-select/wbs-tag-select.component';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
@@ -14,10 +13,8 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
   styleUrl: './wbs-select.component.scss',
 })
 export class WbsSelectComponent {
-  private hcuiEstimatesApi = inject(HcuiEstimatesApi);
-  private wbsFacade = inject(WbsFacade);
+  private hcuiEstimatesApi = inject(HcuiEstimatesApi);  
   private translocoService = inject(TranslocoService);
-  private readonly wbsNodes = this.wbsFacade.wbsNodes();
 
   noWbsTagsFoundText = this.translocoService.translate('workBreakdownStructure.noTagsFound');
 
@@ -27,23 +24,7 @@ export class WbsSelectComponent {
       .sort((a, b) => this.getTranslatedWbsTreeName(a.name).localeCompare(this.getTranslatedWbsTreeName(b.name)));
   });
 
-  wbsTagsByWbsTreeId = computed<Map<string, WbsNode[]>>(() => {
-    const wbsTagsByWbsTreeId = new Map<string, WbsNode[]>();
-    this.wbsTreeList().forEach((wbsTree) => {
-      wbsTagsByWbsTreeId.set(wbsTree.id, this.getWbsTagsByWbsTreeId(wbsTree.id));
-    });
-    return wbsTagsByWbsTreeId;
-  });
-
-  selectedWbsTag(treeId: string): WbsNodeExtended {
-    return this.wbsFacade.selectedNodesExtended()?.find((tag) => tag.treeId === treeId);
-  }
-
   private getTranslatedWbsTreeName(wbsTreeName: string): string {
     return this.translocoService.translate('workBreakdownStructure.treeNames.' + wbsTreeName);
-  }
-
-  private getWbsTagsByWbsTreeId(wbsTreeId: string): WbsNode[] {
-    return this.wbsNodes.filter((node) => node.treeId === wbsTreeId);
   }
 }
