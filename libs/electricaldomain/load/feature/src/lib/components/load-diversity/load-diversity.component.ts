@@ -1,13 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule, NgModel } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatInputModule } from '@angular/material/input';
 import { Store } from '@ngrx/store';
 import { decimalPlaceFormatter, isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { LoadFacade } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.facade';
 import { Diversity, DiversityOptions, LoadEntity } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.models';
-import { setDiversityFactor, setIsDuty } from '../../../../../../load/data-access/src/lib/+state/load.actions';
+import { setIsDuty } from '../../../../../../load/data-access/src/lib/+state/load.actions';
 import { TranslocoDirective } from '@ngneat/transloco';
 import { MAX_DECIMAL_PLACES_FOR_DISPLAY } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
@@ -26,39 +27,56 @@ import { MAX_DECIMAL_PLACES_FOR_DISPLAY } from 'libs/electricaldomain/common/dat
   styleUrls: ['./load-diversity.component.scss', '../../../../../../common/styles/common.styles.scss'],
 })
 export class LoadDiversityComponent implements OnInit {
+  static validationGroup = 'Diversity';
+
+  readonly diversityFactorInputName: string = 'diversityFactor';
+
+  private _diversityFactor: number | null = null;
+
   diversity: Diversity | undefined;
   diversityOptions: DiversityOptions | undefined;
 
-  isValidDiversityFactor: boolean;
+  isValidDiversityFactor: boolean = true;
   maxDecimalPlaces: number = MAX_DECIMAL_PLACES_FOR_DISPLAY;
 
   constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
     this.initialize();
-
-    this.isValidDiversityFactor = true;
   }
-
-  ngOnInit(): void { }
 
   initialize(): void {
     //console.log('initialize in mep-load-diversity');
 
-    this.loadFacade.fetchedLoad$.subscribe(load => {
+    this.loadFacade.fetchedLoad$.pipe(takeUntilDestroyed()).subscribe(load => {
       //console.log('%cIn fetchedLoad$ in mep-load-diversity', 'background: black; color: LightGreen');
-      if (load !== null && load !== undefined) {
-        this.diversity = load.diversity;
+
+      if (load !== null) {
+        this.diversity = load?.diversity;
+        this._diversityFactor = this.diversity?.diversityFactor ?? null;
       }
     });
 
-    this.loadFacade.diversityOptions$.subscribe(diversityOpts => {
+    this.loadFacade.diversityOptions$.pipe(takeUntilDestroyed()).subscribe(diversityOpts => {
       //console.log('%cIn diversityOptions$ in mep-load-diversity', 'background: black; color: LightGreen');
       this.diversityOptions = diversityOpts;
     });
+
+    // if (this.diversityOptions?.diversityFactor) {
+    //   this.isValidDiversityFactor = isNumberValid(this._diversityFactor, this.diversityOptions.diversityFactor);
+    // }
   }
 
-  //
-  // "Show" region
-  //
+  ngOnInit(): void {
+    if(this.diversityOptions?.diversityFactor) {
+
+      this.isValidDiversityFactor = isNumberValid(this._diversityFactor, this.diversityOptions.diversityFactor);
+
+      this.loadFacade.updateDetailsValidationErrors(
+        this.isValidDiversityFactor,
+        LoadDiversityComponent.validationGroup,
+        this.diversityFactorInputName
+      );
+    }
+  }
 
   showDiversity(): boolean {
     return this.diversityOptions !== undefined &&
@@ -103,27 +121,48 @@ export class LoadDiversityComponent implements OnInit {
     return this.isDuty();
   }
 
-  get diversityFactor(): number {
+  get diversityFactor(): number | null {
     var diversityFactorValue = this.isDiversityFactorEnabled()
-      ? this.diversity!.diversityFactor
-      : this.diversityOptions!.calculatedDiversityFactor;
+      ? this._diversityFactor
+      : this.diversityOptions?.calculatedDiversityFactor ?? null;
 
-    var uiDiversityFactor = decimalPlaceFormatter(diversityFactorValue, this.diversityOptions!.diversityFactor.decimalPlaces);
+    var uiDiversityFactor = diversityFactorValue
+      ? decimalPlaceFormatter(diversityFactorValue, this.diversityOptions!.diversityFactor.decimalPlaces)
+      : null;
+
     return uiDiversityFactor;
   }
-  set diversityFactor(value: number) {
+  set diversityFactor(value: number | null ) {
     if (this.isDiversityFactorEnabled()) {
-      this.diversity!.diversityFactor = value;
+      this._diversityFactor = value;
     }
   }
 
-  onUpdateDiversityFactor(): void {
-    //console.log("Entered the \"onUpdateDiversityFactor\" function");
-    this.isValidDiversityFactor = isNumberValid(this.diversity!.diversityFactor, this.diversityOptions!.diversityFactor);
+  onDiversityFactorEditing(model: NgModel): void {
+
+    if (!this.diversityOptions?.diversityFactor) {
+      return;
+    }
+
+    this.isValidDiversityFactor = isNumberValid(model.value, this.diversityOptions.diversityFactor);
+
+    this.loadFacade.updateDetailsValidationErrors(
+      this.isValidDiversityFactor,
+      LoadDiversityComponent.validationGroup,
+      model.name
+    );
+  }
+
+  onDiversityFactorEditComplete(diversityFactor: number | null): void {
+
+    if (!this.diversityOptions?.diversityFactor) {
+      return;
+    }
+
+    this.isValidDiversityFactor = isNumberValid(diversityFactor, this.diversityOptions.diversityFactor);
 
     if (this.isValidDiversityFactor) {
-      //console.log("Called the \"setDiversityFactor\" action");
-      this.store!.dispatch(setDiversityFactor({ diversityFactor: this.diversity!.diversityFactor }));
+      this.loadFacade.updateDiversityFactor(diversityFactor!);
     }
   }
 }

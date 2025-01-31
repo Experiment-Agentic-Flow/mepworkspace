@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { LOAD_FEATURE_KEY, LoadState, loadAdapter } from './load.reducer';
-import { Dictionary } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Dictionary, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 // Lookup the 'Load' feature state managed by NgRx
 export const getLoadState = createFeatureSelector<LoadState>(LOAD_FEATURE_KEY);
@@ -89,5 +89,15 @@ export const isApplyEnabled = createSelector(
     selectHasValidationErrors,
     (isLoaded, isApplying, error, hasValidationErrors) =>
         isLoaded && !isApplying && (error === null) && !hasValidationErrors
+);
+
+export const selectXxWithOptions = createSelector(
+    getLoadState,
+    (state: LoadState) => {
+        return {
+            value: state.loadEntity?.currentState?.diversity?.diversityFactor ?? null, // state.loadEntity?.currentState
+            options: state.loadEntity?.options?.diversity?.diversityFactor ?? null
+        } as NumberWithOptions;
+    }
 );
 
