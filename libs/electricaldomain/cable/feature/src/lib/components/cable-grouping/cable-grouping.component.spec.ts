@@ -110,7 +110,7 @@ describe('CableGroupingComponent', () => {
     noInGroupWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
     spacingWithRangeOptionsSignal : signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
     overrideCgWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
-
+    overrideCg$: of(1),
   }
 
 
