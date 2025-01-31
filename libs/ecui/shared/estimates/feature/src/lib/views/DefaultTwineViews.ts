@@ -27,13 +27,6 @@ export class DefaultTwineViews {
   private translationLanguageChanged: TranslationLanguageChanged;
 
   constructor(private translation: TranslocoService, public masterEstimateItemFieldList: FieldInfo[], public masterTotalsPageItemFieldList: FieldInfo[], public masterWbsItemFieldList: FieldInfo[], public costTypes: CostType[], public keyWbsType?: WbsType) {
-    /*if (this.masterEstimateItemFieldList) {
-      console.log(`\tDisplay Name\tInternal Field Name\tWidth\talign\tFormat\t`);
-      this.masterEstimateItemFieldList.forEach(fieldInfo => {
-        console.log(`\t${fieldInfo.fieldDisplayName}\t${fieldInfo.fieldName}\t${fieldInfo.width}\t${fieldInfo.align}\t${fieldInfo.format}\t`);
-      });
-    }*/
-
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());  
 
     // we already have removed unused deleted cost types fro estimate.costTypes

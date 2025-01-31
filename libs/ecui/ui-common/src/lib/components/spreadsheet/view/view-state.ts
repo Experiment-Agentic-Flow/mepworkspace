@@ -880,52 +880,6 @@ export class ViewState {//extends SpreadsheetViewState {
             this._viewTable.totalingFieldNames = save;
     }
 
-
-    /* TODO: Uncomment if needed
-    private dumpRowStatsToConsole(rows: ViewRow[]) {
-        return;
-
-        const testAccessSpeed = rows.length < 1000; // just curious
-        if (testAccessSpeed && this.columns) {
-            const timeStart = Date.now();
-            let cellCount = 0;
-            let charCount = 0;
-            let rowIndex = 0;
-            rows.forEach(row => {
-                let rowOfText = "";
-                ++rowIndex;
-                this.columns.forEach(column => {
-
-                    const value = this.getFieldValue(row.dataItem, column.fieldName);
-                    const viewRec = row.dataItem as ViewRec;
-                    let valueString = "";
-                    if (value === null)
-                        valueString = "<null>";
-                    //else if (value === undefined)
-                    //    valueString = "<undefined>";
-                    else
-                        valueString = FormatValue.format(viewRec, value, column.fieldName, column.dataType, column.format);
-
-                    rowOfText += valueString + "\t";
-
-                    ++cellCount;
-                    if (typeof valueString === "string")
-                        charCount += valueString.length;
-                });
-
-                console.log("Row #" + rowIndex + ":" + rowOfText);
-
-            });
-
-            const timeEnd = Date.now();
-            console.log("Time to GetFieldValue/formatDataForDisplay on " +
-                cellCount +
-                " cells was " +
-                ((timeEnd - timeStart) / 1000) +
-                " seconds");
-        }
-    }*/
-
     // this is a default way of querying for deleting the selection.  If you have specific needs for selection deletion, write you own
     // deletion code.  DO NOT add code specific to certain record types here!
     // the 'onlyIfAll' paremter determines whether the query return true is *any* of the cells/rows can be deleted or if *all* can be deleted
@@ -1030,9 +984,6 @@ export class ViewState {//extends SpreadsheetViewState {
                             value = 0;
                         else if (dataType === DataType.Boolean)
                             value = false;
-                        /* TODO: Uncomment when needed
-                        else if (dataType === DataType.Date)
-                            value = new Date(0);*/
 
                         if (ViewRow.isDataItemRow(row)) {
                             const viewRec = row.dataItem;

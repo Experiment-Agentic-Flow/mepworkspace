@@ -1,6 +1,5 @@
 import {
   FormatItemEventArgs,
-  CellEditEndingEventArgs,
   CellRangeEventArgs,
   CellRange,
   Column as WijmoColumn,
@@ -12,22 +11,18 @@ import {
 } from '@mescius/wijmo.grid';
 import * as wjcCore from '@mescius/wijmo';
 
-import { DataType } from '@hcworkspace/ecui/utils-common';
-//import { SpreadsheetViewState } from "../../../spreadsheet/SpreadsheetViewState";
 import { ViewState } from './view-state';
-import { ViewRec, ViewRecGroupType } from './view-rec';
+import { ViewRec } from './view-rec';
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view-row';
 import { ViewColumn } from './view-column';
 import { ColumnInfo } from '@hcworkspace/ecui/utils-common';
 import { ViewSelection } from './view-selection';
-import '../common/wijmo/flexgrid/flexgrid-extensions';
 import { CssStyleOverride } from '@hcworkspace/ecui/ui-common';
 
 export class FlexGridUpdatableWrapper {
   // OTM implements UpdatableGrid {
   private _wijmoColumns: WijmoColumn[] = [];
   private _columns: ColumnInfo[] = [];
-  private lastActiveEditorValue: string;
   private itemStyleInitialValues = CssStyleOverride.initialValues();
   private readonly defaultNumberOfPaddingRows = 100;
   // Row height=38px doesn't change w/ zooming but rect.height decreases w/ zooming in
@@ -124,173 +119,17 @@ export class FlexGridUpdatableWrapper {
         Object.assign(e.cell.style, cssStyle);
       });
 
-      // _flexGrid.cellEditEnding.addHandler(
-      //     (s: FlexGrid, e: CellEditEndingEventArgs) => {
-      //         if (!e.cancel && _flexGrid.activeEditor) {
-      //             this.lastActiveEditorValue = _flexGrid.activeEditor.value;
-
-      //             const column = this._columns[e.col];
-      //             const viewRec = s.rows[e.row].dataItem as ViewRec;
-
-      //             const cancel = this._viewState.getViewStateCellEdit().cellEditEnding(this.lastActiveEditorValue, viewRec, column);
-      //             if (cancel)
-      //                 e.stayInEditMode = true;  // TODO: figure out how to indicate error to user
-      //         }
-      //     });
-
-      // _flexGrid.cellEditEnded.addHandler(
-      //     (s: FlexGrid, e: CellRangeEventArgs) => {
-      //         if (!e.cancel) {
-      //             const column = this._columns[e.col];
-      //             const viewRec = s.rows[e.row].dataItem as ViewRec;
-
-      //             this._viewState.getViewStateCellEdit().cellEditEnded(this.lastActiveEditorValue, viewRec, column);
-      //         }
-      //     });
-
-      // _flexGrid.hostElement.addEventListener("keydown", (e) => {
-      //     const column = this._columns[_flexGrid.selection.col];
-      //     if (column !== undefined && column.dataType === DataType.Number) {
-      //         const key = Number(e.key);
-      //         console.log("keydown as number", key);
-      //         if (e.key.length === 1 && e.key !== '.' && e.key !== '-' && isNaN(key) && !e.ctrlKey) {
-      //             e.preventDefault();
-      //         }
-      //     }
-      // });
-
       _flexGrid.beginningEdit.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
         //don't edit dummy rows
-        //if (ViewRow.isDummyRow(_flexGrid.rows[e.row])) {
         e.cancel = true;
         return;
-        //}
-
-        /* Commented out for above
-                    const column = this._columns[e.col];
-                    const viewRec = s.rows[e.row].dataItem as ViewRec;
-
-                    //for some reason e.data is now undefined, where it used to be a reference to the dom event object
-                    // tslint:disable-next-line: deprecation
-                    const evt = (e.data || window.event) as KeyboardEvent;
-
-                    //weed out some keys that wijmo does not handle correctly
-                    //shift and ctrl still do the correct thing
-                    if (evt && evt.code && evt.code !== "F2" &&
-                                (
-                                //     evt.code == "Enter" || 
-                                //     evt.code == "Escape" ||
-                                //     (evt.code.startsWith("F") && evt.code != "F2") ||
-                                //     evt.code.startsWith("Page") ||
-                                //     evt.code == "Insert" ||
-                                //     evt.code == "Home" ||
-                                //     evt.code == "End" ||
-                                //     evt.code == "NumLock" ||
-                                //     evt.code == "Backspace" ||
-                                //     evt.code == "CapsLock" ||
-                                //     evt.code.startsWith("Numpad") ||
-                                //     evt.code == "ScrollLock" ||
-                                //     evt.code == "Pause" ||
-                                //     evt.code.startsWith("Meta") //the "windows" key
-                                evt.key.length !== 1 //this weeds out all of the above and more
-                                )) {
-                        e.cancel = true;
-                        return;
-                    }
-
-                    const textValue = this._viewState.getViewStateCellEdit().getGridEditText(viewRec, column, true);
-
-                    e.cancel = this._viewState.getViewStateCellEdit().cellBeginningEdit(viewRec, column);
-
-                    if (!e.cancel) {
-                        setTimeout(()=>{
-                            if (_flexGrid.activeEditor) {
-
-                                //if mouse dblclick or F2
-                                if (evt && (!evt.code || evt.code === "Space" || evt.code === "F2")) {
-                                    _flexGrid.activeEditor.value = textValue;
-                                }
-
-                                _flexGrid.activeEditor.style.textAlign = column.align;
-                            }
-                        }, 1);
-                    }*/
-        /*
-                    //for some reason e.data is now undefined, where it used to be a reference to the dom event object
-                    if (!e.data)
-                        e.data = window.event; //window.event is deprecated. Is there some other way?
-
-                    const column = this._columns[e.col];
-                    const viewRec = s.rows[e.row].dataItem as ViewRec;
-                     
-                    // editing allowed?
-                    e.cancel = this._viewState.getViewStateCellEdit().cellBeginningEdit(viewRec, column);
- 
-                    if (!e.cancel) {
-                        const evt = e.data;
-                        // it turns out that Key.Delete is not being sent here, but I am leaving this here in case rework on 
-                        // keyboard interactions leads to Key.Delete getting here
-                        if (evt && evt.keyCode == Key.Delete) {
-                            // TODO: special handling of delete
-                            // send empty data (0, "", false) to SetFieldValue
-                            let emptyValue = undefined;
-                            if (column.dataType == DataType.Number)
-                                emptyValue = 0;
-                            else if (column.dataType == DataType.Boolean)
-                                emptyValue = false;
-                            else if (column.dataType == DataType.String)
-                                emptyValue = "";
-                            
-                            this._viewState.setFieldValue(viewRec, column.fieldName, emptyValue);
-                            // and don't open editor
-                            e.cancel = true;
-
-                        } else {
-                            let invokedByKey = evt && evt.keyCode;
-                            let invokedByF2OrEnter = invokedByKey && (evt.keyCode == Key.F2 || evt.keyCode == Key.Enter);
-                            let textValue = "";
-                            let maxWaitMilli = 3000;
-                            let intervalMilli = 25;
-                            if (invokedByKey && !invokedByF2OrEnter)
-                                textValue = String.fromCharCode(evt.keyCode);
-                            else
-                                textValue = this._viewState.getViewStateCellEdit().getGridEditText(viewRec, column, true);
-                            
-                            // pain in the butt wijmo editor mode, we have to wait for the active edito and load our own data into it.
-                            // We keep checking every 25 ms for up to 3 seconds, and if the editor has not come up, so be it  
-                            let intervalId = setInterval(() => {
-                                if (_flexGrid.activeEditor) {
-                                    //getting focus to active editor cell without this so commented it
-                                    //_flexGrid.activeEditor.focus();
-                                    _flexGrid.activeEditor.style.textAlign = column.align;
-                                    _flexGrid.activeEditor.value = textValue;
-                                    _flexGrid.activeEditor.selectionEnd = _flexGrid.activeEditor.selectionStart = -1;
-                                    clearInterval(intervalId);
-                                } else if (maxWaitMilli < 0) {
-                                    clearInterval(intervalId);
-                                } else {
-                                    maxWaitMilli -= intervalMilli;
-                                }
-                            }, intervalMilli);
-                        }
-                    }
-                    */
       });
     }
   }
 
-  // TODO: cleanup
   static loadFlexGridColumn(col: WijmoColumn, infoFrom: ColumnInfo) {
     col.name = infoFrom.fieldName;
     col.header = infoFrom.label ? infoFrom.label : infoFrom.fieldDisplayName;
-
-    // TODO: handle the notion of % width columns etc.
-    // let width = parseFloat(infoFrom.width);
-    // if (isNaN(width))
-    //     col.width = infoFrom.width;
-    // else {
-    //     col.width = width;
-    // }
 
     col.width = infoFrom.width;
 
@@ -300,8 +139,6 @@ export class FlexGridUpdatableWrapper {
     col.visible = true;
     if (infoFrom.hidden === true) col.visible = false;
     if (infoFrom.visible === false) col.visible = false;
-
-    //col.wordWrap = infoFrom.wordWrap;
 
     col.allowSorting = false;
     col.isReadOnly = infoFrom.readOnly || infoFrom.nonEditable;
@@ -373,7 +210,6 @@ export class FlexGridUpdatableWrapper {
   updateColumns(columns: ColumnInfo[]) {
     this._columns = columns;
     this._wijmoColumns = this.getFlexGridColumns(columns);
-    //this.invalidate(false);
   }
 
   updateRows(rows: Array<WijmoRow>) {
@@ -688,6 +524,7 @@ export class FlexGridUpdatableWrapper {
     if (this._flexGrid) this._flexGrid.autoSizeRow(0, true);
   }
 
+  // only use this to set styles and indents etc.  Don't format the text here
   itemStyler(
     viewState: /*Spreadsheet*/ ViewState,
     panel: GridPanel,
@@ -695,11 +532,24 @@ export class FlexGridUpdatableWrapper {
     columnIndex: number,
     cell: HTMLElement
   ) {
+    //let cellTypeName = "???";
+
+    //
+    // make sure any property you change on the cell.style in this method is part
+    // of class CssStyleOverride and has an initial value return by CssStyleOverride.initialValues()
+    //
+
     Object.keys(this.itemStyleInitialValues).forEach((key) => {
       cell.style[key] = this.itemStyleInitialValues[key];
     });
 
     if (panel.cellType === CellType.Cell) {
+      // TODO: Uncomment if editRange is ever defined
+      /*const editRange = panel.grid.editRange;
+            const editMode = editRange && editRange.row === rowIndex && editRange.col === columnIndex;
+
+            if (editMode) return;*/
+
       const column = viewState.getColumns()[columnIndex];
       const row = viewState.getViewTable().getRowByIndex(rowIndex);
 

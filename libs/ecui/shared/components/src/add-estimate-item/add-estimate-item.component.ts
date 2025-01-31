@@ -983,17 +983,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   // }
 
   updateSelectedAttributes() {
-    /* This only includes. We must both include or exclude this.attributes based on contents of this.attributeWbsTypeIds
-    if (this.attributeWbsTypeIds && this.attributeWbsTypeIds.length) {
-      this.attributeWbsTypeIds.forEach(tid => {
-        let attr = this.attributes.firstOrDefault(at => at.wbsType && at.wbsType.id === tid);
-        if (attr) {
-          attr.included = true;
-        }
-      });
-    }
-    */
-
     if (this.attributes) {
       this.attributes.forEach((a) => {
         a.included = this.attributeWbsTypeIds && this.attributeWbsTypeIds.includes(a.wbsHierarchy.id);

@@ -105,26 +105,6 @@ export class InsertColumnComponent implements AfterViewChecked{
     //FocusHelper.timeoutFocus('searchTextInput', 250);
     this.focusHelper.requestFocusOnId('searchTextInput');
   }
-
-/*
-  getFieldInfo(columns: InsertEstimateItemColumn[]): FieldInfo[] {
-    let fields = []
-
-    if (columns && columns.length > 0) {
-      fields = columns.filter(column => !column.disabledColumn).map(column => {
-        let field = new FieldInfo();
-        field.key = column.binding;
-        field.displayName = column.headerName;
-        field.isChecked = field.isDisabled = column.isAdded;
-        field.headerIcon = column.icon;
-        field.headerName = column.category;
-        return field;
-      })
-    }
-
-    return fields
-  }
-*/
   onSearchedCount(value: number) {
     // Set error if applicable
     this.searchTextLogic.errorCode = this.searchTextLogic.hasValue && value === 0? 'noMatchesFound' : '';
