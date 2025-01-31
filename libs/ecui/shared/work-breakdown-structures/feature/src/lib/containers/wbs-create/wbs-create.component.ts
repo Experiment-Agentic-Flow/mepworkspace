@@ -90,8 +90,6 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     this.setStep(this.firstStep);
 
     this.nameLogic = new TextInputLogic();
-    //this.levelLogic = new TextInputLogic();
-    //this.title = 1;
     this.wbsCreateURL = '/wbs/create';
     this.numberOfLevelsLogic = new TextInputLogic(TextInputLogicMode.Integer);
     this.numberOfLevelsLogic.setInitialValue(1);
@@ -204,21 +202,6 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       }
     }
   }
-
-  // private isAutoGenerateName(name: string): boolean {
-  //   const index = name.indexOf('@');
-  //   if (index > 0) {
-  //     const parts = name.split('@');
-  //     if (parts.length > 1) {
-  //       const afterAmperand = parts[1];
-  //       const char = afterAmperand[0];
-  //       if (char >= '0' && char <= '9') 
-  //         return true;
-  //     }
-  //   }
-
-  //   return false;
-  // }
 
   cancel() {
     if (this.router.url.match(this.wbsCreateURL)) {
@@ -354,40 +337,6 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       this.nameLogic.focused = true;
     }
   }
-
-  // createDefaultWbsHierarchyName() {
-  //   const alternate = this.wbsClientInfo && this.wbsClientInfo.caller === 'alternate';
-  //   const alternateNameFallback = "Alternate [{{value}}]";
-  //   const wbsNameFallback = "Work Breakdown Structure [{{value}}]";
-  //   let index = 1;
-  //   let defaultHierNameKey = 'wbsCreationWizard.defaultHierarchyName';
-  //   if (alternate) {
-  //     defaultHierNameKey = 'wbsCreationWizard.defaultAlternateName';
-  //   }
-
-  //   if (this.allWbsHierarchyNames.length) {
-  //     while (true) {
-  //       let defaultName = this.translation.translate(defaultHierNameKey, { value: index });
-  //       if (defaultName.endsWith(defaultHierNameKey))
-  //           defaultName = (alternate ? alternateNameFallback : wbsNameFallback).replace("{{value}}", index.toString());
-
-  //       const existData = this.allWbsHierarchyNames.find(wbsHierarchyName => wbsHierarchyName === defaultName);
-  //       if (!existData) {
-  //         this.nameLogic.value = defaultName;
-  //         return;
-  //       } else {
-  //         index++;
-  //       }
-  //     }
-  //   } else {
-  //     let defaultName = this.translation.translate(defaultHierNameKey, { value: index });
-  //     if (defaultName.endsWith(defaultHierNameKey))
-  //       defaultName = (alternate ? alternateNameFallback : wbsNameFallback).replace("{{value}}", index.toString());
-
-  //     this.nameLogic.value = defaultName;
-  //     return;
-  //   }
-  // }
 
   get createButtonDisabled() {
     if (this.step === this.lastStep)

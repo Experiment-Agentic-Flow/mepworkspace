@@ -208,7 +208,6 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     TrimbleInputFieldComponent,
     TrimbleInfoBoxComponent,
     UiVersionBannerComponent,
-    //ToolBarDropdownComponent,
     TitleBarDropdownComponent,
     //AttributeComponent,
     AttributeListPanelComponent,

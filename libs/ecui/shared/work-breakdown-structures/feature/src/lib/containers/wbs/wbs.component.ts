@@ -285,14 +285,12 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   selectWbsTypes(selectedWbsTypes: WbsTypeDto[]) {
-    //this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
       EditingWbsRow.errorId = '';
       if (selectedWbsTypes && selectedWbsTypes.length > 0) {
         const multiLevel = selectedWbsTypes.length > 2;
         const tooltip = (multiLevel ? this.addLevel1RowButtonTooltip : this.addWbsItemRowButtonTooltip);
         const topLevelName = selectedWbsTypes[1].name;
         this.addRowButtonTooltip = tooltip.replace("[[levelName]]", topLevelName);
-        //this.wbsLoaded = true;
         this.busy = false;
 
         const selectedWbsTypeDtos = selectedWbsTypes.filter(dto => ! WbsTypeDto.isHierarchyWbsType(dto));

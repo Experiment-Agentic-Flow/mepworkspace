@@ -529,7 +529,6 @@ export class ViewTable {
         level: number,
         copyFrom?: ViewRec): ViewRow {
 
-        //const viewRecTypeId = this._viewRecTypeId;
         let groupRow: ViewGroupRow | ViewRow | undefined;
 
         try {
@@ -538,7 +537,6 @@ export class ViewTable {
             if (levelsToCopy >= sorts.length)
                 levelsToCopy = sorts.length - 1;
 
-            //viewRec.setRecType(viewRecTypeId);
             viewRec.groupType = groupType;
             viewRec.level = level;
 
@@ -1071,12 +1069,6 @@ export class ViewTable {
             totalingFieldNames.forEach(fieldName => {
                 this.addSubtractZeroField(toRec, fromRec, mode, fieldName);
             });
-        // } else if (fromRec) {
-        //     Object.keys(fromRec).forEach(fieldName => {
-        //         const value = fromRec[fieldName];
-        //         if (typeof value === "number")
-        //             this.addSubtractZeroField(toRec, fromRec, mode, fieldName);
-        //     });
         }
     }
 

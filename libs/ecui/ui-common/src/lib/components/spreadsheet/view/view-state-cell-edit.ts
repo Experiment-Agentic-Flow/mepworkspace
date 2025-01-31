@@ -90,7 +90,6 @@ export class ViewStateCellEdit {
     // that is mal-formed
     //
     public cellEditEnding(editorValue: any, viewRec: ViewRec, column: ColumnInfo): boolean {
-        //const oldVal = flexGrid.getCellData(rowIndex, colIndex, false);
         const cancelEdit = true;
 
         if (viewRec === undefined)

@@ -36,8 +36,6 @@ export class ViewState {//extends SpreadsheetViewState {
     protected _viewInfo: ViewInfo;
     private _nonViewInfoConditions: ViewConditionInfo[];    // this could contain a condition for text in a search bar, or a full-blown quick condition feature like WinEst
     private _detailItemLevel: number;
-    //private _freezeColumnsFieldName: string;
-    //private _viewRecParent: ViewRecParent;
     private _viewRecManager: ViewRecManager;
     private _viewRecTotals: ViewGroupRec;
     private _viewRecFieldInfos: FieldInfo[];
@@ -54,8 +52,6 @@ export class ViewState {//extends SpreadsheetViewState {
     public itemsHaveLevels: boolean;
     public doSyncViewChange = false;
     public readOnlyViewInfo: boolean;
-    // TODO: Uncomment when needed
-    //private _recordTypeIdGetter: (dataItem: object) => string; 
     public viewStateCellEdit: ViewStateCellEdit;
     public viewStateColumns: ViewStateColumns;
     public viewStateRows: ViewStateRows;
@@ -110,12 +106,7 @@ export class ViewState {//extends SpreadsheetViewState {
     initialize(grid: FlexGridUpdatableWrapper) {
         this._grid = grid;
 
-        //DW: This brings back previous rows briefly
-        //this.refreshGrid();
-        // Clear previous rows
-        // Commented out for FF: setViewInfo completes before initialize is called, resulting in a blank grid (to be refresh w/ a view switch)
-        // Chrome and others don't have this problem though
-        //this._viewTable.setViewRecs(this.viewRecManager.viewRecTypeId, [], this.viewRecManager.viewGroupRecFactory, this.viewRecManager.viewGroupRecFactoryParams);
+  
     }
 
     get grid(): FlexGridUpdatableWrapper {
@@ -143,11 +134,6 @@ export class ViewState {//extends SpreadsheetViewState {
 
     set viewRecFieldInfos(value: FieldInfo[]) {
         this._viewRecFieldInfos = value;
-
-        // //
-        // if (this._viewInfo.type == ViewInfoType.TrimbleSupplied) {
-        //     this.updateColumns(this._viewInfo.columns);
-        // }
     }
 
     public setSelectionByRowIdAndFieldName(id: string, fieldName: string): boolean {
@@ -334,18 +320,10 @@ export class ViewState {//extends SpreadsheetViewState {
     // return true if the change went through.  The change can return false if the new field value is same as
     // the old field value, or if the change was reject due to breaking some sort of rules
     public userChangedField(dataItem: object, fieldName: string, oldValue: any, newValue: any): boolean {
-        //const oldValue = this.getFieldValue(dataItem, fieldName);
-        //const newValue = value;
-        //const oldType = typeof oldValue;
-        //const newType = typeof newValue;
-
+      
         // was there a change actually made?
         if (oldValue === newValue)
             return false;
-
-        // user can do do this in the case of deleting a wbs assignment
-        //if (newValue === undefined)
-        //    return false;
 
         // was there a change actually made (if we treat undefined original value as default type value)?
         if (oldValue === undefined) {
@@ -356,19 +334,6 @@ export class ViewState {//extends SpreadsheetViewState {
           if (oldValue === 0 || oldValue === "" || oldValue === false)
               return false;
         }
-
-        /* TOOO
-        if (this.uniqueCollisionOnFieldChange(fieldName, value)) {
-            this.reportFieldChangeUniquenessError(fieldName, value);
-            return false;
-        }
-        */
-        //Logger.assert(oldType === newType, "Old and new have different types: " + oldType + ", " + newType);
-
-        // this.setFieldValue(dataItem, fieldName, newValue);
-
-        // // since this is a user change, recalc may need to occur
-        // this.recalcOnFieldChange(dataItem, fieldName, oldValue, newValue);
 
         return true;
     }
@@ -1362,18 +1327,6 @@ export class ViewState {//extends SpreadsheetViewState {
         return displayText;
     }
 
-    // public getFormattedGridFooterTextWithTrans(row: { dataItem: object }, column: ColumnInfo, translatedString: string): string {
-    //     let displayText = "";
-    //     if (column && column.fieldName === this.descriptionOrNameFieldName) {
-    //         if (translatedString)
-    //             displayText = translatedString;
-    //     } else {
-    //         displayText = this.getFormattedGridFooterText(row, column, (fieldName: string) => this.includeFieldOnTotalsBar(fieldName));
-    //     }
-
-    //     return displayText;
-    // }
-
     public includeFieldOnTotalsBar(fieldName: string): boolean {
         let include = false;
         if (this.viewRecManager) {
@@ -1506,80 +1459,6 @@ export class ViewState {//extends SpreadsheetViewState {
       }
     }
 
-    // Modify the passed-in CSS style if the column to the left or right of the indexed column is hidden.
-    // The modifications to make are stored in CSS as ".grid-colheader-hidden"
-    /*
-    public loadColumnHeaderHiddenColumnStyle(columnIndex: number, style: CSSStyleDeclaration) {
-        let columnLeft: ColumnInfo | undefined;
-        let columnRight: ColumnInfo | undefined;
-
-        // find the column to the left of this one
-        if (columnIndex > 0 && columnIndex - 1 < this.columns.length)
-            columnLeft = this.columns[columnIndex - 1];
-
-        // find the column to the right of this one
-        if (columnIndex + 1 < this.columns.length)
-            columnRight = this.columns[columnIndex + 1];
-
-        // if we found a hidden column
-        if (columnLeft != undefined && columnLeft.hidden || columnRight != undefined && columnRight.hidden) {
-            let leftWidth = "1px";
-            let rightWidth = "2px";
-            let leftColor = "#005F9E";
-            let rightColor = leftColor;
-            let leftStyle = "solid";
-            let rightStyle = leftStyle;
-
-            // try to find a css style entry
-            if (this._hiddenColumnStyle == undefined) {
-                let rules = GetCssRules.bySelector(".grid-colheader-hidden", window);
-                if (rules && rules.length && rules[0].style) {
-                    this._hiddenColumnStyle = rules[0].style;
-                }
-            }
-
-            if (this._hiddenColumnStyle) {
-                let widthCss = this._hiddenColumnStyle.borderLeftWidth;
-                let colorCss = this._hiddenColumnStyle.borderLeftColor;
-                let styleCss = this._hiddenColumnStyle.borderLeftStyle;
-
-                if (widthCss)
-                    leftWidth = widthCss;
-
-                if (colorCss)
-                    leftColor = colorCss;
-
-                if (styleCss)
-                    leftStyle = styleCss;
-
-                widthCss = this._hiddenColumnStyle.borderRightWidth;
-                colorCss = this._hiddenColumnStyle.borderRightColor;
-                styleCss = this._hiddenColumnStyle.borderRightStyle;
-
-                if (widthCss)
-                    rightWidth = widthCss;
-
-                if (colorCss)
-                    rightColor = colorCss;
-
-                if (styleCss)
-                    rightStyle = styleCss;
-            }
-
-            if (columnLeft != undefined && columnLeft.hidden) {
-                style.borderLeftStyle = leftStyle;
-                style.borderLeftColor = leftColor;
-                style.borderLeftWidth = leftWidth;
-            }
-
-            if (columnRight != undefined && columnRight.hidden) {
-                style.borderRightStyle = rightStyle;
-                style.borderRightColor = rightColor;
-                style.borderRightWidth = rightWidth;
-            }
-        }
-    }
-*/
     // This returns undefined if the grid is not focussed on a single valid data cell
     public getFocusCellData(): { row: ViewRow; columnInfo: ColumnInfo; } { 
         const cells = this.getSelectedCellIndexes();
@@ -1615,51 +1494,6 @@ export class ViewState {//extends SpreadsheetViewState {
       }
       return row;
   }
-
-    //=====================================================================================
-    //
-    // column commands
-    //
-
-//   draggedColumn() {
-//     if (this._gridWrapper &&
-//       this._gridWrapper.grid &&
-//       this._gridWrapper.grid.columns &&
-//       this._gridWrapper.grid.columns.length > 0) {
-//       let estimateItemColumns: EstimateItemColumn[] = [];
-//       this._gridWrapper.grid.columns.forEach(c => {
-//         let column = this.estimateColumns.find(ec => ec.binding === c.binding);
-//         if (column) {
-//           estimateItemColumns.push(column);
-//         }
-//       })
-//       // In the above foreach, the column value will be empty all the time, because the binding value is null for all gridWrapper.grid.columns
-//       // which leads to the bug- Hide and remove option are not part of the context menu after rearranging the columns via drag and drop
-//       //this.estimateColumns = estimateItemColumns;
-//     }
-//   }
-
-    // this is different from most column commands because we don't know what column was operated on.
-    //So we just get the current grid columns state and reorder the viewInfo columns
-    /*
-    draggedColumn() {
-        if (this._grid) {
-            this._grid.reloadColumnsFromGrid();
-            // reorder the viewInfo
-            let newOrder: ViewColumnInfo[] = [];
-            this._grid.columns.forEach(column => {
-                let match = this._viewInfo.columns.firstOrDefault(c => c.fieldName == column.fieldName);
-                if (match) {
-                    newOrder.push(match);
-                }
-            });
-
-            this._viewInfo.columns = newOrder;
-            this.updateColumns(this._viewInfo.columns);
-            this._viewInfo.changedByUser = true;
-        }
-    }
-    */
 
     invokeEditColumnFormat(colIndex: number) {
         if (this.showColumnFormatModal) {

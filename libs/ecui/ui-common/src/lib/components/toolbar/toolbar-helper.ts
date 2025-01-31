@@ -163,13 +163,6 @@ export class ToolbarHelper {
     state.menuLabelOverride = ToolbarHelper.commandToLabel(translation, state.cmdName, extra);
   }
 
-  // onToolbarButton(buttonId: string) {
-  //   switch (buttonId) {
-  //     case "find":
-  //       this.findIsExpanded = !this.findIsExpanded;
-  //       break;
-  //   }
-  // }
   }
 
 export class UndoRedoToolbarHelper extends ToolbarHelper {
