@@ -226,28 +226,6 @@ export class SystemlevelTablesComponent implements OnInit, OnDestroy {
     this.systemWbsesFacade.loadAllSystemWbses();
     this.loading = true;
 
-    /*
-    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_Formulas'));
-    item.action = () => this.router.navigate([`/libraries`]);
-    item.disabled = true;
-    this.menuItems.push(item);
-
-    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_LaborDefinitionAndRates'));
-    item.action = () => this.router.navigate([`/libraries`]);
-    item.disabled = true;
-    this.menuItems.push(item);
-
-    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_EquipmentDefinitionAndRates'));
-    item.action = () => this.router.navigate([`/libraries`]);
-    item.disabled = true;
-    this.menuItems.push(item);
-
-    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_MarkupsTaxesAndBonds'));
-    item.action = () => this.router.navigate([`/libraries`]);
-    item.disabled = true;
-    this.menuItems.push(item);
-    */
-
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.loadCreationMenu();
       this.loadMoreMenu();

@@ -4,29 +4,11 @@ import { WbsType } from "./WbsType";
 import { EstimateDataSource } from './EstimateDataSource';
 import { TypeId } from './TypeId';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
-// import { TranslocoTestingModule } from "@ngneat/transloco";
-// import { async, TestBed } from "@angular/core/testing";
-// import { TranslocoHelper } from './WbsItem.spec';
 
 describe('WbsType', () => {
     let estimate: Estimate;
     let estimateItem: EstimateItem;
     let wbsType: WbsType;
-
-    // beforeEach(async(() => {
-    //     TestBed.configureTestingModule({
-    //         imports: [
-    //           TranslocoTestingModule.forRoot({
-    //             langs: { en: {} },
-    //             translocoConfig: {
-    //               availableLangs: ['en'],
-    //                defaultLang: 'en',
-    //             }
-    //           }),
-    //         ],
-    //         providers: [TranslocoHelper.getServiceStub()]
-    //     }).compileComponents();
-    // }));
 
     beforeEach(() => {
         estimate = new Estimate("@test", "test estimate");

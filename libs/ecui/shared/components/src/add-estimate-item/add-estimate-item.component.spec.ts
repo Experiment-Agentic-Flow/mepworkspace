@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component, ElementRef, Input } from '@angular/core';
+import { ElementRef } from '@angular/core';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
@@ -271,7 +271,6 @@ describe('AddEstimateItemComponent', () => {
     expect(fixture.debugElement.query(By.css('#noItemsSelected')).nativeElement).toBeTruthy();
     expect(fixture.debugElement.query(By.css('#itemsSelectGuide')).nativeElement).toBeTruthy();
     expect((fixture.debugElement.query(By.css('#add-item-add-buttonButton')).nativeElement as HTMLButtonElement).disabled).toBeTruthy();
-    //expect((fixture.debugElement.query(By.css('#search-buttonButton')).nativeElement as HTMLButtonElement).disabled).toBeTruthy();
     expect((fixture.debugElement.query(By.css('#search-buttonButton')).nativeElement as HTMLButtonElement).title).toEqual("searchButton");
     expect((fixture.debugElement.query(By.css('#add-item-add-buttonButton')).nativeElement as HTMLButtonElement).title).toEqual("addButton");
   });
@@ -413,7 +412,6 @@ describe('AddEstimateItemComponent', () => {
     component.divTakeoffList = undefined;
     component.addItemToTakeoffList([item]);
     expect(component.takeoffList.length).toBe(1);
-    //expect(component.takeoffList[0].code).toBe('Wbs 1:Item 1');
     fixture.detectChanges();
 
     const item1 = new BrowserListItem();
@@ -422,7 +420,6 @@ describe('AddEstimateItemComponent', () => {
     component.divTakeoffList = { nativeElement: undefined } as ElementRef;
     component.addItemToTakeoffList([item1]);
     expect(component.takeoffList.length).toBe(2);
-    //  expect(component.takeoffList[1].code).toBe('Wbs 1:Item 2');
     fixture.detectChanges();
 
     let item2 = new BrowserListItem();
@@ -460,28 +457,13 @@ describe('AddEstimateItemComponent', () => {
     component.getRemovedTakeoffItem(component.takeoffList[1]);
     expect(component.takeoffList.length).toBe(3);
     fixture.detectChanges();
-
-    // Include this to increase test coverage
-    //item3.isAssembly = false;
-    // let estimateItem = item3.toEstimateItem('test');
-    // expect(estimateItem).toBeDefined();
-    // expect(estimateItem.id).toBeDefined();
-    // expect(estimateItem.estimateId).toBe('test');
-    // expect(estimateItem.costLibraryItemId).toBe(item3.id);
   });
 
   it('should check estimateCostLibraryChanged and estimateWbsChanged', () => {
     component.costLibraries = [];
-
-    //const systemWbsesFacadeStub = TestBed.inject(SystemwbsesFacade);
-    //const selectWbsTypes = spyOn(systemWbsesFacadeStub, 'selectWbsTypes');
     const costLibrary = { id: '1', workBreakdownTypeIds: ['1'] } as CostLibraryDto;
     component.costLibraries.push(costLibrary);
 
-    // expect(component.addEstimateItemUserAppData.selectedWbsTypeId).toBe('1');
-    // expect(selectWbsTypes).toHaveBeenCalledWith('2');
-
-    //estimateWbsChanged
     component.organizeByWbsChanged(undefined);
     expect(component.selectedWbsHierarchyId).toBe(undefined);
     component.clear();
@@ -493,11 +475,6 @@ describe('AddEstimateItemComponent', () => {
     document.body.append(element as HTMLElement);
     fixture.detectChanges();
     component.initialize();
-    // spyOn(document, 'getElementById').and.callFake(arg =>{
-    //   if(arg === 'addEstimateItemCostLibrariesButton'){
-    //     return undefined;
-    //   }
-    // });
     component.selectedWbsHierarchyId = '1';
     component.organizeByWbsChanged('1', true);
     expect(component.selectedWbsHierarchyId).toBe('1');
@@ -533,8 +510,6 @@ describe('AddEstimateItemComponent', () => {
     expect(component.costLibraries[0].workBreakdownTypeIds).toBe(undefined);
     expect(component.wbsHierarchiesAndNone.length).toBe(1);
 
-    //const systemWbsesFacadeStub = TestBed.inject(SystemwbsesFacade);
-    //const selectWbsTypes = spyOn(systemWbsesFacadeStub, 'selectWbsTypes');
     component.costLibraries = [];
     costLibrary = { id: '1', workBreakdownTypeIds: ['1'] } as CostLibraryDto;
     component.costLibraries = [costLibrary];
@@ -550,9 +525,6 @@ describe('AddEstimateItemComponent', () => {
   });
 
   it('should check ngOnInit - AllCostLibraries and AllSystemWbses', () => {
-    const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
-    //const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-
     const costCenters: CostCenterDto[] = [];
     const costCenter = new CostCenterDto();
     costCenter.id = '1';
@@ -580,7 +552,6 @@ describe('AddEstimateItemComponent', () => {
     ];
 
     spyOn(costLibraryServiceStub, 'getCostLibrariesWithCostCenters').and.returnValue(of(costLibraries) as any);
-    //spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
 
     component.selectedCostLibraryId = costLibraries[0].id;
     component.ngOnInit();
@@ -603,7 +574,6 @@ describe('AddEstimateItemComponent', () => {
     component.libraryId = costLibraries[1].id;
     component.ngOnInit();
     expect(component.costLibraries.length).toBe(2);
-    //expect(component.allTopWbsTypes.length).toBe(2);
     component.wbsHierarchies = [];
     component.selectedCostLibraryIdWithCostCenter = costLibraries[1].id;
     component.selectedCostLibraryChanged();
@@ -611,11 +581,6 @@ describe('AddEstimateItemComponent', () => {
 
     component.costLibraries = costLibraries;
     component.selectedCostLibraryId = '3';
-    //component.allTopWbsTypes = [];
-    // const wbsType = new WbsTypeDto();
-    // wbsType.id = '3';
-    // wbsType.rootWorkBreakDownTypeId = '2';
-    //component.allTopWbsTypes.push(wbsType);
 
     component.selectedCostLibraryChanged();
     component.costLibraries = costLibraries;
@@ -702,7 +667,6 @@ describe('AddEstimateItemComponent', () => {
     component.singleSelectFromItemsOnly = true;
     component.browserListItemDoubleClick(item);
     expect(component.takeoffList.length).toBe(0);
-    // expect(component.takeoffList[0].code).toBe('Wbs 1:Item 1');
   });
   
   it('should Add Item to Takeoff list on drag and dropping an item from cost library pane', () => {
@@ -731,7 +695,6 @@ describe('AddEstimateItemComponent', () => {
       preventDefault: () => { },
     } as DragEvent);
     expect(component.takeoffList.length).toBe(1);
-    //  expect(component.takeoffList[0].code).toBe(':Item 1');
   });
   
   it('should allow multiple selection and Add Item to Takeoff list on drag and dropping the list from cost library pane', () => {
@@ -744,7 +707,6 @@ describe('AddEstimateItemComponent', () => {
     wbs.code = 'Wbs 1';
     component.selectedBrowserListWbsItem = new BrowserListWbsItem(wbs);
     component.onKeyupSelectedBrowserListItems(event, new BrowserListItem(), index);
-    //component.addItemToTakeoff([new AddEstimateTakeoffItem()]);
     expect(component.takeoffList.length).toBe(1);
     fixture.detectChanges();
 
@@ -752,7 +714,6 @@ describe('AddEstimateItemComponent', () => {
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onKeyupSelectedBrowserListItems(event, new BrowserListItem(), index);
-    //component.addItemToTakeoff([new AddEstimateTakeoffItem()]);
     expect(component.takeoffList.length).toBe(2);
     fixture.detectChanges();
 
@@ -830,7 +791,6 @@ describe('AddEstimateItemComponent', () => {
     } as DragEvent);
     component.allowDropBrowserListItem({ dataTransfer: {}, preventDefault: () => { } } as DragEvent);
     expect(component.takeoffList.length).toBe(7);
-    //   expect(component.takeoffList[6].code).toBe('Wbs 1:Item 1');
 
     const item2 = new BrowserListItem();
     item2.code = 'Item 2';
@@ -848,7 +808,6 @@ describe('AddEstimateItemComponent', () => {
     } as DragEvent);
     component.allowDropBrowserListItem({ dataTransfer: {}, preventDefault: () => { } } as DragEvent);
     expect(component.takeoffList.length).toBe(8);
-    // expect(component.takeoffList[7].code).toBe('Wbs 1:Item 2');
 
     const item3 = new BrowserListItem();
     item3.code = 'Item 1';
@@ -915,14 +874,10 @@ describe('AddEstimateItemComponent', () => {
   });
 
   it('get all cost library items', () => {
-    //const library = new LibraryDataDto();
     const item = new ItemDto();
     item.code = '123';
     item.id = '123';
     item.description = 'test';
-    // library.id = '123';
-    // library.items = [];
-    // library.items.push(item);
     let items = [item];
 
     spyOn(costLibraryServiceStub, 'getCostLibraryItems').and.returnValue(of(items) as any);
@@ -1157,16 +1112,11 @@ describe('AddEstimateItemComponent', () => {
   it('should duplicate takeoff item', () => {
     expect(component.duplicateItemModal).toBeDefined();
     expect(component.numberConfig.minimumValue).toBe(1);
-    // TODO: Fix it
-    //expect($('#duplicateItem').hasClass('show')).toBeFalsy();
-
     const item = new AddEstimateTakeoffItem();
     component.takeoffList = [item];
     expect(component.takeoffList.length).toBe(1);
 
     component.getDuplicatedTakeoffItem(item);
-    // TODO: Fix test failure on build server
-    //expect($('#duplicateItem').hasClass('show')).toBeTruthy();
 
     component.duplicateItemModal.onOk();
     expect(component.takeoffList.length).toBe(2);
@@ -1180,7 +1130,6 @@ describe('AddEstimateItemComponent', () => {
     expect(component.takeoffList.length).toBe(0);
   });
 
-  /*
   it('should check onSearch', () => {
     const wbsHierarchy = WbsHierarchy.createSimpleHierarchy('code test');
     const lowestWbsType = wbsHierarchy.wbsTypes.last();
@@ -1192,197 +1141,6 @@ describe('AddEstimateItemComponent', () => {
     lowestWbsType.wbses = [wbs];
 
     component.wbsHierarchies = [wbsHierarchy];
-    // const wbses = [];
-    // const wbs = new WbsTypeDto();
-    // wbs.id = '1';
-    // wbs.code = 'code_test';
-    // wbs.name = 'code name';
-    // wbs.parentWorkBreakDownTypeId = '1';
-    // wbs.order = 1;
-    // wbs.wbses = [new WbsDto()];
-    // wbs.wbses[0].id = '1';
-    // wbses.push(wbs);
-
-    let itemDto = new ItemDto();
-    itemDto.id = '1';
-    itemDto.code = 'code test';
-    itemDto.description = 'code desc';
-    itemDto.workBreakDownIds = { [lowestWbsType.code]: '1' };
-    let bli = BrowserListItem.createFromItemDto(itemDto, '');
-
-    let itemDto1 = new ItemDto();
-    itemDto1.id = '1';
-    itemDto1.code = 'code test';
-    itemDto1.description = 'code desc';
-    itemDto1.workBreakDownIds = { [lowestWbsType.code]: '1' };
-    let bli1 = BrowserListItem.createFromItemDto(itemDto, '');
-
-    component.selectedWbsHierarchyId = '1';
-
-    component.flatWbses = lowestWbsType.wbses.map((w) => new BrowserListWbsItem(w.toDto()));
-    component.costLibraryItems = [bli, bli1];
-    component.searchBox.searchTextLogic = new TextInputLogic();
-    component.searchBox.searchTextLogic.value = 'code';
-
-    component.wbsTypeLevels = wbsHierarchy.wbsTypes;
-    //component.wbsTypeLevels.push(wbsType1);
-
-    component.onKeyUpSearch({ key: KeyboardEventKey.Enter } as KeyboardEvent);
-    component.onSearch();
-    expect(component.searchSource.length).toBe(2);
-
-    component.onKeyUpSearch({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
-
-    const element = document.createElement('a');
-    element.className = "dropdown-item useEllipses centerVertical item-height";
-    const elem = document.createElement("div");
-    elem.className = "field-disabled";
-    element.appendChild(elem);
-    document.body.append(element as HTMLElement);
-    fixture.detectChanges();
-
-    //document.getElementsByClassName = jasmine.createSpy('list').and.returnValue(divElement);
-    component.dropdownIndex = 2;
-    component.onKeyUpSearch({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
-    expect(component.searchSource.length).toBe(2);
-
-    component.dropdownIndex = 3;
-    component.onKeyUpSearch({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
-    expect(component.searchSource.length).toBe(2);
-
-    component.dropdownIndex = 2;
-    component.onKeyUpSearch({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent);
-    expect(component.searchSource.length).toBe(2);
-
-    component.dropdownIndex = 1;
-    component.onKeyUpSearch({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent);
-    expect(component.searchSource.length).toBe(2);
-
-    component.onKeyUpSearch({ key: KeyboardEventKey.Backspace } as KeyboardEvent);
-    expect(component.searchSource.length).toBe(2);
-
-    const wbsItem = new BrowserListWbsItem();
-    wbsItem.id = '1';
-    wbsItem.workBreakDownTypeId = '2';
-    wbsItem.parentWorkBreakDownId = undefined;
-    BrowserListWbsItem.wbsItemClicked$.next(wbsItem);
-    expect(wbsItem.parentWorkBreakDownId).toBeUndefined();
-
-    const wbsItem1 = new BrowserListWbsItem();
-    wbsItem1.id = '2';
-    wbsItem1.workBreakDownTypeId = '3';
-    wbsItem1.parentWorkBreakDownId = '1';
-
-    component.selectedParentBrowserListWbsItems = [new BrowserListWbsItem()];
-    component.selectedParentBrowserListWbsItems[0].isSelected = false;
-
-    component.selectedBrowserListWbsItem = new BrowserListWbsItem();
-    component.selectedBrowserListWbsItem.code = 'Wbs 1';
-
-    BrowserListWbsItem.wbsItemClicked$.next(wbsItem1);
-    expect(component.selectedBrowserListWbsItem).toBeDefined();
-
-    const assemblyDto = new AssemblyDto();
-    assemblyDto.libraryId = '1';
-    assemblyDto.id = '1';
-    assemblyDto.description = "test";
-    assemblyDto.workBreakDownIds = { ['code test Level 1']: 'wbsId' };
-    assemblyDto.members = [new AssemblyMember()];
-
-    const assemblyDto1 = new AssemblyDto();
-    assemblyDto1.libraryId = '1';
-    assemblyDto1.id = '2';
-    assemblyDto1.description = "new";
-    assemblyDto1["wbses"] = { ['wbs']: 'wbs' };
-    assemblyDto1.members = [new AssemblyMember()];
-
-    //field selection in search result
-    let item = new HierarchicalItem('code-test');
-    item.key = '1@1';
-    component.singleSelectFromItemsOnly = true;
-    component.onSearchSelection(item);
-    expect(component.flatWbses[0].isSelected).toBeTruthy();
-
-    item = new HierarchicalItem('code-test');
-    item.key = '1@2';
-    component.onSearchSelection(item);
-    expect(item.key).toBe('1@2');
-
-    component.flatWbses = [];
-    item = new HierarchicalItem('code-test');
-    item.key = '1@1';
-    component.onSearchSelection(item);
-    component.searchTextClear();
-    component.onSearch();
-
-    component.searchBox.searchTextLogic.value = 'test';
-    component.onSearch();
-    expect(component.takeoffList.length).toBe(0);
-
-    component.searchBox.searchTextLogic.value = 'test';
-    component.onSearch();
-    expect(component.takeoffList.length).toBe(0);
-
-    component.costLibraryItems = [];
-    component.onSearchSelection(item);
-    expect(component.takeoffList.length).toBe(0);
-
-    component.searchBox.searchTextLogic.value = 'no item';
-    component.onSearch();
-    expect(component.showNoDataFound).toBeTruthy();
-
-    component.searchBox.searchTextLogic.value = 'test';
-    component.selectedCostLibraryId = '1';
-    component.allAssemblies = [assemblyDto, assemblyDto1];
-    component.browsingForItemsOrAssemblies = AddEstimateBrowseType.Assembly;
-
-    component.allAssemblies = [assemblyDto, assemblyDto1];
-    const wbs1 = new WbsDto();
-    wbs1.id = 'wbsId';
-    wbs1.name = 'wbs';
-    wbs1.code = 'wbs code';
-
-    component.flatWbses.push(new BrowserListWbsItem(wbs1));
-
-    const bli2 = new BrowserListItem();
-    bli2.id = '1';
-    bli2.code = "123";
-    component.displayedItemsOrAssemblies = [bli2];
-    component.onSearch();
-    expect(component.takeoffList.length).toBe(0);
-
-    assemblyDto.code = "test";
-    component.allAssemblies = [assemblyDto, assemblyDto1];
-    component.onSearch();
-    expect(component.takeoffList.length).toBe(0);
-
-    component.singleSelectFromItemsOnly = false;
-    component.onSearchSelection(item);
-    expect(component.takeoffList.length).toBe(1);
-  });
-*/
-
-  it('should check onSearch', () => {
-    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy('code test');
-    const lowestWbsType = wbsHierarchy.wbsTypes.last();
-    const wbs = new Wbs();
-    wbs.id = '1';
-    wbs.name = 'code_test';
-    wbs.code = 'code test';
-
-    lowestWbsType.wbses = [wbs];
-
-    component.wbsHierarchies = [wbsHierarchy];
-    // const wbses = [];
-    // const wbs = new WbsTypeDto();
-    // wbs.id = '1';
-    // wbs.code = 'code_test';
-    // wbs.name = 'code name';
-    // wbs.parentWorkBreakDownTypeId = '1';
-    // wbs.order = 1;
-    // wbs.wbses = [new WbsDto()];
-    // wbs.wbses[0].id = '1';
-    // wbses.push(wbs);
 
     let itemDto = new ItemDto();
     itemDto.id = '1';
@@ -1405,7 +1163,6 @@ describe('AddEstimateItemComponent', () => {
     component.searchText = 'code';
 
     component.wbsTypeLevels = wbsHierarchy.wbsTypes;
-    //component.wbsTypeLevels.push(wbsType1);
 
     component.onSearch();
     expect(component.displayedItemsOrAssemblies.length).toBe(2+1);
@@ -1497,16 +1254,6 @@ describe('AddEstimateItemComponent', () => {
     component.singleSelectFromItemsOnly = true;
     component.deselectSelectedItem()
     expect(component.takeoffList.length).toBe(0);
-
-
-    // component.isSearchFieldOnFocus = true;
-    // component.closeSearchDropdown({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent);
-    // component.searchPanel = undefined;
-    // expect(component.isSearchFieldOnFocus).toBeFalsy();
-
-    // component.searchPanel = { nativeElement: document.createElement('div') } as ElementRef;
-    // component.closeSearchDropdown({ relatedTarget: document.createElement('button') as EventTarget } as FocusEvent);
-    // expect(document.getElementById("searchList").classList.contains("show")).toBeFalsy();
   });
 
   it('lookupItemByIdAndClone', () => {
@@ -1743,20 +1490,6 @@ describe('AddEstimateItemComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  // xit('onSearchedTextChanged', () => {
-  //   component.showNoDataFound = true;
-  //   component.searchedInputText = '';
-  //   component.searchComboBox.editText = '';
-  //   component.onSearchedTextChanged("");
-  //   expect(component.showNoDataFound).toBeTruthy();
-
-  //   component.searchedInputText = '';
-  //   component.searchBox.searchTextLogic.value = 'new';
-  //   component.onSearchedTextChanged("new");
-
-  //   expect(component.showNoDataFound).toBeFalsy();
-  // });
-
   it('onEstimateBrowseItemChange', () => {
     const wbsHierarchy = WbsHierarchy.createSimpleHierarchy('Assembly');
     const lowestWbsType = wbsHierarchy.wbsTypes.last();
@@ -1788,11 +1521,6 @@ describe('AddEstimateItemComponent', () => {
     assemblyDto.workBreakDownIds = { ['wbs']: 'id' };
     component.allAssemblies = [assemblyDto, new AssemblyDto()];
     component.selectedCostLibraryId = '1';
-    // const wbsType= new WbsTypeDto();
-    // wbsType.wbsTypeClient = WbsTypeClients.system;
-    // wbsType.code = 'wbs';
-    // wbsType.rootWorkBreakDownTypeId = '1';
-    // component.allWbsTypes.push(wbsType);
 
     lowestWbsType.code = 'wbs';
 
@@ -1806,8 +1534,6 @@ describe('AddEstimateItemComponent', () => {
     component.costLibraries = [];
     const costLibrary = { id: '1', workBreakdownTypeIds: ['1'] } as CostLibraryDto;
     component.costLibraries.push(costLibrary);
-    // const wbs = new WbsDto();
-    // wbs.id = 'id';
     component.allWbsDtos = [wbs];
     component.flatWbses = [new BrowserListWbsItem()];
     component.onBrowseForAssemblies();
@@ -1939,38 +1665,6 @@ describe('AddEstimateItemComponent', () => {
       fixture.detectChanges();
       expect(clearButton).toBeNull();
     });
-
-    // it('should clear the inputted search term', () => {
-    //   const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#searchTextInput')).nativeElement;
-    //   searchInput.value = 'sample search item';
-    //   searchInput.dispatchEvent(new Event('input'));
-    //   fixture.detectChanges();
-
-    //   component.searchBox.searchRightIconClicked.emit(null);
-
-    //   fixture.detectChanges();
-
-    //   expect(component.searchBox.searchTextLogic.value).toBe('');
-    //   expect(
-    //     (fixture.debugElement.query(By.css('#search-buttonButton')).nativeElement as HTMLButtonElement)
-    //       .disabled
-    //   ).toBeTruthy();
-    // });
-
-    // xit('should enable the search button when there is an inputted search term', () => {
-    //   const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#searchTextInput')).nativeElement;
-
-    //   // Act
-    //   searchInput.value = 'sample search item';
-    //   searchInput.dispatchEvent(new Event('input'));
-    //   fixture.detectChanges();
-
-    //   // Assert
-    //   expect(
-    //     (fixture.debugElement.query(By.css('#search-buttonButton')).nativeElement as HTMLButtonElement)
-    //       .disabled
-    //   ).not.toBeTruthy();
-    // });
 
     it('close other opened accordian while opening other Attribute', () => {
       let wh1 = WbsHierarchy.createSimpleHierarchy('test1');
@@ -2290,7 +1984,6 @@ describe('AddEstimateItemComponent', () => {
   });
 
   it('should getAssemblyWbsItemIds', () => {
-
     let assemblyBrowserListItem = BrowserListItem.createFromAssemblyDto(new AssemblyDto(), "");
     assemblyBrowserListItem.workBreakDownIds = { CSI: "test"};
     let result = component.getAssemblyWbsItemIds(assemblyBrowserListItem);
@@ -2298,9 +1991,6 @@ describe('AddEstimateItemComponent', () => {
     assemblyBrowserListItem.workBreakDownIds = undefined;
     result = component.getAssemblyWbsItemIds(assemblyBrowserListItem);
     expect(result.length).toBe(0);
-    // assemblyBrowserListItem["wbses"] = { CSI: "test"};
-    // result = component.getAssemblyWbsItemIds(assemblyBrowserListItem);
-    // expect(result[0]).toBe("test");
   });  
 
   it('should compareBrowserListItems', () => {
@@ -2423,44 +2113,6 @@ describe('AddEstimateItemComponent', () => {
 
     expect(spy1).not.toHaveBeenCalled();    
   });  
-  
-  /*
-  onSearchResultsHeaderInvoked(item: BrowserListItem) {
-    Iif (item.isWbsItemHeader) {
-      let browserListWbsItem = this.flatWbses.firstOrDefault(w => w.id === item.id);
-      Iif (browserListWbsItem && this.selectedWbsHierarchyId)  {
-        this.organizeByWbsChanged(this.selectedWbsHierarchyId, true);
-        // the list might have been rebuilt by organizeByWbsChanged, find again
-        browserListWbsItem = this.flatWbses.firstOrDefault(w => w.id === item.id);
-        Iif (browserListWbsItem)
-          this.wbsItemClicked(browserListWbsItem);
-      }
-    }
-  }
- 
-  get searchText(): string {
-    return this.searchedInputText;
-    //return this.searchBox.searchTextLogic.value;
-  }
- 
-  set searchText(value: string) {
-    this.searchedInputText = value;
-    //this.searchBox.searchTextLogic.value = value;
-  }
- 
-  onSearchMatchCaseClick() {
-    this.searchMatchCase = ! this.searchMatchCase;
-  }
- 
-  onSearchMatchWholeWordClick() {
-    this.searchMatchWholeWord = ! this.searchMatchWholeWord;
-  }
- 
-  onSearchedTextChanged(event: string) {
-    this.searchText = event;
-  }
-*/
-
 
   afterAll(() => {
     TestBed.resetTestingModule();

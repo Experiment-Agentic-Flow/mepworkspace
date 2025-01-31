@@ -539,8 +539,6 @@ describe(CostLibraryComponent.name, () => {
     // Must have buttons
     helper.mustHaveIds([
       'add-item',
-      /* "filter", */
-      /* "gridonButton",*/
       'import',
       'panelWbsTypes',
     ]);

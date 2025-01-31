@@ -17,7 +17,7 @@ import { DataType, FormatValue } from "@hcworkspace/ecui/utils-common";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { ChangeMethod } from "@hcworkspace/ecui/ui-common";
 import { TranslocoService } from "@ngneat/transloco";
-import { BaseRateColumn, LabEqDbsFacade, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, LabEqUserRateColumnType, MemberBaseRate, MemberUserRate, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { BaseRateColumn, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, LabEqUserRateColumnType, MemberBaseRate, MemberUserRate, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 export enum LabEqTypeId {
   RateTableTypeId = "RateTableTypeId",
@@ -396,48 +396,10 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
 
   private doBatchChangeBegin(type: ChangeType, method: ChangeMethod): void {
     this.undoRedoStack.startBlock(this.uiContext, type, method);
-    // if (this.estimateDataAccess) {
-    //   switch (type) {
-    //     case ChangeType.Update: {
-    //       this.estimateDataAccess.batchUpdateBegin();
-    //       break;
-    //     }
-    //     case ChangeType.Delete: {
-    //       this.estimateDataAccess.batchDeleteBegin();
-    //       break;
-    //     }
-    //     case ChangeType.Add: {
-    //       this.estimateDataAccess.batchAddBegin();
-    //       break;
-    //     }
-    //   }
-    // }
   }
 
   private doBatchChangeEnd(type: ChangeType, completed?: (count: number, changeType: ChangeType) => void): void {
     this.undoRedoStack.endBlock();
-    // if (this.estimateDataAccess) {
-    //   switch (type) {
-    //     case ChangeType.Update: {
-    //       this.estimateDataAccess.batchUpdateEnd((count) => {
-    //         if (completed) completed(count, type);
-    //       });
-    //       break;
-    //     }
-    //     case ChangeType.Delete: {
-    //       this.estimateDataAccess.batchDeleteEnd((count) => {
-    //         if (completed) completed(count, type);
-    //       });
-    //       break;
-    //     }
-    //     case ChangeType.Add: {
-    //       this.estimateDataAccess.batchAddEnd((count) => {
-    //         if (completed) completed(count, type);
-    //       });
-    //       break;
-    //     }
-    //   }
-    // }
   }  
 
   trackableChangeHappened(trackableChange: TrackableChange) {
@@ -470,22 +432,7 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
     valueToTextMap: ValueToText[]    
   ): string {
     let text: string;
-    const row = dataItem as LabEqRateTableMemberRow;
-    const labEqRateTable = this.viewRecParent as LabEqRateTable;
-
-    if (fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>("memberUserRates"))) {
-      let indexOfOpenBracket = fieldName.indexOf("[");
-      let indexOfCloseBracket = fieldName.indexOf("]");
-      if (indexOfOpenBracket > 0 && indexOfCloseBracket > indexOfOpenBracket) {
-        let indexTextValue = fieldName.substring(indexOfOpenBracket+1, indexOfCloseBracket);
-        let indexValue = parseInt(indexTextValue);
-        let userRateColumn = labEqRateTable.userRateColumns[indexValue]; 
-        // if (userRateColumn && userRateColumn.valueType == LabEqUserRateColumnType.Percent) {
-        //     formatString = "P";
-        // }
-      }
-    }
-
+  
     // basic formatting
     text = FormatValue.format(dataItem, value, fieldName, dataType, formatString);
 
@@ -523,8 +470,6 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
     let trackableChangeUpdate: TrackableChangeUpdate;
     let saveChanges = true;
 
-    const changedFieldNames: string[] = [];
-
     const oldValue = entity.getFieldValue(fieldName);
     entity.setFieldValue(fieldName, newValue);
 
@@ -556,10 +501,8 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
     trackableChangeUpdate: TrackableChangeUpdate,
     uiContext: object
   ): boolean {
-    let calculateTotalsPage = true;
     const fieldName = trackableChangeUpdate.baseChangeFieldName;
     const changeMethod = trackableChangeUpdate.changeMethod;
-    const newValue = FieldPath.getValueFromPropertyPath(trackableChangeUpdate.toValues, fieldName);
 
     const changedFieldNames: string[] = [];
     const fieldNamesFromChanges = FieldPath.getPropertyPathsFromObject(trackableChangeUpdate.toValues);
@@ -600,9 +543,6 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
   }
 
   rowWasDeleted(viewRec: LabEqRateTableMemberRow, changeMethod: ChangeMethod): boolean {
-    const labEqRateTable = this.viewRecParent as LabEqRateTable;
-    let viewRecTypeId = LabEqTypeId.RateTableMemberRowTypeId;
-
     const trackableChangeDelete = new TrackableChangeDeleteRecord(viewRec, changeMethod);
     this.trackableChangeHappened(trackableChangeDelete);
 
@@ -613,96 +553,16 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
 
 
   public doUndoRedoFieldChange(uc: UndoableChangeField, isRedo: boolean, uiContext: object): boolean {
-    // const labEqRateTable = this.viewRecParent as LabEqRateTable;
-    // const valuesObject = isRedo ? uc.toValues : uc.fromValues;
-    // const otherValuesObject = isRedo ? uc.fromValues : uc.toValues;
-
-    // let fieldNamesFromChanges: string[];
-    // let entity: {id: string};
-
-    // const member = labEqRateTable.members.firstOrDefault(member => member.id === uc.idOfRecord);
-
-    // const fieldNames = FieldPath.getPropertyPathsFromObject(valuesObject);
-    // const fieldNamesOther = FieldPath.getPropertyPathsFromObject(otherValuesObject);
-    // fieldNamesFromChanges = FieldUtils.combinePathArrays(fieldNames, fieldNamesOther);
-    // fieldNamesFromChanges.forEach(fieldName => {
-    //   let value = FieldPath.getValueFromPropertyPath(valuesObject, fieldName);
-    //   member.setFieldValue(fieldName, value);
-    // });
-
-    // if (this.uiContextActiveComponent.component instanceof SpreadsheetComponent) {
-    //   this.viewState.setSelectionByRowIdAndFieldName(member.id, uc.baseChangeFieldName);
-    // }
-    
-    // entity = member;
-
-    // if (entity) {
-    //   const method = isRedo ? ChangeMethod.Redo : ChangeMethod.Undo;
-    //   this.viewState.notifyFieldChanged(entity, LabEqTypeId.RateTableMemberRowTypeId, uc.baseChangeFieldName, method);
-      
-    //   const tcu = new TrackableChangeUpdate(
-    //     uc.idOfRow,
-    //     uc.idOfRecord,
-    //     uc.typeIdOfRecord,
-    //     uc.baseChangeFieldName
-    //   );
-    //   tcu.fromValues = otherValuesObject;
-    //   tcu.toValues = valuesObject;
-    //   tcu.changeMethod = method;
-
-    //   this.trackableChangeHappened(tcu);
-    //   //this.estimateDataAccess.updateItem(entity.typeId, entity, uc.baseChangeFieldName, tcu, method);
-    //   this.undoRedoStack.entryUndone.emit({id: entity.id, fieldName: uc.baseChangeFieldName, method: method});
-    // }
-
     return true;
   }
 
   // there is no undoable Add concept as yet
   public doUndoRedoAddChange(uc: UndoableChangeAddRecord, isRedo, uiContext: object): boolean {
-    // const vrm = this.viewState.viewRecManager as LabEqRateTableViewRecManager;
-    // const labEqRateTable = this.viewRecParent as LabEqRateTable;
-    // const method = isRedo ? ChangeMethod.Redo : ChangeMethod.Undo;
-
     return true;
   }
 
   // there is no undoable Delete concept as yet
   public doUndoRedoDeleteChange(uc: UndoableChangeDeleteRecord, isRedo: boolean, uiContext: object): boolean {
-    // const vrm = this.viewState.viewRecManager as LabEqRateTableViewRecManager;
-    // const labEqRateTable = this.viewRecParent as LabEqRateTable;
-    // const method = isRedo ? ChangeMethod.Redo : ChangeMethod.Undo;
-
     return true;
   }
-/* add when needed
-  public applyUiContext(uiContext: { components: { component: any; data: any }[] }) {
-    if (uiContext && uiContext.components.length > 0) {
-      const component0 = uiContext.components[0];
-      if (component0.component instanceof LabEqRateTableComponent) {
-        const estimateComponent = uiContext.components[0].component as LabEqRateTableComponent;
-        if (uiContext.components.length > 1) {
-          const component1 = uiContext.components[1];
-          if (component1.component instanceof SpreadsheetComponent) {
-            const currentViewId = this.viewState.getViewInfo()?.id;
-            const newViewId = typeof (uiContext.components[0].data) == "string" ? uiContext.components[0].data : "";
-            
-            // if (currentViewId !== newViewId) 
-            //     estimateComponent.changeView(newViewId, true);
-
-            this.uiContextActiveComponent = component1;
-          // } else if (component1.component instanceof ManageTotalsPageItemComponent) {
-          //   const tpiId = component1.data;
-          //   component0.component.selectedTotalsPageItemId = tpiId;
-          //   component0.component.showManageTotalsPage = true;
-          //   this.uiContextActiveComponent = component0;
-          // } else if (component1.component instanceof EstimateInfoComponent) {
-          //   estimateComponent.onPanelTooblarItem("estimateInfo");
-          //   this.uiContextActiveComponent = component1;
-          }
-        }
-      }
-    }
-  }
-  */
 }

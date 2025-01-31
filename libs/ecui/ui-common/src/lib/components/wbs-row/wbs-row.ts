@@ -649,12 +649,6 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     }
   }
 
-  /*
-    private findWbsTypeChild(wbsTypeCode: string) : WbsTypeVM {
-        return this.library.systemWbsTypes.find( w => w.parent && w.parent.code == wbsTypeCode);
-    }
-    */
-
   private setUpWbsTypes() {
     if (this.wbsHierarchy) 
         this._wbstypes = this.wbsHierarchy.wbsTypes;
@@ -666,15 +660,6 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
   //if this.wbsType is hierarchical we get the entire hierarchy
   private getWbses(): WbsItem[] {
     if (!this._wbses && this.wbsHierarchy) {
-      //get wbstype hierarchy
-      /*
-            this._wbstypes = [];
-            let wbsType = this.wbsType;  //start with the one we were given, which is the top level of the hierarchy, such as "CSI"
-            while (wbsType) {
-                this._wbstypes.push(wbsType);
-                wbsType = this.findWbsTypeChild(wbsType.code);
-            }
-            */
       this.setUpWbsTypes();
 
       //get item wbses
@@ -689,27 +674,8 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
 
         this._wbses.reverse();
       } else {
-        //create placeholders for unassigned wbs
-        /*
-                let itemWbsType = bottomType;
-                while (itemWbsType) {
-                    let placeholder = this.createPlaceHolder(itemWbsType);
-                    this._wbses.push(placeholder);
-                    itemWbsType = itemWbsType.parent;
-                    if (this._wbstypes.length > 1 && itemWbsType && ! itemWbsType.parent) //don't output the top type of hierarchical wbstypes e.g. "CSI"
-                        break;
-                }
-                */
         this._wbstypes.forEach(wt => this._wbses.push(this.createPlaceHolder(wt)));
       }
-
-      /*
-            this._wbses = this._wbses.reverse();
-            //for hierarchical wbs, remove the top level e.g. "CSI"
-            if (this._wbstypes.length > 1) {
-                this._wbstypes.splice(0, 1);
-            }
-            */
     }
 
     return this._wbses;

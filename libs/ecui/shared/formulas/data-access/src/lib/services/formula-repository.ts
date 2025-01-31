@@ -78,10 +78,6 @@ export class FormulaRepository {
     add(formula: Formula | FormulaDto): Observable<FormulaDto> {
         if (!this._repository)
             this._repository = new RepositoryById<Formula>();
-
-        //let alreadyLoaded = this._repository.getById(formula.id);
-
-        //this._repository.add(formula);
         let formulaDto: FormulaDto;
 
         if (formula instanceof Formula)

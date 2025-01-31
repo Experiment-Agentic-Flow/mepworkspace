@@ -182,8 +182,6 @@ describe('TakeoffItemsComponent', () => {
     component.item.descriptionLogic.value = 'test';
     component.saveChanges();
     component.validateItemKey();
-    //expect(component.item.isRowSelected).toBeFalsy();
-   //expect(component.item.description).toBe('test');
     expect(component.item.descriptionLogic.errorCode).toBeFalsy();
   });
 
@@ -256,20 +254,6 @@ describe('TakeoffItemsComponent', () => {
     expect(component.item.onEditDesc).toBeTruthy();
 
   })
-
-  // Not used. So commenting it out for now
-  // it('should retrun from focusing the takeoff item row', () => {
-  //   let item = new AddEstimateTakeoffItem();
-  //   item.descriptionLogic = new TextInputLogic();
-  //   item.descriptionLogic.errorCode= 'throw error';
-  //   component.items = [item];
-  //   component.itemHasError;
-  //   component.onItemFocus();
-  //   expect(component.itemHasError).toBe(true);
-
-  //   component.onItemRowFocus();
-  //   expect(component.itemHasError).toBe(true);
-  // })
 
   afterAll(() => {
     TestBed.resetTestingModule();

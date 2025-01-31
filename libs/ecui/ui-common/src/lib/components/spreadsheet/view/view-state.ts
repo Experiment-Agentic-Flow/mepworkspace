@@ -390,21 +390,6 @@ export class ViewState {//extends SpreadsheetViewState {
         return this._viewRecManager;
     }
 
-    /*
-    may not need anymore
-    get viewRecParent(): ViewRecParent | undefined {
-        if (!this._viewRecManager)
-            return undefined;
-
-        return this._viewRecManager.viewRecParent;
-    }
-
-    set viewRecParent(viewRecParent: ViewRecParent | undefined) {
-        if (this._viewRecManager)
-            this._viewRecManager.viewRecParent = viewRecParent;
-    }
-    */
-
     get viewRecTypeId(): string {
         if (!this._viewRecManager)
             return "";//EstRecType.None;
@@ -416,16 +401,6 @@ export class ViewState {//extends SpreadsheetViewState {
         if (this._viewRecManager)
             this._viewRecManager.viewRecTypeId = value;
     }
-
-    /* May not needed
-    public setViewInfoByNameAndType(viewinfo: ViewInfo) {
-        try {
-            this.setViewInfo(viewinfo);
-        }
-        catch (error) {
-            alert("oops  setViewInfoByName: " + JSON.stringify(error));
-        }
-    }*/
 
     getViewInfo(): ViewInfo {
         return this._viewInfo;
@@ -482,11 +457,7 @@ export class ViewState {//extends SpreadsheetViewState {
                     this.refreshGrid(reason ?? ViewTableRowsChangedReason.view);
                });
             }
-        } /* TODO: Uncomment when false
-        else {
-            this.invalidateGrid();
-        }*/
-
+        } 
         return refreshRows;
     }
 

@@ -189,13 +189,11 @@ describe(EditAssembliesContainerComponent.name, () => {
     let variable = new Variable();
     variable.id = '1';
     component.assemblyVariables = [variable];
-    component.addNewVariable(/*AssemblyVariableType.Dimensional*/);
+    component.addNewVariable();
     expect(component.assemblyVariables.length).toBeGreaterThan(0);
   });
 
   it('should return selected hier wbs types', () => {
-    //component.library.systemWbsTypes = new Array<WbsTypeVM>();
-    //component.library.wbsTypes = new Array<WbsTypeVM>();
     component.library.wbsHierarchies = [];
 
     const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("Test 1", 2);
@@ -219,7 +217,6 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   it('should return selected flat wbs types', () => {
-    //component.library.systemWbsTypes = new Array<WbsTypeVM>();
     expect(component.selectedFlatWbsTypes.length).toBe(0);
     component.library.wbsHierarchies = [];
 

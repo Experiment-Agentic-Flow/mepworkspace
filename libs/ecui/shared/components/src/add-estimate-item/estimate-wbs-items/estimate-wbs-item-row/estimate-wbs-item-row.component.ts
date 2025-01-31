@@ -63,11 +63,6 @@ export class EstimateWbsItemRowComponent implements OnInit {
     else if(this.focused || this.hovered) {
       return '#CFE1EE';
     }
-    // Might need in future
-    // else if(this.hovered) {
-    //   return '#E2EDF5';
-    // }
-
   }
 
   getRowPadding(wbs: BrowserListWbsItem): number {

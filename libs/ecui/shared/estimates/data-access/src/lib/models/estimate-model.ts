@@ -72,28 +72,6 @@ export class BrowserListWbsItem {
     this.wbsDto.workBreakDownTypeId = value;
   }
 
-  /*
-  get title(): string {
-    let title: string;
-
-    if (this.code && this.code.trim().length > 0) {
-      title = this.code.trim();
-    }
-
-    if (this.name && this.name.trim().length > 0) {
-      if (title && title.trim().length > 0) {
-        title += ' - ';
-      } else {
-        title = '';
-      }
-
-      title += this.name.trim();
-    }
-
-    return title ? title.trim() : '';
-  }
-*/
-
   get title(): string {
     let title = '';
 
@@ -413,8 +391,6 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
     //deep clone the Takeoff item
     let estimateTakeoffItem = cloneDeep(takeoffItem);
 
-    // Object.assign(estimateTakeoffItem, TakeoffItemToDuplicate);
-
     estimateTakeoffItem.costLibraryId = costLibraryId;
     if (browserListItem.isAssembly) {
       const assemblyDto = takeoffItem.dto as AssemblyDto;
@@ -429,12 +405,8 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
           }
         }
       });
-    } else {
-      //estimateTakeoffItem.itemFormula = formulaLookup(estimateTakeoffItem.itemDto.formulaId);
-    }
+    } 
 
-    // clone the wbsItemIds
-    // estimateTakeoffItem.workBreakDownIds = {};
     if (browserListItem.workBreakDownIds)
       Object.assign(estimateTakeoffItem.workBreakDownIds, browserListItem.workBreakDownIds);
 
@@ -444,35 +416,11 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
   static duplicate(TakeoffItemToDuplicate: AddEstimateTakeoffItem): AddEstimateTakeoffItem {
     let estimateTakeoffItem = new AddEstimateTakeoffItem();
 
-    // Object.assign(estimateTakeoffItem, TakeoffItemToDuplicate);
     estimateTakeoffItem = cloneDeep(TakeoffItemToDuplicate);
 
-    // clone the wbsItemIds
-    // estimateTakeoffItem.workBreakDownIds = {};
     if (TakeoffItemToDuplicate.workBreakDownIds)
       Object.assign(estimateTakeoffItem.workBreakDownIds, TakeoffItemToDuplicate.workBreakDownIds);
 
     return estimateTakeoffItem;
   }
 }
-
-// export class AddEstimateItemUserAppData implements AddItemsToEstimateBrowser {
-//   constructor(init?: Partial<AddEstimateItemUserAppData>) {
-//     if (init) {
-//       Object.assign(this, init);
-//     }
-//   }
-//   selectedCostCenterId: string;
-//   selectedCostLibraryId: string;
-//   selectedWbsHierarchyId: string;
-
-//   get selectedCostLibraryIdWithCostCenter(): string {
-//     let result = this.selectedCostLibraryId;
-
-//     if (this.selectedCostCenterId) {
-//       result += '@' + this.selectedCostCenterId;
-//     }
-
-//     return result;
-//   }
-// }

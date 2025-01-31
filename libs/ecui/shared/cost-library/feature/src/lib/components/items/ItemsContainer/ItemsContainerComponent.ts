@@ -469,23 +469,6 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
         }
       }, 250);
     }
-    /*
-        let test = false;
-
-        if (test)
-            return;
-
-        // unfortunately, changes to an expanded item do not get refreshed to the collapsed HTML elments, so we need to clone the item to force angular's hand
-        if ( ! changed.isExpanded) {
-                const index = this.itemRows.findIndex(ir => ir.id === changed.itemRow.id);
-                if (index >= 0) {
-                const oldItemRow = this.itemRows[index];
-                let comp = ItemFormItemRowComponent.generateElementId(oldItemRow, "");
-                    const cloned = new ItemRow(changed.itemRow.item, oldItemRow.collections, oldItemRow.jobCostCategoryWbsItems);
-                    Object.assign(cloned, oldItemRow);
-                    this.itemRows[index] = cloned;
-                }
-            }*/
   }
 
   public onImageTabClick(changed: { itemRow: ItemRow; isExpanded: boolean }) {

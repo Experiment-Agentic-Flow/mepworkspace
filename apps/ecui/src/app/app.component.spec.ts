@@ -515,9 +515,6 @@ describe('AppComponent', () => {
     await fixture.ngZone.run(() => router.navigate(['drawings'], { queryParams: { estimateId: mockEstimate.id } }));
     fixture.detectChanges();
 
-    // TODO fix: setTimeout
-    // expect(component.titleBarItem.id).toBe(mockEstimate.id);
-    // expect(component.titleBarItem.name).toBe(mockEstimate.name);
     expect(component.showRightNavMenu).toBe(false);
 
     component.graphicalTakeoffMenuItems = [
@@ -667,16 +664,7 @@ describe('AppComponent', () => {
     component.ngOnInit();
     expect(routerSpy).toHaveBeenCalled();
 
-    // const sharedEstimateService = TestBed.inject(SharedEstimateService);
-    // const estDto = new MEPEstimateDto();
-    // estDto.id = '1';
-    // estDto.name = 'Test Est';
-    // spyOnProperty(sharedEstimateService, 'mepEstimates$', 'get').and.returnValue(of([estDto]) as any);
-    // component.ngOnInit();
-    // component.estimateDtos = [estDto];
-    // spyOnProperty(sharedEstimateService, 'mepEstimateName$', 'get').and.returnValue(of('1', 'Test Est') as any);
-    // component.ngOnInit();
-    // expect(component.estimateDtos.length).toBe(1);
+
   });
 
   it('should call beforeUnloadHandler and unloadHandler', () => {
@@ -816,7 +804,6 @@ describe('AppComponent', () => {
     const estimateId = '1';
     component.resetParentTabId(estimateId);
 
-    // TODO: Add respective asserts
     expect(localStorage).toBeDefined();
   });
 
@@ -854,8 +841,6 @@ describe('AppComponent', () => {
     tick(0);
     expect(setSpy).toHaveBeenCalled();
     expect(titleSpy).toHaveBeenCalled();
-    //To Do: Fix this assert
-    //expect(component.titleBarItem.name).toEqual("name");
   }));
 
   it('should update the title bar name', fakeAsync(() => {

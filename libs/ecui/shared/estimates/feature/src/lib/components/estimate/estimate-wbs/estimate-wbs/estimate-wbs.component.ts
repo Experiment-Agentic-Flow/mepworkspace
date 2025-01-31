@@ -3,15 +3,13 @@ import { TranslocoService } from '@ngneat/transloco';
 import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
-import { Router } from '@angular/router';
-import { WbsTypeClients, WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { ChangeType, FieldPath, TrackableChange, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { ChangeType, TrackableChange, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { DropdownItem } from 'libs/ecui/ui-common/src/lib/components/bs-dropdown/base-dropdown/base-dropdown';
 import { BsConfirmModalComponent, ConfirmModalData } from 'libs/ecui/ui-common/src/lib/components/modals/bs-confirm-modal.component/bs-confirm-modal.component';
 import { SnackbarService } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar.service';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar-entry';
 import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 import { ChangeMethod } from '@hcworkspace/ecui/ui-common';
 import { Estimate } from '../../../../data/Estimate';
 import { EstimateDataAccess } from '../../../../services/EstimateDataAccess';
@@ -34,9 +32,7 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
 
   @Input() set estimate(value: Estimate) {
     this._estimate = value;
-    //if (this._estimate)
-    //    this.wbsHierarchies = this.getEstimateHierarchies(this._estimate);      
-    }
+  }
     
   get estimate() { return this._estimate; }
   private _estimate: Estimate;
@@ -55,7 +51,6 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
     private translation: TranslocoService,
     private systemWbsesFacade: SystemwbsesFacade,
     private readonly _snackbarService: SnackbarService,
-    private router: Router,
     private changeHelper: EstimateChangeHelper,
     private wbsTypeNotifier: WbsTypeNotifier,
     private wbsHierarchyNotifier: WbsHierarchyNotifier    
@@ -71,32 +66,6 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
   }  
 
   ngOnInit() {
-    // this.systemWbsesFacade.loadAllSystemWbses();
-    // this.systemWbsesFacade.allSystemWbses$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
-    //   if (data) {
-    //     this.wbsTypesOfAllEstimates = data.filter(wt => wt.wbsTypeClient === WbsTypeClients.estimate);
-    //     if (this.estimate) {
-    //       this.wbsTypesOfEstimate = wbsTypesOfAllEstimates.filter(wbs => wbs.clientId === this.estimate.id);
-    //     }
-
-    //     // Commented out for US MEPTW-2346
-    //     /* Add project's estimate wbses
-    //     if (this.estimate.projectId) {
-    //       this.estimateService.get().subscribe((data: MEPEstimateDto[]) => {
-    //         data.forEach(me => {
-    //           if (me.projectId === this.estimate.projectId) {
-    //             estimateWbses.forEach(ew => {
-    //               if (ew.clientId === me.id && !this.allEstimateWbsTypes.any(wt => wt.id === ew.id)) {
-    //                 this.allEstimateWbsTypes.push(ew);
-    //               }
-    //             });
-    //           }
-    //         })
-    //       });
-    //     }*/
-    //   }
-    // });
-
     this.systemWbsesFacade.getUpdated$
     .pipe(
       filter((updatedWbsType) => !!updatedWbsType),

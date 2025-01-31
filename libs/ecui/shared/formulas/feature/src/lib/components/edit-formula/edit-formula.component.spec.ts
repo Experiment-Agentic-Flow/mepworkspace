@@ -27,15 +27,6 @@ describe('EditFormulaComponent', () => {
   unit.code = 'meter';
   const unitsFromUnitRepository = units.uom.map(dto => new UnitWithCode(dto.code, undefined));
 
-//   units.uom.push(unit);
-
-//   const unitsFacadeStub = <any>{
-//     get allUnitOfMeasureAndMetadata$() {
-//       return of(units);
-//     },
-//     loadAllUnitOfMeasureAndMetadata() {}
-//   };
-
   const unitRepositoryStub = <any>{
     getUnits: () => {
       return of(unitsFromUnitRepository);
