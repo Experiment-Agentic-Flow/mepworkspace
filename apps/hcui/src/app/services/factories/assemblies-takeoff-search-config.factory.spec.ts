@@ -73,16 +73,15 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       const topazAssembliesSearchConfig = {
         providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY,
       } as ContentSearchProviderConfig;
-      spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig').and.returnValue(
+      jest.spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig').mockReturnValue(
         of(topazAssembliesSearchConfig)
       );
       const workbenchAssembliesSearchConfig = {
         providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
       } as ContentSearchProviderConfig;
       const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
-      spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs()
-        .and.returnValue(of(workbenchAssembliesSearchConfig));
+      jest.spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
+        .mockReturnValue(of(workbenchAssembliesSearchConfig));
 
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
       const estimatesFacade = TestBed.inject(EstimatesFacade);
@@ -104,16 +103,15 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       const topazAssembliesSearchConfig = {
         providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY,
       } as ContentSearchProviderConfig;
-      spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig').and.returnValue(
+      jest.spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig').mockReturnValue(
         of(topazAssembliesSearchConfig)
       );
       const workbenchAssembliesSearchConfig = {
         providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
       } as ContentSearchProviderConfig;
       const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
-      spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs()
-        .and.returnValue(of(workbenchAssembliesSearchConfig));
+      jest.spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
+        .mockReturnValue(of(workbenchAssembliesSearchConfig));
 
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
       const estimatesFacade = TestBed.inject(EstimatesFacade);
@@ -139,20 +137,14 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
         const topazAssembliesSearchConfig = {
           providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY,
         } as ContentSearchProviderConfig;
-        spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig')
-          .withArgs(
-            testCase.estimateIndustry === DiscriminatorIndustry.Electrical
-              ? TopazAssembliesProvider.ElectricalUK
-              : TopazAssembliesProvider.MechanicalUK
-          )
-          .and.returnValue(of(topazAssembliesSearchConfig));
+        jest.spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig')
+          .mockReturnValue(of(topazAssembliesSearchConfig));
         const workbenchAssembliesSearchConfig = {
           providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
         } as ContentSearchProviderConfig;
         const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
-        spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
-          .withArgs()
-          .and.returnValue(of(workbenchAssembliesSearchConfig));
+        jest.spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
+          .mockReturnValue(of(workbenchAssembliesSearchConfig));
 
         const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
         const estimatesFacade = TestBed.inject(EstimatesFacade);

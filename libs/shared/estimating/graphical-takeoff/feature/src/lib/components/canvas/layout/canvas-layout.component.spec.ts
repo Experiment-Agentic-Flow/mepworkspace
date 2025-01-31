@@ -1,11 +1,14 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CanvasLayoutComponent, SIZES_STORAGE_KEY } from './canvas-layout.component';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { IOutputData, SplitAreaDirective, SplitComponent } from 'angular-split';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { CanvasLayoutComponent, SIZES_STORAGE_KEY } from './canvas-layout.component';
 
 describe('CanvasLayoutComponent', () => {
   let localStorageService: LocalStorageService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
     const localStoreMock: Record<string, any> = {};
@@ -14,13 +17,15 @@ describe('CanvasLayoutComponent', () => {
       set: jest.fn().mockImplementation((key: string, value: any) => (localStoreMock[key] = value)),
     });
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      isInAppMeasurementSummaryEnabled: signal(true),
+    });
+
     TestBed.configureTestingModule({
       declarations: [CanvasLayoutComponent, MockComponent(SplitComponent), MockDirective(SplitAreaDirective)],
       providers: [
-        {
-          provide: LocalStorageService,
-          useValue: localStorageService,
-        },
+        { provide: LocalStorageService, useValue: localStorageService },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     });
   });
@@ -76,6 +81,20 @@ describe('CanvasLayoutComponent', () => {
 
       expect(component.sizes).toEqual([500, '*']);
       expect(localStorageService.get(SIZES_STORAGE_KEY)).toEqual([500, '*']);
+    });
+  });
+
+  describe('displayMeasurementSummaryPanel', () => {
+    [true, false].forEach((isInAppMeasurementSummaryEnable) => {
+      it(`should be set to ${isInAppMeasurementSummaryEnable} if feature flag is ${isInAppMeasurementSummaryEnable ? 'enable' : 'disabled'}`, () => {
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'isInAppMeasurementSummaryEnabled')
+          .mockReturnValue(isInAppMeasurementSummaryEnable);
+
+        createComponent();
+
+        expect(component.displayMeasurementSummaryPanel()).toBe(isInAppMeasurementSummaryEnable);
+      });
     });
   });
 });

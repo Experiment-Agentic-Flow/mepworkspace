@@ -32,8 +32,8 @@ describe('SupplyComponent', () => {
     supplyFacade.fetchedVoltageDropSettingOptions$ = EMPTY;
     supplyFacade.fetchedNumberInParallelOptions$ = EMPTY;
     supplyFacade.fetchedSystemEarthingOptions$ = EMPTY;
-    supplyFacade.fetchedPhaseFaultLevelsOptions$ = EMPTY;
-    supplyFacade.fetchedEarthFaultLevelsOptions$ = EMPTY;
+    supplyFacade.phaseFaultLevelsOptions$ = EMPTY;
+    supplyFacade.earthFaultLevelsOptions$ = EMPTY;
     supplyFacade.isLoaded$ = EMPTY;
 
     await TestBed.configureTestingModule({

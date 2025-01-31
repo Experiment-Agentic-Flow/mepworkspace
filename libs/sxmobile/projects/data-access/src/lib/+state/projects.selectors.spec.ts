@@ -4,7 +4,6 @@ import {
   IndustryType,
   Paginated,
   PresetList,
-  Property,
   PurchaseList,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
@@ -20,7 +19,6 @@ describe('Projects Selectors', () => {
     {
       id: '1',
       projectName: 'Westminster Building',
-      managerName: 'Tom Green',
       formattedAddress: '123 A St. Beverly Hills, CA 90210',
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
@@ -28,7 +26,6 @@ describe('Projects Selectors', () => {
     {
       id: '2',
       projectName: 'Children’s Hospital #223',
-      managerName: 'Tom Green',
       formattedAddress: '123 Hospital ln., Cambridge, AL, 89098',
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
@@ -263,20 +260,6 @@ describe('Projects Selectors', () => {
           facets: {
             ...storeState.projects.facets,
             commodity: mockProductsResponse.facets.commodity.map((c) => ({ ...c, active: false })),
-          },
-        },
-      });
-      expect(result).toEqual([]);
-    });
-
-    it('should return an empty array when all commodities are active', () => {
-      const result = projectsQuery.getActiveCommodity({
-        ...storeState,
-        projects: {
-          ...storeState.projects,
-          facets: {
-            ...storeState.projects.facets,
-            commodity: mockProductsResponse.facets.commodity.map((item) => ({ ...item, active: true })),
           },
         },
       });

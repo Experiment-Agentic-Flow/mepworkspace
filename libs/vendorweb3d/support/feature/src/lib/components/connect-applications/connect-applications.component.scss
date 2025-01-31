@@ -56,7 +56,7 @@
     }
 
     .connect-app-drop-box {
-      width: 322px;
+      width: auto;
       height: 40px;
       background-color: $buildable-content-primary;
       border-radius: 4px;
@@ -64,7 +64,7 @@
       padding: 8px 8px 8px 12px;
 
       &.active {
-         background-color: $primary-prog-grey7;
+        background-color: $primary-prog-grey7;
       }
 
       .dx-popup-content {
@@ -77,10 +77,21 @@
         display: flex;
         gap: 4px;
 
-
         img {
           width: 24px;
           height: 24px;
+        }
+
+        div {
+          font-size: $font-size-14;
+          font-weight: $font-weight-regular;
+          letter-spacing: 0.15px;
+          line-height: 24px;
+          color: $primaty-prog-white;
+          padding: 0 8px;
+          height: 24px;
+          min-height: 24px;
+          width: max-content;
         }
       }
     }
@@ -97,14 +108,7 @@
 
 :host ::ng-deep {
   .dx-texteditor-input-container input {
-    font-size: $font-size-14;
-    font-weight: $font-weight-regular;
-    letter-spacing: 0.15px;
-    line-height: 24px;
-    color: $primaty-prog-white;
     padding: 0 8px;
-    height: 24px;
-    min-height: 24px;
   }
 
   .dx-dropdowneditor-button {
@@ -122,12 +126,13 @@
 
 ::ng-deep {
   .dx-dropdowneditor-overlay .dx-overlay-content {
-    width: 294px !important;
+    width: auto;
     right: 0;
     left: auto !important;
     transform: translate(0px, 47px) !important;
     border: 1px solid $primary-prog-grey6;
   }
+
   .dx-dropdowneditor-overlay .dx-overlay-content .dx-popup-content {
     height: 96px !important;
     padding: 12px;

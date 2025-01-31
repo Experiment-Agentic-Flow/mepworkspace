@@ -41,5 +41,8 @@
   },
   "saveOverlayModal": {
     "title": "Opgeslagen overlays"
+  },
+  "measurementSummary": {
+    "title": "Tellijst"
   }
 }

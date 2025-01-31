@@ -24,7 +24,6 @@ export interface IFeatureToggle {
   Twine_LaborRate: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
-  TruEst_HCUI_ClearLocalStorage: boolean;
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
@@ -39,6 +38,7 @@ export interface IFeatureToggle {
   TruEst_DEV_MigrateLegacyItems: boolean;
   TruEst_Calculations_State_Machine: boolean;
   TruEst_MultipleDuplicateAuditTrail: boolean;
+  TruEst_ExpandAssemblies: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -68,7 +68,6 @@ export class FeatureToggleData implements IFeatureToggle {
   Twine_LaborRate: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
-  TruEst_HCUI_ClearLocalStorage: boolean;
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
   SX_SearchItemForBoms: boolean;
@@ -88,9 +87,9 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Calculations_State_Machine: boolean;
   TruEst_DEV_Typicals: boolean;
   TruEst_DEV_TypicalsGraphicalTakeoff: boolean;
-  LC_AllJobsPage: boolean;
   TruEst_DEV_CreateEstimateIssue: boolean;
   TruEst_MultipleDuplicateAuditTrail: boolean;
+  TruEst_ExpandAssemblies: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -120,7 +119,6 @@ export const initialFeatureData: FeatureToggleData = {
   Twine_LaborRate: false,
   SX_DEV_Digital_Orders: false,
   SX_DEV_SendERP: false,
-  TruEst_HCUI_ClearLocalStorage: false,
   SX_DEV_CreateBOM: false,
   SX_DistributorPortal: false,
   SX_SearchItemForBoms: false,
@@ -140,7 +138,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Calculations_State_Machine: false,
   TruEst_DEV_Typicals: false,
   TruEst_DEV_TypicalsGraphicalTakeoff: false,
-  LC_AllJobsPage: false,
   TruEst_DEV_CreateEstimateIssue: false,
   TruEst_MultipleDuplicateAuditTrail: false,
+  TruEst_ExpandAssemblies: false,
 };

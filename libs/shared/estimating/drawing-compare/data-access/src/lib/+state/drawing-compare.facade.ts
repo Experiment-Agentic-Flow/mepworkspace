@@ -4,18 +4,39 @@ import { Store } from '@ngrx/store';
 import * as DrawingCompareActions from './drawing-compare.actions';
 import { DrawingComparePartialState } from './drawing-compare.reducer';
 import * as DrawingCompareSelectors from './drawing-compare.selectors';
+import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DrawingCompareFacade {
   showNewVersionOverlay$ = this.store.select(DrawingCompareSelectors.getShowNewVersionOverlay);
-  showNewVersionToast$ = this.store.select(DrawingCompareSelectors.getShowNewVersionToast);
 
   drawingCompareMode$ = this.store.select(DrawingCompareSelectors.getDrawingCompareMode);
   drawingCompareMode = toSignal(this.drawingCompareMode$);
 
+  drawingCompareConfig = this.store.selectSignal(DrawingCompareSelectors.getDrawingCompareConfig);
+  realignDrawingOverlay = this.store.selectSignal(DrawingCompareSelectors.getRealignDrawingOverlay);
+  showNewVersionToast = this.store.selectSignal(DrawingCompareSelectors.getShowNewVersionToast);
+
   constructor(private store: Store<DrawingComparePartialState>) {}
+
+  drawingCompareActivated(drawingCompareConfig: DrawingCompareConfig) {
+    this.store.dispatch(DrawingCompareActions.drawingCompareActivated({ drawingCompareConfig }));
+  }
+
+  drawingCompareDeactivated() {
+    this.store.dispatch(DrawingCompareActions.drawingCompareDeactivated());
+  }
+
+  realignDrawingActivated(realignDrawingOverlay: DrawingOverlay) {
+    this.store.dispatch(DrawingCompareActions.realignDrawingActivated({ realignDrawingOverlay }));
+  }
+
+  realignDrawingDeactivated() {
+    this.store.dispatch(DrawingCompareActions.realignDrawingDeactivated());
+  }
 
   toggleNewVersionOverlay(value: boolean): void {
     this.store.dispatch(DrawingCompareActions.toggleNewVersionOverlay({ value }));

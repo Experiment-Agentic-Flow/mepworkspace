@@ -6,11 +6,6 @@ import { Observable } from 'rxjs';
  */
 export abstract class DrawingCompareApi {
   /**
-   * Show the new version overlay //TODO: Remove since it does not need to be public HON-29716
-   */
-  showNewVersionOverlay$: Observable<boolean | undefined>;
-
-  /**
    * Emits the value indicating if drawing compare side panel is open or not.
    */
   drawingCompareMode$: Observable<boolean>;
@@ -18,15 +13,19 @@ export abstract class DrawingCompareApi {
   /**
    * The value indicating if drawing compare side panel is open or not.
    */
-  drawingCompareMode: Signal<boolean>;
+  readonly drawingCompareMode: Signal<boolean>;
 
   /**
-   * Toggle the new version drawing overlay //TODO: Remove since it does not need to be public HON-29716
+   * `true` if currently drawings are being aligned, `false` otherwise.
+   *
+   * The user can enter this mode by choosing 2 active drawings to align or by selecting an existing drawing overlay to
+   * realign. The alignment can be automatic or manual, and is performed on a screen separate from the graphical
+   * takeoff one.
    */
-  abstract toggleNewVersionOverlay(value: boolean): void;
+  readonly isAlignmentInProgress: Signal<boolean>;
 
   /**
-   * Toggles the drawing compare side panel
+   * Set the drawing compare side panel.
    */
   abstract setDrawingCompareMode(value: boolean): void;
 }

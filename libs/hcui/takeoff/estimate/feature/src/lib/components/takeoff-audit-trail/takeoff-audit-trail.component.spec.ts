@@ -15,6 +15,9 @@ import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TakeoffDuplicateMultipleItemsComponent } from '../takeoff-duplicate-multiple-items/takeoff-duplicate-multiple-items.component';
+import { signal } from '@angular/core';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { CreateWbsTagComponent } from '@hcworkspace/hcui/wbs/feature';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
@@ -33,9 +36,6 @@ describe('TakeoffAuditTrailComponent', () => {
     },
     get userId$() {
       return EMPTY;
-    },
-    get isTypicalsEnabled$() {
-      return of(false);
     },
   };
 
@@ -62,6 +62,10 @@ describe('TakeoffAuditTrailComponent', () => {
     getDataSourceConfiguration() {},
   };
 
+  const featureFlagsApiStub = MockService(FeatureFlagsApi,{
+    getFlagStatus: () => signal(false),
+  });
+
   beforeEach(() => {
     takeoffFacade = MockService(EstimateTakeoffFacade);
     spyOnAllFunctions(takeoffFacade);
@@ -84,6 +88,7 @@ describe('TakeoffAuditTrailComponent', () => {
         MockComponent(TakeoffReplaceItemComponent),
         MockComponent(EditAssemblyPanelComponent),
         MockComponent(TakeoffDuplicateMultipleItemsComponent),
+        MockComponent(CreateWbsTagComponent),
       ],
       providers: [
         { provide: StateService, useValue: estimateTakeoffStateServiceStub },
@@ -91,6 +96,7 @@ describe('TakeoffAuditTrailComponent', () => {
         { provide: TakeoffOrchestratorApi, useFactory: () => takeoffOrchestratorApiStub },
         { provide: TypicalsApi, useFactory: () => typicalsApiStub },
         { provide: EstimateTakeoffFacade, useValue: takeoffFacade },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
       ],
     }).compileComponents();
   });
@@ -557,8 +563,10 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   it('should refresh audit trail grid and reset typical when typicalsFeature is ON and typical was successfully created', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    jest.spyOn(stateService, 'isTypicalsEnabled$', 'get').mockReturnValue(of(true));
+    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+      return flag === 'TruEst_DEV_Typicals' ? signal(true) : signal(false);
+    });
 
     const typicalsApi: TypicalsApi = TestBed.inject(TypicalsApi);
     jest.spyOn(typicalsApi, 'isTypicalSuccessfullyCreated$', 'get').mockReturnValue(of(true));
@@ -576,8 +584,10 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   it('should refresh audit trail grid and reset typical when typicalsFeature is ON and items were successfully added to a typical', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    jest.spyOn(stateService, 'isTypicalsEnabled$', 'get').mockReturnValue(of(true));
+    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+      return flag === 'TruEst_DEV_Typicals' ? signal(true) : signal(false);
+    });
 
     const typicalsApi: TypicalsApi = TestBed.inject(TypicalsApi);
     jest.spyOn(typicalsApi, 'itemsSuccesfullyAddedToTypical$', 'get').mockReturnValue(of(true));
@@ -595,8 +605,10 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   it('should refresh audit trail grid and reset typical when typicalsFeature is ON and typical was successfully updated', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    jest.spyOn(stateService, 'isTypicalsEnabled$', 'get').mockReturnValue(of(true));
+    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+      return flag === 'TruEst_DEV_Typicals' ? signal(true) : signal(false);
+    });
 
     const typicalsApi: TypicalsApi = TestBed.inject(TypicalsApi);
     jest.spyOn(typicalsApi, 'isTypicalSuccessfullyUpdated$', 'get').mockReturnValue(of(true));

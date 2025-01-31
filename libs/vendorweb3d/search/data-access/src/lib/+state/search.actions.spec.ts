@@ -1,5 +1,6 @@
 import * as SearchActions from './search.actions';
 import {
+  MOCK_PRODUCTS,
   MOCK_RECORD_COUNT,
   MOCK_SEARCH_KEY,
   MOCK_START_INDEX,
@@ -55,6 +56,11 @@ describe('Search Actions', () => {
     expect(action.selectedSchedule).toEqual(selectedSchedule);
   });
 
+  it('should create clearSelectedSchedule action', () => {
+    const action = SearchActions.clearSelectedSchedule();
+    expect(action.type).toBe('[TreeView] Clear Selected Schedule');
+  });
+
   it('should create loadProducts action', () => {
     const action = SearchActions.loadProducts({
       mode: SearchLoadTypes.New,
@@ -108,5 +114,22 @@ describe('Search Actions', () => {
     const action = SearchActions.setFiltersState({ filtersState: filtersState });
     expect(action.type).toBe('[Filter] Set Filters State');
     expect(action.filtersState).toBe(filtersState);
+  });
+
+  
+  it('should create selectProductsWithFiles action with payload', () => {
+    const action = SearchActions.selectProductsWithFiles({ productFiles: MOCK_PRODUCTS });
+    expect(action.type).toBe('[Products] Select Products With Files');
+  });
+
+  it('should create removeSelectedProductsWithFiles action with payload', () => {
+    const productIds = [1423];
+    const action = SearchActions.removeSelectedProductsWithFiles({ productIds });
+    expect(action.type).toBe('[Products] Remove Selected Products With Files');
+  });
+
+  it('should create clearSelectedProductsWithFiles action', () => {
+    const action = SearchActions.clearSelectedProductsWithFiles();
+    expect(action.type).toBe('[Products] Clear Selected Products With Files');
   });
 });

@@ -131,9 +131,8 @@ export class AnnotationQuantityProcessor {
                 countedCount++; //elevation change points count as 2
               }
             }
-          } else {
-            // first point elevation doesn't get added
           }
+          //otherwise first point elevation doesn't get added
         }
 
         if (annotation.adder && annotation.adder > 0) {
