@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -7,6 +8,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { LoadEntity, LoadFacade, Loading, LoadingOptions, TruePowerOptions, setCurrent, setPowerFactor, setThirdHarmonic, setTruePower } from '@hcworkspace/electricaldomain/load/data-access';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
+
 import { decimalPlaceFormatter, isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { MAX_DECIMAL_PLACES_FOR_DISPLAY, NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { loader } from '../../transloco.scope';
@@ -33,6 +35,13 @@ import { loader } from '../../transloco.scope';
   ]
 })
 export class LoadLoadingComponent implements OnInit {
+  static validationGroup = 'Loading';
+
+  readonly designCurrentInputName: string = 'designCurrent';
+  readonly truePowerInputName: string = 'truePower';
+  readonly powerFactorInputName: string = 'powerFactor';
+  readonly thirdHarmonicInputName: string = 'thirdHarmonic';
+
   isValidDesignCurrent: boolean;
   isValidPowerFactor: boolean;
   isValidThirdHarmonic: boolean;
@@ -95,35 +104,67 @@ export class LoadLoadingComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadFacade.fetchedLoad$.pipe().subscribe(ld => {
+    this.loadFacade.fetchedLoad$.pipe(takeUntilDestroyed()).subscribe(load => {
       //console.log('%cIn fetchedLoad$.pipe() in mep-load-loading', 'background: black; color: LightGreen');
-      if (ld !== null && ld !== undefined) {
-        this.loading = ld.loading;
+
+      if (load) {
+        this.loading = load.loading;
       }
       else {
         console.log("Loading failed to initialize");
       }
     });
 
-    this.loadFacade.truePowerOptions$.pipe().subscribe(truePowerOpts => {
+    this.loadFacade.truePowerOptions$.pipe(takeUntilDestroyed()).subscribe(truePowerOpts => {
       //console.log('%cIn truePowerOptions$.pipe() in mep-load-loading', 'background: black; color: LightGreen');
+
       if (truePowerOpts!== null && truePowerOpts !== undefined) {
+
         this.truePowerOptions = truePowerOpts;
+
         this.isValidTruePower = this.hasVoltage();
+
+        this.loadFacade.updateDetailsValidationErrors(
+          this.isValidTruePower,
+          LoadLoadingComponent.validationGroup,
+          this.truePowerInputName
+        );        
       }
     });
 
-    this.loadFacade.fetchedLoadingOptions$.pipe().subscribe(loadSettingOption => {
+    this.loadFacade.fetchedLoadingOptions$.pipe(takeUntilDestroyed()).subscribe(loadingOptions => {
       //console.log('%cIn fetchedLoadingOptions$.pipe()', 'background: black; color: LightGreen');
-      if (loadSettingOption !== null && loadSettingOption !== undefined) {
-        this.loadingOptions = loadSettingOption;
-        this.isValidDesignCurrent = isNumberValid(this.designCurrent, this.loadingOptions!.current);
-        this.isValidPowerFactor = isNumberValid(this.powerFactor, this.loadingOptions!.powerFactor);
-        this.isValidThirdHarmonic = isNumberValid(this.thirdHarmonic, this.loadingOptions!.thirdHarmonic);
-      }
-      else {
+
+      if (!loadingOptions) {
         console.log("Loading options are failed to initialize");
+        return;
       }
+
+      this.loadingOptions = loadingOptions;
+
+      this.isValidDesignCurrent = isNumberValid(this.designCurrent, this.loadingOptions!.current);
+
+      this.loadFacade.updateDetailsValidationErrors(
+        this.isValidDesignCurrent,
+        LoadLoadingComponent.validationGroup,
+        this.designCurrentInputName
+      );
+
+      this.isValidPowerFactor = isNumberValid(this.powerFactor, this.loadingOptions!.powerFactor);
+
+      this.loadFacade.updateDetailsValidationErrors(
+        this.isValidPowerFactor,
+        LoadLoadingComponent.validationGroup,
+        this.powerFactorInputName
+      );
+
+      this.isValidThirdHarmonic = isNumberValid(this.thirdHarmonic, this.loadingOptions!.thirdHarmonic);
+
+      this.loadFacade.updateDetailsValidationErrors(
+        this.isValidThirdHarmonic,
+        LoadLoadingComponent.validationGroup,
+        this.thirdHarmonicInputName
+      );
     });
   }
 
@@ -148,55 +189,87 @@ export class LoadLoadingComponent implements OnInit {
     return this.truePowerOptions !== undefined ? this.truePowerOptions?.voltage != 0 : false;
   }
 
-  onUpdateDesignCurrent() {
-    //console.log("Entered the \"onUpdateDesignCurrent\" function");
-    this.isValidDesignCurrent = isNumberValid(this.loading!.current, this.loadingOptions!.current);
+  // onUpdateDesignCurrent() {
+  //   //console.log("Entered the \"onUpdateDesignCurrent\" function");
+  //   this.isValidDesignCurrent = isNumberValid(this.loading!.current, this.loadingOptions!.current);
+
+  //   if (this.isValidDesignCurrent) {
+  //     this.loadFacade.UpdateDesignCurrent(this.loading!.current);
+  //   }
+  // }
+  onDesignCurrentEditComplete(designCurrent: number | null) {
+    
+    if (!this.loadingOptions?.current) {
+      return;
+    }
+
+    this.isValidDesignCurrent = isNumberValid(designCurrent, this.loadingOptions.current);
 
     if (this.isValidDesignCurrent) {
-      this.UpdateDesignCurrent();
+      this.loadFacade.UpdateDesignCurrent(designCurrent!);
     }
   }
 
-  onUpdatePowerFactor() {
-    //console.log("Entered the \"onUpdatePowerFactor\" function");
-    this.isValidPowerFactor = isNumberValid(this.loading!.powerFactor, this.loadingOptions!.powerFactor);
+  // onUpdatePowerFactor() {
+  //   //console.log("Entered the \"onUpdatePowerFactor\" function");
+  //   this.isValidPowerFactor = isNumberValid(this.loading!.powerFactor, this.loadingOptions!.powerFactor);
+
+  //   if (this.isValidPowerFactor) {
+  //     this.loadFacade.UpdatePowerFactor(this.loading!.powerFactor);
+  //   }
+  // }
+  onPowerFactorEditComplete(powerFactor: number | null) {
+    
+    if (!this.loadingOptions?.powerFactor) {
+      return;
+    }
+
+    this.isValidPowerFactor = isNumberValid(powerFactor, this.loadingOptions.powerFactor);
 
     if (this.isValidPowerFactor) {
-      this.UpdatePowerFactor();
+      this.loadFacade.UpdatePowerFactor(powerFactor!);
     }
   }
 
-  onUpdateThirdHarmonic() {
-    //console.log("Entered the \"onUpdateThirdHarmonic\" function");
-    this.isValidThirdHarmonic = isNumberValid(this.loading!.thirdHarmonic, this.loadingOptions!.thirdHarmonic);
+  // onUpdateThirdHarmonic() {
+  //   //console.log("Entered the \"onUpdateThirdHarmonic\" function");
+  //   this.isValidThirdHarmonic = isNumberValid(this.loading!.thirdHarmonic, this.loadingOptions!.thirdHarmonic);
+
+  //   if (this.isValidThirdHarmonic) {
+  //     this.loadFacade.UpdateThirdHarmonic(this.loading!.thirdHarmonic);
+  //   }
+  // }
+  onThirdHarmonicEditComplete(thirdHarmonic: number | null) {
+    
+    if (!this.loadingOptions?.thirdHarmonic) {
+      return;
+    }
+
+    this.isValidThirdHarmonic = isNumberValid(thirdHarmonic, this.loadingOptions.thirdHarmonic);
 
     if (this.isValidThirdHarmonic) {
-      this.UpdateThirdHarmonic();
+      this.loadFacade.UpdatePowerFactor(thirdHarmonic!);
     }
   }
 
-  onUpdateTruePower(): void {
-    //console.log(this.calculatedTruePower);
-    this.isValidTruePower = isNumberValid(this.truePowerOptions?.calculatedTruePower!, this.truePowerOptions!);
+  // onUpdateTruePower(): void {
+  //   //console.log(this.calculatedTruePower);
+  //   this.isValidTruePower = isNumberValid(this.truePowerOptions?.calculatedTruePower!, this.truePowerOptions!);
+
+  //   if (this.isValidTruePower) {
+  //     this.loadFacade.UpdateTruePower(this.calculatedTruePower);
+  //   }
+  // }
+  onTruePowerEditComplete(truePower: number | null) {
+    
+    if (!this.truePowerOptions) {
+      return;
+    }
+
+    this.isValidTruePower = isNumberValid(truePower, this.truePowerOptions);
 
     if (this.isValidTruePower) {
-      this.UpdateTruePower();
+      this.loadFacade.UpdateTruePower(truePower!);
     }
-  }
-
-  UpdateDesignCurrent(){
-    this.store.dispatch(setCurrent({ current: this.loading!.current }));
-  }
-
-  UpdatePowerFactor(){
-    this.store.dispatch(setPowerFactor({ powerFactor: this.loading!.powerFactor }));
-  }
-
-  UpdateThirdHarmonic() {
-    this.store.dispatch(setThirdHarmonic({ thirdHarmonic: this.loading!.thirdHarmonic }));
-  }
-
-  UpdateTruePower(){
-    this.store.dispatch(setTruePower({truePower: this.calculatedTruePower}));
   }
 }

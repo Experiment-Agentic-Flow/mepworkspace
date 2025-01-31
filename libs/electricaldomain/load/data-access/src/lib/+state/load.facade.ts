@@ -4,6 +4,7 @@ import { Store, select } from '@ngrx/store';
 import * as LoadActions from './load.actions';
 import * as LoadSelectors from './load.selectors';
 import { ElectricalConnectionType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ConnectionActions, DetailsActions, LegacyActions, VoltageDropActions } from './load.actions';
 
 @Injectable()
 export class LoadFacade {
@@ -58,4 +59,64 @@ export class LoadFacade {
     this.store!.dispatch(LoadActions.setLimitPercentage({ limitPercentage: limitPercentage }));
   }
 
+// =======================================================================================================================================
+
+  updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void {
+    if (isValid) {
+      this.store.dispatch(DetailsActions.detailsValid({ validationGroup: validationGroup, controlName: controlName }));
+    }
+    else {
+      this.store.dispatch(DetailsActions.detailsInvalid({ validationGroup: validationGroup, controlName: controlName }));
+    }
+  }
+
+  updateConnectionValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void {
+    if (isValid) {
+      this.store.dispatch(ConnectionActions.connectionValid({ validationGroup: validationGroup, controlName: controlName }));
+    }
+    else {
+      this.store.dispatch(ConnectionActions.connectionInvalid({ validationGroup: validationGroup, controlName: controlName }));
+    }
+  }
+
+  updateGroupingValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void {
+    if (isValid) {
+      this.store.dispatch(VoltageDropActions.voltageDropValid({ validationGroup: validationGroup, controlName: controlName }));
+    }
+    else {
+      this.store.dispatch(VoltageDropActions.voltageDropInvalid({ validationGroup: validationGroup, controlName: controlName }));
+    }
+  }
+
+  updateLegacyValidationErrors(isValid: boolean): void {
+    if (isValid) {
+      this.store.dispatch(LegacyActions.legacyValid());
+    }
+    else {
+      this.store.dispatch(LegacyActions.legacyInvalid());
+    }
+  }
+
+  updateDiversityFactor(diversityFactor: number): void {
+    this.store.dispatch(LoadActions.setDiversityFactor({ diversityFactor: diversityFactor }));
+  }
+
+  
+  UpdateDesignCurrent(designCurrent: number){
+    this.store.dispatch(LoadActions.setCurrent({ current: designCurrent }));
+  }
+
+  UpdatePowerFactor(powerFactor: number){
+    this.store.dispatch(LoadActions.setPowerFactor({ powerFactor: powerFactor }));
+  }
+
+  UpdateThirdHarmonic(thirdHarmonic: number) {
+    this.store.dispatch(LoadActions.setThirdHarmonic({ thirdHarmonic: thirdHarmonic }));
+  }
+
+  UpdateTruePower(truePower: number){
+    this.store.dispatch(LoadActions.setTruePower({ truePower: truePower }));
+  }
+
+// =======================================================================================================================================
 }
