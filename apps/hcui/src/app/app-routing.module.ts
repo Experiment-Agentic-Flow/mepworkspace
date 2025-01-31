@@ -301,6 +301,26 @@ const appRoutes: Routes = [
     },
   },
   {
+    path: ROUTE_PATHS.DESIGNATIONS,
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, FeatureFlagGuard],
+    component: AssembliesComponent,
+    data: {
+      breadcrumb: { skip: true },
+      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE},
+      menuType: menuType.estimates,
+      menuItemIds: ['menuDesignations'],
+      assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION,
+      featureFlagGuard: {
+        name: 'TruEst_Designations',
+        redirectTo: '',
+        useDefaultRedirect: false,
+      },
+    },
+    resolve: {
+      breadcrumbData: BreadcrumbRoutingResolver,
+    },
+  },
+  {
     path: ROUTE_PATHS.ASSEMBLIES,
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureGuard],
     component: AssembliesComponent,
@@ -353,21 +373,6 @@ const appRoutes: Routes = [
       WbsNodesResolverService,
       breadcrumbData: BreadcrumbRoutingResolver,
       TrimbleContentExplorerResolver,
-    },
-  },
-  {
-    path: ROUTE_PATHS.DESIGNATIONS,
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
-    component: AssembliesComponent,
-    data: {
-      breadcrumb: { skip: true },
-      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE},
-      menuType: menuType.estimates,
-      menuItemIds: ['menuDesignations'],
-      assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION,
-    },
-    resolve: {
-      breadcrumbData: BreadcrumbRoutingResolver,
     },
   },
   {
