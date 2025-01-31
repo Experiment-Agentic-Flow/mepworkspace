@@ -298,36 +298,6 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
       this.collapse();
   }
 
-  /*
-    setBorderBottom(): void {
-        if (!(this.cssBorderBottom && !this.focused)) {
-            this.cssBorderBottom = this.borderBottom;
-        } else {
-            this.cssBorderBottom = 'white';
-        }
-    }
-    get getBorderBottom(): string {
-        return this.cssBorderBottom;
-    }
-    */
-
-  // onMouseDownDropDownArrow(event: MouseEvent) {
-  //   if (this.editable) {
-  //     //fighting with angular and bootstrap once again...
-  //     //after thousands of build/test iterations, this finally works
-  //     this.toggleExpandCollapse();
-
-  //     event.preventDefault();
-  //     event.stopPropagation();
-
-  //     this.focused = true;
-  //     let input = document.getElementById(this.id + "TextInput");
-  //     if (input) {
-  //       input.focus();
-  //     }
-  //   }
-  // }
-
   onClickEditableText(event: MouseEvent) {
     this.focused = true;
     this.skipBlur = true;
@@ -428,48 +398,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
 
   onFocusEditableText(e: FocusEvent) {
     this.focused = true;
-    //e.stopPropagation();
-    //e.preventDefault();
   }
-
-  //onClick() {
-    //console.log("hello from click on button");
-  //}
-
-  //onKeyUp(event: KeyboardEvent) {
-    // if (event.keyCode === Key.Tab || event.keyCode === Key.Up || event.keyCode === Key.Down) {
-    //   // This will flicker the blue line. Still need the line?
-    //   this.focused = true;
-    //   if (this.focused) {
-    //     let element = document.getElementById(this.id);
-
-    //     if (element) { element.focus(); }
-    //   }
-    //   return;
-    // }
-  //}
-
-  //choices are the focusable <a> elements within a <li>
-  // private getNextChoice(element: Element): Element {
-  //   let listItem = element.parentElement;
-  //   let nextListItem = listItem.nextElementSibling;
-
-  //   if (nextListItem)
-  //     return nextListItem.firstElementChild;
-
-  //   return null;
-  // }
-
-  //choices are the focusable <a> elements within a <li>
-  // private getPrevChoice(element: Element): Element {
-  //   let listItem = element.parentElement;
-  //   let prevListItem = listItem.previousElementSibling;
-
-  //   if (prevListItem)
-  //     return prevListItem.firstElementChild;
-
-  //   return null;
-  // }
 
   private focusFirstChoice() {
     const list = document.getElementById(this.id + "List");
@@ -484,45 +413,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
     }
   }
 
-  // private focusButton(): boolean {
-  //   let button = document.getElementById(this.id + "Button");
-  //   if (button) {
-  //     button.focus();
-  //     return true;
-  //   }
-
-  //   return false;
-  // }
-
-  // private focusTextInput(): boolean {
-  //   let input = document.getElementById(this.id + "TextInput");
-  //   if (input) {
-  //     input.focus();
-  //     return true;
-  //   }
-
-  //   return false;
-  // }
-
   onKeyUpChoice(event: KeyboardEvent, item: BsBaseItem) {
-    //console.log("onKeyUpChoice focused", this.focused, this.selectedItem);
-
-    // if (event.key == KeyboardEventKey.ArrowDown) {
-    //   let nextChoice = this.getNextChoice(event.target as Element);
-    //   if (nextChoice) {
-    //     (nextChoice as HTMLElement).focus();
-    //   }
-    // }
-    // else if (event.key == KeyboardEventKey.ArrowUp) {
-    //   let prevChoice = this.getPrevChoice(event.target as Element);
-    //   if (prevChoice) {
-    //     (prevChoice as HTMLElement).focus();
-    //   }
-    // }
-    // else {
-    //   super.onKeyUp(event, item);
-    // }
-
     super.onKeyUp(event, item);
   }
 

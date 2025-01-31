@@ -33,10 +33,6 @@ export class FieldUtils {
         
     static  getFieldValue(item: Object, fieldName: string): number |string | boolean | object {
         return FieldPath.getValueFromPropertyPath(item, fieldName);
-        //if (item.hasOwnProperty(fieldName))
-        //     return item[fieldName];
-        //
-        //return undefined;
     }
 
     static findTextIn(findIn: string, textToFind: string, matchCase: boolean, matchWholeWord: boolean) : boolean {
@@ -289,14 +285,10 @@ export class FieldUtils {
             if (orderOverride) {
                 cmp = orderOverride(entity1, fieldName, dataType, value1);
                 if (cmp) {
-                    // if (descending)
-                    //     cmp = -cmp;
                     break;
                 }
                 cmp = -orderOverride(entity2, fieldName, dataType, value2);
                 if (cmp) {
-                    // if (descending)
-                    //     cmp = -cmp;
                     break;
                 }
             }
@@ -404,17 +396,10 @@ export class FieldUtils {
 
 
             if (numberCompare) {
-
-                // if (number1 == 0 && number2 != 0) {
-                //     cmp = -1;
-                // } else if (number1 != 0 && number2 == 0) {
-                //     cmp = 1;
-                // } else {
                     if (number1 < number2)
                         cmp = -1;
                     else if (number1 > number2)
                         cmp = 1;
-//                }
 
                 if (cmp === 0)
                     continue;

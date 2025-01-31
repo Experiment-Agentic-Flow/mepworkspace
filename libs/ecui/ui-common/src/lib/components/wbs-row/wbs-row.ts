@@ -327,16 +327,6 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     input.value =
       this._wbses[level].id === '' ? this.unassignText : this._wbses[level].code + ' ' + this._wbses[level].name;
 
-    /*
-        //determine if lost focus is due to clicking on another wbs or not
-        let loser = evt.relatedTarget as HTMLElement;
-        if (! loser || ! loser.id.startsWith("wbs")) {
-            //delay collapsing the dropdown, allowing a selection to be made before it disappears
-            setTimeout(() => {
-                this.collapseLists.emit(1);
-            }, 100);
-        }
-        */
     if (this.collapseLists) this.collapseLists.emit(1);
   }
 

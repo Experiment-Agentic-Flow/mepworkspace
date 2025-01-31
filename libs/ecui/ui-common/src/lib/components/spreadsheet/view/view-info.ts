@@ -395,84 +395,6 @@ export class ViewConditionInfo implements ConditionInfo {
 
     return text;
   }
-  /*
-    // Add ViewRec to setOfValues
-    addValue(viewRec: ViewRec, checks: Array<[string, boolean]>) {
-        if (this.setOfValuesSourceType !== SetOfValuesSourceTypes.Estimate) return;
-
-        let value = this.setOfValues.firstOrDefault(sv => sv.id === viewRec.id);
-        if (value) return;
-
-        // Use spread operator to "extend" ViewRec w/ new prop
-        value = {...viewRec, checked: true};
-        this.setOfValues.push(value);
-
-        // Restore checked from backup if found
-        if (checks) {
-            const check = checks.firstOrDefault(ch => ch[0] === value.id);
-            if (check) value.checked = check[1];
-        }
-    }
-
-    backupValues(checkCondValues: {[fieldName: string]:[string, boolean][]}) {
-        if (this.setOfValuesSourceType === SetOfValuesSourceTypes.Estimate) {
-            let checks: [string, boolean][] = [];
-            this.setOfValues.forEach(sv => checks.push([sv.id, sv.checked]));
-            checkCondValues[this.fieldName] = checks;
-        }
-    }
-
-    removeValues(ids: string[]) {
-        if (this.setOfValuesSourceType === SetOfValuesSourceTypes.Estimate) {
-            ids.forEach(id => {
-                const val = this.setOfValues.firstOrDefault(sv => sv.id === id);
-                if (val) this.setOfValues.remove(val);
-            });
-        }
-    }
-
-    matchValue(value: any): boolean {
-        switch (this.setOfValuesSourceType)
-        {
-            case SetOfValuesSourceTypes.Estimate:
-                const vr = this.setOfValues.firstOrDefault(sv => sv.id === value.id);
-                return vr? vr.checked : false;
-            case SetOfValuesSourceTypes.Unit:
-                const uvalue = FieldPath.getValueFromPropertyPath(value, this.fieldName);
-                const uv = this.setOfValues.firstOrDefault(sv => sv.unit === uvalue);
-                return uv? uv.checked : false;
-            default:
-                if (this.setOfValues) {
-                    const wbses = value.wbsItems.getAll();
-                    for (let sv of this.setOfValues) {
-                        const wbs = wbses.firstOrDefault((wi: any) => wi.id === sv.id);
-                        if (wbs && !sv.checked) return false;
-                    }
-                }
-                return true;
-        }
-    }
-
-    resetValues(emptyArray: boolean) {
-        if (this.setOfValuesSourceType === SetOfValuesSourceTypes.Estimate)
-            this.setOfValues = emptyArray? [] : undefined;
-    }
-*/
-  /*
-    checkAndFixSetOfValuesSourceType(): boolean {
-        if (this.setOfValuesSourceType === SetOfValuesSourceTypes.Estimate && this.fieldName) {
-            if (this.fieldName.startsWith(ViewConditionInfo.wbsItemsByCode)) {
-                this.setOfValuesSourceType = SetOfValuesSourceTypes.Wbs;
-                return true;
-            } else if (this.fieldName.toLocaleLowerCase().indexOf('unit') !== -1) {
-                this.setOfValuesSourceType = SetOfValuesSourceTypes.Unit;
-                return true;
-            }
-        }
-        return false;
-    }
-*/
-  //static readonly wbsItemsByCode = "wbsItemsByCode";
 }
 
 export enum ViewInfoKeys {
@@ -488,8 +410,6 @@ export enum ViewInfoOperations {
   Rename = 'rename',
   Save = 'save',
   SaveAs = 'saveAs',
-  //EditColumnFormat = "columnFormat",
-  //EditColumnLabel = "columnLabel"
 }
 
 export enum xViewInfoType {
