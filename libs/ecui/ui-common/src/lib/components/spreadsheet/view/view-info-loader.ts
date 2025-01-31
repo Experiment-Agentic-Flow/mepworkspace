@@ -3,7 +3,6 @@ import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewSettingsDto } from "@hcworksp
 import { TranslocoService } from "@ngneat/transloco";
 import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/shared/projects/data-access";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-//import { ConditionCriteria, FormatParse } from "@hcworkspace/ecui/utils-common";
 import { DefaultTwineViews } from "@hcworkspace/ecui/shared/estimates/feature";
 import { UserAppDataViewModel, UserDataModelValue, UserAppSettingManager} from "@hcworkspace/ecui/shared/components";
 import { StateService } from "../../../application-services/state.service";
@@ -103,17 +102,6 @@ export class ViewInfoLoader {
                 }
             });
 
-            // Fix VCI.setOfValuesSourceType
-            /*this.userViews.forEach(uv => {
-                if (uv.conditions) {
-                    uv.conditions.forEach(vci => {
-                        if (vci.checkAndFixSetOfValuesSourceType()) {
-                             dirty = true;
-                         }
-                    });
-                }
-            });*/
-
             if (dirty)
                 this.stateService.saveUserSettings(userAppData);
         }
@@ -192,24 +180,6 @@ export class ViewInfoLoader {
         });
     }
 
-    // TODO: this is assuming we have all viewInfos downloaded from server, should
-    // probably return an Observable in case that is not true in the future
-    /* Uncomment if needed
-    public getByNameAndType(name: string, type: ViewInfoType): ViewInfo {
-        if (type === ViewInfoType.TrimbleSupplied) {
-            return this._defaultTwineViews.getViewByName(name);
-        }
-
-        let viewInfo = this._userDefinedViews.firstOrDefault(vi => vi.name === name);
-
-        if (viewInfo) {
-            // Give them clone, for restoration when needed
-            return ViewInfo.deepClone(viewInfo);
-        }
-
-        return viewInfo;
-    }*/
-
     private getViews(type: ViewInfoType) {
         switch (type) {
             case ViewInfoType.User:
@@ -260,9 +230,6 @@ export class ViewInfoLoader {
                     error => console.log("Error updating PV", error)
                 );
                 break;
-            /*case ViewInfoType.Company:
-                this.saveCompanyViews();
-                break;*/
         }
     }
 
@@ -283,9 +250,6 @@ export class ViewInfoLoader {
                         error => console.log("Error deleting PV", error)
                     );
                     break;
-                /*case ViewInfoType.Company:
-                    this.saveCompanyViews();
-                    break;*/
             }
         }
     }
@@ -315,10 +279,6 @@ export class ViewInfoLoader {
                         error => console.log("Error adding PV", error)
                     );
                     break;
-                // Commented out for coverage
-                /*case ViewInfoType.Company:
-                    this.saveCompanyViews();
-                    break;*/
             }
         }
     }
@@ -340,98 +300,5 @@ export class ViewInfoLoader {
         this.userAppSettingManager.setSettingByKeys(value, FieldPath.nameof<UserDataModelValue>("settings")+'.'+ section +'.'+ key);
 
     }
-
-    /*private saveCompanyViews() {
-        console.log("TODO: Save CV")
-    }*/
-
-    // Commented out for coverage
-    /*private saveEstimateTakeoffItemsPickWindow(data: EstimateTakeoffItemsPickWindow) {
-      this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
-        this._userAppData.loadFromDto(userAppDataDto);
-        if (!this._userAppData.value) {
-          this._userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: {} };
-        }
-
-        this._userAppData.value.estimateTakeoffItemsPickWindow = data;
-        this.applicationSettingsFacade.saveUserAppSettings(this._userAppData.toDto());
-      })
-    }
-
-    private getUserSetting(section: string, key: string): any {
-      let returnValue = null;
-
-      if (!section || !key)
-        return null;
-
-      this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
-        this._userAppData.loadFromDto(userAppDataDto);
-        if (!this._userAppData.value || !this._userAppData.value.settings) {
-          returnValue = undefined;
-        }
-        else {
-          if (!this._userAppData.value.settings[section])
-            returnValue = undefined;
-          else
-            returnValue = this._userAppData.value.settings[section][key];
-        }
-      });
-
-      return returnValue;
-    }*/
-    /* TODO: Uncomment if still needed
-    fixBrokenViewInfo(viewInfo: ViewInfo) {
-        for (let ix = viewInfo.conditions.length; ix; --ix) {
-            const condition = viewInfo.conditions[ix - 1];
-
-            if (condition.fieldName === "assemblyHeaderId" && condition.hidden)
-                viewInfo.conditions.removeAtIndex(ix - 1);
-            else if (condition.fieldName === "isAssemblyHeader" && condition.hidden)
-                viewInfo.conditions.removeAtIndex(ix - 1);
-
-            // value fields in conditions should actually be the correct type of data - we do
-            // not store a number as string or a boolean as a string.  But we have data like that
-            // from code that did not account for this design.  So fix.
-            if (condition.criteria === ConditionCriteria.Between ||
-                condition.criteria === ConditionCriteria.EqualTo ||
-                condition.criteria === ConditionCriteria.LessThan ||
-                condition.criteria === ConditionCriteria.LessThanOrEqualTo ||
-                condition.criteria === ConditionCriteria.GreaterThanOrEqualTo ||
-                condition.criteria === ConditionCriteria.GreaterThan ||
-                condition.criteria === ConditionCriteria.NotEqualTo) {
-
-                if (condition.dataType !== DataType.String) {
-                    if (typeof condition.value === "string") {
-                        if (condition.dataType === DataType.Number) {
-                            // this is fixing data that was put away incorrectly, so parseFloat here is correct
-                            condition.value = condition.value ? parseFloat(condition.value) : 0;
-                        } else if (condition.dataType === DataType.Boolean)
-                            condition.value = FieldUtils.toLocaleLowerCase(condition.value) === "true";
-                    }
-
-                    if (condition.criteria === ConditionCriteria.Between && typeof condition.value2 === "string") {
-                        if (condition.dataType === DataType.Number) {
-                            // this is fixing data that was put away incorrectly, so parseFloat here is correct
-                            condition.value2 = condition.value2 ? parseFloat(condition.value2) : 0;
-                        }
-                    }
-                }
-            } else if (condition.criteria === ConditionCriteria.InSetOfValues) {
-
-                if (condition.setOfValues && Array.isArray(condition.setOfValues)) {
-                    const setOfValues = [];
-
-                    condition.setOfValues.forEach(value => {
-                        if (condition.dataType === DataType.Number && typeof value === "string")
-                            setOfValues.push(condition.value ? FormatParse.parseFloatFromFormat(condition.value, 'V12') : 0);
-                        else
-                            setOfValues.push(value);
-                    });
-
-                    condition.setOfValues = setOfValues;
-                }
-            }
-        }
-    }*/
 }
 

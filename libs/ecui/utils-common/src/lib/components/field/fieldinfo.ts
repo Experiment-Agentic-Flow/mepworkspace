@@ -45,7 +45,6 @@ export class FieldInfo implements FieldInfoBase {
     align: string;
     width: number;
     format: string;
-    /*wordWrap: boolean; // for strings */  //this is incredibly expensive for a grid to do whe the number of rows gets large.  Removing for now.
     minLengthOrValue: number | undefined; // for string field length or number field value
     maxLengthOrValue: number | undefined; // for string field length or number field value
     readOnly: boolean;
@@ -67,14 +66,7 @@ export class FieldInfo implements FieldInfoBase {
         this.fieldName = fieldName;
         this.fieldDisplayName = fieldDisplayName;
         this.dataType = dataType;
-        // if (typeof align == "string") {
-        //     this.align = align;
-        // } else {
-        //     this.align = "center";
-        //     if (align !== 0)
-        //         this.align = align < 0 ? "left" : "right";
-        // }
-
+ 
         if (align === undefined)
             align = (dataType === DataType.Number) ? "right" : "left";
 
@@ -89,7 +81,6 @@ export class FieldInfo implements FieldInfoBase {
         this.format = format;
         this.readOnly = readOnly;
         this.nonEditable = false;
-        //this.locked = false;
     }
 
     static clone(fieldInfo: FieldInfo) {

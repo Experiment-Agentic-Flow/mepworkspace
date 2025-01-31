@@ -377,21 +377,8 @@ export class CostItem extends CostItemBase {
         const flags = dto["costItemFlags"];
         if (flags != undefined)
           this.flags = flags;
-        /* TODO: Uncomment if still needed
-        if (this["costItemFlags"])
-          delete this["costItemFlags"];*/
-
     }
     
-    /* Uncomment if needed
-    fromCostDto(costDto: {conversion: number, rate: number, quantityAdjustment: number, unitCost: number}): void {
-        this.fromDto(costDto);
-        this.conversionAdjusted = this.conversion;
-        this.unitCostAdjusted = this.unitCost;
-        this.rateAdjusted = this.rate;
-        this.conversionAdjusted = CostItem.calculateAdjustedFromBase(this.conversion, this.quantityAdjustment, this.quantityAdjustmentMethod);
-    }*/
-
     // this is handy for testing
     clearCalculationValues() {
         this.conversion = 0;
@@ -478,10 +465,6 @@ export class CostItem extends CostItemBase {
         return CostItem.typeDisplayName;
     }
 
-    // get serverRoute(): string {
-    //     return CostItem.serverRoute;
-    // }
-
     public getDefaultDescriptionOrName(): { fieldName: string, value: string } | undefined {
         return undefined;
     }
@@ -515,43 +498,6 @@ export class CostItem extends CostItemBase {
     // the records unique key fields(s) to be identical to another record, in which case the change can be rejected.
     public uniqueCollisionOnFieldChange(fieldName: string, value: any): boolean {
         return false;
-        // user does not have editable access to the code field or itemId field, so we do not really have to worry about this,
-        // but putting this commenetd out code here if that ever changes for consistency
-/*
-        if (!this.costType)
-            return false;
-
-        let allCostItems = this.costType.getCostItemsAsArray();
-
-        const nameof = <T>(name: keyof T) => name;
-        let isCodeField = fieldName == nameof<CostItem>("code");
-        let isItemIdField = fieldName == nameof<CostItem>("itemId");
-
-        if ( ! (isCodeField || isItemIdField))
-            return false;
-
-        let code = this.code;
-        if (isCodeField) {
-            if (code == value || value == "")
-                return false;
-            code = value;
-        }
-
-        let itemId = this.itemId;
-        if (isItemIdField) {
-            if (itemId == value)
-                return false;
-            itemId = value;
-        }
-
-        let test = (costItem: CostItem): boolean => {
-            return costItem.id !== this.id && costItem.code == code && costItem.itemId == itemId;
-        };
-
-        let collision = allCostItems.any(test);
-
-        return collision;
-        */
     }
 
     // tslint:disable: no-bitwise

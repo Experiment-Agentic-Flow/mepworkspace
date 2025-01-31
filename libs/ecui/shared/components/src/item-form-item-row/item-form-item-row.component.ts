@@ -1046,16 +1046,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
     return result;
   }
-  /*
-      private irsSub: Subscription;
-
-      private onRowCollapsed(itemRow: ItemRow) {
-          if (itemRow && this.itemRow && itemRow === this.itemRow){
-              this.initFromInputs();
-              this.itemRowService.clearCollapsedRow();
-          }
-      }
-  */
 }
 
 interface ColumnInfo {

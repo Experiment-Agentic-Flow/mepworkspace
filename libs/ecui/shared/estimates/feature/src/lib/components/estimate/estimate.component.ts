@@ -1841,10 +1841,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.changeSubject.unsubscribe();
       this.changeSubject = undefined;
     }
-    // if (this.changeTimerId) {
-    //   clearInterval(this.changeTimerId);
-    //   this.changeTimerId = 0;
-    // }
 
     if (this.undoRedoActiveEntryChangedSubject) {
       this.undoRedoActiveEntryChangedSubject.unsubscribe();
@@ -1864,18 +1860,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     if (this.spreadsheet)
       this.viewState.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
-
-    // this.viewState.showColumnLabelModal = (columnIndex: number) => this.editColumnLabel(columnIndex);
-
-    // this.viewState.showColumnFormatModal = (columnIndex: number) => this.editColumnFormat(columnIndex);
-    // commented below lines since they are added on contructors- for translation
-
-    //this._commandInfo.createEntries();
-    //this.menu.createItems();
-    //this.menu.filter = this.viewStatePreMep.columnFilter.bind(this.viewStatePreMep);
-    // setTimeout(() => {
-    //   this.menuItems = this.getMenuItems();
-    // }, 1);
   }
 
   simplePopupOk() {
@@ -1974,16 +1958,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       if (isAssembly) {
         let estimateItemAssemblyHeaderId: string;
         const estimateItemParentHeader = ei as EstimateItemParentHeader;
-        //const estimateItemParentHeader = new EstimateItemParentHeader(this.estimate, this.estimate.getNewRecordId());
-        //estimateItemParentHeader.fromDto(ei);
-        //estimateItemParentHeader.description = ei.description;
-        //estimateItemParentHeader.TakeoffUnit = ei.TakeoffUnit;
-        //estimateItemParentHeader.assemblyHeaderId = ei.assemblyHeaderId;
         estimateItemAssemblyHeaderId = ei.assemblyHeaderId;
         estimateItemParentHeader.order = this.estimate.getNextEstimateItemOrder();
-        //estimateItemParentHeader.formulaUnit = ei.formulaUnit;
-        //estimateItemParentHeader.formulaDefinition = ei.formulaDefinition;
-        //estimateItemParentHeader.formulaVariables = ei.formulaVariables;
 
         estimateItemParentHeader.afterIdsLoaded();
 
@@ -1991,7 +1967,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
         // update the order field (this really should be the job of the service with the result coming back from signalR, but we don't have that yet.)
         ei.childItems.forEach((eim) => {
-          //eim.parentItemId = estimateItemAssemblyHeaderId;
           eim.order = this.estimate.getNextEstimateItemOrder();
           eim.completeCostItems();
           assemblyItems.push(eim);
@@ -2112,13 +2087,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
         this.estimateIsLoading = false;
         if (multiWindowServiceAdd) {
-          // if (this.linkVariablePending) {
-          //   let variableDetails = localStorage.getItem(this.variableKey);
-          //   if (variableDetails) {
-          //     this.onLinkingAnnotationToVariable(JSON.parse(variableDetails));
-          //   }
-          //   this.linkVariablePending = false;
-          //   this.emptyRowSelected = false;
           this.sendMultiWindowMessage('estimateItemAddedSuccessfully');
         }
       }, 1000);
@@ -2156,12 +2124,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return this.viewState.viewHasBeenEdited;
   }
 
-  /*public filterClicked() {
-    //this.viewState.filterClicked();
-  }*/
-
   changeView(viewId: string, synchronous = false) {
-    //this.isClipboardDeleteDisabled = false;
     this.viewToChangeToId = viewId;
     this.doChangeView(synchronous);
     this.viewToChangeToId = undefined;
@@ -2197,7 +2160,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   totalsPageConfirmCancel() {
     const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == 'totalsPage');
     if (modalAdapter) modalAdapter.cancelClicked();
-    //this.applyToMarkupReferencedItems = [];
   }
 
   canDeactivate() {
@@ -2255,8 +2217,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     let viewRecTypeIdChanged = false;
 
     if (this.selectedEstimateViewId !== viewToChangeToId) {
-      //const flexGrid = this.spreadsheet.flexGrid;
-      //flexGrid.select(0, 0);
       this.viewState.setSelectionToCell(0, 0);
     }
     //On selecting the active view option, the chips are getting removed so added the below condition
@@ -2264,17 +2224,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       viewToChangeToId === this.viewInfoLoader.getDefaultViewId() ||
       this.selectedEstimateViewId !== viewToChangeToId
     ) {
-      /* TODO
-      let selection = this.viewState.getSelection();
-
-      // convert to a single cell seclection
-      selection.ranges = [selection.ranges[0]];
-      if (! selection.isSingleCell) {
-        let row = selection.ranges[0].row1 == SelectionCellRange.UnsetValue ? 0 : selection.ranges[0].row1;
-        let column = selection.ranges[0].column1 == SelectionCellRange.UnsetValue ? 0 : selection.ranges[0].column1;
-        selection.ranges[0].setCellSelection(row, column);
-      }
-      */
 
       this.selectedEstimateViewId = viewToChangeToId;
 
