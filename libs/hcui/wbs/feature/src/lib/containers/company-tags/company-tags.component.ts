@@ -87,8 +87,6 @@ export class CompanyTagsComponent {
                 treeId: tag.treeId,
               }));
 
-              this.wbsTagsService.sortTagsByName(tags);
-
               return {
                 data: tags,
                 totalCount: tags.length,
