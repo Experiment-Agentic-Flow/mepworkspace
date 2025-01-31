@@ -25,9 +25,10 @@ import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
-import { createGridOptions } from './options/grid-options';
-import { CellPreparedEvent, EditorPreparingEvent } from 'devextreme/ui/data_grid';
+import { createGridOptions, MEPGridOptions } from './options/grid-options';
+import { CellPreparedEvent, EditorPreparingEvent, FilterRow } from 'devextreme/ui/data_grid';
 import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.service';
+import { FilterRowConfigurationService } from './services/filter-row-configuration.service';
 
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
@@ -105,6 +106,10 @@ describe('MEPGridComponent', () => {
         return null;
       },
     });
+
+    const filterRowConfigurationService = MockService(FilterRowConfigurationService, {
+      performFilterRowTranslations: jest.fn().mockReturnValue([]),
+    });
     TestBed.configureTestingModule({
       imports: [
         CommonModule,
@@ -131,6 +136,7 @@ describe('MEPGridComponent', () => {
       ],
     }).compileComponents();
     TestBed.overrideProvider(MepGridRowEditingService, { useValue: rowEditingService });
+    TestBed.overrideProvider(filterRowConfigurationService, { useValue: filterRowConfigurationService });
   }));
 
   it('should create', () => {
@@ -2918,24 +2924,22 @@ describe('MEPGridComponent', () => {
 
   describe('Filter Row', () => {
     it('should configure the filter row descriptions', () => {
+      const filterRowConfigurationService = TestBed.inject(FilterRowConfigurationService);
+      const translatedFilterRow: FilterRow = { operationDescriptions: { between: 'translated' } } as FilterRow;
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
+
       component.gridOptions = <any>{
         columns: [],
         toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
         trimValues: false,
         filterRow: {},
       };
+
+      jest.spyOn(filterRowConfigurationService, 'performFilterRowTranslations').mockReturnValue(translatedFilterRow);
       fixture.detectChanges();
 
-      expect(component.gridOptions.filterRow.operationDescriptions.contains).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.notContains).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.startsWith).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.endsWith).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.equal).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.notEqual).toBeDefined();
-      expect(component.gridOptions.filterRow.resetOperationText).toBeDefined();
-      expect(component.gridOptions.filterRow.showAllText).toBeDefined();
+      expect(component.gridOptions.filterRow).toBe(translatedFilterRow);
     });
   });
 });
