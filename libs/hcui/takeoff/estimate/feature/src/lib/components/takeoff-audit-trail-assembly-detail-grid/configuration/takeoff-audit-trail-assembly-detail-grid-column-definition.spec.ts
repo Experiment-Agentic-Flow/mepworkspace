@@ -135,10 +135,7 @@ describe('TakeoffAuditTrailAssemblyDetailGridColumnDefinition', () => {
           dataField: 'count',
           alignment: 'right',
           width: 95,
-          customCellTemplate: {
-            templateName: 'countLengthTemplate',
-            component: CountLengthCellTemplateComponent,
-          },
+          cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
           allowEditing: false,      
@@ -150,10 +147,7 @@ describe('TakeoffAuditTrailAssemblyDetailGridColumnDefinition', () => {
           dataField: 'length',
           alignment: 'right',
           width: 95,
-          customCellTemplate: {
-            templateName: 'countLengthTemplate',
-            component: CountLengthCellTemplateComponent,
-          },
+          cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
           allowEditing: false,
@@ -170,4 +164,58 @@ describe('TakeoffAuditTrailAssemblyDetailGridColumnDefinition', () => {
       });
     });
   });
+
+  describe('countCalculateDisplayValue', () => {
+    it('should return the assembly count if assembly type is count', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailAssemblyDetailGridColumnDefinition);
+     
+      const result = definitions.countCalculateDisplayValue({ assemblyType: 'C', assemblyCount: 5, quantity: 10 });
+      
+      expect(result).toEqual(5);
+    });
+
+    it('should return the quantity if assembly type is null and measuretype is count', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailAssemblyDetailGridColumnDefinition);
+     
+      const result = definitions.countCalculateDisplayValue({ assemblyType: null, measureType: 'count', assemblyCount: 5, quantity: 10 });
+      
+      expect(result).toEqual(10);
+    });
+
+    it('should return null if assembly type is not count and measuretype is not count', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailAssemblyDetailGridColumnDefinition);
+     
+      const result = definitions.countCalculateDisplayValue({ assemblyType: 'L', measureType: 'length', assemblyCount: 5, quantity: 10 });
+      
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('lengthCalculateDisplayValue', () => {
+    it('should return the assembly length if assembly type is length', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailAssemblyDetailGridColumnDefinition);
+     
+      const result = definitions.lengthCalculateDisplayValue({ assemblyType: 'L', assemblyLength: 5, quantity: 10 });
+      
+      expect(result).toEqual(5);
+    });
+
+    it('should return the quantity if assembly type is null and measuretype is length', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailAssemblyDetailGridColumnDefinition);
+     
+      const result = definitions.lengthCalculateDisplayValue({ assemblyType: null, measureType: 'length', assemblyLength: 5, quantity: 10 });
+      
+      expect(result).toEqual(10);
+    });
+
+    it('should return null if assembly type is not length and measuretype is not length', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailAssemblyDetailGridColumnDefinition);
+     
+      const result = definitions.lengthCalculateDisplayValue({ assemblyType: 'C', measureType: 'count', assemblyLength: 5, quantity: 10 });
+      
+      expect(result).toBeNull();
+    });
+  });
+
+
 });

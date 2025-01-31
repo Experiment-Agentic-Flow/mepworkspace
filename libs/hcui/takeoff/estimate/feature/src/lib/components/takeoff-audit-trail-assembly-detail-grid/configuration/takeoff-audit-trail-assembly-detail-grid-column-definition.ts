@@ -94,12 +94,9 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
   });
 
   countCalculateDisplayValue(lineItem) {
-    if (
-      AssemblyType.Count === lineItem.assemblyType ||
-      AssemblyType.LengthAndCount === lineItem.assemblyType
-    ) {
+    if (lineItem.assemblyType === AssemblyType.Count) {
       return lineItem.assemblyCount;
-    } else if (lineItem.measureType.toLowerCase() === ItemMeasureType.Count) {
+    } else if (lineItem.measureType?.toLowerCase() === ItemMeasureType.Count) {
       return lineItem.quantity;
     } 
     else {
@@ -108,12 +105,9 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
   }
 
   lengthCalculateDisplayValue(lineItem) {
-    if (
-      AssemblyType.Length === lineItem.assemblyType ||
-      AssemblyType.LengthAndCount === lineItem.assemblyType
-    ) {
+    if (lineItem.assemblyType === AssemblyType.Length) {
       return lineItem.assemblyLength;
-    } else if (lineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
+    } else if (lineItem.measureType?.toLowerCase() === ItemMeasureType.Length) {
       return lineItem.quantity;
     } else {
       return null

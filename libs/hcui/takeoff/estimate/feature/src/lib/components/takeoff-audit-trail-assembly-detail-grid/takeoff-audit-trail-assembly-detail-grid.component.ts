@@ -25,7 +25,7 @@ export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnD
   @Input() estimateId;
   @Input() assemblyLineItemId;
   
-  private unsubscribe$ = new Subject<void>();  
+  unsubscribe$ = new Subject<void>();  
   gridOptions: MEPGridOptions;
   dataLoaded = false;
 
