@@ -152,4 +152,15 @@ describe('TakeoffAuditTrailAssemblyDetailGridComponent ', () => {
       expect(refreshGridSpy).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('ngOnDestroy', () => {
+    it('should unsubscribe', () => {
+      initComponent();
+      jest.spyOn(component.unsubscribe$, 'next');
+
+      component.ngOnDestroy();
+
+      expect(component.unsubscribe$.next).toHaveBeenCalled();
+    });
+  });
 });

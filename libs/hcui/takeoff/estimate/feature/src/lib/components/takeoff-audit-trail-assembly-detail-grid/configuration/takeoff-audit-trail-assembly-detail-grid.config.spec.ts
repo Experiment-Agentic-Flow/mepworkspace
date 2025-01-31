@@ -21,7 +21,6 @@ describe('TakeoffAuditTrailAssemblyDetailGridConfig', () => {
       material: { dataField: 'material', name: 'material'},
       color: { dataField: 'color', name: 'color'},
       finish: { dataField: 'finish', name: 'finish'},
-      quantityCountLength: { dataField: undefined, name: 'countlength' },
       length: { dataField: length, name: 'length' },
       count: { dataField: 'count', name: 'count' },
     };
