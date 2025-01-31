@@ -55,9 +55,9 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
         (data) =>
           new DataSource({
             store: new ArrayStore({
-              data: this.sortBreakdownsByName(
-                data.wbsBreakdowns.filter((wbs) => wbs.treeName === data.selectedBreakdown)
-              ).map((wbsBreakdownItem) => new NewSystemBreakdownViewModel(wbsBreakdownItem)),
+              data: data.wbsBreakdowns
+                .filter((wbs) => wbs.treeName === data.selectedBreakdown)
+                .map((wbsBreakdownItem) => new NewSystemBreakdownViewModel(wbsBreakdownItem)),
               key: this.keyFieldName,
               onUpdating: (key, update) => this.dataSourceUpdating(key, update),
             }),
@@ -101,19 +101,6 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
     }
     return currentLangWidths;
   }
-
-  sortBreakdownsByName(wbsBreakdowns: Breakdown[]) {
-    const sortFn = (a: Breakdown, b: Breakdown) => {
-      if (a.name == null) {
-        return -1;
-      } else if (b.name == null) {
-        return 1;
-      }
-      return a.name.localeCompare(b.name);
-    };
-    return wbsBreakdowns.sort(sortFn);
-  }
-
   ngOnDestroy() {
     this.unsubscribe$.next();
   }
