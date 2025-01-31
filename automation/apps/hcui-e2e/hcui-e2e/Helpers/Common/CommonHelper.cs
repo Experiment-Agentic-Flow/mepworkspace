@@ -55,6 +55,7 @@ namespace hcui_e2e.Helpers.Common
     private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     private EstimateLineItemData _countBasedAssemblyCompanyNetprice = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[56];
     private EstimateLineItemData _countBasedAssemblyDiscountMultiplier = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[57];
+    private EstimateLineItemData _countBasedTrimbleAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[71];
     private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
     private EstimateLineItemData _countBasedTradeServiceContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
     private EstimateLineItemData _countBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[5];
@@ -774,6 +775,13 @@ namespace hcui_e2e.Helpers.Common
       _assembliesHelper.SearchForAssembly(_countBasedAssemblyCompanyNetprice.Source, _countBasedAssemblyCompanyNetprice.SearchString);
       _waitHelper.PowerNap("large");
       Takeoff(_countBasedAssemblyCompanyNetprice, quantityAssembly, true);
+    }
+
+    public void CommonStepsToTakeoffACountOnlyAssemblyInFullscreenWithLabor()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _assembliesHelper.SearchForAssembly(_countBasedTrimbleAssembly.Source, _countBasedTrimbleAssembly.SearchString);
+      Takeoff(_countBasedTrimbleAssembly, quantityAssembly, true);
     }
 
     public void CommonStepsToTakeoffACountOnlyAssemblyInGraphical(string contentSource, string searchString)
