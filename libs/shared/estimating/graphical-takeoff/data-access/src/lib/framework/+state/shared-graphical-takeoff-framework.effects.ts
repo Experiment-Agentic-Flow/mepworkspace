@@ -1,15 +1,18 @@
 import { effect, Injectable } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { ExportService, StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { firstValueFrom, tap } from 'rxjs';
-import { map, take, throttleTime, withLatestFrom } from 'rxjs/operators';
+import { filter, map, take, throttleTime, withLatestFrom } from 'rxjs/operators';
 import { SharedGraphicalTakeoffActions } from '../../+state/shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { CanvasManager } from '../canvas-manager';
@@ -20,7 +23,6 @@ import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
 import { LegendProcessor } from '../legend/legend.processor';
 import ActiveCanvas from './active-canvas';
-import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 @Injectable()
 export class SharedGraphicalTakeoffFrameworkEffects {
@@ -36,6 +38,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     private readonly featureFlagsApi: FeatureFlagsApi,
     private readonly legendProcessor: LegendProcessor,
     private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private readonly stateService: StateService,
     private readonly translocoService: TranslocoService,
     private readonly toastService: MepToastService
   ) {
@@ -221,18 +224,54 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     { dispatch: false }
   );
 
-  toggleAddersAndElevations$ = createEffect(
+  updateCurrentAdderOrElevationValue$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SharedGraphicalTakeoffActions.toggleAddersAndElevations),
-        withLatestFrom(this.drawingsApi.activeDrawingScale$),
-        tap(([_, activeDrawingScale]) => {
-          const activeTool = this.sharedGraphicalTakeoffFacade.canvasTool();
-          const isIsometric = activeDrawingScale?.scaleType === ScaleType.NoScale;
+        ofType(AnnotationsActions.updateCurrentAdderOrElevationValue),
+        withLatestFrom(
+          this.stateService.canvasSettings$,
+          this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager$
+        ),
+        filter(([, , isInitializedCanvasManager]) => isInitializedCanvasManager),
+        map(([{ currentAdderOrElevationValue }, canvasSettings]) => {
+          const adderOrElevationMode = canvasSettings.verticalLength;
 
-          if (activeTool?.name === AnnotationGroupType.lengthTakeoff && !isIsometric) {
-            this.canvasManager.toggleAddersAndElevationsMode();
+          if (adderOrElevationMode === verticalLength.elevation) {
+            this.canvasManager.setElevation(currentAdderOrElevationValue);
           }
+        })
+      ),
+    { dispatch: false }
+  );
+
+  zoomCanvasWithStep$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.zoomCanvasWithStep),
+        tap(({ step }) => {
+          ActiveCanvas.changeZoom(step);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  zoomToActualSize$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.zoomCanvasToActualSize),
+        tap(() => {
+          ActiveCanvas.setActualSize();
+        })
+      ),
+    { dispatch: false }
+  );
+
+  zoomToFitViewport$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.zoomCanvasToFitViewport),
+        tap(() => {
+          ActiveCanvas.fitToViewport();
         })
       ),
     { dispatch: false }

@@ -40,6 +40,10 @@ export class DataInitializerService {
     return from<Promise<TabDescription[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetCategories, [systemName]));
   }
 
+  public initializeCategoryList(systemName: string): Promise<TabDescription[]> {
+    return this.messageHandler.sendRequestAsync(GlobalConstants.GetCategories, [systemName]);
+  }
+
   public updateSystemInfo(): Observable<SystemInfo[]> {
     return from<Promise<SystemInfo[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetNewSystems));
   }
