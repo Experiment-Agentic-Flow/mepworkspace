@@ -32,16 +32,13 @@ export class WbsHierarchy extends WbsHierarchyBase implements FieldValueRec, Vie
     // TODO: Remove?
     static typeDisplayName = "Wbs Hierarchy";  // nomenclature (from ProjectSight?)
 
-    // Hope this can go away
-    //public rootWorkBreakDownTypeId: string;
-
     public wbsTypes: WbsType[];
 
     constructor(estimateOrEstimateId: string | Estimate, id: string, name?: string, code?: string, wbsTypes?: WbsType[]) {
         super(estimateOrEstimateId, WbsType.typeId, id);
 
         this.name = name || "";
-        this.code = code ? code : name.toIdentifier();
+        this.code = code ? code : this.name.toIdentifier();
 
         this.wbsTypes = wbsTypes ?? [];
         this.initialize();
@@ -179,6 +176,7 @@ export class WbsTypeBase extends EstimatingEntity {
   wbsTypeClient: WbsTypeClients;
   clientId: string;
   isOnline: boolean;
+  isDefault: boolean
   parentWbsTypeId: string; // if this is a hierachical WBS
   wbsHierarchyId: string;
 
@@ -368,7 +366,7 @@ export class WbsType extends WbsTypeBase implements FieldValueRec, ViewRecParent
           this.wbsTypeFlags = FlagField.clearFlag(this.wbsTypeFlags, WbsTypeFlags.IsDefaultWbsType);
   }
 
-  get isJobCostCategoryType(): boolean {
+  get isJobCostCategory(): boolean {
       return FlagField.testFlag(this.wbsTypeFlags, WbsTypeFlags.IsJobCostCategoryType);
   }
 
