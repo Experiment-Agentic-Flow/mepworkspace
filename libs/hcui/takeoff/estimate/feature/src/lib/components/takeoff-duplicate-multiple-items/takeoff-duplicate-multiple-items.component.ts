@@ -11,6 +11,7 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Component({
   selector: 'mep-takeoff-duplicate-multiple-items',
@@ -47,18 +48,18 @@ export class TakeoffDuplicateMultipleItemsComponent {
     }
   });
 
-  readonly wbsTreeList = computed<WorkBreakdownTree[]>(() => {
+  private readonly wbsTreeList = computed<WorkBreakdownTree[]>(() => {
     return this.hcuiEstimatesApi.estimateWbsTreeList();
   });
 
-  constructor( private cd: ChangeDetectorRef ) {
+  constructor(private cd: ChangeDetectorRef) {
     effect(() => {
       if (this.estimateTakeoffFacade.isDuplicatedSuccessfully()) {
         this.isBusy = false;
         this.closePopUp();
         this.duplicationSuccess.emit();
       }
-      if(this.estimateTakeoffFacade.isLineItemError()){
+      if (this.estimateTakeoffFacade.isLineItemError()) {
         this.isBusy = false;
         this.cd.markForCheck();
       }
@@ -90,16 +91,9 @@ export class TakeoffDuplicateMultipleItemsComponent {
 
     const selectedNodesExtended = this.hcuiWbsApi.selectedNodesExtended();
     const selectEstimateLineItems = this.selectedItemsSignalService.getSelectedItems();
-    const tagsToUpdate = selectedNodesExtended.filter(
-      (node) => node.id && node.id !== this.MULTIPLE_VALUES
-    );
-    const tagsToRemove = selectedNodesExtended.filter((node) => !node.id);
 
     selectEstimateLineItems.forEach((item) => {
-      this.takeoffWbsService.setWbsPropertiesForLineItem(item, tagsToUpdate);
-    });
-    selectEstimateLineItems.forEach((item) => {
-      this.takeoffWbsService.removeWbsPropertiesForLineItem(item, tagsToRemove);
+      this.takeoffWbsService.setWbsPropertiesForLineItem(item, selectedNodesExtended);
     });
 
     this.estimateTakeoffFacade.duplicateEstimateLineItems(
@@ -108,7 +102,7 @@ export class TakeoffDuplicateMultipleItemsComponent {
     );
   }
 
-  onDrawingSelectionChanged(selectedDrawing) {
+  onDrawingSelectionChanged(selectedDrawing: Drawing) {
     this.selectedItemsSignalService.getSelectedItems().forEach((item) => {
       item.drawingId = selectedDrawing.id;
     });
