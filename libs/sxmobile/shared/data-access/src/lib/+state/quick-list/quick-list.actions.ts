@@ -75,3 +75,5 @@ export const updateQuickListState = createAction(
   '[Quick List] Update Quick List State',
   props<{ restoredState: any }>()
 );
+
+export const resetState = createAction('[Quick List] Reset Quick List State');

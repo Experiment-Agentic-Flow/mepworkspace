@@ -3,7 +3,6 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
-import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   DrawingOverlay,
@@ -22,6 +21,7 @@ import { Guid } from 'guid-typescript';
 import { Subject } from 'rxjs';
 import { skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
+import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 
 @Component({
   selector: 'mep-drawing-compare-align-container',
@@ -38,7 +38,6 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   manualAlignStep1Annotations: Annotation[] = [];
   manualAlignStep2Annotations: Annotation[] = [];
   isInManualAlignMode = false;
-  manualAlignStep: ManualAlignStep = null;
   drawingCompareMode: DrawingCompareMode = null;
   canCopyAllAnnotations = false;
 
@@ -49,6 +48,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   modalParameters: any;
   readonly keyboardShortcutsDataSource = [this.keyboardShortcutConfig.undo];
   readonly drawingCompareConfig = this.drawingCompareFacade.drawingCompareConfig;
+  readonly drawingCompareActiveContext = this.drawingCompareFacade.activeContext;
   versus: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.versusAbbreviation`);
   refreshDrawingsInProgress = false;
 
@@ -79,11 +79,11 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     });
 
     this.annotationsApi.currentAnnotation$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroup) => {
-      if (this.manualAlignStep === ManualAlignStep.step1) {
+      if (this.drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep1) {
         this.manualAlignStep1Annotations = annotationGroup?.annotations || [];
         this.isNextBtnDisabled = this.manualAlignStep1Annotations.length !== 2;
       }
-      if (this.manualAlignStep === ManualAlignStep.step2) {
+      if (this.drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep2) {
         this.manualAlignStep2Annotations = annotationGroup?.annotations || [];
         this.isNextBtnDisabled = this.manualAlignStep2Annotations.length !== 2;
       }
@@ -98,7 +98,6 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     this.snackbarService.hideAllSnackbars();
 
     if (this.drawingCompareConfig()?.realignMode) {
-      this.isInManualAlignMode = true;
       const realignMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
       this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig(), realignMatrix).then((loaded) => {
         if (loaded) {
@@ -106,7 +105,8 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
         } else {
           this.onCancelDrawingCompareMode();
         }
-        this.onActivateManualAlignMode();
+        this.drawingCompareFacade.manualAlignStep1();
+        this.isInManualAlignMode = true;
         this.currentMatrix = realignMatrix;
       });
     } else {
@@ -169,6 +169,15 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
         this.deactivateDrawingCompareMode(true);
       }
     });
+
+    this.drawingCompareFacade.activeContext$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeContext) => {
+      if (activeContext.type === DrawingCompareContextType.AlignmentManualStep1) {
+        this.onActivateManualAlignMode();
+      } else if ((this.isInManualAlignMode && activeContext.type === DrawingCompareContextType.None)
+          || activeContext.type === DrawingCompareContextType.AlignmentManualStep2) {
+            this.onManualAlignNextClick();
+      }
+    });
   }
 
   getBaseMatrix(matrix: TransformMatrix): string {
@@ -215,7 +224,6 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     this.snackbarService.hideAllSnackbars();
     this.snackbarService.toggleManualAlignStepOne(true);
     this.drawingCompareMode = DrawingCompareMode.manual;
-    this.manualAlignStep = ManualAlignStep.step1;
     this.canvasManager.activateManualAlignmentMode();
     this.sharedGraphicalTakeoffApi.setCanvasTool({ name: MiscFabricGroupType.manualDrawingAlign }, false);
   }
@@ -277,7 +285,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   }
 
   onManualAlignNextClick() {
-    if (this.manualAlignStep === ManualAlignStep.step2) {
+    if (this.drawingCompareActiveContext().type === DrawingCompareContextType.None) {
       this.onManualAlignmentComplete();
     } else {
       this.onActivateStep2ManualAlignMode();
@@ -410,7 +418,6 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   }
 
   onActivateStep2ManualAlignMode() {
-    this.manualAlignStep = ManualAlignStep.step2;
     this.snackbarService.toggleManualAlignStepOne(false);
     this.snackbarService.toggleManualAlignStepTwo(true);
     this.isNextBtnDisabled = true;
@@ -422,6 +429,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     this.snackbarService.hideAllSnackbars();
     this.canvasManager.resetDrawingCompare();
     this.resetManualAlignValues();
+    this.drawingCompareFacade.closeContext();
 
     if (this.drawingCompareConfig()?.realignMode) {
       this.onCancelDrawingCompareMode();
@@ -438,12 +446,6 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     this.canvasManager.cancelRun(false);
   }
 
-  onNotifyUser(event): void {
-    if (event?.name === CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack) {
-      this.onManualAlignNextClick();
-    }
-  }
-
   private handleCancelRunSuccess() {
     this.sharedGraphicalTakeoffApi.cancelRunSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.cancelManualAlignMode();
@@ -455,7 +457,6 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     this.manualAlignStep1Annotations = [];
     this.manualAlignStep2Annotations = [];
     this.isNextBtnDisabled = true;
-    this.manualAlignStep = null;
   }
 
   ngOnDestroy() {

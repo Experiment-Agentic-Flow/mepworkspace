@@ -475,7 +475,7 @@ describe('CanvasComponent', () => {
   it('should log to console if callback is not handled', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.other,
-      name: CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack,
+      name: CANVAS_CALLBACK_NAME.deleteAnnotationCallBack,
       data: '',
     };
     createComponent().callbackDelegate(callback);
