@@ -447,9 +447,9 @@ export const projectsReducer = createReducer(
     ...state,
     products: {
       ...state.products,
-      facets: initialState.facets,
+      facets: emptyStateCopy?.facets,
     },
-    facets: initialState.facets,
+    facets: emptyStateCopy?.facets,
   })),
 
   on(projectsActions.clearAllFilters, (state, action) => ({
@@ -461,7 +461,7 @@ export const projectsReducer = createReducer(
       manufacturer: state?.facets?.manufacturer?.map((item) => ({ ...item, active: false })),
       itemType: state?.facets?.itemType?.map((item) => ({ ...item, active: false })),
     },
-    filterState: initialState.filterState,
+    filterState: emptyStateCopy.filterState,
   })),
 
   on(projectsActions.resetState, () => {
