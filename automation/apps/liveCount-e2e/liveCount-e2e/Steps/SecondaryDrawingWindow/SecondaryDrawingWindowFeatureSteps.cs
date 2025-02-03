@@ -399,7 +399,9 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
         perimeter = "68.08 ft"
       };
       SwitchToPrimaryDrawingWindow();
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _waitHelper.PowerNap("large");
       _assertHelper.AnnotationTypeAssertHelper(_polygon);
       _assertHelper.PolygonAssertHelper(polygonData);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 250, "delete");
