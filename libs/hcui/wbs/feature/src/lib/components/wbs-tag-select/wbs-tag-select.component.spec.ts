@@ -187,7 +187,7 @@ describe('WbsTagSelectComponent', () => {
       expect(tagElement.classes['italic-text']).toBeTruthy();
     });
 
-    it('should apply italic-text when selectedTag id is not MULTIPLE_VALUES', () => {
+    it('should not apply italic-text when selectedTag id is not MULTIPLE_VALUES', () => {
       wbsFacade.selectedNodesExtended = signal([
         { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNodeExtended,
         { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
