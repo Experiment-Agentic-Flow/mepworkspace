@@ -138,7 +138,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void WhenTheEstimatorCreatesAnEstimateWithNecaLaborAndTakesOffTheTrimbleAssemblyWithCompanyLabor()
     {
       _commonHelper.CommonStepsTillNECANormalTakeOffWithoutDrawings();
-      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInFullscreenWithLabor();
+      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInFullscreenWithLabor(false);
     }
 
     [Then(@"the Audit Trail Grid contains the Trade Service item with company net price")]

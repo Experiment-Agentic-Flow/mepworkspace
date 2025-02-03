@@ -777,9 +777,9 @@ namespace hcui_e2e.Helpers.Common
       Takeoff(_countBasedAssemblyCompanyNetprice, quantityAssembly, true);
     }
 
-    public void CommonStepsToTakeoffACountOnlyAssemblyInFullscreenWithLabor()
+    public void CommonStepsToTakeoffACountOnlyAssemblyInFullscreenWithLabor(bool notNeededWithNeca = true)
     {
-      CommonStepsTillTakeOffWithoutDrawings();
+      if (notNeededWithNeca) CommonStepsTillTakeOffWithoutDrawings();
       _assembliesHelper.SearchForAssembly(_countBasedTrimbleAssembly.Source, _countBasedTrimbleAssembly.SearchString);
       Takeoff(_countBasedTrimbleAssembly, quantityAssembly, true);
     }
