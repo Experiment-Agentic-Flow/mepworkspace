@@ -821,7 +821,7 @@ describe('TakeoffOrchestratorEffects', () => {
         estimateId: 'estId1',
       };
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.deleteTakeoff({ deleteItem: item }),
+        a: TakeoffOrchestratorActions.deleteTakeoff({ deleteItems: item }),
       });
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
@@ -841,7 +841,7 @@ describe('TakeoffOrchestratorEffects', () => {
       };
 
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.deleteTakeoff({ deleteItem: item }),
+        a: TakeoffOrchestratorActions.deleteTakeoff({ deleteItems: item }),
       });
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
@@ -899,13 +899,13 @@ describe('TakeoffOrchestratorEffects', () => {
     ].forEach((item) => {
       it('should dispatch deleteTakeoff action after the estimatelineItemIdList is set on startDeleteTakeoff action', () => {
         const itemToDelete = {
-          estimateLineItemId: item.expectedLineItemIds[0],
+          estimateLineItemIdList: [item.expectedLineItemIds[0]],
           annotationGroupIdList: [item.expectedAnnotationGroupId],
           estimateId: item.expectedEstimateId,
         };
 
         actions$ = hot('a', {
-          a: TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItem: itemToDelete }),
+          a: TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItems: itemToDelete }),
         });
 
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
@@ -922,7 +922,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
         expect(effect.startDeleteTakeoff$).toBeObservable(
           hot('a', {
-            a: TakeoffOrchestratorActions.deleteTakeoff({ deleteItem: expectedItemToDelete }),
+            a: TakeoffOrchestratorActions.deleteTakeoff({ deleteItems: expectedItemToDelete }),
           })
         );
       });

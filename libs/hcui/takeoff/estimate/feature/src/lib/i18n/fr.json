@@ -16,7 +16,7 @@
   "assemblyQuantityMessage": "La quantité ne peut pas être 0",
   "changeNotSavedMessage": "Les modifications n'ont pas pu être enregistrées",
   "duplicateButtonTooltip": "Dupliquer",
-  "duplicateButtonTooltipNoRowSelected": "Pour dupliquer, sélectionnez une ligne",
+  "disabledDuplicateButtonTooltip": "Pour dupliquer, sélectionnez une ligne",
   "duplicateButtonTooltipInvalidSelection": "Votre sélection contient des typiques. Les typiques ne peuvent pas être dupliqués",
   "enabledReplaceButtonTooltip": "Remplacer l'article",
   "disabledReplaceButtonTooltip": "Pour remplacer un article, sélectionnez une ligne",
@@ -149,6 +149,8 @@
     "duplicateItems": "Dupliquer",
     "cancel": "Annuler",
     "successDuplicate": "Articles dupliqués avec succès",
-    "drawing": "Drawing"
+    "drawing": "Drawing",
+    "explanationText" : "Spécifiez les nouvelles valeurs ou ne faites aucun changement pour conserver les valeurs d'origine.",
+    "duplicationFailure": "Erreur lors de la duplication d'articles"
   }
 }

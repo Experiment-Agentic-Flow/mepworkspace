@@ -69,6 +69,7 @@
           </ng-container>
         </div>
         <mep-products-view
+          *ngIf="items.length"
           [items]="items"
           [productsViewType]="productsViewType"
           [columns]="columnsCount"
@@ -87,6 +88,9 @@
 <mep-product-popup *ngIf="isProductPopupVisible$ | async"></mep-product-popup>
 <mep-downloads-popup *ngIf="isDownloadsPopupVisible$ | async"></mep-downloads-popup>
 <mep-sign-in-popup *ngIf="isSignInPopupVisible$ | async"></mep-sign-in-popup>
-<mep-route-folder-popup *ngIf="isRoutePopupVisible$ | async"></mep-route-folder-popup>
+<mep-route-folder-popup
+  *ngIf="routePopupData.visible"
+  [screenType]="routePopupData.screenType"
+></mep-route-folder-popup>
 <mep-guest-popup *ngIf="isGuestPopupVisible$ | async"></mep-guest-popup>
 <mep-file-replacement-popup *ngIf="isFileReplacePopupVisible$ | async"></mep-file-replacement-popup>

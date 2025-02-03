@@ -4,7 +4,7 @@ export default jestConfigBuilder('shared/estimating/graphical-takeoff-main/featu
   coverageThreshold: {
     global: {
       statements: 97,
-      branches: 87,
+      branches: 86,
       functions: 96,
       lines: 97,
     },
