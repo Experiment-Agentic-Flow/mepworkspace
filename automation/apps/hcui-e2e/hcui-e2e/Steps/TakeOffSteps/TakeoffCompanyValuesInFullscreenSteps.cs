@@ -42,6 +42,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private string quantity = "  10  ";
     private string quantityAssembly = "  1  ";
     private int index = 0;
+
     public TakeoffCompanyValuesInFullscreenSteps(AssembliesHelper assemblyLibraryHelper, AssembliesHelper assembliesHelper, AssertHelper assertHelper, CommonHelper commonHelper, ItemLibraryHelper itemLibraryHelper,
       NavigationMenuPage navigationMenuPage,
       ProjectHelper projectHelper, SummaryPage summaryPage, Spinners spinner, TradeServiceHelper tradeServiceHelper)
@@ -84,6 +85,12 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _assemblyLibraryHelper.CreateAssemblyInEstimationWithCompanyValueItem(_assemblyBuilderData.folderUniqueName, 0, _assemblyBuilderData.assemblyNameHCUI, _laborCompanyValueForTradeServiceItem.CatalogNumber, _laborCompanyValueForTradeServiceItem.CatalogNumber);
     }
 
+    [Given(@"the estimator creates a Favorite with a Trade Service item with company net price")]
+    public void GivenTheEstimatorCreatesAFavoriteWithATradeServiceItemWithCompanyNetPrice()
+    {
+      _commonHelper.NavigateToFavoritesPageAndAddItem(_netPriceCompanyValueForTradeServiceItem);
+    }
+
     [Given(@"the estimator adds company value for labor for a Trade Service item specific to a Trimble Assembly")]
     public void GivenTheEstimatorAddsCompanyValueForLaborForATradeServiceItemSpecificToATrimbleAssembly()
     {
@@ -94,6 +101,12 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void WhenTheEstimatorSearchesForTradeServiceItemWithCompanyNetPrice()
     {
       _tradeServiceHelper.SearchForContent(_netPriceCompanyValueForTradeServiceItem.Source, _netPriceCompanyValueForTradeServiceItem.CatalogNumber);
+    }
+
+    [When(@"the estimator creates an estimate and takeoff a Favorite with an item with company net price")]
+    public void WhenTheEstimatorCreatesAnEstimateAndTakeoffAFavoriteWithAnItemWithCompanyNetPrice()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen(true);
     }
 
     [When(@"the estimator creates and estimate and takeoff an Assembly Library with an item with company net price")]
@@ -177,6 +190,13 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _AssemblyCompanyNetPrice, 0);
+    }
+
+    [Then(@"the Audit Trail Grid contains the Favorite item with company net price")]
+    public void ThenTheAuditTrailGridContainsTheFavoriteItemWithCompanyNetPrice()
+    {
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _netPriceCompanyValueForTradeServiceItem, 0);
     }
 
     [Then(@"the estimator deletes the Assembly")]
