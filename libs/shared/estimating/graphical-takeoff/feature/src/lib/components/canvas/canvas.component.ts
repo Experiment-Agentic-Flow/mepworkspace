@@ -53,9 +53,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   };
   @Input() activeAnnotations: UngroupedAnnotation[];
   @Input() activeDrawing: Drawing;
-  @Input() isInAdderMode: boolean;
-  @Input() adderElevationPaneOpen: boolean;
-  @Input() adderValue: number;
   @Input() detachedMode = false;
 
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
@@ -123,7 +120,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         detached: this.detachedMode,
         polarCountEnabled: this.polarSettings.polarCountEnabled,
         snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
-        adderValue: this.adderValue,
         showAdderAndElevation: showVerticalLength,
         callback: this.callbackDelegate,
         perimeterText: this.translocoService.translate('canvas.perimeter'),
@@ -256,14 +252,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       this.sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized(() => {
         this.canvasManager.loadAnnotations(changes.activeAnnotations.currentValue);
       });
-    }
-
-    if (changes.isInAdderMode) {
-      this.canvasManager.setAdderModeOnCanvas(changes.isInAdderMode.currentValue);
-    }
-
-    if (changes.adderValue) {
-      this.canvasManager.setAdderValue(changes.adderValue.currentValue);
     }
   }
 

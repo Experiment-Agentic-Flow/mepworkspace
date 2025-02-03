@@ -257,7 +257,6 @@ export class CanvasManager {
     snapAngles: number[];
     detached: boolean;
     polarCountEnabled?: boolean;
-    adderValue: number;
     showAdderAndElevation?: boolean;
     callback: (typeof CallbackInvoker)['invoke'];
     perimeterText: string;
@@ -295,7 +294,6 @@ export class CanvasManager {
     ActiveUser.user.id = options.activeUserId;
     ActiveUser.user.name = options.activeUserName;
     Config.snapAngles = options.snapAngles;
-    ActiveCanvas.adderValue = options.adderValue;
     Config.showAdderAndElevation = options.showAdderAndElevation !== false;
     PolarUtils.polarCountEnabled = Boolean(options.polarCountEnabled);
 
@@ -388,26 +386,13 @@ export class CanvasManager {
     this.keyboardEventsHandler.unbindDocumentEvents();
   }
 
-  setAdderValue(adderValue: number) {
-    ActiveCanvas.adderValue = adderValue;
-  }
-
   setElevation(elevationValue: number) {
-    this.sharedGraphicalTakeoffFacade.setElevationValue(elevationValue);
-    ActiveCanvas.isElevationMode = true;
-    this.sendElevationChange(elevationValue);
-  }
-
-  setAdderModeOnCanvas(enabled: boolean) {
-    ActiveCanvas.isInAdderMode = enabled;
+    ActiveCanvas.canvas.fire(Constants.EVENTS.setElevation, { elevation: elevationValue });
+    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.setElevation, { elevation: elevationValue });
   }
 
   setManualAlignStep(step: ManualAlignStep) {
     ActiveCanvas.manualAlignStep = step;
-  }
-
-  toggleAddersAndElevationsMode() {
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback);
   }
 
   setDrawingView(drawingViewport: DrawingViewport) {
@@ -1265,11 +1250,6 @@ export class CanvasManager {
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.undoInRun);
   }
 
-  sendElevationChange(elevation: number) {
-    ActiveCanvas.canvas.fire(Constants.EVENTS.setElevation, { elevation: elevation });
-    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.setElevation, { elevation: elevation });
-  }
-
   removeReviewAnnotations() {
     const allCanvasObjects = ActiveCanvas.canvas.getObjects();
     allCanvasObjects.forEach((obj) => {
@@ -1277,10 +1257,6 @@ export class CanvasManager {
         ObjectUtils.destroy(obj);
       }
     });
-  }
-
-  nextOnDrawingCompare() {
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack);
   }
 
   cancelRun(isExternal: boolean) {

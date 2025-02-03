@@ -41,7 +41,6 @@ import { TakeoffAssembliesFeatureStateServiceInterface } from '@hcworkspace/hcui
 import { StateService as AutomaticFittingsDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { StateService as TakeoffCustomItemsDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { StateService as TakeoffCustomItemsStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/feature';
-import { StateService as TakeoffEstimateAssembliesDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
 import { StateService as TakeoffEstimateAssembliesStateServiceInterface } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 import { TakeoffFavoritesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/favorites/feature';
 import { HvacTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/hvac/data-access';
@@ -283,7 +282,6 @@ import { SharedStylesFeatureStateService } from './module-services/shared-styles
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
 import { TakeoffCustomItemsDataAccessStateService } from './module-services/takeoff-custom-items-data-access-state.service';
 import { TakeoffCustomItemsStateService } from './module-services/takeoff-custom-items-state.service';
-import { TakeoffEstimateAssembliesDataAccessStateService } from './module-services/takeoff-estimate-assemblies-data-access-state.service';
 import { TakeoffEstimateAssembliesStateService } from './module-services/takeoff-estimate-assemblies-state.service';
 import { TakeoffFavoritesFeatureStateService } from './module-services/takeoff-favorites-state.service';
 import { TakeoffHvacFeatureStateService } from './module-services/takeoff-hvac-feature-state.service';
@@ -442,10 +440,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     {
       provide: TakeoffCustomItemsDataAccessStateServiceInterface,
       useExisting: TakeoffCustomItemsDataAccessStateService,
-    },
-    {
-      provide: TakeoffEstimateAssembliesDataAccessStateServiceInterface,
-      useExisting: TakeoffEstimateAssembliesDataAccessStateService,
     },
     { provide: TakeoffRecommendedFeatureStateServiceInterface, useExisting: TakeoffRecommendedFeatureStateService },
     { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },

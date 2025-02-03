@@ -1,19 +1,40 @@
-import { SimpleChange } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { signal } from '@angular/core';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { CanvasSettings, verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxNumberBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
-import { AdderElevationPaneComponent } from './adder-elevation-pane.component';
-import { MockModule } from 'ng-mocks';
 import { validateDevExtremeLicense } from 'devextreme-validator';
+import { MockModule, MockService } from 'ng-mocks';
+import { StateService } from '../../application-services/state.service';
+import { AdderElevationPaneComponent } from './adder-elevation-pane.component';
 
 validateDevExtremeLicense();
 
 describe('AdderElevationPaneComponent', () => {
   let component: AdderElevationPaneComponent;
   let fixture: ComponentFixture<AdderElevationPaneComponent>;
+  let annotationsFacade: AnnotationsFacade;
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let stateService: StateService;
+
+  annotationsFacade = MockService(AnnotationsFacade);
+  spyOnAllFunctions(annotationsFacade);
+
+  sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+    canvasTool: signal(undefined),
+    adderOrElevationValue: signal(0),
+    verticalLengthEnabled: signal(false),
+  });
+
+  stateService = MockService(StateService, {
+    canvasSettings: signal({ verticalLength: verticalLength.adder, adderValue: 0 } as CanvasSettings),
+  });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -33,193 +54,174 @@ describe('AdderElevationPaneComponent', () => {
         DxNumberBoxModule,
       ],
       declarations: [AdderElevationPaneComponent],
+      providers: [
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        { provide: StateService, useValue: stateService },
+      ],
     }).compileComponents();
   });
 
-  beforeEach(() => {
+  function createComponent() {
     fixture = TestBed.createComponent(AdderElevationPaneComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    return component;
+  }
+
+  beforeEach(() => {
+    component = undefined;
+    fixture = undefined;
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(createComponent()).toBeTruthy();
+  });
+
+  describe('constructor()', () => {
+    it('should open the adder or elevation pane', fakeAsync(() => {
+      jest.spyOn(sharedGraphicalTakeoffApi, 'verticalLengthEnabled').mockReturnValue(true);
+
+      createComponent();
+      jest.spyOn(component.adderElevationNumberInput.instance, 'focus');
+
+      flush();
+      expect(component.adderElevationNumberInput.instance.focus).toHaveBeenCalled();
+    }));
+
+    it('should not open the adder or elevation pane', fakeAsync(() => {
+      jest.spyOn(sharedGraphicalTakeoffApi, 'verticalLengthEnabled').mockReturnValue(false);
+
+      createComponent();
+      Object.assign(component, {
+        adderElevationNumberInput: { instance: { focus: jest.fn() } },
+      });
+
+      flush();
+      expect(component.adderElevationNumberInput.instance.focus).not.toHaveBeenCalled();
+    }));
+  });
+
+  describe('commitButtonEnabled', () => {
+    it('should enable the commit button if the value from the pane is different from the current value', () => {
+      jest.spyOn(sharedGraphicalTakeoffApi, 'adderOrElevationValue').mockReturnValue(10);
+
+      createComponent();
+      component.adderElevationControl.setValue(5);
+      fixture.detectChanges();
+
+      expect(component.commitButtonEnabled()).toBe(true);
+    });
+
+    it('should not enable the commit button if the value from the pane is the same value as the current value', () => {
+      jest.spyOn(sharedGraphicalTakeoffApi, 'adderOrElevationValue').mockReturnValue(10);
+
+      createComponent();
+      component.adderElevationControl.setValue(10);
+      fixture.detectChanges();
+
+      expect(component.commitButtonEnabled()).toEqual(false);
+    });
   });
 
   describe('onFocusIn()', () => {
     it('should select the whole value so it will be overwritten when the box is typed in', () => {
-     // Arrange
-     const mockParentEl = document.createElement("div");
-     const mockEl = document.createElement("input");
-     mockEl.className = "dx-texteditor-input";
-     mockEl.value = "1234";
-     mockParentEl.appendChild(mockEl);
-     jest.spyOn(mockEl, "select");
- 
-     // Act
-     component.onFocusIn({ element: mockParentEl });
- 
-     // Assert
-     expect(mockEl.select).toHaveBeenCalled();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'verticalLengthEnabled').mockReturnValue(true);
+      // Arrange
+      const mockParentEl = document.createElement('div');
+      const mockEl = document.createElement('input');
+      mockEl.className = 'dx-texteditor-input';
+      mockEl.value = '1234';
+      mockParentEl.appendChild(mockEl);
+      jest.spyOn(mockEl, 'select');
+
+      // Act
+      createComponent().onFocusIn({ element: mockParentEl });
+
+      // Assert
+      expect(mockEl.select).toHaveBeenCalled();
     });
   });
 
-  describe('ngOnChanges()', () => {
-    it('should update the form value for adderElevation form group input value change', () => {
-      const changesObj = {
-        adderOrElevationValue: new SimpleChange(42.89, 50.89, false),
-      };
-      const buttonElement = fixture.debugElement.query(By.css('#commitButton'));
+  describe('adderElevationForm()', () => {
+    it('should initialize form value for adderElevation form group, setting the adderOrElevationValue to the input value', () => {
+      jest.spyOn(sharedGraphicalTakeoffApi, 'adderOrElevationValue').mockImplementation(signal(42.89));
 
-      component.ngOnChanges(changesObj);
-      fixture.detectChanges();
+      createComponent();
 
-      expect(component.adderElevationForm.value).toEqual({ adderOrElevationValue: 50.89 });
-    });
-
-    ['foo', false, {}, null, undefined, []].forEach((inputValue) => {
-      it(`should do nothing if the incoming value is non-numeric such as: ${JSON.stringify(
-        inputValue
-      )} in Adder mode`, () => {
-        component.adderElevationControl.setValue(-1.11);
-        const changesObj = {
-          adderOrElevationValue: new SimpleChange(42.89, inputValue, false),
-        };
-
-        component.ngOnChanges(changesObj);
-        fixture.detectChanges();
-
-        expect(component.adderElevationForm.value).toEqual({ adderOrElevationValue: -1.11 });
-      });
-
-      [true, false].forEach((openPane) => {
-        it(`should ${openPane ? '' : 'not'} focus the number input when ${
-          openPane ? 'open' : 'close'
-        } the pane`, fakeAsync(() => {
-          const changes = {
-            paneOpen: new SimpleChange(false, openPane, true),
-          };
-
-          jest.spyOn(component.adderElevationNumberInput.instance, 'focus');
-
-          component.ngOnChanges(changes);
-          fixture.detectChanges();
-
-          tick(11);
-
-          if (openPane) {
-            expect(component.adderElevationNumberInput.instance.focus).toHaveBeenCalled();
-          } else {
-            expect(component.adderElevationNumberInput.instance.focus).not.toHaveBeenCalled();
-          }
-        }));
-      });
-    });
-
-    it('should update the form value and disable the commit button if in elevation mode and the adderOrElevationvalue is null', () => {
-      component.adderElevationMode = 'Elevation';
-      const changesObj = {
-        adderOrElevationValue: new SimpleChange(42.89, null, false),
-      };
-      const buttonElement = fixture.debugElement.query(By.css('#commitButton'));
-
-      component.ngOnChanges(changesObj);
-      fixture.detectChanges();
-
-      expect(component.adderElevationForm.value).toEqual({ adderOrElevationValue: null });
-      expect(buttonElement.nativeElement.disabled).toEqual(true);
-    });
-  });
-
-  describe('ngOnInit()', () => {
-    it('should initialise form value for adderElevation form group, setting the adderOrElevationValue to the input value', () => {
-      component.adderOrElevationValue = 42.89;
-      component.ngOnInit();
       expect(component.adderElevationForm.value).toEqual({ adderOrElevationValue: 42.89 });
     });
 
-    it('should set the form value to null if adderOrElevationValue is null and adderElevationMode is elevation', () => {
-      component.adderElevationMode = 'Elevation';
-      component.adderOrElevationValue = null;
-      component.ngOnInit();
-      expect(component.adderElevationForm.value).toEqual({ adderOrElevationValue: null });
-    });
+    describe('Form Validators', () => {
+      describe('Validators For BOTH Adder Mode and Elevation Mode', () => {
+        [null, undefined].forEach((inputValue) => {
+          it(`should error if no value entered or contains falsy values such as: ${inputValue}`, async () => {
+            createComponent().adderElevationControl.setValue(inputValue);
+            fixture.detectChanges();
+            await fixture.whenStable();
 
-    it('should set the form value to null if adderOrElevationValue is 0 and adderElevationMode is elevation', () => {
-      component.adderElevationMode = 'Elevation';
-      component.adderOrElevationValue = 0;
-      component.ngOnInit();
-      expect(component.adderElevationForm.value).toEqual({ adderOrElevationValue: null });
-    });
-  });
-
-  describe('Form Validators', () => {
-    describe('Validators For BOTH Adder Mode and Elevation Mode', () => {
-      [null, '', undefined].forEach((inputValue) => {
-        it(`should error if no value entered or contains falsy values such as: ${inputValue}`, async () => {
-          component.adderElevationControl.setValue(inputValue);
-          fixture.detectChanges();
-          await fixture.whenStable();
-
-          expect(component.adderElevationForm.valid).toBe(false);
-          expect(component.adderElevationControl.errors).not.toBeNull();
-          expect(component.adderElevationControl.errors.required).toBeTruthy();
-        });
-      });
-    });
-
-    describe('Adder Mode Validators (allow positive, non-zero values, lower than the max)', () => {
-      ['0.0', '-12.32', '-42', '9999999999'].forEach((inputValue) => {
-        it(`should error when input value is ${inputValue} and disable the commit button`, async () => {
-          component.adderElevationMode = 'Adder';
-          component.ngOnInit(); // ensure validators are updated
-          fixture.detectChanges();
-
-          const commitButton: HTMLButtonElement = fixture.debugElement.nativeElement.querySelector('#commitButton');
-
-          component.adderElevationControl.setValue(inputValue);
-          fixture.detectChanges();
-          await fixture.whenStable();
-
-          expect(commitButton.disabled).toEqual(true);
-          expect(component.adderElevationForm.valid).toEqual(false);
+            expect(component.adderElevationForm.valid).toBe(false);
+            expect(component.adderElevationControl.errors).not.toBeNull();
+            expect(component.adderElevationControl.errors.required).toBeTruthy();
+          });
         });
       });
 
-      ['0.01', '15.45', '42', '9999'].forEach((inputValue) => {
-        it(`should not error when input value is ${inputValue} and enable the commit button`, async () => {
-          component.adderElevationMode = 'Adder';
-          component.ngOnInit(); // ensure validators are updated
-          fixture.detectChanges();
+      describe('Adder Mode Validators (allow positive, non-zero values, lower than the max)', () => {
+        [0.0, -12.32, -42, 9999999999].forEach((inputValue) => {
+          it(`should error when input value is ${inputValue} and disable the commit button`, async () => {
+            jest.spyOn(sharedGraphicalTakeoffApi, 'verticalLengthEnabled').mockReturnValue(true);
+            jest
+              .spyOn(stateService, 'canvasSettings')
+              .mockReturnValue({ verticalLength: verticalLength.adder } as CanvasSettings);
 
-          const commitButton: HTMLButtonElement = fixture.debugElement.nativeElement.querySelector('#commitButton');
+            createComponent();
 
-          component.adderElevationControl.setValue(inputValue);
-          fixture.detectChanges();
-          await fixture.whenStable();
+            const commitButton: HTMLButtonElement = fixture.debugElement.nativeElement.querySelector('#commitButton');
 
-          expect(commitButton.disabled).toEqual(false);
-          expect(component.adderElevationForm.valid).toEqual(true);
+            component.adderElevationControl.setValue(inputValue);
+            fixture.detectChanges();
+            await fixture.whenStable();
+
+            expect(commitButton.disabled).toEqual(true);
+            expect(component.adderElevationForm.valid).toEqual(false);
+          });
+        });
+
+        [0.01, 15.45, 42, 9999].forEach((inputValue) => {
+          it(`should not error when input value is ${inputValue}`, async () => {
+            jest.spyOn(sharedGraphicalTakeoffApi, 'verticalLengthEnabled').mockReturnValue(true);
+            jest
+              .spyOn(stateService, 'canvasSettings')
+              .mockReturnValue({ verticalLength: verticalLength.adder } as CanvasSettings);
+
+            createComponent();
+
+            component.adderElevationControl.setValue(inputValue);
+            fixture.detectChanges();
+            await fixture.whenStable();
+
+            expect(component.adderElevationForm.valid).toEqual(true);
+          });
         });
       });
-    });
 
-    describe('Elevation Mode Validators (allow positive and negative values including zero)', () => {
-      ['0.01', '15.45', '42', '0.0', '-12.32', '-42', '-9999', '9999'].forEach((inputValue) => {
-        it(`should not error when input value is ${inputValue} and enable the commit button if commitButtonDisabled is false`, async () => {
-          component.adderElevationMode = 'Elevation';
-          component.ngOnInit(); // ensure validators are updated
-          fixture.detectChanges();
+      describe('Elevation Mode Validators (allow positive and negative values including zero)', () => {
+        [0.01, 15.45, 42, 0.0, -12.32, -42, -9999, 9999].forEach((inputValue) => {
+          it(`should not error when input value is ${inputValue}`, async () => {
+            jest.spyOn(sharedGraphicalTakeoffApi, 'verticalLengthEnabled').mockReturnValue(true);
+            jest
+              .spyOn(stateService, 'canvasSettings')
+              .mockReturnValue({ verticalLength: verticalLength.elevation } as CanvasSettings);
 
-          const commitButton: HTMLButtonElement = fixture.debugElement.nativeElement.querySelector('#commitButton');
+            createComponent();
 
-          component.commitButtonDisabled = false;
-          component.adderElevationControl.setValue(inputValue);
-          fixture.detectChanges();
-          await fixture.whenStable();
+            component.adderElevationControl.setValue(inputValue);
+            fixture.detectChanges();
+            await fixture.whenStable();
 
-          expect(commitButton.disabled).toEqual(false);
-          expect(component.adderElevationForm.valid).toEqual(true);
+            expect(component.adderElevationForm.valid).toEqual(true);
+          });
         });
       });
     });
@@ -227,15 +229,16 @@ describe('AdderElevationPaneComponent', () => {
 
   describe('commitButtonDisabled', () => {
     it('should disable the commit button even if the input is valid', async () => {
-      component.adderElevationMode = 'Elevation';
-      component.ngOnInit(); // ensure validators are updated
-
-      fixture.detectChanges();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'verticalLengthEnabled').mockReturnValue(true);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'adderOrElevationValue').mockReturnValue(5);
+      jest
+        .spyOn(stateService, 'canvasSettings')
+        .mockReturnValue({ verticalLength: verticalLength.elevation } as CanvasSettings);
+      createComponent();
 
       const commitButton: HTMLButtonElement = fixture.debugElement.nativeElement.querySelector('#commitButton');
 
-      component.adderElevationControl.setValue('10');
-      component.commitButtonDisabled = true;
+      component.adderElevationControl.setValue(5);
       fixture.detectChanges();
       await fixture.whenStable();
 
@@ -245,20 +248,19 @@ describe('AdderElevationPaneComponent', () => {
   });
 
   describe('onSubmit()', () => {
-    it('should emit value of the input control and disable the commit button', () => {
-      jest.spyOn(component.valueSubmitted, 'emit');
-      component.commitButtonDisabled = false;
+    it('should update the current adder or elevation value', () => {
+      createComponent();
       component.adderElevationControl.setValue(25.06);
-
       component.onSubmit();
 
-      expect(component.commitButtonDisabled).toBe(true);
-      expect(component.valueSubmitted.emit).toHaveBeenCalledWith(25.06);
+      expect(annotationsFacade.updateCurrentAdderOrElevationValue).toHaveBeenCalledWith(25.06);
     });
   });
 
   describe('Commit Button', () => {
     it('should call onSubmit() when clicked', async () => {
+      jest.spyOn(sharedGraphicalTakeoffApi, 'verticalLengthEnabled').mockReturnValue(true);
+      createComponent();
       jest.spyOn(component, 'onSubmit');
       const buttonElement = fixture.debugElement.query(By.css('#commitButton'));
 
@@ -270,25 +272,14 @@ describe('AdderElevationPaneComponent', () => {
     });
   });
 
-  describe('enableCommitButton', () => {
-    it('should set commitButtonDisabled to false', async () => {
-      component.commitButtonDisabled = true;
-
-      component.enableCommitButton();
-
-      expect(component.commitButtonDisabled).toBe(false);
-    });
-  });
-
   describe('onValueChanged', () => {
     it('should set the adder-elevation form value and enable the commit button.', async () => {
-      const valueSpy = jest.spyOn(component.adderElevationControl, 'setValue');
-
-      component.commitButtonDisabled = true;
+      createComponent();
+      jest.spyOn(component.adderElevationControl, 'setValue');
       component.onValueChanged({ value: -42 });
 
-      expect(valueSpy).toHaveBeenCalledWith(-42);
-      expect(component.commitButtonDisabled).toBe(false);
+      expect(component.commitButtonEnabled()).toBe(true);
+      expect(component.adderElevationControl.setValue).toHaveBeenCalledWith(-42);
     });
   });
 });

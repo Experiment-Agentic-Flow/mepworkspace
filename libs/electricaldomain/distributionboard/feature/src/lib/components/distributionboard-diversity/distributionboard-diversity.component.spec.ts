@@ -17,7 +17,9 @@ describe('DistributionboardDiversityComponent', () => {
     minValueInclusive: true,
     maxValueInclusive: true,
     decimalPlaces: 2,
-    additionalInfo: null
+    selectAlternativeStep: 1,
+    preferredAlternativeValue: 0,
+    additionalInfo: ''
   }
   let loadNumberOptions = {
     available: true,
@@ -27,7 +29,9 @@ describe('DistributionboardDiversityComponent', () => {
     minValueInclusive: true,
     maxValueInclusive: true,
     decimalPlaces: 2,
-    additionalInfo: null
+    selectAlternativeStep: 1,
+    preferredAlternativeValue: 1,
+    additionalInfo: ''
   }
   let powerFactorNumberOptions = {
     available: true,
@@ -37,7 +41,9 @@ describe('DistributionboardDiversityComponent', () => {
     minValueInclusive: true,
     maxValueInclusive: true,
     decimalPlaces: 2,
-    additionalInfo: null
+    selectAlternativeStep: 1,
+    preferredAlternativeValue: 0,
+    additionalInfo: ''
   }
   let thirdHarmoniocNumberOptions = {
     available: true,
@@ -47,7 +53,9 @@ describe('DistributionboardDiversityComponent', () => {
     minValueInclusive: true,
     maxValueInclusive: true,
     decimalPlaces: 2,
-    additionalInfo: null
+    selectAlternativeStep: 1,
+    preferredAlternativeValue: 0,
+    additionalInfo: ''
   }
 
   let diversityOptions = {
@@ -354,7 +362,9 @@ describe('DistributionboardDiversityComponent', () => {
       minValueInclusive: true,
       maxValueInclusive: true,
       decimalPlaces: 2,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
+      additionalInfo: ''
     }
 
     let diversityOptions = {
@@ -376,7 +386,9 @@ describe('DistributionboardDiversityComponent', () => {
       minValueInclusive: true,
       maxValueInclusive: true,
       decimalPlaces: 2,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 1,
+      additionalInfo: ''
     }
     let powerFactorNumberOptions = {
       available: false,
@@ -386,7 +398,9 @@ describe('DistributionboardDiversityComponent', () => {
       minValueInclusive: true,
       maxValueInclusive: true,
       decimalPlaces: 2,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
+      additionalInfo: ''
     }
     let thirdHarmoniocNumberOptions = {
       available: false,
@@ -396,7 +410,9 @@ describe('DistributionboardDiversityComponent', () => {
       minValueInclusive: true,
       maxValueInclusive: true,
       decimalPlaces: 2,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
+      additionalInfo: ''
     }
 
     let diversityOptions = {
