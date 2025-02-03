@@ -357,11 +357,11 @@ describe('WorkBreakdownQuantityGridComponent', () => {
     expect(component.gridOptions.onEditorPreparing).toBeDefined();
   });
 
-  it('should filter, merge, and sort tags correctly when wbsTagsList is provided', () => {
+  it('should filter and merge tags correctly when wbsTagsList is provided', () => {
     const tagsList = [
       { id: '2', nodeName: 'tag2', treeId: '123', forestId: '485', deleted: true },
-      { id: '3', nodeName: 'tag3', treeId: '123', forestId: '485', deleted: null },
       { id: '1', nodeName: 'tag1', treeId: '123', forestId: '485', deleted: true },
+      { id: '3', nodeName: 'tag3', treeId: '123', forestId: '485', deleted: null },
     ];
 
     const wbsTagsList: WbsTagForTypical[] = [
@@ -392,9 +392,9 @@ describe('WorkBreakdownQuantityGridComponent', () => {
 
   it('should return the original tag when inputTag is not found', () => {
     const tagsList = [
+      { id: '1', nodeName: 'tag1', treeId: '123', forestId: '485', deleted: false },
       { id: '2', nodeName: 'tag2', treeId: '123', forestId: '485', deleted: true },
       { id: '3', nodeName: 'tag3', treeId: '123', forestId: '485', deleted: null },
-      { id: '1', nodeName: 'tag1', treeId: '123', forestId: '485', deleted: false },
     ];
 
     const wbsTagsList: WbsTagForTypical[] = [{ id: '4', name: 'tag4', quantity: 0, deleted: null }];

@@ -8,7 +8,7 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class TakeoffWbsBuilderService {
   private readonly MULTIPLE_VALUES = 'Multiple Values';
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService) { }
 
   setWbsPropertiesForLineItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
     if (nodes == null || nodes.length === 0) {
@@ -62,6 +62,9 @@ export class TakeoffWbsBuilderService {
   private removeWbsPropertiesForLineItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
     if (nodes == null || nodes.length <= 0) {
       return;
+    }
+    if (!estimateLineItem.wbsMetadata) {
+      estimateLineItem.wbsMetadata = {};
     }
     nodes.forEach((node) => {
       this.removePropertyAndMetadata(estimateLineItem, node);
