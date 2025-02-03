@@ -24,7 +24,7 @@
                 <sysque-number-box-options-line
                   [numberBoxItems]="additionalWireLengthItems" 
                   [showSpinButtons]="additionalWireLengthSpinButtons"
-                  (valueChanged)="onAdditionalWireLengthValueChanged($event)">
+                  (valueChanged)="onAdditionalWireLengthValueChanged({ value: $event.value.toString(), label: $event.label })">
                 </sysque-number-box-options-line>
               </div>
             </div>
