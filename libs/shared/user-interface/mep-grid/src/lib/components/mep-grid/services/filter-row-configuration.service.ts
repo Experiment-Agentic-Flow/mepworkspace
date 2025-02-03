@@ -4,22 +4,24 @@ import { FilterRow } from 'devextreme/common/grids';
 
 @Injectable()
 export class FilterRowConfigurationService {
-  public performFilterRowTranslations(filterRow: FilterRow, translocoService: TranslocoService) {
+  constructor(private translocoService: TranslocoService) {}
+
+  public performFilterRowTranslations(filterRow: FilterRow) {
     filterRow.operationDescriptions = {
-      between: translocoService.translate('mepGrid.filterRow.between'),
-      contains: translocoService.translate('mepGrid.filterRow.contains'),
-      endsWith: translocoService.translate('mepGrid.filterRow.endsWith'),
-      equal: translocoService.translate('mepGrid.filterRow.equals'),
-      greaterThan: translocoService.translate('mepGrid.filterRow.greaterThan'),
-      greaterThanOrEqual: translocoService.translate('mepGrid.filterRow.greaterThanOrEqual'),
-      lessThan: translocoService.translate('mepGrid.filterRow.lessThan'),
-      lessThanOrEqual: translocoService.translate('mepGrid.filterRow.lessThanOrEqual'),
-      notContains: translocoService.translate('mepGrid.filterRow.notContains'),
-      notEqual: translocoService.translate('mepGrid.filterRow.notEquals'),
-      startsWith: translocoService.translate('mepGrid.filterRow.startsWith'),
+      between: this.translocoService.translate('mepGrid.filterRow.between'),
+      contains: this.translocoService.translate('mepGrid.filterRow.contains'),
+      endsWith: this.translocoService.translate('mepGrid.filterRow.endsWith'),
+      equal: this.translocoService.translate('mepGrid.filterRow.equals'),
+      greaterThan: this.translocoService.translate('mepGrid.filterRow.greaterThan'),
+      greaterThanOrEqual: this.translocoService.translate('mepGrid.filterRow.greaterThanOrEqual'),
+      lessThan: this.translocoService.translate('mepGrid.filterRow.lessThan'),
+      lessThanOrEqual: this.translocoService.translate('mepGrid.filterRow.lessThanOrEqual'),
+      notContains: this.translocoService.translate('mepGrid.filterRow.notContains'),
+      notEqual: this.translocoService.translate('mepGrid.filterRow.notEquals'),
+      startsWith: this.translocoService.translate('mepGrid.filterRow.startsWith'),
     };
-    filterRow.resetOperationText = translocoService.translate('mepGrid.filterRow.reset');
-    filterRow.showAllText = '(' + translocoService.translate('allText') + ')';
+    filterRow.resetOperationText = this.translocoService.translate('mepGrid.filterRow.reset');
+    filterRow.showAllText = '(' + this.translocoService.translate('allText') + ')';
 
     return filterRow;
   }
