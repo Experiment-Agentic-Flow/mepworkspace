@@ -1,7 +1,7 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "outDir": "../../dist/out-tsc/libs/utils-common",
+    "outDir": "../../../../dist/out-tsc/libs/utils-common",
     "types": ["jest"],
     "target": "ES2022",
     "useDefineForClassFields": false,

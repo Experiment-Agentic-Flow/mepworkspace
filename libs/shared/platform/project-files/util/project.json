@@ -16,13 +16,11 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "outputs": ["{workspaceRoot}/testreports/shared-platform-project-files-util"],
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/platform/project-files/util/src/test.ts",
-        "tsConfig": "libs/shared/platform/project-files/util/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/platform/project-files/util/karma.conf.js"
-      }
+        "jestConfig": "libs/shared/platform/project-files/util/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-platform-project-files-util"]
     }
   },
   "generators": {
