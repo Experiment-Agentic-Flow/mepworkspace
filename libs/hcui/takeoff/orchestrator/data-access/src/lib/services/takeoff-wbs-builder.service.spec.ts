@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { WbsMetadata, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TakeoffWbsBuilderService } from './takeoff-wbs-builder.service';
 
@@ -447,6 +447,70 @@ describe('TakeoffWbsBuilderService', () => {
           forestId: 'forestId',
           treeId: 'treeId3',
           nodeName: 'takeoffOrchestrator.multipleValues',
+          treeName: 'WorkBreakdown3',
+        },
+        {
+          treeId: 'treeId4',
+          treeName: 'WorkBreakdown4',
+        },
+      ] as WbsNodeExtended[];
+
+      const actualTags = takeoffWbsBuilderService.getWbsTagsForLineItems(estimateLineItems, wbsTreeList);
+
+      expect(actualTags).toEqual(expectedTags);
+    });
+
+    it('should translate the Multiple Values tag that appears when different wbs are selected in the estimate line items for the same wbs category', () => {
+      const estimateLineItem1: EstimateLineItem = {
+        estimateId: '1',
+        wbsMetadata: {
+          workBreakdown2: {
+            nodeId: '2',
+            forestId: 'forestId',
+            treeId: 'treeId2',
+            categoryName: 'system',
+          },
+        } as Record<string, WbsMetadata>,
+        workBreakdown1: null,
+        workBreakdown2: 'tag',
+        workBreakdown3: null,
+        workBreakdown4: null,
+      } as EstimateLineItem;
+      const estimateLineItem2: EstimateLineItem = {
+        estimateId: '2',
+        wbsMetadata: {
+          workBreakdown2: {
+            nodeId: '4',
+            forestId: 'forestId',
+            treeId: 'treeId2',
+            categoryName: 'system',
+          },
+        } as Record<string, WbsMetadata>,
+        workBreakdown1: null,
+        workBreakdown2: 'different tag',
+        workBreakdown3: null,
+        workBreakdown4: null,
+      } as EstimateLineItem;
+      const estimateLineItems: EstimateLineItem[] = [estimateLineItem1, estimateLineItem2];
+      const wbsTreeList: WorkBreakdownTree[] = [
+        { id: 'treeId2', name: 'WorkBreakdown2' } as WorkBreakdownTree,
+        { id: 'treeId3', name: 'WorkBreakdown3' } as WorkBreakdownTree,
+        { id: 'treeId4', name: 'WorkBreakdown4' } as WorkBreakdownTree,
+      ];
+      const translocoService = TestBed.inject(TranslocoService);
+      const multipleValuesTranslation = 'Multiple Values';
+      jest.spyOn(translocoService, 'translate').mockImplementationOnce(() => multipleValuesTranslation);
+
+      const expectedTags = [
+        {
+          id: 'Multiple Values',
+          forestId: 'forestId',
+          treeId: 'treeId2',
+          nodeName: multipleValuesTranslation,
+          treeName: 'WorkBreakdown2',
+        },
+        {
+          treeId: 'treeId3',
           treeName: 'WorkBreakdown3',
         },
         {

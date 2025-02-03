@@ -6,6 +6,7 @@ import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { MockService } from 'ng-mocks';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
+import { By } from '@angular/platform-browser';
 
 describe('WbsTagSelectComponent', () => {
   let component: WbsTagSelectComponent;
@@ -159,6 +160,38 @@ describe('WbsTagSelectComponent', () => {
         nodeName: 'Node 1',
         forestId: 'Forest 1',
       } as WbsNodeExtended);
+    });
+
+    it('should apply italic-text when selectedTag id is MULTIPLE_VALUES', () => {
+      wbsFacade.selectedNodesExtended = signal([
+        { id: 'Multiple Values', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNodeExtended,
+        { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
+      ]);
+      createComponent({ wbsTreeId: '1' });
+      fixture.detectChanges();
+
+      component.ngSelect.open();
+      fixture.detectChanges();
+
+      const tagElement = fixture.debugElement.query(By.css('[id="tagName"]'));
+      expect(tagElement).toBeTruthy();
+      expect(tagElement.classes['italic-text']).toBeTruthy();
+    });
+
+    it('should apply italic-text when selectedTag id is not MULTIPLE_VALUES', () => {
+      wbsFacade.selectedNodesExtended = signal([
+        { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNodeExtended,
+        { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
+      ]);
+      createComponent({ wbsTreeId: '1' });
+      fixture.detectChanges();
+
+      component.ngSelect.open();
+      fixture.detectChanges();
+
+      const tagElement = fixture.debugElement.query(By.css('#tagName'));
+      expect(tagElement).toBeTruthy();
+      expect(tagElement.classes['italic-text']).toBeFalsy();
     });
   });
 
