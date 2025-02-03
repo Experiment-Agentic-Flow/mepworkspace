@@ -106,6 +106,7 @@ namespace hcui_e2e.Helpers.Common
     private PointCoords[] drawingPointCoords = { new(207, 200), new(407, 400) };
     private PointCoords[] drawingPoint3Coords = { new(207, 200), new(407, 400), new(607, 600) };
     private PointCoords[] offsetDrawingPointCoords = { new(807, 200), new(1007, 400) };
+    private PointCoords[] offsetDrawingPoint3Coords = { new(807, 200), new(1007, 400), new(1207, 600) };
     private PointCoords[] offsetSinglePointCoordsSelection = { new(1007, 400) };
     private PointCoords[] singlePointCoordsSelection = { new(407, 400) };
     private string firstFavoriteListName = favoritesData[0].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
@@ -214,11 +215,13 @@ namespace hcui_e2e.Helpers.Common
       _itemLibraryHelper.AddCompanyValuesInTopazViewer(_initialValuesForTradeServiceItem[45], "RevertNetPriceAndLabor", index, true, true);
       _projectHelper.DeleteAllProjects();
     }
+
     public void CommonStepsAfterTakeoffTrimbleAssembly()
     {
       _itemLibraryHelper.AddCompanyValuesInTopazViewer(_initialValuesTradeServiceItemForTrimbleAssembly, "RevertNetPriceAndLabor", index, true, true);
       _projectHelper.DeleteAllProjects();
     }
+
     public void CommonStepsAfterTakeoffAssemblyLibrary()
     {
       _projectHelper.DeleteAllProjects();
@@ -385,16 +388,30 @@ namespace hcui_e2e.Helpers.Common
       _estimatesPage.IsEstimatesPageVisible();
     }
 
-    public void CommonStepsToDrawInCanvasAndContextMenuCommit(bool standardDrawingPointCoords = true)
+    public void CommonStepsToDrawInCanvasAndContextMenuCommit(bool standardDrawingPointCoords = true, int numberOfPoints = 2)
     {
       _waitHelper.PowerNap("large");
-      if (standardDrawingPointCoords)
+      if (numberOfPoints == 2)
       {
-        _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointCoords);
+        if (standardDrawingPointCoords)
+        {
+          _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointCoords);
+        }
+        else
+        {
+          _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(offsetDrawingPointCoords);
+        }
       }
       else
       {
-        _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(offsetDrawingPointCoords);
+        if (standardDrawingPointCoords)
+        {
+          _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPoint3Coords);
+        }
+        else
+        {
+          _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(offsetDrawingPoint3Coords);
+        }
       }
       _waitHelper.PowerNap("large");
       CommonStepsToContextMenuCommit(standardDrawingPointCoords);
@@ -751,9 +768,9 @@ namespace hcui_e2e.Helpers.Common
       Takeoff(_countBasedAssembly, quantity, true);
     }
 
-    public void CommonStepsToTakeoffACountOnlyAssemblyInFullscreenWithCompanyNetPrice()
+    public void CommonStepsToTakeoffACountOnlyAssemblyInFullscreenWithCompanyNetPrice(bool notNeededWithNeca = true)
     {
-      CommonStepsTillTakeOffWithoutDrawings();
+      if (notNeededWithNeca) CommonStepsTillTakeOffWithoutDrawings();
       _assembliesHelper.SearchForAssembly(_countBasedAssemblyCompanyNetprice.Source, _countBasedAssemblyCompanyNetprice.SearchString);
       _waitHelper.PowerNap("large");
       Takeoff(_countBasedAssemblyCompanyNetprice, quantityAssembly, true);
@@ -1416,6 +1433,7 @@ namespace hcui_e2e.Helpers.Common
       _tradeServiceHelper.SearchForContent(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
       Takeoff(_lengthBasedTradeService, quantity, true);
     }
+
     public void CommonStepsToCreateEstimateAndTakeoffLibraryItemsInFullscreen()
     {
       CommonStepsTillTakeOffWithoutDrawings();

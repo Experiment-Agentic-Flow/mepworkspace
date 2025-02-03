@@ -69,10 +69,27 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
       SelectAndDeletePoint();
     }
 
+    [When(@"the estimator deletes third point")]
+    public void WhenTheEstimatorDeletesThirdPoint()
+    {
+      SelectAndDelete3rdPoint();
+    }
+
     private void SelectAndDeletePoint()
     {
       PointCoords deletePointCoords = new(407, 400);
       PointCoords[] selectPointCoords = { new(407, 400) };
+
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords);
+      _canvasAnnotationHelper.DeleteAnnotationWithDelete(deletePointCoords);
+      _waitHelper.PowerNap("large");
+    }
+
+    private void SelectAndDelete3rdPoint()
+    {
+      PointCoords deletePointCoords = new(607, 600);
+      PointCoords[] selectPointCoords = { new(607, 600) };
 
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords);
@@ -96,14 +113,14 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
       _graphicalTakeOffHelper.IncludeOrExcludePointOrSegment(selectPointCoords);
     }
 
-    [When(@"the estimator Adds Point in a the length annotation")]
-    public void WhenTheEstimatorAddsPointInATheLengthAnnotation()
+    [When(@"the estimator Adds Point into the length annotation")]
+    public void WhenTheEstimatorAddsPointIntoTheLengthAnnotation()
     {
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(307, 300, "addPoint");
     }
 
-    [When(@"the estimator adds a point to a the length annotation")]
-    public void WhenTheEstimatorAddsAPointToATheLengthAnnotation()
+    [When(@"the estimator adds a point to the length annotation")]
+    public void WhenTheEstimatorAddsAPointToTheLengthAnnotation()
     {
       PointCoords[] xyPointCoords = { new(607, 400) };
 
