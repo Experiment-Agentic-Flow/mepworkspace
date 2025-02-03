@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { KeyboardEventKey } from '../../../../../../ui-common/src/lib/components/common/keyboard';
 
@@ -15,12 +15,14 @@ export class EstimateWbsItemRowComponent implements OnInit {
   focused = false;
 
   @Input() leafWbsHierarchyId: string;
-  @Input('wbs') set setWbs(value: BrowserListWbsItem) {
+  @Input('wbsItem') set setWbs(value: BrowserListWbsItem) {
     if (value != undefined) {
       this.wbs = value;
       this.backgroundColor = this.getBackgroundColor(this.wbs.levelNumber);
     }
   }
+
+  @Output() wbsItemClicked = new EventEmitter<BrowserListWbsItem>(); 
 
   constructor() { }
 
@@ -29,7 +31,7 @@ export class EstimateWbsItemRowComponent implements OnInit {
 
   rowClicked() {
     if (this.wbs.workBreakDownTypeId === this.leafWbsHierarchyId) {
-      BrowserListWbsItem.wbsItemClicked$.next(this.wbs);
+      this.wbsItemClicked.emit(this.wbs);
     }
   }
 

@@ -1,14 +1,15 @@
 import { Component, OnInit, AfterViewChecked } from '@angular/core';
 import { Router } from '@angular/router';
 import { Guid } from 'guid-typescript';
-import { SystemwbsesFacade, CostCenterBasicDetails, CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCenterBasicDetails, CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   CostLibraryDto,
   CostLibraryCreateDto,
   CostLibraryService
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { WbsTypeClients, WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsLoadSaveService, WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import {
   TextInputLogic,
   TextInputValidator,
@@ -24,6 +25,7 @@ import {
 import { FocusHelper, FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
+
 //
 export const CostLibraryCreationComponentConsts = {
   maxLengths: {
@@ -61,7 +63,7 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
   enableOrDisableRadioButton = false;
   wizardWbsChipConfig = new FilterChipConfig();
   wizardCostCenterChipConfig = new InputChipConfig(false);
-  systemWbsTypes: WbsTypeDto[] = undefined;
+  wbsHierarchies: WbsHierarchy[] = undefined;
   costCenters: CostCenterBasicDetails[] = [];
   costLibraries: CostLibraryDto[];
   public key = CostLibraryCreationComponentConsts.key;
@@ -88,7 +90,7 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
 
   constructor(
     private router: Router,
-    private systemWbsesFacade: SystemwbsesFacade,
+    private wbsLoadSave: WbsLoadSaveService,
     private costLibraryFacade: CostLibrariesFacade,
     private costLibraryService: CostLibraryService,
     private translation: TranslocoService,
@@ -106,12 +108,12 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
   }
 
   ngOnInit() {
-    this.systemWbsesFacade.allSystemWbses$.subscribe(res => {
-      this.systemWbsTypes = res
+    this.wbsLoadSave.getWbsHierarchies().subscribe(res => {
+      this.wbsHierarchies = res
         .filter(ow => ow.isOnline === true && ow.wbsTypeClient === WbsTypeClients.system)
         .sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
     });
-    this.systemWbsesFacade.loadAllSystemWbses();
+    
     this.costLibraryFacade.allCostlibraries$.subscribe(result => {
       this.costLibraries = result;
       //this.createCostLibraryName();
@@ -398,7 +400,7 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
     );
   }
 
-  selectedSystemWbsTypes(chipItem: ChipItem) {
+  selectedWbsChip(chipItem: ChipItem) {
     if (chipItem.isSelected) 
         this.selectedWbsIds.push(chipItem.id);
     else 
