@@ -200,6 +200,27 @@ describe('Drawings Reducer', () => {
           <Drawing>{ id: 'drawing-id-5', name: 'drawing-5', estimateId: 'estimate-id', isConverting: true },
         ]);
       });
+
+      it(`should NOT update convertingList nor drawingsConverted if totalDrawingsToConvert is zero`, () => {
+        const state = {
+          convertingList: [],
+          drawingsConverted: [],
+          totalDrawingsToConvert: 0,
+        };
+
+        const result = drawingsReducer(
+          <any>state,
+          saveDocumentToConvertError({
+            error: '',
+            drawingId: 'drawing-id-7',
+            fileName: 'test',
+            estimateId: 'estimate-id',
+          })
+        );
+
+        expect(result.drawingsConverted).toEqual([]);
+        expect(result.convertingList).toEqual([]);
+      });
     });
 
     describe('beginConversionError', () => {
@@ -233,6 +254,19 @@ describe('Drawings Reducer', () => {
         expect(result.convertingList).toEqual([
           <Drawing>{ id: 'drawing-id-5', name: 'drawing-5', estimateId: 'estimate-id', isConverting: true },
         ]);
+      });
+
+      it(`should NOT update convertingList nor drawingsConverted if totalDrawingsToConvert is zero`, () => {
+        const state = {
+          convertingList: [],
+          drawingsConverted: [],
+          totalDrawingsToConvert: 0,
+        };
+
+        const result = drawingsReducer(<any>state, beginConversionError({ error: '', drawingId: 'drawing-id-7' }));
+
+        expect(result.drawingsConverted).toEqual([]);
+        expect(result.convertingList).toEqual([]);
       });
     });
 
@@ -299,6 +333,19 @@ describe('Drawings Reducer', () => {
         expect(result.convertingList).toEqual([
           <Drawing>{ id: 'drawing-id-5', name: 'drawing-5', estimateId: 'estimate-id', isConverting: true },
         ]);
+      });
+
+      it(`should NOT update convertingList nor drawingsConverted if totalDrawingsToConvert is zero`, () => {
+        const state = {
+          convertingList: [],
+          drawingsConverted: [],
+          totalDrawingsToConvert: 0,
+        };
+
+        const result = drawingsReducer(<any>state, convertDrawingSuccess({ convertId: null }));
+
+        expect(result.drawingsConverted).toEqual([]);
+        expect(result.convertingList).toEqual([]);
       });
     });
 
@@ -972,6 +1019,22 @@ describe('Drawings Reducer', () => {
           <Drawing>{ id: 'drawing-id-5', name: 'drawing-5', estimateId: 'estimate-id', isConverting: true },
         ]);
       });
+
+      it(`should NOT update convertingList nor drawingsConverted if totalDrawingsToConvert is zero`, () => {
+        const state = {
+          convertingList: [],
+          drawingsConverted: [],
+          totalDrawingsToConvert: 0,
+        };
+
+        const result = drawingsReducer(
+          <any>state,
+          convertDrawingError({ error: '', convertId: 'drawing-id-7', filename: 'test' })
+        );
+
+        expect(result.drawingsConverted).toEqual([]);
+        expect(result.convertingList).toEqual([]);
+      });
     });
 
     describe('loadDrawings', () => {
@@ -1056,6 +1119,16 @@ describe('Drawings Reducer', () => {
         nextSelectedIds: ['drawing-1', 'drawing-2', 'drawing-3'],
         loaded: true,
         selectedId: 'abc',
+        totalDrawingsToConvert: 2,
+        convertingList: [
+          <Drawing>{ id: 'drawing-id-2', name: 'drawing-2', estimateId: 'estimate-id', isConverting: true }
+        ],
+        drawingsConverted: [
+          {
+            name: 'drawing-1',
+            completedSuccessfully: true,
+          },
+        ],
       };
 
       const result = drawingsReducer(<any>state, clearDrawings());
@@ -1065,6 +1138,9 @@ describe('Drawings Reducer', () => {
       expect(result.previousSelectedIds).toEqual([]);
       expect(result.selectedDrawingIds).toEqual([]);
       expect(result.selectedId).toBeNull();
+      expect(result.totalDrawingsToConvert).toEqual(0);
+      expect(result.convertingList).toEqual([]);
+      expect(result.drawingsConverted).toEqual([]);
     });
 
     it('editDrawingRotation - should set rotation to rotation', () => {

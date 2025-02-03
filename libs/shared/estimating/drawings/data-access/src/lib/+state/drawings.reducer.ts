@@ -164,6 +164,12 @@ const reducer = createReducer(
     ],
   })),
   on(convertDrawingSuccess, (state, action) => {
+    if (state.totalDrawingsToConvert === 0) {
+      return {
+        ...state,
+      };
+    }
+
     let updatedConvertingList = [...state.convertingList];
     let updatedDrawingsConverted = [...state.drawingsConverted];
     let convertedDrawing;
@@ -185,6 +191,12 @@ const reducer = createReducer(
     };
   }),
   on(saveDocumentToConvertError, beginConversionError, (state, action) => {
+    if (state.totalDrawingsToConvert === 0) {
+      return {
+        ...state,
+      };
+    }
+
     let updatedConvertingList = [...state.convertingList];
     let updatedDrawingsConverted = [...state.drawingsConverted];
     let convertedDrawing;
@@ -201,6 +213,12 @@ const reducer = createReducer(
     };
   }),
   on(convertDrawingError, (state, action) => {
+    if (state.totalDrawingsToConvert === 0) {
+      return {
+        ...state,
+      };
+    }
+
     let updatedConvertingList = [...state.convertingList];
     let updatedDrawingsConverted = [...state.drawingsConverted];
 
@@ -341,6 +359,9 @@ const reducer = createReducer(
     nextSelectedIds: [],
     selectedDrawingIds: [],
     selectedId: null,
+    totalDrawingsToConvert: 0,
+    convertingList: [],
+    drawingsConverted: [],
   })),
   on(deleteDrawingSuccess, (state, action) => {
     const drawingsList = state.drawingsList.filter((d) => d.id !== action.drawingId);
