@@ -41,7 +41,10 @@ import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
+import {
+  EstimateTakeoffFacade,
+  SelectedItemsSignalService,
+} from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, Subject, combineLatest, of } from 'rxjs';
@@ -82,16 +85,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
   estimateWbsTrees: WorkBreakdownTree[] = [];
 
-  readonly isDuplicateRowAuditTrail: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DuplicateRowAuditTrail);
+  readonly isDuplicateRowAuditTrail: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DuplicateRowAuditTrail
+  );
 
   private isSpinnerVisible = new BehaviorSubject<boolean>(false);
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   unsubscribe$ = new Subject<void>();
   private showCannotEditAssemblyMessage = new BehaviorSubject<boolean>(false);
   showCannotEditAssemblyMessage$ = this.showCannotEditAssemblyMessage.asObservable();
-  isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_Typicals
-  );
+  isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_Typicals);
   isMultipleDeleteEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_MultipleDeleteAuditTrail
   );
@@ -499,7 +502,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       return 'InvalidSelectionForDuplicate';
     }
 
-    if ((rows.length > 1) && !this.isMultipleDuplicateInAuditTrailEnabled()) {
+    if (rows.length > 1 && !this.isMultipleDuplicateInAuditTrailEnabled()) {
       return 'DissableDuplicateButton';
     }
 
@@ -676,7 +679,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     if (selectedLineItem && e.selectedRowsData.length === 1 && !shift) {
       this.selectedItemId.emit(selectedLineItem.id);
     }
-    this.selectedItemIds = e.selectedRowsData.map((row) => row.id);
+
+    this.selectedItemIds = e.selectedRowsData.map((item) => item.id);
   }
 
   deleteSelectedRows() {
@@ -742,10 +746,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   openCreateTypicalsDialog() {
     const selectedItems = this.cloneSelectedRows();
-    this.selectedItemsSignalService.setSelectedItems(selectedItems);
-
-    // Navigating to the named outlet
-    this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
+    if (this.isTypicalsGraphicalTakeoffEnabled()) {
+      this.estimateTakeoffFacade.loadTypicalItemsDialog(selectedItems);
+    } else {
+      this.selectedItemsSignalService.setSelectedItems(selectedItems);
+      // Navigating to the named outlet
+      this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
+    }
   }
 
   //Prevent the user from editing the typicals cells
