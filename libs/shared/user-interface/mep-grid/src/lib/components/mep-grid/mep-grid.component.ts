@@ -45,7 +45,7 @@ import { FilterRowConfigurationService } from './services/filter-row-configurati
   selector: 'mep-grid',
   templateUrl: './mep-grid.component.html',
   styleUrls: ['./mep-grid.component.scss'],
-  providers: [MepGridRowEditingService],
+  providers: [MepGridRowEditingService, FilterRowConfigurationService],
 })
 export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('grid') dxGrid: DxDataGridComponent;
