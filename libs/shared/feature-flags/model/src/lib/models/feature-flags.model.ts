@@ -38,6 +38,7 @@ export interface IFeatureToggle {
   TruEst_DEV_MigrateLegacyItems: boolean;
   TruEst_Calculations_State_Machine: boolean;
   TruEst_MultipleDuplicateAuditTrail: boolean;
+  TruEst_ExpandAssemblies: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -88,6 +89,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_TypicalsGraphicalTakeoff: boolean;
   TruEst_DEV_CreateEstimateIssue: boolean;
   TruEst_MultipleDuplicateAuditTrail: boolean;
+  TruEst_ExpandAssemblies: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -138,4 +140,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_TypicalsGraphicalTakeoff: false,
   TruEst_DEV_CreateEstimateIssue: false,
   TruEst_MultipleDuplicateAuditTrail: false,
+  TruEst_ExpandAssemblies: false,
 };

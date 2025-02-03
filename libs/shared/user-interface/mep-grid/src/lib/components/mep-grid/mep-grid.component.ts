@@ -475,7 +475,17 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         location: 'before',
         isVisible: this.gridOptions.toolbarOptions.reorderItems.isVisible,
         isDisabled: this.isReorderingDisabled,
-        tooltip: signal(this.translocoService.translate('mepGrid.toolbar.reorderItems')),
+        tooltip: computed(() => {
+          if (this.gridOptions.toolbarOptions.reorderItems.isDisabled()) {
+            if (this.gridOptions.toolbarOptions.reorderItems.disabledText) {
+              return this.gridOptions.toolbarOptions.reorderItems.disabledText();
+            } else {
+              return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabled');
+            }
+          } else {
+            return this.translocoService.translate('mepGrid.toolbar.reorderItems');
+          }
+        }),
         imageSrc: 'assets/shared/images/content-ordering.svg',
         templateClass: computed(() =>
           this.isReorderingItems() && !this.isReorderingDisabled() ? 'reorder-items-active' : ''

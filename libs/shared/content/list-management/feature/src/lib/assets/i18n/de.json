@@ -32,6 +32,7 @@
     "selectContentList": "Select a List",
     "selectContentListDescription": "Select a list on the left to see your items",
     "toolbar": {
+      "reorderDisabledTooltip": "Cannot set order when filter is applied",
       "createItem": "Create Item",
       "addItem": "Add Item",
       "deleteItemTooltip": "Remove Item",
