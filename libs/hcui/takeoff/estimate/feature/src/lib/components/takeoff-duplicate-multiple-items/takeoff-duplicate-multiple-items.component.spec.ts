@@ -261,24 +261,22 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
           id: '1234',
           nodeName: 'node1',
           treeName: 'WorkBreakdown2',
-        } as WbsNodeExtended,
-        {
-          id: '1111',
-          nodeName: 'node2',
+          treeId: 'treeId1',
+        },
+        {          
           isSelected: true,
           treeName: 'WorkBreakdown3',
-        } as WbsNodeExtended,
-      ];
-      jest.spyOn(hcuiWbsApi, 'selectedNodesExtended').mockReturnValue(
-        selectedNodesExtended.concat([
-          {
-            id: 'Multiple Values',
-            nodeName: 'node23',
-            isSelected: true,
-            treeName: 'WorkBreakdown4',
-          } as WbsNodeExtended,
-        ])
-      );
+          treeId: 'treeId2',
+        },
+        {
+          id: 'Multiple Values',
+          nodeName: 'Multiple Values',
+          isSelected: true,
+          treeName: 'WorkBreakdown4',
+          treeId: 'treeId3',
+        },
+      ] as WbsNodeExtended[];
+      jest.spyOn(hcuiWbsApi, 'selectedNodesExtended').mockReturnValue(selectedNodesExtended);
 
       const selectedItems = [
         { id: '1', quantity: 10 } as EstimateLineItem,
