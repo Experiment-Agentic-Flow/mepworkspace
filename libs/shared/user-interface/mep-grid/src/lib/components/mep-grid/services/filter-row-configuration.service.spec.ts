@@ -28,7 +28,7 @@ describe('FilterRowConfigurationService', () => {
     const filterRow: FilterRow = { operationDescriptions: {} } as FilterRow;
     translocoService.translate.mockImplementation((key: string) => key);
 
-    const result = service.performFilterRowTranslations(filterRow, translocoService);
+    const result = service.performFilterRowTranslations(filterRow);
 
     expect(result.operationDescriptions.between).toBe('mepGrid.filterRow.between');
     expect(result.operationDescriptions.contains).toBe('mepGrid.filterRow.contains');

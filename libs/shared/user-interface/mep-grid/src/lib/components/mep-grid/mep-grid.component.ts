@@ -140,7 +140,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       this.setupInfoGraphic();
     }
 
-    this.gridOptions.filterRow = this.filterRowConfigurationService.performFilterRowTranslations(this.gridOptions.filterRow, this.translocoService);
+    this.gridOptions.filterRow = this.filterRowConfigurationService.performFilterRowTranslations(
+      this.gridOptions.filterRow
+    );
 
     this.isReorderingDisabled = computed(
       () => this.gridOptions.toolbarOptions.reorderItems.isDisabled() || this.isGridEmpty()
