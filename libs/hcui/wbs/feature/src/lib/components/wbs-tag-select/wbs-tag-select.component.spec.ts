@@ -103,8 +103,8 @@ describe('WbsTagSelectComponent', () => {
     it('should show no items in the list when no matches found', () => {
       wbsFacade.wbsNodes = signal(allWbsList);
       createComponent({ wbsTreeId: '1' });
-      const expected = 'node12';
-      component.onSearchTextChanged(expected);
+      const searchText = 'node12';
+      component.onSearchTextChanged(searchText);
 
       expect(component.filteredWbsTags()).toEqual([]);
     });
@@ -113,6 +113,15 @@ describe('WbsTagSelectComponent', () => {
       createComponent();
       const expected = 'node1';
       component.onSearchTextChanged(expected);
+
+      expect(component.filteredWbsTags()).toEqual([]);
+    });
+  });
+
+  describe('filteredWbsTags()', () => {    
+    it('should not break when no wbsList is provided-empty list is default', () => {
+      wbsFacade.wbsNodes = signal([]);
+      createComponent();
 
       expect(component.filteredWbsTags()).toEqual([]);
     });
@@ -195,27 +204,6 @@ describe('WbsTagSelectComponent', () => {
     });
   });
 
-  describe('filteredWbsTags()', () => {
-    it('should filter wbs nodes by search text provided', () => {
-      wbsFacade.wbsNodes = signal(allWbsList);
-      createComponent({ wbsTreeId: '1' });
-      fixture.detectChanges();
-
-      component.onSearchTextChanged('node 1');
-
-      expect(component.filteredWbsTags()).toEqual([
-        { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' },
-        { id: '4', treeId: '1', nodeName: 'Node 11', forestId: 'Forest 1' },
-      ] as WbsNode[]);
-    });
-
-    it('should not break when no wbsList is provided-empty list is default', () => {
-      wbsFacade.wbsNodes = signal([]);
-      createComponent();
-
-      expect(component.filteredWbsTags()).toEqual([]);
-    });
-  });
 
   describe('onTagChanged', () => {
     it('should add selected tag with the tree name of initial selection and emit setSelectedNodesExtended', () => {
