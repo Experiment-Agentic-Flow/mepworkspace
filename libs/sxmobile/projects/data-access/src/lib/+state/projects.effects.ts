@@ -68,6 +68,18 @@ export class SxmobileProjectsEffects {
     return { type: ProjectsActions.projectsStateUpdateInit.type };
   }
 
+  initStateUpdate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.projectsStateUpdateInit),
+      withLatestFrom(this.store.select(PROJECTS_FEATURE_KEY)),
+      map(([_, currentState]) => {
+        const restoredState = this.stateRestoreService.restoreState(currentState, initialState);
+
+        return ProjectsActions.updateProjectsState({ restoredState });
+      })
+    )
+  );
+
   loadProjects$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.loadProjects),
@@ -175,14 +187,19 @@ export class SxmobileProjectsEffects {
                 mode: action.mode,
               });
             }),
-            catchError((error) => {
-              return of(
-                ProjectsActions.loadProductsFailure({
-                  errorMessage: error,
-                })
-              );
-            })
+            catchError((error) =>
+              of(ProjectsActions.refreshProducts(), ProjectsActions.loadProductsFailure({ errorMessage: error }))
+            )
           );
+      })
+    )
+  );
+
+  loadProductsFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.loadProductsFailure),
+      switchMap((action) => {
+        return of(ProjectsActions.refreshProducts());
       })
     )
   );
@@ -257,18 +274,6 @@ export class SxmobileProjectsEffects {
             );
           })
         );
-      })
-    )
-  );
-
-  initStateUpdate$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ProjectsActions.projectsStateUpdateInit),
-      withLatestFrom(this.store.select(PROJECTS_FEATURE_KEY)),
-      map(([_, currentState]) => {
-        const restoredState = this.stateRestoreService.restoreState(currentState, initialState);
-
-        return ProjectsActions.updateProjectsState({ restoredState });
       })
     )
   );
