@@ -59,6 +59,8 @@ describe('CanvasComponent', () => {
   }
 
   beforeEach(() => {
+    toolSignal = signal<CanvasTool>(undefined);
+
     annotationReverter = MockService(AnnotationReverter);
     spyOnAllFunctions(annotationReverter);
     annotationReverter.annotationsReverted$ = NEVER;
@@ -143,7 +145,6 @@ describe('CanvasComponent', () => {
     calcCanvasSizeSpy = jest.spyOn(component, 'calculateCanvasSize').mockImplementation();
     jest.spyOn(component.dataChangedEvent, 'emit').mockImplementation(() => {});
     jest.spyOn(component.notificationEvent, 'emit').mockImplementation(() => {});
-    jest.spyOn(component, 'processCommand');
     jest.spyOn(window.console, 'log').mockImplementation(() => {});
 
     fixture.detectChanges();

@@ -13,7 +13,6 @@ export enum CANVAS_CALLBACK_NAME {
   nextOnDrawingCompareCallBack = 'nextOnDrawingCompareCallBack',
   saveLinkedAnnotationGroupsCallBack = 'saveLinkedAnnotationGroupsCallBack',
   saveAnnotationsCallBack = 'saveAnnotationsCallBack',
-  toggleDebugToolsCallback = 'toggleDebugToolsCallback',
 }
 
 export enum CANVAS_CALLBACK_TYPE {
