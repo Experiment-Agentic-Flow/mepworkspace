@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { Assembly, ReplaceAssemblyRequest, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
@@ -25,6 +25,7 @@ describe('AssembliesComponent', () => {
 
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimate$: EMPTY,
+      selectedEstimateId: signal<string>("123456")
     });
 
     const defaultAssembliesConfig: SplitterConfig = {
@@ -82,8 +83,6 @@ describe('AssembliesComponent', () => {
     it('should set the categories tag to Estimating:Designations_the estimate id if the assembly category is designation', () => {
       initComponent();
 
-      estimatesApi.selectedEstimate$ = of(<any>{ id: '123456' });
-
       component.categories = [];
       component.assemblyCategory = 'designation';
 
@@ -93,11 +92,9 @@ describe('AssembliesComponent', () => {
 
       expect(component.categories).toEqual(['Estimating:Designations_123456']);
     });
-    
+
     it('should set the categories tag to Estimating:Assemblies if the assembly category is not designation', () => {
       initComponent();
-
-      estimatesApi.selectedEstimate$ = of(<any>{ id: '123456' });
 
       component.categories = [];
       component.assemblyCategory = 'test';

@@ -42,7 +42,7 @@ export class AssembliesComponent {
   selectedList: ContentList;
   unsubscribe$ = new Subject<void>();
   selectedAssemblyId: string;
-  categories = ['Estimating:Assemblies'];
+  categories = ['Estimating:Assemblies'];  
 
   @Input() assemblyCategory: string;
 
@@ -69,9 +69,7 @@ export class AssembliesComponent {
   }
 
   ngOnInit() {
-    this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((estimate) => {
-      this.categories = this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION ? ['Estimating:Designations_' + estimate.id] : ['Estimating:Assemblies'];
-    });
+    this.categories = this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION ? ['Estimating:Designations_' + this.estimatesApi.selectedEstimateId()] : ['Estimating:Assemblies'];
   }
 
   onDragEnd(e: { gutterNum: number; sizes: number[] }) {
