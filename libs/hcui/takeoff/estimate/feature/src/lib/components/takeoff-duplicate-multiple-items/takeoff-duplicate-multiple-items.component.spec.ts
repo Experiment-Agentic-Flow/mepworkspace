@@ -17,6 +17,7 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('TakeoffDuplicateMultipleItemsComponent', () => {
   let component: TakeoffDuplicateMultipleItemsComponent;
@@ -60,7 +61,6 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
     takeoffWbsService = MockService(TakeoffWbsBuilderService, {
       getWbsTagsForLineItems: jest.fn(),
       setWbsPropertiesForLineItem: jest.fn(),
-      removeWbsPropertiesForLineItem: jest.fn(),
     });
 
     hcuiWbsApi = MockService(HcuiWbsApi, {
@@ -153,17 +153,6 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
     });
   });
 
-  describe('wbsTreeList', () => {
-    it('should set wbsTreeList to the estimateWbsTreeList value', () => {
-      const wbsTreeList = [{ id: '1', name: 'wbs 1' } as WorkBreakdownTree];
-      hcuiEstimatesApi.estimateWbsTreeList = signal(wbsTreeList);
-
-      createComponent();
-
-      expect(component.wbsTreeList()).toEqual(wbsTreeList);
-    });
-  });
-
   describe('constructor', () => {
     it('should call close popup when is duplicate successfully', () => {
       const isDuplicatedSuccessfully = signal(false);
@@ -227,7 +216,7 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
           nodeName: 'node1',
           treeName: 'WorkBreakdown2',
           forestId: 'forest1',
-          treeId: 'treeId',
+          treeId: 'treeId1',
         } as WbsNodeExtended,
         {
           id: '1111',
@@ -235,14 +224,22 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
           isSelected: true,
           treeName: 'WorkBreakdown3',
           forestId: 'forest1',
-          treeId: 'treeId',
+          treeId: 'treeId2',
+        } as WbsNodeExtended,
+        {
+          id: '1115',
+          nodeName: 'node2',
+          isSelected: true,
+          treeName: 'WorkBreakdown4',
+          forestId: 'forest1',
+          treeId: 'treeId3',
         } as WbsNodeExtended,
       ];
       jest.spyOn(takeoffWbsService, 'getWbsTagsForLineItems').mockReturnValue(selectedNodesExtended);
 
       createComponent();
 
-      expect(hcuiWbsApi.setSelectedNodesExtended).toHaveBeenCalled();
+      expect(hcuiWbsApi.setSelectedNodesExtended).toHaveBeenCalledWith(selectedNodesExtended);
     });
   });
 
@@ -303,38 +300,6 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
       );
     });
 
-    it('should remove the wbs properties for the selected line items', () => {
-      const selectedNodesExtended = [
-        {
-          id: '1234',
-          nodeName: 'node1',
-          treeName: 'WorkBreakdown2',
-        } as WbsNodeExtended,
-        {
-          id: null,
-          treeName: 'WorkBreakdown3',
-        } as WbsNodeExtended,
-      ];
-      jest.spyOn(hcuiWbsApi, 'selectedNodesExtended').mockReturnValue(selectedNodesExtended);
-
-      const selectedItems = [
-        { id: '1', quantity: 10 } as EstimateLineItem,
-        { id: '2', quantity: 20 } as EstimateLineItem,
-      ];
-      jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue(selectedItems);
-
-      createComponent();
-
-      component.onSubmit();
-
-      expect(takeoffWbsService.removeWbsPropertiesForLineItem).toHaveBeenCalledWith(selectedItems[0], [
-        selectedNodesExtended[1],
-      ]);
-      expect(takeoffWbsService.removeWbsPropertiesForLineItem).toHaveBeenCalledWith(selectedItems[1], [
-        selectedNodesExtended[1],
-      ]);
-    });
-
     it('should call estimateTakeoffFacade.duplicateEstimateLineItems', () => {
       // Arrange
       createComponent();
@@ -375,7 +340,7 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
       jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue(selectedItems);
 
       createComponent();
-      const drawing = { id: 'drawing_123' };
+      const drawing = { id: 'drawing_123' } as Drawing;
 
       component.onDrawingSelectionChanged(drawing);
 

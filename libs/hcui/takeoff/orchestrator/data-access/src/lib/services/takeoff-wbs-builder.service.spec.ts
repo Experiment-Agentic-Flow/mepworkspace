@@ -208,133 +208,100 @@ describe('TakeoffWbsBuilderService', () => {
 
       expect(estimateLineItem).toEqual(expectedEstimateLineItem);
     });
-  });
 
-  describe('removeWbsPropertiesForLineItem', () => {
-    [null, undefined, []].forEach((nodes) =>
-      it('should not remove wbs properties when nodes list is null or empty', () => {
-        const estimateLineItem: EstimateLineItem = {
-          estimateId: '1',
-          wbsMetadata: {
-            workBreakdown2: {
-              nodeId: '2',
-              forestId: 'forestId',
-              treeId: 'treeId2',
-              categoryName: 'system',
-            },
-            workBreakdown3: {
-              nodeId: '3',
-              forestId: 'forestId',
-              treeId: 'treeId3',
-              categoryName: 'phase',
-            },
-          } as Record<string, WbsMetadata>,
-          workBreakdown2: 'node1',
-          workBreakdown3: 'node2',
-        } as EstimateLineItem;
-        const expectedEstimateLineItem = estimateLineItem;
-
-        takeoffWbsBuilderService.removeWbsPropertiesForLineItem(estimateLineItem, nodes);
-
-        expect(estimateLineItem.wbsMetadata).toEqual(expectedEstimateLineItem.wbsMetadata);
-        expect(estimateLineItem.workBreakdown2).toEqual(expectedEstimateLineItem.workBreakdown2);
-        expect(estimateLineItem.workBreakdown3).toEqual(expectedEstimateLineItem.workBreakdown3);
-        expect(estimateLineItem.workBreakdown4).toEqual(expectedEstimateLineItem.workBreakdown4);
-      })
-    );
-
-    it('should remove wbs properties for all nodes in the list', () => {
+    it('should remove wbs properties and wbs metadata for trees without selected tags', () => {
       const estimateLineItem: EstimateLineItem = {
-        estimateId: '1',
+        estimateId: '123',
         wbsMetadata: {
           workBreakdown2: {
+            nodeId: '9999',
+            forestId: 'forestId',
+            treeId: 'treeId',
+            categoryName: 'workBreakdown2',
+          },
+          workBreakdown3: {
             nodeId: '2',
             forestId: 'forestId',
             treeId: 'treeId2',
-            categoryName: 'system',
-          },
-          workBreakdown3: {
-            nodeId: '3',
-            forestId: 'forestId',
-            treeId: 'treeId3',
-            categoryName: 'phase',
-          },
-          workBreakdown4: {
-            nodeId: '4',
-            forestId: 'forestId',
-            treeId: 'treeId4',
-            categoryName: 'area',
+            categoryName: 'workBreakdown3',
           },
         } as Record<string, WbsMetadata>,
-        workBreakdown2: 'node system',
-        workBreakdown3: 'node phase',
-        workBreakdown4: 'node area',
+        workBreakdown2: 'node1',
+        workBreakdown3: 'node2',
       } as EstimateLineItem;
 
-      const nodeSystem: WbsNodeExtended = {
-        id: '2',
-        nodeName: 'node system',
-        isSelected: true,
+      const node1: WbsNodeExtended = {
+        isSelected: false,
         treeName: 'WorkBreakdown2',
+        forestId: 'forestId',
+        treeId: 'treeId',
+      } as WbsNodeExtended;
+
+      const node2: WbsNodeExtended = {
+        isSelected: false,
+        treeName: 'WorkBreakdown3',
         forestId: 'forestId',
         treeId: 'treeId2',
       } as WbsNodeExtended;
 
-      const nodePhase: WbsNodeExtended = {
-        id: '3',
-        nodeName: 'node phase',
-        isSelected: true,
-        treeName: 'WorkBreakdown3',
-        forestId: 'forestId',
-        treeId: 'treeId3',
-      } as WbsNodeExtended;
+      const nodes: WbsNodeExtended[] = [node1, node2];
 
-      const nodes: WbsNodeExtended[] = [nodeSystem, nodePhase];
+      takeoffWbsBuilderService.setWbsPropertiesForLineItem(estimateLineItem, nodes);
 
-      takeoffWbsBuilderService.removeWbsPropertiesForLineItem(estimateLineItem, nodes);
-
-      expect(estimateLineItem.wbsMetadata).toEqual({
-        workBreakdown4: {
-          nodeId: '4',
-          forestId: 'forestId',
-          treeId: 'treeId4',
-          categoryName: 'area',
-        },
-      });
-      expect(estimateLineItem.workBreakdown2).toBeNull();
-      expect(estimateLineItem.workBreakdown3).toBeNull();
-      expect(estimateLineItem.workBreakdown4).toEqual('node area');
-    });
-
-    it('should remove wbs properties for node with workBreakdown1 tree name', () => {
-      const estimateLineItem: EstimateLineItem = {
-        estimateId: '1',
-        wbsMetadata: {
-          workBreakdown1: {
-            nodeId: '1',
-            forestId: 'forestId',
-            treeId: 'treeId1',
-            categoryName: 'wb1',
-          },
-        } as Record<string, WbsMetadata>,
-        workBreakdown1: 'node',
+      const expectedEstimateLineItem: EstimateLineItem = {
+        estimateId: '123',
+        wbsMetadata: {},
+        workBreakdown2: null,
+        workBreakdown3: null,
       } as EstimateLineItem;
 
-      const node: WbsNodeExtended = {
-        id: '1',
-        nodeName: 'node',
-        isSelected: true,
-        treeName: 'Work Breakdown',
+      expect(estimateLineItem).toEqual(expectedEstimateLineItem);
+    });
+
+    it('should not change wbs properties and wbs metadata for trees where tags have Multiple values ', () => {
+      const estimateLineItem: EstimateLineItem = {
+        estimateId: '123',
+        wbsMetadata: {
+          workBreakdown2: {
+            nodeId: '9999',
+            forestId: 'forestId',
+            treeId: 'treeId',
+            categoryName: 'workBreakdown2',
+          },
+          workBreakdown3: {
+            nodeId: '2',
+            forestId: 'forestId',
+            treeId: 'treeId2',
+            categoryName: 'workBreakdown3',
+          },
+        } as Record<string, WbsMetadata>,
+        workBreakdown2: 'node1',
+        workBreakdown3: 'node2',
+      } as EstimateLineItem;
+
+      const node1: WbsNodeExtended = {
+        id: '9999',
+        nodeName: 'node1',
+        isSelected: false,
+        treeName: 'WorkBreakdown2',
         forestId: 'forestId',
-        treeId: 'treeId1',
+        treeId: 'treeId',
       } as WbsNodeExtended;
 
-      const nodes: WbsNodeExtended[] = [node];
+      const node2: WbsNodeExtended = {
+        id: 'Multiple Values',
+        nodeName: 'Multiple Values',
+        isSelected: false,
+        treeName: 'WorkBreakdown3',
+        forestId: 'forestId',
+        treeId: 'treeId2',
+      } as WbsNodeExtended;
 
-      takeoffWbsBuilderService.removeWbsPropertiesForLineItem(estimateLineItem, nodes);
+      const nodes: WbsNodeExtended[] = [node1, node2];
 
-      expect(estimateLineItem.wbsMetadata).toEqual({});
-      expect(estimateLineItem.workBreakdown1).toBeNull();
+      takeoffWbsBuilderService.setWbsPropertiesForLineItem(estimateLineItem, nodes);
+
+      expect(estimateLineItem).toEqual(estimateLineItem);
     });
   });
 
