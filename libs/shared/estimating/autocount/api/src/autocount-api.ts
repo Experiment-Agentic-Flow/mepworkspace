@@ -1,5 +1,10 @@
 import { Signal } from '@angular/core';
-import { AIDetectionStatus, AutocountContext, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  AIDetectionStatus,
+  AutocountContext,
+  MatchSelection,
+  PatternSearchArea,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { Observable } from 'rxjs';
 
 /**
@@ -56,4 +61,8 @@ export abstract class AutocountApi {
   abstract updateSelectedMatches(selectedMatches: MatchSelection[]): void;
 
   abstract drawPrimarySearch(): void;
+
+  abstract definePrimarySearch(area: PatternSearchArea): void;
+
+  abstract defineSecondarySearch(area: PatternSearchArea): void;
 }

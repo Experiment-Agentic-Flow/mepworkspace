@@ -59,14 +59,7 @@
       (scaleChangeCancelled)="onCalibrateScaleChangeCancelled()"
     ></mep-calibrate-scale>
 
-    <mep-adder-elevation-pane
-      #adderElevationPane
-      [paneOpen]="showAdderElevationPane"
-      [adderElevationMode]="adderElevationMode"
-      [adderOrElevationValue]="adderOrElevationValue"
-      (valueSubmitted)="onAdderOrElevationValueSubmitted($event)"
-    >
-    </mep-adder-elevation-pane>
+    <mep-adder-elevation-pane> </mep-adder-elevation-pane>
 
     <div *transloco="let d; read: 'sharedAnnotations.alert'" class="canvas-alert-container">
       <mep-canvas-alert *ngIf="takeoffEditingDisabled()" message="{{ d('canvasDisabled') }}"></mep-canvas-alert>
@@ -91,9 +84,6 @@
       [activeAnnotations]="activeAnnotations$ | async"
       (notificationEvent)="onNotifyUser($event)"
       (dataChangedEvent)="onDataChanged($event)"
-      [isInAdderMode]="isInAdderMode"
-      [adderValue]="adderCanvasValue"
-      [adderElevationPaneOpen]="showAdderElevationPane"
     >
     </mep-canvas>
 

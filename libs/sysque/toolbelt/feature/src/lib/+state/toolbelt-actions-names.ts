@@ -36,10 +36,6 @@ export class ToolbeltActionsNames {
 
   static onAddProjectClickActionSuccess = (): string => '[Toolbelt] on add project click action success';
 
-  static getCategoryListAction = (): string => '[Toolbelt] Get category list action';
-
-  static getCategoryListActionSuccess = (): string => '[Toolbelt] Get category list action success';
-
   static sendClosePopupAction = (): string => '[Add Fittings] Send close popup action';
 
   static sendClosePopupActionSuccess = (): string => '[Add Fittings] Send close popup action success';

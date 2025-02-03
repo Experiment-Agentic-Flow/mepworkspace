@@ -169,6 +169,8 @@ export const clearAllFilters = createAction('[Projects] Clear All Filters');
 
 export const projectsStateUpdateInit = createAction('[Projects] Projects State Update Init');
 export const updateProjectsState = createAction(
-  '[Requisitions] Update Projects State',
+  '[Projects] Update Projects State',
   props<{ restoredState: SxmobileProjectsState }>()
 );
+
+export const resetState = createAction('[Projects] Reset Projects State');

@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -15,7 +15,7 @@ import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { AssemblyCalculationService } from './assembly-calculation.service';
-import { Observable} from 'rxjs';
+import { Observable } from 'rxjs';
 import { AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 @Injectable({
@@ -193,6 +193,21 @@ export class EstimateLineItemService {
     );
   }
 
+  getItemsByAnnotationGroupIds(annotationGroupIds: string[]) {
+    let params = new HttpParams();
+
+    annotationGroupIds.forEach((id: string) => {
+      params = params.append('AnnotationGroupIds', id);
+    });
+
+    var items = this.httpClient.get<EstimateLineItem[]>(
+      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/annotationGroupIds`,
+      { params }
+    );
+    
+    return items;
+  }
+
   duplicateEstimateLineItem(estimateLineItem: EstimateLineItem) {
     return this.httpClient.post<EstimateLineItem>(
       `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/duplicate`,
@@ -202,7 +217,7 @@ export class EstimateLineItemService {
 
   duplicateEstimateLineItems(estimateId: string, estimateLineItems: EstimateLineItem[]): Observable<boolean> {
     const duplicateLineItems = estimateLineItems.map((item) => ({
-      id: item.id,      
+      id: item.id,
       drawingId: item.drawingId,
       wbsMetadata: item.wbsMetadata,
       workBreakdown2: item.workBreakdown2,
