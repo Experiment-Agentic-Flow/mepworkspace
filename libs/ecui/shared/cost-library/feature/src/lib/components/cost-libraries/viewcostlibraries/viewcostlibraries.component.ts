@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, ViewChild, Output, EventEmitter } from '@angular/core';
-import { CostLibrariesFacade, SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryDto, CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { Router } from '@angular/router';
@@ -47,7 +47,6 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
     private costLibraryFacade: CostLibrariesFacade,
     private readonly _snackbarService: SnackbarService,
     private readonly router: Router,
-    private systemWbsesFacade: SystemwbsesFacade,
     private translation: TranslocoService
   ) {
     this.name = new TextInputLogic();
@@ -56,12 +55,8 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.newCostLibraries$ = this.costLibraryFacade.allCostlibraries$;
 
-    this.systemWbsesFacade.isSystemWbsesLoaded$.subscribe((result) => {
-      this.loaderStatus.emit({ showLoader: true, showAlert: false });
-      if (result) {
-        this.costLibraryFacade.loadAll();
-      }
-    });
+    this.loaderStatus.emit({ showLoader: true, showAlert: false });
+    this.costLibraryFacade.loadAll();
     this.costLibraryFacade.allCostlibraries$.subscribe(
       (data: CostLibraryDto[]) => {
         this.loaderStatus.emit({ showLoader: false, showAlert: false });

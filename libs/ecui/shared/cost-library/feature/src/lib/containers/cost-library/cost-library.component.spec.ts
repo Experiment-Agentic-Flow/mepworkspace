@@ -36,17 +36,13 @@ import { CostType, CostType as CostTypeVM, CosttypeService } from '@hcworkspace/
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
-  WbsService,
-  WbsType as WbsTypeVM,
-  WbsTypeService,
-  Wbs as WbsItem,
-  WbsTypeDto,
-  WbsDto,
+  WbsType, 
+  WbsItem,
   WorkBreakdownStructuresConfig,
-  WbsHierarchy,
+  WbsHierarchy, 
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { of, throwError } from 'rxjs';
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, FieldUtils, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
@@ -91,6 +87,8 @@ import { DatabaseServiceStub } from "libs/ecui/shared/labor-equip-databases/data
 import { LabEqTradeServiceStub } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { CrewServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/crew.service";
 import { RateTableServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/ratetable.service";
+import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+
 
 describe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
@@ -99,8 +97,6 @@ describe(CostLibraryComponent.name, () => {
   let ccpId = 'panelCostCenters';
   const costCenters: CostCenterVM[] = [];
   const costTypes: CostTypeVM[] = [];
-  const systemWbsTypeDtos = Array<WbsTypeDto>();
-  const systemWbsDtos = Array<WbsDto>();
   const systemCostTypes = Array<CostTypeDto>();
   const units = Array<UnitDto>();
   const translocoService = { translate: () => ""} as unknown as TranslocoService;
@@ -152,14 +148,14 @@ describe(CostLibraryComponent.name, () => {
   wbsHierarchy.isOnline = true;
   wbsHierarchies.push(wbsHierarchy);
 
-  let wbs = new WbsTypeVM();
-  wbs.id = '1';
-  wbs.name = 'wbsType 1 Level 1';
-  wbs.code = 'code';
-  wbs.isJobCostCategory = false;
-  wbs.isOnline = true;
-  wbsHierarchy.wbsTypes = [wbs];
-  wbs.wbsHierarchy = wbsHierarchy;
+  let wbsType = new WbsType();
+  wbsType.id = '1';
+  wbsType.name = 'wbsType 1 Level 1';
+  wbsType.code = 'code';
+  wbsType.isJobCostCategory = false;
+  wbsType.isOnline = true;
+  wbsHierarchy.wbsTypes = [wbsType];
+  wbsType.wbsHierarchy = wbsHierarchy;
 
   wbsHierarchy = new WbsHierarchy();
   wbsHierarchy.id = '2';
@@ -167,14 +163,14 @@ describe(CostLibraryComponent.name, () => {
   wbsHierarchy.isOnline = true;
   wbsHierarchies.push(wbsHierarchy);
 
-  wbs = new WbsTypeVM();
-  wbs.id = '2';
-  wbs.name = 'wbsType 2 Level 1';
-  wbs.code = 'code';
-  wbs.isJobCostCategory = false;
-  wbs.isOnline = true;
-  wbsHierarchy.wbsTypes = [wbs];
-  wbs.wbsHierarchy = wbsHierarchy;
+  wbsType = new WbsType();
+  wbsType.id = '2';
+  wbsType.name = 'wbsType 2 Level 1';
+  wbsType.code = 'code';
+  wbsType.isJobCostCategory = false;
+  wbsType.isOnline = true;
+  wbsHierarchy.wbsTypes = [wbsType];
+  wbsType.wbsHierarchy = wbsHierarchy;
 
   wbsHierarchy = new WbsHierarchy();
   wbsHierarchy.id = '3';
@@ -182,30 +178,15 @@ describe(CostLibraryComponent.name, () => {
   wbsHierarchy.isOnline = false;
   wbsHierarchies.push(wbsHierarchy);
 
-  wbs = new WbsTypeVM();
-  wbs.id = '3';
-  wbs.name = 'wbsType 3 Level 1';
-  wbs.isJobCostCategory = true;
-  wbs.isOnline = false;
-  wbs.wbses = [];
-  wbs.wbses.push(wbsItem);
-  wbsHierarchy.wbsTypes = [wbs];
-  wbs.wbsHierarchy = wbsHierarchy;
-
-  const wbsDto = new WbsDto();
-  wbsDto.id = '1';
-  wbsDto.code = '100_1';
-  wbsDto.name = 'General Conditions';
-  systemWbsDtos.push(wbsDto);
-
-  const wbsTypeDto = new WbsTypeDto();
-  wbsTypeDto.id = '1';
-  wbsTypeDto.code = '1_10';
-  wbsTypeDto.name = 'Wbs Type 1';
-  wbsTypeDto.isJobCostCategory = true;
-  wbsTypeDto.wbses = [];
-  wbsTypeDto.wbses.push(wbsDto);
-  systemWbsTypeDtos.push(wbsTypeDto);
+  wbsType = new WbsType();
+  wbsType.id = '3';
+  wbsType.name = 'wbsType 3 Level 1';
+  wbsType.isJobCostCategory = true;
+  wbsType.isOnline = false;
+  wbsType.wbsItems = [];
+  wbsType.wbsItems.push(wbsItem);
+  wbsHierarchy.wbsTypes = [wbsType];
+  wbsType.wbsHierarchy = wbsHierarchy;
 
   const costDto = new CostDto();
   costDto.code = '007';
@@ -218,7 +199,7 @@ describe(CostLibraryComponent.name, () => {
   itemDto.libraryId = 'L12';
   itemDto.code = 'Labor';
   itemDto.costs = { costDto };
-  itemDto.workBreakDownIds = { [wbsTypeDto.code]: '1_10' };
+  itemDto.workBreakDownIds = { [wbsType.code]: '1_10' };
 
   const libraryDto = new LibraryDataDto();
   libraryDto.id = '01';
@@ -276,27 +257,7 @@ describe(CostLibraryComponent.name, () => {
         return of([]);
       },
     };
-
-    const wbsTypeServiceStub = <any>{
-      get() {
-        return of([]);
-      },
-      getWbsTypes() {
-        return of([]);
-      },
-    };
-    const wbsServiceStub = <any>{
-      get() {
-        return of([]);
-      },
-      getAllWbsEstimateIntersects: (estimateId: string) => of([]),
-      getWbsEstimateIntersects: (estimateId: string, wbsTypeId: string) => of({}),
-      addWbsEstimateIntersects: (items: object[]) => of([]),
-      updateWbsEstimateIntersect: (items: object[]) => of([]),
-      deleteWbsEstimateIntersect: (items: object[]) => of(true),
-      deleteIntersectsByEstimate: (estimateId: string) => of(true),
-      restoreIntersectsByEstimate: (estimateId: string) => of([]),
-    };
+   
     const costtypeServiceStub = <any>{
       getAllCostTypes() {
         return of({ items: undefined });
@@ -409,8 +370,7 @@ describe(CostLibraryComponent.name, () => {
         },
         { provide: CostLibraryService, useFactory: () => costLibrariesServiceStub },
         { provide: CostCenterService, useFactory: () => costCenterServiceStub },
-        { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
-        { provide: WbsService, useFactory: () => wbsServiceStub },
+        WbsLoadSaveServiceStub.provide(),
         { provide: CosttypeService, useFactory: () => costtypeServiceStub },
         { provide: UnitService, useFactory: () => unitServiceStub },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
@@ -438,18 +398,21 @@ describe(CostLibraryComponent.name, () => {
     let item = new ItemVM();
     item.id = '1';
     item.code = '1';
+    item.description = "desc1";
     item.costs = {};
     libraryData.items.push(item);
 
     item = new ItemVM();
     item.id = '2';
     item.code = '2';
+    item.description = "desc2";
     item.costs = {};
     libraryData.items.push(item);
 
     item = new ItemVM();
     item.id = '3';
     item.code = '3';
+    item.description = "desc3";
     item.costs = {};
     libraryData.items.push(item);
 
@@ -484,8 +447,6 @@ describe(CostLibraryComponent.name, () => {
     const spy = spyOn(TestBed.inject(CostLibraryService), 'getLibraryForSpreadsheet').and.returnValue(
       of(libraryDto) as any
     );
-    const wtSvcSpy = spyOn(TestBed.inject(WbsTypeService), 'get').and.returnValue(of(systemWbsTypeDtos) as any);
-    const wSvcSpy = spyOn(TestBed.inject(WbsService), 'get').and.returnValue(of(systemWbsDtos) as any);
     const ctSvcSpy = spyOn(TestBed.inject(CosttypeService), 'getAllCostTypes').and.returnValue(
       of(systemCostTypes) as any
     );
@@ -503,8 +464,6 @@ describe(CostLibraryComponent.name, () => {
     expect(urSpy).toHaveBeenCalled();
     expect(asmSpy).toHaveBeenCalled();
     expect(ctSvcSpy).toHaveBeenCalled();
-    expect(wSvcSpy).toHaveBeenCalled();
-    expect(wtSvcSpy).toHaveBeenCalled();
     expect(spy).toHaveBeenCalled();
     expect(component.selectedChipWbsHierarchies).toBeDefined();
     // This will cause: Statements   : Unknown% ( 0/0 )
@@ -525,7 +484,7 @@ describe(CostLibraryComponent.name, () => {
     const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
     const serviceSpyOn = spyOn(service, 'getSettings');
     const userDataModelValue = {} as UserDataModelValue;
-    userDataModelValue.itemsOrAssembliesSelections = [{ selectedCostLibraryId: '1', itemsSelected: true }];
+    userDataModelValue.itemsOrAssembliesSelections = [{ selectedCostLibraryId: '1', itemsSelected: true, search: {matchCase: false, matchWholeWord: false, recentTexts:[]} }];
     serviceSpyOn.and.returnValue(of(userDataModelValue));
 
     component.ngOnInit();
@@ -605,11 +564,11 @@ describe(CostLibraryComponent.name, () => {
     itemVM.costs = {};
 
     const filterColumnValues = ['0', '2'];
-    let result = CostLibraryComponent.filterByCostType(itemVM, 'costs', filterColumnValues);
+    let result = CostLibraryComponent.filterByCostType(itemVM, FieldPath.nameof<ItemVM>('costs'), filterColumnValues);
     expect(result).toBeTruthy();
 
     itemVM.costs['code1'] = { code: 'code1', costType: { id: '2' } as CostTypeVM } as CostVM;
-    result = CostLibraryComponent.filterByCostType(itemVM, 'costs', filterColumnValues);
+    result = CostLibraryComponent.filterByCostType(itemVM, FieldPath.nameof<ItemVM>('costs'), filterColumnValues);
     expect(result).toBeTruthy();
   });
 
@@ -620,7 +579,7 @@ describe(CostLibraryComponent.name, () => {
 
     const filterColumnValues = [];
     itemVM.costs['code1'] = { code: 'code1', costType: { id: '2' } as CostTypeVM } as CostVM;
-    const result = CostLibraryComponent.filterByCostType(itemVM, 'costs', filterColumnValues);
+    const result = CostLibraryComponent.filterByCostType(itemVM, FieldPath.nameof<ItemVM>('costs'), filterColumnValues);
     expect(result).toBeFalsy();
   });
 
@@ -702,11 +661,11 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it('it should return wbs type suggestion on add', () => {
-    component.library.wbsTypes = new Array<WbsTypeVM>();
+    component.library.wbsTypes = new Array<WbsType>();
     component.library.wbsHierarchies = new Array<WbsHierarchy>();
 
     const wbsHierarchies: WbsHierarchy[] = [];
-    const wbsTypes: WbsTypeVM[] = [];
+    const wbsTypes: WbsType[] = [];
 
     let wbsHierarchy = WbsHierarchy.createSimpleHierarchy('Test1');
     wbsHierarchy.isOnline = true;
@@ -728,7 +687,7 @@ describe(CostLibraryComponent.name, () => {
     wbsHierarchies.push(wbsHierarchy);
     wbsTypes.push(wbsHierarchy.wbsTypes[0]);
 
-    component.library.wbsHierarchies = wbsHierarchies;
+    component.library.wbsHierarchies = [...wbsHierarchies];
     component.library.wbsTypes = wbsTypes;
 
     component.library.allSelectableWbsHierarchies = [...wbsHierarchies];
@@ -826,7 +785,10 @@ describe(CostLibraryComponent.name, () => {
     names.forEach((name) => {
       const ccvm = new WbsHierarchy();
       ccvm.id = ccvm.name = name;
-      ccvm.wbsTypes = [new WbsTypeVM(name + 'Level 1', name + 'Level 1', name + 'Level 1')];
+      ccvm.wbsTypes = [new WbsType()];
+      ccvm.wbsTypes[0].id = name + 'Level 1';
+      ccvm.wbsTypes[0].code = name + 'Level 1';
+      ccvm.wbsTypes[0].name = name + 'Level 1';
       component.library.wbsHierarchies.push(ccvm);
       component.library.wbsTypes.push(ccvm.wbsTypes[0]);
     });
@@ -883,13 +845,13 @@ describe(CostLibraryComponent.name, () => {
     component.library.wbsHierarchies = [];
     // component.library.items = [new Item()];
 
-    component.library.wbsHierarchies = wbsHierarchies;
+    component.library.wbsHierarchies = [...wbsHierarchies];
 
-    component.selectedChipWbsHierarchies = wbsHierarchies;
+    component.selectedChipWbsHierarchies = component.library.wbsHierarchies;
 
-    const Service = TestBed.inject(CostLibraryService);
-    spyOn(Service, 'update').and.returnValue(of(libraryDto) as any);
-    component.onRemoveWbsHierarchy('2');
+    expect(component.library.wbsHierarchies.length).toBe(3);
+
+    component.onRemoveWbsHierarchy(wbsHierarchies[0].id);
     expect(component.library.wbsHierarchies.length).toBe(2);
 
     //TODO: fix it
@@ -938,6 +900,7 @@ describe(CostLibraryComponent.name, () => {
         code: 'code',
         name: 'name',
         unit: '',
+        isUnassignedWbsItem: false,
         keyQuantityType: '',
         wbsType: undefined,
         parentWbsItem: undefined,
@@ -948,7 +911,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it('Should be able to format WBS type to string', () => {
-    const wbs = new WbsTypeVM();
+    const wbs = new WbsType();
     wbs.id = '1';
     wbs.name = 'panelWbsHierarchies 1';
     const result = component.wbsTypeToStringFormatter(wbs);
@@ -997,6 +960,7 @@ describe(CostLibraryComponent.name, () => {
         code: 'code',
         name: 'name',
         unit: '',
+        isUnassignedWbsItem: false,
         keyQuantityType: '',
         wbsType: undefined,
         parentWbsItem: undefined,
@@ -1368,14 +1332,14 @@ describe(CostLibraryComponent.name, () => {
     itemDtoWithCostAndWbs.libraryId = 'L12';
     itemDtoWithCostAndWbs.code = 'Labor';
     itemDtoWithCostAndWbs.costs = { costDto };
-    itemDtoWithCostAndWbs.workBreakDownIds = { [wbsTypeDto.code]: '' };
+    itemDtoWithCostAndWbs.workBreakDownIds = { [wbsType.code]: '' };
 
     const itemDtoWithOutCostAndWbs = new ItemDto();
     itemDtoWithOutCostAndWbs.id = '3';
     itemDtoWithOutCostAndWbs.libraryId = 'L12';
     itemDtoWithOutCostAndWbs.code = 'Labor';
 
-    let wbsTypes: WbsTypeVM[] = [];
+    let wbsTypes: WbsType[] = [];
     wbsHierarchies.forEach((wh) => (wbsTypes = [...wbsTypes, ...wh.wbsTypes]));
 
     Item.fromDto(itemDtoWithCostAndWbs, wbsTypes, [], costTypes, []);
@@ -1410,8 +1374,8 @@ describe(CostLibraryComponent.name, () => {
   it('should pass value to Radio Button to Select item or assemblies', () => {
     component.onKeyUpRadioButtonSelection({ key: KeyboardEventKey.Tab } as KeyboardEvent, 'itemSelected');
     component.itemsOrAssembliesSelections = [
-      { selectedCostLibraryId: '1', itemsSelected: true },
-      { selectedCostLibraryId: '2', itemsSelected: false },
+      { selectedCostLibraryId: '1', itemsSelected: true, search: {matchCase: false, matchWholeWord: false, recentTexts:[]} },
+      { selectedCostLibraryId: '2', itemsSelected: false, search: {matchCase: false, matchWholeWord: false, recentTexts:[]} },
     ];
     component.itemSelected = true;
     component.onKeyUpRadioButtonSelection({ key: KeyboardEventKey.Enter } as KeyboardEvent, 'assembliesSelected');
@@ -1520,25 +1484,40 @@ describe(CostLibraryComponent.name, () => {
     expect(component.busy).toBeFalsy();
   });
 
-  it('on match case button Clicked', () => {
-    component.onmatchcaseClick();
-    expect(component.findMatchCase).toBeTruthy();
-    expect(component.findMatchWholeWord).toBeFalsy();
+  it('should onSearchClear', () => {
+    const spy = spyOn(component, 'updateSearchResult');
+
+    component.searchState.searchInputText = "hello";
+    component.onSearchClear();
+    expect(component.searchState.searchInputText).toBe("");
+    expect(spy).toHaveBeenCalled();
+    });
+
+  it('should onSearchClear 2', () => {
+    const spy = spyOn(component, 'updateSearchResult');
+
+    component.searchState.searchInputText = "hello";
+    component.onSearchClear();
+    expect(component.searchState.searchInputText).toBe("");
+    expect(spy).toHaveBeenCalled();
+    });    
+
+  it('should onSearchGo 1', () => {
+    const spy = spyOn(component, 'updateSearchResult');
+
+    component.itemSelected = false;
+    component.searchState.searchInputText = "hello";
+    component.onSearchGo();
+    expect(spy).toHaveBeenCalled();
   });
 
-  it('on match wholeword button Clicked', () => {
-    component.onmatchwholewordClick();
-    expect(component.findMatchWholeWord).toBeTruthy();
-    expect(component.findMatchCase).toBeFalsy();
-  });
+  it('should onSearchGo 2', () => {
+    const spy = spyOn(component, 'updateSearchResult');
 
-  xit('should find the TextIn', () => {
-    component.library = new LibraryDataVM();
-    component.library.items = [item];
-    component.findLogic.value = '1';
-    component.findTextOnKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
-    expect(component.findResultsIndex.length).toBe(1);
-    expect(component.currentSelectionIndex).toBe(0);
+    component.itemSelected = true;
+    component.searchState.searchInputText = "hello";
+    component.onSearchGo();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should display the merge dialog popup while click on merge', () => {
@@ -1594,8 +1573,6 @@ describe(CostLibraryComponent.name, () => {
       of(libraryDto) as any
     );
 
-    spyOn(TestBed.inject(WbsTypeService), 'get').and.returnValue(of(systemWbsTypeDtos) as any);
-    spyOn(TestBed.inject(WbsService), 'get').and.returnValue(of(systemWbsDtos) as any);
     spyOn(TestBed.inject(CosttypeService), 'getAllCostTypes').and.returnValue(
       of(systemCostTypes) as any
     );
