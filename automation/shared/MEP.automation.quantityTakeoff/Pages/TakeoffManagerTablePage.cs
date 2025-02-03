@@ -74,13 +74,19 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byViewName = By.XPath("//div[@class='option-div']/span");
     private By _byViewOptionList = By.CssSelector(".ng-dropdown-panel.ng-select-bottom");
     private By _byModelPropertiesColumnHeader = By.XPath("//td[@role='columnheader']//div[@class='dx-datagrid-text-content dx-text-content-alignment-right']/div");
+    private By _byLiveCountPropertiesElementCellValue = By.XPath("//tr[@class='dx-row dx-column-lines dx-master-detail-row']//td//div[@class='custom-cell-template dx-template-wrapper']//span");
+    private By _byElementCellConvertedValue = By.XPath("//tr[@class='dx-row dx-data-row dx-column-lines']//td//div[@class='takeoff-quantity-cell-validation-template dx-template-wrapper']//span");
 
     #endregion By Elements
 
     #region Methods
 
-    public void ClickColumnHeaderToSort(int index) => ActionsHelper.Click(_byColumnHeader, index);
-
+    public void ClickColumnHeaderToSort(int index)
+    {
+      ActionsHelper.Click(_byColumnHeader, index);
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
     public void ClickTakeoffElementCountCellByIndex(int index) => ActionsHelper.Click(_byTakeoffElementQuantityCountCell, index);
 
     public void EditTakeoffElementCount(int count, int index)
@@ -371,6 +377,10 @@ namespace MEP.automation.quantityTakeoff.Pages
     {
       return ActionsHelper.ReturnTextFromWebElementsCollection(_byModelPropertiesColumnHeader);
     }
+
+    public string ReturnLiveCountPropertiesElementCellValue(int index) => ActionsHelper.ReturnText(_byLiveCountPropertiesElementCellValue, index);
+
+    public string ReturnElementCellConvertedValue(int index) => ActionsHelper.ReturnText(_byElementCellConvertedValue, index);
 
     #endregion Methods
   }
