@@ -22,12 +22,14 @@ export class EstimateTakeoffApiService implements EstimateTakeoffApi {
   }>;
   readonly toggleTakeoff$: Observable<{ toggleTakeoff: boolean }>;
 
-  constructor(private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private selectedItemsSignalService: SelectedItemsSignalService) {
+  constructor(
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private selectedItemsSignalService: SelectedItemsSignalService
+  ) {
     this.linkAnnotation$ = this.estimateTakeoffFacade.linkAnnotation$;
     this.toggleTakeoff$ = this.estimateTakeoffFacade.toggleTakeoff$;
   }
-  
+
   getSelectedItems(): EstimateLineItem[] {
     return this.selectedItemsSignalService.getSelectedItems();
   }
