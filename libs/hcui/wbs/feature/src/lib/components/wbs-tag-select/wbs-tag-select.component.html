@@ -36,6 +36,7 @@
     <ng-template ng-label-tmp let-item="item">
       <span
         #tooltipWbsTag
+        id="tagName"
         class="preserve-whitespace tag-name"
         [ngClass]="{ 'italic-text': selectedTag()?.id === MULTIPLE_VALUES }"
         >{{ item.nodeName }}</span
