@@ -36,7 +36,6 @@ describe('WbsSelectionGridColumnDefinition', () => {
         expected: {
           dataField: 'nodeName',
           allowFiltering: true,
-          sortOrder: 'asc',
         },
       },
       {
