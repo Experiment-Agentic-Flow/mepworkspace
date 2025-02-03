@@ -24,6 +24,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffDuplicateAssemblyItemComponent } from './takeoff-duplicate-assembly-item.component';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Component({
   selector: 'mep-length-count-assembly',
@@ -1219,7 +1220,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       const drawingSelection = fixture.debugElement
         .query(By.directive(DrawingSelectionComponent))
         .injector.get(DrawingSelectionComponent);
-      drawingSelection.drawingSelectionChanged.emit({ id: 'drawingId', name: 'drawingName' });
+      drawingSelection.drawingSelectionChanged.emit({ id: 'drawingId', name: 'drawingName' } as Drawing);
 
       expect(component.duplicateItem).toEqual(
         expect.objectContaining({

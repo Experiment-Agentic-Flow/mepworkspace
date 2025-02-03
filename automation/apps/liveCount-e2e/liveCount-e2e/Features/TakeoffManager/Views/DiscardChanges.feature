@@ -16,21 +16,21 @@ Scenario: Discard Changes
   And the Edited text is not visible next to the view name in the View Selector dropdown
   And the Edited text is not visible next to the current view name listed in the View Selector dropdown menu
 
-    Examples: 
-    | regionIndustry |
-    | LcQaVenkat     |
+Examples:
+  | regionIndustry | unitOfMeasure           |
+  | LcQaVenkat     | Imperial (feet, inches) |
 
 
 Scenario: Cancel Discard Changes
-	Given the estimator for <regionIndustry> has logged in
+  Given the estimator for <regionIndustry> has logged in
   And performed a takeoff for a Window-based Item with manually entered quantity values
   And hidden the ItemType column from the Default view
-	When the estimator clicks the View Options button, and selects the Discard Changes button
+  When the estimator clicks the View Options button, and selects the Discard Changes button
   And clicks the Cancel button in the confirmation dialog
   Then the ItemType column is still hidden from the Default view
   And the Edited text remains visible next to the view name in the View Selector dropdown
   And the Edited text remains visible next to the current view name listed in the View Selector dropdown menu
 
-      Examples: 
-    | regionIndustry |
-    | LcQaVenkat     |
+Examples:
+  | regionIndustry | unitOfMeasure           |
+  | LcQaVenkat     | Imperial (feet, inches) |

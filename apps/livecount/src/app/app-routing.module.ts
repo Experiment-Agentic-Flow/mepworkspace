@@ -117,11 +117,10 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.ALL_JOBS,
     component: JobsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, StandaloneBrowserAppGuard, ConnectLicenseGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, StandaloneBrowserAppGuard, ConnectLicenseGuard],
     canDeactivate: [CanDeactivateGuard],
     resolve: { ProjectsResolverService, AllEstimatesResolverService },
     data: {
-      featureFlagGuard: { name: 'LC_AllJobsPage', redirectTo: ROUTE_PATHS.DRAWINGS, useDefaultRedirect: false },
       standaloneBrowserAppGuard: { redirectTo: ROUTE_PATHS.DRAWINGS },
       connectLicenseGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.home,
