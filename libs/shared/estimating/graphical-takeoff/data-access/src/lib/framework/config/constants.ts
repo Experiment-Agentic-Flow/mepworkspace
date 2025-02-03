@@ -78,6 +78,5 @@ export default class Constants {
     setElevation: 'custom:setElevation',
     calculateCalibration: 'custom:calculateCalibration',
     newObjectAdded: 'custom:newObjectAdded',
-    endCurrentPageRun: 'custom:endCurrentPageRun',
   };
 }

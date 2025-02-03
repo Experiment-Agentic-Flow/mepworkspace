@@ -1,5 +1,4 @@
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createAction, props } from '@ngrx/store';
 
 export const saveAnnotationsFailure = createAction(

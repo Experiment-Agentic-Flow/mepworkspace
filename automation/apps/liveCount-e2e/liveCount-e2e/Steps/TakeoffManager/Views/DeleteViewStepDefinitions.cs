@@ -38,7 +38,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
     [Given(@"sort the ItemType from the default view, and saved it as a new view")]
     public void GivenSortTheItemTypeFromTheDefaultViewAndSavedItAsANewView()
     {
-      _takeoffManagerTablePage.ClickColumnHeaderToSort(2);
+      _takeoffManagerTablePage.ClickColumnHeaderToSort(4);
       _takeoffManagerTableHelper.SaveTheCurrentViewAsANewView(ViewName);
     }
 
