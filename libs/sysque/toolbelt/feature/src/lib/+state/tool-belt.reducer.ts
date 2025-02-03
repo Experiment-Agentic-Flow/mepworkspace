@@ -7,7 +7,6 @@ import {
   ShowSysquePopupAction,
   UpdateSystemInfoSuccess,
   UpdateRootPathSuccess,
-  getCategoryListActionSuccess,
   getFittingsListActionSuccess,
   setAddFittingModeAction,
   setManageModeAction,
@@ -137,11 +136,6 @@ export const toolbeltReducer = createReducer(
   on(setManageModeAction, (state, action) => ({
     ...state,
     manageMode: action.mode,
-  })),
-
-  on(getCategoryListActionSuccess, (state, action) => ({
-    ...state,
-    categoryList: action.categoryList,
   })),
 
   on(getFittingsListActionSuccess, (state, action) => ({

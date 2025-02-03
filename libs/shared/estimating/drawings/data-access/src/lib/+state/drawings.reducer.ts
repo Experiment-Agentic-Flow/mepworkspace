@@ -19,6 +19,7 @@ import {
   deleteDrawingOverlaySuccess,
   deleteDrawingSuccess,
   deleteDrawingsSuccess,
+  dismissFailedConversionSummary,
   drawingsLoaded,
   editDrawingMatrixSuccess,
   editDrawingName,
@@ -49,7 +50,6 @@ import {
   realignDrawingOverlaySuccess,
   refreshDrawingsSuccess,
   replaceDrawingOverlaySuccess,
-  resetConvertDrawings,
   saveAndSwapDrawingOverlaySuccess,
   saveDocumentToConvert,
   saveDocumentToConvertError,
@@ -67,6 +67,8 @@ import {
   setScaleDetectionVerified,
   sortDrawings,
   updateDrawingOverlaySuccess,
+  resetDrawingsConverted,
+  resetTotalDrawingsToConvert,
 } from './drawings.actions';
 
 export const DRAWINGS_FEATURE_KEY = 'drawings';
@@ -145,7 +147,7 @@ const reducer = createReducer(
     });
 
     // select the first drawing when drawingsList is restored from local storage (on browser refresh)
-    state.selectedId ||= state.drawingsList[0]?.id;
+    state.selectedId ||= getDigitalDrawingIdOrDefault(state.drawingsList);
 
     return state;
   }),
@@ -212,25 +214,26 @@ const reducer = createReducer(
       drawingsConverted: updatedDrawingsConverted,
     };
   }),
-  on(convertDrawings, (state, action) => {
-    if (state.drawingsConverted.length === state.totalDrawingsToConvert) {
-      return {
-        ...state,
-        totalDrawingsToConvert: action.totalDrawingsToConvert,
-        drawingsConverted: [],
-      };
-    } else {
-      return {
-        ...state,
-        totalDrawingsToConvert: action.totalDrawingsToConvert + state.totalDrawingsToConvert,
-      };
-    }
-  }),
-  on(resetConvertDrawings, (state) => {
+  on(convertDrawings, (state, action) => ({
+    ...state,
+    totalDrawingsToConvert: action.totalDrawingsToConvert + state.totalDrawingsToConvert,
+  })),
+  on(resetTotalDrawingsToConvert, (state) => {
     if (state.drawingsConverted.length === state.totalDrawingsToConvert) {
       return {
         ...state,
         totalDrawingsToConvert: 0,
+      }
+    } else {
+      return {
+        ...state,
+      }
+    }
+  }),
+  on(resetDrawingsConverted, (state) => {
+    if (state.totalDrawingsToConvert === 0) {
+      return {
+        ...state,
         drawingsConverted: [],
       };
     } else {
@@ -239,6 +242,11 @@ const reducer = createReducer(
       };
     }
   }),
+  on(dismissFailedConversionSummary, (state) => ({
+    ...state,
+    totalDrawingsToConvert: 0,
+    drawingsConverted: [],
+  })),
   on(loadDrawings, (state) => ({
     ...state,
     drawingsList: [],

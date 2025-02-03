@@ -219,15 +219,15 @@ export class ProductsViewComponent implements OnInit, OnChanges {
   }
 
   recalculateGridIndex(previousValue: number): void {
-    this.startIndex = Math.round(this.startIndex / this.columns);
-    this.endIndex = this.config.rows * this.columns;
-    if (
-      this.columns === GRID_COLUMN_COUNT_THREE &&
-      previousValue === GRID_COLUMN_COUNT_FOUR &&
-      this.endIndex <= this.config.rows * GRID_COLUMN_COUNT_FOUR
-    ) {
-      this.endIndex = this.config.rows * this.columns;
+    if (this.items.length <= this.config.rows * this.columns) {
+      this.startIndex = 0;
+    } else {
+      const rowIndex = Math.ceil((this.startIndex + 1) / this.columns);
+      if (previousValue === 1) {
+        this.startIndex = (rowIndex - 1) * this.config.rows;
+      }
     }
+    this.endIndex = this.startIndex + this.config.rows * this.columns;
   }
 
   recalculateGridPositions(): void {
@@ -283,7 +283,7 @@ export class ProductsViewComponent implements OnInit, OnChanges {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        this.toastConfig = this.toastControlService.getBrowserNotSupportToastConfig('560px');
+        this.toastConfig = this.toastControlService.getBrowserNotSupportToastConfig('650px');
         this.displayToastNotification();
       });
   }

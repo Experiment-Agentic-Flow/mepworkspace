@@ -12,9 +12,9 @@ import {
   AnnotationGroupSaveObject,
   AnnotationGroupType,
   CrudOperation,
-  DrawingCompareConfig,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
@@ -32,8 +32,7 @@ import { PrimaryDrawingStateService } from '../../application-services/primary-d
 export class SplitWindowDrawingComponent implements AfterViewInit {
   selectedEstimateLineItemId$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
   isSpinnerVisible = false;
-  isDrawingCompareMode = false;
-  drawingCompareConfig: DrawingCompareConfig;
+  readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
   isPrimaryDrawingDisabled = false;
 
   private selectedLineItemId: string;
@@ -43,13 +42,14 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   private estimateLineItemId: string;
 
   constructor(
-    private splitWindowDrawingFacade: SplitWindowDrawingFacade,
-    public drawingSnackbarService: DrawingCanvasSnackbarService,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
-    private stateService: PrimaryDrawingStateService,
+    private annotationsApi: AnnotationsApi,
+    private drawingCompareApi: DrawingCompareApi,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private splitWindowDrawingFacade: SplitWindowDrawingFacade,
+    private stateService: PrimaryDrawingStateService,
     private takeoffAutomaticFittingService: TakeoffAutomaticFittingService,
-    private annotationsApi: AnnotationsApi
+    public drawingSnackbarService: DrawingCanvasSnackbarService
   ) {
     this.splitWindowDrawingFacade.setIsWindowDrawingDetached();
 
@@ -181,23 +181,19 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
 
   private deleteLinkedAnnotationGroup(annotationGroup: AnnotationGroup) {
     this.splitWindowDrawingFacade.startDeleteTakeoff(
-      annotationGroup.estimateLineItemId,
+      [annotationGroup.estimateLineItemId],
       [annotationGroup.id],
       annotationGroup.estimateId
     );
     this.isSpinnerVisible = true;
   }
 
-  onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
+  onActivateDrawingCompareMode(): void {
     this.isSpinnerVisible = true;
-    this.isDrawingCompareMode = true;
-    this.drawingCompareConfig = config;
     this.splitWindowDrawingFacade.toggleTakeoff(true);
   }
 
   onDeactivateDrawingCompareMode(): void {
-    this.isDrawingCompareMode = false;
-    this.drawingCompareConfig = undefined;
     this.isSpinnerVisible = false;
     this.splitWindowDrawingFacade.toggleTakeoff(false);
   }

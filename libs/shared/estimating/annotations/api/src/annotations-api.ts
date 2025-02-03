@@ -1,3 +1,4 @@
+import { Signal } from '@angular/core';
 import {
   AnnotationFilterState,
   AnnotationGroup,
@@ -41,9 +42,14 @@ export abstract class AnnotationsApi {
   readonly currentAnnotation$: Observable<AnnotationGroup>;
 
   /**
-   * Emits the current adder or elevation value.
+   * Emits the current adder or elevation value shown in the adder or elevation pane.
    */
   currentAdderOrElevationValue$: Observable<number>;
+
+  /**
+   * The current adder or elevation value shown in the adder or elevation pane.
+   */
+  currentAdderOrElevationValue: Signal<number>;
 
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number): void;
 

@@ -26,19 +26,20 @@ export class AnnotationsApiService implements AnnotationsApi {
   readonly filterableAnnotationGroups$ = this.annotationsFacade.filterableAnnotationGroups$;
   readonly filteredAnnotationGroups$ = this.annotationsFacade.filteredAnnotationGroups$;
   readonly currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
+  readonly currentAdderOrElevationValue = this.annotationsFacade.currentAdderOrElevationValue;
   readonly selectedAnnotationGroups$ = this.annotationsFacade.selectedAnnotationGroups$;
   readonly currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
   readonly deleteLinkedGroupConfirmed$ = this.actions$.pipe(
     ofType(AnnotationActions.deleteLinkedGroupConfirmed),
     map((action) => action.annotationGroup)
-  );
+  );   
 
   constructor(
     private actions$: Actions,
     private annotationsFacade: AnnotationsFacade,
     private annotationsService: AnnotationsService
   ) {}
-
+  
   promptDeleteLinkedGroup(annotationGroupId: string): void {
     this.annotationsFacade.promptDeleteLinkedGroup(annotationGroupId);
   }

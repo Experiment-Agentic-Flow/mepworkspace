@@ -403,7 +403,7 @@ describe('AnnotationStyleInputsComponent', () => {
       jest.useRealTimers();
     });
 
-    [null, undefined, NaN, Infinity, -Infinity, -0, -0.0].forEach((angle) => {
+    [null, undefined, NaN, Infinity, -Infinity, 0].forEach((angle) => {
       it(`should hide degree symbol for angle input when are selected multiple annotations with angle ${angle}`, () => {
         jest.useFakeTimers();
         annotationsFacade.selectedAnnotationGroup$ = of({
@@ -491,6 +491,7 @@ describe('AnnotationStyleInputsComponent', () => {
 
       createComponent();
 
+      component.updateAnnotationStyleForm.controls.radius.markAsDirty();
       component.updateAnnotationStyleForm.patchValue({
         radius: 10,
       });
@@ -501,10 +502,6 @@ describe('AnnotationStyleInputsComponent', () => {
         groupId: 'gid1',
         selectedAnnotationIds: ['id_1'],
         radius: 10,
-        pointText: 'Text',
-        strokeWidth: 8,
-        opacity: 1,
-        angle: 123.45,
       });
     }));
 
@@ -526,6 +523,7 @@ describe('AnnotationStyleInputsComponent', () => {
 
       createComponent();
 
+      component.updateAnnotationStyleForm.controls.pointText.markAsDirty();
       component.updateAnnotationStyleForm.patchValue({
         pointText: 'Texty',
       });
@@ -533,13 +531,9 @@ describe('AnnotationStyleInputsComponent', () => {
       tick(1001);
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
-        angle: 123.45,
         groupId: 'gid1',
-        opacity: 1,
         pointText: 'Texty',
-        radius: 5,
         selectedAnnotationIds: ['id_1'],
-        strokeWidth: 8,
       });
     }));
 
@@ -560,6 +554,7 @@ describe('AnnotationStyleInputsComponent', () => {
 
       createComponent();
 
+      component.updateAnnotationStyleForm.controls.linePattern.markAsDirty();
       component.updateAnnotationStyleForm.patchValue({
         linePattern: 1,
       });
@@ -570,10 +565,7 @@ describe('AnnotationStyleInputsComponent', () => {
         groupId: 'gid1',
         selectedAnnotationIds: ['id_1'],
         linePattern: { name: 'Dashed', strokeDashArray: [10, 3], label: 'style.dashed', linePatternType: 1 },
-        strokeWidth: 8,
         baseStrokeDashArray: [10, 3],
-        opacity: 1,
-        angle: 123.45,
       });
     }));
 
@@ -594,6 +586,7 @@ describe('AnnotationStyleInputsComponent', () => {
 
       createComponent();
 
+      component.updateAnnotationStyleForm.controls.strokeWidth.markAsDirty();
       component.updateAnnotationStyleForm.patchValue({
         strokeWidth: 15,
       });
@@ -603,11 +596,7 @@ describe('AnnotationStyleInputsComponent', () => {
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
         groupId: 'gid1',
         selectedAnnotationIds: ['id_1'],
-        linePattern: { name: 'Dashed', strokeDashArray: [10, 3], label: 'style.dashed', linePatternType: 1 },
         strokeWidth: 15,
-        baseStrokeDashArray: [10, 3],
-        opacity: 1,
-        angle: 123.45,
       });
     }));
 
@@ -628,6 +617,7 @@ describe('AnnotationStyleInputsComponent', () => {
 
       createComponent();
 
+      component.updateAnnotationStyleForm.controls.transparency.markAsDirty();
       component.updateAnnotationStyleForm.patchValue({
         transparency: 80,
       });
@@ -637,11 +627,7 @@ describe('AnnotationStyleInputsComponent', () => {
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
         groupId: 'gid1',
         selectedAnnotationIds: ['id_1'],
-        linePattern: { name: 'Dashed', strokeDashArray: [10, 3], label: 'style.dashed', linePatternType: 1 },
-        strokeWidth: 8,
-        baseStrokeDashArray: [10, 3],
         opacity: 0.2,
-        angle: 123.45,
       });
     }));
 
@@ -656,7 +642,7 @@ describe('AnnotationStyleInputsComponent', () => {
             fontSize: '12',
             fontWeight: 'font Weight',
             groupId: 'gid1',
-            angle: 123.45,
+            angle: 12.3,
           },
         ],
       } as AnnotationGroup);
@@ -665,25 +651,33 @@ describe('AnnotationStyleInputsComponent', () => {
 
       createComponent();
 
+      component.updateAnnotationStyleForm.controls.angle.markAsDirty();
+      component.updateAnnotationStyleForm.controls.transparency.markAsDirty();
+      component.updateAnnotationStyleForm.controls.strokeWidth.markAsDirty();
+      component.updateAnnotationStyleForm.controls.fontFamily.markAsDirty();
+      component.updateAnnotationStyleForm.controls.fontSize.markAsDirty();
+      component.updateAnnotationStyleForm.controls.fontWeight.markAsDirty();
+      component.updateAnnotationStyleForm.controls.linePattern.markAsDirty();
       component.updateAnnotationStyleForm.patchValue({
+        angle: 123.45,
         transparency: 80,
         strokeWidth: 8,
         fontFamily: 'font Family',
         fontSize: '12',
         fontWeight: 'font Weight',
-        linePattern: 0,
+        linePattern: 1,
       });
 
       tick(1001);
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
         angle: 123.45,
-        baseStrokeDashArray: null,
+        baseStrokeDashArray: [10, 3],
         fontFamily: 'font Family',
         fontSize: '12',
         fontWeight: 'font Weight',
         groupId: 'gid1',
-        linePattern: { name: 'Solid', strokeDashArray: null, label: 'style.solid', linePatternType: 0 },
+        linePattern: { name: 'Dashed', strokeDashArray: [10, 3], label: 'style.dashed', linePatternType: 1 },
         opacity: 0.2,
         selectedAnnotationIds: ['id_1'],
         strokeWidth: 8,

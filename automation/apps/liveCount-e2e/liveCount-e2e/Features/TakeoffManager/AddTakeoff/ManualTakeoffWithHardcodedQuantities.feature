@@ -8,6 +8,6 @@ Scenario: Add new Takeoff Item with manually entered quantity values
   When the estimator performs a takeoff for a Window-based Item with manually entered quantity values
   Then the Takeoff Item should be added to the Takeoff Manager Table
   
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcQaVenkat     | Imperial (feet, inches)      |
+Examples:
+  | regionIndustry | unitOfMeasure           |
+  | LcQaVenkat     | Imperial (feet, inches) |
