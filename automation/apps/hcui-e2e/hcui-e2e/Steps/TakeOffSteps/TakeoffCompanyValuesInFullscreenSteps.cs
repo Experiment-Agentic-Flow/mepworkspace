@@ -130,7 +130,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [When(@"the estimator creates an estimate and takes off the Trimble Assembly with Company Labor")]
     public void WhenTheEstimatorCreatesAnEstimateAndTakesOffTheTrimbleAssemblyWithCompanyLabor()
     {
-      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
       _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInFullscreenWithLabor();
     }
 
