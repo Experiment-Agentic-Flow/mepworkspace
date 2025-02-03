@@ -161,8 +161,7 @@ describe('WbsTagSelectComponent', () => {
       ]);
 
       createComponent({ wbsTreeId: '1' });
-      fixture.detectChanges();
-
+      
       expect(component.selectedTag()).toEqual({
         id: '1',
         treeId: '1',
@@ -173,18 +172,17 @@ describe('WbsTagSelectComponent', () => {
 
     it('should apply italic-text when selectedTag id is MULTIPLE_VALUES', () => {
       wbsFacade.selectedNodesExtended = signal([
-        { id: 'Multiple Values', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNodeExtended,
+        { id: 'Multiple Values', treeId: '1', nodeName: 'Multiple Values', forestId: 'Forest 1' } as WbsNodeExtended,
         { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
       ]);
       createComponent({ wbsTreeId: '1' });
-      fixture.detectChanges();
-
+     
       component.ngSelect.open();
       fixture.detectChanges();
 
       const tagElement = fixture.debugElement.query(By.css('[id="tagName"]'));
       expect(tagElement).toBeTruthy();
-      expect(tagElement.classes['italic-text']).toBeTruthy();
+      expect(tagElement.classes['italic-text']).toBeTruthy();     
     });
 
     it('should not apply italic-text when selectedTag id is not MULTIPLE_VALUES', () => {
@@ -193,8 +191,7 @@ describe('WbsTagSelectComponent', () => {
         { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
       ]);
       createComponent({ wbsTreeId: '1' });
-      fixture.detectChanges();
-
+     
       component.ngSelect.open();
       fixture.detectChanges();
 
