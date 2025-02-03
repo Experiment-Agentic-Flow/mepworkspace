@@ -63,14 +63,11 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
   constructor(
     @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade,
     private acrylicSurfaceService: AcrylicSurfaceService
-  ) {
-    this.getDataForInit();
-  }
+  ) {}
 
   public ngOnInit(): void {
-    this.initData();
-    this.validateSelection();
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
+    this.getDataForInit();
   }
 
   public ngOnDestroy(): void {
@@ -94,10 +91,14 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
         take(1))
       .subscribe((data) => {
         this.itemData = data;
+        console.log('itemData', this.itemData);
         this.itemToApply = new DeviceEquipmentDetailsDataToApply();
         this.itemToApply.discipline = this.itemData.discipline;
         this.itemToApply.partType = this.itemData.partType;
         this.itemToApply.category = this.itemData.category;
+
+        this.initData();
+        this.validateSelection();
       });
   }
 
@@ -125,6 +126,10 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
   }
 
   private propertiesInit(): void {
+    if (!this.itemData) {
+      console.error('itemData is undefined');
+      return;
+    }
     this.propertiesListItems = [
       {
         label: GlobalConstants.DISCIPLINE_LABEL,
@@ -175,6 +180,7 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
   private connectorsInit(): void {
     this.connectorsTitle = '';
     const connectors = this.addFamilyInformationFacade.getDeviceEquipmentConnectors();
+    console.log('connectors', connectors);
     const connectorsCount = this.itemData.connectorCount;
     for (let i = 0; i < connectorsCount; i++) {
       this.connectorsItems.push({
@@ -183,6 +189,7 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
         placeholder: '',
         selectedValue: connectors[0].connector,
       });
+      console.log('connectorsItems', this.connectorsItems);
     }
   }
 
