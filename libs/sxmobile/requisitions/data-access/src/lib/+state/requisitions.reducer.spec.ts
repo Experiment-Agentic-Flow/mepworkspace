@@ -179,4 +179,14 @@ describe('Requisitions Reducer', () => {
       expect(result.activeTabId).toEqual(tabId);
     });
   });
+
+  describe('resetState', () => {
+    it('should reset current state to initial', () => {
+      const expectedResult = { ...initialState };
+      const action = RequisitionsActions.resetState();
+      const result = requisitionsReducer(initialState, action);
+
+      expect(result).toEqual(expectedResult);
+    });
+  });
 });
