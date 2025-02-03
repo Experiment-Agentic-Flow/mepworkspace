@@ -17,9 +17,7 @@
       [availableScales]="scales$ | async"
       [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || (isIsometricDrawingWithAnnotation$ | async)"
       [disabled]="graphicalTakeoffToolsDisabled$ | async"
-      (toolSelected)="onToolSelected($event)"
       (scaleChanged)="onScaleChanged($event)"
-      [isDebugToolsEnabled]="isDebugToolsPanelOpen"
       [isMultiPageRunPanelOpen]="isMultiPageRunInProgress()"
       [mepSpinner]="(isMeasurementReportInProgress$ | async) || (isMigratingCompanyStylesInProgress$ | async)"
       mepSpinnerSize="large"
@@ -39,18 +37,25 @@
   <mep-canvas-layout [leftPanelTitle]="leftCanvasPanelTitleText" (leftPanelClose)="closeLeftCanvasPanel()">
     <mep-drawings-list-panel
       leftCanvasPanel
-      *ngIf="showDrawingsPanel"
+      *ngIf="leftNavigationContext().type === LeftNavigationType.Drawings"
       [activeDrawing]="activeDrawing"
     ></mep-drawings-list-panel>
-    <mep-annotation-filters-panel leftCanvasPanel *ngIf="showFiltersPanel"> </mep-annotation-filters-panel>
+    <mep-annotation-filters-panel
+      leftCanvasPanel
+      *ngIf="leftNavigationContext().type === LeftNavigationType.AnnotationFilters"
+    >
+    </mep-annotation-filters-panel>
     <mep-views-panel
       leftCanvasPanel
-      *ngIf="showViewsPanel"
+      *ngIf="leftNavigationContext().type === LeftNavigationType.Views"
       [drawingId]="activeDrawing.id"
       [estimateJobId]="selectedEstimateId"
     >
     </mep-views-panel>
-    <mep-debug-tool-panel leftCanvasPanel *ngIf="isDebugToolsPanelOpen"></mep-debug-tool-panel>
+    <mep-debug-tool-panel
+      leftCanvasPanel
+      *ngIf="leftNavigationContext().type === LeftNavigationType.Debug"
+    ></mep-debug-tool-panel>
 
     <mep-found-scale-ai-notification [activeDrawing]="activeDrawing"> </mep-found-scale-ai-notification>
 
@@ -103,14 +108,7 @@
     >
     </mep-infographic>
 
-    <mep-canvas-navigation-toolbar
-      id="sidePanelToolbar"
-      [activeDrawing]="activeDrawing"
-      [disabled]="navigationToolsDisabled$ | async"
-      (filterSelected)="onFilterSelected($event)"
-      (viewsSelected)="onViewsSelected($event)"
-      (drawingsSelected)="onDrawingsSelected($event)"
-    ></mep-canvas-navigation-toolbar>
+    <mep-canvas-navigation-toolbar id="sidePanelToolbar"></mep-canvas-navigation-toolbar>
 
     <mep-hover-panel
       [display]="displayHoverPanel"

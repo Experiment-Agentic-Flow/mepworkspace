@@ -12,14 +12,13 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CanvasCallback } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasCallback, LeftNavigationType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { GraphicalTakeoffKeyboardShortcutConfig } from '../../components/keyboard-shortcuts/graphical-takeoff-keyboard-shortcut.config';
 import { KeyboardShortcutData } from '../../components/keyboard-shortcuts/keyboard-shortcuts.component';
@@ -32,7 +31,6 @@ import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
 })
 export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
-  @ViewChild(CanvasNavigationToolbarComponent) drawingViewToolbarComponent: CanvasNavigationToolbarComponent;
 
   activeDrawing: Drawing = null;
   activeAnnotations: UngroupedAnnotation[] = null;
@@ -41,13 +39,14 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   drawingChanged = false;
   private selectedSubJob: SubJob;
 
-  filterAndViewsPanelTitleText: string;
+  leftCanvasPanelTitleText: string;
   selectedEstimateId = null;
-  showViewsPanel = false;
-  showDrawingsPanel = false;
-  displayCanvasToolbar = false;
+
   readonly unsubscribe = new Subject<void>();
   isOpenAddImage = false;
+
+  readonly LeftNavigationType = LeftNavigationType;
+  readonly leftNavigationContext = this.sharedGraphicalTakeoffFacade.leftNavigationContext;
 
   /** Keyboard shortcuts which don't have an equivalent toolbar button */
   readonly keyboardShortcutsDataSource: KeyboardShortcutData[] = [
@@ -89,6 +88,30 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
     effect(() => {
       const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
       this.isOpenAddImage = tool?.name === AnnotationGroupType.image;
+    });
+
+    effect(() => {
+      const leftNavigationContext = this.sharedGraphicalTakeoffFacade.leftNavigationContext();
+
+      switch (leftNavigationContext.type) {
+        case LeftNavigationType.Drawings:
+          this.leftCanvasPanelTitleText = this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings');
+          break;
+        case LeftNavigationType.Views:
+          this.leftCanvasPanelTitleText = this.translocoService.translate('sharedAnnotations.views.views');
+          break;
+        case LeftNavigationType.AnnotationFilters:
+          this.leftCanvasPanelTitleText = this.translocoService.translate(
+            'sharedAnnotations.filters.annotationFilters'
+          );
+          break;
+        case LeftNavigationType.Debug:
+          this.leftCanvasPanelTitleText = 'Debug';
+          break;
+        default:
+          this.leftCanvasPanelTitleText = null;
+          break;
+      }
     });
   }
 
@@ -178,34 +201,12 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.toastService.warning(this.translocoService.translate('sharedAnnotations.multiPageRun.toast.deleteWarning'));
   }
 
-  onRotationChangedEvent(event) {
-    this.activeDrawing.rotation = event;
-  }
-
   onSelectedDrawingChanged = (selectedDrawing) => {
     this.drawingsApi.selectDrawing(selectedDrawing.id);
   };
 
-  onViewsSelected(show: boolean) {
-    this.filterAndViewsPanelTitleText = show
-      ? this.translocoService.translate('sharedAnnotations.views.views')
-      : undefined;
-    this.showViewsPanel = show;
-    this.showDrawingsPanel = false;
-  }
-
-  onDrawingsSelected(show: boolean) {
-    this.filterAndViewsPanelTitleText = show
-      ? this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings')
-      : undefined;
-
-    this.showDrawingsPanel = show;
-    this.showViewsPanel = false;
-  }
-
-  onFilterAndViewsPanelClosed() {
-    this.filterAndViewsPanelTitleText = undefined;
-    this.drawingViewToolbarComponent.deselectFiltersAndViews();
+  closeLeftCanvasPanel() {
+    this.sharedGraphicalTakeoffFacade.toggleLeftNavigation({ type: LeftNavigationType.None });
   }
 
   ngOnDestroy(): void {

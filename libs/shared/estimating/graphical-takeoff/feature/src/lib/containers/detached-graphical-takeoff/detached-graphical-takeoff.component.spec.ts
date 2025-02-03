@@ -10,6 +10,7 @@ import {
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
+import { ViewsPanelComponent } from '@hcworkspace/shared/estimating/drawing-views/feature';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -18,6 +19,8 @@ import {
   CANVAS_CALLBACK_NAME,
   CanvasCallback,
   CanvasTool,
+  LeftNavigationContext,
+  LeftNavigationType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -32,7 +35,7 @@ import { CanvasNavigationToolbarComponent } from '../../components/canvas-naviga
 import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { CanvasLayoutComponent } from '../../components/canvas/layout/canvas-layout.component';
 import { DetachedGraphicalTakeoffToolbarComponent } from '../../components/detached-graphical-takeoff-toolbar/detached-graphical-takeoff-toolbar.component';
-import { FiltersAndViewsPanelComponent } from '../../components/filters-and-views-panel/filters-and-views-panel.component';
+import { DrawingsListPanelComponent } from '../../components/drawings-list-panel/drawings-list-panel.component';
 import { GraphicalTakeoffKeyboardShortcutConfig } from '../../components/keyboard-shortcuts/graphical-takeoff-keyboard-shortcut.config';
 import {
   KeyboardShortcutData,
@@ -63,6 +66,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       canvasTool: signal<CanvasTool>(undefined),
+      leftNavigationContext: signal<LeftNavigationContext>({ type: LeftNavigationType.None }),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -131,10 +135,11 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         MockComponent(CanvasLayoutComponent),
         MockComponent(CanvasNavigationToolbarComponent),
         MockComponent(DetachedGraphicalTakeoffToolbarComponent),
-        MockComponent(FiltersAndViewsPanelComponent),
         MockComponent(DrawingTabComponent),
         MockComponent(AddImageComponent),
         MockComponent(KeyboardShortcutsComponent),
+        MockComponent(DrawingsListPanelComponent),
+        MockComponent(ViewsPanelComponent),
       ],
       providers: [
         { provide: StateService, useValue: stateService },
@@ -177,6 +182,31 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(component.isOpenAddImage).toBeTrue();
+    });
+
+    it('should set leftCanvasPanelTitleText based on leftNavigationContext', () => {
+      const leftNavigationContextSignal = signal<LeftNavigationContext>({ type: LeftNavigationType.None });
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'leftNavigationContext').mockImplementation(leftNavigationContextSignal);
+
+      createComponent();
+
+      expect(component.leftCanvasPanelTitleText).toBeNull();
+
+      leftNavigationContextSignal.set({ type: LeftNavigationType.Drawings });
+      fixture.detectChanges();
+      expect(component.leftCanvasPanelTitleText).toBe('sharedAnnotations.drawingsPanel.drawings');
+
+      leftNavigationContextSignal.set({ type: LeftNavigationType.AnnotationFilters });
+      fixture.detectChanges();
+      expect(component.leftCanvasPanelTitleText).toBe('sharedAnnotations.filters.annotationFilters');
+
+      leftNavigationContextSignal.set({ type: LeftNavigationType.Views });
+      fixture.detectChanges();
+      expect(component.leftCanvasPanelTitleText).toBe('sharedAnnotations.views.views');
+
+      leftNavigationContextSignal.set({ type: LeftNavigationType.Debug });
+      fixture.detectChanges();
+      expect(component.leftCanvasPanelTitleText).toBe('Debug');
     });
   });
 
@@ -353,47 +383,15 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onViewsSelected', () => {
-    it(`should set isFilterAndViewsPanelOpen to the value of the event arg
-    and set the panel title to views and set showViewsPanel to true`, () => {
+  describe('closeLeftCanvasPanel', () => {
+    it(`should reset left navigation context`, () => {
       createComponent();
-      component.showDrawingsPanel = true;
-      component.showViewsPanel = false;
-      component.filterAndViewsPanelTitleText = '';
 
-      component.onViewsSelected(true);
+      component.closeLeftCanvasPanel();
 
-      expect(component.showViewsPanel).toBe(true);
-      expect(component.showDrawingsPanel).toBe(false);
-      expect(component.filterAndViewsPanelTitleText).toBe('sharedAnnotations.views.views');
-    });
-  });
-
-  describe('onDrawingsSelected', () => {
-    it(`should set isFilterAndViewsPanelOpen to the value of the event arg
-    and set the panel title to views and set showDrawingsPanel to true`, () => {
-      createComponent();
-      component.showDrawingsPanel = false;
-      component.showViewsPanel = true;
-      component.filterAndViewsPanelTitleText = '';
-
-      component.onDrawingsSelected(true);
-
-      expect(component.showViewsPanel).toBe(false);
-      expect(component.showDrawingsPanel).toBe(true);
-      expect(component.filterAndViewsPanelTitleText).toBe('sharedAnnotations.drawingsPanel.drawings');
-    });
-  });
-
-  describe('onFilterAndViewsPanelClose', () => {
-    it(`should set isFilterAndViewsPanelOpen to false and
-    deselect the view on the drawing toolbar when close it pressed on the slider panel`, () => {
-      createComponent();
-      const deselectSpy = jest.spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
-
-      component.onFilterAndViewsPanelClosed();
-
-      expect(deselectSpy).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.toggleLeftNavigation).toHaveBeenCalledExactlyOnceWith({
+        type: LeftNavigationType.None,
+      });
     });
   });
 
