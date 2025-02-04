@@ -316,9 +316,7 @@ const appRoutes: Routes = [
         useDefaultRedirect: false,
       },
     },
-    resolve: {
-      breadcrumbData: BreadcrumbRoutingResolver,
-    },
+    resolve: { TrimbleContentExplorerResolver },
   },
   {
     path: ROUTE_PATHS.DESIGNATION_BUILDER,
