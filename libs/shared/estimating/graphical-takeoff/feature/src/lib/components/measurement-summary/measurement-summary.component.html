@@ -1,4 +1,4 @@
-<div id="measurement-summary-container" *transloco="let t; read: 'sharedGraphicalTakeoffFeature'">
+<ng-container *transloco="let t; read: 'sharedGraphicalTakeoffFeature'">
   <div id="header-container">
     <div class="header-left-side">
       <label class="header-title">{{ t('measurementSummary.title') }}</label>
@@ -7,5 +7,6 @@
       <i class="modus-icons" aria-hidden="true" (click)="closeMeasurementSummaryPanel()">close</i>
     </div>
   </div>
-  <div class="content-container"></div>
-</div>
+
+  <mep-grid class="mep-grid-compact" [gridOptions]="gridOptions()" [isLoadPanelDisabled]="true"></mep-grid>
+</ng-container>
