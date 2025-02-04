@@ -1514,6 +1514,102 @@ describe('MEPGridComponent', () => {
 
         expect(reorderItems.isDisabled()).toBeTruthy();
       });
+
+      it('should return reorderItemsDisabled tooltip when isDisabled is true and disabledText does not exist', () => {
+        const fixture = TestBed.createComponent(MEPGridComponent);
+        const component = fixture.componentInstance;
+        component.gridOptions = <any>{
+          columns: [
+            {
+              dataField: 'itemId',
+            },
+          ],
+          selection: {
+            showRowSelector: true,
+            mode: 'single',
+          },
+          toolbarOptions: {
+            visible: true,
+            showColumnGrouping: false,
+            reorderItems: { isVisible: signal(true), isDisabled: signal(true), disabledText: null },
+            items: [],
+          },
+          filterRow: {},
+        };
+        fixture.detectChanges();
+
+        jest.spyOn(component.dxGrid.instance, 'option');
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+        expect(reorderItems.tooltip()).toEqual('mepGrid.toolbar.reorderItemsDisabled');
+      })
+
+      it('should return disabledText tooltip when isDisabled is true and disabledText exists', () => {
+        const fixture = TestBed.createComponent(MEPGridComponent);
+        const component = fixture.componentInstance;
+        component.gridOptions = <any>{
+          columns: [
+            {
+              dataField: 'itemId',
+            },
+          ],
+          selection: {
+            showRowSelector: true,
+            mode: 'single',
+          },
+          toolbarOptions: {
+            visible: true,
+            showColumnGrouping: false,
+            reorderItems: { isVisible: signal(true), isDisabled: signal(true), disabledText: signal('disabledText') },
+            items: [],
+          },
+          filterRow: {},
+        };
+        fixture.detectChanges();
+
+        jest.spyOn(component.dxGrid.instance, 'option');
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+        expect(reorderItems.tooltip()).toEqual('disabledText');
+      })
+
+      it('should return reorderItems tooltip when isDisabled is false', () => {
+        const fixture = TestBed.createComponent(MEPGridComponent);
+        const component = fixture.componentInstance;
+        component.gridOptions = <any>{
+          columns: [
+            {
+              dataField: 'itemId',
+            },
+          ],
+          selection: {
+            showRowSelector: true,
+            mode: 'single',
+          },
+          toolbarOptions: {
+            visible: true,
+            showColumnGrouping: false,
+            reorderItems: { isVisible: signal(true), isDisabled: signal(false) },
+            items: [],
+          },
+          filterRow: {},
+        };
+        fixture.detectChanges();
+
+        jest.spyOn(component.dxGrid.instance, 'option');
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+        expect(reorderItems.tooltip()).toEqual('mepGrid.toolbar.reorderItems');
+      })
     });
 
     it('should hide the row selector column when reordering is activated', () => {

@@ -4,7 +4,8 @@
     "columnPicker": {
       "itemRequired": "Cet élément est obligatoire et ne peut être masqué."
     },
-    "reorderItems": "Définir l'ordre des lignes dans la grille"
+    "reorderItems": "Définir l'ordre des lignes dans la grille",
+    "reorderItemsDisabled": "Ordre est désactivé"
   },
   "grouping": {
     "groupings": "Groupements",

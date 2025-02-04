@@ -251,7 +251,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
     if (this.assembly.isNewAssembly && this.assemblyNameLogic.hasValue) {
       this.assembly.description = this.assemblyNameLogic.value;
       this.assembly.libraryId = this.library.id;
-      this.assembly.wbses = {};
+      this.assembly.wbsItemsByCode = {};
       this.assembliesFacade.addAssembly(this.assembly.toDto());
     } else {
       this.updateAssembly();

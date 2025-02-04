@@ -1251,5 +1251,38 @@ describe('ContentListItemsGridComponent', () => {
         expect(component.gridOptions.toolbarOptions.reorderItems.isVisible()).toEqual(isReorderingEnabled);
       });
     });
+
+    it('should set the reorder button disabled when sanitize content is shown', () => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      contextFacade.isSanitizedContentShown = signal(true);
+      initializeComponent(false, {
+        isReorderingEnabled: signal(true),
+      });
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.reorderItems.isDisabled()).toBeTruthy();
+    });
+
+    it('should set the reorder button enabled when sanitize content is not shown', () => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      contextFacade.isSanitizedContentShown = signal(false);
+      initializeComponent(false, {
+        isReorderingEnabled: signal(true),
+      });
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.reorderItems.isDisabled()).toBeFalsy();
+    });
+
+    it('should set the reorder button tooltip', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate');
+      initializeComponent(false, {
+        isReorderingEnabled: signal(true),
+      });
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.reorderItems.disabledText()).toEqual('listManagement.contentListsGrid.toolbar.reorderDisabledTooltip');
+    });
   });
 });

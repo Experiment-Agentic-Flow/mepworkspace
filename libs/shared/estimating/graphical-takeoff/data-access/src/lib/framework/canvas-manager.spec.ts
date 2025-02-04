@@ -3501,7 +3501,7 @@ describe('CanvasManager', () => {
       expect(sharedGraphicalTakeoffFacade.calculateCanvasViewPort).toHaveBeenCalled();
     });
 
-    it('should call the dialog service if the originalImage is undefined and invoke cancelDrawingCompareCallBack upon confirmation of notification', async () => {
+    it('should call the dialog service if the originalImage is undefined', async () => {
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
       const drawingsConfig = <any>{
@@ -3557,7 +3557,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.fitImageToViewport).not.toHaveBeenCalled();
     });
 
-    it('should call the dialog service if the revisedImage is undefined and invoke cancelDrawingCompareCallBack upon confirmation of notification', async () => {
+    it('should call the dialog service if the revisedImage is undefined', async () => {
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
       const drawingsConfig = <any>{
@@ -3648,7 +3648,6 @@ describe('CanvasManager', () => {
 
       expect(confirmSpy).toHaveBeenCalledTimes(1);
       expect(ActiveCanvas.fitImageToViewport).not.toHaveBeenCalled();
-      expect(CallbackInvoker.invokeNotify).not.toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
     });
 
     it('should fit the viewport to the revised image if its width is larger than the original image', async () => {
@@ -3916,15 +3915,6 @@ describe('CanvasManager', () => {
       jest.spyOn(Selector, 'getObjectGroup').mockClear();
       canvasManager.updateObjectLengthById(properties);
       expect(Selector.getObjectGroup).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('nextOnDrawingCompare()', () => {
-    it('should invoke notify of "nextOnDrawingCompareCallBack"', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.nextOnDrawingCompare();
-
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack);
     });
   });
 

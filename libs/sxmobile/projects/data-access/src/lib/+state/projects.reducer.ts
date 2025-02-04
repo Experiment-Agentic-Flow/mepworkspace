@@ -123,6 +123,58 @@ export const initialState: SxmobileProjectsState = {
   activeMainRoute: null,
 };
 
+const emptyStateCopy = {
+  projectBreadcrumbs: [],
+  projects: {
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null,
+  },
+  purchaseLists: {
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null,
+  },
+  presetLists: {
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null,
+  },
+  presetListsIndustries: [],
+  selectedPresetListsIndustry: null,
+  selectedSortOrder: SortOrder.ASC,
+  searchText: null,
+  selectedProject: null,
+  selectedList: null,
+  selectedProduct: null,
+  products: {
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null,
+  },
+  facets: {
+    commodity: [],
+    material: [],
+    size: [],
+    manufacturer: [],
+    itemType: [],
+  },
+  filterState: initialFilterState,
+  activeMainRoute: null,
+};
+
 export const notSpecified = 'Not specified';
 
 export const mapFacets = (facets: FacetsItem[], active: boolean = false) =>
@@ -395,9 +447,9 @@ export const projectsReducer = createReducer(
     ...state,
     products: {
       ...state.products,
-      facets: initialState.facets,
+      facets: emptyStateCopy?.facets,
     },
-    facets: initialState.facets,
+    facets: emptyStateCopy?.facets,
   })),
 
   on(projectsActions.clearAllFilters, (state, action) => ({
@@ -409,6 +461,10 @@ export const projectsReducer = createReducer(
       manufacturer: state?.facets?.manufacturer?.map((item) => ({ ...item, active: false })),
       itemType: state?.facets?.itemType?.map((item) => ({ ...item, active: false })),
     },
-    filterState: initialState.filterState,
-  }))
+    filterState: emptyStateCopy.filterState,
+  })),
+
+  on(projectsActions.resetState, () => {
+    return emptyStateCopy;
+  })
 );

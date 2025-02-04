@@ -18,7 +18,6 @@
 //   FormulaResult
 // } from '@hcworkspace/ecui/shared/formulas/model';
 // import {
-//   SystemwbsesFacade,
 //   CostLibrariesFacade,
 //   CostLibraryConfig,
 //   DuplicateImage,
@@ -45,8 +44,6 @@
 // import { ChangeMethod, DataType, ChangeType, RepositoryById, CanvasLink } from '@hcworkspace/ecui/utils-common';
 // import { ProjectViewService } from '@hcworkspace/ecui/shared/projects/data-access';
 // import {
-//   WbsService,
-//   WbsTypeService,
 //   WbsTypeDto,
 //   WbsTypeClients,
 //   WbsDto,
@@ -111,10 +108,7 @@
 // import { FormulaEngineServiceStub } from 'libs/ecui/shared/formula-engine/data-access/src/lib/services/formula-engine.service.spec';
 // import { FormulaServiceStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/formula.service.spec';
 // import { FormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/formula-repository.spec';
-// import { SystemWbsesFacadeStub } from 'libs/ecui/shared/cost-library/data-access/src/lib/+state/systemwbses/systemwbses.facade.spec';
 // import { UnitServiceStub } from 'libs/ecui/shared/units/data-access/src/lib/services/units.service.spec';
-// import { WbsServiceStub } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
-// import { WbsTypeServiceStub } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec';
 // import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 // import {
 //   TakeoffCalculatorComponent,
@@ -356,10 +350,7 @@
 //       FormulaServiceStub.provide(),
 //       FormulaEngineServiceStub.provide(),
 //       FormulaRepositoryStub.provide(),
-//       SystemWbsesFacadeStub.provide(),
 //       UnitServiceStub.provide(),
-//       WbsTypeServiceStub.provide(),
-//       WbsServiceStub.provide(),      
 //       DatabaseServiceStub.provide(),
 //       LabEqTradeServiceStub.provide(),
 //       CrewServiceStub.provide(),

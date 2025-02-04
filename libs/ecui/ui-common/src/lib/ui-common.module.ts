@@ -62,6 +62,7 @@ import { RibbonColorPickerComponent } from './components/ribbonbar/ribbon-color/
 import { MoreComponent } from './components/ribbonbar/more/more.Component';
 import { SearchComponent } from './components/search/search.component';
 import { SectionHeaderComponent } from './components/section-header/section-header.component';
+import { ButtonGroupComponent } from './components/button-group/button-group.component';
 import { SidePanelComponent } from './components/side-panel/side-panel.component';
 import { SnackbarComponent } from './components/snackbar/snackbar.component';
 import { SortingColumnHeaderComponent } from './components/sorting-column-header/sorting-column-header.component';
@@ -171,6 +172,7 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     MoreComponent,
     SearchComponent,
     SectionHeaderComponent,
+    ButtonGroupComponent,
     SidePanelComponent,
     SnackbarComponent,
     SortingColumnHeaderComponent,
@@ -258,6 +260,7 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     MoreComponent,
     SearchComponent,
     SectionHeaderComponent,
+    ButtonGroupComponent,
     SidePanelComponent,
     SnackbarComponent,
     SortingColumnHeaderComponent,
