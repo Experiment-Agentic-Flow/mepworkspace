@@ -5,7 +5,7 @@
 import { IAddFittingPanelFrameFacade } from '@hcworkspace/sysque/toolbelt/data-access';
 import { select, Store } from '@ngrx/store';
 import { Injectable } from '@angular/core';
-import { selectCategories, selectFittings, selectSystemInfo } from '../tool-belt.selector';
+import { selectCategories, selectSystemInfo } from '../tool-belt.selector';
 import { Observable, from, of } from 'rxjs';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -68,10 +68,6 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade {
 
   public sendPopupRoutingAction(route: string, width: number, height: number) {
     this.store.dispatch(sendPopupRoutingAction({ route, width: width, height: height }));
-  }
-
-  public selectFitting(): Observable<Item[]> {
-    return this.store.select(selectFittings);
   }
 
   public saveChanges(actionName: string): void {
