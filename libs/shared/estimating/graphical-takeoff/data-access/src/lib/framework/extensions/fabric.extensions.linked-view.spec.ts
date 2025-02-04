@@ -47,7 +47,7 @@ describe('fabricExtensionsLinkedView', () => {
       expect(svgRenderer.setCanvasContext).toHaveBeenCalledWith(ctx);
       expect(svgRenderer.renderFromCacheByUrl).toHaveBeenCalledWith(
         '/assets/estimation/images/play2.svg',
-        25,
+        linkedView.radius * 2,
         '#009ad9',
         '#009ad9',
         expect.any(Function)
