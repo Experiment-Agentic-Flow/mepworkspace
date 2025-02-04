@@ -41,7 +41,6 @@ export class SysqueDropdownConnectorsComponent implements OnChanges {
           height: item?.height !== undefined ? item.height : '30px'
         };
       });
-      console.log('Updated connectors:', this.items);
     }
   }
 

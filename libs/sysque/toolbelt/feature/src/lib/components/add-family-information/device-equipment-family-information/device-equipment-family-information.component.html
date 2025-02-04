@@ -13,14 +13,14 @@
           </div>
           <div class="left-container">
             <div class="label-item">{{title}}</div>
-            <div class="properties-container">
+            <div class="properties-container" *ngIf="propertiesListItems.length > 0">
               <sysque-properties-list class="properties-list-container"
                 [propertiesListItems]="propertiesListItems"
                 (valueChanged)="onPropertiesValueChanged($event)">
               </sysque-properties-list>
             </div>
             <div class="additional-wire-length-container">
-              <div *ngIf="isadditionalWireLengthVisible">
+              <div *ngIf="isadditionalWireLengthVisible && additionalWireLengthItems.length > 0" >
                 <sysque-number-box-options-line
                   [numberBoxItems]="additionalWireLengthItems" 
                   [showSpinButtons]="additionalWireLengthSpinButtons"
@@ -46,7 +46,7 @@
             <div class="panel-l4"></div>
           </div>
           <div class="right-container">
-            <div class="connectors-container">
+            <div class="connectors-container" *ngIf="connectorsItems.length > 0">
                 <sysque-dropdown-connectors 
                   [title]="connectorsTitle" 
                   [connectors]="connectorsItems"

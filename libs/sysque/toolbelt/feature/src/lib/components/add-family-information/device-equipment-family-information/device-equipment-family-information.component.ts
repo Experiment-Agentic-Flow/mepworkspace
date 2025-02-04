@@ -91,12 +91,10 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
         take(1))
       .subscribe((data) => {
         this.itemData = data;
-        console.log('itemData', this.itemData);
         this.itemToApply = new DeviceEquipmentDetailsDataToApply();
         this.itemToApply.discipline = this.itemData.discipline;
         this.itemToApply.partType = this.itemData.partType;
         this.itemToApply.category = this.itemData.category;
-
         this.initData();
         this.validateSelection();
       });
@@ -180,7 +178,6 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
   private connectorsInit(): void {
     this.connectorsTitle = '';
     const connectors = this.addFamilyInformationFacade.getDeviceEquipmentConnectors();
-    console.log('connectors', connectors);
     const connectorsCount = this.itemData.connectorCount;
     for (let i = 0; i < connectorsCount; i++) {
       this.connectorsItems.push({
@@ -189,7 +186,6 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
         placeholder: '',
         selectedValue: connectors[0].connector,
       });
-      console.log('connectorsItems', this.connectorsItems);
     }
   }
 

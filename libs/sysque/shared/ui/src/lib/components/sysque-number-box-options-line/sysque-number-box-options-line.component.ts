@@ -48,7 +48,6 @@ export class SysqueNumberBoxOptionsLineComponent implements OnChanges {
           minValue: value.minValue
         };
       });
-      console.log('Updated items:', this.items);
     }
   }
 
