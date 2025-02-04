@@ -32,8 +32,11 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private NavigationMenuPage _navigationMenuPage;
     private EstimateLineItemData _AssemblyCompanyNetPrice = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[56];
     private EstimateLineItemData _AssemblyCompanyNecaLabor = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[64];
+    private EstimateLineItemData _TrimbleAssemblyLabor = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[71];
+    private EstimateLineItemData _TrimbleAssemblyNecaLabor = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[72];
     private EstimateLineItemData _netPriceCompanyValueForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[42];
     private EstimateLineItemData _laborCompanyValueForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[44];
+    private EstimateLineItemData _laborCompanyValueForTrimbleAssemblyItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[70];
     private EstimateLineItemData _initialValuesForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[45];
     private string _scenarioRegionIndustry;
     private string quantity = "  10  ";
@@ -81,6 +84,12 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _assemblyLibraryHelper.CreateAssemblyInEstimationWithCompanyValueItem(_assemblyBuilderData.folderUniqueName, 0, _assemblyBuilderData.assemblyNameHCUI, _laborCompanyValueForTradeServiceItem.CatalogNumber, _laborCompanyValueForTradeServiceItem.CatalogNumber);
     }
 
+    [Given(@"the estimator adds company value for labor for a Trade Service item specific to a Trimble Assembly")]
+    public void GivenTheEstimatorAddsCompanyValueForLaborForATradeServiceItemSpecificToATrimbleAssembly()
+    {
+      _itemLibraryHelper.AddCompanyValuesInTopazViewer(_laborCompanyValueForTrimbleAssemblyItem, "labor", index, true, true);
+    }
+
     [When(@"the estimator searches for Trade Service item with company net price")]
     public void WhenTheEstimatorSearchesForTradeServiceItemWithCompanyNetPrice()
     {
@@ -116,6 +125,19 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _commonHelper.CommonStepsTillNECANormalTakeOffWithoutDrawings();
       _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInFullscreenWithCompanyNetPrice(false);
+    }
+
+    [When(@"the estimator creates an estimate and takes off the Trimble Assembly with Company Labor")]
+    public void WhenTheEstimatorCreatesAnEstimateAndTakesOffTheTrimbleAssemblyWithCompanyLabor()
+    {
+      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInFullscreenWithLabor();
+    }
+
+    [When(@"the estimator creates an estimate with Neca Labor and takes off the Trimble Assembly with Company Labor")]
+    public void WhenTheEstimatorCreatesAnEstimateWithNecaLaborAndTakesOffTheTrimbleAssemblyWithCompanyLabor()
+    {
+      _commonHelper.CommonStepsTillNECANormalTakeOffWithoutDrawings();
+      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInFullscreenWithLabor(false);
     }
 
     [Then(@"the Audit Trail Grid contains the Trade Service item with company net price")]
@@ -171,6 +193,18 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _AssemblyCompanyNecaLabor, 0);
     }
 
+    [Then(@"the Audit Trail Grid contains the Trimble Assembly with company labor item")]
+    public void ThenTheAuditTrailGridContainsTheTrimbleAssemblyWithCompanyLaborItem()
+    {
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _TrimbleAssemblyLabor, 0);
+    }
 
+    [Then(@"the Audit Trail Grid contains the Trimble Assembly with Neca labor")]
+    public void ThenTheAuditTrailGridContainsTheTrimbleAssemblyWithNecaLabor()
+    {
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _TrimbleAssemblyNecaLabor, 0);
+    }
   }
 }

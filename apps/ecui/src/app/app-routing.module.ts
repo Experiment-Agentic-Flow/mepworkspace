@@ -3,7 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { librariesRoutes } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { estimatingRoutes } from '@hcworkspace/ecui/shared/estimates/feature';
-import { WbsCreateComponent, WbsComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
+import { WbsCreateComponent, WbsComponent, WbsHierarchyTableComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 // For development experimentation.
 import { SandBoxModule } from '@hcworkspace/ecui/utils-common';
 import { UnitComponent, UnitsResolver } from '@hcworkspace/ecui/shared/units/feature';
@@ -72,25 +72,27 @@ const appRoutes: Routes = [
   { path: ROUTE_PATHS.LOGIN, component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: ROUTE_PATHS.LIBRARIES, children: [...librariesRoutes], canActivate: [...authGuards] },
+  { path: ROUTE_PATHS.LIBRARIES + '/system-tables', children: [...librariesRoutes], canActivate: [...authGuards] },
   { path: 'wbs/create', component: WbsCreateComponent, canActivate: [...authGuards] },
-  { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [...authGuards] },
+  { path: 'wbs/list', component: WbsHierarchyTableComponent, canActivate: [...authGuards] },
+  { path: 'wbs/edit/:wbsId', component: WbsComponent, canActivate: [...authGuards] },
   { path: ROUTE_PATHS.ESTIMATES, children: [...estimatingRoutes], canActivate: [...authGuards] },
-  { path: 'units/unitstable', component: UnitComponent, canActivate: [...authGuards] },
-  { path: 'formulas/formulastable', component: FormulasComponent, canActivate: [...authGuards] },
-  { path: 'formulas/formulastable/:formulaId', component: EditFormulaComponent, canActivate: [...authGuards] },
+  { path: 'units/list', component: UnitComponent, canActivate: [...authGuards] },
+  { path: 'formulas/list', component: FormulasComponent, canActivate: [...authGuards] },
+  { path: 'formulas/edit/:formulaId', component: EditFormulaComponent, canActivate: [...authGuards] },
   { path: ROUTE_PATHS.PROJECTS, children: [...projectsRoutes], canActivate: [...authGuards] },
   { path: 'projects/estimates', children: [...estimatingRoutes], canActivate: [...authGuards] },
-  { path: 'libraries/cost/costtypetable', component: CostTypeTableComponent, canActivate: [...authGuards] },
-  { path: 'labor/databases', component: LabEqDatabasesContainer, canActivate: [...authGuards], resolve: [DatabaseResolver], },
+  { path: 'libraries/cost-types/list', component: CostTypeTableComponent, canActivate: [...authGuards] },
+  { path: 'labor/databases/list', component: LabEqDatabasesContainer, canActivate: [...authGuards], resolve: [DatabaseResolver], },
   { path: 'labor/tables/:databaseId', component: LabEqDatabaseTablesContainer, canActivate: [...authGuards], resolve:[DatabaseTablesResolver] },
-  { path: 'labor/ratetable/:rateTableId', component: LabEqRateTableComponent, canActivate: [...authGuards], resolve:[RateTableMemberResolverService] },
+  { path: 'labor/ratetables/:rateTableId', component: LabEqRateTableComponent, canActivate: [...authGuards], resolve:[RateTableMemberResolverService] },
   {
     path: 'labor/crews/:crewId',
     component: LabEqCrewContainerComponent,
     canActivate: [...authGuards],
   },
   {
-    path: 'libraries/cost/keyquantitytypetable',
+    path: 'libraries/key-quantity-type/list',
     component: KeyQuantityTypeTableComponent,
     canActivate: [...authGuards],
   },

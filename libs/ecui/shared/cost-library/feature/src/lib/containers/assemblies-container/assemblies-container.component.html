@@ -44,9 +44,9 @@
         </div>
       </div>
       <div class="container" [style.height]="'calc(100vh - 270px)'" style="overflow:auto;">
-        <ng-container *ngIf="assemblies?.length > 0; else noAsm">
+        <ng-container *ngIf="assemblyRows?.length > 0; else noAsm">
           <div
-            *ngFor="let assembly of assemblies"
+            *ngFor="let assembly of assemblyRows"
             id="assembly-row"
             class="row assembly-row centerVertical pl-5"
             [ngClass]="{ focused: assembly.focused }"
@@ -114,7 +114,7 @@
             [isHorizontal]="false"
             maxTextWidth="320px"
             title="{{ 'itemsContainer.noAssembliesTitle' | transloco }}"
-            [innerHtml]="translation.translate('itemsContainer.noAssembliesText') | safeHtml">
+            [innerHtml]="translation.translate(noneBySearch ? 'itemsContainer.noAssembliesTextSearch' : 'itemsContainer.noAssembliesText') | safeHtml">
           </twineworkspace-empty-state>
         </ng-template>
       </div>

@@ -1,3 +1,4 @@
+import { WbsItemDto} from '../models/dto/wbs';
 import { WbsItemsAction, WbsItemsActionTypes } from './wbs-items.actions';
 
 export const WBSITEMS_FEATURE_KEY = 'wbsItems';
@@ -11,30 +12,16 @@ export const WBSITEMS_FEATURE_KEY = 'wbsItems';
  */
 
 /* tslint:disable:no-empty-interface */
-export interface WbsItem {
-
-  id: string;
-  libraryId: string;
-  code: string;
-  name: string;
-  unit: string;
-  keyQuantityType: string;
-  parentWorkBreakDownId: string;
-  workBreakDownTypeId: string;
-  lastModified: Date;
-  lastModifiedBy: string;
-  rootWorkBreakDownTypeId: string
-}
 
 export interface WbsItemsState {
-  wbsItemList: WbsItem[]; // list of WbsItems; analogous to a sql normalized table
+  wbsItemList: WbsItemDto[]; // list of WbsItems; analogous to a sql normalized table
   selectedId?: string | number; // which WbsItems record has been selected
   loaded: boolean; // has the WbsItems list been loaded
   error?: any; // last none error (if any)
   // Which wbs is just created? It's different than selectedId
   createdId?: string[] | number | string;
-  created?: WbsItem;
-  updated?: WbsItem;
+  created?: WbsItemDto;
+  updated?: WbsItemDto;
   deletedWbsItemId?: string;
 }
 

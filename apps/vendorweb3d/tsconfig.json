@@ -1,9 +1,6 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "types": [
-      "jest"
-    ],
     "target": "es2020"
   },
   "include": [],
