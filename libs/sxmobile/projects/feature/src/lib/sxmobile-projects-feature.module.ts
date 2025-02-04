@@ -15,7 +15,8 @@ import {
   DxCheckBoxModule,
   DxDateBoxModule,
   DxScrollViewModule,
-  DxSelectBoxModule, DxTextBoxModule,
+  DxSelectBoxModule,
+  DxTextBoxModule,
   DxTooltipModule,
 } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
@@ -35,6 +36,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { ProductTileComponent } from './components/product-tile/product-tile.component';
 import { SxmobileSharedFeatureModule } from '@hcworkspace/sxmobile/shared/feature';
 import { SxmobileSharedDataAccessModule } from '@hcworkspace/sxmobile/shared/data-access';
+import { ProjectDetailsPopupContentComponent } from './components/project-details/project-details-popup-content/project-details-popup-content.component';
 
 export const projectRoutes: Route[] = [
   {
@@ -110,6 +112,7 @@ export const projectRoutes: Route[] = [
     PurchaseListDetailsComponent,
     ProductDetailsComponent,
     ProductTileComponent,
+    ProjectDetailsPopupContentComponent,
   ],
   exports: [ProjectsComponent, PurchaseListsComponent],
   providers: [

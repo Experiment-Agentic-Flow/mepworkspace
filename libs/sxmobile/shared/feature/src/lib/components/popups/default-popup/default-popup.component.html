@@ -1,0 +1,21 @@
+<mep-mobile-base-popup
+  [visible]="popupVisible$ | async"
+  [expand]="expand"
+  [popupConfig]="popupConfig"
+  (closePopup)="closePopup()"
+>
+  <div popup-title>
+    <mep-default-popup-title
+      [title]="title"
+      [expand]="expand"
+      (expandChange)="onExpandChange($event)"
+    >
+    </mep-default-popup-title>
+  </div>
+
+  <div popup-body>
+    <div class="default-popup-content" [style.--titleHeight.px]="titleHeight">
+      <ng-content select="[popup-body]"></ng-content>
+    </div>
+  </div>
+</mep-mobile-base-popup>

@@ -5,6 +5,7 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
+import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
 
 const mockProject: ProcurementProject = {
   id: '1',
@@ -18,6 +19,11 @@ describe('ProjectDetailsComponent', () => {
   let component: ProjectDetailsComponent;
   let fixture: ComponentFixture<ProjectDetailsComponent>;
   let router: Router;
+  let popupService: PopupControlService;
+
+  const mockPopupControlService = {
+    switchPopup: jest.fn(),
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -32,6 +38,7 @@ describe('ProjectDetailsComponent', () => {
         RouterTestingModule,
       ],
       declarations: [ProjectDetailsComponent],
+      providers: [{ provide: PopupControlService, useValue: mockPopupControlService }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
@@ -39,6 +46,7 @@ describe('ProjectDetailsComponent', () => {
     component = fixture.componentInstance;
     component.project = mockProject;
     router = TestBed.inject(Router);
+    popupService = TestBed.inject(PopupControlService);
     fixture.detectChanges();
   });
 
@@ -50,5 +58,10 @@ describe('ProjectDetailsComponent', () => {
     const navigateSpy = jest.spyOn(router, 'navigate');
     component.navigateBack();
     expect(navigateSpy).toHaveBeenCalledWith(['..']);
+  });
+
+  it('should open project popup', () => {
+    component.openProjectPopup();
+    expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupTypes.Default);
   });
 });
