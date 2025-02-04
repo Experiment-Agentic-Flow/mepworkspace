@@ -49,7 +49,8 @@ export class SelectModelPropertiesGridComponent implements OnInit, OnDestroy {
 
   private configureGridOptions() {
     this.gridOptions = this.selectModelPropertiesGridConfig.getGridOptions();
-    (this.gridOptions.currencySymbol = ''), (this.gridOptions.dataSource = this.properties);
+    this.gridOptions.currencySymbol = '',
+    this.gridOptions.dataSource = this.properties;
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.scrolling.mode = 'standard';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
@@ -82,6 +83,8 @@ export class SelectModelPropertiesGridComponent implements OnInit, OnDestroy {
     } else {
       this.enableSelectionOnDisabledRows();
     }
+
+    this.addModelDialogService.setSelectedProperties(this.selectedProperties);
   }
 
   cancelAddPropertiesModal() {
@@ -89,7 +92,6 @@ export class SelectModelPropertiesGridComponent implements OnInit, OnDestroy {
   }
 
   onContinueToMapQuantities() {
-    this.addModelDialogService.setSelectedProperties(this.selectedProperties);
     this.continue.emit();
   }
 

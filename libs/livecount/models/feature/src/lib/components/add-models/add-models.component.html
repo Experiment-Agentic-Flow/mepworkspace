@@ -61,19 +61,19 @@
     <div [ngClass]="[currentStep === addModelSteps.ItemTypeSelection ? 'showPanel' : 'hidePanel']">
       <mep-select-model-item-types
         (close)="emitClose()"
-        (continue)="continueToAddProperties()"
+        (continue)="moveToNextStep()"
       ></mep-select-model-item-types>
     </div>
     <div [ngClass]="[currentStep === addModelSteps.PropertiesSelection ? 'showPanel' : 'hidePanel']">
       <mep-select-model-properties-grid
         (close)="emitClose()"
-        (continue)="continueToMapQuantities()"
+        (continue)="moveToNextStep()"
       ></mep-select-model-properties-grid>
     </div>
     <div [ngClass]="[currentStep === addModelSteps.QuantityMappings ? 'showPanel' : 'hidePanel']">
       <mep-map-quantities
         (close)="emitClose()"
-        (continue)="continueToAddToiBuilderProperties()"
+        (continue)="moveToNextStep()"
       ></mep-map-quantities>
     </div>
     <div [ngClass]="[currentStep === addModelSteps.TOIBuilder ? 'showPanel' : 'hidePanel']">

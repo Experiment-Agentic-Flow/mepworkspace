@@ -16,10 +16,8 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { FeatureFlags } from '../../../../../models-flags';
 import { AddModelDialogService } from '../../services/add-model-dialog.service';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { PropertyInfo, QuantityMappingDetail } from '@hcworkspace/livecount/models/model';
+import { PropertyInfo, SelectedQuantityFieldMapping } from '@hcworkspace/livecount/models/model';
 import { MappingQuantities } from '../../assets/default-data/mapping-quantities';
-import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { StateService } from '../../application-services/state.service';
 
 // Define the ENVIRONMENT_TYPE token
 export const ENVIRONMENT_TYPE = new InjectionToken<string>('ENVIRONMENT_TYPE');
@@ -36,6 +34,7 @@ describe(AddModelsComponent.name, () => {
   estimatesApiStub.selectedEstimate$ = of({
     measurementSystem: MeasurementSystem.MetricScale,
   } as Estimate);
+
   const dialogServiceStub = <Partial<DialogService>>{
     open: (): Partial<DialogRef> => {
       return { afterClosed$: of(undefined) };
@@ -44,10 +43,9 @@ describe(AddModelsComponent.name, () => {
 
   beforeEach(async () => {
     const addModelDialogServiceMock = {
-      resetState: jest.fn(),
       selectedItemTypes$: new BehaviorSubject<ItemType[]>([]),
       selectedModelProperties$: new BehaviorSubject<PropertyInfo[]>([]),
-      mappedQuantities$: new BehaviorSubject<QuantityMappingDetail[]>([]),
+      selectedQuantityFieldMappings$: new BehaviorSubject<SelectedQuantityFieldMapping[]>([]),
       selectedToiBuilderProperties$: new BehaviorSubject<string[]>([]),
       setSelectedTemplate: jest.fn(),
     };
@@ -55,6 +53,7 @@ describe(AddModelsComponent.name, () => {
     modelsFacade = MockService(ModelsFacade) as jest.Mocked<ModelsFacade>;
     spyOnAllFunctions(modelsFacade);
     modelsFacade.templates$ = of([]);
+    modelsFacade.saveTemplate = jest.fn();
     modelsFacade.getAllTemplates = jest.fn();
     featureFlagSignalMock = signal(false);
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -111,7 +110,15 @@ describe(AddModelsComponent.name, () => {
   });
 
   describe('OnInit()', () => {
-    it('should call resetState and subscribe to observables on ngOnInit', () => {
+    it('should call getAllTemplates on ngOnInit', () => {
+      createComponent();
+      component.ngOnInit();
+      expect(modelsFacade.getAllTemplates).toHaveBeenCalled();
+    });
+  });
+
+  describe('subscribeToAddModelDialogService()', () => {
+    it('should subscribe to addModelDialogService observables and set component properties', () => {
       createComponent();
       const selectedItemTypes = [
         { id: 'slab', name: 'Slab' },
@@ -123,25 +130,29 @@ describe(AddModelsComponent.name, () => {
         { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
         { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
       ];
-      const mappedQuantities = [
-        { quantityName: 'length' as keyof typeof MappingQuantities, mappingFields: ['Length,Other'] },
-        { quantityName: 'width' as keyof typeof MappingQuantities, mappingFields: ['Width,Other'] },
+      const selectedQuantityFieldMappings = [
+        { id: 'length' as keyof typeof MappingQuantities , name: 'Length' as MappingQuantities, mappingFields: ['Length,Other'] },
+        { id: 'width' as keyof typeof MappingQuantities, name: 'Width' as MappingQuantities, mappingFields: ['Width,Other'] },
       ];
       const selectedToiBuilderProperties = ['Assembly Code,Identity Data'];
-  
+    
       (addModelDialogService.selectedItemTypes$ as BehaviorSubject<ItemType[]>).next(selectedItemTypes);
       (addModelDialogService.selectedModelProperties$ as BehaviorSubject<PropertyInfo[]>).next(selectedModelProperties);
-      (addModelDialogService.mappedQuantities$ as BehaviorSubject<QuantityMappingDetail[]>).next(mappedQuantities);
+      (addModelDialogService.selectedQuantityFieldMappings$ as BehaviorSubject<SelectedQuantityFieldMapping[]>).next(selectedQuantityFieldMappings);
       (addModelDialogService.selectedToiBuilderProperties$ as BehaviorSubject<string[]>).next(selectedToiBuilderProperties);
-  
-      component.ngOnInit();
-  
-      expect(modelsFacade.getAllTemplates).toHaveBeenCalled();
-      expect(addModelDialogService.resetState).toHaveBeenCalled();
-  
+    
+      component.subscribeToAddModelDialogServices();
+    
       expect(component.selectedItemTypes).toEqual(selectedItemTypes.map((itemType) => itemType.id));
       expect(component.selectedProperties).toEqual(selectedModelProperties.map((property) => property.id));
-      expect(component.mappedQuantities).toEqual(mappedQuantities);
+      expect(component.mappedQuantities).toEqual(
+        selectedQuantityFieldMappings
+          .filter((quantity) => quantity.mappingFields.length > 0)
+          .map((quantity) => ({
+            quantityName: quantity.id,
+            mappingFields: quantity.mappingFields,
+          }))
+      );
       expect(component.selectedToiBuilderProperties).toEqual(selectedToiBuilderProperties);
     });
   });
@@ -161,10 +172,13 @@ describe(AddModelsComponent.name, () => {
         selectedProjectId: 'selected_project_Id',
         selectedCustomerId: 'customerId',
       };
+
+      const subscribeToAddModelDialogServicesSpy = jest.spyOn(component, 'subscribeToAddModelDialogServices');
       component.addModel();
 
       flush();
       expect(component.close.emit).toHaveBeenCalledTimes(1);
+      expect(subscribeToAddModelDialogServicesSpy).toHaveBeenCalled();
     }));
 
     it('should not add model if load file thumbnail from Trimble Connect fails', async () => {
@@ -245,26 +259,29 @@ describe(AddModelsComponent.name, () => {
         const templateName = 'templateName';
         beforeEach(() => {
           dialogSpy.mockReturnValue({ afterClosed$: of(templateName) } as DialogRef);
-          component.selectedItemTypes = ['wall'];
-          component.selectedProperties = [
-            'Assembly Code,Identity Data',
-            'NetSurfaceArea,Trimble Connect Quantity Data',
-            'NetVolume,Trimble Connect Quantity Data',
+          const selectedItemTypes = [
+            { id: 'wall', name: 'Wall' },
           ];
-          component.mappedQuantities = [
-            {
-              quantityName: 'netVolume',
-              mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-            },
-            {
-              quantityName: 'bottomSurfaceArea',
-              mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-            },
+          const selectedProperties = [
+            { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
+            { id: 'NetSurfaceArea,Trimble Connect Quantity Data', name: 'NetSurfaceArea', setName: 'Trimble Connect Quantity Data', type: 'number' },
+            { id: 'NetVolume,Trimble Connect Quantity Data', name: 'NetVolume', setName: 'Trimble Connect Quantity Data', type: 'number' },
           ];
-          component.selectedToiBuilderProperties = ['Assembly Code,Identity Data'];
+          const selectedQuantityFieldMappings = [
+            { id: 'netVolume' as keyof typeof MappingQuantities, name: 'NetVolume' as MappingQuantities, mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'] },
+            { id: 'bottomSurfaceArea' as keyof typeof MappingQuantities, name: 'BottomSurfaceArea' as MappingQuantities, mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'] },
+          ];
+          const selectedToiBuilderProperties = ['Assembly Code,Identity Data'];
+
+          (addModelDialogService.selectedItemTypes$ as BehaviorSubject<ItemType[]>).next(selectedItemTypes);
+          (addModelDialogService.selectedModelProperties$ as BehaviorSubject<PropertyInfo[]>).next(selectedProperties);
+          (addModelDialogService.selectedQuantityFieldMappings$ as BehaviorSubject<SelectedQuantityFieldMapping[]>).next(selectedQuantityFieldMappings);
+          (addModelDialogService.selectedToiBuilderProperties$ as BehaviorSubject<string[]>).next(selectedToiBuilderProperties);
         });
 
         it('should save template', async () => {
+          component.selectedTemplate = undefined;
+
           await component.addModel();
 
           expect(modelsFacade.saveTemplate).toHaveBeenCalledWith({
@@ -359,34 +376,6 @@ describe(AddModelsComponent.name, () => {
     });
 
     expect(component.currentStep as AddModelSteps).toBe(AddModelSteps.ItemTypeSelection);
-  });
-
-  it('should continue to Add properties popup on click of continue button in Add Model Popup', () => {
-    createComponent();
-    component.currentStep = AddModelSteps.ItemTypeSelection;
-
-    component.continueToAddProperties();
-
-    expect(component.currentStep as AddModelSteps).toBe(AddModelSteps.PropertiesSelection);
-  });
-
-  it('should continue to map quantities modal on click of continue button in Add Properites modal', () => {
-    createComponent();
-    component.currentStep = AddModelSteps.PropertiesSelection;
-
-    component.continueToMapQuantities();
-
-    expect(component.currentStep as AddModelSteps).toBe(AddModelSteps.QuantityMappings);
-  });
-
-  it('should continue to TOI builder properties  modal on click of continue button in map quantities modal', () => {
-    createComponent();
-    const quantityMappings = [{ quantityName: MappingQuantities.width, mappingFields: ['Frame Width,Construction'] }];
-    component.currentStep = AddModelSteps.QuantityMappings;
-
-    component.continueToAddToiBuilderProperties();
-
-    expect(component.currentStep as AddModelSteps).toBe(AddModelSteps.TOIBuilder);
   });
 
   it('should set isMetricJob to true if selectedEstimate is metric type', () => {
@@ -487,6 +476,44 @@ describe(AddModelsComponent.name, () => {
 
         it('should reset the TOI Builder step and move back to Quantity Mappings step', () => {
           expect(component.currentStep).toBe(AddModelSteps.QuantityMappings);
+        });
+      });
+    });
+    describe('On click (moveToNextStep())', () => {
+      beforeEach(() => {
+        createComponent();
+      });
+
+      describe('When current step is Select Item Types', () => {
+        beforeEach(() => {
+          component.currentStep = AddModelSteps.ItemTypeSelection;
+          component.moveToNextStep();
+        });
+
+        it('should reset the Select Item Types step and move forward to Select Properties step', () => {
+          expect(component.currentStep).toBe(AddModelSteps.PropertiesSelection);
+        });
+      });
+
+      describe('When current step is Select Properties', () => {
+        beforeEach(() => {
+          component.currentStep = AddModelSteps.PropertiesSelection;
+          component.moveToNextStep();
+        });
+
+        it('should reset the Select Properties step and move forward to Quantity Mappings step', () => {
+          expect(component.currentStep).toBe(AddModelSteps.QuantityMappings);
+        });
+      });
+
+      describe('When current step is Quantity Mappings', () => {
+        beforeEach(() => {
+          component.currentStep = AddModelSteps.QuantityMappings;
+          component.moveToNextStep();
+        });
+
+        it('should reset the Quantity Mappings step and move forward to TOI Builder step', () => {
+          expect(component.currentStep).toBe(AddModelSteps.TOIBuilder);
         });
       });
     });

@@ -11,6 +11,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { AddModelDialogService } from '../../../services/add-model-dialog.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { featureScopeName } from '../../../transloco.scope';
 
 describe('SelectModelItemTypesComponent', () => {
   let component: SelectModelItemTypesComponent;
@@ -19,7 +20,12 @@ describe('SelectModelItemTypesComponent', () => {
 
   beforeEach(async () => {
     const addModelDialogServiceMock = {
-      allItemTypes$: new BehaviorSubject<ItemType[]>([]),
+      itemTypes: [
+        { id: 'objectType', name: 'Object' },
+        { id: 'slab', name: 'Slab' },
+        { id: 'stair', name: 'Stair' },
+        { id: 'surface', name: 'Surface' },
+      ],
       selectedItemTypes$: new BehaviorSubject<ItemType[]>([]),
       setSelectedItemTypes: jest.fn()
     };
@@ -65,34 +71,25 @@ describe('SelectModelItemTypesComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should initialize description', () => {
+    expect(component.description).toBe(`${featureScopeName}.newModelList.selectItemTypes.description`);
+  });
+
+  it('should initialize itemTypes from addModelDialogService', () => {
+    expect(component.itemTypes).toEqual(addModelDialogService.itemTypes);
+  });
+
   describe('ngOnInit', () => {
-    beforeEach(() => {
+    it('should subscribe to selectedItemTypes$ on ngOnInit', () => {
       createComponent();
-      ((component as any).initialSetupDone) = false;
-    });
-    it('should subscribe to allItemTypes$ and selectedItemTypes$ on init', () => {
-      const itemTypes: ItemType[] = [{ id: '1', name: 'ItemType1' }];
-      const selectedItemTypes: ItemType[] = [{ id: '1', name: 'ItemType1' }];
-  
-      (addModelDialogService.allItemTypes$ as BehaviorSubject<ItemType[]>).next(itemTypes);
+      const selectedItemTypes = [
+        { id: 'objectType', name: 'Object' }
+      ];
       (addModelDialogService.selectedItemTypes$ as BehaviorSubject<ItemType[]>).next(selectedItemTypes);
   
       component.ngOnInit();
   
-      expect(component.itemTypes).toEqual(itemTypes);
       expect(component.selectedItemTypes).toEqual(selectedItemTypes);
-    });
-  
-    it('should set selected item types on initial setup', () => {
-      createComponent();
-      const itemTypes: ItemType[] = [{ id: '1', name: 'ItemType1' }];
-  
-      ((addModelDialogService.allItemTypes$ as BehaviorSubject<ItemType[]>)).next(itemTypes);
-  
-      component.ngOnInit();
-  
-      expect(addModelDialogService.setSelectedItemTypes).toHaveBeenCalledWith(itemTypes);
-      expect((component as any).initialSetupDone).toBe(true);
     });
   });
 
@@ -104,12 +101,31 @@ describe('SelectModelItemTypesComponent', () => {
 
   it('should emit continue event', () => {
     createComponent();
-    component.selectedItemTypes = [{ id: '1', name: 'column' }];
-
     component.onContinueToSelectProperties();
-
-    expect(addModelDialogService.setSelectedItemTypes).toHaveBeenCalledWith([{ id: '1', name: 'column' }]);
     expect(component.continue.emit).toHaveBeenCalled();
+  });
+
+  it('should add Item Type to selected item types when checked', () => {
+    createComponent();
+    const itemType = { id: 'objectType', name: 'Object' };
+    const event = { target: { checked: true } };
+
+    component.itemTypeSelectionChanged(itemType, event);
+
+    expect(component.selectedItemTypes).toEqual([itemType]);
+    expect(addModelDialogService.setSelectedItemTypes).toHaveBeenCalledWith([itemType]);
+  });
+
+  it('should remove Item Type from selected item types when unchecked', () => {
+    createComponent();
+    const itemType = { id: 'objectType', name: 'Object' };
+    const event = { target: { checked: false } };
+
+    component.selectedItemTypes = [itemType];
+    component.itemTypeSelectionChanged(itemType, event);
+
+    expect(component.selectedItemTypes).toEqual([]);
+    expect(addModelDialogService.setSelectedItemTypes).toHaveBeenCalledWith([]);
   });
 
   it('should add item type to selected item types', () => {

@@ -136,10 +136,12 @@ describe(SelectModelPropertiesGridComponent.name, () => {
 
       const propertiesToSet = [{ id: 'id1', name: 'name', setName: 'setName', type: 'type' }];
       testSubject.component[`onRowSelectionChanged`]({ selectedRowsData: propertiesToSet });
+      const setSelectedPropertiesSpy = jest.spyOn(testSubject.addModelDialogService, 'setSelectedProperties');
 
       expect(testSubject.component.selectedProperties).toEqual(propertiesToSet);
       expect(disableSelectionOnUnSelectedRowsSpy).not.toHaveBeenCalled();
       expect(enableSelectionOnDisabledRowsSpy).toHaveBeenCalled();
+      expect(setSelectedPropertiesSpy).toHaveBeenCalledWith(propertiesToSet);
     });
 
     it('should disable all unchecked row selection checkboxes, when maximum rows have been selected', fakeAsync(function (
@@ -201,17 +203,10 @@ describe(SelectModelPropertiesGridComponent.name, () => {
   describe('onContinueToMapQuantities', () => {
     it('should emit continue event with the selected properties', () => {
       const continueEmitSpy = jest.spyOn(testSubject.component.continue, 'emit');
-      const properties = [
-        { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
-        { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
-        { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
-      ];
-      testSubject.component.selectedProperties = properties;
 
       testSubject.component.onContinueToMapQuantities();
 
       expect(continueEmitSpy).toHaveBeenCalled();
-      expect(testSubject.addModelDialogService.setSelectedProperties).toHaveBeenCalledWith(properties);
     });
   });
 

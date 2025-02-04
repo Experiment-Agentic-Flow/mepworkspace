@@ -14,30 +14,17 @@ export class SelectModelItemTypesComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
   @Output() continue = new EventEmitter();
   description: string;
-  itemTypes: ItemType[] = [];
+  itemTypes: ItemType[] = this.addModelDialogService.itemTypes;
   selectedItemTypes: ItemType[] = [];
   unsubscribe$ = new Subject<void>();
-  private initialSetupDone = false;
 
   constructor(private translocoService: TranslocoService, private addModelDialogService: AddModelDialogService) {
     this.description = this.translocoService.translate(`${featureScopeName}.newModelList.selectItemTypes.description`);
   }
 
   ngOnInit() {
-    this.addModelDialogService.allItemTypes$.pipe(
-      takeUntil(this.unsubscribe$)
-    ).subscribe((itemTypes) => {
-      this.itemTypes = itemTypes;
-      if (!this.initialSetupDone) {
-        this.addModelDialogService.setSelectedItemTypes(itemTypes);
-        this.initialSetupDone = true;
-      }
-    });
-
-    // Ensure that selectedItemTypes$ subscription happens after initial setup
     this.addModelDialogService.selectedItemTypes$.pipe(
       takeUntil(this.unsubscribe$),
-      filter(() => this.initialSetupDone) // Only proceed if initial setup is done
     ).subscribe((selectedItemTypes) => {
       this.selectedItemTypes = selectedItemTypes;
     });
@@ -49,6 +36,7 @@ export class SelectModelItemTypesComponent implements OnInit, OnDestroy {
     } else if (!event.target.checked) {
       this.selectedItemTypes = this.selectedItemTypes.filter((type) => type.id !== itemType.id);
     }
+    this.addModelDialogService.setSelectedItemTypes(this.selectedItemTypes);
   }
 
   cancelSelectModelModal() {
@@ -56,7 +44,6 @@ export class SelectModelItemTypesComponent implements OnInit, OnDestroy {
   }
 
   onContinueToSelectProperties() {
-    this.addModelDialogService.setSelectedItemTypes(this.selectedItemTypes);
     this.continue.emit();
   }
 
