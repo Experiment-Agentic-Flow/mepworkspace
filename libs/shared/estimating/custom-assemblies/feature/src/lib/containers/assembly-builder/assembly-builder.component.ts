@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
@@ -9,7 +9,7 @@ import { cloneDeep } from 'lodash';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 
-import { AssembliesFacade, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, ASSEMBLY_CATEGORIES, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   AssemblyItemUi,
   CalculationBaseType,
@@ -77,6 +77,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     afterClosed$: Observable<boolean>;
   };
   config: SplitterConfig;
+
+  @Input() assemblyCategory: string;
 
   private trackingItems: AssemblyItemUi[] = [];
   readonly itemsLimit = 100;
@@ -251,7 +253,11 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
   onCloseAssembly() {
     //Try to navigate away from the page, the logic will be handled in the canDeactivate method
-    this.router.navigate([ROUTE_PATHS.ASSEMBLIES]);
+    if (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) {
+      this.router.navigate([ROUTE_PATHS.DESIGNATIONS]);
+    } else {
+      this.router.navigate([ROUTE_PATHS.ASSEMBLIES]);
+    }
   }
 
   onDragEnd(columnIndex: number, e: { gutterNum: number; sizes: number[] }) {

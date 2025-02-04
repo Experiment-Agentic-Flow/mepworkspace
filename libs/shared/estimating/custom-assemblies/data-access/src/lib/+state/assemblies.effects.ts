@@ -23,7 +23,7 @@ import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assem
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 import { AssembliesService } from '../services/assemblies.service';
-import { ROUTE_PATHS } from '../util/constants';
+import { ASSEMBLY_CATEGORIES, ROUTE_PATHS } from '../util/constants';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesHelper } from './assemblies.helper';
@@ -49,7 +49,7 @@ export class AssembliesEffects {
       switchMap((action) =>
         this.assembliesService.getAllItems(action.selectedAssemblyId).pipe(
           map((items: AssemblyItemUi[]) => {
-            return AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: action.selectedAssemblyId, items: items });
+            return AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: action.selectedAssemblyId, items: items, assemblyCategory: action.assemblyCategory });
           }),
           catchError((error) => {
             this.toastService.error(error.message);
@@ -84,7 +84,12 @@ export class AssembliesEffects {
     this.actions$.pipe(
       ofType(AssembliesActions.loadAssemblyItemsSuccess),
       switchMap((action) => {
-        this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER]);
+        if (action.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) {
+          this.router.navigate([ROUTE_PATHS.DESIGNATION_BUILDER]);
+        }
+        else{
+          this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER]);
+        }
         return of(AssembliesActions.searchForItems({ assemblyItems: action.items }));
       })
     )
@@ -206,7 +211,14 @@ export class AssembliesEffects {
     () =>
       this.actions$.pipe(
         ofType(AssembliesActions.createAssembly),
-        tap(() => this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER]))
+        tap((action) => {
+          if (action.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) {
+            this.router.navigate([ROUTE_PATHS.DESIGNATION_BUILDER])
+          }
+          else{
+            this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER])
+          }
+        })
       ),
     { dispatch: false }
   );

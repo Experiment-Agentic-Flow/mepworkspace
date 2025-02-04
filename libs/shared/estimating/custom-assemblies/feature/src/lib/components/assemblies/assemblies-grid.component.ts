@@ -1,5 +1,5 @@
 import { Component, Inject, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, ASSEMBLY_CATEGORIES } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
@@ -60,6 +60,8 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() dragAndDropGroup = 'none';
+  @Input() assemblyCategory: string;  
+
   constructor(
     private gridConfig: AssembliesGridConfig,
     private translocoService: TranslocoService,
@@ -93,9 +95,17 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         this.selectedListId = list?.id;
         if (list) {
           this.assembliesFacade.loadAssemblies(this.selectedListId);
-          this.listNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewAssemblyInList', {
-            list: list.description,
-          });
+          if (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION)
+          {
+            this.listNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewDesignationInList', {
+              list: list.description,
+            });
+          }
+          else{
+            this.listNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewAssemblyInList', {
+              list: list.description,
+            });
+          }
         }
       });
 
@@ -158,7 +168,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   setupGridOptions(): void {
-    this.gridOptions = this.gridConfig.getGridOptions();
+    this.gridOptions = this.gridConfig.getGridOptions(this.assemblyCategory);
     this.gridOptions.columnAutoWidth = false;
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.toolbarOptions.visible = true;
@@ -246,7 +256,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   };
 
   onRowDblClick = (e) => {
-    this.assembliesFacade.loadAssemblyItems(this.selectedAssembly.id);
+    this.assembliesFacade.loadAssemblyItems(this.selectedAssembly.id, this.assemblyCategory);
   };
 
   onSelectionChanged(e) {
@@ -266,19 +276,32 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   createAssembly() {
-    this.assembliesFacade.createAssembly();
+    this.assembliesFacade.createAssembly(this.assemblyCategory);
   }
 
   createAssemblyButton() {
-    return createToolbarItem({
-      ...defaultCreateToolbarItem,
-      disableItem$: of(false),
-      id: 'createAssemblyButton',
-      text: this.translocoService.translate('assemblies.assembliesGrid.createAssemblyButton'),
-      itemClicked: (action: MEPToolbarItem) => {
-        this.createAssembly();
-      },
-    });
+    if (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) {
+      return createToolbarItem({
+        ...defaultCreateToolbarItem,
+        disableItem$: of(false),
+        id: 'createDesignationButton',
+        text: this.translocoService.translate('assemblies.assembliesGrid.createDesignationButton'),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.createAssembly();
+        },
+      });
+    }
+    else{
+      return createToolbarItem({
+        ...defaultCreateToolbarItem,
+        disableItem$: of(false),
+        id: 'createAssemblyButton',
+        text: this.translocoService.translate('assemblies.assembliesGrid.createAssemblyButton'),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.createAssembly();
+        },
+      });
+    }
   }
 
   displayListName() {
@@ -288,6 +311,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   private editAssembly() {
-    this.assembliesFacade.loadAssemblyItems(this.selectedAssembly.id);
+    this.assembliesFacade.loadAssemblyItems(this.selectedAssembly.id, this.assemblyCategory);
   }
 }
