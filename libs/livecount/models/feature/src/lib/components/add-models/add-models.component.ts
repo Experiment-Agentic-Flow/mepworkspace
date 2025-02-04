@@ -3,7 +3,7 @@ import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
 import { AddModelDetails, QuantityMappingDetail, Template } from '@hcworkspace/livecount/models/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { filter, firstValueFrom, map, Observable, Subject, take, takeUntil } from 'rxjs';
+import { combineLatest, filter, firstValueFrom, map, Observable, Subject, take } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -35,7 +35,7 @@ export class AddModelsComponent implements OnInit, OnDestroy {
   selectedProperties: string[] = [];
   selectedToiBuilderProperties: string[] = [];
   mappedQuantities: QuantityMappingDetail[] = [];
-  selectedTemplate: Template;
+  selectedTemplate?: Template;
   templates$ = this.modelsFacade.templates$;
   public currentStep: AddModelSteps = AddModelSteps.ModelSelection;
   public addModelSteps = AddModelSteps;
@@ -63,27 +63,6 @@ export class AddModelsComponent implements OnInit, OnDestroy {
 
   public ngOnInit(): void {
     this.modelsFacade.getAllTemplates();
-    this.addModelDialogService.resetState();
-
-    this.addModelDialogService.selectedItemTypes$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedItemTypes) => {
-      this.selectedItemTypes = selectedItemTypes.map((itemType) => itemType.id);
-    });
-
-    this.addModelDialogService.selectedModelProperties$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((selectedModelProperties) => {
-        this.selectedProperties = selectedModelProperties.map((property) => property.id);
-      });
-
-    this.addModelDialogService.mappedQuantities$.pipe(takeUntil(this.unsubscribe$)).subscribe((mappedQuantities) => {
-      this.mappedQuantities = mappedQuantities;
-    });
-
-    this.addModelDialogService.selectedToiBuilderProperties$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((selectedToiBuilderProperties) => {
-        this.selectedToiBuilderProperties = selectedToiBuilderProperties;
-      });
   }
 
   continueToAddItemTypes(selectedModelDetails: {
@@ -100,19 +79,27 @@ export class AddModelsComponent implements OnInit, OnDestroy {
     this.moveToNextStep();
   }
 
-  continueToAddProperties() {
-    this.moveToNextStep();
-  }
-
-  continueToMapQuantities() {
-    this.moveToNextStep();
-  }
-
-  continueToAddToiBuilderProperties() {
-    this.moveToNextStep();
+  subscribeToAddModelDialogServices() {
+    combineLatest([
+      this.addModelDialogService.selectedItemTypes$.pipe(take(1)),
+      this.addModelDialogService.selectedModelProperties$.pipe(take(1)),
+      this.addModelDialogService.selectedQuantityFieldMappings$.pipe(take(1)),
+      this.addModelDialogService.selectedToiBuilderProperties$.pipe(take(1)),
+    ]).subscribe(([selectedItemTypes, selectedModelProperties, selectedQuantityFieldMappings, selectedToiBuilderProperties]) => {
+      this.selectedItemTypes = selectedItemTypes.map((itemType) => itemType.id);
+      this.selectedProperties = selectedModelProperties.map((property) => property.id);
+      this.mappedQuantities = selectedQuantityFieldMappings
+        .filter((quantity) => quantity.mappingFields.length > 0)
+        .map((quantity) => ({
+          quantityName: quantity.id,
+          mappingFields: quantity.mappingFields,
+        }));
+      this.selectedToiBuilderProperties = selectedToiBuilderProperties;
+    });
   }
 
   async addModel(): Promise<void> {
+    this.subscribeToAddModelDialogServices();
     this.emitClose();
     await this.checkAndSaveTemplate();
     this.processModel();
@@ -192,7 +179,7 @@ export class AddModelsComponent implements OnInit, OnDestroy {
     this.currentStep -= 1;
   }
 
-  private moveToNextStep(): void {
+  public moveToNextStep(): void {
     if (this.currentStep !== AddModelSteps.TOIBuilder) {
       this.currentStep += 1;
     }

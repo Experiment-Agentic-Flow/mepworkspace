@@ -1,4 +1,10 @@
-import { AdditionalPsets, PropertyInfo, QuantityField, QuantityMappingDetail, Template } from '@hcworkspace/livecount/models/model';
+import {
+  AdditionalPsets,
+  PropertyInfo,
+  SelectedQuantityFieldMapping,
+  QuantityMappingDetail,
+  Template,
+} from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { BehaviorSubject, filter, Subject, takeUntil } from 'rxjs';
@@ -6,26 +12,28 @@ import { StateService } from '../application-services/state.service';
 import { getPropertiesForAdditionalPSet } from '@hcworkspace/livecount/models/data-access';
 import { Injectable, OnDestroy } from '@angular/core';
 import { MappingQuantities } from '../assets/default-data/mapping-quantities';
+import { map } from 'jquery';
+import { set } from 'date-fns';
 
 @Injectable()
 export class AddModelDialogService implements OnDestroy {
   unsubscribe$ = new Subject<void>();
+  public readonly itemTypes: ItemType[] = this.quantityTakeoffService.getItemTypes();
+  private isTemplateChange = false;
 
-  allItemTypes = new BehaviorSubject<ItemType[]>([]);
-  allModelProperties = new BehaviorSubject<PropertyInfo[]>([]);
-  selectedTemplate = new BehaviorSubject<Template | undefined>(undefined);
-  selectedItemTypes = new BehaviorSubject<ItemType[]>([]);
-  selectedModelProperties = new BehaviorSubject<PropertyInfo[]>([]);
-  mappedQuantities = new BehaviorSubject<QuantityMappingDetail[]>([]);
-  selectedToiBuilderProperties = new BehaviorSubject<string[]>([]);
+  private readonly allModelProperties = new BehaviorSubject<PropertyInfo[]>([]);
+  private readonly selectedTemplate = new BehaviorSubject<Template | undefined>(undefined);
+  private readonly selectedItemTypes = new BehaviorSubject<ItemType[]>(this.itemTypes);
+  private readonly selectedModelProperties = new BehaviorSubject<PropertyInfo[]>([]);
+  private readonly selectedQuantityFieldMappings = new BehaviorSubject<SelectedQuantityFieldMapping[]>([]);
+  private readonly selectedToiBuilderProperties = new BehaviorSubject<string[]>([]);
 
-  allItemTypes$ = this.allItemTypes.asObservable();
-  allModelProperties$ = this.allModelProperties.asObservable();
-  selectedTemplate$ = this.selectedTemplate.asObservable();
-  selectedItemTypes$ = this.selectedItemTypes.asObservable();
-  selectedModelProperties$ = this.selectedModelProperties.asObservable();
-  mappedQuantities$ = this.mappedQuantities.asObservable();
-  selectedToiBuilderProperties$ = this.selectedToiBuilderProperties.asObservable();
+  public readonly allModelProperties$ = this.allModelProperties.asObservable();
+  public readonly selectedTemplate$ = this.selectedTemplate.asObservable();
+  public readonly selectedItemTypes$ = this.selectedItemTypes.asObservable();
+  public readonly selectedModelProperties$ = this.selectedModelProperties.asObservable();
+  public readonly selectedQuantityFieldMappings$ = this.selectedQuantityFieldMappings.asObservable();
+  public readonly selectedToiBuilderProperties$ = this.selectedToiBuilderProperties.asObservable();
 
   constructor(
     private quantityTakeoffService: QuantityTakeoffService,
@@ -35,9 +43,6 @@ export class AddModelDialogService implements OnDestroy {
   }
 
   initialize() {
-    const itemTypes = this.quantityTakeoffService.getItemTypes();
-    this.allItemTypes.next(itemTypes);
-
     this.stateService.model3DProperties$
       .pipe(
         filter((properties) => properties !== undefined),
@@ -53,21 +58,28 @@ export class AddModelDialogService implements OnDestroy {
         this.allModelProperties.next(allModelProperties);
       });
 
-      this.selectedTemplate$
+    this.selectedTemplate$
       .pipe(
         filter((template) => template !== undefined),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((template) => {
         if (template) {
-          const selectedItemTypes = this.allItemTypes.getValue().filter((type) => template.itemTypes.includes(type.id));
-          const selectedModelProperties = this.allModelProperties.getValue().filter((property) => template.modelProperties.includes(property.id));
-          const mappedQuantities = template.quantityMappings;
+          this.isTemplateChange = true;
+          const selectedItemTypes = this.itemTypes.filter((type) => template.itemTypes.includes(type.id));
+          const selectedModelProperties = this.allModelProperties
+            .getValue()
+            .filter((property) => template.modelProperties.includes(property.id));
+          const selectedQuantityFieldMappings = template.quantityMappings.map((mapping) => ({
+            id: mapping.quantityName,
+            name: MappingQuantities[mapping.quantityName],
+            mappingFields: mapping.mappingFields,
+          }));
           const selectedToiBuilderProperties = template.groupProperties;
 
           this.selectedItemTypes.next(selectedItemTypes);
           this.selectedModelProperties.next(selectedModelProperties);
-          this.mappedQuantities.next(mappedQuantities);
+          this.selectedQuantityFieldMappings.next(selectedQuantityFieldMappings);
           this.selectedToiBuilderProperties.next(selectedToiBuilderProperties);
         }
       });
@@ -83,22 +95,38 @@ export class AddModelDialogService implements OnDestroy {
 
   setSelectedProperties(selectedModelProperties: PropertyInfo[]) {
     this.selectedModelProperties.next(selectedModelProperties);
+
+    if (!this.isTemplateChange) {
+      this.reconcileSelectedQuantityFieldMappings(selectedModelProperties);
+      this.reconcileSelectedToiBuilderProperties(selectedModelProperties);
+    }
+
+    this.isTemplateChange = false;
   }
 
-  setMappedQuantities(mappedQuantities: QuantityMappingDetail[]) {
-    this.mappedQuantities.next(mappedQuantities);
+  setSelectedQuantityFieldMappings(selectedQuantityFieldMappings: SelectedQuantityFieldMapping[]) {
+    this.selectedQuantityFieldMappings.next(selectedQuantityFieldMappings);
   }
 
   setSelectedToiBuilderProperties(selectedToiBuilderProperties: string[]) {
     this.selectedToiBuilderProperties.next(selectedToiBuilderProperties);
   }
 
-  resetState() {
-    this.selectedTemplate.next(undefined);
-    this.selectedItemTypes.next([]);
-    this.selectedModelProperties.next([]);
-    this.mappedQuantities.next([]);
-    this.selectedToiBuilderProperties.next([]);
+  reconcileSelectedQuantityFieldMappings(selectedModelProperties: PropertyInfo[]) {
+    const selectedQuantityFieldMappings = this.selectedQuantityFieldMappings.getValue().map((mapping) => ({
+      ...mapping,
+      mappingFields: mapping.mappingFields.filter((field) =>
+        selectedModelProperties.some((property) => property.id === field)
+      ),
+    }));
+    this.setSelectedQuantityFieldMappings(selectedQuantityFieldMappings);
+  }
+
+  reconcileSelectedToiBuilderProperties(selectedModelProperties: PropertyInfo[]) {
+    const selectedToiBuilderProperties = this.selectedToiBuilderProperties
+      .getValue()
+      .filter((property) => selectedModelProperties.some((selectedProperty) => selectedProperty.id === property));
+    this.setSelectedToiBuilderProperties(selectedToiBuilderProperties);
   }
 
   ngOnDestroy(): void {
@@ -107,8 +135,8 @@ export class AddModelDialogService implements OnDestroy {
   }
 }
 
-export function getQuantityFields(): QuantityField[] {
+export function getQuantityFields(): SelectedQuantityFieldMapping[] {
   return Object.keys(MappingQuantities).map((key) => {
-    return { id: key, name: MappingQuantities[key] };
+    return { id: key as any, name: MappingQuantities[key], mappingFields: [] };
   });
 }

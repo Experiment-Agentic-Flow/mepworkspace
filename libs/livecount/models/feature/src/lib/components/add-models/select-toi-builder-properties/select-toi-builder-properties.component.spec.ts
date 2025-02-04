@@ -7,6 +7,7 @@ import { DxTagBoxComponent, DxTagBoxModule } from 'devextreme-angular';
 import { BehaviorSubject } from 'rxjs';
 import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { AddModelDialogService } from '../../../services/add-model-dialog.service';
+import { featureScopeName } from '../../../transloco.scope';
 
 describe(SelectToiBuilderPropertiesComponent.name, () => {
   let component: SelectToiBuilderPropertiesComponent;
@@ -52,22 +53,19 @@ describe(SelectToiBuilderPropertiesComponent.name, () => {
     expect(component).toBeTruthy();
   });
 
+  it('should initialize description and warningMessage', () => {
+    expect(component.description).toBe(`${featureScopeName}.newModelList.toiBuilder.description`);
+    expect(component.warningMessage).toBe(`${featureScopeName}.newModelList.toiBuilder.warningMessage`);
+  });
+
   describe('ngOnInit', () => {
-    it('should subscribe to selectedModelProperties$ and selectedToiBuilderProperties$ on init', () => {
+    it('should subscribe to selectedToiBuilderProperties$ on ngOnInit', () => {
       createComponent();
-      const selectedProperties: PropertyInfo[] = [
-        { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
-        { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
-        { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
-      ];
       const selectedToiBuilderProperties: string[] = ['Assembly Code,Identity Data'];
-  
-      (addModelDialogService.selectedModelProperties$ as BehaviorSubject<PropertyInfo[]>).next(selectedProperties);
-      (addModelDialogService.selectedToiBuilderProperties$ as BehaviorSubject<string[]>).next(selectedToiBuilderProperties);
-  
+      (addModelDialogService.selectedToiBuilderProperties$ as BehaviorSubject<string[]>).next(
+        selectedToiBuilderProperties
+      );
       component.ngOnInit();
-  
-      expect(component.selectedProperties).toEqual(selectedProperties);
       expect(component.selectedToiBuilderProperties).toEqual(selectedToiBuilderProperties);
     });
   });
@@ -79,27 +77,29 @@ describe(SelectToiBuilderPropertiesComponent.name, () => {
     expect(component.close.emit).toHaveBeenCalled();
   });
 
-  it('should set selectedToiBuilderProperties and emit continue event on continueToAddModel', () => {
+  it('should emit continue event on continueToAddModel', () => {
     createComponent();
     jest.spyOn(component.continue, 'emit');
     component.continueToAddModel();
-    expect(addModelDialogService.setSelectedToiBuilderProperties).toHaveBeenCalledWith(component.selectedToiBuilderProperties);
     expect(component.continue.emit).toHaveBeenCalled();
   });
 
   it('should remove tag on onTagRemoval', () => {
     createComponent();
-    component.selectedToiBuilderProperties = ['1', '2', '3'];
-    component.onTagRemoval('2');
-    expect(component.selectedToiBuilderProperties).toEqual(['1', '3']);
+    component.selectedToiBuilderProperties = [
+      'Assembly Code,Identity Data',
+      'Length,Other',
+    ];
+    component.onTagRemoval('Length,Other');
+    expect(component.selectedToiBuilderProperties).toEqual(['Assembly Code,Identity Data']);
+    expect(addModelDialogService.setSelectedToiBuilderProperties).toHaveBeenCalledWith(['Assembly Code,Identity Data']);
   });
 
-  it('should reconcile selected properties', () => {
+  it('should update selectedToiBuilderProperties on onValueChange', () => {
     createComponent();
-    component.selectedProperties = [{ id: '1', name: 'Property1', setName: 'Set1', type: 'number' }];
-    component.selectedToiBuilderProperties = ['1', '2'];
-    component.reconcileSelectedProperties();
-    expect(component.selectedToiBuilderProperties).toEqual(['1']);
+    component.selectedToiBuilderProperties = ['Assembly Code,Identity Data'];
+    component.onValueChange();
+    expect(addModelDialogService.setSelectedToiBuilderProperties).toHaveBeenCalledWith(['Assembly Code,Identity Data']);
   });
 
   it('should complete unsubscribe$ on destroy', () => {

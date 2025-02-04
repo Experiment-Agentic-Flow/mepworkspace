@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
-import { QuantityField } from '@hcworkspace/livecount/models/model';
+import { SelectedQuantityFieldMapping } from '@hcworkspace/livecount/models/model';
 import { getQuantityFields } from '../../../../services/add-model-dialog.service';
 
 @Component({
@@ -7,20 +7,14 @@ import { getQuantityFields } from '../../../../services/add-model-dialog.service
   templateUrl: './add-takeoff-quantity.component.html',
   styleUrl: './add-takeoff-quantity.component.scss',
 })
-export class AddTakeoffQuantityComponent implements OnInit, OnChanges {
-  @Output() applyFields = new EventEmitter<QuantityField[]>();
-  @Input() selectedQuantityFields: QuantityField[] = [];
+export class AddTakeoffQuantityComponent implements OnChanges {
+  @Output() applyFields = new EventEmitter<SelectedQuantityFieldMapping[]>();
+  @Input() selectedQuantityFields: SelectedQuantityFieldMapping[] = [];
 
   dropdownOpen: boolean = false;
-  quantityFields: QuantityField[] = [];
-  appliedFields: QuantityField[] = [];
+  quantityFields: SelectedQuantityFieldMapping[] = getQuantityFields();
+  appliedFields: SelectedQuantityFieldMapping[] = [];
   disabled: boolean = true;
-
-  constructor() {}
-
-  ngOnInit() {
-    this.quantityFields = getQuantityFields();
-  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.selectedQuantityFields) {
@@ -32,7 +26,7 @@ export class AddTakeoffQuantityComponent implements OnInit, OnChanges {
     this.dropdownOpen = !this.dropdownOpen;
   }
 
-  onChange(quantityField: QuantityField, event: any) {
+  onChange(quantityField: SelectedQuantityFieldMapping, event: any) {
     if (event.target.checked && this.selectedQuantityFields.findIndex((item) => item.id == quantityField.id) === -1) {
       this.selectedQuantityFields = [...this.selectedQuantityFields, quantityField];
     } else if (!event.target.checked) {
@@ -70,7 +64,7 @@ export class AddTakeoffQuantityComponent implements OnInit, OnChanges {
     }
   }
 
-  isSelected(field: QuantityField): boolean {
+  isSelected(field: SelectedQuantityFieldMapping): boolean {
     return this.selectedQuantityFields.some((selectedField) => selectedField.id === field.id);
   }
 }

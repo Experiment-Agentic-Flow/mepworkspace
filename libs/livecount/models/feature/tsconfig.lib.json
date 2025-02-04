@@ -8,5 +8,5 @@
     "types": []
   },
   "exclude": ["src/test.ts", "src/**/*.spec.ts", "jest.config.ts", "src/**/*.test.ts"],
-  "include": ["src/**/*.ts", "src/lib/add-model-dialog-services.ts"]
+  "include": ["src/**/*.ts"]
 }

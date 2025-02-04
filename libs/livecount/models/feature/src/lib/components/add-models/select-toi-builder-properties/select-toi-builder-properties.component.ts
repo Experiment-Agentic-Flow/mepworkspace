@@ -13,9 +13,9 @@ import { AddModelDialogService } from '../../../services/add-model-dialog.servic
 export class SelectToiBuilderPropertiesComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
   @Output() continue = new EventEmitter();
-  selectedProperties: PropertyInfo[];
   description: string;
   warningMessage: string;
+  selectedProperties$ = this.addModelDialogService.selectedModelProperties$;
   selectedToiBuilderProperties: string[] = [];
   private unsubscribe$ = new Subject<void>();
 
@@ -28,15 +28,10 @@ export class SelectToiBuilderPropertiesComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    combineLatest([
-      this.addModelDialogService.selectedModelProperties$,
-      this.addModelDialogService.selectedToiBuilderProperties$
-    ])
+    this.addModelDialogService.selectedToiBuilderProperties$
     .pipe(takeUntil(this.unsubscribe$))
-    .subscribe(([selectedProperties, selectedToiBuilderProperties]) => {
-      this.selectedProperties = selectedProperties;
+    .subscribe((selectedToiBuilderProperties) => {
       this.selectedToiBuilderProperties = selectedToiBuilderProperties;
-      this.reconcileSelectedProperties();
     });
   }
 
@@ -45,19 +40,16 @@ export class SelectToiBuilderPropertiesComponent implements OnInit, OnDestroy {
   }
 
   continueToAddModel() {
-    this.addModelDialogService.setSelectedToiBuilderProperties(this.selectedToiBuilderProperties);
     this.continue.emit();
   }
 
   onTagRemoval(tagId: string) {
     this.selectedToiBuilderProperties = this.selectedToiBuilderProperties.filter((item) => item !== tagId);
+    this.addModelDialogService.setSelectedToiBuilderProperties(this.selectedToiBuilderProperties);
   }
 
-  //This is included to update the selectedTOIBuilderProperties if any changes are made to the selected properties using the back button.
-  reconcileSelectedProperties() {
-    this.selectedToiBuilderProperties = this.selectedToiBuilderProperties.filter((existingProperty) =>
-      this.selectedProperties.some((selectedProperty) => selectedProperty.id === existingProperty)
-    );
+  onValueChange() {
+    this.addModelDialogService.setSelectedToiBuilderProperties(this.selectedToiBuilderProperties);
   }
 
   ngOnDestroy() {
