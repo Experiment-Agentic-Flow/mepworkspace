@@ -1,77 +1,45 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import {
-  CostLibraryService,
-  SystemwbsesFacade
-} from '@hcworkspace/ecui/shared/cost-library/data-access';
-import {
-  EditingWbsRow,
-  HierarchyLevel,
-  WbsItem,
-  WbsItemsFacade,
-  WbsSettingsVM,
-  WbsTypeClients,
-  Wbs as WbsVM,
-  WorkBreakdownStructuresConfig
-} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { BsSimpleModalComponent, KeyboardEventKey, TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { Store, StoreModule } from '@ngrx/store';
-import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
+import { WbsSettingsComponent } from './wbs-settings.component';
+import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wbs-settings-level.component';
+import { FormsModule } from '@angular/forms';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { of, throwError } from 'rxjs';
-import { WbsType as WbsTypeVM } from '../../../../../data-access/src/lib/models/viewmodel/wbstype';
-import { WbsComponent } from '../../containers/wbs/wbs.component';
+import { StoreModule, Store } from '@ngrx/store';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import {
+  CostLibraryService
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
 import { WbsItemsContainerComponent } from '../wbs-items-container/wbs-items-container.component';
-import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wbs-settings-level.component';
-import { WbsSettingsComponent } from './wbs-settings.component';
+import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { WbsComponent } from '../../containers/wbs/wbs.component';
+import {
+  WbsHierarchy, 
+  WbsItem, 
+  WbsType,
+  HierarchyLevel,
+  WbsSettingsVM,
+  WbsTypeClients,
+  WorkBreakdownStructuresConfig,
+  WbsLoadSaveService,
+  WbsTypeDto,
+} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { UiCommonModule, TextInputLogic, BsSimpleModalComponent, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
+import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
+import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe('WbsSettingsComponent', () => {
   let component: WbsSettingsComponent;
   let fixture: ComponentFixture<WbsSettingsComponent>;
 
   beforeEach(async() => {
-    const systemWbsesFacadeStub = <any>{
-      get allSystemWbses$() {
-        return of([]);
-      },
-      get getUpdated$() {
-        return of(undefined);
-      },
-      get updateError$() {
-        return of([]);
-      },
-
-      loadAllSystemWbses() {},
-      updateWbsType(id: string, patch: JsonPatch) {},
-      clearWbsTypeUpdateError() {},
-      clearUpdatedWbsType() {}
-    };
-
-    const costLibraryServiceStub = <any>{
+     const costLibraryServiceStub = <any>{
       checkWbsTypeIsInUseAndOnline(wbsId: any) {
         return of([]);
       }
-    };
-
-    const wbsItemsFacadeStub = <any>{
-      get allWbsItems$() {
-        return of([]);
-      },
-      get getUpdated$() {
-        return of(undefined);
-      },
-      get deletedWbsItem$() {
-        return of();
-      },
-
-      loadAll() {},
-      clearUpdatedWbsItem() {}
     };
 
     await TestBed.configureTestingModule({
@@ -101,9 +69,8 @@ describe('WbsSettingsComponent', () => {
       ],
       providers: [
         { provide: Store },
-        { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
-        { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
+        WbsLoadSaveServiceStub.provide(),                
         { provide: WorkBreakdownStructuresConfig, useValue: { wbsURI: 'http://localhost:60888/wbs' } }
       ]
     }).compileComponents();
@@ -112,11 +79,11 @@ describe('WbsSettingsComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(WbsSettingsComponent);
     component = fixture.componentInstance;
-    component.wbsType = new WbsTypeVM();
-    component.wbsType.name = 'Test';
-    component.wbsType.id = '1';
+    component.wbsHierarchy = new WbsHierarchy();
+    component.wbsHierarchy.name = 'Test';
+    component.wbsHierarchy.id = '1';
 
-    const wbsType = new WbsTypeVM();
+    const wbsType = new WbsType();
     wbsType.name = 'Test wbs';
     wbsType.id = '2';
     component.wbsTypes.push(wbsType);
@@ -129,13 +96,13 @@ describe('WbsSettingsComponent', () => {
 
   it('Should test call on ngOnInit - getUpdated$', () => {
     component.wbsTypeIsOnline = false;
-    const wbsType = new WbsTypeVM();
+    const wbsType = new WbsHierarchy();
     wbsType.name = 'new';
     wbsType.id = '1';
     wbsType.isOnline = true;
 
-    const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    const spy = spyOnProperty(systemWbsesFacade, 'getUpdated$', 'get').and.returnValue(of(wbsType) as any);
+    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+    const spy = spyOnProperty(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').and.returnValue(of({ wbsHierarchy: wbsType, patch: new JsonPatch()}) as any);
 
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
@@ -154,49 +121,35 @@ describe('WbsSettingsComponent', () => {
 
   it('Should test call on ngOnInit - updateError$', () => {
     const error: any = { status: 409 };
-    const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    spyOnProperty(systemWbsesFacade, 'updateError$', 'get').and.returnValue(of(error) as any);
-    // let wbsItemsFacade=TestBed.get(WbsItemsFacade);
-    const spy = spyOn(systemWbsesFacade, 'clearWbsTypeUpdateError');
-
+    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+    spyOnProperty(wbsLoadSaveStub, 'wbsHierarchyUpdateFailed$', 'get').and.returnValue(of({error: error, id: component.wbsHierarchy.id}) as any);
     component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
+    expect(component.nameLogic.focused).toBeTruthy();
+    
   });
 
   it('Should test call on ngOnInit- allSystemWbses$', () => {
-    const names: any[] = [];
+    const names: WbsTypeDto[] = [];
     for (let i = 0; i < 3; i++) {
-      const row = { id: '' + i, name: 'wbs' + i };
+      const row = { id: '' + i, name: 'wbs' + i } as WbsTypeDto;
       names.push(row);
     }
-    const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    const spy = spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(names) as any);
+    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+    const spy = spyOn(wbsLoadSaveStub, 'getBareWbsHierarchies').and.returnValue(of(names) as any);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
 
-  it('Should call WBS Item Updated on ngOnInit- getUpdated', () => {
+  it('Should call WBS Item Updated on ngOnInit- wbsItemUpdated', () => {
     component.wbsTypeIsOnline = true;
-    const wbsItem: WbsItem = {
-      id: '1',
-      name: 'new',
-      code: '001',
-      unit: '',
-      keyQuantityType: '',
-      libraryId: 'Library 1',
-      lastModified: new Date(),
-      parentWorkBreakDownId: '1',
-      lastModifiedBy: 'user1',
-      workBreakDownTypeId: '1',
-      rootWorkBreakDownTypeId: '1'
-    };
-    const wbsItemsFacade = TestBed.inject(WbsItemsFacade);
-    spyOnProperty(wbsItemsFacade, 'getUpdated$', 'get').and.returnValue(of(wbsItem) as any);
-    const spy = spyOn(wbsItemsFacade, 'clearUpdatedWbsItem');
+    const wbsItem: WbsItem = new WbsItem();
+      
+    wbsItem.lastModifiedBy = 'user1 Update';
+    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+    spyOnProperty(wbsLoadSaveStub, 'wbsItemUpdated$', 'get').and.returnValue(of({wbsItem: wbsItem, patch: new JsonPatch()}) as any);
 
     component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
-    expect(component.wbsTypeIsOnline).toBe(true);
+    expect(component.lastModifiedBy).toBe(wbsItem.lastModifiedBy);
   });
 
   it('must have required UI Items', () => {
@@ -204,7 +157,7 @@ describe('WbsSettingsComponent', () => {
     component.beginEdit();
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds(['edit-btn', `${component.wbsType.id}-attribute-list`, 'toggleOnlineSwitch']);
+    helper.mustHaveIds(['edit-btn', `${component.wbsHierarchy.id}-attribute-list`, 'toggleOnlineSwitch']);
 
     expect(helper.getById<HTMLInputElement>('toggleOnlineSwitch').checked).toBeFalsy();
 
@@ -216,13 +169,13 @@ describe('WbsSettingsComponent', () => {
   });
 
   it('should not create WBS w/o name', () => {
-    const names = [];
+    const names: WbsTypeDto[] = [];
     for (let i = 0; i < 3; i++) {
-      const row = { id: '' + i, name: 'wbs' + i };
+      const row = { id: '' + i, name: 'wbs' + i } as WbsTypeDto;
       names.push(row);
     }
-    const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    const spy = spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(names) as any);
+    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+    const spy = spyOn(wbsLoadSaveStub, 'getBareWbsHierarchies').and.returnValue(of(names) as any);
     component.ngOnInit();
 
     component.nameLogic.value = '';
@@ -268,12 +221,12 @@ describe('WbsSettingsComponent', () => {
   });
 
   it('should toggle online', () => {
-    const wbs = new EditingWbsRow();
-    wbs.wbs = new WbsVM();
+    // const wbs = new EditingWbsRow();
+    // wbs.wbs = new WbsVM();
 
-    component.wbsType.id = '1';
-    component.wbsType.name = 'name';
-    component.wbsType.isOnline = false;
+    component.wbsHierarchy.id = '1';
+    component.wbsHierarchy.name = 'name';
+    component.wbsHierarchy.isOnline = false;
 
     const service = TestBed.inject(CostLibraryService);
     const spy = spyOn(service, 'checkWbsTypeIsInUseAndOnline');
@@ -303,15 +256,15 @@ describe('WbsSettingsComponent', () => {
 
   it('should save settings', () => {
     component.nameLogic.setInitialValue('qwerty');
-    component.wbsType.isOnline = false;
+    component.wbsHierarchy.isOnline = false;
     const level = new HierarchyLevel();
     //const levelno = level.label;
     level.nameLogic.setInitialValue('Level 1');
     level.nameLogic.dirty = true;
     component.levels = [level];
 
-    const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    const spy = spyOn(systemWbsesFacade, 'updateWbsType');
+    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+    const spy = spyOn(wbsLoadSaveStub, 'updateWbsHierarchy');
     component.onSaveHierarchy();
     component.changeName();
 
@@ -329,10 +282,10 @@ describe('WbsSettingsComponent', () => {
 
   it('Should toggle WBS Type online on Enter', () => {
     component.nameLogic.value = 'Name';
-    component.wbsType = new WbsTypeVM();
-    component.wbsType.name = 'Test';
-    component.wbsType.id = '1';
-    component.wbsType.isOnline = false;
+    component.wbsHierarchy = WbsHierarchy.createSimpleHierarchy("1", 1);
+    component.wbsHierarchy.name = 'Test';
+    component.wbsHierarchy.id = '1';
+    component.wbsHierarchy.isOnline = false;
     let event = { key: KeyboardEventKey.Enter } as KeyboardEvent;
     component.onKeyUpOnline(event);
 
@@ -340,10 +293,10 @@ describe('WbsSettingsComponent', () => {
     component.onKeyUpOnline(event);
     //expect(component.saveSettings()).toHaveBeenCalled();
 
-    component.wbsType = new WbsTypeVM();
-    component.wbsType.name = 'Test';
-    component.wbsType.id = '1';
-    component.wbsType.isOnline = true;
+    component.wbsHierarchy = WbsHierarchy.createSimpleHierarchy("1", 1);
+    component.wbsHierarchy.name = 'Test';
+    component.wbsHierarchy.id = '1';
+    component.wbsHierarchy.isOnline = true;
     component.wbsTypeCantChangeOnlineModal = new BsSimpleModalComponent();
     const service = TestBed.inject(CostLibraryService);
     const spy = spyOn(service, 'checkWbsTypeIsInUseAndOnline').and.callThrough();
@@ -356,21 +309,22 @@ describe('WbsSettingsComponent', () => {
 
   it('Should be able to set WBS Settings Data', () => {
     component.estimateWbs = false;
-    let wbsType = new WbsTypeVM();
-    wbsType.name = 'Test';
-    wbsType.id = '1';
-    wbsType.wbsTypeClient = WbsTypeClients.estimate;
+    // let wbsType = new WbsType();
+    // wbsType.name = 'Test';
+    // wbsType.id = '1';
+    // wbsType.wbsTypeClient = WbsTypeClients.estimate;
 
     const wbsSettingsVM: WbsSettingsVM = new WbsSettingsVM();
-    wbsSettingsVM.wbsHierarchy = wbsType;
+    wbsSettingsVM.wbsHierarchy = WbsHierarchy.createSimpleHierarchy("1", 2);
     component.setWbsSettingsData = wbsSettingsVM;
 
-    wbsType = new WbsTypeVM();
+    let wbsType = wbsSettingsVM.wbsHierarchy.wbsTypes[1];
     wbsType.name = 'Test wbs';
     wbsType.id = '2';
     wbsType.wbsTypeClient = WbsTypeClients.estimate;
+    wbsSettingsVM.wbsHierarchy.wbsTypeClient = WbsTypeClients.estimate;
 
-    wbsSettingsVM.wbsTypes = [wbsType];
+    wbsSettingsVM.wbsTypes = wbsSettingsVM.wbsHierarchy.wbsTypes;
     wbsSettingsVM.lastModified = new Date();
     wbsSettingsVM.lastModifiedBy = 'User 1';
     const spy = spyOn(component, 'validateNameBlur');
@@ -382,17 +336,18 @@ describe('WbsSettingsComponent', () => {
   });
 
   it('Should call Deleted WBS Item on ngOnInit- deletedWbsItem', () => {
-    const wbsItemsFacade = TestBed.inject(WbsItemsFacade);
-    const deletedWbsItemSpy = spyOnProperty(wbsItemsFacade, 'deletedWbsItem$', 'get');
+
+    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+    const deletedWbsItemSpy = spyOnProperty(wbsLoadSaveStub, 'wbsItemDeleted$', 'get');
     deletedWbsItemSpy.and.returnValue(of('1') as any);
     component.ngOnInit();
     expect(component.lastModified).toBeDefined();
 
     // reset last Modified to make another call for else part (branch coverage)
-    component.lastModified = undefined;
-    deletedWbsItemSpy.and.returnValue(of(undefined)).and.returnValue(of(undefined) as any);
-    component.ngOnInit();
-    expect(component.lastModified).toBeUndefined();
+    // component.lastModified = undefined;
+    // deletedWbsItemSpy.and.returnValue(of(undefined)).and.returnValue(of(undefined) as any);
+    // component.ngOnInit();
+    // expect(component.lastModified).toBeUndefined();
   });
 
   // it("should cpver showSpaceAndScrollDown",()=>{

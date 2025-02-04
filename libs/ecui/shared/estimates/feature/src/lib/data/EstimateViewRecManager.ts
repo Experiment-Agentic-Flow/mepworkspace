@@ -164,13 +164,12 @@ export class EstimateViewRecManager implements ViewRecManager {
           const conversionUnitName = CostItem.nameof("conversionUnit");
           if (
             dataType === DataType.String &&
-            EstimateItem.isCostItemFieldName(headerFieldName, conversionUnitName) &&
-            this.translation
+            EstimateItem.isCostItemFieldName(headerFieldName, conversionUnitName)
           ) {
             if (value === ConversionUnitKey.TimePerQty)
-              text = this.translation.translate("productivityUnit.timeOverQuantity");
+              text = this.prodUnitTimeOverQuantity;
             else if (value === ConversionUnitKey.QtyPerTime)
-              text = this.translation.translate("productivityUnit.quantityOverTime");
+              text = this.prodUnitQuantityOverTime;
           }
         }
       } else if (EstimateItem.isWbsMappableFieldName(fieldName)) {

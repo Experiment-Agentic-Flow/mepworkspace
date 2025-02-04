@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NavigationStart, Router, UrlTree } from '@angular/router';
@@ -20,6 +21,7 @@ import {
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -70,6 +72,7 @@ describe('GraphicalTakeoffComponent', () => {
   let autocountFacade: AutocountFacade;
   let linkedViewService: LinkedViewService;
   let canvasManager: CanvasManager;
+  let drawingCompareApi: DrawingCompareApi;
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
   let coreTakeoffFacade: CoreTakeoffFacade;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
@@ -156,6 +159,11 @@ describe('GraphicalTakeoffComponent', () => {
     canvasManager = MockService(CanvasManager);
     JestHelper.spyOnAllFunctions(canvasManager);
 
+    drawingCompareApi = MockService(DrawingCompareApi, {
+      isAlignmentInProgress: signal(false),
+    });
+    JestHelper.spyOnAllFunctions(drawingCompareApi);
+
     annotationsFacade = MockService(AnnotationsFacade);
     JestHelper.spyOnAllFunctions(annotationsFacade);
 
@@ -235,6 +243,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: CanvasManager, useValue: canvasManager },
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
+        { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
         { provide: GraphicalTakeoffFacade, useValue: graphicalTakeoffFacade },
         { provide: LocalStorageService, useValue: localStorageService },
@@ -1269,7 +1278,6 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.onActivateDrawingCompareMode();
 
-      expect(component.isDrawingCompareMode).toBe(true);
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
       expect(component.onToggleSpinner).toHaveBeenCalledWith(true);
     });
@@ -1285,7 +1293,6 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.onDeactivateDrawingCompareMode(null);
 
-      expect(component.isDrawingCompareMode).toBe(false);
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(true);
       expect(component.onToggleSpinner).toHaveBeenCalledWith(false);
     });
@@ -1693,7 +1700,6 @@ describe('GraphicalTakeoffComponent', () => {
         } as SnackbarConfig;
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         const component = fixture.componentInstance;
-        component.isDrawingCompareMode = false;
         fixture.detectChanges();
         const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent)).injector.get(SnackbarComponent);
 
@@ -1711,7 +1717,6 @@ describe('GraphicalTakeoffComponent', () => {
       } as SnackbarConfig;
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
-      component.isDrawingCompareMode = false;
       fixture.detectChanges();
       const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent)).injector.get(SnackbarComponent);
 
@@ -1725,7 +1730,6 @@ describe('GraphicalTakeoffComponent', () => {
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
-      component.isDrawingCompareMode = false;
       fixture.detectChanges();
       const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent));
 
@@ -1737,7 +1741,6 @@ describe('GraphicalTakeoffComponent', () => {
         drawingCanvasSnackbarService.annotationLinkConfig = annotationLinkConfig;
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         const component = fixture.componentInstance;
-        component.isDrawingCompareMode = false;
         const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent));
         fixture.detectChanges();
 
@@ -1941,6 +1944,7 @@ describe('GraphicalTakeoffComponent', () => {
       { linkedViewStep: LinkedViewStep.firstLinkAdded, expectedResults: [true, false] },
       { linkedViewStep: LinkedViewStep.secondLinkAdded, expectedResults: [false, true] },
       { linkedViewStep: LinkedViewStep.notStarted, expectedResults: [false, true] },
+      { linkedViewStep: undefined, expectedResults: [false, true] },
     ].forEach((testCase) => {
       it(`should ${testCase.expectedResults[0] ? 'close and disable' : 'open and enable'} the bottom panel when the LinkedView is ${testCase.linkedViewStep}`, () => {
         const linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);

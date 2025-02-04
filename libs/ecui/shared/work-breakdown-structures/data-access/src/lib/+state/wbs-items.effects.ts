@@ -17,7 +17,7 @@ import {
 } from './wbs-items.actions';
 import { mergeMap, mapTo, map } from 'rxjs/operators';
 import { WbsService } from '../services/wbs.service';
-import { WbsDto } from '../models/dto/wbs';
+import { WbsItemDto } from '../models/dto/wbs';
 
 @Injectable()
 export class WbsItemsEffects {
@@ -27,7 +27,7 @@ export class WbsItemsEffects {
       fetch({
         run: (action: LoadWbsItems) => {
           // Your custom REST 'load' logic goes here. For now just return an empty list...
-          return this.wbsService.getWbses().pipe(
+          return this.wbsService.getWbsItems().pipe(
             map((data) => {
               return new WbsItemsLoaded(data);
             })
@@ -63,7 +63,7 @@ export class WbsItemsEffects {
       pessimisticUpdate({
         run: (action: WbsItemEdit) => {
           return this.wbsService
-            .update<WbsDto>(action.payload.id, action.patch)
+            .update<WbsItemDto>(action.payload.id, action.patch)
             .pipe(mergeMap((data) => [new WbsItemEdited(data)]));
         },
         onError: (action: WbsItemEdit, error) => {

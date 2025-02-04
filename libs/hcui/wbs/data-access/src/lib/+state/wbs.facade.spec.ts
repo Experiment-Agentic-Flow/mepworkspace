@@ -597,4 +597,12 @@ describe('WbsFacade', () => {
 
     expect(emits[0]).toEqual(expectedNodes);
   });
+
+  describe('isCreateWbsTagPopupVisible', () => {
+    it('should provide initial false value for isCreateWbsTagPopupVisible', () => {
+      const subject = TestBed.inject(WbsFacade);
+
+      expect(subject.isCreateWbsTagPopupVisible()).toBe(false);
+    });
+  });
 });

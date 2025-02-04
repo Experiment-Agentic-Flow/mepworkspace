@@ -1,6 +1,7 @@
 // TODO: Move this and related files to folder bootstrap?
 import { Input, Output, EventEmitter, HostListener, Directive } from '@angular/core';
 import { KeyboardEventKey } from '../../common/keyboard';
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 
 // Base class for Bootstrap 4 menu item
 export class BsBaseItem {
@@ -38,10 +39,13 @@ export class BsBaseItem {
       }
 
       // tslint:disable-next-line: no-string-throw
-      if (!textPath || !keyPath) throw 'textPath and keyPath are required';
-      if (!first.hasOwnProperty(textPath) || !first.hasOwnProperty(keyPath)) {
+      if (!textPath || !keyPath) {
+        throw 'textPath and keyPath are required';
+      }
+
+      if (!FieldUtils.hasOwnPropertyOrGetter(first, textPath) || ! FieldUtils.hasOwnPropertyOrGetter(first, keyPath)) {
         // tslint:disable-next-line: no-string-throw
-        throw `Properties ${textPath} and ${keyPath} not found`;
+        throw `Properties or getters were not found for ${textPath} and ${keyPath}`;
       }
 
       if (textPath && keyPath) {
@@ -71,14 +75,16 @@ export class DropdownItem extends BsBaseItem {
 }
 
 export class HierarchicalItem extends BsBaseItem {
+  hierarchySeparatorChar: string;
   childList: BsBaseItem[];
   icon: string;
 
   static sourceToHierachichalItems(
     itemsSource: any[],
     itemCreator: (text: string) => HierarchicalItem,
-    textPath?: string,
-    keyPath?: string,
+    textPath: string,
+    keyPath: string,
+    hierarchySeparatorChar: string = "@",
     parentId?: string,
     hierarchy?: any,
     hierarchyTextPath?: string,
@@ -91,10 +97,13 @@ export class HierarchicalItem extends BsBaseItem {
       const first = itemsSource[0];
 
       // tslint:disable-next-line: no-string-throw
-      if (!textPath || !keyPath) throw 'textPath and keyPath are required';
-      if (!first.hasOwnProperty(textPath) || !first.hasOwnProperty(keyPath)) {
+      if (!textPath || !keyPath) {
+        throw 'textPath and keyPath are required';
+      }
+      
+      if (!FieldUtils.hasOwnPropertyOrGetter(first, textPath) || ! FieldUtils.hasOwnPropertyOrGetter(first, keyPath)) {
         // tslint:disable-next-line: no-string-throw
-        throw `Properties ${textPath} and ${keyPath} not found`;
+        throw `Properties or getters were not found for ${textPath} and ${keyPath}`;
       }
 
       if (textPath && keyPath) {
@@ -105,6 +114,7 @@ export class HierarchicalItem extends BsBaseItem {
               itemCreator,
               item[textPath],
               item[keyPath],
+              hierarchySeparatorChar,
               parentId,
               item[hierarchy],
               hierarchyTextPath,
@@ -124,6 +134,7 @@ export class HierarchicalItem extends BsBaseItem {
     creator: (text: string, disabled: boolean) => HierarchicalItem,
     text: string,
     key: string,
+    hierarchySeparatorChar: string,
     parentId: string,
     hierarchy: any,
     hierarchyTextPath: string,
@@ -133,7 +144,8 @@ export class HierarchicalItem extends BsBaseItem {
   ): HierarchicalItem {
     // let is just shorter than const:)
     const bbi = creator(text, disabled);
-    bbi.key = parentId ? `${parentId}@${key}` : key;
+    bbi.hierarchySeparatorChar = hierarchySeparatorChar,
+    bbi.key = parentId ? `${parentId}${hierarchySeparatorChar}${key}` : key;
     bbi.icon = icon;
     bbi.disabled = disabled;
     bbi.childList = hierarchy
@@ -142,6 +154,7 @@ export class HierarchicalItem extends BsBaseItem {
           (text: string) => new HierarchicalItem(text),
           hierarchyTextPath,
           hierarchyKeyPath,
+          hierarchySeparatorChar,
           bbi.key
         )
       : undefined;

@@ -137,6 +137,67 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
       }
     }
 
+    public void CreateItemAllFields(List<EstimateLineItemData> items, int listIndex, Common.ToastMessage toastMessage, bool quantityIs = false)
+    {
+      _itemsPage.WaitForGreenToastMessageToBeInvisible();
+
+      _itemsPage.ClickItemDisplayed(listIndex);
+
+      _favoritesListsPage.IsDeleteListItemButtonEnabled();
+
+      foreach (var item in items)
+      {
+        _itemsPage.ClickCreateItemButton();
+
+        _itemsPage.EnterCatalogNumber(item.CatalogNumber);
+
+        _itemsPage.EnterItemDescription(item.ItemDescription);
+
+        _itemsPage.EnterSize(item.Size);
+
+        _itemsPage.EnterMaterial(item.Material);
+
+        _itemsPage.EnterItemType(item.ItemType);
+
+        _itemsPage.EnterManufacturer(item.Manufacturer);
+
+        _itemsPage.EnterPrice(item.Price);
+
+        _itemsPage.EnterPriceUnit(item.PriceUnit);
+
+        _itemsPage.EnterLabor(item.Labor);
+
+        _itemsPage.EnterLabor2(item.Labor2);
+
+        _itemsPage.EnterLabor3(item.Labor3);
+
+        _itemsPage.EnterNecaNormal(item.NecaNormal);
+
+        _itemsPage.EnterNecaDifficult(item.NecaDifficult);
+
+        _itemsPage.EnterNecaVeryDifficult(item.NecaVeryDifficult);
+
+        _itemsPage.EnterLaborUnit(item.LaborUnit);
+
+        if (quantityIs == false)
+        {
+          _itemsPage.SelectCountQuantityIs(item.MeasureType);
+        }
+        else
+        {
+          _itemsPage.SelectLengthQuantityIs(item.MeasureType);
+        }
+
+        _itemsPage.HitTabKey();
+
+        _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+
+        _itemsPage.WaitForGreenToastMessageToBeVisible();
+
+        _itemsPage.VerifyGreenToastMessage(toastMessage.Message);
+      }
+    }
+
     public void DeleteAnItem(string rowIndexOfItem, Common.ToastMessage toastMessage)
     {
       _itemsPage.IsCreateItemButtonEnabled();
@@ -251,6 +312,7 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
     public void SearchForItemLibrary(string contentSource)
     {
       CommonStepsToSelectContentSourceFromLibrary(contentSource);
+      _waitHelper.PowerNap("large");
       _contentSearchPage.ClickFirstItemListName();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
@@ -292,10 +354,10 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
 
     public void AddCompanyValuesInTopazViewer(EstimateLineItemData searchItem, string fieldToFill, int index, bool scroll, bool updateInItemLibrary)
     {
-        _itemLibraryPage.EnterItemSearchText(searchItem.CatalogNumber);
-        _itemLibraryPage.ClickSearchButton();
-        _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-        _itemLibraryPage.WaitForTopazViewerGridToBeVisible();
+      _itemLibraryPage.EnterItemSearchText(searchItem.CatalogNumber);
+      _itemLibraryPage.ClickSearchButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _itemLibraryPage.WaitForTopazViewerGridToBeVisible();
 
       switch (fieldToFill)
       {

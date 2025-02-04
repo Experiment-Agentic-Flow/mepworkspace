@@ -251,7 +251,10 @@ describe('EditAssemblyMemberComponent', () => {
     component.showAddItemPopup();
 
     component.library.wbsHierarchies = [];
-    component.library.wbsTypes = [new WbsType('1','001','new')];
+    component.library.wbsTypes = [new WbsType()];
+    component.library.wbsTypes[0].id = '1';
+    component.library.wbsTypes[0].code = '001';
+    component.library.wbsTypes[0].name = 'new';
     let wbsHierarchy = WbsHierarchy.createSimpleHierarchy("Test 1", 2);
 
     component.library.wbsHierarchies.push(wbsHierarchy);

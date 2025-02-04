@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { computed, Injectable } from '@angular/core';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import {
@@ -35,6 +35,12 @@ import { ObjectUtils } from './utilities.object';
   providedIn: 'root',
 })
 export class ObjectFactory {
+  private readonly elevationValue = computed(() =>
+    this.sharedGraphicalTakeoffFacade.isElevationEnabled()
+      ? this.sharedGraphicalTakeoffFacade.adderOrElevationValue()
+      : 0
+  );
+
   constructor(
     private annotationLayersApi: AnnotationLayersApi,
     private annotationStylesApi: AnnotationStylesApi,
@@ -69,7 +75,7 @@ export class ObjectFactory {
       selectable: false,
       locked: false,
       counted: true,
-      elevation: this.sharedGraphicalTakeoffFacade.elevationValue(),
+      elevation: this.elevationValue(),
       length: 0,
       rawLength: 0,
       totalIsoLength: 0,
