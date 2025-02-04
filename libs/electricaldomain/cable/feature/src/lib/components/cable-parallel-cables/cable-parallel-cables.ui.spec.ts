@@ -9,7 +9,7 @@ describe('CableParallelCablesUi', () => {
   let fixture: ComponentFixture<CableParallelCablesUi>;
   let parallelCables : ParallelCablesSettings = { isSpacedMoreThanTwo: true, noInParallel: 3}
   let parallelCablesOpts: ParallelCablesSettingsOptions = {isSpacedMoreThanTwo: { available: true, notAvailableReason: "" },
-noInParallel: {additionalInfo: "", available: true, decimalPlaces: 2, maxValue: 10, maxValueInclusive: true, minValue: 2, minValueInclusive: true, notAvailableReason: ""}
+noInParallel: {additionalInfo: "", available: true, decimalPlaces: 2, maxValue: 10, maxValueInclusive: true, minValue: 2, minValueInclusive: true, notAvailableReason: "", selectAlternativeStep: 1, preferredAlternativeValue: 2}
 }
   let cableFacade : Partial<CableFacade> = {
     parallelCables$: of(parallelCables),

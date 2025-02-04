@@ -1,14 +1,13 @@
 import { Component, EventEmitter, Input, Output, ViewChild } from "@angular/core";
 import { BsComponentModalComponent, DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { FieldPath, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
-import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { FieldPath, FieldUtils, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+import { WbsLoadSaveService, WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { ContentTreeItem } from "@hcworkspace/ecui/shared/components";
 import { WbsHierarchy } from "../../../data/WbsHierarchy";
 import { WbsType } from "../../../data/WbsType";
 import { WbsItem } from "../../../data/WbsItem";
-import { Subscription } from "rxjs";
-import { WbsItemNotifier, WbsTypeNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 
 @Component({
     selector: "twineworkspace-alternate",
@@ -34,8 +33,6 @@ export class AlternateComponent {
     addMenuItems: DropdownItem[] = [];
     ctItems: ContentTreeItem[] = [];
     alternateHierarchyName = "";
-    private wbsItemChangedSubscription: Subscription;
-    private wbsTypeChangedSubscription: Subscription;
     
     get anAlternateIsSelected(): boolean {
       return !!this.selectedWbsHierarchyId;
@@ -46,45 +43,65 @@ export class AlternateComponent {
 
     constructor(
       private translation: TranslocoService,
-      private wbsTypeNotifier: WbsTypeNotifier,
-      private wbsItemNotifier: WbsItemNotifier) {
+      private readonly wbsLoadSave: WbsLoadSaveService) {
 
-        this.wbsItemChangedSubscription = this.wbsItemNotifier.itemsUpdated.subscribe(data => {
-          
+      this.wbsLoadSave.wbsItemUpdated$.pipe(takeUntilDestroyed()).subscribe(update => {
+        if (update) {
           // if one of the wbsitems used by this alternate have changed, reload
           if (this.selectedWbsHierarchyId) {
             const wbsHierarchy = this.wbsHierarchiesPlusEmpty.firstOrDefault(wh => wh.id === this.selectedWbsHierarchyId);         
-            if (wbsHierarchy && wbsHierarchy.isMyIdOrTypeId(data.wbsTypeId)) {
-                // TODO: it might be nice to figure out what changed and not just rebuild the whole tree, but 
-                // for now just clear and rebuild
-                this.ctItems.clear();
-                this.buildTree(wbsHierarchy.wbsTypes);
+            if (wbsHierarchy && wbsHierarchy.isMyIdOrTypeId(update.wbsItem.wbsType.id)) {
+              const wbsType = wbsHierarchy.wbsTypes.firstOrDefault(wt => wt.id === update.wbsItem.wbsType.id);
+              if (wbsType) {
+                const wbsItem = wbsType.wbsItems.getById(update.wbsItem.id)
+                if (wbsItem) {
+                  update.patch.items.forEach(patchItem => FieldUtils.applyJsonPatch(wbsItem, patchItem));
+                }
+              }
+              
+              // TODO: it might be nice to figure out what changed and not just rebuild the whole tree, but 
+              // for now just clear and rebuild
+              this.ctItems.clear();
+              this.buildTree(wbsHierarchy.wbsTypes);
             }
           }
-        });        
+        }
+      });        
         
-        this.wbsTypeChangedSubscription = this.wbsTypeNotifier.itemsUpdated.subscribe(data => {
-          console.log("AlternateComponent wbsTypeNotifier: " + JSON.stringify(data))
+      this.wbsLoadSave.wbsHierarchyUpdated$.pipe(takeUntilDestroyed()).subscribe(update => {
+        if (update) {
           if (this.selectedWbsHierarchyId) {
-            const wbsHierarchy = this.wbsHierarchiesPlusEmpty.firstOrDefault(wh => wh.isMyIdOrTypeId(data.wbsTypeId));         
-            if (wbsHierarchy) {
-              if (wbsHierarchy.id === data.wbsTypeId) {
-                if (data.fieldName === FieldPath.nameof<WbsHierarchy>("name")) {
-                  wbsHierarchy.name = data.newValue;
-                  this.alternateHierarchyName = wbsHierarchy.name;
-                }
-              } else {
-                const wbsType = wbsHierarchy.wbsTypes.firstOrDefault(wt => wt.id === data.wbsTypeId);
-                if (wbsType && data.fieldName === FieldPath.nameof<WbsType>("name")) {
-                  wbsType.name = data.newValue;
+            const patchName = update.patch.getReplacePatchItemByFieldName(WbsHierarchy.nameof("name"));
+            if (patchName) {
+              const wbsHierarchy = this.wbsHierarchiesPlusEmpty.firstOrDefault(wh => wh.id == update.wbsHierarchy.id);         
+              if (wbsHierarchy) {
+                wbsHierarchy.name = patchName.value;
+                this.alternateHierarchyName = wbsHierarchy.name;
+              }
+            }
+          }
+        }
+      });   
+
+      this.wbsLoadSave.wbsTypeUpdated$.pipe(takeUntilDestroyed()).subscribe(update => {
+          if (update) {
+            if (this.selectedWbsHierarchyId) {
+              const patchName = update.patch.getReplacePatchItemByFieldName(WbsType.nameof("name"));
+              if (patchName) {
+                const wbsHierarchy = this.wbsHierarchiesPlusEmpty.firstOrDefault(wh => wh.isMyIdOrTypeId(update.wbsType.id));         
+                if (wbsHierarchy) {
+                  const wbsType = wbsHierarchy.wbsTypes.firstOrDefault(wt => wt.id === update.wbsType.id);
+                  if (wbsType) {
+                    wbsType.name = patchName.value;
+                  }
                 }
               }
             }
           }
         });        
 
-        this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
-        this.languageChanged();
+      this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+      this.languageChanged();
     }
 
     private languageChanged() {
@@ -135,15 +152,6 @@ export class AlternateComponent {
 
     ngOnDestroy() {
         this.translationLanguageChanged.destroy();
-        if (this.wbsItemChangedSubscription) {
-          this.wbsItemChangedSubscription.unsubscribe();
-          this.wbsItemChangedSubscription = undefined;
-        }
-
-        if (this.wbsTypeChangedSubscription) {
-          this.wbsTypeChangedSubscription.unsubscribe();
-          this.wbsTypeChangedSubscription = undefined;
-        }
     }
 
     selectedWbsHierarchyIdChanged(wid: string) {
@@ -161,9 +169,17 @@ export class AlternateComponent {
     // TODO: Customization for only leaves have cb/rb
     private buildTree(hiers: WbsType[]) {
         if (hiers && hiers.length > 0) {
-            const wbsItems = hiers[0].wbsItems.getAll();
+            let wbsItems = hiers[0].wbsItems.getAll();
             this.hiersLength = hiers.length;
             
+            // move the Base Estimate to the top
+            const baseEstimateWbsItem = wbsItems.firstOrDefault(wi => wi.isUnassignedWbsItem);
+            if (baseEstimateWbsItem) {
+              wbsItems = [...wbsItems];
+              wbsItems.remove(baseEstimateWbsItem);
+              wbsItems.splice(0, 0, baseEstimateWbsItem);
+            }
+
             wbsItems.forEach(wbs => {
                 const wbsType = wbs.wbsType;
                 const item = new ContentTreeItem(wbs.id, this.getContentLabel(wbs));

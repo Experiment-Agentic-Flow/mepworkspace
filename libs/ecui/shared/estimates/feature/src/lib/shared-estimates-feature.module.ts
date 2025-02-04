@@ -59,9 +59,8 @@ export const estimatingRoutes: Route[] = [
     canActivate: [...authGuards],
     canDeactivate: [EstimateCanDeactivateGuard],
     resolve: {
-      costLibrariesWithCostCenters: CostLibraryWithCostCenterResolverService,
+      //costLibrariesWithCostCenters: CostLibraryWithCostCenterResolverService,
       userAppData: UserAppDataResolverService,
-      systemWbses: SystemWbsesResolverService,
     },
   },
   {
@@ -70,9 +69,7 @@ export const estimatingRoutes: Route[] = [
     canActivate: [...authGuards],
     canDeactivate: [EstimateCanDeactivateGuard],
     resolve: {
-      costLibrariesWithCostCenters: CostLibraryWithCostCenterResolverService,
       userAppData: UserAppDataResolverService,
-      systemWbses: SystemWbsesResolverService,
     },
   },
 ];

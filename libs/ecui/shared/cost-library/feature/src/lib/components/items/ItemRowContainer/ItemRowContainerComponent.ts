@@ -1,6 +1,6 @@
 import { Component, Input, ViewChild, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges, ElementRef } from '@angular/core';
 import { Expanded } from '../ItemsContainer/ItemsContainerComponent';
-import { Wbs as WbsItem, WbsHierarchy, WbsType as WbsTypeVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsHierarchy } from '../../../item-row';
 import { ItemRow, GrandCostItem, Item, RecalcedChanges, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { Subject, Observable, Subscription } from 'rxjs';
 import { LibraryData as LibraryDataVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -93,7 +93,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   private _flatWbsTypes: WbsHierarchy[] = [];
   private _wbsHierarchies: WbsHierarchy[] = [];
 
-  get selectedHierWbsTypes(): WbsHierarchy[] {
+  get selectedWbsHierarchies(): WbsHierarchy[] {
     this._wbsHierarchies = [];
 
     if (!this.selectedChipWbsHierarchies) 

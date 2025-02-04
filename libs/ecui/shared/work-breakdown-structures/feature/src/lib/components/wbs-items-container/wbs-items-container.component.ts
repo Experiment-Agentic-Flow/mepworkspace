@@ -23,8 +23,8 @@ export class WbsItemsContainerComponent {
       this.wbs = value;
     }
   }
-  @Input() parentWbses: EditingWbsRow[];
-  @Input() allWbses: EditingWbsRow[];
+  @Input() parentWbsRows: EditingWbsRow[];
+  @Input() allWbsRows: EditingWbsRow[];
   @Input() showSettingsPanel = false;
   @Input() keyQuantityTypes: { name: string}[] = [];
   @Input() showKeyQuantityTypes: boolean = false;
