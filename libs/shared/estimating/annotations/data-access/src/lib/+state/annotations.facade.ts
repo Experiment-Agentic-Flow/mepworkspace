@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
   ActionType,
   AnnotationFilterState,
@@ -26,7 +26,9 @@ import { AnnotationsSelectors } from './annotations.selectors';
 
 @Injectable()
 export class AnnotationsFacade {
-  annotationGroups$ = this.store.select(this.annotationsSelectors.getAnnotationGroups);
+  annotationGroups = this.store.selectSignal(this.annotationsSelectors.getAnnotationGroups);
+  annotationGroups$ = toObservable(this.annotationGroups);
+
   pendingAnnotationGroupsById$ = this.store.select(this.annotationsSelectors.getPendingAnnotationGroupsById);
 
   annotationsSaved$ = this.store.select(this.annotationsSelectors.getAnnotationsSaved);
