@@ -9,7 +9,7 @@
 
   <mep-detached-graphical-takeoff-toolbar> </mep-detached-graphical-takeoff-toolbar>
 
-  <mep-canvas-layout [leftPanelTitle]="leftCanvasPanelTitleText" (leftPanelClose)="closeLeftCanvasPanel()">
+  <mep-canvas-layout [leftPanelTitle]="leftCanvasPanelTitleText()" (leftPanelClose)="closeLeftCanvasPanel()">
     <mep-views-panel
       leftCanvasPanel
       *ngIf="leftNavigationContext().type === LeftNavigationType.Views"

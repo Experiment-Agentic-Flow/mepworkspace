@@ -609,23 +609,23 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       createComponent();
 
-      expect(component.leftCanvasPanelTitleText).toBeNull();
+      expect(component.leftCanvasPanelTitleText()).toBeNull();
 
       leftNavigationContextSignal.set({ type: LeftNavigationType.Drawings });
       fixture.detectChanges();
-      expect(component.leftCanvasPanelTitleText).toBe('sharedAnnotations.drawingsPanel.drawings');
+      expect(component.leftCanvasPanelTitleText()).toBe('sharedAnnotations.drawingsPanel.drawings');
 
       leftNavigationContextSignal.set({ type: LeftNavigationType.AnnotationFilters });
       fixture.detectChanges();
-      expect(component.leftCanvasPanelTitleText).toBe('sharedAnnotations.filters.annotationFilters');
+      expect(component.leftCanvasPanelTitleText()).toBe('sharedAnnotations.filters.annotationFilters');
 
       leftNavigationContextSignal.set({ type: LeftNavigationType.Views });
       fixture.detectChanges();
-      expect(component.leftCanvasPanelTitleText).toBe('sharedAnnotations.views.views');
+      expect(component.leftCanvasPanelTitleText()).toBe('sharedAnnotations.views.views');
 
       leftNavigationContextSignal.set({ type: LeftNavigationType.Debug });
       fixture.detectChanges();
-      expect(component.leftCanvasPanelTitleText).toBe('Debug');
+      expect(component.leftCanvasPanelTitleText()).toBe('Debug');
     });
     0;
   });
@@ -1678,8 +1678,12 @@ describe('MainGraphicalTakeoffComponent', () => {
         } as Drawing);
         drawingsApi.selectedDrawing$ = selectedDrawing$;
 
+        jest
+          .spyOn(sharedGraphicalTakeoffApi, 'leftNavigationContext')
+          .mockReturnValue({ type: LeftNavigationType.AnnotationFilters });
+
         createComponent();
-        component.leftCanvasPanelTitleText = 'Test';
+
         jest.spyOn(component, 'closeLeftCanvasPanel');
 
         selectedDrawing$.next({ id: 'drawing-id', isDigitalDrawing: false, name: 'physical-drawing' } as Drawing);
@@ -1695,8 +1699,12 @@ describe('MainGraphicalTakeoffComponent', () => {
         } as Drawing);
         drawingsApi.selectedDrawing$ = selectedDrawing$;
 
+        jest
+          .spyOn(sharedGraphicalTakeoffApi, 'leftNavigationContext')
+          .mockReturnValue({ type: LeftNavigationType.AnnotationFilters });
+
         createComponent();
-        component.leftCanvasPanelTitleText = 'Test';
+
         jest.spyOn(component, 'closeLeftCanvasPanel');
 
         selectedDrawing$.next({ id: 'drawing-id2', isDigitalDrawing: true, name: 'digital-drawing2' } as Drawing);

@@ -190,23 +190,23 @@ describe('DetachedGraphicalTakeoffComponent', () => {
 
       createComponent();
 
-      expect(component.leftCanvasPanelTitleText).toBeNull();
+      expect(component.leftCanvasPanelTitleText()).toBeNull();
 
       leftNavigationContextSignal.set({ type: LeftNavigationType.Drawings });
       fixture.detectChanges();
-      expect(component.leftCanvasPanelTitleText).toBe('sharedAnnotations.drawingsPanel.drawings');
+      expect(component.leftCanvasPanelTitleText()).toBe('sharedAnnotations.drawingsPanel.drawings');
 
       leftNavigationContextSignal.set({ type: LeftNavigationType.AnnotationFilters });
       fixture.detectChanges();
-      expect(component.leftCanvasPanelTitleText).toBe('sharedAnnotations.filters.annotationFilters');
+      expect(component.leftCanvasPanelTitleText()).toBe('sharedAnnotations.filters.annotationFilters');
 
       leftNavigationContextSignal.set({ type: LeftNavigationType.Views });
       fixture.detectChanges();
-      expect(component.leftCanvasPanelTitleText).toBe('sharedAnnotations.views.views');
+      expect(component.leftCanvasPanelTitleText()).toBe('sharedAnnotations.views.views');
 
       leftNavigationContextSignal.set({ type: LeftNavigationType.Debug });
       fixture.detectChanges();
-      expect(component.leftCanvasPanelTitleText).toBe('Debug');
+      expect(component.leftCanvasPanelTitleText()).toBe('Debug');
     });
   });
 
