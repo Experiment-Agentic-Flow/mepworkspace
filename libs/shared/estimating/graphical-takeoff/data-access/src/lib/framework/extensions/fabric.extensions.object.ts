@@ -1,5 +1,5 @@
 import { fabric } from 'fabric';
-
+import { AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 export class FabricExtensionsObject {
   static initialize() {
     fabric.Object.prototype.originX = fabric.Object.prototype.originY = 'center';
@@ -66,9 +66,10 @@ export class FabricExtensionsObject {
 
     fabric.Object.prototype.resizeToScale = function (this: fabric.Object) {
       switch (this.type) {
-        case 'circle': {
+        case AnnotationType.linkedView:
+        case AnnotationType.circle: {
           const obj = this as fabric.Circle;
-          obj.radius *= obj.scaleX;
+          obj.set('radius', obj.radius * obj.scaleX)
           obj.scaleX = 1;
           obj.scaleY = 1;
           break;

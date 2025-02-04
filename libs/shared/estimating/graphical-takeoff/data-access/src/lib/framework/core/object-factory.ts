@@ -260,9 +260,9 @@ export class ObjectFactory {
     return note as FabricNoteAnnotation;
   }
 
-  buildLinkedView(options) {
+  buildLinkedView(options, radius: number = 12.5) {
     const properties = this.buildProperties(options);
-
+    properties.radius = radius;
     const result = new fabric.LinkedView(properties);
     return result as FabricLinkedViewAnnotation;
   }

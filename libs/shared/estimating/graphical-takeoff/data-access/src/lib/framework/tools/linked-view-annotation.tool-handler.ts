@@ -70,7 +70,6 @@ export class LinkedViewAnnotationToolHandler extends CanvasToolHandler {
     const pCoords = ActiveCanvas.canvas.getPointer(event.e);
     this.options.left = pCoords.x;
     this.options.top = pCoords.y;
-    this.options.radius = 12;
     const linkedView = this.objectFactory.buildLinkedView(this.options);
 
     ActiveCanvas.canvas.add(linkedView);

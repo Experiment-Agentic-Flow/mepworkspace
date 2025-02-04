@@ -23,7 +23,7 @@ export class FabricExtensionsLinkedView {
       _render(this: LinkedView, ctx: CanvasRenderingContext2D) {
         try {
           svgRenderer.setCanvasContext(ctx);
-          svgRenderer.renderFromCacheByUrl(`${LINKED_VIEW_SVG}`, 25, FILL_COLOR, FILL_COLOR, () =>
+          svgRenderer.renderFromCacheByUrl(`${LINKED_VIEW_SVG}`, this.radius * 2, FILL_COLOR, FILL_COLOR, () =>
             this._requestRerender()
           );
         } catch (e) {
