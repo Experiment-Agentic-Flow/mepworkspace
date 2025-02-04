@@ -29,7 +29,7 @@ Scenario: Takeoff a Trade Service item with company labor in full screen with Tr
   | regionIndustry | MyContent                  | TypeOfItem         |
   | USElec         | Item Library-Trade Service       |Trade Service |
 
-Scenario: Takeoff Assembly Library item with company net price in full screen with Trimble Labor
+Scenario: Takeoff Assembly Library item with company net price in full screen
   Given the estimator for <regionIndustry> has logged in
   And selects the menu from <MyContent>
   And the estimator adds company value for net price for a Trade Service item
@@ -40,3 +40,37 @@ Scenario: Takeoff Assembly Library item with company net price in full screen wi
    Examples:
   | regionIndustry | MyContent                  |
   | USPro          | Item Library-Trade Service       |
+
+Scenario: Takeoff Assembly Library item with company labor in full screen with Neca Labor
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  And the estimator adds company value for labor for a Trade Service item
+  And the estimator creates an Assembly Library with a Trade Service item with company labor  
+  When the estimator creates and estimate with Neca Labor and takeoff an Assembly Library with an item with company labor
+  Then the Audit Trail Grid contains the Assembly Library item with company labor with Neca Labor
+
+   Examples:
+  | regionIndustry | MyContent                  |
+  | USPro          | Item Library-Trade Service       |
+
+Scenario: Takeoff Trimble Assembly item with company labor in full screen
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  And the estimator adds company value for labor for a Trade Service item specific to a Trimble Assembly 
+  When the estimator creates an estimate and takes off the Trimble Assembly with Company Labor
+  Then the Audit Trail Grid contains the Trimble Assembly with company labor item
+
+  Examples:
+  | regionIndustry | MyContent                  | TypeOfItem |
+  | USElec         | Item Library-Trade Service | Trimble Assembly |
+
+Scenario: Takeoff Trimble Assembly item with company labor in full screen With Neca Labor
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  And the estimator adds company value for labor for a Trade Service item specific to a Trimble Assembly 
+  When the estimator creates an estimate with Neca Labor and takes off the Trimble Assembly with Company Labor
+  Then the Audit Trail Grid contains the Trimble Assembly with Neca labor 
+
+  Examples:
+  | regionIndustry | MyContent                  | TypeOfItem |
+  | USElec         | Item Library-Trade Service | Trimble Assembly |

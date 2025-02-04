@@ -7,6 +7,7 @@ import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
 import { TrimbleConversionPageReviewer } from '../services/trimble-conversion.page-reviewer';
 import { DrawingsApiService } from './drawings-api.service';
+import { signal } from '@angular/core';
 
 describe('DrawingsApiService', () => {
   let drawingsService: DrawingsService;
@@ -17,7 +18,9 @@ describe('DrawingsApiService', () => {
   beforeEach(() => {
     drawingsService = MockService(DrawingsService);
 
-    drawingsFacade = MockService(DrawingsFacade);
+    drawingsFacade = MockService(DrawingsFacade, {
+      selectedDrawing: signal(undefined),
+    });
     spyOnAllFunctions(drawingsFacade);
 
     estimatesApi = MockService(EstimatesApi, {});
@@ -214,6 +217,20 @@ describe('DrawingsApiService', () => {
       subject.selectDrawing('1234');
 
       expect(drawingsFacade.selectDrawing).toHaveBeenCalledWith('1234');
+    });
+  });
+
+  describe('rotateSelectedDrawing', () => {
+    it('should edit selected drawing rotation', () => {
+      (drawingsFacade.selectedDrawing as any as jasmine.Spy).and.returnValue({
+        id: 'test-drawing-id',
+        rotation: 270,
+      } as Drawing);
+
+      const subject = TestBed.inject(DrawingsApiService);
+      subject.rotateSelectedDrawing(90);
+
+      expect(drawingsFacade.editDrawingRotation).toHaveBeenCalledWith('test-drawing-id', 0, 270);
     });
   });
 

@@ -18,6 +18,12 @@ export class UserAppDataViewModel {
   }
 }
 
+export interface UserAppSettingsSearch {
+  recentTexts: string[];
+  matchCase: boolean;
+  matchWholeWord: boolean;
+}
+
 export interface UserDataModelValue {
   labEqRateTablePage: UserAppSettingsLabEqRateTablePage;
   addItemsToEstimateBrowser: UserAppSettingsAddItemsToEstimateBrowser;
@@ -49,14 +55,13 @@ export interface UserAppSettingsAddItemsToEstimateBrowser {
   selectedCostCenterId: string;
   selectedWbsHierarchyId: string;
   browsingForAssemblies: boolean,
-  recentSearchTexts: string[];
-  searchMatchCase: boolean;
-  searchMatchWholeWord: boolean;
+  search: UserAppSettingsSearch;
 }
 
 export interface UserAppSettingsCostLibraryItemsOrAssemblies {
   selectedCostLibraryId: string;
   itemsSelected: boolean;
+  search: UserAppSettingsSearch;
 }
 
 export interface UserAppSettingsGridSettings {

@@ -7,7 +7,6 @@
       [ngClass]="{
         disabled: tool.enabled === false,
         btnactive: tool.state,
-        active: tool.state && tool.type === 'toggle'
       }"
       class="btn btn-light"
       title="{{ tool.state && tool.onName ? tool.onName : tool.name }}"
@@ -15,8 +14,12 @@
       (keyup)="$event.preventDefault(); $event.stopPropagation()"
       (click)="activateTool(tool)"
     >
-      <svg-icon *ngIf="tool.svgIcon && !tool.state"  class="canvas-toolbar-svg-icon" [src]="tool.svgIcon"></svg-icon>
-      <svg-icon *ngIf="(tool.offSvgIcon || tool.svgIcon) && tool.state" class="canvas-toolbar-svg-icon" [src]="tool.offSvgIcon || tool.svgIcon"></svg-icon>
+      <svg-icon *ngIf="tool.svgIcon && !tool.state" class="canvas-toolbar-svg-icon" [src]="tool.svgIcon"></svg-icon>
+      <svg-icon
+        *ngIf="(tool.offSvgIcon || tool.svgIcon) && tool.state"
+        class="canvas-toolbar-svg-icon"
+        [src]="tool.offSvgIcon || tool.svgIcon"
+      ></svg-icon>
     </button>
   </span>
 </div>

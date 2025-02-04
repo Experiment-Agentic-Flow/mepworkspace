@@ -4,6 +4,11 @@ import { SortCompareMode } from './sortinfo';
 import { ColumnInfo } from './columninfo';
 import { FieldInfo, ValueToText } from './fieldinfo';
 
+class WithGetter {
+  get getter(): boolean { return false};
+  prop = true;
+}
+
 describe('FieldUtils', () => {
   beforeEach(() => {});
 
@@ -359,20 +364,33 @@ describe('FieldUtils', () => {
 
     found = FieldUtils.findTextIn("hello", "Hell", true, false);
     expect(found).toBe(false);
+  });
+
+  it ('should toCapitalized', () => {
+    expect(FieldUtils.toCapitalized("hello")).toBe("Hello");
+  });
+
+  it ('should toLocaleCapitalized', () => {
+    expect(FieldUtils.toLocaleCapitalized("hello")).toBe("Hello");
+  });
+
+  it ('should getLengthText', () => {
+    expect(FieldUtils.getLengthText(1)).toBe("A00");
+  });
+
+  it ('should createGuidString', () => {
+    expect(FieldUtils.createGuidString().length).toBeGreaterThan(20);
+  });
+
+  it('should hasOwnPropertyOrGetter', () =>   {
+    let obj = new WithGetter();
+    expect(FieldUtils.hasOwnPropertyOrGetter(obj, "getter")).toBe(true);
+    expect(FieldUtils.hasOwnPropertyOrGetter(obj, "getterz")).toBe(false);
+    expect(FieldUtils.hasOwnPropertyOrGetter(obj, "prop")).toBe(true);
+  });
+
+
+
+  
 });
 
-  it('should findTextIn', () => {
-    let found = FieldUtils.findTextIn("hello", "hell", false, false);
-    expect(found).toBe(true);
-
-    found = FieldUtils.findTextIn("hello", "hell", false, true);
-    expect(found).toBe(false);
-
-    found = FieldUtils.findTextIn("hell o", "hell", false, true);
-    expect(found).toBe(true);
-
-    found = FieldUtils.findTextIn("hello", "Hell", true, false);
-    expect(found).toBe(false);
-});
-
-});

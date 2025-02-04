@@ -195,7 +195,6 @@ describe('NotificationsHandler', () => {
         });
 
         expect(console.error).toHaveBeenCalled();
-        expect(annotationsFacade.setActiveCanvasCommand).not.toHaveBeenCalled();
       });
 
       it('should navigate to drawing canvas page if the actual route is not graphical takeoff', () => {

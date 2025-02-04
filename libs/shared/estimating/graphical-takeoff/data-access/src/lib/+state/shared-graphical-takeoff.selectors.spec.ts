@@ -26,6 +26,7 @@ describe('SharedGraphicalTakeoff Selectors', () => {
         isMigratingCompanyStylesInProgress: true,
         showAddImageNoProjectPopup: true,
         canvasMode: MODES.select,
+        verticalLengthEnabled: false,
         canvasTool: undefined,
         loadedDrawing: {
           id: 'drawingId',
@@ -75,6 +76,11 @@ describe('SharedGraphicalTakeoff Selectors', () => {
   it('getCanvasMode() should return canvasMode value', () => {
     const result = SharedGraphicalTakeoffSelectors.getCanvasMode(state);
     expect(result).toBe(MODES.select);
+  });
+
+  it('getVerticalLengthEnabled() should return verticalLengthEnabled value', () => {
+    const result = SharedGraphicalTakeoffSelectors.getVerticalLengthEnabled(state);
+    expect(result).toBe(false);
   });
 
   describe('getPendingCalibration', () => {

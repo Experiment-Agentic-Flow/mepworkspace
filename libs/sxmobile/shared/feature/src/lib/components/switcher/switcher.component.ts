@@ -34,7 +34,7 @@ export class SwitcherComponent implements OnInit, OnDestroy {
   get firstBtnIcon() {
     return (
       (this.prefix ? this.prefix + '-' : '') +
-      this.activeBtn.toLowerCase() +
+      this.activeBtn?.toLowerCase() +
       '-' +
       (this.dropdownOpen ? 'white' : 'black') +
       ' switcher-icon'
@@ -44,7 +44,7 @@ export class SwitcherComponent implements OnInit, OnDestroy {
   get secondBtnIcon() {
     return (
       (this.prefix ? this.prefix + '-' : '') +
-      (this.activeBtn !== this.firstBtn ? this.firstBtn : this.secondBtn).toLowerCase() +
+      (this.activeBtn !== this.firstBtn ? this.firstBtn : this.secondBtn)?.toLowerCase() +
       '-black' +
       ' switcher-icon'
     );

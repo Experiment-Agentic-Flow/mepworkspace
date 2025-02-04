@@ -1,4 +1,5 @@
-import { WbsItem, WbsItemsPartialState } from './wbs-items.reducer';
+import { WbsItemDto } from '../models/dto/wbs';
+import { WbsItemsPartialState } from './wbs-items.reducer';
 import { wbsItemsQuery } from './wbs-items.selectors';
 
 describe('WbsItems Selectors', () => {
@@ -20,7 +21,7 @@ describe('WbsItems Selectors', () => {
       lastModified: Date,
       lastModifiedBy: string,
       rootWorkBreakDownTypeId: string
-    ): WbsItem => ({
+    ): WbsItemDto => ({
       id,
       code,
       libraryId,
