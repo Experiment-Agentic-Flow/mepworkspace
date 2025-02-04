@@ -273,6 +273,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
 
+  readonly isInAppMeasurementSummaryEnabled = this.sharedGraphicalTakeoffFacade.isInAppMeasurementSummaryEnabled;
+
   isOpenAddImage = false;
 
   /** Keyboard shortcuts which don't have an equivalent toolbar button */

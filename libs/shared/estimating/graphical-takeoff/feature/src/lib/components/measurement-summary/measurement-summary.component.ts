@@ -1,15 +1,229 @@
-import { Component } from '@angular/core';
+import { Component, computed } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  createColumnOptions,
+  createGridOptions,
+  SharedUserInterfaceMepGridModule,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+
+type MeasurementRowData = {
+  layerName: string;
+  itemDescription: string;
+  annotationDescription: string;
+  length: number;
+  count: number;
+  area: number;
+  type: string;
+  uom: string;
+  isLinked: string;
+  drawingName: string;
+  userName: string;
+};
 
 @Component({
   selector: 'mep-measurement-summary',
   templateUrl: './measurement-summary.component.html',
   styleUrl: './measurement-summary.component.scss',
+  standalone: true,
+  imports: [TranslocoDirective, SharedUserInterfaceMepGridModule],
 })
 export class MeasurementSummaryComponent {
-  constructor(private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
+  constructor(
+    private annotationLayersApi: AnnotationLayersApi,
+    private drawingsApi: DrawingsApi,
+    private estimatesApi: EstimatesApi,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private translocoService: TranslocoService
+  ) {}
+
+  private readonly drawings = toSignal(this.drawingsApi.allActiveDrawings$);
+  private readonly drawingNamesByIds = computed(() =>
+    this.drawings().reduce((map, drawing) => {
+      map.set(drawing.id, drawing.name);
+      return map;
+    }, new Map<string, string>())
+  );
+
+  private readonly layers = toSignal(this.annotationLayersApi.layers$);
+  private readonly layerNamesByIds = computed(() =>
+    this.layers().reduce((map, layer) => {
+      map.set(layer.id, layer.nodeName);
+      return map;
+    }, new Map<string, string>())
+  );
+
+  private selectedEstimate = toSignal(this.estimatesApi.selectedEstimate$);
+  private isMetric = computed(() => this.selectedEstimate().measurementSystem === MeasurementSystem.MetricScale);
+  private uomByGroupType = computed(() => {
+    const count = this.translate('ea');
+    const length = this.isMetric() ? this.translate('meter') : this.translate('feet');
+
+    return new Map<AnnotationGroupType, string>([
+      [AnnotationGroupType.manualCountTakeoff, count],
+      [AnnotationGroupType.autoCountTakeoff, count],
+      [AnnotationGroupType.lengthTakeoff, length],
+      [AnnotationGroupType.areaTakeoff, length + '²'],
+    ]);
+  });
+
+  private readonly translationByGroupType = new Map<AnnotationGroupType, string>([
+    [AnnotationGroupType.manualCountTakeoff, this.translate('count')],
+    [AnnotationGroupType.autoCountTakeoff, this.translate('count')],
+    [AnnotationGroupType.lengthTakeoff, this.translate('length')],
+    [AnnotationGroupType.areaTakeoff, this.translate('area')],
+  ]);
+
+  readonly dataSource = computed<MeasurementRowData[]>(() => {
+    const drawingNamesByIds = this.drawingNamesByIds();
+    const layerNamesByIds = this.layerNamesByIds();
+
+    const yes = this.translate('yes');
+    const no = this.translate('no');
+
+    return this.sharedGraphicalTakeoffFacade.selectedEstimateMeasurements().map((measurement) => {
+      const rowData: MeasurementRowData = {
+        layerName: layerNamesByIds.get(measurement.layerId),
+        itemDescription: measurement.itemDescription,
+        annotationDescription: measurement.annotationDescription,
+        length: measurement.length,
+        count: measurement.count,
+        area: measurement.area,
+        type: this.translationByGroupType.get(measurement.groupType),
+        uom: this.uomByGroupType().get(measurement.groupType),
+        isLinked: measurement.isLinked ? yes : no,
+        drawingName: drawingNamesByIds.get(measurement.drawingIds[0]),
+        userName: measurement.userName,
+      };
+      return rowData;
+    });
+  });
+
+  private formatNumber(value: number) {
+    return value
+      ? value.toLocaleString(navigator.language, { maximumFractionDigits: 2, minimumFractionDigits: 2 })
+      : '';
+  }
+
+  private readonly stringCompareNumeric = (a: string, b: string) =>
+    (a || '').localeCompare(b || '', undefined, {
+      numeric: true,
+      sensitivity: 'base',
+    });
+
+  private readonly columns = [
+    createColumnOptions({
+      dataField: 'layerName',
+      caption: this.translate('layer'),
+      allowSorting: true,
+      sortOrder: 'asc',
+      sortIndex: 1,
+    }),
+    createColumnOptions({
+      dataField: 'itemDescription',
+      caption: this.translate('itemDescription'),
+      allowSorting: true,
+      sortOrder: 'asc',
+      sortIndex: 2,
+    }),
+    createColumnOptions({
+      dataField: 'annotationDescription',
+      caption: this.translate('annotationDescription'),
+      allowSorting: true,
+      sortOrder: 'asc',
+      sortIndex: 3,
+    }),
+    createColumnOptions({
+      alignment: 'center',
+      caption: this.translate('quantity'),
+      columns: [
+        createColumnOptions({
+          alignment: 'right',
+          dataField: 'count',
+          caption: this.translate('count'),
+          allowSorting: true,
+          calculateDisplayValue: (rowData) => rowData.count || '',
+        }),
+        createColumnOptions({
+          alignment: 'right',
+          dataField: 'length',
+          caption: this.translate('length'),
+          allowSorting: true,
+          calculateSortValue: (rowData) => rowData.length,
+          calculateDisplayValue: (rowData) => this.formatNumber(rowData.length),
+        }),
+        createColumnOptions({
+          alignment: 'right',
+          dataField: 'area',
+          caption: this.translate('area'),
+          allowSorting: true,
+          calculateSortValue: (rowData) => rowData.area,
+          calculateDisplayValue: (rowData) => this.formatNumber(rowData.area),
+        }),
+      ],
+    }),
+    createColumnOptions({
+      dataField: 'type',
+      caption: this.translate('type'),
+      allowSorting: true,
+    }),
+    createColumnOptions({
+      dataField: 'uom',
+      caption: this.translate('uom'),
+      allowSorting: true,
+    }),
+    createColumnOptions({
+      dataField: 'isLinked',
+      caption: this.translate('linked'),
+      allowSorting: true,
+    }),
+    createColumnOptions({
+      dataField: 'drawingName',
+      caption: this.translate('drawing'),
+      allowSorting: true,
+      sortOrder: 'asc',
+      sortIndex: 4,
+      sortingMethod: this.stringCompareNumeric,
+    }),
+    createColumnOptions({
+      dataField: 'userName',
+      caption: this.translate('user'),
+      allowSorting: true,
+    }),
+  ];
+
+  readonly gridOptions = computed(() => {
+    const gridOptions = createGridOptions({
+      columns: this.columns,
+    });
+
+    gridOptions.selection.mode = 'none';
+
+    gridOptions.editing.mode = 'cell';
+
+    gridOptions.sorting.mode = 'multiple';
+
+    gridOptions.scrolling.mode = 'virtual';
+
+    // gridOptions.stateStoring.enabled = true; // to be able to preview changes to default column options (sorting, order, size, etc.) you can uncomment this to disable stateStoring when developing locally
+    gridOptions.stateStoring.storageKey = 'mep-measurement-summary_grid';
+
+    gridOptions.dataSource = this.dataSource();
+
+    return gridOptions;
+  });
 
   closeMeasurementSummaryPanel() {
     this.sharedGraphicalTakeoffFacade.toggleIsInAppMeasurementSummaryEnabled(false);
+  }
+
+  private translate(key: string) {
+    return this.translocoService.translate(`sharedGraphicalTakeoffFeature.measurementSummary.${key}`);
   }
 }

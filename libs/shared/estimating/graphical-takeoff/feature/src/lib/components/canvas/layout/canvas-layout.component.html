@@ -26,8 +26,8 @@
   </as-split-area>
 
   <as-split-area [order]="1" [size]="sizes[1]">
-    <as-split class="bottom-vertical-split" direction="vertical" [useTransition]="true">
-      <as-split-area [order]="0" [size]="80">
+    <as-split class="bottom-vertical-split" unit="pixel" direction="vertical">
+      <as-split-area [order]="0">
         <div id="mep-canvas-layout">
           <ng-content>
             <!-- it is expected that the content includes mep-canvas and other floating elements on top of it -->
@@ -38,9 +38,8 @@
         class="bottom-split-area"
         *ngIf="displayMeasurementSummaryPanel()"
         [order]="1"
-        [size]="20"
-        [minSize]="5"
-        [maxSize]="95"
+        [size]="400"
+        [minSize]="50"
       >
         <ng-content select="[bottomCanvasPanel]"></ng-content>
       </as-split-area>

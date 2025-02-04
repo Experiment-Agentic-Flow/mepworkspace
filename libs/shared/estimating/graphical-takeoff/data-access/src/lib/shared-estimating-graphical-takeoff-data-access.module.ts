@@ -6,7 +6,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { SharedGraphicalTakeoffEffects } from './+state/shared-graphical-takeoff.effects';
-import { SharedGraphicalTakeoffFacade } from './+state/shared-graphical-takeoff.facade';
 import * as fromSharedGraphicalTakeoff from './+state/shared-graphical-takeoff.reducer';
 import { SharedGraphicalTakeoffApiService } from './api-services/shared-graphical-takeoff.api-service';
 import { SharedGraphicalTakeoffFrameworkEffects } from './framework/+state/shared-graphical-takeoff-framework.effects';

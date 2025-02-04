@@ -43,6 +43,23 @@
     "title": "Saved Overlays"
   },
   "measurementSummary": {
-    "title": "Measurement Summary"
+    "title": "Measurement Summary",
+    "layer": "Layer",
+    "itemDescription": "Item Description",
+    "annotationDescription": "Annotation Description",
+    "quantity": "Quantity",
+    "length": "Length",
+    "count": "Count",
+    "type": "Type",
+    "area": "Area",
+    "uom": "UoM",
+    "ea": "Ea",
+    "feet": "Feet",
+    "meter": "Meter",
+    "linked": "Linked",
+    "yes": "Yes",
+    "no": "No",
+    "drawing": "Drawing",
+    "user": "User"
   }
 }
