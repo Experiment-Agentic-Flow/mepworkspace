@@ -25,10 +25,11 @@ import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
-import { createGridOptions } from './options/grid-options';
-import { CellPreparedEvent, EditorPreparingEvent } from 'devextreme/ui/data_grid';
+import { createGridOptions, MEPGridOptions } from './options/grid-options';
+import { CellPreparedEvent, EditorPreparingEvent, FilterRow } from 'devextreme/ui/data_grid';
 import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.service';
 import { CustomCellTemplateLoaderService } from './services/custom-cell-template-loader.service';
+import { FilterRowConfigurationService } from './services/filter-row-configuration.service';
 
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
@@ -111,6 +112,9 @@ describe('MEPGridComponent', () => {
       loadCustomCellTemplates: jest.fn().mockReturnValue([]),
     });
 
+    const filterRowConfigurationService = MockService(FilterRowConfigurationService, {
+      performFilterRowTranslations: jest.fn().mockReturnValue([]),
+    });
     TestBed.configureTestingModule({
       imports: [
         CommonModule,
@@ -138,6 +142,7 @@ describe('MEPGridComponent', () => {
     }).compileComponents();
     TestBed.overrideProvider(MepGridRowEditingService, { useValue: rowEditingService });
     TestBed.overrideProvider(CustomCellTemplateLoaderService, { useValue: customCellTemplateLoaderService });
+    TestBed.overrideProvider(FilterRowConfigurationService, { useValue: filterRowConfigurationService });
   }));
 
   it('should create', () => {
@@ -1310,6 +1315,102 @@ describe('MEPGridComponent', () => {
 
         expect(reorderItems.isDisabled()).toBeTruthy();
       });
+
+      it('should return reorderItemsDisabled tooltip when isDisabled is true and disabledText does not exist', () => {
+        const fixture = TestBed.createComponent(MEPGridComponent);
+        const component = fixture.componentInstance;
+        component.gridOptions = <any>{
+          columns: [
+            {
+              dataField: 'itemId',
+            },
+          ],
+          selection: {
+            showRowSelector: true,
+            mode: 'single',
+          },
+          toolbarOptions: {
+            visible: true,
+            showColumnGrouping: false,
+            reorderItems: { isVisible: signal(true), isDisabled: signal(true), disabledText: null },
+            items: [],
+          },
+          filterRow: {},
+        };
+        fixture.detectChanges();
+
+        jest.spyOn(component.dxGrid.instance, 'option');
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+        expect(reorderItems.tooltip()).toEqual('mepGrid.toolbar.reorderItemsDisabled');
+      })
+
+      it('should return disabledText tooltip when isDisabled is true and disabledText exists', () => {
+        const fixture = TestBed.createComponent(MEPGridComponent);
+        const component = fixture.componentInstance;
+        component.gridOptions = <any>{
+          columns: [
+            {
+              dataField: 'itemId',
+            },
+          ],
+          selection: {
+            showRowSelector: true,
+            mode: 'single',
+          },
+          toolbarOptions: {
+            visible: true,
+            showColumnGrouping: false,
+            reorderItems: { isVisible: signal(true), isDisabled: signal(true), disabledText: signal('disabledText') },
+            items: [],
+          },
+          filterRow: {},
+        };
+        fixture.detectChanges();
+
+        jest.spyOn(component.dxGrid.instance, 'option');
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+        expect(reorderItems.tooltip()).toEqual('disabledText');
+      })
+
+      it('should return reorderItems tooltip when isDisabled is false', () => {
+        const fixture = TestBed.createComponent(MEPGridComponent);
+        const component = fixture.componentInstance;
+        component.gridOptions = <any>{
+          columns: [
+            {
+              dataField: 'itemId',
+            },
+          ],
+          selection: {
+            showRowSelector: true,
+            mode: 'single',
+          },
+          toolbarOptions: {
+            visible: true,
+            showColumnGrouping: false,
+            reorderItems: { isVisible: signal(true), isDisabled: signal(false) },
+            items: [],
+          },
+          filterRow: {},
+        };
+        fixture.detectChanges();
+
+        jest.spyOn(component.dxGrid.instance, 'option');
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+        expect(reorderItems.tooltip()).toEqual('mepGrid.toolbar.reorderItems');
+      })
     });
 
     it('should hide the row selector column when reordering is activated', () => {
@@ -2744,24 +2845,22 @@ describe('MEPGridComponent', () => {
 
   describe('Filter Row', () => {
     it('should configure the filter row descriptions', () => {
+      const filterRowConfigurationService = TestBed.inject(FilterRowConfigurationService);
+      const translatedFilterRow: FilterRow = { operationDescriptions: { between: 'translated' } } as FilterRow;
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
+
       component.gridOptions = <any>{
         columns: [],
         toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
         trimValues: false,
         filterRow: {},
       };
+
+      jest.spyOn(filterRowConfigurationService, 'performFilterRowTranslations').mockReturnValue(translatedFilterRow);
       fixture.detectChanges();
 
-      expect(component.gridOptions.filterRow.operationDescriptions.contains).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.notContains).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.startsWith).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.endsWith).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.equal).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.notEqual).toBeDefined();
-      expect(component.gridOptions.filterRow.resetOperationText).toBeDefined();
-      expect(component.gridOptions.filterRow.showAllText).toBeDefined();
+      expect(component.gridOptions.filterRow).toBe(translatedFilterRow);
     });
   });
 });

@@ -29,7 +29,7 @@ import { CompanyWbsBreadcrumbResolver } from './services/company-wbs-breadcrumb.
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { CompanyWbsTagsResolver } from './services/company-wbs-tags.resolver';
 import { EstimateWbsComponent } from './containers/estimate-wbs/estimate-wbs.component';
-import { featureScopeFactory } from '@hcworkspace/shared/estimating/wbs/feature';
+import { featureScopeFactory } from './transloco.scope';
 import { EstimateTagsComponent } from './containers/estimate-tags/estimate-tags.component';
 import { EstimateWbsBreadcrumbResolver } from './services/estimate-wbs-breadcrumb.resolver';
 import { EstimateWbsGuard } from './services/estimate-wbs.guard';

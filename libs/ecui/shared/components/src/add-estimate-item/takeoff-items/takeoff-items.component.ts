@@ -68,10 +68,10 @@ export class TakeoffItemsComponent implements OnInit {
     }
   }
 
-  saveChanges() {
+  descriptionEditingComplete() {
     if (!this.item.descriptionLogic.hasError) {
       this.item.onEditDesc = false;
-      if (this.item instanceof ItemDto || this.item instanceof AssemblyDto)
+      if (this.item.isAssembly || this.item.isItem)
         this.item.description = this.item.descriptionLogic.value;
     }
 
