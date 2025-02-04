@@ -11,6 +11,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input } from '@angular/core';
 import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { Router } from '@angular/router';
+import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -22,6 +23,7 @@ describe('PurchaseListsComponent', () => {
   let component: PurchaseListsComponent;
   let fixture: ComponentFixture<PurchaseListsComponent>;
   let elementRef: ElementRef;
+  let popupService: PopupControlService;
 
   const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
     projectBreadcrumbs$: EMPTY,
@@ -99,6 +101,10 @@ describe('PurchaseListsComponent', () => {
     pageSize: 1,
   };
 
+  const mockPopupControlService = {
+    switchPopup: jest.fn(),
+  };
+
   elementRef = new ElementRef({
     nativeElement: {
       scrollTop: 0,
@@ -131,17 +137,24 @@ describe('PurchaseListsComponent', () => {
       providers: [
         { provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: ElementRef, useValue: elementRef },
+        { provide: PopupControlService, useValue: mockPopupControlService },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PurchaseListsComponent);
     component = fixture.componentInstance;
+    popupService = TestBed.inject(PopupControlService);
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should open project popup', () => {
+    component.openPopup();
+    expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupTypes.Default);
   });
 
   describe('onItemSelected', () => {

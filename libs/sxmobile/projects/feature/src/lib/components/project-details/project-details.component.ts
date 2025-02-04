@@ -1,33 +1,24 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { Router } from '@angular/router';
-import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
-import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-project-details',
   templateUrl: './project-details.component.html',
   styleUrl: './project-details.component.scss',
 })
-export class ProjectDetailsComponent implements OnInit {
+export class ProjectDetailsComponent {
   @Input() project: ProcurementProject;
   @Input() displaySearchInput: boolean;
-  popupVisible$: Observable<boolean>;
+  @Output() emitOpenPopup = new EventEmitter<boolean>();
 
-  constructor(
-    private router: Router,
-    private popupControlService: PopupControlService
-  ) {}
-
-  ngOnInit(): void {
-    this.popupVisible$ = this.popupControlService.showProjectPopup;
-  }
+  constructor(private router: Router) {}
 
   navigateBack(): void {
     this.router.navigate(['..']);
   }
 
   openProjectPopup(): void {
-    this.popupControlService.switchPopup(true, PopupTypes.Default);
+    this.emitOpenPopup.emit(true);
   }
 }
