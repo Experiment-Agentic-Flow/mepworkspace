@@ -23,7 +23,6 @@ export class SysquePropertiesListComponent implements OnChanges {
         value: item.value,
         isEditable: item.isEditable
       }));
-      console.log('Updated items:', this.items);
     }
   }
 
