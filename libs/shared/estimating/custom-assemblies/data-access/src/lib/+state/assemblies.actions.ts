@@ -23,11 +23,11 @@ export const deleteAssemblyItem = createAction(
 
 export const loadAssemblyItems = createAction(
   '[Assemblies] Load Assembly Items',
-  props<{ selectedAssemblyId: string }>()
+  props<{ selectedAssemblyId: string, assemblyCategory: string  }>()
 );
 export const loadAssemblyItemsSuccess = createAction(
   '[Assemblies] Load Assembly Items Success',
-  props<{ assemblyId: string, items: AssemblyItemUi[] }>()
+  props<{ assemblyId: string, items: AssemblyItemUi[], assemblyCategory: string }>()
 );
 
 export const loadAssemblyItemsFailure = createAction(
@@ -44,7 +44,7 @@ export const resetError = createAction('[Assemblies] Reset error');
 
 export const selectAssembly = createAction('[Assemblies] Select Assembly', props<{ assembly: Assembly }>());
 
-export const createAssembly = createAction('[Assemblies] Create Assembly');
+export const createAssembly = createAction('[Assemblies] Create Assembly', props<{ assemblyCategory: string }>());
 export const createAssemblySuccess = createAction('[Assemblies] Create Assembly Success');
 export const createAssemblyFailure = createAction('[Assemblies] Create Assembly Failure', props<{ error: any }>());
 
