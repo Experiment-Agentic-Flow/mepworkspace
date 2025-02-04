@@ -51,6 +51,7 @@ export * from './lib/components/filter-panel/filter-model';
 export * from './lib/components/filter-panel/filter-row.component';
 export * from './lib/components/filter-panel/filter-panel.component';
 export * from './lib/components/find/find-state';
+export * from './lib/components/search/search-state';
 export * from './lib/components/find/find-commandnames';
 export * from './lib/components/group-sort/group-sort-model';
 export * from './lib/components/group-sort/group-sort-row/group-sort-row.component';

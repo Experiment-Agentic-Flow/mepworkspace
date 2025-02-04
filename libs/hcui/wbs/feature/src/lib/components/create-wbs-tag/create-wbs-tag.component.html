@@ -1,0 +1,33 @@
+<div *transloco="let t; read: 'hcuiWbsFeature'" >
+  <dx-popup *transloco="let tm"
+    [height]="'auto'"
+    [width]="300"
+    [hideOnOutsideClick]="false"
+    [dragEnabled]="false"
+    [visible]="visible()"
+    title="{{ t('newWbsTag.createTagTitle') }}"
+    id="createWbsTagPopup"
+    [showCloseButton]="false"
+    [wrapperAttr]="{ class: 'create-wbs-tag-configuration' }"
+  >
+    <dxi-toolbar-item toolbar="top" location="after">
+      <button id="closeCreateWbsTagPopup" type="button" class="btn close-icon-holder" (click)="closePopUp()">
+        <i class="ticons ticons-content_close"></i>
+      </button>
+    </dxi-toolbar-item>
+
+    <div *dxTemplate="let data of 'content'"></div>
+
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button class="theme-button-secondary" id="btnCancel" (click)="closePopUp()">
+        {{ tm('cancel') }}
+      </button>
+    </dxi-toolbar-item>
+
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button class="theme-button-primary" id="btnCreateWbsTag">
+        {{ tm('create') }}
+      </button>
+    </dxi-toolbar-item>
+  </dx-popup>
+</div>

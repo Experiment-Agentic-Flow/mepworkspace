@@ -25,7 +25,9 @@ describe('CableGroupedSpacingComponent', () => {
       available: true,
       notAvailableReason: '',
       decimalPlaces: 2,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0.1,
+      additionalInfo: ''
     }
   }
   let cableFacade: Partial<CableFacade> = {

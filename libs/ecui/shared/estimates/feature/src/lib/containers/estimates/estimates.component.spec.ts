@@ -21,10 +21,10 @@ import {
   WbsTypeDto,
   WbsTypeClients,
   WbsTypeService,
-  WbsDto,
+  WbsItemDto,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { SystemwbsesFacade, CostLibraryConfig, CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig, CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ImportEstimateComponent } from '../../components/import-estimate/import-estimate.component';
 import {
   UiCommonModule,
@@ -64,20 +64,6 @@ describe('EstimatesComponent', () => {
           return of('error');
         },
         clearCostLibraryError() {},
-      };
-      const systemWbsesFacadeStub = <any>{
-        get allSystemWbses$() {
-          return of([]);
-        },
-        get deletedWbsType$() {
-          return of();
-        },
-
-        loadAllSystemWbses() {},
-        createWbs() {},
-        deleteWbsType() {},
-        updateWbsType() {},
-        clearDeletedWbsType() {},
       };
       const estimateItemServiceStub = <any>{
         // IF return undefined, UI MUST handle it properly
@@ -128,7 +114,6 @@ describe('EstimatesComponent', () => {
           //{ provide: EstimateService, useFactory: () => estimateServiceStub },
           EstimatesFacadeStub.provide(),
           { provide: ProjectService, useFactory: () => projectServiceStub },
-          { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
           WbsTypeServiceStub.provide(),
           WbsServiceStub.provide(),
           { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
@@ -231,9 +216,6 @@ describe('EstimatesComponent', () => {
     // Must call moreClicked to set up duplicatingEstimate
     //spyOnProperty(estStub, 'createdEstimate$').and.returnValue(of(est.id));
 
-    const wtStub = TestBed.inject(SystemwbsesFacade);
-    spyOnProperty(wtStub, 'deletedWbsType$').and.returnValue(of(undefined) as any);
-
     component.ngOnInit();
     expect(loadedSpy).toHaveBeenCalled();
     expect(spy).toHaveBeenCalled();
@@ -261,7 +243,6 @@ describe('EstimatesComponent', () => {
     component.wbsCache.allHierarchyWbsTypes = [new WbsTypeDto()];
     component.wbsCache.allHierarchyWbsTypes[0].clientId = component.estimates[0].id;
     component.wbsCache.allHierarchyWbsTypes[0].wbsTypeClient = WbsTypeClients.estimate;
-    //const wbsFacadeStub = TestBed.inject(SystemwbsesFacade);
 
     component.moreClicked(component.estimates[0].id, MoreKeys.Delete);
     fixture.detectChanges();
@@ -565,14 +546,14 @@ describe('EstimatesComponent', () => {
     lvl2.id = '3';
     lvl2.rootWorkBreakDownTypeId = estWt.id;
 
-    const wbs1 = new WbsDto();
+    const wbs1 = new WbsItemDto();
     wbs1.name = 'name1';
     wbs1.code = 'code1';
     wbs1.id = '1';
     wbs1.workBreakDownTypeId = lvl1.id;
     wbs1.rootWorkBreakDownTypeId = estWt.id;
 
-    const wbs2 = new WbsDto();
+    const wbs2 = new WbsItemDto();
     wbs2.name = 'name2';
     wbs2.code = 'code2';
     wbs2.id = '2';
