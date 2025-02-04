@@ -147,4 +147,40 @@ describe('DrawingCompareFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.realignDrawingDeactivated());
     });
   });
+
+  describe('closeContext', () => {
+    it('should dispatch drawing compare close context action', () => {
+      const store = TestBed.inject(MockStore);
+      const subject = TestBed.inject(DrawingCompareFacade);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      subject.closeContext();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.closeContext());
+    });
+  });
+
+  describe('manualAlignStep1', () => {
+    it('should dispatch drawing compare manual align step 1 action', () => {
+      const store = TestBed.inject(MockStore);
+      const subject = TestBed.inject(DrawingCompareFacade);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      subject.manualAlignStep1();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.manualAlignStep1());
+    });
+  });
+
+  describe('manualAlignStep2', () => {
+    it('should dispatch drawing compare manual align step 2 action', () => {
+      const store = TestBed.inject(MockStore);
+      const subject = TestBed.inject(DrawingCompareFacade);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      subject.manualAlignStep2();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.manualAlignStep2());
+    });
+  });
 });

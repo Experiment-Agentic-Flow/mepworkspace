@@ -6,19 +6,28 @@ import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { MockService } from 'ng-mocks';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
+import { By } from '@angular/platform-browser';
 
 describe('WbsTagSelectComponent', () => {
   let component: WbsTagSelectComponent;
   let fixture: ComponentFixture<WbsTagSelectComponent>;
   let wbsFacade: WbsFacade;
 
-  const wbsList: WbsNode[] = [
+  const allWbsList: WbsNode[] = [
     { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' },
     { id: '2', treeId: '1', nodeName: 'Node 2', forestId: 'Forest 2' },
     { id: '3', treeId: '1', nodeName: 'Node 3', forestId: 'Forest 3' },
     { id: '4', treeId: '1', nodeName: 'Node 11', forestId: 'Forest 1' },
     { id: '5', treeId: '1', nodeName: '  a                   b                   c  ', forestId: '1' },
+    { id: '6', treeId: '2', nodeName: 'Node 1', forestId: 'Forest 1' },
+    { id: '7', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' },
+    { id: '8', treeId: '2', nodeName: 'Node 3', forestId: 'Forest 3' },
+    { id: '9', treeId: '2', nodeName: 'Node 11', forestId: 'Forest 1' },
+    { id: '10', treeId: '3', nodeName: 'Node 1', forestId: 'Forest 1' },
+    { id: '11', treeId: '3', nodeName: 'Node 2', forestId: 'Forest 2' },
+    { id: '12', treeId: '3', nodeName: 'Node 3', forestId: 'Forest 3' },
   ] as WbsNode[];
+
   const wbsTrimmedSpacesList: WbsNode[] = [
     { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' },
     { id: '2', treeId: '1', nodeName: 'Node 2', forestId: 'Forest 2' },
@@ -26,11 +35,13 @@ describe('WbsTagSelectComponent', () => {
     { id: '4', treeId: '1', nodeName: 'Node 11', forestId: 'Forest 1' },
     { id: '5', treeId: '1', nodeName: 'a                   b                   c', forestId: '1' },
   ] as WbsNode[];
-   
+
   beforeEach(() => {
-    wbsFacade = MockService(WbsFacade) 
+    wbsFacade = MockService(WbsFacade);
     spyOnAllFunctions(wbsFacade);
     wbsFacade.isCreateWbsTagPopupVisible = signal(false);
+    wbsFacade.selectedNodesExtended = signal([]);
+    wbsFacade.wbsNodes = signal([]);
 
     TestBed.configureTestingModule({
       imports: [
@@ -45,20 +56,18 @@ describe('WbsTagSelectComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
-        { provide: WbsFacade, useValue: wbsFacade }],
+        { provide: WbsFacade, useValue: wbsFacade },
+      ],
     }).compileComponents();
-   
   });
 
-  function createComponent(inputs: { wbsTags?: WbsNode[]; selectedTag?: WbsNodeExtended | null } = {}) {
+  function createComponent(inputs: { wbsTreeId?: string } = {}) {
     fixture = TestBed.createComponent(WbsTagSelectComponent);
     component = fixture.componentInstance;
-    if ('wbsTags' in inputs) {
-      fixture.componentRef.setInput('wbsTags', inputs.wbsTags);
+    if ('wbsTreeId' in inputs) {
+      fixture.componentRef.setInput('wbsTreeId', inputs.wbsTreeId);
     }
-    if ('selectedTag' in inputs) {
-      fixture.componentRef.setInput('selectedTag', inputs.selectedTag);
-    }
+
     fixture.detectChanges();
   }
 
@@ -67,15 +76,10 @@ describe('WbsTagSelectComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should trim nodeName properties for input signal', () => {
-    createComponent({ wbsTags: wbsList });
-
-    expect(component.filteredWbsTags()).toEqual(wbsTrimmedSpacesList);
-  });
-
   describe('onSearchTextChanged', () => {
     it('should set searchText and update filteredWbsTags', () => {
-      createComponent({ wbsTags: wbsList });
+      wbsFacade.wbsNodes = signal(allWbsList);
+      createComponent({ wbsTreeId: '1' });
       const searchText = 'node 1';
 
       component.onSearchTextChanged(searchText);
@@ -88,7 +92,8 @@ describe('WbsTagSelectComponent', () => {
     });
 
     it('should show all items if searchText is empty', () => {
-      createComponent({ wbsTags: wbsList });
+      wbsFacade.wbsNodes = signal(allWbsList);
+      createComponent({ wbsTreeId: '1' });
       const searchText = '';
       component.onSearchTextChanged(searchText);
 
@@ -96,9 +101,10 @@ describe('WbsTagSelectComponent', () => {
     });
 
     it('should show no items in the list when no matches found', () => {
-      createComponent({ wbsTags: wbsList });
-      const expected = 'node12';
-      component.onSearchTextChanged(expected);
+      wbsFacade.wbsNodes = signal(allWbsList);
+      createComponent({ wbsTreeId: '1' });
+      const searchText = 'node12';
+      component.onSearchTextChanged(searchText);
 
       expect(component.filteredWbsTags()).toEqual([]);
     });
@@ -112,9 +118,19 @@ describe('WbsTagSelectComponent', () => {
     });
   });
 
+  describe('filteredWbsTags()', () => {    
+    it('should not break when no wbsList is provided-empty list is default', () => {
+      wbsFacade.wbsNodes = signal([]);
+      createComponent();
+
+      expect(component.filteredWbsTags()).toEqual([]);
+    });
+  });
+
   describe('onClearSearch', () => {
     it('clearSearch should set searchText to empty and filteredWbsTags must be set to initial list', () => {
-      createComponent({ wbsTags: wbsList });
+      wbsFacade.wbsNodes = signal(allWbsList);
+      createComponent({ wbsTreeId: '1' });
       component.onSearchTextChanged('previous searched text');
 
       component.onClearSearch();
@@ -126,7 +142,8 @@ describe('WbsTagSelectComponent', () => {
 
   describe('onClose', () => {
     it('should clear searchText and filteredWbsTags must be set to initial list', () => {
-      createComponent({ wbsTags: wbsList });
+      wbsFacade.wbsNodes = signal(allWbsList);
+      createComponent({ wbsTreeId: '1' });
       component.onSearchTextChanged('previous searched text');
 
       component.onClose();
@@ -136,19 +153,54 @@ describe('WbsTagSelectComponent', () => {
     });
   });
 
-  describe('filteredWbsTags()', () => {
-    it('should trim nodeName properties', () => {
-      createComponent({ wbsTags: wbsList });
+  describe('selectedTag()', () => {
+    it('should provide the selected tag based on the input wbs tree id', () => {
+      wbsFacade.selectedNodesExtended = signal([
+        { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNodeExtended,
+        { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
+      ]);
 
-      expect(component.filteredWbsTags()).toEqual(wbsTrimmedSpacesList);
+      createComponent({ wbsTreeId: '1' });
+      
+      expect(component.selectedTag()).toEqual({
+        id: '1',
+        treeId: '1',
+        nodeName: 'Node 1',
+        forestId: 'Forest 1',
+      } as WbsNodeExtended);
     });
 
-    it('should not break when no wbsList is provided-empty list is default', () => {
-      createComponent();
+    it('should apply italic-text when selectedTag id is MULTIPLE_VALUES', () => {
+      wbsFacade.selectedNodesExtended = signal([
+        { id: 'Multiple Values', treeId: '1', nodeName: 'Multiple Values', forestId: 'Forest 1' } as WbsNodeExtended,
+        { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
+      ]);
+      createComponent({ wbsTreeId: '1' });
+     
+      component.ngSelect.open();
+      fixture.detectChanges();
 
-      expect(component.filteredWbsTags()).toEqual([]);
+      const tagElement = fixture.debugElement.query(By.css('[id="tagName"]'));
+      expect(tagElement).toBeTruthy();
+      expect(tagElement.classes['italic-text']).toBeTruthy();     
+    });
+
+    it('should not apply italic-text when selectedTag id is not MULTIPLE_VALUES', () => {
+      wbsFacade.selectedNodesExtended = signal([
+        { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNodeExtended,
+        { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
+      ]);
+      createComponent({ wbsTreeId: '1' });
+     
+      component.ngSelect.open();
+      fixture.detectChanges();
+
+      const tagElement = fixture.debugElement.query(By.css('#tagName'));
+      expect(tagElement).toBeTruthy();
+      expect(tagElement.classes['italic-text']).toBeFalsy();
     });
   });
+
 
   describe('onTagChanged', () => {
     it('should add selected tag with the tree name of initial selection and emit setSelectedNodesExtended', () => {
@@ -170,10 +222,11 @@ describe('WbsTagSelectComponent', () => {
         },
       ] as WbsNodeExtended[];
 
-      createComponent({ wbsTags: wbsList, selectedTag: initialSelection });
+      wbsFacade.wbsNodes = signal(allWbsList);
       wbsFacade.selectedNodesExtended = signal(selectedNodesExtended);
+      createComponent({ wbsTreeId: '1' });
 
-      component.onTagChanged(wbsList[0]);
+      component.onTagChanged(wbsTrimmedSpacesList[0]);
 
       const expectedSelectedNodesExtended = [
         {
@@ -216,8 +269,9 @@ describe('WbsTagSelectComponent', () => {
           },
         ] as WbsNodeExtended[];
 
-        createComponent({ wbsTags: wbsList, selectedTag: initialSelection });
+        wbsFacade.wbsNodes = signal(allWbsList);
         wbsFacade.selectedNodesExtended = signal(selectedNodesExtended);
+        createComponent({ wbsTreeId: '1' });
 
         component.onTagChanged(selectedTag);
 
@@ -242,7 +296,8 @@ describe('WbsTagSelectComponent', () => {
 
   describe('onCreateNewTagClick', () => {
     it('should set isCreateWbsTagPopupVisible in webApi on true when create new tag is clicked', () => {
-      createComponent({ wbsTags: wbsList });
+      wbsFacade.wbsNodes = signal(allWbsList);
+      createComponent({ wbsTreeId: '1' });
       const isCreateWbsTagPopupVisibleSpy = jest.spyOn(wbsFacade.isCreateWbsTagPopupVisible, 'set');
 
       component.onCreateNewTagClick();
@@ -251,12 +306,13 @@ describe('WbsTagSelectComponent', () => {
     });
 
     it('should close the dropdown when create new tag is clicked', () => {
-      createComponent({ wbsTags: wbsList });
-      jest.spyOn(component.ngSelect(), 'close');
+      wbsFacade.wbsNodes = signal(allWbsList);
+      createComponent({ wbsTreeId: '1' });
+      jest.spyOn(component.ngSelect, 'close');
 
       component.onCreateNewTagClick();
 
-      expect(component.ngSelect().close).toHaveBeenCalledTimes(1);
+      expect(component.ngSelect.close).toHaveBeenCalledTimes(1);
     });
   });
 });
