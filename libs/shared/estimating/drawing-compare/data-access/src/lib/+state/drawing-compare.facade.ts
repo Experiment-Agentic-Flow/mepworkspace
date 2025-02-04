@@ -13,6 +13,9 @@ import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 export class DrawingCompareFacade {
   showNewVersionOverlay$ = this.store.select(DrawingCompareSelectors.getShowNewVersionOverlay);
 
+  activeContext$ = this.store.select(DrawingCompareSelectors.getActiveContext);
+  activeContext = toSignal(this.activeContext$);
+
   drawingCompareMode$ = this.store.select(DrawingCompareSelectors.getDrawingCompareMode);
   drawingCompareMode = toSignal(this.drawingCompareMode$);
 
@@ -22,12 +25,24 @@ export class DrawingCompareFacade {
 
   constructor(private store: Store<DrawingComparePartialState>) {}
 
+  closeContext() {
+    this.store.dispatch(DrawingCompareActions.closeContext());
+  }
+
   drawingCompareActivated(drawingCompareConfig: DrawingCompareConfig) {
     this.store.dispatch(DrawingCompareActions.drawingCompareActivated({ drawingCompareConfig }));
   }
 
   drawingCompareDeactivated() {
     this.store.dispatch(DrawingCompareActions.drawingCompareDeactivated());
+  }
+
+  manualAlignStep1() {
+    this.store.dispatch(DrawingCompareActions.manualAlignStep1());
+  }
+
+  manualAlignStep2() {
+    this.store.dispatch(DrawingCompareActions.manualAlignStep2());
   }
 
   realignDrawingActivated(realignDrawingOverlay: DrawingOverlay) {

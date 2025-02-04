@@ -674,4 +674,14 @@ describe('Quick List Reducer', () => {
       expect(result.quickLists[mockProjectId]).toEqual([]);
     });
   });
+
+  describe('resetState', () => {
+    it('should reset current state to initial', () => {
+      const expectedResult = { ...initialState, quickLists: null };
+      const action = QuickListActions.resetState();
+      const result = quickListReducer(initialState, action);
+
+      expect(result).toEqual(expectedResult);
+    });
+  });
 });

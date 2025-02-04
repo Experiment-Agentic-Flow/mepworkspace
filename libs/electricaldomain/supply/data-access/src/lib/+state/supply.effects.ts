@@ -14,7 +14,7 @@ import {
   TnEarthingSettingsOptions,
   TnFaultLevelRequest,
 } from '../../../../../common/data-access/src/lib/common.models';
-import { isConnectionType3Phase, phaseCountFromConnectionType } from '../../../../../common/data-access/src/lib/common.functions';
+import { checkAndCoerceNumber, isConnectionType3Phase, phaseCountFromConnectionType } from '../../../../../common/data-access/src/lib/common.functions';
 import { SupplyService } from './supply.services';
 import { SupplyFacade } from './supply.facade';
 import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
@@ -132,67 +132,48 @@ export class SupplyEffects {
     this.actions$.pipe(
       ofType(SupplyActions.getFaultLevels),
       withLatestFrom(this.supplyFacade.fetchedSupply$),
-      switchMap(([action, supply]) => {
-        let getFaultLevelsRequest = {} as GetFaultLevelsRequest;
+      withLatestFrom(this.supplyFacade.fetchedNominalThreePhaseVoltageOptions$),
+      withLatestFrom(this.supplyFacade.fetchedNominalSinglePhaseVoltageOptions$),
+      withLatestFrom(this.supplyFacade.phaseFaultLevelsOptions$),
+      withLatestFrom(this.supplyFacade.earthFaultLevelsOptions$),
+      switchMap(([[[[[action, supply],
+        nominalThreePhaseVoltageOptions], nominalSinglePhaseVoltageOptions],
+        phaseFaultLevelsOptions], earthFaultLevelsOptions]) => {
+        let getFaultLevelsRequest = {
+          type: action.typeOfFaultLevel,
+          changedProperty: action.changedProperty,
+          phase: phaseCountFromConnectionType(supply!.connectionType!),
+          nominalVoltage: isConnectionType3Phase(supply!.connectionType!)
+            ? checkAndCoerceNumber(supply!.nominalThreePhaseVoltage, nominalThreePhaseVoltageOptions!)
+            : checkAndCoerceNumber(supply!.nominalSinglePhaseVoltage, nominalSinglePhaseVoltageOptions!)
+        } as GetFaultLevelsRequest;
 
         if (action.typeOfFaultLevel === 'Phase') {
-          // console.log("type: " + action.typeOfFaultLevel);
-          // console.log("action.changedProperty: " + action.changedProperty);
-          // console.log("phase: " + (isThreePhase(supply!.phase!) ? 3 : 1));
-          // console.log("nominalVoltage: " + (isThreePhase(supply!.phase!) ? supply!.nominalThreePhaseVoltage! : supply!.nominalSinglePhaseVoltage!));
-          // console.log("supply!.phaseFaultLevels!.faultCurrent!: " + supply!.phaseFaultLevels!.faultCurrent!);
-          // console.log("supply!.phaseFaultLevels!.powerFactor!: " + supply!.phaseFaultLevels!.powerFactor!);
-          // console.log("supply!.phaseFaultLevels!.ze!: " + supply!.phaseFaultLevels!.ze!);
-          // console.log("supply!.phaseFaultLevels!.re!: " + supply!.phaseFaultLevels!.re!);
-          // console.log("supply!.phaseFaultLevels!.xe!: " + supply!.phaseFaultLevels!.xe!);
-
           getFaultLevelsRequest = {
-            type: action.typeOfFaultLevel,
-            changedProperty: action.changedProperty,
-            phase: phaseCountFromConnectionType(supply!.connectionType!),
-            nominalVoltage: isConnectionType3Phase(supply!.connectionType!)
-              ? supply!.nominalThreePhaseVoltage!
-              : supply!.nominalSinglePhaseVoltage!,
-            faultCurrent: supply!.phaseFaultLevels!.faultCurrent!,
-            powerFactor: supply!.phaseFaultLevels!.powerFactor!,
-            ze: supply!.phaseFaultLevels!.ze!,
-            re: supply!.phaseFaultLevels!.re!,
-            xe: supply!.phaseFaultLevels!.xe!,
+            ...getFaultLevelsRequest,
+            faultCurrent: checkAndCoerceNumber(supply!.phaseFaultLevels!.faultCurrent, phaseFaultLevelsOptions!.faultCurrent),
+            powerFactor: checkAndCoerceNumber(supply!.phaseFaultLevels!.powerFactor, phaseFaultLevelsOptions!.powerFactor),
+            ze: checkAndCoerceNumber(supply!.phaseFaultLevels!.ze, phaseFaultLevelsOptions!.ze),
+            re: checkAndCoerceNumber(supply!.phaseFaultLevels!.re, phaseFaultLevelsOptions!.re),
+            xe: checkAndCoerceNumber(supply!.phaseFaultLevels!.xe, phaseFaultLevelsOptions!.xe),
           };
         } else if (action.typeOfFaultLevel === 'Earth') {
-          // console.log("type: " + action.typeOfFaultLevel);
-          // console.log("action.changedProperty: " + action.changedProperty);
-          // console.log("phase: " + (isThreePhase(supply!.phase!) ? 3 : 1));
-          // console.log("nominalVoltage: " + (isThreePhase(supply!.phase!) ? supply!.nominalThreePhaseVoltage! : supply!.nominalSinglePhaseVoltage!));
-          // console.log("supply!.earthFaultLevels!.faultCurrent!: " + supply!.earthFaultLevels!.faultCurrent!);
-          // console.log("supply!.earthFaultLevels!.powerFactor!: " + supply!.earthFaultLevels!.powerFactor!);
-          // console.log("supply!.earthFaultLevels!.ze!: " + supply!.earthFaultLevels!.ze!);
-          // console.log("supply!.earthFaultLevels!.re!: " + supply!.earthFaultLevels!.re!);
-          // console.log("supply!.earthFaultLevels!.xe!: " + supply!.earthFaultLevels!.xe!);
-
           getFaultLevelsRequest = {
-            type: action.typeOfFaultLevel,
-            changedProperty: action.changedProperty,
-            phase: phaseCountFromConnectionType(supply!.connectionType!),
-            nominalVoltage: isConnectionType3Phase(supply!.connectionType!)
-              ? supply!.nominalThreePhaseVoltage!
-              : supply!.nominalSinglePhaseVoltage!,
-            faultCurrent: supply!.earthFaultLevels!.faultCurrent!,
-            powerFactor: supply!.earthFaultLevels!.powerFactor!,
-            ze: supply!.earthFaultLevels!.ze!,
-            re: supply!.earthFaultLevels!.re!,
-            xe: supply!.earthFaultLevels!.xe!,
+            ...getFaultLevelsRequest,
+            faultCurrent: checkAndCoerceNumber(supply!.earthFaultLevels!.faultCurrent, earthFaultLevelsOptions!.faultCurrent),
+            powerFactor: checkAndCoerceNumber(supply!.earthFaultLevels!.powerFactor, earthFaultLevelsOptions!.powerFactor),
+            ze: checkAndCoerceNumber(supply!.earthFaultLevels!.ze, earthFaultLevelsOptions!.ze),
+            re: checkAndCoerceNumber(supply!.earthFaultLevels!.re, earthFaultLevelsOptions!.re),
+            xe: checkAndCoerceNumber(supply!.earthFaultLevels!.xe, earthFaultLevelsOptions!.xe)
           };
         }
 
+        console.log("getFaultLevels -> request:");
+        console.log(getFaultLevelsRequest);
         return this.supplyService.getFaultLevels(getFaultLevelsRequest!).pipe(
           map((response: FaultLevels) => {
-            // console.log("response.faultCurrent: " + response.faultCurrent);
-            // console.log("response.powerFactor: " + response.powerFactor);
-            // console.log("response.ze: " + response.ze);
-            // console.log("response.re: " + response.re);
-            // console.log("response.xe: " + response.xe);
-
+            console.log("getFaultLevels -> response:");
+            console.log(response);
             return SupplyActions.getFaultLevelsSuccess({
               typeOfFaultLevel: action.typeOfFaultLevel,
               faultLevels: response,

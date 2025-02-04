@@ -5,7 +5,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { Store, StoreModule } from '@ngrx/store';
 
 import { ViewCostLibrariesComponent } from './viewcostlibraries.component';
-import { CostLibrariesFacade, SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { of, throwError } from 'rxjs';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
@@ -15,6 +15,8 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BsConfirmModalComponent, KeyboardEventKey, SnackbarService, MoreMenuComponent, TextInputComponent, PrimaryButtonComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 import { MockComponent } from 'ng-mocks';
+import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsLoadSaveService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 // Share w/ others
 export const costLibrariesFacadeStub = <any>{
@@ -39,17 +41,14 @@ export const costLibrariesFacadeStub = <any>{
   get updateError$() {
     return of("error");
   },
+  get loaded$() {
+    return of(true);
+  },
   updateCostLibrary: () => { },
   deleteCostLibrary: () => { },
   loadAll() { },
   clearDeletedLibrary() { },
   clearCostLibraryError() { }
-};
-
-export const systemWbsesFacadeStub = <any>{
-  get isSystemWbsesLoaded$() {
-    return of(true);
-  },
 };
 
 const routerMock = {
@@ -89,7 +88,7 @@ describe(ViewCostLibrariesComponent.name, () => {
         { provide: Store },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         { provide: Router, useFactory: () => routerMock },
-        { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
+        WbsLoadSaveServiceStub.provide(),
       ],
     }).compileComponents();
   });
@@ -282,15 +281,6 @@ describe(ViewCostLibrariesComponent.name, () => {
   it('should call confirmCancel() after clicking CANCEL button in delete confirmation modal', () => {
     component.confirmCancel();
     expect(component.deleteCostLibraryDto).toEqual(null);
-  });
-
-  it('verify else part with ngOnInit', () => {
-    spyOn(component.loaderStatus, 'emit');
-    const facadeStub = TestBed.inject(SystemwbsesFacade);
-    const spy = spyOnProperty(facadeStub, 'isSystemWbsesLoaded$').and.returnValue(of(undefined) as any);
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
-    expect(component.loaderStatus.emit).toHaveBeenCalled();
   });
 
   //TODO: fix it

@@ -1,50 +1,49 @@
 import { HttpClientModule } from '@angular/common/http';
-import { TestBed } from '@angular/core/testing';
 import { Observable, of } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
-import { provideMockActions } from '@ngrx/effects/testing';
 import { StoreModule } from '@ngrx/store';
+import { provideMockActions } from '@ngrx/effects/testing';
 
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { cold, hot } from 'jasmine-marbles';
-import { WbsDto } from '../models/dto/wbs';
-import { WbsService } from '../services/wbs.service';
+import { WbsItemsEffects } from './wbs-items.effects';
 import {
-  CreateWbsItem,
   LoadWbsItems,
+  WbsItemsLoaded,
+  CreateWbsItem,
   WbsItemCreated,
   WbsItemDelete,
-  WbsItemDeleteError,
   WbsItemDeleted,
+  WbsItemsLoadError,
+  WbsItemDeleteError,
   WbsItemEdit,
   WbsItemEdited,
-  WbsItemsLoadError,
-  WbsItemsLoaded,
 } from './wbs-items.actions';
-import { WbsItemsEffects } from './wbs-items.effects';
-import { WbsItem } from './wbs-items.reducer';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { WbsItemDto } from '../models/dto/wbs';
+import { WbsService } from '../services/wbs.service';
+import { hot, cold } from 'jasmine-marbles';
+import { TestBed } from '@angular/core/testing';
 
 describe('WbsItemsEffects', () => {
   let actions: Observable<any>;
   let effects: WbsItemsEffects;
 
   beforeEach(() => {
-    const mockWbsService = jasmine.createSpyObj('WbsService', ['getWbses']);
-    mockWbsService.getWbses.and.returnValue(of([]) as any);
+    const mockWbsService = jasmine.createSpyObj('WbsService', ['getWbsItems']);
+    mockWbsService.getWbsItems.and.returnValue(of([]) as any);
 
     const wbsServiceStub: WbsService = <any>{
-      getWbses() {
+      getWbsItems() {
         return of([]);
       },
-      add: (wbsItem: WbsItem) => {},
+      add: (wbsItem: WbsItemDto) => {},
       delete: () => {},
       update: (id: string, patch: JsonPatch) => {},
       getAllWbsEstimateIntersects: (estimateId: string) => of([]),
       getWbsEstimateIntersects: (estimateId: string, wbsTypeId: string) => of({}),
-      addWbsEstimateIntersects: (items: object[]) => of([]),
-      updateWbsEstimateIntersect: (items: object[]) => of([]),
+      addOrUpdateWbsEstimateIntersects: (items: object[]) => of([]),
+      //updateWbsEstimateIntersect: (items: object[]) => of([]),
       deleteWbsEstimateIntersect: (items: object[]) => of(true),
       deleteIntersectsByEstimate: (estimateId: string) => of(true),
       restoreIntersectsByEstimate: (estimateId: string) => of([]),
@@ -87,7 +86,7 @@ describe('WbsItemsEffects', () => {
 
   it('should emit actions for cost library edit, with the payload of the edit cost library', () => {
     const serviceStub = TestBed.inject(WbsService);
-    const editWbsItem = new WbsDto();
+    const editWbsItem = new WbsItemDto();
     editWbsItem.id = 'wbsItem-id';
     const editWbsItemResponse = cold('a', { a: editWbsItem });
     const editPatch = new JsonPatch();
@@ -112,7 +111,7 @@ describe('WbsItemsEffects', () => {
   it('should emit an error action when there has been error loading wbs items', () => {
     const serviceStub = TestBed.inject(WbsService);
     const loadedWbsItemResponse = cold('#', null, 'error');
-    spyOn(serviceStub, 'getWbses').and.returnValue(loadedWbsItemResponse as any);
+    spyOn(serviceStub, 'getWbsItems').and.returnValue(loadedWbsItemResponse as any);
     actions = hot('-a', { a: new LoadWbsItems() });
     expect(effects.loadWbsItems$).toBeObservable(hot('-a', { a: new WbsItemsLoadError('error') }));
   });

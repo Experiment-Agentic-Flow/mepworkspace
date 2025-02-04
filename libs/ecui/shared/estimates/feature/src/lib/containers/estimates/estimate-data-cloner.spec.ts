@@ -1,6 +1,6 @@
 import { of } from 'rxjs';
 import { MEPEstimateDto, MEPEstimateCustomPayload } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { WbsTypeDto, WbsTypeClients, WbsDto, WbsEstimateIntersectDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsTypeDto, WbsTypeClients, WbsItemDto, WbsEstimateIntersectDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { EstDataCloner } from './estimate-data-cloner';
 import { EstimateItem, EstimateItemParentHeader, EstimateItemParentFooter } from '../../data/EstimateItem';
 import { TotalsPageItem } from "../../data/totalspageitem";
@@ -12,7 +12,7 @@ describe(EstDataCloner.name, () => {
     let wtIdBase: number;
     let wbsIdBase: number;
     let allRootWbsTypes: WbsTypeDto[];
-    let allWbses: WbsDto[];
+    let allWbses: WbsItemDto[];
     let subject: EstDataCloner;
 
     beforeEach(() => {
@@ -48,7 +48,7 @@ describe(EstDataCloner.name, () => {
         const wbsSvc = <any>{
             add(item: any) { return of(item); },
             getAllWbsEstimateIntersects() { return of([createIntersect(wbs4a)]) },
-            addWbsEstimateIntersects(records: any[]) { return of(records) }
+            addOrUpdateWbsEstimateIntersects(records: any[]) { return of(records) }
         };
 
         subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, undefined, wbsSvc, undefined, undefined, () => {});
@@ -120,7 +120,7 @@ describe(EstDataCloner.name, () => {
         const wbsSvc = <any>{
             add(item: any) { return of(item); },
             getAllWbsEstimateIntersects(eid: string) { return of(weis) },
-            addWbsEstimateIntersects(records: any[]) { return of(records) }
+            addOrUpdateWbsEstimateIntersects(records: any[]) { return of(records) }
         };
         const eiSvc = <any>{
             // IF return undefined, UI MUST handle it properly
@@ -168,8 +168,8 @@ describe(EstDataCloner.name, () => {
         return wt;
     }
 
-    function createWbs(wtId: string, parentId: string = undefined): WbsDto {
-        const dto = new WbsDto();
+    function createWbs(wtId: string, parentId: string = undefined): WbsItemDto {
+        const dto = new WbsItemDto();
         dto.id = (++wbsIdBase).toString();
         dto.name = `name${dto.id}`;
         dto.code = `code${dto.id}`;
@@ -181,7 +181,7 @@ describe(EstDataCloner.name, () => {
         return dto;
     }
 
-    function createIntersect(wbs: WbsDto) {
+    function createIntersect(wbs: WbsItemDto) {
         const wei = new WbsEstimateIntersectDto();
         wei.estimateId = eid;
         wei.wbsId = wbs.id;

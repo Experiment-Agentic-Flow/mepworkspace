@@ -39,6 +39,7 @@ import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPTemplateDirective } from './templates/mep-template.directive';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CustomCellTemplateLoaderService } from './services/custom-cell-template-loader.service';
+import { FilterRowConfigurationService } from './services/filter-row-configuration.service';
 
 @Component({
   selector: 'mep-grid',
@@ -84,6 +85,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   constructor(
     private translocoService: TranslocoService,
     private mepGridRowEditingService: MepGridRowEditingService,
+    private filterRowConfigurationService: FilterRowConfigurationService,
     private customCellTemplateLoaderService: CustomCellTemplateLoaderService
   ) {
     this.isGridEmpty = toSignal(this.isDataGridEmpty$);
@@ -144,7 +146,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       this.setupInfoGraphic();
     }
 
-    this.performFilterRowTranslations();
+    this.gridOptions.filterRow = this.filterRowConfigurationService.performFilterRowTranslations(
+      this.gridOptions.filterRow
+    );
 
     this.isReorderingDisabled = computed(
       () => this.gridOptions.toolbarOptions.reorderItems.isDisabled() || this.isGridEmpty()
@@ -432,7 +436,17 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         location: 'before',
         isVisible: this.gridOptions.toolbarOptions.reorderItems.isVisible,
         isDisabled: this.isReorderingDisabled,
-        tooltip: signal(this.translocoService.translate('mepGrid.toolbar.reorderItems')),
+        tooltip: computed(() => {
+          if (this.gridOptions.toolbarOptions.reorderItems.isDisabled()) {
+            if (this.gridOptions.toolbarOptions.reorderItems.disabledText) {
+              return this.gridOptions.toolbarOptions.reorderItems.disabledText();
+            } else {
+              return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabled');
+            }
+          } else {
+            return this.translocoService.translate('mepGrid.toolbar.reorderItems');
+          }
+        }),
         imageSrc: 'assets/shared/images/content-ordering.svg',
         templateClass: computed(() =>
           this.isReorderingItems() && !this.isReorderingDisabled() ? 'reorder-items-active' : ''
@@ -577,25 +591,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         this.onGroupingSelectionsChanged();
       }
     }
-  }
-
-  // HON-25927 - Create a filter row configuration service to handle this
-  private performFilterRowTranslations() {
-    this.gridOptions.filterRow.operationDescriptions = {
-      between: this.translocoService.translate('mepGrid.filterRow.between'),
-      contains: this.translocoService.translate('mepGrid.filterRow.contains'),
-      endsWith: this.translocoService.translate('mepGrid.filterRow.endsWith'),
-      equal: this.translocoService.translate('mepGrid.filterRow.equals'),
-      greaterThan: this.translocoService.translate('mepGrid.filterRow.greaterThan'),
-      greaterThanOrEqual: this.translocoService.translate('mepGrid.filterRow.greaterThanOrEqual'),
-      lessThan: this.translocoService.translate('mepGrid.filterRow.lessThan'),
-      lessThanOrEqual: this.translocoService.translate('mepGrid.filterRow.lessThanOrEqual'),
-      notContains: this.translocoService.translate('mepGrid.filterRow.notContains'),
-      notEqual: this.translocoService.translate('mepGrid.filterRow.notEquals'),
-      startsWith: this.translocoService.translate('mepGrid.filterRow.startsWith'),
-    };
-    this.gridOptions.filterRow.resetOperationText = this.translocoService.translate('mepGrid.filterRow.reset');
-    this.gridOptions.filterRow.showAllText = '(' + this.translocoService.translate('allText') + ')';
   }
 
   private focusLastEditedCell() {
