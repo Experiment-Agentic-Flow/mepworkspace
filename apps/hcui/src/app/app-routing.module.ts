@@ -322,7 +322,7 @@ const appRoutes: Routes = [
   },
   {
     path: ROUTE_PATHS.DESIGNATION_BUILDER,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssemblyBuilderGuard, FeatureGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssemblyBuilderGuard, FeatureFlagGuard],
     canDeactivate: [CanDeactivateGuard],
     component: AssemblyBuilderComponent,
     data: {

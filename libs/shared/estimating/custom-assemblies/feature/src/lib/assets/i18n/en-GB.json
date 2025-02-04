@@ -84,7 +84,8 @@
     "addItemFailMessage":"Item was not added.  Maximum number of items in an assembly is {{limit}}."
   },
   "assemblyDetails": {
-    "nameLabel": "Assembly Name",
+    "assemblyNameLabel": "Assembly Name",
+    "designationNameLabel": "Designation Name",
     "namePlaceholder": "Enter name",
     "priceLaborLabel": "Pricing and Labour",
     "assemblyUnitPrice": "Price per Assembly Unit",
