@@ -192,7 +192,7 @@ export class FindState {
       this.snackbarService.clearEntry();
 
     if (!textToFind)
-      return;
+      return false;
 
     let found = false;
     let wrappedAround = false;

@@ -9,7 +9,7 @@ import { CostType } from './CostType';
 import { ConversionUnitKey, CostItem, CostItemValueToTextMaps } from './CostItem';
 import { CostCenter } from './CostCenter';
 import { ItemDto as EstimateItemDto, CostCenterDto, CostTypeFlags, CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { WbsDto as WbsItemDto, WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsItemDto, WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { TotalsPageRowItem } from './totalspagerowitem';

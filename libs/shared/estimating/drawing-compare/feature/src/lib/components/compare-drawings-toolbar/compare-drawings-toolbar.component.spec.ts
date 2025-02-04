@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
+import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
@@ -22,11 +22,15 @@ describe('CompareDrawingsToolbarComponent', () => {
   });
 
   drawingCompareFacade = MockService(DrawingCompareFacade, {
+    activeContext: signal({ type: DrawingCompareContextType.None }),
     drawingCompareConfig: signal<DrawingCompareConfig>({
       originalDrawing: {id: 'id'} as Drawing,
       revisedDrawing: {id: 'id2'} as Drawing,
       realignMode: false
     }),
+    closeContext: jest.fn(),
+    manualAlignStep1: jest.fn(),
+    manualAlignStep2: jest.fn(),
   });
 
   beforeEach(async () => {
@@ -75,24 +79,41 @@ describe('CompareDrawingsToolbarComponent', () => {
     });
   });
 
-  it('should activate manual align mode on click of manual align button', () => {
-    jest.spyOn(component.activateManualAlignMode, 'emit');
+  it('should activate manual align step 1 on click of manual align button', () => {
+    jest.spyOn(drawingCompareFacade, 'manualAlignStep1');
     component.beginManualAlignment();
-    expect(component.activateManualAlignMode.emit).toHaveBeenCalled();
+    expect(drawingCompareFacade.manualAlignStep1).toHaveBeenCalled();
   });
 
-  it('should emit manualAlignNext event when Next button clicked while in manual align mode', () => {
-    jest.spyOn(component.manualAlignNext, 'emit');
-    component.onManualAlignNext();
-    expect(component.manualAlignNext.emit).toHaveBeenCalled();
-  });
-
-  it('should NOT show the left-hand drawing 1 name when not manually aligning', () => {
+  it('should activate manualAlignStep2 when Next button clicked while in manual align step 1', () => {
+    drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep1 });
+    jest.spyOn(drawingCompareFacade, 'manualAlignStep2');
     const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
     const component = fixture.componentInstance;
 
+    component.onManualAlignNext();
+
+    expect(drawingCompareFacade.manualAlignStep2).toHaveBeenCalled();
+  });
+
+  it('should activate close context when Next button clicked while in manual align step 2', () => {
+    drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep2 });
+    jest.spyOn(drawingCompareFacade, 'closeContext');
+    const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+    const component = fixture.componentInstance;
+
+    component.onManualAlignNext();
+
+    expect(drawingCompareFacade.closeContext).toHaveBeenCalled();
+  });
+
+  it('should NOT show the left-hand drawing 1 name when not manually aligning', () => {
+    drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep2 });
+    const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+    const component = fixture.componentInstance;
+
+
     component.isInManualAlignMode = false;
-    component.manualAlignStep = ManualAlignStep.step1;
     fixture.detectChanges();
 
     const element = fixture.debugElement.query(By.css('#drawing1Div'));
@@ -100,11 +121,11 @@ describe('CompareDrawingsToolbarComponent', () => {
   });
 
   it('should NOT show the left-hand drawing 2 name when not manually aligning', () => {
+    drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep1 });
     const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
     const component = fixture.componentInstance;
 
     component.isInManualAlignMode = false;
-    component.manualAlignStep = ManualAlignStep.step2;
     fixture.detectChanges();
 
     const element = fixture.debugElement.query(By.css('#drawing2Div'));
@@ -112,11 +133,11 @@ describe('CompareDrawingsToolbarComponent', () => {
   });
 
   it('should show the left-hand drawing 1 name when on manual align step 1', () => {
+    drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep1 });
     const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
     const component = fixture.componentInstance;
 
     component.isInManualAlignMode = true;
-    component.manualAlignStep = ManualAlignStep.step1;
     fixture.detectChanges();
 
     const element = fixture.debugElement.query(By.css('#drawing1Div'));
@@ -124,11 +145,11 @@ describe('CompareDrawingsToolbarComponent', () => {
   });
 
   it('should show the left-hand drawing 2 name when on manual align step 2', () => {
+    drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep2 });
     const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
     const component = fixture.componentInstance;
 
     component.isInManualAlignMode = true;
-    component.manualAlignStep = ManualAlignStep.step2;
     fixture.detectChanges();
 
     const element = fixture.debugElement.query(By.css('#drawing2Div'));

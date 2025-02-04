@@ -1012,13 +1012,9 @@ export class EstimateItem extends EstimateItemBase {
     return parts;
   }
 
-  static isWbsMappableFieldName(fieldName: string) {
-    return (
-      EstimateItem.nameof('takeoffQuantity') ||
-      fieldName === EstimateItem.nameof('takeoffQuantityAdjusted') ||
-      fieldName === EstimateItem.nameof('takeoffUnit')
-    );
-  }
+    static isWbsMappableFieldName(fieldName: string) {
+      return fieldName === EstimateItem.nameof("takeoffQuantity") || fieldName === EstimateItem.nameof("takeoffQuantityAdjusted") || fieldName === EstimateItem.nameof("takeoffUnit");
+    }
 
   static isWbsItemFieldName(fieldName: string, lastPartOpt?: string) {
     if (fieldName && fieldName.startsWith(EstimateItem.nameof('wbsItemsByCode') + '.'))
@@ -2022,22 +2018,23 @@ export class EstimateItem extends EstimateItemBase {
   public fieldChangeAllowed(fieldName: string, changeMethod: ChangeMethod): boolean {
     let allowed = true;
 
-    const cifn = this.getCostItemAndFieldName(fieldName);
-    if (cifn) {
-      if (cifn.costItem) allowed = cifn.costItem.fieldChangeAllowed(cifn.fieldName, changeMethod);
-      else {
-        if (cifn.fieldName === CostItem.nameof('conversionUnit')) {
-          allowed = false;
+        const cifn = this.getCostItemAndFieldName(fieldName);
+        if (cifn) {
+            if (cifn.costItem)
+              allowed = cifn.costItem.fieldChangeAllowed(cifn.fieldName, changeMethod);
+            else {
+              if (cifn.fieldName === CostItem.nameof("conversionUnit") && ! (ChangeMethod.CellPaste || ChangeMethod.CellFillDown || ChangeMethod.CellFillUp)) {
+                allowed = false;  
+              }
+            }    
+        } else {
+          if (fieldName === EstimateItem.nameof("formulaName"))
+            allowed = ! (this.isAssemblyMember || this.isAssemblyHeaderOrFooter);
+          else if (fieldName == EstimateItem.nameof("grossTotal") || fieldName == EstimateItem.nameof("grossUnitCost")) 
+            allowed = false;
+          else if (fieldName == EstimateItem.nameof("createdOn") || fieldName == EstimateItem.nameof("lastModifiedOn")) 
+            allowed = false;
         }
-      }
-    } else {
-      if (fieldName === EstimateItem.nameof('formulaName'))
-        allowed = !(this.isAssemblyMember || this.isAssemblyHeaderOrFooter);
-      else if (fieldName == EstimateItem.nameof('grossTotal') || fieldName == EstimateItem.nameof('grossUnitCost'))
-        allowed = false;
-      else if (fieldName == EstimateItem.nameof('createdOn') || fieldName == EstimateItem.nameof('lastModifiedOn'))
-        allowed = false;
-    }
 
     return allowed;
   }

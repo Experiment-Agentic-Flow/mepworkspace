@@ -6,6 +6,8 @@ import { Component, Input } from "@angular/core"
     styleUrls: [ "./empty-state.component.css" ]
 })
 export class EmptyStateComponent {
+    noIcon = EmptyStateData.noIcon;
+
     @Input() id: string;
     @Input() iconWidth: string = "120px"
     // For different icon (like empty-wbs.svg)
@@ -22,6 +24,7 @@ export class EmptyStateComponent {
 
 // optional way to pass state info
 export class EmptyStateData {
+  static noIcon = "noIcon";
   title: string;
   iconWidth: string = "120px"
   icon: string = "common-empty-state-item.svg";

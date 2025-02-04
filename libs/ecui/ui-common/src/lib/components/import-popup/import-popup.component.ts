@@ -99,7 +99,7 @@ export class ImportPopupComponent implements OnDestroy {
     const missingMandatoryFields: string[] = [];
     if (this.importOptions.mandatoryFieldNames?.length) {
       this.importOptions.mandatoryFieldNames.forEach(fieldName => {
-        if ( ! this.importOptions.mappedItems?.find(item => item[keyPath] === fieldName)) {
+        if ( ! this.importOptions.mappedItems?.find(item => item && item[keyPath] === fieldName)) {
           const item = this.importOptions.availableItems.firstOrDefault(item => item[keyPath] === fieldName)
           if (item)
             missingMandatoryFields.push(item[textPath]);
