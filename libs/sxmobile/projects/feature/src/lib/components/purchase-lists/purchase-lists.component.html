@@ -1,7 +1,11 @@
 <div class="project-details-container" [mepSpinner]="showSpinner"
      mepSpinnerSize="large">
   <ng-container *ngIf="!showSpinner">
-    <mep-project-details [project]="selectedProject" [displaySearchInput]="displaySearchInput"></mep-project-details>
+    <mep-project-details
+      [project]="selectedProject"
+      [displaySearchInput]="displaySearchInput"
+      (emitOpenPopup)="openPopup()"
+    ></mep-project-details>
   </ng-container>
 </div>
 
@@ -29,3 +33,15 @@
     </div>
   </ng-container>
 </div>
+
+<ng-container *ngIf="popupVisible$ | async">
+  <mep-default-popup
+    [title]="selectedProject.projectName"
+  >
+    <div popup-body>
+      <mep-project-details-popup-content
+        [project]="selectedProject"
+      ></mep-project-details-popup-content>
+    </div>
+  </mep-default-popup>
+</ng-container>

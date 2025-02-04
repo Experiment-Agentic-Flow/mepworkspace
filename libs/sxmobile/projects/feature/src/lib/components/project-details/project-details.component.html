@@ -17,15 +17,3 @@
     </div>
   </ng-container>
 </div>
-
-<ng-container *ngIf="popupVisible$ | async">
-  <mep-default-popup
-    [title]="project.projectName"
-  >
-    <div popup-body>
-      <mep-project-details-popup-content
-        [project]="project"
-      ></mep-project-details-popup-content>
-    </div>
-  </mep-default-popup>
-</ng-container>
