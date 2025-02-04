@@ -5,40 +5,35 @@ namespace MEP.automation.graphicalTakeoff.Pages
 {
   public class CanvasLeftHandNavigationToolbarPage : BasePageModel
   {
-    private WebDriverManager _webDriverManager;
-
-    public CanvasLeftHandNavigationToolbarPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
+    public CanvasLeftHandNavigationToolbarPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
-      _webDriverManager = WebDriverManager;
     }
 
     #region By Locators
 
     private By _byActiveDrawingSidePanel = By.CssSelector("[class=\"drawing-item-container active-drawing\"]");
-    private By _byActualSizeButton = By.CssSelector("#sidePanelToolbar .side-bar:not(.toolbar-disabled) #canvasToolZoomActualSize");
+    private By _byActualSizeButton = By.CssSelector("#sidePanelToolbar button[data-test-id='canvasToolZoomActualSize']");
     private By _byCanvasDrawingListDrawingName = By.ClassName("drawing-name");
     private By _byCanvasDrawingListDrawingScale = By.ClassName("scale-name");
     private By _byCanvasDrawingListDrawingStatus = By.CssSelector("#status-selector .drawing-status-badge-drop-down-label");
-    private By _byCanvasDrawingsList = By.Id("drawingsList");
-    private By _byCanvasPanButton = By.Id("canvasToolPan");
-    private By _byCanvasSelectButton = By.Id("canvasToolSelect");
+    private By _byCanvasDrawingsList = By.CssSelector("#sidePanelToolbar button[data-test-id='drawingsList']");
+    private By _byCanvasPanButton = By.CssSelector("#sidePanelToolbar button[data-test-id='canvasToolPan']");
+    private By _byCanvasSelectButton = By.CssSelector("#sidePanelToolbar button[data-test-id='canvasToolSelect']");
     private By _byCloseLeftHandPanelButton = By.Id("closeLeftCanvasPanelBtn");
-    private By _byDisabledLeftHandNavigationToolBar = By.CssSelector("[class=\"side-bar toolbar-disabled vertical-center\"]");
     private By _byDrawingHasAnnotationsIcon = By.CssSelector("[src='assets/images/has_annotations.svg']");
     private By _byDrawingStatusDropdown = By.Id("status-selector");
     private By _byDrawingStatusDropdownOptions = By.CssSelector("[class=\"drawing-status-badge-drop-down-option\"]");
     private By _byDuplicatedNamedViewWarning = By.CssSelector("[class=\"theme-input-error-message\"]");
     private By _byEstimatingFiltersEnabledWarning = By.Id("estimating-filters-enabled-warning");
-    private By _byFilterAnnotationsPanelButton = By.Id("filterAnnotations");
-    private By _byFitToWindowButton = By.Id("canvasToolFitToWindow");
+    private By _byFilterAnnotationsPanelButton = By.CssSelector("#sidePanelToolbar button[data-test-id='filterAnnotations']");
+    private By _byFitToWindowButton = By.CssSelector("#sidePanelToolbar button[data-test-id='canvasToolFitToWindow']");
     private By _byLeftDrawingRotationButton = By.Id("btnRotateLeft");
-    private By _byLeftHandDrawingsList = By.Id("drawing-list-panel");
     private By _byNamedViewDrawingName = By.Id("viewDrawingName");
-    private By _byNamedViewsButton = By.Id("views");
+    private By _byNamedViewsButton = By.CssSelector("#sidePanelToolbar button[data-test-id='views']");
     private By _byNamedViewsDeleteButton = By.CssSelector(".view-container .ticons.ticons-trash_outline");
     private By _byNamedViewsSaveButton = By.Id("btnSaveView");
     private By _byNamedViewsTextField = By.Id("view-name");
-    private By _bySavedNamedViewRow = By.CssSelector("[class=\"view-container\"]");
+    private By _bySavedNamedViewRow = By.CssSelector("#viewListSection .view-container");
     private By _bySavedNamedViewText = By.CssSelector("[class=\"name\"]");
     private By _bySelectedDrawingStatus = By.CssSelector("#status-selector .drawing-status-badge-drop-down-label");
 
@@ -126,10 +121,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void SendKeysNamedViewsTextField(string namedView) => ActionsHelper.SendKeys(_byNamedViewsTextField, namedView);
 
     public void WaitForVisibilityOfCloseLeftHandSidePanelButton() => ActionsHelper.IsElementDisplayed(_byCloseLeftHandPanelButton);
-
-    public void WaitUntilInvisibilityOfDisabledLeftHandToolBar() => WaitHelper.WaitUntilElementIsInvisible(_byDisabledLeftHandNavigationToolBar);
-
-    public void WaitUntilVisibilityOfLeftHandDrawingList() => WaitHelper.WaitUntilElementIsVisible(_byLeftHandDrawingsList);
 
     public void WaitUntilVisibilityOfSavedNamedViewRow() => WaitHelper.WaitUntilElementIsVisible(_bySavedNamedViewRow);
 

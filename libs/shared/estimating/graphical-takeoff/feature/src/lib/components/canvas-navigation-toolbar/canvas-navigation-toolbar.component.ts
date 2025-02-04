@@ -1,90 +1,40 @@
-import { Component, effect, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CanvasCommand, COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { Subject } from 'rxjs';
-import { ToolsService } from '../../services/tools.service';
+import { Component, Input, computed, input } from '@angular/core';
+import { NavigationToolbarButtonsConfig } from './navigation-toolbar-buttons.config';
 
 @Component({
   selector: 'mep-canvas-navigation-toolbar',
   templateUrl: './canvas-navigation-toolbar.component.html',
   styleUrls: ['./canvas-navigation-toolbar.component.scss'],
 })
-export class CanvasNavigationToolbarComponent implements OnInit, OnDestroy {
-  @Input() canRotate = false;
-  @Input() activeDrawing: any; //Required as input to the mep-drawing-rotation component.
-  @Input() disabled = false;
-  @Input() isInDrawingCompareMode = false;
+export class CanvasNavigationToolbarComponent {
+  readonly isInDrawingCompareMode = input(false);
   @Input() detachedMode = false;
-  @Input() keybindings;
 
-  @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
-  @Output() filterSelected: EventEmitter<any> = new EventEmitter<any>();
-  @Output() viewsSelected: EventEmitter<any> = new EventEmitter<any>();
-  @Output() drawingsSelected: EventEmitter<boolean> = new EventEmitter<boolean>();
+  readonly navButtonsDataSource = computed(() => {
+    const dataSource = [
+      this.config.drawingsPanel,
+      this.config.select,
+      this.config.pan,
+      this.config.zoomIn,
+      this.config.zoomOut,
+    ];
 
-  navigationTools: CanvasCommand[];
-  filterActive = false;
-  viewsActive = false;
-  drawingsActive = false;
+    if (!this.isInDrawingCompareMode()) {
+      dataSource.push(this.config.actualSize);
+      dataSource.push(this.config.fitToWindow);
 
-  private readonly unsubscribe$ = new Subject<void>();
+      if (!this.detachedMode) {
+        dataSource.push(this.config.annotationFiltersPanel);
+      }
 
-  constructor(
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private toolsService: ToolsService
-  ) {
-    this.navigationTools = this.toolsService.getNavigationTools();
-
-    effect(() => {
-      const canvasMode = this.sharedGraphicalTakeoffFacade.canvasMode();
-
-      this.navigationTools.forEach((navTool) => {
-        if (navTool.command === COMMAND.toggleMode) {
-          navTool.state = canvasMode === navTool.commandArgs;
-        }
-      });
-    });
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
-  }
-
-  ngOnInit() {
-    if (this.isInDrawingCompareMode) {
-      const tools = ['canvasToolPan', 'canvasToolZoomIn', 'canvasToolZoomOut'];
-      this.navigationTools = this.navigationTools.filter((el) => tools.includes(el?.id));
+      dataSource.push(this.config.viewsPanel);
     }
-  }
 
-  onToolSelected($event) {
-    this.toolSelected.emit($event);
-  }
+    dataSource.push(this.config.rotateDrawingLeft);
+    dataSource.push(this.config.rotateDrawingRight);
 
-  deselectFiltersAndViews() {
-    this.viewsActive = false;
-    this.filterActive = false;
-    this.drawingsActive = false;
-  }
+    return dataSource;
+  });
 
-  onFilterSelected() {
-    this.viewsActive = false;
-    this.drawingsActive = false;
-    this.filterActive = !this.filterActive;
-    this.filterSelected.emit(this.filterActive);
-  }
-
-  onViewsSelected() {
-    this.filterActive = false;
-    this.drawingsActive = false;
-    this.viewsActive = !this.viewsActive;
-    this.viewsSelected.emit(this.viewsActive);
-  }
-
-  onDrawingsSelected() {
-    this.filterActive = false;
-    this.viewsActive = false;
-    this.drawingsActive = !this.drawingsActive;
-    this.drawingsSelected.emit(this.drawingsActive);
-  }
+  constructor(private config: NavigationToolbarButtonsConfig) {}
 }

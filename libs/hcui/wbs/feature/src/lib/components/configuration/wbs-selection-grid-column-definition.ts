@@ -24,7 +24,6 @@ export class WbsSelectionGridColumnDefinition {
       component: WbsExtendedCellTemplateComponent,
     },
     allowFiltering: true,
-    sortOrder: 'asc',
   });
 
   categoryName = createColumnOptions({

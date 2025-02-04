@@ -95,14 +95,14 @@ export class FormulaRowComponent implements OnInit, OnDestroy {
 
       // Possible UT fix for ERROR: 'Unhandled Promise rejection:', 'Cannot match any routes. URL Segment: 'formulas/formulastable/1''
       if (formula.id && formula.id.length > 1) {
-        this.router.navigate(["formulas/formulastable", formula.id]);
+        this.router.navigate(["formulas/edit", formula.id]);
       }
     }
   }
 
   onClickRow() {
     if (this.formula.id && this.formula.id.length > 1) {
-      this.router.navigate(["formulas/formulastable", this.formula.id]);
+      this.router.navigate(["formulas/edit", this.formula.id]);
     }
     else {
       ++this.debugtest;

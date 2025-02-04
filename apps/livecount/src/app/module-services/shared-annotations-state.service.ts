@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -38,6 +39,7 @@ export class SharedAnnotationStateService extends StateService {
   featureFlagData$: Observable<FeatureToggleData>;
   enableAddersElevation$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
+  canvasSettings: Signal<CanvasSettings>;
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
   showFlyoutForCurrentRun$ = of(true);
@@ -94,6 +96,7 @@ export class SharedAnnotationStateService extends StateService {
     this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
       map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
     );
+    this.canvasSettings = toSignal(this.canvasSettings$);
     this.isMetric$ = this.estimatesFacade.isMetric$;
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
       map((scale) => scale?.scaleType === ScaleType.NoScale)

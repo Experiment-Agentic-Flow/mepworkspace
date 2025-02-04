@@ -336,10 +336,4 @@ export class NewStyleComponent implements OnInit {
   get radius() {
     return this.styleForm.get('pointSize').value;
   }
-  get linePattern() {
-    return LinePatternProvider.getLinePatternFromLinePatternType(this.styleForm.get('linePattern').value);
-  }
-  get industries() {
-    return this.styleForm.get('industries').value;
-  }
 }

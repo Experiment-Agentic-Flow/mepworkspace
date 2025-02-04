@@ -199,7 +199,8 @@
     "isometricMultiPageWarningToast": "You cannot continue the run on an isometric scale drawing. Please select another drawing.",
     "detachedWindowTooltip": "Open in new tab",
     "noDrawing": "No drawing",
-    "notFoundText": "No items found"
+    "notFoundText": "No items found",
+    "multipleValues": "< Multiple Values >"
   },
   "linkEstimate": {
     "messageLeft": "In order to add files to the ",

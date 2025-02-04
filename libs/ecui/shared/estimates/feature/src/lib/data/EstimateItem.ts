@@ -1394,7 +1394,7 @@ export class EstimateItem extends EstimateItemBase {
     }
 
     static isWbsMappableFieldName(fieldName: string) {
-      return EstimateItem.nameof("takeoffQuantity") || fieldName === EstimateItem.nameof("takeoffQuantityAdjusted") || fieldName === EstimateItem.nameof("takeoffUnit");
+      return fieldName === EstimateItem.nameof("takeoffQuantity") || fieldName === EstimateItem.nameof("takeoffQuantityAdjusted") || fieldName === EstimateItem.nameof("takeoffUnit");
     }
 
     static isWbsItemFieldName(fieldName: string, lastPartOpt?: string) {
@@ -2672,7 +2672,7 @@ export class EstimateItem extends EstimateItemBase {
             if (cifn.costItem)
               allowed = cifn.costItem.fieldChangeAllowed(cifn.fieldName, changeMethod);
             else {
-              if (cifn.fieldName === CostItem.nameof("conversionUnit")) {
+              if (cifn.fieldName === CostItem.nameof("conversionUnit") && ! (ChangeMethod.CellPaste || ChangeMethod.CellFillDown || ChangeMethod.CellFillUp)) {
                 allowed = false;  
               }
             }    

@@ -19,6 +19,7 @@ import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/mod
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { CanvasSettings, verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
   CancelRunData,
   TakeoffInProgress,
@@ -28,6 +29,7 @@ import {
   CanvasTooltipInfo,
   DrawingViewport,
   ISO_IMPERIAL_SCALE_ID,
+  LeftNavigationType,
   MODES,
   MultiPageRunInfo,
   PendingCalibrationScale,
@@ -40,6 +42,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Observable, of, Subject } from 'rxjs';
+import { StateService } from '../application-services/state.service';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
@@ -51,6 +54,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
   let annotationSerializer: AnnotationSerializer;
   let estimatesApi: EstimatesApi;
   let featureFlagsApi: FeatureFlagsApi;
+  let stateService: StateService;
 
   beforeEach(() => {
     annotationsApi = MockService(AnnotationsApi, {
@@ -65,6 +69,9 @@ describe('SharedGraphicalTakeoffFacade', () => {
       },
       get selectedAnnotationGroups$() {
         return EMPTY;
+      },
+      get currentAdderOrElevationValue() {
+        return signal(null as number);
       },
       resetCurrentAnnotationGroup: jest.fn().mockName('resetCurrentAnnotationGroup'),
       setCurrentAnnotationGroup: jest.fn().mockName('setCurrentAnnotationGroup'),
@@ -85,6 +92,12 @@ describe('SharedGraphicalTakeoffFacade', () => {
       getFlagStatus: () => signal(false),
     });
 
+    stateService = MockService(StateService, {
+      get canvasSettings() {
+        return signal({} as CanvasSettings);
+      },
+    });
+
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
       providers: [
@@ -92,6 +105,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         { provide: AnnotationSerializer, useValue: annotationSerializer },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: StateService, useValue: stateService },
         provideMockStore(),
         provideMockActions(() => actions$),
       ],
@@ -126,6 +140,75 @@ describe('SharedGraphicalTakeoffFacade', () => {
   it('should exist', async () => {
     facade = TestBed.inject(SharedGraphicalTakeoffFacade);
     expect(facade).toBeDefined();
+  });
+
+  describe('adderOrElevationValue', () => {
+    it('should return the current adder or elevation value', () => {
+      jest
+        .spyOn(stateService, 'canvasSettings')
+        .mockImplementation(signal({ verticalLength: verticalLength.adder, adderValue: 5 } as CanvasSettings));
+      jest.spyOn(annotationsApi, 'currentAdderOrElevationValue').mockImplementation(signal(10));
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      expect(subject.adderOrElevationValue()).toBe(10);
+    });
+
+    it('should return the adder value from settings if current adder or elevation value is not defined and adder is enabled', () => {
+      jest
+        .spyOn(stateService, 'canvasSettings')
+        .mockImplementation(signal({ verticalLength: verticalLength.adder, adderValue: 5 } as CanvasSettings));
+      jest.spyOn(annotationsApi, 'currentAdderOrElevationValue').mockImplementation(signal(null));
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      expect(subject.adderOrElevationValue()).toBe(5);
+    });
+
+    it('should return 0 if current adder or elevation value is not defined and elevation is enabled', () => {
+      jest
+        .spyOn(stateService, 'canvasSettings')
+        .mockImplementation(signal({ verticalLength: verticalLength.elevation, adderValue: 5 } as CanvasSettings));
+      jest.spyOn(annotationsApi, 'currentAdderOrElevationValue').mockImplementation(signal(null));
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      expect(subject.adderOrElevationValue()).toBe(0);
+    });
+  });
+
+  describe('isAdderEnabled', () => {
+    [
+      { verticalLengthEnabled: true, verticalLength: verticalLength.adder, expectedValue: true },
+      { verticalLengthEnabled: false, verticalLength: verticalLength.adder, expectedValue: false },
+      { verticalLengthEnabled: true, verticalLength: verticalLength.elevation, expectedValue: false },
+    ].forEach(({ verticalLengthEnabled, verticalLength, expectedValue }) => {
+      it(`should return ${expectedValue} if vertical length is ${verticalLengthEnabled} and vertical length is ${verticalLength}`, () => {
+        fakeSelector(SharedGraphicalTakeoffSelectors.getVerticalLengthEnabled, of(verticalLengthEnabled));
+        jest.spyOn(stateService, 'canvasSettings').mockImplementation(signal({ verticalLength } as CanvasSettings));
+
+        const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+        expect(subject.isAdderEnabled()).toBe(expectedValue);
+      });
+    });
+  });
+
+  describe('isElevationEnabled', () => {
+    [
+      { verticalLengthEnabled: true, verticalLength: verticalLength.elevation, expectedValue: true },
+      { verticalLengthEnabled: false, verticalLength: verticalLength.elevation, expectedValue: false },
+      { verticalLengthEnabled: true, verticalLength: verticalLength.adder, expectedValue: false },
+    ].forEach(({ verticalLengthEnabled, verticalLength, expectedValue }) => {
+      it(`should return ${expectedValue} if vertical length is ${verticalLengthEnabled} and vertical length is ${verticalLength}`, () => {
+        fakeSelector(SharedGraphicalTakeoffSelectors.getVerticalLengthEnabled, of(verticalLengthEnabled));
+        jest.spyOn(stateService, 'canvasSettings').mockImplementation(signal({ verticalLength } as CanvasSettings));
+
+        const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+        expect(subject.isElevationEnabled()).toBe(expectedValue);
+      });
+    });
   });
 
   describe('takeoffQtyOrLinkChanged', () => {
@@ -633,16 +716,36 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('setElevationValue', () => {
-    it('should dispatch action to set elevation value', () => {
+  describe('zoomCanvasToActualSize', () => {
+    it('should dispatch', () => {
       const store = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
-      subject.setElevationValue(10);
-      expect(dispatchSpy).toHaveBeenCalledExactlyOnceWith(
-        SharedGraphicalTakeoffActions.setElevationValue({ elevationValue: 10 })
-      );
+      subject.zoomCanvasToActualSize();
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.zoomCanvasToActualSize());
+    });
+  });
+
+  describe('zoomCanvasToFitViewport', () => {
+    it('should dispatch', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.zoomCanvasToFitViewport();
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.zoomCanvasToFitViewport());
+    });
+  });
+
+  describe('zoomCanvasToActualSize', () => {
+    it('should dispatch', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.zoomCanvasWithStep(1.25);
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.zoomCanvasWithStep({ step: 1.25 }));
     });
   });
 
@@ -1611,10 +1714,10 @@ describe('SharedGraphicalTakeoffFacade', () => {
   });
 
   describe('displayCanvasTooltip()', () => {
-    it('should dispatch action displayCanvasTooltip', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
+    it('should set canvasTooltip', () => {
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      expect(facade.canvasTooltip()).toBe(null);
+
       const canvasTooltip: CanvasTooltipInfo = {
         display: true,
         coords: new fabric.Point(0, 0),
@@ -1622,9 +1725,28 @@ describe('SharedGraphicalTakeoffFacade', () => {
       };
       facade.displayCanvasTooltip(canvasTooltip);
 
-      expect(dispatchSpy).toHaveBeenCalledExactlyOnceWith(
-        SharedGraphicalTakeoffActions.displayCanvasTooltip(canvasTooltip)
-      );
+      expect(facade.canvasTooltip()).toBe(canvasTooltip);
+    });
+  });
+
+  describe('toggleLeftNavigation()', () => {
+    it('should reset left navigation context for the same value', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.None });
+
+      facade.toggleLeftNavigation({ type: LeftNavigationType.Drawings });
+      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.Drawings });
+
+      facade.toggleLeftNavigation({ type: LeftNavigationType.Drawings });
+      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.None });
+    });
+
+    it('should set left navigation context for different value', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.None });
+
+      facade.toggleLeftNavigation({ type: LeftNavigationType.Drawings });
+      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.Drawings });
     });
   });
 });

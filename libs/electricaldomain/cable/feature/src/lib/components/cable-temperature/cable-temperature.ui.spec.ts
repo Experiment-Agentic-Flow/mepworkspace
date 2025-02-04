@@ -21,7 +21,9 @@ describe('CableTemperatureUi', () => {
       decimalPlaces: 0,
       maxValue : 60,
       maxValueInclusive: true,
-      notAvailableReason: ''
+      notAvailableReason: '',
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 15
     },
     calculatedCa : 1.5,
     overrideCa: {
@@ -32,7 +34,9 @@ describe('CableTemperatureUi', () => {
       decimalPlaces: 0,
       maxValue : 15,
       maxValueInclusive: true,
-      notAvailableReason: ''
+      notAvailableReason: '',
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0
     },
     shouldOverrideCa: {
       available: true,

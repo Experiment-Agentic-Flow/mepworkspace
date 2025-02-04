@@ -5,7 +5,7 @@ import { select, Store } from '@ngrx/store';
 import { WbsItemsPartialState } from './wbs-items.reducer';
 import { wbsItemsQuery } from './wbs-items.selectors';
 import { LoadWbsItems, CreateWbsItem, WbsItemDelete, WbsItemEdit, ClearUpdatedWbsItem, ClearCreatedWbsItem, ClearWbsItemsState } from './wbs-items.actions';
-import { WbsDto } from '../models/dto/wbs';
+import { WbsItemDto} from '../models/dto/wbs';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 @Injectable()
@@ -23,12 +23,12 @@ export class WbsItemsFacade {
     this.store.dispatch(new LoadWbsItems());
   }
 
-  createWbsItem(wbsItem: WbsDto) {
+  createWbsItem(wbsItem: WbsItemDto) {
     this.store.dispatch(new CreateWbsItem(wbsItem));
   }
 
    // Reducer needs dto to merge updated w/ existing ones
-   editWbsItem(wbsItemDto: WbsDto, patch: JsonPatch) {
+   editWbsItem(wbsItemDto: WbsItemDto, patch: JsonPatch) {
     this.store.dispatch(new WbsItemEdit(wbsItemDto, patch));
   }
 

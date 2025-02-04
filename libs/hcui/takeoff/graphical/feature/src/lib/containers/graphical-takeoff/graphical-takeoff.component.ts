@@ -17,6 +17,7 @@ import {
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -56,7 +57,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   defaultCollapsedBottomPanelSplitPixel = 46;
   canvasSplitSize: number;
   bottomPanelSplitSize: number;
-  isDrawingCompareMode = false;
+  readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
   isScaleSet = false;
   selectedEstimateId = null;
 
@@ -68,7 +69,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   annotationGroups: AnnotationGroup[];
   isAnnotationDetailsPanelOpen = true;
-  isCanvasToolbarDisabled = false;
   estimateLineItem: EstimateLineItem;
   userId: string;
   username: string;
@@ -90,6 +90,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private autocountFacade: AutocountFacade,
     private autoRenameApi: AutoRenameApi,
     private canvasManager: CanvasManager,
+    private drawingCompareApi: DrawingCompareApi,
     private linkedViewService: LinkedViewService,
     private coreTakeoffFacade: CoreTakeoffFacade,
     private customItemTakeoffFacade: CustomItemsTakeoffFacade,
@@ -385,7 +386,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
         if (
           (this.isScaleSet || !selectedDrawing?.isDigitalDrawing) &&
-          (linkingProgress === undefined || linkingProgress === LinkedViewStep.notStarted || linkingProgress === LinkedViewStep.secondLinkAdded)
+          (linkingProgress === undefined ||
+            linkingProgress === LinkedViewStep.notStarted ||
+            linkingProgress === LinkedViewStep.secondLinkAdded)
         ) {
           this.openAndEnableBottomPanel();
         } else {
@@ -542,7 +545,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.canvasManager.setAllObjectsSelectionBehavior();
     this.drawingSnackbarService.toggleAnnotationLink(false);
     this.isAnnotationDetailsPanelOpen = true;
-    this.isCanvasToolbarDisabled = false;
 
     this.openAndEnableBottomPanel();
   }
@@ -640,12 +642,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onActivateDrawingCompareMode(): void {
     this.onToggleSpinner(true);
-    this.isDrawingCompareMode = true;
     this.navigationFacade.setIsSidebarShown(false);
   }
 
   onDeactivateDrawingCompareMode(event: { success?: boolean; message: string }): void {
-    this.isDrawingCompareMode = false;
     this.navigationFacade.setIsSidebarShown(true);
 
     //If message is null then the user pressed cancel, so no error required
@@ -675,7 +675,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         } else {
           this.openAndEnableBottomPanel();
         }
-        this.isCanvasToolbarDisabled = isTakeoffInProgress;
         this.isAnnotationDetailsPanelOpen = !isTakeoffInProgress;
 
         this.drawingSnackbarService.toggleAnnotationLink(isLinkingInProgress);
@@ -683,18 +682,21 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private closeAndOpenBottomPanelDuringLinkedView() {
-    this.linkedViewService.linkingProgress$?.pipe(takeUntil(this.unsubscribe$)).subscribe((linkingProgress) => {
-      switch (linkingProgress) {
-        case LinkedViewStep.notStarted:
-        case LinkedViewStep.secondLinkAdded:
-          this.openAndEnableBottomPanel();
-          break;
-        case LinkedViewStep.started:
-        case LinkedViewStep.firstLinkAdded:
-          this.closeAndDisableBottomPanel();
-          break;
-      }
-    });
+    this.linkedViewService.linkingProgress$
+      ?.pipe(takeUntil(this.unsubscribe$), distinctUntilChanged())
+      .subscribe((linkingProgress) => {
+        switch (linkingProgress) {
+          case LinkedViewStep.notStarted:
+          case LinkedViewStep.secondLinkAdded:
+          case undefined:
+            this.openAndEnableBottomPanel();
+            break;
+          case LinkedViewStep.started:
+          case LinkedViewStep.firstLinkAdded:
+            this.closeAndDisableBottomPanel();
+            break;
+        }
+      });
   }
 
   ngOnDestroy(): void {

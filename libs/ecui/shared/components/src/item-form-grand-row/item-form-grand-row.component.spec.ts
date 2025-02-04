@@ -14,7 +14,7 @@ import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 import { Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { GrandCostItem, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library/feature';
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TrackableChangeUpdate } from '@hcworkspace/ecui/ui-common';
 import { DataType, FormatParse } from "@hcworkspace/ecui/utils-common";
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -204,8 +204,8 @@ describe(ItemFormGrandRowComponent.name, () => {
     component.grandCostItem = grandCostItem;
     grandCostItem.displayNameTotal = 'total';
     grandCostItem.total = 12;
-
-    const item = new EstimateItem('2', '1');
+    
+    const item = new EstimateItem(new Estimate('2'), '1');
     component.itemRow = new ItemRow(item, null, []);
 
     component['valueChanged']('1', nameof<GrandCostItem>('total'), DataType.Array, 12);
