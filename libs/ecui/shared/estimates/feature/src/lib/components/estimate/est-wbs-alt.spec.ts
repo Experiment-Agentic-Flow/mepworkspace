@@ -91,11 +91,11 @@ function wbsItemAddedUpdatedDeletedTest(component: EstimateComponent) {
 
   const spy = spyOn(component, 'gridNeedsRefreshForWbsChange');
   spy.and.returnValue({needsRefresh: true, reason: ViewTableRowsChangedReason.conditions} as any);
-  component.wbsItemAddedUpdatedDeleted(wbsType.id, ChangeType.Delete);
+  component.wbsItemAddedUpdatedDeleted(wbsType.id, undefined, ChangeType.Delete);
   expect(spy).toHaveBeenCalled();
 
   spy.and.returnValue({needsRefresh: true, reason: ViewTableRowsChangedReason.sorts} as any);
-  component.wbsItemAddedUpdatedDeleted(wbsType.id, ChangeType.Delete);
+  component.wbsItemAddedUpdatedDeleted(wbsType.id, undefined, ChangeType.Delete);
 }
 
 // Test run for WBS and alternate of EstimateComponent

@@ -8,7 +8,7 @@ import {
   DrawingCompareConfig,
   DrawingCompareMode,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
+import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, VersionDrawingRequest, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
@@ -128,7 +128,12 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         revisedDrawing: {id: 'id2'} as Drawing,
         realignMode: false
       }),
+      activeContext$: EMPTY,
+      activeContext: signal({ type: DrawingCompareContextType.None }),
+      closeContext() {},
       drawingCompareDeactivated() {},
+      manualAlignStep1() {},
+      manualAlignStep2() {},
       realignDrawingDeactivated() {},
     });
 
@@ -216,6 +221,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       jest.spyOn(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get').mockReturnValue(cancelRunSuccess$);
       jest.spyOn(canvasManager, 'resetDrawingCompare');
       jest.spyOn(annotationsFacade, 'automaticallyAlignDrawings');
+      jest.spyOn(drawingCompareFacade, 'closeContext');
 
       createComponent();
       jest.spyOn(component.toggleSpinner, 'emit');
@@ -229,7 +235,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       expect(component.manualAlignStep1Annotations).toEqual([]);
       expect(component.manualAlignStep2Annotations).toEqual([]);
       expect(component.isNextBtnDisabled).toEqual(true);
-      expect(component.manualAlignStep).toEqual(null);
+      expect(drawingCompareFacade.closeContext).toHaveBeenCalled();
       expect(annotationsFacade.automaticallyAlignDrawings).toHaveBeenCalledWith(
         component.drawingCompareConfig().originalDrawing.pngPath,
         component.drawingCompareConfig().revisedDrawing.pngPath,
@@ -257,7 +263,8 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
       describe('when values are invalid', () => {
         it('should not set annotation values or enable next buttons when there is no valid manualAlignStep', () => {
-          createComponent().manualAlignStep = null;
+          drawingCompareFacade.activeContext$ = of({ type: DrawingCompareContextType.None });
+          createComponent();
 
           currentAnnotationGroupSubject.next(null);
 
@@ -269,7 +276,8 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
       describe('when in manual align step 1', () => {
         it('should store the reference point annotations from step 1', () => {
-          createComponent().manualAlignStep = ManualAlignStep.step1;
+          drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep1 });
+          createComponent();
 
           currentAnnotationGroupSubject.next(annotationGroup);
 
@@ -278,7 +286,9 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         });
 
         it('should store an empty array if annotations from step 1 are falsy', () => {
-          createComponent().manualAlignStep = ManualAlignStep.step1;
+          drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep1 });
+          createComponent();
+
           currentAnnotationGroupSubject.next({ annotations: null } as AnnotationGroup);
 
           expect(component.manualAlignStep1Annotations.length).toBe(0);
@@ -286,7 +296,8 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         });
 
         it('should enable the next button to proceed to step 2 if there are two annotations', () => {
-          createComponent().manualAlignStep = ManualAlignStep.step1;
+          drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep1 });
+          createComponent();
 
           currentAnnotationGroupSubject.next(annotationGroup);
 
@@ -294,7 +305,8 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         });
 
         it('should NOT enable the next button to proceed to step 2 if there are not two annotations', () => {
-          createComponent().manualAlignStep = ManualAlignStep.step1;
+          drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep1 });
+          createComponent();
 
           currentAnnotationGroupSubject.next({ annotations: [{ id: '1' } as Annotation] } as AnnotationGroup);
 
@@ -304,7 +316,8 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
       describe('when in manual align step 2', () => {
         it('should store the reference point annotations from step 2', () => {
-          createComponent().manualAlignStep = ManualAlignStep.step2;
+          drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep2 });
+          createComponent();
 
           currentAnnotationGroupSubject.next(annotationGroup);
 
@@ -313,7 +326,9 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         });
 
         it('should store an empty array if annotations from step 2 are falsy', () => {
-          createComponent().manualAlignStep = ManualAlignStep.step2;
+          drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep2 });
+          createComponent();
+
           currentAnnotationGroupSubject.next({ annotations: null } as AnnotationGroup);
 
           expect(component.manualAlignStep2Annotations.length).toBe(0);
@@ -321,7 +336,8 @@ describe('DrawingCompareAlignContainerComponent ', () => {
           expect(component.isNextBtnDisabled).toBe(true);
         });
         it('should enable the next button to proceed beyond step 2 if there are two annotations', () => {
-          createComponent().manualAlignStep = ManualAlignStep.step2;
+          drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep2 });
+          createComponent();
 
           currentAnnotationGroupSubject.next(annotationGroup);
 
@@ -329,7 +345,8 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         });
 
         it('should NOT enable the next button to proceed beyond step 2 if there are not two annotations', () => {
-          createComponent().manualAlignStep = ManualAlignStep.step2;
+          drawingCompareFacade.activeContext$ = of({ type: DrawingCompareContextType.AlignmentManualStep2 });
+          createComponent();
 
           currentAnnotationGroupSubject.next({ annotations: [{ id: '1' } as Annotation] } as AnnotationGroup);
 
@@ -861,16 +878,16 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       drawingCompareFacade.drawingCompareConfig = signal(drawingCompareConfig);
 
       createComponent();
-      const manualAlignSpy = jest.spyOn(component, 'onActivateManualAlignMode');
+      const manualAlignStep1 = jest.spyOn(drawingCompareFacade, 'manualAlignStep1');
 
       component.ngOnInit();
 
       fixture.whenStable().then(() => {
-        expect(manualAlignSpy).toHaveBeenCalled();
+        expect(manualAlignStep1).toHaveBeenCalled();
         expect(component.currentMatrix).toEqual(resultMatrix);
+        expect(component.isInManualAlignMode).toBe(true);
       });
 
-      expect(component.isInManualAlignMode).toBe(true);
       expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, resultMatrix);
       expect(autoAlignSpy).not.toHaveBeenCalled();
     }));
@@ -929,7 +946,6 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       expect(component.manualAlignStep2Annotations).toEqual([]);
       expect(component.snackbarService.hideAllSnackbars).toHaveBeenCalled();
       expect(component.snackbarService.toggleManualAlignStepOne).toHaveBeenCalledWith(true);
-      expect(component.manualAlignStep).toEqual(ManualAlignStep.step1);
       expect(component.drawingCompareMode).toEqual(DrawingCompareMode.manual);
     });
 
@@ -945,20 +961,23 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
   describe('onManualAlignNextClick()', () => {
     it('should call onActivateStep2ManualAlignMode() if on step 1 of manual align mode', () => {
+      const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
+      drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep1 });
       createComponent();
       const onActivateStep2ManualAlignModeSpy = jest.spyOn(component, 'onActivateStep2ManualAlignMode');
 
-      component.manualAlignStep = ManualAlignStep.step1;
       component.onManualAlignNextClick();
 
       expect(onActivateStep2ManualAlignModeSpy).toHaveBeenCalled();
     });
 
-    it('should call onManualAlignmentComplete() if on step 2 of manual align mode', () => {
+    it('should call onManualAlignmentComplete() if on step 2 is complete', () => {
+      const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
+      drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.None });
+
       createComponent();
       const onManualAlignmentCompleteSpy = jest.spyOn(component, 'onManualAlignmentComplete').mockReturnValue();
 
-      component.manualAlignStep = ManualAlignStep.step2;
       component.onManualAlignNextClick();
 
       expect(onManualAlignmentCompleteSpy).toHaveBeenCalled();
@@ -966,14 +985,13 @@ describe('DrawingCompareAlignContainerComponent ', () => {
   });
 
   describe('onActivateStep2ManualAlignMode()', () => {
-    it('should set manualAlignmentStep to step2 and activate step 2 of manual align mode', () => {
+    it('should activate step 2 of manual align mode', () => {
       createComponent();
       jest.spyOn(canvasManager, 'activateStep2ManualAlignmentMode');
 
       component.onActivateStep2ManualAlignMode();
 
       expect(canvasManager.activateStep2ManualAlignmentMode).toHaveBeenCalled();
-      expect(component.manualAlignStep).toBe(ManualAlignStep.step2);
       expect(drawingCompareSnackbarService.toggleManualAlignStepOne).toHaveBeenCalledWith(false);
       expect(drawingCompareSnackbarService.toggleManualAlignStepTwo).toHaveBeenCalledWith(true);
     });
@@ -1019,18 +1037,19 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       } as DrawingCompareConfig;
 
       drawingCompareFacade.drawingCompareConfig = signal(drawingConfig);
+      drawingCompareFacade.activeContext$ = of({ type: DrawingCompareContextType.AlignmentManualStep2 });
 
       createComponent();
       jest.spyOn(component.toggleSpinner, 'emit');
       jest.spyOn(component, 'automaticallyAlignDrawings');
       jest.spyOn(component, 'onCancelDrawingCompareMode');
+      jest.spyOn(drawingCompareFacade, 'closeContext');
 
       component.drawingCompareMode = DrawingCompareMode.manual;
       component.isInManualAlignMode = true;
       component.manualAlignStep1Annotations = <any>[{ id: '1234' }];
       component.manualAlignStep2Annotations = <any>[{ id: '15678' }];
       component.isNextBtnDisabled = false;
-      component.manualAlignStep = ManualAlignStep.step2;
 
       component.cancelManualAlignMode();
 
@@ -1042,9 +1061,9 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       expect(component.manualAlignStep2Annotations).toEqual([]);
       expect(component.isInManualAlignMode).toBe(false);
       expect(component.isNextBtnDisabled).toBe(true);
-      expect(component.manualAlignStep).toBeNull();
       expect(component.drawingCompareMode).toEqual(DrawingCompareMode.auto);
       expect(component.onCancelDrawingCompareMode).not.toHaveBeenCalled();
+      expect(drawingCompareFacade.closeContext).toHaveBeenCalled();
     });
 
     it('should reset manual alignment values and call onCancelDrawingCompareMode if in realignMode', () => {
@@ -1059,18 +1078,20 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
       jest.spyOn(canvasManager, 'loadDrawingsForCompare').mockReturnValue(Promise.resolve(false));
       drawingCompareFacade.drawingCompareConfig = signal(drawingConfig);
+      drawingCompareFacade.activeContext$ = of({ type: DrawingCompareContextType.AlignmentManualStep2 });
+
 
       createComponent();
       jest.spyOn(component.toggleSpinner, 'emit');
       jest.spyOn(component, 'automaticallyAlignDrawings');
       jest.spyOn(component, 'onCancelDrawingCompareMode');
+      jest.spyOn(drawingCompareFacade, 'closeContext');
 
       component.drawingCompareMode = DrawingCompareMode.manual;
       component.isInManualAlignMode = true;
       component.manualAlignStep1Annotations = <any>[{ id: '1234' }];
       component.manualAlignStep2Annotations = <any>[{ id: '15678' }];
       component.isNextBtnDisabled = false;
-      component.manualAlignStep = ManualAlignStep.step2;
 
       component.cancelManualAlignMode();
 
@@ -1082,50 +1103,39 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       expect(component.manualAlignStep2Annotations).toEqual([]);
       expect(component.isInManualAlignMode).toBe(false);
       expect(component.isNextBtnDisabled).toBe(true);
-      expect(component.manualAlignStep).toBeNull();
       expect(component.drawingCompareMode).not.toEqual(DrawingCompareMode.auto);
       expect(component.onCancelDrawingCompareMode).toHaveBeenCalled();
+      expect(drawingCompareFacade.closeContext).toHaveBeenCalled();
     });
   });
 
-  describe('onNotifyUser', () => {
-    let mockNotifyEvent;
-    let spinnerSpy;
-    beforeEach(() => {
-      mockNotifyEvent = {
-        name: 'abc123',
-      };
+  describe('activeContext', () => {
+    it('should call onManualAlignNextClick when next is selected using the contact menu', fakeAsync(() => {
+      const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
+      drawingCompareFacade.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep2 });
+      drawingCompareFacade.activeContext$ = of({ type: DrawingCompareContextType.AlignmentManualStep2 });
+
       createComponent();
-      component.manualAlignStep = null;
-      component.manualAlignStep1Annotations = null;
-      component.manualAlignStep2Annotations = null;
-      component.isNextBtnDisabled = true;
-      spinnerSpy = jest.spyOn(component.toggleSpinner, 'emit');
-    });
+      jest.spyOn(component, 'onManualAlignNextClick');
 
-    describe('when values are invalid', () => {
-      [null, {}].forEach((event) => {
-        it(`should do nothing when value for event is ${JSON.stringify(event)}`, () => {
-          component.onNotifyUser(event);
+      component.ngOnInit();
+      tick();
 
-          expect(component.manualAlignStep1Annotations).toBeFalsy();
-          expect(component.manualAlignStep2Annotations).toBeFalsy();
-          expect(component.isNextBtnDisabled).toBe(true);
-          expect(spinnerSpy).not.toHaveBeenCalled();
-        });
-      });
-    });
+      expect(component.onManualAlignNextClick).toHaveBeenCalled();
+    }));
 
-    describe('when next it selected using the contact menu', () => {
-      it('should call onManualAlignNextClick ', () => {
-        mockNotifyEvent.name = CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack;
-        jest.spyOn(component, 'onManualAlignNextClick');
+    it('should call onActivateManualAlignMode when next is selected using the contact menu', fakeAsync(() => {
+      const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
+      drawingCompareFacade.activeContext$ = of({ type: DrawingCompareContextType.AlignmentManualStep1 });
 
-        component.onNotifyUser(mockNotifyEvent);
+      createComponent();
+      jest.spyOn(component, 'onActivateManualAlignMode');
 
-        expect(component.onManualAlignNextClick).toHaveBeenCalledWith();
-      });
-    });
+      component.ngOnInit();
+      tick();
+
+      expect(component.onActivateManualAlignMode).toHaveBeenCalled();
+    }));
   });
 
   describe('onManualAlignmentComplete()', () => {

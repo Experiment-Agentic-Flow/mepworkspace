@@ -1,5 +1,4 @@
 import { ActionType, AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
-import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
@@ -59,9 +58,5 @@ export default class CallbackInvoker {
 
   static invokeDeletePrevented(data: DeletePreventedCallbackData) {
     this.invokeNotify(CANVAS_CALLBACK_NAME.deletePreventedCallBack, data);
-  }
-
-  static invokePatternSearchArea(data: PatternSearchArea) {
-    this.invokeNotify(CANVAS_CALLBACK_NAME.patternSearchAreaCallBack, data);
   }
 }

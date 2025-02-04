@@ -44,7 +44,7 @@ namespace MEP.automation.drawingUpload.Helper
     {
       _waitHelper.PowerNap("medium");
       _drawingsPage.ClickAssignedDrawingScale(index);
-      _waitHelper.PowerNap();
+      _waitHelper.PowerNap("medium");
       _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
     }
 
