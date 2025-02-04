@@ -19,25 +19,3 @@
   -ms-transform: translateY(-50%);
   transform: translateY(-50%);
 }
-
-button.btn.btn-light {
-  padding: 0;
-  height: 31px;
-  width: 31px;
-
-  &.btnactive {
-    background-color: $col_blue_pale !important;
-  }
-
-  &:not(:disabled):active {
-    background-color: $col_white;
-    border-color: $col_white;
-    color: $col_trimble_gray;
-    box-shadow: none;
-    border-bottom: none;
-  }
-
-  &:focus {
-    box-shadow: none;
-  }
-}

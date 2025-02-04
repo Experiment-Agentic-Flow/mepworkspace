@@ -77,7 +77,7 @@
               <div class="col" style="padding-bottom: 16px">
                 <div
                   *ngIf="
-                    (selectedHierWbsTypes && selectedHierWbsTypes.length) ||
+                    (selectedWbsHierarchies && selectedWbsHierarchies.length) ||
                       (selectedFlatWbsTypes && selectedFlatWbsTypes.length);
                     else noWbs
                   "
@@ -85,7 +85,7 @@
                   (click)="collapseWbsLists()"
                 >
                   <div style="padding-bottom: 8px">
-                    <ng-container *ngFor="let wbsHierarchy of selectedHierWbsTypes">
+                    <ng-container *ngFor="let wbsHierarchy of selectedWbsHierarchies">
                       <wbs-row
                         [wbsHierarchy]="wbsHierarchy"
                         [item]="assemblyData"

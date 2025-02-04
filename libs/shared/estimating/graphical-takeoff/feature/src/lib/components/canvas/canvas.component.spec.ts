@@ -59,6 +59,8 @@ describe('CanvasComponent', () => {
   }
 
   beforeEach(() => {
+    toolSignal = signal<CanvasTool>(undefined);
+
     annotationReverter = MockService(AnnotationReverter);
     spyOnAllFunctions(annotationReverter);
     annotationReverter.annotationsReverted$ = NEVER;
@@ -143,7 +145,6 @@ describe('CanvasComponent', () => {
     calcCanvasSizeSpy = jest.spyOn(component, 'calculateCanvasSize').mockImplementation();
     jest.spyOn(component.dataChangedEvent, 'emit').mockImplementation(() => {});
     jest.spyOn(component.notificationEvent, 'emit').mockImplementation(() => {});
-    jest.spyOn(component, 'processCommand');
     jest.spyOn(window.console, 'log').mockImplementation(() => {});
 
     fixture.detectChanges();
@@ -474,7 +475,7 @@ describe('CanvasComponent', () => {
   it('should log to console if callback is not handled', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.other,
-      name: CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack,
+      name: CANVAS_CALLBACK_NAME.deleteAnnotationCallBack,
       data: '',
     };
     createComponent().callbackDelegate(callback);

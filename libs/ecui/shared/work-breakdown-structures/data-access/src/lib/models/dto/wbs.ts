@@ -1,4 +1,4 @@
-export class WbsDto {
+export class WbsItemDto {
     static constraints = {
         code: {minLength: 0, maxLength: 30},
         name: {minLength: 0, maxLength: 200},
@@ -12,7 +12,7 @@ export class WbsDto {
     unit: string;    
     parentWorkBreakDownId: string;
     workBreakDownTypeId: string;
-    rootWorkBreakDownTypeId: string;
+    rootWorkBreakDownTypeId: string; // this is the hierachy id
     lastModified: Date;
     lastModifiedBy: string;
 }

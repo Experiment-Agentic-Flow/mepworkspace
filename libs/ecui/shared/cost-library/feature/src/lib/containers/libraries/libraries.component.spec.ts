@@ -4,7 +4,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { CostLibrariesFacade, CostLibraryConfig, SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibrariesFacade, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { BsConfirmModalComponent, BsDropdownComponent, BsSimpleModalComponent, ComboTitleComponent, PrimaryButtonComponent, SectionHeaderComponent, SpinnerComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -26,33 +26,6 @@ describe(LibrariesComponent.name, () => {
   const licenseFacadeStub = {
     get featureFlagData$() { return of({ Twine_WIP: true }) },
     get flagsLoaded$() { return of(true) }
-  };
-
-  const systemWbsesFacadeStub = <any>{
-    get allSystemWbses$() {
-      return of([]);
-    },
-    get error$() {
-      return of(undefined);
-    },
-    get isSystemWbsesLoaded$(){
-      return of([]);
-    },
-    get deletedWbsType$() {
-      return of([]);
-    },
-    get getUpdated$() {
-      return of(undefined);
-    },
-    get getSelectedWbsTypes$() {
-      return of(undefined);
-    },
-    clearSelectedWbsTypes() { },
-    clearDeletedWbsType() { },
-    loadAllSystemWbses() { },
-    selectWbsTypes() { },
-    deleteWbsType() { },
-    updateWbsType() { }
   };
 
   beforeEach(async() => {
@@ -91,7 +64,6 @@ describe(LibrariesComponent.name, () => {
         { provide: Store },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
-        { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
         { provide: CostLibraryConfig, useValue: {} }
       ]
     }).compileComponents();
