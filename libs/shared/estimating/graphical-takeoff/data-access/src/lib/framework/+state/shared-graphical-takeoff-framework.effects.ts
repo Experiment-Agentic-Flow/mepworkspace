@@ -4,10 +4,12 @@ import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estima
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import * as _ from 'lodash';
 import { firstValueFrom, tap } from 'rxjs';
 import { map, take, throttleTime, withLatestFrom } from 'rxjs/operators';
 import { SharedGraphicalTakeoffActions } from '../../+state/shared-graphical-takeoff.actions';
@@ -20,7 +22,6 @@ import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
 import { LegendProcessor } from '../legend/legend.processor';
 import ActiveCanvas from './active-canvas';
-import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 @Injectable()
 export class SharedGraphicalTakeoffFrameworkEffects {
@@ -259,9 +260,13 @@ export class SharedGraphicalTakeoffFrameworkEffects {
         ofType(SharedGraphicalTakeoffActions.downloadActiveDrawing),
         withLatestFrom(this.drawingsApi.selectedDrawing$),
         map(([action, activeDrawing]) => {
-          const groupedAnnotations = this.annotationSerializer.group(action.annotations);
+          const groupedAnnotationsByGroupId = _.groupBy(action.annotations, 'groupId');
+
+          const groupedAnnotations = Object.keys(groupedAnnotationsByGroupId).map(
+            (key) => this.annotationSerializer.group(groupedAnnotationsByGroupId[key]) as AnnotationGroup
+          );
           this.exportService
-            .exportDrawingWithAnnotations(activeDrawing.id, [groupedAnnotations as AnnotationGroup])
+            .exportDrawingWithAnnotations(activeDrawing.id, groupedAnnotations)
             .then(() => {
               this.toastService.success(this.translocoService.translate('drawings.drawingExportSuccess'));
             })
