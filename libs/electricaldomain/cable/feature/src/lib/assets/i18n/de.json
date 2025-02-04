@@ -96,7 +96,7 @@
             "atleastOneCpc": "Es sollte mindestens ein Schutzleiter ausgewählt werden."
         }
     },
-    "protection": {
+    "cableProtection": {
         "isNotConnectedUpstream": "Es sind keine Schutzvorrichtungen verfügbar, da das Kabel nicht mit einer vorgelagerten Komponente verbunden ist."
     }
 }
