@@ -8,6 +8,7 @@ import {
   Output,
   TemplateRef,
   ViewChild,
+  computed,
   effect,
   untracked,
 } from '@angular/core';
@@ -210,8 +211,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   userName: string = null;
   defaultUserSettings;
 
-  leftCanvasPanelTitleText: string;
-
   readonly enableAddersElevation$ = this.stateService.enableAddersElevation$;
   readonly selectedAddersElevation$ =
     this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
@@ -245,6 +244,22 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly AutocountContextType = AutocountContextType;
   readonly LeftNavigationType = LeftNavigationType;
   readonly leftNavigationContext = this.sharedGraphicalTakeoffApi.leftNavigationContext;
+  readonly leftCanvasPanelTitleText = computed(() => {
+    const leftNavigationContext = this.leftNavigationContext();
+
+    switch (leftNavigationContext.type) {
+      case LeftNavigationType.Drawings:
+        return this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings');
+      case LeftNavigationType.Views:
+        return this.translocoService.translate('sharedAnnotations.views.views');
+      case LeftNavigationType.AnnotationFilters:
+        return this.translocoService.translate('sharedAnnotations.filters.annotationFilters');
+      case LeftNavigationType.Debug:
+        return 'Debug';
+      default:
+        return null;
+    }
+  });
 
   displayHoverPanel = false;
   hoverInfo = null;
@@ -362,30 +377,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     effect(() => {
       const tooltipInfo = this.sharedGraphicalTakeoffFacade.canvasTooltip();
       this.toggleHoverPanel(tooltipInfo);
-    });
-
-    effect(() => {
-      const leftNavigationContext = this.sharedGraphicalTakeoffApi.leftNavigationContext();
-
-      switch (leftNavigationContext.type) {
-        case LeftNavigationType.Drawings:
-          this.leftCanvasPanelTitleText = this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings');
-          break;
-        case LeftNavigationType.Views:
-          this.leftCanvasPanelTitleText = this.translocoService.translate('sharedAnnotations.views.views');
-          break;
-        case LeftNavigationType.AnnotationFilters:
-          this.leftCanvasPanelTitleText = this.translocoService.translate(
-            'sharedAnnotations.filters.annotationFilters'
-          );
-          break;
-        case LeftNavigationType.Debug:
-          this.leftCanvasPanelTitleText = 'Debug';
-          break;
-        default:
-          this.leftCanvasPanelTitleText = null;
-          break;
-      }
     });
   }
 

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild, effect } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, computed, effect } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
@@ -39,7 +39,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   drawingChanged = false;
   private selectedSubJob: SubJob;
 
-  leftCanvasPanelTitleText: string;
   selectedEstimateId = null;
 
   readonly unsubscribe = new Subject<void>();
@@ -47,6 +46,22 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly LeftNavigationType = LeftNavigationType;
   readonly leftNavigationContext = this.sharedGraphicalTakeoffFacade.leftNavigationContext;
+  readonly leftCanvasPanelTitleText = computed(() => {
+    const leftNavigationContext = this.leftNavigationContext();
+
+    switch (leftNavigationContext.type) {
+      case LeftNavigationType.Drawings:
+        return this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings');
+      case LeftNavigationType.Views:
+        return this.translocoService.translate('sharedAnnotations.views.views');
+      case LeftNavigationType.AnnotationFilters:
+        return this.translocoService.translate('sharedAnnotations.filters.annotationFilters');
+      case LeftNavigationType.Debug:
+        return 'Debug';
+      default:
+        return null;
+    }
+  });
 
   /** Keyboard shortcuts which don't have an equivalent toolbar button */
   readonly keyboardShortcutsDataSource: KeyboardShortcutData[] = [
@@ -88,30 +103,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
     effect(() => {
       const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
       this.isOpenAddImage = tool?.name === AnnotationGroupType.image;
-    });
-
-    effect(() => {
-      const leftNavigationContext = this.sharedGraphicalTakeoffFacade.leftNavigationContext();
-
-      switch (leftNavigationContext.type) {
-        case LeftNavigationType.Drawings:
-          this.leftCanvasPanelTitleText = this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings');
-          break;
-        case LeftNavigationType.Views:
-          this.leftCanvasPanelTitleText = this.translocoService.translate('sharedAnnotations.views.views');
-          break;
-        case LeftNavigationType.AnnotationFilters:
-          this.leftCanvasPanelTitleText = this.translocoService.translate(
-            'sharedAnnotations.filters.annotationFilters'
-          );
-          break;
-        case LeftNavigationType.Debug:
-          this.leftCanvasPanelTitleText = 'Debug';
-          break;
-        default:
-          this.leftCanvasPanelTitleText = null;
-          break;
-      }
     });
   }
 
