@@ -1,6 +1,6 @@
 ﻿{
   "assembliesGrid": {
-    "description": "Assembly Description",
+    "assemblyDescription": "Assembly Description",
     "creationDate": "Created Date",
     "modificationDate": "Modified Date",
     "selectList": "Select a List",
@@ -79,7 +79,7 @@
     "addItemFailMessage":"Item was not added.  Maximum number of items in an assembly is {{limit}}."
   },
   "assemblyDetails": {
-    "nameLabel": "Assembly Name",
+    "assemblyNameLabel": "Assembly Name",
     "namePlaceholder": "Enter name",
     "priceLaborLabel": "Pricing and Labor",
     "assemblyUnitPrice": "Price per Assembly Unit",
