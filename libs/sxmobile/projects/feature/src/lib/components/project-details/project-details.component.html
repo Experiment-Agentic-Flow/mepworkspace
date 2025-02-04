@@ -6,7 +6,7 @@
       <ng-container *ngIf="!displaySearchInput">
         <img src="/assets/images/search.svg" alt="search" />
       </ng-container>
-      <i class="icon icon-info-rounded"></i>
+      <i class="icon icon-info-rounded" (click)="openProjectPopup()"></i>
     </div>
   </div>
 
@@ -17,3 +17,15 @@
     </div>
   </ng-container>
 </div>
+
+<ng-container *ngIf="popupVisible$ | async">
+  <mep-default-popup
+    [title]="project.projectName"
+  >
+    <div popup-body>
+      <mep-project-details-popup-content
+        [project]="project"
+      ></mep-project-details-popup-content>
+    </div>
+  </mep-default-popup>
+</ng-container>

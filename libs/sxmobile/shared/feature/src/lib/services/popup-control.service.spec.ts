@@ -1,0 +1,35 @@
+import { TestBed } from '@angular/core/testing';
+import { PopupControlService } from './popup-control.service';
+import { PopupTypes } from '../enums/popup-types.enum';
+
+describe('PopupControlService', () => {
+  let service: PopupControlService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(PopupControlService);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  it('should update showProjectPopup when switchPopup is called with PopupTypes.Project', () => {
+    service.switchPopup(true, PopupTypes.Default);
+    service.showProjectPopup.subscribe((value) => {
+      expect(value).toBe(true);
+    });
+
+    service.switchPopup(false, PopupTypes.Default);
+    service.showProjectPopup.subscribe((value) => {
+      expect(value).toBe(false);
+    });
+  });
+
+  it('should not update showProjectPopup for other popup types', () => {
+    service.switchPopup(true, 'OtherPopupType');
+    service.showProjectPopup.subscribe((value) => {
+      expect(value).toBe(false);
+    });
+  });
+});
