@@ -1,5 +1,4 @@
 import { Component, Input, ViewChild, Output, EventEmitter } from '@angular/core';
-import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { HierarchyLevel, WbsCreationComponentConsts } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { TextInputComponent } from '@hcworkspace/ecui/ui-common';
@@ -29,7 +28,7 @@ export class WbsSettingsLevelComponent {
 
   public consts = WbsCreationComponentConsts;
 
-  constructor(private systemWbsesFacade: SystemwbsesFacade, private translation: TranslocoService) { }
+  constructor(private translation: TranslocoService) { }
 
   validateHierarchyLevelKey(): boolean {
     if (

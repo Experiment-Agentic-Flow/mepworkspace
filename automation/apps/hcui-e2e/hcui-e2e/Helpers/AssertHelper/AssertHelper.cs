@@ -26,6 +26,7 @@ namespace hcui_e2e.Helpers.AssertHelper
     private ProjectHelper _projectHelper;
     private Spinners _spinner;
     private SummaryPage _summaryPage;
+    private int index = 0;
 
     public AssertHelper(AuditTrailPage auditTrailPage, ProjectHelper projectHelper, SummaryPage summaryPage, ItemsPage ItemsPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
     {
@@ -93,6 +94,7 @@ namespace hcui_e2e.Helpers.AssertHelper
         }
         else
         {
+          _auditTrailPage.ClickScrollBar(index);
           _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
         }
       }

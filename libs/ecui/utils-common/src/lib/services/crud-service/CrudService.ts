@@ -131,7 +131,7 @@ export class CrudService {
 
 // Use other if bette. See http://jsonpatch.com/ for ref
 export class JsonPatch {
-  items: object[] = [];
+  items: { op: string, path: string, value?: any, from?: string}[] = [];
 
   add(path: string, value: any) {
     this.checkPath(path);
@@ -152,6 +152,10 @@ export class JsonPatch {
   }
 
   // TODO: More ops when needed
+
+  getReplacePatchItemByFieldName(fieldName: string) {
+    return this.items.firstOrDefault(item => item.op === "replace" && item.path == "/" + fieldName);
+  }
 
   private checkPath(path: string): string {
     // allow dotted paths, convert to dots to slash

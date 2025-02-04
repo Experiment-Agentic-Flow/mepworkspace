@@ -34,7 +34,7 @@
   "somethingWentWrong": "Something Went Wrong",
   "importButton": "Import",
   "addButton": "Add",
-  "search": "Search",
+  "searchPlaceholder": "Search",
   "searchButton": "Search",
   "clearButton": "Clear",
   "apply": "Apply",
@@ -110,6 +110,12 @@
     "matchCase": "Match Case",
     "matchWholeWord": "Match Whole Word"
   },
+  "search": {
+    "searchGo": "Start Search",
+    "searchClear": "Clear Search",
+    "matchCase": "Match Case",
+    "matchWholeWord": "Match Whole Word"
+  },
   "costItems": {
     "placeHolders": {
       "labEqDatabase": "Choose",
@@ -132,17 +138,17 @@
     "clearAllFields": "Clear All Fields"
   },
   "wbs": {
-    "title": "WBS System-Level Table",
-    "title-est": "Estimate WBS Table",
+    "title": "System-Level Work Breakdown Structure",
+    "title-est": "Estimate-Level Work Breakdown Structure",
     "emptyStateNoRowsTitle": "No Wbs Items to display",
     "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;+Add Level 1&nbsp;</span> to create a new Wbs Item.",
     "addButton": "Add Level {{value}}",
-    "numberOfLevelsInHierarchyTitle": "Number of levels in Hierarchy",
+    "numberOfLevelsInHierarchyTitle": "Number of levels in this WBS Hierarchy",
     "breadcrumbTitle": "Work Breakdown Structures",
     "breadcrumbEstWbs": "WBS",
-    "addLevel1WbsItemButtonToolTip": "Add a [[levelName]] WBS Item",
+    "addLevel1WbsItemButtonToolTip": "Add a {{levelName}} WBS Item",
     "addWbsItemButtonToolTip": "Add a WBS Item",
-    "addChildWbsItemButtonToolTip": "Add a [[childLevelName]] WBS Item under this [[parentLevelName]] WBS Item",
+    "addChildWbsItemButtonToolTip": "Add a {{childLevelName}} WBS Item under this {{parentLevelName}} WBS Item",
     "modalPopup": {
       "deleteConfirmationTitle": "Confirm delete of WBS Item",
       "deleteConfirmationDescription": "This operation cannot be undone.",
@@ -152,14 +158,20 @@
       "cantDeleteDescription": "The selected WBS Item (and/or it's children) are currently being referenced by a Cost Library and cannot be deleted.",
       "deleteError": "Error occured while deleting WBS item.",
       "cantTakeOfflineTitle": "Cannot deactivate WBS System-Level Table",
-      "cantTakeOfflineDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deactivated."
+      "cantTakeOfflineDescription": "The selected System-Level Work Breakdown Structure is currently being used by a Cost Library and cannot be deactivated."
     },
     "estimateWbs": {
-      "deleteAndUpdateConfirmationDescription": "The current item is being used. Delete it anyway?",
-      "deletePromptTitle": "Confirm Delete WBS",
-      "deletePromptDescription": "You are about to delete \"{{name}}\". Do you want to continue?"
+      "deleteWbsItemConfirmationDescription": "The current WBS Item is being used.  Delete it anyway?",
+      "deleteWbsItemPromptTitle": "Confirm Delete of WBS Item",
+      "deleteWbsItemPromptDescription": "You are about to delete WBS Item \"{{codeAndName}}\".  Do you want to continue?",
+      "deleteWbsHierarchyConfirmationDescription": "The current WBS Hierarchy is being used.  Delete it anyway?",      
+      "deleteWbsHierarchyPromptTitle": "Confirm Delete of WBS Hierarchy",
+      "deleteWbsHierarchyPromptDescription": "You are about to delete WBS Hierarchy \"{{name}}\".  Do you want to continue?"
     },
     "itemsContainer": {
+      "createFailed": "WBS Item was not successfully created.",
+      "updateFailed": "WBS Item was not successfully updated.",
+      "deleteFailed": "WBS Items were not successfully deleted.",
       "deleteSuccess": "WBS Items successfully deleted.",
       "noWbsImported": "Invalid file or No WBS Items found. No items imported.",
       "wbsImported": "WBS Items Imported successfully."
@@ -185,8 +197,8 @@
     },
     "setting": {
       "namePlaceholder": "Enter a name",
-      "title": "WBS Table Status",
-      "description": "Activate/Deactivate WBS Table",
+      "title": "WBS Status",
+      "description": "Activate/Deactivate WBS",
       "online": "Active",
       "offline": "Inactive",
       "hierarchyLevelsTitle": "WBS Hierarchy Levels",
@@ -218,7 +230,7 @@
   },
   "wbsCreationWizard": {
     "escTextWbs": "Esc",
-    "wbsPageTitle": "DEFINE WORK BREAKDOWN STRUCTURE HIERARCHY",
+    "wbsPageTitle": "Define Work Breakdown Structure Hierarchy",
     "wbsNameLabel": "Name",
     "wbsNamePlaceholder": "Name",
     "wbsHierarchy": "WBS hierarchy",
@@ -257,70 +269,102 @@
       }
     },
     "systemLevelTables": {
-      "title": "System-level Tables",
+      "title": "System-Level Tables",
       "name": "Name",
       "status": "Status",
-      "newTable": "New Table",
       "tableName": {
-        "costTypeTable": "Cost Type Table",
-        "keyQuantityTypeTable": "Key Quantity Type Table",
-        "wbsTable": "Work Breakdown Structures (WBS)",
-        "unitsTable": "Units Table",
+        "laborRatesAndCrews": "Labor Rates & Crews",
+        "equipmentRatesAndFleets": "Equipment Rates & Fleets",
+        "wbsHierarchies": "Work Breakdown Structures",
         "costTypes": "Cost Types",
         "keyQuantityTypes": "Key Quantity Types",
         "units": "Units",
-        "formulas": "Formulas",
-        "formulasTable": "Formulas Table"
+        "formulas": "Formulas"
       },
       "modalPopup": {
-        "cantDeleteWbsTitle": "Cannot Delete WBS System-Level Table",
-        "cantDeleteWbsDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deleted.",
+        "cantDeleteWbsTitle": "Cannot Delete System-Level Work Breakdown Structure",
+        "cantDeleteWbsDescription": "The selected System-Level Work Breakdown Structure is currently being used by a Cost Library and cannot be deleted.",
         "cantChangeWbsOfflineTitle": "Cannot deactivate WBS System-Level Table",
-        "cantChangeWbsOfflineDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deactivated.",
-        "deleteWbsConfirmationTitle": "Confirm Delete WBS Hierarchy",
+        "cantChangeWbsOfflineDescription": "The selected System-Level Work Breakdown Structure is currently being used by a Cost Library and cannot be deactivated.",
+        "deleteWbsConfirmationTitle": "Confirm Delete System-Level Work Breakdown Structure",
         "deleteWbsConfirmationDescription": "Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
         "deleteText": "Type \"{{keywordToType}}\" to confirm",
         "keywordToType": "delete",
         "cantDeleteDefaultWbsTypeTitle": "Cannot Delete Default WBS",
-        "cantDeleteDefaultWbsTypeDescription": "The selected Work Breakdown Structure (WBS) system-level table is a default WBS and cannot be deleted."
+        "cantDeleteDefaultWbsTypeDescription": "The selected System-Level Work Breakdown Structure is a default WBS and cannot be deleted."
       },
       "moreButton": {
-        "enableSharing": "Activate WBS Table",
-        "disableSharing": "Deactivate WBS Table"
+        "enableSharing": "Activate WBS",
+        "disableSharing": "Deactivate WBS"
       },
       "snackBar": {
-        "successfullyDeleted": "WBS Hierarchy successfully deleted",
-        "successfullySetToOnline": "WBS Hierarchy successfully activated",
-        "successfullySetToOffline": "WBS Hierarchy successfully deactivated"
+        "deleteSuccess": "Work Breakdown Structure successfully deleted",
+        "deleteFailed": "Work Breakdown Structure deletion failed",
+        "successfullySetToOnline": "Work Breakdown Structure successfully activated",
+        "successfullySetToOffline": "Work Breakdown Structure successfully deactivated"
       }
     }
   },
   "keyQuantityTypes": {
     "typeName": "Key Quantity Type",
-    "title": "Key Quantity Types System-Level Table",
+    "title": "Key Quantity Types",
     "breadcrumbTitle": "System-Level Tables",
-    "breadcrumbTableName": "Key Quantity Type Table",
-    "addButton": "Add",
+    "breadcrumbTableName": "Key Quantity Types",
+    "addButton": "Add Key Quantity Type",
+    "loadFailed": "Key Quantity Types failed to load.",    
     "addSuccess": "Key Quantity Type successfully added.",
     "deleteSuccess": "Key Quantity Type successfully deleted",
     "emptyStateNoRowsTitle": "No Key Quantity Types to display",
     "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Key Quantity Type.",
-    "keyQuantityTypeNamePlaceHolder": "Enter a key quantity type name",
+    "emptyStateLoadErrorTitle": "Failed to load the Key Quantity Types",
+    "emptyStateLoadErrorText": "The following error was reported: {{errorText}}",
+    "emptyStateLoadingTitle": "Loading the Key Quantity Types",
+    "emptyStateLoadingText": "Please stand by...",    
+    "keyQuantityTypeNamePlaceHolder": "Enter a Key Quantity Type name",
     "keyQuantityTypesHeader": {
       "keyQuantityType": "Key Quantity Type",
+      "dateModified": "Date Modified"
+    }
+  },
+  "wbsHierarchies": {
+    "typeName": "Work Breakdown Structures",
+    "title": "Work Breakdown Structures",
+    "breadcrumbTitle": "System-Level Tables",
+    "breadcrumbTableName": "Work Breakdown Structures",
+    "deleteSuccess": "Work Breakdown Structure successfully deleted",
+    "addButton": "Add Work Breakdown Structure",
+    "loadFailed": "Work Breakdown Structures failed to load.",
+    "addSuccess": "Work Breakdown Structure successfully added.",
+    "emptyStateNoRowsTitle": "There are no Work Breakdown Structures to display",
+    "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Work Breakdown Structure.",
+    "emptyStateLoadErrorTitle": "Failed to load the list of Work Breakdown Structures",
+    "emptyStateLoadErrorText": "The following error was reported: {{errorText}}",
+    "emptyStateLoadingTitle": "Loading the list of Work Breakdown Structures",
+    "emptyStateLoadingText": "Please stand by...",
+    "wbsHierarchyHeader": {
+      "name": "WBS Hierarchy Name",
+      "createdBy": "Created by",
+      "isOnline": "Active",
       "dateModified": "Date Modified"
     }
   },
   "costTypes": {
     "title": "Cost Types System-Level Table",
     "breadcrumbTitle": "System-Level Tables",
-    "breadcrumbTableName": "Cost Type Table",
-    "addButton": "Add",
+    "breadcrumbTableName": "Cost Types",
+    "addButton": "Add Cost Type",
+    "loadFailed": "Cost Types failed to load.",
     "addSuccess": "Cost Type successfully added.",
     "deleteSuccess": "Cost Type successfully deleted",
     "duplicateSuccess": "Cost Type successfully duplicated",
     "reorderError": "An error occured while changing the order of cost types.",
-    "costTypeNamePlaceHolder": "Enter a cost type name",
+    "emptyStateNoRowsTitle": "There are no Cost Types to display",
+    "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Cost Type.",
+    "emptyStateLoadErrorTitle": "Failed to load the Cost Types",
+    "emptyStateLoadErrorText": "The following error was reported: {{errorText}}",
+    "emptyStateLoadingTitle": "Loading the Cost Types",
+    "emptyStateLoadingText": "Please stand by...",
+    "costTypeNamePlaceHolder": "Enter a Cost Type name",
     "costCategoryPlaceHolder": "Choose",
     "costTypesHeader": {
       "costCategory": "Cost Category",
@@ -345,12 +389,15 @@
     "validationError": "Unable to create Cost Type due to validation error."
   },
   "units": {
-    "title": "Units System-Level Table",
+    "title": "Units",
     "breadcrumbTitle": "System-Level Tables",
-    "breadcrumbTableName": "Units Table",
-    "addButton": "Add",
+    "breadcrumbTableName": "Units",
+    "addButton": "Add Unit",
     "addSuccess": "Unit successfully added",
     "deleteSuccess": "Unit successfully deleted",
+    "loadFailed": "Failed to load the Units",
+    "saveFailed": "Failed to save the Unit",
+    "updateFailed": "Failed to update the Unit",
     "codePlaceHolder": "Enter a unit code",
     "aliasesPlaceHolder": "Separate multiple alias codes with commas",
     "namePlaceHolder": "Optional",
@@ -514,13 +561,14 @@
     "title": "Cost Libraries",
     "addButton": "Add Item",
     "noMatchesFound": "No Matches Found",
-    "noWbsFound": "No more WBS available",
-    "panelTitleWbs": "WORK BREAKDOWN STRUCTURES",
+    "noWbsFound": "No more Work Breakdown Structures available",
+    "panelTitleWbs": "Work Breakdown Structures",
     "addButtonTitleWbs": "+ Add WBS",
-    "panelTitleCc": "COST CENTERS",
+    "panelTitleCc": "Cost Centers",
     "addButtonTitleCc": "+ Add Cost Center",
     "filterItemCode": "Item Code",
     "filterCostType": "Cost Type",
+    "search": "Search",
     "memoPlaceholder": "Optional",
     "memo": "Memo",
     "items": "Items",
@@ -706,7 +754,7 @@
     "partNumber": "Part Number",
     "takeoffQuantity": "Takeoff Quantity",
     "takeoffQuantityMultiplier": "Multiplier",
-    "takeoffQuantityAdjusted": "Takeoff Qty - Adjusted",
+    "takeoffQuantityAdjusted": "Takeoff Quantity - Adjusted",
     "takeoffUnit": "Takeoff Unit",
     "keyQuantityType": "Key Quantity Type",
     "formulaId": "Formula Name",
@@ -731,7 +779,9 @@
     },
     "noItemsTitle": "No Items to display",
     "noItemsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>.",
+    "noItemsTextSearch": "Change or clear your Search or Filters",
     "noAssembliesTitle": "No Assemblies to display",
+    "noAssembliesTextSearch": "Change or clear your Search or Filters",
     "noAssembliesText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Assembly, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
   },
   "itemRowContainer": {
@@ -745,7 +795,7 @@
     "noWbs1": "No WBS Information Available",
     "noWbs2": "Try enabling a WBS filter to view information.",
     "noWbsTypes1": "No WBS Information Available",
-    "noWbsTypes2": "Try adding one or more WBS Hierarchy for this cost library."
+    "noWbsTypes2": "Try adding one or more Work Breakdown Structure for this cost library."
   },
   "itemFormGrandRow": {
     "grand": "Grand",
@@ -982,27 +1032,27 @@
     "attributeWbsPlaceholder": "Select or search for a WBS",
     "noItemsSelected": "No Items selected yet",
     "noItemsMatchSearch": "No items match the search text",
-    "itemsSelectGuide": "Navigate through the WBS hierarchy to locate the appropriate Items",
+    "itemsSelectGuide": "Navigate through the Work Breakdown Structure to locate the appropriate Items",
     "itemsSearchGuide": "Enter a search text that matches some Items and click Search",
     "noAssembliesSelected": "No Assemblies selected yet",
     "noAssembliesMatchSearch": "No Assemblies match the search text",
     "assembliesSearchGuide": "Enter a search text that matches some Assemblies and click Search",
-    "assembliesSelectGuide": "Navigate through the WBS hierarchy to locate the appropriate Assemblies",
+    "assembliesSelectGuide": "Navigate through the Work Breakdown Structure to locate the appropriate Assemblies",
     "noWbsItemsMatchSearch": "No WBS Items match the search text",
     "noWbsItemsAvailable": "No WBS Items",
     "duplicateItemTitle": "Duplicate Item",
     "duplicateAssemblyTitle": "Duplicate Assembly",
     "duplicateItemCount": "How many times would you like to duplicate this Item?",
-    "duplicateAssemblyCount": "How many times would you like to duplicate this Assembly?",
+    "duplicateAssemblyCount": "How many times would you like to duplicate this Assembly?",        
     "searchBarPlaceholderItems": "Search in Item Description or Code or Part Number, or WBS Item Name or Code",
     "searchBarPlaceholderAssemblies": "Search in Assembly Name or Code or Part Number, or WBS Item Name or Code",
     "clearButtonTooltip": "Clear the search text and results",
-    "searchResultsLabel": "Search Results",
+    "searchResultsLabel": "Search Results",    
     "itemCountLabel": "Item count: {{count}}",
     "assemblyCountLabel": "Assembly count: {{count}}",
     "assembliesRadioButton": "Assemblies",
     "itemsRadioButton": "Items",
-    "chooseItemForAssembly": "Choose Item for Assembly",
+    "chooseItemForAssembly": "Choose Item for Assembly",    
     "browseLabel": "Browse:",
     "costLibrary": "Cost Library:",
     "organizedBy": "Organized By:",
@@ -1122,8 +1172,8 @@
           "panelTitle": "Estimate Info"
         },
         "estimateWbs": {
-          "itemCaption": "Estimate WBS",
-          "panelTitle": "Estimate Level WBS"
+          "itemCaption": "Estimate-Level WBS",
+          "panelTitle": "Estimate-Level WBS"
         },
         "groupSort": {
           "itemCaption": "Group/Sort",
@@ -1153,22 +1203,22 @@
       "endAssembly": "End Assembly",
 
       "alternate": {
-        "chooseWbs": "Choose an existing WBS Hierarchy that you would like to use as your Alternates, or click Create New.",
+        "chooseWbs": "Choose an existing Work Breakdown Structure that you would like to use as your Alternates, or click Create New.",
         "baseEstimate": "Base Estimate",
         "wbsAlternate": "WBS Alternates",
-        "selectWbs": "Select WBS Hierarchy",
-        "noAlternate": "No WBS Hierarchy Chosen As Alternate",
-        "selectedAlternateWbs": "WBS Hierarchy: ",
-        "estimateLevel": "Estimate Level",
+        "selectWbs": "Select Work Breakdown Structure",
+        "noAlternate": "No Work Breakdown Structure Chosen As Alternate",
+        "selectedAlternateWbs": "Work Breakdown Structure: ",
+        "estimateLevel": "Estimate-Level",
         "baseEstimateName": "Base Estimate",
-        "systemLevel": "System Level",
-        "createPanelTitle": "Define Alternates WBS Hierarchy",
-        "changeTableButton": "Change Table",
-        "changeTableTitle": "Change Alternates Table",
-        "changeWbs": "Choose a new WBS table you would like to use for Alternates.",
+        "systemLevel": "System-Level",
+        "createPanelTitle": "Define Alternates Work Breakdown Structure",
+        "changeTableButton": "Change WBS",
+        "changeTableTitle": "Change Alternates WBS",
+        "changeWbs": "Choose a new Work Breakdown Structure you would like to use for Alternates.",
         "changeButton": "Change",
         "cancelButton": "Cancel",
-        "editTableButton": "Edit Table"
+        "editTableButton": "Edit WBS"
       },
       "chooseCostCenterPopup": {
         "title": "Update Estimate Item Fields",
@@ -1261,14 +1311,14 @@
       "duplicateItemTooltip": "Duplicate Item",
       "duplicateAssemblyTooltip": "Duplicate Assembly",
       "deleteItemTooltip": "Delete Item",
-      "deleteAssemblyTooltip": "Delete Assembly",
+      "deleteAssemblyTooltip": "Delete Assembly",      
       "editItemDescriptionTooltip": "Edit description for Item",
       "editAssemblyDescriptionTooltip": "Edit description for Assembly Header"
     },
     "views": {
       "twineViews": {
         "itemTotalsByWbsNameTemplate": "Item Totals by {{wbsName}}",
-        "wbsItem": "WBS Table",
+        "wbsItem": "WBS Item Quantities",
         "totalsPage": "Totals",
         "takeoff": "Takeoff",
         "allDetails": "All Details",
@@ -1315,6 +1365,7 @@
       "name": "Name",
       "isActive": "Active",
       "quantity": "Quantity",
+      "keyQuantityType": "Key Quantity Type",
       "unit": "Unit",
       "unitCost": "Unit Cost",
       "total": "Total",

@@ -16,7 +16,7 @@ describe('CableDepthOfLayUi', () => {
     overrideCs: 0
   }
   let inGroundPropertiesOpts : InGroundPropertiesOptions = {
-    depthOfLay: { additionalInfo: "", available: true, decimalPlaces: 4, maxValue: 2, maxValueInclusive:true, minValue: 0.1, minValueInclusive: true, notAvailableReason: "" },
+    depthOfLay: { additionalInfo: "", available: true, decimalPlaces: 4, maxValue: 2, maxValueInclusive:true, minValue: 0.1, minValueInclusive: true, notAvailableReason: "", selectAlternativeStep: 1, preferredAlternativeValue: 0.1 },
     shouldOverrideCd: { available: false,  notAvailableReason: '' },
     overrideCd: {
       minValue: 0,
@@ -26,7 +26,9 @@ describe('CableDepthOfLayUi', () => {
       available: false,
       notAvailableReason: '',
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
+      additionalInfo: ''
     },
     calculatedCd: 0,
     soilThermalResistivity: {
@@ -37,7 +39,9 @@ describe('CableDepthOfLayUi', () => {
       available: false,
       notAvailableReason: '',
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
+      additionalInfo: ''
     },
     shouldOverrideCs: {
       available: false,
@@ -51,7 +55,9 @@ describe('CableDepthOfLayUi', () => {
       available: false,
       notAvailableReason: '',
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
+      additionalInfo: ''
     },
     soilThermalResistivitySelOptions: {
       availableOptions: [],

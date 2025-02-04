@@ -8,7 +8,6 @@ import {
   Assembly
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { WbsHierarchy, WbsType as WbsTypeVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Subject } from 'rxjs';
 import { Guid } from 'guid-typescript';
 import { DataType, FieldUtils, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
@@ -33,6 +32,7 @@ import { Router } from '@angular/router';
 import { FormulaEngineManager } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager';
 import { AddEstimateTakeoffItem } from 'libs/ecui/shared/estimates/data-access/src/lib/models/estimate-model';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { WbsHierarchy } from '../../../item-row';
 
 @Component({
   // tslint:disable-next-line: component-selector
@@ -176,7 +176,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     ];
   }
 
-  get selectedHierWbsTypes(): WbsHierarchy[] {
+  get selectedWbsHierarchies(): WbsHierarchy[] {
     this._hierWbsTypes = [];
     if (this.library.wbsHierarchies)
         this._hierWbsTypes = this.library.wbsHierarchies.filter(wh => wh.wbsTypes.length > 1);
@@ -225,9 +225,9 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
 
   @Input() set removeWbsHierarchyIds(ids: string[]) {
     if (ids) {
-      if (this.assembly?.wbses) {
-        Object.keys(this.assembly.wbses).forEach(key => {
-          const wbsItem = this.assembly.wbses[key];  
+      if (this.assembly?.wbsItemsByCode) {
+        Object.keys(this.assembly.wbsItemsByCode).forEach(key => {
+          const wbsItem = this.assembly.wbsItemsByCode[key];  
             //save change to db
             const patch = new JsonPatch();
             ids.forEach(i => {
@@ -235,7 +235,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
                 patch.replace('WorkBreakDownIds/' + wbsItem.wbsType.code, '');
                 if (patch.items.length > 0) {
                   this.assembliesFacade.updateAssembly(this.assemblyData.id, patch);
-                  delete this.assembly.wbses[wbsItem.wbsType.code];
+                  delete this.assembly.wbsItemsByCode[wbsItem.wbsType.code];
                 }
               }
             })

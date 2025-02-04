@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
 import { SupplyEntity, SupplyFacade, setFaultLevelFaultCurrent, setFaultLevelPowerFactor, setFaultLevelRe, setFaultLevelXe, setFaultLevelZe, setProtectiveEquipotentialBonding, setSystemEarthing } from '@hcworkspace/electricaldomain/supply/data-access';
@@ -17,7 +18,7 @@ import { decimalPlaceFormatter, isNumberValid } from "../../../../../../common/d
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class SupplyFaultLevelsComponent implements OnInit {
-  constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>, private translocoService: TranslocoService) {
+  constructor(supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>, private translocoService: TranslocoService) {
     this.faultLevelsTooltipText = this.translocoService.translate("supply.faultLevels.faultLevelsTooltipText")
 
     this.isValidPhaseFaultLevelFaultCurrent = true;
@@ -25,37 +26,49 @@ export class SupplyFaultLevelsComponent implements OnInit {
     this.isValidPhaseFaultLevelZe = true;
     this.isValidPhaseFaultLevelRe = true;
     this.isValidPhaseFaultLevelXe = true;
-
     this.isValidEarthFaultLevelFaultCurrent = true;
     this.isValidEarthFaultLevelPowerFactor = true;
     this.isValidEarthFaultLevelZe = true;
     this.isValidEarthFaultLevelRe = true;
     this.isValidEarthFaultLevelXe = true;
 
-    this.supplyFacade.fetchedSupply$.pipe().subscribe(supply => {this.phaseFaultLevels = supply?.phaseFaultLevels,
-                                                                 this.earthFaultLevels = supply?.earthFaultLevels,
-                                                                 this.systemEarthing = supply?.systemEarthing
-                                                                 });
+    supplyFacade.fetchedSupply$.pipe(takeUntilDestroyed()).subscribe(supply => {
+      this.systemEarthing = supply?.systemEarthing;
+      this.ttEarthingSettings = supply?.ttEarthingSettings;
+    });
 
-    this.supplyFacade.fetchedPhaseFaultLevelsOptions$.pipe().subscribe(phaseFaultLvlOpts => {this.phaseFaultLevelsOptions = phaseFaultLvlOpts});
-    this.supplyFacade.fetchedEarthFaultLevelsOptions$.pipe().subscribe(earthFaultLvlOpts => {this.earthFaultLevelsOptions = earthFaultLvlOpts});
-    this.supplyFacade.fetchedSystemEarthingOptions$.pipe().subscribe(sysEarthOpts => {this.systemEarthingOptions = sysEarthOpts});
+    supplyFacade.phaseFaultLevels$.pipe(takeUntilDestroyed()).subscribe(phaseFaultLevels => {
+      this.phaseFaultLevels = phaseFaultLevels;
+      this.validatePhaseFaultLevels();
+    });
+
+    supplyFacade.earthFaultLevels$.pipe(takeUntilDestroyed()).subscribe(earthFaultLevels => {
+      this.earthFaultLevels = earthFaultLevels;
+      this.validateEarthFaultLevels();
+    });
+
+    supplyFacade.phaseFaultLevelsOptions$.pipe(takeUntilDestroyed()).subscribe(phaseFaultLvlOpts => {
+      this.phaseFaultLevelsOptions = phaseFaultLvlOpts;
+      this.validatePhaseFaultLevels();
+    });
+
+    supplyFacade.earthFaultLevelsOptions$.pipe(takeUntilDestroyed()).subscribe(earthFaultLvlOpts => {
+      this.earthFaultLevelsOptions = earthFaultLvlOpts;
+      this.validateEarthFaultLevels();
+    });
+
+    supplyFacade.fetchedSystemEarthingOptions$.pipe(takeUntilDestroyed()).subscribe(sysEarthOpts => {
+      this.systemEarthingOptions = sysEarthOpts;
+    });
   }
 
-  sizes = [{ selected: true, name: 'Foo', selectable: true }, { selected: true, name: 'Bar', selectable: true }];
-
-  // @Input() phaseFaultLevels: FaultLevels | null | undefined
   phaseFaultLevels: FaultLevels | null | undefined
-  //@Input() earthFaultLevels: FaultLevels | null | undefined
   earthFaultLevels: FaultLevels | null | undefined
-  //@Input() phaseFaultLevelsOptions: FaultLevelOptions | undefined;
   phaseFaultLevelsOptions: FaultLevelOptions | undefined;
-  //@Input() earthFaultLevelsOptions: FaultLevelOptions | undefined;
   earthFaultLevelsOptions: FaultLevelOptions | undefined;
 
   SystemEarthing = SystemEarthing;
   systemEarthing: SystemEarthing | undefined
-
   systemEarthingOptions: SelectionOptions<SystemEarthing> | undefined;
   ttEarthingSettings: TtEarthingSettings | undefined;
 
@@ -63,47 +76,28 @@ export class SupplyFaultLevelsComponent implements OnInit {
 
   @Output() isValidPhaseFaultLevels = new EventEmitter();
   @Output() isValidEarthFaultLevels = new EventEmitter();
-
+  
   isValidPhaseFaultLevelFaultCurrent: boolean;
   isValidPhaseFaultLevelPowerFactor: boolean;
   isValidPhaseFaultLevelZe: boolean;
   isValidPhaseFaultLevelRe: boolean;
   isValidPhaseFaultLevelXe: boolean;
-
   isValidEarthFaultLevelFaultCurrent: boolean;
   isValidEarthFaultLevelPowerFactor: boolean;
   isValidEarthFaultLevelZe: boolean;
   isValidEarthFaultLevelRe: boolean;
   isValidEarthFaultLevelXe: boolean;
 
-  ngOnInit(): void {
-
-    this.supplyFacade.fetchedSupply$.pipe().subscribe(supply => {this.phaseFaultLevels = supply?.phaseFaultLevels,
-      this.earthFaultLevels = supply?.earthFaultLevels,
-      this.systemEarthing = supply?.systemEarthing,
-      this.ttEarthingSettings = supply?.ttEarthingSettings
-      });
-
-this.supplyFacade.fetchedPhaseFaultLevelsOptions$.pipe().subscribe(phaseFaultLvlOpts => {this.phaseFaultLevelsOptions = phaseFaultLvlOpts});
-this.supplyFacade.fetchedEarthFaultLevelsOptions$.pipe().subscribe(earthFaultLvlOpts => {this.earthFaultLevelsOptions = earthFaultLvlOpts});
-this.supplyFacade.fetchedSystemEarthingOptions$.pipe().subscribe(sysEarthOpts => {this.systemEarthingOptions = sysEarthOpts});
-
-    this.isValidPhaseFaultLevelFaultCurrent = isNumberValid(this.phaseFaultLevelFaultCurrent, this.phaseFaultLevelsOptions!.faultCurrent);
-    this.isValidPhaseFaultLevelPowerFactor = isNumberValid(this.phaseFaultLevelPowerFactor, this.phaseFaultLevelsOptions!.powerFactor);
-    this.isValidPhaseFaultLevelZe = isNumberValid(this.phaseFaultLevelZe, this.phaseFaultLevelsOptions!.ze);
-    this.isValidPhaseFaultLevelRe = isNumberValid(this.phaseFaultLevelRe, this.phaseFaultLevelsOptions!.re);
-    this.isValidPhaseFaultLevelXe = isNumberValid(this.phaseFaultLevelXe, this.phaseFaultLevelsOptions!.xe);
-
-    this.updateIsValidPhaseFaultLevels();
-
-    this.isValidEarthFaultLevelFaultCurrent = isNumberValid(this.earthFaultLevelFaultCurrent, this.earthFaultLevelsOptions!.faultCurrent);
-    this.isValidEarthFaultLevelPowerFactor = isNumberValid(this.earthFaultLevelPowerFactor, this.earthFaultLevelsOptions!.powerFactor);
-    this.isValidEarthFaultLevelZe = isNumberValid(this.earthFaultLevelZe, this.earthFaultLevelsOptions!.ze);
-    this.isValidEarthFaultLevelRe = isNumberValid(this.earthFaultLevelRe, this.earthFaultLevelsOptions!.re);
-    this.isValidEarthFaultLevelXe = isNumberValid(this.earthFaultLevelXe, this.earthFaultLevelsOptions!.xe);
-
-    this.updateIsValidEarthFaultLevels();
+  ngOnInit(): void { 
+    this.validateFaultLevels();
   }
+
+  initialize(): void {
+
+  }
+
+
+
 
   //
   // region: hiding elements
@@ -439,10 +433,43 @@ this.supplyFacade.fetchedSystemEarthingOptions$.pipe().subscribe(sysEarthOpts =>
     this.store.dispatch(setSystemEarthing({systemEarthing: this.systemEarthing!}));
   }
   
-  
+
+
+
   //
   // region: Validation
   //
+
+  validateFaultLevels(): void {
+    this.validatePhaseFaultLevels();
+    this.validateEarthFaultLevels();
+  }
+
+  validatePhaseFaultLevels(): void {
+    if (this.phaseFaultLevels === undefined || this.phaseFaultLevelsOptions === undefined) {
+      return;
+    }
+
+    this.isValidPhaseFaultLevelFaultCurrent = isNumberValid(this.phaseFaultLevels!.faultCurrent, this.phaseFaultLevelsOptions!.faultCurrent);
+    this.isValidPhaseFaultLevelPowerFactor = isNumberValid(this.phaseFaultLevels!.powerFactor, this.phaseFaultLevelsOptions!.powerFactor);
+    this.isValidPhaseFaultLevelZe = isNumberValid(this.phaseFaultLevels!.ze, this.phaseFaultLevelsOptions!.ze);
+    this.isValidPhaseFaultLevelRe = isNumberValid(this.phaseFaultLevels!.re, this.phaseFaultLevelsOptions!.re);
+    this.isValidPhaseFaultLevelXe = isNumberValid(this.phaseFaultLevels!.xe, this.phaseFaultLevelsOptions!.xe);
+    this.updateIsValidPhaseFaultLevels();
+  }
+
+  validateEarthFaultLevels(): void {
+    if (this.earthFaultLevels === undefined || this.earthFaultLevelsOptions === undefined) {
+      return;
+    }
+
+    this.isValidEarthFaultLevelFaultCurrent = isNumberValid(this.earthFaultLevels!.faultCurrent, this.earthFaultLevelsOptions!.faultCurrent);
+    this.isValidEarthFaultLevelPowerFactor = isNumberValid(this.earthFaultLevels!.powerFactor, this.earthFaultLevelsOptions!.powerFactor);
+    this.isValidEarthFaultLevelZe = isNumberValid(this.earthFaultLevels!.ze, this.earthFaultLevelsOptions!.ze);
+    this.isValidEarthFaultLevelRe = isNumberValid(this.earthFaultLevels!.re, this.earthFaultLevelsOptions!.re);
+    this.isValidEarthFaultLevelXe = isNumberValid(this.earthFaultLevels!.xe, this.earthFaultLevelsOptions!.xe);
+    this.updateIsValidEarthFaultLevels();
+  }
 
   updateIsValidPhaseFaultLevels(): void {
     var IsValidPhaseFaultLevels = this.isValidPhaseFaultLevelFaultCurrent && this.isValidPhaseFaultLevelPowerFactor && this.isValidPhaseFaultLevelZe 
@@ -459,6 +486,9 @@ this.supplyFacade.fetchedSystemEarthingOptions$.pipe().subscribe(sysEarthOpts =>
     // Update the IsValidEarthFaultLevels output
     this.isValidEarthFaultLevels.emit(IsValidEarthFaultLevels);
   }
+
+
+
 
   enableProtectiveEquipotentialBonding(systemEarthing: SystemEarthing){
     // System Earthing correspondence: Unspecified -> 0, Tn -> 1, Tt -> 2

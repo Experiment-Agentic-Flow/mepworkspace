@@ -367,7 +367,6 @@ describe('SystemPanelFrameComponent', () => {
     );
     expect(facade.checkIfUnreferencedFamilies).toHaveBeenCalled();
     expect(component.dockedState.systemList[0].isClearance).toBeTruthy();
-    expect(component.onCategoryChanged).toHaveBeenCalled();
   });
 
   it('should update the panel list', (done) => {

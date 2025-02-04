@@ -1,7 +1,9 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { WbsTagSelectComponent } from './wbs-tag-select.component';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { WbsTagSelectComponent } from './wbs-tag-select.component';
 
 describe('WbsTagSelectComponent', () => {
   let component: WbsTagSelectComponent;
@@ -20,8 +22,13 @@ describe('WbsTagSelectComponent', () => {
     { id: '4', name: 'WBS 1', treeId: '4', nodeName: 'Node 11', forestId: 'Forest 1' } as WbsNode,
     { id: '5', treeId: '1', nodeName: 'a                   b                   c', forestId: '1' },
   ];
+  let wbsFacade: WbsFacade;
 
   beforeEach(() => {
+    wbsFacade = {
+      isCreateWbsTagPopupVisible: signal(false)
+    } as WbsFacade;
+
     TestBed.configureTestingModule({
       imports: [
         WbsTagSelectComponent,
@@ -33,6 +40,9 @@ describe('WbsTagSelectComponent', () => {
           },
         }),
       ],
+      providers: [
+        { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
+        { provide: WbsFacade, useValue: wbsFacade }],
     }).compileComponents();
 
     component = undefined;
@@ -176,6 +186,26 @@ describe('WbsTagSelectComponent', () => {
       fixture.detectChanges();
 
       expect(component.selectedTag()).toEqual({ nodeName: selectedTagName } as WbsNode);
+    });
+  });
+
+  describe('onCreateNewTagClick', () => {
+    it('should set isCreateWbsTagPopupVisible in webApi on true when create new tag is clicked', () => {
+      createComponent({ wbsTags: wbsList });
+      const isCreateWbsTagPopupVisibleSpy = jest.spyOn(wbsFacade.isCreateWbsTagPopupVisible, 'set');
+
+      component.onCreateNewTagClick();
+
+      expect(isCreateWbsTagPopupVisibleSpy).toHaveBeenCalledWith(true);
+    });
+
+    it('should close the dropdown when create new tag is clicked', () => {
+      createComponent({ wbsTags: wbsList });
+      jest.spyOn(component.ngSelect(), 'close');
+
+      component.onCreateNewTagClick();
+
+      expect(component.ngSelect().close).toHaveBeenCalledTimes(1);
     });
   });
 });

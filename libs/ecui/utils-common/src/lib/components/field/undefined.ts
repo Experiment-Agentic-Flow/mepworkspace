@@ -10,7 +10,7 @@ export class Undefined {
 
     static toFalse(value: boolean) {
       return value == undefined ? false : value;
-  }
+    }
   
     static toValue(value: number, defaultValue: number) {
         return value == undefined ? defaultValue : value;

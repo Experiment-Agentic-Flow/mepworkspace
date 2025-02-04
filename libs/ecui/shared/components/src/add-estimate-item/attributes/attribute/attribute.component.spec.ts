@@ -1,16 +1,19 @@
-import { AttributeComponent } from "./attribute.component";
+import { AttributeComponent, Breadcrumb } from "./attribute.component";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { WbsAttribute } from "../models/wbs-attribute";
-import { WbsTypeDto, WbsDto, WbsHierarchy, WbsType } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { FormsModule } from "@angular/forms";
 import { AddEstimateTakeoffItem } from "@hcworkspace/ecui/shared/estimates/data-access";
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import { ElementRef } from "@angular/core";
-import { ChangeType } from "@hcworkspace/ecui/utils-common";
+import { ChangeType, JsonPatch } from "@hcworkspace/ecui/utils-common";
+import { WbsHierarchy, WbsItem, WbsType } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
+import { WbsLoadSaveServiceStub } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
+import { WbsTypeDto } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 
 describe('AttributeComponent', () => {
   let component: AttributeComponent;
   let fixture: ComponentFixture<AttributeComponent>;
+
   //let spy;
 
 
@@ -25,120 +28,121 @@ describe('AttributeComponent', () => {
     // component.takeoffItems.push(item);
 
     //parent wbs type
-    const wbsType = new WbsTypeDto();
-    wbsType.id = '1';
-    wbsType.rootWorkBreakDownTypeId = wbsType.id;
-    wbsType.name = "test1";
-    wbsType.code = "test1";
+    const wbsHierarchy = new WbsHierarchy();
+    wbsHierarchy.id = '1';
+    wbsHierarchy.rootWorkBreakDownTypeId = wbsHierarchy.id;
+    wbsHierarchy.name = "test1";
+    wbsHierarchy.code = "test1";
 
     //child wbs type
-    const wbsType2 = new WbsTypeDto();
+    const wbsType2 = new WbsType();
     wbsType2.id = '2';
-    wbsType2.rootWorkBreakDownTypeId = wbsType.rootWorkBreakDownTypeId;
+    wbsType2.rootWorkBreakDownTypeId = wbsHierarchy.rootWorkBreakDownTypeId;
     wbsType2.name = "test2";
-    wbsType2.code = wbsType.code + "#1";
-    wbsType2.parentWorkBreakDownTypeId = '1';
+    wbsType2.code = wbsHierarchy.code + "#1";
+    wbsHierarchy.wbsTypes.push(wbsType2);
+    wbsType2.wbsHierarchy = wbsHierarchy;
 
     //child wbs type
-    const wbsType3 = new WbsTypeDto();
+    const wbsType3 = new WbsType();
     wbsType3.id = '3';
-    wbsType3.rootWorkBreakDownTypeId = wbsType.rootWorkBreakDownTypeId;
+    wbsType3.rootWorkBreakDownTypeId = wbsHierarchy.rootWorkBreakDownTypeId;
     wbsType3.name = "test3";
-    wbsType3.code = wbsType.code + "#2";
-    wbsType3.parentWorkBreakDownTypeId = '2';
+    wbsType3.code = wbsHierarchy.code + "#2";
+    wbsType3.parentWbsType = wbsType2;
+    wbsType3.wbsHierarchy = wbsHierarchy;
+    wbsHierarchy.wbsTypes.push(wbsType3);
 
     //all wbs types
-    const allWbsTypes: WbsTypeDto[] = [];
-    allWbsTypes.push(wbsType);
+    const allWbsTypes: WbsType[] = [];
     allWbsTypes.push(wbsType2);
     allWbsTypes.push(wbsType3);
 
-    const wbsHierarchy = WbsHierarchy.getHierarchiesFromWbsTypes(allWbsTypes.map(wt => WbsType.fromDto(wt)))[0];
-
     //set up the wbses
-    component.allWbsDtos = [];
-    let wbs = new WbsDto();
+    component.allWbsItems = [];
+    let wbs = new WbsItem();
     wbs.id = "1";
     wbs.code = "W1";
     wbs.name = "WBS 1";
-    wbs.workBreakDownTypeId = "2";
-    component.allWbsDtos.push(wbs);
+    wbs.wbsType = wbsType2;
+    wbsType2.wbsItems.push(wbs);
+    component.allWbsItems.push(wbs);
 
-    wbs = new WbsDto();
+    wbs = new WbsItem();
     wbs.id = "2";
     wbs.code = "W2";
     wbs.name = "WBS 2";
-    wbs.workBreakDownTypeId = "2";
-    component.allWbsDtos.push(wbs);
+    wbs.wbsType = wbsType2;
+    wbsType2.wbsItems.push(wbs);
+    component.allWbsItems.push(wbs);
 
-    wbs = new WbsDto();
+    wbs = new WbsItem();
     wbs.id = "3";
     wbs.code = "W3";
     wbs.name = "WBS 3";
-    wbs.workBreakDownTypeId = "2";
-    component.allWbsDtos.push(wbs);
+    wbs.wbsType = wbsType2;
+    wbsType2.wbsItems.push(wbs);
+    component.allWbsItems.push(wbs);
 
-    wbs = new WbsDto();
+    wbs = new WbsItem();
     wbs.id = "5";
     wbs.code = "W12";
     wbs.name = "WBS 12";
-    wbs.parentWorkBreakDownId = "1";
-    wbs.workBreakDownTypeId = "3";
-    component.allWbsDtos.push(wbs);
+    wbs.parentWbsItem = component.allWbsItems.firstOrDefault(wi => wi.id == "1");
+    wbs.wbsType = wbsType3;
+    wbsType3.wbsItems.push(wbs);
+    component.allWbsItems.push(wbs);
 
-    wbs = new WbsDto();
+    wbs = new WbsItem();
     wbs.id = "4";
     wbs.code = "W11";
     wbs.name = "WBS 11";
-    wbs.parentWorkBreakDownId = "1";
-    wbs.workBreakDownTypeId = "3";
-    component.allWbsDtos.push(wbs);
+    wbs.parentWbsItem = component.allWbsItems.firstOrDefault(wi => wi.id == "1");
+    wbs.wbsType = wbsType3;
+    wbsType3.wbsItems.push(wbs);
+    component.allWbsItems.push(wbs);
 
-    wbs = new WbsDto();
+    wbs = new WbsItem();
     wbs.id = "6";
     wbs.code = "W21";
     wbs.name = "WBS 21";
-    wbs.parentWorkBreakDownId = "2";
-    wbs.workBreakDownTypeId = "3";
-    component.allWbsDtos.push(wbs);
+    wbs.parentWbsItem = component.allWbsItems.firstOrDefault(wi => wi.id == "2");
+    wbs.wbsType = wbsType3;
+    wbsType3.wbsItems.push(wbs);
+    component.allWbsItems.push(wbs);
 
-    wbs = new WbsDto();
+    wbs = new WbsItem();
     wbs.id = "7";
     wbs.code = "W22";
     wbs.name = "WBS 22";
-    wbs.parentWorkBreakDownId = "2";
-    wbs.workBreakDownTypeId = "3";
-    component.allWbsDtos.push(wbs);
+    wbs.parentWbsItem = component.allWbsItems.firstOrDefault(wi => wi.id == "2");
+    wbs.wbsType = wbsType3;
+    wbsType3.wbsItems.push(wbs);
+    component.allWbsItems.push(wbs);
 
-    wbs = new WbsDto();
+    wbs = new WbsItem();
     wbs.id = "8";
     wbs.code = "W31";
     wbs.name = "WBS 31";
-    wbs.parentWorkBreakDownId = "3";
-    wbs.workBreakDownTypeId = "3";
-    component.allWbsDtos.push(wbs);
+    wbs.parentWbsItem = component.allWbsItems.firstOrDefault(wi => wi.id == "3");
+    wbs.wbsType = wbsType3;
+    wbsType3.wbsItems.push(wbs);
+    component.allWbsItems.push(wbs);
 
-    wbs = new WbsDto();
+    wbs = new WbsItem();
     wbs.id = "9";
     wbs.code = "W32";
     wbs.name = "WBS 32";
-    wbs.parentWorkBreakDownId = "3";
-    wbs.workBreakDownTypeId = "3";
-    component.allWbsDtos.push(wbs);
+    wbs.parentWbsItem = component.allWbsItems.firstOrDefault(wi => wi.id == "3");
+    wbs.wbsType = wbsType3;
+    wbsType3.wbsItems.push(wbs);
+    component.allWbsItems.push(wbs);
     //set up the attribute
-    component.attribute = new WbsAttribute(wbsHierarchy, component.allWbsDtos);
-
+    component.attribute = new WbsAttribute(wbsHierarchy);
   }
 
+
   function setupComponentSimpleThreeLevel() {
-    //takeoff items
-    // component.takeoffItems = [];
-    // let item = new AddEstimateTakeoffItem();
-    // item.workBreakDownIds = {};
-    // component.takeoffItems.push(item);
-    // const item = new AddEstimateTakeoffItem();
-    // item.workBreakDownIds = {};
-    // component.takeoffItems.push(item);
 
     //parent wbs type
     const wbsType1 = new WbsTypeDto();
@@ -173,35 +177,64 @@ describe('AttributeComponent', () => {
     allWbsTypes.push(wbsType2);
     allWbsTypes.push(wbsType3);
     allWbsTypes.push(wbsType4);
-    const wbsHierarchy = WbsHierarchy.getHierarchiesFromWbsTypes(allWbsTypes.map(wt => WbsType.fromDto(wt)))[0];
+    let wbsHierarchy = WbsHierarchy.getHierarchiesFromWbsTypeDtos(allWbsTypes)[0];
 
     //set up the wbses
-    component.allWbsDtos = [];
-    let wbs = new WbsDto();
+    component.allWbsItems = [];
+    let wbs = new WbsItem();
     wbs.id = "1";
     wbs.code = "W1";
     wbs.name = "WBS 1";
-    wbs.workBreakDownTypeId = "2";
-    component.allWbsDtos.push(wbs);
+    wbs.wbsType = wbsHierarchy.wbsTypes.firstOrDefault(wt => wt.id == "2");
+    wbs.wbsType.wbsItems.push(wbs);
+    component.allWbsItems.push(wbs);
 
-    wbs = new WbsDto();
+    wbs = new WbsItem();
     wbs.id = "2";
     wbs.code = "W11";
     wbs.name = "WBS 11";
-    wbs.workBreakDownTypeId = "3";
-    wbs.parentWorkBreakDownId = "1";
-    component.allWbsDtos.push(wbs);
+    wbs.wbsType = wbsHierarchy.wbsTypes.firstOrDefault(wt => wt.id == "3");
+    wbs.wbsType.wbsItems.push(wbs);
+    wbs.parentWbsItem = component.allWbsItems[0];
+    component.allWbsItems.push(wbs);
 
-    wbs = new WbsDto();
+    wbs = new WbsItem();
     wbs.id = "3";
     wbs.code = "W111";
     wbs.name = "WBS 111";
-    wbs.workBreakDownTypeId = "4";
-    wbs.parentWorkBreakDownId = "2";
-    component.allWbsDtos.push(wbs);
+    wbs.wbsType = wbsHierarchy.wbsTypes.firstOrDefault(wt => wt.id == "4");
+    wbs.wbsType.wbsItems.push(wbs);
+    wbs.parentWbsItem = component.allWbsItems[1];
+    component.allWbsItems.push(wbs);
+
+    //const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("wbs", 3);
+    const allWbsItems: WbsItem[] = [];
+    wbsHierarchy.wbsTypes.forEach(wt => wt.wbsItems.forEach(wi => allWbsItems.push(wi)));
     //set up the attribute
-    component.attribute = new WbsAttribute(wbsHierarchy, component.allWbsDtos);
+    component.attribute = new WbsAttribute(wbsHierarchy);
+    component.allWbsItems = allWbsItems;
   }
+
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
+      imports: [
+        // TranslocoTestingModule.forRoot({
+        //   langs: { en: {} },
+        //   translocoConfig: {
+        //     availableLangs: ['en'],
+        //      defaultLang: 'en',
+        //   }
+        // }),
+        // TranslocoLocaleModule,
+        // StoreModule.forRoot({})
+      ],
+      declarations: [
+      ],
+      providers: [
+        WbsLoadSaveServiceStub.provide(),        
+      ]
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -384,7 +417,7 @@ it('should click breadcrumb', () => {
 
   const takeoffItems: AddEstimateTakeoffItem[] = [];
   const takeoffItem = new AddEstimateTakeoffItem();
-  takeoffItem['wbses'] = { '1': 'wbs' };
+  takeoffItem.workBreakDownIds = { '1': 'wbs' };
 
   takeoffItem.isRowSelected = true;
   takeoffItem.id = '1';
@@ -469,7 +502,7 @@ it('should click second level breadcrumb in three level wbs', () => {
 
   const takeoffItems: AddEstimateTakeoffItem[] = [];
   const takeoffItem = new AddEstimateTakeoffItem();
-  takeoffItem['wbses'] = { '1': 'wbs' };
+  takeoffItem.workBreakDownIds = { '1': 'wbs' };
 
   takeoffItem.isRowSelected = true;
   takeoffItem.id = '1';
@@ -482,6 +515,7 @@ it('should click second level breadcrumb in three level wbs', () => {
 
 it('should click breadcrumb of a three level', () => {
   setupComponentSimpleThreeLevel();
+  
   fixture.detectChanges();
 
   component.clickWbs(1);
@@ -546,7 +580,7 @@ it('should display selected takeoff item\'s (assembly) wbs assignment', () => {
 
   const takeoffItems: AddEstimateTakeoffItem[] = [];
   const takeoffItem = new AddEstimateTakeoffItem();
-  takeoffItem['wbses'] = {};
+  takeoffItem.workBreakDownIds = {};
 
   takeoffItem.isRowSelected = true;
   takeoffItem.id = '1';
@@ -575,60 +609,60 @@ it("on remove Attribute", () => {
 
 it('should find First Complete Path', () => {
   setupComponentSimpleThreeLevel();
-  const wbs = new WbsDto();
+  const wbsHierarchy = new WbsHierarchy();
+  const wbsType = new WbsType();
+  const wbs = new WbsItem();
   wbs.id = '1';
-  wbs.workBreakDownTypeId = '1';
-  component.allWbsDtos = [];
+  wbs.wbsType= wbsType;
+  wbsType.wbsItems = [wbs];
+  wbsType.wbsHierarchy = wbsHierarchy;
+  wbsHierarchy.wbsTypes = [wbsType];
+
+  //wbs.workBreakDownTypeId = '1';
+  component.allWbsItems = [];
 
   expect(component.findFirstCompletePath(wbs)).toBeUndefined();
-})
-
-it('wbsHierarchyNotifierItemsUpdated', () => {
-  setupComponentSimpleThreeLevel();
-  let result: boolean;
-  
-  result = component.wbsHierarchyNotifierItemsUpdated(ChangeType.Add, component.attribute.wbsHierarchy.id + "diff", "name");
-  expect(result).toBeFalse();
-  result = component.wbsHierarchyNotifierItemsUpdated(ChangeType.Add, component.attribute.wbsHierarchy.id, "name");
-  expect(result).toBeFalse();
-  result = component.wbsHierarchyNotifierItemsUpdated(ChangeType.Update, component.attribute.wbsHierarchy.id, "code");
-  expect(result).toBeFalse();
-  result = component.wbsHierarchyNotifierItemsUpdated(ChangeType.Update, component.attribute.wbsHierarchy.id, "name", "1", "1");
-  expect(result).toBeFalse();
-  result = component.wbsHierarchyNotifierItemsUpdated(ChangeType.Update, component.attribute.wbsHierarchy.id, "name", "1", "2");
-  expect(result).toBeTrue();
 });
 
-it('wbsTypeNotifierItemsUpdated', () => {
-  setupComponentSimpleThreeLevel();
-  let result: boolean;
-  
-  result = component.wbsTypeNotifierItemsUpdated(ChangeType.Add, component.attribute.wbsHierarchy.id + "diff", "name");
-  expect(result).toBeFalse();
-  result = component.wbsTypeNotifierItemsUpdated(ChangeType.Add, component.attribute.wbsHierarchy.id, "name");
-  expect(result).toBeFalse();
-  result = component.wbsTypeNotifierItemsUpdated(ChangeType.Update, component.attribute.wbsHierarchy.id, "code");
-  expect(result).toBeFalse();
-  result = component.wbsTypeNotifierItemsUpdated(ChangeType.Update, component.attribute.wbsHierarchy.id, "name", "name1", "name1");
-  expect(result).toBeFalse();
-  result = component.wbsTypeNotifierItemsUpdated(ChangeType.Update, component.attribute.wbsHierarchy.id, "name", "name1", "name2");
-  expect(result).toBeTrue();
+it("should codeAndNameText", () => {
+  expect(component.codeAndNameText("a", "b")).toBe("a b");
+  expect(component.codeAndNameText("", "b")).toBe("b");
+  expect(component.codeAndNameText("a", "")).toBe("a");
 });
 
-it('wbsItemNotifierItemsUpdated', () => {
-  setupComponentSimpleThreeLevel();
-  let result: boolean;
-  
-  result = component.wbsItemNotifierItemsUpdated(ChangeType.Add, component.attribute.wbsHierarchy.id + "diff", "1");
-  expect(result).toBeFalse();
-  result = component.wbsItemNotifierItemsUpdated(ChangeType.Add, component.attribute.wbsHierarchy.id, "1");
-  expect(result).toBeFalse();
-  result = component.wbsItemNotifierItemsUpdated(ChangeType.Update, component.attribute.wbsHierarchy.id, "1", "name");
-  expect(result).toBeFalse();
-  result = component.wbsItemNotifierItemsUpdated(ChangeType.Update, component.attribute.wbsHierarchy.id, "1", "name", "name1", "name1");
-  expect(result).toBeFalse();
-  result = component.wbsItemNotifierItemsUpdated(ChangeType.Update, component.attribute.wbsHierarchy.id, "1", "name", "name1", "name2");
-  expect(result).toBeTrue();
+it("should wbsItemUpdated", () => {
+  setupComponent();  
+  let update =  {wbsItem: component.attribute.wbsHierarchy.wbsTypes[0].wbsItems[0], patch: new JsonPatch() };
+  let spy = spyOn(component, "wbsItemNameOrCodeChanged");
+  component.wbsItemUpdated(update);
+  expect(spy).not.toHaveBeenCalled();
+});
+
+it("should wbsItemUpdated 2", () => {
+  setupComponent();  
+  let update =  {wbsItem: component.attribute.wbsHierarchy.wbsTypes[0].wbsItems[0], patch: new JsonPatch() };
+  let spy = spyOn(component, "wbsItemNameOrCodeChanged");
+  update.patch.replace("name", "hello");
+  component.wbsItemUpdated(update);
+  expect(spy).toHaveBeenCalled();
+});
+
+it("should wbsTypeOrHierachyNamedChanged", () => {
+  setupComponent();  
+  component.wbsTypeOrHierachyNamedChanged(component.attribute.wbsHierarchy.id, "new name");
+  component.wbsTypeOrHierachyNamedChanged("~abc~", "new name");
+  component.wbsTypeOrHierachyNamedChanged(component.attribute.wbsHierarchy.wbsTypes[0].id, "new name");
+  expect(component.attribute.wbsHierarchy.name).toBe("new name");
+});
+
+it("should wbsItemNameOrCodeChanged", () => {
+  setupComponent();  
+  let breadcrumb = new Breadcrumb();
+  breadcrumb.wbsItem = new WbsItem();
+  component.breadcrumbs = [breadcrumb];
+  component.wbsItemNameOrCodeChanged(component.attribute.wbsHierarchy.wbsTypes[0].wbsItems[0]);
+  component.wbsTypeOrHierachyNamedChanged("~abc~", "new name");
+  component.wbsTypeOrHierachyNamedChanged(component.attribute.wbsHierarchy.wbsTypes[0].id, "new name");
 });
 
 afterAll(() => {

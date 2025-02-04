@@ -169,8 +169,7 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
             filteredTags = tags.filter((tag) => !tag.deleted);
           }
 
-          tags = filteredTags.sort((a, b) => a.name.localeCompare(b.name));
-          this.tagsList = tags;
+          this.tagsList = filteredTags;
         })
       )
     );
