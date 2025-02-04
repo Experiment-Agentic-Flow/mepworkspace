@@ -88,15 +88,6 @@ export const selectHasGroupingValidationErrors = createSelector(
     (validationErrors: Dictionary<string, boolean>) => Object.keys(validationErrors).length !== 0
 );
 
-export const selectLegacyValidationErrors = createSelector(
-    selectValidationErrors,
-    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Legacy'] ?? {}
-);
-export const selectHasLegacyValidationErrors = createSelector(
-    selectLegacyValidationErrors,
-    (validationErrors: Dictionary<string, boolean>) => Object.keys(validationErrors).length !== 0
-);
-
 export const selectIsCpcChecked = createSelector(
     getCableState,
     (state: CableState) => state.isCpcChecked

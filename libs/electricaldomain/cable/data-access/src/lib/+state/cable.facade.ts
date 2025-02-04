@@ -2,7 +2,6 @@ import { Injectable, inject } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 
 import * as CableActions from './cable.actions';
-import { ConnectionActions, DetailsActions, GroupingActions, LegacyActions } from './cable.actions';
 import * as CableSelectors from './cable.selectors';
 import { CableConfig, CableEuroClassification, CableLength, ConduitTrunkingMaterial, Cpc, CpcOptions, GenericCpcConductor, GroupingArrangement, InstallationMethod, ReducedNeutral, SeparateCpcConductor } from './cable.models';
 import { ElectricalConnectionType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -190,10 +189,6 @@ export class CableFacade {
     this.store.dispatch(CableActions.setOverrideCa({ overrideCa }));
   }
 
-  updateApplyEnable(isApplyEnabled: boolean): void {
-    this.updateLegacyValidationErrors(isApplyEnabled);
-  }
-
   updateShouldOverrideCa(shouldOverrideCa: boolean): void {
     this.store.dispatch(CableActions.setShouldOverrideCa({ shouldOverrideCa }));
   }
@@ -289,45 +284,26 @@ export class CableFacade {
     this.store.dispatch(CableActions.updateConduitTrunkingMaterial({ctMat: cndTrnkMat})); 
   }
 
-// =======================================================================================================================================
+  updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void {
+    this.store.dispatch(
+      CableActions.validityChecked({ 
+        isValid: isValid, validationSection: 'Details', validationGroup: validationGroup, controlName: controlName })
+    );
+  }
 
-updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void {
-  if (isValid) {
-    this.store.dispatch(DetailsActions.detailsValid({ validationGroup: validationGroup, controlName: controlName }));
+  updateConnectionValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void {
+    this.store.dispatch(
+      CableActions.validityChecked({ 
+        isValid: isValid, validationSection: 'Connection', validationGroup: validationGroup, controlName: controlName })
+    );
   }
-  else {
-    this.store.dispatch(DetailsActions.detailsInvalid({ validationGroup: validationGroup, controlName: controlName }));
-  }
-}
 
-updateConnectionValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void {
-  if (isValid) {
-    this.store.dispatch(ConnectionActions.connectionValid({ validationGroup: validationGroup, controlName: controlName }));
+  updateGroupingValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void {
+    this.store.dispatch(
+      CableActions.validityChecked({ 
+        isValid: isValid, validationSection: 'Grouping', validationGroup: validationGroup, controlName: controlName })
+    );
   }
-  else {
-    this.store.dispatch(ConnectionActions.connectionInvalid({ validationGroup: validationGroup, controlName: controlName }));
-  }
-}
-
-updateGroupingValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void {
-  if (isValid) {
-    this.store.dispatch(GroupingActions.groupingValid({ validationGroup: validationGroup, controlName: controlName }));
-  }
-  else {
-    this.store.dispatch(GroupingActions.groupingInvalid({ validationGroup: validationGroup, controlName: controlName }));
-  }
-}
-
-updateLegacyValidationErrors(isValid: boolean): void {
-  if (isValid) {
-    this.store.dispatch(LegacyActions.legacyValid());
-  }
-  else {
-    this.store.dispatch(LegacyActions.legacyInvalid());
-  }
-}
-
-// =======================================================================================================================================
 
   isSepAndIntChecked(cpc: Cpc, cpcOpts: CpcOptions) : boolean {
     return (cpcOpts.separateConductor?.isUsed.available ? cpc.separateConductor?.isUsed! : false) &&
@@ -343,5 +319,4 @@ updateLegacyValidationErrors(isValid: boolean): void {
        (cpcOpts.separateConductor?.isUsed.available! ? !cpc.separateConductor?.isUsed! : true) &&
        (cpcOpts.sheathedConductor?.isUsed.available! ? !cpc.sheathedConductor?.isUsed! : true);
   }
-
 }
