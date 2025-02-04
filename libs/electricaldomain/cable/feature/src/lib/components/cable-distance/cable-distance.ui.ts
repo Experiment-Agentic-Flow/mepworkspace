@@ -82,9 +82,6 @@ export class CableDistanceUi implements OnInit {
     return this.isOverrideCiValid;
   }
 
-  checkApplyBtnStatus() : void {
-     this.cableFacade.updateApplyEnable( this.isOverrideCiValid && this.isDistanceValid ); 
-  }
   onDistanceEditing(model: NgModel, opts: NumberOptions): void {
  
     const isValid = this.checkIfDistanceValid(model.value, opts);
