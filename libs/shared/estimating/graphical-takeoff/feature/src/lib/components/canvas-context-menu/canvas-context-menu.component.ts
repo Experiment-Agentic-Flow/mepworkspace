@@ -20,6 +20,7 @@ import { FabricLengthTakeoffAnnotation } from '@hcworkspace/shared/estimating/gr
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 
 @Component({
   selector: 'mep-canvas-context-menu',
@@ -29,7 +30,6 @@ import { StateService } from '../../application-services/state.service';
 export class CanvasContextMenuComponent {
   /** HTML selector for the target element where context menu event should be handled. */
   @Input() target: string;
-  @Input() adderElevationPaneOpen: boolean;
 
   private BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
   private useMergeSplitAnnotationsFeature = false;
@@ -51,7 +51,8 @@ export class CanvasContextMenuComponent {
     private keyboardEventsHandler: KeyboardEventsHandler,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private drawingCompareApi: DrawingCompareApi
   ) {
     combineLatest([
       this.stateService.enableMergeSplitAnnotations$,
@@ -317,7 +318,7 @@ export class CanvasContextMenuComponent {
         id: 'nextInDrawingCompareMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.next'),
         disabled: this.contextProcessor.nextDisabledInDrawingCompare(contextInfo),
-        callback: () => this.canvasManager.nextOnDrawingCompare(),
+        callback: () => this.drawingCompareApi.setNextManualAlignStep(),
       });
     }
   }
@@ -344,14 +345,14 @@ export class CanvasContextMenuComponent {
   }
 
   private getAdderMenuItemText() {
-    if (!this.adderElevationPaneOpen) {
+    if (!this.sharedGraphicalTakeoffFacade.verticalLengthEnabled()) {
       return this.translocoService.translate('canvas.contextMenu.adder.enable');
     }
     return this.translocoService.translate('canvas.contextMenu.adder.disable');
   }
 
   private getElevationMenuItemText() {
-    if (!this.adderElevationPaneOpen) {
+    if (!this.sharedGraphicalTakeoffFacade.verticalLengthEnabled()) {
       return this.translocoService.translate('canvas.contextMenu.elevation.enable');
     }
     return this.translocoService.translate('canvas.contextMenu.elevation.disable');

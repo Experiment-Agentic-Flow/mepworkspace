@@ -11,7 +11,7 @@ import { HcuiTakeoffFavoritesFeatureModule } from '@hcworkspace/hcui/takeoff/fav
 import { HcuiTakeoffHvacFeatureModule } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { HcuiTakeoffLibraryFeatureModule } from '@hcworkspace/hcui/takeoff/library/feature';
 import { HcuiTakeoffRecommendedFeatureModule } from '@hcworkspace/hcui/takeoff/recommended/feature';
-import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
+import { CreateWbsTagComponent, HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -57,6 +57,8 @@ import { EstimateTakeoffComponent } from './containers/estimate-takeoff/estimate
 import { featureScopeFactory } from './transloco.scope';
 import { TypicalDropdownComponent } from '@hcworkspace/hcui/typicals/feature';
 import { TakeoffDuplicateMultipleItemsComponent } from './components/takeoff-duplicate-multiple-items/takeoff-duplicate-multiple-items.component';
+import { TakeoffAuditTrailMasterDetailFactoryComponent } from './components/takeoff-audit-trail-master-detail-factory/takeoff-audit-trail-master-detail-factory.component';
+import { TakeoffAuditTrailAssemblyDetailGridComponent } from './components/takeoff-audit-trail-assembly-detail-grid/takeoff-audit-trail-assembly-detail-grid.component';
 
 @NgModule({
   imports: [
@@ -104,6 +106,7 @@ import { TakeoffDuplicateMultipleItemsComponent } from './components/takeoff-dup
     HcuiTakeoffRecommendedFeatureModule,
     TypicalDropdownComponent,
     TakeoffDuplicateMultipleItemsComponent,
+    CreateWbsTagComponent,
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -121,6 +124,8 @@ import { TakeoffDuplicateMultipleItemsComponent } from './components/takeoff-dup
     SourceCellTemplateComponent,
     TakeoffContainerComponent,
     UnableToEditAssemblyPopup,
+    TakeoffAuditTrailMasterDetailFactoryComponent,
+    TakeoffAuditTrailAssemblyDetailGridComponent
   ],
   providers: [
     TakeoffAuditTrailGridConfigFactory,

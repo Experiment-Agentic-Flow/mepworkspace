@@ -6,6 +6,7 @@ import { of } from 'rxjs';
 import { TypicalsService } from '../services/typicals.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { AnnotationEvents, AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 
 @Injectable()
 export class TypicalsEffects {
@@ -40,7 +41,11 @@ export class TypicalsEffects {
   saveTypicalSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(TypicalsActions.createTypicalSuccess, TypicalsActions.editTypicalSuccess, TypicalsActions.addItemsToTypicalSuccess),
+        ofType(
+          TypicalsActions.createTypicalSuccess,
+          TypicalsActions.editTypicalSuccess,
+          TypicalsActions.addItemsToTypicalSuccess
+        ),
         map(() => this.toastService.success(this.translocoService.translate('typicals.savedTypicalSuccess')))
       ),
     { dispatch: false }
@@ -62,7 +67,13 @@ export class TypicalsEffects {
         return this.typicalsService.editTypical(action.typicalData).pipe(
           map((result) => {
             if (result) {
-              return TypicalsActions.editTypicalSuccess({ response: result });
+              if (action.deletedLineItemIdsWithLinkedAnnotations.length > 0) {
+                return AnnotationCommands.deleteAnnotationGroupsByItemIdsFromTypical(
+                  action.deletedLineItemIdsWithLinkedAnnotations
+                );
+              } else {
+                return TypicalsActions.editTypicalSuccess({ response: result });
+              }
             } else {
               return TypicalsActions.typicalError();
             }
@@ -72,6 +83,24 @@ export class TypicalsEffects {
             return of(TypicalsActions.typicalError());
           })
         );
+      })
+    )
+  );
+
+  deleteTypicalLinkedAnnotationSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess),
+      map(() => {
+        return TypicalsActions.editTypicalSuccess({ response: true });
+      })
+    )
+  );
+
+  deleteTypicalLinkedAnnotationError$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError),
+      map(() => {
+        return TypicalsActions.typicalError();
       })
     )
   );
