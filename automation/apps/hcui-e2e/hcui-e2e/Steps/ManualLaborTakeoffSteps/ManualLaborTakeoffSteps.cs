@@ -18,13 +18,12 @@ namespace hcui_e2e.Steps.ManualLaborTakeoffSteps
     private CommonHelper _commonHelper;
     private ItemLibraryHelper _itemLibraryHelper;
     private ProjectHelper _projectHelper;
-    private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData\CustomItems\ManualLaborCustomLibraryItem.json"));
+    private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/ManualLaborCustomLibraryItem.json"));
     private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
     private int listIndex = 0;
     private Spinners _spinners;
     private SummaryPage _summaryPage;
     private string quantity = "10";
-  
 
     public ManualLaborTakeoffSteps(CommonHelper commonHelper, ItemLibraryHelper itemLibraryHelper,
       ProjectHelper projectHelper, Spinners spinner, SummaryPage summary)
@@ -130,7 +129,7 @@ namespace hcui_e2e.Steps.ManualLaborTakeoffSteps
     }
 
     //Mechanical
-  
+
     [When(@"the estimator take off a count item without drawing and labor one for mechanical")]
     public void WhenTheEstimatorTakeOffACountItemWithoutDrawingAndLaborOneForMechanical()
     {
@@ -169,11 +168,12 @@ namespace hcui_e2e.Steps.ManualLaborTakeoffSteps
 
     private void SetLaborSteps(string labor)
     {
-      _commonHelper.CommonStepsTillLaborTakeOffWithoutDrawings(labor); 
+      _commonHelper.CommonStepsTillLaborTakeOffWithoutDrawings(labor);
       _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[0].Source);
       _itemLibraryHelper.TakeoffItem(itemlibraryData[0], quantity);
       _commonHelper.CommonStepsAfterTakeoff();
     }
+
     private void AssertLaborValue(string laborValue)
     {
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();

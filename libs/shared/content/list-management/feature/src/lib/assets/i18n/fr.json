@@ -32,6 +32,7 @@
     "selectContentList": "Sélectionnez une liste",
     "selectContentListDescription": "Sélectionnez une liste sur la gauche pour voir vos articles",
     "toolbar": {
+      "reorderDisabledTooltip": "Impossible de définir l'ordre lorsque le filtre est appliqué",
       "createItem": "Créer un article",
       "createItemDisabledTooltip": "La création d'articles est déjà en cours",
       "addItem": "Ajouter un item",

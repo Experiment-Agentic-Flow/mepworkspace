@@ -6,10 +6,8 @@ export type CanvasCallback = {
 };
 
 export enum CANVAS_CALLBACK_NAME {
-  cancelDrawingCompareCallBack = 'cancelDrawingCompareCallBack',
   deleteAnnotationCallBack = 'deleteAnnotationCallBack',
   deletePreventedCallBack = 'deletePreventedCallBack',
-  nextOnDrawingCompareCallBack = 'nextOnDrawingCompareCallBack',
   toggleDebugToolsCallback = 'toggleDebugToolsCallback',
 }
 

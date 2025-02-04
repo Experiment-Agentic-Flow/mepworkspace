@@ -8,11 +8,6 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "codeCoverageExclude": [
-          "libs/ecui/utils-common/src/lib/components/directives/keep-focus-on-error.directive.ts",
-          "libs/ecui/utils-common/src/lib/components/directives/text-input/**/*.ts",
-          "libs/ecui/utils-common/src/lib/components/errormessages/**/*.ts"
-        ],
         "tsConfig": "libs/ecui/utils-common/tsconfig.spec.json",
         "jestConfig": "libs/ecui/utils-common/jest.config.ts"
       },
