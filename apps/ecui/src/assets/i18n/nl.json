@@ -34,8 +34,9 @@
   "somethingWentWrong": "nl - Something Went Wrong",
   "importButton": "nl - Import",
   "addButton": "nl - Add",
-  "search": "nl -Search",
+  "searchPlaceholder": "nl -Search",
   "searchButton": "nl - Search",
+  "clearButton": "nl - Clear",
   "apply": "nl - Apply",
   "selectAll": "nl - Select All",
   "clearAll": "nl - Clear All",
@@ -109,7 +110,13 @@
     "matchCase": "nl - Match Case",
     "matchWholeWord": "nl - Match Whole Word"
   },
-  "costItems": {
+  "search": {
+    "searchGo": "nl - Start Search",
+    "searchClear": "nl - Clear Search",
+    "matchCase": "nl - Match Case",
+    "matchWholeWord": "nl - Match Whole Word"
+  },
+ "costItems": {
     "placeHolders": {
       "labEqDatabase": "nl - Choose",
       "labEqRateTable": "nl - Choose",
@@ -120,7 +127,7 @@
   },
   "labor": {
     "chooseCrew": "nl - Choose Crew",
-    "chooseLabEqLabor": "nl - Choose Crew and Labor Rate Table Fields",
+    "chooseLabEqLabor": "nl - Choose Crew and Labor Rate Table Fields",   
     "onlyCrewAssignabledMessage": "nl - The below fields are not assigned to the Cost Library Item, but a Rate can be calculated.",
     "crew": "nl - Labor Crew",
     "database": "nl - Labor Database",
@@ -132,16 +139,16 @@
   },
   "wbs": {
     "title": "WBS-systeemniveautabel",
-    "title-est": "nl - Estimate WBS Table",
+    "title-est": "nl - Estimate WBS",
     "emptyStateNoRowsTitle": "nl - No Wbs Items to display",
     "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add Level 1&nbsp;&nbsp;</span> to create a new Wbs Item.",
     "addButton": "Niveau Toevogen {{value}}",
     "numberOfLevelsInHierarchyTitle": "Aantal niveaus in hiërarchie",
     "breadcrumbTitle": "nl - Work Breakdown Structures",
     "breadcrumbEstWbs": "WBS",
-    "addLevel1WbsItemButtonToolTip": "nl - Add a [[levelName]] WBS Item",
+    "addLevel1WbsItemButtonToolTip": "nl - Add a {{levelName}} WBS Item",
     "addWbsItemButtonToolTip": "nl - Add a WBS Item",
-    "addChildWbsItemButtonToolTip": "nl - Add a [[childLevelName]] WBS Item under this [[parentLevelName]] WBS Item",
+    "addChildWbsItemButtonToolTip": "nl - Add a {{childLevelName}} WBS Item under this {{parentLevelName}} WBS Item",
     "modalPopup": {
       "deleteConfirmationTitle": "WBS-hiërarchie verwijderen bevestigen",
       "deleteConfirmationDescription": "Als u de geselecteerde WBS-hiërarchie verwijdert, worden onderliggende hiërarchieniveaus ook verwijderd. Dit kan niet ongedaan worden gemaakt.",
@@ -150,15 +157,21 @@
       "cantDeleteTitle": "WBS-hiërarchie kan niet worden verwijderd",
       "cantDeleteDescription": "Naar de geselecteerde WBS-hiërarchie (en/of onderliggende hiërarchieniveaus) wordt momenteel door een kostenbibliotheek verwezen en die kan niet worden verwijderd.",
       "deleteError": "Fout opgetreden bij verwijderen van WBS-item.",
-      "cantTakeOfflineTitle": "nl - Cannot deactivate WBS System-Level Table",
-      "cantTakeOfflineDescription": "nl - The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deactivated."
+      "cantTakeOfflineTitle": "nl - Cannot deactivate System-Level WBS Hierarchy",
+      "cantTakeOfflineDescription": "nl - The selected System-Level WBS Hierarchy is currently being used by a Cost Library and cannot be deactivated."
     },
     "estimateWbs": {
-      "deleteAndUpdateConfirmationDescription": "nl - The current item is being used. Delete it anyway?",
-      "deletePromptTitle": "nl - Confirm Delete WBS",
-      "deletePromptDescription": "nl - You are about to delete \"{{name}}\". Do you want to continue?"
+      "deleteWbsItemConfirmationDescription": "nl - The current WBS Item is being used. Delete it anyway?",
+      "deleteWbsItemPromptTitle": "nl - Confirm Delete of  WBS Item",
+      "deleteWbsItemPromptDescription": "nl - You are about to delete WBS Item \"{{codeAndName}}\". Do you want to continue?",
+      "deleteWbsHierarchyConfirmationDescription": "nl - The current WBS Hierarchy is being used. Delete it anyway?",
+      "deleteWbsHierarchyPromptTitle": "nl - Confirm Delete of WBS Hierarchy",
+      "deleteWbsHierarchyPromptDescription": "nl - You are about to delete WBS Hierarchy \"{{name}}\". Do you want to continue?"
     },
     "itemsContainer": {
+      "createFailed": "nl - WBS Item was not successfully created.",
+      "updateFailed": "nl - WBS Item was not successfully updated.",
+      "deleteFailed": "nl - WBS Items were not successfully deleted.",
       "deleteSuccess": "WBS-items zijn verwijderd.",
       "noWbsImported": "nl - Invalid file or No WBS Items found. No items imported.",
       "wbsImported": "nl - WBS Items Imported successfully."
@@ -184,8 +197,8 @@
     },
     "setting": {
       "namePlaceholder": "Voer een naam in",
-      "title": "nl - WBS Table Status",
-      "description": "nl - Activate/Deactivate WBS Table",
+      "title": "nl - WBS Status",
+      "description": "nl - Activate/Deactivate WBS",
       "online": "nl - Active",
       "offline": "nl - Inactive",
       "hierarchyLevelsTitle": "WBS-hiërarchieniveaus",
@@ -209,7 +222,7 @@
     "clLabel": "Naam kostenbibliotheek",
     "clPlaceholder": "Naam kostenbibliotheek",
     "costCenterPlaceholder": "Voer kostenplaats- of locatienamen in en druk op Enter, of klik op Nieuwe kostenplaats/locatie toevoegen",
-    "clChipWbs": "Werkverdelingsstructuren (WBS) kiezen",
+    "clChipWbs": "Werkverdelingsstructuren kiezen",
     "createButton": "Aanmaken",
     "enableMultiDimension": "Multidimensionale prijzen voor artikelen inschakelen",
     "costCenterLabelName": "Voer kostenplaats- of locatienamen in en druk op Enter, of klik op Nieuwe kostenplaats/locatie toevoegen",
@@ -249,77 +262,109 @@
           "keywordToType": "wis"
         },
         "snackBar": {
-          "successfullyDeleted": "Kostenbibliotheek is verwijderd",
+          "deleteSuccess": "Kostenbibliotheek is verwijderd",
+          "deleteFailed": "nl - Work Breakdown Structure deletion failed",          
           "successfullySetToOnline": "nl - Cost library successfully activated",
           "successfullySetToOffline": "nl - Cost library successfully deactivated"
         }
       }
     },
     "systemLevelTables": {
-      "title": "TABELLEN OP SYSTEEMNIVEAU",
+      "title": "xx - TABELLEN OP SYSTEEMNIVEAU",
       "name": "Naam",
       "status": "Status",
-      "newTable": "Nieuwe Tabel",
       "tableName": {
-        "costTypeTable": "Kostentype tabel",
-        "keyQuantityTypeTable": "nl - Key Quantity Type Table",
-        "wbsTable": "Werkverdelingsstructuren (WBS)",
-        "unitsTable": "Eenhedentabel",
+        "laborRatesAndCrews": "nl - Labor Rates & Crews",
+        "equipmentRatesAndFleets": "nl - Equipment Rates & Fleets",        
+        "wbsHierarchies": "Werkverdelingsstructuren",
         "costTypes": "Kostentypen",
         "keyQuantityTypes": "nl - Key Quantity Types",
         "units": "Eenheden",
-        "formulas": "nl - Formulas",
-        "formulasTable": "nl - Formulas Table"
+        "formulas": "nl - Formulas"
       },
       "modalPopup": {
-        "cantDeleteWbsTitle": "Kan WBS-tabel op systeemniveau niet verwijderen",
-        "cantDeleteWbsDescription": "De geselecteerde WBS (Work Breakdown Structure) systeemniveautabel wordt momenteel door een kostenbibliotheek gebruikt en kan niet worden verwijderd.",
-        "cantChangeWbsOfflineTitle": "nl - Cannot deactivate WBS System-Level Table",
-        "cantChangeWbsOfflineDescription": "nl - The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deactivated.",
-        "deleteWbsConfirmationTitle": "WBS-hiërarchie verwijderen bevestigen",
-        "deleteWbsConfirmationDescription": "Als u de geselecteerde WBS-hiërarchie verwijdert, worden onderliggende hiërarchieniveaus ook verwijderd. Dit kan niet ongedaan worden gemaakt.",
+        "cantDeleteWbsTitle": "xx - Kan WBS-tabel op systeemniveau niet verwijderen",
+        "cantDeleteWbsDescription": "xx - De geselecteerde systeemniveau Work Breakdown Structure wordt momenteel door een kostenbibliotheek gebruikt en kan niet worden verwijderd.",
+        "cantChangeWbsOfflineTitle": "nl - Cannot deactivate System-Level Work Breakdown Structure",
+        "cantChangeWbsOfflineDescription": "nl - The selected System-Level Work Breakdown Structure is currently being used by a Cost Library and cannot be deactivated.",
+        "deleteWbsConfirmationTitle": "xx - WBS-hiërarchie verwijderen bevestigen",
+        "deleteWbsConfirmationDescription": "xx - Als u de geselecteerde WBS-hiërarchie verwijdert, worden onderliggende hiërarchieniveaus ook verwijderd. Dit kan niet ongedaan worden gemaakt.",
         "deleteText": "Typ \"{{keywordToType}}\" om te bevestigen",
         "keywordToType": "wis",
-        "cantDeleteDefaultWbsTypeTitle": "Kan standaard WBS niet verwijderen",
-        "cantDeleteDefaultWbsTypeDescription": "De geselecteerde Work Breakdown Structure (WBS) -tabel op systeemniveau is een standaard WBS en kan niet worden verwijderd."
+        "cantDeleteDefaultWbsTypeTitle": "xx - Kan standaard WBS niet verwijderen",
+        "cantDeleteDefaultWbsTypeDescription": "xx - De geselecteerde Work Breakdown Structure op systeemniveau is een standaard WBS en kan niet worden verwijderd."
       },
       "moreButton": {
-        "enableSharing": "nl - Activate WBS Table",
-        "disableSharing": "nl - Deactivate WBS Table"
+        "enableSharing": "nl - Activate WBS",
+        "disableSharing": "nl - Deactivate WBS"
       },
       "snackBar": {
-        "successfullyDeleted": "WBS is verwijderd",
-        "successfullySetToOnline": "nl - WBS Hierarchy successfully activated",
-        "successfullySetToOffline": "nl - WBS Hierarchy successfully deactivated"
+        "successfullyDeleted": "xx - WBS is verwijderd",
+        "successfullySetToOnline": "nl - Work Breakdown Structure successfully activated",
+        "successfullySetToOffline": "nl - Work Breakdown Structure successfully deactivated"
       }
     }
   },
   "keyQuantityTypes": {
     "typeName": "nl - Key Quantity Type",
-    "title": "nl - Key Quantity Types System-Level Table",
+    "title": "nl - Key Quantity Types",
     "breadcrumbTitle": "nl - System-Level Tables",
-    "breadcrumbTableName": "nl - Key Quantity Type Table",
+    "breadcrumbTableName": "nl - Key Quantity Types",
     "addButton": "nl - Add",
+    "loadFailed": "nl - Key Quantity Types failed to load.",    
     "addSuccess": "nl - Key Quantity Type successfully added.",
     "deleteSuccess": "nl - Key Quantity Type successfully deleted",
     "emptyStateNoRowsTitle": "nl - No Key Quantity Types to display",
     "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Key Quantity Type.",
+    "emptyStateLoadErrorTitle": "nl - Failed to load the Key Quantity Types",
+    "emptyStateLoadErrorText": "nl - The following error was reported: {{errorText}}",
+    "emptyStateLoadingTitle": "nl - Loading the Key Quantity Types",
+    "emptyStateLoadingText": "nl - Please stand by...",     
     "keyQuantityTypeNamePlaceHolder": "nl - Enter a key quantity type name",
     "keyQuantityTypesHeader": {
       "keyQuantityType": "nl - Key Quantity Type",
       "dateModified": "nl - Date Modified"
     }
   },
-  "costTypes": {
-    "title": "Kostentypen systeemniveautabel",
+  "wbsHierarchies": {
+    "typeName": "nl - Work Breakdown Structures",
+    "title": "nl - Work Breakdown Structures",
     "breadcrumbTitle": "nl - System-Level Tables",
-    "breadcrumbTableName": "nl - Cost Type Table",
+    "breadcrumbTableName": "nl - Work Breakdown Structures",
+    "deleteSuccess": "nl - Work Breakdown Structure successfully deleted",
+    "addButton": "nl - Add Work Breakdown Structure",
+    "loadFailed": "nl - Work Breakdown Structures failed to load.",
+    "addSuccess": "nl - Work Breakdown Structure successfully added.",
+    "emptyStateNoRowsTitle": "nl - There are no Work Breakdown Structures to display",
+    "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Work Breakdown Structure.",
+    "emptyStateLoadErrorTitle": "nl - Failed to load the list of Work Breakdown Structures",
+    "emptyStateLoadErrorText": "nl - The following error was reported: {{errorText}}",
+    "emptyStateLoadingTitle": "nl - Loading the list of Work Breakdown Structures",
+    "emptyStateLoadingText": "nl - Please stand by...",
+    "wbsHierarchyHeader": {
+      "name": "nl - WBS Hierarchy Name",
+      "createdBy": "nl - Created by",
+      "isOnline": "nl - Active",
+      "dateModified": "nl - Date Modified"
+    }
+  },  
+  "costTypes": {
+    "title": "xx - Kostentypen systeemniveautabel",
+    "breadcrumbTitle": "nl - System-Level Tables",
+    "breadcrumbTableName": "nl - Cost Types",
     "addButton": "Toevoegen\t",
+    "loadFailed": "nl - Cost Types failed to load.",    
     "addSuccess": "Kostentype is toegevoegd.",
     "deleteSuccess": "Kostentype is verwijderd.",
     "duplicateSuccess": "nl - Cost Type successfully duplicated",
     "reorderError": "nl - An error occured while changing the order of cost types.",
-    "costTypeNamePlaceHolder": "Voer een kostentype naam in",
+    "emptyStateNoRowsTitle": "nl - There are no Cost Types to display",
+    "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Cost Type.",
+    "emptyStateLoadErrorTitle": "nl - Failed to load the Cost Types",
+    "emptyStateLoadErrorText": "nl - The following error was reported: {{errorText}}",
+    "emptyStateLoadingTitle": "nl - Loading the Cost Types",
+    "emptyStateLoadingText": "nl - Please stand by...",
+    "costTypeNamePlaceHolder": "nl - Enter a Cost Type name",
     "costCategoryPlaceHolder": "nl - Choose",
     "costTypesHeader": {
       "costCategory": "Kostencategorie",
@@ -346,10 +391,13 @@
   "units": {
     "title": "Eenheden systeemniveautabel",
     "breadcrumbTitle": "nl - System-Level Tables",
-    "breadcrumbTableName": "nl - Units Table",
+    "breadcrumbTableName": "nl - Units",
     "addButton": "Toevoegen",
     "addSuccess": "Eenheid is toegevoegd",
     "deleteSuccess": "Eenheid is verwijderd",
+    "loadFailed": "nl - Failed to load the Units",
+    "saveFailed": "nl - Failed to save the Unit",
+    "updateFailed": "nl - Failed to update the Unit",    
     "codePlaceHolder": "nl - Enter a unit code",
     "aliasesPlaceHolder": "nl - Separate multiple alias codes with commas",
     "namePlaceHolder": "nl - Optional",
@@ -514,10 +562,10 @@
     "title": "Kostenbibliotheken",
     "addButton": "Item Toevoegen",
     "noMatchesFound": "Geen overeenkomsten gevonden",
-    "panelTitleWbs": "WERKVERDELINGSSTRUCTUREN (WBS)",
-    "noWbsFound": "nl - No more WBS available",
+    "panelTitleWbs": "Werkverdelingsstructuren (WBS)",
+    "noWbsFound": "nl - No more Work Breakdown Structures available",
     "addButtonTitleWbs": "+ WBS toevoegen",
-    "panelTitleCc": "KOSTENPLAATSEN",
+    "panelTitleCc": "Kostenplaatsen",
     "addButtonTitleCc": "+ Kostenplaats toevoegen",
     "filterItemCode": "nl - Item Code",
     "filterCostType": "Kostentype",
@@ -703,10 +751,10 @@
   "itemsContainer": {
     "code": "nl - Item code",
     "description": "Beschrijving",
-    "partNumber": "nl - Part Nuumber",
+    "partNumber": "nl - Part Number",    
     "takeoffQuantity": "nl - Takeoff Quantity",
     "takeoffQuantityMultiplier": "nl - Multiplier",
-    "takeoffQuantityAdjusted": "nl - Adjusted Quantity",
+    "takeoffQuantityAdjusted": "nl - Takeoff Quantity Adjusted",
     "takeoffUnit": "Eenheid",
     "keyQuantityType": "nl - Key Quantity Type",
     "formulaId": "nl - Formula Name",
@@ -736,7 +784,7 @@
   },
   "itemRowContainer": {
     "tabTitleCosts": "Kosten",
-    "tabTitleWbs": "Werkverdelingsstructuren (WBS)",
+    "tabTitleWbs": "Werkverdelingsstructuren",
     "tabTitleMemo": "nl - Memo / Image",
     "noCost1": "Geen kostenvelden",
     "noCost2": "Probeer een kostentype voor dit item toe te voegen, door te selecteren in de bovenstaande lijst Kostentypen.",
@@ -880,6 +928,7 @@
     "memberItemDeleted": "nl - Selected Member Item '[[0]]' is deleted",
     "memberItemDeletedOnHeader": "nl - Member Item(s) '[[0]]' of the Selected Assembly is deleted",
     "quantityResult": "nl - Quantity Result",
+    "result": "nl - Result",    
     "passRemark": "nl - Remark",
     "addButton": "nl - Add",
     "subtractButton": "nl - Subtract",
@@ -992,16 +1041,16 @@
     "duplicateItemTitle": "nl - Duplicate Item",
     "duplicateAssemblyTitle": "nl - Duplicate Assembly",
     "duplicateItemCount": "nl - How many times would you like to duplicate this Item?",
-    "duplicateAssemblyCount": "nl - How many times would you like to duplicate this Assembly?",
+    "duplicateAssemblyCount": "nl - How many times would you like to duplicate this Assembly?",        
     "searchBarPlaceholderItems": "nl - Search in Item Description or Code or Part Number, or WBS Item Name or Code",
     "searchBarPlaceholderAssemblies": "nl - Search in Assembly Name or Code or Part Number, or WBS Item Name or Code",
     "clearButtonTooltip": "nl - Clear the search text and results",
-    "searchResultsLabel": "nl - Search Results",
+    "searchResultsLabel": "nl - Search Results",    
     "itemCountLabel": "nl - Item count: {{count}}",
     "assemblyCountLabel": "nl - Assembly count: {{count}}",
     "assembliesRadioButton": "nl - Assemblies",
     "itemsRadioButton": "nl - Items",
-    "chooseItemForAssembly": "nl - Choose Item for Assembly",
+    "chooseItemForAssembly": "nl - Choose Item for Assembly",    
     "browseLabel": "nl - Browse:",
     "costLibrary": "nl - Cost Library:",
     "organizedBy": "nl - Organized By:",
@@ -1013,7 +1062,7 @@
     "estimate": {
       "newItemDefaultDescription": "nl - (New Item)",
       "addItemsFromCostLibraryButton": "nl - Add Items from Cost Library",
-      "addItemsFromCostLibraryTooltip": "nl - Add Items or Assemblies from Cost Library to Estimate",
+      "addItemsFromCostLibraryTooltip": "nl - Add Items or Assemblies from Cost Library to Estimate",        
       "manageTotalsPage": {
         "defaultNetCostsName": "nl - Net Costs",
         "defaultGrandTotalName": "nl - Grand Total",
@@ -1121,8 +1170,8 @@
           "panelTitle": "nl - Estimate Info"
         },
         "estimateWbs": {
-          "itemCaption": "nl - Estimate WBS",
-          "panelTitle": "nl - Estimate Level WBS"
+          "itemCaption": "nl - Estimate-Level WBS",
+          "panelTitle": "nl - Estimate-Level WBS"
         },
         "groupSort": {
           "itemCaption": "nl - Group/Sort",
@@ -1152,22 +1201,22 @@
       "endAssembly": "nl - End Assembly",
 
       "alternate": {
-        "chooseWbs": "nl - Choose an existing WBS Hierarchy that you would like to use as your Alternates, or click Create New.",
+        "chooseWbs": "nl - Choose an existing Work Breakdown Structure that you would like to use as your Alternates, or click Create New.",
         "baseEstimate": "nl - Base Estimate",
         "wbsAlternate": "nl - WBS Alternates",
-        "selectWbs": "nl - Select WBS Hierarchy",
-        "noAlternate": "nl - No WBS Hierarchy Chosen As Alternate",
-        "selectedAlternateWbs": "nl - WBS Hierarchy: ",
-        "estimateLevel": "nl - Estimate Level",
+        "selectWbs": "nl - Select Work Breakdown Structure",
+        "noAlternate": "nl - No Work Breakdown Structure Chosen As Alternate",
+        "selectedAlternateWbs": "nl - Work Breakdown Structure: ",
+        "estimateLevel": "nl - Estimate-Level",
         "baseEstimateName": "nl - Base Estimate",
-        "systemLevel": "nl - System Level",
-        "createPanelTitle": "nl - Define Alternates WBS Hierarchy",
-        "changeTableButton": "nl - Change Table",
-        "changeTableTitle": "nl - Change Alternates Table",
-        "changeWbs": "nl - Choose a new WBS table you would like to use for Alternates.",
+        "systemLevel": "nl - System-Level",
+        "createPanelTitle": "nl - Define Alternates Work Breakdown Structure",
+        "changeTableButton": "nl - Change WBS",
+        "changeTableTitle": "nl - Change Alternates WBS",
+        "changeWbs": "nl - Choose a new WBS you would like to use for Alternates.",
         "changeButton": "nl - Change",
         "cancelButton": "nl - Cancel",
-        "editTableButton": "nl - Edit Table"
+        "editTableButton": "nl - Edit WBS"
       },
       "chooseCostCenterPopup": {
         "title": "nl - Update Estimate Item Fields",
@@ -1261,14 +1310,14 @@
       "duplicateItemTooltip": "nl - Duplicate Item",
       "duplicateAssemblyTooltip": "nl - Duplicate Assembly",
       "deleteItemTooltip": "nl - Delete Item",
-      "deleteAssemblyTooltip": "nl - Delete Assembly",
+      "deleteAssemblyTooltip": "nl - Delete Assembly",      
       "editItemDescriptionTooltip": "nl - Edit description for Item",
       "editAssemblyDescriptionTooltip": "nl - Edit description for Assembly Header"
     },
     "views": {
       "twineViews": {
         "itemTotalsByWbsNameTemplate": "nl - Item Totals by {{wbsName}}",
-        "wbsItem": "nl - WBS Table",
+        "wbsItem": "nl - WBS Item Quantities",
         "totalsPage": "nl - Totals",
         "takeoff": "nl - Takeoff",
         "allDetails": "nl - All Details",
@@ -1290,7 +1339,7 @@
       "companyViews": "nl - Enterprise Views"
     },
     "snackbar": {
-      "noAddedItemIsInView": "nl - Note: None of the Estimate Items added to this Estimate are visible in the current View.",
+      "noAddedItemIsInView": "nl - Note: None of the Estimate Items added to this Estimate are visible in the current Estimate Item View.",
       "estimateItemDeletedSuccess": "nl - {{value}} Item(s) successfully deleted",
       "estimateItemAddedSuccess": "nl - {{value}} Item(s) successfully added",
       "estimateItemsUpdated": "nl - {{changedCount}} of {{selectedCount}} items have been updated",
@@ -1310,15 +1359,16 @@
     },
     "wbsItem": {
       "wbsType.name": "nl - Level Name",
-      "id": "nl  - Id",
-      "code": "nl  - Code",
-      "name": "nl  - Name",
-      "isActive": "nl  - Active",
-      "quantity": "nl  - Quantity",
+      "id": "nl - Id",
+      "code": "nl - Code",
+      "name": "nl - Name",
+      "isActive": "nl - Active",
+      "quantity": "nl - Quantity",
+      "keyQuantityType": "nl - Key Quantity Type",
       "unit": "nl - Unit",
-      "unitCost": "nl  - Unit Cost",
-      "total": "nl  - Total",
-      "isAlternateActive": "nl  - TODO: Is Alternate Active"
+      "unitCost": "nl - Unit Cost",
+      "total": "nl - Total",
+      "isAlternateActive": "nl - TODO: Is Alternate Active"
     },
     "totalsPageRowItem": {
       "id": "nl - Id",
@@ -1369,7 +1419,7 @@
       "lastModifiedBy": "nl - Last Modified By",
       "takeoffQuantity": "nl - Takeoff Quantity",
       "takeoffQuantityMultiplier": "nl - Takeoff Multiplier",
-      "takeoffQuantityAdjusted": "nl - Takeoff Qty - Adjusted",
+      "takeoffQuantityAdjusted": "nl - Takeoff Quantity - Adjusted",
       "takeoffUnit": "nl - Takeoff Unit",
       "numberOfPasses": "nl - Number of Passes",
       "isLinkedToCanvas": "nl - Is Linked To 2DTO",
@@ -1407,6 +1457,7 @@
       "costItem_quantityAdjustment": "nl - [[costTypeName]] [[displayNameQuantityAdjustment]]",
       "costItem_quantityAdjustmentMethod": "nl - [[costTypeName]] [[displayNameQuantityAdjustment]]",
       "costItem_costAdjustment": "nl - [[costTypeName]] [[displayNameCostAdjustment]]",
+      "costItem_costAdjustmentMethod": "[[costTypeName]] [[displayNameCostAdjustmentMethod]]",
       "costItem_material_conversionAdjusted": "nl - [[costTypeName]] [[displayNameConversionAdjusted]]",
       "costItem_conversionAdjusted": "nl - [[costTypeName]] [[displayNameConversionAdjusted]] (Time/Qty)",
       "costItem_conversionAdjustedInverted": "nl - [[costTypeName]] [[displayNameConversionAdjusted]] (Qty/Time)",
@@ -1440,7 +1491,7 @@
       "laborGrossTotal": "nl - Gross Total",
       "laborQuantityAdjustment": "nl - Factor",
       "laborCostAdjustment": "nl - Cost Adjustment",
-      "laborCostAdjustmentMethod": "nl - Adjustment Method",
+      "laborCostAdjustmentMethod": "nl - Adjustment Method",      
       "laborConversionAdjusted": "nl - Productivity - Factored",
       "laborQuantityAdjusted": "nl - Hours - Factored",
       "laborRateAdjusted": "nl - Rate - Adjusted",
@@ -1459,7 +1510,7 @@
       "materialGrossTotal": "nl - Gross Total",
       "materialQuantityAdjustment": "nl - Waste",
       "materialCostAdjustment": "nl - Cost Adjustment",
-      "materialCostAdjustmentMethod": "nl - Adjustment Method",
+      "materialCostAdjustmentMethod": "nl - Adjustment Method",      
       "materialConversionAdjusted": "nl - Conversion with Waste",
       "materialQuantityAdjusted": "nl - Quantity with Waste",
       "materialRateAdjusted": "nl - Price - Adjusted",
@@ -1480,7 +1531,7 @@
       "equipmentGrossTotal": "nl - Gross Total",
       "equipmentQuantityAdjustment": "nl - Factor",
       "equipmentCostAdjustment": "nl - Cost Adjustment",
-      "equipmentCostAdjustmentMethod": "nl - Adjustment Method",
+      "equipmentCostAdjustmentMethod": "nl - Adjustment Method",      
       "equipmentConversionAdjusted": "nl - Productivity - Factored",
       "equipmentQuantityAdjusted": "nl - Hours - Factored",
       "equipmentRateAdjusted": "nl - Rate - Adjusted",
@@ -1496,7 +1547,7 @@
       "subcontractorGrossTotal": "nl - Gross Total",
       "subcontractorQuantityAdjustment": "nl - Factor",
       "subcontractorCostAdjustment": "nl - Cost Adjustment",
-      "subcontractorCostAdjustmentMethod": "nl - Adjustment Method",
+      "subcontractorCostAdjustmentMethod": "nl - Adjustment Method",      
       "subcontractorConversionAdjusted": "nl - Productivity - Factored",
       "subcontractorQuantityAdjusted": "nl - Hours - Factored",
       "subcontractorUnitCostAdjusted": "nl - Unit Cost - Adjusted",
@@ -1507,7 +1558,7 @@
       "otherGrossUnitCost": "nl - Gross Unit Cost",
       "otherGrossTotal": "nl - Gross Total",
       "otherCostAdjustment": "nl - Cost Adjustment",
-      "otherCostAdjustmentMethod": "nl - Adjustment Method",
+      "otherCostAdjustmentMethod": "nl - Adjustment Method",      
       "otherUnitCostAdjusted": "nl - Unit Cost - Adjusted",
       "otherTotalAdjusted": "nl - Total - Adjusted"
     }

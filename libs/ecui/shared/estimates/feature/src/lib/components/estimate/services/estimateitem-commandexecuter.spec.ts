@@ -244,7 +244,7 @@ describe('EstimateItemCommandExecuter', () => {
     recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
     const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
     vrm.getViewRecs = () => recs;
-    vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined)
+    vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined, undefined)
     vrm.calculateTotalsPage = () => { };
 
     subject.viewState.viewRecManager = vrm;

@@ -264,7 +264,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.checkIfUnreferencedFamilies();
 
     // Refresh the fittings list
-    this.onCategoryChanged({ value: this.selectedCategory });
+    this.updateFittingsList();
   }
 
   public async onProjectValueChanged(event: any): Promise<void> {
@@ -475,9 +475,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         this.facade.getSysQueConnectOnState()
       );
     }
-
-    console.log('SystemPanelFrameComponent local process fittings only value is ' + this.dockedState.onlyFittingProcess);
-    console.log('SystemPanelFrameComponent storage process fittings only value is ' + this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY).onlyFittingProcess);
 
     this.isClearanceCategory = !(
       this.selectedCategory === GlobalConstants.Conduit || this.selectedCategory === GlobalConstants.FieldFabConduit

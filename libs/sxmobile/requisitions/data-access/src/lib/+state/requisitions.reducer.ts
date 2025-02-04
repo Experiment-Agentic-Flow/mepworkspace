@@ -33,6 +33,21 @@ export const initialState: SxmobileRequisitionsState = {
   activeTabId: null,
 };
 
+const emptyStateCopy = {
+  requisitions: {
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null,
+  },
+  requisitionBreadcrumbs: null,
+  selectedRequisitionId: null,
+  selectedRequisitionDetails: null,
+  activeTabId: null,
+};
+
 export const requisitionsReducer = createReducer(
   initialState,
   on(requisitionsActions.updateRequisitionsState, (state, { restoredState }) => ({
@@ -89,5 +104,8 @@ export const requisitionsReducer = createReducer(
       ...state,
       activeTabId: tabId,
     };
+  }),
+  on(requisitionsActions.resetState, () => {
+    return emptyStateCopy;
   })
 );

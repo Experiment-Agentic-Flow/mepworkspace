@@ -11,7 +11,6 @@ import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ng
 import { Store } from '@ngrx/store';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { isConnectionType3Phase, } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { FaultLevelOptions, NumberOptions, PhaseConductorSizingMode, SelectionOptions, SystemEarthing, VoltageDropSettingsOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { Observable, of } from 'rxjs';
 import { loader } from '../../transloco.scope';
@@ -52,9 +51,7 @@ export class SupplyComponent implements OnInit {
     this.supplies = [];
     this.supply = {};
     this.supplyEntity = {};
-    this.frequencyOptions = {} as SelectionOptions<number>;
     this.isLoaded$ = of(false);
-    this.systemEarthingOptions = {} as SelectionOptions<SystemEarthing>;
     this.supplyId = route.snapshot.paramMap.get('supplyId') ?? '';
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
 
@@ -90,16 +87,7 @@ export class SupplyComponent implements OnInit {
 
   supply: ViewSupply;
   supplyEntity: SupplyEntity;
-  frequencyOptions: SelectionOptions<number> | undefined;
   isLoaded$: Observable<boolean>;
-  nominalThreePhaseVoltageOptions: NumberOptions | undefined;
-  nominalSinglePhaseVoltageOptions: NumberOptions | undefined;
-  phaseConductorSizingModeOptions: SelectionOptions<PhaseConductorSizingMode> | undefined;
-  voltageDropSettingsOptions: VoltageDropSettingsOptions | undefined;
-  numberInParallelOptions: NumberOptions | undefined;
-  systemEarthingOptions: SelectionOptions<SystemEarthing> | undefined;
-  phaseFaultLevelsOptions: FaultLevelOptions | undefined;
-  earthFaultLevelsOptions: FaultLevelOptions | undefined;
   loaded: boolean;
 
   // Proprieties used for Validation
@@ -136,17 +124,6 @@ export class SupplyComponent implements OnInit {
         this.supply = supply;
       }
     }));
-
-    this.supplyFacade.fetchedFrequencyOptions$.pipe().subscribe(frqOpts => { this.frequencyOptions = frqOpts });
-    this.supplyFacade.fetchedNominalThreePhaseVoltageOptions$.pipe().subscribe(nominal3pVoltageOpts => { this.nominalThreePhaseVoltageOptions = nominal3pVoltageOpts });
-    this.supplyFacade.fetchedNominalSinglePhaseVoltageOptions$.pipe().subscribe(nominal1pVoltageOpts => { this.nominalSinglePhaseVoltageOptions = nominal1pVoltageOpts });
-    this.supplyFacade.fetchedPhaseConductorSizingModeOptions$.pipe().subscribe(phaseConductorSizingModeOpts => { this.phaseConductorSizingModeOptions = phaseConductorSizingModeOpts });
-    this.supplyFacade.fetchedVoltageDropSettingOptions$.pipe().subscribe(voltageDropSettingsOpt => { this.voltageDropSettingsOptions = voltageDropSettingsOpt });
-    this.supplyFacade.fetchedNumberInParallelOptions$.pipe().subscribe(numberInParallelOpts => { this.numberInParallelOptions = numberInParallelOpts });
-    this.supplyFacade.fetchedSystemEarthingOptions$.pipe().subscribe(sysEarth => { this.systemEarthingOptions = sysEarth });
-    this.supplyFacade.fetchedPhaseFaultLevelsOptions$.pipe().subscribe(phaseFaultLevelsOpts => { this.phaseFaultLevelsOptions = phaseFaultLevelsOpts });
-    this.supplyFacade.fetchedEarthFaultLevelsOptions$.pipe().subscribe(earthFaultLevelsOpts => { this.earthFaultLevelsOptions = earthFaultLevelsOpts });
-
   }
 
   saveSupply(projectId: string, supplyId: string, supply: ViewSupply): void {

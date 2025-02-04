@@ -10,10 +10,10 @@
       <div class ="drawing-name-label">{{ drawingCompareConfig().revisedDrawing.name }}</div>
     </div>
 
-    <div id="drawing1Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep === 'step1'">
+    <div id="drawing1Div" class="drawing-name-row" *ngIf="drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep1">
       <div class="drawing-name">{{ drawingCompareConfig().originalDrawing.name }}</div>
     </div>
-    <div id="drawing2Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep === 'step2'">
+    <div id="drawing2Div" class="drawing-name-row" *ngIf="drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep2">
       <div class="drawing-name">{{ drawingCompareConfig().revisedDrawing.name }}</div>
     </div>
 
@@ -46,7 +46,7 @@
       class="theme-button-primary"
       (click)="onManualAlignNext()"
     >
-      {{ isInManualAlignMode && manualAlignStep === 'step2' ? t('finishButton') : t('nextButton') }}
+      {{ drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep2 ? t('finishButton') : t('nextButton') }}
     </button>
 
     <button
