@@ -214,6 +214,9 @@
         "stg": {
           "buildTarget": "vendorweb3d:build:stg"
         },
+        "qa": {
+          "buildTarget": "vendorweb3d:build:qa"
+        },
         "prod-eu": {
           "buildTarget": "vendorweb3d:build:prod-eu"
         },
