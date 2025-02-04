@@ -1,5 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  AutocountContext,
+  AutocountContextType,
+  PatternSearchArea,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -116,6 +120,28 @@ describe('AutocountApiService', () => {
       api.toggleListingResults();
 
       expect(autocountFacade.toggleListingResults).toHaveBeenCalled();
+    });
+  });
+
+  describe('definePrimarySearch', () => {
+    it('should call definePrimarySearch on AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+      const area = { patternHeight: 1, patternWidth: 2, patternX: 100, patternY: 200 } as PatternSearchArea;
+
+      api.definePrimarySearch(area);
+
+      expect(autocountFacade.definePrimarySearch).toHaveBeenCalledWith(area);
+    });
+  });
+
+  describe('defineSecondarySearch', () => {
+    it('should call defineSecondarySearch on AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+      const area = { patternHeight: 1, patternWidth: 2, patternX: 100, patternY: 200 } as PatternSearchArea;
+
+      api.defineSecondarySearch(area);
+
+      expect(autocountFacade.defineSecondarySearch).toHaveBeenCalledWith(area);
     });
   });
 });

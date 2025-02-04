@@ -119,13 +119,13 @@
           <!-- Ditto -->
           <!-- [style.height]="tabContentHeight(id + '-tab2content')"-->
           <div
-            *ngIf="(selectedHierWbsTypes && selectedHierWbsTypes.length) || (selectedFlatWbsTypes && selectedFlatWbsTypes.length); else noWbs"
+            *ngIf="(selectedWbsHierarchies && selectedWbsHierarchies.length) || (selectedFlatWbsTypes && selectedFlatWbsTypes.length); else noWbs"
             id="{{id}}-tab2content"
             class="tab-div"
             (click)="collapseWbsLists()"
           >
             <div style="padding-bottom: 8px; margin-left: 16px">
-              <ng-container *ngFor="let wbsHierarchy of selectedHierWbsTypes">
+              <ng-container *ngFor="let wbsHierarchy of selectedWbsHierarchies">
                 <wbs-row
                   [wbsHierarchy]="wbsHierarchy"
                   [item]="item"

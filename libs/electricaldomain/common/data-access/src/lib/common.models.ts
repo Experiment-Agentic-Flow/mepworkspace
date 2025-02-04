@@ -29,7 +29,9 @@ export interface NumberOptions {
     available: boolean;
     notAvailableReason: string;
     decimalPlaces: number;
-    additionalInfo: string | null;
+    selectAlternativeStep: number;
+    preferredAlternativeValue: number;
+    additionalInfo: string;
 }
 
 export const MAX_DECIMAL_PLACES_FOR_DISPLAY: number = 8;

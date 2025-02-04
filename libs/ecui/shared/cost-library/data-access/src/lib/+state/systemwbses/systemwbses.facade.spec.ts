@@ -11,7 +11,7 @@ import { of } from 'rxjs';
 
 import { SystemwbsesState, initialSystemWbsesState, systemwbsesReducer } from './systemwbses.reducer';
 import {
-  WbsDto,
+  WbsItemDto,
   WorkBreakdownStructuresConfig,
   WbsTypeDto,
   WbsTypeClients
@@ -57,7 +57,7 @@ describe('SystemwbsesFacade', () => {
       lastModifiedById: string,
       lastModified: Date,
       isOnline: boolean,
-      wbses: WbsDto[],
+      wbses: WbsItemDto[],
       created: Date,
       createdBy: string,
       createdById: string,
