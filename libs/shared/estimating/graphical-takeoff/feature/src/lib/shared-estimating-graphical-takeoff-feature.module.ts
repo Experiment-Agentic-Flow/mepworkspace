@@ -118,7 +118,6 @@ import { featureScopeFactory } from './transloco.scope';
     DrawingsListPanelItemComponent,
     KeyboardShortcutsComponent,
     ToolbarButtonsComponent,
-    MeasurementSummaryComponent,
   ],
   exports: [
     DetachedGraphicalTakeoffComponent,
@@ -131,7 +130,6 @@ import { featureScopeFactory } from './transloco.scope';
     AddImageComponent,
     MainGraphicalTakeoffToolbarComponent,
     KeyboardShortcutsComponent,
-    MeasurementSummaryComponent,
   ],
   providers: [
     {

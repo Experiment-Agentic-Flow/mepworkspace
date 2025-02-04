@@ -8,7 +8,10 @@ import { SharedAutocountFeatureModule } from '@hcworkspace/shared/estimating/aut
 import { SharedEstimatingDrawingCompareFeatureModule } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing-views/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
-import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import {
+  MeasurementSummaryComponent,
+  SharedEstimatingGraphicalTakeoffFeatureModule,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedEstimatingSymbolPointsFeatureModule } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
@@ -39,6 +42,7 @@ import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeo
     SharedUserInterfaceMepSnackbarModule,
     SharedStylesFeatureModule,
     SharedEstimatingGraphicalTakeoffFeatureModule,
+    MeasurementSummaryComponent,
   ],
   declarations: [MainGraphicalTakeoffComponent],
   exports: [MainGraphicalTakeoffComponent],

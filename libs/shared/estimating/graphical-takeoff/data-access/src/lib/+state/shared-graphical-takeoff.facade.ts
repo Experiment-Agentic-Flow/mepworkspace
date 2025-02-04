@@ -1,13 +1,18 @@
-import { computed, Injectable, signal, Signal } from '@angular/core';
+import { computed, effect, Injectable, signal, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
+  AnnotationGroup,
   AnnotationGroupType,
   CountTakeoffAnnotation,
+  Measurement,
+  TakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
+  AnnotationQuantityProcessor,
   AnnotationSerializer,
   SerializedAnnotationObject,
 } from '@hcworkspace/shared/estimating/annotations/util';
@@ -35,7 +40,7 @@ import {
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
-import { filter, firstValueFrom, map, race, Subject, take, withLatestFrom } from 'rxjs';
+import { filter, firstValueFrom, map, race, Subject, take, takeUntil, withLatestFrom } from 'rxjs';
 import { FeatureFlags } from '../../../../graphical-takeoff-flags';
 import { StateService } from '../application-services/state.service';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
@@ -50,13 +55,18 @@ export class SharedGraphicalTakeoffFacade {
 
   constructor(
     private readonly actions$: Actions,
+    private readonly annotationQuantityProcessor: AnnotationQuantityProcessor,
     private readonly annotationsApi: AnnotationsApi,
     private readonly annotationSerializer: AnnotationSerializer,
+    private readonly annotationsFacade: AnnotationsFacade, // TODO: api
+    private readonly annotationsService: AnnotationsService, // TODO: api
     private readonly estimatesApi: EstimatesApi,
     private readonly featureFlagsApi: FeatureFlagsApi,
     private readonly stateService: StateService,
     private readonly store: Store
-  ) {}
+  ) {
+    this.trackMeasurements();
+  }
 
   readonly adderOrElevationValue = computed(() => {
     const adderOrElevationMode = this.stateService.canvasSettings().verticalLength;
@@ -126,6 +136,9 @@ export class SharedGraphicalTakeoffFacade {
     SharedGraphicalTakeoffSelectors.getIsInAppMeasurementSummaryEnabled
   );
   isInAppMeasurementSummaryEnabled = toSignal(this.isInAppMeasurementSummaryEnabled$);
+
+  private readonly _selectedEstimateMeasurements = signal<Measurement[]>([]);
+  readonly selectedEstimateMeasurements = this._selectedEstimateMeasurements.asReadonly();
 
   takeoffQtyOrLinkChanged$ = this.annotationsApi.annotationQtyOrLinkChanged$.pipe(
     withLatestFrom(this.annotationsApi.annotationGroups$),
@@ -563,5 +576,116 @@ export class SharedGraphicalTakeoffFacade {
 
   displayCanvasTooltip(tooltipInfo: CanvasTooltipInfo) {
     this.canvasTooltip.set(tooltipInfo);
+  }
+
+  private readonly trackingMeasurements = signal(false);
+
+  private trackMeasurements() {
+    this.isInAppMeasurementSummaryEnabled$
+      .pipe(
+        filter((enabled) => enabled),
+        take(1)
+      )
+      .subscribe(() => {
+        // If the user interacted with the measurement summary at any point this session, we start tracking
+        // measurements. Until then, we avoid making any requests to the server.
+        this.trackingMeasurements.set(true);
+      });
+
+    // let untrackMeasurementsTimeout: ReturnType<typeof setTimeout> = undefined;
+    // this.isInAppMeasurementSummaryEnabled$.pipe(takeUntilDestroyed()).subscribe((enabled) => {
+    //   if (enabled) {
+    //     // If the user interacted with the measurement summary at any point this session, we start tracking
+    //     // measurements. Until then, we avoid making any requests to the server.
+    //     this.trackingMeasurements.set(true);
+
+    //     clearTimeout(untrackMeasurementsTimeout);
+    //   } else {
+    //     // If the user turned off the measurement summary, and does not reopen it again for a certain amount of time,
+    //     // we stop tracking measurements.
+    //     untrackMeasurementsTimeout = setTimeout(() => {
+    //       this.trackingMeasurements.set(false);
+    //       this._selectedEstimateMeasurements.set([]);
+    //     }, 5000);
+    //   }
+    // });
+
+    const getMeasurementsRequest$ = new Subject<void>();
+    effect(
+      () => {
+        getMeasurementsRequest$.next(); // ensures any pending request is cancelled
+
+        if (!this.trackingMeasurements()) {
+          return;
+        }
+
+        this._selectedEstimateMeasurements.set([]);
+
+        firstValueFrom(
+          this.annotationsService
+            .getMeasurementsByEstimateId(this.estimatesApi.selectedEstimateId())
+            .pipe(takeUntil(getMeasurementsRequest$))
+        )
+          .then((measurements) => {
+            this._selectedEstimateMeasurements.set(measurements);
+          })
+          .catch((err) => {
+            console.debug(
+              'Failed to get measurements (the request may have been cancelled because we got a new selected estimate).',
+              err
+            );
+          });
+      },
+      { allowSignalWrites: true }
+    );
+
+    effect(
+      () => {
+        if (!this.trackingMeasurements()) {
+          return;
+        }
+
+        const selectedDrawingMeasurements = this.annotationsFacade
+          .annotationGroups()
+          .filter((group): group is AnnotationGroup<TakeoffAnnotation> => {
+            const groupType = group.annotations[0].groupType;
+            return (
+              groupType === AnnotationGroupType.manualCountTakeoff ||
+              groupType === AnnotationGroupType.autoCountTakeoff ||
+              groupType === AnnotationGroupType.lengthTakeoff ||
+              groupType === AnnotationGroupType.areaTakeoff
+            );
+          })
+          .map((takeoffGroup) => {
+            const qty = this.annotationQuantityProcessor.getGroupQuantities(takeoffGroup);
+            const measurement: Measurement = {
+              id: takeoffGroup.multiPageId || takeoffGroup.id,
+              drawingIds: [takeoffGroup.drawingId], // TODO: multi-page?
+              layerId: takeoffGroup.annotations[0].layerId,
+              annotationDescription: takeoffGroup.customDescription,
+              itemDescription: takeoffGroup.description,
+              area: qty.totalArea,
+              length: qty.totalLength,
+              count: qty.countedCount,
+              groupType: takeoffGroup.annotations[0].groupType,
+              isLinked: Boolean(takeoffGroup.estimateLineItemId),
+              userName: takeoffGroup.user?.name,
+            };
+            return measurement;
+          });
+
+        const selectedDrawingId = selectedDrawingMeasurements[0]?.drawingIds[0]; // TODO: delete last annotation?
+        if (!selectedDrawingId) {
+          return;
+        }
+
+        this._selectedEstimateMeasurements.update((selectedEstimateMeasurements) =>
+          selectedEstimateMeasurements
+            .filter((m) => !m.drawingIds.includes(selectedDrawingId)) // TODO: replace multi-page?
+            .concat(selectedDrawingMeasurements)
+        );
+      },
+      { allowSignalWrites: true }
+    );
   }
 }
