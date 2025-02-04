@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { WbsDto } from '../models/dto/wbs';
+import { WbsItemDto } from '../models/dto/wbs';
 
 export enum WbsItemsActionTypes {
   LoadWbsItems = '[WbsItems] Load WbsItems',
@@ -29,29 +29,29 @@ export class WbsItemsLoadError implements Action {
 
 export class WbsItemsLoaded implements Action {
   readonly type = WbsItemsActionTypes.WbsItemsLoaded;
-  constructor(public payload: WbsDto[]) {}
+  constructor(public payload: WbsItemDto[]) {}
 }
 
 //Create WbsItem
 export class CreateWbsItem implements Action {
   readonly type = WbsItemsActionTypes.CreateWbsItem;
-  constructor(public payload: WbsDto) {}
+  constructor(public payload: WbsItemDto) {}
 }
 
 export class WbsItemCreated implements Action {
   readonly type = WbsItemsActionTypes.WbsItemCreated;
-  constructor(public payload: WbsDto) {}
+  constructor(public payload: WbsItemDto) {}
 }
 
 //Edit WbsItem
 export class WbsItemEdit implements Action {
   readonly type = WbsItemsActionTypes.WbsItemEdit;
-  constructor(public payload: WbsDto, public patch: JsonPatch ) { }
+  constructor(public payload: WbsItemDto, public patch: JsonPatch ) { }
 }
 
 export class WbsItemEdited implements Action {
   readonly type = WbsItemsActionTypes.WbsItemEdited;
-  constructor(public payload: WbsDto) { }
+  constructor(public payload: WbsItemDto) { }
 }
 
 //Delete wbs

@@ -1259,10 +1259,6 @@ export class CanvasManager {
     });
   }
 
-  nextOnDrawingCompare() {
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack);
-  }
-
   cancelRun(isExternal: boolean) {
     ActiveCanvas.canvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
     ActiveCanvas.foregroundCanvas?.fire(Constants.EVENTS.cancelRun, { isExternal });

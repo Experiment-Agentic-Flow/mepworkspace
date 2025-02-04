@@ -117,10 +117,6 @@ export class WbsTagsService {
     });
   }
 
-  sortTagsByName(tagList: { id: string; name: string; forestId: string; treeId: string }[]) {
-    tagList.sort((a, b) => a.name.localeCompare(b.name));
-  }
-
   getTagCreatedSuccess() {
     return this.wbsFacade.tagCreatedSuccess$.pipe(filter((item) => !!item));
   }
