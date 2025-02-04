@@ -1,4 +1,4 @@
-import { FieldInfo } from './fieldinfo';
+import { FieldInfo, ValueToText } from './fieldinfo';
 import { DataType } from './datatype';
 
 describe('FieldInfo', () => {
