@@ -108,12 +108,6 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _assembliesHelper.CreateAssemblyInEstimationWithCompanyValueItem(_assemblyBuilderData.folderUniqueName, 0, _assemblyBuilderData.assemblyNameHCUI, _discountMultiplierCompanyValueForTradeServiceItem.CatalogNumber, _discountMultiplierCompanyValueForTradeServiceItem.CatalogNumber);
     }
 
-    [Given(@"the estimator creates a Favorite with a Trade Service item with company discount multiplier")]
-    public void GivenTheEstimatorCreatesAFavoriteWithATradeServiceItemWithCompanyDiscountMultiplier()
-    {
-      _commonHelper.NavigateToFavoritesPageAndAddItem(_discountMultiplierCompanyValueForTradeServiceItem);
-    }
-
     [Given(@"the estimator adds company value for net price for a Trade Service item specific to a Trimble Assembly")]
     public void GivenTheEstimatorAddsCompanyValueForNetPriceForATradeServiceItemSpecificToATrimbleAssembly()
     {
