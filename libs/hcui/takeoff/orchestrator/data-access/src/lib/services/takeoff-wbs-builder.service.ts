@@ -18,8 +18,7 @@ export class TakeoffWbsBuilderService {
     const tagsToRemove = nodes.filter((node) => !node.id);
 
     if (tagsToUpdate.length > 0) {
-      this.buildWbsForLineItem(estimateLineItem, tagsToUpdate);
-      //TODO: after remove TruEst_MultipleDuplicateAuditTrail check if buildWbsForAssemblyItem is still needed because we don't get on the client the components for the assembly anymore
+      this.buildWbsForLineItem(estimateLineItem, tagsToUpdate);      
       this.buildWbsForAssemblyItem(estimateLineItem, tagsToUpdate);
     }
 
@@ -59,16 +58,14 @@ export class TakeoffWbsBuilderService {
     };
   }
 
-  private removeWbsPropertiesForLineItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
-    if (nodes == null || nodes.length <= 0) {
-      return;
-    }
+  private removeWbsPropertiesForLineItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {    
     if (!estimateLineItem.wbsMetadata) {
       estimateLineItem.wbsMetadata = {};
+    } else {
+      nodes.forEach((node) => {
+        this.removePropertyAndMetadata(estimateLineItem, node);
+      });  
     }
-    nodes.forEach((node) => {
-      this.removePropertyAndMetadata(estimateLineItem, node);
-    });
   }
 
   private removePropertyAndMetadata(estimateLineItem: EstimateLineItem, node: WbsNodeExtended) {

@@ -135,7 +135,7 @@ describe('TakeoffWbsBuilderService', () => {
       } as WbsNodeExtended;
 
       const nodes: WbsNodeExtended[] = [node1, node2];
-      const expectedEstimateLineItem: EstimateLineItem = <any>{
+      const expectedEstimateLineItem = {
         estimateId: '123',
         children: [
           {
@@ -180,13 +180,13 @@ describe('TakeoffWbsBuilderService', () => {
                 treeId: 'treeId2',
                 categoryName: 'workBreakdown3',
               },
-            },
+            } as Record<string, WbsMetadata>,
             workBreakdown2: 'node1',
             workBreakdown3: 'node2',
           },
-        ],
-        isAssembly: true,
-        wbsMetadata: {
+         ] as EstimateLineItem[],
+         isAssembly: true,
+         wbsMetadata: {
           workBreakdown2: {
             nodeId: '9999',
             forestId: 'forestId',
@@ -199,10 +199,10 @@ describe('TakeoffWbsBuilderService', () => {
             treeId: 'treeId2',
             categoryName: 'workBreakdown3',
           },
-        },
+        } as Record<string, WbsMetadata>,
         workBreakdown2: 'node1',
         workBreakdown3: 'node2',
-      };
+      }  as EstimateLineItem;
 
       takeoffWbsBuilderService.setWbsPropertiesForLineItem(estimateLineItem, nodes);
 
@@ -257,6 +257,42 @@ describe('TakeoffWbsBuilderService', () => {
 
       expect(estimateLineItem).toEqual(expectedEstimateLineItem);
     });
+
+    it('should set wbsMetadata even selected nodes are empty ', () => {
+      const estimateLineItem: EstimateLineItem = {
+        estimateId: '123',        
+        workBreakdown2: null,
+        workBreakdown3: null,
+      } as EstimateLineItem;
+
+      const node1: WbsNodeExtended = {
+        isSelected: false,
+        treeName: 'WorkBreakdown2',
+        forestId: 'forestId',
+        treeId: 'treeId',
+      } as WbsNodeExtended;
+
+      const node2: WbsNodeExtended = {
+        isSelected: false,
+        treeName: 'WorkBreakdown3',
+        forestId: 'forestId',
+        treeId: 'treeId2',
+      } as WbsNodeExtended;
+
+      const nodes: WbsNodeExtended[] = [node1, node2];
+
+      takeoffWbsBuilderService.setWbsPropertiesForLineItem(estimateLineItem, nodes);
+
+      const expectedEstimateLineItem: EstimateLineItem = {
+        estimateId: '123',
+        wbsMetadata: {},
+        workBreakdown2: null,
+        workBreakdown3: null,
+      } as EstimateLineItem;
+
+      expect(estimateLineItem).toEqual(expectedEstimateLineItem);
+
+    })
 
     it('should not change wbs properties and wbs metadata for trees where tags have Multiple values ', () => {
       const estimateLineItem: EstimateLineItem = {
