@@ -136,7 +136,7 @@ describe('MEPGridComponent', () => {
       ],
     }).compileComponents();
     TestBed.overrideProvider(MepGridRowEditingService, { useValue: rowEditingService });
-    TestBed.overrideProvider(filterRowConfigurationService, { useValue: filterRowConfigurationService });
+    TestBed.overrideProvider(FilterRowConfigurationService, { useValue: filterRowConfigurationService });
   }));
 
   it('should create', () => {
