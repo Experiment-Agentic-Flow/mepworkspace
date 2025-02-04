@@ -44,7 +44,7 @@ export class CustomCellTemplateLoaderService {
     templateHost: ContentHostDirective
   ) {
     const customCellTemplates: { templateName: string; component: Type<any> }[] = [];
-    let customCellTemplateComponents = [];
+    const customCellTemplateComponents = [];
 
     this.loadColumnsCellTemplates(columns, customCellTemplates);
 

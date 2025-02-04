@@ -140,11 +140,17 @@ describe('CustomCellTemplateLoader', () => {
         MockCellTemplateComponent,
         MockEditCellTemplateComponent,
       ],
+      expectedTemplateNames: [
+        'mockCellTemplate',
+        'mockEditCellTemplate',
+        'mockEditCellTemplate',
+        'mockGroupCellTemplate',
+      ],
     },
   ];
 
   testCases.forEach(({ column, expectedResult }) => {
-    it(`should handle ${Object.keys(column).join(', ')} correctly`, () => {
+    it(`should instantiate ${Object.keys(column).join(', ')} correctly`, () => {
       const columns = [column] as any;
       const extensionMethods: MEPExtensionMethods = {};
 
@@ -155,6 +161,98 @@ describe('CustomCellTemplateLoader', () => {
         expect(result[index].instance).toBeInstanceOf(expectedComponent);
         expect(result[index].instance.extensionMethods).toBe(extensionMethods);
       });
+    });
+    it('should set customCellTemplate template name correctly', () => {
+      const columns = [
+        {
+          customCellTemplate: { templateName: 'mockCellTemplate', component: MockCellTemplateComponent as Type<any> },
+        },
+      ] as any;
+      const extensionMethods: MEPExtensionMethods = {};
+
+      customCellTemplateLoader.loadCustomCellTemplates(columns, extensionMethods, templateHost);
+
+      expect(columns[0].customCellTemplate.templateName).toEqual('mockCellTemplate');
+    });
+
+    it('should set customEditCellTemplate template name correctly', () => {
+      const columns = [
+        {
+          customEditCellTemplate: {
+            templateName: 'mockEditCellTemplate',
+            component: MockEditCellTemplateComponent as Type<any>,
+          },
+        },
+      ] as any;
+      const extensionMethods: MEPExtensionMethods = {};
+
+      customCellTemplateLoader.loadCustomCellTemplates(columns, extensionMethods, templateHost);
+
+      expect(columns[0].customEditCellTemplate.templateName).toEqual('mockEditCellTemplate');
+    });
+
+    it('should set customHeaderCellTemplate template name correctly', () => {
+      const columns = [
+        {
+          customHeaderCellTemplate: {
+            templateName: 'mockHeaderCellTemplate',
+            component: MockHeaderCellTemplateComponent as Type<any>,
+          },
+        },
+      ] as any;
+      const extensionMethods: MEPExtensionMethods = {};
+
+      customCellTemplateLoader.loadCustomCellTemplates(columns, extensionMethods, templateHost);
+
+      expect(columns[0].customHeaderCellTemplate.templateName).toEqual('mockHeaderCellTemplate');
+    });
+
+    it('should set customGroupCellTemplate template name correctly', () => {
+      const columns = [
+        {
+          customGroupCellTemplate: {
+            templateName: 'mockGroupCellTemplate',
+            component: MockGroupCellTemplateComponent as Type<any>,
+          },
+        },
+      ] as any;
+      const extensionMethods: MEPExtensionMethods = {};
+
+      customCellTemplateLoader.loadCustomCellTemplates(columns, extensionMethods, templateHost);
+
+      expect(columns[0].customGroupCellTemplate.templateName).toEqual('mockGroupCellTemplate');
+    });
+
+    it('should set template names correctly for nested columns', () => {
+      const columns = [
+        {
+          customCellTemplate: { templateName: 'mockCellTemplate', component: MockCellTemplateComponent as Type<any> },
+          customEditCellTemplate: {
+            templateName: 'mockEditCellTemplate',
+            component: MockEditCellTemplateComponent as Type<any>,
+          },
+          columns: [
+            {
+              customEditCellTemplate: {
+                templateName: 'mockEditCellTemplate',
+                component: MockEditCellTemplateComponent as Type<any>,
+              },
+              customGroupCellTemplate: {
+                templateName: 'mockGroupCellTemplate',
+                component: MockGroupCellTemplateComponent as Type<any>,
+              },
+            },
+          ],
+        },
+      ] as any;
+      const extensionMethods: MEPExtensionMethods = {};
+
+      customCellTemplateLoader.loadCustomCellTemplates(columns, extensionMethods, templateHost);
+
+      expect(columns[0].customCellTemplate.templateName).toEqual('mockCellTemplate');
+      expect(columns[0].customEditCellTemplate.templateName).toEqual('mockEditCellTemplate');
+      expect(columns[0].columns[0].customEditCellTemplate.templateName).toEqual('mockEditCellTemplate');
+      expect(columns[0].columns[0].customGroupCellTemplate.templateName).toEqual('mockGroupCellTemplate');
     });
   });
 
@@ -207,13 +305,5 @@ describe('CustomCellTemplateLoader', () => {
     const result = customCellTemplateLoader.loadCustomCellTemplates(columns, extensionMethods, templateHost);
 
     expect(result.length).toBe(4);
-    expect(result[0].instance).toBeInstanceOf(MockCellTemplateComponent);
-    expect(result[0].instance.extensionMethods).toBe(extensionMethods);
-    expect(result[1].instance).toBeInstanceOf(MockEditCellTemplateComponent);
-    expect(result[1].instance.extensionMethods).toBe(extensionMethods);
-    expect(result[2].instance).toBeInstanceOf(MockHeaderCellTemplateComponent);
-    expect(result[2].instance.extensionMethods).toBe(extensionMethods);
-    expect(result[3].instance).toBeInstanceOf(MockGroupCellTemplateComponent);
-    expect(result[3].instance.extensionMethods).toBe(extensionMethods);
   });
 });
