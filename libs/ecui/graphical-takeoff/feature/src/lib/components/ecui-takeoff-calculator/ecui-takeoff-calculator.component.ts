@@ -245,6 +245,16 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     }
   }
 
+  // TODO: DineshDanDiscuss
+  // addEstimateItem(isLinked: boolean) {
+  //   this.keepAnnotationSelected = isLinked;
+  //   if (this.showItemPicker && isLinked) {
+  //     this.showItemPicker = false;
+  //     this.multiWindowService.sendMessage(this.parentTabId, 'AddNewEstimateItem', { costLibraryItemId: this.addEstimateTakeoffItem.id, costLibraryId: this.addEstimateTakeoffItem.costLibraryId, costCenterId: this.addEstimateTakeoffItem.costCenterId });
+  //     this.estimateItemAddInProgress = true;
+  //   }
+  // }
+
   onEmptyEstimateItemSelected(value?: Message) {
     this.selectedEstimateItem = undefined;
 
