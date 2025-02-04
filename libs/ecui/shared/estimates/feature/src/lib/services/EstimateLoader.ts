@@ -18,7 +18,9 @@ export class EstimateLoader /*implements IEstimateLoader*/ {
     public lastLoadedEstimateId = "";
 
     constructor(
+        //OTM private _multiUserManager: SpreadsheetUserManager,
         public location: Location) {
+
     }
 
     loadMongo(estimate: Estimate, parts: EstimateDataSourceParts) {

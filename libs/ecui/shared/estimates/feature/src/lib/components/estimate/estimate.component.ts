@@ -10,8 +10,8 @@ import {
   AfterViewChecked,
   AfterViewInit,
 } from '@angular/core';
-import { Router } from '@angular/router';
-import { FormulaResult, VariableValue, FormulaTools } from '@hcworkspace/ecui/shared/formulas/model';
+import { ActivatedRoute, Router } from '@angular/router';
+import { FormulaResult, VariableValue, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
 import { CosttypeService, CostTypeDto, CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import {
   EstimateItemService,
@@ -36,13 +36,12 @@ import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
 import { Menu } from '@mescius/wijmo.input';
 import {
-  WbsDto,
   WbsTypeClients,
-  WbsTypeDto,
-  WbsService,
-  WbsTypeService,
   WbsEstimateIntersectDto,
+  WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+
+import { WbsHierarchy as WbsHierarchyVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 import { UnitCustomEditor } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/unit-editor/unit-editor.component';
 
@@ -151,7 +150,6 @@ import {
 import {
   CostLibrariesFacade,
   DuplicateImage,
-  SystemwbsesFacade,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { EstimateChangeHelper } from './helpers/EstimateChangeHelper';
 import { ManageTotalsPageItemComponent } from './manage-totalspageitem/manage-totalspageitem.component';
@@ -162,12 +160,7 @@ import { ItemExplorerComponent } from '../item-explorer/item-explorer.component'
 import { UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
 import { RepriceComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/reprice.component';
 import { RepriceDetails } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/helpers/RepriceEstimateItem';
-import {
-  WbsClientInfo,
-  WbsHierarchyNotifier,
-  WbsItemNotifier,
-  WbsTypeNotifier,
-} from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
+import { WbsClientInfo } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { WbsItem } from '../../data/WbsItem';
 import { WbsType } from '../../data/WbsType';
 import { WbsHierarchy } from '../../data/WbsHierarchy';
@@ -254,7 +247,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   findState: FindState;
 
-  editingWbsInEstimateWbsTypeId: string;
+  editingWbsInEstimateWbsHierarchyId: string;
   wbsCreateCaller: string;
 
   modalAdapters: ModalAdapter[] = [];
@@ -373,14 +366,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   public estimateStatusBar: EstimateStatusBar;
   public statusbarEntries: ViewColumnInfo[] = [];
-  public statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => {};
+  public statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => "";
   get undoRedoStack(): UndoRedoStack {
     return this.transition.undoRedoStack;
   }
   private undoRedoActiveEntryChangedSubject: Subscription;
-  private wbsHierarchyChangedSubscription: Subscription;
-  private wbsItemChangedSubscription: Subscription;
-  private wbsTypeChangedSubscription: Subscription;
   private estimateItemsDeletedSubscription: Subscription;
 
   emptyRowSelected: boolean;
@@ -436,15 +426,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private readonly estimateItemsService: EstimateItemService,
     private readonly costTypeService: CosttypeService,
     private readonly keyQuantityTypeService: KeyQuantityTypeService,
-    private readonly systemWbsService: WbsTypeService,
-    private readonly wbsItemsService: WbsService,
+    private readonly wbsLoadSave: WbsLoadSaveService,
     private labEqDataLoader: LabEqDataLoader,
     private changeDetectionRef: ChangeDetectorRef,
     public transition: Transition,
-    private wbsHierarchyNotifier: WbsHierarchyNotifier,
-    private wbsItemNotifier: WbsItemNotifier,
-    private wbsTypeNotifier: WbsTypeNotifier,
-    private eiNotifier: EstimateItemNotifier,
+    private eiNotifier: EstimateItemNotifier,    
     private sharedEstimateService: SharedEstimateService,
     private titleBarService: TitleBarService,
     private readonly formulaRepository: FormulaRepository,
@@ -458,7 +444,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private commandRouter: CommandRouter,
     private readonly estimatesFacade: EstimatesFacade,
     private itemService: CostLibraryItemService,
-    private readonly systemWbsesFacade: SystemwbsesFacade,
     private readonly estimateItemHistoryService: EstimateItemHistoryService,
     private costLibraryFacade: CostLibrariesFacade,
     private stateService: StateService,
@@ -511,84 +496,66 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       });
     }
 
-    if (this.wbsItemNotifier) {
-      this.wbsItemChangedSubscription = this.wbsItemNotifier.itemsUpdated.subscribe((data) => {
-        this.wbsItemAddedUpdatedDeleted(data.wbsTypeId, data.changeType);
-      });
-    }
+    this.wbsLoadSave.wbsItemsImported$.pipe(takeUntil(this.unsubscribe)).subscribe(success => {
+      if (success) {
+        // nothing to do here, I think.  Maybe someday?
+      }
+    });
 
-    if (wbsHierarchyNotifier) {
-      this.wbsHierarchyChangedSubscription = this.wbsHierarchyNotifier.itemsUpdated.subscribe((data) => {
-        if (data.changeType == ChangeType.Delete) {
-          this.wbsTypeDeleted(data.wbsHierarchyId);
-        } else {
-          this.wbsHierarchiesChanged();
-        }
 
+    this.wbsLoadSave.wbsHierarchyUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(update => {
+      if (update) {
+        const patchName = update.patch.getReplacePatchItemByFieldName(WbsHierarchy.nameof("name"));
+        if (patchName)
+          this.wbsTypeOrHierarchyNameChanged(update.wbsHierarchy.id, patchName.value);
+
+        this.wbsHierarchiesChanged();
         this.setupWbsTypesForWbsItemGrid();
-      });
-    }
+      }
+    });
 
-    if (wbsTypeNotifier) {
-      this.wbsTypeChangedSubscription = this.wbsTypeNotifier.itemsUpdated.subscribe((data) => {
-        if (data.changeType == ChangeType.Update && data.fieldName == WbsType.nameof('name')) {
-          const oldWbsName = data.oldValue;
-          const newWbsName = data.newValue;
-          if (oldWbsName != newWbsName) {
-            let wbsHierarchy = this.estimate.wbsHierarchies.getById(data.wbsTypeId);
-            if (wbsHierarchy) {
-              wbsHierarchy.name = newWbsName;
-            } else {
-              let wbsType = this.estimate.wbsTypes.getById(data.wbsTypeId);
-              if (wbsType) {
-                wbsType.name = newWbsName;
-                wbsHierarchy = wbsType.wbsHierarchy;
-              }
-            }
+    this.wbsLoadSave.wbsHierarchyCreated$.pipe(takeUntil(this.unsubscribe)).subscribe(wbsHierarchy => {
+      if (wbsHierarchy) {
+        // let parts = new EstimateDataSourceParts();
+        // parts.wbsHierarchies = [wbsHierarchy];
+        // EstimateDataSource.connectWbsParts(this.estimate, parts);
 
-            this.wbsHierarchiesChanged();
+        this.wbsHierarchiesChanged();
+        this.setupWbsTypesForWbsItemGrid();
+      }
+    });
 
-            this.views.forEach((viewInfo) => {
-              let changedSorts = false;
-              let changedConditions = false;
-              let changedColumns = false;
-              viewInfo.sorts.forEach((sort) => {
-                if (this.updateWbsFieldDisplayName(sort, data.wbsTypeId, wbsHierarchy, oldWbsName, newWbsName))
-                  changedSorts = true;
-              });
+    this.wbsLoadSave.wbsHierarchyDeleted$.pipe(takeUntil(this.unsubscribe)).subscribe(deleteId => {
+      if (deleteId) {
+        this.wbsHierarchyDeleted(deleteId);
+        this.setupWbsTypesForWbsItemGrid();
+      }
+    });
 
-              viewInfo.conditions.forEach((condition) => {
-                if (this.updateWbsFieldDisplayName(condition, data.wbsTypeId, wbsHierarchy, oldWbsName, newWbsName))
-                  changedConditions = true;
-              });
-              viewInfo.columns.forEach((column) => {
-                if (this.updateWbsFieldDisplayName(column, data.wbsTypeId, wbsHierarchy, oldWbsName, newWbsName))
-                  changedColumns = true;
-              });
+    this.wbsLoadSave.wbsTypeUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(update => {
+      if (update) {
+        const patchName = update.patch.getReplacePatchItemByFieldName(WbsType.nameof("name"));
+        if (patchName)
+          this.wbsTypeOrHierarchyNameChanged(update.wbsType.id, patchName.value);
+      }
+    });
 
-              if (changedSorts || changedColumns || changedConditions) {
-                if (viewInfo.type !== ViewInfoType.TrimbleSupplied) {
-                  const showSnackBar = viewInfo.id === this.selectedEstimateViewId && viewInfo.changedByUser;
-                  this.saveView(viewInfo, showSnackBar);
-                }
+    this.wbsLoadSave.wbsItemUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(update => {
+      if (update)
+        this.wbsItemAddedUpdatedDeleted(update.wbsItem.wbsType.id, update.wbsItem.id, ChangeType.Update);
+    });
 
-                if (viewInfo.id === this.selectedEstimateViewId) {
-                  this.viewState.setViewInfo(viewInfo);
-                  if (changedColumns) this.viewState.updateColumns(viewInfo.columns);
-                  if (changedSorts) this.chipHelper.resetSorts();
-                  if (changedConditions) this.chipHelper.resetConditions();
-                }
-              }
-            });
+    this.wbsLoadSave.wbsItemDeleted$.pipe(takeUntil(this.unsubscribe)).subscribe(deleted => {
+      if (deleted)
+        this.wbsItemAddedUpdatedDeleted(deleted.wbsTypeId, deleted.wbsItemId, ChangeType.Delete);
+    });
 
-            this.transition.fieldDisplayNameChanged(this.estimateViewRecManager.viewRecTypeId as TypeId);
+    this.wbsLoadSave.wbsItemCreated$.pipe(takeUntil(this.unsubscribe)).subscribe(createdWbsItem => {
+      if (createdWbsItem)
+        this.wbsItemAddedUpdatedDeleted(createdWbsItem.wbsType.id, createdWbsItem.id, ChangeType.Add);
+    });    
 
-            this.setEstimateItemFieldInfoDisplayCategories();
-          }
-        }
-      });
-    }
-
+    
     /* Commented out to avoid adding more code. Since changeTimerId will get change notifications from time to time, this and that will result in
        duplicate rows in change UI, which requires extra code to create TrackableChange w/ id before sending to backend
     */
@@ -708,13 +675,66 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.languageChanged();
   }
 
-  updateWbsFieldDisplayName(
-    fieldInfo: FieldInfoBase,
-    wbsTypeId: string,
-    wbsHierarchy: WbsHierarchy,
-    oldWbsName: string,
-    newWbsName: string
-  ): boolean {
+  wbsTypeOrHierarchyNameChanged(wbsTypeOrHierarchyId: string, newWbsName: string) {
+    let wbsHierarchy = this.estimate.wbsHierarchies.getById(wbsTypeOrHierarchyId);
+    let oldWbsName = "";
+    if (wbsHierarchy) {
+      oldWbsName = wbsHierarchy.name;
+      wbsHierarchy.name = newWbsName;
+    } else {
+      let wbsType = this.estimate.wbsTypes.getById(wbsTypeOrHierarchyId);
+      if (wbsType) {
+        oldWbsName = wbsType.name;
+        wbsType.name = newWbsName;
+        wbsHierarchy = wbsType.wbsHierarchy;
+      }
+    }
+
+    this.wbsHierarchiesChanged();
+
+    this.views.forEach((viewInfo) => {
+      let changedSorts = false;
+      let changedConditions = false;
+      let changedColumns = false;
+      viewInfo.sorts.forEach((sort) => {
+        if (this.updateWbsFieldDisplayName(sort, wbsTypeOrHierarchyId, wbsHierarchy, oldWbsName, newWbsName))
+          changedSorts = true;
+      });
+
+      viewInfo.conditions.forEach((condition) => {
+        if (this.updateWbsFieldDisplayName(condition, wbsTypeOrHierarchyId, wbsHierarchy, oldWbsName, newWbsName))
+          changedConditions = true;
+      });
+      viewInfo.columns.forEach((column) => {
+        if (this.updateWbsFieldDisplayName(column, wbsTypeOrHierarchyId, wbsHierarchy, oldWbsName, newWbsName))
+          changedColumns = true;
+      });
+
+      if (changedSorts || changedColumns || changedConditions) {
+        if (viewInfo.type !== ViewInfoType.TrimbleSupplied) {
+          const showSnackBar = (viewInfo.id === this.selectedEstimateViewId && viewInfo.changedByUser);
+          this.saveView(viewInfo, showSnackBar);
+        }
+
+        if (viewInfo.id === this.selectedEstimateViewId) {
+          this.viewState.setViewInfo(viewInfo);
+          if (changedColumns) 
+            this.viewState.updateColumns(viewInfo.columns);
+          if (changedSorts) 
+            this.chipHelper.resetSorts();
+          if (changedConditions) 
+            this.chipHelper.resetConditions();
+        }
+      }
+    });
+
+    this.transition.fieldDisplayNameChanged(this.estimateViewRecManager.viewRecTypeId as TypeId);
+
+    this.setEstimateItemFieldInfoDisplayCategories();
+  }
+
+
+  updateWbsFieldDisplayName(fieldInfo: FieldInfoBase, wbsTypeId: string, wbsHierarchy: WbsHierarchy, oldWbsName: string, newWbsName: string): boolean {
     let changed = false;
     let parts = EstimateItem.getAndSplitWbsItemFieldName(fieldInfo.fieldName);
     if (parts) {
@@ -755,15 +775,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   get displayingSpreadsheetAndToolbarAndSidePanel() {
-    return !this.deleted && !this.showManageTotalsPage && !this.editingWbsInEstimateWbsTypeId;
+    return !this.deleted && !this.showManageTotalsPage && !this.editingWbsInEstimateWbsHierarchyId;
   }
 
   get displayingManageTotalsPagePanel() {
-    return !this.deleted && this.showManageTotalsPage && !this.editingWbsInEstimateWbsTypeId;
+    return !this.deleted && this.showManageTotalsPage && !this.editingWbsInEstimateWbsHierarchyId;
   }
 
   get displayingEditWbsPanel() {
-    return !this.deleted && !this.showManageTotalsPage && this.editingWbsInEstimateWbsTypeId;
+    return !this.deleted && !this.showManageTotalsPage && this.editingWbsInEstimateWbsHierarchyId;
   }
 
   get displayingDeletedEstimatePanel() {
@@ -1126,21 +1146,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         .sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
     });
 
-    this.systemWbsesFacade.deletedWbsType$.pipe(takeUntil(this.unsubscribe)).subscribe((wbsTypeId: string) => {
-      if (wbsTypeId) {
-        this.estimate.wbsTypes.forEach((wt) => {
-          if (wt && wt.wbsHierarchyId === wbsTypeId) {
-            this.estimate.wbsTypes.removeById(wt.id);
-            if (wt.wbsHierarchy?.code === this.selectedEstimateViewId) {
-              this.checkDefaultViewId();
-              this.changeView(this.selectedEstimateViewId);
-            }
-          }
-        });
-        this.systemWbsesFacade.clearDeletedWbsType();
-      }
-    });
-
     this.estimatesFacade.allEstimates$.pipe(takeUntil(this.unsubscribe)).subscribe((estimates) => {
       if (estimates && estimates.length > 0 && this.estimate && this.estimate.projectId) {
         const projectEstimates = estimates.filter((item) => item.projectId === this.estimate.projectId);
@@ -1261,8 +1266,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.sharedEstimateService.setEstimate(undefined);
     this.transition.setCostTypes(undefined);
     this.transition.setKeyQuantityTypes(undefined);
-    this.transition.setWbsTypes(undefined, '');
-    this.transition.setWbsItems(undefined);
+    this.transition.setWbsHierarchies(undefined, "");
     this.transition.setEstimateItems(undefined);
     this.transition.setEstimates(undefined, undefined);
   }
@@ -1339,24 +1343,26 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     forkJoin([
       this.costTypeService.getAllCostTypes(),
       this.keyQuantityTypeService.getAllKeyQuantityTypes(),
-      this.systemWbsService.get<WbsTypeDto[]>(),
-      this.wbsItemsService.get<WbsDto[]>(),
-      this.wbsItemsService.getAllWbsEstimateIntersects(estimateId),
+      this.wbsLoadSave.getWbsHierarchies(),
+      this.wbsLoadSave.getAllWbsEstimateIntersects(estimateId),
       this.estimatesService.getById(estimateId),
       this.estimateItemsService.getByEstimateId(estimateId) /*** Construct Estimate Item Service***/,
       this.estimateTotalsService.getEstimateTotalsByEstimateId(estimateId),
-      this.labEqDataLoader.loadAll(),
-    ]).subscribe(([ct, kqt, wt, wi, wei, es, ei, et, le]) => {
-      this.deleted = es == undefined;
+      this.labEqDataLoader.loadAll()
+    ])
+      .subscribe(([ct, kqt, wh, wei, es, ei, et, le]) => {
+        // this.estimateIsLoading = false;
+        // es is null for deleted one
+        this.deleted = (es == undefined);
 
-      if (!this.deleted) {
-        CostType.cleanupCostTypes(ct);
-        this.gotEstimateData(ct, kqt, wt, wi, wei, es, ei, et, le);
-      }
-      setTimeout(() => {
-        this.estimateIsLoading = false;
-      }, 1000);
-    });
+        if (!this.deleted) {
+          CostType.cleanupCostTypes(ct);
+          this.gotEstimateData(ct, kqt, wh, wei, es, ei, et, le);
+        }
+        setTimeout(() => {
+          this.estimateIsLoading = false;
+        }, 1000);
+      });
   }
 
   private loadHistoryFromService(estimate: Estimate) {
@@ -1393,8 +1399,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private gotEstimateData(
     costTypes: CostTypeDto[],
     keyQuantityTypeDtos: KeyQuantityTypeDto[],
-    wbsTypes: WbsTypeDto[],
-    wbsItems: WbsDto[],
+    wbsHierarchies: WbsHierarchyVM[],
     wbsEstimateIntersectDtos: WbsEstimateIntersectDto[],
     mepEstDto: MEPEstimateDto,
     takeoffServiceResults: any,
@@ -1457,8 +1462,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.transition.setKeyQuantityTypes(this.keyQuantityTypes);
 
     //need mepEst.id for filtering wbsTypes
-    this.transition.setWbsTypes(wbsTypes, this.mepEst.id);
-    this.transition.setWbsItems(wbsItems);
+    this.transition.setWbsHierarchies(wbsHierarchies, this.mepEst.id);
     this.transition.setWbsEstimateIntersects(wbsEstimateIntersectDtos);
     this.transition.setTotalsPageItems(totalsPageItemDtos);
 
@@ -1563,7 +1567,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (this.sidePanel) {
       this.isCreateWbsSidePanelViewMode = false;
       this.sidePanel.isVisible = false;
-      this.editingWbsInEstimateWbsTypeId = undefined;
+      this.editingWbsInEstimateWbsHierarchyId = undefined;
     }
   }
 
@@ -1646,13 +1650,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.panelToolbarItemTakeoffCalc.disabled = !(isEstimateItemView && !isTotalsView);
   }
 
-  onCloseWbsItemsTable(wbsTypes: { id: string; code: string; name: string; isOnline: boolean }[]) {
-    const wbsTypeId = this.editingWbsInEstimateWbsTypeId;
-    let isOnline = false;
+  onCloseWbsItemsTable(wbsHierarchyEdited: { id: string; code: string; name: string; isOnline: boolean, wbsTypes: { id: string, isOnline: boolean, name: string}[] }) {
+    const wbsHierarchyId = this.editingWbsInEstimateWbsHierarchyId;
+    let isOnline = wbsHierarchyEdited.isOnline;
 
     // in case something changed in the wbs settings panel (name or Online setting), we should copy data
-    wbsTypes.forEach((wt) => {
-      isOnline = wt.isOnline;
+    wbsHierarchyEdited.wbsTypes.forEach((wt) => {
       const wbsTypeEst = this.estimate.wbsTypes.getById(wt.id);
       if (wbsTypeEst) {
         wbsTypeEst.name = wt.name;
@@ -1660,15 +1663,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       }
     });
 
-    this.editingWbsInEstimateWbsTypeId = undefined;
+    this.editingWbsInEstimateWbsHierarchyId = undefined;
 
-    const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(
-      (wh) => wh.id === wbsTypeId || wh.wbsTypes.any((wt) => wt.id === wbsTypeId)
-    );
+    const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault((wh) => wh.id === wbsHierarchyId);
     if (wbsHierarchy) {
-      if (wbsHierarchy.isOnline != isOnline) wbsHierarchy.isOnline = isOnline;
+      if (wbsHierarchy.isOnline != isOnline) 
+          wbsHierarchy.isOnline = isOnline;
+
       //in case something changed in the wbs settings panel (name or Online setting), we should update name also
-      if (wbsHierarchy.name != wbsTypes[0].name) wbsHierarchy.name = wbsTypes[0].name;
+      if (wbsHierarchy.name != wbsHierarchyEdited.name) 
+          wbsHierarchy.name = wbsHierarchyEdited.name;
     }
 
     if (this.displayingSpreadsheetAndToolbarAndSidePanel) {
@@ -1681,25 +1685,20 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.isCreateWbsSidePanelViewMode = false;
   }
 
-  onWBSCreate(data: { wbsTypeId: string; caller: string }) {
-    // Calling getWbsTypesByRootWorkBreakDownTypeId is better than get then filter
-    this.systemWbsService.getWbsTypesByRootWorkBreakDownTypeId(data.wbsTypeId).subscribe((wbsTypeDtos) => {
-      this.transition.loadNewWbsTypes(wbsTypeDtos);
-      this.setEstimateItemFieldInfoDisplayCategories();
+  onWBSCreate(data: { wbsHierarchy: WbsHierarchyVM; caller: string }) {
+    const viewRecTypeId = this.viewState.getViewInfo()?.viewRecTypeId as TypeId;
+    this.transition.loadNewWbsHierarchy(data.wbsHierarchy, viewRecTypeId);
+    this.setEstimateItemFieldInfoDisplayCategories();
 
-      if (wbsTypeDtos.length) {
-        this.wbsHierarchiesChanged();
+    this.wbsHierarchiesChanged();
 
-        if (data.caller === 'alternate') {
-          let wbsHierarchyId = wbsTypeDtos[0].id;
-          this.alternateTypeIdsChanged([wbsHierarchyId]);
-        }
+    if (data.caller === "alternate") {
+      this.alternateTypeIdsChanged([data.wbsHierarchy.id]);
+    }
 
-        this.displayWbsItemsEditPane(data.wbsTypeId, data.caller);
-      }
+    this.displayWbsItemsEditPane(data.wbsHierarchy.id, data.caller);
 
-      this.wbsCreateCaller = data.caller;
-    });
+    this.wbsCreateCaller = data.caller;
 
     this.isCreateWbsSidePanelViewMode = false;
   }
@@ -1820,21 +1819,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (this.estimateItemsDeletedSubscription) {
       this.estimateItemsDeletedSubscription.unsubscribe();
       this.estimateItemsDeletedSubscription = undefined;
-    }
-
-    if (this.wbsItemChangedSubscription) {
-      this.wbsItemChangedSubscription.unsubscribe();
-      this.wbsItemChangedSubscription = undefined;
-    }
-
-    if (this.wbsHierarchyChangedSubscription) {
-      this.wbsHierarchyChangedSubscription.unsubscribe();
-      this.wbsHierarchyChangedSubscription = undefined;
-    }
-
-    if (this.wbsTypeChangedSubscription) {
-      this.wbsTypeChangedSubscription.unsubscribe();
-      this.wbsTypeChangedSubscription = undefined;
     }
 
     if (this.changeSubject) {
@@ -2612,13 +2596,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(
       (wh) =>
         wh.id === wbsHierarchyOrRootId ||
-        /*wh.rootWorkBreakDownTypeId === wbsHierarchyOrRootId ||*/ wh.wbsTypes.any(
-          (wt) => wt.id === wbsHierarchyOrRootId
-        )
+        wh.wbsTypes.any((wt) => wt.id === wbsHierarchyOrRootId)
     );
 
-    // TODO: get rid of root here, just use hierarchyid
-    this.editingWbsInEstimateWbsTypeId = wbsHierarchy?.id; //rootWorkBreakDownTypeId;
+    this.editingWbsInEstimateWbsHierarchyId = wbsHierarchy?.id;
     this.wbsCreateCaller = caller;
   }
 
@@ -2695,8 +2676,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private alternateUsesWbsType(wbsTypeId: string): boolean {
     const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(
       (wh) =>
-        wh.id === wbsTypeId ||
-        /*wh.rootWorkBreakDownTypeId === wbsTypeId ||*/ wh.wbsTypes.any((wt) => wt.id === wbsTypeId)
+        wh.id === wbsTypeId || wh.wbsTypes.any((wt) => wt.id === wbsTypeId)
     );
     return wbsHierarchy != undefined && this.estimate.info.alternateWbsTypeIds.indexOf(wbsHierarchy.id) >= 0;
   }
@@ -2714,11 +2694,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   // works with wbsHierarchyId or any of the member wbsTypeIds
-  wbsItemAddedUpdatedDeleted(wbsTypeId: string, changeType: ChangeType) {
+  wbsItemAddedUpdatedDeleted(wbsTypeId: string, wbsItemId: string, changeType: ChangeType) {
     const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(
       (wh) =>
-        wh.id === wbsTypeId ||
-        /*wh.rootWorkBreakDownTypeId === wbsTypeId ||*/ wh.wbsTypes.any((wt) => wt.id === wbsTypeId)
+        wh.id === wbsTypeId || wh.wbsTypes.any((wt) => wt.id === wbsTypeId)
     );
 
     // in case the WbsHierarchy has been deleted, assume we need to do a full refresh
@@ -2726,7 +2705,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (wbsHierarchy) {
       needy = this.gridNeedsRefreshForWbsChange(wbsHierarchy.wbsTypes, changeType);
     } else if (changeType === ChangeType.Delete) {
-      this.transition.refreshFieldInfoOnWbsDelete();
+      const viewRecTypeId = this.viewState.getViewInfo()?.viewRecTypeId as TypeId;
+      this.transition.refreshFieldInfoOnWbsDelete(viewRecTypeId);
     }
     if (needy.needsRefresh) {
       this.updatesRequired.refreshGrid = true;
@@ -2809,7 +2789,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   // works with wbsHierarchyId or any of the member wbsTypeIds
-  wbsTypeDeleted(wbsTypeId: string) {
+  wbsHierarchyDeleted(wbsTypeId: string) {
     this.loadItemTotalsByWbsViews();
 
     if (this.estimate.info.alternateWbsTypeIds.indexOf(wbsTypeId) >= 0) {
@@ -3668,7 +3648,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.chooseCrewDialog.hide();
   }
 
-  gridCellClicked() {}
+  gridCellClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) { }
 
   gridCellDblClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) {
     const row = this.viewState.getRowAtIndex(event.rowIndex);

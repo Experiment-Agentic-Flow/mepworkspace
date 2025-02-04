@@ -28,7 +28,7 @@ describe('WbsType', () => {
         wbsType.wbsItems = estimate.wbsItems;
         // TODO: Fix it: TypeError: Cannot read property 'length' of undefined
         //expect(wbsType.wbses.length).toEqual(estimate.wbsItems.length);
-        expect(wbsType.isJobCostCategoryType).toBeFalsy();
+        expect(wbsType.isJobCostCategory).toBeFalsy();
         expect(wbsType.isHierarchyHeadPlaceholderType).toBeFalsy();
         expect(wbsType.title).toBeDefined();
         expect(wbsType.wbses).toBeDefined();

@@ -116,7 +116,7 @@ export class BsHierarchicalComboBoxComponent extends BaseDropdown implements OnI
   @Input() isHierarchyAvailable = false;
   @Input() hierarchy: string;
   @Input() showNoDataFound = false;
-
+  @Input() hierarchySeparatorChar = "@";
   @Output() focusout = new EventEmitter();
   @Output() focus = new EventEmitter();
   // Uncomment if used anywhere
@@ -163,6 +163,7 @@ export class BsHierarchicalComboBoxComponent extends BaseDropdown implements OnI
           (text: string) => new HierarchicalItem(text),
           this.textPath,
           this.keyPath,
+          this.hierarchySeparatorChar,
           undefined,
           this.hierarchy,
           this.hierarchyTextPath,

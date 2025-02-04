@@ -1,7 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges } from "@angular/core";
-import { Wbs as WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { Observable, Subscription } from "rxjs";
-import { DataType, DataTypeUtils, ValueToText } from "@hcworkspace/ecui/utils-common";
+import { Observable, Subject, Subscription } from "rxjs";
+import { DataType, DataTypeUtils, FlagField, ValueToText } from "@hcworkspace/ecui/utils-common";
 import { CostType } from "@hcworkspace/ecui/shared/cost-types/data-access";
 import { CostLibraryItemService, ItemDto, Item as CLItem, Cost as CLCostItem, CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
@@ -36,7 +35,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
     @Input() item: Item; // do not use!  Use itemRow.item
     @Input() costItem: CLCostItem;
     @Input() itemRow: ItemRow;
-    @Input() jobCostCategoryWbsItems: WbsItem[];
+    @Input() jobCostCategoryWbsItems: { id: string, name: string }[];
     @Input() updated$: Observable<ItemUpdate<CLCostItem>>;
     @Input() crewUpdated$: Observable<{id: string, result: ChooseCrewResult}>;
     @Input() isEstimateItem = false; //to format estimate dialog styles

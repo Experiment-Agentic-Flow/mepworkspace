@@ -8,15 +8,9 @@ import {
   ItemFieldNames,
   Cost as CostItem,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import {
-  WbsType,
-  WbsType as WbsTypeVM,
-  Wbs as WbsItem,
-  WbsHierarchy,
-} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { ItemRow, GrandCostItem, Item } from '@hcworkspace/ecui/shared/cost-library/feature';
+import { WbsItem as CostLibraryWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { ItemRow, GrandCostItem, Item, WbsHierarchy, WbsType, WbsItem } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { TranslocoService } from '@ngneat/transloco';
-//TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter, CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   SnackbarService,
@@ -90,7 +84,8 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   @Input()
   set library(lib: LibraryDataVM) {
     this._library = lib;
-    this.initializeForNewLibrary();
+    if (this._library.items)
+      this.initializeForNewLibrary();
   }
   get library(): LibraryDataVM {
     return this._library;
@@ -124,7 +119,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   public expanded: Expanded = new Expanded();
   itemsLoaded = false;
   imageLoaded: boolean;
-  isLoading = true;
+  public isLoading = true;
   public columnHeadersLogic: SortingColumnHeadersLogic<ItemRow>;
   public menuItems: DropdownItem[] = [];
   public costTypeIconUtil: CostTypeIconUtils;
@@ -171,7 +166,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
       : undefined;
 
     if (jobCostCategoryWbsType) 
-        this.jobCostCategoryWbsItems = jobCostCategoryWbsType.wbses || [];
+        this.jobCostCategoryWbsItems = jobCostCategoryWbsType.wbsItems || [];
 
     this.keyQuantityTypes = this.library.keyQuantityTypes ?? [];        
     this.costTypeIconUtil = new CostTypeIconUtils(this.library.systemCostTypes);
@@ -183,7 +178,10 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
 
   libraryLoaded(library: LibraryDataVM) {
     // costCenters isn't undefined in VM
-    if (library.costCenters) this.currentCostCentersSelected = [...library.costCenters];
+    if (library.costCenters) 
+      this.currentCostCentersSelected = [...library.costCenters];
+
+    this.isLoading = false    
   }
 
   translate(key: string): string {
@@ -195,7 +193,6 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     const elems = document.getElementsByClassName("cdk-virtual-scroll-content-wrapper");
     this.contentWrapper = elems[0] as HTMLDivElement;
     this.padContentWrapper();
-
   }
 
   ngAfterViewChecked() {
@@ -457,7 +454,6 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   public onItemExpandedOrCollapsed(changed: { itemRow: ItemRow; isExpanded: boolean }) {
-    this.buildItemRows(this.library.items);
     this.imageLoaded = false;
     if (!changed.isExpanded) {
       // Focus on icon of collapsed row
@@ -520,21 +516,21 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
       this.cloneItem.id = undefined; //Guid.create().toString();
       this.cloneItem.code = undefined;
 
-      this.cloneItem.costs = {};
-      const costs = itemRow.item.costItemsByCode;
-      Object.keys(costs).forEach((key) => {
+      this.cloneItem.costItemsByCode = {};
+      const costItemsByCode = itemRow.item.costItemsByCode;
+      Object.keys(costItemsByCode).forEach((key) => {
         const costItem = new CostItem();
-        Object.assign(costItem, costs[key]);
-        this.cloneItem.costs[key] = costItem;
+        Object.assign(costItem, costItemsByCode[key]);
+        this.cloneItem.costItemsByCode[key] = costItem;
       });
 
-      this.cloneItem.wbses = {};
+      this.cloneItem.wbsItemsByCode = {};
       const item = itemRow.item;
       if (item && item.wbsItemsByCode) {
         Object.keys(item.wbsItemsByCode).forEach((key) => {
-          const wbsItem = new WbsItem();
+          const wbsItem = new CostLibraryWbsItem();
           Object.assign(wbsItem, item.wbsItemsByCode[key]);
-          this.cloneItem.wbses[key] = wbsItem;
+          this.cloneItem.wbsItemsByCode[key] = wbsItem;
         });
       }
 
@@ -628,6 +624,10 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     this.itemRows.forEach((itemRow) => {
       itemRow.showTheseWbsTypes(wbsTypes);
     });
+  }
+
+  get noneBySearch(): boolean {
+    return this.library.items?.length && this.library.items?.length != this.itemRows?.length;
   }
 
   itemsFiltered(items: Item[]) {

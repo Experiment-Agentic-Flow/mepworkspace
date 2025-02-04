@@ -47,6 +47,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   @Input() showNoDataFound = false;
   @Input() noDataFoundMessage: string;
   @Input() usedByFlexGrid = false;
+  @Input() hierarchySeparatorChar: string = "@"; // @ works fine as a separator for GUIDS but could be a problem with other keys 
 
   @Input() editable = false;
   @Input("text") set set_text(value: string) {
@@ -55,7 +56,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
 
   editText = "";
   @Output() editTextChanged = new EventEmitter<string>();
-
+  @Output() enterKeyPressed = new EventEmitter();
   @Output() focusout = new EventEmitter();
   @Output() focus = new EventEmitter();
   @Output() OnValidateSelectedValue = new EventEmitter<any>();
@@ -157,6 +158,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
           (text: string) => new HierarchicalItem(text),
           this.textPath,
           this.keyPath,
+          this.hierarchySeparatorChar,
           undefined,
           this.hierarchy,
           this.hierarchyTextPath,
@@ -233,6 +235,10 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
         this.editTextChanged.emit(this.editText);
         break;
 
+      case KeyboardEventKey.Enter:
+        this.enterKeyPressed.emit();
+        break;
+
       default:
         this._selectedItem = undefined;
         this.editText = input.value;
@@ -290,6 +296,10 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
       combobox.focus();
       //then can collapse the list
       this.collapse();
+      // realy should put the focus on the text
+      const textInput = document.getElementById(this.id + "TextInput") as HTMLInputElement;
+      if (textInput && ! textInput.disabled)
+        textInput.focus();
     }
   }
 
@@ -473,8 +483,8 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   }
 
   private assignSelectedItem(value: any) {
-    if (value.indexOf('@') !== -1) {
-      const selected = value.split('@');
+    if (value.indexOf(this.hierarchySeparatorChar) !== -1) {
+      const selected = value.split(this.hierarchySeparatorChar);
       this._selectedItem = this.items.find(x => x.key === selected[0]);
       const childList: any[] = [];
       this.items.forEach(item => { 

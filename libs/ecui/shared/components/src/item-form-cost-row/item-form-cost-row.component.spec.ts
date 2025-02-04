@@ -14,7 +14,6 @@ import { ItemFormCostRowComponent } from './item-form-cost-row.component';
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 import { Cost as CostItem, CostLibraryItemService, MockCostLibraryItemService, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { Wbs as WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { Observable, of, throwError } from 'rxjs';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -29,6 +28,7 @@ import { UnitBase, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-acce
 import { LabEqRateTableDto, LabEqType, LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { LabEqDataLoader , LabEqAllData, ChooseCrewComponent, ChooseCrewResult} from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe(ItemFormCostRowComponent.name, () => {
   let component: ItemFormCostRowComponent;
@@ -95,7 +95,7 @@ describe(ItemFormCostRowComponent.name, () => {
     const item = new Item();
     item.id = '1';
     item.costs = {};
-    item.wbses = {};
+    item.wbsItemsByCode = {};
 
     // wireup the costitem
     //const costType = new CostType();
@@ -279,7 +279,7 @@ describe(ItemFormCostRowComponent.name, () => {
     const item = new Item();
     item.id = '1';
     item.costs = {};
-    item.wbses = {};
+    item.wbsItemsByCode = {};
 
     // use material because it has a unit, and that will exercise some code
     const costType = CostTypeTemplates.getMockCostTypes()[2];
@@ -344,7 +344,7 @@ describe(ItemFormCostRowComponent.name, () => {
     const item = new Item();
     item.id = '1';
     item.costs = {};
-    item.wbses = {};
+    item.wbsItemsByCode = {};
 
     const costType = CostTypeTemplates.getMockCostTypes()[1];
 

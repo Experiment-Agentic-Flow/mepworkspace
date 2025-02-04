@@ -119,6 +119,17 @@ export class FieldUtils {
       return text.toLocaleUpperCase(locale);
     }
 
+
+    static hasOwnPropertyOrGetter(obj: object, prop: string): boolean {
+        if (obj.hasOwnProperty(prop))
+          return true;
+        
+        const protoType = Object.getPrototypeOf(obj);
+        const desc = Object.getOwnPropertyDescriptor(protoType, prop);
+    
+        return desc?.get != undefined;
+      }
+    
     static setFieldValue(item: Object, fieldName: string, value: number | string | boolean | Date) {
         FieldPath.setValueFromPropertyPath(item, fieldName, value);
         //item[fieldName] = value;
@@ -473,17 +484,17 @@ export class FieldUtils {
         return path;
     }
 
-    static applyJsonPatch(dataItem: object, patchItem: any) {
+    static applyJsonPatch(dataItem: object, patchItem: { op: string, path: string, value?: any, from?: string}) {
+        const fieldName = FieldUtils.slashPathToDottedPath(patchItem.path ?? "");
+        const op = patchItem.op;
 
-        const fieldName = FieldUtils.slashPathToDottedPath(patchItem["path"]);
-        const op = patchItem["op"];
         if (op === "replace" || op === "add") {
-            const value = patchItem["value"];
+            const value = patchItem.value;
             FieldPath.setValueFromPropertyPath(dataItem, fieldName, value);
         } else if (op === "remove") {
             FieldPath.setValueFromPropertyPath(dataItem, fieldName, undefined);
         } else if (op === "move") {
-            const fieldNameFrom = FieldUtils.slashPathToDottedPath(patchItem["from"]);
+            const fieldNameFrom = FieldUtils.slashPathToDottedPath(patchItem.from);
 
             const value = FieldPath.getValueFromPropertyPath(dataItem, fieldNameFrom);
             FieldPath.setValueFromPropertyPath(dataItem, fieldName, value as any);

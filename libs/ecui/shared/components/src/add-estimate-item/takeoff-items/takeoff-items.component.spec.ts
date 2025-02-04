@@ -138,7 +138,7 @@ describe('TakeoffItemsComponent', () => {
 
     fixture.detectChanges();
 
-    component.saveChanges();
+    component.descriptionEditingComplete();
     expect(component.item.descriptionLogic.hasError).toBeTruthy();
   });
 
@@ -177,10 +177,10 @@ describe('TakeoffItemsComponent', () => {
     expect(component.item.isRowSelected).toBeTruthy();
   });
 
-  it('saveChanges', () => {
+  it('descriptionEditingComplete', () => {
     component.item.isRowSelected = true;
     component.item.descriptionLogic.value = 'test';
-    component.saveChanges();
+    component.descriptionEditingComplete();
     component.validateItemKey();
     expect(component.item.descriptionLogic.errorCode).toBeFalsy();
   });
@@ -222,7 +222,7 @@ describe('TakeoffItemsComponent', () => {
     document.body.append('<div id="estimate-Takeoff-items-card" class="card scroll-box"><div id="Takeoff-item-row" class="row takeoff-item-row cursor-pointer"></div></div>');
     fixture.detectChanges();
     component.onFocusDescription();
-    component.saveChanges();
+    component.descriptionEditingComplete();
     expect(component.descriptionInput).toBeUndefined();
   });
 
