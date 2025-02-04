@@ -938,4 +938,21 @@ describe('EstimateLineItemService', () => {
       expect(emittedResult).toBeTruthy();
     })
   );
+
+  describe('getAnnotationsByEstimateIdAndGroupTypes', () => {
+    it('should call the annotations service to get the items by annotationGroupIds', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      const annotationGroupIds = ['1', '2'];
+
+      subject.getItemsByAnnotationGroupIds(annotationGroupIds).subscribe();
+
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+      const req = httpTestingController.expectOne(
+        `${estimateLineItemURI}/v2/estimatelineitem/records/annotationGroupIds?AnnotationGroupIds=${annotationGroupIds[0]}&AnnotationGroupIds=${annotationGroupIds[1]}`
+      );
+      expect(req.request.method).toEqual('GET');
+    });
+  });
 });

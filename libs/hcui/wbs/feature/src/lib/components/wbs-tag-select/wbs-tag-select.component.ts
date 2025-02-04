@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal, viewChild, WritableSignal } from '@angular/core';
+import { Component, computed, inject, input, signal, ViewChild, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
@@ -23,15 +23,23 @@ import { CommonModule } from '@angular/common';
   styleUrl: './wbs-tag-select.component.scss',
 })
 export class WbsTagSelectComponent {
-  ngSelect = viewChild<NgSelectComponent>('ngSelect');
+  @ViewChild('ngSelect') ngSelect: NgSelectComponent;
 
   public readonly MULTIPLE_VALUES = 'Multiple Values';
   private wbsFacade = inject(WbsFacade);
-  readonly wbsTags = input([], { transform: this.trimValues });
   readonly noWbsTagsFoundText = input<string>('');
-  readonly selectedTag = input<WbsNodeExtended>(undefined);
+  readonly wbsTreeId = input<string>('');
 
   searchText: WritableSignal<string> = signal('');
+
+  private readonly wbsTags = computed<WbsNode[]>(() => {
+    const tags = this.wbsFacade.wbsNodes().filter((tag) => tag.treeId === this.wbsTreeId());
+    return this.trimValues(tags);
+  });
+
+  selectedTag = computed<WbsNodeExtended>(() => {
+    return this.wbsFacade.selectedNodesExtended()?.find((tag) => tag.treeId === this.wbsTreeId());
+  });
 
   filteredWbsTags = computed<WbsNode[]>(() => {
     const searchTerm = this.searchText()?.toLowerCase();
@@ -68,7 +76,7 @@ export class WbsTagSelectComponent {
 
   onCreateNewTagClick() {
     this.wbsFacade.isCreateWbsTagPopupVisible.set(true);
-    this.ngSelect().close();
+    this.ngSelect.close();
   }
 
   private trimValues(wbsNodes: WbsNode[]): WbsNode[] {

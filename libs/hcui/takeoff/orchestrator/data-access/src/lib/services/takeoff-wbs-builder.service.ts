@@ -8,14 +8,23 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class TakeoffWbsBuilderService {
   private readonly MULTIPLE_VALUES = 'Multiple Values';
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService) { }
 
   setWbsPropertiesForLineItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
-    if (nodes == null || nodes.length <= 0) {
+    if (nodes == null || nodes.length === 0) {
       return;
     }
-    this.buildWbsForLineItem(estimateLineItem, nodes);
-    this.buildWbsForAssemblyItem(estimateLineItem, nodes);
+    const tagsToUpdate = nodes.filter((node) => node.id && node.id !== this.MULTIPLE_VALUES);
+    const tagsToRemove = nodes.filter((node) => !node.id);
+
+    if (tagsToUpdate.length > 0) {
+      this.buildWbsForLineItem(estimateLineItem, tagsToUpdate);      
+      this.buildWbsForAssemblyItem(estimateLineItem, tagsToUpdate);
+    }
+
+    if (tagsToRemove.length > 0) {
+      this.removeWbsPropertiesForLineItem(estimateLineItem, tagsToRemove);
+    }
   }
 
   //Set the wbs information and wbs metadata to the estimate line item
@@ -49,13 +58,14 @@ export class TakeoffWbsBuilderService {
     };
   }
 
-  removeWbsPropertiesForLineItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
-    if (nodes == null || nodes.length <= 0) {
-      return;
+  private removeWbsPropertiesForLineItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {    
+    if (!estimateLineItem.wbsMetadata) {
+      estimateLineItem.wbsMetadata = {};
+    } else {
+      nodes.forEach((node) => {
+        this.removePropertyAndMetadata(estimateLineItem, node);
+      });  
     }
-    nodes.forEach((node) => {
-      this.removePropertyAndMetadata(estimateLineItem, node);
-    });
   }
 
   private removePropertyAndMetadata(estimateLineItem: EstimateLineItem, node: WbsNodeExtended) {

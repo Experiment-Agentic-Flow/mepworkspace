@@ -5,7 +5,7 @@ import { WbsTypeService } from './wbstype.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
 import { WbsTypeDto, WbsTypeClients } from '../models/dto/wbstype';
-import { WbsDto } from '../models/dto/wbs';
+import { WbsItemDto} from '../models/dto/wbs';
 import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
 import { of } from 'rxjs';
 
@@ -24,7 +24,7 @@ describe(WbsTypeService.name, () => {
     lastModifiedBy: string = '',
     lastModified: Date = undefined,
     isOnline: boolean = true,
-    wbses: WbsDto[] = [],
+    wbses: WbsItemDto[] = [],
     created: Date = undefined,
     createdBy: string = '',
     createdById: string = '',
