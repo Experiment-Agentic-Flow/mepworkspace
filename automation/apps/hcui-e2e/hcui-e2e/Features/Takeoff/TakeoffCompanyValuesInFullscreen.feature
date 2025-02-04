@@ -75,7 +75,7 @@ Scenario: Takeoff Trimble Assembly item with company labor in full screen With N
   | regionIndustry | MyContent                  | TypeOfItem |
   | USElec         | Item Library-Trade Service | Trimble Assembly |
 
-    Scenario: Takeoff a Favorites  item with company net price in full screen 
+Scenario: Takeoff a Favorites  item with company net price in full screen 
   Given the estimator for <regionIndustry> has logged in
   And selects the menu from <MyContent>
   And the estimator adds company value for net price for a Trade Service item
