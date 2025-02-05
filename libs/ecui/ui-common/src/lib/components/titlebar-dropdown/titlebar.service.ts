@@ -6,6 +6,7 @@ export enum TitleBarMode {
   None = "",
   Name = "name", // this is for simple display of text not dependent on data, just the name of the page  
   Estimate = "estimate",
+  CostLibrary = "costLibrary",
   LabEqRateTable = "labEqRateTable",
   LabEqDatabase = "labEqLabEqDatabase"
 }
@@ -19,7 +20,7 @@ export enum TitleBarMode {
   providedIn: 'root'
 })
 export class TitleBarService {
-  titleBarMode: TitleBarMode;
+  titleBarMode: TitleBarMode = TitleBarMode.None;
  
   private titleBarItem: BehaviorSubject<NameAndId> = new BehaviorSubject(undefined);
   private _titleBarItem$ = this.titleBarItem.asObservable();
