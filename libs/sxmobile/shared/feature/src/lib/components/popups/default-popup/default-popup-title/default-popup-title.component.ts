@@ -1,0 +1,25 @@
+import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { PopupControlService } from '../../../../services/popup-control.service';
+import { PopupTypes } from '../../../../enums/popup-types.enum';
+
+@Component({
+  selector: 'mep-default-popup-title',
+  templateUrl: './default-popup-title.component.html',
+  styleUrl: './default-popup-title.component.scss',
+})
+export class DefaultPopupTitleComponent {
+  @Input() title: string;
+  @Input() expand: boolean;
+  @Output() expandChange = new EventEmitter<boolean>();
+  @ViewChild('titleText') titleText: ElementRef;
+
+  constructor(private popupControlService: PopupControlService) {}
+
+  expandPopup(value: boolean): void {
+    this.expandChange.emit(value);
+  }
+
+  closePopup(): void {
+    this.popupControlService.switchPopup(false, PopupTypes.Default);
+  }
+}
