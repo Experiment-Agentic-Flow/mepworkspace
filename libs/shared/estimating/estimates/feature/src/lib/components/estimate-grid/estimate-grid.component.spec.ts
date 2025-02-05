@@ -1,4 +1,4 @@
-import { SimpleChange, SimpleChanges } from '@angular/core';
+import { signal, SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -10,12 +10,14 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { EstimateGridComponent } from './estimate-grid.component';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('EstimateGridComponent', () => {
   let component: EstimateGridComponent;
   let fixture: ComponentFixture<EstimateGridComponent>;
   let dialogService: MepDialogService;
   let estimatesFacade: EstimatesFacade;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
     dialogService = MockService(MepDialogService);
@@ -23,6 +25,10 @@ describe('EstimateGridComponent', () => {
 
     estimatesFacade = MockService(EstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -38,6 +44,7 @@ describe('EstimateGridComponent', () => {
       providers: [
         { provide: MepDialogService, useValue: dialogService },
         { provide: EstimatesFacade, useValue: estimatesFacade },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     });
   });
@@ -105,10 +112,10 @@ describe('EstimateGridComponent', () => {
       expect(component.gridOptions.paging.pageSize).toEqual(100);
       expect(component.gridOptions.toolbarOptions.visible).toBeTruthy();
       expect(component.gridOptions.toolbarOptions.elementAttr).toEqual({ id: 'estimateGridToolbar' });
-      expect(component.gridOptions.toolbarOptions.items.length).toEqual(4);
+      expect(component.gridOptions.toolbarOptions.items.length).toEqual(5);
       expect(component.gridOptions.toolbarOptions.items[0]).toEqual(
         expect.objectContaining({
-          id: 'copyEstimate',
+          id: 'copyEstimateTakeoff',
           location: 'after',
           showPopupOnClick: false,
           template: 'customAction',
@@ -116,13 +123,21 @@ describe('EstimateGridComponent', () => {
       );
       expect(component.gridOptions.toolbarOptions.items[1]).toEqual(
         expect.objectContaining({
+          id: 'copyEstimate',
+          location: 'after',
+          showPopupOnClick: false,
+          template: 'customAction',
+        })
+      );
+      expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
+        expect.objectContaining({
           id: 'deleteEstimate',
           location: 'after',
           showPopupOnClick: false,
           template: 'deleteAction',
         })
       );
-      expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
+      expect(component.gridOptions.toolbarOptions.items[3]).toEqual(
         expect.objectContaining({
           id: 'editEstimate',
           location: 'after',
@@ -130,7 +145,7 @@ describe('EstimateGridComponent', () => {
           template: 'editAction',
         })
       );
-      expect(component.gridOptions.toolbarOptions.items[3]).toEqual(
+      expect(component.gridOptions.toolbarOptions.items[4]).toEqual(
         expect.objectContaining({
           id: 'createEstimate',
           location: 'after',
@@ -170,6 +185,34 @@ describe('EstimateGridComponent', () => {
 
       expect(component.hideEditEstimateButton$.getValue()).toBeFalsy();
     });
+
+    it('should set isCopyButtonEnabled$ to true when the feature flag is enabled', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_DEV_CopyEstimateWithTakeoff') {
+          return signal(true);
+        }
+        return signal(false);
+      });
+
+      const component = createComponent();
+
+      expect(component.isCopyButtonEnabled$()).toBeTruthy();
+    });
+
+    it('should set isCopyButtonEnabled$ to false when the feature flag is disabled', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_DEV_CopyEstimateWithTakeoff') {
+          return signal(false);
+        }
+        return signal(true);
+      });
+
+      const component = createComponent();
+
+      expect(component.isCopyButtonEnabled$()).toBeFalsy();
+    });
   });
 
   describe('copyEstimate', () => {
@@ -185,7 +228,7 @@ describe('EstimateGridComponent', () => {
       // set copy estimate action on grid
       component.ngOnChanges(simpleChanges);
 
-      component.gridOptions.toolbarOptions.items[0].itemClicked({} as MEPToolbarItem);
+      component.gridOptions.toolbarOptions.items[1].itemClicked({} as MEPToolbarItem);
 
       expect(copyEstimateEventSpy).toHaveBeenCalled();
     });
@@ -211,7 +254,7 @@ describe('EstimateGridComponent', () => {
       });
 
       //click on delete button
-      component.gridOptions.toolbarOptions.items[1].itemClicked({} as MEPToolbarItem);
+      component.gridOptions.toolbarOptions.items[2].itemClicked({} as MEPToolbarItem);
 
       expect(deleteConfirmationSpy).toHaveBeenCalled();
       expect(estimatesFacade.deleteEstimate).toHaveBeenCalledWith(estimate.id);
@@ -236,7 +279,7 @@ describe('EstimateGridComponent', () => {
       });
 
       //click on delete button
-      component.gridOptions.toolbarOptions.items[1].itemClicked({} as MEPToolbarItem);
+      component.gridOptions.toolbarOptions.items[2].itemClicked({} as MEPToolbarItem);
 
       expect(deleteConfirmationSpy).toHaveBeenCalled();
       expect(estimatesFacade.deleteEstimate).not.toHaveBeenCalled();
@@ -260,7 +303,7 @@ describe('EstimateGridComponent', () => {
       //select an estimate
       component.gridOptions.onSelectionChanged({ selectedRowsData: [estimate] } as any);
 
-      component.gridOptions.toolbarOptions.items[2].itemClicked({} as MEPToolbarItem);
+      component.gridOptions.toolbarOptions.items[3].itemClicked({} as MEPToolbarItem);
 
       expect(editEstimateEventSpy).toHaveBeenCalledWith(estimate);
     });
@@ -279,7 +322,7 @@ describe('EstimateGridComponent', () => {
       // set create estimate action on grid
       component.ngOnChanges(simpleChanges);
 
-      component.gridOptions.toolbarOptions.items[3].itemClicked({} as MEPToolbarItem);
+      component.gridOptions.toolbarOptions.items[4].itemClicked({} as MEPToolbarItem);
 
       expect(createEstimateEventSpy).toHaveBeenCalled();
     });
@@ -309,6 +352,9 @@ describe('EstimateGridComponent', () => {
       component.gridOptions.toolbarOptions.items[2].disableItem$.subscribe((disable) => {
         expect(disable).toBeFalsy();
       });
+      component.gridOptions.toolbarOptions.items[3].disableItem$.subscribe((disable) => {
+        expect(disable).toBeFalsy();
+      });
     });
 
     it('should disable copy, edit and delete buttons if there is no selection', () => {
@@ -331,6 +377,9 @@ describe('EstimateGridComponent', () => {
         expect(disable).toBeTruthy();
       });
       component.gridOptions.toolbarOptions.items[2].disableItem$.subscribe((disable) => {
+        expect(disable).toBeTruthy();
+      });
+      component.gridOptions.toolbarOptions.items[3].disableItem$.subscribe((disable) => {
         expect(disable).toBeTruthy();
       });
     });
@@ -375,6 +424,9 @@ describe('EstimateGridComponent', () => {
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltip) => {
         expect(tooltip).toEqual('mepEstimates.estimates.copyButtonTooltip');
       });
+      component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe((tooltip) => {
+        expect(tooltip).toEqual('mepEstimates.estimates.copyButtonTooltip');
+      });
     });
 
     it('should set disabledCopyButtonTooltip for the copy button if there is no selection', () => {
@@ -391,6 +443,9 @@ describe('EstimateGridComponent', () => {
       component.gridOptions.onSelectionChanged({} as any);
 
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltip) => {
+        expect(tooltip).toEqual('mepEstimates.estimates.disabledCopyButtonTooltip');
+      });
+      component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe((tooltip) => {
         expect(tooltip).toEqual('mepEstimates.estimates.disabledCopyButtonTooltip');
       });
     });
