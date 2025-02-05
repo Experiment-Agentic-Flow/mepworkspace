@@ -19,7 +19,7 @@ import {
   TranslationLanguageChanged,
   SimpleColumnInfo
 } from '@hcworkspace/ecui/utils-common';
-import { BsConfirmModalComponent, ConfirmModalData, EmptyStateData, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo } from '@hcworkspace/ecui/ui-common';
+import { BsConfirmModalComponent, ConfirmModalData, EmptyStateData, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { MoreKeys } from '@hcworkspace/ecui/ui-common';
 import { TableComponent } from '@hcworkspace/ecui/ui-common';
@@ -245,6 +245,12 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     }
   }
 
+  setupTitleBarItem() {
+      const title = this.translation.translate("costLibrary.editAssembly");
+      this.titleBarService.titleBarMode = TitleBarMode.Name;
+      this.titleBarService.setTitleBarItem({name: title, id: ""});
+  }
+
   formulaMemberIconInfo = (item: AssemblyMember): { iconName: string; iconColor: string } => {
     return FormulaMetaData.getIconInfo(item.formulaDefinition, item.formulaMetaData);
   };
@@ -260,6 +266,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     private assembliesFacade: AssembliesFacade,
     private formulaEngineManager: FormulaEngineManager,
     private readonly _snackbarService: SnackbarService,
+    private readonly titleBarService: TitleBarService,
     private router: Router,
   ) {
     this.unitRepository.getUnits().subscribe(units => {
@@ -270,19 +277,19 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     this.tableGetRowInfo = new TableGetRowInfo();
     this.tableGetRowInfo.getIconInfo = (row: AssemblyMember) => this.formulaMemberIconInfo(row);
 
-    this.variableUtilities = new VariableUtilities(translation);
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
-    this.initializeEmptyStates();
 
+    this.languageChanged();
   }
 
   languageChanged() {
-    this.testCalculationLabel = this.translation.translate("editFormula.testCalculation");
+    this.variableUtilities = new VariableUtilities(this.translation);
     this.createTypeTextMaps();
     this.createColumnInfos();
     this.loadMemberMoreMenuItems();
     this.initializeEmptyStates();
     this.testCalculationLabel = this.translation.translate("editFormula.testCalculation");    
+    this.setupTitleBarItem();
   }
 
   initializeEmptyStates() {
@@ -300,6 +307,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.translationLanguageChanged.destroy();
     this.ngUnSubscribe.next();
+    this.titleBarService.clear();
   }
 
   ngOnInit() {
