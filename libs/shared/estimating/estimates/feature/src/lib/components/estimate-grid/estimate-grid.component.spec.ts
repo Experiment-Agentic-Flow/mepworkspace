@@ -197,7 +197,7 @@ describe('EstimateGridComponent', () => {
 
       const component = createComponent();
 
-      expect(component.isCopyButtonEnabled$()).toBeTruthy();
+      expect(component.isCopyButtonEnabled()).toBeTruthy();
     });
 
     it('should set isCopyButtonEnabled$ on false when the feature flag is disabled', () => {
@@ -211,7 +211,7 @@ describe('EstimateGridComponent', () => {
 
       const component = createComponent();
 
-      expect(component.isCopyButtonEnabled$()).toBeFalsy();
+      expect(component.isCopyButtonEnabled()).toBeFalsy();
     });
   });
 

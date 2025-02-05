@@ -58,7 +58,7 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
   readonly hideEditEstimateButton$ = new BehaviorSubject(true);
   private readonly selectedRowsBehavior = new BehaviorSubject<Estimate[]>([]);
   readonly unsubscribe$ = new Subject<void>();
-  readonly isCopyButtonEnabled$ = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_CopyEstimateWithTakeoff);
+  readonly isCopyButtonEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_CopyEstimateWithTakeoff);
 
   constructor(
     private dialogService: MepDialogService,
@@ -110,7 +110,7 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultCustomButtonToolbarItem,
-        hideItem$: of(!this.isCopyButtonEnabled$),
+        hideItem$: of(!this.isCopyButtonEnabled()),
         disableItem$: this.selectedRowsBehavior.pipe(map((rows) => !(rows.length > 0))),
         id: 'copyEstimateTakeoff',
         tooltipText$: this.copyTooltip(),
