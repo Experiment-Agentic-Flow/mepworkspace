@@ -11,12 +11,12 @@ export const environment: IEnvironment = {
   applicationName: 'VendorWeb3D',
   aptrinsicKey: 'AP-BG5ZNKRFUZHX-2-2',
   clientIdQ: '&client_id=',
-  consumerKey: isStage ? '17961390-ecdf-45f9-a9b3-289aca95c00b' : 'a3f1e44a-e642-4f25-993a-f7f23750f6a0',
+  consumerKey: '17961390-ecdf-45f9-a9b3-289aca95c00b',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-3D-FERG-C-SU', licenseType: LicenseType.EmsNamed }],
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  productId: isStage ? '58fa4534-8938-47e1-a877-35e0a2c9d436' : '57f30bf5-affb-4388-be70-69298e8c97d0',
+  productId: '58fa4534-8938-47e1-a877-35e0a2c9d436',
   production: false,
   redirectUrl: isStage
     ? 'https://stg-vendorweb3d.mepdevelopment.net/login'
@@ -24,9 +24,7 @@ export const environment: IEnvironment = {
   region: 'NA',
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
-  tpaasUrl: isStage
-    ? 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_vendorweb3d_stg&response_type=code&redirect_uri='
-    : 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_vendorweb3d_qa&response_type=code&redirect_uri=',
+  tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_vendorweb3d_stg&response_type=code&redirect_uri=',
   type: 'stg',
   features: {
     showBreadcrumbs: false,
