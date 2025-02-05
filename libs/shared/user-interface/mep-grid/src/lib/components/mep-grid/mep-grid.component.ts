@@ -71,8 +71,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   allGroups: GroupingSelectionModel[] = [];
   groupByColumns: string[] = [];
   isRowSelected = false;
-  private isDragAndDropOrderingActive = signal(false);
-  private isDragAndDropDisabled: Signal<boolean>;
+  private isRowOrderingActive = signal(false);
+  private isRowOrderingDisabled: Signal<boolean>;
   showRowDragAndDropIcons: Signal<boolean>;
 
   private destroyed$: Subject<void> = new Subject();
@@ -145,10 +145,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     );
 
     this.showRowDragAndDropIcons = computed(() => {
-      return !this.isDragAndDropDisabled() && this.isDragAndDropOrderingActive();
+      return !this.isRowOrderingDisabled() && this.isRowOrderingActive();
     });
 
-    this.isDragAndDropDisabled = computed(
+    this.isRowOrderingDisabled = computed(
       () => this.gridOptions.toolbarOptions.reorderItems.isDisabled?.() || this.isGridEmpty()
     );
   }
@@ -464,7 +464,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         id: reorderItemsId,
         location: 'before',
         isVisible: this.gridOptions.toolbarOptions.reorderItems.isVisible,
-        isDisabled: this.isDragAndDropDisabled,
+        isDisabled: this.isRowOrderingDisabled,
         tooltip: computed(() => {
           if (this.gridOptions.toolbarOptions.reorderItems.isDisabled()) {
             return (
@@ -478,10 +478,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         }),
         imageSrc: 'assets/shared/images/content-ordering.svg',
         templateClass: computed(() =>
-          !this.isDragAndDropDisabled() && this.isDragAndDropOrderingActive() ? 'reorder-items-active' : ''
+          !this.isRowOrderingDisabled() && this.isRowOrderingActive() ? 'reorder-items-active' : ''
         ),
         itemClicked: () => {
-          this.isDragAndDropOrderingActive.set(!this.isDragAndDropOrderingActive());
+          this.isRowOrderingActive.set(!this.isRowOrderingActive());
           this.dxGrid.instance.clearSorting();
         },
       })
@@ -507,7 +507,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         filter((event) => columnSortChangedRegex.test(event.fullName) && !!event.value)
       )
       .subscribe(() => {
-        this.isDragAndDropOrderingActive.set(false);
+        this.isRowOrderingActive.set(false);
       });
   }
 
