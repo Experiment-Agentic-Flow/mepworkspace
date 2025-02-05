@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal, viewChild, WritableSignal } from '@angular/core';
+import { Component, computed, inject, input, OnDestroy, signal, viewChild, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
@@ -22,7 +22,8 @@ import { CommonModule } from '@angular/common';
   templateUrl: './wbs-tag-select.component.html',
   styleUrl: './wbs-tag-select.component.scss',
 })
-export class WbsTagSelectComponent {
+export class WbsTagSelectComponent{
+
   ngSelect = viewChild<NgSelectComponent>('ngSelect');
 
   private readonly MULTIPLE_VALUES = 'Multiple Values';
@@ -32,6 +33,8 @@ export class WbsTagSelectComponent {
 
   readonly noWbsTagsFoundText = input<string>('');
   readonly selectedTagName = input<string>(undefined);
+  readonly categoryWbsTag = input<string>('');
+
   searchText: WritableSignal<string> = signal('');
 
   readonly selectedTag = computed<WbsNode>(() => {
@@ -70,6 +73,7 @@ export class WbsTagSelectComponent {
 
   onCreateNewTagClick() {
     this.wbsFacade.isCreateWbsTagPopupVisible.set(true);
+    this.wbsFacade.categoryWbsTagName.set(this.categoryWbsTag());
     this.ngSelect().close();
   }
 
