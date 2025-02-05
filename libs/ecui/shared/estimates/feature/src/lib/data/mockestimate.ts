@@ -3,6 +3,7 @@ import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { CostType } from './CostType';
 import { WbsLink } from './WbsLink';
 import { WbsItem } from './WbsItem';
+import { WbsHierarchy } from './WbsHierarchy';
 import { WbsType } from './WbsType';
 import { CostItem } from './CostItem';
 import { Undefined, FormatParse } from  "@hcworkspace/ecui/utils-common";
@@ -6046,6 +6047,34 @@ export class MockEstimate {
   }
 
   // tslint:disable: no-bitwise
+  static getWbsHierarchyMockEstimate(estimateId: string): Array<WbsHierarchy> {
+    const wbsHierachies = new Array<WbsHierarchy>();
+    const wbsTypes = new Array<WbsType>();
+
+    const jsonWbsTypes = MockEstimate.getWbsTypes1();
+    for (let i = 0; i < jsonWbsTypes.length; i++) {
+      let flags: WbsTypeFlags = jsonWbsTypes[i].wbsTypeFlags;
+      if (flags & WbsTypeFlags.NoCodeField) 
+        flags |= WbsTypeFlags.NameKey;
+      else 
+        flags |= WbsTypeFlags.CodeKey;
+
+      const wbsType = new WbsType(
+        estimateId,
+        FormatParse.getFormattedNumberText(jsonWbsTypes[i].id, ''),
+        jsonWbsTypes[i].name,
+        jsonWbsTypes[i].code,
+        flags,
+        FormatParse.getFormattedNumberText(jsonWbsTypes[i].parentWbsTypeId, '')
+      );
+      wbsTypes.push(wbsType);
+    }
+
+    wbsHierachies.push(new WbsHierarchy(estimateId, "1"))
+    wbsHierachies[0].wbsTypes = wbsTypes;
+    return wbsHierachies;
+  }
+
   static getWbsTypesMockEstimate(estimateId: string): Array<WbsType> {
     const wbsTypes = new Array<WbsType>();
 

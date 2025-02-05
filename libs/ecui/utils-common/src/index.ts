@@ -58,6 +58,7 @@ export * from './lib/components/field/field-utils';
 export * from './lib/components/field/undefined';
 export * from './lib/components/field/flagfield';
 export * from './lib/components/field/fieldformat';
+export * from './lib/components/field/enumerable';
 export * from './lib/components/file-helper/file-helper';
 
 export * from './lib/components/repositorybyid/repositorybyid';

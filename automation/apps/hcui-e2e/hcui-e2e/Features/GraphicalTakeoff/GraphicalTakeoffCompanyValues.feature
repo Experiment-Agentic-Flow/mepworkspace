@@ -63,3 +63,14 @@ Scenario: Takeoff Assembly Library item with company labor in graphical with Tri
    Examples:
   | regionIndustry | MyContent                  |
   | USPro          | Item Library-Trade Service       |
+
+  Scenario: Takeoff a Favorites item with company discount multiplier in graphical 
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  And the estimator adds company value for discount multiplier for a Trade Service item
+  When the estimator creates an estimate and takes off in canvas a Favorite item with company discount multiplier
+  Then the Audit Trail Grid contains the Favorites item with company discount multiplier
+
+  Examples:
+  | regionIndustry | MyContent                  | TypeOfItem |
+  | USElec         | Item Library-Trade Service | Trade Service |

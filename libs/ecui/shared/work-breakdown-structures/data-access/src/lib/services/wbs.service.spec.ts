@@ -3,7 +3,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { WbsService } from './wbs.service';
-import { WbsDto } from '../models/dto/wbs';
+import { WbsItemDto} from '../models/dto/wbs';
 import { WbsEstimateIntersectDto } from "../models/dto/wbs-estimate-intersect";
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
 import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
@@ -24,7 +24,7 @@ describe(WbsService.name, () => {
     lastModified: Date = undefined,
     lastModifiedBy: string = '',
     rootWorkBreakDownTypeId: string
-  ): WbsDto => ({
+  ): WbsItemDto => ({
     id,
     code: code || `code-${id}`,
     name: name || `name-${id}`,
@@ -50,13 +50,13 @@ describe(WbsService.name, () => {
     expect(service).toBeTruthy();
   });
 
-  it('should check getWbses', () => {
+  it('should check getWbsItems', () => {
     const service: WbsService = TestBed.inject(WbsService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
     const results = [];
     const wbses = [wbs('1','','','','1','','','','',new Date(),'',''), wbs('2', 'code', 'name','','1','','','','',new Date(),'','')];
-    service.getWbses().subscribe(result => {
+    service.getWbsItems().subscribe(result => {
       results.push(result);
     });
 
@@ -115,13 +115,13 @@ describe(WbsService.name, () => {
     expect(testRequest.request.url).toEqual(`${config.wbsURI}/workbreakdowns/getweis/${dto.estimateId}/${dto.wbsTypeId}`);
   });
 
-  it('should addWbsEstimateIntersect', () => {
+  it('should addOrUpdateWbsEstimateIntersects', () => {
     const service: WbsService = TestBed.inject(WbsService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
     const toSend = new WbsEstimateIntersectDto();
     const results = [];
-    service.addWbsEstimateIntersects([toSend]).subscribe(result => {
+    service.addOrUpdateWbsEstimateIntersects([toSend]).subscribe(result => {
       results.push(result);
     });
 
@@ -132,21 +132,21 @@ describe(WbsService.name, () => {
     expect(testRequest.request.url).toEqual(`${config.wbsURI}/workbreakdowns/addweis`);
   });
 
-  it('should updateWbsEstimateIntersect', () => {
-    const service: WbsService = TestBed.inject(WbsService);
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+  // it('should updateWbsEstimateIntersect', () => {
+  //   const service: WbsService = TestBed.inject(WbsService);
+  //   const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-    const toSend = new WbsEstimateIntersectDto();
-    const results = [];
-    service.updateWbsEstimateIntersects([toSend]).subscribe(result => {
-      results.push(result);
-    });
-    const testRequest = httpTestingController.expectOne(`${config.wbsURI}/workbreakdowns/addweis`);
-    testRequest.flush([toSend]);
+  //   const toSend = new WbsEstimateIntersectDto();
+  //   const results = [];
+  //   service.addOrUpdateWbsEstimateIntersects([toSend]).subscribe(result => {
+  //     results.push(result);
+  //   });
+  //   const testRequest = httpTestingController.expectOne(`${config.wbsURI}/workbreakdowns/addweis`);
+  //   testRequest.flush([toSend]);
 
-    expect(results.length).toBe(1);
-    expect(testRequest.request.url).toEqual(`${config.wbsURI}/workbreakdowns/addweis`);
-  });
+  //   expect(results.length).toBe(1);
+  //   expect(testRequest.request.url).toEqual(`${config.wbsURI}/workbreakdowns/addweis`);
+  // });
 
   it('should deletWbsEstimateIntersect', () => {
     const service: WbsService = TestBed.inject(WbsService);
@@ -191,11 +191,10 @@ describe(WbsService.name, () => {
 export class WbsServiceStub extends CrudServiceStub {
   static provide() { return { provide: WbsService, useFactory: () => new WbsServiceStub() } }
 
-  getWbses() { return of([]) }
+  getWbsItems() { return of([]) }
   getAllWbsEstimateIntersects(estimateId: string) { return of([]) }
   getWbsEstimateIntersects(estimateId: string, wbsTypeId: string) { return of([]) }
-  addWbsEstimateIntersects(items: object[]) { return of([]) }
-  updateWbsEstimateIntersects(items: object[]) { return of([]) }
+  addOrUpdateWbsEstimateIntersects(items: object[]) { return of([]) }
   deleteWbsEstimateIntersects(items: object[]) { return of([]) } 
   deleteIntersectsByEstimate(estimateId: string) { return of([]) }
   restoreIntersectsByEstimate(estimateId: string) { return of([]) }
