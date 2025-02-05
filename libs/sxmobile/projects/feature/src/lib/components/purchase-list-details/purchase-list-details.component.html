@@ -1,5 +1,6 @@
 <div class="list-details-container position-relative w-100 d-block">
   <mep-subheader
+    (infoBtnClick)="openPopup()"
     [data]="selectedList"
     [nameProperty]="'name'"
     [navigateDestination]="'/projects/'+selectedProject.id"
@@ -40,3 +41,13 @@
   <i class="icon icon-large icon-folder-outline d-flex no-data-icon"></i>
   There are no products in this list yet.
 </div>
+
+
+<ng-container *ngIf="popupVisible$ | async">
+  <mep-default-popup
+    [title]="selectedList.name"
+  >
+    <div popup-body>
+    </div>
+  </mep-default-popup>
+</ng-container>
