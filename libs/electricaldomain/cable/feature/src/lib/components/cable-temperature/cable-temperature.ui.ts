@@ -131,7 +131,18 @@ export class CableTemperatureUi implements OnInit {
     }
   }
 
-  onUpdateShouldOverrideCa(updatedValue: boolean) {
-    this.cableFacade.updateShouldOverrideCa(updatedValue);
+  clearDetailsValidationErrors(controlName: string) {
+    console.log("%ccontrolName: %s", "background:rgb(235, 248, 248); color: green;", controlName);
+    this.cableFacade.updateDetailsValidationErrors(true, CableTemperatureUi.validationGroup, controlName);
+  }
+    
+  onUpdateShouldOverrideCa(shouldOverrideCa: boolean) {
+    // console.log("%cshouldOverrideCa: %s", "background:rgb(235, 248, 248); color: green;", shouldOverrideCa);
+
+    this.cableFacade.updateShouldOverrideCa(shouldOverrideCa);
+
+    if (!shouldOverrideCa) {
+      this.cableFacade.updateDetailsValidationErrors(true, CableTemperatureUi.validationGroup, this.caInputName);
+    }
   }
 }

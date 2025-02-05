@@ -125,7 +125,11 @@ export class CableDepthOfLayUi implements OnInit {
     }
   }
 
-  onUpdateShouldOverrideCd(updatedValue: boolean) {
-    this.cableFacade.updateShouldOverrideCd(updatedValue);
+  onUpdateShouldOverrideCd(shouldOverrideCd: boolean) {
+    this.cableFacade.updateShouldOverrideCd(shouldOverrideCd);
+
+    if (!shouldOverrideCd) {
+      this.cableFacade.updateDetailsValidationErrors(true, CableDepthOfLayUi.validationGroup, this.cdInputName);
+    }
   }
 }

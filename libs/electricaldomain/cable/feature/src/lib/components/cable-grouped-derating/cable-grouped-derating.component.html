@@ -24,10 +24,9 @@
                 <div class="modus-text-input" [ngClass]="{'readonly' : cgSettings.shouldOverride === false}"
                     *transloco="let t" style="padding: 0px;width: 276px;">
 
-                    @if (cgSettings.override) {
+                    @if (cgSettings.shouldOverride) {
                         <div class="input-container medium cable-temp-input-text modus-text-input-custom" 
                             [ngClass]="{
-                                'readonly' : cgSettings.shouldOverride === false, 
                                 'error' : !checkIfCgValid(cgModel.value, cgSettings.overrideOpts)
                             }">
                             <input id="cg" 
@@ -45,10 +44,11 @@
                             {deratingFactor:'Cg', min:cgSettings.overrideOpts.minValue,
                             max:cgSettings.overrideOpts.maxValue})}}
                         </label>
+                        calcValue:{{cgSettings.calcValue}}
                     }
                     @else {
                         <div class="input-container medium cable-temp-input-text modus-text-input-custom">
-                            <input id="cg" name="cg" type="number" [value]="cgSettings.calcValue" />
+                            <input id="cg" name="cg" type="number" readonly [value]="cgSettings.calcValue" />
                         </div>
                     }
                 </div>
