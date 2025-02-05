@@ -70,9 +70,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   allGroups: GroupingSelectionModel[] = [];
   groupByColumns: string[] = [];
   isRowSelected = false;
-  private isReorderingItems = signal(false);
-  private isReorderingDisabled: Signal<boolean>;
-  allowItemReordering: Signal<boolean>;
+  private isDragAndDropOrderingActive = signal(false);
+  private isDragAndDropDisabled: Signal<boolean>;
+  showRowDragAndDropIcons: Signal<boolean>;
 
   private destroyed$: Subject<void> = new Subject();
   private customCellTemplateComponents = [];
@@ -140,15 +140,12 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.performFilterRowTranslations();
 
-    this.isReorderingDisabled = computed(
-      () => this.gridOptions.toolbarOptions.reorderItems.isDisabled() || this.isGridEmpty()
-    );
+    this.showRowDragAndDropIcons = computed(() => {
+      return !this.isDragAndDropDisabled() && this.isDragAndDropOrderingActive();
+    });
 
-    this.allowItemReordering = computed(
-      () =>
-        this.gridOptions.toolbarOptions.reorderItems.isVisible() &&
-        !this.isReorderingDisabled() &&
-        this.isReorderingItems()
+    this.isDragAndDropDisabled = computed(
+      () => this.gridOptions.toolbarOptions.reorderItems.isDisabled() || this.isGridEmpty()
     );
   }
 
@@ -160,6 +157,16 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         if (e.fullName === 'dataSource') {
           this.setupDataGridEmptyStream(e.value);
         }
+      });
+
+    const columnSortChangedRegex = /^columns\[\d+\]\.sortOrder$/;
+    this.dxGrid.onOptionChanged
+      .pipe(
+        takeUntil(this.destroyed$),
+        filter((event) => columnSortChangedRegex.test(event.fullName) && !!event.value)
+      )
+      .subscribe(() => {
+        this.isDragAndDropOrderingActive.set(false);
       });
 
     //set up toolbar before loading the Group state
@@ -461,11 +468,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         filter((option) => option.fullName === 'rowDragging.showDragIcons'),
         takeUntil(this.destroyed$)
       )
-      .subscribe((e) => {
+      .subscribe((showDragIconsEvent) => {
         this.dxGrid.instance.columnOption(
           rowSelectorColumn.name,
           'visible',
-          !e.value && this.gridOptions.selection.showRowSelector
+          !showDragIconsEvent.value && this.gridOptions.selection.showRowSelector
         );
       });
 
@@ -474,24 +481,25 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         id: reorderItemsId,
         location: 'before',
         isVisible: this.gridOptions.toolbarOptions.reorderItems.isVisible,
-        isDisabled: this.isReorderingDisabled,
+        isDisabled: this.isDragAndDropDisabled,
         tooltip: computed(() => {
           if (this.gridOptions.toolbarOptions.reorderItems.isDisabled()) {
-            if (this.gridOptions.toolbarOptions.reorderItems.disabledText) {
-              return this.gridOptions.toolbarOptions.reorderItems.disabledText();
-            } else {
-              return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabled');
-            }
+            return (
+              this.gridOptions.toolbarOptions.reorderItems.disabledText() ||
+              this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabled') // fallback to default text when consumer hasn't configured
+            );
           } else {
+            // HON-30903 - Missing case where grid has disabled drag and drop ordering e.g. due to there being no rows to order.
             return this.translocoService.translate('mepGrid.toolbar.reorderItems');
           }
         }),
         imageSrc: 'assets/shared/images/content-ordering.svg',
         templateClass: computed(() =>
-          this.isReorderingItems() && !this.isReorderingDisabled() ? 'reorder-items-active' : ''
+          !this.isDragAndDropDisabled() && this.isDragAndDropOrderingActive() ? 'reorder-items-active' : ''
         ),
         itemClicked: () => {
-          this.isReorderingItems.set(!this.isReorderingItems());
+          this.isDragAndDropOrderingActive.set(!this.isDragAndDropOrderingActive());
+          this.dxGrid.instance.clearSorting();
         },
       })
     );
