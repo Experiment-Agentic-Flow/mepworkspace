@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { IOutputAreaSizes, IOutputData } from 'angular-split';
 
@@ -30,11 +30,11 @@ export class CanvasLayoutComponent {
 
   sizes: IOutputAreaSizes = this.localStorageService.get(SIZES_STORAGE_KEY) || [225, '*'];
 
-  readonly displayMeasurementSummaryPanel = this.sharedGraphicalTakeoffFacade.isInAppMeasurementSummaryEnabled;
+  readonly displayMeasurementSummaryPanel = this.measurementsApi.isInAppMeasurementSummaryEnabled;
 
   constructor(
     private localStorageService: LocalStorageService,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+    private measurementsApi: MeasurementsApi
   ) {}
 
   onLeftPanelCloseClick() {

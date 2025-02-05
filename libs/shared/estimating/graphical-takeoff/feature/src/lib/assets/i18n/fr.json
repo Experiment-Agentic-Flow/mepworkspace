@@ -41,25 +41,5 @@
   },
   "saveOverlayModal": {
     "title": "Superpositions enregistrées"
-  },
-  "measurementSummary": {
-    "title": "Aperçu des mesures",
-    "layer": "Calque",
-    "itemDescription": "Description de l'article",
-    "annotationDescription": "Description des annotations",
-    "quantity": "Quantité",
-    "length": "Longueur",
-    "count": "Nombre",
-    "type": "Type",
-    "area": "Zone",
-    "uom": "UM",
-    "ea": "Pièce",
-    "feet": "Pieds",
-    "meter": "Mètres",
-    "linked": "Associé",
-    "yes": "Oui",
-    "no": "Non",
-    "drawing": "Dessin",
-    "user": "Utilisateur"
   }
 }
