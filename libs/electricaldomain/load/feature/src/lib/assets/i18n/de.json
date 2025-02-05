@@ -1,62 +1,62 @@
 {
     "window": {
-        "headerTitle": "Load Settings",
-        "applyBtn": "Apply",
-        "applyingState": "Applying"
+        "headerTitle": "Lasteinstellungen",
+        "applyBtn": "Anwenden",
+        "applyingState": "Anwenden"
     },
     "general": {
-        "auto": "Auto",
-        "manual": "Manual",
-        "fixed": "Fixed",
-        "notApplicable": "N/A",
-        "numberRangeError": "{{propertyName}} must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}."
+        "auto": "Automatisch",
+        "manual": "Manuell",
+        "fixed": "Fest",
+        "notApplicable": "n.z.",
+        "numberRangeError": "{{propertyName}} muss eine Zahl mit maximal {{decimalPlaces}} Dezimalstellen sein, sodass {{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}."
     },
     "navigation": {
         "details": "Details",
-        "connection": "Connection",
-        "voltageDrop": "Voltage Drop"
+        "connection": "Verbindung",
+        "voltageDrop": "Spannungsfall"
     },
     "circuitCableSizing": {
-        "loadCircuitCableSizing": "Load Circuit Cable Sizing",
-        "limitMaxCableSizeTo": "Limit maximum cable size to",
-        "cableSizeFixedAt": "Cable size fixed at",
-        "loadIsNotConnectedToCable": "The load is not connected to a cable."
+        "loadCircuitCableSizing": "Kabeldimensionierung des Laststromkreises",
+        "limitMaxCableSizeTo": "Maximale Kabelgröße begrenzen auf",
+        "cableSizeFixedAt": "Kabelgröße fest auf",
+        "loadIsNotConnectedToCable": "Die Last ist nicht an ein Kabel angeschlossen."
     },
     "diversity": {
-        "diversity": "Diversity",
-        "duty": "Duty",
+        "diversity": "Gleichzeitigkeit",
+        "duty": "Betrieb",
         "standby": "Standby"
     },
     "loading": {
-        "loadingSettings": "Loading Settings",
-        "designCurrent": "Design Current",
-        "powerFactor": "Power Factor",
-        "thirdHarmonic": "Third Harmonic",
-        "truePower": "True Power"
+        "loadingSettings": "Ladeeinstellungen",
+        "designCurrent": "Bemessungsstrom",
+        "powerFactor": "Leistungsfaktor",
+        "thirdHarmonic": "3. Harmonische",
+        "truePower": "Wirkleistung"
     },
     "type": {
-        "type": "Type",
-        "domesticLightingCircuit": "Domestic Lighting Circuit",
-        "socketUsedByInstructedOrSkilledPerson": "Used by instructed (BA4) or skilled (BA5) person and documented risk assessment.",
-        "socketNotInDwelling": "Not in a dwelling and documented risk assessment.",
-        "socketUsedUnderSupervision": "The socket is in use under the supervision of qualified or adequately instructed persons.",
-        "socketIsForSpecificEquipmentNen": "The socket is only intended for the connection of a certain electrical appliance.",
-        "socketIsForSpecificEquipmentNotNen": "Identified for use with a particular item of equipment.",
-        "is30mARcdRequired": "30mA RCD: Required",
-        "is30mARcdNotRequired": "30mA RCD: May not be required",
-        "installedInLocationWhichDoesNotRequireAfdd": "Not in\n- Higher Risk Residential Buildings (HRRB)\n- House in Multiple Occupation (HMO)\n- Purpose-built student accomodation\n- Care homes",
-        "isAfddRequired": "AFDD: Required",
-        "isAfddNotRequired": "AFDD: May not be required",
-        "lengthToFirstFitting": "Length to First Fitting"
+        "type": "Typ",
+        "domesticLightingCircuit": "Stromkreis für Haushaltsbeleuchtung",
+        "socketUsedByInstructedOrSkilledPerson": "Wird von einer unterwiesenen oder qualifizierten Person verwendet und es liegt eine dokumentierte Risikobewertung vor.",
+        "socketNotInDwelling": "Nicht in einer Wohnung und mit dokumentierter Risikoanalyse.",
+        "socketUsedUnderSupervision": "Die Steckdose wird unter Aufsicht qualifizierter oder ausreichend unterwiesener Personen verwendet.",
+        "socketIsForSpecificEquipmentNen": "Die Steckdose ist nur für den Anschluss eines bestimmten Elektrogeräts vorgesehen.",
+        "socketIsForSpecificEquipmentNotNen": "Für die Verwendung mit einem bestimmten Gerät gekennzeichnet.",
+        "is30mARcdRequired": "30mA RCD: Erforderlich",
+        "is30mARcdNotRequired": "30mA RCD: Möglicherweise nicht erforderlich",
+        "installedInLocationWhichDoesNotRequireAfdd": "Nicht in\n- Wohngebäuden mit höherem Risiko\n- Mehrfamilienhäusern\n- Studentenwohnheimen\n- Pflegeheimen",
+        "isAfddRequired": "AFDD: Erforderlich",
+        "isAfddNotRequired": "AFDD: Möglicherweise nicht erforderlich",
+        "lengthToFirstFitting": "Länge bis zur ersten Verbindung"
     },
     "voltageDropLimit": {
-        "voltageDropLimit": "Voltage Drop Limit",
-        "applyGlobalLimit": "Apply Global Limit",
-        "defineSpecificLimit": "Define Specific Limit",
-        "limitVoltDropApplied": "Limit in active supply",
-        "wiringSystemLength": "Wiring System Length",
-        "extraAllowance": "Extra Allowance",
-        "totalAllowance": "Total Voltage Drop Allowance",
-        "localMinVoltage": "Minimum Voltage at Load Terminals"
+        "voltageDropLimit": "Spannungsfallgrenze",
+        "applyGlobalLimit": "Globale Grenze anwenden",
+        "defineSpecificLimit": "Spezifische Grenze definieren",
+        "limitVoltDropApplied": "Grenze in aktiver Versorgung",
+        "wiringSystemLength": "Verdrahtungssystemlänge",
+        "extraAllowance": "Zusätzliche Toleranz",
+        "totalAllowance": "Gesamtspannungsfalltoleranz",
+        "localMinVoltage": "Mindestspannung an Lastklemmen"
     }
 }
