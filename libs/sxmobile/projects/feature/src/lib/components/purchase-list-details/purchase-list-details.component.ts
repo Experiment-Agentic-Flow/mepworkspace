@@ -2,7 +2,6 @@ import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } fr
 import { DeviceWidth, ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { debounceTime, fromEvent, Observable, Subject, takeUntil, tap } from 'rxjs';
-import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import {
   FacetsItem,
@@ -14,6 +13,7 @@ import {
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { filter } from 'rxjs/operators';
+import { PopupControlService, PopupTypes } from "@hcworkspace/sxmobile/shared/feature";
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -27,7 +27,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   private innerWidth: number;
   selectedProject: ProcurementProject;
   private selectedSortOrder: SortOrder;
-  breadCrumbs$: Observable<Breadcrumb[]>;
   displaySearchInput: boolean = true;
   totalItems$: Observable<number>;
   toggleVisible = false;
@@ -45,6 +44,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     pageNumber: 1,
     pageSize: 100,
   };
+  popupVisible$: Observable<boolean>;
 
   get industryFirstBtn() {
     return this.selectedIndustry === IndustryType.E ? IndustryType.E : IndustryType.P;
@@ -72,10 +72,11 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     return `calc(100dvh - ${offset}px)`;
   }
 
-  constructor(private projectsFacade: SxmobileProjectsFacade) {}
+  constructor(private projectsFacade: SxmobileProjectsFacade,
+              private popupControlService: PopupControlService) {}
 
   ngOnInit() {
-    this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
+    this.popupVisible$ = this.popupControlService.showProjectPopup;
     this.toggleVisible = this.isToggleVisible();
     this.projectsFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedList) => {
       this.selectedList = selectedList;
@@ -265,5 +266,9 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
         takeUntil(this.unsubscribe$)
       )
       .subscribe();
+  }
+
+  openPopup(): void {
+    this.popupControlService.switchPopup(true, PopupTypes.Default);
   }
 }
