@@ -22,5 +22,4 @@ export interface AssemblyItemUi {
   color: string;
   material: string;
   finish: string;
-  assemblyCategory: string;
 }

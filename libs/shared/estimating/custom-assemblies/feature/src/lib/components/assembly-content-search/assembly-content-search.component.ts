@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import {
@@ -41,8 +41,6 @@ import { featureScopeFactory } from '../../transloco.scope';
 export class AssemblyContentSearchComponent implements OnInit {
   contentSearchOptions = new ContentSearchOptions();
   private readonly Items_Limit = 100;
-
-  @Input() assemblyCategory: string;
 
   constructor(
     private stateService: StateService,
@@ -135,7 +133,6 @@ export class AssemblyContentSearchComponent implements OnInit {
       color: itemData0.color,
       material: itemData0.material,
       finish: itemData0.finish,
-      assemblyCategory: this.assemblyCategory
     };
 
     return assemblyItem;
@@ -183,7 +180,6 @@ export class AssemblyContentSearchComponent implements OnInit {
       color: null,
       material: itemData0.itemProps.material,
       finish: null,
-      assemblyCategory: this.assemblyCategory
     };
 
     return assemblyItem;
