@@ -1,10 +1,10 @@
-import { Component, computed, inject, input, OnDestroy, signal, viewChild, WritableSignal } from '@angular/core';
+import { Component, computed, inject, input, signal, ViewChild, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
-import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoModule } from '@ngneat/transloco';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -22,34 +22,24 @@ import { CommonModule } from '@angular/common';
   templateUrl: './wbs-tag-select.component.html',
   styleUrl: './wbs-tag-select.component.scss',
 })
-export class WbsTagSelectComponent{
+export class WbsTagSelectComponent {
+  @ViewChild('ngSelect') ngSelect: NgSelectComponent;
 
-  ngSelect = viewChild<NgSelectComponent>('ngSelect');
-
-  private readonly MULTIPLE_VALUES = 'Multiple Values';
-  private translocoService = inject(TranslocoService);
+  public readonly MULTIPLE_VALUES = 'Multiple Values';
   private wbsFacade = inject(WbsFacade);
-  readonly wbsTags = input([], { transform: this.trimValues });
-
   readonly noWbsTagsFoundText = input<string>('');
-  readonly selectedTagName = input<string>(undefined);
+  readonly wbsTreeId = input<string>('');
   readonly categoryWbsTag = input<string>('');
 
   searchText: WritableSignal<string> = signal('');
 
-  readonly selectedTag = computed<WbsNode>(() => {
-    const tags = this.wbsTags();
-    const tagName = this.selectedTagName();
+  private readonly wbsTags = computed<WbsNode[]>(() => {
+    const tags = this.wbsFacade.wbsNodes().filter((tag) => tag.treeId === this.wbsTreeId());
+    return this.trimValues(tags);
+  });
 
-    if (!tagName) {
-      return { nodeName: '' } as WbsNode;
-    }
-
-    if (tagName === this.MULTIPLE_VALUES) {
-      return { nodeName: this.translocoService.translate('workBreakdownStructure.multipleValues') } as WbsNode;
-    }
-
-    return tags.find((tag) => tag.nodeName === tagName) || ({ nodeName: tagName } as WbsNode);
+  selectedTag = computed<WbsNodeExtended>(() => {
+    return this.wbsFacade.selectedNodesExtended()?.find((tag) => tag.treeId === this.wbsTreeId());
   });
 
   filteredWbsTags = computed<WbsNode[]>(() => {
@@ -65,16 +55,30 @@ export class WbsTagSelectComponent{
     this.searchText.set('');
   }
 
-  onCloseNgSelect() {
+  onClose() {
     this.searchText.set('');
   }
 
-  onTagChanged(event: WbsNode) { }
+  onTagChanged(selectedWbsTag: WbsNode) {
+    let newSelection: WbsNodeExtended;
+    if (!selectedWbsTag) {
+      newSelection = { treeId: this.selectedTag().treeId, treeName: this.selectedTag().treeName } as WbsNodeExtended;
+    } else {
+      newSelection = {
+        ...selectedWbsTag,
+        treeName: this.selectedTag().treeName,
+      } as WbsNodeExtended;
+    }
+    const updatedTags = this.wbsFacade
+      .selectedNodesExtended()
+      .map((tag) => (tag.treeId === newSelection.treeId ? newSelection : tag));
+    this.wbsFacade.setSelectedNodesExtended(updatedTags);
+  }
 
   onCreateNewTagClick() {
     this.wbsFacade.isCreateWbsTagPopupVisible.set(true);
     this.wbsFacade.categoryWbsTagName.set(this.categoryWbsTag());
-    this.ngSelect().close();
+    this.ngSelect.close();
   }
 
   private trimValues(wbsNodes: WbsNode[]): WbsNode[] {
