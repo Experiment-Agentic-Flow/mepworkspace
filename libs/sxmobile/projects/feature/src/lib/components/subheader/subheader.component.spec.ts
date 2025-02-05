@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProjectDetailsComponent } from './project-details.component';
+import { SubheaderComponent } from './subheader.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -15,8 +15,8 @@ const mockProject: ProcurementProject = {
 };
 
 describe('ProjectDetailsComponent', () => {
-  let component: ProjectDetailsComponent;
-  let fixture: ComponentFixture<ProjectDetailsComponent>;
+  let component: SubheaderComponent;
+  let fixture: ComponentFixture<SubheaderComponent>;
   let router: Router;
 
   beforeEach(async () => {
@@ -31,11 +31,11 @@ describe('ProjectDetailsComponent', () => {
         }),
         RouterTestingModule,
       ],
-      declarations: [ProjectDetailsComponent],
+      declarations: [SubheaderComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ProjectDetailsComponent);
+    fixture = TestBed.createComponent(SubheaderComponent);
     component = fixture.componentInstance;
     component.project = mockProject;
     router = TestBed.inject(Router);

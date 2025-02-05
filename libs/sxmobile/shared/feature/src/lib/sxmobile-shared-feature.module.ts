@@ -6,11 +6,24 @@ import { CheckboxDropdownComponent } from './components/checkbox-dropdown/checkb
 import { CounterButtonComponent } from './components/counter-button/counter-button.component';
 import { SwitcherComponent } from './components/switcher/switcher.component';
 import { ToggleButtonComponent } from './components/toggle-button/toggle-button.component';
-import { SharedUserInterfaceMepSpinnerModule } from "@hcworkspace/shared/user-interface/mep-spinner";
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SortButtonComponent } from './components/sort-button/sort-button.component';
 
 @NgModule({
   imports: [CommonModule, DxButtonModule, FormsModule, SharedUserInterfaceMepSpinnerModule],
-  declarations: [CheckboxDropdownComponent, CounterButtonComponent, SwitcherComponent, ToggleButtonComponent],
-  exports: [CheckboxDropdownComponent, CounterButtonComponent, SwitcherComponent, ToggleButtonComponent],
+  declarations: [
+    CheckboxDropdownComponent,
+    CounterButtonComponent,
+    SwitcherComponent,
+    ToggleButtonComponent,
+    SortButtonComponent,
+  ],
+  exports: [
+    CheckboxDropdownComponent,
+    CounterButtonComponent,
+    SwitcherComponent,
+    ToggleButtonComponent,
+    SortButtonComponent,
+  ],
 })
 export class SxmobileSharedFeatureModule {}

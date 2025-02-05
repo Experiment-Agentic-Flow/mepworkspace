@@ -25,7 +25,7 @@ import { ProjectsComponent } from './containers/projects/projects.component';
 import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
 import { ProjectItemComponent } from './components/project-item/project-item.component';
 import { PurchaseListsComponent } from './components/purchase-lists/purchase-lists.component';
-import { ProjectDetailsComponent } from './components/project-details/project-details.component';
+import { SubheaderComponent } from './components/subheader/subheader.component';
 import { PurchaseListItemComponent } from './components/purchase-list-item/purchase-list-item.component';
 import { ProjectsResolverService } from './services/projects-resolver.service';
 import { ProjectListsResolverService } from './services/project-lists-resolver.service';
@@ -105,7 +105,7 @@ export const projectRoutes: Route[] = [
     ProjectsComponent,
     ProjectItemComponent,
     PurchaseListsComponent,
-    ProjectDetailsComponent,
+    SubheaderComponent,
     PurchaseListItemComponent,
     PurchaseListDetailsComponent,
     ProductDetailsComponent,
