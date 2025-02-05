@@ -7,10 +7,8 @@
     </div>
     <div class="row flex-grow-1 overflow-hidden" style="outline-color: transparent" tabindex="-1">
       <div class="col h-100" style="overflow-x: hidden; overflow-y: auto">
-        <twineworkspace-costlibraries (loaderStatus)="showLoader = $event.showLoader"></twineworkspace-costlibraries>
-        <twineworkspace-systemlevel-tables
-          (wbsTypeDeleted)="showLoader = $event.showLoader"
-        ></twineworkspace-systemlevel-tables>
+        <twineworkspace-costlibraries (loaderStatus)="loaderStatusChanged($event)"></twineworkspace-costlibraries>
+        <twineworkspace-systemlevel-tables></twineworkspace-systemlevel-tables>
       </div>
     </div>
   </div>
