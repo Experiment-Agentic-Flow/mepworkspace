@@ -22,6 +22,10 @@ export class LibrariesComponent implements OnInit, OnDestroy {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
   }
 
+  loaderStatusChanged(event: { showLoader: boolean }) {
+    this.showLoader = event.showLoader;
+  }
+
   setupTitleBarItem() {
     if (this.showTitleInTitleBar) {
       const title = this.translation.translate("libraries.title");

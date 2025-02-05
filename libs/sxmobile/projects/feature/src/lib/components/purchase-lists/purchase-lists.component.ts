@@ -1,10 +1,11 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Urls } from '../../assets/constants/project.constants';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { combineLatest, debounceTime, fromEvent, skip, Subject, takeUntil, tap } from 'rxjs';
+import { combineLatest, debounceTime, fromEvent, Observable, skip, Subject, takeUntil, tap } from 'rxjs';
 import { PresetList, PurchaseList, PurchaseListItemType } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { Router } from '@angular/router';
+import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
 
 @Component({
   selector: 'mep-purchase-lists',
@@ -20,9 +21,11 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
   displaySearchInput: boolean = true;
   @ViewChild('purchaseListContainer', { static: true }) purchaseListContainer: ElementRef;
   protected readonly PurchaseListItemType = PurchaseListItemType;
+  popupVisible$: Observable<boolean>;
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
-    private router: Router
+    private router: Router,
+    private popupControlService: PopupControlService
   ) {}
 
   ngOnInit() {
@@ -30,6 +33,7 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
     this.getListsInfo();
     this.listsErrorsHandler();
     this.onContainerScroll();
+    this.popupVisible$ = this.popupControlService.showProjectPopup;
   }
 
   handleProjectChange() {
@@ -107,6 +111,10 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe();
+  }
+
+  openPopup(): void {
+    this.popupControlService.switchPopup(true, PopupTypes.Default);
   }
 
   ngOnDestroy(): void {

@@ -1,7 +1,7 @@
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs';
+import { combineLatest, debounceTime, Subject, takeUntil, timer } from 'rxjs';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import {
   DeviceHeight,
@@ -20,6 +20,8 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 import { environment } from '../environments/environment';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
+import { SwUpdate } from '@angular/service-worker';
+import { Location } from '@angular/common';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 
 validateDevExtremeLicense();
@@ -59,7 +61,9 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     private aptrinsicService: AptrinsicService,
     private activatedRoute: ActivatedRoute,
     public navigationFacade: NavigationFacade,
-    private requisitionsFacade: SxmobileRequisitionsFacade
+    private requisitionsFacade: SxmobileRequisitionsFacade,
+    private swUpdate: SwUpdate,
+    private location: Location
   ) {}
 
   get isQuickListRoute(): boolean {
@@ -93,6 +97,11 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
         this.requisitionsFacade.setActiveTabId(requisitionTabsConst.Submitted.id);
       }
     });
+
+    if (this.swUpdate.isEnabled) {
+      this.handleVersionUpdates();
+      this.schedulePeriodicUpdateChecks();
+    }
   }
 
   ngAfterViewInit() {
@@ -237,6 +246,24 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   isRequisitionRoute(): boolean {
     const currentRoute = this.router.url;
     return currentRoute.includes(`/${RoutesEnum.Requisitions}`);
+  }
+
+  handleVersionUpdates(): void {
+    this.swUpdate.versionUpdates.subscribe((event) => {
+      if (event.type === 'VERSION_READY') {
+        const confirmed = window.confirm('A new version is available. Do you want to update?');
+        if (confirmed) {
+          this.swUpdate.activateUpdate().then(() => {
+            this.location.go(this.location.path());
+          });
+        }
+      }
+    });
+  }
+
+  schedulePeriodicUpdateChecks(): void {
+    // check for the new version every 6 hours, in case it was not automatically checked
+    timer(0, 6 * 60 * 60 * 1000).subscribe(() => this.swUpdate.checkForUpdate());
   }
 
   ngOnDestroy(): void {

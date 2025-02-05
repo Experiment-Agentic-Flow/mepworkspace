@@ -5,6 +5,7 @@ using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using MEP.automation.graphicalTakeoff.TestData.DefaultDrawingScales;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
@@ -25,8 +26,8 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
     private WBSHelper _wbsHelper;
     private List<EstimateLineItemData> assemblyData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"));
     private List<EstimateLineItemData> auditTrailDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/UpdateAuditTrail.json"));
+    private List<DefaultDrawingScales> scale = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"));
     private string countQuantity = "10";
-    private string drawing;
     private int index;
     private string lengthQuantity = "12.45";
     private string wbsTag;
@@ -103,7 +104,7 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
       _auditTrailHelper.ClickDuplicateButtonInAuditTrailForGraphical(index);
       _auditTrailPage.EnterLengthForDuplicateAssembly(lengthQuantity);
       _waitHelper.PowerNap("large");
-      _auditTrailHelper.SelectDrawingFromDuplicateAssembly(drawing);
+      _auditTrailPage.SelectDrawingFromDuplicatePanelList(scale[2].oneEighthToOne);
       _auditTrailHelper.DuplicateItem();
     }
 

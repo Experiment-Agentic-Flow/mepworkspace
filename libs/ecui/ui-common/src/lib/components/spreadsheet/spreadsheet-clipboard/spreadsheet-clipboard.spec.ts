@@ -13,7 +13,7 @@ describe(SpreadsheetClipboard.name, () => {
   });
 
   it('should create entries', () => {
-    const entry = SpreadsheetClipboard.createRowDataEntry(1, {});
+    const entry = SpreadsheetClipboard.createRowDataEntry(1, {}, "");
     expect(subject.isEmpty).toBe(true);
     expect(subject.getRows()).toBeDefined();
     expect(subject.getColumns()).toBeDefined();
@@ -29,7 +29,7 @@ describe(SpreadsheetClipboard.name, () => {
     expect(subject.containsRowData).toBe(true);
 
     subject.clear();
-    const entryCol = SpreadsheetClipboard.createColumnDataEntry(1, {} as ColumnInfo);
+    const entryCol = SpreadsheetClipboard.createColumnDataEntry(1, {} as ColumnInfo, "");
     expect(entryCol.columnInfo ).toBeDefined();
     subject.startClipboardChange();
     subject.addColumn(entryCol);
@@ -39,7 +39,7 @@ describe(SpreadsheetClipboard.name, () => {
     expect(subject.getColumns()).toBeDefined();
 
     subject.clear();
-    const entryCell = SpreadsheetClipboard.createCellDataEntry(1, 2, "name", DataType.String, undefined);
+    const entryCell = SpreadsheetClipboard.createCellDataEntry(1, 2, "name", DataType.String, undefined, "");
     expect(entryCell.fieldName).toBeDefined();
     subject.startClipboardChange();
     subject.addCell(entryCell);
@@ -56,10 +56,10 @@ describe(SpreadsheetClipboard.name, () => {
     subject.endClipboardChange();
 
     
-    subject.addRow(entry, 'a');
+    subject.addRow(entry);
     subject.clipboardAsText = 'hello'
-    subject.addColumn(entryCol,'a');
-    subject.addCell(entryCell,'a');
+    subject.addColumn(entryCol);
+    subject.addCell(entryCell);
   });
 
   it('should write to browser clipboard', (done) => {
@@ -71,15 +71,18 @@ describe(SpreadsheetClipboard.name, () => {
   });  
 
   it('should begin end', () => {
-    const cell = new SpreadsheetClipboardCell(0,0);
-    cell.value = "goodbye"
+    subject.clear();
+    const cell1 = SpreadsheetClipboard.createCellDataEntry(0,0,"name", DataType.String, "hello", "hello");
+    const cell2 = SpreadsheetClipboard.createCellDataEntry(0,1,"name", DataType.String, "goodbye", "goodbye");
+    cell1.value = "hello";
+    cell2.value = "goodbye";
 
     subject.startClipboardChange();
-    subject.addCell(cell);
-    subject.addCell(cell);
+    subject.addCell(cell1);
+    subject.addCell(cell2);
     subject.endClipboardChange();
 
-    expect(subject.clipboardAsText).toBe("goodbye\tgoodbye");
+    expect(subject.clipboardAsText).toBe("hello\tgoodbye\n");
 
     subject.clipboardRawTextEntry = "hello";
     expect(subject.clipboardRawTextEntry).toBe("hello");

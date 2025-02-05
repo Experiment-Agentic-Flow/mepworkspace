@@ -28,7 +28,7 @@ export class SupplyProtectionComponent implements OnInit, OnDestroy {
     private navigationService: ProtectivedeviceSelectorNavigationService, private saveService: ProtectivedeviceSaveService) {
     this.projectId = route.parent?.snapshot.paramMap.get('projectId') ?? '';
     this.supplyId = route.parent?.snapshot.paramMap.get('supplyId') ?? '';
-    this.locationId = 'output';
+    this.locationId = 'OUTPUT';
 
     navigationService.deviceCallerPath = `/supply/${this.projectId}/${this.supplyId}/protection`;
 

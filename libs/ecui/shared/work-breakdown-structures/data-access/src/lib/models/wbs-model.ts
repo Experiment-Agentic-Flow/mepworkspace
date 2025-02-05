@@ -1,15 +1,17 @@
-import { Wbs as WbsVM } from "./viewmodel/wbs";
-import { WbsType as WbsTypeVM } from "./viewmodel/wbstype";
+// TODO: rename this file, it is not a useful name.  And probably relocate it to closer to those who us it
+
+import { WbsHierarchy, WbsItem } from "./viewmodel/wbs-hierarchy-type-item";
+import { WbsType } from "./viewmodel/wbs-hierarchy-type-item"
 import { WbsHierarchyDto } from "./dto/wbshierarchy";
 import { WbsTypeDto } from "./dto/wbstype";
 import { Estimate } from "@hcworkspace/ecui/shared/estimates/feature";
-import { TextInputLogic } from "libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic";
-import { TextInputComponent } from "libs/ecui/ui-common/src/lib/components/textinput/textinput.component";
+import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
+import { TextInputComponent } from "@hcworkspace/ecui/ui-common";
 import { AutoCompleteComponent } from "@hcworkspace/ecui/ui-common";
 
 export class EditingWbsRow {
   static errorId = '';
-  wbs: WbsVM;
+  wbs: WbsItem;
   estimate: Estimate;
   editingWbsRowParent: EditingWbsRow;
   codeLogic: TextInputLogic = new TextInputLogic();
@@ -29,6 +31,14 @@ export class EditingWbsRow {
   isUpdateSaving: boolean = false;
   lastFocusElement: HTMLElement;
   isNewWbsRow: boolean = false;
+
+  constructor(wbsItem: WbsItem) {
+    this.wbs = wbsItem;
+    this.codeLogic.setInitialValue(wbsItem.code);
+    this.nameLogic.setInitialValue(wbsItem.name);
+    this.unitLogic.setInitialValue(wbsItem.unit);
+    this.keyQuantityTypeLogic.setInitialValue(wbsItem.keyQuantityType);
+  }
 
   get code(): string {
     if (this.codeLogic.hasValue) {
@@ -66,33 +76,17 @@ export class EditingWbsRow {
     return this.codeLogic.hasError || this.nameLogic.hasError || this.unitLogic.hasError || this.keyQuantityTypeLogic.hasError;
   }
 
-  static fromWbsVM(wbs: WbsVM): EditingWbsRow {
-    let editingWbsRow: EditingWbsRow;
-    if (wbs) {
-      editingWbsRow = new EditingWbsRow();
-      editingWbsRow.wbs = wbs;
-      editingWbsRow.codeLogic.setInitialValue(wbs.code);
-      editingWbsRow.nameLogic.setInitialValue(wbs.name);
-      editingWbsRow.unitLogic.setInitialValue(wbs.unit);
-      editingWbsRow.keyQuantityTypeLogic.setInitialValue(wbs.keyQuantityType);
-    }
-    return editingWbsRow;
-  }
-  
-  toWbsVM(): WbsVM {
-    let wbs = this.wbs;
-    wbs.code = this.code;
-    wbs.name = this.name;
-    wbs.unit = this.unit ?? "";
-    wbs.keyQuantityType = this.keyQuantityType ?? "";
-    
-    wbs.rootWorkBreakDownTypeId = this.wbs.wbsType.rootWorkBreakDownTypeId;
+  applyChanges() {
+    let wbsItem = this.wbs;
+    wbsItem.code = this.code;
+    wbsItem.name = this.name;
+    wbsItem.unit = this.unit ?? "";
+    wbsItem.keyQuantityType = this.keyQuantityType ?? "";
+    wbsItem.rootWorkBreakDownTypeId = wbsItem.wbsType?.rootWorkBreakDownTypeId;
 
     if (this.editingWbsRowParent) {
-      wbs.parent = this.editingWbsRowParent.toWbsVM();
+      wbsItem.parentWbsItem = this.editingWbsRowParent.wbs;
     }
-
-    return wbs;
   }
 
   setFocusOnErrorElement() {
@@ -117,11 +111,6 @@ export class HierarchyLevel {
   nameLogic: TextInputLogic = new TextInputLogic();
   id: string;
   levelNumber: number;
-  
-  // this is not used (and if it was it would need localization)
-  // get label(): string {
-  //   return 'Hierarchy Level ' + this.levelNumber;
-  // }
 
   get name() {
     return this.nameLogic.hasValue ? this.nameLogic.value.trim() : undefined;
@@ -140,9 +129,9 @@ export class WbsCreateHierarchyLevel {
 }
 
 export class WbsSettingsVM {
-  wbsHierarchy: WbsTypeVM;
-  wbsTypes: WbsTypeVM[];
-  allWbsTypes: WbsTypeVM[];
+  wbsHierarchy: WbsHierarchy;
+  wbsTypes: WbsType[];
+  allWbsTypes: WbsType[];
   lastModified: Date;
   lastModifiedBy: string;
 }
@@ -158,5 +147,4 @@ export const WbsCreationComponentConsts = {
     wbsTypeName: WbsTypeDto.constraints.name.minLength,
     numberOfHierarchyLevels: 1
   }
-  //key: 'wbs'
 };

@@ -1,21 +1,27 @@
 import { CommonModule } from '@angular/common';
-import { NgModule } from '@angular/core';
-import { DxButtonModule } from 'devextreme-angular';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
+import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { CheckboxDropdownComponent } from './components/checkbox-dropdown/checkbox-dropdown.component';
 import { CounterButtonComponent } from './components/counter-button/counter-button.component';
 import { SwitcherComponent } from './components/switcher/switcher.component';
 import { ToggleButtonComponent } from './components/toggle-button/toggle-button.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { BasePopupComponent } from './components/popups/base-popup/base-popup.component';
+import { DefaultPopupComponent } from './components/popups/default-popup/default-popup.component';
+import { DefaultPopupTitleComponent } from './components/popups/default-popup/default-popup-title/default-popup-title.component';
 import { SortButtonComponent } from './components/sort-button/sort-button.component';
 
 @NgModule({
-  imports: [CommonModule, DxButtonModule, FormsModule, SharedUserInterfaceMepSpinnerModule],
+  imports: [CommonModule, DxButtonModule, FormsModule, SharedUserInterfaceMepSpinnerModule, DxPopupModule],
   declarations: [
     CheckboxDropdownComponent,
     CounterButtonComponent,
     SwitcherComponent,
     ToggleButtonComponent,
+    BasePopupComponent,
+    DefaultPopupComponent,
+    DefaultPopupTitleComponent,
     SortButtonComponent,
   ],
   exports: [
@@ -23,7 +29,9 @@ import { SortButtonComponent } from './components/sort-button/sort-button.compon
     CounterButtonComponent,
     SwitcherComponent,
     ToggleButtonComponent,
+    DefaultPopupComponent,
     SortButtonComponent,
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SxmobileSharedFeatureModule {}

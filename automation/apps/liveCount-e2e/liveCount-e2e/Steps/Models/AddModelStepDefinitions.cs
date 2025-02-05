@@ -15,6 +15,9 @@ using MEP.automation.documentManager.Pages;
 using MEP.automation.quantityTakeoff.Pages;
 using liveCount_e2e.Pages.Toasts;
 using MEP.automation.quantityTakeoff.Configs;
+using vnui_e2e.TestData.AddTakeoffItemWithQuantitiesLinkedToAnnotations;
+using MEP.automation.core.Pages;
+using System.Collections.Generic;
 
 namespace liveCount_e2e.Steps.Models
 {
@@ -31,6 +34,10 @@ namespace liveCount_e2e.Steps.Models
     private ToastsPage _toastsPage;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
+    private TakeoffManagerTablePage _takeoffManagerTablePage;
+    private Spinners _spinners;
+    private string ActualValue;
+    private string CalculatedValue;
 
     public AddModelFromDocumentManagerStepDefinitions(
       JobsPage jobsPage,
@@ -38,7 +45,9 @@ namespace liveCount_e2e.Steps.Models
       ModelsSetupHelper modelsSetupHelper,
       ToastsPage toastsPage,
       WebDriverManager webDriverManager,
-      WaitHelper waitHelper)
+      WaitHelper waitHelper,
+      TakeoffManagerTablePage takeoffManagerTablePage,
+      Spinners spinner)
     {
       _jobsPage = jobsPage;
       _modelsPage = modelsPage;
@@ -46,12 +55,16 @@ namespace liveCount_e2e.Steps.Models
       _toastsPage = toastsPage;
       _webDriverManager = webDriverManager;
       _waitHelper = waitHelper;
+      _takeoffManagerTablePage = takeoffManagerTablePage;
+      _spinners = spinner;
     }
 
+    [Given(@"Created a job within an existing project using (.*)")]
     [Given(@"Created a job within an existing project")]
-    public void GivenCreatedAJobWithinAnExistingProject()
+    public void GivenCreatedAJobWithinAnExistingProject(string unitOfMeasure)
     {
-      _modelsSetupHelper.EnsureProjectAndCreateJob();
+      _modelsSetupHelper.EnsureProjectAndCreateJob(unitOfMeasure);
+      _waitHelper.PowerNap("xlarge");
     }
 
     [Then(@"the model is added to the Job")]
@@ -72,6 +85,17 @@ namespace liveCount_e2e.Steps.Models
       _modelsSetupHelper.AddAModelToJob();
     }
 
+    [When(@"add Element test model file to a job and navigated to the added model")]
+    public void AddElementtestModelFiletoaJobAndNavigatedToTheAddedModel()
+    {
+      _modelsSetupHelper.AddElementTestModelToJob();
+      _modelsPage.ClickOnFirstModelThumbnail();
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _waitHelper.PowerNap("xlarge");
+      _takeoffManagerTablePage.DeleteAllUserViews();
+    }
+
     [When(@"the estimator clicks the Add Model button on the Models page")]
     [Given(@"the estimator clicks the Add Model button on the Models page")]
     public void WhenTheEstimatorClicksTheAddModelButtonOnTheModelsPage()
@@ -87,6 +111,88 @@ namespace liveCount_e2e.Steps.Models
     {
       _modelsPage.ClickOnFirstModelThumbnail();
       _waitHelper.PowerNap("xlarge");
+    }
+
+    [When(@"the estimator switches to the custom view")]
+    public void WhenTheEstimatorSwitchesToTheCustomView()
+    {
+      _takeoffManagerTablePage.ClickCustomView();
+    }
+
+    [Then(@"the quantity should be displayed in meters \(m\) for length, square meters \(m²\) for area, and cubic meters \(m³\) for volume in the Quantity Takeoff grid")]
+    public void ThenTheQuantityShouldBeDisplayedInMetersMForLengthSquareMetersMForAreaAndCubicMetersMForVolumeInTheQuantityTakeoffGrid()
+    {
+      var expectedHeaders = new List<string> { "Net Volume (m³)", "Bottom Surface Area (m²)", "Length (m)" };
+      var actualHeaders = _takeoffManagerTablePage.RetrieveThePropertiesColumnHeader();
+      Assert.Equal(expectedHeaders, actualHeaders);
+    }
+
+    [Then(@"the quantity should be displayed in cubic foot \(ft³\) for volume, square foot \(ft²\) for area, and foot \(ft\) for length in the Quantity Takeoff grid")]
+    public void ThenTheQuantityShouldBeDisplayedInCubicFootFtForVolumeSquareFootFtForAreaAndFootFtForLengthInTheQuantityTakeoffGrid()
+    {
+      var expectedHeaders = new List<string> { "Net Volume (ft³)", "Bottom Surface Area (ft²)", "Length (ft)" };
+      var actualHeaders = _takeoffManagerTablePage.RetrieveThePropertiesColumnHeader();
+      Assert.Equal(expectedHeaders, actualHeaders);
+    }
+
+    [Then(@"the millimeter values are converted to meters in the grid")]
+    public void ThenTheMillimeterValuesAreConvertedToMetersInTheGrid()
+    {
+      _takeoffManagerTablePage.ClickColumnHeaderToSort(1);
+      _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
+      ActualValue = _takeoffManagerTablePage.ReturnLiveCountPropertiesElementCellValue(4);
+      CalculatedValue = (Convert.ToDecimal(ActualValue) / 1000).ToString();
+      Assert.Equal(CalculatedValue, (_takeoffManagerTablePage.ReturnElementCellConvertedValue(8).TrimEnd('0').TrimEnd('.')));
+    }
+
+    [Then(@"the square meters values are not converted to any other unit")]
+    public void ThenTheSquareMetersValuesAreNotConvertedToAnyOtherUnit()
+    {
+      _takeoffManagerTablePage.ClickColumnHeaderToSort(1);
+      _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
+      ActualValue = _takeoffManagerTablePage.ReturnLiveCountPropertiesElementCellValue(3);
+      CalculatedValue = Math.Round(Convert.ToDecimal(ActualValue), 2).ToString();
+      Assert.Equal(CalculatedValue, _takeoffManagerTablePage.ReturnElementCellConvertedValue(7));
+    }
+
+    [Then(@"the cubic meters values are not converted to any other unit")]
+    public void ThenTheCubicMetersValuesAreNotConvertedToAnyOtherUnit()
+    {
+      _takeoffManagerTablePage.ClickColumnHeaderToSort(1);
+      _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
+      ActualValue = _takeoffManagerTablePage.ReturnLiveCountPropertiesElementCellValue(2);
+      CalculatedValue = Math.Round(Convert.ToDecimal(ActualValue), 2).ToString();
+      Assert.Equal(CalculatedValue, _takeoffManagerTablePage.ReturnElementCellConvertedValue(6));
+    }
+
+    [Then(@"the millimeter values are converted to Foot in the grid")]
+    public void ThenTheMillimeterValuesAreConvertedToFootInTheGrid()
+    {
+      _takeoffManagerTablePage.ClickColumnHeaderToSort(1);
+      _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
+      ActualValue = _takeoffManagerTablePage.ReturnLiveCountPropertiesElementCellValue(4);
+      CalculatedValue = Math.Round(Convert.ToDecimal(ActualValue) * 0.00328084m, 2).ToString("F2");
+      Assert.Equal(CalculatedValue, (_takeoffManagerTablePage.ReturnElementCellConvertedValue(8).TrimEnd('0').TrimEnd('.')));
+    }
+
+    [Then(@"the Square meter values are converted to square Foot in the grid")]
+    public void ThenTheSquareMeterValuesAreConvertedToSquareFootInTheGrid()
+    {
+      _takeoffManagerTablePage.ClickColumnHeaderToSort(1);
+      _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
+      ActualValue = _takeoffManagerTablePage.ReturnLiveCountPropertiesElementCellValue(3);
+      CalculatedValue = Math.Round(Convert.ToDecimal(ActualValue) * 10.76391041671m, 2).ToString("F2");
+      Assert.Equal(CalculatedValue, (_takeoffManagerTablePage.ReturnElementCellConvertedValue(7).TrimEnd('0').TrimEnd('.')));
+    }
+
+    [Then(@"the cubic meter values are converted to cubic Foot in the grid")]
+    public void ThenTheCubicMeterValuesAreConvertedToCubicFootInTheGrid()
+    {
+      _takeoffManagerTablePage.ClickColumnHeaderToSort(1);
+      _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
+      ActualValue = _takeoffManagerTablePage.ReturnLiveCountPropertiesElementCellValue(2);
+      CalculatedValue = Math.Round(Convert.ToDecimal(ActualValue) * 35.3147m, 2).ToString("F2");
+      Assert.Equal(CalculatedValue, (_takeoffManagerTablePage.ReturnElementCellConvertedValue(6).TrimEnd('0').TrimEnd('.')));
     }
   }
 }

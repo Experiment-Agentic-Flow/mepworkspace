@@ -1,0 +1,33 @@
+$contentPortraitPaddings: 104px;
+$contentLandscapePadding: 64px;
+$contentLandscapeTabletPadding: 72px;
+$maxMobileLandscapeHeight: 500px;
+
+.default-popup-content {
+  max-height: calc(70dvh - var(--titleHeight) - $contentPortraitPaddings);
+
+  @media only screen and (orientation: landscape) and (max-height: $maxMobileLandscapeHeight) {
+    max-height: calc(100dvh - var(--titleHeight) - $contentLandscapePadding);
+  }
+
+  @media only screen and (orientation: landscape) {
+    max-height: calc(100dvh - var(--titleHeight) - $contentLandscapeTabletPadding);
+  }
+}
+
+::ng-deep {
+  .default-popup {
+    .dx-overlay-content {
+      padding: 24px 24px 64px;
+
+      @media only screen and (orientation: landscape) {
+        padding: 32px 24px 24px;
+      }
+
+      @media only screen and (orientation: landscape) and (max-height: 500px) {
+        padding: 24px;
+      }
+    }
+  }
+}
+

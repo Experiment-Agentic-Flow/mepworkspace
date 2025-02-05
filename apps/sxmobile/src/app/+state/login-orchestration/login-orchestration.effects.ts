@@ -14,9 +14,9 @@ import {
   LicenseFacade,
 } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import * as OrchestrationActions from '../orchestration.actions';
 import { LicenseApiService } from '../../module-services/license-api.service';
 import { SyncTSOAccountPayload } from '../orchestration.model';
@@ -24,6 +24,9 @@ import { getBrowserCultureLang } from '@ngneat/transloco';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
+import { SxmobileProjectsActions } from '@hcworkspace/sxmobile/projects/data-access';
+import { SxmobileQuickListActions } from '@hcworkspace/sxmobile/shared/data-access';
+import * as RequisitionsActions from '../../../../../../libs/sxmobile/requisitions/data-access/src/lib/+state/requisitions.actions';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -270,5 +273,24 @@ export class LoginOrchestrationEffects {
         })
       ),
     { dispatch: false }
+  );
+
+  loggedOut$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(MepAuthenticateActionTypes.LogoutSuccess),
+      switchMap(() => {
+        window.localStorage.clear();
+
+        caches.keys().then((keys) => {
+          keys.forEach((key) => caches.delete(key));
+        });
+
+        return of(
+          SxmobileProjectsActions.resetState(),
+          SxmobileQuickListActions.resetState(),
+          RequisitionsActions.resetState()
+        );
+      })
+    )
   );
 }
