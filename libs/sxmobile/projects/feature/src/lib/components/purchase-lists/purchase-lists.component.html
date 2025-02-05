@@ -1,7 +1,7 @@
 <div class="project-details-container" [mepSpinner]="showSpinner"
      mepSpinnerSize="large">
   <ng-container *ngIf="!showSpinner">
-    <mep-project-details [project]="selectedProject" [displaySearchInput]="displaySearchInput"></mep-project-details>
+    <mep-subheader [data]="selectedProject" [displaySearchInput]="displaySearchInput"></mep-subheader>
   </ng-container>
 </div>
 

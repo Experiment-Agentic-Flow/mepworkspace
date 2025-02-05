@@ -1,75 +1,32 @@
-<div class="purchase-list-details-header-container position-relative w-100 d-block">
-  <div class="breadcrumbs-container">
-    <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async" (itemSelected)="onItemSelected($event)"
-                    maxItemsShown="2"></mep-breadcrumb>
-  </div>
-  <div class="purchase-list-details-header d-flex flex-row justify-content-between">
-    <h5 class="purchase-list-name">{{ selectedList?.name }}</h5>
-    <div class="header-buttons d-flex">
-      <div class="switcher-btn-wrapper">
-        <mep-switcher
-          *ngIf="industrySwitcherVisible"
-          [firstBtn]="industryFirstBtn"
-          [secondBtn]="industrySecondBtn"
-          [activeBtn]="selectedIndustry"
-          [firstBtnTxt]="industryFirstBtn"
-          [secondBtnTxt]="industrySecondBtn"
-          (changed)="handleIndustryChange($event)"></mep-switcher>
-      </div>
-      <div class="switcher-btn-wrapper">
-        <mep-switcher
-          [firstBtn]="sortFirstBtn"
-          [secondBtn]="sortSecondBtn"
-          [activeBtn]="sortFirstBtn"
-          [firstBtnTxt]="sortFirstBtnTxt"
-          [secondBtnTxt]="sortSecondBtnTxt"
-          prefix="sort"
-          (changed)="sortDirectionChanged($event)"></mep-switcher>
-      </div>
-      <div class="toggle-btn-wrapper" *ngIf="toggleVisible">
-        <mep-toggle-button
-          [toggleConfigs]="toggleConfigs"
-          (toggleChange)="handleToggleChange($event)"
-        ></mep-toggle-button>
-      </div>
-    </div>
-  </div>
-  <div class="filter-buttons d-flex align-items-center">
-    <ng-container *ngFor="let dropdown of dropdownButtons">
-      <div class="filter-button" *ngIf="dropdown && dropdown.items?.length">
-        <mep-checkbox-dropdown [config]="dropdown"
-                               (changeDropdownOpen)="changeDropdownOpen($event, dropdown.id)"
-                               (selectionChange)="handleDropdownBtnClick($event, dropdown.id)"
-                               (toggleSelection)="handleDropdownToggle($event, dropdown.id)"></mep-checkbox-dropdown>
-      </div>
-    </ng-container>
-    <div class="clear-all-filters-btn" *ngIf="isClearFiltersButtonVisible">
-      <dx-button
-        stylingMode="text"
-        text="Clear All"
-        type="default"
-        (onClick)="clearAllFilters()">
-      </dx-button>
-    </div>
-  </div>
+<div class="list-details-container position-relative w-100 d-block">
+  <mep-subheader
+    [data]="selectedList"
+    [nameProperty]="'name'"
+    [navigateDestination]="'/projects/'+selectedProject.id"
+    [displaySearchInput]="displaySearchInput">
+  </mep-subheader>
 </div>
 <div class="products-container d-flex flex-column" [mepSpinner]="showSpinner" mepSpinnerSize="large"
+     #productsContainer [ngClass]="displaySearchInput ? 'regular' : 'narrower'"
      [ngStyle]="{ 'max-height': getMaxHeight }">
-  <ng-container *ngIf="!showSpinner">
-    <div class="results-text d-flex w-100" *ngIf="productsLength">{{ totalItems$ | async }} results matched criteria
+  <div class="results-text d-flex w-100" *ngIf="productsLength">
+    <div>
+      <span>{{ totalItems$ | async }} results</span>
     </div>
-    <div class="products-grid d-flex flex-wrap">
-      <ng-container *ngFor="let item of items">
-        <mep-product-tile
-          [item]="item"
-          [type]="ProductTileType.Search"
-          [cardView]="cardView"
-          [mobileView]="mobileView"
-          [ngClass]="{'list-view': !cardView}"
-        ></mep-product-tile>
-      </ng-container>
+    <div>
+      <mep-sort-button
+        [firstBtn]="sortFirstBtn"
+        [secondBtn]="sortSecondBtn"
+        [activeBtn]="sortFirstBtn"
+        prefix="sort"
+        (changed)="sortDirectionChanged($event)"></mep-sort-button>
     </div>
-  </ng-container>
+  </div>
+  <div class="products-grid">
+    <ng-container *ngFor="let item of items">
+      <mep-product-tile [item]="item"></mep-product-tile>
+    </ng-container>
+  </div>
   <ng-container *ngIf="isPaginationVisible">
     <modus-pagination [activePage]="paginationDetails?.pageNumber"
                       [maxPage]="paginationDetails.totalPages"
@@ -81,5 +38,5 @@
 <div class="no-data-text d-flex text-center align-items-center flex-column"
      *ngIf="!productsLength && !showSpinner">
   <i class="icon icon-large icon-folder-outline d-flex no-data-icon"></i>
-  No results matched your criteria
+  There are no products in this list yet.
 </div>

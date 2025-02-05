@@ -4,8 +4,8 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { SxmobileProjectsActions, SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { Urls } from '../../assets/constants/project.constants';
-import { ProjectDetailsComponent } from '../project-details/project-details.component';
+import { Urls } from '@hcworkspace/sxmobile/projects/feature';
+import { SubheaderComponent } from '../subheader/subheader.component';
 import { PurchaseListItemComponent } from '../purchase-list-item/purchase-list-item.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input } from '@angular/core';
@@ -125,7 +125,7 @@ describe('PurchaseListsComponent', () => {
       declarations: [
         PurchaseListsComponent,
         MockComponent(MepBreadcrumbComponent),
-        MockComponent(ProjectDetailsComponent),
+        MockComponent(SubheaderComponent),
         MockComponent(PurchaseListItemComponent),
       ],
       providers: [
