@@ -298,10 +298,30 @@ describe('WbsTagSelectComponent', () => {
   describe('onCreateNewTagClick', () => {
     it('should set isCreateWbsTagPopupVisible on true and categoryWbsTagName when create new tag is clicked', () => {
       wbsFacade.wbsNodes = signal(allWbsList);
+      const initialSelection = {
+        id: '1',
+        treeId: '1',
+        nodeName: 'Node 11',
+        forestId: 'Forest 1',
+        treeName: 'Work Breakdown',
+      } as WbsNodeExtended;
+
+      const selectedNodesExtended = [
+        initialSelection,
+        {
+          id: '2',
+          treeId: '2',
+          nodeName: 'Node 44',
+          forestId: 'Forest 1',
+          treeName: 'Tree 2',
+        },
+      ] as WbsNodeExtended[];
+
+      wbsFacade.selectedNodesExtended = signal(selectedNodesExtended);
+
       createComponent({ wbsTreeId: '1' });
       const isCreateWbsTagPopupVisibleSpy = jest.spyOn(wbsFacade.isCreateWbsTagPopupVisible, 'set');
       const categoryWbsTagNameSpy = jest.spyOn(wbsFacade.categoryWbsTagName, 'set');
-      fixture.componentRef.setInput('categoryWbsTag', 'Work Breakdown');
 
       component.onCreateNewTagClick();
 
@@ -310,10 +330,29 @@ describe('WbsTagSelectComponent', () => {
     });
 
     it('should close the dropdown when create new tag is clicked', () => {
+      const initialSelection = {
+        id: '1',
+        treeId: '1',
+        nodeName: 'Node 11',
+        forestId: 'Forest 1',
+        treeName: 'Tree 1',
+      } as WbsNodeExtended;
+
+      const selectedNodesExtended = [
+        initialSelection,
+        {
+          id: '44',
+          treeId: '2',
+          nodeName: 'Node 44',
+          forestId: 'Forest 1',
+          treeName: 'Tree 4',
+        },
+      ] as WbsNodeExtended[];
+
       wbsFacade.wbsNodes = signal(allWbsList);
-      createComponent({ wbsTreeId: '1' });
+      wbsFacade.selectedNodesExtended = signal(selectedNodesExtended);
       jest.spyOn(component.ngSelect, 'close');
-      fixture.componentRef.setInput('categoryWbsTag', 'Work Breakdown');
+
       fixture.detectChanges();
       component.onCreateNewTagClick();
 
