@@ -589,6 +589,14 @@
       "noCostLibrariesFound": "No other Cost Libraries found",
       "merge": "Merge"
     },
+    "variableChoices": {
+      "columns": {
+        "value": "Value",
+        "name": "Name"
+      },
+      "choiceTableTitle": "Choices (optional)",
+      "addChoiceButton": "Add Choice"
+    },
     "editAssembly": "Edit Assembly",
     "createAssembly": {
       "assemblyMembersCheckboxLabel": "Assembly Members",
@@ -613,6 +621,7 @@
       "initialValueColumnLabel": "Init",
       "minimumColumnLabel": "Min",
       "maximumColumnLabel": "Max",
+      "choicesColumnLabel": "Choices",
       "addMemberButtonText": "Add Member",
       "addVariableButtonText": "Add Variable",
       "assemblyNamePlaceholder": "Name your assembly",
