@@ -159,7 +159,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     try {
       const selection = this.viewState.getSelection();
 
-      if (selection.isSingleCell) {
+      if (selection.isCellOrCellsSelection) {
         const cells = this.viewState.getSelectedCellIndexes();
         actionCompleted = this.doClipboardCopyCells(this.clipboard, this.viewState, cells);
       }
@@ -200,12 +200,13 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
               cell.colIndex,
               fieldName,
               dataType,
-              value
+              value,
+              this.viewState.getFormattedGridText(row, columnInfo)
             );
             //entry.cellData.actualValue = value;
             //entry.cellData.displayValue = value;
             actionCompleted = true;
-            clipboard.addCell(entry, this.viewState.getFormattedGridText(row, columnInfo));
+            clipboard.addCell(entry);
           }
         });
       } finally {
@@ -313,7 +314,8 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
         selection.ranges[0].column1,
         columnInfo.fieldName,
         columnInfo.dataType,
-        value
+        value,
+        entryOrString
       );
     } else {
       entry = entryOrString;

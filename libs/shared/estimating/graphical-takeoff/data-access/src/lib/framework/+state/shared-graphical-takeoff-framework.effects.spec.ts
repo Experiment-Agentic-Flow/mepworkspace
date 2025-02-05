@@ -599,20 +599,30 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
 
   describe('downloadActiveDrawing$', () => {
     it('should call exportService.exportDrawingWithAnnotations successfully', () => {
-      const ungroupedAnnotations = [{ id: '1' }] as UngroupedAnnotation[];
+      const ungroupedAnnotations = [
+        { id: '1', groupId: 'group-id-1' },
+        { id: '2', groupId: 'group-id-2' },
+      ] as UngroupedAnnotation[];
       actions$ = hot('-a', {
         a: SharedGraphicalTakeoffActions.downloadActiveDrawing({ annotations: ungroupedAnnotations }),
       });
 
       jest.spyOn(drawingsApi, 'selectedDrawing$', 'get').mockReturnValue(of({ id: 'testDrawing' } as Drawing));
-      jest.spyOn(annotationSerializer, 'group').mockReturnValue({ id: 'testGroup' } as AnnotationGroup);
+      jest.spyOn(annotationSerializer, 'group').mockImplementation((annotations) => {
+        return { id: annotations[0].groupId } as AnnotationGroup;
+      });
       jest.spyOn(exportService, 'exportDrawingWithAnnotations').mockResolvedValue(undefined);
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+
       expect(effects.downloadActiveDrawing$).toSatisfyOnFlush(async () => {
-        expect(annotationSerializer.group).toHaveBeenCalledWith(ungroupedAnnotations);
+        expect(annotationSerializer.group).toHaveBeenCalledTimes(2);
+        expect(annotationSerializer.group).toHaveBeenCalledWith([ungroupedAnnotations[0]]);
+        expect(annotationSerializer.group).toHaveBeenCalledWith([ungroupedAnnotations[1]]);
+
         expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('testDrawing', [
-          { id: 'testGroup' } as AnnotationGroup,
+          { id: 'group-id-1' } as AnnotationGroup,
+          { id: 'group-id-2' } as AnnotationGroup,
         ]);
         await Promise.resolve();
         expect(translocoService.translate).toHaveBeenCalledWith('drawings.drawingExportSuccess');
