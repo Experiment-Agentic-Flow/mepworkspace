@@ -69,7 +69,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   annotationGroups: AnnotationGroup[];
   isAnnotationDetailsPanelOpen = true;
-  isCanvasToolbarDisabled = false;
   estimateLineItem: EstimateLineItem;
   userId: string;
   username: string;
@@ -546,7 +545,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.canvasManager.setAllObjectsSelectionBehavior();
     this.drawingSnackbarService.toggleAnnotationLink(false);
     this.isAnnotationDetailsPanelOpen = true;
-    this.isCanvasToolbarDisabled = false;
 
     this.openAndEnableBottomPanel();
   }
@@ -677,7 +675,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         } else {
           this.openAndEnableBottomPanel();
         }
-        this.isCanvasToolbarDisabled = isTakeoffInProgress;
         this.isAnnotationDetailsPanelOpen = !isTakeoffInProgress;
 
         this.drawingSnackbarService.toggleAnnotationLink(isLinkingInProgress);
@@ -685,7 +682,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private closeAndOpenBottomPanelDuringLinkedView() {
-    this.linkedViewService.linkingProgress$?.pipe(takeUntil(this.unsubscribe$),distinctUntilChanged())
+    this.linkedViewService.linkingProgress$
+      ?.pipe(takeUntil(this.unsubscribe$), distinctUntilChanged())
       .subscribe((linkingProgress) => {
         switch (linkingProgress) {
           case LinkedViewStep.notStarted:
@@ -698,7 +696,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
             this.closeAndDisableBottomPanel();
             break;
         }
-    });
+      });
   }
 
   ngOnDestroy(): void {

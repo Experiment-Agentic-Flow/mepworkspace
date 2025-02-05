@@ -4,16 +4,14 @@ import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 //import { Cost as CLCost } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { WbsType  } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Subject } from 'rxjs';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { TypeId } from 'libs/ecui/shared/estimates/feature/src/lib/data/TypeId';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-//import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
-//import { Item as CostLibraryItem } from "@hcworkspace/ecui/shared/cost-library/data-access";
-//import { FieldPath } from '@hcworkspace/ecui/utils-common';
+import { Enumerable } from '@hcworkspace/ecui/utils-common';
 
 export class GrandCostItem {
   public displayNameUnitCost: string;
@@ -29,18 +27,48 @@ export interface CostItem {
   //total: number;
 }
 
+// these interfaces help bridge between the estimate classes and the cost library classes
+
+export interface WbsType {
+  id: string;
+  code: string;
+  name: string;
+  order: number;
+  wbsHierarchy: WbsHierarchy;
+  wbsItems: Enumerable<WbsItem>;
+  isJobCostCategory: boolean;
+  isOnline: boolean;
+  isDefault: boolean;
+  wbsTypeClient: WbsTypeClients;
+  clientId: string;
+  parentWbsType?: WbsType;
+}
+
 export interface WbsItem {
   id: string;
+  code: string;
   name: string;
   unit: string;
+  isUnassignedWbsItem: boolean;  
   keyQuantityType: string;  
   wbsType: WbsType;
-  parentWbsItem: WbsItem;
+  parentWbsItem?: WbsItem;
+}
+
+export interface WbsHierarchy {
+  id: string;
+  code: string;
+  name: string;
+  isOnline: boolean;
+  wbsTypeClient: WbsTypeClients;
+  clientId: string;
+  wbsTypes: Enumerable<WbsType>;
 }
 
 // this is an interface that should implement the collections that are in a LibraryVM
 export interface ItemRowCollections {
   wbsTypes: WbsType[];
+  wbsHierarchies: WbsHierarchy[];
   costCenters: CostCenter[];
   systemCostTypes: CostType[];
   keyQuantityTypes: KeyQuantityType[];
@@ -66,7 +94,7 @@ export interface Item {
   isTaxable: boolean;
   partNumber: string;
   costItemsByCode: { [costTypeCode: string]: CostItem };
-  wbsItemsByCode: { [wbsTypeCode: string]: object };
+  wbsItemsByCode: { [wbsTypeCode: string]: WbsItem };
 }
 
 // this object is used by the updated$ observables to communicate changes
@@ -126,7 +154,7 @@ export class ItemRow {
       return this.item && this.item.code === undefined;
   }
 
-  constructor(item: Item, collections: ItemRowCollections, jobCostCategoryWbsItems: {id: string, code: string, name: string, unit: string, keyQuantityType: string, wbsType: WbsType, parentWbsItem: WbsItem}[]) {
+  constructor(item: Item, collections: ItemRowCollections, jobCostCategoryWbsItems: {id: string, code: string, name: string, unit: string, isUnassignedWbsItem: boolean, keyQuantityType: string, wbsType: WbsType, parentWbsItem?: WbsItem}[]) {
     this.item = item;
     //this.costItems = [];
     //this.grandCostItems = [];
@@ -221,7 +249,7 @@ export class ItemRow {
             if (originalTotal !== gci.total)
                 this.grandCostItemUpdatedSubject.next({ item: gci, fieldName: this.nameof<GrandCostItem>('total') });
         }
-        });
+      });
     }
 
   public itemUpdated(fieldName?: string) {

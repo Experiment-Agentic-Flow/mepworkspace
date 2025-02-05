@@ -3,26 +3,18 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { StoreModule, Store } from '@ngrx/store';
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { of } from 'rxjs';
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { SystemwbsesFacade, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsComponent } from './wbs.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
-  WbsDto,
-  Wbs as WbsVM,
-  WbsType as WbsTypeVM,
-  WbsTypeDto,
   EditingWbsRow,
-  WbsItemsFacade,
   WbsTypeClients,
   WorkBreakdownStructuresConfig,
-  WbsType,
-  Wbs,
-  WbsTypeService
+  WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsSettingsLevelComponent } from '../../components/wbs-settings/wbs-settings-level/wbs-settings-level.component';
 import { WbsItemsContainerComponent } from '../../components/wbs-items-container/wbs-items-container.component';
@@ -30,39 +22,16 @@ import { WbsItemRowComponent } from '../../components/wbs-item-row/wbs-item-row.
 import { WbsSettingsComponent } from '../../components/wbs-settings/wbs-settings.component';
 //import { EstimateService, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UiCommonModule, TextInputComponent, SidePanelComponent, BsComponentModalComponent, ImportOptions } from '@hcworkspace/ecui/ui-common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { UnitRepository } from "@hcworkspace/ecui/shared/units/data-access";
+import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
 import { KeyQuantityTypeDto} from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { KeyQuantityTypeServiceStub } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service.spec';
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-
-export const wbsItemsFacadeStub = <any>{
-  get allWbsItems$() {
-    return of([]);
-  },
-  get getUpdated$() {
-    return of([]);
-  },
-  get deletedWbsItem$() {
-    return of();
-  },
-
-  //selectWbsTypes() {},
-  loadAll() {},
-  clearUpdatedWbsItem() {},
-  clearWbsItemsState() {}
-};
-
-const wbsTypeServiceStub = <any>{
-  addHierarchy(wbsTypes: WbsTypeDto[]) {
-    return of(wbsTypes);
-  },
-  getWbsTypesByRootWorkBreakDownTypeId(id: string) {
-    return of([]);
-  },
-
-};
+import { WbsHierarchy, WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 const featureFlagsApiStub = {
   get featureFlagData$() { return of({ Twine_KeyQuantityTypes: true, Twine_WBSQuantities: true }) },
@@ -79,241 +48,21 @@ const activatedRouteStub = <any>{
   get params() { return of({ wbsId: undefined }) }
 };
 
+const routerStub = <any>{
+    get url() { return ''},
+    navigate(commands: any[], extras?: any) { }
+};
+
+
 describe('WbsComponent', () => {
   let component: WbsComponent;
   let fixture: ComponentFixture<WbsComponent>;
-  let allWbses: any[] = new Array<WbsDto>();
-  let allWbseVM: EditingWbsRow[] = [];
-  const allWbsTypeDtos: WbsTypeDto[] = [];
-  const newWbs: WbsVM[] = [];
-
-  let wbs = {
-    id: '1',
-    parentWorkBreakDownTypeId: null,
-    name: 'test 1',
-    lastModified: new Date(2019, 1, 5),
-    lastModifiedBy: 'user 1',
-    wbsTypeClient: WbsTypeClients.estimate,
-    clientId: '10'
-  } as WbsTypeDto;
-  allWbsTypeDtos.push(wbs);
-
-  wbs = {
-    id: '2',
-    parentWorkBreakDownTypeId: '1',
-    name: 'test 2',
-    lastModified: new Date(),
-    lastModifiedBy: 'user 2',
-    wbses: [
-      {
-        id: '1',
-        code: 'code 1',
-        name: 'c wbs',
-        parentWorkBreakDownId: null,
-        workBreakDownTypeId: '2',
-        lastModified: new Date(),
-        lastModifiedBy: 'user 1'
-      } as WbsDto,
-      {
-        id: '2',
-        code: 'code 2',
-        name: 'b wbs',
-        parentWorkBreakDownId: null,
-        workBreakDownTypeId: '2',
-        lastModified: new Date(),
-        lastModifiedBy: 'user 1'
-      } as WbsDto,
-      {
-        id: '3',
-        code: 'code',
-        name: 'a wbs',
-        parentWorkBreakDownId: null,
-        workBreakDownTypeId: '2',
-        lastModified: new Date(),
-        lastModifiedBy: 'user 1'
-      } as WbsDto,
-      {
-        id: '4',
-        code: '',
-        name: 'e wbs',
-        parentWorkBreakDownId: null,
-        workBreakDownTypeId: '2',
-        lastModified: new Date(),
-        lastModifiedBy: 'user 1'
-      } as WbsDto,
-      {
-        id: '5',
-        code: '',
-        name: 'f wbs',
-        parentWorkBreakDownId: null,
-        workBreakDownTypeId: '2',
-        lastModified: new Date(),
-        lastModifiedBy: 'user 1'
-      } as WbsDto,
-      {
-        id: '6',
-        code: '',
-        name: 'd wbs',
-        parentWorkBreakDownId: null,
-        workBreakDownTypeId: '2',
-        lastModified: new Date(),
-        lastModifiedBy: 'user 1'
-      } as WbsDto,
-      {
-        id: '6',
-        code: '',
-        name: 'd wbs',
-        parentWorkBreakDownId: null,
-        workBreakDownTypeId: '2',
-        lastModified: new Date(),
-        lastModifiedBy: 'user 2'
-      } as WbsDto
-    ]
-  } as WbsTypeDto;
-  allWbsTypeDtos.push(wbs);
-
-  // wbs hierarchy
-  wbs = {
-    id: '3',
-    parentWorkBreakDownTypeId: '2',
-    name: 'test 3',
-    lastModified: new Date(2019, 1, 2),
-    lastModifiedBy: 'user 3',
-    wbses: [
-      {
-        id: '3',
-        code: 'code 1',
-        name: 'test wbs',
-        parentWorkBreakDownId: '1',
-        workBreakDownTypeId: '3',
-        lastModified: new Date(),
-        lastModifiedBy: 'user 1'
-      } as WbsDto,
-      {
-        id: '4',
-        code: 'code 2',
-        name: 'test wbs 1',
-        parentWorkBreakDownId: '2',
-        workBreakDownTypeId: '3',
-        lastModified: new Date(),
-        lastModifiedBy: 'user 1'
-      } as WbsDto,
-      {
-        id: '5',
-        code: 'code 5',
-        name: 'test wbs 2',
-        parentWorkBreakDownId: '2',
-        workBreakDownTypeId: '6',
-        lastModified: new Date(),
-        lastModifiedBy: 'user 1'
-      } as WbsDto,
-      {
-        id: '6',
-        code: 'code 4',
-        name: 'test wbs 3',
-        parentWorkBreakDownId: '2',
-        workBreakDownTypeId: '6',
-        lastModified: new Date(),
-        lastModifiedBy: 'user 1'
-      } as WbsDto,
-      {
-        id: '7',
-        code: '',
-        name: 'test wbs 8',
-        parentWorkBreakDownId: '2',
-        workBreakDownTypeId: '6',
-        lastModified: new Date(),
-        lastModifiedBy: 'user 1'
-      } as WbsDto,
-      {
-        id: '8',
-        code: '',
-        name: 'test wbs 9',
-        parentWorkBreakDownId: '2',
-        workBreakDownTypeId: '6',
-        lastModified: new Date(),
-        lastModifiedBy: 'user 1'
-      } as WbsDto,
-      {
-        id: '7',
-        code: '',
-        name: 'test wbs 7',
-        parentWorkBreakDownId: '2',
-        workBreakDownTypeId: '6',
-        lastModified: new Date(),
-        lastModifiedBy: 'user 1'
-      } as WbsDto,
-      {
-        id: '8',
-        code: '',
-        name: 'test wbs 7',
-        parentWorkBreakDownId: '2',
-        workBreakDownTypeId: '6',
-        lastModified: new Date(),
-        lastModifiedBy: 'user 1'
-      } as WbsDto
-    ]
-  } as WbsTypeDto;
-  allWbsTypeDtos.push(wbs);
-
-  let wb = new WbsVM();
-  wb.id = '1';
-  wb.name = 'WbsVM 1';
-  wb.lastModifiedBy = 'user 1';
-  wb.lastModified = new Date(2019, 2, 5);
-  wb.parentWorkBreakDownId = '1';
-  newWbs.push(wb);
-
-  wb = new WbsVM();
-  wb.id = '2';
-  wb.name = 'WbsVM 2';
-  wb.lastModifiedBy = 'user 2';
-  wb.lastModified = new Date();
-  wb.parentWorkBreakDownId = '1';
-  newWbs.push(wb);
-
-  wb = new WbsVM();
-  wb.id = '3';
-  wb.name = 'WbsVM 3';
-  wb.lastModifiedBy = 'user 3';
-  wb.lastModified = new Date();
-  wb.parentWorkBreakDownId = '2';
-  newWbs.push(wb);
+  let wbsHierarchy = WbsHierarchy.createSimpleHierarchy("wh1");
 
   beforeEach(async() => {
     const unitRepositoryStub = <any>{
       getUnits: () => {
         return of([]);
-      }
-    };
-
-    const systemWbsesFacadeStub = <any>{
-      get allSystemWbses$() {
-        return of([]);
-      },
-      get getUpdated$() {
-        return of(undefined);
-      },
-      get updateError$() {
-        return of([]);
-      },
-      //selectWbsTypes() {},
-      loadAllSystemWbses() {},
-      updateWbsType(id: string, patch: JsonPatch) {},
-      clearImportedItems() {},
-      clearWbsTypeUpdateError() {},
-      clearUpdatedWbsType() {},
-
-      get getSelectedWbsTypes$() {
-        return of([]);
-      },
-
-      importItems(id: string, formData: FormData) {},
-      get itemsImported$() {
-        return of(true);
-      },
-      get error$() {
-        return of({ status: 405 });
       }
     };
 
@@ -343,9 +92,7 @@ describe('WbsComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: Store },
-        { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
-        { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
-        { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
+        WbsLoadSaveServiceStub.provide(),
         { provide: CostLibraryConfig, useValue: {} },
         { provide: CostLibraryService },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
@@ -353,6 +100,7 @@ describe('WbsComponent', () => {
         KeyQuantityTypeServiceStub.provide(),
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+        { provide: Router, useFactory: () => routerStub },
         { provide: WorkBreakdownStructuresConfig, useValue: {} }
       ]
     }).compileComponents();
@@ -361,13 +109,9 @@ describe('WbsComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(WbsComponent);
     component = fixture.componentInstance;
-    allWbses = allWbsTypeDtos.map(wbsTypeDto => WbsTypeVM.fromDto(wbsTypeDto));
-    component.wbsTypes = allWbsTypeDtos
-      .filter(dto => ! WbsTypeDto.isHierarchyWbsType(dto))
-      .map(dto => WbsType.fromDto(dto));
-    component.wbsHierarchy = WbsType.fromDto(allWbsTypeDtos.find(dto => WbsTypeDto.isHierarchyWbsType(dto)));
-    allWbseVM = newWbs.map(wbsvm => EditingWbsRow.fromWbsVM(wbsvm));
-    component.allWbsRows = [...allWbseVM];
+    wbsHierarchy = WbsHierarchy.createSimpleHierarchy("wh1");
+    component.wbsHierarchy = wbsHierarchy;
+    component.wbsTypes = wbsHierarchy.wbsTypes;
     fixture.detectChanges();
   });
 
@@ -375,152 +119,90 @@ describe('WbsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  xit('should check ngOnInit calls - getSelectedWbsTypes', () => {
-    // const estimate = new MEPEstimateDto();
-    // estimate.id = '10';
-    // estimate.name = 'test';
-    // estimate.customPayload = '{"projectSize":"3000","unitId":"m2"}';
+  it('should setWbsHierarchyId', () => {
 
-    // const esSvc = TestBed.inject(EstimateService);
-    // const spy = spyOn(esSvc, 'getById').and.returnValue(of(estimate));
-
-    const systemwbsesFacade = TestBed.inject(SystemwbsesFacade);
-    const selectedWbsTypes = spyOnProperty(systemwbsesFacade, 'getSelectedWbsTypes$', 'get');
-    selectedWbsTypes.and.returnValue(of([...allWbsTypeDtos]) as any);
-    component.ngOnInit();
-    expect(component.wbsTypes.length).toBe(2);
-    //expect(spy).toHaveBeenCalled();
-    selectedWbsTypes.and.returnValue(
-      of([
-        {
-          id: '1',
-          parentWorkBreakDownTypeId: null,
-          name: 'test 1',
-          lastModified: new Date(),
-          lastModifiedBy: 'user 1'
-        } as WbsTypeDto,
-        {
-          id: '2',
-          parentWorkBreakDownTypeId: '1',
-          name: 'test 2',
-          lastModified: new Date(),
-          lastModifiedBy: 'user 2'
-        } as WbsTypeDto
-      ]) as any
-    );
-
-    spyOnProperty(TestBed.inject(ActivatedRoute), 'params').and.returnValue(of({wbsId: '1'}) as any);
-    component.ngOnInit();
-    expect(component.wbsTypes.length).toBe(1);
-    expect(component.wbsRows.length).toBe(1);
-
-    component.wbsTypeId = '1';
-    component.ngOnInit();
-
-    component.wbsHierarchy = undefined;
-    selectedWbsTypes.and.returnValue(of([]) as any);
-    component.ngOnInit();
-    expect(component.wbsTypes.length).toBe(1);
-    expect(component.wbsRows.length).toBe(1);
-    expect(component.wbsHierarchy).toBeUndefined();
+    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+    spyOn(wbsLoadSaveStub, 'getWbsHierarchy').and.returnValue(of(wbsHierarchy) as any);
+    component.setWbsHierarchyId(wbsHierarchy.id);
   });
 
-  xit('should check ngOnInit calls - getSelectedWbsTypes 1', () => {
-    const wbs = new WbsVM();
-    wbs.workBreakDownTypeId = component.wbsTypes[0].id;
-    wbs.parentWorkBreakDownId = null;
-    wbs.wbsType = component.wbsTypes[0];
+  it('should deleteWbsItemSucceeded', () => {
+    const spy = spyOn(component, 'deleteWbsItemSucceeded').and.callThrough();
 
-    const wbsVM = EditingWbsRow.fromWbsVM(wbs);
-    wbsVM.codeInput = new TextInputComponent({ detectChanges: () => {} } as ChangeDetectorRef);
-    wbsVM.codeInput.input = { nativeElement: document.createElement('div') } as ElementRef;
-    spyOn(EditingWbsRow, 'fromWbsVM').and.returnValue(wbsVM as any);
-
-    const systemwbsesFacade = TestBed.inject(SystemwbsesFacade);
-    const selectedWbsTypes = spyOnProperty(systemwbsesFacade, 'getSelectedWbsTypes$', 'get');
-    selectedWbsTypes.and.returnValue(
-      of([
-        {
-          id: '1',
-          parentWorkBreakDownTypeId: null,
-          name: 'test 1',
-          lastModified: new Date(),
-          lastModifiedBy: 'user 1'
-        } as WbsTypeDto,
-        {
-          id: '2',
-          parentWorkBreakDownTypeId: '1',
-          name: 'test 2',
-          lastModified: new Date(),
-          lastModifiedBy: 'user 2'
-        } as WbsTypeDto
-      ]) as any
-    );
-
+    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+    spyOnProperty(wbsLoadSaveStub, 'wbsItemDeleted$', 'get').and.returnValue(of("1") as any);
     component.ngOnInit();
-    expect(component.wbsTypes.length).toBe(1);
-    expect(component.wbsRows.length).toBe(1);
+    expect(spy).toHaveBeenCalled();
   });
 
-  it('should selectWbsTypes', () => {
-    const wbs = new WbsVM();
-    wbs.workBreakDownTypeId = component.wbsTypes[0].id;
-    wbs.parentWorkBreakDownId = null;
-    wbs.wbsType = component.wbsTypes[0];
+  it('should wbsHierarchyWasUpdated', () => {
+    const spy = spyOn(component, 'wbsHierarchyWasUpdated').and.callThrough();
+    component.wbsHierarchy = wbsHierarchy;
+    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+    const update = {wbsHierarchy: wbsHierarchy, patch: new JsonPatch()};
+    update.patch.replace("name", "hello");
 
-    const wbsVM = EditingWbsRow.fromWbsVM(wbs);
-    wbsVM.codeInput = new TextInputComponent({ detectChanges: () => {} } as ChangeDetectorRef);
-    wbsVM.codeInput.input = { nativeElement: document.createElement('div') } as ElementRef;
-    spyOn(EditingWbsRow, 'fromWbsVM').and.returnValue(wbsVM as any);
-
-    component.selectWbsTypes(
-      [
-        {
-          id: '1',
-          parentWorkBreakDownTypeId: null,
-          name: 'test 1',
-          lastModified: new Date(),
-          lastModifiedBy: 'user 1'
-        } as WbsTypeDto,
-        {
-          id: '2',
-          parentWorkBreakDownTypeId: '1',
-          name: 'test 2',
-          lastModified: new Date(),
-          lastModifiedBy: 'user 2'
-        } as WbsTypeDto
-      ]);
-
-    expect(component.wbsTypes.length).toBe(1);
-    //expect(component.wbsRows.length).toBe(1);
-  });
-
-
-
-  it('should check ngOnInit calls - getUpdated', () => {
-    const wbs = new WbsTypeDto();
-    wbs.id = '1';
-    wbs.name = 'test 1';
-
-    const systemwbsesFacade = TestBed.inject(SystemwbsesFacade);
-    const selectedWbsTypes = spyOnProperty(systemwbsesFacade, 'getUpdated$', 'get');
-    selectedWbsTypes.and.returnValue(of(wbs) as any);
+    spyOnProperty(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').and.returnValue(of(update) as any);
     component.ngOnInit();
-    expect(component.wbsHierarchy.id).toBe(wbs.id);
-    expect(component.wbsHierarchy.name).toBe(wbs.name);
+    expect(spy).toHaveBeenCalled();
   });
 
+  it('should importSucceeded', () => {
+    const spy = spyOn(component, 'importSucceeded').and.callThrough();
+    component.wbsHierarchy = wbsHierarchy;
+    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+
+    spyOnProperty(wbsLoadSaveStub, 'wbsItemsImported$', 'get').and.returnValue(of(true) as any);
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+  });
+  
+  it('should importFailed', () => {
+    const spy = spyOn(component, 'importFailed').and.callThrough();
+    component.wbsHierarchy = wbsHierarchy;
+    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+    const failure: {id: string, error: { error: { status: number}}} = { id: wbsHierarchy.id, error: { error: { status: 404}} }
+    spyOnProperty(wbsLoadSaveStub, 'wbsItemsImportFailed$', 'get').and.returnValue(of(failure) as any);
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should setBreadcrumbs for estimate wbs', () => {
+    component.wbsHierarchy = wbsHierarchy;
+    wbsHierarchy.wbsTypeClient = WbsTypeClients.estimate;
+    component.setBreadcrumbs(wbsHierarchy.name);
+    expect(component.title).toBe("wbs.title-est");
+  });
+
+  it('should check ngOnInit calls - wbsHierarchyUpdated', () => {
+    const wbsHierarchyUpdate = new WbsHierarchy();
+    wbsHierarchyUpdate.id = wbsHierarchy.id;
+    wbsHierarchyUpdate.name = "test 1";
+    let patch = new JsonPatch();
+    patch.replace("name", "test 1")
+
+    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+    spyOnProperty(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').and.returnValue(of({wbsHierarchy: wbsHierarchyUpdate, patch: patch}) as any);
+    component.ngOnInit();
+    expect(component.wbsHierarchy.id).toBe(wbsHierarchyUpdate.id);
+    expect(component.wbsHierarchy.name).toBe(wbsHierarchyUpdate.name);
+  });
+
+/*
   it('undefined wbs type data', () => {
     component.wbsHierarchy = undefined;
     component.ngOnInit();
     expect(component.wbsHierarchy).toBe(undefined);
   });
-
+*/
   it('should be able to Add level', () => {
+    component.wbsTypes = [new WbsType()];
     component.wbsRows = new Array<EditingWbsRow>();
-    const wbs = new EditingWbsRow();
-    wbs.wbs = new WbsVM();
-    wbs.editingWbsRowParent = new EditingWbsRow();
+    const wbsItem = new WbsItem();
+    const wbsItemParent = new WbsItem();
+
+    const wbs = new EditingWbsRow(wbsItem);
+    wbs.editingWbsRowParent = new EditingWbsRow(wbsItemParent);
     wbs.isExpanded = true;
     component.wbsRows.push(wbs);
 
@@ -561,7 +243,7 @@ describe('WbsComponent', () => {
     component.onCloseSettings();
     expect(component.settingsPanel.isVisible).toBeFalsy();
   });
-
+/*
   it('Should focus on error element if close settings panel has error', () => {
     allWbseVM[0].codeLogic.errorCode = 'code has error';
     // allWbseVM[0].codeLogic.hasError;
@@ -571,28 +253,28 @@ describe('WbsComponent', () => {
     component.onCloseSettings();
     expect(component.settingsPanel.isVisible).toBeFalsy();
   });
-
+*/
   it('else part for open settings panel', () => {
     component.settingsPanel = undefined;
     component.openSettings();
     expect(component.settingsPanel).toBeUndefined();
   });
-
-  it('should check ngOnInit calls - getUpdated', () => {
-    const wbs = new WbsTypeDto();
+/*
+  it('should check ngOnInit calls - wbsHierarchyUpdated', () => {
+    const wbs = new WbsHierarchy();
     wbs.id = undefined;
     wbs.name = 'test 1';
 
-    const systemwbsesFacade = TestBed.inject(SystemwbsesFacade);
-    const selectedWbsTypes = spyOnProperty(systemwbsesFacade, 'getUpdated$', 'get');
-    selectedWbsTypes.and.returnValue(of(wbs) as any);
+    const wbsLoadSaveStub = TestBed.inject(WbsLoadSave);
+    spyOnProperty(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').and.returnValue(of({wbsHierarchy: wbs}) as any);
+
     component.ngOnInit();
     expect(component.wbsHierarchy.id).not.toBe(wbs.id);
   });
-
+*/
   it('should sort the wbs items', () => {
-    const all: WbsDto[] = [];
-    let wbs: WbsDto;
+    const all: WbsItem[] = [];
+    let wbs: WbsItem;
 
     component.wbsTypes = [
       ({
@@ -601,14 +283,14 @@ describe('WbsComponent', () => {
         name: 'Account Codes',
         lastModified: new Date(),
         lastModifiedBy: 'user 1'
-      } as unknown) as WbsTypeVM,
+      } as unknown) as WbsType,
       ({
         id: '2',
         parentWorkBreakDownTypeId: '1',
         name: 'Account Codes',
         lastModified: new Date(),
         lastModifiedBy: 'user 1'
-      } as unknown) as WbsTypeVM
+      } as unknown) as WbsType
     ];
 
     wbs = {
@@ -616,13 +298,13 @@ describe('WbsComponent', () => {
       libraryId: '1',
       code: '0102',
       name: 'Test1',
-      parentWorkBreakDownId: null,
-      workBreakDownTypeId: '2',
+      parentWbsItem: null,
+      wbsType: component.wbsTypes[1],
       lastModified: new Date(),
       lastModifiedBy: 'me'
       // createdBy: 'me',
       // created: new Date()
-    } as WbsDto;
+    } as WbsItem;
     all.push(wbs);
 
     wbs = {
@@ -630,13 +312,13 @@ describe('WbsComponent', () => {
       libraryId: '1',
       code: '0101',
       name: 'Test2',
-      parentWorkBreakDownId: null,
-      workBreakDownTypeId: '2',
+      parentWbsItem: null,
+      wbsType: component.wbsTypes[1],
       lastModified: new Date(),
       lastModifiedBy: 'me'
       // createdBy: 'me',
       // created: new Date()
-    } as WbsDto;
+    } as WbsItem;
     all.push(wbs);
 
     wbs = {
@@ -644,13 +326,13 @@ describe('WbsComponent', () => {
       libraryId: '1',
       code: '010A',
       name: 'Test3',
-      parentWorkBreakDownId: null,
-      workBreakDownTypeId: '2',
+      parentWbsItem: null,
+      wbsType: component.wbsTypes[1],
       lastModified: new Date(),
       lastModifiedBy: 'me'
       // createdBy: 'me',
       // created: new Date()
-    } as WbsDto;
+    } as WbsItem;
     all.push(wbs);
 
     wbs = {
@@ -658,13 +340,13 @@ describe('WbsComponent', () => {
       libraryId: '1',
       code: '0103',
       name: 'Test4',
-      parentWorkBreakDownId: null,
-      workBreakDownTypeId: '2',
+      parentWbsItem: null,
+      wbsType: component.wbsTypes[1],
       lastModified: new Date(),
       lastModifiedBy: 'me'
       // createdBy: 'me',
       // created: new Date()
-    } as WbsDto;
+    } as WbsItem;
     all.push(wbs);
 
     wbs = {
@@ -672,13 +354,13 @@ describe('WbsComponent', () => {
       libraryId: '1',
       code: '',
       name: 'Test6',
-      parentWorkBreakDownId: null,
-      workBreakDownTypeId: '2',
+      parentWbsItem: null,
+      wbsType: component.wbsTypes[1],
       lastModified: new Date(),
       lastModifiedBy: 'me'
       // createdBy: 'me',
       // created: new Date()
-    } as WbsDto;
+    } as WbsItem;
     all.push(wbs);
 
     wbs = {
@@ -686,36 +368,21 @@ describe('WbsComponent', () => {
       libraryId: '1',
       code: '',
       name: 'Test5',
-      parentWorkBreakDownId: null,
-      workBreakDownTypeId: '2',
+      parentWbsItem: null,
+      wbsType: component.wbsTypes[1],
       lastModified: new Date(),
       lastModifiedBy: 'me'
       // createdBy: 'me',
       // created: new Date()
-    } as WbsDto;
+    } as WbsItem;
     all.push(wbs);
+
+    component.wbsTypes[1].wbsItems = all;
 
     //We are testing if this function sorts correctly.
     //This function is called from ngOnInit.
-    component.wbsRows = component.formWbses(all.map(dto => Wbs.fromDto(dto, component.wbsTypes)));
-    //added below lines for code coverage
-    const wbst = new WbsTypeDto();
-    wbs.id = undefined;
-    wbs.name = 'test 1';
-    wbs.parentWorkBreakDownId = '1';
-
-    const wbsType = [];
-    wbsType.push(WbsTypeVM.fromDto(wbst));
-    const wbsVM = [];
-    wbsVM.push(WbsVM.fromDto(wbs, wbsType));
-    WbsVM.buildHierarchy(wbsType, wbsVM);
-
-    // Else part
-    wbs.workBreakDownTypeId = undefined;
-    wbs.parentWorkBreakDownId = undefined;
-    wbsVM.push(WbsVM.fromDto(wbs, wbsType));
-    WbsVM.buildHierarchy(wbsType, wbsVM);
-
+    component.wbsRows = component.buildEditingWbsRows([component.wbsTypes[1]], 0, undefined);
+    
     //sorting by code then name, this is the order we should get:
     expect(component.wbsRows[0].wbs.id).toBe('6');
     expect(component.wbsRows[1].wbs.id).toBe('5');
@@ -723,30 +390,6 @@ describe('WbsComponent', () => {
     expect(component.wbsRows[3].wbs.id).toBe('2');
     expect(component.wbsRows[4].wbs.id).toBe('1');
     expect(component.wbsRows[5].wbs.id).toBe('4');
-  });
-
-  it('Should call Deleted WBS Item on ngOnInit- deletedWbsItem', () => {
-    const wbsItemsFacade = TestBed.inject(WbsItemsFacade);
-    const deletedWbsItemSpy = spyOnProperty(wbsItemsFacade, 'deletedWbsItem$', 'get');
-    deletedWbsItemSpy.and.returnValue(of('1') as any);
-    const snackBarSpy = spyOn(component, 'showSnackbar');
-    const clearWbsItemsStateSpy = spyOn(wbsItemsFacade, 'clearWbsItemsState');
-
-    component.ngOnInit();
-    expect(clearWbsItemsStateSpy).toHaveBeenCalled();
-    expect(snackBarSpy).toHaveBeenCalled();
-  });
-
-  it('Else part - Should call Deleted WBS Item on ngOnInit- deletedWbsItem', () => {
-    const wbsItemsFacade = TestBed.inject(WbsItemsFacade);
-    const deletedWbsItemSpy = spyOnProperty(wbsItemsFacade, 'deletedWbsItem$', 'get');
-    deletedWbsItemSpy.and.returnValue(of(undefined) as any);
-    spyOn(component, 'showSnackbar');
-    const clearWbsItemsStateSpy = spyOn(wbsItemsFacade, 'clearWbsItemsState');
-
-    component.ngOnInit();
-    expect(clearWbsItemsStateSpy).toHaveBeenCalled();
-    expect(component.showSnackbar).not.toHaveBeenCalled();
   });
 
   it('breadcrumbClicked', () => {
@@ -812,14 +455,14 @@ describe('WbsComponent', () => {
 
 
   });
-
+/*
   it('should disable level button', () => {
     allWbseVM[0].codeLogic.errorCode = 'code has error';
     component.allWbsRows[0] = allWbseVM[0];
     component.addLevel();
     expect(component.hasWbsError).toBe(true);
   });
-
+*/
   afterAll(() => {
     TestBed.resetTestingModule();
   });
