@@ -116,6 +116,8 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
 
         _itemsPage.EnterLabor(item.Labor);
 
+        _itemsPage.EnterLaborUnit(item.LaborUnit);
+
         if (quantityIs == false)
         {
           _itemsPage.SelectCountQuantityIs(item.MeasureType);
@@ -352,10 +354,10 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
 
     public void AddCompanyValuesInTopazViewer(EstimateLineItemData searchItem, string fieldToFill, int index, bool scroll, bool updateInItemLibrary)
     {
-        _itemLibraryPage.EnterItemSearchText(searchItem.CatalogNumber);
-        _itemLibraryPage.ClickSearchButton();
-        _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-        _itemLibraryPage.WaitForTopazViewerGridToBeVisible();
+      _itemLibraryPage.EnterItemSearchText(searchItem.CatalogNumber);
+      _itemLibraryPage.ClickSearchButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _itemLibraryPage.WaitForTopazViewerGridToBeVisible();
 
       switch (fieldToFill)
       {

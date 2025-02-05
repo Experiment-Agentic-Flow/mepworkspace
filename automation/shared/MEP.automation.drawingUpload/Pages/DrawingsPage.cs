@@ -152,6 +152,8 @@ namespace MEP.automation.drawingUpload.Pages
 
     public string ReturnTextAllDrawingsScales(int index) => ActionsHelper.ReturnText(_byScaleOptions, index: index);
 
+    public string ReturnTextAssignedDrawingScale() => ActionsHelper.ReturnText(_byAssignedDrawingScale);
+
     public string ReturnTextDrawingName(int index)
     {
       try

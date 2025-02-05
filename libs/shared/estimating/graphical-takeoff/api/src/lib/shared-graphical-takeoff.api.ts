@@ -5,6 +5,7 @@ import {
   CanvasTool,
   DrawingViewport,
   FabricWorkspaceAnnotation,
+  LeftNavigationContext,
   MultiPageRunInfo,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Observable } from 'rxjs';
@@ -132,6 +133,11 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract readonly workspaceToCreate: Signal<WorkspaceToCreate>;
 
   /**
+   * Emits the current value of the left navigation context.
+   */
+  abstract readonly leftNavigationContext: Signal<LeftNavigationContext>;
+
+  /**
    * Sets the active canvas tool.
    *
    * If a different tool is already set, that will be cancelled. The `isExternal` flag will be passed on along with the
@@ -216,6 +222,8 @@ export abstract class SharedGraphicalTakeoffApi {
    * Resets the workspace to create.
    */
   abstract resetWorkspaceToCreate(): void;
+
+  abstract toggleLeftNavigation(leftNavigationContext: LeftNavigationContext): void;
 }
 
 /**

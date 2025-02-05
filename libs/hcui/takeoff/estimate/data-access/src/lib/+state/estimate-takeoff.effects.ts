@@ -3,10 +3,12 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { catchError, concatMap, map } from 'rxjs/operators';
+import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
+import { Router } from '@angular/router';
 
 @Injectable()
 export class EstimateTakeoffEffects {
@@ -16,6 +18,8 @@ export class EstimateTakeoffEffects {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private assemblyTakeoffService: AssemblyTakeoffService,
+    private selectedItemsSignalService: SelectedItemsSignalService,
+    private router: Router,
   ) {}
 
   createEstimateLineItem$ = createEffect(() =>
@@ -231,5 +235,53 @@ export class EstimateTakeoffEffects {
         );
       })
     )
+  );
+
+  getItemsByAnnotationGroupIds$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.getItemsByAnnotationGroupIds),
+      switchMap((action) =>
+        this.estimateItemService.getItemsByAnnotationGroupIds(action.annotationGroupIds).pipe(
+          map((lineItemsFromServer) => {
+            const selectedItemsFromMemory = this.selectedItemsSignalService.getSelectedItems();
+            const allSelectedItems = selectedItemsFromMemory.concat(lineItemsFromServer);
+            this.selectedItemsSignalService.setSelectedItems(allSelectedItems);
+            return EstimateTakeoffActions.typicalItemsLoadedSuccess();
+          }),
+          catchError(() => {
+            return of(EstimateTakeoffActions.estimateTakeoffError());
+          })
+        )
+      )
+    )
+  );
+
+  loadItemsForTypicalDialog$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.loadItemsForTypicalDialog),
+      map((action) => {
+        const selectedItemsWithoutAnnotation = action.selectedItems.filter((item) => !item.annotationGroupId);
+        this.selectedItemsSignalService.setSelectedItems(selectedItemsWithoutAnnotation);
+
+        const validAnnotationGroupIds = Array.from(new Set(action.selectedItems
+          .filter((item) => item.annotationGroupId)
+          .map((item) => item.annotationGroupId)));
+
+        if(validAnnotationGroupIds.length > 0){
+          return EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds: validAnnotationGroupIds });
+        } 
+        return EstimateTakeoffActions.typicalItemsLoadedSuccess();
+      })
+    )
+  );
+  
+  typicalItemsLoadedSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.typicalItemsLoadedSuccess),
+      map(() => {
+        // Navigating to the named outlet
+        this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
+      })
+    ), { dispatch: false }
   );
 }

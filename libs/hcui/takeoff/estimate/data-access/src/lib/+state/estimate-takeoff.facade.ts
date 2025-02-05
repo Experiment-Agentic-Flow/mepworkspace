@@ -121,6 +121,10 @@ export class EstimateTakeoffFacade {
     );
   }
 
+  getItemsByAnnotationGroupIds(annotationGroupIds: string[]) {
+    this.store.dispatch(EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds }));
+  }
+
   linkAnnotation(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType) {
     this.store.dispatch(
       EstimateTakeoffActions.linkAnnotation({
@@ -129,5 +133,9 @@ export class EstimateTakeoffFacade {
         lineItemType,
       })
     );
+  }
+
+  loadTypicalItemsDialog(selectedItems: EstimateLineItem[]) {
+    this.store.dispatch(EstimateTakeoffActions.loadItemsForTypicalDialog({selectedItems: selectedItems}));
   }
 }

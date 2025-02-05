@@ -348,4 +348,25 @@ describe('EstimateTakeoffFacade', () => {
       });
     });
   });
+
+  it('getItemsByAnnotationGroupIds() should dispatch an getItemsByAnnotationGroupIds() action', () => {
+    jest.spyOn(storeMock, 'dispatch');
+
+    subject.getItemsByAnnotationGroupIds(['1', '2']);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds: ['1', '2'] })
+    );
+  });
+
+  it('loadItems() should dispatch an loadItems() action', () => {
+    jest.spyOn(storeMock, 'dispatch');
+    const selectedItems: EstimateLineItem[] = [<any>{"id": "1"}];
+
+    subject.loadTypicalItemsDialog(selectedItems);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.loadItemsForTypicalDialog({ selectedItems: selectedItems })
+    );
+  });
 });
