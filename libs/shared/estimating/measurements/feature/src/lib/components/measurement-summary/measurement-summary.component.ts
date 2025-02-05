@@ -5,13 +5,17 @@ import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  MeasurementsDataAccessModule,
+  MeasurementsFacade,
+} from '@hcworkspace/shared/estimating/measurements/data-access';
 import {
   createColumnOptions,
   createGridOptions,
   SharedUserInterfaceMepGridModule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 
 type MeasurementRowData = {
   layerName: string;
@@ -32,14 +36,21 @@ type MeasurementRowData = {
   templateUrl: './measurement-summary.component.html',
   styleUrl: './measurement-summary.component.scss',
   standalone: true,
-  imports: [TranslocoDirective, SharedUserInterfaceMepGridModule],
+  imports: [TranslocoDirective, SharedUserInterfaceMepGridModule, MeasurementsDataAccessModule],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
 })
 export class MeasurementSummaryComponent {
   constructor(
     private annotationLayersApi: AnnotationLayersApi,
     private drawingsApi: DrawingsApi,
     private estimatesApi: EstimatesApi,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private measurementsFacade: MeasurementsFacade,
     private translocoService: TranslocoService
   ) {}
 
@@ -73,21 +84,21 @@ export class MeasurementSummaryComponent {
     ]);
   });
 
-  private readonly translationByGroupType = new Map<AnnotationGroupType, string>([
-    [AnnotationGroupType.manualCountTakeoff, this.translate('count')],
-    [AnnotationGroupType.autoCountTakeoff, this.translate('count')],
-    [AnnotationGroupType.lengthTakeoff, this.translate('length')],
-    [AnnotationGroupType.areaTakeoff, this.translate('area')],
-  ]);
-
   readonly dataSource = computed<MeasurementRowData[]>(() => {
     const drawingNamesByIds = this.drawingNamesByIds();
     const layerNamesByIds = this.layerNamesByIds();
 
+    const translationByGroupType = new Map<AnnotationGroupType, string>([
+      [AnnotationGroupType.manualCountTakeoff, this.translate('count')],
+      [AnnotationGroupType.autoCountTakeoff, this.translate('count')],
+      [AnnotationGroupType.lengthTakeoff, this.translate('length')],
+      [AnnotationGroupType.areaTakeoff, this.translate('area')],
+    ]);
+
     const yes = this.translate('yes');
     const no = this.translate('no');
 
-    return this.sharedGraphicalTakeoffFacade.selectedEstimateMeasurements().map((measurement) => {
+    return this.measurementsFacade.selectedEstimateMeasurements().map((measurement) => {
       const rowData: MeasurementRowData = {
         layerName: layerNamesByIds.get(measurement.layerId),
         itemDescription: measurement.itemDescription,
@@ -95,7 +106,7 @@ export class MeasurementSummaryComponent {
         length: measurement.length,
         count: measurement.count,
         area: measurement.area,
-        type: this.translationByGroupType.get(measurement.groupType),
+        type: translationByGroupType.get(measurement.groupType),
         uom: this.uomByGroupType().get(measurement.groupType),
         isLinked: measurement.isLinked ? yes : no,
         drawingName: drawingNamesByIds.get(measurement.drawingIds[0]),
@@ -117,7 +128,7 @@ export class MeasurementSummaryComponent {
       sensitivity: 'base',
     });
 
-  private readonly columns = [
+  private readonly columns = computed(() => [
     createColumnOptions({
       dataField: 'layerName',
       caption: this.translate('layer'),
@@ -196,11 +207,11 @@ export class MeasurementSummaryComponent {
       caption: this.translate('user'),
       allowSorting: true,
     }),
-  ];
+  ]);
 
   readonly gridOptions = computed(() => {
     const gridOptions = createGridOptions({
-      columns: this.columns,
+      columns: this.columns(),
     });
 
     gridOptions.selection.mode = 'none';
@@ -220,10 +231,10 @@ export class MeasurementSummaryComponent {
   });
 
   closeMeasurementSummaryPanel() {
-    this.sharedGraphicalTakeoffFacade.toggleIsInAppMeasurementSummaryEnabled(false);
+    this.measurementsFacade.toggleIsInAppMeasurementSummaryEnabled(false);
   }
 
   private translate(key: string) {
-    return this.translocoService.translate(`sharedGraphicalTakeoffFeature.measurementSummary.${key}`);
+    return this.translocoService.translate(`${featureScopeName}.summary.${key}`);
   }
 }
