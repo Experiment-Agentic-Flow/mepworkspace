@@ -293,6 +293,9 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   }
 
   public executeClipboardCut(arg?: any): boolean {
+    if ( ! this.queryClipboardCut(undefined, arg))
+      return false;
+
     let actionCompleted = false;
     const selection = this.viewState.getSelection();
 
@@ -339,6 +342,9 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   }
 
   public executeClipboardCopy(arg?: any): boolean {
+    if ( ! this.queryClipboardCopy(undefined, arg))
+      return false;
+
     let actionCompleted = false;
     try {
       const selection = this.viewState.getSelection();
@@ -354,6 +360,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       if (actionCompleted) {
         const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
         this.clipboard.viewRecParent = vrm.viewRecParent;
+        this.viewState.setFocusOnGrid();        
       }
     } catch (ex) {
       console.log('executeClipboardCopy exception' + JSON.stringify(ex));
@@ -657,6 +664,9 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   }
 
   public executeClipboardPaste(arg?: any): boolean {
+    if ( ! this.queryClipboardPaste(undefined))
+      return false;
+
     const viewState = this.viewState;
     const vrm = viewState.viewRecManager as EstimateViewRecManager;
     let pasteCompleted = false;
@@ -725,7 +735,9 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
         }
       }
 
-      if (pasteCompleted) calculateTotalsPage = true;
+      if (pasteCompleted) 
+        calculateTotalsPage = true;
+
     } else if (this.clipboard.containsCellData) {
       const cells = this.clipboard.getCells();
       if (cells.length === 1) {
@@ -1125,6 +1137,9 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   }
 
   public executeClipboardPasteInsert(arg?: any): boolean {
+    if ( ! this.queryClipboardPasteInsert(undefined, arg))
+      return false;
+
     const createdOn = new Date();
     const viewState = this.viewState;
     let pasteCompleted = false;
@@ -1261,24 +1276,17 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     if (viewInfo.key != ViewInfoKeys.Takeoff) {
       return false;
     }
+
     // Must have rows in clipboard
     if (!this.clipboard.containsRowData) {
       return false;
     }
+
     // Must select 1 row in grid
     const rows = this.viewState.getSelectedRows();
     if (rows.length !== 1) {
       return false;
     }
-
-    // pasting rows
-    // Copy/Cut copies id to clipboard, so below is no needed
-    /*const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
-        const estimateDest = vrm.viewRecParent as Estimate;
-        
-        if (estimateDest.id !== this.clipboard.viewRecParent.id) {
-            return false;
-        }*/
 
     // Must be same rec type
     const clipRows = this.clipboard.getRows();
@@ -1319,7 +1327,8 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       }
 
       if (cei.assemblyHeaderId !== firstClipboardEstimateItemHeaderId) {
-        if (!containsAssemblyHeader) containsMorethanOneAssemblyItems = true;
+        if (!containsAssemblyHeader) 
+          containsMorethanOneAssemblyItems = true;
         if (estItem.isAssemblyMember) {
           invalidClipboardItems = true;
           return false;

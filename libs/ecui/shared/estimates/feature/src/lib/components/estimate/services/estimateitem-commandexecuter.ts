@@ -5,9 +5,12 @@ import {
   ModalAdapter,
   SnackbarEntryMessageType,
   SnackbarEntryActionType,
+  CommandRouter,
   CommandExecuter,
   CommandState,
+  SpreadsheetRowCellCommandNames,
   ViewInfoKeys,
+  ChooseBoxChooser,
 } from '@hcworkspace/ecui/ui-common';
 import {
   ChangeMethod,
@@ -24,7 +27,7 @@ EstimateItemParentFooter,
 } from '../../../data/EstimateItem';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { TranslocoService } from '@ngneat/transloco';
-import { CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
 RepriceDetails,
 RepriceEstimateItem,
@@ -39,6 +42,10 @@ import { EstimateItemCommandNames } from "./estimateitem-commandnames";
 import { StateService } from '../../../application-services/state.service';
 import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
 import { Pass, PassType, PassValue } from "../../../data/pass";
+import { WbsChooser } from '../helpers/WbsChooser';
+import { CostItem } from '../../../data/CostItem';
+import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { EstimateLoader } from '../../../services/EstimateLoader';
 
 export class EstimateItemCommandExecuter extends CommandExecuter {
     private readonly _modalAdapters: ModalAdapter[];
@@ -48,6 +55,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     private userAppData: UserAppDataViewModel = new UserAppDataViewModel();
 
     constructor(
+      public commandRouter: CommandRouter,      
       public viewState: ViewState,
       public undoRedoStack: UndoRedoStack,
       public snackbarService: SnackbarService,
@@ -84,7 +92,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         state.isDisabled = !canOpen;
         
       const viewInfo = this.viewState.getViewInfo();
-      if (viewInfo.key === ViewInfoKeys.TotalsPage) {
+      if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.WbsItems) {
         state.isHidden = !canOpen;
       }
 
@@ -93,9 +101,6 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
     public executeEstimateItemExplorer(arg?: any): boolean {
       const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
-
-      if (typeof arg !== 'number') 
-        arg = -1;
 
       if (this.queryEstimateItemExplorer(undefined, arg)) {
         const modalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === 'estimateItemExplorer');
@@ -213,7 +218,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         state.isDisabled = !canReprice;
 
         const viewInfo = this.viewState.getViewInfo();
-        if (viewInfo.key === ViewInfoKeys.TotalsPage) {
+        if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.WbsItems) {
           state.isHidden = canReprice;
           canReprice = false;
         }
@@ -226,8 +231,6 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       let estimateItemsForRepricing: EstimateItem[] = [];
       let estimateItemsBeingRepriced: EstimateItem[] = [];
       let data: { repriceMode: RepriceMode, selectedFields: string[] } = { repriceMode: RepriceMode.RepiceEstimateItemsFromCLItems, selectedFields: [] };
-      if (typeof arg !== 'number') 
-        arg = -1;
 
       if (this.queryRepriceEstimateItem(undefined, arg)) {
         const modalAdapter = this._modalAdapters?.firstOrDefault((mw) => mw.id === 'repriceModal');
@@ -322,7 +325,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         state.isDisabled = !canReprice;
 
         const viewInfo = this.viewState.getViewInfo();
-        if (viewInfo.key === ViewInfoKeys.TotalsPage) {
+        if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.WbsItems) {
           state.isHidden = canReprice;
         }
 
@@ -421,4 +424,211 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
       return data;
     }
+
+
+  //callbacks from choose box
+  private isChoosable(item: object, fieldName: string): { isChoosableColumn: boolean; canOpenChooser: boolean; isReadOnly: boolean } {
+    const obj = { isChoosableColumn: false, canOpenChooser: false, isReadOnly: false };
+
+    if (item instanceof EstimateItem) {
+      const wifn = item.getWbsItemAndFieldName(fieldName);
+      if (wifn) {
+        obj.isChoosableColumn = true;
+        obj.canOpenChooser = wifn.wbsItem != undefined && !(item instanceof EstimateItemParentFooter);
+        obj.isReadOnly = item.fieldChangeAllowed(fieldName, ChangeMethod.SelectFromList);
+      } else if (EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("code")) || EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqCrewName"))) {
+        const cit = item.getCostItemAndTypeFromFieldName(fieldName);
+        const costCategory = cit?.costType?.costCategory;
+
+        if (costCategory == CostCategory.Labor || costCategory == CostCategory.Equipment) {
+          obj.isChoosableColumn = true;
+          obj.canOpenChooser = true;
+          obj.isReadOnly = false;
+        }
+      }
+    }
+
+  return obj;
+  }
+
+  //=============================================================================
+  // queryChooseBox: Query handler for ChooseBox
+  //=============================================================================
+  public queryChooseBox(state: CommandState, arg?: any): boolean {
+    const selection = this.viewState.getSelection();
+    let canOpen = false;
+
+    if (selection.isSingleCell) {
+      const rowAndCol = this.viewState.getFocusCellData();      
+      if (rowAndCol && ViewRow.isDataItemRow(rowAndCol.row)) {
+        const estimateItem = rowAndCol.row.dataItem as EstimateItem;
+        if (estimateItem instanceof EstimateItem && rowAndCol.row.dataItem.isNormalItem) {
+          const columnInfo = rowAndCol.columnInfo;
+          const isCostCodeField = EstimateItem.isCostItemFieldName(columnInfo.fieldName, FieldPath.nameof<CostItem>("code"));
+          const isCostCodeByNameField = EstimateItem.isCostItemFieldName(columnInfo.fieldName, FieldPath.nameof<CostItem>("labEqCrewName"));
+
+          if ( ! (isCostCodeField || isCostCodeByNameField)) {
+            if (this.isChoosable && this.isChoosable(estimateItem, columnInfo.fieldName).canOpenChooser) {
+              canOpen = true;
+            }
+          }
+        }
+      }
+    }
+
+    if (state) 
+      state.isDisabled = !canOpen;
+
+    return canOpen;
+  }
+
+  //=============================================================================
+  // executeChooseBox : Execute handler for ChooseBox
+  //=============================================================================
+  public executeChooseBox(arg?: any): boolean {
+    const estimateViewRecManager = this.viewState.viewRecManager as EstimateViewRecManager;
+    const estimate = estimateViewRecManager.estimate;
+
+    if (this.queryChooseBox(undefined)) {
+      const modalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === "chooseBox");
+      if (modalAdapter) {
+        const rowAndCol = this.viewState.getFocusCellData();      
+        if (rowAndCol && ViewRow.isDataItemRow(rowAndCol.row)) {
+          const wbsChooser = new WbsChooser(this.translation, estimateViewRecManager);          
+          const estimateItem = rowAndCol.row.dataItem as EstimateItem;
+          
+          wbsChooser.estimate = estimate;
+          if (estimateItem instanceof EstimateItem && rowAndCol.row.dataItem.isNormalItem) {
+            const columnInfo = rowAndCol.columnInfo;
+            const chooseBoxData = wbsChooser.getChooseBoxData(estimateItem, columnInfo.fieldName, undefined);
+
+            modalAdapter.confirmClicked = (value) => {
+              wbsChooser.chooseBoxAccept(chooseBoxData);
+              estimate.updateAlternateActivation(undefined);
+              estimateViewRecManager.calculateTotalsPage();
+              // in case there are items visible whose isActive state has changed
+              this.viewState.invalidateGrid();
+        
+              const viewInfo = this.viewState.getViewInfo();
+              if (viewInfo.key !== ViewInfoKeys.Takeoff)
+                this.commandRouter.execute(SpreadsheetRowCellCommandNames.Refresh)
+
+              modalAdapter.hide();
+            };
+
+            modalAdapter.cancelClicked = (value) => {
+              this.viewState.setFocusOnGrid();
+
+              modalAdapter.hide();
+            };
+
+            modalAdapter.init({ chooseBoxData: chooseBoxData, chooseBoxSelection: wbsChooser.chooseBoxSelection, chooseBoxAccept: wbsChooser.chooseBoxAccept });
+            modalAdapter.show();
+          }
+        }
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+
+  //=============================================================================
+  // queryChooseCrew: Query handler for ChooseCrew
+  //=============================================================================
+  public queryChooseCrew(state: CommandState, arg?: any): boolean {
+    const selection = this.viewState.getSelection();
+    let canOpen = false;
+
+    if (selection.isSingleCell) {
+      const rowAndCol = this.viewState.getFocusCellData();
+
+      if (rowAndCol && ViewRow.isDataItemRow(rowAndCol.row)) {
+        const estimateItem = rowAndCol.row.dataItem as EstimateItem;
+        if (estimateItem instanceof EstimateItem && rowAndCol.row.dataItem.isNormalItem) {
+          const columnInfo = rowAndCol.columnInfo;
+          const cifn = estimateItem.getCostItemAndFieldName(columnInfo.fieldName);        
+          if (cifn && (cifn.fieldName === FieldPath.nameof<CostItem>("code") || cifn.fieldName === FieldPath.nameof<CostItem>("labEqCrewName"))) {
+            canOpen = cifn.costItem.costType.costCategory === CostCategory.Labor;
+          }
+        }
+      }
+    }
+
+    if (state) 
+      state.isDisabled = !canOpen;
+
+    return canOpen;
+  }
+
+  //=============================================================================
+  // executeChooseCrew: executeChooseCrew :Execute handler for ChooseCrew
+  //=============================================================================
+  public executeChooseCrew(arg?: any): boolean {
+    if (this.queryChooseCrew(undefined)) {
+      const modalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === "chooseCrew");
+      if (modalAdapter) {
+        const rowAndCol = this.viewState.getFocusCellData();
+        const estimateItem = rowAndCol.row.dataItem as EstimateItem;
+        const columnInfo = rowAndCol.columnInfo;
+        const cit = estimateItem.getCostItemAndTypeFromFieldName(columnInfo.fieldName);
+        let costItem = cit.costItem;
+
+        modalAdapter.confirmClicked = (result: ChooseCrewResult) => {
+          const estimateItemBefore = estimateItem.clone(undefined, true);
+          const estimateViewRecManager = this.viewState.viewRecManager as EstimateViewRecManager;
+
+          if (!costItem) {
+            costItem = estimateItem.createCostItem(cit.costType);
+          }
+
+          // update the crew and rate and recalc
+          if (result.crewCode) {
+            costItem.code = result.crewCode;
+
+            // update the labor rate and recalc
+            const rateFieldName = EstimateItem.composeCostItemFieldName(costItem, FieldPath.nameof<CostItem>("rate"));
+            const oldValue = costItem.rate;
+            const newValue = result.rate;
+            cit.costItem.rate = newValue;
+            estimateItem.recalcOnFieldChange(rateFieldName, oldValue, newValue);
+          } else {
+            //blank out the crew code, but leave the existing rate
+            cit.costItem.code = "";
+          }
+
+          costItem.labEqDatabaseId = result.databaseId;
+          costItem.labEqRateTableName = result.rateTableName;
+          costItem.labEqRateTableColumnName = result.rateTableColumnName;
+
+          // create history and save changes
+          const calculateTotalsPage = this.processChangedEstimateItem(
+            estimateItem,
+            estimateItemBefore,
+            ChangeMethod.Edit
+          );
+
+          if (calculateTotalsPage) {
+            estimateViewRecManager.calculateTotalsPage();
+          }           
+
+          modalAdapter.hide();
+        };
+
+        modalAdapter.cancelClicked = (value) => {
+          this.viewState.setFocusOnGrid();
+
+          modalAdapter.hide();
+        };
+
+        modalAdapter.init(costItem ?? { code: "", labEqDatabaseId: "", labEqRateTableName: "", labEqRateTableColumnName: ""});
+        modalAdapter.show();
+
+        return true;
+      }
+    }
+
+    return false;
+  }
 }

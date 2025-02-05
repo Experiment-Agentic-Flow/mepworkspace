@@ -211,20 +211,22 @@ export class ViewState {//extends SpreadsheetViewState {
         this._grid.grid.focus();
     }
 
-    public setSelectionToCell(rowIndex: number, colIndex: number)
-    {
+    public setSelectionToCell(rowIndex: number, colIndex: number) {
         if (this._grid)
-          this._grid.setSelectionToCell(rowIndex, colIndex);
+            this._grid.setSelectionToCell(rowIndex, colIndex);
     }
 
-    public setSelectionToRow(rowIndex: number)
-    {
+    public setSelectionToColumn(colIndex: number) {
+        if (this._grid)
+            this._grid.setSelectionToColumn(colIndex);
+    }
+
+    public setSelectionToRow(rowIndex: number) {
       if (this._grid)
         this._grid.setSelectionToRow(rowIndex);
     }
 
-    public setSelectionToRows(rowIndex: number, rowIndex2: number)
-    {
+    public setSelectionToRows(rowIndex: number, rowIndex2: number) {
       if (this._grid)
         this._grid.setSelectionToRows(rowIndex, rowIndex2);
     }

@@ -214,6 +214,12 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
         }
     });
 
+    this.wbsLoadSave.wbsHierarchiesLoadFailed$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
+      if (error) {
+        this.loadFailed(error);
+      }
+    });
+
     /*
     this.unitRepository.getUnits().subscribe(units => this.units = units);  
     */
@@ -272,6 +278,13 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.showSnackbar(errorMessage, SnackbarEntryMessageType.Error);
     console.log(errorMessage + "  Error status code: " + error.error.status);
     this.wbsLoadSave.clearImportItemsFailed();    
+  }
+
+  loadFailed(error: HttpErrorResponse) {
+    const errorMessage = this.translation.translate("wbs.itemsContainer.loadFailed");
+    this.showSnackbar(errorMessage, SnackbarEntryMessageType.Error);
+    console.log(errorMessage + "  Error status code: " + error.error.status);
+    this.wbsLoadSave.clearLoadHierarchyFailed();    
   }
 
   wbsHierarchyWasUpdated(update: {wbsHierarchy: WbsHierarchy, patch: JsonPatch}) {
