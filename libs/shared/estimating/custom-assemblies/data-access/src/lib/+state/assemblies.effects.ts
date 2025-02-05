@@ -313,6 +313,7 @@ export class AssembliesEffects {
         // New assembly created
         const createAssemblyRequest: CreateAssemblyRequest = {
           description: action.name,
+          assemblyCategory: action.assemblyCategory,
           listId: selectedList.id,
           assemblyId: null,
         };
@@ -323,6 +324,7 @@ export class AssembliesEffects {
               description: createAssemblyRequest.description,
               created: new Date(createAssemblyResponse.created),
               modified: new Date(createAssemblyResponse.modified),
+              category: createAssemblyRequest.assemblyCategory,
             };
 
             let itemRequests = AssembliesHelper.computeItemRequests(action.assemblyItems, trackingAssemblyItems);

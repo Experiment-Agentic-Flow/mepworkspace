@@ -196,7 +196,8 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
           const createAssemblyRequest : CreateAssemblyRequest = {
             listId: this.selectedListId,
             assemblyId: this.selectedAssembly.id,
-            description: this.selectedAssembly.description
+            description: this.selectedAssembly.description,
+            assemblyCategory: this.assemblyCategory
           };
           this.assembliesFacade.duplicateAssembly(createAssemblyRequest);
         },

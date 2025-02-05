@@ -277,7 +277,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
   private saveAssembly() {
     if (this.isNewAssembly) {
-      this.assembliesFacade.saveNewAssembly(this.assemblyName, this.assemblyItems);
+      this.assembliesFacade.saveNewAssembly(this.assemblyName, this.assemblyCategory, this.assemblyItems);
     } else {
       this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems);
     }
