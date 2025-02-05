@@ -1,4 +1,4 @@
-import { DataType } from '@mescius/wijmo';
+import { DataType } from './datatype';
 import { SimpleColumnInfo } from './simplecolumninfo';
 
 describe('SimpleColumnInfo', () => {

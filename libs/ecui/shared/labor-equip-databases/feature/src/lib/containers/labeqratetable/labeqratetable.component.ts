@@ -13,7 +13,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { forkJoin, Subject, Subscription } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
-import { Menu } from '@mescius/wijmo.input';
+import { ContextMenu } from '@hcworkspace/ecui/ui-common';
 import { LabEqRateTableStatusBar } from './labeqratetable-statusbar';
 import {
   DataEntryMode,
@@ -1250,7 +1250,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
   }
 
-  menuItemClicked(sender: Menu) {
+  menuItemClicked(sender: ContextMenu) {
     if (sender) {
       const command = sender.selectedItem as ContextMenuCommand;
       if (command && !command.disabled) {

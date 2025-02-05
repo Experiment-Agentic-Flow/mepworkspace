@@ -7,6 +7,7 @@ import { FlexGridUpdatableWrapper } from './flexgrid-updatable-wrapper';
 import { SpreadsheetColumnCommandNames } from '../spreadsheet-command/spreadsheetcolumn-commandnames';
 import { SpreadsheetRowCellCommandNames } from '../spreadsheet-command/spreadsheetrowcell-commandnames';
 import { EstimateItemCommandNames } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/services/estimateitem-commandnames";
+export { Menu as ContextMenu}
 
 export class ContextMenuCommand extends UiCommand {
   protected _hitTest: HitTestInfo;
