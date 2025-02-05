@@ -356,7 +356,7 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
             if (selection.isRowSelection) {
                 const rows = this.viewState.getSelectedRows().filter(row => ! ViewRow.isDummyRow(row));
                 actionCompleted = this.doClipboardCopyRows(this.clipboard, rows);
-            } else if (selection.isSingleCell) {
+            } else if (selection.isCellOrCellsSelection) {
                 const cells = this.viewState.getSelectedCellIndexes();
                 actionCompleted = this.doClipboardCopyCells(this.clipboard, this.viewState, cells);
             }
@@ -409,7 +409,7 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
                         asText.push(this.viewState.getFormattedGridText(row, col));
                       });
                       
-                      clipboard.addRow(SpreadsheetClipboard.createRowDataEntry(row.index, entity), asText.join("\t"));
+                      clipboard.addRow(SpreadsheetClipboard.createRowDataEntry(row.index, entity, asText.join("\t")));
                       actionCompleted = true;
                   }
               });
@@ -434,12 +434,13 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
                     const columnInfo = viewState.columns[cell.colIndex];
                     const dataType = columnInfo.dataType;
                     const fieldName = columnInfo.fieldName;
+                    const textValue = this.viewState.getFormattedGridText(row, columnInfo);
                     let value = viewState.getFieldValue(row.dataItem as object, fieldName);
-                    const entry = SpreadsheetClipboard.createCellDataEntry(cell.rowIndex, cell.colIndex, fieldName, dataType, value);
+                    const entry = SpreadsheetClipboard.createCellDataEntry(cell.rowIndex, cell.colIndex, fieldName, dataType, value, textValue);
                     //entry.cellData.actualValue = value;
                     //entry.cellData.displayValue = value;
                     actionCompleted = true;
-                    clipboard.addCell(entry, this.viewState.getFormattedGridText(row, columnInfo));
+                    clipboard.addCell(entry);
                     }
             });
           } finally {
@@ -659,7 +660,7 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
           else if (columnInfo.dataType == DataType.Boolean)
             value = FormatParse.parseBoolean(entryOrString, columnInfo.format);
 
-          entry = SpreadsheetClipboard.createCellDataEntry(selection.ranges[0].row1,selection.ranges[0].column1, columnInfo.fieldName, columnInfo.dataType, value);
+          entry = SpreadsheetClipboard.createCellDataEntry(selection.ranges[0].row1,selection.ranges[0].column1, columnInfo.fieldName, columnInfo.dataType, value, entryOrString);
         } else {
           entry = entryOrString;
         }

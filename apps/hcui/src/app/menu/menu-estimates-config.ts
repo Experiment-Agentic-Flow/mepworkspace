@@ -22,6 +22,7 @@ export class MenuEstimatesConfig {
   menuOptions$: Observable<MenuOptions>;
   companyWbsList: { id: string, name: string }[];
   readonly hvacIndustryEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_HVAC);
+  readonly designationsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Designations);
 
   constructor(
     private menuDefinition: MenuDefinition,
@@ -152,11 +153,14 @@ export class MenuEstimatesConfig {
             attachments,
             this.menuDefinition.separator(),
             estimateWBS,
+            this.designationsEnabled() ? this.menuDefinition.designations(): [],
             drawings,
             takeoff,
             this.menuDefinition.summary(),
             closeout
           );
+
+          
 
           const menuBottomItems: Menu[] = [].concat(
             myContentManagement,
