@@ -23,6 +23,7 @@ import { FeatureFlags } from '../../../../drawings-flags';
 import { StateService } from '../application-services/state.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
+  clearDrawings,
   clearSelectedDrawing,
   clearSelectedDrawingIds,
   convertDrawings,
@@ -222,6 +223,10 @@ export class DrawingsFacade {
 
   clearSelectedDrawing() {
     this.store.dispatch(clearSelectedDrawing());
+  }
+
+  clearDrawings() {
+    this.store.dispatch(clearDrawings());
   }
 
   deleteDrawing(drawingId: string) {
