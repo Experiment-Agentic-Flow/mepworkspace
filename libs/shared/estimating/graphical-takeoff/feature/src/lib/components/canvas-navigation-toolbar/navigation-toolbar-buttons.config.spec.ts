@@ -8,7 +8,7 @@ import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { LeftNavigationType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -45,6 +45,7 @@ describe('NavigationToolbarButtonsConfig', () => {
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       canvasMode: signal(MODES.select),
+      leftNavigationContext: signal({ type: LeftNavigationType.None }),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -347,6 +348,114 @@ describe('NavigationToolbarButtonsConfig', () => {
       } as Drawing);
       expect(await firstValueFrom(rotateDrawingRight.isDisabled$)).toBe(true);
       expect(await firstValueFrom(rotateDrawingRight.tooltipText$)).toBe(disabledText);
+    });
+  });
+
+  describe('drawingsPanel', () => {
+    it('should toggle left navigation to drawings panel', () => {
+      const { drawingsPanel } = config();
+      drawingsPanel.onClick();
+      expect(sharedGraphicalTakeoffFacade.toggleLeftNavigation).toHaveBeenCalledWith({
+        type: LeftNavigationType.Drawings,
+      });
+    });
+
+    it('should be disabled if selected drawing is not loaded', async () => {
+      const loadedDrawingId$ = new BehaviorSubject('test-drawing-id');
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
+      const selectedDrawing$ = new BehaviorSubject({ id: 'test-drawing-id' } as Drawing);
+      drawingsApi.selectedDrawing$ = selectedDrawing$;
+
+      const { drawingsPanel } = config();
+      expect(await firstValueFrom(drawingsPanel.isDisabled$)).toEqual(false);
+
+      loadedDrawingId$.next('another-drawing-id');
+      expect(await firstValueFrom(drawingsPanel.isDisabled$)).toEqual(true);
+    });
+
+    it(`should be active when left navigation context is ${LeftNavigationType.Drawings}`, async () => {
+      const leftNavigationContext = signal({ type: LeftNavigationType.Drawings });
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'leftNavigationContext').mockImplementation(leftNavigationContext);
+
+      const { drawingsPanel } = config();
+
+      expect(await firstValueFrom(drawingsPanel.isActive$)).toBe(true);
+
+      leftNavigationContext.set({ type: LeftNavigationType.None });
+      await Promise.resolve();
+      expect(await firstValueFrom(drawingsPanel.isActive$)).toEqual(false);
+    });
+  });
+
+  describe('annotationFiltersPanel', () => {
+    it('should toggle left navigation to annotation filters panel', () => {
+      const { annotationFiltersPanel } = config();
+      annotationFiltersPanel.onClick();
+      expect(sharedGraphicalTakeoffFacade.toggleLeftNavigation).toHaveBeenCalledWith({
+        type: LeftNavigationType.AnnotationFilters,
+      });
+    });
+
+    it('should be disabled if selected drawing is not loaded', async () => {
+      const loadedDrawingId$ = new BehaviorSubject('test-drawing-id');
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
+      const selectedDrawing$ = new BehaviorSubject({ id: 'test-drawing-id' } as Drawing);
+      drawingsApi.selectedDrawing$ = selectedDrawing$;
+
+      const { annotationFiltersPanel } = config();
+      expect(await firstValueFrom(annotationFiltersPanel.isDisabled$)).toEqual(false);
+
+      loadedDrawingId$.next('another-drawing-id');
+      expect(await firstValueFrom(annotationFiltersPanel.isDisabled$)).toEqual(true);
+    });
+
+    it(`should be active when left navigation context is ${LeftNavigationType.AnnotationFilters}`, async () => {
+      const leftNavigationContext = signal({ type: LeftNavigationType.AnnotationFilters });
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'leftNavigationContext').mockImplementation(leftNavigationContext);
+
+      const { annotationFiltersPanel } = config();
+
+      expect(await firstValueFrom(annotationFiltersPanel.isActive$)).toBe(true);
+
+      leftNavigationContext.set({ type: LeftNavigationType.None });
+      await Promise.resolve();
+      expect(await firstValueFrom(annotationFiltersPanel.isActive$)).toEqual(false);
+    });
+  });
+
+  describe('viewsPanel', () => {
+    it('should toggle left navigation to views panel', () => {
+      const { viewsPanel } = config();
+      viewsPanel.onClick();
+      expect(sharedGraphicalTakeoffFacade.toggleLeftNavigation).toHaveBeenCalledWith({
+        type: LeftNavigationType.Views,
+      });
+    });
+
+    it('should be disabled if selected drawing is not loaded', async () => {
+      const loadedDrawingId$ = new BehaviorSubject('test-drawing-id');
+      sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
+      const selectedDrawing$ = new BehaviorSubject({ id: 'test-drawing-id' } as Drawing);
+      drawingsApi.selectedDrawing$ = selectedDrawing$;
+
+      const { viewsPanel } = config();
+      expect(await firstValueFrom(viewsPanel.isDisabled$)).toEqual(false);
+
+      loadedDrawingId$.next('another-drawing-id');
+      expect(await firstValueFrom(viewsPanel.isDisabled$)).toEqual(true);
+    });
+
+    it(`should be active when left navigation context is ${LeftNavigationType.Views}`, async () => {
+      const leftNavigationContext = signal({ type: LeftNavigationType.Views });
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'leftNavigationContext').mockImplementation(leftNavigationContext);
+
+      const { viewsPanel } = config();
+
+      expect(await firstValueFrom(viewsPanel.isActive$)).toBe(true);
+
+      leftNavigationContext.set({ type: LeftNavigationType.None });
+      await Promise.resolve();
+      expect(await firstValueFrom(viewsPanel.isActive$)).toEqual(false);
     });
   });
 });

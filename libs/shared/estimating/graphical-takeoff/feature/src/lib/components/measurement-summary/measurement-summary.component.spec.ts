@@ -1,13 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
 import { MeasurementSummaryComponent } from './measurement-summary.component';
 
 describe('MeasurementSummaryComponent', () => {
   let component: MeasurementSummaryComponent;
   let fixture: ComponentFixture<MeasurementSummaryComponent>;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade);
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -19,7 +26,7 @@ describe('MeasurementSummaryComponent', () => {
         }),
       ],
       declarations: [MeasurementSummaryComponent],
-      providers: [],
+      providers: [{ provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade }],
     }).compileComponents();
   });
 
@@ -33,5 +40,17 @@ describe('MeasurementSummaryComponent', () => {
 
   it('should create', () => {
     expect(createComponent()).toBeTruthy();
+  });
+
+  describe('closeMeasurementSummaryPanel', () => {
+    it('should call toggleIsInAppMeasurementSummaryEnabled with false ( close panel )', () => {
+      createComponent();
+
+      component.closeMeasurementSummaryPanel();
+
+      expect(sharedGraphicalTakeoffFacade.toggleIsInAppMeasurementSummaryEnabled).toHaveBeenCalledExactlyOnceWith(
+        false
+      );
+    });
   });
 });
