@@ -7,7 +7,7 @@ import { EMPTY, of } from 'rxjs';
 import { TwineLocComponent } from './TwineLocComponent';
 import { HttpClientModule } from '@angular/common/http';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { Key } from '@mescius/wijmo';
+import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NavigationEnd, Router, Routes, UrlTree } from '@angular/router';
@@ -351,7 +351,7 @@ describe('AppComponent', () => {
     vm.selectedNavMenu = ROUTE_PATHS.ESTIMATES;
     const spy = spyOn(service, 'setSettingByKeys');
 
-    component.onKeyMenu({ code: 'Enter', key: 'Enter', keyCode: Key.Enter } as KeyboardEvent, menuText, menuLink);
+    component.onKeyMenu({ key: KeyboardEventKey.Enter } as KeyboardEvent, menuText, menuLink);
     component.clickMenu(menuText, menuLink);
 
     expect(routerSpy).toHaveBeenCalledWith([menuLink], {});
@@ -380,14 +380,14 @@ describe('AppComponent', () => {
 
   it('menu onKeyExpandCollapse press using enter key', () => {
     component.isMenuExpanded = true;
-    component.onKeyExpandCollapse({ key: 'Enter', code: 'Enter', keyCode: Key.Enter } as KeyboardEvent);
+    component.onKeyExpandCollapse({ key: KeyboardEventKey.Enter } as KeyboardEvent);
 
     expect(component.isMenuExpanded).toBe(true);
   });
 
   it('menu onKeyExpandCollapse press using space key', () => {
     component.isMenuExpanded = true;
-    component.onKeyExpandCollapse({ key: ' ', code: 'Space', keyCode: Key.Space } as KeyboardEvent);
+    component.onKeyExpandCollapse({ key: KeyboardEventKey.Space } as KeyboardEvent);
 
     expect(component.isMenuExpanded).toBe(true);
   });
@@ -414,8 +414,8 @@ describe('AppComponent', () => {
     const clickMenuExpandCollapseSpy = spyOn(component, 'clickMenuExpandCollapse');
 
     component.loadMenuItems();
-    component.onKeyMenu({ keyCode: Key.Up } as KeyboardEvent, menuText, menuLink);
-    component.onKeyExpandCollapse({ keyCode: Key.Down } as KeyboardEvent);
+    component.onKeyMenu({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent, menuText, menuLink);
+    component.onKeyExpandCollapse({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent);
 
     expect(clickMenuNavSpy).not.toHaveBeenCalled();
     expect(clickMenuExpandCollapseSpy).not.toHaveBeenCalled();

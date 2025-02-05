@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { WjInputModule } from '@mescius/wijmo.angular2.input';
 import { TrimbleButtonComponent } from './components/trimble-button/trimble-button.component';
 import { TrimbleInputFieldComponent } from './components/trimble-input-field/trimble-input-field.component';
 import { UiCommonComponent } from './containers/ui-common/ui-common.component';
@@ -70,6 +71,7 @@ import { TableComponent } from './components/table/table.component';
 import { TabsComponent, TabComponent } from './components/tabs/tabs.component';
 import { TextInputComponent } from './components/textinput/textinput.component';
 import { TextInputErrorComponent } from './components/textinput/text-input-error/textinput-error.component';
+import { DateTimeInputComponent } from './components/datetime-input/datetime-input.component';
 import { UserAvatarComponent } from './components/user-avatar/user-avatar.component';
 import { ViewPopupComponent } from './components/view-popup/view-popup.component';
 import { ViewManagerComponent } from './components/view-manager/view-manager.component';
@@ -116,6 +118,7 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     ScrollingModule,
     TranslocoModule,
     TranslocoLocaleModule,
+    WjInputModule,    
    // AutosizeModule,
   ],
   declarations: [
@@ -179,6 +182,7 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     TabComponent,
     TextInputComponent,
     TextInputErrorComponent,
+    DateTimeInputComponent,
     UserAvatarComponent,
     WaitingTextComponent,
     WbsRowComponent,
@@ -266,6 +270,7 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     TabComponent,
     TextInputComponent,
     TextInputErrorComponent,
+    DateTimeInputComponent,
     UserAvatarComponent,
     WaitingTextComponent,
     WbsRowComponent,

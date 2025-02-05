@@ -1,6 +1,6 @@
 import { ColumnInfo } from './columninfo'
 import { DataEntryMode } from './fieldinfo'
-import { DataType } from '@mescius/wijmo';
+import { DataType } from './datatype';
 
 export class SimpleColumnInfo implements ColumnInfo {
     fieldName: string;
