@@ -12,6 +12,7 @@ import {
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LeftNavigationType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, map, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -27,6 +28,7 @@ export class ToolbarButtonsConfig {
     private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
     private linkedViewService: LinkedViewService,
+    private measurementsApi: MeasurementsApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
     private translocoService: TranslocoService
@@ -459,12 +461,16 @@ export class ToolbarButtonsConfig {
     dataTestId: 'canvasMeasurementSummary',
   };
 
+  private readonly isInAppMeasurementSummaryEnabled$ = toObservable(
+    this.measurementsApi.isInAppMeasurementSummaryEnabled
+  );
+
   readonly inAppMeasurementSummary: ToolbarButtonData = {
     onClick: () => {
-      const isInAppMeasurementSummaryEnabled = this.sharedGraphicalTakeoffFacade.isInAppMeasurementSummaryEnabled();
-      this.sharedGraphicalTakeoffFacade.toggleIsInAppMeasurementSummaryEnabled(!isInAppMeasurementSummaryEnabled);
+      const isEnabled = this.measurementsApi.isInAppMeasurementSummaryEnabled();
+      this.measurementsApi.toggleIsInAppMeasurementSummaryEnabled(!isEnabled);
     },
-    isActive$: this.sharedGraphicalTakeoffFacade.isInAppMeasurementSummaryEnabled$,
+    isActive$: this.isInAppMeasurementSummaryEnabled$,
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
     tooltipText$: of(this.translocoService.translate('canvas.measurementSummary')),
     icon$: of({ svgSrc: this.assetPath('measurement-summary.svg') }),

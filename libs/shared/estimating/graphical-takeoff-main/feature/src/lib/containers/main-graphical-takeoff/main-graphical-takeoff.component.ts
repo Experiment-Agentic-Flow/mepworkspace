@@ -64,6 +64,7 @@ import {
   LinkType,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
 import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
@@ -273,7 +274,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
 
-  readonly isInAppMeasurementSummaryEnabled = this.sharedGraphicalTakeoffFacade.isInAppMeasurementSummaryEnabled;
+  readonly isInAppMeasurementSummaryEnabled = this.measurementsApi.isInAppMeasurementSummaryEnabled;
 
   isOpenAddImage = false;
 
@@ -332,6 +333,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private estimatesApi: EstimatesApi,
     private keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig,
     private linkedViewService: LinkedViewService,
+    private measurementsApi: MeasurementsApi,
     private multiWindowService: MultiWindowService,
     private scalesService: ScalesService,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
