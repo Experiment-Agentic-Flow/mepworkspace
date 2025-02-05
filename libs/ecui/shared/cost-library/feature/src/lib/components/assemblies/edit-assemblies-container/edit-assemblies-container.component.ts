@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild, Input, OnDestroy, Output, EventEmitter } from '@angular/core';
-import { Formula, FormulaMetaData, Variable, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
+import { Formula, FormulaMetaData, Variable, VariableChoice, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
 import {
   AssemblyMemberItem,
   AssembliesFacade,
@@ -19,7 +19,7 @@ import {
   TranslationLanguageChanged,
   SimpleColumnInfo
 } from '@hcworkspace/ecui/utils-common';
-import { BsConfirmModalComponent, ConfirmModalData, EmptyStateData, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo } from '@hcworkspace/ecui/ui-common';
+import { BsConfirmModalComponent, ConfirmModalData, EmptyStateData, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { MoreKeys } from '@hcworkspace/ecui/ui-common';
 import { TableComponent } from '@hcworkspace/ecui/ui-common';
@@ -124,7 +124,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     valueToTextMap?: any,
     displayAsIcon?: boolean
   ): ColumnInfo {
-    const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, format);
+    const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, "", format);
 
     columnInfo.label = label;
     columnInfo.valueToTextMap = valueToTextMap;
@@ -139,10 +139,6 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
       //WHENREADY { value: AssemblyMemberType.Lookup, text: this.translate("lookup") },
       //WHENREADY { value: AssemblyMemberType.PickItem, text: this.translate("pickItem") }
     ];
-    // this.variableTypeTextMap = [
-    //   { value: AssemblyVariableType.Dimensional, text: this.translate("dimensional") }
-    //   //WHENREADY  { value: AssemblyVariableType.Specification, text: this.translate("specification") }
-    // ];
   }
 
   createColumnInfos() {
@@ -169,23 +165,14 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
       this.createColumnInfo(FieldPath.nameof<AssemblyMember>("unit"), this.translate("formulaUnitColumnLabel"), 35, DataType.String)
     ];
 
+    const formatNumbers = "V8:Z-";
     this.variablesColumnInfos = [
-      // We really don't need a type after all.  Our current design means "choices" can be on any variable even
-      // if the variable is not used is a lookup table.  When we add a choices UI, that will basically determine 
-      // whether the variable can be used in a lookup table.  But not required!
-      // this.createColumnInfo(
-      //   FieldPath.nameof<Variable>("variableType"),
-      //   this.translate("type"),
-      //   30,
-      //   DataType.String,
-      //   "",
-      //   this.variableTypeTextMap
-      // ),
       this.createColumnInfo(FieldPath.nameof<Variable>("name"), this.translate("nameColumnLabel"), 120, DataType.String),
       this.createColumnInfo(FieldPath.nameof<Variable>("unit"), this.translate("unitColumnLabel"), 20, DataType.String),
-      this.createColumnInfo(FieldPath.nameof<Variable>("initialValue"), this.translate("initialValueColumnLabel"), 20, DataType.Number, "V8:Z+"),
-      this.createColumnInfo(FieldPath.nameof<Variable>("minimum"), this.translate("minimumColumnLabel"), 20, DataType.Number, "V8:Z+"),
-      this.createColumnInfo(FieldPath.nameof<Variable>("maximum"), this.translate("maximumColumnLabel"), 20, DataType.Number, "V8:Z+")
+      this.createColumnInfo(FieldPath.nameof<Variable>("initialValue"), this.translate("initialValueColumnLabel"), 20, DataType.Number, formatNumbers),
+      this.createColumnInfo(FieldPath.nameof<Variable>("minimum"), this.translate("minimumColumnLabel"), 20, DataType.Number, formatNumbers),
+      this.createColumnInfo(FieldPath.nameof<Variable>("maximum"), this.translate("maximumColumnLabel"), 20, DataType.Number, formatNumbers),
+      this.createColumnInfo(FieldPath.makeObjectPath(FieldPath.nameof<Variable>("choices"), "length"), this.translate("choicesColumnLabel"), 20, DataType.Number, formatNumbers)
     ];
   }
 
@@ -258,6 +245,12 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     }
   }
 
+  setupTitleBarItem() {
+      const title = this.translation.translate("costLibrary.editAssembly");
+      this.titleBarService.titleBarMode = TitleBarMode.Name;
+      this.titleBarService.setTitleBarItem({name: title, id: ""});
+  }
+
   formulaMemberIconInfo = (item: AssemblyMember): { iconName: string; iconColor: string } => {
     return FormulaMetaData.getIconInfo(item.formulaDefinition, item.formulaMetaData);
   };
@@ -273,6 +266,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     private assembliesFacade: AssembliesFacade,
     private formulaEngineManager: FormulaEngineManager,
     private readonly _snackbarService: SnackbarService,
+    private readonly titleBarService: TitleBarService,
     private router: Router,
   ) {
     this.unitRepository.getUnits().subscribe(units => {
@@ -283,19 +277,19 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     this.tableGetRowInfo = new TableGetRowInfo();
     this.tableGetRowInfo.getIconInfo = (row: AssemblyMember) => this.formulaMemberIconInfo(row);
 
-    this.variableUtilities = new VariableUtilities(translation);
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
-    this.initializeEmptyStates();
 
+    this.languageChanged();
   }
 
   languageChanged() {
-    this.testCalculationLabel = this.translation.translate("editFormula.testCalculation");
+    this.variableUtilities = new VariableUtilities(this.translation);
     this.createTypeTextMaps();
     this.createColumnInfos();
     this.loadMemberMoreMenuItems();
     this.initializeEmptyStates();
     this.testCalculationLabel = this.translation.translate("editFormula.testCalculation");    
+    this.setupTitleBarItem();
   }
 
   initializeEmptyStates() {
@@ -313,6 +307,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.translationLanguageChanged.destroy();
     this.ngUnSubscribe.next();
+    this.titleBarService.clear();
   }
 
   ngOnInit() {
@@ -477,7 +472,23 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     return typeof value === "string" ? value : "";
   }
 
-  onChangeVariable(event: { fieldName: string; oldValue: string | number; newValue: string | number }) {
+  onChangedVariableChoice(event: { code: number, fieldName: string; oldValue: string | number, newValue: string | number }) {
+    this.saveAssembly();
+  }
+
+  onReorderedVariableChoice(event: VariableChoice[]) {
+    this.saveAssembly();
+  }
+
+  onAddedVariableChoice(event: VariableChoice ) {
+    this.saveAssembly();    
+  }
+
+  onDeletedVariableChoice(event: number ) {
+    this.saveAssembly();    
+  }
+
+  onChangeVariable(event: { fieldName: string; oldValue: string | number, newValue: string | number }) {
     let validate = false;
     let assemblyChanged = false;
     let assemblyMembersChanged = false;
