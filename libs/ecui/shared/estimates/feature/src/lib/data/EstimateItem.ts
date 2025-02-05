@@ -5,7 +5,7 @@ import { WbsType } from "./WbsType";
 import { WbsItem } from "./WbsItem";
 import { CostItem, CostItemBase } from "./CostItem";
 import { CostType } from "./CostType";
-import { DataType, FieldChange, nameof, CanvasLink} from "@hcworkspace/ecui/utils-common";
+import { DataType, FieldChange, nameof } from "@hcworkspace/ecui/utils-common";
 import { ViewSortInfo, GroupOverrideUtils } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
 import { ViewGroupRow, ViewGroupEndRow, ViewRow } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-row";
 import { ViewRec, ViewGroupRec, ViewRecGroupType } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-rec";
@@ -1433,8 +1433,9 @@ export class EstimateItem extends EstimateItemBase {
             return undefined;
 
         let wbsItem: WbsItem | undefined;
-        if (this.wbsItemsByCode)
-            wbsItem = this.wbsItemsByCode[parts[1]];
+        if (this.wbsItemsByCode) {
+            wbsItem = this.wbsItemsByCode[parts[1]]; 
+        }
 
         return new WbsItemAndFieldName(wbsItem, parts.length < 3 ? "" : parts[2]);
     }
@@ -2674,7 +2675,9 @@ export class EstimateItem extends EstimateItemBase {
             else {
               if (cifn.fieldName === CostItem.nameof("conversionUnit") && ! (ChangeMethod.CellPaste || ChangeMethod.CellFillDown || ChangeMethod.CellFillUp)) {
                 allowed = false;  
-              }
+              } else if (cifn.fieldName === CostItem.nameof("isCostItemPopulated")) {
+                allowed = false;  
+              }              
             }    
         } else {
           if (fieldName === EstimateItem.nameof("formulaName"))

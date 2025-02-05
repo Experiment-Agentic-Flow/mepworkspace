@@ -282,6 +282,9 @@ export class WbsLoadSaveService  {
           return of([]);
         }), 
         map(parts => {
+          if (parts == undefined || parts.length == 0 ||  parts[0] == undefined)
+            return [];
+
           this.buildWbsHierarchiesFromDtos(parts[0], parts[1]);
           this.allWbsHierarchiesAreLoaded = true;
           this.isWbsHierarchiesLoaded$.next(true);
@@ -307,7 +310,7 @@ export class WbsLoadSaveService  {
         }), 
         map(parts => {
           if (parts == undefined || parts[0] == undefined)
-            return undefined;
+            return [];
           
           const wbsTypesDtos = parts[0];
           return wbsTypesDtos.filter(wt => WbsTypeDto.isHierarchyWbsType(wt)).map(dto => new WbsHierarchy(dto)); 
@@ -325,10 +328,19 @@ export class WbsLoadSaveService  {
         // this returns wbsTypeDtos with the wbsItems already loaded
         this.wbsTypeService.getWbsTypesByRootWorkBreakDownTypeId(wbsHierarchyId),
         ])
-        .pipe(map(parts => {
-          const wbsHierarchy = this.buildWbsHierarchyFromWbsTypeDtosWithItems(parts[0]);
-          return wbsHierarchy;
-        }));
+        .pipe(
+          catchError((error) => {
+            this.wbsHierarchiesLoadFailed$.next(error);
+            return of([]);
+          }), 
+          map(parts => {
+            if (parts == undefined || parts[0] == undefined)
+              return undefined;
+  
+            const wbsHierarchy = this.buildWbsHierarchyFromWbsTypeDtosWithItems(parts[0]);
+            return wbsHierarchy;
+          })
+        )
     }
   
     private buildWbsHierarchiesFromDtos(wbsTypeDtos: WbsTypeDto[], wbsItemDtos?: WbsItemDto[]): WbsHierarchy[] {
