@@ -245,7 +245,7 @@
     "defaultWbsTypeLabel": "Hierarchy Level {{value}}"
   },
   "libraries": {
-    "title": "Cost Libraries and System Tables",
+    "title": "Cost Libraries and System-level Tables",
     "costLibraries": {
       "title": "Cost Libraries",
       "addButton": "Add Cost Library",
@@ -282,6 +282,7 @@
         "formulas": "Formulas"
       },
       "modalPopup": {
+        "cantChangeWbsOfflineTitle": "Cannot deactivate WBS System-level Table",
         "cantDeleteWbsTitle": "Cannot Delete System-Level Work Breakdown Structure",
         "cantDeleteWbsDescription": "The selected System-Level Work Breakdown Structure is currently being used by a Cost Library and cannot be deleted.",
         "cantChangeWbsOfflineTitle": "Cannot deactivate WBS System-Level Table",
@@ -447,8 +448,8 @@
     "errorLineColumnPrefix": "Error at Line [[lineNumber]], Column [[columnNumber]]:"
   },
   "formulas": {
-    "title": "Formulas System-Level Table",
-    "breadcrumbTitle": "System-Level Tables",
+    "title": "Formulas System-level Table",
+    "breadcrumbTitle": "System-level Tables",
     "breadcrumbTableName": "Formulas Table",
     "addButton": "Add",
     "addSuccess": "Formula successfully added",
@@ -469,7 +470,7 @@
     }
   },
   "editFormula": {
-    "title": "Edit System Formula",
+    "title": "Edit System-level Formula",
     "breadcrumb": "Formulas Table",
     "breadcrumbFormula": "Formula",
     "formulaName": "Formula Name",

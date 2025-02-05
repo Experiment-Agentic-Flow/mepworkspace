@@ -448,8 +448,8 @@
   },
 
   "formulas": {
-    "title": "nl - Formulas System-Level Table",
-    "breadcrumbTitle": "nl - System-Level Tables",
+    "title": "nl - Formulas System-level Table",
+    "breadcrumbTitle": "nl - System-level Tables",
     "breadcrumbTableName": "nl - Formulas Table",
     "addButton": "nl - Add",
     "addSuccess": "nl - Formula successfully added",
@@ -470,7 +470,7 @@
     }
   },
   "editFormula": {
-    "title": "nl - Edit System Formula",
+    "title": "nl - Edit System-level Formula",
     "breadcrumb": "nl - Formulas Table",
     "breadcrumbFormula": "nl - Formula",
     "formulaName": "nl - Formula Name",
