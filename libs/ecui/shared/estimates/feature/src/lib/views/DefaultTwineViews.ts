@@ -909,6 +909,7 @@ export class DefaultTwineViews {
       FieldPath.nameof<WbsItem>("name"),
       FieldPath.nameof<WbsItem>("quantity"),
       FieldPath.nameof<WbsItem>("unit"),
+      FieldPath.nameof<WbsItem>("keyQuantityType"),      
       FieldPath.nameof<WbsItem>("unitCost"),
       FieldPath.nameof<WbsItem>("total"),
     ];
@@ -919,6 +920,10 @@ export class DefaultTwineViews {
     ];
 
     const columns = this.createColumns(columnFieldNames, viewName, WbsItem.typeId);
+
+    const column  = columns.firstOrDefault(c => c.fieldName == FieldPath.nameof<WbsItem>("keyQuantityType"));
+    if (column)
+        column.hidden = true; // unhide later if needed
 
     const sorts = this.createSorts(sortFieldNames, WbsItem.typeId);
 

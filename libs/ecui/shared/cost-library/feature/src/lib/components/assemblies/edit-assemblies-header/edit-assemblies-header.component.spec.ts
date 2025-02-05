@@ -199,7 +199,7 @@ describe('AddAssembliesHeaderComponent', () => {
     component.assemblyNameLogic.value = 'Description';
     component.library = new LibraryData();
     component.library.id = '123';
-    component.assembly.wbses = {};
+    component.assembly.wbsItemsByCode = {};
     component.assemblyNameEditingComplete();
     expect(component.assembly.description).toEqual(component.assemblyNameLogic.value);
 

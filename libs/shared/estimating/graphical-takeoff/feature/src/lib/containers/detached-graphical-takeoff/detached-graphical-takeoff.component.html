@@ -9,16 +9,21 @@
 
   <mep-detached-graphical-takeoff-toolbar> </mep-detached-graphical-takeoff-toolbar>
 
-  <mep-canvas-layout [leftPanelTitle]="filterAndViewsPanelTitleText" (leftPanelClose)="onFilterAndViewsPanelClosed()">
-    <mep-filters-and-views-panel
+  <mep-canvas-layout [leftPanelTitle]="leftCanvasPanelTitleText()" (leftPanelClose)="closeLeftCanvasPanel()">
+    <mep-views-panel
       leftCanvasPanel
-      [showViews]="showViewsPanel"
-      [showDrawings]="showDrawingsPanel"
-      [selectedEstimateId]="selectedEstimateId"
-      [activeDrawing]="activeDrawing"
-      (onFilterAndViewsPanelClose)="onFilterAndViewsPanelClosed()"
+      *ngIf="leftNavigationContext().type === LeftNavigationType.Views"
+      [drawingId]="activeDrawing.id"
+      [estimateJobId]="selectedEstimateId"
     >
-    </mep-filters-and-views-panel>
+    </mep-views-panel>
+
+    <mep-drawings-list-panel
+      leftCanvasPanel
+      *ngIf="leftNavigationContext().type === LeftNavigationType.Drawings"
+      [detachedMode]="true"
+      [activeDrawing]="activeDrawing"
+    ></mep-drawings-list-panel>
 
     <mep-canvas
       id="canvas"
@@ -30,14 +35,7 @@
     >
     </mep-canvas>
 
-    <mep-canvas-navigation-toolbar
-      id="sidePanelToolbar"
-      [activeDrawing]="activeDrawing"
-      (rotationChangedEvent)="onRotationChangedEvent($event)"
-      [detachedMode]="true"
-      (viewsSelected)="onViewsSelected($event)"
-      (drawingsSelected)="onDrawingsSelected($event)"
-    ></mep-canvas-navigation-toolbar>
+    <mep-canvas-navigation-toolbar id="sidePanelToolbar" [detachedMode]="true"></mep-canvas-navigation-toolbar>
   </mep-canvas-layout>
 </div>
 

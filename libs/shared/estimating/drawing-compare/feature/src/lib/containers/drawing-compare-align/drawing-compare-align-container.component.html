@@ -2,20 +2,17 @@
   <mep-compare-drawings-toolbar
     [isInManualAlignMode]="isInManualAlignMode"
     [isNextBtnDisabled]="isNextBtnDisabled"
-    [manualAlignStep]="manualAlignStep"
     [canCopyAllAnnotations]="canCopyAllAnnotations"
     (cancelDrawingCompareMode)="onCancelDrawingCompareMode()"
-    (activateManualAlignMode)="onActivateManualAlignMode()"
     (copyAllAnnotations)="onCopyAllAnnotations()"
     (manualAlignCancel)="onManualAlignCancel()"
-    (manualAlignNext)="onManualAlignNextClick()"
     (saveOverlay)="onSaveOverlay()"
     (realignDrawingOverlay)="onRealignDrawingOverlay()"
   >
   </mep-compare-drawings-toolbar>
 
   <mep-canvas-layout>
-    <mep-canvas id="drawingCompareCanvas" (notificationEvent)="onNotifyUser($event)"></mep-canvas>
+    <mep-canvas id="drawingCompareCanvas"></mep-canvas>
 
     <mep-canvas-navigation-toolbar [isInDrawingCompareMode]="true"></mep-canvas-navigation-toolbar>
   </mep-canvas-layout>
