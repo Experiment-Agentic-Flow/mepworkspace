@@ -15,7 +15,7 @@ export const OVERRIDDEN_TRIMBLE_CLOUD_API_URI_FACTORY = new InjectionToken<Envir
         if (isQA) {
           return 'https://cloud.qa.api.trimblecloud.com';
         }
-        return originalUriFactory(env as 'dev' | 'stg' | 'prod', region);
+        return originalUriFactory(env, region);
       };
     },
   }
