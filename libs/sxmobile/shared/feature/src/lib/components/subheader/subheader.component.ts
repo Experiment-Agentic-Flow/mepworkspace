@@ -11,7 +11,7 @@ import { PresetList, PurchaseList } from "@hcworkspace/sxmobile/projects/model";
 export class SubheaderComponent {
   @Input() data: ProcurementProject | PurchaseList | PresetList;
   @Input() displaySearchInput: boolean;
-  @Input() nameProperty: string = 'projectName';
+  @Input() nameProperty: string;
   @Input() navigateDestination: string = '..';
   @Output() infoBtnClick = new EventEmitter<boolean>();
 

@@ -3,6 +3,7 @@
   <ng-container *ngIf="!showSpinner">
     <mep-subheader [data]="selectedProject"
                    [displaySearchInput]="displaySearchInput"
+                   [nameProperty]="'projectName'"
                    (infoBtnClick)="openPopup()"
     ></mep-subheader>
   </ng-container>
