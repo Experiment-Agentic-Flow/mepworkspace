@@ -30,7 +30,7 @@
     "error": {
         "error": "{{min}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}}.",
         "errorWithMeasurementUnit": "{{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}.",
-        "errorRequired": "Eine Ganzzahl ist vereist.",
+        "errorRequired": "Eine Ganzzahl ist erforderlich.",
         "errorNotInteger": "Die Zahl muss eine ganze Zahl sein.",
         "errorInteger": "{{propertyName}} muss eine Ganzzahl sein, sodass {{min}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}}.",
         "errorIntegerWithMeasurementUnit": "{{propertyName}} muss eine Ganzzahl sein, sodass {{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}."
