@@ -1,0 +1,24 @@
+@import 'trimbleThemes/theme.scss';
+
+.close-icon-holder {
+  font-size: $font-size-22;
+  padding: 0;
+}
+
+::ng-deep .create-wbs-tag-configuration {
+   .dx-popup-title {
+    &.dx-toolbar {
+      padding: 0 20px;
+    }
+  }
+
+  .dx-popup-normal {
+    padding: 16px 0 20px 0;
+    gap: 16px;
+  }
+
+  .dx-popup-bottom {
+    padding: 20px 20px 0 20px !important;
+    gap: 12px;
+  }
+}

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { Router } from '@angular/router';
 import { PresetList, PurchaseList } from "@hcworkspace/sxmobile/projects/model";
@@ -13,10 +13,15 @@ export class SubheaderComponent {
   @Input() displaySearchInput: boolean;
   @Input() nameProperty: string = 'projectName';
   @Input() navigateDestination: string = '..';
+  @Output() infoBtnClick = new EventEmitter<boolean>();
 
   constructor(private router: Router) {}
 
   navigateBack(): void {
     this.router.navigate([this.navigateDestination]);
+  }
+
+  handleInfoBtnClick(): void {
+    this.infoBtnClick.emit(true);
   }
 }

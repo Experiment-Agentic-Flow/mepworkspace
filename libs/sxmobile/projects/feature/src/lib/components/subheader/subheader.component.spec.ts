@@ -51,4 +51,10 @@ describe('ProjectDetailsComponent', () => {
     component.navigateBack();
     expect(navigateSpy).toHaveBeenCalledWith(['..']);
   });
+
+  it('should emit true when openProjectPopup is called', () => {
+    jest.spyOn(component.emitOpenPopup, 'emit');
+    component.openProjectPopup();
+    expect(component.emitOpenPopup.emit).toHaveBeenCalledWith(true);
+  });
 });

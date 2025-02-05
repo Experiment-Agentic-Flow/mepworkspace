@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { WbsDto } from '../models/dto/wbs';
+import { WbsItemDto } from '../models/dto/wbs';
 import { Observable, of } from 'rxjs';
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
 import { CrudService } from '@hcworkspace/ecui/utils-common';
@@ -21,8 +21,8 @@ export class WbsService extends CrudService {
   }
 
   // Somehow, WbsItemsEffects doesn't like get<T>
-  getWbses(): Observable<WbsDto[]> {
-    return this.get<WbsDto[]>();
+  getWbsItems(): Observable<WbsItemDto[]> {
+    return this.get<WbsItemDto[]>();
   }
 
   // Gets intersects of given estimate and optional WBS type
@@ -34,16 +34,21 @@ export class WbsService extends CrudService {
     return this.getRequest<WbsEstimateIntersectDto[]>(`getweis/${estimateId}`);
   }
 
-  // Adds given intersects or update if existence
-  addWbsEstimateIntersects(records: WbsEstimateIntersectDto[]): Observable<WbsEstimateIntersectDto[]> {
+  // // Adds given intersects or update if existence
+  // addWbsEstimateIntersects(records: WbsEstimateIntersectDto[]): Observable<WbsEstimateIntersectDto[]> {
+  //   return this.postRequest<WbsEstimateIntersectDto[]>('addweis', records);
+  // }
+
+  // // NOTE: updateWbsEstimateIntersects needs to be able to handle intersect records that don't exist.  So if
+  // // there is no intersect record yet for a given estimateId+wbsItemID, the service should add instead of update
+  // updateWbsEstimateIntersects(records: WbsEstimateIntersectDto[]): Observable<WbsEstimateIntersectDto[]> {
+  //   return this.postRequest<WbsEstimateIntersectDto[]>('addweis', records);
+  // }  
+
+  addOrUpdateWbsEstimateIntersects(records: WbsEstimateIntersectDto[]): Observable<WbsEstimateIntersectDto[]> {
     return this.postRequest<WbsEstimateIntersectDto[]>('addweis', records);
   }
 
-  // NOTE: updateWbsEstimateIntersects needs to be able to handle intersect records that don't exist.  So if
-  // there is no intersect record yet for a given estimateId+wbsItemID, the service should add instead of update
-  updateWbsEstimateIntersects(records: WbsEstimateIntersectDto[]): Observable<WbsEstimateIntersectDto[]> {
-    return this.postRequest<WbsEstimateIntersectDto[]>('addweis', records);
-  }  
 
   deleteWbsEstimateIntersects(records: WbsEstimateIntersectDto[]): Observable<boolean> {
     return this.postRequest<boolean>('deleteweis', records);

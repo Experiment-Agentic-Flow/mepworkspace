@@ -106,6 +106,34 @@ describe('BreakWorkBreakdownStructureComponent', () => {
       expect(component.updatedBreakdownPayload.id).toEqual(dummyPayload.id);
       expect(component.updatedBreakdownPayload.estimateId).toEqual(dummyPayload.estimateId);
     });
+
+    it('should populate data source with breakdowns', () => {
+      let dataSource: Breakdown[];
+
+      const expectedWbsBreakdowns = [
+        { id: '4', name: 'a     b    c    f' , treeName: 'Work Breakdown' },
+        { id: '1', name: 'test', treeName: 'Work Breakdown' },
+        { id: '3', name: 'test 12', treeName: 'Work Breakdown' },
+        { id: '5', name: 'test 14', treeName: 'Work Breakdown' },
+      ] as Breakdown[];
+
+      closeoutFacadeStub.breakdown$ = of({
+        ...dummyPayload,
+        wbsBreakdowns: expectedWbsBreakdowns,
+      });
+
+      initComponent();
+
+      component.dataSource$.subscribe((data) => {
+        data.load().then((items) => {
+          dataSource = items;
+        });
+      });
+
+      expect(dataSource.length).toEqual(4);
+
+      expect(dataSource).toEqual(expectedWbsBreakdowns);
+    });
   });
 
   it('should update factor and emit with dataSourceUpdating', () => {
@@ -236,39 +264,6 @@ describe('BreakWorkBreakdownStructureComponent', () => {
 
     const gridHeader = fixture.debugElement.query(By.css('h4')).nativeElement;
     expect(gridHeader.textContent).toEqual('breakdownFactoring.factorGrids.wbsBreakdown');
-  });
-
-  [
-    {
-      unsortedList: [<Breakdown>{ name: 'wbs' }, <Breakdown>{ name: null }],
-      expectedResult: [<Breakdown>{ name: null }, <Breakdown>{ name: 'wbs' }],
-    },
-    {
-      unsortedList: [<Breakdown>{ name: 'wbs' }, <Breakdown>{ name: undefined }],
-      expectedResult: [<Breakdown>{ name: undefined }, <Breakdown>{ name: 'wbs' }],
-    },
-    {
-      unsortedList: [<Breakdown>{ name: 'wbs' }, <Breakdown>{ name: '' }],
-      expectedResult: [<Breakdown>{ name: '' }, <Breakdown>{ name: 'wbs' }],
-    },
-    {
-      unsortedList: [<Breakdown>{ name: 'wbs2' }, <Breakdown>{ name: 'wbs1' }],
-      expectedResult: [<Breakdown>{ name: 'wbs1' }, <Breakdown>{ name: 'wbs2' }],
-    },
-    {
-      unsortedList: [<Breakdown>{ name: null }, <Breakdown>{ name: 'wbs' }],
-      expectedResult: [<Breakdown>{ name: null }, <Breakdown>{ name: 'wbs' }],
-    },
-  ].forEach((testCase) => {
-    it('should test if sortBreakdownsByName sorts the Breakdown ascending correctly', () => {
-      initComponent();
-      const result = component.sortBreakdownsByName(testCase.unsortedList);
-
-      expect(result.length).toEqual(testCase.expectedResult.length);
-      for (let index = 0; index < result.length; index++) {
-        expect(result[index].name).toEqual(testCase.expectedResult[index].name);
-      }
-    });
   });
 
   it('should set the proper color based on the selectedBreakdown', () => {

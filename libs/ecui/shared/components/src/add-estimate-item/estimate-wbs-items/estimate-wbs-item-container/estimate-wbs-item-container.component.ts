@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 
 @Component({
@@ -9,9 +9,15 @@ import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/estimates/data-acce
 export class EstimateWbsItemContainerComponent implements OnInit {
 
   @Input() leafWbsHierarchyId: string;
-  @Input() wbses: BrowserListWbsItem;
+  @Input() wbsItems: BrowserListWbsItem;
+  @Output() wbsItemClicked = new EventEmitter<BrowserListWbsItem>(); 
+  
   constructor() { }
 
   ngOnInit() {
+  }
+
+  wbsItemChildClicked(child: BrowserListWbsItem) {
+    this.wbsItemClicked.emit(child);
   }
 }
