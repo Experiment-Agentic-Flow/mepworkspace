@@ -1,6 +1,12 @@
 {
   "newWbsTag": {
     "createTag": "Créer une nouvelle étiquette",
-    "createTagTitle": "Nouvelle étiquette"
+    "createTagTitle": "Nouvelle étiquette",
+    "tagName":"Nom de l'étiquette",
+    "breakdown" :"Subdivision",
+    "workBreakdown1" :"Work Breakdown",
+    "workBreakdown2": "System",
+    "workBreakdown3": "Phase",
+    "workBreakdown4": "Area"
   }
 }

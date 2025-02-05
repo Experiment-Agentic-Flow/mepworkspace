@@ -26,7 +26,8 @@ describe('WbsTagSelectComponent', () => {
 
   beforeEach(() => {
     wbsFacade = {
-      isCreateWbsTagPopupVisible: signal(false)
+      isCreateWbsTagPopupVisible: signal(false),
+      categoryWbsTagName: signal(''),
     } as WbsFacade;
 
     TestBed.configureTestingModule({
@@ -190,19 +191,23 @@ describe('WbsTagSelectComponent', () => {
   });
 
   describe('onCreateNewTagClick', () => {
-    it('should set isCreateWbsTagPopupVisible in webApi on true when create new tag is clicked', () => {
+    it('should set isCreateWbsTagPopupVisible on true and categoryWbsTagName when create new tag is clicked', () => {
       createComponent({ wbsTags: wbsList });
       const isCreateWbsTagPopupVisibleSpy = jest.spyOn(wbsFacade.isCreateWbsTagPopupVisible, 'set');
+      const categoryWbsTagNameSpy = jest.spyOn(wbsFacade.categoryWbsTagName, 'set');
+      fixture.componentRef.setInput('categoryWbsTag', 'Work Breakdown');
 
       component.onCreateNewTagClick();
 
       expect(isCreateWbsTagPopupVisibleSpy).toHaveBeenCalledWith(true);
+      expect(categoryWbsTagNameSpy).toHaveBeenCalledWith('Work Breakdown');
     });
 
     it('should close the dropdown when create new tag is clicked', () => {
       createComponent({ wbsTags: wbsList });
       jest.spyOn(component.ngSelect(), 'close');
-
+      fixture.componentRef.setInput('categoryWbsTag', 'Work Breakdown');
+      fixture.detectChanges();
       component.onCreateNewTagClick();
 
       expect(component.ngSelect().close).toHaveBeenCalledTimes(1);

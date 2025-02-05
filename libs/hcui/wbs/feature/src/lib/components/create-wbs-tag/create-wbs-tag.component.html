@@ -1,22 +1,30 @@
-<div *transloco="let t; read: 'hcuiWbsFeature'" >
-  <dx-popup *transloco="let tm"
-    [height]="'auto'"
-    [width]="300"
-    [hideOnOutsideClick]="false"
-    [dragEnabled]="false"
-    [visible]="visible()"
-    title="{{ t('newWbsTag.createTagTitle') }}"
-    id="createWbsTagPopup"
-    [showCloseButton]="false"
-    [wrapperAttr]="{ class: 'create-wbs-tag-configuration' }"
-  >
+<div *transloco="let t; read: 'hcuiWbsFeature'">
+  <dx-popup *transloco="let tm" [height]="300" [width]="300" [hideOnOutsideClick]="false" [dragEnabled]="false"
+    [visible]="visible()" title="{{ t('newWbsTag.createTagTitle') }}" id="createWbsTagPopup" [showCloseButton]="false"
+    [wrapperAttr]="{ class: 'create-wbs-tag-configuration' }" (onShown)="onShown()">
     <dxi-toolbar-item toolbar="top" location="after">
       <button id="closeCreateWbsTagPopup" type="button" class="btn close-icon-holder" (click)="closePopUp()">
         <i class="ticons ticons-content_close"></i>
       </button>
     </dxi-toolbar-item>
 
-    <div *dxTemplate="let data of 'content'"></div>
+    <div *dxTemplate="let data of 'content'">
+      <form [formGroup]="newWbsTagForm" id="newWbsTagForm">
+        <div class="form-group">
+          <label class="theme-input-label"> {{ t('newWbsTag.tagName') }}</label>
+          <input  #tagName class="theme-input input-with-clear" formControlName="tagName" mepClearButton
+           />
+        </div>
+        <div class="form-group">
+
+        <label class="theme-input-label"> {{ t('newWbsTag.breakdown') }}</label>
+        <ng-select id="breakdown" class="breakdown-select" [items]="availableBreakdowns"
+          [(ngModel)]="currentBreakdown" [ngModelOptions]="{ standalone: true }" bindLabel="name" [multiple]="false"
+          [clearable]="false" [searchable]="false" ngDefaultControl>
+        </ng-select>
+      </div>
+      </form>
+    </div>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-secondary" id="btnCancel" (click)="closePopUp()">
