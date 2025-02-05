@@ -9,6 +9,7 @@ import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/c
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { TranslocoDirective } from '@ngneat/transloco';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CableDepthOfLayUi } from '../cable-depth-of-lay/cable-depth-of-lay.ui';
 
 @Component({
   selector: 'mep-cable-soil-thermal-resistivity-ui',
@@ -128,8 +129,15 @@ export class CableSoilThermalResistivityUi implements OnInit {
     }
   }
 
-  onUpdateShouldOverrideCs(updatedValue: boolean) {
-    this.cableFacade.updateShouldOverrideCs(updatedValue);
+  onUpdateShouldOverrideCs(shouldOverrideCs: boolean) {
+    this.cableFacade.updateShouldOverrideCs(shouldOverrideCs);
+
+    if (!shouldOverrideCs) {
+      this.cableFacade.updateDetailsValidationErrors(
+        true, 
+        CableSoilThermalResistivityUi.validationGroup, 
+        this.csInputName);
+    }
   }
 
   onUpdateStr(event: MatSelectChange) : void {

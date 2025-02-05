@@ -37,6 +37,9 @@ export class CableGroupedDeratingComponent implements OnInit {
 
   constructor(private cableFacade: CableFacade) {
     this.calculatedCg$ = cableFacade.calculatedCg$;
+
+    this.calculatedCg$.pipe(takeUntilDestroyed()).subscribe(ccg => console.log("%cccg: %o", "background:rgb(235, 248, 248); color: green;", ccg));
+
     this.overrideCg$ = cableFacade.overrideCg$;
     this.overrideCgOpts$ = cableFacade.overrideCgOpts$;
     this.shouldOverrideCg$ = cableFacade.shouldOverrideCg$;
@@ -61,8 +64,16 @@ export class CableGroupedDeratingComponent implements OnInit {
       }
   }
 
-  onUpdateShouldOverrideCg(updatedValue: boolean) {
-    this.cableFacade.updateShouldOverrideCg(updatedValue);
+  onUpdateShouldOverrideCg(shouldOverrideCg: boolean) {
+    this.cableFacade.updateShouldOverrideCg(shouldOverrideCg);
+
+    if (!shouldOverrideCg) {
+      this.cableFacade.updateGroupingValidationErrors(
+        true,
+        CableGroupedDeratingComponent.validationGroup,
+        this.cgInputName
+      );
+    }
   }
 
   checkIfCgValid(cg: number | null, opts: NumberOptions) : boolean {

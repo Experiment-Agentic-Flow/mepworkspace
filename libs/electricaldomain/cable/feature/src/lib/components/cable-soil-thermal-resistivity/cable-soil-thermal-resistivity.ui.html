@@ -108,8 +108,8 @@
                                 max: inGroudProperties.opts.overrideCs.maxValue})}}</label>
                         }
                         @else {
-                            <div class="input-container medium cable-temp-input-text">
-                                <input id="cs" name="cs" type="number" [value]="inGroudProperties.calcValue" />
+                            <div class="input-container medium">
+                                <input id="cs" name="cs" type="number" disabled [value]="inGroudProperties.calcValue" />
                             </div>
                         }
                     </div>

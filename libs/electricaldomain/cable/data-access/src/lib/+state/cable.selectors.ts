@@ -48,8 +48,6 @@ export const selectError = createSelector(
     (state: CableState) => state.error ?? null
 );
 
-// =======================================================================================================================================
-
 export const selectValidationErrors = createSelector(
     getCableState,
     (state: CableState) => state.validationErrors
@@ -232,8 +230,6 @@ export const selectOverrideCaWithOptions = createSelector(
         } as ElectableNumberWithOptions;
     }
 );
-
-// =======================================================================================================================================
 
 export const groupedNoInGroup = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings?.noInGroup);
 export const groupedNoInGroupOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.noInGroup);
