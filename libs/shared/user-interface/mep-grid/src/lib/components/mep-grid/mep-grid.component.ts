@@ -149,7 +149,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     });
 
     this.isDragAndDropDisabled = computed(
-      () => this.gridOptions.toolbarOptions.reorderItems.isDisabled() || this.isGridEmpty()
+      () => this.gridOptions.toolbarOptions.reorderItems.isDisabled?.() || this.isGridEmpty()
     );
   }
 
@@ -161,16 +161,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         if (e.fullName === 'dataSource') {
           this.setupDataGridEmptyStream(e.value);
         }
-      });
-
-    const columnSortChangedRegex = /^columns\[\d+\]\.sortOrder$/;
-    this.dxGrid.onOptionChanged
-      .pipe(
-        takeUntil(this.destroyed$),
-        filter((event) => columnSortChangedRegex.test(event.fullName) && !!event.value)
-      )
-      .subscribe(() => {
-        this.isDragAndDropOrderingActive.set(false);
       });
 
     //set up toolbar before loading the Group state
@@ -292,7 +282,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
       this.setupConsumerToolbarItems(toolbarItems);
 
-      this.setupReorderItems(toolbarItems);
+      if (this.gridOptions.toolbarOptions.reorderItems.isVisible) {
+        this.setupReorderItems(toolbarItems);
+      }
 
       if (this.gridOptions.toolbarOptions.showColumnGrouping) {
         this.setupGridGroupSelectionPicker(toolbarItems);
@@ -467,19 +459,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.dxGrid.instance.columnOption(rowSelectorColumn.name, 'visible', this.gridOptions.selection.showRowSelector);
 
-    this.dxGrid.onOptionChanged
-      .pipe(
-        filter((option) => option.fullName === 'rowDragging.showDragIcons'),
-        takeUntil(this.destroyed$)
-      )
-      .subscribe((showDragIconsEvent) => {
-        this.dxGrid.instance.columnOption(
-          rowSelectorColumn.name,
-          'visible',
-          !showDragIconsEvent.value && this.gridOptions.selection.showRowSelector
-        );
-      });
-
     gridToolbarItems.unshift(
       getDefaultCustomButtonToolbarItem({
         id: reorderItemsId,
@@ -489,7 +468,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         tooltip: computed(() => {
           if (this.gridOptions.toolbarOptions.reorderItems.isDisabled()) {
             return (
-              this.gridOptions.toolbarOptions.reorderItems.disabledText() ||
+              this.gridOptions.toolbarOptions.reorderItems.disabledText?.() ||
               this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabled') // fallback to default text when consumer hasn't configured
             );
           } else {
@@ -507,6 +486,29 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         },
       })
     );
+
+    this.dxGrid.onOptionChanged
+      .pipe(
+        filter((option) => option.fullName === 'rowDragging.showDragIcons'),
+        takeUntil(this.destroyed$)
+      )
+      .subscribe((showDragIconsEvent) => {
+        this.dxGrid.instance.columnOption(
+          rowSelectorColumn.name,
+          'visible',
+          !showDragIconsEvent.value && this.gridOptions.selection.showRowSelector
+        );
+      });
+
+    const columnSortChangedRegex = /^columns\[\d+\]\.sortOrder$/;
+    this.dxGrid.onOptionChanged
+      .pipe(
+        takeUntil(this.destroyed$),
+        filter((event) => columnSortChangedRegex.test(event.fullName) && !!event.value)
+      )
+      .subscribe(() => {
+        this.isDragAndDropOrderingActive.set(false);
+      });
   }
 
   // HON-25925 - Move functionality into column picker setup service
