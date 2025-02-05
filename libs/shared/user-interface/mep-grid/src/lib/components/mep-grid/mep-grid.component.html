@@ -21,7 +21,7 @@
   ></dxo-load-panel>
 
   <dxo-row-dragging
-    [allowReordering]="showRowDragAndDropIcons()"
+    [allowReordering]="!isRowOrderingDisabled()"
     [showDragIcons]="showRowDragAndDropIcons()"
   ></dxo-row-dragging>
 

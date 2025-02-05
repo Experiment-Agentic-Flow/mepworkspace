@@ -72,7 +72,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   groupByColumns: string[] = [];
   isRowSelected = false;
   private isRowOrderingActive = signal(false);
-  private isRowOrderingDisabled: Signal<boolean>;
+  isRowOrderingDisabled: Signal<boolean>;
   showRowDragAndDropIcons: Signal<boolean>;
 
   private destroyed$: Subject<void> = new Subject();
