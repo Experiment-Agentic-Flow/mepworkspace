@@ -29,7 +29,6 @@ export class WbsTagSelectComponent {
   private wbsFacade = inject(WbsFacade);
   readonly noWbsTagsFoundText = input<string>('');
   readonly wbsTreeId = input<string>('');
-  readonly categoryWbsTag = input<string>('');
 
   searchText: WritableSignal<string> = signal('');
 
@@ -77,7 +76,8 @@ export class WbsTagSelectComponent {
 
   onCreateNewTagClick() {
     this.wbsFacade.isCreateWbsTagPopupVisible.set(true);
-    this.wbsFacade.categoryWbsTagName.set(this.categoryWbsTag());
+
+    this.wbsFacade.categoryWbsTagName.set(this.selectedTag().treeName);
     this.ngSelect.close();
   }
 
