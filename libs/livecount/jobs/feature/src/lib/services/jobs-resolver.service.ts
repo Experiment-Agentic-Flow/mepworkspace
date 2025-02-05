@@ -20,6 +20,7 @@ export class JobsResolverService {
   ) {}
 
   resolve() {
+    this.drawingsFacade.clearDrawings();
     this.drawingsFacade.sortDrawings('name', 'asc');
     this.stylesFacade.clearJobStyles();
     this.stylesFacade.resetActiveStyle();
