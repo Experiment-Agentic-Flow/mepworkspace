@@ -186,7 +186,7 @@ describe('EstimateGridComponent', () => {
       expect(component.hideEditEstimateButton$.getValue()).toBeFalsy();
     });
 
-    it('should set isCopyButtonEnabled$ to true when the feature flag is enabled', () => {
+    it('should set isCopyButtonEnabled$ on true when the feature flag is enabled', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         if (flag === 'TruEst_DEV_CopyEstimateWithTakeoff') {
@@ -200,7 +200,7 @@ describe('EstimateGridComponent', () => {
       expect(component.isCopyButtonEnabled$()).toBeTruthy();
     });
 
-    it('should set isCopyButtonEnabled$ to false when the feature flag is disabled', () => {
+    it('should set isCopyButtonEnabled$ on false when the feature flag is disabled', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         if (flag === 'TruEst_DEV_CopyEstimateWithTakeoff') {
