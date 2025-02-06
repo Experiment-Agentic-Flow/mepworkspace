@@ -94,7 +94,10 @@ export class NotificationsSender implements OnDestroy {
               return {
                 measurementId: group.multiPageId || group.id,
                 pointCount: qty.countedCount,
+
+                // TODO: is segmentCount even used? https://bitbucket.trimble.tools/projects/mtae/repos/enterprise/browse/Source/Common/LiveCount/Accubid.LiveCount/DigitalMeasuringDeviceAdapter.cs?at=9c84ce027f78da553f25706ba4ea4ffec98cf869#1257
                 segmentCount: qty.countedSegments,
+
                 length: qty.countedLength,
                 uom: uom,
                 area: qty.totalArea,
