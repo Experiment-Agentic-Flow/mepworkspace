@@ -19,7 +19,6 @@ import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { EstimateDataAccess } from '../../../services/EstimateDataAccess';
 import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { RepriceCostLibraryItem } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/helpers/RepriceCostLibraryItem';
-import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
 import { UserAppSettingManager } from '@hcworkspace/ecui/shared/components';
 import { WbsHierarchy as WbsHierarchyVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsItem, WbsType, WbsHierarchy } from '../../../data/wbs-hierarchy-type-item';
@@ -40,7 +39,6 @@ describe('EstimateItemCommandExecuter', () => {
   let itemService: CostLibraryItemService;
   let costLibrariesFacadestub : CostLibrariesFacade;
   let ctSvc : CosttypeService;
-  let viewInfoLoader: ViewInfoLoader;
 
   const costLibraryItemServiceStub = <any>{
     uploadImage(formData: FormData) { },
@@ -62,7 +60,8 @@ describe('EstimateItemCommandExecuter', () => {
     get userSettings$() {
       return of({
           addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-          settings: { dontAskClipboardFF: false, Views: {} },
+          application: { dontAskClipboardFireFox: false},
+          views: { pinnedViews: [], userViews: [], defaultViewId: "" },
           itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
       });
     },
@@ -127,9 +126,8 @@ describe('EstimateItemCommandExecuter', () => {
     ctSvc = TestBed.inject(CosttypeService);
     costLibrariesFacadestub = TestBed.inject(CostLibrariesFacade);
     stateServiceStub = TestBed.inject(StateService);
-    viewInfoLoader = new ViewInfoLoader(translation, TestBed.inject(UserAppSettingManager), stateServiceStub);
 
-    subject = new EstimateItemCommandExecuter(commandRouter, viewState, undoRedoStack, snackbarService, translation, viewInfoLoader, adapters, itemService, ctSvc, costLibrariesFacadestub, stateServiceStub);
+    subject = new EstimateItemCommandExecuter(commandRouter, viewState, undoRedoStack, snackbarService, translation, adapters, itemService, ctSvc, costLibrariesFacadestub, stateServiceStub);
   });
 
   it("should create", () => {
@@ -185,7 +183,7 @@ describe('EstimateItemCommandExecuter', () => {
     spy.and.returnValue(row);
     const snackbarService = TestBed.inject(SnackbarService);
     adapters = [new ModalAdapter('repriceModal', new BsComponentModalComponent(), new SelectDialogComponent(null))];
-    let newSubject = new EstimateItemCommandExecuter(commandRouter, viewState, undoRedoStack, snackbarService, translation, viewInfoLoader, adapters, itemService, ctSvc, costLibrariesFacadestub, stateServiceStub);
+    let newSubject = new EstimateItemCommandExecuter(commandRouter, viewState, undoRedoStack, snackbarService, translation, adapters, itemService, ctSvc, costLibrariesFacadestub, stateServiceStub);
     expect(newSubject.executeEstimateItemExplorer(2)).toBeFalsy();
   });
 
@@ -319,25 +317,13 @@ describe('EstimateItemCommandExecuter', () => {
     expect(subject.executeRepriceCostLibraryItem(2)).toBeFalsy();
   });
 
-  it('should set User AppData', () => {
-    const spy = spyOn(viewInfoLoader, 'saveRepriceEstimateItemsSelections');
-    subject.setUserAppData(['test']);
-    expect(spy).toHaveBeenCalled();
-
-    subject.setUserAppData(['new']);
-    expect(spy).toHaveBeenCalled();
-  });
-
   it('should get User AppData', () => {
     const spy = spyOnProperty(stateServiceStub, 'userSettings$').and.returnValue(
       of({
           addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-          settings: {
-            dontAskClipboardFF: false,
-            Views: {
-              repriceEstimateItemsSelections: ["id"]
-            }
-          },
+          reprice: { selectedEstimateItemFieldNames: [] },
+          application: { dontAskClipboardFireFox: false },          
+          views: { pinnedViews: [], userViews: [], defaultViewId: "" },
           itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
       })
     );

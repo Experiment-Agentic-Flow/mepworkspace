@@ -1847,6 +1847,7 @@
 
   "view": {
     "viewManager": {
+      "searchPlaceholder": "Search",
       "numberOfViews": "Number of Views",
       "edited": "EDITED",
       "manageCurrentView": "Manage Current View",

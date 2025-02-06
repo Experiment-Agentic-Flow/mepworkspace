@@ -196,7 +196,7 @@ export async function estCompBeforeEachAsync() {
   };
   const stateServiceStub = <any>{
     get userSettings$() {
-      return of({ value: { addItemsToEstimateBrowser: undefined, settings: {} } });
+      return of({ value: { addItemsToEstimateBrowser: undefined, views: {} } });
     },
     saveUserSettings: () => {},
     clearSelectedAnnotationGroup: () => {},

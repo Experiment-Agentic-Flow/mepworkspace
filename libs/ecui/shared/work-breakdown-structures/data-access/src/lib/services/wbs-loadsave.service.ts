@@ -50,6 +50,7 @@ export class WbsLoadSaveService  {
   public readonly wbsItemsImportFailed$ = new BehaviorSubject<{id: string, error: HttpErrorResponse}>(null);
   public readonly wbsItemsImported$ = new BehaviorSubject<boolean>(null);
 
+  public readonly wbsItemIntersectsLoadFailed$ = new BehaviorSubject<HttpErrorResponse>(null);
   public readonly wbsHierarchiesLoadFailed$ = new BehaviorSubject<HttpErrorResponse>(null);
   public readonly isWbsHierarchiesLoaded$ = new BehaviorSubject<boolean>(null);
   unsubscribe = new Subject<void>();
@@ -454,7 +455,6 @@ export class WbsLoadSaveService  {
           }
 
           this.wbsItemCreated$.next(wbsItem);
-          //this.addWbsItemFromDto(result);
         }, 
         error: (error) => {
           this.wbsItemCreateFailed$.next({id: wbsItem.id, error: error});
@@ -464,7 +464,18 @@ export class WbsLoadSaveService  {
 
 
     getAllWbsEstimateIntersects(estimateId: string): Observable<WbsEstimateIntersectDto[]> {
-      return this.wbsItemService.getAllWbsEstimateIntersects(estimateId);
+      return this.wbsItemService.getAllWbsEstimateIntersects(estimateId).pipe(
+        catchError((error) => {
+          this.wbsItemIntersectsLoadFailed$.next(error);
+          return of([]);
+        }), 
+        map(wbsEstimateIntersectDtos => {
+          if (wbsEstimateIntersectDtos == undefined)
+            return [];
+          
+          return wbsEstimateIntersectDtos; 
+        })
+      );
     }
 
     addOrUpdateWbsEstimateIntersects(intersects: WbsEstimateIntersectDto[]): Observable<WbsEstimateIntersectDto[]> {

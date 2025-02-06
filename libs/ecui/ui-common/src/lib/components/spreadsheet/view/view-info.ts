@@ -1175,7 +1175,3 @@ export class ViewInfo {
   }
 }
 
-export class ViewSettingsDto {
-  DefaultView = ViewInfoKeys.Takeoff;
-  UserViews: ViewInfo[] = [];
-}
