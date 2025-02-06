@@ -155,13 +155,6 @@ export class EditingUnitRow {
         const utf = new UnitOfMeasureToFrom();
         utf.fromDefinition(this.unit.definition, undefined);
         
-        // if (utf.toFactor && this.unit.convertMultiply && utf.toFactor != this.unit.convertMultiply) {
-        //   this.unit.convertMultiply = utf.toFactor;
-        // }
-        // if (utf.fromFactor && this.unit.convertDivide && utf.fromFactor != this.unit.convertDivide) {
-        //   this.unit.convertDivide = utf.fromFactor;
-        // }
-        
         this.sourceValueLogic.setInitialValue(utf.fromFactor);
         this.targetValueLogic.setInitialValue(utf.toFactor);
 

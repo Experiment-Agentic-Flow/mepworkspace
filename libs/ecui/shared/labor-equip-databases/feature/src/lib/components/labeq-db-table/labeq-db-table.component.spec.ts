@@ -552,7 +552,6 @@ describe('LabEqDbTableComponent', () => {
             component.table.selectedRow.codeLogic = new TextInputLogic();
             component.table.selectedRow.codeLogic.value = '';
             component.table.selectedRow.codeLogic.errorCode = 'error';
-            //expect(component.disableCreateButton).toBe(true);
 
             component.table.selectedRow.nameLogic = new TextInputLogic();
             component.table.selectedRow.codeLogic.value = 'name';
@@ -605,7 +604,6 @@ describe('LabEqDbTableComponent', () => {
     });
   */
 
-    //TODO: This need to revisit
     it('should validateName', () => {
         let table = component.table;
         table.hasCodeField = true;
