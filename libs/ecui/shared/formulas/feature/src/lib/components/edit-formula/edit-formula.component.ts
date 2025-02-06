@@ -373,7 +373,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
       validate = true;
 
     if (event.fieldName === 'name') {
-      const formulaNames = []; 
+      const formulaNames = []; //when we support formulas calling other formulas, this needs to be loaded with the list of formulas names.
       const oldName = this.toStringSafe(event.oldValue);
       const newName = this.toStringSafe(event.newValue);
         

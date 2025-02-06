@@ -733,10 +733,55 @@ export class WbsItem extends WbsItemBase {
     if (wbsType.parentWbsType) {
       unassignedItem.parentWbsItem = wbsType.parentWbsType.unassignedWbsItem;
     }
-    //}
 
     return unassignedItem;
   }
+
+  /*
+  public recalcOnFieldChange(fieldNameChanged: string, oldValue: any, newValue: any): TrackableChangeUpdate {
+      //const isGroupRow = this instanceof WbsItemGroupRow;
+      const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.typeId, fieldNameChanged, oldValue, newValue);
+
+      let quantity = Undefined.toZero(this.quantity);
+      const unitCost = Undefined.toZero(this.unitCost);
+      const total = Undefined.toZero(this.total);
+
+      //if (!isGroupRow) { TODO if we ever support wbsitem group rows
+
+          switch (fieldNameChanged) {
+              case FieldPath.nameof<WbsItem>("quantity"):
+              case FieldPath.nameof<WbsItem>("unitCost"): {
+                  if (total !== quantity * unitCost) {
+                      const previous = this.total;
+                      this.total = quantity * unitCost;
+                      trackableChangeUpdate.addFieldChange(WbsItem.nameof("total"), previous, this.total);
+                  }
+                  break;
+              }
+
+              case FieldPath.nameof<WbsItem>("total"): {
+                  if (quantity === 0) {
+                      quantity = 1;
+                      const previous = this.quantity;
+                      this.quantity = 1;
+                      trackableChangeUpdate.addFieldChange(WbsItem.nameof("quantity"), previous, this.quantity);
+                  }
+
+                  if (unitCost !== total / quantity) {
+                      const previous = this.unitCost;
+                      this.unitCost = total / quantity;
+                      trackableChangeUpdate.addFieldChange(WbsItem.nameof("unitCost"), previous, this.unitCost);
+                  }
+                  break;
+              }
+          }
+      //else {
+      //
+      //}
+
+      return trackableChangeUpdate;
+  }
+*/
 
   public fieldChangeRequiresRecalc(fieldName: string): boolean {
     if (fieldName === FieldPath.nameof<WbsItem>('code') || fieldName === FieldPath.nameof<WbsItem>('name'))
