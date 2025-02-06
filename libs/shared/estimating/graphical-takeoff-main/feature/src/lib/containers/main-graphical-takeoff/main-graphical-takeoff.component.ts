@@ -274,7 +274,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
 
-  readonly isInAppMeasurementSummaryEnabled = this.measurementsApi.isInAppMeasurementSummaryEnabled;
+  readonly isMeasurementSummaryOpen = this.measurementsApi.isSummaryOpen;
 
   isOpenAddImage = false;
 

@@ -461,16 +461,14 @@ export class ToolbarButtonsConfig {
     dataTestId: 'canvasMeasurementSummary',
   };
 
-  private readonly isInAppMeasurementSummaryEnabled$ = toObservable(
-    this.measurementsApi.isInAppMeasurementSummaryEnabled
-  );
+  private readonly isMeasurementSummaryOpen$ = toObservable(this.measurementsApi.isSummaryOpen);
 
   readonly inAppMeasurementSummary: ToolbarButtonData = {
     onClick: () => {
-      const isEnabled = this.measurementsApi.isInAppMeasurementSummaryEnabled();
-      this.measurementsApi.toggleIsInAppMeasurementSummaryEnabled(!isEnabled);
+      const isOpen = this.measurementsApi.isSummaryOpen();
+      this.measurementsApi.setIsSummaryOpen(!isOpen);
     },
-    isActive$: this.isInAppMeasurementSummaryEnabled$,
+    isActive$: this.isMeasurementSummaryOpen$,
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
     tooltipText$: of(this.translocoService.translate('canvas.measurementSummary')),
     icon$: of({ svgSrc: this.assetPath('measurement-summary.svg') }),
