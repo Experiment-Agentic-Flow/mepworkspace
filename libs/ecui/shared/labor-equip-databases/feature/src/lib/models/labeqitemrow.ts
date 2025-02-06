@@ -217,6 +217,7 @@ export class LabEqItemRow {
       labEqItemColumnInfos.push(
         this.createColumnInfo(nameFieldName, nameLabel, 90, DataType.String, LabEqDbDto.constraints.name.maxLength + 1)
       );
+    }
       
      // this is just an idea to present to the team
      if (bShowStatsColumns) {
@@ -249,7 +250,7 @@ export class LabEqItemRow {
         labEqItemColumnInfos.push(this.createColumnInfo(numberOfRateTablesFieldName, numberOfRateTablesLabel, 10, DataType.Number));
       }
 */
-    }
+     }
 
     labEqItemColumnInfos.push(this.createColumnInfo(lastModifiedFieldName, lastModifiedLabel, 30, DataType.Date));
     return labEqItemColumnInfos;
