@@ -1,21 +1,30 @@
 <mep-mobile-base-popup
   [visible]="popupVisible$ | async"
-  [expand]="expand"
+  [fullScreen]="fullScreen"
   [popupConfig]="popupConfig"
   (closePopup)="closePopup()"
 >
   <div popup-title>
     <mep-default-popup-title
       [title]="title"
-      [expand]="expand"
+      [fullScreen]="fullScreen"
+      [hideResizeIcon]="hideResizeIcon"
       (expandChange)="onExpandChange($event)"
     >
     </mep-default-popup-title>
   </div>
 
   <div popup-body>
-    <div class="default-popup-content" [style.--titleHeight.px]="titleHeight">
+    <div class="default-popup-content"
+         [style.--titleHeight.px]="titleHeight"
+         [ngClass]="{'fullScreen': fullScreen, 'showFooter': showFooter}"
+    >
       <ng-content select="[popup-body]"></ng-content>
     </div>
+    <ng-container *ngIf="showFooter">
+      <div class="default-popup-footer">
+        <ng-content select="[popup-footer]"></ng-content>
+      </div>
+    </ng-container>
   </div>
 </mep-mobile-base-popup>
