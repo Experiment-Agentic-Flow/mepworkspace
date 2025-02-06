@@ -4,6 +4,16 @@
       <label class="header-title">{{ t('measurementSummary.title') }}</label>
     </div>
     <div class="header-right-side">
+      <i
+        #downloadMeasurementSummary1
+        class="modus-icons"
+        aria-hidden="true"
+        title="{{ t('measurementSummary.downloadMeasurementSummary') }}"
+        [ngClass]="{ disabled: !areAnyTakeoffAnnotations() }"
+        (click)="downloadMeasurementSummary()"
+        >download_xls</i
+      >
+      <div class="right-separator">|</div>
       <i class="modus-icons" aria-hidden="true" (click)="closeMeasurementSummaryPanel()">close</i>
     </div>
   </div>
