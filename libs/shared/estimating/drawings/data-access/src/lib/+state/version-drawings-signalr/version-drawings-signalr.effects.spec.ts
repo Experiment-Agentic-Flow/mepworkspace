@@ -8,7 +8,7 @@ import { StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { ISignalRHub } from 'ngrx-signalr-core';
-import { EMPTY, of, ReplaySubject, Subject, throwError } from 'rxjs';
+import { EMPTY, firstValueFrom, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import * as signalRActions from './version-drawings-signalr.actions';
 import { ngrxSignalrEffects, VersionDrawingsSignalREffects } from './version-drawings-signalr.effects';
 
@@ -490,9 +490,7 @@ describe('VersionDrawingsSignalREffects ', () => {
       startSubject.next();
     }));
 
-    it('should return versionDrawingsSignalrError if an error.', fakeAsync(() => {
-      const startSubject = new Subject<void>();
-      const errorSubject = new Subject<Error | undefined>();
+    it('should return versionDrawingsSignalrError if an error.', async () => {
       const hub: ISignalRHub = {
         hubName: 'VersionDrawingsHub',
         url: 'http://versiondrawings.signalr',
@@ -500,10 +498,8 @@ describe('VersionDrawingsSignalREffects ', () => {
         state$: EMPTY,
         stop$: EMPTY,
         connectionId: '123',
-        error$: errorSubject.asObservable(),
-        start: () => {
-          return startSubject.asObservable();
-        },
+        error$: of(new Error('error')),
+        start: () => throwError(() => new Error('error')),
         stop: () => {
           return of();
         },
@@ -525,31 +521,30 @@ describe('VersionDrawingsSignalREffects ', () => {
         },
       };
 
-      const action = signalRActions.versionDrawingsStartSignalRHub({
-        hubName: 'VersionDrawingsHub',
-        url: 'http://versiondrawings.signalr',
-      });
-
       jest.spyOn(ngrxSignalrEffects, 'mergeMapHubToAction').mockImplementation(((callback) => {
         const result = callback({ hub });
         return () => result;
       }) as any);
 
       const versionDrawingsSignalREffects = TestBed.inject(VersionDrawingsSignalREffects);
-      const emits = [];
 
       actions$.next(
-        signalRActions.versionDrawingsSignalrHubUnstarted({
+        signalRActions.versionDrawingsStartSignalRHub({
           hubName: 'VersionDrawingsHub',
           url: 'http://versiondrawings.signalr',
         })
       );
-      tick(500);
-      versionDrawingsSignalREffects.startHub$.subscribe((action) => {
-        expect(hub.start).toHaveBeenCalled();
-      });
-      errorSubject.next(new Error('error'));
-    }));
+
+      const startHub = await firstValueFrom(versionDrawingsSignalREffects.startHub$);
+
+      expect(startHub).toStrictEqual(
+        signalRActions.versionDrawingsSignalrError({
+          hubName: 'VersionDrawingsHub',
+          url: 'http://versiondrawings.signalr',
+          error: new Error('error'),
+        })
+      );
+    });
   });
 
   describe('stopHub$', () => {
@@ -613,9 +608,7 @@ describe('VersionDrawingsSignalREffects ', () => {
       stopSubject.next();
     }));
 
-    it('should return versionDrawingsSignalrError if an error.', fakeAsync(() => {
-      const stopSubject = new Subject<void>();
-      const errorSubject = new Subject<Error | undefined>();
+    it('should return versionDrawingsSignalrError if an error.', async () => {
       const hub: ISignalRHub = {
         hubName: 'VersionDrawingsHub',
         url: 'http://versiondrawings.signalr',
@@ -623,10 +616,8 @@ describe('VersionDrawingsSignalREffects ', () => {
         state$: EMPTY,
         stop$: EMPTY,
         connectionId: '123',
-        error$: errorSubject.asObservable(),
-        stop: () => {
-          return stopSubject.asObservable();
-        },
+        error$: of(new Error('error')),
+        stop: () => throwError(() => new Error('error')),
         start: () => {
           return of();
         },
@@ -648,32 +639,29 @@ describe('VersionDrawingsSignalREffects ', () => {
         },
       };
 
-      const action = signalRActions.versionDrawingsStopSignalRHub({
-        hubName: 'VersionDrawingsHub',
-        url: 'http://versiondrawings.signalr',
-      });
-
       jest.spyOn(ngrxSignalrEffects, 'mergeMapHubToAction').mockImplementation(((callback) => {
         const result = callback({ hub });
         return () => result;
       }) as any);
 
       const versionDrawingsSignalREffects = TestBed.inject(VersionDrawingsSignalREffects);
-      const emits = [];
 
       actions$.next(
-        signalRActions.versionDrawingsSignalrHubUnstarted({
+        signalRActions.versionDrawingsStopSignalRHub({
           hubName: 'VersionDrawingsHub',
           url: 'http://versiondrawings.signalr',
         })
       );
-      tick(1000);
 
-      versionDrawingsSignalREffects.stopHub$.subscribe((action) => {
-        expect(hub.stop).toHaveBeenCalled();
-      });
-      stopSubject.next();
-      errorSubject.next(new Error('error'));
-    }));
+      const stopHub = await firstValueFrom(versionDrawingsSignalREffects.stopHub$);
+
+      expect(stopHub).toStrictEqual(
+        signalRActions.versionDrawingsSignalrError({
+          hubName: 'VersionDrawingsHub',
+          url: 'http://versiondrawings.signalr',
+          error: new Error('error'),
+        })
+      );
+    });
   });
 });
