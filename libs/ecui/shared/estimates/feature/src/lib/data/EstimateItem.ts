@@ -152,6 +152,17 @@ export class CostItemAndFieldName {
   }
 }
 
+/* TODO: Uncomment if needed
+export class CostTypeAndFieldName {
+    costType: CostType | undefined;
+    fieldName: string;
+
+    constructor(costType: CostType | undefined, fieldName: string) {
+        this.costType = costType;
+        this.fieldName = fieldName;
+    }
+}*/
+
 export class CostItemAndCostType {
   costItem: CostItem | undefined;
   costType: CostType | undefined;

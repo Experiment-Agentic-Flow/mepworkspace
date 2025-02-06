@@ -106,6 +106,12 @@ describe('DefaultTwineViews', () => {
 
     });
 
+    // TODO: Uncomment when needed
+    /*it('should create Other view', () => {
+        const view = defaultTwineViews.createOtherView();
+        expect(view).toBeTruthy();
+    });*/
+
     it('should create mat view', () => {
         const view = defaultTwineViews.createMaterialView();
         expect(view).toBeTruthy();

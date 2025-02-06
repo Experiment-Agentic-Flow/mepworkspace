@@ -433,6 +433,22 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
   ): string {
     let text: string;
   
+    const row = dataItem as LabEqRateTableMemberRow;
+    const labEqRateTable = this.viewRecParent as LabEqRateTable;
+
+    if (fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>("memberUserRates"))) {
+      let indexOfOpenBracket = fieldName.indexOf("[");
+      let indexOfCloseBracket = fieldName.indexOf("]");
+      if (indexOfOpenBracket > 0 && indexOfCloseBracket > indexOfOpenBracket) {
+        let indexTextValue = fieldName.substring(indexOfOpenBracket+1, indexOfCloseBracket);
+        let indexValue = parseInt(indexTextValue);
+        let userRateColumn = labEqRateTable.userRateColumns[indexValue]; 
+        // if (userRateColumn && userRateColumn.valueType == LabEqUserRateColumnType.Percent) {
+        //     formatString = "P";
+        // }
+      }
+    }
+
     // basic formatting
     text = FormatValue.format(dataItem, value, fieldName, dataType, formatString);
 
@@ -553,6 +569,48 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
 
 
   public doUndoRedoFieldChange(uc: UndoableChangeField, isRedo: boolean, uiContext: object): boolean {
+     // const labEqRateTable = this.viewRecParent as LabEqRateTable;
+    // const valuesObject = isRedo ? uc.toValues : uc.fromValues;
+    // const otherValuesObject = isRedo ? uc.fromValues : uc.toValues;
+
+    // let fieldNamesFromChanges: string[];
+    // let entity: {id: string};
+
+    // const member = labEqRateTable.members.firstOrDefault(member => member.id === uc.idOfRecord);
+
+    // const fieldNames = FieldPath.getPropertyPathsFromObject(valuesObject);
+    // const fieldNamesOther = FieldPath.getPropertyPathsFromObject(otherValuesObject);
+    // fieldNamesFromChanges = FieldUtils.combinePathArrays(fieldNames, fieldNamesOther);
+    // fieldNamesFromChanges.forEach(fieldName => {
+    //   let value = FieldPath.getValueFromPropertyPath(valuesObject, fieldName);
+    //   member.setFieldValue(fieldName, value);
+    // });
+
+    // if (this.uiContextActiveComponent.component instanceof SpreadsheetComponent) {
+    //   this.viewState.setSelectionByRowIdAndFieldName(member.id, uc.baseChangeFieldName);
+    // }
+    
+    // entity = member;
+
+    // if (entity) {
+    //   const method = isRedo ? ChangeMethod.Redo : ChangeMethod.Undo;
+    //   this.viewState.notifyFieldChanged(entity, LabEqTypeId.RateTableMemberRowTypeId, uc.baseChangeFieldName, method);
+      
+    //   const tcu = new TrackableChangeUpdate(
+    //     uc.idOfRow,
+    //     uc.idOfRecord,
+    //     uc.typeIdOfRecord,
+    //     uc.baseChangeFieldName
+    //   );
+    //   tcu.fromValues = otherValuesObject;
+    //   tcu.toValues = valuesObject;
+    //   tcu.changeMethod = method;
+
+    //   this.trackableChangeHappened(tcu);
+    //   //this.estimateDataAccess.updateItem(entity.typeId, entity, uc.baseChangeFieldName, tcu, method);
+    //   this.undoRedoStack.entryUndone.emit({id: entity.id, fieldName: uc.baseChangeFieldName, method: method});
+    // }
+
     return true;
   }
 
@@ -565,4 +623,35 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
   public doUndoRedoDeleteChange(uc: UndoableChangeDeleteRecord, isRedo: boolean, uiContext: object): boolean {
     return true;
   }
+
+  /* add when needed
+  public applyUiContext(uiContext: { components: { component: any; data: any }[] }) {
+    if (uiContext && uiContext.components.length > 0) {
+      const component0 = uiContext.components[0];
+      if (component0.component instanceof LabEqRateTableComponent) {
+        const estimateComponent = uiContext.components[0].component as LabEqRateTableComponent;
+        if (uiContext.components.length > 1) {
+          const component1 = uiContext.components[1];
+          if (component1.component instanceof SpreadsheetComponent) {
+            const currentViewId = this.viewState.getViewInfo()?.id;
+            const newViewId = typeof (uiContext.components[0].data) == "string" ? uiContext.components[0].data : "";
+            
+            // if (currentViewId !== newViewId) 
+            //     estimateComponent.changeView(newViewId, true);
+
+            this.uiContextActiveComponent = component1;
+          // } else if (component1.component instanceof ManageTotalsPageItemComponent) {
+          //   const tpiId = component1.data;
+          //   component0.component.selectedTotalsPageItemId = tpiId;
+          //   component0.component.showManageTotalsPage = true;
+          //   this.uiContextActiveComponent = component0;
+          // } else if (component1.component instanceof EstimateInfoComponent) {
+          //   estimateComponent.onPanelTooblarItem("estimateInfo");
+          //   this.uiContextActiveComponent = component1;
+          }
+        }
+      }
+    }
+  }
+  */
 }

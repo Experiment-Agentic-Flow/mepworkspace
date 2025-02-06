@@ -559,6 +559,51 @@ describe('LabEqDbTableComponent', () => {
     });
 
     //TODO: This need to revisit
+    /*
+    describe('databaseNameEditingComplete', () => {
+        it("databaseNameEditingComplete", () => {
+            component.labEqDbDto.name = "first";
+            component.databaseNameEditingComplete();
+            component.databaseNameLogic.value = "new name";
+            component.databaseNameEditingComplete();
+            component.databaseNameLogic.value = "";
+            component.databaseNameEditingComplete();
+            component.databaseNameLogic.value = "hello";
+            component.existingOtherLabEqDbNames = ["hello"];
+
+            component.databaseNameEditingComplete();
+            component.labEqDbDto.name = 'current name';
+            component.databaseNameLogic.value = "new name";
+            component.existingOtherLabEqDbNames = ["new name"];
+            component.databaseNameEditingComplete();
+        });
+
+        it("should emit createItem without existing names", () => {
+            component.databaseNameLogic.setValueDirect("new name");
+            component.labEqDbDto.name = 'current name';
+            component.existingOtherLabEqDbNames = [];
+            component.databaseNameEditingComplete();
+        });
+
+        it("should emit updateItem without existing names", () => {
+            component.databaseNameLogic.setValueDirect("new name");
+            component.labEqDbDto.name = 'current name';
+            component.isNewLabEqDb = false;
+            component.existingOtherLabEqDbNames = [];
+            component.databaseNameEditingComplete();
+        });
+
+        it("should create new id", () => {
+            component.databaseNameLogic.setValueDirect("new name");
+            component.labEqDbDto.name = 'current name';
+            component.labEqDbDto.id = undefined;
+            component.existingOtherLabEqDbNames = [];
+            component.databaseNameEditingComplete();
+            expect(component.labEqDbDto.id).not.toBeUndefined();
+        });
+    });
+  */
+
     it('should validateName', () => {
         let table = component.table;
         table.hasCodeField = true;
