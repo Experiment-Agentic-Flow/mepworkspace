@@ -1,6 +1,6 @@
 import { effect, Injectable, signal } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Measurement } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Store } from '@ngrx/store';
@@ -13,8 +13,7 @@ import { getIsSummaryOpen, getTrackingMeasurements } from './measurements.select
 export class MeasurementsFacade {
   constructor(
     private readonly annotationsApi: AnnotationsApi,
-    private readonly annotationsFacade: AnnotationsFacade, // TODO: annotation api
-    private readonly annotationsService: AnnotationsService, // TODO: annotation api
+    private readonly annotationsService: AnnotationsService,
     private readonly estimatesApi: EstimatesApi,
     private readonly measurementsMapper: MeasurementsMapper,
     private readonly store: Store
@@ -70,7 +69,7 @@ export class MeasurementsFacade {
         }
 
         const selectedDrawingMeasurements = this.measurementsMapper.fromAnnotationGroups(
-          this.annotationsFacade.annotationGroups()
+          this.annotationsApi.annotationGroups()
         );
 
         const selectedDrawingId = selectedDrawingMeasurements[0]?.drawingIds[0]; // TODO: delete last annotation?
