@@ -56,6 +56,21 @@ describe('Service: MenuDefinition', () => {
     expect(data.id).toEqual('menuDocumentManager');
   });
 
+  it(`should provide the designations menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.designations();
+    expect(data.link).toEqual('/designations');
+    expect(data.icon).toEqual('icon-designations.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuDesignations');
+  });
+
+
   it(`should provide the drawings menu item`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {

@@ -137,7 +137,6 @@ export class TableComponent implements OnInit {
   menuItems: DropdownItem[] = [];
   private digitWidth: number;
   public textInputFieldNames: string[];
-  //public toolbarHelper: ToolbarHelper;
   public toggleColumnIndex = -1;
 
   resizable = true;
@@ -287,7 +286,6 @@ export class TableComponent implements OnInit {
   }
 
   isTextInputColumn(columnInfo: ColumnInfo): boolean {
-    //if (columnInfo.dataEntryMode === DataEntryMode.TextInput)
     if ( ! this.textInputFieldNames)
       return false;
 
@@ -574,44 +572,6 @@ export class TableComponent implements OnInit {
     }
     return placeholder;
   }
-
-  // textInputEditComplete(event: Event, rowIndex: number, columnIndex: number) {
-  //   let logic = this.getTextLogic(rowIndex);
-  //   let row = this._rowCollection[rowIndex];    
-  //   if (logic) {
-  //     logic.clearError();
-  //     let error = {errorCode: "", errorArgs: {}};
-  //     let newValue = logic.value;
-  //     if (this.validateInputField) {
-  //       error = this.validateInputField.testChangedValue(row, this.columnInfos[columnIndex].fieldName, newValue);
-  //       if (error && error.errorCode) {
-  //         logic.errorCode = error.errorCode;
-  //         logic.errorArgs = error.errorArgs;
-  //       } 
-  //     }
-
-  //   if (this.textEditChanged && ! error.errorCode)
-  //     this.textEditChanged.emit({rowIndex: rowIndex, newValue: logic.value});
-  //   }
-  // }
-
-  // isDisabledRow(rowIndex: number) {
-  //     let logic = this.getTextLogic(rowIndex);
-  //     if ( ! logic)
-  //         return false;
-
-  //     let thisRowHasAnError = !!logic.errorCode;
-  //     if (thisRowHasAnError)
-  //         return false;
-          
-  //     const anyErrors = this._rowCollection.any(elem => {
-  //         let index = this._rowCollection.indexOf(elem);
-  //         let logic = this.getTextLogic(index);
-  //         return !!logic.errorCode;
-  //       });
-
-  //     return anyErrors;
-  // }
 
   textInputFocus(rowIndex: number, columnIndex: number) {
     this.focusOnTextInput = true;

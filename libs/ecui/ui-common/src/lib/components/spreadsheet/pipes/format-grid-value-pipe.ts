@@ -1,6 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { FormatValue } from '@hcworkspace/ecui/utils-common';
-import { Column } from '@mescius/wijmo.grid'
+import { ViewColumn } from '../view/view-column';
 import { ViewRow } from '../view/view-row'
 
 /**
@@ -8,7 +8,7 @@ import { ViewRow } from '../view/view-row'
  */
 @Pipe({ name: 'formatGridValue' })
 export class FormatGridValuePipe implements PipeTransform {
-    transform(value: any, column: Column, row: ViewRow): string {
+    transform(value: any, column: ViewColumn, row: ViewRow): string {
         if (row === undefined || column === undefined)
           return "";
       
