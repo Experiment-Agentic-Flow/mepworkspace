@@ -131,7 +131,7 @@ describe('Connection', () => {
       connection.bindConnectedObjects([...objects]);
 
       expect(jest.spyOn(connection, 'connect').mock.calls.length).toBe(1);
-      expect(connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line, mirrorObj: undefined }]);
+      expect(connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line, mirrorObj: undefined }], false);
     });
 
     it('should not attempt to connect if line is not found by lineId', () => {
@@ -161,7 +161,7 @@ describe('Connection', () => {
 
       connection.bindConnectedObjects([...objects]);
 
-      expect(connection.connect).toHaveBeenCalledWith(circle, [expect.objectContaining({ mirrorObj })]);
+      expect(connection.connect).toHaveBeenCalledWith(circle, [expect.objectContaining({ mirrorObj })], false);
     });
 
     it('should still attempt to connect if mirrorObj is not found by mirrorObjId', () => {
@@ -180,7 +180,7 @@ describe('Connection', () => {
 
       connection.bindConnectedObjects([...objects]);
 
-      expect(connection.connect).toHaveBeenCalledWith(vertex, [{ attach: 'start', line, mirrorObj: undefined }]);
+      expect(connection.connect).toHaveBeenCalledWith(vertex, [{ attach: 'start', line, mirrorObj: undefined }], false);
     });
 
     it('should remove not found connections', () => {
@@ -198,7 +198,7 @@ describe('Connection', () => {
       connection.bindConnectedObjects([...objects]);
 
       expect(jest.spyOn(connection, 'connect').mock.calls.length).toBe(1);
-      expect(connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line, mirrorObj: undefined }]);
+      expect(connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line, mirrorObj: undefined }], false);
       expect(circle.connectionIds.length).toEqual(0); // how was connectionId previously 1?
     });
   });

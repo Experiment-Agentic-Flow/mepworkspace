@@ -1,6 +1,6 @@
 import { UnitBase, UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
-import { Formula } from './formula';
+import { Formula, FormulaMetaData } from './formula';
 import { FormulaTools } from './formula-tools';
 import { Variable } from './variable';
 
@@ -175,7 +175,26 @@ describe('formulaTools', () => {
       expect(outOfSync).toBe(true);
     } );
 
-        
+    it('should remove comments', () => {
+        const text = "length + width /* comment 1 */ + height // end comment";
+        const result = FormulaTools.removeComments(text);
+        expect(result).toBe("length + width  + height ");
+      });        
 
+    it('should check toIdentifier', () => {
+        let text = "length of bar";
+        let result = FormulaTools.toIdentifier(text);
+        expect(result).toBe("length_of_bar");
+
+        text = "1 more time";
+        result = FormulaTools.toIdentifier(text);
+        expect(result).toBe("_1_more_time");
+    });
+
+    // it('should delete variable', () => {
+    //     let text = "length + width";
+    //     let result = FormulaTools.updateDefinitionOnVariableDelete([new Variable("length"), new Variable("width")], ["support"],  text, new FormulaMetaData(), "width", "deleted");
+    //     expect(result).toBe("length + deleted");
+    // });
   })
 
