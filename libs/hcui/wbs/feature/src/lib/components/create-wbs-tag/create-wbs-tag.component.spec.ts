@@ -5,17 +5,24 @@ import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CreateWbsTagComponent } from './create-wbs-tag.component';
 import { MockService } from 'ng-mocks';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 describe('CreateWbsTagComponent', () => {
   let component: CreateWbsTagComponent;
   let fixture: ComponentFixture<CreateWbsTagComponent>;
   let wbsFacade: WbsFacade;
+  let hcuiEstimatesApi: HcuiEstimatesApi;
 
   beforeEach(async () => {
     wbsFacade = MockService(WbsFacade, {
       isCreateWbsTagPopupVisible: signal(true),
-      categoryWbsTagName: signal('')
+      categoryWbsTagId: signal(''),
     }) as WbsFacade;
+
+    hcuiEstimatesApi = MockService(HcuiEstimatesApi, {
+      estimateWbsTreeList: signal([]),
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -30,7 +37,8 @@ describe('CreateWbsTagComponent', () => {
         }),
       ],
       providers: [
-        { provide: WbsFacade, useValue: wbsFacade }
+        { provide: WbsFacade, useValue: wbsFacade },
+        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
       ],
     }).compileComponents();
   });
@@ -47,22 +55,24 @@ describe('CreateWbsTagComponent', () => {
   });
 
   describe('closePopUp', () => {
-    it('should set isCreateWbsTagPopupVisible on false and categoryWbsTagName empty when popup is closed', () => {
+    it('should set isCreateWbsTagPopupVisible on false and categoryWbsTagId empty when popup is closed', () => {
       initComponent();
       const isCreateWbsTagPopupVisibleSpy = jest.spyOn(wbsFacade.isCreateWbsTagPopupVisible, 'set');
-      const categoryWbsTagNameSpy = jest.spyOn(wbsFacade.categoryWbsTagName, 'set');
+      const categoryWbsTagIdSpy = jest.spyOn(wbsFacade.categoryWbsTagId, 'set');
       component.closePopUp();
 
       expect(isCreateWbsTagPopupVisibleSpy).toHaveBeenCalledWith(false);
-      expect(categoryWbsTagNameSpy).toHaveBeenCalledWith('');
+      expect(categoryWbsTagIdSpy).toHaveBeenCalledWith('');
     });
   });
   describe('onShown', () => {
     it('should focus on tagNameInput when onShown is called', () => {
-      jest.spyOn(wbsFacade.isCreateWbsTagPopupVisible, 'set').mockImplementation(() => { return true });
+      jest.spyOn(wbsFacade.isCreateWbsTagPopupVisible, 'set').mockImplementation(() => {
+        return true;
+      });
 
       initComponent();
-      jest.spyOn(component.tagNameInput.nativeElement, 'focus').mockImplementation(() => { });
+      jest.spyOn(component.tagNameInput.nativeElement, 'focus').mockImplementation(() => {});
 
       fixture.detectChanges();
       component.onShown();
@@ -73,23 +83,37 @@ describe('CreateWbsTagComponent', () => {
 
   describe('availableBreakdowns', () => {
     it('should initialize availableBreakdowns', () => {
+      (wbsFacade.categoryWbsTagId as WritableSignal<string>).set('catId');
+      hcuiEstimatesApi.estimateWbsTreeList = signal([
+        { id: 'workBreakdown4', name: 'workBreakdown4' },
+        { id: 'workBreakdown3', name: 'workBreakdown3' },
+        { id: 'workBreakdown2', name: 'workBreakdown2' },
+      ] as WorkBreakdownTree[]);
+
       initComponent();
 
       fixture.detectChanges();
-      component.initializeBreakdowns();
       expect(component.availableBreakdowns).toEqual([
-        { id: 'workBreakdown4', name: 'hcuiWbsFeature.newWbsTag.workBreakdown4' },
-        { id: 'workBreakdown3', name: 'hcuiWbsFeature.newWbsTag.workBreakdown3' },
-        { id: 'workBreakdown2', name: 'hcuiWbsFeature.newWbsTag.workBreakdown2' }
+        { id: 'workBreakdown2', name: 'workBreakdownStructure.treeNames.workBreakdown2' },
+        { id: 'workBreakdown3', name: 'workBreakdownStructure.treeNames.workBreakdown3' },
+        { id: 'workBreakdown4', name: 'workBreakdownStructure.treeNames.workBreakdown4' },
       ]);
     });
 
-    it('should initialize availableBreakdowns with only workBreakdown when categoryWbsTagName is Work Breakdown', () => {
+    it('should initialize availableBreakdowns with only Work Breakdown when categoryWbsTagName is Work Breakdown', () => {
       const wbsFacade = TestBed.inject(WbsFacade);
-      (wbsFacade.categoryWbsTagName as WritableSignal<string>).set('Work Breakdown');
+      (wbsFacade.categoryWbsTagId as WritableSignal<string>).set('WorkBreakdown');
+      hcuiEstimatesApi.estimateWbsTreeList = signal([
+        { id: 'WorkBreakdown', name: 'Work Breakdown' },
+        { id: 'workBreakdown3', name: 'workBreakdown3' },
+        { id: 'workBreakdown2', name: 'workBreakdown2' },
+      ] as WorkBreakdownTree[]);
+
       initComponent();
 
-      expect(component.availableBreakdowns).toEqual([{ id: 'Work Breakdown', name: 'hcuiWbsFeature.newWbsTag.workBreakdown1' }]);
+      expect(component.availableBreakdowns).toEqual([
+        { id: 'WorkBreakdown', name: 'workBreakdownStructure.treeNames.Work Breakdown' },
+      ]);
     });
   });
 

@@ -3,10 +3,6 @@
     "createTag": "Create New Tag",
     "createTagTitle": "New Breakdown Tag",
     "tagName":"Tag Name",
-    "breakdown" :"Breakdown",
-    "workBreakdown1" :"Work Breakdown",
-    "workBreakdown2": "System",
-    "workBreakdown3": "Phase",
-    "workBreakdown4": "Area"
+    "breakdown" :"Breakdown"
   }
 }

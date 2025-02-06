@@ -76,8 +76,7 @@ export class WbsTagSelectComponent {
 
   onCreateNewTagClick() {
     this.wbsFacade.isCreateWbsTagPopupVisible.set(true);
-
-    this.wbsFacade.categoryWbsTagName.set(this.selectedTag().treeName);
+    this.wbsFacade.categoryWbsTagId.set(this.selectedTag().treeId);
     this.ngSelect.close();
   }
 
