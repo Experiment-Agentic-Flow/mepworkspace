@@ -7,7 +7,7 @@
   (onHidden)="onPopupHidden()"
   [hideOnOutsideClick]="true"
   [dragEnabled]="false"
-  [fullScreen]="expand"
+  [fullScreen]="fullScreen"
 >
   <div class="title" *dxTemplate="let data of 'title'">
     <ng-content select="[popup-title]"></ng-content>

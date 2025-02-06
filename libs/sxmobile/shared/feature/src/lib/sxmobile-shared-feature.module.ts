@@ -10,6 +10,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { BasePopupComponent } from './components/popups/base-popup/base-popup.component';
 import { DefaultPopupComponent } from './components/popups/default-popup/default-popup.component';
 import { DefaultPopupTitleComponent } from './components/popups/default-popup/default-popup-title/default-popup-title.component';
+import { DefaultPopupFooterComponent } from './components/popups/default-popup/default-popup-footer/default-popup-footer.component';
 
 @NgModule({
   imports: [CommonModule, DxButtonModule, FormsModule, SharedUserInterfaceMepSpinnerModule, DxPopupModule],
@@ -21,6 +22,7 @@ import { DefaultPopupTitleComponent } from './components/popups/default-popup/de
     BasePopupComponent,
     DefaultPopupComponent,
     DefaultPopupTitleComponent,
+    DefaultPopupFooterComponent,
   ],
   exports: [
     CheckboxDropdownComponent,
@@ -28,6 +30,7 @@ import { DefaultPopupTitleComponent } from './components/popups/default-popup/de
     SwitcherComponent,
     ToggleButtonComponent,
     DefaultPopupComponent,
+    DefaultPopupFooterComponent,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
