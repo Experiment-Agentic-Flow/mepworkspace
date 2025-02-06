@@ -32,21 +32,23 @@ export class CableGroupedDeratingComponent implements OnInit {
   calculatedCg$: Observable<number | null | undefined>;
 
   overrideCg: number | null = null;
+  stateOverrideCg: number | null = null;
 
   isOverrideCgValid: boolean;
 
   constructor(private cableFacade: CableFacade) {
     this.calculatedCg$ = cableFacade.calculatedCg$;
-
-    this.calculatedCg$.pipe(takeUntilDestroyed()).subscribe(ccg => console.log("%cccg: %o", "background:rgb(235, 248, 248); color: green;", ccg));
-
     this.overrideCg$ = cableFacade.overrideCg$;
     this.overrideCgOpts$ = cableFacade.overrideCgOpts$;
     this.shouldOverrideCg$ = cableFacade.shouldOverrideCg$;
     this.shouldOverrideCgOpts$ = cableFacade.shouldOverrideCgOpts$;
     this.isOverrideCgValid = true;
 
-    cableFacade.overrideCg$.pipe(takeUntilDestroyed()).subscribe(ocg => this.overrideCg = ocg ?? null);
+    cableFacade.overrideCg$.pipe(takeUntilDestroyed()).subscribe(ocg => {
+
+      this.stateOverrideCg = ocg ?? null;
+      this.overrideCg = this.stateOverrideCg;
+    });
   }
 
   ngOnInit() {
@@ -68,6 +70,8 @@ export class CableGroupedDeratingComponent implements OnInit {
     this.cableFacade.updateShouldOverrideCg(shouldOverrideCg);
 
     if (!shouldOverrideCg) {
+      this.overrideCg = this.stateOverrideCg;
+
       this.cableFacade.updateGroupingValidationErrors(
         true,
         CableGroupedDeratingComponent.validationGroup,

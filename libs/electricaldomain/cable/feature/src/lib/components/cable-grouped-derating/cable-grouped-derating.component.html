@@ -1,33 +1,33 @@
-<ng-container *ngIf="{calcValue: calculatedCg$ | async, 
-                      override: overrideCg$ | async, 
-                      overrideOpts : overrideCgOpts$ | async,
-                      shouldOverride: shouldOverrideCg$ | async,
-                      shouldOverrideOpts: shouldOverrideCgOpts$ | async } as cgSettings">
+<ng-container *ngIf="{calcValue: (calculatedCg$ | async) ?? null, 
+                      overrideCg: (overrideCg$ | async) ?? null, 
+                      overrideCgOpts : (overrideCgOpts$ | async) ?? null,
+                      shouldOverrideCg: (shouldOverrideCg$ | async) ?? null,
+                      shouldOverrideCgOpts: (shouldOverrideCgOpts$ | async) ?? null } as cgSettings">
 
-    <ng-container *ngIf="cgSettings.calcValue !== undefined && cgSettings.calcValue !== null &&
-                         cgSettings.override !== undefined && 
-                         cgSettings.overrideOpts !== undefined && cgSettings.overrideOpts !== null && 
-                         cgSettings.shouldOverride !== undefined && cgSettings.shouldOverride !== null &&
-                         cgSettings.shouldOverrideOpts !== undefined;
+    <ng-container *ngIf="cgSettings.calcValue !== null &&
+                         cgSettings.overrideCg !== null && 
+                         cgSettings.overrideCgOpts && 
+                         cgSettings.shouldOverrideCg !== null &&
+                         cgSettings.shouldOverrideCgOpts;
                          else handleCaseOfMissingData">
         <div class="grp-arrangement-container derating-block">
             <div class="modus-text-input cable-temp-label-inputtext-container">
                 <div class="label-container" style="display: flex; width: 270px;">
                     <label class="label-text-normal" style="width: 270px; line-height: 32px;">Cg</label>
                     <div class="override-button-container">
-                        <mep-electricaldomain-override-button [shouldOverride]="cgSettings.shouldOverride"
+                        <mep-electricaldomain-override-button [shouldOverride]="cgSettings.shouldOverrideCg"
                             (updateOverride)="onUpdateShouldOverrideCg($event)">
                         </mep-electricaldomain-override-button>
                     </div>
                 </div>
 
-                <div class="modus-text-input" [ngClass]="{'readonly' : cgSettings.shouldOverride === false}"
+                <div class="modus-text-input" [ngClass]="{'readonly' : cgSettings.shouldOverrideCg === false}"
                     *transloco="let t" style="padding: 0px;width: 276px;">
 
-                    @if (cgSettings.shouldOverride) {
+                    @if (cgSettings.shouldOverrideCg) {
                         <div class="input-container medium cable-temp-input-text modus-text-input-custom" 
                             [ngClass]="{
-                                'error' : !checkIfCgValid(cgModel.value, cgSettings.overrideOpts)
+                                'error' : !checkIfCgValid(cgModel.value, cgSettings.overrideCgOpts)
                             }">
                             <input id="cg" 
                                 name="{{cgInputName}}" 
@@ -35,16 +35,15 @@
                                 maxlength="10" 
                                 #cgModel="ngModel"
                                 [(ngModel)]="overrideCg"
-                                (input)="onOverrideCgEditing(cgModel, cgSettings.overrideOpts)"
-                                (change)="onOverrideCgEditComplete(cgModel.value, cgSettings.overrideOpts)" 
+                                (input)="onOverrideCgEditing(cgModel, cgSettings.overrideCgOpts)"
+                                (change)="onOverrideCgEditComplete(cgModel.value, cgSettings.overrideCgOpts)" 
                                 />
                         </div>
-                        <label *ngIf="!checkIfCgValid(cgModel.value, cgSettings.overrideOpts)"
+                        <label *ngIf="!checkIfCgValid(cgModel.value, cgSettings.overrideCgOpts)"
                             class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor',
-                            {deratingFactor:'Cg', min:cgSettings.overrideOpts.minValue,
-                            max:cgSettings.overrideOpts.maxValue})}}
+                            {deratingFactor:'Cg', min:cgSettings.overrideCgOpts.minValue,
+                            max:cgSettings.overrideCgOpts.maxValue})}}
                         </label>
-                        calcValue:{{cgSettings.calcValue}}
                     }
                     @else {
                         <div class="input-container medium cable-temp-input-text modus-text-input-custom">
