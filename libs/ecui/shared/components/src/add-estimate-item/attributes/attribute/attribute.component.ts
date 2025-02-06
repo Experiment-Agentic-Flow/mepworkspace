@@ -53,14 +53,6 @@ export class AttributeComponent implements OnInit, OnDestroy {
       this._selectedTakeoffItem = undefined;
     }
 
-    // This is replaced by above code for multi selection Takeoff item
-    // if (this.takeoffItems && index >= 0 && index < this.takeoffItems.length) {
-    //     this._selectedTakeoffItem = this.takeoffItems[index];
-    // }
-    // else {
-    //     this._selectedTakeoffItem = undefined;
-    // }
-
     this.reset();
 
     if (this._selectedTakeoffItem) {
@@ -115,24 +107,12 @@ export class AttributeComponent implements OnInit, OnDestroy {
       }
     }
 
-    //console.log("selected Takeoff item changed:", this._selectedTakeoffItem ? this._selectedTakeoffItem.description : "no item selected");
   }
-
-  // This caused a circular dependency warning. Can't see why, so I used index of Takeoff item instead (above)
-  // @Input()
-  // set selectedTakeoffItem(item: AddEstimateTakeoffItem) {
-  //     this._selectedTakeoffItem = item;
-  //     console.log("selected Takeoff item changed", item);
-  // }
 
   filterText = '';
   breadcrumbs: Breadcrumb[] = [];
 
   dropdownVisible = true;
-  // get dropdownVisible() : boolean {
-  //     return this.attribute.drilledWbsItems.length < this.attribute.wbsTypeHierarchy.length;
-  // }
-
   constructor(
     private wbsLoadSave: WbsLoadSaveService
   ) {
@@ -325,21 +305,6 @@ export class AttributeComponent implements OnInit, OnDestroy {
       if (this._selectedTakeoffItem) {
         for (let i = 0; i < this._selectedTakeoffItem.length; i++) {
 
-          // if (this._selectedTakeoffItem[i].workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code]) {
-          //   delete this._selectedTakeoffItem[i].workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code];
-          //   //console.log("unassign wbs", this.attribute.wbsTypeHierarchy.last().code);
-            
-          //   if( this._selectedTakeoffItem[i].isAssembly) {
-          //     this._selectedTakeoffItem[i].assemblyMembersResolved.forEach( member =>{
-          //       delete member.workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code] 
-          //     })
-          //   }
-
-          // }
-          // if (this._selectedTakeoffItem.workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code]) {
-          //     this._selectedTakeoffItem.workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code] = undefined;
-          //     //console.log("unassign wbs?", this.attribute.wbsTypeHierarchy.last().code);
-          // }
         }
       }
 
@@ -441,13 +406,7 @@ export class AttributeComponent implements OnInit, OnDestroy {
           const lowestLevelCode = this.attribute.wbsHierarchy.wbsTypes.last().code;
           if (this._selectedTakeoffItem[i].workBreakDownIds[lowestLevelCode]) {
             delete this._selectedTakeoffItem[i].workBreakDownIds[lowestLevelCode];
-            //console.log("unassign wbs", this.attribute.wbsTypeHierarchy.last().code);
           }
-
-          // if (this._selectedTakeoffItem.workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code]) {
-          //     this._selectedTakeoffItem.workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code] = undefined;
-          //     //console.log("unassign wbs?", this.attribute.wbsTypeHierarchy.last().code);
-          // }
         }
       }
       this.reset();
@@ -465,15 +424,6 @@ export class AttributeComponent implements OnInit, OnDestroy {
 
       this.filterText = this.codeAndNameText(wbs.code, wbs.name);
       this.attribute.expanded = false;
-
-      // stopped displaying the bottom level breadcrumb
-      // let breadcrumb = this.breadcrumbs.last();
-      // breadcrumb.wbsItem = wbs;
-      // breadcrumb.text = "";
-      // if (this.breadcrumbs.length)
-      //     breadcrumb.text += " > ";
-      // breadcrumb.text += wbs.code + " " + wbs.name;
-
       //assign this different wbs to the selected Takeoff item
       if (this._selectedTakeoffItem) {
         for (let i = 0; i < this._selectedTakeoffItem.length; i++) {
@@ -504,15 +454,6 @@ export class AttributeComponent implements OnInit, OnDestroy {
         this.filterText = this.codeAndNameText(wbs.code, wbs.name);
         this.attribute.expanded = false;
 
-        // don't display the bottom level breadcrumb
-        // let breadcrumb = new Breadcrumb();
-        // breadcrumb.wbsItem = wbs;
-        // breadcrumb.text = "";
-        // if (this.breadcrumbs.length)
-        //     breadcrumb.text += " > ";
-        // breadcrumb.text += wbs.code + " " + wbs.name;
-        // this.breadcrumbs.push(breadcrumb);
-
         //assign this wbs to the Takeoff item
         if (this._selectedTakeoffItem) {
           for (let i = 0; i < this._selectedTakeoffItem.length; i++) {
@@ -523,13 +464,6 @@ export class AttributeComponent implements OnInit, OnDestroy {
                 member.workBreakDownIds[this.attribute.wbsHierarchy.wbsTypes.last().code] = wbs.id;
               })
             }
-
-             // console.log(
-            //   'assign wbs',
-            //   this.attribute.wbsHierarchy.wbsTypes.last().code,
-            //   wbs.code + ' ' + wbs.name,
-            //   this._selectedTakeoffItem[i].workBreakDownIds
-            // );
           }
         }
       } else {

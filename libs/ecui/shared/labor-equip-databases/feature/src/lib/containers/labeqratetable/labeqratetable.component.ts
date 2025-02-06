@@ -1493,90 +1493,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     })
   }
 
-  // //callbacks from choose box
-  // isChoosable: IsChoosable = (item: object, fieldName: string): { isChoosableColumn: boolean; canOpenChooser: boolean; isReadOnly: boolean } => {
-  //   const obj = { isChoosableColumn: false, canOpenChooser: false, isReadOnly: false };
-
-  //   // if (item instanceof EstimateItem) {
-  //   //   const wifn = item.getWbsItemAndFieldName(fieldName);
-  //   //   if (wifn) {
-  //   //     obj.isChoosableColumn = true;
-  //   //     obj.canOpenChooser = wifn.wbsItem != undefined && !(item instanceof EstimateItemParentFooter);
-  //   //     obj.isReadOnly = item.fieldChangeAllowed(fieldName, ChangeMethod.SelectFromList);
-  //   //   }
-  //   // }
-  //   return obj;
-  // }
-
-  // //method should be "k" for keyboard, or "m" for mouse
-  // openChooseBox(rowIndex: number, columnIndex: number /*, event*/, method: string) {
-  //   /*
-  //   if (this.flexGrid.selection.col != this.flexGrid.selection.col2 ||
-  //       this.flexGrid.selection.row != this.flexGrid.selection.row2) {
-  //     return;
-  //   }
-
-  //   let row = this.flexGrid.selection.row;
-
-  //   if (ViewRow.isDummyRow(this.flexGrid.rows[row]))
-  //      return;
-
-  //   let col = this.flexGrid.selection.col;
-  //   let column = this.gridColumns[col];
-  //   let fieldName = column.fieldName;
-  //   let item = this.flexGrid.rows[row].dataItem;
-  //   //let value = this.valueAtPath(item, fieldName);
-  //   */
-  //   const columns = this.viewState.getColumns();
-  //   if (columnIndex >= columns.length)
-  //     return;
-
-  //   const column = columns[columnIndex];
-  //   const fieldName = column.fieldName;
-
-  //   const row = this.viewState.getRowAtIndex(rowIndex);
-  //   if (ViewRow.isEmptyBottomRow(row))
-  //     return;
-
-  //   const item = row.dataItem;
-  //   const value = this.viewState.getFieldValue(item, fieldName);
-
-  //   //if callback functions are provided and the column is choosable
-  //   // if (
-  //   //   this.isChoosable &&
-  //   //   //this.wbsChooser.getChooseBoxData &&
-  //   //   this.isChoosable(item, fieldName).canOpenChooser
-  //   // ) {
-  //   //   //event.preventDefault();
-  //   //   //event.stopPropagation();
-
-  //   //   //get data to display in the choose box from the spreadsheet owner
-  //   //   const chooseBoxData = new ChooseBoxData();//this.wbsChooser.getChooseBoxData(item, fieldName, value);
-
-  //   //   //initialize the choose box
-  //   //   this.chooseBox.initialize(chooseBoxData, true);
-  //   //   this.chooseModal.show();
-  //   // }
-  // }
-
-  // chooserClose(confirmClicked: boolean = false) {
-  //   this.chooseModal.hide();
-  //   this.viewState.setFocusOnGrid();
-  // }
-
-  // get chooseModalStyle(): { [key: string]: string } {
-  //   //let style = { width: "500px", left: "calc(50% - 250px)", height: "50%" };
-  //   const style = { width: "500px", left: "calc(50% - 250px)", height: "auto" };
-
-  //   // if(this.flexGrid && this.flexGrid.hostElement){
-  //   //   let element = this.flexGrid.hostElement;
-  //   //   style["height"] = Math.round(element.clientHeight) + "px";
-  //   //   style["top"] = Math.round(element.getBoundingClientRect().top) + "px";
-  //   // }
-
-  //   return style;
-  // }
-
   spreadSheetSelectionChanged() {
     setTimeout(() => {
       this.queryDelete(true);
@@ -1625,13 +1541,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
    }
 
   gridCellDblClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) {
-    const row = this.viewState.getRowAtIndex(event.rowIndex);
-    const columnInfo = this.viewState.getColumnAtIndex(event.columnIndex);
 
-    // if (row && columnInfo && this.isChoosable &&
-    //   this.isChoosable(row.dataItem, columnInfo.fieldName).canOpenChooser) {
-    //   this.openChooseBox(event.rowIndex, event.columnIndex, "m");
-    // }
   }
 
   gridRowHeaderDblClicked(event: { event: MouseEvent; rowIndex: number }) {}
@@ -1817,7 +1727,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   queryFilldown(reloadFromCommandState = false): boolean {
-    //return this.commandRouter.query(SpreadsheetRowCellCommandNames.Filldown);
     return this.queryCommand(SpreadsheetRowCellCommandNames.Filldown, reloadFromCommandState);
   }
 
@@ -1832,18 +1741,14 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   queryDelete(reloadFromCommandState = false): boolean {
-    //return this.commandRouter.query(SpreadsheetRowCellCommandNames.Delete);
     return this.queryCommand(SpreadsheetRowCellCommandNames.Delete, reloadFromCommandState);
   }
 
   executeDelete() {
     let executed = false;
-    //To make sure delete key is not working when delete icon is in disabled state
-    //if (this.isClipboardDeleteEnabled) {
     if (this.queryDelete()) {
       executed = this.commandRouter.execute(SpreadsheetRowCellCommandNames.Delete);
     }
-    //}
 
     this.spreadSheetSelectionChanged();
     return executed;
@@ -1867,26 +1772,10 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     }
   }
 
-  //findTextInputCompleted() {
-  //this.executeCommand(FindCommandNames.FindNext);
-  //}
-
   findTextInputEscaped() {
-    //this.executeCommand(FindCommandNames.Find);
     this.findState.findIsExpanded = false;
     this.setFocusOnItem();
   }
-
-  // get selectModalStyle(): { [key: string]: string } {
-  //   return { width: "600px", left: "calc(50% - 305px)", minheight: "484px", height: "auto", top: "calc(50% - 245px)" };
-  // }
-
-  // selectPopupApplyClicked(event: selectionInfo) {
-  //   const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "selectModal");
-  //   if (modalAdapter) {
-  //     modalAdapter.confirmClicked(event);
-  //   }
-  // }
 
   updateBaseRateColumnRow(event: { row: BaseRateColumnRow; fieldName: string; oldValue: string }) {
     const fieldName = event.fieldName;
@@ -1911,14 +1800,10 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.labEqDbsFacade.removeBaseRate(this.labEqRateTable.id, this.labEqRateTable.baseRateColumns[index]);
 
     this.labEqRateTable.baseRateColumns.removeAtIndex(index);
-    // this.labEqRateTable.memberRows.forEach((memberRow) => {
-    //   memberRow.memberBaseRates.removeAtIndex(index);
-    // });
 
     this.labEqRateTable.memberRows.forEach((memberRow) => {
       let memberBaseRate = memberRow.memberDto.memberBaseRates.find(i=> i.baseRateColumnId == baseRateColumnRow.id);
       memberRow.memberBaseRates.remove(memberBaseRate);
-      // this.recalcOnChanges();
     });
 
     // point the index at the first column to delete

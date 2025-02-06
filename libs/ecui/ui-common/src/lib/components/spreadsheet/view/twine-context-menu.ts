@@ -74,34 +74,6 @@ export class ContextMenuCommand extends UiCommand {
 
     return -1;
   }
-
-  // <wj-menu #ctxMenu [hidden]="true" [itemsSource]="menuItems" [displayMemberPath]="'header'"
-  //   [dropDownCssClass]="'ctx-menu'" [commandPath]="'wijmoMenuCommandObject'" [commandParameterPath]="'name'" (initialized)="menuInit(ctxMenu)" (itemClicked)="menuItemClicked(ctxMenu)">
-  // </wj-menu>
-
-  // public get wijmoMenuCommandObject() {
-  //      return {
-  //         executeCommand: (arg) => { return this.wijmoExecuteCommand(arg); },
-  //         canExecuteCommand: (arg) => { return this.wijmoCanExecuteCommand(arg); }
-  //     };
-  // }
-
-  // private wijmoExecuteCommand(param: any): boolean
-  // {
-  //     // wijmo calls here if you pick the menu item and it is not disabled,
-  //     // but we are handling the menu click through menuItemClicked()...
-  //     return true;
-  // }
-
-  // private wijmoCanExecuteCommand(param: any)
-  // {
-  //     // you would thing that wijmo wouldmake the menu item gray and
-  //     // non-clickable, but it does not!  But it would seem that we can
-  //     // make our own bit of html to display with the right css class to make it gray
-  //     // https://www.grapecity.com/wijmo/docs/Topics/Input/Menu/Menu-ContextMenu
-  //     // https://stackoverflow.com/questions/48789767/how-would-you-make-html-text-appear-disabled/48792775
-  //     return ! this.disabled;
-  // }
 }
 
 export class TwineContextMenu {
@@ -142,15 +114,7 @@ export class TwineContextMenu {
 
   initialize(sender: Menu) {
     this.menu = sender;
-    // this.menu.addEventListener(this.menu.listBox.hostElement, 'keydown', (e: KeyboardEvent) => this.onKeyDownMenu(e));
   }
-
-  // onKeyDownMenu(e: KeyboardEvent) {
-  //   if (e.key === KeyboardEventKey.Space) {
-  //     this.itemClicked(this.menu);
-  //     this.menu.hide();
-  //   }
-  // }
 
   hideMenu(){
     if (this.menu) this.menu.hide();
@@ -165,18 +129,6 @@ export class TwineContextMenu {
 
   onContextMenu(e: MouseEvent) {
     this.hittest = this.gridWrapper.grid.hitTest(e); // Store it for later use
-    /* TODO: Uncomment when needed
-    if (this.hittest.cellType & CellType.Cell) {
-      console.log('contextmenu: Cell ' + this.hittest.row + ",  " + this.hittest.col + ", Type=" + this.hittest.cellType);
-    }*/
-
-    // TODO: fix, ideally the selection manager will do this itself
-    // TODO: Uncomment this
-    /*if (this.hittest.cellType === CellType.ColumnHeader) {
-              gridWrapper.selectionManager.selectColumns(this.hittest.col);
-          } else if (this.hittest.cellType === CellType.RowHeader) {
-              gridWrapper.selectionManager.selectRows(this.hittest.row);
-          }*/
 
     this.menuItems.forEach(i => i.hitTested(this.hittest));
 
@@ -193,15 +145,6 @@ export class TwineContextMenu {
     }
   }
 
-  // itemClicked(sender: Menu) {
-    // selectedItem is set only when an item is clicked, which has to be mocked in UT
-    // const command = sender.selectedItem as ContextMenuCommand;
-    // if (command && !command.disabled) {
-    //   return command.execute();
-    // }    
-    // return false;
-  // }
-
   getColumnMenuCommands() {
     const menuCommands: Array<string> = [
       SpreadsheetColumnCommandNames.InsertColumnLeft,
@@ -216,10 +159,8 @@ export class TwineContextMenu {
       SpreadsheetColumnCommandNames.ClearFrozenColumn
     ];
 
-    //if (environment.production)
     return menuCommands;
     
-    //return [...menuCommands, ...menuCommands2];
   }
 
   getRowMenuCommands() {
