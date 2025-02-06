@@ -23,22 +23,6 @@ export class ViewSelection {
   get range(): SelectionCellRange {
       return this.ranges[0];
   }
-  
-  // TODO: Uncomment if needed
-  /*toString() {
-      let text = "[ ";
-      this.ranges.forEach(range => text += range.toString() + ",");
-
-      return text.substr(0, text.length - 1) + " ]";
-  }
-
-  fromWijmoCellRange(grid: FlexGrid, range: WjCellRange) {
-    this.ranges = [];
-
-    if (range.col === 0 && range.col2 + 1 === grid.columns.length)
-      this.ranges.push(SelectionCellRange.createRowSelection(range.row, range.row2));
-    else this.ranges.push(SelectionCellRange.createCellSelection(range.row, range.col, range.row2, range.col2));
-  }*/
 
   fromWijmoCellRanges(grid: FlexGrid, ranges: WjCellRange[]) {
     this.ranges = [];
@@ -179,28 +163,6 @@ export class SelectionCellRange {
     return copy;
   }
 
-  // TODO: Uncomment if needed
-  /*toString() {
-    if (this.isSingleCell)
-        return "(Cell:" + this._row1 + "," + this.column1 + ")";
-
-    if (
-      this._column1 === this._column2 &&
-      this.row1 === SelectionCellRange.UnsetValue &&
-      this.row2 === SelectionCellRange.UnsetValue
-    )
-       return "(Column:" + this._column1 + ")";
-
-    if (
-      this._row1 === this._row2 &&
-      this.column1 === SelectionCellRange.UnsetValue &&
-      this.column2 === SelectionCellRange.UnsetValue
-    )
-       return "(Row:" + this._column1 + ")";
-
-      return "(" + this._row1 + "," + this._column1 + "," + this._row2 + "," + this._column2 + ")"; 
-  }*/
-
   private _row1: number;
   get row1(): number {
     return this._row1;
@@ -234,12 +196,6 @@ export class SelectionCellRange {
   get rightColumn(): number {
     return Math.max(this.column1, this.column2);
   }
-
-  // TODO: Uncomment if needed
-  /*get isValid(): boolean {
-    // TODO: Make all the required checks for valid points.
-    return true;
-  }*/
 
   get isSingleCell(): boolean {
     return (

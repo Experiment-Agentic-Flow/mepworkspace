@@ -117,21 +117,4 @@ export class FindCommandExecuter extends CommandExecuter {
 
       return true;
     }
-    /*
-    resultSnackbar(found: boolean) {
-        if ( ! this.snackbarService)
-            return;
-
-        if (found) {
-            // in case the snackbar is still up from a previous failed find
-            this.snackbarService.clearEntry();
-        } else {
-            let message = "";
-            if (this.translation)
-                message = this.translation.translate<string>("commands.snackbars.find.notFound");
-            
-            this.snackbarService.show("find", SnackbarEntryMessageType.Warning, message, SnackbarEntryActionType.None);
-        }
-    }
-    */
   }
