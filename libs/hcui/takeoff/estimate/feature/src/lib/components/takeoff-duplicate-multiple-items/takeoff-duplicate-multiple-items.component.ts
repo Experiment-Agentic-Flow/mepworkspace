@@ -41,6 +41,7 @@ export class TakeoffDuplicateMultipleItemsComponent {
   private readonly MULTIPLE_VALUES = 'Multiple Values';
 
   isBusy = false;
+  isLineItemError = computed<boolean>(()=> this.estimateTakeoffFacade.isLineItemError());
 
   readonly selectedDrawingId = computed<string>(() => {
     if (this.visible()) {
@@ -58,10 +59,6 @@ export class TakeoffDuplicateMultipleItemsComponent {
         this.isBusy = false;
         this.closePopUp();
         this.duplicationSuccess.emit();
-      }
-      if (this.estimateTakeoffFacade.isLineItemError()) {
-        this.isBusy = false;
-        this.cd.markForCheck();
       }
     });
 

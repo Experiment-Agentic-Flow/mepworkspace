@@ -196,17 +196,42 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
       expect(component.isBusy).toBe(false);
     });
 
-    it('should set isBusy to false when is duplicate failure', () => {
+    [
+      {signal: true, expected: true},
+      {signal: false, expected: false},
+    ].forEach((testCase)=>{
+      it('should set isLineItemError to correct value based on estimateTakeoffFacade.isLineItemError()', () => {
+        const isLineItemError = signal(false);
+        jest.spyOn(estimateTakeoffFacade, 'isLineItemError').mockImplementation(isLineItemError);
+
+        createComponent();
+
+        isLineItemError.set(testCase.signal);
+        fixture.detectChanges();
+
+        expect(component.isLineItemError()).toBe(testCase.expected);
+      });
+    });
+
+    it('should reset correctly after failure', () => {
       const isLineItemError = signal(false);
       jest.spyOn(estimateTakeoffFacade, 'isLineItemError').mockImplementation(isLineItemError);
+      let emits = [];
 
       createComponent();
 
       isLineItemError.set(true);
-      component.isBusy = true;
       fixture.detectChanges();
+      emits.push(component.isLineItemError().valueOf());
 
-      expect(component.isBusy).toBe(false);
+      isLineItemError.set(false);
+      fixture.detectChanges();
+      emits.push(component.isLineItemError().valueOf());
+
+
+      expect(emits).toHaveLength(2);
+      expect(emits[0]).toBeTruthy();
+      expect(emits[1]).toBeFalsy();
     });
 
     it('should set the selected wbs tags for selected line items', () => {
@@ -263,7 +288,7 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
           treeName: 'WorkBreakdown2',
           treeId: 'treeId1',
         },
-        {          
+        {
           isSelected: true,
           treeName: 'WorkBreakdown3',
           treeId: 'treeId2',
