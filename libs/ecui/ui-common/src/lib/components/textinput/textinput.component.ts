@@ -157,10 +157,6 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
     this.clipboard = clipboard;
   }
 
-  // ngOnChanges(changes: SimpleChanges) {
-  //   //console.log("TextInputComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
-  // }
-
   ngAfterViewChecked() {
     this.setBackgroundColor();
     this.setBorderBottom();
@@ -247,8 +243,6 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   onFocusOut() {
-    //if (!this.textInput.tabDown)
-    {
       this.focusout.emit();
       this.compactSpaces();
       this.validateBlurAndClearFocus();
@@ -277,7 +271,6 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
           this.setReadOnlyOnFocusIEFix(false);
         }
       }
-    }
   }
 
   onContextMenu(event: MouseEvent) {
@@ -344,9 +337,6 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
     const isEscape = (event.key === KeyboardEventKey.Escape);
     const isModifier = (event.key === KeyboardEventKey.Shift || event.key === KeyboardEventKey.Control || event.key === KeyboardEventKey.Alt);
 
-    //if (event.keyCode <= Key.Delete)
-    //    console.log(`ti(${this.id}).onKeyUp: ${event.keyCode}`);
-    
     if (isEnter) {
       const me = document.activeElement as HTMLInputElement;
       this.compactSpaces();
