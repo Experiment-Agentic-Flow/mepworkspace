@@ -400,6 +400,26 @@ describe('ObjectEventsProcessor', () => {
       });
     });
 
+    describe('onObjectsModified', () => {
+      it(`should call resizeToScale when annotation group type is linkedView`, () => {
+        const linkedView = {
+          id: 'test-id',
+          type: AnnotationType.circle,
+          left: 2,
+          top: 2,
+          groupType: AnnotationGroupType.linkedView,
+          canvas: {},
+          resizeToScale: () => {},
+        };
+
+        const resizeToScaleSpy = jest.spyOn(linkedView, 'resizeToScale');
+
+        objectEventsProcessor.onObjectsModified({ target: linkedView });
+
+        expect(resizeToScaleSpy).toHaveBeenCalled();
+      });
+    });
+
     describe('when polygon is in group', () => {
       [
         { type: AnnotationType.polygon, groupType: AnnotationGroupType.polygon },
