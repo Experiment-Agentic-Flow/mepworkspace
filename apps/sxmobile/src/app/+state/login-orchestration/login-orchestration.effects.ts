@@ -279,6 +279,12 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.LogoutSuccess),
       switchMap(() => {
+        window.localStorage.clear();
+
+        caches.keys().then((keys) => {
+          keys.forEach((key) => caches.delete(key));
+        });
+
         return of(
           SxmobileProjectsActions.resetState(),
           SxmobileQuickListActions.resetState(),

@@ -2,7 +2,11 @@ import { Injectable } from '@angular/core';
 import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { CanvasTool, DrawingViewport } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CanvasTool,
+  DrawingViewport,
+  LeftNavigationContext,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { map } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 
@@ -58,6 +62,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   isMultiPageRunInProgress = this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress;
 
   workspaceToCreate = this.sharedGraphicalTakeoffFacade.workspaceToCreate;
+
+  readonly leftNavigationContext = this.sharedGraphicalTakeoffFacade.leftNavigationContext;
 
   constructor(private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
 
@@ -115,5 +121,9 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   resetWorkspaceToCreate(): void {
     this.sharedGraphicalTakeoffFacade.resetWorkspaceToCreate();
+  }
+
+  toggleLeftNavigation(leftNavigationContext: LeftNavigationContext): void {
+    this.sharedGraphicalTakeoffFacade.toggleLeftNavigation(leftNavigationContext);
   }
 }
