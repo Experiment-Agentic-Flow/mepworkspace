@@ -28,8 +28,6 @@ import {
   CANVAS_CALLBACK_NAME,
   CanvasTool,
   CanvasToolSource,
-  ConnectableLine,
-  ConnectedObject,
   DecorationSpecialTypes,
   FABRIC_LEGEND_ID,
   FabricFreehandHighlighterAnnotation,
@@ -1681,14 +1679,6 @@ describe('CanvasManager', () => {
       expect((sharedGraphicalTakeoffFacade.setLoadedDrawing as jest.Mock).mock.lastCall[0]).toBe(drawing3);
 
       jest.useRealTimers();
-    });
-  });
-
-  describe('toggleDebugTools', () => {
-    it('should invoke CallbackInvoker with toggleDebugTools', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.toggleDebugTools();
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.toggleDebugToolsCallback);
     });
   });
 

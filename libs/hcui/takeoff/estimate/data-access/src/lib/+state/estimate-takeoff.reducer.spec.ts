@@ -105,6 +105,67 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
+  describe('assemblyLineItemDetailsLoaded', () => {
+    it('should add the assembly details if doesnt already exist in the expandedAssemblyLineItems array', () => {
+      const action = EstimateTakeoffActions.assemblyLineItemDetailsLoaded(
+        {assemblyContents: <any>[{drawingId: "DRAW_123"}], assemblyLineItemId: '123456'});
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        expandedAssemblyLineItems: [],
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.expandedAssemblyLineItems).toEqual([{
+        id: "123456",
+        children: [{drawingId: "DRAW_123"}]
+      }]);
+    });
+
+    it('should update the assembly details if already exist in the expandedAssemblyLineItems array', () => {
+      const action = EstimateTakeoffActions.assemblyLineItemDetailsLoaded(
+        {assemblyContents: <any>[{drawingId: "DRAW_567"}], assemblyLineItemId: '123456'});
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        expandedAssemblyLineItems: [
+          <any>{
+            id: "123456",
+            children: [<any>{ drawingId: "DRAW_123"}]
+          },
+          <any>{
+            id: "7891011",
+            children: [<any>{drawingId: "DRAW_101112"}]
+          }
+        ],
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.expandedAssemblyLineItems).toEqual([
+        <any>{
+          id: "123456",
+          children: [<any>{ drawingId: "DRAW_567"}]
+        },
+        <any>{
+          id: "7891011",
+          children: [<any>{drawingId: "DRAW_101112"}]
+        }
+      ]);
+    });
+
+    it('should clear the selected line item available sizes', () => {
+      const action = EstimateTakeoffActions.createLineItemSuccess(<any>{});
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        availableLineItemSizes: [{ size: 'size', laborHours: 0, unitPrice: 1 }],
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.availableLineItemSizes).toEqual([]);
+    });
+  });
+
   describe('updateEstimateLineItemQuantity', () => {
     it('should set the isEstimateItemUpdated and isEstimateError to false', () => {
       const action = EstimateTakeoffActions.updateLineItemQuantity({ itemId: '4151', quantity: 23.45 });

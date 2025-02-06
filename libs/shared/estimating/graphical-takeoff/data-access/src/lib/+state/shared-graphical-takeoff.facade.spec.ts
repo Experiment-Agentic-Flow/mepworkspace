@@ -29,6 +29,7 @@ import {
   CanvasTooltipInfo,
   DrawingViewport,
   ISO_IMPERIAL_SCALE_ID,
+  LeftNavigationType,
   MODES,
   MultiPageRunInfo,
   PendingCalibrationScale,
@@ -1725,6 +1726,27 @@ describe('SharedGraphicalTakeoffFacade', () => {
       facade.displayCanvasTooltip(canvasTooltip);
 
       expect(facade.canvasTooltip()).toBe(canvasTooltip);
+    });
+  });
+
+  describe('toggleLeftNavigation()', () => {
+    it('should reset left navigation context for the same value', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.None });
+
+      facade.toggleLeftNavigation({ type: LeftNavigationType.Drawings });
+      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.Drawings });
+
+      facade.toggleLeftNavigation({ type: LeftNavigationType.Drawings });
+      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.None });
+    });
+
+    it('should set left navigation context for different value', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.None });
+
+      facade.toggleLeftNavigation({ type: LeftNavigationType.Drawings });
+      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.Drawings });
     });
   });
 });

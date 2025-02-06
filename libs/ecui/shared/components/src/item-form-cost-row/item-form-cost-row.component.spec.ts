@@ -14,7 +14,6 @@ import { ItemFormCostRowComponent } from './item-form-cost-row.component';
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 import { Cost as CostItem, CostLibraryItemService, MockCostLibraryItemService, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { Wbs as WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { Observable, of, throwError } from 'rxjs';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -29,6 +28,7 @@ import { UnitBase, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-acce
 import { LabEqRateTableDto, LabEqType, LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { LabEqDataLoader , LabEqAllData, ChooseCrewComponent, ChooseCrewResult} from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe(ItemFormCostRowComponent.name, () => {
   let component: ItemFormCostRowComponent;
@@ -95,20 +95,12 @@ describe(ItemFormCostRowComponent.name, () => {
     const item = new Item();
     item.id = '1';
     item.costs = {};
-    item.wbses = {};
+    item.wbsItemsByCode = {};
 
     // wireup the costitem
     //const costType = new CostType();
     const costType = CostTypeTemplates.getMockCostTypes()[1];
     costType.displayNameUnit = 'cm';
-
-    // costType.id = "1";
-    // costType.code = "Equipment";
-    // costType.name = "Equipment";
-    // costType.displayNameConversion = "Productivity";
-    // costType.displayNameRate = "Rate";
-    // costType.displayNameUnitCost = "Unit Cost";
-
     const costCenter = new CostCenter();
 
     costCenter.id = '1';
@@ -178,7 +170,6 @@ describe(ItemFormCostRowComponent.name, () => {
 
   it('should have element with earlier loaded value', () => {
     const helper = new TestHelper(fixture.debugElement);
-    //const nameof = <T>(name: keyof T) => name;
     const id = component.generateElementId(FieldPath.nameof<CostItem>('rate'));
     const input = helper.getById<HTMLInputElement>(id);
     expect(input).toBeDefined();
@@ -201,11 +192,8 @@ describe(ItemFormCostRowComponent.name, () => {
     const inputRate = helper.getById<HTMLInputElement>(idRate);
     expect(inputRate).toBeDefined();
 
-    //component.dataEntryLogics.forEach(del => console.log("dataEntryLogics: '" + del.dataEntryInfo.fieldName + "'"));
-
     const idUnitCost = component.generateElementId(FieldPath.nameof<CostItem>('unitCost'));
     const logicuc = component.dataEntryLogics.firstOrDefault(del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>("unitCost"));
-    //console.log('logic field uc: ', logicuc.dataEntryInfo.fieldName);
     component.costItem.unitCost = testUnitCost;
     logicuc.textInputLogic.setInitialValue(testUnitCost);
 
@@ -215,20 +203,15 @@ describe(ItemFormCostRowComponent.name, () => {
       component.costItem.conversionByUnit = testProd;
     } else {
       logicp = component.dataEntryLogics.firstOrDefault(del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>("conversion") );
-    //console.log('logic field p: ', logicp.dataEntryInfo.fieldName);
       component.costItem.conversion = testProd;
     }
 
     logicp.textInputLogic.setInitialValue(testProd);
 
     const logicRate = component.dataEntryLogics.firstOrDefault(del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>("rate"));
-    //console.log('logic field: ', logicRate.dataEntryInfo.fieldName);
     component.costItem.rate = testRate;
     logicRate.textInputLogic.setInitialValue(testRate);
 
-    //console.log('component.costItem.rate: ', component.costItem.rate);
-    //console.log('component.costItem.conversion: ', component.costItem.conversion);
-    //console.log('component.costItem.unitCost: ', component.costItem.unitCost);
     expect(component.costItem.rate).toBe(testRate);
     expect(component.costItem.conversion).toBe(testProd);
     expect(component.costItem.unitCost).toBe(testUnitCost);
@@ -237,9 +220,6 @@ describe(ItemFormCostRowComponent.name, () => {
 
     logicRate.onEditCompleted(idRate, true);
 
-    //console.log('component.costItem.rate: ', component.costItem.rate);
-    //console.log('component.costItem.conversion: ', component.costItem.conversion);
-    //console.log('component.costItem.unitCost: ', component.costItem.unitCost);
     expect(component.costItem.rate).toBe(testRate * 2);
     expect(component.costItem.conversion).toBe(testProd);
     expect(component.costItem.unitCost).toBe(component.costItem.rate * component.costItem.conversion);
@@ -299,7 +279,7 @@ describe(ItemFormCostRowComponent.name, () => {
     const item = new Item();
     item.id = '1';
     item.costs = {};
-    item.wbses = {};
+    item.wbsItemsByCode = {};
 
     // use material because it has a unit, and that will exercise some code
     const costType = CostTypeTemplates.getMockCostTypes()[2];
@@ -364,7 +344,7 @@ describe(ItemFormCostRowComponent.name, () => {
     const item = new Item();
     item.id = '1';
     item.costs = {};
-    item.wbses = {};
+    item.wbsItemsByCode = {};
 
     const costType = CostTypeTemplates.getMockCostTypes()[1];
 

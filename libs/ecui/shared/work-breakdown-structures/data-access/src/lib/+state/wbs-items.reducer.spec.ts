@@ -1,5 +1,6 @@
 import { WbsItemsLoaded, ClearCreatedWbsItem, ClearUpdatedWbsItem, WbsItemDeleted, WbsItemCreated, WbsItemEdited } from './wbs-items.actions';
-import { WbsItemsState, WbsItem, initialStateWbsItems, wbsItemsReducer } from './wbs-items.reducer';
+import { WbsItemsState, initialStateWbsItems, wbsItemsReducer } from './wbs-items.reducer';
+import { WbsItemDto} from '../models/dto/wbs';
 
 describe('WbsItems Reducer', () => {
   const getWbsItemsId = it => it['id'];
@@ -18,7 +19,7 @@ describe('WbsItems Reducer', () => {
       lastModified: Date,
       lastModifiedBy: string,
       rootWorkBreakDownTypeId: string
-    ): WbsItem => ({
+    ): WbsItemDto => ({
       id,
       code,
       libraryId,

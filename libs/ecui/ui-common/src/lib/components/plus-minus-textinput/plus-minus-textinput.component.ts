@@ -31,8 +31,6 @@ export class PlusMinusTextInputComponent extends TextInputComponent implements A
     // tslint:disable-next-line: no-output-on-prefix
     @Output() onFocusOutEvent = new EventEmitter<any>();
 
-    //public hasMaximum: boolean;
-    //public hasMinimum: boolean;
     public increment: number;
 
     constructor(changeDetectionRef: ChangeDetectorRef, clipboard: SpreadsheetClipboard) {
