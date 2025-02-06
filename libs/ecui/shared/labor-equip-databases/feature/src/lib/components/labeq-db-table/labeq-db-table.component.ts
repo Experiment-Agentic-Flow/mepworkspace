@@ -445,12 +445,6 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
     const table = this.table;
     let index = table.items.indexOf(item);
     if (index >= 0) {
-      /*
-      //item.labeqItem.isDeleted = true;
-      table.items.remove(item);
-      table.items = [...table.items];
-      */
-
       if (item.isNewItem)
         table.items.remove(item);
       else
@@ -518,23 +512,6 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
       this.disableCreateButton = false;
     }
   }
-  /*
-    updateFieldToService(row: LabEqItemRow) {
-      row.labEqItem.lastModified = new Date();
-      this.updateItem.emit(row.labEqItem)
-    }
-  
-    addItemToService(row: LabEqItemRow) {
-      row.labEqItem.lastModified = new Date();
-      row.isNewItem = false;
-      this.table.refreshMoreMenuItems();
-      
-      if (!row.id)
-        row.id = FieldUtils.createGuidString();
-  
-      this.createItem.emit(row.labEqItem);
-    }
-  */
 
   disableTableCreateButton(isErrorExists: boolean) {
     if (isErrorExists) {

@@ -233,28 +233,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
     public queryClipboardCut(state: CommandState, arg?: any): boolean {
         let canCut = false;
         const selection = this.viewState.getSelection();
-        if (selection.isRowSelection) {
-            /* for now only support cell operations
-            const rows = this.viewState.getSelectedRows().filter(row => ! ViewRow.isDummyRow(row));
-
-            if (state) {
-              ToolbarHelper.updateRowOverrides(this.translation, state, rows.length <= 1);
-            }
-
-            canCut = rows.length > 0;
-            if (canCut) {
-                const row = rows[0];
-                if (row.dataItem instanceof WbsItem) { //pre-flight check: don't do this loop unless in Totals View
-                    rows.forEach(row => {
-                        const wbsItem = row.dataItem as WbsItem;
-                        if (canCut) {
-                            canCut = wbsItem.recordDeleteAllowed(ChangeMethod.RowCut);
-                        }
-                    });
-                }
-            }
-            */
-       } else if (selection.isSingleCell) {
+        if (selection.isSingleCell) {
             const cells = this.viewState.getSelectedCellIndexes();
 
             // Select a cell and double click a row header then cells will be undef
@@ -290,32 +269,9 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
                   return;
           }
 
-          if (selection.isRowSelection) {
-            /* for now only support cell operations
-
-              const rows = this.viewState.getSelectedRows().filter(row => ! ViewRow.isDummyRow(row));
-              if (this.doClipboardCopyRows(this.clipboard, rows)){
-                  const ids = [];
-                  const rows = this.viewState.getSelectedRows();
-                  const repository = this.deleteRows(rows);
-                  actionCompleted = true;
-                  try {
-                      this.viewState.viewRecManager.batchChangeBegin(ChangeType.Delete, ChangeMethod.RowCut);
-                      repository.forEach(viewRec => {
-                          ids.push(viewRec.id);
-                          this.viewState.viewRecManager.rowWasDeleted(viewRec, ChangeMethod.RowCut);
-                      });
-                  } finally {
-                      this.doClipboardDelete(ChangeMethod.RowCut);
-                  }
-      
-                  this.viewState.removeGridRowsByIds(ids);
-                  this.cleanupAfterDeleteOrCutRows(true, rows);
-              }
-              */
-          } else if (selection.isSingleCell) {
+          if (selection.isSingleCell) {
               const cells = this.viewState.getSelectedCellIndexes();
-              if(this.doClipboardCopyCells(this.clipboard, this.viewState, cells)){
+              if(this.doClipboardCopyCells(this.clipboard, this.viewState, cells)) {
                   actionCompleted = true;
                   this.viewState.deleteSelection();
               }
@@ -336,7 +292,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
         if (selection.isRowSelection) {
             const rows = this.viewState.getSelectedRows().filter(row => ! ViewRow.isDummyRow(row));
             actionCompleted = this.doClipboardCopyRows(this.clipboard, rows);
-        } else if (selection.isSingleCell) {
+        } else if (selection.isCellOrCellsSelection) {
             const cells = this.viewState.getSelectedCellIndexes();
             actionCompleted = this.doClipboardCopyCells(this.clipboard, this.viewState, cells);
         }
@@ -382,7 +338,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
                         asText.push(this.viewState.getFormattedGridText(row, col));
                       });
                       
-                      clipboard.addRow(SpreadsheetClipboard.createRowDataEntry(row.index, entity), asText.join("\t"));
+                      clipboard.addRow(SpreadsheetClipboard.createRowDataEntry(row.index, entity, asText.join("\t")));
                       actionCompleted = true;
                   }
               });
@@ -407,12 +363,13 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
                     const columnInfo = viewState.columns[cell.colIndex];
                     const dataType = columnInfo.dataType;
                     const fieldName = columnInfo.fieldName;
+                    const textValue = this.viewState.getFormattedGridText(row, columnInfo);
                     let value = viewState.getFieldValue(row.dataItem as object, fieldName);
-                    const entry = SpreadsheetClipboard.createCellDataEntry(cell.rowIndex, cell.colIndex, fieldName, dataType, value);
+                    const entry = SpreadsheetClipboard.createCellDataEntry(cell.rowIndex, cell.colIndex, fieldName, dataType, value, textValue);
                     //entry.cellData.actualValue = value;
                     //entry.cellData.displayValue = value;
                     actionCompleted = true;
-                    clipboard.addCell(entry, this.viewState.getFormattedGridText(row, columnInfo));
+                    clipboard.addCell(entry);
                     }
             });
           } finally {
@@ -475,105 +432,17 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
         return canCopy;
     }
 
-    /* for now only support cell oprations
-    private prepareWbsItemsToPaste(estimate: Estimate, clipboardWbsItems: WbsItem[]): WbsItem[] {
-        const wbsItems: WbsItem[] = [];
-        const rowItemsToPaste = clipboardWbsItems.sort((a,b) => a.order - b.order);
-        const nItems = rowItemsToPaste.length;
-        if (! nItems)
-            return wbsItems;
-
-        const allItems = estimate.wbsItems.getAll() as WbsItem[];
-
-        //behave like paste insert
-        const ranges = this.viewState.getSelection().ranges;
-        const range = ranges[0];
-        const row = this.viewState.viewTable.getRowByIndex(range.row1);
-        const selectedItem = row.dataItem as WbsItem;
-
-        let ixFirstPastedItem = allItems.findIndex( i => i.id == selectedItem.id);
-        if (ixFirstPastedItem <= 0)
-            ixFirstPastedItem = 1;
-        let ixItemAbove = ixFirstPastedItem - 1;
-        let orderAbove = allItems[ixItemAbove].order;
-        let orderInsert = allItems[ixFirstPastedItem].order;
-        let ixClipboardItem = 0;
-        let diff = orderInsert - orderAbove;
-        let step = diff / (nItems + 1);
-
-        rowItemsToPaste.forEach( rowItem => {
-            let item = allItems.find( i => i.id == rowItem.id);
-
-            if (item) {
-                const tpItem = item.clone();
-                tpItem.id = Guid.create().toString();
-                tpItem.order = orderAbove + (ixClipboardItem + 1) * step;
-
-                wbsItems.push(tpItem);
-                ++ixClipboardItem;
-            }
-        });
-
-        return wbsItems;
-    }
-    */
-
     public executeClipboardPaste(arg?: any): boolean {
         const viewState = this.viewState;
         const vrm = viewState.viewRecManager as EstimateViewRecManager;
         let pasteCompleted = false;
         let calculateTotalsPage = false;
-        let firstId: string;
         let estimate: Estimate;
 
         const estimateDest = vrm.viewRecParent as Estimate;
         estimate = estimateDest;
 
-        if (this.clipboard.containsRowData) {
-            /* for now only support cell operations
-
-            let itemsWereAdded = false;
-            const clipRows = this.clipboard.getRows();
-            if (clipRows[0].entity instanceof WbsItem) {
-                const clipboardWbsItems = clipRows.map(row => row.entity as WbsItem);
-                const wbsItems = this.prepareWbsItemsToPaste(estimate, clipboardWbsItems);
-                if (wbsItems.length) {
-                    firstId = wbsItems[0].id;
-                    try {
-                        this.undoRedoStack.startBlock(vrm.uiContext, ChangeType.Add, ChangeMethod.RowPaste);
-                        wbsItems.forEach(wbsItem => {
-                          estimate.wbsItems.add(wbsItem);
-                          vrm.estimateDataAccess.addItem(wbsItem.typeId, wbsItem, ChangeMethod.RowPaste);
-                          const trackableChangeAdd = new TrackableChangeAddRecord(wbsItem, ChangeMethod.RowPaste);
-                          vrm.trackableChangeHappened(trackableChangeAdd);
-
-                          this.undoRedoStack.addChange(trackableChangeAdd, vrm.uiContext);                                         
-                          itemsWereAdded = true;
-                          pasteCompleted = true;
-                        });
-                    } catch (ex) {
-
-                    } finally {
-                      this.undoRedoStack.endBlock();
-                    }
-
-                    if (itemsWereAdded) {
-                        viewState.gridDataHasChanged();
-
-                        // This will cause the new view to be built according to whatever the viewInfo says
-                        viewState.refreshGrid(ViewTableRowsChangedReason.rows, (rows: ViewRow[]) => {
-                            if (firstId) {
-                                this.viewState.setSelectionByRowIdAndFieldName(firstId, WbsItem.nameof("name"));
-                            }
-                        });
-                    }
-                }
-            }
-
-            if (pasteCompleted)
-                calculateTotalsPage = true;
-            */
-        } else if (this.clipboard.containsCellData) {
+        if (this.clipboard.containsCellData) {
             const cells = this.clipboard.getCells();
             if (cells.length === 1) {
                 const entry = cells[0];
@@ -622,7 +491,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
           else if (columnInfo.dataType == DataType.Boolean)
             value = FormatParse.parseBoolean(entryOrString, columnInfo.format);
 
-          entry = SpreadsheetClipboard.createCellDataEntry(selection.ranges[0].row1,selection.ranges[0].column1, columnInfo.fieldName, columnInfo.dataType, value);
+          entry = SpreadsheetClipboard.createCellDataEntry(selection.ranges[0].row1,selection.ranges[0].column1, columnInfo.fieldName, columnInfo.dataType, value, entryOrString);
         } else {
           entry = entryOrString;
         }
@@ -661,38 +530,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
         const col = viewState.getColumnAtIndex(range.column1);
         const row = viewState.getRowAtIndex(range.row1);
         
-        if (this.clipboard.containsRowData) {
-            /* for now only support cell operations
-
-            // pasting rows
-            const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
-            const estimate = vrm.viewRecParent as Estimate;
-            const rows = this.clipboard.getRows();
-            if (state) {
-              ToolbarHelper.updateRowOverrides(this.translation, state, rows.length <= 1);
-            }
-            const entity = rows[0].entity as EstimatingEntity;
-            canPaste = this.canPasteEntity(entity, vrm.viewRecTypeId);
-            // commented below lines: If the clipboard have rows in it, Paste Row should be enabled on all the rows and cells in Totals Page.
-            // if (canPaste) {
-            //     const rows = this.viewState.getSelectedRows();
-            //     const row = rows.length === 1 ? rows[0] : undefined;
-            //     if (row  && row.dataItem instanceof WbsItem) { //pre-flight check: don't do this loop unless in Totals View
-            //         const wbsItem = row.dataItem as WbsItem;
-            //         let allItems = estimate.totalsPageItems.getAll().sort((a,b) => a.order - b.order);
-            //         if (allItems){
-            //             entityItem = allItems.find( i => i.id == wbsItem.id);
-            //             if(entityItem instanceof WbsItem){
-            //               entityItem = entityItem.totalsPageItem;
-            //             }
-            //         }
-
-            //         canPaste = wbsItem.type != WbsItemType.CostType && 
-            //                    !wbsItem.isNetCosts;
-            //     }
-            // }
-            */
-        } else if (this.clipboard.containsCellData) {
+        if (this.clipboard.containsCellData) {
             const cells = this.clipboard.getCells();
             // Select a cell and double click a row header then cells will be undef
             if (!cells) 
@@ -763,17 +601,4 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
         }
         return false;
     }
-
-    // public queryReprice(state: CommandState, arg?: any): boolean {
-    //     if (state) {
-    //         state.isDisabled = true;
-    //         state.isHidden = true;
-    //       }
-    //     return false;
-    // }
-
-    // public executeReprice(arg?: any): boolean {
-    //      return false;
-    // }
-    
 }

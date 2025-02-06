@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ColumnPopupComponent } from './column-popup.component';
-import { DataType, FieldFormat, FieldFormatMode } from "@hcworkspace/ecui/utils-common";
+import { AlignText, DataType, FieldFormat, FieldFormatMode } from "@hcworkspace/ecui/utils-common";
 import { HttpClientModule } from '@angular/common/http';
 import { UiCommonModule, ViewColumnInfo, ViewInfoKeys, ColumnInfoOperations, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
@@ -132,7 +132,7 @@ describe(ColumnPopupComponent.name, () => {
     component.formatChanged('Number.4');
     component.formatDecimalChanged('Decimal.16');
     component.formatDecimalChanged('Decimal');
-    ['left', 'right', 'center'].forEach(key => component.formatAlignmentChanged(key));
+    ['left' as AlignText, 'right'as AlignText, 'center' as AlignText].forEach(key => component.formatAlignmentChanged(key));
     component.onOk();
     component.formatChanged('Number.9');
     component.init(ColumnInfoOperations.EditColumnFormat, columns[2], 2);
@@ -187,5 +187,5 @@ describe(ColumnPopupComponent.name, () => {
     component.formatChanged('Number.4');
     component.formatDateTimeChanged("a");
     component.formatDecimalChanged('Decimal.16');
-    ['left', 'right', 'center'].forEach(key => component.formatAlignmentChanged(key));})
+    ['left' as AlignText, 'right'as AlignText, 'center' as AlignText].forEach(key => component.formatAlignmentChanged(key));})
 });

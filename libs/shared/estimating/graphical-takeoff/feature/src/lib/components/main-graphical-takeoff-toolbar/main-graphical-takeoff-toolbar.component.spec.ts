@@ -10,12 +10,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import {
-  COMMAND,
-  CanvasCommand,
-  CanvasTool,
-  scaleCalibrationToolName,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -23,8 +18,6 @@ import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';
 import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { StateService } from '../../application-services/state.service';
-import { ToolsService } from '../../services/tools.service';
-import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
 import { ToolbarButtonData, ToolbarButtonsComponent } from '../toolbar-buttons/toolbar-buttons.component';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 import { MainGraphicalTakeoffToolbarComponent } from './main-graphical-takeoff-toolbar.component';
@@ -38,7 +31,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   let scalesService: ScalesService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
-  let toolsService: ToolsService;
   let toolbarButtonsConfig: ToolbarButtonsConfig;
   let featureFlagsApi: FeatureFlagsApi;
 
@@ -89,6 +81,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       setActiveStyle: jest.fn(),
       enableAreaTool$: of(false),
       enableAutoCountTool$: of(false),
+      enableDebugTool$: of(false),
     });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
@@ -117,10 +110,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
-
-    toolsService = MockService(ToolsService);
-    spyOnAllFunctions(toolsService);
-    (toolsService.getDebugTools as jest.Mock).mockReturnValue([{ id: 'debug-tool' } as CanvasCommand]);
 
     toolbarButtonsConfig = MockService(ToolbarButtonsConfig, {
       rectangularWorkspace: {
@@ -361,7 +350,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       imports: [FormsModule],
       declarations: [
         MainGraphicalTakeoffToolbarComponent,
-        MockComponent(CanvasToolbarComponent),
         MockComponent(DrawingScaleSelectComponent),
         MockComponent(LayerSelectorComponent),
         MockComponent(StyleSelectorComponent),
@@ -371,7 +359,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: ToolbarButtonsConfig, useValue: toolbarButtonsConfig },
-        { provide: ToolsService, useValue: toolsService },
         { provide: ScalesService, useValue: scalesService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
@@ -397,21 +384,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     fixture.detectChanges();
     return component;
   }
-
-  it('should initialize tools', () => {
-    createComponent();
-
-    expect(component.debugTools).toEqual([{ id: 'debug-tool' } as CanvasCommand]);
-  });
-
-  it('should emit toolSelected event when onToolSelected() is called', () => {
-    createComponent();
-    const toolsSelectedSpy = jest.spyOn(component.toolSelected, 'emit');
-    component.onToolSelected(null);
-    fixture.detectChanges();
-
-    expect(toolsSelectedSpy).toHaveBeenCalled();
-  });
 
   it('should emit scaleChanged event when onScaleChanged() is called', () => {
     createComponent({
@@ -568,20 +540,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     });
   });
 
-  [true, false].forEach((testCase) => {
-    it(`should change state = ${testCase} of debug tool when isDebugToolsEnabled = ${testCase}`, () => {
-      const debugTool = { command: COMMAND.toggleDebugTools } as CanvasCommand;
-      (toolsService.getDebugTools as jest.Mock).mockReturnValue([debugTool]);
-
-      createComponent();
-
-      fixture.componentRef.setInput('isDebugToolsEnabled', testCase);
-      fixture.detectChanges();
-
-      expect(debugTool.state).toEqual(testCase);
-    });
-  });
-
   describe('takeoffButtonsDataSource', () => {
     it('should add areaTakeoff button to the beginning of the dataSource if enableAreaTool is true', () => {
       stateService.enableAreaTool$ = of(true);
@@ -693,6 +651,24 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         toolbarButtonsConfig.measurementSummary,
         toolbarButtonsConfig.downloadActiveDrawing,
       ]);
+    });
+  });
+
+  describe('debugButtonsDataSource', () => {
+    it('should add debug button to the dataSource if enableDebugTool is true', () => {
+      stateService.enableDebugTool$ = of(true);
+
+      createComponent();
+
+      expect(component.debugButtonsDataSource()).toEqual([toolbarButtonsConfig.debug]);
+    });
+
+    it('should not add debug button to the dataSource if enableDebugTool is false', () => {
+      stateService.enableDebugTool$ = of(false);
+
+      createComponent();
+
+      expect(component.debugButtonsDataSource()).toEqual([]);
     });
   });
 });
