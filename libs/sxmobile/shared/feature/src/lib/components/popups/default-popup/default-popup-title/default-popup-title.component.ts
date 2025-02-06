@@ -9,7 +9,8 @@ import { PopupTypes } from '../../../../enums/popup-types.enum';
 })
 export class DefaultPopupTitleComponent {
   @Input() title: string;
-  @Input() expand: boolean;
+  @Input() fullScreen: boolean;
+  @Input() hideResizeIcon?: boolean = false;
   @Output() expandChange = new EventEmitter<boolean>();
   @ViewChild('titleText') titleText: ElementRef;
 

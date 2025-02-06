@@ -1,8 +1,8 @@
 <div class="default-title">
   <div class="default-title-text" #titleText>{{ title }}</div>
   <div class="default-title-actions">
-    <div class="default-title-actions-size">
-      <ng-container *ngIf="expand; else collapsed">
+    <div class="default-title-actions-size" [ngClass]="{'hidden': hideResizeIcon}">
+      <ng-container *ngIf="fullScreen; else collapsed">
         <i class="icon icon-collapse" (click)="expandPopup(false)"></i>
       </ng-container>
       <ng-template #collapsed>
