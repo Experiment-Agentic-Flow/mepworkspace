@@ -171,7 +171,7 @@ const emptyStateCopy = {
     manufacturer: [],
     itemType: [],
   },
-  filterState: initialFilterState,
+  filterState: Object.keys(FilterType).map(() => ({ ...defaultFilterStateItem })),
   activeMainRoute: null,
 };
 
@@ -335,7 +335,7 @@ export const projectsReducer = createReducer(
 
     // When user select filter option and then deselect it, this filter is no longer a priority, and it is filtered based on selected options in other filters
     if (excludeFilter && index > -1) {
-      const updatedFilterState = [...initialState.filterState];
+      const updatedFilterState = [...emptyStateCopy.filterState];
       const tempFilterState = [];
       filterState.forEach((item, i) => {
         if (item.type && index !== i) {
@@ -447,9 +447,9 @@ export const projectsReducer = createReducer(
     ...state,
     products: {
       ...state.products,
-      facets: initialState.facets,
+      facets: emptyStateCopy?.facets,
     },
-    facets: initialState.facets,
+    facets: emptyStateCopy?.facets,
   })),
 
   on(projectsActions.clearAllFilters, (state, action) => ({
@@ -461,10 +461,10 @@ export const projectsReducer = createReducer(
       manufacturer: state?.facets?.manufacturer?.map((item) => ({ ...item, active: false })),
       itemType: state?.facets?.itemType?.map((item) => ({ ...item, active: false })),
     },
-    filterState: initialState.filterState,
+    filterState: emptyStateCopy.filterState,
   })),
 
   on(projectsActions.resetState, () => {
-    return emptyStateCopy;
+    return initialState;
   })
 );

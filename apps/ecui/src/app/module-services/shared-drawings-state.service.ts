@@ -55,17 +55,11 @@ export class SharedDrawingsStateService extends StateService {
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
-    // TODO: the takeoffService will be injected on Graphical takeoff component
-    // return this.takeoffService.getAllTakeoffRecordsByDrawingId(id).pipe(map((takeoff) => takeoff.auditList.length < 1));
     return of(false);
   }
 
   updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number) {
     this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplierRatio);
-  }
-
-  updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number) {
-   // this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplierRatio);
   }
 
   clearSession() {
@@ -75,6 +69,10 @@ export class SharedDrawingsStateService extends StateService {
   exportDrawings(drawingIds: string[], estimateName: string): Promise<void> {
     return this.exportService.exportDrawings(drawingIds, estimateName);
   }
+
+  updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number) {
+    // this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplierRatio);
+   }
 
   saveEstimate(estimate: MEPEstimateDto) {
     // this.estimatesFacade.updateEstimate(estimate);
