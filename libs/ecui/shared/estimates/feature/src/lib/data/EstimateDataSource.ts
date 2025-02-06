@@ -54,42 +54,6 @@ export class EstimateDataSource {
 
         return estimate.costTypes.firstOrDefault(ct => ct.code === costTypeCode);
     }
-/*
-    static connectCostsDictionary(estimate: Estimate, estimateItemOpt: EstimateItem | undefined, costCenterOpt: CostCenter | undefined, costsDictionary: object) {
-        // tslint:disable-next-line: forin
-        for (const costTypeCode in costsDictionary) {
-            const costType = EstimateDataSource.getCostTypeByCode(estimate, costTypeCode);
-            if (costType) {
-                const costItem = costsDictionary[costTypeCode];
-                if (costItem) {
-                  costType.costItems.add(costItem);
-                  if (estimateItemOpt) {
-                      if ( ! estimateItemOpt.costItemsByCode)
-                          estimateItemOpt.costItemsByCode = {};
-
-                      estimateItemOpt.costItemsByCode[costType.code] = costItem;
-                      costItem.repairInconsistentCalculations(estimateItemOpt.takeoffQuantityAdjusted);
-                  }
-                  //if (costCenterOpt)
-                  //    costCenterOpt.costItems.add(costItem);
-
-                  //estimate.costItems.add(costItem);
-                }
-            }
-        }
-    }
-    */
-    /* TODO: Uncomment if needed
-    static connectCostCentersDictionary(estimate: Estimate, estimateItem: EstimateItem, costCentersDictionary: object) {
-        // tslint:disable-next-line: forin
-        for (const costCenterCode in costCentersDictionary) {
-            const costCenter = estimate.costCenters.firstOrDefault(cc => cc.code === costCenterCode);
-            if (costCenter) {
-                const costsDictionary = costCentersDictionary[costCenterCode];
-                EstimateDataSource.connectCostsDictionary(estimate, undefined, costCenter, costsDictionary);
-            }
-        }
-    }*/
 
         static connectMockWbsParts(estimate: Estimate, parts: EstimateDataSourceParts) {
             let allWbsTypes = parts.wbsTypesMock;
@@ -254,19 +218,6 @@ export class EstimateDataSource {
 
 
     static connectMockEstimateParts(estimate: Estimate, parts: EstimateDataSourceParts) {
-        //let timeStart = Date.now();
-        //let timeEnd = 0;
-        //let secondsPassed = 0;
-        //let timeStart2 = timeStart;
-        //let itemsHaveChildCosts = false;
-        //let itemsHaveChildWbsItemIds = false;
-        //let itemsHaveChildCostCenters = false;
-        //let costsPropertyName = "costs";
-        const costsPropertyName = "costsByCode";
-        const costCentersPropertyName = "costCenters";
-        //let wbsItemIdsPropertyName = "workBreakDownIds";
-        const wbsItemIdsPropertyName = "wbsItemsByCode";
-
         try {
             // UT may provide undef for throw to happen
             parts.estimateItems.forEach((item) => estimate.estimateItems.add(item));
@@ -274,35 +225,11 @@ export class EstimateDataSource {
             // connect parents to children
             parts.estimateItems.forEach((item: EstimateItem) => {
                 estimate.connectEstimateItemToParents(item);
-
-                // if (!itemsHaveChildCosts && item[costsPropertyName])
-                //     itemsHaveChildCosts = true;
-                // if (!itemsHaveChildWbsItemIds && item[wbsItemIdsPropertyName])
-                //     itemsHaveChildWbsItemIds = true;
-                // if (!itemsHaveChildCostCenters && item[costCentersPropertyName])
-                //     itemsHaveChildCostCenters = true;
             });
-
-            //timeEnd = Date.now();
-            //secondsPassed = ((timeEnd - timeStart) / 1000);
-            //console.log("wired up items in " + secondsPassed + " seconds.");
-            //timeStart2 = timeEnd;
 
             EstimateDataSource.connectMockWbsParts(estimate, parts);
 
             parts.keyQuantityTypes.forEach((keyQuantityType) => estimate.keyQuantityTypes.add(keyQuantityType));
-
-            //timeEnd = Date.now();
-            //secondsPassed = ((timeEnd - timeStart) / 1000);
-            //console.log("wired up wbsItems and wbsTypes in " + secondsPassed + " seconds.");
-            //timeStart2 = timeEnd;
-
-            // we only handle costCenter records in a cost library, we don't bring them into an estimate.  Code in variaous places
-            // act differently if the cost centers are included.  In particular, costItems thatcame from a cost center will still have a
-            // costCenterId in the estimate but that is only for the Update EstimateItem to CostLibrary feature.
-            // if (estimate.isCostLibrary)
-            //     parts.costCenters.forEach((costCenter) => estimate.costCenters.add(costCenter));
-
             parts.costTypes.forEach((costType) => estimate.costTypes.add(costType));
 
             parts.costItems.forEach((costItem) => {
@@ -314,116 +241,22 @@ export class EstimateDataSource {
             });
 
             parts.estimateItems.forEach((item: EstimateItem) => {
-                /* TODO: Uncomment if needed
-                if (item[costsPropertyName]) {
-                    // Remove and delete the dictionary
-                    const costDictionary = item[costsPropertyName];
-
-                    item[costsPropertyName] = {};
-                    delete item[costsPropertyName];
-                    EstimateDataSource.connectCostsDictionary(estimate, item, undefined, costDictionary);
-                }
-                if (item[costCentersPropertyName]) {
-                    // Remove and delete the dictionary
-                    const costCenterDictionary = item[costCentersPropertyName];
-
-                    item[costCentersPropertyName] = {};
-                    delete item[costCentersPropertyName];
-                    EstimateDataSource.connectCostCentersDictionary(estimate, item, costCenterDictionary);
-                }
-
-                if (! (parts.wbsLinks && parts.wbsLinks.length) && item[wbsItemIdsPropertyName]) {
-                    // Remove and delete the dictionary
-                    const wbsItemIdsDictionary = item[wbsItemIdsPropertyName];
-
-                    item[wbsItemIdsPropertyName] = {};
-                    delete item[wbsItemIdsPropertyName];
-
-                    // wire up correctly
-                    // tslint:disable-next-line: forin
-                    for (const wbsTypeCode in wbsItemIdsDictionary) {
-                        const wbsItemId = wbsItemIdsDictionary[wbsTypeCode];
-                        let wbsItem = estimate.wbsItems.getById(wbsItemId.id);
-                        if (wbsItem) {
-                            item.wbsItems.add(wbsItem);
-                            while (wbsItem.parentWbsItem) {
-                                item.wbsItems.add(wbsItem.parentWbsItem);
-                                wbsItem = wbsItem.parentWbsItem;
-                            }
-                        }
-                    }
-                }*/
                 item.updateAlternateActivation();
                 item.recalcGrandTotalAndUnitCost(item.isAssemblyHeaderOrFooter);
             });
 
-
-            // if (estimate.isCostLibrary)
-            //     estimate.connectCostItemsToCostCenters();
-
-            // hook up jobcostcategory
-            // estimate.costTypes.forEach(costType => {
-            //     costType.costItems.forEach(costItem => {
-            //         if (costItem.jobCostCategoryId)
-            //             costItem.jobCostCategoryWbsItem = estimate.wbsItems.getById(costItem.jobCostCategoryId);
-            //     });
-            // });
-
-
-            //timeEnd = Date.now();
-            //secondsPassed = ((timeEnd - timeStart) / 1000);
-            //console.log("wired up costItems and costTypes in " + secondsPassed + " seconds.");
-            //timeStart2 = timeEnd;
-
             if (parts.wbsLinks && parts.wbsLinks.length)
                 estimate.connectWbsItemsToMockEstimateItems(parts.wbsLinks);
 
-            //timeEnd = Date.now();
-            //secondsPassed = ((timeEnd - timeStart) / 1000);
-            //console.log("wired up wbsItems to estimateitems in " + secondsPassed + " seconds.");
-            //timeStart2 = timeEnd;
-
             estimate.connectCostItemsToMockEstimateItems();
-
-            //timeEnd = Date.now();
-            //secondsPassed = ((timeEnd - timeStart) / 1000);
-            //console.log("wired up costitems to estimateitems in " + secondsPassed + " seconds.");
-            //timeStart2 = timeEnd;
-
-            // estimate.estimateFieldInfoTemplates.set(TypeId.EstimateItem, EstimateFieldsLoader.getDefaultTemplateFields(TypeId.EstimateItem));
-            // estimate.estimateFieldInfoTemplates.set(TypeId.WbsItem, EstimateFieldsLoader.getDefaultTemplateFields(TypeId.WbsItem));
-            // estimate.estimateFieldInfoTemplates.set(TypeId.WbsType, EstimateFieldsLoader.getDefaultTemplateFields(TypeId.WbsType));
-            // estimate.estimateFieldInfoTemplates.set(TypeId.CostType, EstimateFieldsLoader.getDefaultTemplateFields(TypeId.CostType));
-            // estimate.estimateFieldInfoTemplates.set(TypeId.CostCenter, EstimateFieldsLoader.getDefaultTemplateFields(TypeId.CostCenter));
-
             estimate.retotalWbsItems();
 
         } catch (ex) {
             TwineException.logException(ex);
         }
-
-        // timeEnd = Date.now();
-        // secondsPassed = ((timeEnd - timeStart) / 1000);
-        // let recordCount = parts.estimateItems.length +
-        //     parts.estimateItems.length +
-        //     parts.wbsTypes.length +
-        //     parts.wbsItems.length +
-        //     parts.costTypes.length +
-        //     parts.costItems.length +
-        //     parts.wbsLinks.length;
-
-        // console.log("'connectEstimateParts' processed " + recordCount + " records in " + secondsPassed + " seconds.");
     }
 
     static connectEstimatePartsMongo(estimate: Estimate, parts: EstimateDataSourceParts) {
-        //let timeStart = Date.now();
-        //let timeEnd = 0;
-        //let secondsPassed = 0;
-        //let timeStart2 = timeStart;
-        const itemsHaveChildCosts = true;
-        const itemsHaveChildWbsItemIds = true;
-        const itemsHaveChildCostCenters = false;
-
         try {
             // TODO: Fix null ref when switching language
             parts.estimateItems?.forEach((item) => {
@@ -434,29 +267,10 @@ export class EstimateDataSource {
                 estimate.connectEstimateItemToParents(item);
             });
 
-            //timeEnd = Date.now();
-            //secondsPassed = ((timeEnd - timeStart) / 1000);
-            //console.log("wired up items in " + secondsPassed + " seconds.");
-            //timeStart2 = timeEnd;
-
             EstimateDataSource.connectWbsParts(estimate, parts);
 
             parts.keyQuantityTypes.forEach((keyQuantityType) => estimate.keyQuantityTypes.add(keyQuantityType));
-
-            //timeEnd = Date.now();
-            //secondsPassed = ((timeEnd - timeStart) / 1000);
-            //console.log("wired up wbsItems and wbsTypes in " + secondsPassed + " seconds.");
-            //timeStart2 = timeEnd;
-
-            // we only handle costCenter records in a cost library, we don't bring them into an estimate.  Code in variaous places
-            // act differently if the cost centers are included.  In particular, costItems thatcame from a cost center will still have a
-            // costCenterId in the estimate but that is only for the Update EstimateItem to CostLibrary feature.
-            //OTM if (estimate.isCostLibrary)
-            //OTM     parts.costCenters.forEach((costCenter) => estimate.costCenters.add(costCenter));
-
             parts.costTypes.forEach((costType) => estimate.costTypes.add(costType));
-
-            // UT may provide undef for throw to happen
             parts.estimateItems.forEach((item: EstimateItem) => {
                 // TODO: transitional, if these are true dtos, this is false, will resove this
                 if (item.costs && Object.keys(item.costs).length) {
@@ -481,18 +295,6 @@ export class EstimateDataSource {
 
                     item.costs = undefined;
                 } 
-                // TODO: Uncomment if used
-                /*else  if (item.costItemsByCode) {
-                    Object.keys(item.costItemsByCode).forEach(costTypeCode => {
-                        const costType = parts.costTypes.firstOrDefault(ct => ct.code === costTypeCode);
-                        if (costType) {
-                            const costItem = item.costItemsByCode[costTypeCode];
-                            if (costItem) {
-                                costType.costItems.add(costItem);
-                            }
-                        }
-                    });
-                }*/
 
                 if (item.workBreakDownIds) {
                     item.loadFromWorkBreakDownIds();
@@ -531,23 +333,12 @@ export class EstimateDataSource {
           } catch (ex) {
             TwineException.logException(ex);
         }
-
-        // timeEnd = Date.now();
-        // secondsPassed = ((timeEnd - timeStart) / 1000);
-        // let recordCount = parts.estimateItems.length +
-        //     parts.estimateItems.length +
-        //     parts.wbsTypes.length +
-        //     parts.wbsItems.length +
-        //     parts.costTypes.length;
-
-        // console.log("'connectEstimateParts' processed " + recordCount + " records in " + secondsPassed + " seconds.");
     }
 /*
     static connectWbsParts(estimate: Estimate, parts: EstimateDataSourceParts) {
         let allWbsTypes = parts.wbsTypes;
 
         // The hierarchy records are mixed in with the WbsType records.  Fix that up
-
         // extract and add all the hierarchies
         allWbsTypes.forEach(wt => {
             if (!wt.parentWbsTypeId) {
@@ -555,7 +346,6 @@ export class EstimateDataSource {
                     wt.isOnline = false;
 
                 const wbsHierarchy = new WbsHierarchy(estimate.id, wt.id, wt.name, wt.code);
-                //wbsHierarchy.rootWorkBreakDownTypeId = wt["rootWorkBreakDownTypeId"];
                 wbsHierarchy.wbsTypeClient = wt.wbsTypeClient;
                 wbsHierarchy.clientId = wt.clientId;
                 wbsHierarchy.isOnline = wt.isOnline;
@@ -831,9 +621,6 @@ export class EstimateDataSource {
         estimate.info.alternateWbsTypeIds.forEach(id => {
           let wbsType: WbsType;
           let wbsHierarchy = estimate.wbsHierarchies.getById(id);
-
-          // if ( ! wbsHierarchy)
-          //     wbsHierarchy = estimate.wbsHierarchies.firstOrDefault(wh => wh.rootWorkBreakDownTypeId === id);
 
           if (wbsHierarchy)
             wbsType = wbsHierarchy.wbsTypes.last();

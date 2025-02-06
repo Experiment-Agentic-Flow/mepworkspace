@@ -46,34 +46,6 @@ export class FilterModel {
         model.filterSource = new FilterSource(vci.fieldName, vci.fieldDisplayName);
         model.filterSource.useCondition = true;
 
-        // switch (vci.setOfValuesSourceType) {
-        //     case SetOfValuesSourceTypes.Estimate:
-        //         model.filterSource.textName = vci.fieldName;
-        //         break;
-        //     case SetOfValuesSourceTypes.Unit:
-        //         model.filterSource.textName = FieldPath.nameof<FilterByUnit>('unit');
-        //         break;
-        //     default:
-        //         model.filterSource.textName = FieldPath.nameof<FilterByWbs>('codeOrName');
-        //         break;
-        // }
-
-        // Map data types
-        // switch (vci.dataType) {
-        //     case DataType.String:
-        //         model.filterSource.dataType = ConditionDateTypes.Text;
-        //         break;
-        //     case DataType.Number:
-        //         model.filterSource.dataType = ConditionDateTypes.Number;
-        //         break;
-        //     case DataType.Date:
-        //         model.filterSource.dataType = ConditionDateTypes.Date;
-        //         break;
-        //     case DataType.Boolean:
-        //         model.filterSource.dataType = ConditionDateTypes.Boolean;
-        //         break;
-        // }
-
         model.filterSource.dataType = vci.dataType;
 
         model.filterSource.conditionValue = null;
@@ -253,14 +225,4 @@ export class FilterModel {
         if (this.condition)
             FilterModel.updateCondInfoByFilterCond(this.condition, this.filterSource.condition);
     }
-
-    // copySource() {
-    //     if (this.condition.setOfValuesSourceType === SetOfValuesSourceTypes.Estimate) {
-    //         this.filterSource.source = this.condition.setOfValues;
-    //         this.filterSource.initDisplaySource();
-    //         for (let i = 0; i < this.condition.setOfValues.length; i++) {
-    //             this.filterSource.dispalySource[i].checked = this.condition.setOfValues[i].checked;
-    //         }
-    //     }
-    // }
 }

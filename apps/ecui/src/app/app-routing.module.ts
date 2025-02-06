@@ -155,8 +155,6 @@ const appRoutes: Routes = [
     },
     resolve: { CustomerResolverService },
   },
-  // TODO: Probably should redirect to dashboard, but since we don't have that yet... libraries it is.
-  // { path: '**', redirectTo: 'libraries' },
 ];
 
 @NgModule({

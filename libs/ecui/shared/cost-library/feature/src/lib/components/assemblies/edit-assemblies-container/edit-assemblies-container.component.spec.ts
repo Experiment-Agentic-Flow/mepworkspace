@@ -172,7 +172,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     let variable = new Variable();
     variable.id = '1';
     component.assemblyVariables = [variable];
-    component.addNewVariable(/*AssemblyVariableType.Dimensional*/);
+    component.addNewVariable();
     expect(component.assemblyVariables.length).toBeGreaterThan(0);
   });
 

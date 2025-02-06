@@ -562,20 +562,6 @@ export class ProjectSettingsComponent {
     }
   }
 
-  // validateProjectSizeKey(): boolean {
-  //   return EstimateValidator.validateProjectSizeKey(this.sizeLogic, ProjectDto.constraints.size.maxLength);
-  // }
-
-  /*validateLocationKey(): boolean {
-    if (this.locationLogic?.value?.length > ProjectDto.constraints.location.maxLength) {
-      this.locationLogic.errorCode = 'fieldMustBeFewerChars';
-      this.locationLogic.errorArgs = { maxLength: ProjectDto.constraints.location.maxLength };
-      return false;
-    }
-    this.locationLogic.errorCode = '';
-    return true;
-  }*/
-
   validateArchitect(event: boolean) {
     if(!event) {
       this.validateArchitectBlur();

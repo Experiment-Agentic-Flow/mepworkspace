@@ -78,10 +78,6 @@ export class FormulaRepository {
     add(formula: Formula | FormulaDto): Observable<FormulaDto> {
         if (!this._repository)
             this._repository = new RepositoryById<Formula>();
-
-        //let alreadyLoaded = this._repository.getById(formula.id);
-
-        //this._repository.add(formula);
         let formulaDto: FormulaDto;
 
         if (formula instanceof Formula)
@@ -133,35 +129,4 @@ export class FormulaRepository {
 
         return this._formulaService.update(id, patch);
     }
-
-    // TODO: this is temp code!!!
-    /*
-    static generateMetaData(formula: FormulaDto): void  {
-        let definition = formula.formulaDefinition;
-        let variableInLengthOrder = [...formula.variables];
-        
-        variableInLengthOrder.sort((v1, v2) => v2.name.length - v1.name.length);
-
-        let formulaMetaData = new FormulaMetaData();
-        formulaMetaData.variablesUsed = [];
-        formulaMetaData.formulasUsed = [];
-
-        if (definition) {
-            variableInLengthOrder.forEach(v => {
-                if (definition.indexOf(v.name) >= 0) {
-                    formulaMetaData.variablesUsed.push(v.name);
-                    while (definition.indexOf(v.name) >= 0)
-                        definition = definition.replace(v.name, "[(@)]");
-                }
-            });
-
-            if (definition && definition.indexOf("testHelperFormula") >= 0) {
-                formulaMetaData.formulasUsed.push("testHelperFormula");
-                definition = definition.replace("testHelperFormula", "[(@)]");
-            }
-        }
-
-        formula.formulaMetaData = FormulaMetaData.forDto(formulaMetaData); 
-    }  
-    */
 }

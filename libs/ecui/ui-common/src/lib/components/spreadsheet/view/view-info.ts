@@ -45,12 +45,7 @@ export class ViewColumnInfo implements ColumnInfo {
   displayAsIcon: boolean;
   valueToTextMap: [{ value: string | number | boolean; text: string }]; // see FieldInfo class for meore detail
   locked: boolean; // has the user locked out editing, even though the data type allows it.  This a so a particulatr view can be made that certain columns that are normally editble be not editable
-  //textColor: string; // option override of text color
-  //backgroundColor: string;  // option override of background color
-  //forEachType: number; // used to generate multiple columns
 
-  // better to not have this
-  // viewInfo: ViewInfo; // wire this up when column is added to a viewInfo
 
   constructor(
     fieldName: string,
@@ -77,42 +72,6 @@ export class ViewColumnInfo implements ColumnInfo {
     this.visible = true;
     this.dataEntryMode = DataEntryMode.TextInput;
   }
-  /* TODO: Uncomment if needed
-    toDto(): object
-    {
-        const dto: any = {};
-        dto.fieldName = this.fieldName;
-        dto.fieldDisplayName = this.fieldDisplayName;
-        dto.dataType = this.dataType;
-        dto.width = this.width;
-        dto.align = this.align;
-        dto.format = this.format;
-        dto.hidden = this.hidden;
-        dto.readOnly = this.readOnly;
-        dto.nonEditable = this.nonEditable;
-        dto.locked = this.locked;
-        dto.hideRightGridline = this.hideRightGridline;
-        dto.hideRightGridlineInColumnHeader = this.hideRightGridlineInColumnHeader;
-        dto.dataEntryMode = this.dataEntryMode;
-
-        return dto;
-    }
-
-    fromDto(dto: any)
-    {
-        this.fieldName = dto.fieldName || "";
-        this.fieldDisplayName = dto.fieldDisplayName || "";
-        this.dataType = dto.dataType || DataType.String;
-        this.align = dto.align || "left";
-        this.format = dto.format || "";
-        this.hidden = dto.hidden || false;
-        this.nonEditable = dto.nonEditable || false;
-        this.locked = dto.locked || false;
-        this.readOnly = dto.readOnly || false;
-        this.dataEntryMode = dto.dataEntryMode ||DataEntryMode.None;
-        this.hideRightGridline = dto.hideRightGridline || false;
-        this.hideRightGridlineInColumnHeader = dto.hideRightGridlineInColumnHeader || false;
-    }*/
 }
 
 // these are arranged as ordinals, but they are also mask bits
@@ -144,27 +103,6 @@ export class GrandTotalRowInfo {
     this.displayAsIsCurlyKeys = displayAsIsCurlyKeys;
     this.showAsFirstRow = showAsFirstRow;
   }
-  /* TODO: Uncomment if needed
-    toDto(): object
-    {
-        const dto: any = {};
-        dto.showGrandTotal = this.showGrandTotal;
-        dto.showAsFirstRow = this.showAsFirstRow;
-        dto.displayInColumn = this.displayInColumn;
-        dto.displayAs = this.displayAs;
-        dto.displayAsIsCurlyKeys = this.displayAsIsCurlyKeys;
-
-        return dto;
-    }
-
-    fromDto(dto: any)
-    {
-        this.showGrandTotal = dto.showGrandTotal || false;
-        this.showAsFirstRow = dto.showAsFirstRow || false;
-        this.displayInColumn = dto.displayInColumn || "";
-        this.displayAs = dto.displayAs || "";
-        this.displayAsIsCurlyKeys = dto.displayAsIsCurlyKeys || "";
-    }*/
 
   // Dan: Please revise logic due to issues below:
   // 1. Why does it use displayAs twice?
@@ -175,9 +113,6 @@ export class GrandTotalRowInfo {
 
     if (this.displayAsIsCurlyKeys)
       return FieldUtils.resolveFieldNameCurlyKeys(viewRec, valueGetter, this.displayAs, DataType.String).toString();
-
-    /*if (this.displayAs)
-            return "";*/
 
     return this.displayAs;
   }
@@ -223,7 +158,6 @@ export class GroupOverrideDescripOrName {
   displayUnassigned: string; // curlykeys string
   fieldNameTestUnassigned: string;
   truthyValueMeansUnassigned: boolean;
-  //testUnassigned: (value: any) => boolean;
   dataTypeMap: { [fieldName: string]: DataType };
 
   constructor(
@@ -241,10 +175,6 @@ export class GroupOverrideDescripOrName {
     this.truthyValueMeansUnassigned = truthyValueMeansUnassigned != true; // in case we get an undefined input, ensure it is boolean
     this.dataTypeMap = dataTypeMap;
   }
-
-  // defaultUnassignedTest(value: any): boolean {
-  //   return value == undefined;
-  //}
 }
 
 // something like a WinEst sort
@@ -307,53 +237,7 @@ export class ViewSortInfo implements SortInfo {
 
     return true;
   }
-  /* TODO: Uncomment if needed
-    toDto(): object
-    {
-        const dto: any = {};
-        dto.fieldName = this.fieldName;
-        dto.fieldDisplayName = this.fieldDisplayName;
-        dto.dataType = this.dataType;
-        dto.grouping = this.grouping;
-        // TODO: more
-
-        return dto;
-    }
-
-    fromDto(dto: any)
-    {
-        this.fieldName = dto.fieldName || "";
-        this.fieldDisplayName = dto.fieldDisplayName || "";
-        this.dataType = dto.dataType || DataType.String;
-        this.grouping = dto.grouping || GroupMode.None;
-        // TODO: more
-    }*/
 }
-/*
-export enum SetOfValuesSourceTypes {
-    // Others (default)
-    Estimate,
-    // fieldName contains unit (case insensitive)
-    Unit,
-    // fieldName likes wbsItemsByCode.UniFormat_3#UniFormat.code
-    Wbs
-}
-*/
-/*
-export class FilterByValue {
-    constructor(public id: string, public checked: boolean = true) {}
-}
-export class FilterByUnit extends FilterByValue {
-    constructor(id: string, public unit: string) {
-        super(id);
-    }
-}
-export class FilterByWbs extends FilterByValue {
-    constructor(id: string, public codeOrName: string) {
-        super(id);
-    }
-}
-*/
 // something like a WinEst condition member
 // TODO: implement this class
 export class ViewConditionInfo implements ConditionInfo {
@@ -687,13 +571,10 @@ export class ViewInfo {
   sorts: Array<ViewSortInfo>;
   conditions: Array<ViewConditionInfo>;
   grandTotalRowInfo: GrandTotalRowInfo | undefined;
-  //showDebugColumns: boolean;
-  //debugColumnNames: string[];
   freezeColumnsFieldName: string;
   changedByUser = false; // the user changed this view info in some way (added a column, change a column format, etc)
   descriptionOrNameFieldName: string; // This is whatever the user decides.  It is the field that gets indented for nested sorts, also the field where "Grand Total" goes on grand total rows
   viewRecTypeId: string;
-  //viewRecSubTypeCode: string; // just an idea for differntiating filter types further, so for a WbsItem filter, you could specify the WbsType.code
   defaultNumberFormat: string;
 
   constructor(
@@ -814,114 +695,9 @@ export class ViewInfo {
   }
 
   static deepCloneNoTransient(view: ViewInfo): ViewInfo {
-    const backup: { [fieldName: string]: any } = {};
-    /*
-        if (view.conditions) {
-            view.conditions.forEach(vci => {
-                // TODO: Upgrade setOfValuesSourceType
-                if (true) {//vci.setOfValuesSourceType === SetOfValuesSourceTypes.Estimate) {
-                    backup[vci.fieldName] = vci.setOfValues;
-                    vci.setOfValues = undefined;
-                }
-            });
-        }
-*/
     const clone = ViewInfo.deepClone(view);
-
-    /*
-        if (view.conditions) {
-            view.conditions.forEach(vci => {
-                if (true) {//vci.setOfValuesSourceType === SetOfValuesSourceTypes.Estimate) {
-                    vci.setOfValues = backup[vci.fieldName];
-                }
-            });
-        }
-*/
     return clone;
   }
-
-  /* TODO: Uncomment if needed
-    toDto(): object
-    {
-        const dto: any = {};
-        dto.name = this.name;
-        dto.type = this.type;
-        dto.group = this.group;
-        dto.readOnly = this.readOnly;
-        dto.createdBy = this.createdBy;
-        dto.createdDate = this.createdDate;
-        dto.freezeColumnsFieldName = this.freezeColumnsFieldName;
-        dto.descriptionOrNameFieldName = this.descriptionOrNameFieldName;
-        dto.defaultNumberFormat = this.defaultNumberFormat;
-        // TODO: more?
-
-        const columns: object[] = [];
-        this.columns.forEach(column => columns.push(column.toDto()));
-        dto[FieldPath.nameof<ViewInfo>("columns")] = columns;
-
-        const sorts: object[] = [];
-        this.sorts.forEach(sort => sorts.push(sort.toDto()));
-        dto[FieldPath.nameof<ViewInfo>("sorts")] = sorts;
-
-        const conditions: object[] = [];
-        this.conditions.forEach(condition => conditions.push(condition.toDto()));
-        dto[FieldPath.nameof<ViewInfo>("conditions")] = conditions;
-
-        dto[FieldPath.nameof<ViewInfo>("grandTotalRowInfo")] = this.grandTotalRowInfo ? this.grandTotalRowInfo.toDto() : {};
-
-
-        return dto;
-    }
-
-    fromDto(dto: any)
-    {
-        this.name = dto.name || "";
-        this.group = dto.group || "";
-        this.type = dto.type || ViewInfoType.None;
-        this.createdDate = dto.createdDate || "";
-        this.createdDate = dto.value;
-        this.readOnly = dto.readOnly|| false;
-        this.createdBy = dto.createdBy || "";
-        this.freezeColumnsFieldName = dto.freezeColumnsFieldName || "";
-        this.descriptionOrNameFieldName = dto.descriptionOrNameFieldName || "";
-        this.defaultNumberFormat = dto.defaultNumberFormat || "";
-        // TODO: more?
-
-        this.columns = [];
-
-        if (dto.columns && dto.columns.length) {
-            dto.columns.forEach(columnDto => {
-                const column = new ViewColumnInfo("", "", DataType.String);
-                column.fromDto(columnDto)
-                this.columns.push(column);
-            });
-        }
-
-        this.sorts = [];
-
-        if (dto.sorts && dto.sorts.length) {
-            dto.sorts.forEach(sortDto => {
-                const sort = new ViewSortInfo("", "", "", DataType.String);
-                sort.fromDto(sortDto)
-                this.sorts.push(sort);
-            });
-        }
-
-        this.conditions = [];
-
-        if (dto.conditions && dto.conditions.length) {
-            dto.conditions.forEach(conditionDto => {
-                const condition = new ViewConditionInfo("", "", "", DataType.String);
-                condition.fromDto(conditionDto)
-                this.conditions.push(condition);
-            });
-        }
-
-        if (dto.grandTotalRowInfo) {
-            this.grandTotalRowInfo = new GrandTotalRowInfo(false, "", "");
-            this.grandTotalRowInfo.fromDto(dto.grandTotalRowInfo);
-        }
-    }*/
 
   // This name is slightly a lie - we really return the last group sort index + 1.
   // We actually allow "gaps" in the grouping (e.g Sort[0] groups and Sort[2] groups but Sort[1] does not).  We will return 3 because
@@ -1050,128 +826,6 @@ export class ViewInfo {
   public moveConditionInfo(indexFrom: number, indexTo: number): boolean {
     return this.moveCollectionItem(this.conditions, indexFrom, indexTo);
   }
-
-  /* Uncomment if needed
-    public static fromJsonString(json: string): ViewInfo {
-        let parsed = JSON.parse(json);
-
-        let view = parsed.view;
-
-        if (view == undefined) {
-            view = parsed;
-        }
-
-        const descriptionOrNameFieldName = view.descriptionOrNameFieldName;
-        const viewRecTypeId = view.viewRecTypeId;
-        const viewCols: ViewColumnInfo[] = new Array<ViewColumnInfo>();
-        const viewSorts: ViewSortInfo[] = new Array<ViewSortInfo>();
-        const viewConds: ViewConditionInfo[] = new Array<ViewConditionInfo>();
-        let ii: number;
-
-        for (ii = 0; ii < view.columns.length; ++ii) {
-            const jsonCol = view.columns[ii];
-            let fieldName = jsonCol.fieldName.replace(" ", ""); // make sure there are no stray spaces in the fieldName
-            let viewCol: ViewColumnInfo = new ViewColumnInfo(
-                fieldName,
-                jsonCol.fieldDisplayName,
-                jsonCol.dataType,
-                jsonCol.width,
-                jsonCol.align,
-                jsonCol.format);
-
-            // some less common columns...
-            viewCol.hidden = (jsonCol.hidden == true);
-            viewCol.locked = (jsonCol.locked == true);
-            viewCol.nonEditable = (jsonCol.nonEditable == true);
-            viewCol.readOnly = (jsonCol.readOnly == true);
-
-            viewCols[ii] = viewCol;
-        }
-
-        for (ii = 0; ii < view.sorts.length; ++ii) {
-            const jsonSort = view.sorts[ii];
-            const fieldName = jsonSort.fieldName.replace(" ", "");
-            const fieldDisplayName = jsonSort.fieldDisplayName.replace(" ", "");
-            const groupHeadDescripOrName: GroupOverrideDescripOrName = jsonSort.groupHeadDescripOrName;
-            const groupTailDescripOrName: GroupOverrideDescripOrName = jsonSort.groupTailDescripOrName;
-            const groupHeadOverrides: GroupOverride[] = jsonSort.groupHeadOverrides;
-            const groupTailOverrides: GroupOverride[] = jsonSort.groupTailOverrides;
-            const grouping = jsonSort.grouping;
-
-            let dataType = jsonSort.dataType;
-
-            const viewSort: ViewSortInfo = new ViewSortInfo(viewRecTypeId, fieldName, fieldDisplayName, dataType, grouping, groupHeadDescripOrName, groupHeadOverrides, groupTailDescripOrName, groupTailOverrides);
-
-            viewSort.separators = 0
-            if (typeof jsonSort.separators == "boolean")
-                viewSort.separators = jsonSort.separators ? 1 : 0;
-            else if (typeof jsonSort.separators == "number")
-                viewSort.separators = jsonSort.separators > 0 ? jsonSort.separators : 0;
-
-            viewSort.descending = jsonSort.descending;
-
-            viewSorts[ii] = viewSort;
-        }
-
-        let grandTotalRow: GrandTotalRowInfo | undefined;
-        if (view.grandTotalRow) {
-            let displayInColumn = view.grandTotalRow.displayInColumn.replace(" ", " ");
-            grandTotalRow = new GrandTotalRowInfo(view.grandTotalRow.showGrandTotal, displayInColumn, view.grandTotalRow.displayAs, view.grandTotalRow.displayAsIsCurlyKeys, view.grandTotalRow.showAsFirstRow);
-        }
-        const viewInfo = new ViewInfo(viewRecTypeId, view.name, descriptionOrNameFieldName, grandTotalRow, viewCols, viewSorts, viewConds);
-
-        if (view.freezeColumnsFieldName) {
-            // TODO: solve IE problem display in frozen column cell values
-            //viewInfo.freezeColumnsFieldName = view.freezeColumnsFieldName;
-        }
-
-        // if (view.viewRecSubTypeCode)
-        //     viewInfo.viewRecSubTypeCode = view.viewRecSubTypeCode;
-
-        viewInfo.id = view.id;
-        return viewInfo;
-    }*/
-
-  // this is from user interation with the grid control, so the changes were made and
-  // we just need to apply those changes to the ViewInfo
-  /*gridColumnsWereResized(gridColumns: Column[]): void {
-        let changed = false;
-        for (let ix = 0; ix < gridColumns.length; ++ix) {
-            let newWidth = gridColumns[ix].width;
-            if (this.columns[ix].width != newWidth) {
-                this.columns[ix].width = newWidth;
-                changed = true;
-            }
-        }
-
-        if (changed) {
-            this.changedByUser = true;
-        }
-    }
-
-    // this is from user interation with the grid control, so the changes were made and
-    // we just need to apply those changes to the ViewInfo
-    gridColumnsWereReordered(gridColumns: ColumnInfo[]) {
-        let changed = false;
-        let newOrder: ViewColumnInfo[] = [];
-        gridColumns.forEach(gridColumn => {
-            let match = this.columns.firstOrDefault(c => c.fieldName == gridColumn.fieldName);
-            if (match) {
-                newOrder.push(match);
-            }
-        });
-
-        for (let ix = 0; ix < newOrder.length; ++ix) {
-            if (this.columns[ix].fieldName != newOrder[ix].fieldName)
-                changed = true;
-        }
-
-        this.columns = newOrder;
-
-        if (changed) {
-            this.changedByUser = true;
-        }
-    }*/
 
   findInfosForWbsTypes(wbsTypeCodes: string[]): {
     columns: number[];
