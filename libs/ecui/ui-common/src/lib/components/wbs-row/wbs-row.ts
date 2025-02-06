@@ -328,16 +328,6 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     input.value =
       this._wbsItems[level].id === '' ? this.unassignText : this._wbsItems[level].code + ' ' + this._wbsItems[level].name;
 
-    /*
-        //determine if lost focus is due to clicking on another wbs or not
-        let loser = evt.relatedTarget as HTMLElement;
-        if (! loser || ! loser.id.startsWith("wbs")) {
-            //delay collapsing the dropdown, allowing a selection to be made before it disappears
-            setTimeout(() => {
-                this.collapseLists.emit(1);
-            }, 100);
-        }
-        */
     if (this.collapseLists) this.collapseLists.emit(1);
   }
 
@@ -689,27 +679,8 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
 
         this._wbsItems.reverse();
       } else {
-        //create placeholders for unassigned wbs
-        /*
-                let itemWbsType = bottomType;
-                while (itemWbsType) {
-                    let placeholder = this.createPlaceHolder(itemWbsType);
-                    this._wbses.push(placeholder);
-                    itemWbsType = itemWbsType.parent;
-                    if (this._wbstypes.length > 1 && itemWbsType && ! itemWbsType.parent) //don't output the top type of hierarchical wbstypes e.g. "CSI"
-                        break;
-                }
-                */
         this._wbsTypes.forEach(wt => this._wbsItems.push(this.createPlaceHolder(wt)));
       }
-
-      /*
-            this._wbses = this._wbses.reverse();
-            //for hierarchical wbs, remove the top level e.g. "CSI"
-            if (this._wbstypes.length > 1) {
-                this._wbstypes.splice(0, 1);
-            }
-            */
     }
 
     return this._wbsItems;

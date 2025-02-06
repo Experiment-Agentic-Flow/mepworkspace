@@ -45,13 +45,6 @@ export class SimpleTextInputWithAutoSuggestOptionsComponent {
    */
   @Output() optionSelected = new EventEmitter<any>();
 
-  /**
-   * Gets the constant value for the attribute that indicates an error.
-   */
-  // get errorAttribute(): string {
-  //   return TextInputValidatorBase.ErrorAttribute;
-  // }
-
   leaving = false;
   hoverErrorIcon = false;
   

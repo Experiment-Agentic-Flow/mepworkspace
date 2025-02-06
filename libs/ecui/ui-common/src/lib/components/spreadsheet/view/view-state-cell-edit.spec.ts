@@ -54,16 +54,7 @@ describe('ViewStateCellEdit', () => {
 
     result = viewState.viewStateCellEdit.gridEditTextToFieldValue(columnIsValid, undefined);
     expect(result).toBe(false);
-    /* TODO: whjen we have formatting of dates
-        let dateNow = new Date();
-        result = viewState.viewStateCellEdit.gridEditTextToFieldValue(columnCreatedOn, dateNow.toString());
-        console.log("date result:" + result);
-        expect(result).toBe(dateNow);
 
-        result = viewState.viewStateCellEdit.gridEditTextToFieldValue(columnCreatedOn, undefined);
-        console.log("date result:" + result);
-        expect(result).toBe(new Date(0));
-        */
   });
 
   it('cellEditEnding', () => {

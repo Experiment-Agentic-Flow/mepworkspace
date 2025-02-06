@@ -1,4 +1,4 @@
-import { CellType } from '@mescius/wijmo.grid';
+import { GridCellType } from '@hcworkspace/ecui/ui-common';
 import { CommandRouter, CommandExecuter, CommandState } from '@hcworkspace/ecui/ui-common';
 import { ContextMenuCommand, TwineContextMenu } from './twine-context-menu';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
@@ -17,7 +17,7 @@ class TestCommandExecuter extends CommandExecuter {
 
 describe('ContextMenuCommand', () => {
     it('should work', () => {
-        let subject = new ContextMenuCommand('name', 'caption', new CommandRouter(), CellType.RowHeader);
+        let subject = new ContextMenuCommand('name', 'caption', new CommandRouter(), GridCellType.RowHeader);
         expect(subject.visible).toBeTruthy();
         expect(subject.query()).toBeFalsy();
         expect(subject.hitTestArg).toEqual(-1);
@@ -26,19 +26,19 @@ describe('ContextMenuCommand', () => {
         const router = new CommandRouter();
         router.addCommandExecuter(executer);
 
-        subject = new ContextMenuCommand('item.HideColumn', 'caption', router, CellType.ColumnHeader);
+        subject = new ContextMenuCommand('item.HideColumn', 'caption', router, GridCellType.ColumnHeader);
         expect(subject.hitTestArg).toEqual(-1);
 
         subject.query();
         subject.execute();
 
-        subject = new ContextMenuCommand('name', undefined, new CommandRouter(), CellType.RowHeader);
+        subject = new ContextMenuCommand('name', undefined, new CommandRouter(), GridCellType.RowHeader);
         expect(subject.caption).toBe(subject.name);
 
         subject.commandState.isDisabled = true;
         expect(subject.captionHtml).toBeDefined();
 
-        subject.hitTested(<any>{cellType: CellType.RowHeader, row: -1});
+        subject.hitTested(<any>{cellType: GridCellType.RowHeader, row: -1});
         expect(subject.hitTestArg).toEqual(-1);
     });
 });
