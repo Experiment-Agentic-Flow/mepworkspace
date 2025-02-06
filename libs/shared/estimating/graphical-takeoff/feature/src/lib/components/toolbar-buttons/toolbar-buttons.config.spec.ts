@@ -2912,13 +2912,13 @@ describe('ToolbarButtonsConfig', () => {
   });
 
   describe('inAppMeasurementSummary', () => {
-    it('should call toggleIsInAppMeasurementSummaryEnabled when clicked', () => {
+    it('should call setIsSummaryOpen when clicked', () => {
       jest.spyOn(sharedGraphicalTakeoffFacade, 'isInAppMeasurementSummaryEnabled').mockReturnValue(false);
       const config = TestBed.inject(ToolbarButtonsConfig);
 
       config.inAppMeasurementSummary.onClick();
 
-      expect(sharedGraphicalTakeoffFacade.toggleIsInAppMeasurementSummaryEnabled).toHaveBeenCalledWith(true);
+      expect(sharedGraphicalTakeoffFacade.setIsSummaryOpen).toHaveBeenCalledWith(true);
     });
 
     it('should have the correct tooltip', async () => {

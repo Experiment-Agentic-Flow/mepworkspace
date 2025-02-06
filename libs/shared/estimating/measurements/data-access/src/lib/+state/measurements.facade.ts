@@ -8,7 +8,10 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Store } from '@ngrx/store';
 import { firstValueFrom, Subject, takeUntil } from 'rxjs';
+import { MeasurementsActions } from './measurements.actions';
+import { getIsSummaryOpen, getTrackingMeasurements } from './measurements.selectors';
 
 @Injectable({ providedIn: 'root' })
 export class MeasurementsFacade {
@@ -16,27 +19,21 @@ export class MeasurementsFacade {
     private readonly annotationQuantityProcessor: AnnotationQuantityProcessor,
     private readonly annotationsFacade: AnnotationsFacade, // TODO: annotation api
     private readonly annotationsService: AnnotationsService, // TODO: annotation api
-    private readonly estimatesApi: EstimatesApi
+    private readonly estimatesApi: EstimatesApi,
+    private readonly store: Store
   ) {
     this.trackMeasurements();
   }
 
-  private readonly _isInAppMeasurementSummaryEnabled = signal(false);
-  readonly isInAppMeasurementSummaryEnabled = this._isInAppMeasurementSummaryEnabled.asReadonly();
+  readonly isSummaryOpen = this.store.selectSignal(getIsSummaryOpen);
+
+  private readonly trackingMeasurements = this.store.selectSignal(getTrackingMeasurements);
 
   private readonly _selectedEstimateMeasurements = signal<Measurement[]>([]);
   readonly selectedEstimateMeasurements = this._selectedEstimateMeasurements.asReadonly();
 
-  private readonly trackingMeasurements = signal(false);
-
-  toggleIsInAppMeasurementSummaryEnabled(isEnabled: boolean) {
-    this._isInAppMeasurementSummaryEnabled.set(isEnabled);
-
-    if (isEnabled) {
-      // If the user interacted with the measurement summary at any point this session, we start tracking
-      // measurements. Until then, we avoid making any requests to the server.
-      this.trackingMeasurements.set(true);
-    }
+  setIsSummaryOpen(isOpen: boolean) {
+    this.store.dispatch(MeasurementsActions.setIsSummaryOpen({ isOpen }));
   }
 
   private trackMeasurements() {

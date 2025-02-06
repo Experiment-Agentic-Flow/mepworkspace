@@ -230,8 +230,8 @@ export class MeasurementSummaryComponent {
     return gridOptions;
   });
 
-  closeMeasurementSummaryPanel() {
-    this.measurementsFacade.toggleIsInAppMeasurementSummaryEnabled(false);
+  close() {
+    this.measurementsFacade.setIsSummaryOpen(false);
   }
 
   private translate(key: string) {
