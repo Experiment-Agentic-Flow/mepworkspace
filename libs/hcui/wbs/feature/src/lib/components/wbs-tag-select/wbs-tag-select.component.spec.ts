@@ -42,7 +42,7 @@ describe('WbsTagSelectComponent', () => {
     wbsFacade.isCreateWbsTagPopupVisible = signal(false);
     wbsFacade.selectedNodesExtended = signal([]);
     wbsFacade.wbsNodes = signal([]);
-    wbsFacade.categoryWbsTagName = signal(''),
+    wbsFacade.categoryWbsTagId = signal(''),
 
     TestBed.configureTestingModule({
       imports: [
@@ -296,7 +296,7 @@ describe('WbsTagSelectComponent', () => {
   });
 
   describe('onCreateNewTagClick', () => {
-    it('should set isCreateWbsTagPopupVisible on true and categoryWbsTagName when create new tag is clicked', () => {
+    it('should set isCreateWbsTagPopupVisible on true and categoryWbsTagId when create new tag is clicked', () => {
       wbsFacade.wbsNodes = signal(allWbsList);
       const initialSelection = {
         id: '1',
@@ -321,12 +321,12 @@ describe('WbsTagSelectComponent', () => {
 
       createComponent({ wbsTreeId: '1' });
       const isCreateWbsTagPopupVisibleSpy = jest.spyOn(wbsFacade.isCreateWbsTagPopupVisible, 'set');
-      const categoryWbsTagNameSpy = jest.spyOn(wbsFacade.categoryWbsTagName, 'set');
+      const categoryWbsTagIdSpy = jest.spyOn(wbsFacade.categoryWbsTagId, 'set');
 
       component.onCreateNewTagClick();
 
       expect(isCreateWbsTagPopupVisibleSpy).toHaveBeenCalledWith(true);
-      expect(categoryWbsTagNameSpy).toHaveBeenCalledWith('Work Breakdown');
+      expect(categoryWbsTagIdSpy).toHaveBeenCalledWith('1');
     });
 
     it('should close the dropdown when create new tag is clicked', () => {

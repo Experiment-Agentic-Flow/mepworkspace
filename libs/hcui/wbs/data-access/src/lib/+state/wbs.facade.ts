@@ -32,7 +32,7 @@ export class WbsFacade {
   selectedCategory$ = this.store.select(wbsQuery.getSelectedCategory);
   allWbsNodes$ = this.store.select(wbsQuery.getAllWbsNodes);
   isCreateWbsTagPopupVisible: WritableSignal<boolean> = signal(false);
-  categoryWbsTagName: WritableSignal<string> = signal('');
+  categoryWbsTagId: WritableSignal<string> = signal('');
 
   tagCreatedSuccess$ = this.actions$.pipe(
     ofType(WbsActions.bulkUpdateNodesSuccess),
