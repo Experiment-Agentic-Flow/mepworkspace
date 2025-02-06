@@ -76,7 +76,7 @@ export enum ElectricalConnectionType {
     AcSinglePhaseNeutral,
 }
 
-export const availableLanguages = ['en', 'nl'];
+export const availableLanguages = ['en', 'nl', 'de'];
 
 export interface SelectionOptions<T> {
     availableOptions: Array<SelectionOption<T>>;

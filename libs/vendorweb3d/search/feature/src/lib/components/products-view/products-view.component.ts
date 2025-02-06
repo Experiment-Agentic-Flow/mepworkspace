@@ -330,7 +330,7 @@ export class ProductsViewComponent implements OnInit, OnChanges {
     this.downloadFilesFacade.downloadsList$
       .pipe(
         skip(1),
-        filter((downloadsList) => downloadsList.screenType === DownloadScreenType.ProductView),
+        filter((downloadsList) => downloadsList.screenType === DownloadScreenType.ProductView && !!downloadsList.addedItemsCount),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((files) => {

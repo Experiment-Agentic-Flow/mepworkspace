@@ -8,7 +8,6 @@ export type CanvasCallback = {
 export enum CANVAS_CALLBACK_NAME {
   deleteAnnotationCallBack = 'deleteAnnotationCallBack',
   deletePreventedCallBack = 'deletePreventedCallBack',
-  toggleDebugToolsCallback = 'toggleDebugToolsCallback',
 }
 
 export enum CANVAS_CALLBACK_TYPE {

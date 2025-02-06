@@ -286,15 +286,9 @@ export class RecalcOnChanges {
     const butLastFixed = decimalsOfFixed.substr(0, decimalsOfFixed.length - 1);
     const butLastValue = decimalsOfValue.substr(0, decimalsOfFixed.length - 1);
 
-    //console.log('butLastFixed = ' + butLastFixed);
-    //console.log('butLastValue = ' + butLastValue);
-    //console.log('value-fixed = ' + Math.abs(value - fixed));
-    //console.log('(1/factor) = ' + 1 / factor);
-
     if (butLastFixed === butLastValue && Math.abs(value - fixed) < 1 / factor) 
       return value;
 
-    //console.log('returning fixed!!!!!!!');
     return fixed;
   }
 }

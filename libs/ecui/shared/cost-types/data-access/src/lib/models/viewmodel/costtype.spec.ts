@@ -9,21 +9,11 @@ import { CostTypeTemplates } from 'libs/ecui/shared/cost-types/feature/src/lib/c
 
 
 describe('CostType Utils', () => {
-  //TODO: Need to fix
-  // let allCostTypes: EditingCostTypeRow[] = [];
-  // const mockCostTypes = CostTypeTemplates.getMockCostTypes();
   const allCostTypeDtos: CostTypeDto[] = [];
   const mockCostTypes = CostTypeTemplates.getMockCostTypes();
-  const systemCostTypes = mockCostTypes; //: CostType[] = [];
+  const systemCostTypes = mockCostTypes;
 
-    beforeEach(() => {
-      // allCostTypes = mockCostTypes.map(costTypeDto => {
-      //   const costTypeVM = new CostType();
-      //   costTypeVM.loadFromDto(costTypeDto);
-      //   costTypeVM.conversionFlags = undefined;
-      //   costTypeVM.isDeleted = false;
-      //   return EditingCostTypeRow.fromCostTypeVM(costTypeVM);
-      // });
+  beforeEach(() => {
     let costType = new CostTypeDto();
     costType.id = '1';
     costType.code = '';
@@ -195,8 +185,6 @@ describe('CostType Utils', () => {
       item.costs["Labor"] = costItem;
       CostType.costCenterSwitchInItemCosts(item.costs, ccVM, undefined)
       expect( CostType.costCenterSwitchInItemCosts).toBeDefined();
-      //CostType.costCenterSwitchInItemCosts(item.costs, ccVM, "Material")
-      // expect( CostType.costCenterSwitchInItemCosts).toBeDefined();
      })
      
      it('should costCenterAddToItemCosts',()=>{

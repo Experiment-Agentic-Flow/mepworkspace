@@ -128,6 +128,8 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.stateService.clearSelectedAnnotationGroup();
     this.unsubscribe.next();
+
+    this.titleBarService.clear();
   }
 
   isInvalidLink(isInvalid: boolean) {
