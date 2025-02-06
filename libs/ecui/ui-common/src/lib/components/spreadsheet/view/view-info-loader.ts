@@ -1,11 +1,11 @@
 import { Injectable } from "@angular/core";
-import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewSettingsDto } from "@hcworkspace/ecui/ui-common";
+import { ViewInfo, ViewInfoType, ViewInfoKeys } from "@hcworkspace/ecui/ui-common";
 import { TranslocoService } from "@ngneat/transloco";
 import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/shared/projects/data-access";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 //import { ConditionCriteria, FormatParse } from "@hcworkspace/ecui/utils-common";
 import { DefaultTwineViews } from "@hcworkspace/ecui/shared/estimates/feature";
-import { UserAppDataViewModel, UserDataModelValue, UserAppSettingManager} from "@hcworkspace/ecui/shared/components";
+import { UserAppDataViewModel, UserDataModelValue, UserAppSettingManager, UserAppSettingsViews} from "@hcworkspace/ecui/shared/components";
 import { StateService } from "../../../application-services/state.service";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 // a fair bit of this might change as we figure out how viewInfos will be managed, but this
@@ -27,12 +27,6 @@ export class ViewInfoLoader {
     private defaultViewId: string = ViewInfoKeys.Takeoff;
     private userAppData: UserAppDataViewModel = new UserAppDataViewModel();
 
-    readonly settingsSection = "Views";
-    readonly settingsKey = "UserViews";
-    readonly defaultViewKey = "DefaultView";
-    readonly pinnedViews = "PinnedViews";
-    readonly repriceEstimateItemsSelections = "repriceEstimateItemsSelections";
-
     public projectViewService: ProjectViewService;
     // can set a new method here tpo do fixup on lad
     public upgradeOnLoad = (vi: ViewInfo) => { /* do nothing*/ };
@@ -50,72 +44,57 @@ export class ViewInfoLoader {
         // this should be replaced once we have live costtypes and wbses
         this.twineViews = new DefaultTwineViews(this.translation, [], [], [], []);
     }
+    
+    getDefaultViewSettings(): UserAppSettingsViews {
+        const defaultViewsSettings: UserAppSettingsViews = {} as UserAppSettingsViews;
+        defaultViewsSettings.pinnedViews = [
+            { id: ViewInfoKeys.Takeoff, name: ViewInfoKeys.Takeoff, type: ViewInfoType.TrimbleSupplied},
+            { id: ViewInfoKeys.TotalsPage, name: ViewInfoKeys.TotalsPage, type: ViewInfoType.TrimbleSupplied},
+        ];
+        defaultViewsSettings.userViews = [];
+        defaultViewsSettings.defaultViewId = ViewInfoKeys.Takeoff;
+        return defaultViewsSettings;
+    }
 
     userAppDataLoaded(userAppData: UserAppDataViewModel) {
+        let appDataValue = userAppData.value as UserDataModelValue;
+        let saveCleanedSettings = false;
+ 
         if (!userAppData.value) {
-            userAppData.value = { settings: { "Views": new ViewSettingsDto() } } as UserDataModelValue;
-            this.stateService.saveUserSettings(userAppData);
+            userAppData.value = {};
+            appDataValue = userAppData.value as UserDataModelValue;
         }
-        else if (!userAppData.value.settings) {
-            userAppData.value.settings = { "Views": new ViewSettingsDto(), dontAskClipboardFF: false };
-            this.stateService.saveUserSettings(userAppData);
+
+        if (!appDataValue.views) {
+            appDataValue.views = this.getDefaultViewSettings();
+            saveCleanedSettings = true;
         }
-        else if (!userAppData.value.settings[this.settingsSection]) {
-            userAppData.value.settings[this.settingsSection] = new ViewSettingsDto();
-            this.stateService.saveUserSettings(userAppData);
-        }
-        else {
-            let dirty = false;
-            if (!userAppData.value.settings[this.settingsSection][this.settingsKey]) {
-                userAppData.value.settings[this.settingsSection][this.settingsKey] = new Array<ViewInfo>();
-                dirty = true;
-            }
-            let dtos: any[] = userAppData.value.settings[this.settingsSection][this.settingsKey];
-            // Remove wrong views
-            const temp: any[] = [];
-            dtos.forEach(dto => {
-                if (dto['type'] === ViewInfoType.User) {
-                    temp.push(dto);
+        
+        this.userViews = [];
+
+        if (appDataValue.views.userViews) {
+            appDataValue.views.userViews.forEach(viewInfo => {
+                if (viewInfo.type != ViewInfoType.User) {
+                    saveCleanedSettings = true;
                 } else {
-                    dirty = true;
-                    console.log("VIL.ctor: Removed wrong view from user's", dto['type'], dto['name'])
+                    if (this.userViews.any(uv => uv.id === viewInfo.id)) {
+                        console.log("Found duplicated view", viewInfo.name);
+                        saveCleanedSettings = true;
+                    } else {
+                        this.userViews.push(viewInfo as ViewInfo);
+                    }
                 }
             });
-            if (temp.length < dtos.length) {
-                userAppData.value.settings[this.settingsSection][this.settingsKey] = dtos = temp;
-            }
+        }
 
-            if (!userAppData.value.settings[this.settingsSection][this.defaultViewKey]) {
-                userAppData.value.settings[this.settingsSection][this.defaultViewKey] = ViewInfoKeys.Takeoff;
-                dirty = true;
-            }
-            this.defaultViewId = userAppData.value.settings[this.settingsSection][this.defaultViewKey];
+        if ( !appDataValue.views.defaultViewId) {
+            appDataValue.views.defaultViewId = ViewInfoKeys.Takeoff;
+            saveCleanedSettings = true;
+        }
 
-            dtos.forEach((dto: any) => {
-                if (this.userViews.any(uv => uv.name === dto.name))
-                    console.log("Found duplicated view", dto.name)
-                else {
-                    // Reconstruct view from DTO
-                    const view = ViewInfo.deepClone(dto);
-                    if (this.upgradeOnLoad)
-                        this.upgradeOnLoad(view);
-                    this.userViews.push(view);
-                }
-            });
-
-            // Fix VCI.setOfValuesSourceType
-            /*this.userViews.forEach(uv => {
-                if (uv.conditions) {
-                    uv.conditions.forEach(vci => {
-                        if (vci.checkAndFixSetOfValuesSourceType()) {
-                             dirty = true;
-                         }
-                    });
-                }
-            });*/
-
-            if (dirty)
-                this.stateService.saveUserSettings(userAppData);
+        this.defaultViewId = appDataValue.views.defaultViewId;
+        if (saveCleanedSettings) {
+            this.stateService.saveUserSettings(userAppData);
         }
     }
 
@@ -132,7 +111,7 @@ export class ViewInfoLoader {
 
     setDefaultViewId(value: string) {
         this.defaultViewId = value;
-        this.setUserSetting(this.settingsSection, this.defaultViewKey, this.defaultViewId);
+        this.setViewsUserSetting(FieldPath.nameof<UserAppSettingsViews>("defaultViewId"), this.defaultViewId);
     }
 
     getViewInfoList(dtos: ProjectViewDto[]): ViewInfo[] {
@@ -332,21 +311,15 @@ export class ViewInfoLoader {
     }
 
     private saveUserViews() {
-        // NOTE: The views are saved as DTOs
-        this.setUserSetting(this.settingsSection, this.settingsKey, this.userViews);
+        this.setViewsUserSetting(FieldPath.nameof<UserAppSettingsViews>("userViews"), this.userViews);
     }
 
-    savePinnedViews(value: any[]) {
-        this.setUserSetting(this.settingsSection, this.pinnedViews, value);
+    savePinnedViews(value: {id: string, type: string, name: string}[]) {
+        this.setViewsUserSetting(FieldPath.nameof<UserAppSettingsViews>("pinnedViews"), value);
     }
 
-    saveRepriceEstimateItemsSelections(value: any[]) {
-        this.setUserSetting(this.settingsSection, this.repriceEstimateItemsSelections, value);
-    }
-
-    private setUserSetting(section: string, key: string, value: any) {
-        this.userAppSettingManager.setSettingByKeys(value, FieldPath.nameof<UserDataModelValue>("settings")+'.'+ section +'.'+ key);
-
+    private setViewsUserSetting(key: string, value: any) {
+        this.userAppSettingManager.setSettingByKeys(value, FieldPath.makeObjectPath(FieldPath.nameof<UserDataModelValue>("views"), key));
     }
 
     /*private saveCompanyViews() {

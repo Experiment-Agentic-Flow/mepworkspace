@@ -40,12 +40,11 @@ import { EstimateChangeHelper } from '../helpers/EstimateChangeHelper';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { EstimateItemCommandNames } from "./estimateitem-commandnames";
 import { StateService } from '../../../application-services/state.service';
-import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
-import { Pass, PassType, PassValue } from "../../../data/pass";
+import { Pass } from "../../../data/pass";
 import { WbsChooser } from '../helpers/WbsChooser';
 import { CostItem } from '../../../data/CostItem';
 import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
-import { EstimateLoader } from '../../../services/EstimateLoader';
+import { UserAppSettingsReprice } from '@hcworkspace/ecui/shared/components';
 
 export class EstimateItemCommandExecuter extends CommandExecuter {
     private readonly _modalAdapters: ModalAdapter[];
@@ -60,7 +59,6 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       public undoRedoStack: UndoRedoStack,
       public snackbarService: SnackbarService,
       public translation: TranslocoService,
-      public viewInfoLoader: ViewInfoLoader,
       modalAdapters: ModalAdapter[],
       itemService: CostLibraryItemService,
       costTypeService: CosttypeService,
@@ -75,6 +73,19 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       this._itemService = itemService;
       this._costTypeService = costTypeService;
       this._costLibraryFacade = costLibraryFacade;
+
+
+      this.stateService.userSettings$.subscribe(userAppDataDto => {
+        this.userAppData.loadFromDto(userAppDataDto);
+        this.userAppDataLoaded(this.userAppData);
+      });      
+    }
+
+    userAppDataLoaded(userAppData: UserAppDataViewModel) {
+      let  appDataValue = userAppData.value as UserDataModelValue;
+      if (!appDataValue) {
+          userAppData.value = { };
+      }
     }
 
     public queryEstimateItemExplorer(state: CommandState, arg?: any): boolean {
@@ -407,18 +418,28 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         this.showSnackBar(toShowSnackBar, message);
       }
     }
+
     setUserAppData(fieldNames: string[]) {
-      let repriceEstimateItemsSelections = fieldNames;
-      this.viewInfoLoader.saveRepriceEstimateItemsSelections(repriceEstimateItemsSelections);
+      if (!this.userAppData.value) {
+        this.userAppData.value = {};
+      }
+
+      const appDataValue = this.userAppData.value as UserDataModelValue;
+      
+      if (!appDataValue.reprice) {
+          appDataValue.reprice = {} as UserAppSettingsReprice;
+      }
+      
+      appDataValue.reprice.selectedEstimateItemFieldNames = fieldNames ?? [];
+      this.stateService.saveUserSettings(this.userAppData);
     }
 
     getUserAppData(data: { repriceMode: RepriceMode, selectedFields: string[] }) {
       this.stateService.userSettings$.subscribe((userAppDataDto) => {
         if (userAppDataDto) {
           this.userAppData.loadFromDto(userAppDataDto);
-          if (this.userAppData.value?.settings?.Views?.repriceEstimateItemsSelections) {
-            data.selectedFields = this.userAppData.value.settings.Views.repriceEstimateItemsSelections;
-          }
+          let appDataValue = (this.userAppData.value ?? {}) as UserDataModelValue;
+          data.selectedFields = appDataValue.reprice?.selectedEstimateItemFieldNames ?? [];
         }
       });
 

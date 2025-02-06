@@ -197,6 +197,7 @@ import {
 import { ChooseCrewComponent, ChooseCrewResult, LabEqDataLoader, LabEqAllData } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
 import { CostItem } from '../../data/CostItem';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { UserDataModelValue } from '@hcworkspace/ecui/shared/components';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -300,11 +301,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   deleted = false;
   estimatesUrl = "/estimates";
   formulaEngineManager: FormulaEngineManager;
-
-  readonly value = 'value';
-  readonly settings = 'settings';
-  readonly settingsSection = 'Views';
-  readonly settingsKey = 'PinnedViews';
 
   takeoffCalculatorEstimateItem: EstimateItem;
   takeoffCalculatorValues: VariableValue[] = []; // keeps track of values generated from Takeoff calc locally
@@ -648,7 +644,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.undoRedoStack,
       this.snackbarService,
       this.translation,
-      this.viewInfoLoader,
       this.modalAdapters,
       this.itemService,
       this.costTypeService,
@@ -2507,33 +2502,34 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   // Handler for view menu cmds
   onViewMenu(op: string) {
+    let appDataValue = (this.userAppData.value ?? {}) as UserDataModelValue;    
+    let pinnedViews: {type: string, name: string, id: string}[] = appDataValue.views?.pinnedViews ?? [];
     const view = this.viewState.getViewInfo();
-
-    let pinned = {type: view.type, name: view.name};
-    let pinnedViews = [];
 
     switch (op) {
       case ViewInfoOperations.Save:
         this.saveView(view);
         break;
+
       case ViewInfoOperations.Default:
         this.viewInfoLoader.setDefaultViewId(view.id);
         break;
+
       case MoreKeys.Pin:
-        if (this.userAppData.value.settings.Views.PinnedViews) {
-          pinnedViews = this.userAppData.value.settings.Views.PinnedViews;
-        } 
+         let pinned = { id: view.id, type: view.type, name: view.name};
          pinnedViews.push(pinned);
          this.viewInfoLoader.savePinnedViews(pinnedViews);
         break;
+
       case MoreKeys.UnPin:
-        if (this.userAppData?.value?.settings?.Views?.PinnedViews.length > 0) {
-          let pinnedView = this.userAppData.value.settings.Views.PinnedViews.find(p => p.name === view.name && p.type === view.type);
-          pinnedViews = this.userAppData.value.settings.Views.PinnedViews;
+        if (pinnedViews.length > 0) {
+          let pinnedView = pinnedViews.find(p => p.id === view.id && p.type === view.type);
           pinnedViews.remove(pinnedView);
         }
+
         this.viewInfoLoader.savePinnedViews(pinnedViews);
         break;
+
       default:
         this.viewPopup.init(op, view, this.views);
         this.viewModal.show();
@@ -3185,7 +3181,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.emptyRowSelected = true;
     }
     this.takeoffCalculatorEstimateItem = estimateItem;
-    this.takeoffQuantityChange.takeoffCalculatorEstimateItem = estimateItem;
+    if (this.takeoffQuantityChange)
+      this.takeoffQuantityChange.takeoffCalculatorEstimateItem = estimateItem;
   }
 
 

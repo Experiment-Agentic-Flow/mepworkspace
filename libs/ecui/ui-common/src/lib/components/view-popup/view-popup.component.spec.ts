@@ -8,7 +8,7 @@ import { EventEmitter } from '@angular/core';
 import { of } from 'rxjs';
 import { StateService } from "../../application-services/state.service";
 import { HttpClientModule } from '@angular/common/http';
-import { UiCommonModule, MoreKeys, KeyboardEventKey, ViewSettingsDto, ViewColumnInfo, ViewInfo, ViewInfoKeys, ViewInfoOperations, ViewInfoType } from '@hcworkspace/ecui/ui-common';
+import { UiCommonModule, MoreKeys, KeyboardEventKey, ViewColumnInfo, ViewInfo, ViewInfoKeys, ViewInfoOperations, ViewInfoType } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 describe(ViewPopupComponent.name, () => {
@@ -18,7 +18,7 @@ describe(ViewPopupComponent.name, () => {
   beforeEach(async() => {
     const stateServiceStub = <any>{
       get userSettings$() {
-        return of({ value: { settings: { Views: new ViewSettingsDto() } } });
+        return of({ value: { views: { pinnedViews: [], userViews: [], defaultViewId: "" }}});
       },
       saveUserSettings: () => {}
     };

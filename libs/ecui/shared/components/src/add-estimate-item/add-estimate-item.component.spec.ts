@@ -1970,7 +1970,8 @@ describe('AddEstimateItemComponent', () => {
 
     const userData = {
       addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-      settings: { dontAskClipboardFF: false, Views: {} },
+      application: { dontAskClipboardFireFox: false},
+      views: { pinnedViews: [], userViews: [], defaultViewId: "" },
       itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
     } as UserDataModelValue;
     component.loadAppDataSettings(userData);

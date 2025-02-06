@@ -674,8 +674,7 @@ export class DefaultTwineViews {
     const view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
     view.name = this.translation.translate('estimates.views.twineViews.takeoff');
-    view.id = viewName;
-
+    view.id = ViewInfoKeys.Takeoff;
     view.key = ViewInfoKeys.Takeoff;
     view.sortsNotUserChangeable = true;
     //console.log(JSON.stringify(view.jsonAble()));
