@@ -4,6 +4,7 @@ import {
   ConditionInfo,
   DataEntryMode,
   DataType,
+  AlignText,
   FieldUtils,
   FieldValueGetter,
   FormatParse,
@@ -26,11 +27,12 @@ export class ViewColumnInfo implements ColumnInfo {
 
   fieldName: string;
   fieldDisplayName: string; // could always look this up, but makes sense to do that one and store
-  label = '';
+  label = "";
   dataType: DataType;
-  align = 'left';
+  align: AlignText = "left";
   width: number;
-  format = '';
+  format = "";
+  //wordWrap: boolean = false; //this is incredibly expensive for a grid to do whe the number of rows gets large.  Removing for now.
   minLengthOrValue: number | undefined; // for string field length or number field value
   maxLengthOrValue: number | undefined; // for string field length or number field value
   readOnly: boolean;
@@ -50,7 +52,7 @@ export class ViewColumnInfo implements ColumnInfo {
     fieldDisplayName: string,
     dataType: DataType,
     width: any = 60,
-    align: string = 'left',
+    align: AlignText = "left",
     format?: string,
     readOnly: boolean = false
   ) {
@@ -61,7 +63,7 @@ export class ViewColumnInfo implements ColumnInfo {
     this.width = width;
     this.align = align;
     this.readOnly = readOnly;
-    this.format = format ? format : '';
+    this.format = format ? format : "";
     this.hidden = false;
     this.nonEditable = false;
     this.locked = false;
@@ -106,7 +108,8 @@ export class GrandTotalRowInfo {
   // 1. Why does it use displayAs twice?
   // 2. The 1st use leave undefined/null to 2nd, causing bug to resolveFieldNameCurlyKeys
   getRowText(viewRec: ViewRec, valueGetter: FieldValueGetter): string {
-    if (this.displayAs) return 'Grand Total'; // TODO pull from preferences?
+    if (this.displayAs) 
+    	return "Grand Total"; // TODO pull from preferences?
 
     if (this.displayAsIsCurlyKeys)
       return FieldUtils.resolveFieldNameCurlyKeys(viewRec, valueGetter, this.displayAs, DataType.String).toString();
@@ -188,7 +191,7 @@ export class ViewSortInfo implements SortInfo {
   groupHeadDescripOrName: GroupOverrideDescripOrName | undefined;
   groupTailDescripOrName: GroupOverrideDescripOrName | undefined;
 
-  recTypeId = ''; // TODO: a way of detecting that a ViewInfo is approproate to display records of a particular type
+  recTypeId = ""; // TODO: a way of detecting that a ViewInfo is approproate to display records of a particular type
 
   // better to not have this
   //viewInfo: ViewInfo; // wire this up when sort is added to a viewInfo
@@ -216,15 +219,21 @@ export class ViewSortInfo implements SortInfo {
   }
 
   static sortsMatch(sort1: ViewSortInfo, sort2: ViewSortInfo): boolean {
-    if (sort1.fieldName !== sort2.fieldName) return false;
+    if (sort1.fieldName !== sort2.fieldName)
+        return false;
 
-    if (sort1.descending !== sort2.descending) return false;
-    if (sort1.dataType !== sort2.dataType) return false;
-    if (sort1.separators !== sort2.separators) return false;
+    if (sort1.descending !== sort2.descending)
+        return false;
+    if (sort1.dataType !== sort2.dataType)
+        return false;
+    if (sort1.separators !== sort2.separators)
+        return false;
 
-    if (sort1.grouping !== sort2.grouping) return false;
+    if (sort1.grouping !== sort2.grouping)
+        return false;
 
-    if (sort1.compareMode !== sort2.compareMode) return false;
+    if (sort1.compareMode !== sort2.compareMode)
+        return false;
 
     return true;
   }
@@ -279,7 +288,7 @@ export class ViewConditionInfo implements ConditionInfo {
     this.value = value;
     this.value2 = value2;
     this.matchCase = false;
-    this.compareToOtherFieldName = '';
+    this.compareToOtherFieldName = "";
     this.booleanOr = true;
     this.not = false;
     this.dataType = dataType;
@@ -318,21 +327,30 @@ export class ViewConditionInfo implements ConditionInfo {
 
   // tslint:disable-next-line:member-ordering
   static conditionsMatch(cond1: ViewConditionInfo, cond2: ViewConditionInfo): boolean {
-    if (cond1.fieldName !== cond2.fieldName) return false;
+    if (cond1.fieldName !== cond2.fieldName)
+        return false;
 
-    if (cond1.fieldDisplayName !== cond2.fieldDisplayName) return false;
-    if (cond1.dataType !== cond2.dataType) return false;
-    if (cond1.criteria !== cond2.criteria) return false;
+    if (cond1.fieldDisplayName !== cond2.fieldDisplayName)
+        return false;
+    if (cond1.dataType !== cond2.dataType)
+        return false;
+    if (cond1.criteria !== cond2.criteria)
+        return false;
 
-    if (cond1.value !== cond2.value || cond1.value2 !== cond2.value2) return false;
+    if (cond1.value !== cond2.value || cond1.value2 !== cond2.value2)
+        return false;
 
-    if (cond1.matchCase !== cond2.matchCase) return false;
+    if (cond1.matchCase !== cond2.matchCase)
+        return false;
 
-    if (cond1.compareToOtherFieldName !== cond2.compareToOtherFieldName) return false;
+    if (cond1.compareToOtherFieldName !== cond2.compareToOtherFieldName)
+        return false;
 
-    if (cond1.booleanOr !== cond2.booleanOr) return false;
+    if (cond1.booleanOr !== cond2.booleanOr)
+        return false;
 
-    if (cond1.not !== cond2.not) return false;
+    if (cond1.not !== cond2.not)
+        return false;
 
     return true;
   }
@@ -340,76 +358,163 @@ export class ViewConditionInfo implements ConditionInfo {
   // Called by ECH only
   toString(isFirstCond: boolean, translation: { translate: (key: string) => string }): string {
     let valueTextMap: ValueToText[] = [
-      { value: ConditionCriteria.GreaterThan, text: 'FTT_Greater' },
-      { value: ConditionCriteria.LessThan, text: 'FTT_Less' },
-      { value: ConditionCriteria.GreaterThanOrEqualTo, text: 'FTT_GreaterEqual' },
-      { value: ConditionCriteria.LessThanOrEqualTo, text: 'FTT_LessEqual' },
-      { value: ConditionCriteria.EqualTo, text: 'FTT_Equal' },
-      { value: ConditionCriteria.NotEqualTo, text: 'FTT_NotEqual' },
-      { value: ConditionCriteria.Contains, text: 'FTT_Contain' },
-      { value: ConditionCriteria.BeginsWith, text: 'FTT_StartWith' },
-      { value: ConditionCriteria.EndsWith, text: 'FTT_EndWith' },
-      { value: ConditionCriteria.Between, text: 'FTT_Between' },
-      { value: ConditionCriteria.None, text: 'FTT_None' },
+          {value: ConditionCriteria.GreaterThan, text: "FTT_Greater"},
+          {value: ConditionCriteria.LessThan, text: "FTT_Less"},
+          {value: ConditionCriteria.GreaterThanOrEqualTo, text: "FTT_GreaterEqual"},
+          {value: ConditionCriteria.LessThanOrEqualTo, text: "FTT_LessEqual"},
+          {value: ConditionCriteria.EqualTo, text: "FTT_Equal"},
+          {value: ConditionCriteria.NotEqualTo, text: "FTT_NotEqual"},
+          {value: ConditionCriteria.Contains, text: "FTT_Contain"},
+          {value: ConditionCriteria.BeginsWith, text: "FTT_StartWith"},
+          {value: ConditionCriteria.EndsWith, text: "FTT_EndWith"},
+          {value: ConditionCriteria.Between, text: "FTT_Between"},
+          {value: ConditionCriteria.None, text: "FTT_None"},
     ];
-    let key = '';
-    let text = isFirstCond ? '' : this.booleanOr ? ' OR ' : ' AND ';
+    let key = "";
+    let text = isFirstCond ? "" : (this.booleanOr ? " OR " : " AND ");
 
-    if (this.criteria == ConditionCriteria.Contains && this.not) key = 'FTT_NotContain';
-    else if (this.criteria == ConditionCriteria.Between && this.not) key = 'FTT_NotBetween';
-    else if (this.criteria == ConditionCriteria.IsAssigned && !this.not) key = 'FTT_NotEmpty';
-    else if (this.criteria == ConditionCriteria.IsAssigned && this.not) key = 'FTT_Empty';
-    else if (this.criteria == ConditionCriteria.EqualTo && this.value === false) key = 'FTT_IsFalse';
-    else if (this.criteria == ConditionCriteria.EqualTo && this.value === true) key = 'FTT_IsTrue';
-    else key = ValueToText.lookupValueText(valueTextMap, this.criteria);
+    if (this.criteria == ConditionCriteria.Contains && this.not)
+        key = "FTT_NotContain";
+    else if (this.criteria == ConditionCriteria.Between && this.not)
+        key = "FTT_NotBetween";
+    else if (this.criteria == ConditionCriteria.IsAssigned && !this.not)
+        key = "FTT_NotEmpty";
+    else if (this.criteria == ConditionCriteria.IsAssigned && this.not)
+        key = "FTT_Empty";
+    else if (this.criteria == ConditionCriteria.EqualTo && this.value === false)
+        key = "FTT_IsFalse";
+    else if (this.criteria == ConditionCriteria.EqualTo && this.value === true)
+        key = "FTT_IsTrue";
+    else 
+        key = ValueToText.lookupValueText(valueTextMap, this.criteria);
 
     if (key && translation) {
       // format could be: "[[fieldName]] is between [[value]] and [[value2]]"
-      let format = translation.translate('filterToText.' + key);
+      let format = translation.translate("filterToText." + key);
       // Have to set format for Number and fix string Date
       const formatString =
-        this.dataType === DataType.Number ? 'V8:S+:Z+' : this.dataType === DataType.Date ? 'D3:T2' : '';
-      if (this.dataType === DataType.Date && typeof this.value === 'string') {
+        this.dataType === DataType.Number ? "V8:S+:Z+" : this.dataType === DataType.Date ? "D3:T2" : "";
+      if (this.dataType === DataType.Date && typeof this.value === "string") {
         this.value = new Date(this.value);
       }
       let value = FormatParse.getFormattedValueText(this.value, formatString);
 
       if (this.criteria == ConditionCriteria.None) {
-        value = '';
+        value = "";
         if (this.setOfValues.length > 0) {
           for (let i = 0; i < this.setOfValues.length; i++) {
-            if (i > 0) value += ', ';
+            if (i > 0) value += ", ";
             value += this.setOfValues[i];
           }
         } else if (translation) {
-          value = translation.translate('emptyArray');
+          value = translation.translate("emptyArray");
         }
       }
-      text += format.replace('[[fieldName]]', this.fieldDisplayName);
-      text = text.replace('[[value]]', this.dataType == DataType.String ? '"' + value + "'" : value);
+      text += format.replace("[[fieldName]]", this.fieldDisplayName);
+      text = text.replace("[[value]]", this.dataType == DataType.String ? '"' + value + "'" : value);
       if (this.value2 !== undefined) {
-        let value2 = FormatParse.getFormattedValueText(this.value2, '');
-        text = text.replace('[[value2]]', this.dataType == DataType.String ? '"' + value2 + "'" : value2);
+        let value2 = FormatParse.getFormattedValueText(this.value2, "");
+        text = text.replace("[[value2]]", this.dataType == DataType.String ? '"' + value2 + "'" : value2);
       }
     }
 
     return text;
   }
+  /*
+    // Add ViewRec to setOfValues
+    addValue(viewRec: ViewRec, checks: Array<[string, boolean]>) {
+        if (this.setOfValuesSourceType !== SetOfValuesSourceTypes.Estimate) return;
+
+        let value = this.setOfValues.firstOrDefault(sv => sv.id === viewRec.id);
+        if (value) return;
+
+        // Use spread operator to "extend" ViewRec w/ new prop
+        value = {...viewRec, checked: true};
+        this.setOfValues.push(value);
+
+        // Restore checked from backup if found
+        if (checks) {
+            const check = checks.firstOrDefault(ch => ch[0] === value.id);
+            if (check) value.checked = check[1];
+        }
+    }
+
+    backupValues(checkCondValues: {[fieldName: string]:[string, boolean][]}) {
+        if (this.setOfValuesSourceType === SetOfValuesSourceTypes.Estimate) {
+            let checks: [string, boolean][] = [];
+            this.setOfValues.forEach(sv => checks.push([sv.id, sv.checked]));
+            checkCondValues[this.fieldName] = checks;
+        }
+    }
+
+    removeValues(ids: string[]) {
+        if (this.setOfValuesSourceType === SetOfValuesSourceTypes.Estimate) {
+            ids.forEach(id => {
+                const val = this.setOfValues.firstOrDefault(sv => sv.id === id);
+                if (val) this.setOfValues.remove(val);
+            });
+        }
+    }
+
+    matchValue(value: any): boolean {
+        switch (this.setOfValuesSourceType)
+        {
+            case SetOfValuesSourceTypes.Estimate:
+                const vr = this.setOfValues.firstOrDefault(sv => sv.id === value.id);
+                return vr? vr.checked : false;
+            case SetOfValuesSourceTypes.Unit:
+                const uvalue = FieldPath.getValueFromPropertyPath(value, this.fieldName);
+                const uv = this.setOfValues.firstOrDefault(sv => sv.unit === uvalue);
+                return uv? uv.checked : false;
+            default:
+                if (this.setOfValues) {
+                    const wbses = value.wbsItems.getAll();
+                    for (let sv of this.setOfValues) {
+                        const wbs = wbses.firstOrDefault((wi: any) => wi.id === sv.id);
+                        if (wbs && !sv.checked) return false;
+                    }
+                }
+                return true;
+        }
+    }
+
+    resetValues(emptyArray: boolean) {
+        if (this.setOfValuesSourceType === SetOfValuesSourceTypes.Estimate)
+            this.setOfValues = emptyArray? [] : undefined;
+    }
+*/
+  /*
+    checkAndFixSetOfValuesSourceType(): boolean {
+        if (this.setOfValuesSourceType === SetOfValuesSourceTypes.Estimate && this.fieldName) {
+            if (this.fieldName.startsWith(ViewConditionInfo.wbsItemsByCode)) {
+                this.setOfValuesSourceType = SetOfValuesSourceTypes.Wbs;
+                return true;
+            } else if (this.fieldName.toLocaleLowerCase().indexOf("unit") !== -1) {
+                this.setOfValuesSourceType = SetOfValuesSourceTypes.Unit;
+                return true;
+            }
+        }
+        return false;
+    }
+*/
+  //static readonly wbsItemsByCode = "wbsItemsByCode";
 }
 
 export enum ViewInfoKeys {
-  Takeoff = 'Takeoff',
-  TotalsPage = 'TotalsPage',
-  WbsItems = 'WbsItems',
-  ItemTotalsByWbs = 'ItemTotalsByWbs',
+  Takeoff = "Takeoff",
+  TotalsPage = "TotalsPage",
+  WbsItems = "WbsItems",
+  ItemTotalsByWbs = "ItemTotalsByWbs",
 }
 
 export enum ViewInfoOperations {
   // View operations
-  Default = 'default',
-  Rename = 'rename',
-  Save = 'save',
-  SaveAs = 'saveAs',
+  Default = "default",
+  Rename = "rename",
+  Save = "save",
+  SaveAs = "saveAs",
+  //EditColumnFormat = "columnFormat",
+  //EditColumnLabel = "columnLabel"
 }
 
 export enum xViewInfoType {
@@ -421,11 +526,11 @@ export enum xViewInfoType {
 }
 
 export enum ViewInfoType {
-  None = 'None',
-  User = 'User',
-  Company = 'Company',
-  Project = 'Project',
-  TrimbleSupplied = 'TrimbleSupplied', // what Mala is calling a "TWINE view"
+  None = "None",
+  User = "User",
+  Company = "Company",
+  Project = "Project",
+  TrimbleSupplied = "TrimbleSupplied", // what Mala is calling a "TWINE view"
 }
 
 export class ViewOperationData {
@@ -481,36 +586,41 @@ export class ViewInfo {
     sorts?: ViewSortInfo[],
     conditions?: ViewConditionInfo[]
   ) {
-    this.viewRecTypeId = viewRecTypeId ? viewRecTypeId : '';
-    this.name = name ? name : '';
+    this.viewRecTypeId = viewRecTypeId ? viewRecTypeId : "";
+    this.name = name ? name : "";
     this.columns = columns ? columns : [];
     this.sorts = sorts ? sorts : [];
     this.conditions = conditions ? conditions : [];
-    this.descriptionOrNameFieldName = descriptionOrNameFieldName ? descriptionOrNameFieldName : '';
+    this.descriptionOrNameFieldName = descriptionOrNameFieldName ? descriptionOrNameFieldName : "";
     this.grandTotalRowInfo = grandTotalRowInfo;
 
-    this.defaultNumberFormat = 'V8'; // when we don't have a format to use, fall back on this.  Note that if using any local-specific formatting on columns, need to change this too
+    this.defaultNumberFormat = "V8"; // when we don't have a format to use, fall back on this.  Note that if using any local-specific formatting on columns, need to change this too
 
-    if (!this.descriptionOrNameFieldName) this.descriptionOrNameFieldName = 'description';
+    if (!this.descriptionOrNameFieldName)
+        this.descriptionOrNameFieldName = "description";
 
     this.grandTotalRowInfo = grandTotalRowInfo;
   }
 
   static sortsMatch(sorts1: ViewSortInfo[], sorts2: ViewSortInfo[]): boolean {
-    if (sorts1.length !== sorts2.length) return false;
+    if (sorts1.length !== sorts2.length)
+        return false;
 
     for (let ix = 0; ix < sorts1.length; ++ix) {
-      if (!ViewSortInfo.sortsMatch(sorts1[ix], sorts2[ix])) return false;
+      if (!ViewSortInfo.sortsMatch(sorts1[ix], sorts2[ix]))
+          return false;
     }
 
     return true;
   }
 
   static conditionsMatch(conditions1: ViewConditionInfo[], conditions2: ViewConditionInfo[]): boolean {
-    if (conditions1.length !== conditions2.length) return false;
+    if (conditions1.length !== conditions2.length)
+        return false;
 
     for (let ix = 0; ix < conditions1.length; ++ix) {
-      if (!ViewConditionInfo.conditionsMatch(conditions1[ix], conditions2[ix])) return false;
+      if (!ViewConditionInfo.conditionsMatch(conditions1[ix], conditions2[ix]))
+          return false;
     }
 
     return true;
@@ -521,7 +631,8 @@ export class ViewInfo {
     vi.type = type;
     vi.name = name;
     vi.id = id;
-    if (key) vi.key = key;
+    if (key) 
+       vi.key = key;
 
     return vi;
   }
@@ -563,8 +674,10 @@ export class ViewInfo {
         const c3 = new ViewConditionInfo(t3.recTypeId, t3.fieldName, t3.fieldDisplayName, t3.dataType);
         Object.assign(c3, t3);
         // fix broken conditions
-        if (c3.setOfValues === undefined) c3.setOfValues = [];
-        if (c3['setOfValuesSourceType']) delete c3['setOfValuesSourceType'];
+        if (c3.setOfValues === undefined)
+            c3.setOfValues = [];
+        if (c3["setOfValuesSourceType"])
+            delete c3["setOfValuesSourceType"];
 
         tmp3.push(c3);
       });
@@ -573,7 +686,7 @@ export class ViewInfo {
     }
 
     if (clone.grandTotalRowInfo) {
-      const totalRow = new GrandTotalRowInfo(false, '', '');
+      const totalRow = new GrandTotalRowInfo(false, "", "");
       Object.assign(totalRow, clone.grandTotalRowInfo);
       clone.grandTotalRowInfo = totalRow;
     }
@@ -593,7 +706,8 @@ export class ViewInfo {
     let groupCount = 0;
 
     for (let ix = 0; ix < this.sorts.length; ++ix) {
-      if (this.sorts[ix].grouping !== GroupMode.None) groupCount = ix + 1;
+      if (this.sorts[ix].grouping !== GroupMode.None)
+          groupCount = ix + 1;
     }
 
     return groupCount;
@@ -603,7 +717,8 @@ export class ViewInfo {
     let groupCount = 0;
 
     for (const sort of this.sorts) {
-      if (sort.grouping !== GroupMode.None) groupCount++;
+      if (sort.grouping !== GroupMode.None)
+          groupCount++;
     }
 
     return groupCount;
@@ -722,14 +837,14 @@ export class ViewInfo {
 
     wbsTypeCodes.forEach((code) => {
       for (let i = 0; i < this.columns.length; i++) {
-        tokens = this.columns[i].fieldName.split('.');
+        tokens = this.columns[i].fieldName.split(".");
         if (tokens.length === 3 && code === tokens[1]) {
           infos.columns.push(i);
         }
       }
       if (this.sorts.length) {
         this.sorts.forEach((sort) => {
-          tokens = sort.fieldName.split('.');
+          tokens = sort.fieldName.split(".");
           if (tokens.length === 3 && code === tokens[1]) {
             infos.sorts.push(sort.fieldName);
           }
@@ -737,7 +852,7 @@ export class ViewInfo {
       }
       if (this.conditions.length) {
         this.conditions.forEach((cond) => {
-          tokens = cond.fieldName.split('.');
+          tokens = cond.fieldName.split(".");
           if (tokens.length === 3 && code === tokens[1]) {
             infos.conditions.push(cond.fieldName);
           }

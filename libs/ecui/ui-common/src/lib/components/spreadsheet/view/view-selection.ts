@@ -85,6 +85,10 @@ export class ViewSelection {
     return isBlockSelection;
   }
 
+  get isCellOrCellsSelection(): boolean {
+    return this.ranges.length >= 1 && ! this.isRowSelection && ! this.isColumnSelection;
+  }
+
   static moveSelectedCellBy(row: number, column: number, rowIncr: number, columnIncr: number, rowCount: number, columnCount: number, doWrapAround: boolean): {row: number; column: number} {
     // TODO: Do we really need wrap-around behavior? Or is it just making the logic here unnecessarily complex?
 

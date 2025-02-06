@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, ViewChild, OnInit, OnDestroy, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
-import { Menu } from '@mescius/wijmo.input';
+import { ContextMenu } from "@hcworkspace/ecui/ui-common";
 import {
   FlexGrid, Row, SelectionMode, KeyAction, CellType, FormatItemEventArgs, CellRangeEventArgs
 } from '@mescius/wijmo.grid';
@@ -70,7 +70,7 @@ export interface AutoCompleteCustomEditor {
 export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   // Public for UT
   @ViewChild('flex') flexGrid: FlexGrid;
-  @ViewChild('ctxMenu') ctxMenu: Menu;
+  @ViewChild('ctxMenu') ctxMenu: ContextMenu;
   // Generic modals like print or insertColumn can be here; others should stay at like EstimateComponent
   @ViewChild('insertColumnModal') insertColumnModal: BsComponentModalComponent;
   @ViewChild('insertColumn') insertColumn: InsertColumnComponent;
@@ -99,7 +99,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   @Output() rowHeaderDblClicked = new EventEmitter<{event: MouseEvent, rowIndex: number }>();
   @Output() rowHeaderClicked = new EventEmitter<{}>();
   @Output() commandKeyPressed = new EventEmitter<KeyboardEvent>();
-  @Output() menuItemSelected = new EventEmitter<Menu>();
+  @Output() menuItemSelected = new EventEmitter<ContextMenu>();
   @Output() menuDropStateChange = new EventEmitter<ViewSelection>();
   @Output() actionKeyPressed = new EventEmitter<{ event: KeyboardEvent, rowIndex: number, columnIndex: number}>();
   @Output() refreshGrid = new EventEmitter();
@@ -541,7 +541,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   // Context menu
-  menuInit(sender: Menu) {
+  menuInit(sender: ContextMenu) {
     this.menu.initialize(sender);
     sender.addEventListener(sender.listBox.hostElement, 'keydown', (e: KeyboardEvent) => {
       if (e.key === KeyboardEventKey.Space) {
@@ -555,7 +555,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
-  menuItemClicked(sender: Menu) {
+  menuItemClicked(sender: ContextMenu) {
     // if (this.menu.itemClicked(sender)) {
       //   this.commandExecuted.emit();
       // }
