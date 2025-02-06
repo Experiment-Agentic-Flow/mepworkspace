@@ -631,7 +631,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   });
 
   describe('drawingUtilitySettingsDataSource', () => {
-    it(`should add inAppMeasurementSummary button to the end of the dataSource if ${FeatureFlags.LC_InAppMeasurementSummary} is true and ${FeatureFlags.LC_3dQuantityTakeoff} is false`, () => {
+    it(`should add inAppMeasurementSummary button to the end of the dataSource and not add measurementSummary button into the the dataSource if ${FeatureFlags.LC_InAppMeasurementSummary} is true and ${FeatureFlags.LC_3dQuantityTakeoff} is false`, () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         return signal(flag !== FeatureFlags.LC_3dQuantityTakeoff);
       });
@@ -643,7 +643,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       expect(drawingUtilitySettingsDataSource).toEqual([
         toolbarButtonsConfig.drawingCompare,
         toolbarButtonsConfig.renameCurrentDrawing,
-        toolbarButtonsConfig.measurementSummary,
         toolbarButtonsConfig.inAppMeasurementSummary,
         toolbarButtonsConfig.downloadActiveDrawing,
       ]);
@@ -662,23 +661,38 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       ]);
     });
 
-    it(`should add inAppMeasurementSummary button next to measurementSummary button if ${FeatureFlags.LC_InAppMeasurementSummary} is true and ${FeatureFlags.LC_3dQuantityTakeoff} is false`, () => {
+    it(`should add measurementSummary button into the the dataSource if ${FeatureFlags.LC_InAppMeasurementSummary} is false`, () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        return signal(flag !== FeatureFlags.LC_3dQuantityTakeoff);
+        return signal(flag !== FeatureFlags.LC_InAppMeasurementSummary);
       });
 
       createComponent();
 
       const drawingUtilitySettingsDataSource = component.drawingUtilitySettingsDataSource();
 
-      const measurementSummaryIndex = drawingUtilitySettingsDataSource.findIndex(
-        (button) => button === toolbarButtonsConfig.measurementSummary
-      );
+      expect(drawingUtilitySettingsDataSource).toEqual([
+        toolbarButtonsConfig.drawingCompare,
+        toolbarButtonsConfig.renameCurrentDrawing,
+        toolbarButtonsConfig.measurementSummary,
+        toolbarButtonsConfig.downloadActiveDrawing,
+      ]);
+    });
 
-      expect(measurementSummaryIndex).not.toBe(-1);
-      expect(drawingUtilitySettingsDataSource[measurementSummaryIndex + 1]).toBe(
-        toolbarButtonsConfig.inAppMeasurementSummary
-      );
+    it(`should add measurementSummary button into the the dataSource if ${FeatureFlags.LC_3dQuantityTakeoff} is true`, () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        return signal(true);
+      });
+
+      createComponent();
+
+      const drawingUtilitySettingsDataSource = component.drawingUtilitySettingsDataSource();
+
+      expect(drawingUtilitySettingsDataSource).toEqual([
+        toolbarButtonsConfig.drawingCompare,
+        toolbarButtonsConfig.renameCurrentDrawing,
+        toolbarButtonsConfig.measurementSummary,
+        toolbarButtonsConfig.downloadActiveDrawing,
+      ]);
     });
   });
 });

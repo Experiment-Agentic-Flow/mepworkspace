@@ -100,7 +100,10 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
 
     data.push(this.toolbarButtonsConfig.drawingCompare);
     data.push(this.toolbarButtonsConfig.renameCurrentDrawing);
-    data.push(this.toolbarButtonsConfig.measurementSummary);
+
+    if (!this.enableInAppMeasurementSummary()) {
+      data.push(this.toolbarButtonsConfig.measurementSummary);
+    }
 
     if (this.enableInAppMeasurementSummary()) {
       data.push(this.toolbarButtonsConfig.inAppMeasurementSummary);

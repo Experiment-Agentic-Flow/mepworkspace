@@ -42,6 +42,14 @@ describe('MeasurementSummaryComponent', () => {
     expect(createComponent()).toBeTruthy();
   });
 
+  describe('downloadMeasurementSummary', () => {
+    it('should download the measurement summary', () => {
+      createComponent().downloadMeasurementSummary();
+
+      expect(sharedGraphicalTakeoffFacade.measurementSummary).toHaveBeenCalled();
+    });
+  });
+
   describe('closeMeasurementSummaryPanel', () => {
     it('should call toggleIsInAppMeasurementSummaryEnabled with false ( close panel )', () => {
       createComponent();

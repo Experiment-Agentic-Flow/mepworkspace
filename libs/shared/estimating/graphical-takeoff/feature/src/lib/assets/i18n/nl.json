@@ -43,6 +43,7 @@
     "title": "Opgeslagen overlays"
   },
   "measurementSummary": {
-    "title": "Tellijst"
+    "title": "Tellijst",
+    "downloadMeasurementSummary": "Tellijst downloaden"
   }
 }

@@ -43,6 +43,7 @@
     "title": "Superpositions enregistrées"
   },
   "measurementSummary": {
-    "title": "Aperçu des mesures"
+    "title": "Aperçu des mesures",
+    "downloadMeasurementSummary": "Télécharger aperçu des mesures"
   }
 }

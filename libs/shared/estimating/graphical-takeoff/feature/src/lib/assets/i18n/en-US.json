@@ -43,6 +43,7 @@
     "title": "Saved Overlays"
   },
   "measurementSummary": {
-    "title": "Measurement Summary"
+    "title": "Measurement Summary",
+    "downloadMeasurementSummary": "Download Measurement Summary"
   }
 }
