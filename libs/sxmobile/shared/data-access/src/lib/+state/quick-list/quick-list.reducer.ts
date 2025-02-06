@@ -7,7 +7,7 @@ export const QUICK_LIST_FEATURE_KEY = 'quickList';
 export interface SxmobileQuickListState {
   quickLists: {};
   activeQuickList: string;
-  testProperty: string; // TODO: should be removed after state and storage sync issues resolved
+  updatedTestProperty: string; // TODO: should be removed after state and storage sync issues resolved
 }
 
 export interface QuickListPartialState {
@@ -17,13 +17,13 @@ export interface QuickListPartialState {
 export const initialState: SxmobileQuickListState = {
   quickLists: {},
   activeQuickList: null,
-  testProperty: 'none', // TODO: should be removed after state and storage sync issues resolved
+  updatedTestProperty: 'none', // TODO: should be removed after state and storage sync issues resolved
 };
 
 const emptyStateCopy: SxmobileQuickListState = {
   quickLists: null,
   activeQuickList: null,
-  testProperty: 'none', // TODO: should be removed after state and storage sync issues resolved
+  updatedTestProperty: 'none', // TODO: should be removed after state and storage sync issues resolved
 };
 
 export const quickListReducer = createReducer(
