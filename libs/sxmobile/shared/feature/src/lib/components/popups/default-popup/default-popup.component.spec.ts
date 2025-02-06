@@ -33,12 +33,12 @@ describe('DefaultPopupComponent', () => {
 
   it('should set expand as true', () => {
     component.onExpandChange(true);
-    expect(component.expand).toBeTruthy();
+    expect(component.fullScreen).toBeTruthy();
   });
 
   it('should set expand as false', () => {
     component.onExpandChange(false);
-    expect(component.expand).toBeFalsy();
+    expect(component.fullScreen).toBeFalsy();
   });
 
   it('should call closePopup', () => {

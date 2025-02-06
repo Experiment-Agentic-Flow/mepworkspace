@@ -20,6 +20,10 @@
     gap: 24px;
 
     .default-title-actions-size {
+      &.hidden {
+        display: none;
+      }
+
       @media only screen and (orientation: landscape) {
         display: none;
       }

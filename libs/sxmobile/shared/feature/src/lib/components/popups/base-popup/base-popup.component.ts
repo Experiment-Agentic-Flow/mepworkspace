@@ -8,7 +8,7 @@ import { BasePopupConfig } from '@hcworkspace/sxmobile/shared/model';
 })
 export class BasePopupComponent {
   @Input() visible: boolean = false;
-  @Input() expand: boolean = false;
+  @Input() fullScreen: boolean;
   @Input() popupConfig: BasePopupConfig;
   @Output() closePopup = new EventEmitter<void>();
 
