@@ -126,7 +126,7 @@ namespace hcui_e2e.Pages.AuditTrail
       ActionsHelper.SendKeys(_byInput, data + Keys.Enter);
       WaitHelper.PowerNap("large");
     }
-    public bool IsAuditTrailLinkDisplayed() => ActionsHelper.IsElementVisible(_byAuditTrailLink, Times.THREE_SECONDS);
+    public bool IsAuditTrailLinkDisplayed() => ActionsHelper.IsElementVisible(_byAuditTrailLink);
 
     public void IsCountFieldEnabled() => ActionsHelper.IsElementEnabled(_byCount, Times.FIVE_SECONDS);
 
