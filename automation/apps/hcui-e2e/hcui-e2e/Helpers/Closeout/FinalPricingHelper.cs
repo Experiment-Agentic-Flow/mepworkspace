@@ -76,7 +76,17 @@ namespace hcui_e2e.Helpers.AuditTrail
       Assert.Equal(materialData.MaterialTotal, _finalPricingPage.ReturnTotalForMaterial());
       Assert.Equal(materialData.PricedItemsTotalCost, _finalPricingPage.ReturnTotalCostForPricedItems());
       Assert.Equal(materialData.ProjectTotal, _closeoutPage.ReturnProjectTotal());
-      Assert.Equal(materialData.TotalLaborHours, _closeoutPage.ReturnTotalLaborHours());
+
+      // CI/CD Issue: Consistent failure in fetching Total Labor Hours, causing flakiness.
+      // Mitigation: Wait up to 5 seconds for the value to update before asserting.
+      _waitHelper.WaitUntil(driver => _closeoutPage.ReturnTotalLaborHours() == materialData.TotalLaborHours, maxWaitMs: 5000);
+
+      // Fetch the latest Total Labor Hours after waiting
+      string actualLaborHours = _closeoutPage.ReturnTotalLaborHours();
+
+      // Assert that the value is correct
+      Assert.Equal(materialData.TotalLaborHours, actualLaborHours);
+
       _projectHelper.DeleteAllProjects();
     }
 
@@ -107,6 +117,7 @@ namespace hcui_e2e.Helpers.AuditTrail
       Assert.Equal(laborData.TotalLaborHours, _closeoutPage.ReturnTotalLaborHours());
       _projectHelper.DeleteAllProjects();
     }
+
     public void AddFinalPricingDetails(CloseoutLineItemData finalPricingData)
     {
       _waitHelper.PowerNap("large");
@@ -127,6 +138,7 @@ namespace hcui_e2e.Helpers.AuditTrail
       _finalPricingPage.EnterMarkupInFooter(finalPricingData.MarkupInFooter);
       _waitHelper.PowerNap("large");
     }
+
     public void FinalPricingCalculations(CloseoutLineItemData finalPricingData)
     {
       _waitHelper.PowerNap("large");
