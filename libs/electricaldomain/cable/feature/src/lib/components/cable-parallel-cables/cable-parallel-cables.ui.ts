@@ -38,8 +38,6 @@ export class CableParallelCablesUi implements OnInit {
   ngOnInit() {
       const noParallelCablesWithOptions = this.cableFacade.noInParallelWithOptionsSignal();
 
-      console.log("%cnoParallelCablesWithOptions: %o", "background:rgb(235, 248, 248); color: green;", noParallelCablesWithOptions);
-
       if(noParallelCablesWithOptions.options){
 
         const isValid = this.checkParallelCableValid(noParallelCablesWithOptions.value, noParallelCablesWithOptions.options);
