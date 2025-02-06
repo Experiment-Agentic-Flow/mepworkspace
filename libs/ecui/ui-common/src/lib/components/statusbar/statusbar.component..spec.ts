@@ -1,5 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { DataType } from '@mescius/wijmo';
+import { DataType } from '@hcworkspace/ecui/utils-common';
 import { ViewColumnInfo } from '@hcworkspace/ecui/ui-common';
 
 import { StatusBarComponent } from './statusbar.component';

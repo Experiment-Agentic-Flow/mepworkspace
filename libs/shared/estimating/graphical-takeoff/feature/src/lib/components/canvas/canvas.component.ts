@@ -28,8 +28,6 @@ import {
 import {
   CANVAS_CALLBACK_TYPE,
   CanvasCallback,
-  CanvasCommand,
-  TOOL_TYPE,
   scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -249,14 +247,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       this.sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized(() => {
         this.canvasManager.loadAnnotations(changes.activeAnnotations.currentValue);
       });
-    }
-  }
-
-  processCommand(command: CanvasCommand) {
-    if (command?.type === TOOL_TYPE.debug) {
-      this.canvasManager.toggleDebugTools();
-    } else {
-      console.warn('No handler for command.type: ' + command?.type);
     }
   }
 

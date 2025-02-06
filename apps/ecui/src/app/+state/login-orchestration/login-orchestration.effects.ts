@@ -114,7 +114,7 @@ export class LoginOrchestrationEffects {
       this.actions$.pipe(
         ofType(MepAuthenticateActionTypes.LogoutSuccess),
         withLatestFrom(this.mepAuthenticateFacade.isAuthenticated$),
-        tap(([action, _]) => {
+        tap(([__, _]) => {
           localStorage.setItem('closeTabs', 'true');
         })
       ),
@@ -149,9 +149,6 @@ export class LoginOrchestrationEffects {
 
           userFields.subscriptionId = license.productSku;
           userFields['estimationconstructSku'] = userFields.subscriptionId;
-          // Since company settings are not applicable for ECUI, not passing those details
-          // userFields.RegionNameCustom = companySettings?.region;
-          // userFields.IndustrySettingCustom = companySettings?.industry;
           userFields.BrowserLanguage = getBrowserCultureLang();
 
           const accountFields = new GainsightAccount();

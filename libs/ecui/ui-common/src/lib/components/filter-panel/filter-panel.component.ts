@@ -39,18 +39,7 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
     }
 
   @Input() fieldInfoDisplayCategories: DisplayCategory[] = [];
-  // private _fieldInfoDisplayCategories: DisplayCategory[] = [];
 
-  // @Input("fieldInfoDisplayCategories") set fieldInfoDisplayCategories(value: DisplayCategory[]) {
-  //   this._fieldInfoDisplayCategories = value;
-  // }
-  // get fieldInfoDisplayCategories():DisplayCategory[] { return this._fieldInfoDisplayCategories; }
-
-//   don't pass in estimate-specific or database specific data,  instead pass in a filterValuesProvider that can get the data in a generic way
-//   @Input() units: UnitDto[];
-//   @Input() wbsTypes: WbsTypeDto[];
-//   @Input() wbses: WbsDto[];
-//   @Input() estimateItems: EstimateItem[];
   @Input() filterValuesProvider: ValuesProvider;
   @Input() recTypeId: string;
   @Input() showTrashIcon: boolean;
@@ -155,19 +144,6 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
     if (index === -1) { index = this.filters.findIndex(x => x.isNewRow === true); }
     this.filters[index] = editingInfo;
 
-    //editingInfo.condition.checkAndFixSetOfValuesSourceType();
-    // switch (editingInfo.condition.setOfValuesSourceType) {
-    //   case SetOfValuesSourceTypes.Unit:
-    //     this.updateConditionValuesForUnit(editingInfo, true);
-    //     break;
-    //   case SetOfValuesSourceTypes.Wbs:
-    //     this.updateConditionValuesForWbs(editingInfo, true);
-    //     break;
-    //   case SetOfValuesSourceTypes.Estimate:
-    //     this.updateConditionValuesForEstimateItem(editingInfo);
-    //     break;
-    // }
-
     this.loadSetOfValues(editingInfo);
 
     //Remove the empty data
@@ -183,56 +159,7 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
       this.filters[index].isExpanded = true;
     }, 250);
   }
-    /*
-  private updateConditionValuesForUnit(filter: FilterModel, created: boolean) {
-    if (this.units) {
-      filter.filterSource.checkAll = false;
-      if (created) {
-        this.units.forEach(un => {
-          //filter.condition.setOfValues.push(un.unit)
-          filter.filterSource.filterByValueChecked[un.unit] = true;
-        });
-      }
-    }
-  }
 
-  private updateConditionValuesForWbs(filter: FilterModel, created: boolean) {
-    if (this.wbsTypes) {
-      filter.filterSource.checkAll = false;
-
-      if (true) {//created) {
-        // fieldName: wbsItemsByCode.UniFormat_3#UniFormat.code
-        let tokens = filter.condition.fieldName.split('.');
-        tokens = tokens[1].split('#');
-        const wbsType = this.wbsTypes.firstOrDefault(wt => wt.code === tokens[0]);
-
-        if (wbsType) {
-          filter.filterSource.filterByValueChecked = {};
-
-          const isCode = filter.condition.fieldName.indexOf('.code') !== -1;
-          const wbses = this.wbses.filter(wi => wi.workBreakDownTypeId === wbsType.id);
-          wbses.forEach(wi => {
-              filter.filterSource.filterByValueChecked[isCode ? wi.code : wi.name] = true;
-          });
-
-        }
-      }
-    }
-  }
-
-  private updateConditionValuesForEstimateItem(filter: FilterModel) {
-    if (this.estimateItems) {
-      filter.filterSource.checkAll = false;
-      filter.filterSource.filterByValueChecked = {};
-
-      this.estimateItems.forEach(ei => {
-        const value = ei.getFieldValue(filter.condition.fieldName);
-        const key = value.toString();
-        filter.filterSource.filterByValueChecked[key] = true;
-      });
-    }
-  }
-*/
   loadSetOfValues(filter: FilterModel) {
     filter.condition.setOfValues = [];
     if (filter.filterSource.filterByValueChecked) {
@@ -292,19 +219,6 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
   private updateDetails(add: boolean, changeType?: ChangeType) {
     this.conditions.forEach(vci => {
       const filter = add? FilterModel.fromInfo(vci) : this.filters.mustFind(filter => filter.condition.fieldName === vci.fieldName);
-
-      // switch (vci.setOfValuesSourceType) {
-      //   case SetOfValuesSourceTypes.Unit:
-      //     this.updateConditionValuesForUnit(filter, false);
-      //     break;
-      //   case SetOfValuesSourceTypes.Wbs:
-      //     this.updateConditionValuesForWbs(filter, false);
-      //     break;
-      //   case SetOfValuesSourceTypes.Estimate:
-      //     this.updateConditionValuesForEstimateItem(filter);
-      //     break;
-      // }
-
       filter.filterSource.filterByValueChecked = {};
       const values = this.filterValuesProvider ? this.filterValuesProvider.getValues(vci.fieldName, vci.dataType) : [];
       
