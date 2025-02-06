@@ -1,5 +1,5 @@
 import { FieldInfoBase } from './fieldinfo'
-import { DataType } from '@mescius/wijmo';
+import { DataType } from './datatype';
 
 export enum ConditionCriteria {
     LessThan = 0,

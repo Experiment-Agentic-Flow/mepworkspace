@@ -6,7 +6,7 @@ import {
   RectangularWorkspaceAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { PATTERN_IMAGE_DPI } from '@hcworkspace/shared/estimating/autocount/model';
-import { COMMAND, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 import { MockService } from 'ng-mocks';

@@ -200,12 +200,10 @@ export class EstimateLineItemService {
       params = params.append('AnnotationGroupIds', id);
     });
 
-    var items = this.httpClient.get<EstimateLineItem[]>(
+    return this.httpClient.get<EstimateLineItem[]>(
       `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/annotationGroupIds`,
       { params }
     );
-    
-    return items;
   }
 
   duplicateEstimateLineItem(estimateLineItem: EstimateLineItem) {

@@ -6,6 +6,7 @@ import { of } from 'rxjs';
 import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
+import { AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
 import { Router } from '@angular/router';
 
@@ -16,6 +17,7 @@ export class EstimateTakeoffEffects {
     private estimateItemService: EstimateLineItemService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
+    private assemblyTakeoffService: AssemblyTakeoffService,
     private selectedItemsSignalService: SelectedItemsSignalService,
     private router: Router,
   ) {}
@@ -177,6 +179,22 @@ export class EstimateTakeoffEffects {
           }),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
+            return of(EstimateTakeoffActions.estimateTakeoffError());
+          })
+        )
+      )
+    )
+  );
+
+  getAssemblyLineItemDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.getAssemblyLineItemDetails),
+      concatMap((action) =>
+        this.assemblyTakeoffService.getAssemblyContents(action.estimateId, action.assemblyLineItemId).pipe(
+          map((contents) => {
+            return EstimateTakeoffActions.assemblyLineItemDetailsLoaded({ assemblyContents: contents, assemblyLineItemId: action.assemblyLineItemId });
+          }),
+          catchError((error) => {
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )

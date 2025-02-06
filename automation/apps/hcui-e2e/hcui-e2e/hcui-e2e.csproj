@@ -40,11 +40,13 @@
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\ContentSearch\DrillDown Search.feature.cs" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\GraphicalTakeoff\Assembly_Edit_After_Takeoff.feature.cs" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\GraphicalTakeoff\DeleteAnItemFromGraphicalTakeoff - Copy.feature.cs" />
+    <SpecFlowObsoleteCodeBehindFiles Remove="Features\GraphicalTakeoff\GraphicalTakeoffCompanyValues - Copy.feature.cs" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\GraphicalTakeoff\GraphicalTakeOff_ContentSearch - Copy.feature.cs" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\ProLicense\AssemblyLibraryGraphicalTakeoff - Copy.feature.cs" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\ProLicense\AssemblyLibrary_Takeoff.feature.cs" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\Summary\EditItemDetails - Copy.feature.cs" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\Summary\UKSupplierPricing - Copy.feature.cs" />
+    <SpecFlowObsoleteCodeBehindFiles Remove="Features\Takeoff\TakeoffCompanyValuesInFullscreen - Copy.feature.cs" />
   </ItemGroup>
   <ItemGroup>
     <UpToDateCheckBuild Remove="Features\Drawing\ContinueWithDrawingFeature.feature.cs" />
@@ -198,6 +200,10 @@
       <Visible>$(UsingMicrosoftNETSdk)</Visible>
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
     </SpecFlowFeatureFiles>
+    <SpecFlowFeatureFiles Update="Features\GraphicalTakeoff\GraphicalTakeoffCompanyValues\GraphicalTakeoffCompanyValuesPro.feature">
+      <Visible>$(UsingMicrosoftNETSdk)</Visible>
+      <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
+    </SpecFlowFeatureFiles>
     <SpecFlowFeatureFiles Update="Features\GraphicalTakeoff\GraphicalTakeOff_Assembly_Edit_After_Takeoff.feature">
       <Visible>$(UsingMicrosoftNETSdk)</Visible>
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
@@ -226,10 +232,17 @@
       <Visible>$(UsingMicrosoftNETSdk)</Visible>
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
     </SpecFlowFeatureFiles>
+    <SpecFlowFeatureFiles Update="Features\Takeoff\TakeoffCompanyValuesInFullscreen\TakeoffCompanyValuesInFullscreenPro.feature">
+      <Visible>$(UsingMicrosoftNETSdk)</Visible>
+      <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
+    </SpecFlowFeatureFiles>
   </ItemGroup>
   <ItemGroup>
     <Compile Update="Features\Closeout\GeneralExpenses.feature.cs">
       <DependentUpon>GeneralExpenses.feature</DependentUpon>
+    </Compile>
+    <Compile Update="Features\GraphicalTakeoff\GraphicalTakeoffCompanyValues\GraphicalTakeoffCompanyValuesPro.feature.cs">
+      <DependentUpon>GraphicalTakeoffCompanyValuesPro.feature</DependentUpon>
     </Compile>
     <Compile Update="Features\GraphicalTakeoff\GraphicalTakeOff_Assembly_Edit_After_Takeoff.feature.cs">
       <DependentUpon>GraphicalTakeOff_Assembly_Edit_After_Takeoff.feature</DependentUpon>
@@ -272,6 +285,9 @@
     </Compile>
     <Compile Update="Features\Takeoff\ItemLibrary_TakeOff.feature.cs">
       <DependentUpon>ItemLibrary_Takeoff.feature</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Takeoff\TakeoffCompanyValuesInFullscreen\TakeoffCompanyValuesInFullscreenPro.feature.cs">
+      <DependentUpon>TakeoffCompanyValuesInFullscreenPro.feature</DependentUpon>
     </Compile>
     <Compile Update="TestData\Summary\SummaryGridColumns.cs">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>

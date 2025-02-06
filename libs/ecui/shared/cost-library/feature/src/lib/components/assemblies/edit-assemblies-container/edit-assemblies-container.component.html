@@ -69,7 +69,7 @@
               <div class="col">
                 <!-- Title -->
                 <div id="section-title" class="section-title">
-                  {{ tl('costLibrary.createAssembly.wbsCardTitle') | uppercase }}
+                  {{ tl('costLibrary.createAssembly.wbsCardTitle') }}
                 </div>
               </div>
             </div>
@@ -150,7 +150,7 @@
               <div class="col">
                 <!-- Title -->
                 <div id="section-title" class="section-title">
-                  {{ tl('costLibrary.createAssembly.assemblyFormulaCardTitle') | uppercase }}
+                  {{ tl('costLibrary.createAssembly.assemblyFormulaCardTitle') }}
                 </div>
               </div>
             </div>
@@ -200,7 +200,11 @@
           [autoSelectNameOnLoad]="selectedVariableIsNew"
           [allVariables]="assemblyVariables"
           [isAssemblyNameHasError]="isDisableButton"
-          (fieldChanged)="onChangeVariable($event)"
+          (fieldChanged)="onChangedVariable($event)"
+          (choiceChanged)="onChangedVariableChoice($event)"
+          (choicesReordered)="onReorderedVariableChoice($event)"
+          (choiceAdded)="onAddedVariableChoice($event)"
+          (choiceDeleted)="onDeletedVariableChoice($event)"
           (disableButtonOnError)="isVariableAddDisabled = $event"
           (tabSelectionReset)="selectedVariableIsNew = $event"
         ></edit-variable>
