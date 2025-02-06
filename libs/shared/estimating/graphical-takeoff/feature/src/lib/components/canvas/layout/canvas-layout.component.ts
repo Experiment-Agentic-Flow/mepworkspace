@@ -30,7 +30,7 @@ export class CanvasLayoutComponent {
 
   sizes: IOutputAreaSizes = this.localStorageService.get(SIZES_STORAGE_KEY) || [225, '*'];
 
-  readonly displayMeasurementSummaryPanel = this.measurementsApi.isInAppMeasurementSummaryEnabled;
+  readonly isBottomPanelOpen = this.measurementsApi.isSummaryOpen;
 
   constructor(
     private localStorageService: LocalStorageService,
