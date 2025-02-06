@@ -13,6 +13,7 @@ import {
 import {
   DataType,
   DataTypeUtils,
+  AlignText,
   FieldPath,
   FormatParse,
   TranslationLanguageChanged
@@ -1054,7 +1055,7 @@ interface ColumnInfo {
   fieldName: string;
   fieldDisplayName: string;
   dataType: DataType;
-  align: string;
+  align: AlignText;
   width: number;
   format: string;
   dataEntryMode: DataEntryMode;

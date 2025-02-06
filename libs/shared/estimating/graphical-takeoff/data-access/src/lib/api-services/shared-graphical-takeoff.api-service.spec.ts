@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { DrawingViewport } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { DrawingViewport, LeftNavigationType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
@@ -49,6 +49,9 @@ describe('SharedGraphicalTakeoffApiService', () => {
       },
       get splitMode() {
         return signal(undefined);
+      },
+      get leftNavigationContext() {
+        return signal({ type: LeftNavigationType.None });
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -310,6 +313,17 @@ describe('SharedGraphicalTakeoffApiService', () => {
       api.resetWorkspaceToCreate();
 
       expect(sharedGraphicalTakeoffFacade.resetWorkspaceToCreate).toHaveBeenCalled();
+    });
+  });
+
+  describe('toggleLeftNavigation()', () => {
+    it('should call toggleLeftNavigation from facade', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      const leftNavigationContext = { type: LeftNavigationType.None };
+
+      api.toggleLeftNavigation(leftNavigationContext);
+
+      expect(sharedGraphicalTakeoffFacade.toggleLeftNavigation).toHaveBeenCalledWith(leftNavigationContext);
     });
   });
 });

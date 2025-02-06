@@ -19,6 +19,7 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged, FieldPath, DataType, FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 
 @Component({
   selector: 'twineworkspace-projects',
@@ -30,7 +31,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 })
 export class ProjectsComponent implements OnInit, OnDestroy {
   @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
-
+  showTitleInTitleBar = true;
   projects: ProjectDto[] = [];
   selectedProjectId: string;
   projectDetails: any;
@@ -57,6 +58,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     private readonly router: Router,
     private readonly snackbarService: SnackbarService,
     private readonly translation: TranslocoService,
+    private readonly titleBarService: TitleBarService,    
     private readonly projectService: ProjectService,
     private readonly projectEstimateService: ProjectEstimateService,
     private readonly route: ActivatedRoute,
@@ -70,6 +72,8 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     authFacade.sessionToken$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((data) => {
       this.userId = data.uuid;
     });
+
+    this.languageChanged();
   }
 
   ngOnInit() {
@@ -91,9 +95,16 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     );
   }
 
+  setupTitleBarItem() {
+    const title = this.translation.translate("projects.title");
+    this.titleBarService.titleBarMode = TitleBarMode.Name;
+    this.titleBarService.setTitleBarItem({name: title, id: ""});
+  }
+
   private languageChanged() {
     this.menuItems = [];
     this.menuItems.push(new DropdownItem(this.translation.translate('delete')));
+    this.setupTitleBarItem();
   }
 
   private init(projects: ProjectDto[]) {
@@ -123,6 +134,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     this.ngUnSubscribe.next();
     this.ngUnSubscribe.complete();
     this.snackbarService.clearEntry();
+    this.titleBarService.clear();    
   }
 
   navToCreate() {

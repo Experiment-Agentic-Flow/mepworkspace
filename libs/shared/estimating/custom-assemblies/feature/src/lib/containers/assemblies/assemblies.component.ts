@@ -1,9 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { AngularSplitModule } from 'angular-split';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { cloneDeep } from 'lodash';
 import { filter, take, takeUntil } from 'rxjs/operators';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, ASSEMBLY_CATEGORIES  } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { ContentList, ReplaceAssemblyRequest, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
 import { featureScopeFactory } from '../../transloco.scope';
@@ -11,6 +11,7 @@ import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/co
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { Subject } from 'rxjs';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-assemblies',
@@ -41,11 +42,14 @@ export class AssembliesComponent {
   selectedList: ContentList;
   unsubscribe$ = new Subject<void>();
   selectedAssemblyId: string;
-  categories = ['Estimating:Assemblies'];
+  categories = ['Estimating:Assemblies'];  
+
+  @Input() assemblyCategory: string;
 
   constructor(
     private assembliesFacade: AssembliesFacade,
-    private contentListManagementApi: ContentListManagementApi
+    private contentListManagementApi: ContentListManagementApi,
+    private estimatesApi: EstimatesApi,
   ) {
     this.assembliesFacade.splitterConfigurationForAssemblies$.pipe(take(1)).subscribe((config) => {
       this.config = cloneDeep(config);
@@ -62,6 +66,10 @@ export class AssembliesComponent {
         this.selectedList = list;
       });
     });
+  }
+
+  ngOnInit() {
+    this.categories = this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION ? ['Estimating:Designations_' + this.estimatesApi.selectedEstimateId()] : ['Estimating:Assemblies'];
   }
 
   onDragEnd(e: { gutterNum: number; sizes: number[] }) {

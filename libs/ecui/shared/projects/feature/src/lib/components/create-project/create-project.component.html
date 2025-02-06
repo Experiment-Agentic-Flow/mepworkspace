@@ -12,7 +12,7 @@
     <div *ngSwitchCase="1">
       <div>
         <div id="wizard-title">
-          {{ 'projects.createProject.title' | transloco | uppercase }}
+          {{ 'projects.createProject.title' | transloco }}
         </div>
         <!-- Title -->
         <div class="step-indicator center-item">
@@ -276,13 +276,10 @@
               <div class="col">
                 <label for="startDate" class="label-text">{{ 'projects.createProject.startDate' | transloco }}</label>
                 <div class="flexColumnFill">
-                  <wj-input-date
-                    id="startDate"
-                    style="width: 100%; height:47px;"
-                    [(value)]="startDate"
-                    [format]="dateTimeFormats.wijmoDateFormat"
-                  >
-                  </wj-input-date>
+                  <datetime-input 
+                    [dateTimeValue]="startDate" 
+                    (dateTimeValueChanged)="dateValueChanged($event)">
+                  </datetime-input>                  
                 </div>
               </div>
 

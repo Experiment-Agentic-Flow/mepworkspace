@@ -168,6 +168,10 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
 
   private sessionToken: any;
 
+  dateValueChanged(event: Date) {
+    this.startDate = event;
+  }
+
   clickMinusEvent() {
     if (this.durationLogic.integerValue <= this.durationMaxValue) {
        this.durationLogic.errorCode = '';
