@@ -78,15 +78,10 @@ namespace hcui_e2e.Helpers.AuditTrail
       Assert.Equal(materialData.ProjectTotal, _closeoutPage.ReturnProjectTotal());
 
       // CI/CD Issue: Consistent failure in fetching Total Labor Hours, causing flakiness.
-      // Mitigation: Wait up to 5 seconds for the value to update before asserting.
+      // Wait up to 5 seconds for the value to update before asserting.
       _waitHelper.WaitUntil(driver => _closeoutPage.ReturnTotalLaborHours() == materialData.TotalLaborHours, maxWaitMs: 5000);
-
-      // Fetch the latest Total Labor Hours after waiting
       string actualLaborHours = _closeoutPage.ReturnTotalLaborHours();
-
-      // Assert that the value is correct
       Assert.Equal(materialData.TotalLaborHours, actualLaborHours);
-
       _projectHelper.DeleteAllProjects();
     }
 
