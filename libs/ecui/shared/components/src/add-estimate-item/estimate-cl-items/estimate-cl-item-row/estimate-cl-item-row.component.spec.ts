@@ -33,7 +33,7 @@ describe('EstimateClItemRowComponent', () => {
     costTypes.forEach(ct => ct.code = ct.name);
     costTypes.forEach(ct => component.costTypeCodeToIcons[ct.code] = ct.iconName);
 
-    component.costTypeIconsInUse = [ costTypes[0].iconName, costTypes[0].iconName ]; //costTypes.map(ct => ct.iconName);
+    component.costTypeIconsInUse = [ costTypes[0].iconName, costTypes[0].iconName ];
 
     const itemDto = new ItemDto();
     const costDto = new CostDto();
@@ -49,7 +49,6 @@ describe('EstimateClItemRowComponent', () => {
     component.setData = addEstimateTakeoffItem;
 
     expect(component.iconNames.length).toBe(2);
-    //expect(component.iconNames.filter(iconName => iconName !== "").length).toBe(2);
 
     component.iconNames= [];
     component.setData = undefined;

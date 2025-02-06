@@ -20,8 +20,6 @@ export class RepositoryByKey<T> {
   private _elementsArray: T[]; // we create this when called for and cache it until someone adds/removes an item
   private _connectOnAdd: undefined | ((element: T) => void);
   private _disconnectOnRemove: undefined | ((element: T) => void);
-  //private _sortOnGetAll: (element1: T, element2: T) => number;
-  // tslint:disable: triple-equals
 
   constructor(
     public fieldNameOfKey: string,
@@ -207,15 +205,9 @@ export class RepositoryByKey<T> {
     return count;
   }
 
-  public load(elems: T[]) {//} | Observable<T[]>) {
+  public load(elems: T[]) {
       if (Array.isArray(elems))
           elems.forEach(elem => this.add(elem));
-      // else if (elems instanceof Observable) {
-      //     elems.subscribe(elemsResolved => {
-      //         if (elemsResolved)
-      //             elemsResolved.forEach(elem => this.add(elem));
-      //     });
-      // }
   }
 }
 
@@ -273,8 +265,6 @@ export class RepositoryByKeys<T extends object> {
   private _elementsArray: T[]; // we create this when called for and cache it until someone adds/removes an item
   private _connectOnAdd: undefined | ((element: T) => void);
   private _disconnectOnRemove: undefined | ((element: T) => void);
-  //private _sortOnGetAll: (element1: T, element2: T) => number;
-  // tslint:disable: triple-equals
 
   constructor(
     public fieldNamesOfKeys: string[],
@@ -508,11 +498,5 @@ export class RepositoryByKeys<T extends object> {
   public load(elems: T[]) {//} | Observable<T[]>) {
       if (Array.isArray(elems))
           elems.forEach(elem => this.add(elem));
-      // else if (elems instanceof Observable) {
-      //     elems.subscribe(elemsResolved => {
-      //         if (elemsResolved)
-      //             elemsResolved.forEach(elem => this.add(elem));
-      //     });
-      // }
   }
 }

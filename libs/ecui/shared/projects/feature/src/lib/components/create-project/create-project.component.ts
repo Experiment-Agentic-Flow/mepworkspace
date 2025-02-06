@@ -168,6 +168,10 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
 
   private sessionToken: any;
 
+  dateValueChanged(event: Date) {
+    this.startDate = event;
+  }
+
   clickMinusEvent() {
     if (this.durationLogic.integerValue <= this.durationMaxValue) {
        this.durationLogic.errorCode = '';
@@ -218,20 +222,6 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
         this.router.navigate([`/projects/${project.id}`]);
       }
     });
-
-    // this.unitsFacade.allUnitOfMeasureAndMetadata$.subscribe(units => {
-    //   if (units?.uom) {
-    //     this.unitSearchProvider.setItems(units.uom);
-    //     this.unitSearchProvider.reloadSuggestions();
-
-    //     const sqft = units.uom.firstOrDefault(u => u.unit === 'sqft');
-    //     if (sqft) {
-    //       this.unitLogic.value = sqft.unit;
-    //     }
-    //   }
-    // });
-
-    // this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
 
     this.unitLogic.setInitialValue('');
 
@@ -327,14 +317,6 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
   }
 
   private addUpdateArchitect(name: string) {
-    // const nameof = <T>(name: keyof T) => name;
-    // const create = WizardHelper.prepareAddUpdate(
-    //   this,
-    //   name,
-    //   nameof<CreateProjectComponent>('architect'),
-    //   this.architectSearchProvider
-    // );
-
     let create = WizardHelper.None;
     if (this.architectSearchProvider.suggestions.length > 0) {
       const item = this.architectSearchProvider.findItem(name);
@@ -366,24 +348,6 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
         }
       );
     }
-    // Architect update not needed for now in project creation.
-    // else if (create === WizardHelper.Update) {
-    //   // Update name of existing architect
-
-    //   const patch = new JsonPatch();
-    //   if (name) {
-    //     patch.replace('/name', name);
-    //   }
-
-    //   if (patch.items.length > 0) {
-    //     this.architectClient
-    //       .update(Object.throwIfUndefined(this.architect.id), patch)
-    //       .subscribe(
-    //         () => this.architectSearchProvider.reloadSuggestions(),
-    //         error => console.log(`Error updating name for architect: ${this.architect.id}`, error)
-    //       );
-    //   }
-    // }
   }
 
   private addedArchitectClient(isArch: boolean, success: boolean) {
@@ -403,14 +367,6 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
   }
 
   private addUpdateClient(name: string) {
-    // const nameof = <T>(name: keyof T) => name;
-    // const create = WizardHelper.prepareAddUpdate(
-    //   this,
-    //   name,
-    //   nameof<CreateProjectComponent>('client'),
-    //   this.clientSearchProvider
-    // );
-
     let create = WizardHelper.None;
     if (this.clientSearchProvider.suggestions.length > 0) {
       const item = this.clientSearchProvider.findItem(name);
@@ -442,23 +398,6 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
         }
       );
     }
-    // Client name update not needed for now in project creation.
-    // else if (create === 1) {
-    //   const patch = new JsonPatch();
-    //   if (name) {
-    //     patch.replace('/name', name);
-    //   }
-
-    //   if (patch.items.length > 0) {
-    //     // Update name of existing client name
-    //     this.clientClient
-    //       .update(Object.throwIfUndefined(this.client.id), patch)
-    //       .subscribe(
-    //         () => this.clientSearchProvider.reloadSuggestions(),
-    //         error => console.log(`Error updating name for customer's client: ${this.client.id}`, error)
-    //       );
-    //   }
-    // }
   }
 
   private updateClientAddress(address: string) {
@@ -605,98 +544,6 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
       this.selectedLicense = license;
     }
   }
-
-  /*validateNameKey(): boolean {
-    if (this.name.value.length > ProjectDto.constraints.name.maxLength) {
-      this.name.errorCode = 'fieldMustBeFewerChars';
-      this.name.errorArgs = { maxLength: ProjectDto.constraints.name.maxLength };
-      return false;
-    } else if (this.name.value.match(/[/:*?"<>|\\]/)) {
-      this.name.errorCode = 'fieldMustBeSpecial3';
-      this.name.errorArgs = { fieldName: 'Project Name', specialChar: '/:*?' + '"' + '<>|\\' };
-      return false;
-    } else if (this.name.value.endsWith('.')) {
-      this.name.errorCode = 'fieldEndsWithDot';
-      this.name.errorArgs = { fieldName: 'Project Name', specialChar: '.' };
-      return false;
-    }
-    this.name.errorCode = '';
-    return true;
-  }
-
-  validateNameBlur(): boolean {
-    if (!this.name.hasValue || this.name.value.trim() === '') {
-      this.name.errorCode = 'fieldIsRequired';
-      return false;
-    }
-    if (this.name.dirty && this.name.value !== undefined) {
-      const trim = this.name.value.trim();
-      // trim = trim.replace(/ +/g, " ");
-      if (this.name.value !== trim) this.name.value = trim;
-
-      if (this.name.value.length > ProjectDto.constraints.name.maxLength) {
-        this.name.errorCode = 'fieldMustBeFewerChars';
-        this.name.errorArgs = { maxLength: ProjectDto.constraints.name.maxLength };
-        return false;
-      }
-
-      if (this.name.value.length > 0 && this.name.value.length < ProjectDto.constraints.name.minLength) {
-        this.name.errorCode = 'fieldMustBeMoreChars';
-        this.name.errorArgs = { minLength: ProjectDto.constraints.name.minLength };
-        return false;
-      }
-
-      if (this.name.value.match(/[/:*?"<>|\\]/)) {
-        this.name.errorCode = 'fieldMustBeSpecial3';
-        this.name.errorArgs = { fieldName: 'Project Name', specialChar: '/:*?' + '"' + '<>|\\' };
-        return false;
-      }
-
-      if (this.name.value.endsWith('.')) {
-        this.name.errorCode = 'fieldEndsWithDot';
-        this.name.errorArgs = { fieldName: 'Project Name', specialChar: '.' };
-        return false;
-      }
-
-      if (this.name.hasError) return false;
-    }
-
-    if (this.projects && this.name.dirty) {
-      const nameInUse = this.projects.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
-      this.name.errorCode = nameInUse ? 'projectNameAlreadyExists' : '';
-    }
-    return true;
-  }*/
-
-  /*validateCodeKey(): boolean {
-    if (this.code.value.length > ProjectDto.constraints.code.maxLength) {
-      this.code.errorCode = 'fieldMustBeFewerChars';
-      this.code.errorArgs = { maxLength: ProjectDto.constraints.code.maxLength };
-      return false;
-    } else if (this.code.value.match(/[/^|"<>{}\\]/)) {
-      this.code.errorCode = 'fieldMustBeSpecial3';
-      this.code.errorArgs = { fieldName: 'Project Code', specialChar: '/^{}\\' + '"' + '<>|' };
-      return false;
-    }
-
-    this.code.errorCode = '';
-    return true;
-  }*/
-
-  //validateProjectSizeKey(): boolean {
-  //  return EstimateValidator.validateProjectSizeKey(this.sizeLogic, ProjectDto.constraints.size.maxLength);
-  //}
-
-  /*validateLocationKey(): boolean {
-    if (this.locationLogic.value?.length > ProjectDto.constraints.location.maxLength) {
-      this.locationLogic.errorCode = 'fieldMustBeFewerChars';
-      this.locationLogic.errorArgs = { maxLength: ProjectDto.constraints.location.maxLength };
-      return false;
-    }
-
-    this.locationLogic.errorCode = '';
-    return true;
-  }*/
 
   validateArchitect(event: boolean) {
     if (!event) {

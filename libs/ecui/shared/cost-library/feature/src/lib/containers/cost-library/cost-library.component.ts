@@ -44,6 +44,7 @@ import { DataType, DisplayCategory, FieldInfo, FieldPath, FieldUtils } from '@hc
 //import { FormulaService } from 'libs/formulas/src/lib/services/formula.service';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FilterSource } from 'libs/ecui/ui-common/src/lib/components/filters/filter-conditions/filter-source';
+import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { ChipPanelService } from 'libs/ecui/ui-common/src/lib/components/chip-panel/chip-panel-service';
 import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
 import {
@@ -243,6 +244,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private wbsLoadSave: WbsLoadSaveService,
     public unitRepository: UnitRepository,
     //private formulaService: FormulaService,
+    private titleBarService: TitleBarService,
     private chipPanelService: ChipPanelService,
     private translation: TranslocoService,
     private userAppSettingManager: UserAppSettingManager,
@@ -387,7 +389,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             formulas,
             uom
           );
-          this.selectedChipWbsHierarchies = this.library.wbsHierarchies.slice();
+
+          this.titleBarService.titleBarMode = TitleBarMode.CostLibrary;
+          this.titleBarService.setTitleBarItem(this.library);
+
+          this.selectedChipWbsHierarchies = this.library.wbsHierarchies.slice(); //.filter((wh) => !wh.wbsTypes[0].isJobCostCategory);
           this.setBreadcrumbs(this.library.name);
           this.costTypes = costTypes;
           this.assemblies = assemblies;
@@ -498,6 +504,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
     this.unsubscribe.next();
     this.unsubscribe.complete();
+
+    this.titleBarService.clear();
   }
 
   // Snackbar stuff
