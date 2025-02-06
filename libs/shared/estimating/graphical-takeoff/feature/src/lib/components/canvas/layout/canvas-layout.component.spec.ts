@@ -93,7 +93,7 @@ describe('CanvasLayoutComponent', () => {
 
         createComponent();
 
-        expect(component.displayMeasurementSummaryPanel()).toBe(isInAppMeasurementSummaryEnable);
+        expect(component.isBottomPanelOpen()).toBe(isInAppMeasurementSummaryEnable);
       });
     });
   });

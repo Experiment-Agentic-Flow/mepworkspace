@@ -42,15 +42,13 @@ describe('MeasurementSummaryComponent', () => {
     expect(createComponent()).toBeTruthy();
   });
 
-  describe('closeMeasurementSummaryPanel', () => {
-    it('should call toggleIsInAppMeasurementSummaryEnabled with false ( close panel )', () => {
+  describe('close', () => {
+    it('should call setIsSummaryOpen with false ( close panel )', () => {
       createComponent();
 
-      component.closeMeasurementSummaryPanel();
+      component.close();
 
-      expect(sharedGraphicalTakeoffFacade.toggleIsInAppMeasurementSummaryEnabled).toHaveBeenCalledExactlyOnceWith(
-        false
-      );
+      expect(sharedGraphicalTakeoffFacade.setIsSummaryOpen).toHaveBeenCalledExactlyOnceWith(false);
     });
   });
 });

@@ -8,9 +8,9 @@ import { MeasurementsFacade } from '../+state/measurements.facade';
 export class MeasurementsApiService implements MeasurementsApi {
   constructor(private measurementsFacade: MeasurementsFacade) {}
 
-  isInAppMeasurementSummaryEnabled = this.measurementsFacade.isInAppMeasurementSummaryEnabled;
+  isSummaryOpen = this.measurementsFacade.isSummaryOpen;
 
-  toggleIsInAppMeasurementSummaryEnabled(isEnabled: boolean): void {
-    this.measurementsFacade.toggleIsInAppMeasurementSummaryEnabled(isEnabled);
+  setIsSummaryOpen(isOpen: boolean): void {
+    this.measurementsFacade.setIsSummaryOpen(isOpen);
   }
 }
