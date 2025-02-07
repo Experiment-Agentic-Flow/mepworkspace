@@ -257,16 +257,17 @@ describe('AppComponent', () => {
   });
 
   describe('handleVersionUpdates', () => {
-    it('should call swUpdate.activateUpdate and location.go when a new version is ready', async () => {
-      jest.spyOn(window, 'alert').mockImplementation(() => {}); // Мокаємо alert
-      const activateUpdateSpy = jest.spyOn(mockSwUpdate, 'activateUpdate').mockResolvedValue(undefined);
-      const locationGoSpy = jest.spyOn(mockLocation, 'go');
+    it('should show an alert and reload the page when a new version is ready', async () => {
+      jest.spyOn(window, 'alert').mockImplementation(() => {});
+      Object.defineProperty(window, 'location', {
+        value: { reload: jest.fn() },
+        writable: true,
+      });
 
       await fixture.componentInstance.handleVersionUpdates();
 
       expect(window.alert).toHaveBeenCalledWith('A new version is available. The page will now reload.');
-      expect(activateUpdateSpy).toHaveBeenCalled();
-      expect(locationGoSpy).toHaveBeenCalledWith('/test-path');
+      expect(window.location.reload).toHaveBeenCalled();
     });
   });
 
