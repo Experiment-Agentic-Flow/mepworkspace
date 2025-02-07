@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SortButtonComponent } from './sort-button.component';
+import { SwitcherComponent } from "../switcher/switcher.component";
 
 describe('SortButtonComponent', () => {
   let component: SortButtonComponent;
@@ -7,12 +8,13 @@ describe('SortButtonComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SortButtonComponent],
+      declarations: [SortButtonComponent, SwitcherComponent],
     }).compileComponents();
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SortButtonComponent);
+    component = fixture.componentInstance;
     fixture.detectChanges();
   });
 

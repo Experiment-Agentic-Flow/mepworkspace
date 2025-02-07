@@ -4,17 +4,9 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
-import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
+import { PurchaseList } from "@hcworkspace/sxmobile/projects/model";
 
-const mockProject: ProcurementProject = {
-  id: '1',
-  projectName: 'Westminster Building',
-  formattedAddress: '123 A St. Beverly Hills, CA 90210',
-  createdAt: new Date('01 July 2001').toDateString(),
-  startDate: new Date('17 July 2001').toDateString(),
-};
-
-describe('ProjectDetailsComponent', () => {
+describe('SubheaderComponent', () => {
   let component: SubheaderComponent;
   let fixture: ComponentFixture<SubheaderComponent>;
   let router: Router;
@@ -37,7 +29,9 @@ describe('ProjectDetailsComponent', () => {
 
     fixture = TestBed.createComponent(SubheaderComponent);
     component = fixture.componentInstance;
-    component.project = mockProject;
+    component.data = {
+      name: 'name',
+    } as PurchaseList;
     router = TestBed.inject(Router);
     fixture.detectChanges();
   });
@@ -52,9 +46,9 @@ describe('ProjectDetailsComponent', () => {
     expect(navigateSpy).toHaveBeenCalledWith(['..']);
   });
 
-  it('should emit true when openProjectPopup is called', () => {
-    jest.spyOn(component.emitOpenPopup, 'emit');
-    component.openProjectPopup();
-    expect(component.emitOpenPopup.emit).toHaveBeenCalledWith(true);
+  it('should emit true when handleInfoBtnClick is called', () => {
+    jest.spyOn(component.infoBtnClick, 'emit');
+    component.handleInfoBtnClick();
+    expect(component.infoBtnClick.emit).toHaveBeenCalledWith(true);
   });
 });
