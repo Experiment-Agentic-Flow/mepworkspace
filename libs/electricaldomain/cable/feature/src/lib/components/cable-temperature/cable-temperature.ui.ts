@@ -137,7 +137,6 @@ export class CableTemperatureUi implements OnInit {
   }
     
   onUpdateShouldOverrideCa(shouldOverrideCa: boolean) {
-    // console.log("%cshouldOverrideCa: %s", "background:rgb(235, 248, 248); color: green;", shouldOverrideCa);
 
     this.cableFacade.updateShouldOverrideCa(shouldOverrideCa);
 
