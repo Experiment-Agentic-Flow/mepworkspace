@@ -1,0 +1,274 @@
+import { TestBed } from '@angular/core/testing';
+import { BehaviorSubject, of } from 'rxjs';
+import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { StateService } from '../application-services/state.service';
+import { AddModelDialogService, getQuantityFields } from './add-model-dialog.service';
+import {
+  AdditionalPsets,
+  PropertyInfo,
+  SelectedQuantityFieldMapping,
+  Template,
+} from '@hcworkspace/livecount/models/model';
+import { getPropertiesForAdditionalPSet } from '@hcworkspace/livecount/models/data-access';
+import { MappingQuantities } from '../assets/default-data/mapping-quantities';
+
+describe('AddModelDialogService', () => {
+  let service: AddModelDialogService;
+  let quantityTakeoffService: jest.Mocked<QuantityTakeoffService>;
+  let stateService: jest.Mocked<StateService>;
+
+  beforeEach(() => {
+    const quantityTakeoffServiceMock = {
+      getItemTypes: jest.fn(),
+    };
+
+    quantityTakeoffServiceMock.getItemTypes.mockReturnValue([
+      { id: 'objectType', name: 'Object' },
+      { id: 'slab', name: 'Slab' },
+      { id: 'stair', name: 'Stair' },
+      { id: 'surface', name: 'Surface' },
+    ]);
+
+    const stateServiceMock = {
+      model3DProperties$: new BehaviorSubject<PropertyInfo[]>([]),
+    } as unknown as jest.Mocked<StateService>;
+
+    TestBed.configureTestingModule({
+      providers: [
+        AddModelDialogService,
+        { provide: QuantityTakeoffService, useValue: quantityTakeoffServiceMock },
+        { provide: StateService, useValue: stateServiceMock },
+      ],
+    });
+
+    service = TestBed.inject(AddModelDialogService);
+    quantityTakeoffService = TestBed.inject(QuantityTakeoffService) as jest.Mocked<QuantityTakeoffService>;
+    stateService = TestBed.inject(StateService) as jest.Mocked<StateService>;
+
+    (service as any).allModelProperties$ = (service as any).allModelProperties.asObservable();
+    (service as any).selectedTemplate$ = (service as any).selectedTemplate.asObservable();
+    (service as any).selectedItemTypes$ = (service as any).selectedItemTypes.asObservable();
+    (service as any).selectedModelProperties$ = (service as any).selectedModelProperties.asObservable();
+    (service as any).selectedQuantityFieldMappings$ = (service as any).selectedQuantityFieldMappings.asObservable();
+    (service as any).selectedToiBuilderProperties$ = (service as any).selectedToiBuilderProperties.asObservable();
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  it('should initialize and set allModelProperties', () => {
+    const properties: PropertyInfo[] = [
+      { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
+      { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
+    ];
+    const additionalProperties = [
+      ...getPropertiesForAdditionalPSet(AdditionalPsets.ReferenceObject),
+      ...getPropertiesForAdditionalPSet(AdditionalPsets.PresentationLayers),
+      ...getPropertiesForAdditionalPSet(AdditionalPsets.Product),
+    ];
+    const expectedProperties = [...properties, ...additionalProperties].sort((a, b) => a.id.localeCompare(b.id));
+
+    (stateService.model3DProperties$ as BehaviorSubject<PropertyInfo[]>).next(properties);
+
+    expect((service as any).allModelProperties.getValue()).toEqual(expectedProperties);
+  });
+
+  it('should set selected template and update related properties', () => {
+    // Arrange
+    const template: Template = {
+      id: '1',
+      name: 'Template1',
+      itemTypes: ['objectType'],
+      modelProperties: ['Assembly Code,Identity Data', 'Length,Other', 'Width,Other'],
+      quantityMappings: [
+        { quantityName: 'length', mappingFields: ['Length,Other'] },
+        { quantityName: 'width', mappingFields: ['Width,Other'] },
+      ],
+      groupProperties: ['Assembly Code,Identity Data'],
+    };
+
+    const allModelProperties = [
+      { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
+      {
+        id: 'Assembly Description,Identity Data',
+        name: 'Assembly Description',
+        setName: 'Identity Data',
+        type: 'string',
+      },
+      { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
+      { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
+    ];
+
+    const expectedItemTypes = [{ id: 'objectType', name: 'Object' }];
+    const expectedSelectedModelProperties: PropertyInfo[] = [
+      { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
+      { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
+      { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
+    ];
+    (service as any).allModelProperties.next(allModelProperties);
+
+    // Act
+    service.setSelectedTemplate(template);
+
+    // Assert
+    expect((service as any).selectedItemTypes.getValue()).toEqual(expectedItemTypes);
+    expect((service as any).selectedModelProperties.getValue()).toEqual(expectedSelectedModelProperties);
+    expect((service as any).selectedQuantityFieldMappings.getValue()).toEqual(
+      template.quantityMappings.map((mapping) => ({
+        id: mapping.quantityName,
+        name: MappingQuantities[mapping.quantityName],
+        mappingFields: mapping.mappingFields,
+      }))
+    );
+    expect((service as any).selectedToiBuilderProperties.getValue()).toEqual(template.groupProperties);
+  });
+
+  it('should set Selected Item Types', () => {
+    const itemTypes = [{ id: 'slab', name: 'Slab' }];
+    service.setSelectedItemTypes(itemTypes);
+    expect((service as any).selectedItemTypes.getValue()).toEqual(itemTypes);
+  });
+
+  it('should set Selected Model Properties and reconcile if not template change', () => {
+    // Arrange
+    const selectedModelProperties: PropertyInfo[] = [
+      { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
+    ];
+
+    const reconcileSelectedQuantityFieldMappingsSpy = jest.spyOn(service, 'reconcileSelectedQuantityFieldMappings');
+    const reconcileSelectedToiBuilderPropertiesSpy = jest.spyOn(service, 'reconcileSelectedToiBuilderProperties');
+
+    // Act
+    service.setSelectedProperties(selectedModelProperties);
+
+    // Assert
+    expect((service as any).selectedModelProperties.getValue()).toEqual(selectedModelProperties);
+    expect(reconcileSelectedQuantityFieldMappingsSpy).toHaveBeenCalledWith(selectedModelProperties);
+    expect(reconcileSelectedToiBuilderPropertiesSpy).toHaveBeenCalledWith(selectedModelProperties);
+    expect((service as any).isTemplateChange).toBeFalsy();
+  });
+
+  it('should set Selected Model Properties and not reconcile if template change', () => {
+    // Arrange
+    const selectedModelProperties: PropertyInfo[] = [
+      { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
+    ];
+    (service as any).isTemplateChange = true;
+
+    const reconcileSelectedQuantityFieldMappingsSpy = jest.spyOn(service, 'reconcileSelectedQuantityFieldMappings');
+    const reconcileSelectedToiBuilderPropertiesSpy = jest.spyOn(service, 'reconcileSelectedToiBuilderProperties');
+
+    // Act
+    service.setSelectedProperties(selectedModelProperties);
+
+    // Assert
+    expect((service as any).selectedModelProperties.getValue()).toEqual(selectedModelProperties);
+    expect(reconcileSelectedQuantityFieldMappingsSpy).not.toHaveBeenCalled();
+    expect(reconcileSelectedToiBuilderPropertiesSpy).not.toHaveBeenCalled();
+    expect((service as any).isTemplateChange).toBeFalsy();
+  });
+
+  it('should set Selected Model Properties', () => {
+    const selectedModelProperties: PropertyInfo[] = [
+      { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
+    ];
+    service.setSelectedProperties(selectedModelProperties);
+    expect((service as any).selectedModelProperties.getValue()).toEqual(selectedModelProperties);
+  });
+
+  it('should set Selected Quantity Field Mappings', () => {
+    const selectedQuantityFieldMappings: SelectedQuantityFieldMapping[] = [
+      { id: 'length', name: 'Length' as MappingQuantities, mappingFields: ['Length,Other'] },
+    ];
+    service.setSelectedQuantityFieldMappings(selectedQuantityFieldMappings);
+    expect((service as any).selectedQuantityFieldMappings.getValue()).toEqual(selectedQuantityFieldMappings);
+  });
+
+  it('should set selected ToiBuilder properties', () => {
+    // Arrange
+    const selectedToiBuilderProperties: string[] = ['Assembly Code,Identity Data'];
+
+    // Act
+    service.setSelectedToiBuilderProperties(selectedToiBuilderProperties);
+
+    // Assert
+    expect((service as any).selectedToiBuilderProperties.getValue()).toEqual(selectedToiBuilderProperties);
+  });
+
+  it('should reconcile selected quantity field mappings', () => {
+    // Arrange
+    const selectedModelProperties: PropertyInfo[] = [
+      { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
+    ];
+    const selectedQuantityFieldMappings: SelectedQuantityFieldMapping[] = [
+      { id: 'length', name: 'Length' as MappingQuantities, mappingFields: ['Length,Other', 'Width,Other'] }
+    ];
+
+    // Act
+    service.setSelectedQuantityFieldMappings(selectedQuantityFieldMappings);
+    service.reconcileSelectedQuantityFieldMappings(selectedModelProperties);
+
+    // Assert
+    expect((service as any).selectedQuantityFieldMappings.getValue()).toEqual([
+      { id: 'length', name: 'Length' as MappingQuantities, mappingFields: ['Length,Other'] },
+    ]);
+  });
+
+  it('should reconcile selected ToiBuilder properties', () => {
+    // Arrange
+    const selectedModelProperties: PropertyInfo[] = [
+      { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
+    ];
+    const selectedToiBuilderProperties: string[] = ['Length,Other', 'Width,Other'];
+
+    // Act
+    service.setSelectedToiBuilderProperties(selectedToiBuilderProperties);
+    service.reconcileSelectedToiBuilderProperties(selectedModelProperties);
+
+    // Assert
+    expect((service as any).selectedToiBuilderProperties.getValue()).toEqual(['Length,Other']);
+  });
+
+  it('should complete unsubscribe$ on destroy', () => {
+    const completeSpy = jest.spyOn(service.unsubscribe$, 'complete');
+    service.ngOnDestroy();
+    expect(completeSpy).toHaveBeenCalled();
+  });
+
+  describe('getQuantityFields', () => {
+    it('should return an array of QuantityField objects', () => {
+      const expectedQuantityFields: SelectedQuantityFieldMapping[] = [
+        { id: 'length', name: 'Length' as MappingQuantities, mappingFields: [] },
+        { id: 'width', name: 'Width' as MappingQuantities, mappingFields: [] },
+        { id: 'height', name: 'Height' as MappingQuantities, mappingFields: [] },
+        { id: 'netVolume', name: 'Net Volume' as MappingQuantities, mappingFields: [] },
+        { id: 'grossVolume', name: 'Gross Volume' as MappingQuantities, mappingFields: [] },
+        { id: 'bottomSurfaceArea', name: 'Bottom Surface Area' as MappingQuantities, mappingFields: [] },
+        { id: 'topSurfaceArea', name: 'Top Surface Area' as MappingQuantities, mappingFields: [] },
+        { id: 'endsSurfaceArea', name: 'Ends Surface Area' as MappingQuantities, mappingFields: [] },
+        { id: 'referenceSideOpeningSurfaceArea', name: 'Reference Side Surface Area' as MappingQuantities, mappingFields: [] },
+        { id: 'oppositeReferenceSideOpeningSurfaceArea', name: 'Opposite Reference Side Surface Area' as MappingQuantities, mappingFields: [] },
+        { id: 'perimeter', name: 'Perimeter' as MappingQuantities, mappingFields: [] },
+        { id: 'edgePerimeter', name: 'Edge Perimeter' as MappingQuantities, mappingFields: [] },
+        { id: 'edgeSurfaceArea', name: 'Edge Surface Area' as MappingQuantities, mappingFields: [] },
+        { id: 'holeCount', name: 'Hole Count' as MappingQuantities, mappingFields: [] },
+        { id: 'holePerimeter', name: 'Hole Perimeter' as MappingQuantities, mappingFields: [] },
+        { id: 'holeSurfaceArea', name: 'Hole Surface Area' as MappingQuantities, mappingFields: [] },
+        { id: 'referenceSideSurfaceArea', name: 'Reference Side Opening Surface Area' as MappingQuantities, mappingFields: [] },
+        { id: 'oppositeReferenceSideSurfaceArea', name: 'Opposite Reference Opening Side Surface Area' as MappingQuantities, mappingFields: [] },
+        { id: 'verticalSurfaceArea', name: 'Vertical Surface Area' as MappingQuantities, mappingFields: [] },
+        { id: 'elementSurfaceArea', name: 'Element Surface Area' as MappingQuantities, mappingFields: [] },
+        { id: 'floorSurfaceArea', name: 'Floor Surface Area' as MappingQuantities, mappingFields: [] },
+        { id: 'treadSurfaceArea', name: 'Tread Surface Area' as MappingQuantities, mappingFields: [] },
+        { id: 'sideSurfaceArea', name: 'Side Surface Area' as MappingQuantities, mappingFields: [] },
+      ];
+
+      // Act
+      const actualQuantities = getQuantityFields();
+
+      // Assert
+      expect(actualQuantities).toEqual(expectedQuantityFields);
+    });
+  });
+});
