@@ -122,6 +122,12 @@ export class CableDistanceUi implements OnInit {
     }
   }
 
-  onUpdateShouldOverrideCi(updatedValue: boolean) { this.cableFacade.updateShouldOverrideCi(updatedValue);
+  onUpdateShouldOverrideCi(shouldOverrideCi: boolean) {
+
+    this.cableFacade.updateShouldOverrideCi(shouldOverrideCi);
+
+    if (!shouldOverrideCi) {
+      this.cableFacade.updateDetailsValidationErrors(true, CableDistanceUi.validationGroup, this.ciInputName);
+    }
   }
 }

@@ -52,18 +52,11 @@ export class CableGroupedDeratingComponent implements OnInit {
   }
 
   ngOnInit() {
-      const overrideCgWithOptions = this.cableFacade.overrideCgWithOptionsSignal();
-
-      if(overrideCgWithOptions.options){
-
-        const isValid = this.checkIfCgValid(overrideCgWithOptions.value, overrideCgWithOptions.options);
- 
-        this.cableFacade.updateGroupingValidationErrors(
-          isValid,
-          CableGroupedDeratingComponent.validationGroup,
-          this.cgInputName
-        );
-      }
+      this.cableFacade.updateGroupingValidationErrors(
+        true,
+        CableGroupedDeratingComponent.validationGroup,
+        this.cgInputName
+      );
   }
 
   onUpdateShouldOverrideCg(shouldOverrideCg: boolean) {
