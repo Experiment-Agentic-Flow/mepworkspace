@@ -153,6 +153,10 @@ namespace hcui_e2e.Helpers.Summary
         case "length and count Assembly Item":
           VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList);
           break;
+
+        case "Typical Items":
+          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList);
+          break;
       }
     }
 
@@ -214,7 +218,7 @@ namespace hcui_e2e.Helpers.Summary
       {
         _assertHelper.AssertHelper_SummaryGrid(summaryGridDataList[index], index);
       }
-      _projectHelper.DeleteAllProjects();
+      //_projectHelper.DeleteAllProjects();
     }
 
     public void VerifyMultipleRowsInTheSummaryGridWithGrouping(List<EstimateLineItemData> summaryGridDataList)
