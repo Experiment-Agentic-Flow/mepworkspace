@@ -134,7 +134,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((data) => {
-        if (data.groupsToCreate.length === 1) {
+        if (
+          data.groupsToCreate.length === 1 &&
+          data.groupsToUpdate.length === 0 &&
+          data.groupIdsToDelete.length === 0
+        ) {
           this.coreTakeoffFacade.commitTakeoff();
         } else {
           this.saveAnnotationGroups(data);

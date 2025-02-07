@@ -1,95 +1,139 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationGroup, LengthTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { MockModule, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { QuantityPopupComponent } from './quantity-popup.component';
-import { StateService } from '../../application-services/state.service';
-import { of } from 'rxjs';
 
 describe('QuantityPopupComponent', () => {
+  let annotationsApi: AnnotationsApi;
   let component: QuantityPopupComponent;
+  let drawingsApi: DrawingsApi;
   let fixture: ComponentFixture<QuantityPopupComponent>;
-  let stateService: StateService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   const formBuilder: FormBuilder = new FormBuilder();
 
   beforeEach(async () => {
-    stateService = MockService(StateService);
-    stateService.selectedDrawing$ = of(<any>{ scale: { drawingUoM: { abbreviation: 'mm' } } });
+    drawingsApi = MockService(DrawingsApi, {
+      selectedDrawing: signal(null),
+    });
+    drawingsApi.selectedDrawing$ = of(<any>{ scale: { drawingUoM: { abbreviation: 'mm' } } });
+
+    annotationsApi = MockService(AnnotationsApi, {
+      loadAnnotationsForDrawing: jest.fn(),
+      handleGroupPersistence: jest.fn(),
+    });
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      isoInputRequested$: EMPTY,
+    });
     await TestBed.configureTestingModule({
-      imports: [FormsModule, ReactiveFormsModule, 
+      imports: [
+        FormsModule,
+        ReactiveFormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        MockModule(DxPopupModule)
+        MockModule(DxPopupModule),
       ],
       declarations: [QuantityPopupComponent],
       providers: [
         FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: StateService, useValue: stateService },
+        { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     }).compileComponents();
   });
 
   beforeEach(() => {
+    component = undefined;
+    fixture = undefined;
+  });
+
+  function createComponent() {
     fixture = TestBed.createComponent(QuantityPopupComponent);
     component = fixture.componentInstance;
     component.quantityForm = formBuilder.group({
       quantity: [0, [Validators.required, Validators.min(0.25)]],
     });
     fixture.detectChanges();
-  });
+  }
 
   it('should create', () => {
+    createComponent();
     expect(component).toBeTruthy();
   });
 
   it('annotationLengthUom$ should emit abbreviation from selectedDrawingScale ', (done) => {
+    createComponent();
     component.annotationLengthUom$.subscribe((abbreviation) => {
       expect(abbreviation).toBe('mm');
       done();
     });
   });
 
-  describe('ngOnChanges()', () => {
-    it('should call createQuantityForm', () => {
-      jest.spyOn(component, 'createQuantityForm');
-      component.ngOnChanges();
+  describe('onSave()', () => {
+    it('should not call annotationsApi handleGroupPersistence if quantityForm is invalid', () => {
+      createComponent();
 
-      expect(component.createQuantityForm).toHaveBeenCalled();
-    });
-  });
-
-  describe('onSubmit()', () => {
-    it('should emit value of the input control', () => {
-      jest.spyOn(component.quantitySubmitted, 'emit');
-      component.quantityForm.controls['quantity'].setValue(12);
       component.onSave();
 
-      expect(component.quantitySubmitted.emit).toHaveBeenCalledWith(12);
+      expect(annotationsApi.handleGroupPersistence).not.toHaveBeenCalled();
     });
 
-    it('should not emit, if value of the input control is empty', () => {
-      jest.spyOn(component.quantitySubmitted, 'emit');
-      component.quantityForm.controls['quantity'].setValue('');
+    it('should call annotationsApi handleGroupPersistence if quantityForm is valid', () => {
+      sharedGraphicalTakeoffFacade.isoInputRequested$ = of({
+        id: 'testGroupId',
+      } as AnnotationGroup<LengthTakeoffAnnotation>);
+      createComponent();
+      component.quantityForm.controls['quantity'].setValue(25);
+
       component.onSave();
 
-      expect(component.quantitySubmitted.emit).not.toHaveBeenCalled();
+      expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({
+        groupsToCreate: [{ id: 'testGroupId', totalIsoLength: 25 }],
+        groupsToUpdate: [],
+        groupIdsToDelete: [],
+        takeoffIdsToDelete: [],
+        actionType: undefined,
+      });
     });
   });
 
   describe('cancel()', () => {
-    it('should emit quantityCanceled on cancel', () => {
-      jest.spyOn(component.quantityCanceled, 'emit');
-      component.quantityForm.controls['quantity'].setValue(25);
+    it('should not call annotationsApi loadAnnotationsForDrawing if annotationsGroup is empty', () => {
+      createComponent();
+
       component.cancel();
 
-      expect(component.quantityCanceled.emit).toHaveBeenCalledWith(25);
+      expect(annotationsApi.loadAnnotationsForDrawing).not.toHaveBeenCalled();
+    });
+
+    it('should not call annotationsApi loadAnnotationsForDrawing if annotationsGroup is empty', () => {
+      sharedGraphicalTakeoffFacade.isoInputRequested$ = of({
+        id: 'testGroupId',
+      } as AnnotationGroup<LengthTakeoffAnnotation>);
+      const drawing = signal({ id: 'testDrawingId' } as Drawing);
+      jest.spyOn(drawingsApi, 'selectedDrawing').mockImplementation(drawing);
+
+      createComponent();
+
+      component.cancel();
+
+      expect(annotationsApi.loadAnnotationsForDrawing).toHaveBeenCalled();
     });
   });
 
@@ -101,6 +145,7 @@ describe('QuantityPopupComponent', () => {
       mockEl.value = 'test';
       mockParentEl.appendChild(mockEl);
       const event = <any>{ component: { content: () => mockParentEl } };
+      createComponent();
       component.onShown(event);
 
       expect(component.onShown).toBeTruthy();
