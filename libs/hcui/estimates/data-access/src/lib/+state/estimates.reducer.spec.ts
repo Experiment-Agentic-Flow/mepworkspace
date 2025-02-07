@@ -100,7 +100,7 @@ describe('HcuiEstimatesReducer', () => {
 
       const result = reducer(
         initialState,
-        HcuiEstimateActions.createEstimateSagaSuccess({
+        HcuiEstimateActions.createEstimateOrchestratorSuccess({
           createEstimateInformation: { success: true, estimate: estimate },
         })
       );
@@ -123,7 +123,7 @@ describe('HcuiEstimatesReducer', () => {
 
       const result = reducer(
         initialState,
-        HcuiEstimateActions.createEstimateSagaFailed({
+        HcuiEstimateActions.createEstimateOrchestratorFailed({
           createEstimateInformation: { success: false, errorMessage: 'unknown' },
         })
       );

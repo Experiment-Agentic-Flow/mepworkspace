@@ -241,10 +241,10 @@ describe('Orchestration effects', () => {
   it(`should dispatch ${LayersActions.initializeEstimateTree},
         ${AnnotationsActions.updateCurrentAdderOrElevationValue},
         and ${ProjectsActions.selectProject}
-        actions on ${HcuiEstimateActions.createEstimateSagaSuccess}`, () => {
+        actions on ${HcuiEstimateActions.createEstimateOrchestratorSuccess}`, () => {
     const projectId = 'proj1';
     actions$ = hot('a', {
-      a: HcuiEstimateActions.createEstimateSagaSuccess({
+      a: HcuiEstimateActions.createEstimateOrchestratorSuccess({
         createEstimateInformation: <any>{ estimate: <any>{ projectId: projectId } },
       }),
     });
@@ -259,12 +259,12 @@ describe('Orchestration effects', () => {
     );
   });
 
-  it('should redirect to takeoff-options when the createEstimateSagaSuccess action is dispatched', () => {
+  it('should redirect to takeoff-options when the createEstimateOrchestratorSuccess action is dispatched', () => {
     const router = TestBed.inject(Router);
     jest.spyOn(router, 'navigate');
 
     actions$ = hot('--a', {
-      a: HcuiEstimateActions.createEstimateSagaSuccess({
+      a: HcuiEstimateActions.createEstimateOrchestratorSuccess({
         createEstimateInformation: <any>{ estimate: <any>{ projectId: '12' } },
       }),
     });
