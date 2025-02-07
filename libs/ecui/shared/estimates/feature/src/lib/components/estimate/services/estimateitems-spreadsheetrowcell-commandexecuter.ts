@@ -428,6 +428,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
         cells.forEach((cell) => {
           const row = viewState.getRowAtIndex(cell.rowIndex);
           if (row && ViewRow.isDataItemRow(row) && cell.colIndex < viewState.columns.length) {
+            //If it is a formula name cell, copy formula Id, since Formula Name value is populated based on the Id selected.
             const columnInfo = viewState.columns[cell.colIndex];
             const dataType = columnInfo.dataType;
             let fieldName = columnInfo.fieldName;

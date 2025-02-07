@@ -1412,6 +1412,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   selectionChanging(event: CellRangeEventArgs) {
     if (this.customEditorIsActive) {
       if (this.customUnitEditor && this.customUnitEditor.showingDropdown) {
+        // Keep dropdown open by canceling the event when scrolling the dropdown
         event.cancel = true;
       } else {
         this.customEditEnded(this._customEditorRow, this._customEditorCol);
