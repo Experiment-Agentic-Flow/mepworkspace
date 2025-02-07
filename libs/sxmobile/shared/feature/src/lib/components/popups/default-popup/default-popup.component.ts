@@ -1,7 +1,7 @@
 import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import { BasePopupConfig } from '@hcworkspace/sxmobile/shared/model';
-import { PopupControlService } from '../../../services/popup-control.service';
 import { Observable } from 'rxjs';
+import { PopupControlService } from '../../../services/popup-control.service';
 import { PopupTypes } from '../../../enums/popup-types.enum';
 import { DefaultPopupTitleComponent } from './default-popup-title/default-popup-title.component';
 
@@ -12,19 +12,12 @@ import { DefaultPopupTitleComponent } from './default-popup-title/default-popup-
 })
 export class DefaultPopupComponent implements OnInit {
   @Input() title: string;
+  @Input() showFooter: boolean = false;
+  @Input() hideResizeIcon: boolean = false;
+  @Input() fullScreen: boolean = false;
   popupVisible$: Observable<boolean>;
-  expand: boolean = false;
+  popupConfig: BasePopupConfig;
   titleHeight: number;
-  popupConfig: BasePopupConfig = {
-    class: 'default-popup',
-    width: 'auto',
-    height: 'auto',
-    popupPosition: {
-      my: 'right bottom',
-      at: 'right bottom',
-    },
-  };
-
   @ViewChild(DefaultPopupTitleComponent) titleComponent: DefaultPopupTitleComponent;
 
   constructor(private popupControlService: PopupControlService) {}
@@ -32,6 +25,19 @@ export class DefaultPopupComponent implements OnInit {
   ngOnInit(): void {
     this.popupVisible$ = this.popupControlService.showProjectPopup;
     this.setTitleHeight();
+    this.setPopupConfig();
+  }
+
+  setPopupConfig() {
+    this.popupConfig = {
+      class: this.showFooter ? 'default-popup with-footer' : 'default-popup',
+      width: 'auto',
+      height: 'auto',
+      popupPosition: {
+        my: 'right bottom',
+        at: 'right bottom',
+      },
+    };
   }
 
   setTitleHeight(): void {
@@ -40,8 +46,8 @@ export class DefaultPopupComponent implements OnInit {
     });
   }
 
-  onExpandChange(expand: boolean): void {
-    this.expand = expand;
+  onExpandChange(fullScreen: boolean): void {
+    this.fullScreen = fullScreen;
   }
 
   closePopup(): void {

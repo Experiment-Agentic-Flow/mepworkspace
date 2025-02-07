@@ -1,11 +1,20 @@
 $contentPortraitPaddings: 104px;
 $contentLandscapePadding: 64px;
 $contentLandscapeTabletPadding: 72px;
+$contentWithFooterHeight: 184px;
 $maxMobileLandscapeHeight: 500px;
 
-.default-popup-content {
-  max-height: calc(70dvh - var(--titleHeight) - $contentPortraitPaddings);
+@mixin landscape-padding {
+  @media only screen and (orientation: landscape) {
+    padding: 32px 24px 24px;
+  }
 
+  @media only screen and (orientation: landscape) and (max-height: 500px) {
+    padding: 24px;
+  }
+}
+
+@mixin landscape-content-padding {
   @media only screen and (orientation: landscape) and (max-height: $maxMobileLandscapeHeight) {
     max-height: calc(100dvh - var(--titleHeight) - $contentLandscapePadding);
   }
@@ -15,19 +24,53 @@ $maxMobileLandscapeHeight: 500px;
   }
 }
 
+.default-popup-content {
+  padding-right: 8px;
+  max-height: calc(70dvh - var(--titleHeight) - $contentPortraitPaddings);
+  @include landscape-content-padding;
+
+  &.fullScreen {
+    max-height: calc(100dvh - var(--titleHeight) - $contentPortraitPaddings);
+    @include landscape-content-padding;
+  }
+
+  &.showFooter {
+    max-height: calc(70dvh - var(--titleHeight) - $contentWithFooterHeight);
+    @include landscape-content-padding;
+  }
+}
+
+.default-popup-footer {
+  height: 120px;
+  width: calc(100% - (24px * 2));
+  padding-top: 16px;
+  background: white;
+  position: absolute;
+  bottom: 24px;
+
+  @media only screen and (orientation: landscape) {
+    height: 72px;
+  }
+}
+
 ::ng-deep {
   .default-popup {
     .dx-overlay-content {
       padding: 24px 24px 64px;
+      @include landscape-padding;
+    }
 
-      @media only screen and (orientation: landscape) {
-        padding: 32px 24px 24px;
+    &.with-footer {
+      .dx-overlay-content {
+        padding: 24px 24px 144px;
+        @include landscape-padding;
       }
 
-      @media only screen and (orientation: landscape) and (max-height: 500px) {
-        padding: 24px;
+      .dx-popup-fullscreen .dx-popup-content {
+        @media only screen and (orientation: landscape) {
+          height: auto !important;
+        }
       }
     }
   }
 }
-

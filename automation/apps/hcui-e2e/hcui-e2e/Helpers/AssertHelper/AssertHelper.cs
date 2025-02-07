@@ -94,8 +94,11 @@ namespace hcui_e2e.Helpers.AssertHelper
         }
         else
         {
-          _auditTrailPage.ClickScrollBar(index);
-          _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
+          if (lineItemRowIndex != 0 && estimateLineItemData.Drawing == "No drawing")
+          {
+            _auditTrailPage.ClickScrollBar(index);
+            _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
+          }
         }
       }
 

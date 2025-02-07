@@ -32,11 +32,8 @@ export class ModalAdapter {
   }
 
   doNothing() { 
-    let breakpoint = 0
-    /* function that does nothing*/ 
   }
 
-  // tslint:disable: member-ordering
   confirmClicked: (data?: any) => void;
   cancelClicked: (data?: any) => void;
 }

@@ -106,24 +106,6 @@ describe('EstimateItem', () => {
         estimateItem.unitTestAccessToInititalize();
         expect(estimateItem.takeoffQuantityMultiplier).toBe(2);
     });
-/*
-    it('initialize', () => {
-        let ei = new EstimateItem("est-id", "ei.id");
-
-        ei.unitTestAccessToInititalize();
-
-        expect(ei.costItemsByCode).toBeTruthy();
-        //expect(ei.wbsItemsByCode).toBeTruthy();
-        //expect(ei.takeoffQuantityMultiplier).toBeTruthy();
-
-        // second time, check else
-        ei.unitTestAccessToInititalize();
-
-        //expect(ei.costItemsByCode).toBeTruthy();
-        //expect(ei.wbsItemsByCode).toBeTruthy();
-        //expect(ei.takeoffQuantityMultiplier).toBeTruthy();
-    });
-  */
 
     it('should recalc', () => {
         EstimateDataSource.buildMockEstimate(estimate);
@@ -197,59 +179,7 @@ describe('EstimateItem', () => {
         expect(subject.description).toEqual(dtoExpected);
 
     });
-/*
-    xit('to dto missing costItems dicts', () => {
-        let subject = new EstimateItem(estimate.id, "");
-        let fieldName = FieldPath.nameof<EstimateItemBase>("costs");
 
-        subject.costItemsByCode = undefined;
-        let dto = subject.toDto();
-        let keys = Object.keys(dto[fieldName]);
-        expect(keys.length).toBe(0);
-
-        subject.costItemsByCode = { Labor: new CostItem("", "")};
-        dto = subject.toDto();
-        keys = Object.keys(dto[fieldName]);
-        expect(keys.length).toBe(1);
-
-    });
-
-    xit('to dto missing wbsitems dicts', () => {
-        let subject = new EstimateItem(estimate.id, "");
-        let fieldName = FieldPath.nameof<EstimateItemBase>("workBreakDownIds");
-
-        subject.wbsItemsByCode = undefined;
-        let dto = subject.toDto();
-        let keys = Object.keys(dto[fieldName]);
-
-        expect(keys.length).toBe(0);
-
-        subject.wbsItemsByCode = { MasterFormat_1: new WbsItem("", "") };
-        dto = subject.toDto();
-        keys = Object.keys(dto[fieldName]);
-
-        expect(keys.length).toBe(1);
-
-    });
-
-    xit('to dto missing wbsitems dicts', () => {
-        let subject = new EstimateItem(estimate.id, "");
-        let fieldName = FieldPath.nameof<EstimateItemBase>("workBreakDownIds");
-
-        subject.wbsItemsByCode = undefined;
-        let dto = subject.toDto();
-        let keys = Object.keys(dto[fieldName]);
-
-        expect(keys.length).toBe(0);
-
-        subject.wbsItemsByCode = { MasterFormat_1: new WbsItem("", "") };
-        dto = subject.toDto();
-        keys = Object.keys(dto[fieldName]);
-
-        expect(keys.length).toBe(1);
-
-    });
-   */
     it('to dto sparse', () => {
         const recs = estimate.estimateItems.getAll();
 
@@ -284,42 +214,6 @@ describe('EstimateItem', () => {
         expect(subject.description).toEqual(dtoExpected);
     });
 
-/*
-    xit('from dto fix takeoffUnit', () => {
-        let subject = new EstimateItem("", "");
-        let dto = subject.toDto();
-
-        subject.takeoffUnit = "";
-        dto["takeoffUnit"] = "ft"; // name has wrong case
-
-        subject.fromDto(dto, false);
-        expect(subject.takeoffUnit).toEqual("ft");
-
-    });
-
-    xit('from dto missing costs', () => {
-        let subject = new EstimateItem("", "");
-
-        let dto = subject.toDto();
-
-        dto[FieldPath.nameof<EstimateItemBase>("costs")] = undefined;
-
-        subject.fromDto(dto, false);
-        expect(subject.costs).toBeTruthy();
-    });
-
-    xit('from dto missing workBreakDownIds', () => {
-        let subject = new EstimateItem("", "");
-
-        let dto = subject.toDto();
-
-        dto[FieldPath.nameof<EstimateItemBase>("workBreakDownIds")] = undefined;
-
-        subject.fromDto(dto, false);
-        expect(subject.workBreakDownIds).toBeTruthy();
-    });
-*/
-
     it('from dto replace', () => {
         const recs = estimate.estimateItems.getAll();
 
@@ -331,17 +225,6 @@ describe('EstimateItem', () => {
 
         subject.fromDto(dto, false);
         expect(subject.description).toEqual("hello");
-
-        // subject.takeoffUnit = '15';
-        // dto = subject.toDto();
-        // subject.fromDto(dto, false);
-
-        // subject.takeoffUnit = undefined;
-        // dto = subject.toDto();
-        // dto['takeoffUnit'] = undefined;
-        // subject.fromDto(dto, false);
-        // expect(subject.takeoffUnit).toEqual('');
-        //expect(subject.description).toEqual("hello");
     });
 
 
@@ -419,38 +302,6 @@ describe('EstimateItem', () => {
         item.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantityMultiplier"), undefined, 0);
         expect(item.takeoffQuantityAdjusted).toEqual(0);
     });
-
-    // it('recalcOnTotalChange', () => {
-    //     const recs = estimate.estimateItems.getAll();
-    //     const item = recs.firstOrDefault(i => i.getCostItemsAsArray().length > 0);
-    //     const noCost = recs.firstOrDefault(i => i.getCostItemsAsArray().length === 0);
-
-    //     item.total = 1;
-    //     item.takeoffQuantityAdjusted = 0;
-    //     let result = item.recalcOnTotalChange("total");
-    //     expect(result).toBeDefined();
-    //     item.recalcOnTotalChange("totalUnitCost");
-
-    //     Object.keys(item.costItemsByCode).forEach(key => item.costItemsByCode[key].totalAdjusted = 0);
-    //     item.recalcOnTotalChange("totalUnitCost");
-
-    //     if (noCost) {
-    //         noCost.total = 1;
-    //         noCost.takeoffQuantityAdjusted = 0;
-    //         noCost.recalcOnTotalChange("total");
-    //     }
-
-    //     spyOn(item, 'getCostItemsAsArray')//.and.throwError('error');
-    //     item.recalcOnTotalChange("totalUnitCost");
-
-    //     item.estimate = undefined;
-    //     try {
-    //         item.recalcOnTotalChange("totalUnitCost");
-    //     } catch {}
-
-    //     EstimateItem.addCostChangesToChanges(undefined, undefined, undefined);
-    //     EstimateItem.addCostChangesToChanges(undefined, new CostItem('', ''), undefined);
-    // });
 
     it('recalcOnTotalChange aka recalcOnFieldChange', () => {
         const recs = estimate.estimateItems.getAll();
@@ -567,23 +418,6 @@ describe('EstimateItem', () => {
         EstimateItem.orderOverride(itemDst, fieldName, DataType.String, 0);
         EstimateItem.copyFieldValueFromTo(itemDst, itemSrc, fieldName);
     })
-
-    // it('recalcOnFieldChange', () => {
-    //     let recs = estimate.estimateItems.getAll();
-    //     let item = recs[0];
-    //     let unlikelyvalue = -1.23456789;
-
-    //     // Just use all methods to inc. branches
-    //     // TODO: Better way
-    //     // expect(item.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantity"), undefined, unlikelyvalue)).toBeTruthy();
-    //     // expect(item.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantityMultiplier"), undefined, unlikelyvalue)).toBeTruthy();
-    //     // expect(item.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantityAdjusted"), undefined, unlikelyvalue)).toBeTruthy();
-    //     // expect(item.recalcOnFieldChange(EstimateItem.nameof("takeoffUnit"), undefined, "unlikelyvalue")).toBeTruthy();
-    //     // expect(item.recalcOnFieldChange(EstimateItem.nameof("total"), undefined, unlikelyvalue)).toBeTruthy();
-    //     // expect(item.recalcOnFieldChange(EstimateItem.nameof("totalUnitCost"), undefined, unlikelyvalue)).toBeTruthy();
-    //     // expect(item.recalcOnFieldChange(EstimateItem.nameof("totalUnitCost"), undefined, unlikelyvalue)).toBeTruthy();
-    //     // expect(item.recalcOnFieldChange(EstimateItem.nameof("totalUnitCost"), undefined, unlikelyvalue)).toBeTruthy();
-    // });
 
     //TODO FIX: TypeError: Cannot read property 'costItemsByCode' of null
     xit('recalcOnFieldChange - cost', () => {
@@ -725,69 +559,6 @@ describe('EstimateItem', () => {
         expect(found).toBeFalsy();
     });
 
-    // it('attachCostItem', () => {
-
-    //     let recs = estimate.estimateItems.getAll();
-    //     let item = recs[0];
-    //     let costType = estimate.costTypes.getAll()[0];
-    //     let costItem = new CostItem("", "");
-
-    //     // no costtype
-    //     let done = item.attachCostItem(costItem);
-    //     expect(done).toBeFalsy();
-
-    //     // normal case
-    //     costItem.costType = costType;
-    //     done = item.attachCostItem(costItem);
-    //     expect(done).toBeTruthy();
-
-    //     // auto correct costItemsByCode
-    //     item.costItemsByCode = undefined;
-    //     done = item.attachCostItem(costItem);
-    //     expect(done).toBeTruthy();
-
-    //     // no estimate
-    //     item.estimate = undefined;
-    //     done = item.attachCostItem(costItem);
-    //     expect(done).toBeFalsy();
-    // });
-
-    // it('attachWbsItem', () => {
-
-    //     let recs = estimate.estimateItems.getAll();
-    //     let item = recs[0];
-    //     let wbsType = estimate.wbsTypes.getAll()[0];
-    //     let wbsItem = new WbsItem("", "");
-
-    //     // no wbstype
-    //     let done = item.attachWbsItem(wbsItem);
-    //     expect(done).toBeFalsy();
-
-    //     // normal case
-    //     wbsItem.wbsType = wbsType;
-    //     done = item.attachWbsItem(wbsItem);
-    //     expect(done).toBeTruthy();
-
-    //     // auto correct wbsItemsByCode
-    //     item.wbsItemsByCode = undefined;
-    //     done = item.attachWbsItem(wbsItem);
-    //     expect(done).toBeTruthy();
-
-    //     // no estimate
-    //     item.estimate = undefined;
-    //     done = item.attachWbsItem(wbsItem);
-    //     expect(done).toBeFalsy();
-    // });
-
-
-    // it('getWbsItemByWbsType', () => {
-
-    //     let recs = estimate.estimateItems.getAll();
-    //     let item = recs[0];
-    //     let costType = estimate.costTypes.getAll()[0];
-    //     let costItem = new CostItem("", "");
-    // });
-
     it('getWbsItemAndFieldName', () => {
 
         const recs = estimate.estimateItems.getAll();
@@ -825,34 +596,7 @@ describe('EstimateItem', () => {
         item.takeoffQuantity = 0;
         item.forceTakeoffQuantityToOne();
         expect(item.takeoffQuantity).toBeTruthy();
-
-        // item.estimate = undefined;
-        // item.takeoffQuantity = 0;
-        // item.forceTakeoffQuantityToOne();
-        //  expect(item.takeoffQuantity).toBe(0);
     });
-
-    /*it('composeCostItemFieldName, composeWbsItemFieldName', () => {
-        const recs = estimate.estimateItems.getAll();
-        const item = recs[0];
-        const costItems = item.getCostItemsAsArray();
-        //const wbsItems = item.getWbsItemsAsArray();
-
-        let fieldName = EstimateItem.composeCostItemFieldName(costItems[0], CostItem.nameof("unitCost"));
-        let good = fieldName.startsWith(EstimateItem.nameof("costItemsByCode")) && fieldName.endsWith(CostItem.nameof("unitCost"));
-        expect(good).toBeTruthy();
-
-        fieldName = EstimateItem.composeWbsItemFieldName(wbsItems[0], WbsItem.nameof("code"));
-        good = fieldName.startsWith(EstimateItem.nameof("wbsItemsByCode")) && fieldName.endsWith(WbsItem.nameof("code"));
-        expect(good).toBeTruthy();
-
-        fieldName = EstimateItem.composeCostItemFieldName(undefined, CostItem.nameof("unitCost"));
-
-        expect(fieldName).toBeFalsy();
-
-        // fieldName = EstimateItem.composeWbsItemFieldName(undefined, WbsItem.nameof("code"));
-        // expect(fieldName).toBeFalsy();
-    });*/
 
     it('one liners', () => {
 
@@ -864,9 +608,6 @@ describe('EstimateItem', () => {
         expect(item.getChildItems()).toBeTruthy();
         expect(item.hasChildItems).toBeFalsy();
         expect(item.typeDisplayName).toBeTruthy();
-        //expect(item.displayCode).toBeTruthy();
-        //expect(EstimateItem.getWbsItemsByCodeFieldName()).toBeTruthy();
-        //expect(EstimateItem.getCostItemsByCodeFieldName()).toBeTruthy();
 
         item.childItems = [];
         expect(item.hasChildItems).toBeFalsy();

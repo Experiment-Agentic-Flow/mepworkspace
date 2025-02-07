@@ -102,13 +102,6 @@ describe('Search Actions', () => {
     expect(action.type).toBe('[Search] Clear Search Results');
   });
 
-  it('should set gridColumnCount action with payload', () => {
-    const gridColumnCount = GRID_COLUMN_COUNT_THREE;
-    const action = SearchActions.setGridColumnCount({ count: gridColumnCount });
-    expect(action.type).toBe('[Search] Grid Column Count');
-    expect(action.count).toBe(gridColumnCount);
-  });
-
   it('should set filters state action with payload', () => {
     const filtersState = FILTER_INITIAL_STATE;
     const action = SearchActions.setFiltersState({ filtersState: filtersState });
@@ -116,7 +109,6 @@ describe('Search Actions', () => {
     expect(action.filtersState).toBe(filtersState);
   });
 
-  
   it('should create selectProductsWithFiles action with payload', () => {
     const action = SearchActions.selectProductsWithFiles({ productFiles: MOCK_PRODUCTS });
     expect(action.type).toBe('[Products] Select Products With Files');

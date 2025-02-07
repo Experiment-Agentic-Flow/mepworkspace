@@ -25,7 +25,6 @@ import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/mod
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
-  CANVAS_CALLBACK_NAME,
   CanvasTool,
   CanvasToolSource,
   DecorationSpecialTypes,
@@ -58,7 +57,6 @@ import ActiveCanvas from './+state/active-canvas';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
-import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
@@ -88,7 +86,6 @@ import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
 
 describe('CanvasManager', () => {
-  let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let annotationMergeProcessor: AnnotationMergeProcessor;
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationObjectLoader: AnnotationObjectLoader;
@@ -120,9 +117,6 @@ describe('CanvasManager', () => {
   let spies;
 
   beforeEach(() => {
-    annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
-    spyOnAllFunctions(annotationDeleteProcessor);
-
     annotationMergeProcessor = MockService(AnnotationMergeProcessor);
     spyOnAllFunctions(annotationMergeProcessor);
 
@@ -326,7 +320,6 @@ describe('CanvasManager', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
         { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationObjectLoader, useValue: annotationObjectLoader },
@@ -1217,6 +1210,13 @@ describe('CanvasManager', () => {
         expect(canvasManager.resumeActiveTool).toHaveBeenCalled();
       })
     );
+
+    it(`should change the canvas mode with ${MODES.select}`, () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      canvasManager.endRun(true);
+
+      expect(sharedGraphicalTakeoffFacade.changeCanvasMode).toHaveBeenCalledWith(MODES.select);
+    });
   });
 
   describe('undoInRun()', () => {
