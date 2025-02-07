@@ -7,7 +7,7 @@
     [displaySearchInput]="displaySearchInput">
   </mep-subheader>
 </div>
-<div class="products-container d-flex flex-column" [mepSpinner]="showSpinner" mepSpinnerSize="large"
+<div class="products-container d-flex flex-column {{ productsLength ? '' : 'products-container-empty' }}" [mepSpinner]="showSpinner" mepSpinnerSize="large"
      #productsContainer [ngClass]="displaySearchInput ? 'regular' : 'narrower'"
      [ngStyle]="{ 'max-height': getMaxHeight }">
   <div class="results-text d-flex w-100" *ngIf="productsLength">
