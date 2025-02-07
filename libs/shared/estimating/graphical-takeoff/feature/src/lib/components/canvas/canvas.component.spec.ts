@@ -19,6 +19,7 @@ import {
   CANVAS_CALLBACK_TYPE,
   CanvasCallback,
   CanvasTool,
+  MODES,
   scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -49,8 +50,6 @@ describe('CanvasComponent', () => {
 
   let intervalUtils: IntervalUtils;
 
-  let toolSignal = signal<CanvasTool>(undefined);
-
   @Component({ selector: 'mep-canvas-context-menu', template: '' })
   class ContextMenuComponentStubComponent {
     @Input() target;
@@ -59,8 +58,6 @@ describe('CanvasComponent', () => {
   }
 
   beforeEach(() => {
-    toolSignal = signal<CanvasTool>(undefined);
-
     annotationReverter = MockService(AnnotationReverter);
     spyOnAllFunctions(annotationReverter);
     annotationReverter.annotationsReverted$ = NEVER;
@@ -76,9 +73,10 @@ describe('CanvasComponent', () => {
       get areAnnotationsHidden() {
         return signal(false);
       },
+      canvasTool: signal(undefined),
+      canvasMode: signal(MODES.select),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
-    sharedGraphicalTakeoffFacade.canvasTool = toolSignal;
 
     stateService = MockService(StateService, {
       showSegmentLength$: EMPTY,
@@ -484,16 +482,24 @@ describe('CanvasComponent', () => {
   });
 
   describe('foreground canvas status', () => {
-    it('should enable and disable the foreground canvas as the signal changes value', () => {
-      createComponent();
-      expect(component.foregroundCanvasVisible()).toBe(false);
-      toolSignal.set({ name: AnnotationGroupType.lengthTakeoff } as CanvasTool);
+    it('should enable and disable the foreground canvas as the signals change value', () => {
+      const canvasTool = signal(undefined);
+      const canvasMode = signal(MODES.select);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(canvasTool);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockImplementation(canvasMode);
 
+      createComponent();
+
+      expect(component.foregroundCanvasVisible()).toBe(false);
+
+      canvasTool.set({ name: AnnotationGroupType.lengthTakeoff } as CanvasTool);
       expect(component.foregroundCanvasVisible()).toBe(true);
 
-      toolSignal.set({ name: scaleCalibrationToolName } as CanvasTool);
-
+      canvasTool.set({ name: scaleCalibrationToolName } as CanvasTool);
       expect(component.foregroundCanvasVisible()).toBe(false);
+
+      canvasMode.set(MODES.pan);
+      expect(component.foregroundCanvasVisible()).toBe(true);
     });
   });
 

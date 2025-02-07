@@ -24,7 +24,6 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SearchComponent } from './containers/search/search.component';
 import { TreeViewComponent } from './components/tree-view/tree-view.component';
 import { FiltersComponent } from './components/filters/filters.component';
-import { ProductsViewComponent } from './components/products-view/products-view.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { Vendorweb3dHomePageFeatureModule } from '@hcworkspace/vendorweb3d/homepage/feature';
 import { Vendorweb3dSharedFeatureModule } from '@hcworkspace/vendorweb3d/shared/feature';
@@ -68,19 +67,18 @@ export const searchRoutes: Route[] = [
     DxSwitchModule,
     DxCheckBoxModule,
     DxDropDownBoxModule,
-    DxLoadIndicatorModule
+    DxLoadIndicatorModule,
   ],
   declarations: [
     SearchComponent,
     TreeViewComponent,
     FiltersComponent,
-    ProductsViewComponent,
     NoResultsComponent,
     FilterItemComponent,
     ToolbarComponent,
     ProductListItemComponent,
     MultiDownloadToolbarComponent,
-    MultiSelectCheckboxComponent
+    MultiSelectCheckboxComponent,
   ],
   exports: [],
   providers: [
