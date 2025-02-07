@@ -34,7 +34,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byNamedViewsDeleteButton = By.CssSelector(".view-container .ticons.ticons-trash_outline");
     private By _byNamedViewsSaveButton = By.Id("btnSaveView");
     private By _byNamedViewsTextField = By.Id("view-name");
-    private By _byRotateDrawingButtonDisabled = By.CssSelector("[class=\"btn btn-light btn-disabled\"]");
+    private By _byRotateDrawingButtonDisabled = By.CssSelector("button[data-test-id='rotateDrawingRight'][disabled]");
     private By _bySavedNamedViewRow = By.CssSelector("#viewListSection .view-container");
     private By _bySavedNamedViewText = By.CssSelector("[class=\"name\"]");
     private By _bySelectedDrawingStatus = By.CssSelector("#status-selector .drawing-status-badge-drop-down-label");
