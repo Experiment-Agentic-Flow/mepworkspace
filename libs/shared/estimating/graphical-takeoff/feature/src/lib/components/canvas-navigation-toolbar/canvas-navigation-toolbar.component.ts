@@ -1,4 +1,5 @@
-import { Component, Input, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
+import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
 import { NavigationToolbarButtonsConfig } from './navigation-toolbar-buttons.config';
 
 @Component({
@@ -8,30 +9,25 @@ import { NavigationToolbarButtonsConfig } from './navigation-toolbar-buttons.con
 })
 export class CanvasNavigationToolbarComponent {
   readonly isInDrawingCompareMode = input(false);
-  @Input() detachedMode = false;
+  readonly detachedMode = input(false);
 
   readonly navButtonsDataSource = computed(() => {
-    const dataSource = [
-      this.config.drawingsPanel,
-      this.config.select,
-      this.config.pan,
-      this.config.zoomIn,
-      this.config.zoomOut,
-    ];
+    const compare = this.isInDrawingCompareMode();
+    const detached = this.detachedMode();
 
-    if (!this.isInDrawingCompareMode()) {
-      dataSource.push(this.config.actualSize);
-      dataSource.push(this.config.fitToWindow);
+    const dataSource: ToolbarButtonData[] = [];
 
-      if (!this.detachedMode) {
-        dataSource.push(this.config.annotationFiltersPanel);
-      }
-
-      dataSource.push(this.config.viewsPanel);
-    }
-
-    dataSource.push(this.config.rotateDrawingLeft);
-    dataSource.push(this.config.rotateDrawingRight);
+    !compare && dataSource.push(this.config.drawingsPanel);
+    dataSource.push(this.config.select);
+    dataSource.push(this.config.pan);
+    dataSource.push(this.config.zoomIn);
+    dataSource.push(this.config.zoomOut);
+    !compare && dataSource.push(this.config.actualSize);
+    !compare && dataSource.push(this.config.fitToWindow);
+    !compare && !detached && dataSource.push(this.config.annotationFiltersPanel);
+    !compare && dataSource.push(this.config.viewsPanel);
+    !compare && dataSource.push(this.config.rotateDrawingLeft);
+    !compare && dataSource.push(this.config.rotateDrawingRight);
 
     return dataSource;
   });
