@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SortButtonComponent } from './sort-button.component';
-import { SwitcherComponent } from "../switcher/switcher.component";
+import { SwitcherComponent } from '../switcher/switcher.component';
 
 describe('SortButtonComponent', () => {
   let component: SortButtonComponent;

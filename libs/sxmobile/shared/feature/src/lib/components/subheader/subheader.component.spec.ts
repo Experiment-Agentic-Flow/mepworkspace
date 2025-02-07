@@ -4,7 +4,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
-import { PurchaseList } from "@hcworkspace/sxmobile/projects/model";
+import { PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 
 describe('SubheaderComponent', () => {
   let component: SubheaderComponent;
