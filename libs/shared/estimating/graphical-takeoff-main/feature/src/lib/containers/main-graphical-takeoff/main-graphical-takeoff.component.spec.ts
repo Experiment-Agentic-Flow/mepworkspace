@@ -77,7 +77,7 @@ import {
   MainGraphicalTakeoffToolbarComponent,
   MeasurementSummaryComponent,
   NotifyHandlerOptions,
-  QuantityPopupComponent,
+  IsoQuantityPopupComponent,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
   CANVAS_CALLBACK_NAME,
@@ -450,7 +450,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(FoundScaleAiNotificationComponent),
         MockComponent(CreateWorkspacePopupComponent),
         MockComponent(MeasurementSummaryComponent),
-        MockComponent(QuantityPopupComponent),
+        MockComponent(IsoQuantityPopupComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({

@@ -10,13 +10,13 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { QuantityPopupComponent } from './quantity-popup.component';
+import { IsoQuantityPopupComponent } from './iso-quantity-pop.component';
 
-describe('QuantityPopupComponent', () => {
+describe('IsoQuantityPopupComponent', () => {
   let annotationsApi: AnnotationsApi;
-  let component: QuantityPopupComponent;
+  let component: IsoQuantityPopupComponent;
   let drawingsApi: DrawingsApi;
-  let fixture: ComponentFixture<QuantityPopupComponent>;
+  let fixture: ComponentFixture<IsoQuantityPopupComponent>;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   const formBuilder: FormBuilder = new FormBuilder();
 
@@ -47,7 +47,7 @@ describe('QuantityPopupComponent', () => {
         }),
         MockModule(DxPopupModule),
       ],
-      declarations: [QuantityPopupComponent],
+      declarations: [IsoQuantityPopupComponent],
       providers: [
         FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
@@ -64,7 +64,7 @@ describe('QuantityPopupComponent', () => {
   });
 
   function createComponent() {
-    fixture = TestBed.createComponent(QuantityPopupComponent);
+    fixture = TestBed.createComponent(IsoQuantityPopupComponent);
     component = fixture.componentInstance;
     component.quantityForm = formBuilder.group({
       quantity: [0, [Validators.required, Validators.min(0.25)]],
