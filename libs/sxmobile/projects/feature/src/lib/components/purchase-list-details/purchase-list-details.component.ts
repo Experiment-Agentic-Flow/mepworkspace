@@ -1,11 +1,8 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { DeviceWidth, ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
-import { Urls } from '@hcworkspace/sxmobile/projects/feature';
+import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { debounceTime, fromEvent, Observable, Subject, takeUntil, tap } from 'rxjs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import {
-  FacetsItem,
-  FilterType,
   IndustryType,
   PresetList,
   PurchaseList,
@@ -24,12 +21,10 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   @ViewChild('productsContainer', { static: true }) productsContainer: ElementRef;
   private readonly unsubscribe$ = new Subject<void>();
-  private innerWidth: number;
   selectedProject: ProcurementProject;
   private selectedSortOrder: SortOrder;
   displaySearchInput: boolean = true;
   totalItems$: Observable<number>;
-  toggleVisible = false;
   showSpinner: boolean = false;
   selectedList: PurchaseList | PresetList;
   industrySwitcherVisible = false;
@@ -77,11 +72,12 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   ngOnInit() {
     this.popupVisible$ = this.popupControlService.showProjectPopup;
-    this.toggleVisible = this.isToggleVisible();
     this.projectsFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedList) => {
       this.selectedList = selectedList;
     });
-    this.setBreadcrumbs();
+    this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
+      this.selectedProject = project;
+    });
     this.setIndustry();
 
     this.totalItems$ = this.projectsFacade.allProductsTotalItems$;
@@ -157,30 +153,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       });
   }
 
-  setBreadcrumbs() {
-    this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
-      this.selectedProject = project;
-
-      this.projectsFacade.setProjectBreadcrumbs([
-        {
-          id: 'projects',
-          name: 'Projects',
-          path: Urls.projects,
-        },
-        {
-          id: 'projectName',
-          name: this.selectedProject?.projectName,
-          path: `${Urls.projects}/${this.selectedProject?.id}`,
-        },
-        {
-          id: 'purchaseList',
-          name: this.selectedList?.name,
-          path: `${this.selectedProject?.id}/${Urls.purchaseList}/${this.selectedList?.id}`,
-        },
-      ]);
-    });
-  }
-
   setIndustry() {
     this.projectsFacade.selectedPresetListsIndustry$
       .pipe(takeUntil(this.unsubscribe$))
@@ -209,15 +181,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.loadProducts();
   }
 
-  handleDropdownBtnClick(item: FacetsItem[], dropdownId: FilterType) {
-    this.projectsFacade.applyDropdownFilter(item, dropdownId);
-    this.loadProducts();
-  }
-
-  handleDropdownToggle(isActive: boolean, dropdownId: FilterType) {
-    this.projectsFacade.toggleDropdownOptions(isActive, dropdownId);
-  }
-
   loadProducts(): void {
     //reset page number always to the first page
     this.paginationDetails.pageNumber = 1;
@@ -228,11 +191,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       this.paginationDetails.pageSize,
       this.paginationDetails.pageNumber
     );
-  }
-
-  isToggleVisible() {
-    this.innerWidth = window.innerWidth;
-    return this.innerWidth > DeviceWidth.mobileMaxWidth;
   }
 
   ngOnDestroy(): void {

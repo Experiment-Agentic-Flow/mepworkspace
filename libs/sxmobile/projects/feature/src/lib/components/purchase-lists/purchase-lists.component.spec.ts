@@ -5,13 +5,13 @@ import { SxmobileProjectsActions, SxmobileProjectsFacade } from '@hcworkspace/sx
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
-import { SubheaderComponent } from '../subheader/subheader.component';
 import { PurchaseListItemComponent } from '../purchase-list-item/purchase-list-item.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input } from '@angular/core';
 import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { Router } from '@angular/router';
 import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
+import { SubheaderComponent } from "../../../../../../shared/feature/src/lib/components/subheader/subheader.component";
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
