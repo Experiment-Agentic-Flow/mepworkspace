@@ -51,7 +51,7 @@ namespace liveCount_e2e.Steps.CanvasNonTakeoff
       PointCoords deleteCoords = new(85, 85);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectCoords);
       _canvasAnnotationHelper.DeleteAnnotationWithDelete(deleteCoords);
-      Assert.False(_canvasLeftHandNavigationToolbarPage.IsVisibleRoateDrawingButtonDisabled());
+      Assert.True(_canvasLeftHandNavigationToolbarPage.IsVisibleRoateDrawingButton());
       _waitHelper.PowerNap("large");
       Assert.Equal("Rotate Right", _canvasLeftHandNavigationToolbarPage.ReturnTextDisabledRoateDrawingButton());
     }
@@ -63,7 +63,7 @@ namespace liveCount_e2e.Steps.CanvasNonTakeoff
 
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", lengthDrawCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      Assert.True(_canvasLeftHandNavigationToolbarPage.IsVisibleRoateDrawingButton());
+      Assert.True(_canvasLeftHandNavigationToolbarPage.IsVisibleRoateDrawingButtonDisabled());
       _waitHelper.PowerNap("large");
       Assert.Equal("Unable to rotate drawing because there are annotations, views, takeoffs or the drawing has been compared against another", _canvasLeftHandNavigationToolbarPage.ReturnTextDisabledRoateDrawingButton());
     }
