@@ -1,21 +1,25 @@
 <div [mepSpinner]="(areManufacturersLoading$ | async) || (areCategoriesLoading$ | async)" mepSpinnerSize="large"></div>
 
-<mep-home-page-header>
-  <mep-search-bar
-    [showBigSearchBar]="true"
-    [placeHolder]="defaultSearchPlaceholder"
-    (startSearch)="startSearchProcess($event)"
-  ></mep-search-bar>
-</mep-home-page-header>
-<mep-home-page-banner></mep-home-page-banner>
+<div class="header-wrapper">
+  <mep-home-page-header>
+    <mep-search-bar
+      [showBigSearchBar]="true"
+      [placeHolder]="defaultSearchPlaceholder"
+      (startSearch)="startSearchProcess($event)"
+    ></mep-search-bar>
+  </mep-home-page-header>
+  <mep-home-page-banner></mep-home-page-banner>
+</div>
 
-<mep-home-page-content
-  *ngIf="(areManufacturersLoading$ | async) === false && (areCategoriesLoading$ | async) === false"
-  [manufacturers]="manufacturersItems$ | async"
-  [manufacturersRedirectLink]="manufacturersRedirectLink"
-  [categories]="categoriesItems$ | async"
-  [categoriesRedirectLink]="categoriesRedirectLink"
-></mep-home-page-content>
+<div class="content-wrapper">
+  <mep-home-page-content
+    *ngIf="(areManufacturersLoading$ | async) === false && (areCategoriesLoading$ | async) === false"
+    [manufacturers]="manufacturersItems$ | async"
+    [manufacturersRedirectLink]="manufacturersRedirectLink"
+    [categories]="categoriesItems$ | async"
+    [categoriesRedirectLink]="categoriesRedirectLink"
+  ></mep-home-page-content>
+</div>
 <div class="footer-container">
   <mep-home-page-footer></mep-home-page-footer>
 </div>
