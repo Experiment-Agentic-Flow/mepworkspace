@@ -40,6 +40,7 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
   @Input() hideCreateEstimateButton = true;
   @Input() hideCopyEstimateButton = true;
   @Input() hideEditEstimateButton = true;
+  @Input() hideCopyEstimateTakeoffButton = true;
 
   @Output() rowDoubleClickEvent: EventEmitter<Estimate> = new EventEmitter<Estimate>();
   @Output() createEstimateEvent: EventEmitter<void> = new EventEmitter();
@@ -56,6 +57,7 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
   readonly hideCreateEstimateButton$ = new BehaviorSubject(true);
   readonly hideCopyEstimateButton$ = new BehaviorSubject(true);
   readonly hideEditEstimateButton$ = new BehaviorSubject(true);
+  readonly hideCopyEstimateTakeoffButton$ = new BehaviorSubject(true);
   private readonly selectedRowsBehavior = new BehaviorSubject<Estimate[]>([]);
   readonly unsubscribe$ = new Subject<void>();
   readonly isCopyButtonEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_CopyEstimateWithTakeoff);
@@ -98,6 +100,10 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
     if (changes.hideEditEstimateButton) {
       this.hideEditEstimateButton$.next(Boolean(changes.hideEditEstimateButton.currentValue));
     }
+
+    if (changes.hideCopyEstimateTakeoffButton && this.isCopyButtonEnabled()) {
+      this.hideCopyEstimateTakeoffButton$.next(Boolean(changes.hideCopyEstimateTakeoffButton.currentValue));
+    }
   }
 
   private configureGridOptions() {
@@ -110,7 +116,7 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultCustomButtonToolbarItem,
-        hideItem$: of(!this.isCopyButtonEnabled()),
+        hideItem$: this.hideCopyEstimateTakeoffButton$,
         disableItem$: this.selectedRowsBehavior.pipe(map((rows) => !(rows.length > 0))),
         id: 'copyEstimateTakeoff',
         tooltipText$: this.copyTooltip(),
