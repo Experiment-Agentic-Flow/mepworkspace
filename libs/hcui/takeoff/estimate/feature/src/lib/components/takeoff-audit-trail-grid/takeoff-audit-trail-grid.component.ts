@@ -264,7 +264,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         e.rowElement.querySelector(".dx-command-expand")?.firstChild?.classList.remove("dx-datagrid-group-closed");  
         e.rowElement.querySelector(".dx-command-expand")?.classList?.remove("dx-datagrid-expand");  
       }  
-      //his.estimateTakeoffFacade.auditTrailRowUpdated(e.key);
     }
   }   
 
