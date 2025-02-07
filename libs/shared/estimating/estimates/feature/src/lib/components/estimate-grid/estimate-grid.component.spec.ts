@@ -36,7 +36,7 @@ describe('EstimateGridComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
@@ -184,6 +184,40 @@ describe('EstimateGridComponent', () => {
       createComponent().ngOnChanges(simpleChanges);
 
       expect(component.hideEditEstimateButton$.getValue()).toBeFalsy();
+    });
+
+    it('should set hideCopyEstimateTakeoffButton$', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_DEV_CopyEstimateWithTakeoff') {
+          return signal(true);
+        }
+        return signal(false);
+      });
+
+      const simpleChanges: SimpleChanges = {
+        hideCopyEstimateTakeoffButton: new SimpleChange([], false, true),
+      };
+      createComponent().ngOnChanges(simpleChanges);
+
+      expect(component.hideCopyEstimateTakeoffButton$.getValue()).toBeFalsy();
+    });
+
+    it('should not set hideCopyEstimateTakeoffButton$', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_DEV_CopyEstimateWithTakeoff') {
+          return signal(false);
+        }
+        return signal(true);
+      });
+
+      const simpleChanges: SimpleChanges = {
+        hideCopyEstimateTakeoffButton: new SimpleChange([], false, true),
+      };
+      createComponent().ngOnChanges(simpleChanges);
+
+      expect(component.hideCopyEstimateTakeoffButton$.getValue()).toBeTruthy();
     });
 
     it('should set isCopyButtonEnabled$ on true when the feature flag is enabled', () => {
