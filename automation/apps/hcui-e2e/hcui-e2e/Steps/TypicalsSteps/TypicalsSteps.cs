@@ -178,7 +178,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void ThenItemsAddedToTypicalsDoesntExistInAuditTrailGrid()
     {
       Assert.Equal(1, _auditTrailPage.ReturnNoOfRowsInGrid());
-      _projectHelper.DeleteAllProjects();
+      //_projectHelper.DeleteAllProjects();
     }
 
     [Given(@"the estimator creates an estimate with items and typical")]

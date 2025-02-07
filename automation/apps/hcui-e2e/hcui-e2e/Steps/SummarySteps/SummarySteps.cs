@@ -43,6 +43,7 @@ namespace hcui_e2e.Steps.SummarySteps
     private string quantity = "  10  ";
     private int index = 1;
     private TradeServiceHelper _tradeServiceHelper;
+    private List<EstimateLineItemData> typicalsDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Typicals.json"));
 
     public SummarySteps(AssertHelper assertHelper, AuditTrailPage auditTrailPage, CommonHelper commonHelper,
       NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, SummaryHelper summaryHelper,
@@ -477,6 +478,15 @@ namespace hcui_e2e.Steps.SummarySteps
     {
       Assert.Equal(0, _summaryPage.ReturnNoOfRowsInSummaryGrid());
       _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"assembly items added to typicals exist in Summary grid")]
+    public void ThenAssemblyItemsAddedToTypicalsExistInSummaryGrid()
+    {
+      WhenTheEstimatorNavigatesToSummary();
+      var _assemblyItems = new List<EstimateLineItemData>() { typicalsDataList[9], typicalsDataList[10], typicalsDataList[11], typicalsDataList[12], typicalsDataList[13], typicalsDataList[14], typicalsDataList[15], typicalsDataList[16], typicalsDataList[17], typicalsDataList[18], typicalsDataList[19] };
+      _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("Typical Items", _assemblyItems);
+      //_projectHelper.DeleteAllProjects();
     }
   }
 }
