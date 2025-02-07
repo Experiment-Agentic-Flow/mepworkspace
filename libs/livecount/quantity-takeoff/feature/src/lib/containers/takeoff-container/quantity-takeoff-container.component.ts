@@ -76,7 +76,11 @@ export class TakeoffContainerComponent implements OnInit {
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
       .pipe(takeUntilDestroyed())
       .subscribe((data) => {
-        if (data.groupsToCreate.length === 1) {
+        if (
+          data.groupsToCreate.length === 1 &&
+          data.groupsToUpdate.length === 0 &&
+          data.groupIdsToDelete.length === 0
+        ) {
           const groupToCreate = data.groupsToCreate[0];
 
           // Update area annotation quantity takeoff state

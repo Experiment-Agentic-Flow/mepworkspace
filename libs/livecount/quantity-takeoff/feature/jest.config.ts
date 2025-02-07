@@ -3,10 +3,10 @@ import jestConfigBuilder from '../../../../jest.config-builder';
 export default jestConfigBuilder('livecount/quantity-takeoff/feature', {
   coverageThreshold: {
     global: {
-      statements: 97,
+      statements: 99,
       branches: 94,
-      functions: 95,
-      lines: 97,
+      functions: 98,
+      lines: 99,
     },
-  }
+  },
 });

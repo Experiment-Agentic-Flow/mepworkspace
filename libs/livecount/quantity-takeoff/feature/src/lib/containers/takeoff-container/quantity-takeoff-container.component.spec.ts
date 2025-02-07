@@ -10,7 +10,7 @@ import {
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
@@ -22,15 +22,17 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { Guid } from 'guid-typescript';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, firstValueFrom, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/quantity-takeoff-manager-overview.component';
 import { TakeoffContainerComponent } from './quantity-takeoff-container.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
 describe('TakeoffContainerComponent', () => {
+  let annotationsApi: AnnotationsApi;
   let autocountFacade: AutocountFacade;
   let canvasManager: CanvasManager;
   let quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade;
@@ -49,6 +51,12 @@ describe('TakeoffContainerComponent', () => {
       estimateId: '1',
       origin: OriginType.manual,
     };
+
+    annotationsApi = MockService(AnnotationsApi, {
+      linkedAnnotationGroupsPersistenceRequiresHandling$: new BehaviorSubject(null),
+      persistGroups: jest.fn(),
+    });
+    spyOnAllFunctions(annotationsApi);
 
     autocountFacade = MockService(AutocountFacade, {
       activeContextRequiresCanvas$: of(false),
@@ -91,9 +99,12 @@ describe('TakeoffContainerComponent', () => {
     });
 
     let guidIndex = 0;
-    jest.spyOn(Guid, 'create').mockImplementation(() => (({
-      toString: () => `new-guid-${++guidIndex}`
-    }) as Guid));
+    jest.spyOn(Guid, 'create').mockImplementation(
+      () =>
+        ({
+          toString: () => `new-guid-${++guidIndex}`,
+        }) as Guid
+    );
 
     quantityTakeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
       isDrawingSelected$: of(true),
@@ -118,6 +129,7 @@ describe('TakeoffContainerComponent', () => {
         MockDirective(SplitAreaDirective),
       ],
       providers: [
+        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AutocountFacade, useValue: autocountFacade },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: QuantityTakeoffFacade, useValue: quantityTakeoffFacade },
@@ -126,7 +138,7 @@ describe('TakeoffContainerComponent', () => {
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: QuantityTakeoffManagerFacade, useValue: quantityTakeoffManagerFacade },
       ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });
 
@@ -214,85 +226,164 @@ describe('TakeoffContainerComponent', () => {
     });
   });
 
-  describe('onCanvasCallback', () => {
-    describe('endRunCallback', () => {
-      it('should resolve quantity', () => {
-        const annotationGroup = {
-          id: 'id1',
-          drawingId: 'drawingId',
-          estimateId: 'estimateId',
-          estimateLineItemId: null,
-          measureType: null,
-          annotations: [<any>{ id: 'test', area: 11, length: 1 }],
-          user: {
-            id: 'def43',
-            name: 'potter',
-          },
-          order: 1,
-        };
-        quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
-          name: QuantityNames.width,
-          annotationType: QuantityAnnotationType.length,
-        });
-        createComponent();
-        fixture.detectChanges();
-        component.activeQuantity = { name: QuantityNames.perimeter, annotationType: QuantityAnnotationType.area };
+  describe('linkedAnnotationGroupsPersistenceRequiresHandling$', () => {
+    it('should persist the annotation groups when there is not just 1 group to create', () => {
+      const annotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+      const annotationGroupPersistenceData = {
+        groupsToCreate: [],
+        groupsToUpdate: [annotationGroup],
+      };
 
-        component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.endRunCallBack, data: annotationGroup });
-        expect(quantityTakeoffFacade.updateTakeoffQuantity).toHaveBeenCalledWith(component.activeQuantity.name, {
-          quantityTakeoffId: 'new-guid-1',
-          value: 1,
-          annotationId: 'id1',
-        });
-        expect(quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup).toHaveBeenCalledWith(annotationGroup);
-        expect(component.quantitiesResolvedWithAnnotation).toBeTruthy();
-        expect(quantityTakeoffFacade.quantityResolved).toHaveBeenCalledWith(QuantityNames.perimeter);
-      });
+      const linkedAnnotationGroupsPersistenceRequiresHandling$ =
+        annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as BehaviorSubject<AnnotationGroupPersistenceData>;
+
+      createComponent();
+
+      linkedAnnotationGroupsPersistenceRequiresHandling$.next(
+        annotationGroupPersistenceData as AnnotationGroupPersistenceData
+      );
+
+      expect(annotationsApi.persistGroups).toHaveBeenCalledWith(annotationGroupPersistenceData);
     });
 
-    describe('handleCancelRunSuccess', () => {
-      it('should reset quantity value when cancelling with incomplete annotation drawn', () => {
-        const annotationGroupId = 'ag-id';
-        jest.spyOn(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get').mockReturnValue(
-          of({ groupId: annotationGroupId, isExternal: true })
-        );
+    it('should update takeoff with perimeter annotation when there is just 1 group to create', () => {
+      const annotationGroup = {
+        id: 'id1',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        measureType: null,
+        annotations: [<any>{ id: 'test', area: 11, length: 1 }],
+        user: {
+          id: 'def43',
+          name: 'potter',
+        },
+        order: 1,
+      } as AnnotationGroup;
+      const annotationGroupPersistenceData = {
+        groupsToCreate: [annotationGroup],
+      };
 
-        createComponent();
+      const linkedAnnotationGroupsPersistenceRequiresHandling$ =
+        annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as BehaviorSubject<AnnotationGroupPersistenceData>;
 
-        expect(quantityTakeoffItemQuantitiesFacade.resetQuantityValueByAnnotationId).toHaveBeenCalledWith(
-          annotationGroupId
-        );
+      quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
+        name: QuantityNames.width,
+        annotationType: QuantityAnnotationType.length,
       });
 
-      it('should cancel quantity takeoff when cancelling by undo', () => {
-        const cancelRunSuccess$ = new Subject<{ groupId: string; isExternal: boolean }>();
-        jest.spyOn(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get').mockReturnValue(cancelRunSuccess$);
+      createComponent();
+      fixture.detectChanges();
+      component.activeQuantity = { name: QuantityNames.perimeter, annotationType: QuantityAnnotationType.area };
 
-        const quantityTakeoffStarted$ = new Subject<QuantityTakeoffItem>();
-        quantityTakeoffFacade.quantityTakeoffStarted$ = quantityTakeoffStarted$;
+      linkedAnnotationGroupsPersistenceRequiresHandling$.next(
+        annotationGroupPersistenceData as AnnotationGroupPersistenceData
+      );
 
-        createComponent();
-        fixture.detectChanges();
-        quantityTakeoffStarted$.next({} as QuantityTakeoffItem);
-        cancelRunSuccess$.next({ groupId: 'group-id', isExternal: false });
+      expect(quantityTakeoffFacade.updateTakeoffQuantity).toHaveBeenCalledWith(component.activeQuantity.name, {
+        quantityTakeoffId: 'new-guid-1',
+        value: 1,
+        annotationId: 'id1',
+      });
+      expect(quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup).toHaveBeenCalledWith(annotationGroup);
+      expect(component.quantitiesResolvedWithAnnotation).toBeTruthy();
+      expect(quantityTakeoffFacade.quantityResolved).toHaveBeenCalledWith(QuantityNames.perimeter);
+    });
 
-        expect(quantityTakeoffFacade.cancelQuantityTakeoff).toHaveBeenCalled();
+    it('should update takeoff with area annotation when there is just 1 group to create', () => {
+      const annotationGroup = {
+        id: 'id1',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        measureType: null,
+        annotations: [<any>{ id: 'test', area: 11, length: 1 }],
+        user: {
+          id: 'def43',
+          name: 'potter',
+        },
+        order: 1,
+      } as AnnotationGroup;
+      const annotationGroupPersistenceData = {
+        groupsToCreate: [annotationGroup],
+      };
+
+      const linkedAnnotationGroupsPersistenceRequiresHandling$ =
+        annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as BehaviorSubject<AnnotationGroupPersistenceData>;
+
+      quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
+        name: QuantityNames.width,
+        annotationType: QuantityAnnotationType.area,
       });
 
-      it('should cancel quantity takeoff when cancelling with escape key', () => {
-        const cancelRunSuccess$ = new Subject<{ groupId: string; isExternal: boolean }>();
-        jest.spyOn(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get').mockReturnValue(cancelRunSuccess$);
+      createComponent();
+      fixture.detectChanges();
+      component.activeQuantity = {
+        name: QuantityNames.elementSurfaceArea,
+        annotationType: QuantityAnnotationType.area,
+      };
 
-        const quantityTakeoffStarted$ = new Subject<QuantityTakeoffItem>();
-        quantityTakeoffFacade.quantityTakeoffStarted$ = quantityTakeoffStarted$;
+      linkedAnnotationGroupsPersistenceRequiresHandling$.next(
+        annotationGroupPersistenceData as AnnotationGroupPersistenceData
+      );
 
-        createComponent();
-        fixture.detectChanges();
-        quantityTakeoffStarted$.next({} as QuantityTakeoffItem);
-        cancelRunSuccess$.next({ groupId: 'group-id', isExternal: undefined });
-
-        expect(quantityTakeoffFacade.cancelQuantityTakeoff).toHaveBeenCalled();
+      expect(quantityTakeoffFacade.updateTakeoffQuantity).toHaveBeenCalledWith(component.activeQuantity.name, {
+        quantityTakeoffId: 'new-guid-1',
+        value: 11,
+        annotationId: 'id1',
       });
+      expect(quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup).toHaveBeenCalledWith(annotationGroup);
+      expect(component.quantitiesResolvedWithAnnotation).toBeTruthy();
+      expect(quantityTakeoffFacade.quantityResolved).toHaveBeenCalledWith(QuantityNames.elementSurfaceArea);
+    });
+  });
+
+  describe('handleCancelRunSuccess', () => {
+    it('should reset quantity value when cancelling with incomplete annotation drawn', () => {
+      const annotationGroupId = 'ag-id';
+      jest
+        .spyOn(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get')
+        .mockReturnValue(of({ groupId: annotationGroupId, isExternal: true }));
+
+      createComponent();
+
+      expect(quantityTakeoffItemQuantitiesFacade.resetQuantityValueByAnnotationId).toHaveBeenCalledWith(
+        annotationGroupId
+      );
+    });
+
+    it('should cancel quantity takeoff when cancelling by undo', () => {
+      const cancelRunSuccess$ = new Subject<{ groupId: string; isExternal: boolean }>();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get').mockReturnValue(cancelRunSuccess$);
+
+      const quantityTakeoffStarted$ = new Subject<QuantityTakeoffItem>();
+      quantityTakeoffFacade.quantityTakeoffStarted$ = quantityTakeoffStarted$;
+
+      createComponent();
+      fixture.detectChanges();
+      quantityTakeoffStarted$.next({} as QuantityTakeoffItem);
+      cancelRunSuccess$.next({ groupId: 'group-id', isExternal: false });
+
+      expect(quantityTakeoffFacade.cancelQuantityTakeoff).toHaveBeenCalled();
+    });
+
+    it('should cancel quantity takeoff when cancelling with escape key', () => {
+      const cancelRunSuccess$ = new Subject<{ groupId: string; isExternal: boolean }>();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get').mockReturnValue(cancelRunSuccess$);
+
+      const quantityTakeoffStarted$ = new Subject<QuantityTakeoffItem>();
+      quantityTakeoffFacade.quantityTakeoffStarted$ = quantityTakeoffStarted$;
+
+      createComponent();
+      fixture.detectChanges();
+      quantityTakeoffStarted$.next({} as QuantityTakeoffItem);
+      cancelRunSuccess$.next({ groupId: 'group-id', isExternal: undefined });
+
+      expect(quantityTakeoffFacade.cancelQuantityTakeoff).toHaveBeenCalled();
     });
   });
 

@@ -114,7 +114,11 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
       .pipe(takeUntilDestroyed())
       .subscribe((data) => {
-        if (data.groupsToCreate.length === 1) {
+        if (
+          data.groupsToCreate.length === 1 &&
+          data.groupsToUpdate.length === 0 &&
+          data.groupIdsToDelete.length === 0
+        ) {
           this.splitWindowDrawingFacade.commitTakeoff();
         } else {
           this.saveAnnotationGroups(data);
