@@ -36,6 +36,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private EstimateLineItemData _TrimbleAssemblyNecaLabor = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[72];
     private EstimateLineItemData _netPriceCompanyValueForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[42];
     private EstimateLineItemData _laborCompanyValueForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[44];
+    private EstimateLineItemData _laborCompanyValueForTradeServiceItemWithNecaNormalLabor = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[73];
     private EstimateLineItemData _laborCompanyValueForTrimbleAssemblyItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[70];
     private EstimateLineItemData _initialValuesForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[45];
     private string _scenarioRegionIndustry;
@@ -97,6 +98,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _tradeServiceHelper.SearchForContent(_netPriceCompanyValueForTradeServiceItem.Source, _netPriceCompanyValueForTradeServiceItem.CatalogNumber);
     }
 
+    [When(@"the estimator creates an estimate and takeoff a Favorite with an item with company labor")]
     [When(@"the estimator creates an estimate and takeoff a Favorite with an item with company net price")]
     public void WhenTheEstimatorCreatesAnEstimateAndTakeoffAFavoriteWithAnItemWithCompanyNetPrice()
     {
@@ -107,6 +109,12 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void WhenTheEstimatorCreatesAndEstimateAndTakeoffAnAssemblyLibraryWithAnItemWithCompanyNetPrice()
     {
       _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInFullscreenWithCompanyNetPrice();
+    }
+
+    [When(@"the estimator creates an estimate with Neca Labor and takeoff a Favorite with an item with company labor")]
+    public void WhenTheEstimatorCreatesAnEstimateWithNecaLaborAndTakeoffAFavoriteWithAnItemWithCompanyLabor()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen(true, true);
     }
 
     [When(@"the estimator takes off the Trade Service item with company net price")]
@@ -191,6 +199,20 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _netPriceCompanyValueForTradeServiceItem, 0);
+    }
+
+    [Then(@"the Audit Trail Grid contains the Favorite item with company labor")]
+    public void ThenTheAuditTrailGridContainsTheFavoriteItemWithCompanyLabor()
+    {
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItem, 0);
+    }
+
+    [Then(@"the Audit Trail Grid contains the Favorite item with Neca labor")]
+    public void ThenTheAuditTrailGridContainsTheFavoriteItemWithNecaLabor()
+    {
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItemWithNecaNormalLabor, 0);
     }
 
     [Then(@"the estimator deletes the Assembly")]
