@@ -47,15 +47,13 @@ export class CreateWbsTagComponent implements OnDestroy {
   }>;
   currentBreakdown: { id: string; name: string };
   availableBreakdowns: { id: string; name: string }[] = [];
-  wbsTreeList: Signal<WorkBreakdownTree[]> = computed<WorkBreakdownTree[]>(() => {
-    return this.hcuiEstimatesApi
-      .estimateWbsTreeList()
-      .sort((a, b) => this.getTranslatedWbsTreeName(a.name).localeCompare(this.getTranslatedWbsTreeName(b.name)));
-  });
+  wbsTreeList: WorkBreakdownTree[] = [];
+
   @ViewChild('tagName') tagNameInput: ElementRef;
 
   constructor(private translocoService: TranslocoService) {
-    this.initializeBreakdowns(this.wbsTreeList());
+    this.wbsTreeList = this.hcuiEstimatesApi.estimateWbsTreeList() .sort((a, b) => this.getTranslatedWbsTreeName(a.name).localeCompare(this.getTranslatedWbsTreeName(b.name)));
+    this.initializeBreakdowns(this.wbsTreeList);
 
     this.newWbsTagForm = new FormGroup({
       tagName: new FormControl(''),
@@ -63,7 +61,7 @@ export class CreateWbsTagComponent implements OnDestroy {
 
     effect(() => {
       const categoryId = this.wbsFacade.categoryWbsTagId();
-      const categoryWbs = this.wbsTreeList().find((x) => x.id === categoryId);
+      const categoryWbs = this.wbsTreeList.find((x) => x.id === categoryId);
 
       if (categoryWbs && categoryWbs.name === 'Work Breakdown') {
         const workBreakdown = this.getTranslatedWbsTreeName(categoryWbs.name);
