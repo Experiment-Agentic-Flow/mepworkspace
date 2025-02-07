@@ -22,7 +22,7 @@ export const environment = {
   laborEquipDatabasesURI: 'https://services.trimbleplatform.com/ratestable',
   //laborEquipTradesURI: 'https://services.trimbleplatform.com/ratestable',
   unitURI: 'https://services.trimbleplatform.com/units',
-  wbsURI: 'https://services.trimbleplatform.com/workbreakdowns',
+  wbsURI: 'https://services.trimbleplatform.net/workbreakdowns',
   formulaEngineURI: 'https://services.trimbleplatform.com/formulas',
   estimateTotalsURI: 'https://services.trimbleplatform.com/estimatetotals',
   estimateItemURI: 'https://services.trimbleplatform.com/constructestimateitem',

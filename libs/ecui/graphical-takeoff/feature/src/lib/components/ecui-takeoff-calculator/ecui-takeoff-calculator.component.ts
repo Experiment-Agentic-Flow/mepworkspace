@@ -53,7 +53,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
   showInputConsoleMessages = true;
 
   estimate: Estimate;
-  //showOnlyTakeoffCalc = false;
   showItemPicker = true;
   disableItemPicker = false;
 
@@ -103,10 +102,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     });
 
     this.multiWindowService.onMessage().subscribe((value: Message) => {
-      //console.log("EcuiTakeoffCalculatorComponent.multiWindowService:" + value.event);
       if (value.event === 'estimateItemSelected') {
-        //this.showOnlyTakeoffCalc = true;
-        //this.showItemPicker = false;
         this.keepAnnotationSelected = false;
         this.parentTabId = value.senderId;
 
@@ -265,7 +261,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
 
   onEmptyEstimateItemSelected(value?: Message) {
     this.selectedEstimateItem = undefined;
-    //this.showItemPicker = true;
 
     if (value) {
       this.estimate = value.data;

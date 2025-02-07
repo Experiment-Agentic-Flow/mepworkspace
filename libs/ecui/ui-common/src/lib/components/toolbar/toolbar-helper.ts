@@ -163,13 +163,6 @@ export class ToolbarHelper {
     state.menuLabelOverride = ToolbarHelper.commandToLabel(translation, state.cmdName, extra);
   }
 
-  // onToolbarButton(buttonId: string) {
-  //   switch (buttonId) {
-  //     case "find":
-  //       this.findIsExpanded = !this.findIsExpanded;
-  //       break;
-  //   }
-  // }
   }
 
 export class UndoRedoToolbarHelper extends ToolbarHelper {
@@ -245,62 +238,3 @@ export class UndoRedoToolbarHelper extends ToolbarHelper {
       this.updateTooltips(undefined, undefined, this.undoRedoStack);
     }
 }
-
-/*
-export class FindToolbarHelper {
-  protected readonly _findItems: ToolbarItem[];
-  protected readonly _findItem: ToolbarItem;
-  public findTextInputPlaceHolder: string;
-
-  get findItems() { 
-    return this._findItems.filter(it => it.visible); 
-  }
-  
-  get findItem() { 
-    return this._findItem;
-   }
-
-  constructor(public translation: TranslocoService) {
-    this._findItem = new ToolbarItem('find', 'search', FindCommandNames.Find);
-
-    this._findItems = [
-      new ToolbarItem('findNext', 'chevron_down', FindCommandNames.FindNext),
-      new ToolbarItem('findPrevious', 'chevron_up', FindCommandNames.FindPrevious),
-      new ToolbarItem('findMatchCase', 'matchcase.svg', FindCommandNames.FindMatchCase, true),
-      new ToolbarItem('findWholeWord', 'matchwholeword.svg', FindCommandNames.FindMatchWholeWord, true),
-    ];
-
-    this.findTextInputPlaceHolder = this.translation.translate("commands.placeholders.find.FindTextInput");
-  }
-}
-*/
-/*
-export class FindToolbarHelper extends ToolbarHelper {
-  protected readonly _findItem: ToolbarItem;
-  public findTextInputPlaceHolder: string;
-
-  get findItems() { 
-    return this._findItems.filter(it => it.visible); 
-  }
-
-  get findItem() { 
-    return this._findItem;
-   }
-
-  protected _findItems = [
-    new ToolbarItem('findNext', 'chevron_down', FindCommandNames.FindNext),
-    new ToolbarItem('findPrevious', 'chevron_up', FindCommandNames.FindPrevious),
-    new ToolbarItem('findMatchCase', 'matchcase.svg', FindCommandNames.MatchCase, true),
-    new ToolbarItem('findWholeWord', 'matchwholeword.svg', FindCommandNames.MatchWholeWord, true),
-  ];
-
-  constructor(public translation: TranslocoService, items: ToolbarItem[] = []) {
-    super(translation, items);
-
-    this._findItem = new ToolbarItem('find', 'search', FindCommandNames.ToggleFind);
-
-
-    this.findTextInputPlaceHolder = this.translation.translate("commands.placeholders.find.FindTextInput");
-  }
-}
-*/

@@ -12,7 +12,7 @@ describe('Quick List Reducer', () => {
       {
         quickLists: {},
         activeQuickList: null,
-        testProperty: 'none',
+        updatedTestProperty: 'none',
       },
       action
     );

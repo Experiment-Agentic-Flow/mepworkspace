@@ -1,6 +1,6 @@
 // Helper file to make estimate.component.spec.ts shorter
-import { CellType } from '@mescius/wijmo.grid';
-import { Menu } from '@mescius/wijmo.input';
+import { GridCellType } from "@hcworkspace/ecui/ui-common";
+import { ContextMenu } from "@hcworkspace/ecui/ui-common";
 import { ContextMenuCommand, CommandRouter, ViewConditionInfo, ViewSortInfo, ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
 import { DataType, ChangeType } from '@hcworkspace/ecui/utils-common';
 import { EstimateComponent } from "../../..";
@@ -37,8 +37,8 @@ function onAlternateItemCheckedTest(component: EstimateComponent) {
     expect(estimate.alternateWbsTypeCodes.length).toBeGreaterThan(0);
 
     // Coverage
-    const menu = {selectedItem: new ContextMenuCommand('spreadsheetRowCell.ClipboardCopy', 'Copy', new CommandRouter(), CellType.ColumnHeader)} as Menu;
-    component.contextMenuItemClicked(menu);
+    const menu = {selectedItem: new ContextMenuCommand('spreadsheetRowCell.ClipboardCopy', 'Copy', new CommandRouter(), GridCellType.ColumnHeader)} as ContextMenu;
+    component.menuItemClicked(menu);
     menu.selectedItem.name = 'spreadsheetRowCell.ClipboardCut';
     menu.selectedItem.caption = 'Cut';
     component.contextMenuItemClicked(menu);

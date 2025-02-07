@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, ViewChild, OnInit, OnDestroy, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
-import { Menu } from '@mescius/wijmo.input';
+import { ContextMenu } from "@hcworkspace/ecui/ui-common";
 import {
   FlexGrid, Row, SelectionMode, KeyAction, CellType, FormatItemEventArgs, CellRangeEventArgs
 } from '@mescius/wijmo.grid';
@@ -70,7 +70,7 @@ export interface AutoCompleteCustomEditor {
 export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   // Public for UT
   @ViewChild('flex') flexGrid: FlexGrid;
-  @ViewChild('ctxMenu') ctxMenu: Menu;
+  @ViewChild('ctxMenu') ctxMenu: ContextMenu;
   // Generic modals like print or insertColumn can be here; others should stay at like EstimateComponent
   @ViewChild('insertColumnModal') insertColumnModal: BsComponentModalComponent;
   @ViewChild('insertColumn') insertColumn: InsertColumnComponent;
@@ -99,7 +99,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   @Output() rowHeaderDblClicked = new EventEmitter<{event: MouseEvent, rowIndex: number }>();
   @Output() rowHeaderClicked = new EventEmitter<{}>();
   @Output() commandKeyPressed = new EventEmitter<KeyboardEvent>();
-  @Output() menuItemSelected = new EventEmitter<Menu>();
+  @Output() menuItemSelected = new EventEmitter<ContextMenu>();
   @Output() menuDropStateChange = new EventEmitter<ViewSelection>();
   @Output() actionKeyPressed = new EventEmitter<{ event: KeyboardEvent, rowIndex: number, columnIndex: number}>();
   @Output() refreshGrid = new EventEmitter();
@@ -318,10 +318,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
   updateItemBoolean(value: boolean) {
     const selection = this.viewState.getSelection();
-    //const row = this.viewState.getRowAtIndex(selection.range.row1);
     const dc = this.getDataItemAndColumnInfo(selection.range.row1, selection.range.column1);
-    //const row = this.flexGrid.rows[selection.range.row1];
-    //const columnInfo = this.viewState.getColumnAtIndex(selection.range.column1);
 
     if (dc) {
       const item = dc.dataItem;
@@ -338,9 +335,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
   updateItemFromDroplist(textValue: string) {
     const selection = this.viewState.getSelection();
-    //const row = this.viewState.getRowAtIndex(selection.range.row1);
-    //const row = this.flexGrid.rows[selection.range.row1];
-    //const columnInfo = this.viewState.getColumnAtIndex(selection.range.column1);
     const dc = this.getDataItemAndColumnInfo(selection.range.row1, selection.range.column1);
 
     if (dc) {
@@ -352,10 +346,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
         if (columnInfo.dataType == DataType.Number) {
           value = parseFloat(textValue);
         }
-        /* TODO: Uncomment if updateItemBoolean doesn't do the job
-        if (columnInfo.dataType == DataType.Boolean) {
-          value = item.id === true.toString();
-        }*/
 
         this.saveItemChange(item, columnInfo.fieldName, value);
         this.customEditEnded(this._customEditorRow, this._customEditorCol);
@@ -528,9 +518,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    // if (this.commandRouter) {
-    //      this.commandRouter.addCommandExecuter(this.commandExecuter);
-    //}
   }
 
   ngAfterViewChecked() {
@@ -555,7 +542,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   // Context menu
-  menuInit(sender: Menu) {
+  menuInit(sender: ContextMenu) {
     this.menu.initialize(sender);
     sender.addEventListener(sender.listBox.hostElement, 'keydown', (e: KeyboardEvent) => {
       if (e.key === KeyboardEventKey.Space) {
@@ -569,7 +556,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
-  menuItemClicked(sender: Menu) {
+  menuItemClicked(sender: ContextMenu) {
     // if (this.menu.itemClicked(sender)) {
       //   this.commandExecuted.emit();
       // }
@@ -583,21 +570,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   hideContextMenu(){
     this.menu.hideMenu();
   }
-/*
-  updateMenuForTypes(cmdName: string, key: string, append: boolean = false) {
-    const tooltip = this.translation.translate(key);
-    const types = [CellType.RowHeader, CellType.Cell];
-    types.forEach(type => {
-      let item = this.menuItems.firstOrDefault(mi => mi.cellType === type && mi.name === cmdName);
-      if (item) {
-        if (append)
-          item.caption += ' ' + tooltip;
-        else
-          item.caption = tooltip;
-      }
-    });
-  }
-  */
 
   updateMenuForSelection(selection?: ViewSelection, clipboard?: SpreadsheetClipboard) {//}, entryOnBrowser: string) {
     let cmdName: string;
@@ -666,11 +638,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
       })
     );
   }
-  /* TODO: Uncomment if needed
-  onContextMenu(index: number) {
-    // sorting on columsn is not allowed at the moment while we work on view UI
-    //this._viewState.estimateColumns[index].allowSorting = false;//(!this._viewState.estimateColumns[index].disabledColumn && this.selectedEstimateView != Views.TakeoffView);
-  }*/
 
   initializeGrid() {
     this.gridWrapper = new FlexGridUpdatableWrapper(this.flexGrid, this.viewState);
@@ -887,34 +854,9 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     return KeyAction.MoveAcross;
   }
 
-  // given a property path as a string,
-  // get the value of a deep property within an object
-
-  // USE EXISTING FUNCTION: FieldPath.getValueFromPropertyPath()
-
-  // valueAtPath(obj: object, path: string) {
-  //   //convert indexes to properties
-  //   path = path.replace("[", ".");
-  //   path = path.replace("]", ".");
-
-  //   const parts = path.split(".");
-  //   const n = parts.length;
-  //   for (let i = 0; i < n; ++i) {
-  //     //console.log("valueAtPath", parts, obj);
-  //     if (!obj || typeof obj !== 'object')
-  //       return undefined;
-  //     obj = obj[parts[i]];
-  //   }
-  //   return obj;
-  // }
 
   // Key event handler; move it out when the right place is ready
   onKeyUpGrid(event: KeyboardEvent) {
-    /*don't interfere with the TextInput;
-    //may not needed since we use TI for text/num cols
-    if (this.flexGrid.activeEditor)
-      return;*/
-
     const col = this.getSelectedColumnIndex();
     const twCol = this.viewState.getColumnAtIndex(col);
     const rowIndex = this.getSelectedRowIndex();
@@ -948,27 +890,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   isAssemblyRow(rowIndex: number) {
     const row = this.flexGrid.rows[rowIndex];
     return (row instanceof ViewGroupRow);
-
-    // const item = this.flexGrid.rows[rowIndex].dataItem as EstimateItem;
-    // return item.isAssemblyHeaderOrFooter || item.isAssemblyMember;
   }
-/*
-  isAssemblyFooterRow(rowIndex: number) {
-    const row = this.flexGrid.rows[rowIndex];
-    return (row instanceof ViewGroupEndRow);
-    //const item = this.flexGrid.rows[rowIndex].dataItem as EstimateItem;
-    //return item.isAssemblyFooter;
-  }
-*/
-  // isAssemblyRowFormulaCell(fieldName: string, rowIndex: number): boolean {
-  //   const estimateItem = this.viewState.getRowAtIndex(rowIndex)?.dataItem as EstimateItem;
-  //   if (fieldName === EstimateItem.nameof("formulaName")) {
-  //     if (estimateItem?.isAssemblyMember || this.isAssemblyRow(rowIndex) || this.isAssemblyFooterRow(rowIndex)) {
-  //       return true;
-  //     }
-  //   }
-  //   return false;
-  // }
 
   getDataItemAndColumnInfo(rowIndex: number, columnIndex: number): { dataItem: ViewRec, columnInfo: ColumnInfo} {
     const columnInfo = this.viewState.getColumnAtIndex(columnIndex);
@@ -983,7 +905,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
   getDataItemByRowIndex(rowIndex: number): ViewRec {
     // need to figure out how to make UTs work when using this.viewState.getRowAtIndex instead of this.flexGrid.rows;
-    //const row = this.viewState.getRowAtIndex(rowIndex);
     const row = this.flexGrid.rows[rowIndex];
 
     if ( ! row || ViewRow.isDummyRow(row))
@@ -1046,18 +967,10 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onTextInputChange(): void {
-    // const selection = this.viewState.getSelection();
-    // if (!selection.isSingleCell)
-    //   return;
-
     this.updateRegularCell(true);
   }
 
   onTextInputBlur(): void {
-    // const selection = this.viewState.getSelection();
-    // if (!selection.isSingleCell)
-    //   return;
-
     // we have to detect blur because the first keypress actually activates the HTMLInput and preloads it with
     //  that character.  So a sincgle char entry will not trigger onTextInputChange()
     this.updateRegularCell();
@@ -1115,9 +1028,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
         }
         
         case KeyboardEventKey.Delete:
-          //commented the below line for MEPTW-1955, Pressing the delete to clear the text when the grid cell is in edit mode
-          // event.preventDefault();
-          // this.clipboardDelete();
           this.commandKeyPressed.emit(event);
           break;
 
@@ -1252,38 +1162,8 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   get textEditBackgroundColor(): string {
-    // TODO: maybe in the future show visual indication of invalid entry
-    //if (this.textEditInvalidEntry)
-    //  return "#FF748C";
-
     return "white";
   }
-/*
-  onDoubleClickGrid(event: MouseEvent) {
-    const selection = this.viewState.getSelection();
-
-    if (selection.isSingleCell) {
-      const dataItem = this.flexGrid.rows[this.flexGrid.selection.row].dataItem;
-      if (dataItem && ViewRow.isNormalRow(dataItem))
-        this.cellDblClicked.emit({event: event, rowIndex: selection.range.row1, columnIndex: selection.range.column1})
-    }
-  }
-*/
-  // isFunctionKey(code: string): boolean {
-
-  //   if (!code || !code.startsWith("F"))
-  //     return false;
-
-  //   if (code.length < 2 || code.length > 3)
-  //     return false;
-
-  //     const keyNumber = parseInt(code.substr(1), 10);
-
-  //   if (isNaN(keyNumber) || keyNumber < 1 || keyNumber > 12)
-  //     return false;
-
-  //   return true;
-  // }
 
   isDataRow(row: Row) {
     if (row instanceof ViewRow) {
@@ -1311,11 +1191,9 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
   getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
     return this.viewState ?
-      this.viewState.getFormattedGridFooterText(//WithTrans(
+      this.viewState.getFormattedGridFooterText(
         row,
-        column//,
-        //(fieldName: string) => this.viewState?.includeFieldOnTotalsBar(fieldName)
-        //this.translation.translate('estimates.views.footerText.totals_for_this_view')
+        column
       )
       : undefined;
   }
@@ -1331,14 +1209,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     return this.viewState.getRowHeaderIcon(row);
   }
 
-/*
-  formulaTextColor(rowIndex: number) {
-    let color = "";
-    if (this.isAssemblyRow(rowIndex))
-      color = "lightgray";
-    return color;
-  }
-*/
   autoCompleteCellTextColor(rowIndex: number, colIndex: number) {
     const isAssembly = this.isAssemblyRow(rowIndex);
     let showGrey = false;
@@ -1350,19 +1220,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
     return showGrey ? "lightgray" : "";
   }
-
-  /* TODO: Uncomment when needed
-  booleanTextColor(rowIndex: number) {
-    return "";
-    //const isAssembly = this.isAssemblyRow(rowIndex);
-    //return isAssembly ? "lightgray" : "";
-  }
-
-  droplistTextColor(rowIndex: number) {
-    return "";
-    //const isAssembly = this.isAssemblyRow(rowIndex);
-    //return isAssembly ? "lightgray" : "";
-  }*/
 
   columnHeaderBackgroundColor(columnIndex: number): string {
     const c1 = Math.min(this.flexGrid.selection.col, this.flexGrid.selection.col2);
@@ -1437,27 +1294,13 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     if (! dc)
       return;
 
-    //if (ViewRow.isDummyRow(cell.row))
-    //  return;
-
-    const twCol = dc.columnInfo;//this.viewState.getColumnAtIndex(cell.col.index);
-    // TODO: Uncomment if happens
-    /*if  (! twCol)
-      return;*/
+    const twCol = dc.columnInfo;
 
     if (twCol && this.isChoosable && (this.isChoosable(dc.dataItem, twCol.fieldName).isChoosableColumn)) {
-      this.cellDblClicked.emit({ event: event, rowIndex: rowIndex, columnIndex: colIndex});//this.openChooseBox(event, 'm');
+      this.cellDblClicked.emit({ event: event, rowIndex: rowIndex, columnIndex: colIndex});
     } else if (twCol && this.isAutoCompleteEditor(twCol)) {
-      // this is handled by this.viewState.fieldChangeAllowed()
-      //if (this.isAssemblyRowFormulaCell(twCol.fieldName, cell.row.index)) {
-      //  return;
-      //}
-
-      //if (!this.isAssemblyRow(cell.row.index))
         this.startEditing(rowIndex, colIndex);
     } else if (twCol && this.isBooleanEditor(twCol)) {
-      // this is handled by this.viewState.fieldChangeAllowed()
-      //if (!this.isAssemblyFooterRow(cell.row.index))
         this.startEditing(rowIndex, colIndex);
     } else {
         this.startEditing(rowIndex, colIndex, "");
@@ -1465,14 +1308,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   rowHeaderWasClicked(event: MouseEvent, row: ViewGroupRow | ViewRow) {
-    // let enabled = this.commandRouter.query(EstimateItemsCommandNames.ClipboardDelete, this.commandState);
-    // if (enabled === undefined)
-    //     enabled = false;
-    // this.isClipboardDeleteEnabled = enabled;
-    // this.rowHeaderClicked.emit(enabled)
-    // WARNING: 'event' and/or 'row' is often undefined when called from UnitTests!
-
-    //console.log("rowHeaderClicked " + row?.index)
     if (row instanceof ViewGroupRow) {
       row.toggleCollapsed();
       this.gridWrapper.resetPaddingRowOnToggleCollapse(row);
@@ -1502,67 +1337,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     },1 );
   }
 
-  // // These query and exe commands rely on the real executer, so don't unit-test them (for coverage)
-  // queryClipboardCopy(): boolean {
-  //   return this.commandRouter.query(EstimateItemsCommandNames.ClipboardCopy);
-  // }
-
-  // clipboardCopy() {
-  //   if (this.queryClipboardCopy())
-  //     this.commandRouter.execute(EstimateItemsCommandNames.ClipboardCopy);
-
-  //   this.notifySelectionChanged();
-  // }
-
-  // queryClipboardPaste(): boolean {
-  //   return this.commandRouter.query(EstimateItemsCommandNames.ClipboardPaste);
-  // }
-
-  // clipboardPaste() {
-  //   if (this.queryClipboardPaste())
-  //     this.commandRouter.execute(EstimateItemsCommandNames.ClipboardPaste);
-
-  //   this.notifySelectionChanged();
-  // }
-
-  // queryClipboardCut(): boolean {
-  //   return this.commandRouter.query(EstimateItemsCommandNames.ClipboardCut);
-  // }
-
-  // clipboardCut() {
-  //   if (this.queryClipboardCut()) {
-  //     this.commandRouter.execute(EstimateItemsCommandNames.ClipboardCut);
-  //   }
-
-  //   this.notifySelectionChanged();
-  // }
-
-  // queryFilldown(): boolean {
-  //   return this.commandRouter.query(EstimateItemsCommandNames.Filldown);
-  // }
-
-  // filldown() {
-  //   if (this.queryFilldown())
-  //     this.commandRouter.execute(EstimateItemsCommandNames.Filldown);
-
-  //   this.notifySelectionChanged();
-  // }
-
-  // queryClipboardDelete(): boolean {
-  //   return this.commandRouter.query(EstimateItemsCommandNames.ClipboardDelete);
-  // }
-
-  // clipboardDelete() {
-  //   //To make sure delete key is not working when delete icon is in disabled state
-  //   //if (this.isClipboardDeleteEnabled) {
-  //     if (this.queryClipboardDelete()) {
-  //       this.commandRouter.execute(EstimateItemsCommandNames.ClipboardDelete);
-  //     }
-  //   //}
-
-  //   this.notifySelectionChanged();
-  // }
-
   queryRefresh(): boolean {
     return this.commandRouter.query(SpreadsheetRowCellCommandNames.Refresh);
   }
@@ -1581,13 +1355,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
   get insertColumnModalStyle(): { [key: string]: string } {
     const style = { width: '600px', left: 'calc(50% - 300px)' };
-
-    // if(this.flexGrid && this.flexGrid.hostElement){
-    //   let element = this.flexGrid.hostElement;
-    //   style['height'] = Math.round(element.clientHeight) + 'px';
-    //   style['top'] = Math.round(element.getBoundingClientRect().top) + 'px';
-    // }
-
     return style;
   }
 
@@ -1645,14 +1412,8 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   selectionChanging(event: CellRangeEventArgs) {
     if (this.customEditorIsActive) {
       if (this.customUnitEditor && this.customUnitEditor.showingDropdown) {
-        // Keep dropdown open by canceling the event when scrolling the dropdown
         event.cancel = true;
       } else {
-        //cleanup on aisle seven
-        // if (this._currentEditorCol != -1 && this.isAutoCompleteEditor(this.gridColumns[this._currentEditorCol]))
-        //   this.expandOrCollapseCell(false);
-
-        // End custom editing when clicking elsewhere
         this.customEditEnded(this._customEditorRow, this._customEditorCol);
       }
     }
@@ -1671,11 +1432,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   textEditing(row: number, col: number): boolean {
     return row === this._textEditorRow && col === this._textEditorCol;
   }
-
-  // onGridTextInputChanged() {
-  //   this._textEditorRow = -1;
-  //   this._textEditorCol = -1;
-  // }
 
   unitEditEnded(event: {dataItem: {id: string}, fieldName: string, value: string, method: ChangeMethod, rectypeId: string}, row: number, col: number) {
     this.viewState.applyUserChange(event.dataItem, event.fieldName, event.value, event.method, event.rectypeId);
@@ -1737,11 +1493,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   private startEditing(row: number, col: number, key?: string) {
-    /* Callers already filtered out dummies
-    if (ViewRow.isDummyRow(this.flexGrid.rows[row])) {
-      return;
-    }*/
-
     const dc = this.getDataItemAndColumnInfo(row, col);
     if ( ! dc)
       return;
@@ -1792,11 +1543,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
           input= document.getElementById("autocompleteInput") as HTMLInputElement;
 
         this.initCustomEditor(input, false);
-        
-        // TODO: research this an find a better fix
-        // Just leave blank. Prevents left and right arrow keys from setting formula to unassigned.
-        //input.value = "";
-        
 
         input.value = text;
       }, 1);
@@ -1816,7 +1562,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
       }, 1);
     }
     else {
-      //this.flexGrid.startEditing();
       this._textEditorRow = row;
       this._textEditorCol = col;
       this.textEditInvalidEntry = false;

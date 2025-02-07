@@ -448,8 +448,8 @@
   },
 
   "formulas": {
-    "title": "nl - Formulas System-Level Table",
-    "breadcrumbTitle": "nl - System-Level Tables",
+    "title": "nl - Formulas System-level Table",
+    "breadcrumbTitle": "nl - System-level Tables",
     "breadcrumbTableName": "nl - Formulas Table",
     "addButton": "nl - Add",
     "addSuccess": "nl - Formula successfully added",
@@ -470,7 +470,7 @@
     }
   },
   "editFormula": {
-    "title": "nl - Edit System Formula",
+    "title": "nl - Edit System-level Formula",
     "breadcrumb": "nl - Formulas Table",
     "breadcrumbFormula": "nl - Formula",
     "formulaName": "nl - Formula Name",
@@ -588,6 +588,14 @@
       "noCostLibrariesFound": "nl - No other Cost Libraries found",
       "merge": "nl - Merge"
     },
+    "variableChoices": {
+      "columns": {
+        "value": "nl - Value",
+        "name": "Naam"
+      },
+      "choiceTableTitle": "nl - Choices (optional)",
+      "addChoiceButton": "nl - Add Choice"
+    },    
     "editAssembly": "nl - Edit Assembly",
     "createAssembly": {
       "assemblyMembersCheckboxLabel": "nl - Assembly Members",
@@ -612,6 +620,7 @@
       "initialValueColumnLabel": "nl - Init",
       "minimumColumnLabel": "nl - Min",
       "maximumColumnLabel": "nl - Max",
+      "choicesColumnLabel": "nl - Choices",      
       "addMemberButtonText": "nl - Add Member",
       "addVariableButtonText": "nl - Add Variable",
       "assemblyNamePlaceholder": "nl - Name your assembly",

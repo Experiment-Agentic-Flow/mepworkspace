@@ -3,7 +3,6 @@ import { ViewInfo, ViewInfoType, ViewInfoKeys } from "@hcworkspace/ecui/ui-commo
 import { TranslocoService } from "@ngneat/transloco";
 import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/shared/projects/data-access";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-//import { ConditionCriteria, FormatParse } from "@hcworkspace/ecui/utils-common";
 import { DefaultTwineViews } from "@hcworkspace/ecui/shared/estimates/feature";
 import { UserAppDataViewModel, UserDataModelValue, UserAppSettingManager, UserAppSettingsViews} from "@hcworkspace/ecui/shared/components";
 import { StateService } from "../../../application-services/state.service";
@@ -150,14 +149,6 @@ export class ViewInfoLoader {
             });
         }
 
-        // and finally enterprise's
-        // TODO: Uncomment when ready
-        /*this.companyViews.forEach(vi => {
-            // Give them clone, for restoration when needed
-            let clone = ViewInfo.deepClone(vi);
-            list.push(clone);
-        });*/
-
         // Reset clones so that callers can pick up PVs
         this.clones = [...list];
         return this.clones;
@@ -178,24 +169,6 @@ export class ViewInfoLoader {
             }
         });
     }
-
-    // TODO: this is assuming we have all viewInfos downloaded from server, should
-    // probably return an Observable in case that is not true in the future
-    /* Uncomment if needed
-    public getByNameAndType(name: string, type: ViewInfoType): ViewInfo {
-        if (type === ViewInfoType.TrimbleSupplied) {
-            return this._defaultTwineViews.getViewByName(name);
-        }
-
-        let viewInfo = this._userDefinedViews.firstOrDefault(vi => vi.name === name);
-
-        if (viewInfo) {
-            // Give them clone, for restoration when needed
-            return ViewInfo.deepClone(viewInfo);
-        }
-
-        return viewInfo;
-    }*/
 
     private getViews(type: ViewInfoType) {
         switch (type) {
@@ -247,9 +220,6 @@ export class ViewInfoLoader {
                     error => console.log("Error updating PV", error)
                 );
                 break;
-            /*case ViewInfoType.Company:
-                this.saveCompanyViews();
-                break;*/
         }
     }
 
@@ -270,9 +240,6 @@ export class ViewInfoLoader {
                         error => console.log("Error deleting PV", error)
                     );
                     break;
-                /*case ViewInfoType.Company:
-                    this.saveCompanyViews();
-                    break;*/
             }
         }
     }
@@ -302,10 +269,6 @@ export class ViewInfoLoader {
                         error => console.log("Error adding PV", error)
                     );
                     break;
-                // Commented out for coverage
-                /*case ViewInfoType.Company:
-                    this.saveCompanyViews();
-                    break;*/
             }
         }
     }

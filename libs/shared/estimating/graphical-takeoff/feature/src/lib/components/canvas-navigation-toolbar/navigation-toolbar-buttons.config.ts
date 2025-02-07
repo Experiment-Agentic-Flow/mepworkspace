@@ -5,7 +5,7 @@ import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compar
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { LeftNavigationType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, map, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -173,6 +173,47 @@ export class NavigationToolbarButtonsConfig {
     ),
     icon$: of({ svgSrc: this.assetPath('rotate-right.svg') }),
     dataTestId: 'rotateDrawingRight',
+  };
+
+  readonly drawingsPanel: ToolbarButtonData = {
+    onClick: () => {
+      this.sharedGraphicalTakeoffFacade.toggleLeftNavigation({ type: LeftNavigationType.Drawings });
+    },
+    isActive$: toObservable(
+      computed(() => this.sharedGraphicalTakeoffFacade.leftNavigationContext().type === LeftNavigationType.Drawings)
+    ),
+    isDisabled$: this.canvasBackgroundNotReady$,
+    tooltipText$: of(this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings')),
+    icon$: of({ svgSrc: this.assetPath('select-drawings.svg') }),
+    dataTestId: 'drawingsList',
+  };
+
+  readonly viewsPanel: ToolbarButtonData = {
+    onClick: () => {
+      this.sharedGraphicalTakeoffFacade.toggleLeftNavigation({ type: LeftNavigationType.Views });
+    },
+    isActive$: toObservable(
+      computed(() => this.sharedGraphicalTakeoffFacade.leftNavigationContext().type === LeftNavigationType.Views)
+    ),
+    isDisabled$: this.canvasBackgroundNotReady$,
+    tooltipText$: of(this.translocoService.translate('sharedAnnotations.views.views')),
+    icon$: of({ svgSrc: this.assetPath('views.svg') }),
+    dataTestId: 'views',
+  };
+
+  readonly annotationFiltersPanel: ToolbarButtonData = {
+    onClick: () => {
+      this.sharedGraphicalTakeoffFacade.toggleLeftNavigation({ type: LeftNavigationType.AnnotationFilters });
+    },
+    isActive$: toObservable(
+      computed(
+        () => this.sharedGraphicalTakeoffFacade.leftNavigationContext().type === LeftNavigationType.AnnotationFilters
+      )
+    ),
+    isDisabled$: this.canvasBackgroundNotReady$,
+    tooltipText$: of(this.translocoService.translate('sharedAnnotations.filters.annotationFilters')),
+    icon$: of({ svgSrc: this.assetPath('filter.svg') }),
+    dataTestId: 'filterAnnotations',
   };
 
   private assetPath(fileName: string) {

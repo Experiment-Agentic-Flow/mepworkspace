@@ -33,6 +33,8 @@ import {
   SnackbarEntryActionType,
   SnackbarEntryMessageType,
   TextInputComponent,
+  TitleBarService,
+  TitleBarMode,
 } from '@hcworkspace/ecui/ui-common';
 import { HashMap, TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
@@ -105,6 +107,7 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
     private readonly service: CostLibraryService,
     private costCenterService: CostCenterService,
     private translation: TranslocoService,
+    private titleBarService: TitleBarService,      
     private readonly _snackbarService: SnackbarService,
     private router: Router
   ) {
@@ -220,6 +223,9 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
           self.idNameLibs[this.library.id] = data.name;
           self.libraryUpdated.emit({ library: data, fieldName: 'name' });
           this.nameBackUp = data.name;
+
+          if (this.titleBarService.titleBarMode === TitleBarMode.CostLibrary)
+            this.titleBarService.updateTitleBarItemName(data.id, data.name);    
         },
         (error) => {
           if (error.status === 409) {

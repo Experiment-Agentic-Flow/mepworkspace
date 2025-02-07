@@ -140,17 +140,9 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
 
   constructor(
     private translation: TranslocoService,
-    private stateService: StateService /*, private featureFacade: FeatureFacade*/
+    private stateService: StateService 
   ) {
     super();
-
-    // this.featureFacade.featureFlagsAcquired$.pipe(takeUntil(this.unsubscribe)).subscribe(flag => {
-    //   this.featureFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
-    //     if (flag && data != null) {
-    //       this.twineWIPEnabled = data.Twine_WIP;
-    //     }
-    //   });
-    // });
 
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.initSubMenuItems();
@@ -505,13 +497,12 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
     $('#subMenu').toggle();
   }
 
-  /* Required to close sub-menu when clicking its button then main
-  toggleButtonFocusOut(event: FocusEvent) {
-    if (this.showingSubMenu && !(event.relatedTarget && (event.relatedTarget as HTMLElement).id.startsWith("subMenuItem"))) {
-      $('#subMenu').toggle();
-      this.showingSubMenu = false;
+  showPinUnpin(item: ViewItem) {
+    if((item?.viewInfoKey === ViewInfoKeys.Takeoff || item?.viewInfoKey === ViewInfoKeys.TotalsPage) && item.viewInfoType === ViewInfoType.TrimbleSupplied) {
+      return true;
     }
-  }*/
+    return  false;
+  }
 
   shouldDisable(subItem: DropdownItem): boolean {
     return subItem.key === 'default' && this.defaultViewId === this._selectedValue;

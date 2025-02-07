@@ -322,7 +322,7 @@ describe(SpreadsheetComponent.name, () => {
     expect(component.updateMenuForSelection(undefined)).toBeUndefined();
 
     let subject = new SpreadsheetClipboard();
-    const entry = SpreadsheetClipboard.createRowDataEntry(1, new EstimateItem('1','1'));
+    const entry = SpreadsheetClipboard.createRowDataEntry(1, new EstimateItem('1','1'), "1\t1");
     subject.addRow(entry);
 
     const mockSelection = <any>{ isSingleCell: true, isSingleRowSelection: false, isRowSelection: false };
