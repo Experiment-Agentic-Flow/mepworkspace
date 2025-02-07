@@ -126,7 +126,7 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
     component.onFocusOut(event);
     expect(component.dropDownErrorCode).toBeUndefined();
 
-    component.id = undefined || '1';
+    component.id = '1';
     // const spy = spyOn(component.OnFocusOutEvent, 'emit');
     component.onFocusOut(event);
     expect(component.focused).toBeFalsy();
@@ -378,7 +378,15 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
 
   it('onKeyUp', () => {
     fixture.detectChanges();
-    component.onKeyUp(({ key: KeyboardEventKey.ArrowDown } || { key: KeyboardEventKey.ArrowUp } || { key: KeyboardEventKey.Tab }) as KeyboardEvent);
+    component.onKeyUp(({ key: KeyboardEventKey.ArrowDown }) as KeyboardEvent);
+    fixture.detectChanges();
+    expect(component.focused).toBeTruthy();
+
+    component.onKeyUp(({ key: KeyboardEventKey.ArrowUp }) as KeyboardEvent);
+    fixture.detectChanges();
+    expect(component.focused).toBeTruthy();
+
+    component.onKeyUp(({ key: KeyboardEventKey.Tab }) as KeyboardEvent);
     fixture.detectChanges();
     expect(component.focused).toBeTruthy();
 
