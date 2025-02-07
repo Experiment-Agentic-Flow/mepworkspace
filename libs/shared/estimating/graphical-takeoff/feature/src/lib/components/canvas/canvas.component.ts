@@ -28,6 +28,7 @@ import {
 import {
   CANVAS_CALLBACK_TYPE,
   CanvasCallback,
+  MODES,
   scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -61,7 +62,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   readonly foregroundCanvasVisible = computed(() => {
     const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
-    return Boolean(tool && tool.name !== scaleCalibrationToolName);
+    return (
+      Boolean(tool && tool.name !== scaleCalibrationToolName) ||
+      this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan
+    );
   });
 
   resizeId = null;
