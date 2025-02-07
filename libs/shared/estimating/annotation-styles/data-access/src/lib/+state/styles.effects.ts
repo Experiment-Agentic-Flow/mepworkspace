@@ -1,10 +1,12 @@
 import { Injectable } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
 import { of } from 'rxjs';
-import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { StylesService } from '../services/styles.service';
 import * as StylesActions from './styles.actions';
 import { StylesActionTypes } from './styles.actions';
@@ -12,8 +14,11 @@ import { StylesFacade } from './styles.facade';
 
 @Injectable()
 export class StylesEffects implements OnInitEffects {
+  private readonly region$ = toObservable(this.applicationSettingsApi.region);
+
   constructor(
     private actions$: Actions,
+    private applicationSettingsApi: ApplicationSettingsApi,
     private stylesService: StylesService,
     private stylesFacade: StylesFacade
   ) {}
@@ -25,16 +30,17 @@ export class StylesEffects implements OnInitEffects {
   loadCompanyStyles$ = createEffect(() =>
     this.actions$.pipe(
       ofType(StylesActions.loadCompanyStyles),
-      switchMap(() => {
-        return this.stylesService.getCompanyStyles().pipe(
-          map((data) => {
-            return StylesActions.loadCompanyStylesSuccess({ payload: data });
-          }),
-          catchError((_) => {
-            return of(StylesActions.loadCompanyStylesError());
-          })
-        );
-      })
+      switchMap(() =>
+        this.region$.pipe(
+          filter((region) => Boolean(region)),
+          switchMap((region) =>
+            this.stylesService.getCompanyStyles(region).pipe(
+              map((data) => StylesActions.loadCompanyStylesSuccess({ payload: data })),
+              catchError((_) => of(StylesActions.loadCompanyStylesError()))
+            )
+          )
+        )
+      )
     )
   );
 
