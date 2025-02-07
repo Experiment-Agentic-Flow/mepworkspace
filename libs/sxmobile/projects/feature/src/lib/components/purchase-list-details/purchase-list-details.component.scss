@@ -46,8 +46,28 @@
   }
 }
 
+.products-container-empty {
+  padding: 0 !important;
+}
+
 .no-data-text {
   margin-top: 70px;
+
+  @media only screen and (orientation: landscape) and (max-height: 500px) {
+    margin-top: 30px;
+  }
+
+  @media only screen and (orientation: landscape) and (max-height: 413px) {
+    margin-top: 20px;
+  }
+
+  @media only screen and (orientation: landscape) and (max-height: 376px) {
+    margin-top: 10px;
+  }
+
+  @media only screen and (orientation: landscape) and (max-height: 361px) {
+    margin-top: 0;
+  }
 }
 
 .clear-all-filters-btn {
