@@ -38,7 +38,7 @@ function onAlternateItemCheckedTest(component: EstimateComponent) {
 
     // Coverage
     const menu = {selectedItem: new ContextMenuCommand('spreadsheetRowCell.ClipboardCopy', 'Copy', new CommandRouter(), GridCellType.ColumnHeader)} as ContextMenu;
-    component.menuItemClicked(menu);
+    component.contextMenuItemClicked(menu);
     menu.selectedItem.name = 'spreadsheetRowCell.ClipboardCut';
     menu.selectedItem.caption = 'Cut';
     component.contextMenuItemClicked(menu);

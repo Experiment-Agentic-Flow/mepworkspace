@@ -616,6 +616,18 @@ export class CostItem extends CostItemBase {
 
                 break;
             }            
+            /* TODO: Uncomment if needed
+            case CostItem.nameof("quantityAdjusted"):
+            case CostItem.nameof("quantity"):
+            case CostItem.nameof("total"):
+            case CostItem.nameof("totalAdjusted"):
+            {
+                // TODO: we will allow this and set takeoffQuantityAdjusted to 1 where appropriate
+                //if (this.estimateItem && this.estimateItem.takeoffQuantityAdjusted == 0)
+                //    return false;
+
+                break;
+            }*/
         }
 
         return true;

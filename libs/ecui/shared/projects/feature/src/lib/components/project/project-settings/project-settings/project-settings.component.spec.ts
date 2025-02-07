@@ -409,7 +409,7 @@ xdescribe('ProjectSettingsComponent', () => {
     component.architectLogic.setValueDirect('architect');
     component.selectedArchitectId = '1';
     component.startDate = new Date();
-    //component.isDateDropSelected = true;
+ 
     component.durationLogic.setValueDirect('22');
     component.clientNameLogic.setValueDirect('client');
     component.selectedClientName = '2';
