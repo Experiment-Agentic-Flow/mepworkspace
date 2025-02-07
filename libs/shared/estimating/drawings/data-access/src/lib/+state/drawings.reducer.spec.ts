@@ -1038,15 +1038,57 @@ describe('Drawings Reducer', () => {
     });
 
     describe('loadDrawings', () => {
-      it('should clear the selected scale id ', () => {
+      it('should clear the selected scale id and drawings list', () => {
         const drawings = [
           { id: 'drawing-1', order: 1, rotation: 0 },
           { id: 'drawing-2', order: 2, rotation: 0 },
           { id: 'drawing-3', order: 3, rotation: 0 },
         ];
-        const state = { selectedDrawingScaleId: 'abc', drawingsList: drawings };
+        const convertingList = [
+          <Drawing>{ id: 'drawing-id-2', name: 'drawing-2', estimateId: 'estimate-id', isConverting: true }
+        ];
+        const state = {
+          selectedDrawingScaleId: 'abc',
+          drawingsList: drawings,
+          estimateId: 'estimate-id',
+          totalDrawingsToConvert: 2,
+          convertingList: convertingList,
+          drawingsConverted: [{ name: 'drawing-1', completedSuccessfully: true }],
+        };
         const result = drawingsReducer(<any>state, loadDrawings({ estimateId: 'estimate-id' }));
+
+        expect(result.drawingsList).toEqual([]);
         expect(result.selectedDrawingIds).toEqual([]);
+        expect(result.totalDrawingsToConvert).toEqual(2);
+        expect(result.convertingList).toEqual(convertingList);
+        expect(result.drawingsConverted).toEqual([{ name: 'drawing-1', completedSuccessfully: true }]);
+      });
+
+      it('should clear drawings to convert when estimate has changed', () => {
+        const drawings = [
+          { id: 'drawing-1', order: 1, rotation: 0 },
+          { id: 'drawing-2', order: 2, rotation: 0 },
+          { id: 'drawing-3', order: 3, rotation: 0 },
+        ];
+        const convertingList = [
+          <Drawing>{ id: 'drawing-id-2', name: 'drawing-2', estimateId: 'estimate-id', isConverting: true }
+        ];
+        const state = {
+          selectedDrawingScaleId: 'abc',
+          drawingsList: drawings,
+          estimateId: 'estimate-id',
+          totalDrawingsToConvert: 2,
+          convertingList: convertingList,
+          drawingsConverted: [{ name: 'drawing-1', completedSuccessfully: true }],
+        };
+        const result = drawingsReducer(<any>state, loadDrawings({ estimateId: 'estimate-id2' }));
+
+        expect(result.estimateId).toEqual('estimate-id2');
+        expect(result.drawingsList).toEqual([]);
+        expect(result.selectedDrawingIds).toEqual([]);
+        expect(result.totalDrawingsToConvert).toEqual(0);
+        expect(result.convertingList).toEqual([]);
+        expect(result.drawingsConverted).toEqual([]);
       });
     });
 
@@ -1119,16 +1161,6 @@ describe('Drawings Reducer', () => {
         nextSelectedIds: ['drawing-1', 'drawing-2', 'drawing-3'],
         loaded: true,
         selectedId: 'abc',
-        totalDrawingsToConvert: 2,
-        convertingList: [
-          <Drawing>{ id: 'drawing-id-2', name: 'drawing-2', estimateId: 'estimate-id', isConverting: true }
-        ],
-        drawingsConverted: [
-          {
-            name: 'drawing-1',
-            completedSuccessfully: true,
-          },
-        ],
       };
 
       const result = drawingsReducer(<any>state, clearDrawings());
@@ -1138,9 +1170,6 @@ describe('Drawings Reducer', () => {
       expect(result.previousSelectedIds).toEqual([]);
       expect(result.selectedDrawingIds).toEqual([]);
       expect(result.selectedId).toBeNull();
-      expect(result.totalDrawingsToConvert).toEqual(0);
-      expect(result.convertingList).toEqual([]);
-      expect(result.drawingsConverted).toEqual([]);
     });
 
     it('editDrawingRotation - should set rotation to rotation', () => {
