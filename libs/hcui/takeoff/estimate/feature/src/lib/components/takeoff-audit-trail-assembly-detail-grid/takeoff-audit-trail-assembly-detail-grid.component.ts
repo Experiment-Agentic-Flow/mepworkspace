@@ -39,18 +39,24 @@ export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnD
     this.gridOptions =  cloneDeep(options);
     this.createGridOptions();
 
-    this.estimateTakeoffFacade.getAssemblyLineItemsDetails(this.estimateId, this.assemblyLineItemId);
+   
 
-    this.estimateTakeoffFacade.expandedAssemblyLineItems$.pipe(takeUntil(this.unsubscribe$))
-    .subscribe((expandedAssemblyLineItems) => {
-      if (!this.dataLoaded && expandedAssemblyLineItems) {
-        const lineItem = expandedAssemblyLineItems.find((item) => item.id === this.assemblyLineItemId);
-        if (lineItem && this.gridOptions) {
-          this.gridOptions.dataSource = lineItem.children;
+    this.estimateTakeoffFacade.auditTrailExpandedRowDetails$.pipe(takeUntil(this.unsubscribe$))
+    .subscribe((assemblyDetails) => {
+      if (assemblyDetails) {
+        const lineItem = assemblyDetails.find((item) => item.lineItemId === this.assemblyLineItemId);
+        if (lineItem?.rowUpdated === false) {
+          this.gridOptions.dataSource = lineItem.lineItems;
           //Stop the grids from keep refreshing when scrolling the main audit trail grid
           this.dataLoaded = true;          
-         this.refreshGrid();
+          this.refreshGrid();
         }
+        else{
+          this.estimateTakeoffFacade.getAssemblyLineItemsDetails(this.estimateId, this.assemblyLineItemId);
+        }
+      }
+      else{
+        this.estimateTakeoffFacade.getAssemblyLineItemsDetails(this.estimateId, this.assemblyLineItemId);
       }
     });
   }

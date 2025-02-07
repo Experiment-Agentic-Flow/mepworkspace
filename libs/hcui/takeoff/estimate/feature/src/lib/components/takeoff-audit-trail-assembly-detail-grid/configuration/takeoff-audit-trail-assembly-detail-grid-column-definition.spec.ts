@@ -1,20 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { Origin } from '@hcworkspace/takeoff/estimate/model';
-import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
-import {
-  WbsAuditTrailExtendedCellTemplateComponent,
-  WbsExtendedEditCellTemplateComponent,
-} from '@hcworkspace/hcui/wbs/feature';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../../application-services/state.service';
-import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
-import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 import { TakeoffAuditTrailAssemblyDetailGridColumnDefinition } from './takeoff-audit-trail-assembly-detail-grid-column-definition';
 
 describe('TakeoffAuditTrailAssemblyDetailGridColumnDefinition', () => {
