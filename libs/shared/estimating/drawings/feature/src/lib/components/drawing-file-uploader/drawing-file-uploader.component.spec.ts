@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DrawingFileUploaderComponent } from './drawing-file-uploader.component';
 import { DxFileUploaderComponent } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
+import { DrawingFileUploaderComponent } from './drawing-file-uploader.component';
 
 describe('DrawingFileUploaderComponent', () => {
   let component: DrawingFileUploaderComponent;
@@ -32,7 +32,7 @@ describe('DrawingFileUploaderComponent', () => {
     createComponent();
 
     const file = new File([''], 'filename');
-    const emitSpy = spyOn(component.fileUploaded, 'emit');
+    const emitSpy = jest.spyOn(component.fileUploaded, 'emit');
     component.uploadDrawings(file);
     expect(emitSpy).toHaveBeenCalledWith(file);
   });
