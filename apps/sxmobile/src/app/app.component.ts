@@ -21,7 +21,6 @@ import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-acces
 import { environment } from '../environments/environment';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { SwUpdate } from '@angular/service-worker';
-import { Location } from '@angular/common';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 
 validateDevExtremeLicense();
@@ -63,8 +62,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     private activatedRoute: ActivatedRoute,
     public navigationFacade: NavigationFacade,
     private requisitionsFacade: SxmobileRequisitionsFacade,
-    private swUpdate: SwUpdate,
-    private location: Location
+    private swUpdate: SwUpdate
   ) {}
 
   get isQuickListRoute(): boolean {
