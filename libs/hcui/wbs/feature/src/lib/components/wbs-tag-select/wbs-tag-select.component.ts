@@ -1,7 +1,8 @@
-import { Component, computed, input, signal, WritableSignal } from '@angular/core';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
+import { Component, computed, inject, input, signal, ViewChild, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { CommonModule } from '@angular/common';
@@ -12,8 +13,8 @@ import { CommonModule } from '@angular/common';
   imports: [
     FormsModule,
     CommonModule,
-    NgSelectComponent,
     NgSelectModule,
+    NgSelectComponent,
     DxTooltipModule,
     DxTemplateModule,
     TranslocoModule,
@@ -22,16 +23,27 @@ import { CommonModule } from '@angular/common';
   styleUrl: './wbs-tag-select.component.scss',
 })
 export class WbsTagSelectComponent {
-  readonly wbsTags = input([], { transform: this.trimValues });
+  @ViewChild('ngSelect') ngSelect: NgSelectComponent;
+
+  public readonly MULTIPLE_VALUES = 'Multiple Values';
+  private wbsFacade = inject(WbsFacade);
   readonly noWbsTagsFoundText = input<string>('');
+  readonly wbsTreeId = input<string>('');
 
   searchText: WritableSignal<string> = signal('');
-  selectedTag: WbsNode;
 
+  private readonly wbsTags = computed<WbsNode[]>(() => {
+    const tags = this.wbsFacade.wbsNodes().filter((tag) => tag.treeId === this.wbsTreeId());
+    return this.trimValues(tags);
+  });
+
+  selectedTag = computed<WbsNodeExtended>(() => {
+    return this.wbsFacade.selectedNodesExtended()?.find((tag) => tag.treeId === this.wbsTreeId());
+  });
 
   filteredWbsTags = computed<WbsNode[]>(() => {
     const searchTerm = this.searchText()?.toLowerCase();
-    return this.wbsTags().filter(tag => tag.nodeName.toLowerCase().includes(searchTerm))
+    return this.wbsTags().filter((tag) => tag.nodeName.toLowerCase().includes(searchTerm));
   });
 
   onSearchTextChanged(searchText) {
@@ -42,16 +54,29 @@ export class WbsTagSelectComponent {
     this.searchText.set('');
   }
 
-  onCloseNgSelect() {
+  onClose() {
     this.searchText.set('');
   }
 
-  onTagChanged(event: WbsNode) {
-    //null or undefined check is needed because event id fired with undefined when clearing selected value with ng-select control default clear button
-    //'event.nodeName' is used to check if event is WbsNode because event with different type than WbsNode is also fired when selection is changed from filtered list
-    if (event?.nodeName) {
-      this.selectedTag = event;
+  onTagChanged(selectedWbsTag: WbsNode) {
+    let newSelection: WbsNodeExtended;
+    if (!selectedWbsTag) {
+      newSelection = { treeId: this.selectedTag().treeId, treeName: this.selectedTag().treeName } as WbsNodeExtended;
+    } else {
+      newSelection = {
+        ...selectedWbsTag,
+        treeName: this.selectedTag().treeName,
+      } as WbsNodeExtended;
     }
+    const updatedTags = this.wbsFacade
+      .selectedNodesExtended()
+      .map((tag) => (tag.treeId === newSelection.treeId ? newSelection : tag));
+    this.wbsFacade.setSelectedNodesExtended(updatedTags);
+  }
+
+  onCreateNewTagClick() {
+    this.wbsFacade.isCreateWbsTagPopupVisible.set(true);
+    this.ngSelect.close();
   }
 
   private trimValues(wbsNodes: WbsNode[]): WbsNode[] {

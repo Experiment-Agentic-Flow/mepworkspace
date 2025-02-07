@@ -1,4 +1,4 @@
-import { WbsDto } from './wbs';
+import { WbsItemDto } from './wbs';
 
 // See Nuget for details
 export enum WbsTypeClients { 
@@ -14,8 +14,14 @@ export class WbsTypeDto {
         name: { minLength: 0, maxLength: 35 }
     };
     
-    constructor() {
+    constructor(id?: string, code?: string, name?: string) {
         this.wbsTypeClient = WbsTypeClients.system;
+        if (id != undefined)
+            this.id = id;
+        if (code != undefined)
+            this.code = code;
+        if (name != undefined)
+            this.name = name;
     }
 
     id: string;
@@ -23,7 +29,7 @@ export class WbsTypeDto {
     name: string;
     order: number;
     parentWorkBreakDownTypeId: string;
-    rootWorkBreakDownTypeId: string;
+    rootWorkBreakDownTypeId: string;  // this is the hierachy id
     wbsHierarchyId: string;
     isJobCostCategory: boolean;
     isOnline: boolean;
@@ -36,10 +42,11 @@ export class WbsTypeDto {
     lastModifiedById: string;
     lastModified: Date;
     
-    wbses: WbsDto[];
+    wbses: WbsItemDto[];
     wbsTypeClient: WbsTypeClients;
     clientId: string;
 
+    // a hierarchy dto is actually stored as a wbstype dto, but we can detect which ones are hierarchies
     static isHierarchyWbsType(wbsTypeDto: WbsTypeDto): boolean {
       return wbsTypeDto && (wbsTypeDto.parentWorkBreakDownTypeId == undefined || wbsTypeDto.id === wbsTypeDto.rootWorkBreakDownTypeId);
     }

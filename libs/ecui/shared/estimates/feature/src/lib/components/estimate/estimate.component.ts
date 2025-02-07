@@ -10,7 +10,7 @@ import {
   AfterViewChecked,
   AfterViewInit,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormulaResult, VariableValue, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
 import { CosttypeService, CostTypeDto, CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import {
@@ -27,24 +27,21 @@ import {
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription } from 'rxjs';
-import {
-  SpreadsheetComponent,
-} from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
+import { SpreadsheetComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
 import {
   GridOptions,
   GridOptionsPopupComponent,
 } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
 import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
-import { Menu } from '@mescius/wijmo.input';
+import { ContextMenu } from "@hcworkspace/ecui/ui-common";
 import {
-  WbsDto,
   WbsTypeClients,
-  WbsTypeDto,
-  WbsService,
-  WbsTypeService,
   WbsEstimateIntersectDto,
+  WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+
+import { WbsHierarchy as WbsHierarchyVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 import { UnitCustomEditor } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/unit-editor/unit-editor.component';
 
@@ -126,9 +123,7 @@ import { TotalsPageItem } from '../../data/totalspageitem';
 import { ViewColumnInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
 import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
 import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspagerowitem';
-import {
-  ViewSelection,
-} from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection';
+import { ViewSelection } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection';
 import { EstimateFieldsLoader } from '../../data/EstimateFieldsLoader';
 import { TotalsPageItemDto } from '../../data/totalspageitemdto';
 import { EstimateDataAccess } from '../../services/EstimateDataAccess';
@@ -142,7 +137,6 @@ import { EstimateItemsSpreadsheetRowCellCommandExecuter } from './services/estim
 import { TotalsPageItemsSpreadsheetRowCellCommandExecuter } from './services/totalspageitems-spreadsheetrowcell-commandexecuter';
 import { WbsItemsSpreadsheetRowCellCommandExecuter } from './services/wbsitems-spreadsheetrowcell-commandexecuter';
 
-//import { DevConfig } from 'libs/ui-common/src/lib/components/spreadsheet/util/dev-config';
 import { WbsChooser } from './helpers/WbsChooser';
 import { ChipHelper } from './helpers/ChipHelper';
 import { HostListener } from '@angular/core';
@@ -156,7 +150,6 @@ import {
 import {
   CostLibrariesFacade,
   DuplicateImage,
-  SystemwbsesFacade,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { EstimateChangeHelper } from './helpers/EstimateChangeHelper';
 import { ManageTotalsPageItemComponent } from './manage-totalspageitem/manage-totalspageitem.component';
@@ -167,7 +160,7 @@ import { ItemExplorerComponent } from '../item-explorer/item-explorer.component'
 import { UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
 import { RepriceComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/reprice.component';
 import { RepriceDetails } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/helpers/RepriceEstimateItem';
-import { WbsClientInfo, WbsHierarchyNotifier, WbsItemNotifier, WbsTypeNotifier } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
+import { WbsClientInfo } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { WbsItem } from '../../data/WbsItem';
 import { WbsType } from '../../data/WbsType';
 import { WbsHierarchy } from '../../data/WbsHierarchy';
@@ -178,7 +171,11 @@ import { EstimateItemCommandNames } from './services/estimateitem-commandnames';
 
 import { DefaultTwineViews } from '../../views/DefaultTwineViews';
 import { TablePopupComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/table-popup/table-popup.component';
-import { KeyQuantityType, KeyQuantityTypeDto, KeyQuantityTypeService} from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
+import {
+  KeyQuantityType,
+  KeyQuantityTypeDto,
+  KeyQuantityTypeService,
+} from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
 import { EstimateAutoCompleteCustomEditor } from './estimate-autocomplete-custom-editor';
 import { StateService } from '../../application-services/state.service';
 
@@ -190,7 +187,7 @@ import {
   TakeoffCalculatorMessageKey,
   GraphicalTakeoffUtils,
   PassesChange,
-  AddEstimateItemFromTakeoffCalculator
+  AddEstimateItemFromTakeoffCalculator,
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { KnownAppWindow, Message, MultiWindowService } from 'ngx-multi-window';
 import {
@@ -201,26 +198,31 @@ import {
   LabEqDbDto,
   LabEqRateTableMemberDto,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { ChooseCrewComponent, ChooseCrewResult, LabEqDataLoader, LabEqAllData } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
+import {
+  ChooseCrewComponent,
+  ChooseCrewResult,
+  LabEqDataLoader,
+  LabEqAllData,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { CostItem } from '../../data/CostItem';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 export enum PtbItemNames {
-  estimateInfo = "estimateInfo",
-  estimateWbs = "estimateWbs",
-  groupSort = "groupSort",
-  filter = "filter",
-  takeoffCalculator = "takeoffCalculator",
-  changeHistory = "changeHistory",
-  alternate = "alternate",
+  estimateInfo = 'estimateInfo',
+  estimateWbs = 'estimateWbs',
+  groupSort = 'groupSort',
+  filter = 'filter',
+  takeoffCalculator = 'takeoffCalculator',
+  changeHistory = 'changeHistory',
+  alternate = 'alternate',
 }
 
 // = Old TWINE's PageComponent
 @Component({
   // tslint:disable-next-line: component-selector
-  selector: "twine-estimate",
-  templateUrl: "./estimate.component.html",
-  styleUrls: ["./estimate.component.css"],
+  selector: 'twine-estimate',
+  templateUrl: './estimate.component.html',
+  styleUrls: ['./estimate.component.css'],
 })
 export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, AfterViewChecked {
   estimate: Estimate;
@@ -243,15 +245,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     refreshAlternateComponent: false,
   };
 
-  //private estimateItemBeingEdited: EstimateItem; // Can use item id instead; just find item when applied
-  //estimateItemForItemExplorer: EstimateItem; // Clone
-
   findState: FindState;
 
-  editingWbsInEstimateWbsTypeId: string;
+  editingWbsInEstimateWbsHierarchyId: string;
   wbsCreateCaller: string;
-  // WBS popup closes, so let others know and pickup any new one
-  //wbsClosed = new Subject<void>();
 
   modalAdapters: ModalAdapter[] = [];
   costLibraries: CostLibraryDto[] = [];
@@ -280,7 +277,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   includeWbsTableInViewManager: boolean = false;
   includeTotalsByWbsInViewManager: boolean = false;
 
-  //commandExecuter: EstimateItemsExecuter;
   eiSpreadCmdExecuter: EstimateItemsSpreadsheetRowCellCommandExecuter;
   tpiSpreadCmdExecuter: TotalsPageItemsSpreadsheetRowCellCommandExecuter;
   wbsSpreadCmdExecuter: WbsItemsSpreadsheetRowCellCommandExecuter;
@@ -293,8 +289,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   filterValuesProvider = new ValuesProvider();
   estimateItemRecTypeId = EstimateItem.typeId;
-  descriptionOrNameField = FieldPath.nameof<EstimateItem>("description");
-  //removeNewRow: string = "false";
+  descriptionOrNameField = FieldPath.nameof<EstimateItem>('description');
   isCreateWbsSidePanelViewMode = false;
   wbsClientInfo: WbsClientInfo;
   private translationLanguageChanged: TranslationLanguageChanged;
@@ -302,10 +297,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   keyQuantityTypesExist = true;
   keyQuantityTypes: KeyQuantityType[] = [];
-  unitByCodeRepository = new RepositoryByKey<UnitWithCode>("code");
+  unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
+
   // Deleted estimate
   deleted = false;
-  estimatesUrl = "/estimates";
+  estimatesUrl = '/estimates';
   formulaEngineManager: FormulaEngineManager;
 
   readonly value = 'value';
@@ -315,7 +311,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   takeoffCalculatorEstimateItem: EstimateItem;
   takeoffCalculatorValues: VariableValue[] = []; // keeps track of values generated from Takeoff calc locally
-  //assemblyMemberCalculationResults: FormulaResult[] = [];
   estimateItemFieldInfoDisplayCategories: DisplayCategory[] = [];
 
   @ViewChild('spreadsheet') spreadsheet: SpreadsheetComponent;
@@ -349,15 +344,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild('simpleModal', { static: true }) simpleModal: BsSimpleModalComponent;
 
   private destroying = false;
-  //private entryOnBrowser: string;
   attributeWbsTypeIds: string[] = [];
-  // isClipboardDeleteDisabled: boolean = false;
-  // isClipboardCutDisabled: boolean = false;
-  // isClipboardCopyDisabled: boolean = false;
-  // isClipboardPasteDisabled: boolean = true;
 
-  // Views
-  // TODO: Factor out as much as possible to minimize component dependency
   private viewToChangeToId: string;
 
   // For EstimateCanDeactivateGuard
@@ -368,39 +356,27 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   viewMenuResult: ViewOperationData;
 
   // Panel toolbar
-  expandCollapseTitles: string[] = ["Expand", "Collapse"];
+  expandCollapseTitles: string[] = ['Expand', 'Collapse'];
   sidePanelTitle: string;
   sidePanelTitlePrefixes: { [sidePanelName: string]: string } = {};
   selectedPanelToolbarName: string;
-
   customUnitEditor: UnitCustomEditor;
-
   selectedRowIsQuantifiable: boolean;
-  //applyToMarkupReferencedItems : TotalsPageItem[] = [];
-  //totalsPageItemList:TotalsPageItem[] = [];
-  //referredItemsForCut = new Map<string, TotalsPageItem[]>();
-  //commandName : string;
-
   repriceItemDisplayCategories: DisplayCategory[];
-  //estimateItemsForRepricing: EstimateItem[] = [];
-  //private estimateItemBeingRepriced: EstimateItem[] = [];
 
   public estimateStatusBar: EstimateStatusBar;
   public statusbarEntries: ViewColumnInfo[] = [];
-  public statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => {};
+  public statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => "";
   get undoRedoStack(): UndoRedoStack {
     return this.transition.undoRedoStack;
   }
   private undoRedoActiveEntryChangedSubject: Subscription;
-  private wbsHierarchyChangedSubscription: Subscription;
-  private wbsItemChangedSubscription: Subscription;
-  private wbsTypeChangedSubscription: Subscription;
   private estimateItemsDeletedSubscription: Subscription;
 
   emptyRowSelected: boolean;
   knownWindowsList: KnownAppWindow[];
 
-  readonly fieldNameForAlternateIds = Estimate.nameof("info") + "." + EstInfo.nameof("alternateWbsTypeIds");
+  readonly fieldNameForAlternateIds = Estimate.nameof('info') + '.' + EstInfo.nameof('alternateWbsTypeIds');
 
   // Helpers
   // tslint:disable: member-ordering
@@ -425,17 +401,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this._gridOptions = options;
   }
 
-  @HostListener("window:focus", ["$event"])
+  @HostListener('window:focus', ['$event'])
   onFocus(event: FocusEvent): void {
-    // Listening for focus to update clipboard has been moved to the spreadsheetClipboard
-    //navigator.clipboard.readText().then((data) => {
-    //  if(data?.trim().length > 0) {
-    //    this.entryOnBrowser = data;
     this.gridSelectionChanged();
     this.spreadSheetSelectionChanged();
     this.queryClipboardPaste();
-    //  }
-    //}).catch(e => console.log(e));
   }
 
   // Alias so can be refereneces by angular HTML
@@ -456,17 +426,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private readonly estimateItemsService: EstimateItemService,
     private readonly costTypeService: CosttypeService,
     private readonly keyQuantityTypeService: KeyQuantityTypeService,
-    private readonly systemWbsService: WbsTypeService,
-    private readonly wbsItemsService: WbsService,
+    private readonly wbsLoadSave: WbsLoadSaveService,
     private labEqDataLoader: LabEqDataLoader,
     private changeDetectionRef: ChangeDetectorRef,
     public transition: Transition,
-    private wbsHierarchyNotifier: WbsHierarchyNotifier,
-    private wbsItemNotifier: WbsItemNotifier,
-    private wbsTypeNotifier: WbsTypeNotifier,
     private eiNotifier: EstimateItemNotifier,    
     private sharedEstimateService: SharedEstimateService,
-    private titleBarService: TitleBarService,    
+    private titleBarService: TitleBarService,
     private readonly formulaRepository: FormulaRepository,
     assemblyFormulaRepository: AssemblyFormulaRepository,
     public readonly clipboard: SpreadsheetClipboard,
@@ -478,7 +444,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private commandRouter: CommandRouter,
     private readonly estimatesFacade: EstimatesFacade,
     private itemService: CostLibraryItemService,
-    private readonly systemWbsesFacade: SystemwbsesFacade,
     private readonly estimateItemHistoryService: EstimateItemHistoryService,
     private costLibraryFacade: CostLibrariesFacade,
     private stateService: StateService,
@@ -488,8 +453,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private unitsFacade: UnitsFacade,
     private featureFlagsApi: FeatureFlagsApi
   ) {
-    // do this first
-    
     this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
         if (flagLoaded && data != undefined) {
@@ -509,9 +472,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         }
       });
     });
-    
 
-    this.customAutoCompleteEditor = new EstimateAutoCompleteCustomEditor((viewRec: ViewRec, fieldName: string, value: any, method: ChangeMethod) => { return this.viewState.applyUserChange(viewRec, fieldName, value, method); }, translation);
+    this.customAutoCompleteEditor = new EstimateAutoCompleteCustomEditor(
+      (viewRec: ViewRec, fieldName: string, value: any, method: ChangeMethod) => {
+        return this.viewState.applyUserChange(viewRec, fieldName, value, method);
+      },
+      translation
+    );
     this.formulaRepository.getFormulas().subscribe((data) => {
       this.customAutoCompleteEditor.setFormulas(data);
     });
@@ -525,90 +492,69 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     if (this.eiNotifier) {
       this.estimateItemsDeletedSubscription = this.eiNotifier.itemsDeleted.subscribe((items) => {
-        this.estimateItemsDeleted(items);        
-      }); 
-    }  
-
-    if (this.wbsItemNotifier) {
-      this.wbsItemChangedSubscription = this.wbsItemNotifier.itemsUpdated.subscribe((data) => {
-        this.wbsItemAddedUpdatedDeleted(data.wbsTypeId, data.changeType);
+        this.estimateItemsDeleted(items);
       });
     }
 
-    if (wbsHierarchyNotifier) {
-      this.wbsHierarchyChangedSubscription = this.wbsHierarchyNotifier.itemsUpdated.subscribe((data) => {
-        if (data.changeType == ChangeType.Delete) {
-          this.wbsTypeDeleted(data.wbsHierarchyId);
-        } else {
-          this.wbsHierarchiesChanged();
-        }
+    this.wbsLoadSave.wbsItemsImported$.pipe(takeUntil(this.unsubscribe)).subscribe(success => {
+      if (success) {
+        // nothing to do here, I think.  Maybe someday?
+      }
+    });
 
+
+    this.wbsLoadSave.wbsHierarchyUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(update => {
+      if (update) {
+        const patchName = update.patch.getReplacePatchItemByFieldName(WbsHierarchy.nameof("name"));
+        if (patchName)
+          this.wbsTypeOrHierarchyNameChanged(update.wbsHierarchy.id, patchName.value);
+
+        this.wbsHierarchiesChanged();
         this.setupWbsTypesForWbsItemGrid();
-      });
-    }
+      }
+    });
 
-    if (wbsTypeNotifier) {
-      this.wbsTypeChangedSubscription = this.wbsTypeNotifier.itemsUpdated.subscribe((data) => {
-        if (data.changeType == ChangeType.Update && data.fieldName == WbsType.nameof('name')) {
-          const oldWbsName = data.oldValue;
-          const newWbsName = data.newValue;
-          if (oldWbsName != newWbsName) {
-            let wbsHierarchy = this.estimate.wbsHierarchies.getById(data.wbsTypeId);
-            if (wbsHierarchy) {
-              wbsHierarchy.name = newWbsName;
-            } else {
-              let wbsType = this.estimate.wbsTypes.getById(data.wbsTypeId);
-              if (wbsType) {
-                wbsType.name = newWbsName;
-                wbsHierarchy = wbsType.wbsHierarchy;
-              }
-            }
+    this.wbsLoadSave.wbsHierarchyCreated$.pipe(takeUntil(this.unsubscribe)).subscribe(wbsHierarchy => {
+      if (wbsHierarchy) {
+        // let parts = new EstimateDataSourceParts();
+        // parts.wbsHierarchies = [wbsHierarchy];
+        // EstimateDataSource.connectWbsParts(this.estimate, parts);
 
-            this.wbsHierarchiesChanged();
+        this.wbsHierarchiesChanged();
+        this.setupWbsTypesForWbsItemGrid();
+      }
+    });
 
-            this.views.forEach((viewInfo) => {
-              let changedSorts = false;
-              let changedConditions = false;
-              let changedColumns = false;
-              viewInfo.sorts.forEach((sort) => {
-                if (this.updateWbsFieldDisplayName(sort, data.wbsTypeId, wbsHierarchy, oldWbsName, newWbsName))
-                  changedSorts = true;
-              });
+    this.wbsLoadSave.wbsHierarchyDeleted$.pipe(takeUntil(this.unsubscribe)).subscribe(deleteId => {
+      if (deleteId) {
+        this.wbsHierarchyDeleted(deleteId);
+        this.setupWbsTypesForWbsItemGrid();
+      }
+    });
 
-              viewInfo.conditions.forEach((condition) => {
-                if (this.updateWbsFieldDisplayName(condition, data.wbsTypeId, wbsHierarchy, oldWbsName, newWbsName))
-                  changedConditions = true;
-              });
-              viewInfo.columns.forEach((column) => {
-                if (this.updateWbsFieldDisplayName(column, data.wbsTypeId, wbsHierarchy, oldWbsName, newWbsName))
-                  changedColumns = true;
-              });
+    this.wbsLoadSave.wbsTypeUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(update => {
+      if (update) {
+        const patchName = update.patch.getReplacePatchItemByFieldName(WbsType.nameof("name"));
+        if (patchName)
+          this.wbsTypeOrHierarchyNameChanged(update.wbsType.id, patchName.value);
+      }
+    });
 
-              if (changedSorts || changedColumns || changedConditions) {
-                if (viewInfo.type !== ViewInfoType.TrimbleSupplied) {
-                  const showSnackBar = (viewInfo.id === this.selectedEstimateViewId && viewInfo.changedByUser);
-                  this.saveView(viewInfo, showSnackBar);
-                }
+    this.wbsLoadSave.wbsItemUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(update => {
+      if (update)
+        this.wbsItemAddedUpdatedDeleted(update.wbsItem.wbsType.id, update.wbsItem.id, ChangeType.Update);
+    });
 
-                if (viewInfo.id === this.selectedEstimateViewId) {
-                  this.viewState.setViewInfo(viewInfo);
-                  if (changedColumns) 
-                    this.viewState.updateColumns(viewInfo.columns);
-                  if (changedSorts) 
-                    this.chipHelper.resetSorts();
-                  if (changedConditions) 
-                    this.chipHelper.resetConditions();
-                }
-              }
-            });
+    this.wbsLoadSave.wbsItemDeleted$.pipe(takeUntil(this.unsubscribe)).subscribe(deleted => {
+      if (deleted)
+        this.wbsItemAddedUpdatedDeleted(deleted.wbsTypeId, deleted.wbsItemId, ChangeType.Delete);
+    });
 
-            this.transition.fieldDisplayNameChanged(this.estimateViewRecManager.viewRecTypeId as TypeId);
+    this.wbsLoadSave.wbsItemCreated$.pipe(takeUntil(this.unsubscribe)).subscribe(createdWbsItem => {
+      if (createdWbsItem)
+        this.wbsItemAddedUpdatedDeleted(createdWbsItem.wbsType.id, createdWbsItem.id, ChangeType.Add);
+    });    
 
-            this.setEstimateItemFieldInfoDisplayCategories();
-          }
-        }
-      });
-    }
     
     /* Commented out to avoid adding more code. Since changeTimerId will get change notifications from time to time, this and that will result in
        duplicate rows in change UI, which requires extra code to create TrackableChange w/ id before sending to backend
@@ -619,8 +565,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.undoRedoActiveEntryChangedSubject = this.undoRedoStack.activeEntryChanged.subscribe(() =>
       this.refreshUndoRedoButtons()
     );
-    // Now that ECH is injectable, reset changes from previous estimate
-    // TODO: Remove when change backend is stable forever
     this.changeHelper.resetChanges();
 
     if (assemblyFormulaRepository) {
@@ -643,27 +587,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       }*/
     );
 
-    this.formulaEngineService.getHealth().subscribe(
-      (health) => {
-        // this is just here so we can look at the net traffic and verify
-        // these services are the right version
-        console.log(`formulaEngineService health: v${health.buildVersion}`);
-      } /*, Ditto
-      (error) => {
-        console.log("formulaEngineService health ERROR: " + JSON.stringify(error));
-      }*/
-    );
+    this.formulaEngineService.getHealth().subscribe((health) => {
+      console.log(`formulaEngineService health: v${health.buildVersion}`);
+    });
 
-    this.unitService.getHealth().subscribe(
-      (health) => {
-        // this is just here so we can look at the net traffic and verify
-        // these services are the right version
-        console.log(`unitService health: v${health.version}`);
-      } /*,
-      (error) => {
-        console.log("unitService health ERROR: " + JSON.stringify(error));
-      }*/
-    );
+    this.unitService.getHealth().subscribe((health) => {
+      console.log(`unitService health: v${health.version}`);
+    });
 
     this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
 
@@ -745,25 +675,90 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.languageChanged();
   }
 
+  wbsTypeOrHierarchyNameChanged(wbsTypeOrHierarchyId: string, newWbsName: string) {
+    let wbsHierarchy = this.estimate.wbsHierarchies.getById(wbsTypeOrHierarchyId);
+    let oldWbsName = "";
+    if (wbsHierarchy) {
+      oldWbsName = wbsHierarchy.name;
+      wbsHierarchy.name = newWbsName;
+    } else {
+      let wbsType = this.estimate.wbsTypes.getById(wbsTypeOrHierarchyId);
+      if (wbsType) {
+        oldWbsName = wbsType.name;
+        wbsType.name = newWbsName;
+        wbsHierarchy = wbsType.wbsHierarchy;
+      }
+    }
+
+    this.wbsHierarchiesChanged();
+
+    this.views.forEach((viewInfo) => {
+      let changedSorts = false;
+      let changedConditions = false;
+      let changedColumns = false;
+      viewInfo.sorts.forEach((sort) => {
+        if (this.updateWbsFieldDisplayName(sort, wbsTypeOrHierarchyId, wbsHierarchy, oldWbsName, newWbsName))
+          changedSorts = true;
+      });
+
+      viewInfo.conditions.forEach((condition) => {
+        if (this.updateWbsFieldDisplayName(condition, wbsTypeOrHierarchyId, wbsHierarchy, oldWbsName, newWbsName))
+          changedConditions = true;
+      });
+      viewInfo.columns.forEach((column) => {
+        if (this.updateWbsFieldDisplayName(column, wbsTypeOrHierarchyId, wbsHierarchy, oldWbsName, newWbsName))
+          changedColumns = true;
+      });
+
+      if (changedSorts || changedColumns || changedConditions) {
+        if (viewInfo.type !== ViewInfoType.TrimbleSupplied) {
+          const showSnackBar = (viewInfo.id === this.selectedEstimateViewId && viewInfo.changedByUser);
+          this.saveView(viewInfo, showSnackBar);
+        }
+
+        if (viewInfo.id === this.selectedEstimateViewId) {
+          this.viewState.setViewInfo(viewInfo);
+          if (changedColumns) 
+            this.viewState.updateColumns(viewInfo.columns);
+          if (changedSorts) 
+            this.chipHelper.resetSorts();
+          if (changedConditions) 
+            this.chipHelper.resetConditions();
+        }
+      }
+    });
+
+    this.transition.fieldDisplayNameChanged(this.estimateViewRecManager.viewRecTypeId as TypeId);
+
+    this.setEstimateItemFieldInfoDisplayCategories();
+  }
+
+
   updateWbsFieldDisplayName(fieldInfo: FieldInfoBase, wbsTypeId: string, wbsHierarchy: WbsHierarchy, oldWbsName: string, newWbsName: string): boolean {
     let changed = false;
     let parts = EstimateItem.getAndSplitWbsItemFieldName(fieldInfo.fieldName);
     if (parts) {
       const wbsTypeCode = parts[1];
-      const wbsType = wbsHierarchy.wbsTypes.firstOrDefault(wt => wt.code === wbsTypeCode);
+      const wbsType = wbsHierarchy.wbsTypes.firstOrDefault((wt) => wt.code === wbsTypeCode);
       if (wbsType) {
-        const wbsTypeChanged = (wbsType.id === wbsTypeId);
-        const wbsHierarchyChanged = (wbsType.wbsHierarchy.id === wbsTypeId);
+        const wbsTypeChanged = wbsType.id === wbsTypeId;
+        const wbsHierarchyChanged = wbsType.wbsHierarchy.id === wbsTypeId;
         if (wbsTypeChanged || wbsHierarchyChanged) {
           const oldWbsHierarchyName = wbsHierarchyChanged ? oldWbsName : wbsHierarchy.name;
           const newWbsHierarchyName = wbsHierarchyChanged ? newWbsName : wbsHierarchy.name;
-          const oldWbsTypeName = wbsTypeChanged ? oldWbsName: wbsType.name;
+          const oldWbsTypeName = wbsTypeChanged ? oldWbsName : wbsType.name;
           const newWbsTypeName = wbsTypeChanged ? newWbsName : wbsType.name;
 
-          const transLocoKey = "fieldDisplayNames.estimateItem.wbsItem_" + parts[2];
+          const transLocoKey = 'fieldDisplayNames.estimateItem.wbsItem_' + parts[2];
           const fieldDisplayName = this.translation.translate(transLocoKey);
-          const oldFieldDisplayName = WbsType.defaultFieldDisplayName(oldWbsHierarchyName, fieldDisplayName.replace("[[wbsTypeName]]", oldWbsTypeName));
-          const newFieldDisplayName = WbsType.defaultFieldDisplayName(newWbsHierarchyName, fieldDisplayName.replace("[[wbsTypeName]]", newWbsTypeName));
+          const oldFieldDisplayName = WbsType.defaultFieldDisplayName(
+            oldWbsHierarchyName,
+            fieldDisplayName.replace('[[wbsTypeName]]', oldWbsTypeName)
+          );
+          const newFieldDisplayName = WbsType.defaultFieldDisplayName(
+            newWbsHierarchyName,
+            fieldDisplayName.replace('[[wbsTypeName]]', newWbsTypeName)
+          );
           if (fieldInfo.fieldDisplayName === oldFieldDisplayName) {
             fieldInfo.fieldDisplayName = newFieldDisplayName;
             changed = true;
@@ -779,17 +774,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
   }
 
-
   get displayingSpreadsheetAndToolbarAndSidePanel() {
-    return !this.deleted && !this.showManageTotalsPage && !this.editingWbsInEstimateWbsTypeId;
+    return !this.deleted && !this.showManageTotalsPage && !this.editingWbsInEstimateWbsHierarchyId;
   }
 
   get displayingManageTotalsPagePanel() {
-    return !this.deleted && this.showManageTotalsPage && !this.editingWbsInEstimateWbsTypeId;
+    return !this.deleted && this.showManageTotalsPage && !this.editingWbsInEstimateWbsHierarchyId;
   }
 
   get displayingEditWbsPanel() {
-    return !this.deleted && !this.showManageTotalsPage && this.editingWbsInEstimateWbsTypeId;
+    return !this.deleted && !this.showManageTotalsPage && this.editingWbsInEstimateWbsHierarchyId;
   }
 
   get displayingDeletedEstimatePanel() {
@@ -802,8 +796,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   trackableChangeHappened(change: TrackableChange) {
     if (change) {
       const cm = this.changeHelper.toChangeModel(
-        localStorage.getItem("userId"),
-        localStorage.getItem("userName"),
+        localStorage.getItem('userId'),
+        localStorage.getItem('userName'),
         change
       );
       this.changeHelper.receiveChange(cm);
@@ -824,8 +818,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   static getIsActiveCondition(): ViewConditionInfo {
     const cond = new ViewConditionInfo(
       EstimateItem.typeId,
-      EstimateItem.nameof("isActive"),
-      "Is Active",
+      EstimateItem.nameof('isActive'),
+      'Is Active',
       DataType.Boolean,
       ConditionCriteria.EqualTo
     );
@@ -837,8 +831,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   static getIsAssemblyHeaderOrFooterCondition(): ViewConditionInfo {
     const cond = new ViewConditionInfo(
       EstimateItem.typeId,
-      EstimateItem.nameof("isAssemblyHeaderOrFooter"),
-      "Is Assembly Header or Footer",
+      EstimateItem.nameof('isAssemblyHeaderOrFooter'),
+      'Is Assembly Header or Footer',
       DataType.Boolean,
       ConditionCriteria.EqualTo
     );
@@ -857,23 +851,22 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   changeHistorySelectionChanged(newSelection?: ViewSelection) {
-    let fieldName = "";
-    let typeId = "";
+    let fieldName = '';
+    let typeId = '';
 
     if (!newSelection) newSelection = this.viewState.getSelection();
 
     if (this.viewTypeIsTotalsPageItem) {
-      fieldName = TotalsPageItem.nameof("name");
+      fieldName = TotalsPageItem.nameof('name');
       typeId = TotalsPageItem.typeId;
     } else if (this.viewTypeIsEstimateItem) {
-      fieldName = EstimateItem.nameof("description");
+      fieldName = EstimateItem.nameof('description');
       typeId = EstimateItem.typeId;
     } else if (this.viewTypeIsWbsItem) {
-      fieldName = WbsItem.nameof("name");
+      fieldName = WbsItem.nameof('name');
       typeId = WbsItem.typeId;
     }
 
-    // if (fieldName && (newSelection.isSingleCell || newSelection.isBlockSelection || newSelection.isRowSelection)) {
     if (fieldName) {
       const rows = this.viewState.getSelectedCellRows().filter((row) => row && !ViewRow.isDummyRow(row));
       const selectedItems =
@@ -881,7 +874,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           ? rows.map((row) => {
               return {
                 id: row.dataItem?.id,
-                label: this.rowNumberPrefix.replace("[[value]]", (row.index + 1).toString()) + row.dataItem[fieldName],
+                label: this.rowNumberPrefix.replace('[[value]]', (row.index + 1).toString()) + row.dataItem[fieldName],
               };
             })
           : rows.map((row) => {
@@ -889,13 +882,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             });
       this.changeHelper.selectItems(selectedItems, typeId);
     } else {
-      this.changeHelper.selectItems([], "");
+      this.changeHelper.selectItems([], '');
     }
   }
 
   gridSelectedItemChanged(row?: ViewRow) {
     let entity = row?.dataItem as ViewRec;
-    let typeId = "";
+    let typeId = '';
 
     if (!row) {
       this.selectedRowIsQuantifiable = false;
@@ -906,27 +899,21 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.selectedRowIsQuantifiable = estimateItem.isAssemblyHeader || estimateItem.isNormalItem;
       //if the application refresh, Takeoff calculator will not be visible. But drawings tab might be open.
       //if (this.activeTakeoffPanel) {
-        if (
-          !this.takeoffCalculatorEstimateItem ||
-          estimateItem.id !== this.takeoffCalculatorEstimateItem.id ||
-          estimateItem.formulaId !== this.takeoffCalculatorEstimateItem.formulaId
-        ) {
-          this.estimateItemFacade.clearEstimateItemsState(); 
-          this.setTakeoffCalculatorEstimateItem(estimateItem);
+      if (
+        !this.takeoffCalculatorEstimateItem ||
+        estimateItem.id !== this.takeoffCalculatorEstimateItem.id ||
+        estimateItem.formulaId !== this.takeoffCalculatorEstimateItem.formulaId
+      ) {
+        this.estimateItemFacade.clearEstimateItemsState();
+        this.setTakeoffCalculatorEstimateItem(estimateItem);
 
-          const estimateItemDto = this.getEstimateItemDtoWithChildItems(estimateItem);
+        const estimateItemDto = this.getEstimateItemDtoWithChildItems(estimateItem);
 
-          this.sendMultiWindowMessage('estimateItemSelected', estimateItemDto);
-        }
-      //}
-      //this.changeHelper.selectItem(estimateItem.id, EstimateItem.typeId);
+        this.sendMultiWindowMessage('estimateItemSelected', estimateItemDto);
+      }
     } else if (entity instanceof TotalsPageRowItem) {
       let tpri = entity;
       typeId = tpri.typeId;
-      // for change helper we reference TotalsPageItem, not TotalsPageRowItem
-      //this.changeHelper.selectItem(tpri.id, TotalsPageItem.typeId);
-    } else {
-      //this.changeHelper.selectItem("", "");
     }
 
     this.selectedTotalsPageItemId = undefined;
@@ -943,24 +930,23 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   getEstimateItemDtoWithChildItems(estimateItem: EstimateItem) {
     let estimateItemDto;
     if (estimateItem) {
-      estimateItemDto = estimateItem.toDto() as { childItems: object[]};
+      estimateItemDto = estimateItem.toDto() as { childItems: object[] };
       if (estimateItem.childItems?.length) {
-        estimateItemDto.childItems = estimateItem.childItems.map(child => child.toDto());
+        estimateItemDto.childItems = estimateItem.childItems.map((child) => child.toDto());
       }
     }
-    
+
     return estimateItemDto;
   }
 
   itemFieldChanged(id: string, fieldName: string, method: ChangeMethod) {
-    
     if (this.takeoffCalculator) {
       if (
-        fieldName == FieldPath.nameof<EstimateItem>("formulaId") ||
-        fieldName == FieldPath.nameof<EstimateItem>("formulaName")
+        fieldName == FieldPath.nameof<EstimateItem>('formulaId') ||
+        fieldName == FieldPath.nameof<EstimateItem>('formulaName')
       ) {
         this.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
-      } else if (fieldName == FieldPath.nameof<EstimateItem>("takeoffUnit") && this.takeoffCalculatorEstimateItem) {
+      } else if (fieldName == FieldPath.nameof<EstimateItem>('takeoffUnit') && this.takeoffCalculatorEstimateItem) {
         if (this.takeoffCalculatorEstimateItem.id === id) {
           if (this.takeoffCalculator.isAutoFormulaLoaded()) {
             this.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
@@ -969,11 +955,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       }
     }
 
-    if (!fieldName.startsWith(FieldPath.nameof<EstimateItem>("costItemsByCode")) && !fieldName.startsWith(FieldPath.nameof<EstimateItem>("wbsItemsByCode"))) {
+    if (
+      !fieldName.startsWith(FieldPath.nameof<EstimateItem>('costItemsByCode')) &&
+      !fieldName.startsWith(FieldPath.nameof<EstimateItem>('wbsItemsByCode'))
+    ) {
       this.estimateItemFacade.selectEstimateItem(this.takeoffCalculatorEstimateItem);
 
       const estimateItemDto = this.getEstimateItemDtoWithChildItems(this.takeoffCalculatorEstimateItem);
-      
+
       this.sendMultiWindowMessage('estimateItemSelected', estimateItemDto);
     }
   }
@@ -986,10 +975,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     let width = 464;
     let height = 272;
     return {
-      width: width + "px",
-      left: "calc(50% - " + width / 2 + "px)",
-      height: height + "px",
-      top: "calc(50% - " + height / 2 + "px)",
+      width: width + 'px',
+      left: 'calc(50% - ' + width / 2 + 'px)',
+      height: height + 'px',
+      top: 'calc(50% - ' + height / 2 + 'px)',
     };
   }
 
@@ -997,93 +986,65 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     let width = 976;
     let height = 396;
     return {
-      width: width + "px",
-      left: "calc(50% - " + width / 2 + "px)",
-      height: height + "px",
-      top: "calc(50% - " + height / 2 + "px)",
+      width: width + 'px',
+      left: 'calc(50% - ' + width / 2 + 'px)',
+      height: height + 'px',
+      top: 'calc(50% - ' + height / 2 + 'px)',
     };
   }
-  //nothing I tried, including this, works to set focus inside a modal dialog box
-  // private tries = 0;
-  // setFocusOnElement(id: string) {
-  //   const elem = document.getElementById(id);
-  //   const display = elem ? window.getComputedStyle(elem).display : "";
-
-  //   ++this.tries;
-  //   if (this.tries > 3)
-  //     return;
-
-  //   console.log("try", this.tries, "focused element id", document.activeElement.id);
-
-  //   //if (elem && elem.offsetWidth > 0 && elem.offsetHeight > 0) {
-  //   if (elem && display !== "none") {
-  //     elem.focus();
-  //     elem.click();
-  //     console.log("after focused element id", document.activeElement.id);
-  //     if (document.activeElement.id != id) {
-  //       setTimeout(() => {
-  //         this.setFocusOnElement(id);
-  //       }, 500);
-  //     }
-  //   } else {
-  //     setTimeout(() => {
-  //       this.setFocusOnElement(id);
-  //     }, 500);
-  //   }
-  // }
 
   onToolbarButton(buttonId: string) {
     switch (buttonId) {
-      case "refresh":
+      case 'refresh':
         this.executeRefresh();
         break;
-      case "addNew":
+      case 'addNew':
         this.executeAddNew();
-        break;      
-      case "delete":
+        break;
+      case 'delete':
         this.executeDelete();
         break;
-      case "cut":
+      case 'cut':
         this.executeClipboardCut();
         break;
-      case "copy":
+      case 'copy':
         this.executeClipboardCopy();
         this.setFocusOnItem();
         break;
-      case "paste":
+      case 'paste':
         this.executeClipboardPaste();
         break;
-      case "undo":
+      case 'undo':
         this.executeUndo();
         break;
-      case "redo":
+      case 'redo':
         this.executeRedo();
         break;
-      case "reprice":
+      case 'reprice':
         this.executeReprice();
         break;
-      case "print":
+      case 'print':
         this.spreadsheet.print(this.estimate.name, this.printExportFunctors);
         break;
-      case "export":
+      case 'export':
         this.spreadsheet.helper.export(this.estimate.name, this.printExportFunctors);
         break;
       // case "find":
       //   this.toggleFind();
       //   break;
-      case "settings":
+      case 'settings':
         this.showGridOptions();
         break;
-      case "expandAllRows":
+      case 'expandAllRows':
         this.commandRouter.execute(SpreadsheetRowCellCommandNames.ExpandAllRows);
         break;
-      case "collapseAllRows":
+      case 'collapseAllRows':
         this.commandRouter.execute(SpreadsheetRowCellCommandNames.CollapseAllRows);
         break;
-      case "expandRow":
+      case 'expandRow':
         this.commandRouter.execute(SpreadsheetRowCellCommandNames.ExpandRow);
         break;
-      case "collapseRow":
+      case 'collapseRow':
         this.commandRouter.execute(SpreadsheetRowCellCommandNames.CollapseRow);
         break;
     }
@@ -1106,9 +1067,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   setFocusOnItem() {
     const element = document.activeElement as HTMLElement;
-    if (element)
-      element.blur();
-      
+    if (element) element.blur();
+
     this.viewState.setFocusOnGrid();
   }
 
@@ -1116,12 +1076,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   languageChanged() {
     EstimateFieldsLoader.translation = this.translation;
 
-    this.rowNumberPrefix = this.translation.translate("changeHistory.rowNumberPrefix");
+    this.rowNumberPrefix = this.translation.translate('changeHistory.rowNumberPrefix');
 
-    //MEPTW-1781 -added to refresh the grid whenever the language gets changed
+    // MEPTW-1781 -added to refresh the grid whenever the language gets changed
     // getEstimateData below is overkill and causing problems
     // No need to call below since it skips null est
-    //this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
+    // this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
     // At this time, TWINE views are created w/ fewer columns since cost types aren't loaded
     this.initialize();
     this.updatePanelToolbarTexts();
@@ -1129,7 +1089,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     const unitEditor = this.customUnitEditor;
     if (unitEditor) {
-      unitEditor.translations["placeHolder"] = ""; // no placeholder is needed here   //this.translation.translate('itemsContainer.placeHolders.TakeoffUnit');
+      unitEditor.translations['placeHolder'] = '';
     }
     this.changeHelper.languageChanged();
   }
@@ -1141,7 +1101,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     } else {
       this.viewInfoLoader.projectViewService.getForProject(projectId).subscribe(
         (data) => this.doInitialize(data),
-        (error) => console.log("Error getting PVs", error)
+        (error) => console.log('Error getting PVs', error)
       );
     }
   }
@@ -1161,20 +1121,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   private doInitialize(dtos: ProjectViewDto[]) {
-    //added below line since the method gets called in two more places and records get inserted which leads to multiple entries of same record.
+    //the method gets called in two more places and records get inserted which leads to multiple entries of same record.
     this.views = this.viewInfoLoader.getViewInfoList(dtos);
 
     this.loadItemTotalsByWbsViews();
 
     // Double check defaultViewId
-    this.checkDefaultViewId();    
-
-    //console.log("------------------------------- this.selectedEstimateView:",   this.selectedEstimateViewId);
-
-    // simulate user change of the view
-    //MEPTW-1823 Commented the below lines- the grid is getting loaded with no records before reloading the grid header on Language change
-    // if (this.selectedEstimateView)
-    //   this.changeView(this.selectedEstimateView);
+    this.checkDefaultViewId();
   }
 
   checkDefaultViewId() {
@@ -1193,27 +1146,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         .sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
     });
 
-    this.systemWbsesFacade.deletedWbsType$.pipe(takeUntil(this.unsubscribe)).subscribe((wbsTypeId: string) => {
-      if (wbsTypeId) {
-        this.estimate.wbsTypes.forEach((wt) => {
-          if (wt && wt.wbsHierarchyId === wbsTypeId) {
-            this.estimate.wbsTypes.removeById(wt.id);
-            if(wt.wbsHierarchy?.code === this.selectedEstimateViewId) {
-              this.checkDefaultViewId(); 
-              this.changeView(this.selectedEstimateViewId);
-            }
-          }
-        });
-        this.systemWbsesFacade.clearDeletedWbsType();
-      }
-    });
-
     this.estimatesFacade.allEstimates$.pipe(takeUntil(this.unsubscribe)).subscribe((estimates) => {
       if (estimates && estimates.length > 0 && this.estimate && this.estimate.projectId) {
         const projectEstimates = estimates.filter((item) => item.projectId === this.estimate.projectId);
-        /*
-        this.sharedEstimateService.setMepEstimates(projectEstimates);
-        */
         if (this.titleBarService.titleBarMode === TitleBarMode.Estimate)
           this.titleBarService.setAllTitleBarItems(projectEstimates);
       }
@@ -1238,7 +1173,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.getEstimateData();
       }
     });
-    //removed the below call and added in a new function since the same code is called to refresh the grid on chenging language
     this.getEstimateData();
     this.navigationFacade.setIsSidebarExpanded(false);
 
@@ -1247,21 +1181,30 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     });
 
     // Clear undo/redo stack
-    // TODO: Revisit for navitation between EC and its WBS edit/create
     this.undoRedoStack.clear();
 
-    this.knownWindowsList = this.multiWindowService.getKnownWindows().filter((window) => window.id !== this.multiWindowService.id);
+    this.knownWindowsList = this.multiWindowService
+      .getKnownWindows()
+      .filter((window) => window.id !== this.multiWindowService.id);
 
-    this.multiWindowService.onWindows().subscribe(knownWindows => {
+    this.multiWindowService.onWindows().subscribe((knownWindows) => {
       this.knownWindowsList = knownWindows.filter((window) => window.id !== this.multiWindowService.id);
     });
 
-    this.multiWindowService.onMessage().pipe().subscribe((value: Message) => {
-      if (value.event === "AddNewEstimateItem") {
-        const result = value.data as AddEstimateItemFromTakeoffCalculator;
-        this.addSingleItemToEstimate("multiWindowService", result.costLibraryId, result.costLibraryItemId, result.costCenterId);
-      }
-    });
+    this.multiWindowService
+      .onMessage()
+      .pipe()
+      .subscribe((value: Message) => {
+        if (value.event === 'AddNewEstimateItem') {
+          const result = value.data as AddEstimateItemFromTakeoffCalculator;
+          this.addSingleItemToEstimate(
+            'multiWindowService',
+            result.costLibraryId,
+            result.costLibraryItemId,
+            result.costCenterId
+          );
+        }
+      });
 
     this.estimatesFacade.isCanvasTabOpening$
       .pipe(
@@ -1278,7 +1221,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       });
   }
 
-  private addSingleItemToEstimate(whoAdded: string, costLibraryId: string, costLibraryItemId: string, costCenterId: string) {
+  private addSingleItemToEstimate(
+    whoAdded: string,
+    costLibraryId: string,
+    costLibraryItemId: string,
+    costCenterId: string
+  ) {
     this.itemService.getItemsByIds([costLibraryItemId]).subscribe((item) => {
       let browserItem = BrowserListItem.createFromItemDto(item[0], costCenterId);
       const addEstimateTakeoffItem: AddEstimateTakeoffItem = AddEstimateTakeoffItem.createFromBrowserListItem(
@@ -1288,61 +1236,51 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       );
       addEstimateTakeoffItem.code = browserItem.code;
       addEstimateTakeoffItem.descriptionLogic.setInitialValue(addEstimateTakeoffItem.description);
-      //this.linkVariablePending = true;
       const takeoffItems = [addEstimateTakeoffItem];
-      //this.closeEstimateAddItemPopup([[addEstimateTakeoffItem], []], true);
       this.estimateIsLoading = true;
-      this.doProcessAddedEstimateItems(takeoffItems.map((i) => i.toEstimateItem(this.estimate)), whoAdded);    
+      this.doProcessAddedEstimateItems(
+        takeoffItems.map((i) => i.toEstimateItem(this.estimate)),
+        whoAdded
+      );
     });
-  }    
+  }
 
   private selectedEstimateLoading = false;
 
-   public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: string) {
+  public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: string) {
     const passes = Object.values(estimateItem.passesByNumber);
     for (let pass of passes) {
       for (let passValue of pass.values) {
         if (passValue.annotationId === annotationId) {
-            return true;
-        }        
+          return true;
+        }
       }
     }
 
-  return false;
+    return false;
   }
 
   resetForEstimate() {
-    if (this.titleBarService.titleBarMode === TitleBarMode.Estimate)
-      this.titleBarService.setTitleBarItem(undefined);    
+    if (this.titleBarService.titleBarMode === TitleBarMode.Estimate) this.titleBarService.setTitleBarItem(undefined);
 
     this.sharedEstimateService.setEstimate(undefined);
     this.transition.setCostTypes(undefined);
     this.transition.setKeyQuantityTypes(undefined);
-    this.transition.setWbsTypes(undefined, "");
-    this.transition.setWbsItems(undefined);
+    this.transition.setWbsHierarchies(undefined, "");
     this.transition.setEstimateItems(undefined);
     this.transition.setEstimates(undefined, undefined);
   }
 
-  /* Uncomment if needed
-  getProjectId(): string {
-    let projectId: string;
-    this.route.params.pipe().subscribe((params) => {
-      projectId = params["projectId"];
-    });
-    return projectId;
-  }*/
-
   parseEstimateIdFromRouter(): string {
     let eid: string;
     // url could be: /projects/$pid/estimates/$eid/wbs
-    const tokens = this.router.url.substring(1).split("/");
+    const tokens = this.router.url.substring(1).split('/');
 
-    if (this.routerUrlIncludes("projects")) {
+    if (this.routerUrlIncludes('projects')) {
       this.estimatesUrl = `/projects/${tokens[1]}/estimates`;
       eid = tokens[3];
     } else {
-      this.estimatesUrl = "/estimates";
+      this.estimatesUrl = '/estimates';
       eid = tokens[1];
     }
     return eid;
@@ -1356,42 +1294,23 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.gotEstimate(eid);
   }
 
- /*
-  loadLabEq() {
-
-      forkJoin([
-        this.labEqDatabaseService.getRateTableDbs(),
-        this.labEqTradeService.getAllTrades(),
-        this.labEqCrewService.getAllCrews(),
-        this.labEqRateTableService.getAllRateTables(),
-        this.labEqRateTableService.getAllRateTableMembers(),
-      ]).subscribe(([
-        labEqDatabases, 
-        labEqTrades, 
-        labEqCrews, 
-        labEqRateTables, 
-        labEqRateTableMembers
-      ]) => {
-        this.loadLabEqIntoEstimate(
-          labEqDatabases, 
-          labEqTrades, 
-          labEqCrews, 
-          labEqRateTables,
-          labEqRateTableMembers);
-      },
-      error => {
-        console.log(JSON.stringify(error));
-      });
-  }
-*/
-
-  loadLabEqIntoEstimate(labEqDatabases: LabEqDbDto[], labEqTrades: LabEqTradeDto[], labEqCrews: LabEqCrewDto[], labEqRateTables: LabEqRateTableDto[], labEqRateTableMembers: LabEqRateTableMemberDto[]) {
+  loadLabEqIntoEstimate(
+    labEqDatabases: LabEqDbDto[],
+    labEqTrades: LabEqTradeDto[],
+    labEqCrews: LabEqCrewDto[],
+    labEqRateTables: LabEqRateTableDto[],
+    labEqRateTableMembers: LabEqRateTableMemberDto[]
+  ) {
     this.customAutoCompleteEditor.setCrews(labEqCrews);
 
-    const laborDatabases = labEqDatabases.filter(db => db.type == LabEqType.Labor);
-    const laborRateTables = labEqRateTables.filter(rt => laborDatabases.firstOrDefault(db => db.id === rt.databaseId));
-    const equipmentDatabases = labEqDatabases.filter(db => db.type == LabEqType.Equipment);
-    const equipmentRateTables = labEqRateTables.filter(rt => equipmentDatabases.firstOrDefault(db => db.id === rt.databaseId));
+    const laborDatabases = labEqDatabases.filter((db) => db.type == LabEqType.Labor);
+    const laborRateTables = labEqRateTables.filter((rt) =>
+      laborDatabases.firstOrDefault((db) => db.id === rt.databaseId)
+    );
+    const equipmentDatabases = labEqDatabases.filter((db) => db.type == LabEqType.Equipment);
+    const equipmentRateTables = labEqRateTables.filter((rt) =>
+      equipmentDatabases.firstOrDefault((db) => db.id === rt.databaseId)
+    );
 
     this.customAutoCompleteEditor.setLaborDatabases(laborDatabases);
     this.customAutoCompleteEditor.setLaborRateTables(laborRateTables);
@@ -1400,7 +1319,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.estimate.labEqTrades.load(labEqTrades);
     this.estimate.labEqCrews.load(labEqCrews);
-    this.estimate.labEqDatabases.load(labEqDatabases); 
+    this.estimate.labEqDatabases.load(labEqDatabases);
     this.estimate.labEqLaborRateTables.load(laborRateTables);
     this.estimate.labEqEquipmentRateTables.load(equipmentRateTables);
     this.estimate.labEqRateTableMembers.load(labEqRateTableMembers);
@@ -1411,37 +1330,34 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.chooseCrewComponent.isCostLibraryAssignment = false;
 
       this.chooseCrewComponent.loadData(
-        laborDatabases, 
-        labEqTrades, 
-        [blankCrew, ...labEqCrews], 
-        laborRateTables, 
-        labEqRateTableMembers);
+        laborDatabases,
+        labEqTrades,
+        [blankCrew, ...labEqCrews],
+        laborRateTables,
+        labEqRateTableMembers
+      );
     }
   }
 
   gotEstimate(estimateId: string) {
-    //this.labEqDbsFacade.loadAllLabEqDbs();    
-    // Somehow, combineLatest doesn't work for facades corresponding to below services, hence using forkJoin w/ services
     forkJoin([
       this.costTypeService.getAllCostTypes(),
       this.keyQuantityTypeService.getAllKeyQuantityTypes(),
-      this.systemWbsService.get<WbsTypeDto[]>(),
-      this.wbsItemsService.get<WbsDto[]>(),
-      this.wbsItemsService.getAllWbsEstimateIntersects(estimateId),
+      this.wbsLoadSave.getWbsHierarchies(),
+      this.wbsLoadSave.getAllWbsEstimateIntersects(estimateId),
       this.estimatesService.getById(estimateId),
-      // this.estimateItemsService.getById(estimateId), /*** Construct Estimate Item Service***/
       this.estimateItemsService.getByEstimateId(estimateId) /*** Construct Estimate Item Service***/,
       this.estimateTotalsService.getEstimateTotalsByEstimateId(estimateId),
       this.labEqDataLoader.loadAll()
     ])
-      .subscribe(([ct, kqt, wt, wi, wei, es, ei, et, le]) => {
+      .subscribe(([ct, kqt, wh, wei, es, ei, et, le]) => {
         // this.estimateIsLoading = false;
         // es is null for deleted one
         this.deleted = (es == undefined);
 
         if (!this.deleted) {
           CostType.cleanupCostTypes(ct);
-          this.gotEstimateData(ct, kqt, wt, wi, wei, es, ei, et, le);
+          this.gotEstimateData(ct, kqt, wh, wei, es, ei, et, le);
         }
         setTimeout(() => {
           this.estimateIsLoading = false;
@@ -1475,7 +1391,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       },
       (error) => {
         this.changeHelper.isLoading = false;
-        console.log("Error getting estimate items histories", error)
+        console.log('Error getting estimate items histories', error);
       }
     );
   }
@@ -1483,8 +1399,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private gotEstimateData(
     costTypes: CostTypeDto[],
     keyQuantityTypeDtos: KeyQuantityTypeDto[],
-    wbsTypes: WbsTypeDto[],
-    wbsItems: WbsDto[],
+    wbsHierarchies: WbsHierarchyVM[],
     wbsEstimateIntersectDtos: WbsEstimateIntersectDto[],
     mepEstDto: MEPEstimateDto,
     takeoffServiceResults: any,
@@ -1493,7 +1408,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   ) {
     // this has to be done before LabEq stuff!
     this.customAutoCompleteEditor.setCostTypes(costTypes);
-    
+
     this.keyQuantityTypes = keyQuantityTypeDtos
       .filter((dto) => !dto.isDeleted)
       .map((dto) => KeyQuantityType.fromDto(dto));
@@ -1516,8 +1431,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.estimate = new Estimate(this.mepEst.id, this.mepEst.name);
 
-    //this.loadLabEq();
-    this.loadLabEqIntoEstimate(labEqAllData.databases, labEqAllData.trades, labEqAllData.crews, labEqAllData.rateTables, labEqAllData.rateTableMembers);
+    this.loadLabEqIntoEstimate(
+      labEqAllData.databases,
+      labEqAllData.trades,
+      labEqAllData.crews,
+      labEqAllData.rateTables,
+      labEqAllData.rateTableMembers
+    );
 
     this.estimate.enableWbsQuantities = this.featureEnableWbsQuantities;
     this.estimate.enableKeyQuantityTypes = this.featureEnableKeyQuantityTypes && this.keyQuantityTypes.length > 0;
@@ -1542,8 +1462,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.transition.setKeyQuantityTypes(this.keyQuantityTypes);
 
     //need mepEst.id for filtering wbsTypes
-    this.transition.setWbsTypes(wbsTypes, this.mepEst.id);
-    this.transition.setWbsItems(wbsItems);
+    this.transition.setWbsHierarchies(wbsHierarchies, this.mepEst.id);
     this.transition.setWbsEstimateIntersects(wbsEstimateIntersectDtos);
     this.transition.setTotalsPageItems(totalsPageItemDtos);
 
@@ -1552,8 +1471,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     // Check against UT w/ null
     if (takeoffServiceResults) {
-      // this.estimateItemsLoaded(takeoffServiceResults.auditList); /*** Construct Estimate Item Service***/
-      this.estimateItemsLoaded(takeoffServiceResults); /*** Construct Estimate Item Service***/
+      this.estimateItemsLoaded(takeoffServiceResults);
     }
 
     this.repriceItemDisplayCategories = this.transition.getRepriceFieldDisplayCategories(
@@ -1565,10 +1483,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     //MEPTW-1823 Added the below lines- the grid is getting loaded with no records before reloading the grid header on Language change.
     //So loading the grid after fetching data.
-    if (this.selectedEstimateViewId)
-      this.changeView(this.selectedEstimateViewId);
+    if (this.selectedEstimateViewId) this.changeView(this.selectedEstimateViewId);
 
-    if (this.routerUrlIncludes("wbs")) {
+    if (this.routerUrlIncludes('wbs')) {
       this.selectPanelTooblarItem(PtbItemNames.estimateWbs);
     }
 
@@ -1579,7 +1496,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.changeHelper.estimate = this.estimate;
     this.wbsHierarchiesChanged();
 
-    this.setEstimateItemFieldInfoDisplayCategories();    
+    this.setEstimateItemFieldInfoDisplayCategories();
     this.setupWbsTypesForWbsItemGrid();
 
     //const sel = {row: 0, col: 0};
@@ -1589,24 +1506,23 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   setupWbsTypesForWbsItemGrid() {
-    const levelText = this.translation.translate("wbsCreationWizard.defaultWbsTypeName", { value: ""});
+    const levelText = this.translation.translate('wbsCreationWizard.defaultWbsTypeName', { value: '' });
     this.wbsTypesForWbsItemGrid = [];
     this.estimate.wbsHierarchies.forEach((wh) => {
       this.wbsTypesForWbsItemGrid.push({ id: wh.id, name: wh.name, code: wh.code });
       wh.wbsTypes.forEach((wt) => {
-        let name = wh.name + ": " + wt.name;
+        let name = wh.name + ': ' + wt.name;
         name = FieldUtils.shortenWbsFieldDisplayName(name, levelText);
         this.wbsTypesForWbsItemGrid.push({ id: wt.id, name: name, code: wt.code });
       });
     });
 
-    this.selectedWbsTypeIdForWbsItemGrid = this.wbsTypesForWbsItemGrid?.length ? this.wbsTypesForWbsItemGrid[0].id : "";
+    this.selectedWbsTypeIdForWbsItemGrid = this.wbsTypesForWbsItemGrid?.length ? this.wbsTypesForWbsItemGrid[0].id : '';
   }
 
   private get estimateDataAccess(): EstimateDataAccess {
     let estimateDataAccess: EstimateDataAccess;
-    if (this.estimateViewRecManager) 
-      estimateDataAccess = this.estimateViewRecManager.estimateDataAccess;
+    if (this.estimateViewRecManager) estimateDataAccess = this.estimateViewRecManager.estimateDataAccess;
 
     return estimateDataAccess;
   }
@@ -1616,17 +1532,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   private estimateItemsLoaded(dtos: EstimateItem[]) {
-    /*** Construct Estimate Item Service***/
-    //private estimateItemsLoaded(dtos: TakeoffServiceEstimateItemDto[]) {
-    // Check against UT w/ null
     if (dtos) {
       const estimateItems = [];
-      EstimateItemHelper.endAssembly = this.translation.translate("estimates.estimate.endAssembly");
+      EstimateItemHelper.endAssembly = this.translation.translate('estimates.estimate.endAssembly');
       EstimateItemHelper.parseEstimateItems(this.estimate, dtos, estimateItems);
 
       this.transition.setEstimateItems(estimateItems);
       this.filterValuesProvider = new EstimateFilterValuesProvider(this.estimate, this.unitByCodeRepository.getAll());
-      // TODO: Fix deleted unit???
     }
   }
 
@@ -1635,7 +1547,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.sidePanel.focusCloseButton();
     this.wbsClientInfo = new WbsClientInfo(data.wbsType, this.estimate.id, data.caller);
     this.sidePanelTitle = this.translation.translate(
-      `estimates.estimate.${data.caller === "estimate-wbs" ? "estimateWbs" : "alternate"}.createPanelTitle`
+      `estimates.estimate.${data.caller === 'estimate-wbs' ? 'estimateWbs' : 'alternate'}.createPanelTitle`
     );
   }
 
@@ -1651,15 +1563,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
   }
 
-  //removeEmptyRow() {
-  //   this.removeNewRow = 'true';
-  //}
-
   onCloseSidePanel() {
     if (this.sidePanel) {
       this.isCreateWbsSidePanelViewMode = false;
       this.sidePanel.isVisible = false;
-      this.editingWbsInEstimateWbsTypeId = undefined;
+      this.editingWbsInEstimateWbsHierarchyId = undefined;
     }
   }
 
@@ -1667,18 +1575,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const items: PanelToolbarItem[] = [];
     let item = new PanelToolbarItem();
     item.name = PtbItemNames.estimateInfo;
-    item.caption = "Estimate Info";
-    item.icon = "info";
+    item.caption = 'Estimate Info';
+    item.icon = 'info';
     items.push(item);
 
     // Hide it later
     item = new PanelToolbarItem();
     item.name = PtbItemNames.estimateWbs;
-    item.caption = "Estimate WBS";
-    item.icon = "wbs_type";
-    // item.disabled = this.selectedEstimateView == ViewInfoKeys.Takeoff;
+    item.caption = 'Estimate WBS';
+    item.icon = 'wbs_type';
     items.push(item);
-    //item.visible = this.attributeFeatureEnabled;
 
     item = new PanelToolbarItem();
     item.name = PtbItemNames.groupSort;
@@ -1689,22 +1595,22 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     item = new PanelToolbarItem();
     item.name = PtbItemNames.filter;
-    item.caption = "Filter";
-    item.icon = "filter";
+    item.caption = 'Filter';
+    item.icon = 'filter';
     items.push(item);
 
     item = new PanelToolbarItem();
     item.name = PtbItemNames.takeoffCalculator;
-    item.caption = "Takeoff Calculator";
+    item.caption = 'Takeoff Calculator';
     // TODO: The template is a bit clunky to display .svg icons, so fix it
-    item.icon = "takeoff-calculator.svg";
+    item.icon = 'takeoff-calculator.svg';
     item.isSvgIcon = true;
     items.push(item);
 
     item = new PanelToolbarItem();
     item.name = PtbItemNames.changeHistory;
-    item.caption = "History of Changes";
-    item.icon = "activity";
+    item.caption = 'History of Changes';
+    item.icon = 'activity';
     items.push(item);
 
     item = new PanelToolbarItem();
@@ -1744,13 +1650,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.panelToolbarItemTakeoffCalc.disabled = !(isEstimateItemView && !isTotalsView);
   }
 
-  onCloseWbsItemsTable(wbsTypes: { id: string; code: string; name: string; isOnline: boolean }[]) {
-    const wbsTypeId = this.editingWbsInEstimateWbsTypeId;
-    let isOnline = false;
+  onCloseWbsItemsTable(wbsHierarchyEdited: { id: string; code: string; name: string; isOnline: boolean, wbsTypes: { id: string, isOnline: boolean, name: string}[] }) {
+    const wbsHierarchyId = this.editingWbsInEstimateWbsHierarchyId;
+    let isOnline = wbsHierarchyEdited.isOnline;
 
     // in case something changed in the wbs settings panel (name or Online setting), we should copy data
-    wbsTypes.forEach((wt) => {
-      isOnline = wt.isOnline;
+    wbsHierarchyEdited.wbsTypes.forEach((wt) => {
       const wbsTypeEst = this.estimate.wbsTypes.getById(wt.id);
       if (wbsTypeEst) {
         wbsTypeEst.name = wt.name;
@@ -1758,18 +1663,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       }
     });
 
-    this.editingWbsInEstimateWbsTypeId = undefined;
-    //this.systemWbsesFacade.clearSelectedWbsTypes();
+    this.editingWbsInEstimateWbsHierarchyId = undefined;
 
-    const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(
-      (wh) =>
-        wh.id === wbsTypeId ||
-        /*wh.rootWorkBreakDownTypeId === wbsTypeId ||*/ wh.wbsTypes.any((wt) => wt.id === wbsTypeId)
-    );
+    const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault((wh) => wh.id === wbsHierarchyId);
     if (wbsHierarchy) {
-      if (wbsHierarchy.isOnline != isOnline) wbsHierarchy.isOnline = isOnline;
+      if (wbsHierarchy.isOnline != isOnline) 
+          wbsHierarchy.isOnline = isOnline;
+
       //in case something changed in the wbs settings panel (name or Online setting), we should update name also
-      if (wbsHierarchy.name != wbsTypes[0].name) wbsHierarchy.name = wbsTypes[0].name;
+      if (wbsHierarchy.name != wbsHierarchyEdited.name) 
+          wbsHierarchy.name = wbsHierarchyEdited.name;
     }
 
     if (this.displayingSpreadsheetAndToolbarAndSidePanel) {
@@ -1782,25 +1685,20 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.isCreateWbsSidePanelViewMode = false;
   }
 
-  onWBSCreate(data: { wbsTypeId: string; caller: string }) {
-    // Calling getWbsTypesByRootWorkBreakDownTypeId is better than get then filter
-    this.systemWbsService.getWbsTypesByRootWorkBreakDownTypeId(data.wbsTypeId).subscribe((wbsTypeDtos) => {
-      this.transition.loadNewWbsTypes(wbsTypeDtos);
-      this.setEstimateItemFieldInfoDisplayCategories();
+  onWBSCreate(data: { wbsHierarchy: WbsHierarchyVM; caller: string }) {
+    const viewRecTypeId = this.viewState.getViewInfo()?.viewRecTypeId as TypeId;
+    this.transition.loadNewWbsHierarchy(data.wbsHierarchy, viewRecTypeId);
+    this.setEstimateItemFieldInfoDisplayCategories();
 
-      if (wbsTypeDtos.length) {
-        this.wbsHierarchiesChanged();
+    this.wbsHierarchiesChanged();
 
-        if (data.caller === "alternate") {
-          let wbsHierarchyId = wbsTypeDtos[0].id;
-          this.alternateTypeIdsChanged([wbsHierarchyId]);
-        }
+    if (data.caller === "alternate") {
+      this.alternateTypeIdsChanged([data.wbsHierarchy.id]);
+    }
 
-        this.displayWbsItemsEditPane(data.wbsTypeId, data.caller);
-      }
+    this.displayWbsItemsEditPane(data.wbsHierarchy.id, data.caller);
 
-      this.wbsCreateCaller = data.caller;
-    });
+    this.wbsCreateCaller = data.caller;
 
     this.isCreateWbsSidePanelViewMode = false;
   }
@@ -1833,12 +1731,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       );
     }
 
-    // let buttonKey = "estimates.views.createWbsTotalEstItemViewLabel";
-    // if (wbsViewExists)
-    //   buttonKey = "estimates.views.showWbsTotalEstItemViewLabel";
-
-    // this.createEstItemViewFromWbsLabel = this.translation.translate(buttonKey);
-
     this.updateGridGolumnsForWbsType(viewInfo, wbsHierarchy, wbsType);
 
     this.viewState.refreshGrid(ViewTableRowsChangedReason.conditions);
@@ -1850,18 +1742,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     let columnsChanged = false;
     if (viewInfo.viewRecTypeId === TypeId.WbsItem) {
       viewInfo.columns.forEach((column) => {
-        if (column.fieldName === WbsItem.nameof("isAlternateActive")) {
+        if (column.fieldName === WbsItem.nameof('isAlternateActive')) {
           if (column.visible !== isAlternate) {
             column.visible = isAlternate;
             columnsChanged = true;
           }
-        } else if (column.fieldName === WbsItem.nameof("isAlternateChildrenExclusive")) {
+        } else if (column.fieldName === WbsItem.nameof('isAlternateChildrenExclusive')) {
           let visible = isAlternate && (isHierarchy || !wbsType.isLowestLevel);
           if (column.visible !== visible) {
             column.visible = visible;
             columnsChanged = true;
           }
-        } else if (column.fieldName === FieldPath.makeObjectPath(WbsItem.nameof("wbsType"), WbsItem.nameof("name"))) {
+        } else if (column.fieldName === FieldPath.makeObjectPath(WbsItem.nameof('wbsType'), WbsItem.nameof('name'))) {
           const isVisible = isHierarchy;
           if (column.visible !== isVisible) {
             column.visible = isVisible;
@@ -1894,8 +1786,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   ngOnDestroy() {
-    if (this.titleBarService.titleBarMode === TitleBarMode.Estimate)
-      this.titleBarService.clear();
+    if (this.titleBarService.titleBarMode === TitleBarMode.Estimate) this.titleBarService.clear();
 
     this.stateService.clearSelectedAnnotationGroup();
     this.estimateItemFacade.clearEstimateItemsState();
@@ -1909,12 +1800,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.translationLanguageChanged.destroy();
       this.translationLanguageChanged = undefined;
     }
-
-    // It's a singleton hence no need to undef
-    /* if (this.transition) {
-      this.transition.ngOnDestroy();
-      this.transition = undefined;
-    } */
 
     if (this._selectionChangedSubscription) {
       this._selectionChangedSubscription.unsubscribe();
@@ -1936,29 +1821,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.estimateItemsDeletedSubscription = undefined;
     }
 
-    if (this.wbsItemChangedSubscription) {
-      this.wbsItemChangedSubscription.unsubscribe();
-      this.wbsItemChangedSubscription = undefined;
-    }
-
-    if (this.wbsHierarchyChangedSubscription) {
-      this.wbsHierarchyChangedSubscription.unsubscribe();
-      this.wbsHierarchyChangedSubscription = undefined;
-    }
-
-    if (this.wbsTypeChangedSubscription) {
-      this.wbsTypeChangedSubscription.unsubscribe();
-      this.wbsTypeChangedSubscription = undefined;
-    }
-
     if (this.changeSubject) {
       this.changeSubject.unsubscribe();
       this.changeSubject = undefined;
     }
-    // if (this.changeTimerId) {
-    //   clearInterval(this.changeTimerId);
-    //   this.changeTimerId = 0;
-    // }
 
     if (this.undoRedoActiveEntryChangedSubject) {
       this.undoRedoActiveEntryChangedSubject.unsubscribe();
@@ -1967,33 +1833,21 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   ngAfterViewInit(): void {
-    this.modalAdapters.push(new ModalAdapter("totalsPage", this.totalsPageConfirmModal));
-    this.modalAdapters.push(new ModalAdapter("repriceModal", this.repriceDialog, this.repriceComponent));
+    this.modalAdapters.push(new ModalAdapter('totalsPage', this.totalsPageConfirmModal));
+    this.modalAdapters.push(new ModalAdapter('repriceModal', this.repriceDialog, this.repriceComponent));
     this.modalAdapters.push(
-      new ModalAdapter("estimateItemExplorer", this.itemExplorerDialog, this.itemExplorerComponent)
+      new ModalAdapter('estimateItemExplorer', this.itemExplorerDialog, this.itemExplorerComponent)
     );
-    this.modalAdapters.push(new ModalAdapter("selectModal", this.selectModal, this.selectDialogComponent));
-    this.modalAdapters.push(new ModalAdapter("tableModal", this.tableModal, this.tablePopup));
-    this.modalAdapters.push(new ModalAdapter("simpleModal", this.simpleModal));
+    this.modalAdapters.push(new ModalAdapter('selectModal', this.selectModal, this.selectDialogComponent));
+    this.modalAdapters.push(new ModalAdapter('tableModal', this.tableModal, this.tablePopup));
+    this.modalAdapters.push(new ModalAdapter('simpleModal', this.simpleModal));
 
     if (this.spreadsheet)
       this.viewState.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
-
-    // this.viewState.showColumnLabelModal = (columnIndex: number) => this.editColumnLabel(columnIndex);
-
-    // this.viewState.showColumnFormatModal = (columnIndex: number) => this.editColumnFormat(columnIndex);
-    // commented below lines since they are added on contructors- for translation
-
-    //this._commandInfo.createEntries();
-    //this.menu.createItems();
-    //this.menu.filter = this.viewStatePreMep.columnFilter.bind(this.viewStatePreMep);
-    // setTimeout(() => {
-    //   this.menuItems = this.getMenuItems();
-    // }, 1);
   }
 
   simplePopupOk() {
-    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "simpleModal");
+    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == 'simpleModal');
     if (modalAdapter) {
       modalAdapter.confirmClicked();
     }
@@ -2016,7 +1870,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.estimateAddItemPopup.show();
 
       setTimeout(() => {
-        const button = document.getElementById("addEstimateItemBrowseButton");
+        const button = document.getElementById('addEstimateItemBrowseButton');
         if (button) {
           button.focus();
         }
@@ -2059,7 +1913,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         // added below code for bugfix/MEPTW-1796, made changes to display only CL item code.
         takeoffItems.map((item) => {
           // item.code is string, empty or not, but not null/undefined
-          const tokens = item.code.split(":");
+          const tokens = item.code.split(':');
           if (tokens.length > 1) {
             item.code = tokens[1].trim();
           }
@@ -2088,16 +1942,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       if (isAssembly) {
         let estimateItemAssemblyHeaderId: string;
         const estimateItemParentHeader = ei as EstimateItemParentHeader;
-        //const estimateItemParentHeader = new EstimateItemParentHeader(this.estimate, this.estimate.getNewRecordId());
-        //estimateItemParentHeader.fromDto(ei);
-        //estimateItemParentHeader.description = ei.description;
-        //estimateItemParentHeader.TakeoffUnit = ei.TakeoffUnit;
-        //estimateItemParentHeader.assemblyHeaderId = ei.assemblyHeaderId;
         estimateItemAssemblyHeaderId = ei.assemblyHeaderId;
         estimateItemParentHeader.order = this.estimate.getNextEstimateItemOrder();
-        //estimateItemParentHeader.formulaUnit = ei.formulaUnit;
-        //estimateItemParentHeader.formulaDefinition = ei.formulaDefinition;
-        //estimateItemParentHeader.formulaVariables = ei.formulaVariables;
 
         estimateItemParentHeader.afterIdsLoaded();
 
@@ -2105,7 +1951,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
         // update the order field (this really should be the job of the service with the result coming back from signalR, but we don't have that yet.)
         ei.childItems.forEach((eim) => {
-          //eim.parentItemId = estimateItemAssemblyHeaderId;
           eim.order = this.estimate.getNextEstimateItemOrder();
           eim.completeCostItems();
           assemblyItems.push(eim);
@@ -2117,12 +1962,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         estimateItemParentHeader.estimateItemParentFooter = estimateItemParentFooter;
         estimateItemParentFooter.estimateItemParentHeader = estimateItemParentHeader;
 
-        estimateItemParentFooter.description = `(${this.translation.translate("estimates.estimate.endAssembly")}: ${
+        estimateItemParentFooter.description = `(${this.translation.translate('estimates.estimate.endAssembly')}: ${
           ei.description
         })`;
 
         estimateItemParentFooter.assemblyHeaderId = estimateItemAssemblyHeaderId;
-        estimateItemParentHeader.afterIdsLoaded();        
+        estimateItemParentHeader.afterIdsLoaded();
         estimateItemParentFooter.order = this.estimate.getNextEstimateItemOrder();
         assemblyItems.push(estimateItemParentFooter);
       } else {
@@ -2134,7 +1979,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     });
 
     if (clItems.length || assemblyItems.length) {
-      const items = clItems.filter((i) => i.imageId !== "" || null || undefined);
+      const items = clItems.filter((i) => i.imageId !== '' || null || undefined);
       if (items.length > 0) {
         items.forEach((item) => {
           const dupItem = new DuplicateImage();
@@ -2160,8 +2005,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             // stop spinner on error and process further
             if (error) {
               clItems.forEach((i) => {
-                i.imageId = "";
-                i.imageName = "";
+                i.imageId = '';
+                i.imageName = '';
               });
               estItems.push(...clItems, ...assemblyItems);
               this.transition.addEstimateItems(this.estimate, estItems);
@@ -2211,49 +2056,47 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       });
     }
 
-    if (calculateTotalsPage) 
-      this.estimateViewRecManager.calculateTotalsPage();
+    if (calculateTotalsPage) this.estimateViewRecManager.calculateTotalsPage();
 
     if (estItems.length) {
       // Give it time to add (to server AND grid)
       setTimeout(() => {
-        const multiWindowServiceAdd = whoAdded === "multiWindowService";
+        const multiWindowServiceAdd = whoAdded === 'multiWindowService';
         const callback = (rowIndex: number) => this.focusedItemRowCallback(rowIndex, multiWindowServiceAdd);
-        if (this.transition) 
-          this.transition.refreshGridAfterAddingItems(estItems.map(item => item.id), callback);
+        if (this.transition)
+          this.transition.refreshGridAfterAddingItems(
+            estItems.map((item) => item.id),
+            callback
+          );
 
         this.estimateIsLoading = false;
         if (multiWindowServiceAdd) {
-        // if (this.linkVariablePending) {
-        //   let variableDetails = localStorage.getItem(this.variableKey);
-        //   if (variableDetails) {
-        //     this.onLinkingAnnotationToVariable(JSON.parse(variableDetails));
-        //   }
-        //   this.linkVariablePending = false;
-        //   this.emptyRowSelected = false;
-           this.sendMultiWindowMessage("estimateItemAddedSuccessfully");
+          this.sendMultiWindowMessage('estimateItemAddedSuccessfully');
         }
       }, 1000);
     }
   }
 
   focusedItemRowCallback(rowIndex: number, multiWindowServiceAdd: boolean) {
-    if ( ! multiWindowServiceAdd) {
+    if (!multiWindowServiceAdd) {
       if (rowIndex < 0) {
-        this.showSnackbar(this.translation.translate("estimates.snackbar.noAddedItemIsInView"), SnackbarEntryMessageType.Warning);
+        this.showSnackbar(
+          this.translation.translate('estimates.snackbar.noAddedItemIsInView'),
+          SnackbarEntryMessageType.Warning
+        );
       }
     } else if (rowIndex < 0) {
-      this.sendMultiWindowMessage("estimateItemAddedNotVisible");
+      this.sendMultiWindowMessage('estimateItemAddedNotVisible');
     }
   }
 
   addedItemsCompleted(count: number) {
     if (this.snackbarService) {
-      const message = this.translation.translate<string>("estimates.snackbar.estimateItemAddedSuccess", {
+      const message = this.translation.translate<string>('estimates.snackbar.estimateItemAddedSuccess', {
         value: count,
       });
       this.snackbarService.show(
-        "twineworkspace-estimates",
+        'twineworkspace-estimates',
         SnackbarEntryMessageType.Success,
         message,
         SnackbarEntryActionType.None
@@ -2265,12 +2108,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return this.viewState.viewHasBeenEdited;
   }
 
-  /*public filterClicked() {
-    //this.viewState.filterClicked();
-  }*/
-
   changeView(viewId: string, synchronous = false) {
-    //this.isClipboardDeleteDisabled = false;
     this.viewToChangeToId = viewId;
     this.doChangeView(synchronous);
     this.viewToChangeToId = undefined;
@@ -2284,43 +2122,39 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.viewToChangeToId = viewId;
 
     const data = new ConfirmModalData();
-    data.width = "460px";
+    data.width = '460px';
 
-    data.title = this.translation.translate("estimates.estimate.saveViewTitle");
+    data.title = this.translation.translate('estimates.estimate.saveViewTitle');
     data.paragraphs = [
-      this.translation.translate("estimates.estimate.saveViewPara", { name: this.viewState.getViewInfo().name }),
+      this.translation.translate('estimates.estimate.saveViewPara', { name: this.viewState.getViewInfo().name }),
     ];
-    data.cancelText = this.translation.translate("noButton");
-    data.okText = this.translation.translate("yesButton");
-    data.confirmText = "";
+    data.cancelText = this.translation.translate('noButton');
+    data.okText = this.translation.translate('yesButton');
+    data.confirmText = '';
 
     this.confirmModal.init(data);
     this.confirmModal.show();
   }
 
   totalsPageConfirmOk() {
-    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "totalsPage");
-    if (modalAdapter)
-      modalAdapter.confirmClicked();
+    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == 'totalsPage');
+    if (modalAdapter) modalAdapter.confirmClicked();
   }
 
   totalsPageConfirmCancel() {
-    const modalAdapter = this.modalAdapters.firstOrDefault(mw => mw.id == "totalsPage");
-    if (modalAdapter)
-      modalAdapter.cancelClicked();
-    //this.applyToMarkupReferencedItems = [];
+    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == 'totalsPage');
+    if (modalAdapter) modalAdapter.cancelClicked();
   }
 
   canDeactivate() {
-    if (!this.viewHasBeenEdited) 
-      return true;
+    if (!this.viewHasBeenEdited) return true;
 
     this.deactivating = true;
     this.onPromptSaveView(undefined);
     return this.promptSaveSubject;
   }
 
-  menuItemClicked(sender: Menu) {
+  menuItemClicked(sender: ContextMenu) {
     if (sender) {
       const command = sender.selectedItem as ContextMenuCommand;
       if (command && !command.disabled) {
@@ -2340,10 +2174,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private readonly totalFunctors = {
     itemExcludedFunc: (dataItem: TotalsPageRowItem): boolean => dataItem.excludeFromReports,
     beforePrintFunc: (dataItem: TotalsPageRowItem): void => {
-      if (dataItem.type === TotalsPageRowItemType.Spacer) dataItem.name = "&nbsp;";
+      if (dataItem.type === TotalsPageRowItemType.Spacer) dataItem.name = '&nbsp;';
     },
     afterPrintFunc: (dataItem: TotalsPageRowItem): void => {
-      if (dataItem.type === TotalsPageRowItemType.Spacer) dataItem.name = "";
+      if (dataItem.type === TotalsPageRowItemType.Spacer) dataItem.name = '';
     },
   };
 
@@ -2364,11 +2198,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const viewToChangeToId = this.viewToChangeToId; // get red of this class-level variable at some point
     const oldViewInfo = this.viewState.getViewInfo();
     const oldViewInfoViewRecTypeId = oldViewInfo.viewRecTypeId;
-    let viewRecTypeIdChanged = false
+    let viewRecTypeIdChanged = false;
 
     if (this.selectedEstimateViewId !== viewToChangeToId) {
-      //const flexGrid = this.spreadsheet.flexGrid;
-      //flexGrid.select(0, 0);
       this.viewState.setSelectionToCell(0, 0);
     }
     //On selecting the active view option, the chips are getting removed so added the below condition
@@ -2376,17 +2208,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       viewToChangeToId === this.viewInfoLoader.getDefaultViewId() ||
       this.selectedEstimateViewId !== viewToChangeToId
     ) {
-      /* TODO
-      let selection = this.viewState.getSelection();
-
-      // convert to a single cell seclection
-      selection.ranges = [selection.ranges[0]];
-      if (! selection.isSingleCell) {
-        let row = selection.ranges[0].row1 == SelectionCellRange.UnsetValue ? 0 : selection.ranges[0].row1;
-        let column = selection.ranges[0].column1 == SelectionCellRange.UnsetValue ? 0 : selection.ranges[0].column1;
-        selection.ranges[0].setCellSelection(row, column);
-      }
-      */
 
       this.selectedEstimateViewId = viewToChangeToId;
 
@@ -2436,7 +2257,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
           this.chipHelper.changeView();
           this.toolbarHelper.changeView(this.viewTypeIsEstimateItem || this.viewTypeIsTotalsPageItem);
-          this.panelToolbarChangeView(view.viewRecTypeId === TypeId.EstimateItem, view.key === ViewInfoKeys.Takeoff, view.key === ViewInfoKeys.TotalsPage);
+          this.panelToolbarChangeView(
+            view.viewRecTypeId === TypeId.EstimateItem,
+            view.key === ViewInfoKeys.Takeoff,
+            view.key === ViewInfoKeys.TotalsPage
+          );
           this.changeHelper.changeView(view.viewRecTypeId);
 
           // For MEPTW-1824, uncomment to see the difference
@@ -2453,8 +2278,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           const hasGroupBy = view.sorts && view.sorts.any((sort) => sort.groupHeadDescripOrName !== undefined);
           if (hasGroupBy) {
             setTimeout(() => {
-              if (!this.destroying)
-                this.viewState.refreshGrid(ViewTableRowsChangedReason.refresh);
+              if (!this.destroying) this.viewState.refreshGrid(ViewTableRowsChangedReason.refresh);
             }, 250);
           }
           //   if (this.spreadsheet.flexGrid.columnFooters.rows.length > 0) {
@@ -2462,8 +2286,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           //   }
           if (view.viewRecTypeId === TypeId.EstimateItem)
             this.statusbarEntries = this.estimateStatusBar.statusbarEntries;
-          else
-            this.statusbarEntries = this.estimateStatusBar.statusbarEntriesWithoutItem;
+          else this.statusbarEntries = this.estimateStatusBar.statusbarEntriesWithoutItem;
         }
       }
     }
@@ -2537,10 +2360,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     let width = 464;
     let height = 384;
     return {
-      width: width + "px",
-      left: "calc(50% - " + width / 2 + "px)",
-      height: height + "px",
-      top: "calc(50% - " + height / 2 + "px)",
+      width: width + 'px',
+      left: 'calc(50% - ' + width / 2 + 'px)',
+      height: height + 'px',
+      top: 'calc(50% - ' + height / 2 + 'px)',
     };
   }
 
@@ -2548,7 +2371,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   onViewMenu(op: string) {
     const view = this.viewState.getViewInfo();
 
-    let pinned = {type: view.type, name: view.name};
+    let pinned = { type: view.type, name: view.name };
     let pinnedViews = [];
 
     switch (op) {
@@ -2561,13 +2384,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       case MoreKeys.Pin:
         if (this.userAppData.value.settings.Views.PinnedViews) {
           pinnedViews = this.userAppData.value.settings.Views.PinnedViews;
-        } 
-         pinnedViews.push(pinned);
-         this.viewInfoLoader.savePinnedViews(pinnedViews);
+        }
+        pinnedViews.push(pinned);
+        this.viewInfoLoader.savePinnedViews(pinnedViews);
         break;
       case MoreKeys.UnPin:
         if (this.userAppData?.value?.settings?.Views?.PinnedViews.length > 0) {
-          let pinnedView = this.userAppData.value.settings.Views.PinnedViews.find(p => p.name === view.name && p.type === view.type);
+          let pinnedView = this.userAppData.value.settings.Views.PinnedViews.find(
+            (p) => p.name === view.name && p.type === view.type
+          );
           pinnedViews = this.userAppData.value.settings.Views.PinnedViews;
           pinnedViews.remove(pinnedView);
         }
@@ -2583,8 +2408,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private saveView(view: ViewInfo, showSnackbar = true) {
     this.viewInfoLoader.updateViewInfo(view);
 
-    if (showSnackbar)
-      this.showSnackbar(this.translation.translate("view.snackbar.viewUpdateSuccess"));
+    if (showSnackbar) this.showSnackbar(this.translation.translate('view.snackbar.viewUpdateSuccess'));
   }
 
   onKeyUpGridOptions(event: KeyboardEvent) {
@@ -2618,7 +2442,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   closeTableModal(event) {
     if (event) {
-      const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "tableModal");
+      const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == 'tableModal');
       if (modalAdapter) {
         modalAdapter.confirmClicked();
       }
@@ -2642,7 +2466,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           // MEPTW-3034, Clicking on the cancel button in the save current view as prompt should not save/restore the changes
           // MEPTW-4429
           if (this.viewToChangeToId && this.selectedEstimateViewId !== this.viewToChangeToId) {
-              this.restoreView(view);
+            this.restoreView(view);
           }
           // Edited view is restored, so reset its conditions
           this.chipHelper.resetConditions();
@@ -2668,7 +2492,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       case MoreKeys.Delete:
         this.viewInfoLoader.deleteViewInfo(data.view);
         this.viewMenuResult = data;
-        this.showSnackbar(this.translation.translate("view.snackbar.viewDeleteSuccess"));
+        this.showSnackbar(this.translation.translate('view.snackbar.viewDeleteSuccess'));
         // Just pick Takeoff as next
         this.changeView(ViewInfoKeys.Takeoff);
         break;
@@ -2676,14 +2500,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         // Edited view won't have Rename
         this.viewInfoLoader.updateViewInfo(this.viewState.getViewInfo());
         this.viewMenuResult = data;
-        this.showSnackbar(this.translation.translate("view.snackbar.viewUpdateSuccess"));
+        this.showSnackbar(this.translation.translate('view.snackbar.viewUpdateSuccess'));
         break;
       case MoreKeys.Duplicate:
         this.viewInfoLoader.addViewInfo(data.clone);
         this.viewMenuResult = data;
         // Also switch view to duplicated
         this.changeView(data.clone.id);
-        this.showSnackbar(this.translation.translate("view.snackbar.viewDuplicateSuccess"));
+        this.showSnackbar(this.translation.translate('view.snackbar.viewDuplicateSuccess'));
         break;
       case ViewInfoOperations.SaveAs:
         // Saving as itself?
@@ -2704,7 +2528,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         }
 
         this.viewMenuResult = data;
-        this.showSnackbar(this.translation.translate("view.snackbar.viewUpdateSuccess"));
+        this.showSnackbar(this.translation.translate('view.snackbar.viewUpdateSuccess'));
 
         if (!this.deactivating) {
           if (!this.viewToChangeToId) {
@@ -2723,8 +2547,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   // Snackbar stuff
-  showSnackbar(message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None) {
-    this.snackbarService.show("twineworkspace-estimates", messageType, message, actionType);
+  showSnackbar(
+    message: string,
+    messageType = SnackbarEntryMessageType.Success,
+    actionType = SnackbarEntryActionType.None
+  ) {
+    this.snackbarService.show('twineworkspace-estimates', messageType, message, actionType);
   }
 
   get activeSidePanelIsGroupSort(): boolean {
@@ -2741,8 +2569,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   // and so on, as needed
 
   onPanelTooblarItem(name: string) {
-    const prefix = "estimates.estimate.panelToolbar." + name;
-    this.sidePanelTitle = this.translation.translate(prefix + ".panelTitle");
+    const prefix = 'estimates.estimate.panelToolbar.' + name;
+    this.sidePanelTitle = this.translation.translate(prefix + '.panelTitle');
 
     switch (name) {
       case PtbItemNames.groupSort:
@@ -2755,7 +2583,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
     this.selectedPanelToolbarName = this.panelToolbarHelper.items.mustFind((it) => it.selected).name;
     if (this.sidePanelTitlePrefixes[this.selectedPanelToolbarName])
-      this.sidePanelTitle = this.sidePanelTitlePrefixes[this.selectedPanelToolbarName] + " - " + this.sidePanelTitle;
+      this.sidePanelTitle = this.sidePanelTitlePrefixes[this.selectedPanelToolbarName] + ' - ' + this.sidePanelTitle;
 
     this.onOpenSidePanel();
   }
@@ -2768,13 +2596,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(
       (wh) =>
         wh.id === wbsHierarchyOrRootId ||
-        /*wh.rootWorkBreakDownTypeId === wbsHierarchyOrRootId ||*/ wh.wbsTypes.any(
-          (wt) => wt.id === wbsHierarchyOrRootId
-        )
+        wh.wbsTypes.any((wt) => wt.id === wbsHierarchyOrRootId)
     );
 
-    // TODO: get rid of root here, just use hierarchyid
-    this.editingWbsInEstimateWbsTypeId = wbsHierarchy?.id; //rootWorkBreakDownTypeId;
+    this.editingWbsInEstimateWbsHierarchyId = wbsHierarchy?.id;
     this.wbsCreateCaller = caller;
   }
 
@@ -2794,7 +2619,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     If all panels are disabled, side panel gets unpinned. t
     */
 
-    if (this.routerUrlIncludes("wbs")) {
+    if (this.routerUrlIncludes('wbs')) {
       // For MEPTW-2656
       this.selectPanelTooblarItem(PtbItemNames.estimateWbs);
     } else {
@@ -2816,15 +2641,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   private updatePanelToolbarTexts() {
-    const prefix = "estimates.estimate.panelToolbar.";
+    const prefix = 'estimates.estimate.panelToolbar.';
     this.panelToolbarHelper.updateItemTexts(prefix, this.translation);
-    this.expandCollapseTitles[0] = this.translation.translate(prefix + "expand");
-    this.expandCollapseTitles[1] = this.translation.translate(prefix + "collapse");
+    this.expandCollapseTitles[0] = this.translation.translate(prefix + 'expand');
+    this.expandCollapseTitles[1] = this.translation.translate(prefix + 'collapse');
 
     if (this.selectedPanelToolbarName) {
-      this.sidePanelTitle = this.translation.translate(prefix + this.selectedPanelToolbarName + ".panelTitle");
+      this.sidePanelTitle = this.translation.translate(prefix + this.selectedPanelToolbarName + '.panelTitle');
       if (this.sidePanelTitlePrefixes[this.selectedPanelToolbarName])
-        this.sidePanelTitle = this.sidePanelTitlePrefixes[this.selectedPanelToolbarName] + " - " + this.sidePanelTitle;
+        this.sidePanelTitle = this.sidePanelTitlePrefixes[this.selectedPanelToolbarName] + ' - ' + this.sidePanelTitle;
     }
   }
 
@@ -2851,8 +2676,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private alternateUsesWbsType(wbsTypeId: string): boolean {
     const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(
       (wh) =>
-        wh.id === wbsTypeId ||
-        /*wh.rootWorkBreakDownTypeId === wbsTypeId ||*/ wh.wbsTypes.any((wt) => wt.id === wbsTypeId)
+        wh.id === wbsTypeId || wh.wbsTypes.any((wt) => wt.id === wbsTypeId)
     );
     return wbsHierarchy != undefined && this.estimate.info.alternateWbsTypeIds.indexOf(wbsHierarchy.id) >= 0;
   }
@@ -2870,11 +2694,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   // works with wbsHierarchyId or any of the member wbsTypeIds
-  wbsItemAddedUpdatedDeleted(wbsTypeId: string, changeType: ChangeType) {
+  wbsItemAddedUpdatedDeleted(wbsTypeId: string, wbsItemId: string, changeType: ChangeType) {
     const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(
       (wh) =>
-        wh.id === wbsTypeId ||
-        /*wh.rootWorkBreakDownTypeId === wbsTypeId ||*/ wh.wbsTypes.any((wt) => wt.id === wbsTypeId)
+        wh.id === wbsTypeId || wh.wbsTypes.any((wt) => wt.id === wbsTypeId)
     );
 
     // in case the WbsHierarchy has been deleted, assume we need to do a full refresh
@@ -2882,14 +2705,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (wbsHierarchy) {
       needy = this.gridNeedsRefreshForWbsChange(wbsHierarchy.wbsTypes, changeType);
     } else if (changeType === ChangeType.Delete) {
-      this.transition.refreshFieldInfoOnWbsDelete();
+      const viewRecTypeId = this.viewState.getViewInfo()?.viewRecTypeId as TypeId;
+      this.transition.refreshFieldInfoOnWbsDelete(viewRecTypeId);
     }
     if (needy.needsRefresh) {
       this.updatesRequired.refreshGrid = true;
       if (needy.reason === ViewTableRowsChangedReason.conditions)
         this.updatesRequired.refreshGridReasonConditions = true;
-      else if (needy.reason === ViewTableRowsChangedReason.sorts)
-        this.updatesRequired.refreshGridReasonSorts = true;
+      else if (needy.reason === ViewTableRowsChangedReason.sorts) this.updatesRequired.refreshGridReasonSorts = true;
     }
 
     if (this.alternateUsesWbsType(wbsTypeId) && changeType == ChangeType.Delete) {
@@ -2910,10 +2733,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     if (this.updatesRequired.refreshGrid) {
       let reason = ViewTableRowsChangedReason.view;
-      if (this.updatesRequired.refreshGridReasonConditions)
-        reason = ViewTableRowsChangedReason.conditions;
-      else if (this.updatesRequired.refreshGridReasonSorts)
-        reason = ViewTableRowsChangedReason.sorts;
+      if (this.updatesRequired.refreshGridReasonConditions) reason = ViewTableRowsChangedReason.conditions;
+      else if (this.updatesRequired.refreshGridReasonSorts) reason = ViewTableRowsChangedReason.sorts;
 
       this.viewState.refreshGrid(reason);
 
@@ -2940,17 +2761,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         let conditionsAffected = false;
         if (wbsTypesOpt && wbsTypesOpt.length) {
           wbsTypesOpt.forEach((wbsType) => {
-            const fieldNamePrefix = EstimateItem.composeWbsItemFieldName(wbsType) + ".";
+            const fieldNamePrefix = EstimateItem.composeWbsItemFieldName(wbsType) + '.';
             if (view.conditions.any((condition) => condition.fieldName.startsWith(fieldNamePrefix)))
               conditionsAffected = true;
             else if (view.sorts.any((sort) => sort.fieldName.startsWith(fieldNamePrefix))) sortsAffected = true;
           });
         } else {
-          const fieldNamePrefix = EstimateItem.nameof("wbsItemsByCode") + ".";
+          const fieldNamePrefix = EstimateItem.nameof('wbsItemsByCode') + '.';
           if (view.conditions.any((condition) => condition.fieldName.startsWith(fieldNamePrefix)))
             conditionsAffected = true;
-          else if (view.sorts.any(sort => sort.fieldName.startsWith(fieldNamePrefix)))
-            sortsAffected = true;
+          else if (view.sorts.any((sort) => sort.fieldName.startsWith(fieldNamePrefix))) sortsAffected = true;
         }
 
         if (conditionsAffected) {
@@ -2969,7 +2789,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   // works with wbsHierarchyId or any of the member wbsTypeIds
-  wbsTypeDeleted(wbsTypeId: string) {
+  wbsHierarchyDeleted(wbsTypeId: string) {
     this.loadItemTotalsByWbsViews();
 
     if (this.estimate.info.alternateWbsTypeIds.indexOf(wbsTypeId) >= 0) {
@@ -2999,8 +2819,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.viewState.invalidateGrid();
 
       const view = this.viewState.getViewInfo();
-      if (!this.isTakeoffView(view))
-        this.executeRefresh();
+      if (!this.isTakeoffView(view)) this.executeRefresh();
     }
   }
 
@@ -3024,7 +2843,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
               wbsItem.id,
               wbsItem.id,
               wbsItem.typeId,
-              WbsItem.nameof("isAlternateActive"),
+              WbsItem.nameof('isAlternateActive'),
               wbsItem.isAlternateActive,
               change.checked
             );
@@ -3050,15 +2869,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   updateEstimate(data: { fieldName: string; oldValue: any }) {
-    if (data.fieldName === "name") {
+    if (data.fieldName === 'name') {
       if (this.titleBarService.titleBarMode === TitleBarMode.Estimate)
-        this.titleBarService.updateTitleBarItemName(this.estimate.id, this.estimate.name);    
+        this.titleBarService.updateTitleBarItemName(this.estimate.id, this.estimate.name);
 
       this.mepEst.name = this.estimate.name;
 
       // For 2D takeoff pages
-      this.sendMultiWindowMessage('updateEstimate', {estimate: this.mepEst});
-      
+      this.sendMultiWindowMessage('updateEstimate', { estimate: this.mepEst });
+
       this.sharedEstimateService.updateEstimateName(this.mepEst.id, this.mepEst.name);
       this.transition.updateEstimate();
     } else if (data.fieldName === this.fieldNameForAlternateIds) {
@@ -3067,13 +2886,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       alternateIds.forEach((id) => {
         let wbsType: WbsType;
         const wbsHierarchy = this.estimate.wbsHierarchies.getById(id);
-        if (wbsHierarchy)
-          wbsType = wbsHierarchy.wbsTypes.last();
-        else
-          wbsType = this.estimate.wbsTypes.getById(id);
+        if (wbsHierarchy) wbsType = wbsHierarchy.wbsTypes.last();
+        else wbsType = this.estimate.wbsTypes.getById(id);
 
-        if (wbsType)
-          this.estimate.alternateWbsTypeCodes.push(wbsType.code);
+        if (wbsType) this.estimate.alternateWbsTypeCodes.push(wbsType.code);
       });
 
       this.transition.updateEstimate();
@@ -3095,7 +2911,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.estimate.getFieldValue(data.fieldName)
     );
     tcu.changeMethod = ChangeMethod.CellEdit;
-    const cm = this.changeHelper.toChangeModel(localStorage.getItem("userId"), localStorage.getItem("userName"), tcu);
+    const cm = this.changeHelper.toChangeModel(localStorage.getItem('userId'), localStorage.getItem('userName'), tcu);
     this.changeHelper.receiveChange(cm);
   }
 
@@ -3112,9 +2928,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         obj.isChoosableColumn = true;
         obj.canOpenChooser = wifn.wbsItem != undefined && !(item instanceof EstimateItemParentFooter);
         obj.isReadOnly = item.fieldChangeAllowed(fieldName, ChangeMethod.SelectFromList);
-      } else if (EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("code")) || EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("labEqCrewName"))) {
+      } else if (
+        EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof('code')) ||
+        EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof('labEqCrewName'))
+      ) {
         const cit = item.getCostItemAndTypeFromFieldName(fieldName);
-        
+
         if (cit.costType.costCategory == CostCategory.Labor || cit.costType.costCategory == CostCategory.Equipment) {
           obj.isChoosableColumn = true;
           obj.canOpenChooser = true;
@@ -3123,10 +2942,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       }
     }
 
-    /* Units are handled by unit-editor
-    else if (fieldName.toLowerCase().endsWith("unit"))
-        return true;*/
-
     return obj;
   };
 
@@ -3134,7 +2949,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.estimate.totalsPageItems.add(tpi);
     const fieldChangeEvent = {
       id: tpi.id,
-      fieldName: FieldPath.nameof<TotalsPageItem>("isDeleted"),
+      fieldName: FieldPath.nameof<TotalsPageItem>('isDeleted'),
       oldValue: true,
       newValue: false,
     };
@@ -3187,8 +3002,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.undoRedoStack.addChange(tcd, uiContext);
     this.trackableChangeHappened(tcd);
 
-    if (!totalsPageItem.isSpacer)
-      this.estimateViewRecManager.calculateTotalsPage();
+    if (!totalsPageItem.isSpacer) this.estimateViewRecManager.calculateTotalsPage();
   }
 
   totalsPageItemAdded(data: { item: TotalsPageItem; method: ChangeMethod }) {
@@ -3207,56 +3021,58 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         { component: this.manageTotalsPageItemComponent, data: totalsPageItem.id },
       ],
     });
-    
+
     this.trackableChangeHappened(tca);
 
-    if (!totalsPageItem.isSpacer)
-      this.estimateViewRecManager.calculateTotalsPage();
+    if (!totalsPageItem.isSpacer) this.estimateViewRecManager.calculateTotalsPage();
   }
 
   setTakeoffCalculatorEstimateItem(estimateItem: EstimateItem) {
     if (estimateItem && (estimateItem.isAssemblyHeader || estimateItem.isNormalItem)) {
       this.estimateItemFacade.selectEstimateItem(estimateItem);
-      localStorage.setItem("emptyItemSelected", "false");
+      localStorage.setItem('emptyItemSelected', 'false');
       this.emptyRowSelected = false;
-    }
-    else if(!this.emptyRowSelected && this.estimate){
+    } else if (!this.emptyRowSelected && this.estimate) {
       this.sendMultiWindowMessage('emptyItemSelected', this.estimate);
-      localStorage.setItem("emptyItemSelected", "true");
-      localStorage.setItem("estimate", JSON.stringify(this.estimate));
+      localStorage.setItem('emptyItemSelected', 'true');
+      localStorage.setItem('estimate', JSON.stringify(this.estimate));
       this.emptyRowSelected = true;
     }
     this.takeoffCalculatorEstimateItem = estimateItem;
   }
 
-
   public estimateItemsDeleted(estimateItems: EstimateItem[]) {
-    const changes: {takeoffId: string, annotationsBefore: string[], annotationsAfter: string[]}[] = [];
-    estimateItems.forEach(estimateItem => {
+    const changes: { takeoffId: string; annotationsBefore: string[]; annotationsAfter: string[] }[] = [];
+    estimateItems.forEach((estimateItem) => {
       const annotationsBefore = this.getLinkedAnnotationsFromPasses(estimateItem);
 
       if (annotationsBefore.length) {
-        const otherWithSameTakeoffId = this.estimate.estimateItems.firstOrDefault(ei => ei.takeoffId === estimateItem.takeoffId && ei.id !== estimateItem.id);
-        if ( ! otherWithSameTakeoffId)
-          changes.push({ takeoffId: estimateItem.takeoffId, annotationsBefore: annotationsBefore, annotationsAfter: []})
+        const otherWithSameTakeoffId = this.estimate.estimateItems.firstOrDefault(
+          (ei) => ei.takeoffId === estimateItem.takeoffId && ei.id !== estimateItem.id
+        );
+        if (!otherWithSameTakeoffId)
+          changes.push({
+            takeoffId: estimateItem.takeoffId,
+            annotationsBefore: annotationsBefore,
+            annotationsAfter: [],
+          });
       }
     });
 
     if (changes.length) {
-
       // send to graphical takeoff window so it can update
-      this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.AnnotationsChanged, changes);      
+      this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.AnnotationsChanged, changes);
 
       // report changes directly in case graphical takeoff window is not open
       GraphicalTakeoffUtils.annotationsChanged(this.stateService, changes);
     }
   }
- 
+
   // tell the takeoff calcultor service about these changes
   public annotationsChanged(takeoffId: string, annotationsBefore: string[], annotationsAfter: string[]) {
     if (annotationsBefore.length !== 0 || annotationsAfter.length !== 0) {
       const changes = [new AnnotationsChange(takeoffId, annotationsBefore, annotationsAfter)];
-    
+
       // send to graphical takeoff window so it can update
       this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.AnnotationsChanged, changes);
 
@@ -3268,8 +3084,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   public getLinkedAnnotationsFromPasses(estimateItem: EstimateItem): string[] {
     const passes = PassTable.loadPassesByNumber(estimateItem.passesByNumber);
     const annotations: { [annotation: string]: boolean } = {};
-    passes.forEach(pass => { 
-      pass.values.forEach(pv => {
+    passes.forEach((pass) => {
+      pass.values.forEach((pv) => {
         if (pv.annotationId) {
           annotations[pv.annotationId] = true;
         }
@@ -3283,17 +3099,17 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (pass && pass.type !== PassType.New) {
       //const key = "passes.passNumberTitle" + FieldUtils.toCapitalized(pass.type);
       //const prefix = this.translation.translate(key).replace("[[value]]", pass.passNumber.toString());
-      const key = "passes.passReviewPrefix";      
+      const key = 'passes.passReviewPrefix';
       const prefix = this.translation.translate(key);
       this.sidePanelTitlePrefixes[PtbItemNames.takeoffCalculator] = prefix;
     } else if (this.sidePanelTitlePrefixes[PtbItemNames.takeoffCalculator])
-      delete(this.sidePanelTitlePrefixes[PtbItemNames.takeoffCalculator]);
+      delete this.sidePanelTitlePrefixes[PtbItemNames.takeoffCalculator];
 
     if (this.selectedPanelToolbarName === PtbItemNames.takeoffCalculator) {
-      const prefix = "estimates.estimate.panelToolbar." + PtbItemNames.takeoffCalculator;
-      this.sidePanelTitle = this.translation.translate(prefix + ".panelTitle");
+      const prefix = 'estimates.estimate.panelToolbar.' + PtbItemNames.takeoffCalculator;
+      this.sidePanelTitle = this.translation.translate(prefix + '.panelTitle');
       if (this.sidePanelTitlePrefixes[this.selectedPanelToolbarName])
-        this.sidePanelTitle = this.sidePanelTitlePrefixes[this.selectedPanelToolbarName] + " - " + this.sidePanelTitle;            
+        this.sidePanelTitle = this.sidePanelTitlePrefixes[this.selectedPanelToolbarName] + ' - ' + this.sidePanelTitle;
     }
   }
 
@@ -3309,21 +3125,24 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const replacedPass = estimateItem.passesByNumber[passKey];
 
     if (replacedPass) {
-      const fieldName = EstimateItem.nameof("takeoffQuantity");
+      const fieldName = EstimateItem.nameof('takeoffQuantity');
       const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
-      const takeoffUnit = estimateItem.takeoffUnit ?? "";
+      const takeoffUnit = estimateItem.takeoffUnit ?? '';
       const annotationsBefore = this.getLinkedAnnotationsFromPasses(estimateItem);
       const oldValue = takeoffQuantity;
       const passValues: PassValue[] = [];
-      const passResult = new PassValue(
-        "",
-        resultUnit,
-        resultValue
-      );
+      const passResult = new PassValue('', resultUnit, resultValue);
 
       if (variableValues) {
         variableValues.forEach((value) => {
-          const passValue = new PassValue(value.name, value.unit, value.value, value.valueName, value.drawingId, value.annotationId);
+          const passValue = new PassValue(
+            value.name,
+            value.unit,
+            value.value,
+            value.valueName,
+            value.drawingId,
+            value.annotationId
+          );
           passValues.push(passValue);
         });
       }
@@ -3332,10 +3151,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
       const newPass = passTable.replacePass(passNumberReplaced, replacedPass.type, passRemark, passValues, passResult);
 
-      const newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) => this.unitRepository.doUnitConversion(value, fromUnit, toUnit));
+      const newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) =>
+        this.unitRepository.doUnitConversion(value, fromUnit, toUnit)
+      );
 
       if (newValue === undefined) {
-        this.showSnackbar(this.translation.translate("passes.conversionErrorSnackbar"), SnackbarEntryMessageType.Error);
+        this.showSnackbar(this.translation.translate('passes.conversionErrorSnackbar'), SnackbarEntryMessageType.Error);
       } else {
         estimateItem.takeoffQuantity = newValue;
         estimateItem.passesByNumber = passTable.passesByNumber;
@@ -3350,15 +3171,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
         trackableChangeUpdate.changeMethod = ChangeMethod.ReplacePass;
 
-        trackableChangeUpdate.fromValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: replacedPass };
-        trackableChangeUpdate.toValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: newPass };
+        trackableChangeUpdate.fromValues[EstimateItem.nameof('passesByNumber')] = { [passKey]: replacedPass };
+        trackableChangeUpdate.toValues[EstimateItem.nameof('passesByNumber')] = { [passKey]: newPass };
 
         const annotationsAfter = this.getLinkedAnnotationsFromPasses(estimateItem);
-        if (! estimateItem.takeoffId) {
+        if (!estimateItem.takeoffId) {
           if (annotationsAfter.length) {
             estimateItem.takeoffId = FieldUtils.createGuidString();
-            trackableChangeUpdate.fromValues[EstimateItem.nameof("takeoffId")] = "";
-            trackableChangeUpdate.toValues[EstimateItem.nameof("takeoffId")] = estimateItem.takeoffId;
+            trackableChangeUpdate.fromValues[EstimateItem.nameof('takeoffId')] = '';
+            trackableChangeUpdate.toValues[EstimateItem.nameof('takeoffId')] = estimateItem.takeoffId;
           }
         }
 
@@ -3369,86 +3190,97 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
   }
 
-  public removeItemTakeoffQty(
-    estimateItem: EstimateItem,
-    passNumberToRemove: number
-  ) {
+  public removeItemTakeoffQty(estimateItem: EstimateItem, passNumberToRemove: number) {
     const passKey = Pass.composePassNumberFieldName(passNumberToRemove);
     const removedPass = estimateItem.passesByNumber[passKey];
 
     if (removedPass) {
-      const fieldName = EstimateItem.nameof("takeoffQuantity");
+      const fieldName = EstimateItem.nameof('takeoffQuantity');
       const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
-      const takeoffUnit = estimateItem.takeoffUnit ?? "";
+      const takeoffUnit = estimateItem.takeoffUnit ?? '';
       const annotationsBefore = this.getLinkedAnnotationsFromPasses(estimateItem);
       const oldValue = takeoffQuantity;
-      
+
       let passTable = new PassTable(estimateItem.passesByNumber);
 
       passTable.removePass(passNumberToRemove);
 
-      let newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) => this.unitRepository.doUnitConversion(value, fromUnit, toUnit));
+      let newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) =>
+        this.unitRepository.doUnitConversion(value, fromUnit, toUnit)
+      );
       if (newValue === undefined) {
-          this.showSnackbar(this.translation.translate("passes.conversionErrorSnackbar"), SnackbarEntryMessageType.Error);
-      } else {      
-          estimateItem.takeoffQuantity = newValue;      
-          estimateItem.passesByNumber = passTable.passesByNumber;
+        this.showSnackbar(this.translation.translate('passes.conversionErrorSnackbar'), SnackbarEntryMessageType.Error);
+      } else {
+        estimateItem.takeoffQuantity = newValue;
+        estimateItem.passesByNumber = passTable.passesByNumber;
 
-          const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
-          trackableChangeUpdate.changeMethod = ChangeMethod.RemovePass;
+        const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
+        trackableChangeUpdate.changeMethod = ChangeMethod.RemovePass;
 
-          trackableChangeUpdate.fromValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: removedPass };
-          
-          this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, true, this.uiContext);
+        trackableChangeUpdate.fromValues[EstimateItem.nameof('passesByNumber')] = { [passKey]: removedPass };
 
-          const annotationsAfter = this.getLinkedAnnotationsFromPasses(estimateItem);
-          this.annotationsChanged(estimateItem.takeoffId, annotationsBefore, annotationsAfter);    
-      }  
+        this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, true, this.uiContext);
+
+        const annotationsAfter = this.getLinkedAnnotationsFromPasses(estimateItem);
+        this.annotationsChanged(estimateItem.takeoffId, annotationsBefore, annotationsAfter);
+      }
     }
   }
 
   onRemovePass(results: TakeoffCalculatorResult) {
-      const changeMethod = ChangeMethod.RemovePass;
-      const estimateItem = this.takeoffCalculatorEstimateItem;
-      if (!estimateItem) {
-        return;
-      }
-  
-      if (!results) {
-        return;
-      }
-  
-      try {
-        this.estimateDataAccess.batchUpdateBegin();
-        this.undoRedoStack.startBlock(
-          this.uiContext,
-          ChangeType.Update,
-          changeMethod
-        );
-  
-        this.updateItemTakeoffQty(estimateItem, 0, "", results.values, results.passRemark, results.passNumber, changeMethod);
-  
-        if (estimateItem.isAssemblyHeader) {
-          for (let index = 0; index < estimateItem.childItems.length; ++index) {
-            this.updateItemTakeoffQty(estimateItem.childItems[index], 0, "", results.values, results.passRemark, results.passNumber, changeMethod);
-          }
-        }
-      } catch (error) {
-        TwineException.logException(error);
-      } finally {
-        this.undoRedoStack.endBlock();
-        this.estimateDataAccess.batchUpdateEnd(() => {});
-        
-        this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(estimateItem.id, estimateItem.passesByNumber));              
-        //this.sendMessage("estimateItemSelected", estimateItem.toDto());
-      }
+    const changeMethod = ChangeMethod.RemovePass;
+    const estimateItem = this.takeoffCalculatorEstimateItem;
+    if (!estimateItem) {
+      return;
     }
 
+    if (!results) {
+      return;
+    }
+
+    try {
+      this.estimateDataAccess.batchUpdateBegin();
+      this.undoRedoStack.startBlock(this.uiContext, ChangeType.Update, changeMethod);
+
+      this.updateItemTakeoffQty(
+        estimateItem,
+        0,
+        '',
+        results.values,
+        results.passRemark,
+        results.passNumber,
+        changeMethod
+      );
+
+      if (estimateItem.isAssemblyHeader) {
+        for (let index = 0; index < estimateItem.childItems.length; ++index) {
+          this.updateItemTakeoffQty(
+            estimateItem.childItems[index],
+            0,
+            '',
+            results.values,
+            results.passRemark,
+            results.passNumber,
+            changeMethod
+          );
+        }
+      }
+    } catch (error) {
+      TwineException.logException(error);
+    } finally {
+      this.undoRedoStack.endBlock();
+      this.estimateDataAccess.batchUpdateEnd(() => {});
+
+      this.takeoffCalculatorService.store(
+        TakeoffCalculatorMessageKey.PassesChanged,
+        new PassesChange(estimateItem.id, estimateItem.passesByNumber)
+      );
+    }
+  }
 
   onReplacePass(results: TakeoffCalculatorResult) {
     this.applyTakeoffCalculatorResult(results, ChangeMethod.ReplacePass);
   }
-
 
   onAdd(results: TakeoffCalculatorResult) {
     this.applyTakeoffCalculatorResult(results, ChangeMethod.AddQuantity);
@@ -3476,16 +3308,20 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     try {
       this.estimateDataAccess.batchUpdateBegin();
-      this.undoRedoStack.startBlock(
-        this.uiContext,
-        ChangeType.Update,
-        changeMethod
-      );
+      this.undoRedoStack.startBlock(this.uiContext, ChangeType.Update, changeMethod);
 
       let value = result.value;
       let unit = result.unit;
 
-      this.updateItemTakeoffQty(estimateItem, value, unit, results.values, results.passRemark, results.passNumber, changeMethod);
+      this.updateItemTakeoffQty(
+        estimateItem,
+        value,
+        unit,
+        results.values,
+        results.passRemark,
+        results.passNumber,
+        changeMethod
+      );
 
       if (estimateItem.isAssemblyHeader) {
         const memberResults = results.results.slice(1);
@@ -3493,7 +3329,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         for (let index = 0; index < numberOfResults; ++index) {
           value = memberResults[index].value;
           unit = memberResults[index].unit;
-          this.updateItemTakeoffQty(estimateItem.childItems[index], value, unit, results.values, results.passRemark, results.passNumber, changeMethod);
+          this.updateItemTakeoffQty(
+            estimateItem.childItems[index],
+            value,
+            unit,
+            results.values,
+            results.passRemark,
+            results.passNumber,
+            changeMethod
+          );
         }
       }
     } catch (error) {
@@ -3502,8 +3346,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.undoRedoStack.endBlock();
       this.estimateDataAccess.batchUpdateEnd(() => {});
 
-      this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(estimateItem.id, estimateItem.passesByNumber));              
-      //this.sendMessage('estimateItemSelected', estimateItem.toDto());
+      this.takeoffCalculatorService.store(
+        TakeoffCalculatorMessageKey.PassesChanged,
+        new PassesChange(estimateItem.id, estimateItem.passesByNumber)
+      );
     }
   }
 
@@ -3520,43 +3366,48 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.replaceItemTakeoffQty(estimateItem, resultValue, resultUnit, variableValues, passRemark, passNumberReplaced);
     } else if (changeMethod === ChangeMethod.RemovePass) {
       this.removeItemTakeoffQty(estimateItem, passNumberReplaced);
-    } else if (changeMethod === ChangeMethod.AddQuantity || changeMethod === ChangeMethod.SubtractQuantity || changeMethod === ChangeMethod.UpdateQuantity) {
+    } else if (
+      changeMethod === ChangeMethod.AddQuantity ||
+      changeMethod === ChangeMethod.SubtractQuantity ||
+      changeMethod === ChangeMethod.UpdateQuantity
+    ) {
       const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
-      const takeoffUnit = estimateItem.takeoffUnit ?? "";
+      const takeoffUnit = estimateItem.takeoffUnit ?? '';
       const convertedValue = this.unitRepository.doUnitConversion(resultValue, resultUnit, takeoffUnit);
       let passType = PassType.Add;
-      
-      if (changeMethod === ChangeMethod.SubtractQuantity)
-        passType = PassType.Subtract;
-      else if (changeMethod === ChangeMethod.UpdateQuantity)
-        passType = PassType.Update;
+
+      if (changeMethod === ChangeMethod.SubtractQuantity) passType = PassType.Subtract;
+      else if (changeMethod === ChangeMethod.UpdateQuantity) passType = PassType.Update;
 
       if (convertedValue != undefined) {
-        const fieldName = EstimateItem.nameof("takeoffQuantity");
+        const fieldName = EstimateItem.nameof('takeoffQuantity');
         const annotationsBefore = this.getLinkedAnnotationsFromPasses(estimateItem);
         const oldValue = takeoffQuantity;
 
         const passValues: PassValue[] = [];
-        const passResult = new PassValue(
-          "",
-          resultUnit,
-          resultValue
-        );
+        const passResult = new PassValue('', resultUnit, resultValue);
 
         if (variableValues) {
           variableValues.forEach((value) => {
-            passValues.push(new PassValue(value.name, value.unit, value.value, value.valueName, value.drawingId, value.annotationId));
+            passValues.push(
+              new PassValue(value.name, value.unit, value.value, value.valueName, value.drawingId, value.annotationId)
+            );
           });
         }
-        
+
         let passTable = new PassTable(estimateItem.passesByNumber);
 
         const pass = passTable.addPass(passType, passRemark, passValues, passResult);
-        
-        const newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) => this.unitRepository.doUnitConversion(value, fromUnit, toUnit));
+
+        const newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) =>
+          this.unitRepository.doUnitConversion(value, fromUnit, toUnit)
+        );
         if (newValue === undefined) {
-          this.showSnackbar(this.translation.translate("passes.conversionErrorSnackbar"), SnackbarEntryMessageType.Error);
-        } else {        
+          this.showSnackbar(
+            this.translation.translate('passes.conversionErrorSnackbar'),
+            SnackbarEntryMessageType.Error
+          );
+        } else {
           estimateItem.takeoffQuantity = newValue;
           estimateItem.passesByNumber = passTable.passesByNumber;
 
@@ -3564,17 +3415,17 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           trackableChangeUpdate.changeMethod = changeMethod;
 
           const passKey = Pass.composePassNumberFieldName(pass.passNumber);
-          trackableChangeUpdate.toValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: pass };
-          
+          trackableChangeUpdate.toValues[EstimateItem.nameof('passesByNumber')] = { [passKey]: pass };
+
           const annotationsAfter = this.getLinkedAnnotationsFromPasses(estimateItem);
-          if (! estimateItem.takeoffId) {
+          if (!estimateItem.takeoffId) {
             if (annotationsAfter.length) {
               estimateItem.takeoffId = FieldUtils.createGuidString();
-              trackableChangeUpdate.fromValues[EstimateItem.nameof("takeoffId")] = "";
-              trackableChangeUpdate.toValues[EstimateItem.nameof("takeoffId")] = estimateItem.takeoffId;
+              trackableChangeUpdate.fromValues[EstimateItem.nameof('takeoffId')] = '';
+              trackableChangeUpdate.toValues[EstimateItem.nameof('takeoffId')] = estimateItem.takeoffId;
             }
           }
-    
+
           this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, true, this.uiContext);
 
           this.annotationsChanged(estimateItem.takeoffId, annotationsBefore, annotationsAfter);
@@ -3585,52 +3436,40 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   processTakeoffCalculatorServiceChanges(key: string, value: any) {
     if (value) {
-      if (key === TakeoffCalculatorMessageKey.Add || 
-          key === TakeoffCalculatorMessageKey.Subtract ||
-          key === TakeoffCalculatorMessageKey.UpdatePass ||
-          key === TakeoffCalculatorMessageKey.ReplacePass || 
-          key === TakeoffCalculatorMessageKey.RemovePass) {
-        
+      if (
+        key === TakeoffCalculatorMessageKey.Add ||
+        key === TakeoffCalculatorMessageKey.Subtract ||
+        key === TakeoffCalculatorMessageKey.UpdatePass ||
+        key === TakeoffCalculatorMessageKey.ReplacePass ||
+        key === TakeoffCalculatorMessageKey.RemovePass
+      ) {
         let result: TakeoffCalculatorResult;
-        if (typeof value === "string")
-            result = JSON.parse(value) as TakeoffCalculatorResult;
-        else
-            result = value;
+        if (typeof value === 'string') result = JSON.parse(value) as TakeoffCalculatorResult;
+        else result = value;
 
-        if (key === TakeoffCalculatorMessageKey.Add)
-            this.onAdd(result);  
-        else if (key === TakeoffCalculatorMessageKey.Subtract)
-            this.onSubtract(result);  
-        else if (key === TakeoffCalculatorMessageKey.UpdatePass)
-            this.onUpdatePass(result);         
-        else if (key === TakeoffCalculatorMessageKey.ReplacePass)
-            this.onReplacePass(result);  
-        else if (key === TakeoffCalculatorMessageKey.RemovePass)              
-            this.onRemovePass(result);  
-        } 
+        if (key === TakeoffCalculatorMessageKey.Add) this.onAdd(result);
+        else if (key === TakeoffCalculatorMessageKey.Subtract) this.onSubtract(result);
+        else if (key === TakeoffCalculatorMessageKey.UpdatePass) this.onUpdatePass(result);
+        else if (key === TakeoffCalculatorMessageKey.ReplacePass) this.onReplacePass(result);
+        else if (key === TakeoffCalculatorMessageKey.RemovePass) this.onRemovePass(result);
+      }
     }
   }
 
   setEstimateItemFieldInfoDisplayCategories() {
     if (this.transition) {
-      this.estimateItemFieldInfoDisplayCategories = [...this.transition.loadFieldDisplayCategories(TypeId.EstimateItem)];
+      this.estimateItemFieldInfoDisplayCategories = [
+        ...this.transition.loadFieldDisplayCategories(TypeId.EstimateItem),
+      ];
     }
   }
 
-  //public refreshSpreadsheetNextTime = false;
   setManageTotalsPagePanelVisibilty(visible: boolean) {
     this.setEstimateItemFieldInfoDisplayCategories();
     this.panelToolbarHelper.deselectSelected();
 
     this.showManageTotalsPage = visible;
-    //this.showEstimateMainPanel = ! visible;
     if (!this.showManageTotalsPage) {
-      // this.estimateTotalsService.getEstimateTotalsByEstimateId(this.estimate.id).subscribe(data=>{
-      //   data.forEach(item=>
-      //     this.estimate.totalsPageItems.add(TotalsPageItem.fromDto(item))
-      //    );
-      // });
-      //this.refreshSpreadsheetNextTime = true;
       setTimeout(() => {
         this.viewState.refreshGrid(ViewTableRowsChangedReason.refresh);
         if (!visible) {
@@ -3642,53 +3481,25 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   //method should be 'k' for keyboard, or 'm' for mouse
   openChooseBox(rowIndex: number, columnIndex: number /*, event*/, method: string) {
-    /*
-    if (this.flexGrid.selection.col != this.flexGrid.selection.col2 ||
-        this.flexGrid.selection.row != this.flexGrid.selection.row2) {
-      return;
-    }
-
-    let row = this.flexGrid.selection.row;
-
-    if (ViewRow.isDummyRow(this.flexGrid.rows[row]))
-       return;
-
-
-    let col = this.flexGrid.selection.col;
-    let column = this.gridColumns[col];
-    let fieldName = column.fieldName;
-    let item = this.flexGrid.rows[row].dataItem;
-    //let value = this.valueAtPath(item, fieldName);
-    */
     const columns = this.viewState.getColumns();
-    if (columnIndex >= columns.length)
-      return;
+    if (columnIndex >= columns.length) return;
 
     const column = columns[columnIndex];
     const fieldName = column.fieldName;
 
     const row = this.viewState.getRowAtIndex(rowIndex);
-    if (ViewRow.isEmptyBottomRow(row))
-      return;
+    if (ViewRow.isEmptyBottomRow(row)) return;
 
     const item = row.dataItem;
     const value = this.viewState.getFieldValue(item, fieldName);
 
-    /*Units are handled by unit-editor
-    if (fieldName.toLowerCase().endsWith("unit") && method === 'm')
-      return;*/
-
     //if callback functions are provided and the column is choosable
     if (this.isChoosable && this.wbsChooser.getChooseBoxData && this.isChoosable(item, fieldName).canOpenChooser) {
-      //event.preventDefault();
-      //event.stopPropagation();
-
       //get data to display in the choose box from the spreadsheet owner
       const chooseBoxData = this.wbsChooser.getChooseBoxData(item, fieldName, value);
 
       //initialize the choose box
-      if (this.chooseBox && this.chooseBox.initialize)
-        this.chooseBox.initialize(chooseBoxData, true);
+      if (this.chooseBox && this.chooseBox.initialize) this.chooseBox.initialize(chooseBoxData, true);
 
       this.chooseModal.show();
     }
@@ -3708,7 +3519,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   //Item Explorer
   openItemExplorer(rowIndexUnused?: number) {
-    const modalAdapter = this.modalAdapters.firstOrDefault(ma => ma.id == "estimateItemExplorer");
+    const modalAdapter = this.modalAdapters.firstOrDefault((ma) => ma.id == 'estimateItemExplorer');
 
     if (modalAdapter) {
       let canExecute = this.commandRouter.query(EstimateItemCommandNames.EstimateItemExplorer);
@@ -3719,17 +3530,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   hideItemExplorer(estimateItem: EstimateItem) {
-    const modalAdapter = this.modalAdapters.firstOrDefault(mw => mw.id == "estimateItemExplorer");
+    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == 'estimateItemExplorer');
     if (modalAdapter) {
-      if (estimateItem)
-        modalAdapter.confirmClicked(estimateItem);
-      else
-        modalAdapter.cancelClicked();
+      if (estimateItem) modalAdapter.confirmClicked(estimateItem);
+      else modalAdapter.cancelClicked();
     }
   }
 
   hideRepriceDialog(event: { repriceDetails: RepriceDetails }) {
-    const modalAdapter = this.modalAdapters.firstOrDefault(mw => mw.id == "repriceModal");
+    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == 'repriceModal');
     if (modalAdapter) {
       if (event) {
         this.estimateIsLoading = true;
@@ -3745,7 +3554,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   hideSelectDialog() {
-    const modalAdapter = this.modalAdapters.firstOrDefault(mw => mw.id == "selectModal");
+    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == 'selectModal');
     if (modalAdapter) {
       modalAdapter.hide();
       modalAdapter.cancelClicked();
@@ -3753,7 +3562,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   get editEstimateDialogStyle(): { [key: string]: string } {
-    return { width: "1277px", left: "calc(50% - 649px)", height: "860px", top: "calc(50% - 430px)" }; //576
+    return { width: '1277px', left: 'calc(50% - 649px)', height: '860px', top: 'calc(50% - 430px)' }; //576
   }
 
   get chooseCrewDialogStyle(): { [key: string]: string } {
@@ -3761,19 +3570,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   get repriceModalStyle(): { [key: string]: string } {
-    const style = { width: "600px", left: "calc(50% - 300px)" };
+    const style = { width: '600px', left: 'calc(50% - 300px)' };
     return style;
   }
 
   get chooseModalStyle(): { [key: string]: string } {
-    //let style = { width: "500px", left: "calc(50% - 250px)", height: "50%" };
-    const style = { width: "500px", left: "calc(50% - 250px)", height: "auto" };
-
-    // if(this.flexGrid && this.flexGrid.hostElement){
-    //   let element = this.flexGrid.hostElement;
-    //   style['height'] = Math.round(element.clientHeight) + 'px';
-    //   style['top'] = Math.round(element.getBoundingClientRect().top) + 'px';
-    // }
+    const style = { width: '500px', left: 'calc(50% - 250px)', height: 'auto' };
 
     return style;
   }
@@ -3790,7 +3592,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   spreadSheetClipboardChanged() {
     setTimeout(() => {
-      //this.spreadsheet.updateMenuForSelection();
       this.queryClipboardPaste(true);
     }, 1);
   }
@@ -3819,14 +3620,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       cit.costItem.code = event.crewCode;
 
       // update the labor rate and recalc
-      const rateFieldName = EstimateItem.composeCostItemFieldName(cit.costItem, FieldPath.nameof<CostItem>("rate"));
+      const rateFieldName = EstimateItem.composeCostItemFieldName(cit.costItem, FieldPath.nameof<CostItem>('rate'));
       const oldValue = cit.costItem.rate;
       const newValue = event.rate;
       cit.costItem.rate = newValue;
       estItem.recalcOnFieldChange(rateFieldName, oldValue, newValue);
     } else {
       //blank out the crew code, but leave the existing rate
-      cit.costItem.code = "";
+      cit.costItem.code = '';
     }
 
     cit.costItem.labEqDatabaseId = event.databaseId;
@@ -3847,18 +3648,24 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.chooseCrewDialog.hide();
   }
 
-  gridCellClicked() { }
+  gridCellClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) { }
 
   gridCellDblClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) {
     const row = this.viewState.getRowAtIndex(event.rowIndex);
     const columnInfo = this.viewState.getColumnAtIndex(event.columnIndex);
     const estItem = row.dataItem as EstimateItem;
-    
-    if (row && columnInfo && estItem) {
-      const isCostCodeField = EstimateItem.isCostItemFieldName(columnInfo.fieldName, FieldPath.nameof<CostItem>("code"));
-      const isCostCodeByNameField = EstimateItem.isCostItemFieldName(columnInfo.fieldName, FieldPath.nameof<CostItem>("labEqCrewName"));
 
-      if ( ! (isCostCodeField || isCostCodeByNameField)) {
+    if (row && columnInfo && estItem) {
+      const isCostCodeField = EstimateItem.isCostItemFieldName(
+        columnInfo.fieldName,
+        FieldPath.nameof<CostItem>('code')
+      );
+      const isCostCodeByNameField = EstimateItem.isCostItemFieldName(
+        columnInfo.fieldName,
+        FieldPath.nameof<CostItem>('labEqCrewName')
+      );
+
+      if (!(isCostCodeField || isCostCodeByNameField)) {
         if (this.isChoosable && this.isChoosable(row.dataItem, columnInfo.fieldName).canOpenChooser) {
           this.openChooseBox(event.rowIndex, event.columnIndex, 'm'); // currently this is only for assigning a wbs to an estimate item
         }
@@ -3868,7 +3675,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
         if (isLaborCrewField) {
           if (this.chooseCrewComponent && this.chooseCrewComponent.select) {
-            this.chooseCrewComponent.select(cit.costItem?.code, cit.costItem?.labEqDatabaseId, cit.costItem?.labEqRateTableName, cit.costItem?.labEqRateTableColumnName);
+            this.chooseCrewComponent.select(
+              cit.costItem?.code,
+              cit.costItem?.labEqDatabaseId,
+              cit.costItem?.labEqRateTableName,
+              cit.costItem?.labEqRateTableColumnName
+            );
           }
           this.chooseCrewDialog.show();
         }
@@ -3884,13 +3696,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     //else this.setManageTotalsPagePanelVisibilty(true);
   }
 
-  gridRowHeaderClicked(event: boolean) {
-    // if (event) {
-    //   this.isClipboardDeleteDisabled = false;
-    // } else {
-    //   this.isClipboardDeleteDisabled = true;
-    // }
-  }
+  gridRowHeaderClicked(event: boolean) {}
 
   gridClipboardChanged() {
     this.spreadSheetClipboardChanged();
@@ -3900,37 +3706,37 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (event.key.length === 1) {
       const keyCharacter = event.key.toUpperCase();
       switch (keyCharacter) {
-        case "C":
+        case 'C':
           event.preventDefault();
           this.executeClipboardCopy();
           break;
 
-        case "V":
+        case 'V':
           event.preventDefault();
           this.executeClipboardPaste();
           break;
 
-        case "X":
+        case 'X':
           event.preventDefault();
           this.executeClipboardCut();
           break;
 
-        case "D":
+        case 'D':
           event.preventDefault();
           this.executeFilldown();
           break;
 
-        case "Z":
+        case 'Z':
           event.preventDefault();
           this.executeUndo();
           break;
 
-        case "Y":
+        case 'Y':
           event.preventDefault();
           this.executeRedo();
           break;
 
-        case "F":
+        case 'F':
           event.preventDefault();
           this.executeCommand(FindCommandNames.ToggleFind);
           break;
@@ -3950,8 +3756,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           break;
         case KeyboardEventKey.F2:
           const selection = this.viewState.getSelection();
-          if (selection.isSingleCell)
-            this.openChooseBox(selection.range.row1, selection.range.column1, "k");
+          if (selection.isSingleCell) this.openChooseBox(selection.range.row1, selection.range.column1, 'k');
           break;
       }
     }
@@ -3962,9 +3767,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   executeRefresh() {
-    //let tp = new TestPlace();
-    //tp.testMe(this.spreadsheet);
-    //TestPlace.testMe();
     let executed = false;
     if (this.queryRefresh()) {
       executed = this.commandRouter.execute(SpreadsheetRowCellCommandNames.Refresh);
@@ -3993,7 +3795,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   queryClipboardCopy(reloadFromCommandState = false): boolean {
     return this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCopy, reloadFromCommandState);
-    //return this.commandRouter.query(SpreadsheetRowCellCommandNames.ClipboardCopy);
   }
 
   executeClipboardCopy() {
@@ -4016,8 +3817,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   executeUndo() {
     let executed = false;
-    if (this.queryUndo())
-      executed = this.commandRouter.execute(SpreadsheetRowCellCommandNames.Undo);
+    if (this.queryUndo()) executed = this.commandRouter.execute(SpreadsheetRowCellCommandNames.Undo);
 
     this.gridSelectionChanged();
 
@@ -4030,8 +3830,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   executeRedo() {
     let executed = false;
-    if (this.queryRedo())
-      executed = this.commandRouter.execute(SpreadsheetRowCellCommandNames.Redo);
+    if (this.queryRedo()) executed = this.commandRouter.execute(SpreadsheetRowCellCommandNames.Redo);
 
     this.gridSelectionChanged();
 
@@ -4047,20 +3846,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   executeReprice() {
-    // const selectetdRows = this.viewState.getSelectedRows();
-    //       for (let ix = 0; ix < selectetdRows.length; ix++) {
-    //         let rowData = selectetdRows[ix].dataItem as EstimateItem;
-    //         this.estimateItemsForRepricing.push(rowData);
-    //         this.estimateItemBeingRepriced.push(rowData.clone(undefined, true));
-    //       }
-    // this.repriceDialog.show()
-
     return this.commandRouter.execute(EstimateItemCommandNames.RepriceEstimateItem);
   }
 
   queryClipboardPaste(reloadFromCommandState = false): boolean {
-    //this.clipboard.readFromWebClipboardAPI();
-    //return this.commandRouter.query(SpreadsheetRowCellCommandNames.ClipboardPaste);
     return this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardPaste, reloadFromCommandState);
   }
 
@@ -4075,7 +3864,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   queryClipboardCut(reloadFromCommandState = false): boolean {
-    //return this.commandRouter.query(SpreadsheetRowCellCommandNames.ClipboardCut);
     return this.queryCommand(SpreadsheetRowCellCommandNames.ClipboardCut, reloadFromCommandState);
   }
 
@@ -4093,15 +3881,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   queryFilldown(reloadFromCommandState = false): boolean {
-    //return this.commandRouter.query(SpreadsheetRowCellCommandNames.Filldown);
     return this.queryCommand(SpreadsheetRowCellCommandNames.Filldown, reloadFromCommandState);
   }
 
   executeFilldown() {
     let executed = false;
 
-    if (this.queryFilldown())
-      executed = this.commandRouter.execute(SpreadsheetRowCellCommandNames.Filldown);
+    if (this.queryFilldown()) executed = this.commandRouter.execute(SpreadsheetRowCellCommandNames.Filldown);
 
     this.spreadSheetSelectionChanged();
 
@@ -4109,36 +3895,28 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   queryDelete(reloadFromCommandState = false): boolean {
-    //return this.commandRouter.query(SpreadsheetRowCellCommandNames.Delete);
     return this.queryCommand(SpreadsheetRowCellCommandNames.Delete, reloadFromCommandState);
   }
 
   executeDelete() {
     let executed = false;
-    //To make sure delete key is not working when delete icon is in disabled state
-    //if (this.isClipboardDeleteEnabled) {
     if (this.queryDelete()) {
       executed = this.commandRouter.execute(SpreadsheetRowCellCommandNames.Delete);
     }
-    //}
 
     this.spreadSheetSelectionChanged();
     return executed;
   }
 
   queryAddNew(reloadFromCommandState = false): boolean {
-    //return this.commandRouter.query(SpreadsheetRowCellCommandNames.Delete);
     return this.queryCommand(SpreadsheetRowCellCommandNames.AddNew, reloadFromCommandState);
   }
 
   executeAddNew() {
     let executed = false;
-    //To make sure delete key is not working when delete icon is in disabled state
-    //if (this.isClipboardDeleteEnabled) {
     if (this.queryAddNew()) {
       executed = this.commandRouter.execute(SpreadsheetRowCellCommandNames.AddNew);
     }
-    //}
 
     this.spreadSheetSelectionChanged();
     return executed;
@@ -4162,12 +3940,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
   }
 
-  //findTextInputCompleted() {
-  //this.executeCommand(FindCommandNames.FindNext);
-  //}
-
   findTextInputEscaped() {
-    //this.executeCommand(FindCommandNames.Find);
     this.findState.findIsExpanded = false;
     this.setFocusOnItem();
   }
@@ -4178,33 +3951,40 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     let tabPresentForCurrentEstimate = this.knownWindowsList.filter((tab) => tab.name === this.estimate.id);
 
     if (this.knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
-      localStorage.setItem("estimateId",this.estimate.id);
-      localStorage.setItem(this.estimate.id+"-parentTabId", this.multiWindowService.id);
-      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], { queryParams: { estimateId: this.estimate.id } }));
-      window.open(url, "_blank");
+      localStorage.setItem('estimateId', this.estimate.id);
+      localStorage.setItem(this.estimate.id + '-parentTabId', this.multiWindowService.id);
+      const url = this.router.serializeUrl(
+        this.router.createUrlTree(['/drawings'], { queryParams: { estimateId: this.estimate.id } })
+      );
+      window.open(url, '_blank');
     }
   }
 
   get selectModalStyle(): { [key: string]: string } {
-    return { width: "600px", left: "calc(50% - 305px)", minheight: "484px", height: "auto", top: "calc(50% - 245px)" };
+    return { width: '600px', left: 'calc(50% - 305px)', minheight: '484px', height: 'auto', top: 'calc(50% - 245px)' };
   }
 
   selectPopupApplyClicked(event: selectionInfo) {
-    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "selectModal");
+    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == 'selectModal');
     if (modalAdapter) {
       modalAdapter.confirmClicked(event);
     }
   }
 
-  sendMultiWindowMessage(event: string, data?: any){
-    this.knownWindowsList.forEach( tab =>{
-      this.multiWindowService.sendMessage(tab.id , event, data);
+  sendMultiWindowMessage(event: string, data?: any) {
+    this.knownWindowsList.forEach((tab) => {
+      this.multiWindowService.sendMessage(tab.id, event, data);
     });
   }
 
   getCopyOfViewName(name: string): string {
-    return FieldUtils.getCopyOfName(name, this.views.map(v => v.name), ViewInfo.constraints.name.maxLength,
-      this.translation.translate("copyOf"), this.translation.translate("copyCountOf"));
+    return FieldUtils.getCopyOfName(
+      name,
+      this.views.map((v) => v.name),
+      ViewInfo.constraints.name.maxLength,
+      this.translation.translate('copyOf'),
+      this.translation.translate('copyCountOf')
+    );
   }
 
   estimateHasChildWindow(estimateId: string): boolean {

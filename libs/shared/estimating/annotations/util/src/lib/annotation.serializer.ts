@@ -140,7 +140,11 @@ export class AnnotationSerializer {
   group<TAnnotation extends Annotation = Annotation>(
     annotations: UngroupedAnnotation<TAnnotation>[]
   ): Partial<AnnotationGroup<TAnnotation>> {
-    const group: Partial<AnnotationGroup<TAnnotation>> = {};
+    const group: Partial<AnnotationGroup<TAnnotation>> = {
+      id: annotations?.[0]?.groupId,
+      drawingId: annotations?.[0]?.drawingId,
+      estimateLineItemId: (annotations?.[0] as TakeoffAnnotation)?.takeoffId,
+    };
 
     group.annotations = annotations?.map((annotation) => {
       if (!annotation) {

@@ -25,7 +25,9 @@ describe('CableSoilThermalResistivityUi', () => {
       available: false,
       notAvailableReason: '',
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
+      additionalInfo: ''
     },
     shouldOverrideCd: {
       available: false,
@@ -39,7 +41,9 @@ describe('CableSoilThermalResistivityUi', () => {
       available: false,
       notAvailableReason: '',
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
+      additionalInfo: ''
     },
     calculatedCd: 0,
     soilThermalResistivity: {
@@ -50,7 +54,9 @@ describe('CableSoilThermalResistivityUi', () => {
       available: false,
       notAvailableReason: '',
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
+      additionalInfo: ''
     },
     shouldOverrideCs: {
       available: false,
@@ -64,7 +70,9 @@ describe('CableSoilThermalResistivityUi', () => {
       available: false,
       notAvailableReason: '',
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
+      additionalInfo: ''
     },
     soilThermalResistivitySelOptions: {
       availableOptions: [],

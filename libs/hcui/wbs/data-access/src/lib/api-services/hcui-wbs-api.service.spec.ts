@@ -1,19 +1,23 @@
 import { TestBed } from '@angular/core/testing';
 import { HcuiWbsApiService } from './hcui-wbs-api.service';
-import { WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { WbsFacade } from '../+state/wbs.facade';
 import { EMPTY, of } from 'rxjs';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MockService } from 'ng-mocks';
 
 describe('HcuiWbsApiService', () => {
+  let wbsFacade: WbsFacade;
   beforeEach(() => {
-    const wbsFacadeStub = {
-      wbsNodesList$: [],
-      customerForestId$: EMPTY,
+    wbsFacade = MockService(WbsFacade, {
       allWbsNodes$: EMPTY,
-    };
+      customerForestId$: EMPTY,
+      wbsNodes$: EMPTY,
+    });
+    spyOnAllFunctions(wbsFacade);
 
     TestBed.configureTestingModule({
-      providers: [HcuiWbsApiService, { provide: WbsFacade, useValue: wbsFacadeStub }],
+      providers: [HcuiWbsApiService, { provide: WbsFacade, useValue: wbsFacade }],
     });
   });
 
@@ -26,7 +30,6 @@ describe('HcuiWbsApiService', () => {
           nodeName: 'testNodeName',
         },
       ];
-      const wbsFacade = TestBed.inject(WbsFacade);
       wbsFacade.wbsNodes$ = of(wbsNodesListExpected);
 
       const subject = TestBed.inject(HcuiWbsApiService);
@@ -38,7 +41,6 @@ describe('HcuiWbsApiService', () => {
   });
 
   it('should provide the currently customerForestId', () => {
-    const wbsFacade = TestBed.inject(WbsFacade);
     wbsFacade.customerForestId$ = of('customerForestId');
 
     const subject = TestBed.inject(HcuiWbsApiService);
@@ -57,7 +59,6 @@ describe('HcuiWbsApiService', () => {
           nodeName: 'testNodeName',
         } as WbsNode,
       ];
-      const wbsFacade = TestBed.inject(WbsFacade);
       wbsFacade.allWbsNodes$ = of(allWbsNodesListExpected);
 
       const subject = TestBed.inject(HcuiWbsApiService);
@@ -65,6 +66,25 @@ describe('HcuiWbsApiService', () => {
       subject.allWbsNodesList$.subscribe((allWbsNodesList) => (resultAllWbsNodesList = allWbsNodesList));
 
       expect(resultAllWbsNodesList).toEqual(allWbsNodesListExpected);
+    });
+  });
+
+  describe('setSelectedNodesExtended', () => {
+    it('should set the selected nodes extended', () => {
+      const subject = TestBed.inject(HcuiWbsApiService);
+      const wbsNodesExtended = [
+        {
+          forestId: 'testForestId',
+          treeId: 'testTreeId',
+          nodeName: 'testNodeName',
+          id: 'testId',
+          treeName: 'testTreeName',
+        },
+      ] as WbsNodeExtended[];
+
+      subject.setSelectedNodesExtended(wbsNodesExtended);
+
+      expect(wbsFacade.setSelectedNodesExtended).toHaveBeenCalledWith(wbsNodesExtended);
     });
   });
 });
