@@ -99,7 +99,10 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _waitHelper.PowerNap("large");
       _typicalsHelper.AssertHelper_TypicalItemGrid(_scenarioRegionIndustry, EstimateItemsDataList[0], 0);
       _typicalsHelper.AssertHelper_TypicalItemGrid(_scenarioRegionIndustry, EstimateItemsDataList[1], 1);
+      _typicalsPage.WaitForEditTypicalNameToBeVisible();
+      _typicalsPage.WaitFotSaveButtonToBeVisible();
       _typicalsPage.ClickCancelButton();
+      _auditTrailPage.IsAuditTrailLinkDisplayed();
       _projectHelper.DeleteAllProjects();
     }
 
@@ -178,6 +181,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void ThenItemsAddedToTypicalsDoesntExistInAuditTrailGrid()
     {
       Assert.Equal(1, _auditTrailPage.ReturnNoOfRowsInGrid());
+      _auditTrailPage.IsAuditTrailLinkDisplayed();
       _projectHelper.DeleteAllProjects();
     }
 
@@ -282,7 +286,10 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _typicalsPage.ClickEditTypicalIcon();
       Assert.True(_typicalsPage.IsNoItemsTextInGridDisplayed());
       _typicalsPage.WaitForCancelButtonToBeClickable();
+      _typicalsPage.WaitForEditTypicalNameToBeVisible();
+      _typicalsPage.WaitFotSaveButtonToBeVisible();
       _typicalsPage.ClickCancelButton();
+      _auditTrailPage.IsAuditTrailLinkDisplayed();
       _projectHelper.DeleteAllProjects();
     }
 

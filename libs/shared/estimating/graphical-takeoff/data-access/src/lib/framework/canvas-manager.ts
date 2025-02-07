@@ -47,7 +47,6 @@ import {
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
-import { includes } from 'lodash';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
@@ -1471,10 +1470,6 @@ export class CanvasManager {
     });
 
     this.dataSerializer.saveAnnotationGroups(saveObjects, {});
-  }
-
-  toggleDebugTools() {
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.toggleDebugToolsCallback);
   }
 
   getViewportTransform() {

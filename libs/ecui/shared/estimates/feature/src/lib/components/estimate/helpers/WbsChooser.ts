@@ -110,39 +110,6 @@ export class WbsChooser implements ChooseBoxChooser{
             }
           }
         }
-        // Rich: Do we use choose-box for unit?
-        // TODO: Uncomment if needed
-        // else if (fieldName.toLowerCase().endsWith('unit')) {
-        //   data.title = 'Choose Unit';
-        //   data.placeholders = ['Select or search for a unit'];
-        //   data.listNames = ['Unit'];
-        //   let list = [];
-        //   this.unitByCodeRepository.forEach(u => {
-        //     list.push(u.unit);
-        //     // if (u.abbreviations) {
-        //     //   let abbrevs = u.abbreviations.split(',');
-        //     //   abbrevs.forEach(a => list.push(a.trim()));
-        //     // }
-        //   });
-    
-        //   list.sort((a, b) => {
-        //     // if (a.toLowerCase() > b.toLowerCase()) return 1;
-        //     // if (a.toLowerCase() < b.toLowerCase()) return -1;
-        //     // return 0;
-        //     return FieldUtils.compareStrings(a, b);
-        //   });
-        //   data.lists = [list];
-        //   data.data = [list.slice()];
-    
-        //   //index of the selected item in the unfiltered list
-        //   data.selections = [];
-        //   let index = list.findIndex(u => u == value);
-        //   if (index >= 0)
-        //     data.selections[0] = index;
-        //   else
-        //     data.selections[0] = undefined;
-        // }
-    
         return data;
     };
     
@@ -150,10 +117,6 @@ export class WbsChooser implements ChooseBoxChooser{
         const wbsFieldNameParts = EstimateItem.getAndSplitWbsItemFieldName(data.fieldName);
         //do one or more lists need to be updated?
         if (wbsFieldNameParts) {
-          //if no change (can't detect change here since selections has already been updated)
-          //if (data.selections[choice.list] == choice.index)
-          //  return;
-    
           const wbsTypeCode = wbsFieldNameParts[1];
           const wbsType = this.estimate.wbsTypes.find((wt) => wt.code === wbsTypeCode);;
     
@@ -259,11 +222,6 @@ export class WbsChooser implements ChooseBoxChooser{
             }
           }
         }
-        /* Units are handled by unit-editor
-        else if (data.fieldName.toLowerCase().endsWith('unit')) {
-          data.selections = [];
-          data.selections[0] = choice.index;
-        }*/
      };
     
     chooseBoxAccept: ChooseBoxAccept = (data: ChooseBoxData) => {
@@ -308,17 +266,7 @@ export class WbsChooser implements ChooseBoxChooser{
             // });
           }
         }
-        /* Units are handled by unit-editor
-        else if (data.fieldName.toLowerCase().endsWith('unit')) {
-          if (item[data.fieldName] != data.data[0][data.selections[0]]) {
-            changed = true;
-            item[data.fieldName] = data.data[0][data.selections[0]];
-          }
-        }*/
-    
-        // if (changed && this.estimateDataAccess) {
-        //   this.estimateDataAccess.updateItem(item.typeId, item, '', {}, ChangeMethod.selectFromList);
-        // }
+
     };
 
     // There're 2 more versions of this in attribute.component.ts and wbs-row.ts, which operate on similar but different data types.

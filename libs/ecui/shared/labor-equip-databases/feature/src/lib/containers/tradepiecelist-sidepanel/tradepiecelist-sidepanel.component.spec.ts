@@ -8,7 +8,7 @@ import { TradePieceListCheckBox, TradePieceListSidePanelComponent } from "./trad
 import { CustomCheckBoxComponent, TextInputComponent, UiCommonModule } from "@hcworkspace/ecui/ui-common";
 
 import { LabEqTradeDto, MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { Key } from "@mescius/wijmo";
+import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 
 describe(TradePieceListSidePanelComponent.name, () => {
   let component: TradePieceListSidePanelComponent;
@@ -94,11 +94,11 @@ describe(TradePieceListSidePanelComponent.name, () => {
     let tradePieceListCheckBox = new TradePieceListCheckBox(trade1);
     component.setTradePieceList = [tradePieceListCheckBox];
     component.searchTextLogic.value = 'trade-2';
-    component.onKeyUp({ key: 'Enter', code: 'Enter', keyCode: Key.Enter } as KeyboardEvent);
+    component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     expect( component.searchTextLogic.errorCode).toBe('noMatchesFound');
 
     component.searchTextLogic.value = 'trade_1';
-    component.onKeyUp({ key: 'Enter', code: 'Enter', keyCode: Key.Enter } as KeyboardEvent);
+    component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     expect( component.searchTextLogic.errorCode).toBe('');
   });
 

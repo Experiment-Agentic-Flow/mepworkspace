@@ -1,4 +1,4 @@
-import { ConditionInfo, FieldPath/*, TwineCommon*/ } from  "@hcworkspace/ecui/utils-common";
+import { ConditionInfo } from  "@hcworkspace/ecui/utils-common";
 import { Estimate } from "./Estimate";
 import { EstimatingEntity } from "./TwineRec";
 import { TypeId } from "./TypeId";
@@ -25,11 +25,6 @@ export enum MarkupCalcType {
     PercentStepped = 4,  // future for bonds
 }
 
-// export enum RowType {
-//     NetCosts = 0,
-//     GrandTotal = 1,
-//     Others = 2
-//}
 export class PercentStep {
     public plateau: number;
     public percent: number;
@@ -209,7 +204,7 @@ export class TotalsPageItem extends TotalsPageItemBase {
       Object.assign(copyTo, copyFrom);
 
       if (copyFrom.conditions) {
-        const conditions = /*TwineCommon.*/TotalsPageItem.deepCopy(copyFrom.conditions);
+        const conditions = TotalsPageItem.deepCopy(copyFrom.conditions);
         copyTo.conditions = [];
         conditions.forEach(elem => {
             const condition = new ViewConditionInfo(TypeId.EstimateItem, elem.fieldName, elem.fieldDisplayName, elem.dataType);
@@ -225,10 +220,10 @@ export class TotalsPageItem extends TotalsPageItemBase {
           copyTo.applyToMarkupsAndTotals = [...copyFrom.applyToMarkupsAndTotals];
 
       if (copyFrom.calculatedTotals)
-        copyTo.calculatedTotals = /*TwineCommon.*/TotalsPageItem.deepCopy(copyFrom.calculatedTotals);
+        copyTo.calculatedTotals = TotalsPageItem.deepCopy(copyFrom.calculatedTotals);
 
       if (copyFrom.calculatedTotalsByCostTypeCode)
-        copyTo.calculatedTotalsByCostTypeCode = /*TwineCommon.*/TotalsPageItem.deepCopy(copyFrom.calculatedTotalsByCostTypeCode);
+        copyTo.calculatedTotalsByCostTypeCode = TotalsPageItem.deepCopy(copyFrom.calculatedTotalsByCostTypeCode);
 
       return copyTo;
     }
@@ -273,7 +268,6 @@ export class TotalsPageItem extends TotalsPageItemBase {
 
     static loadItemsIntoEstimate(estimate: Estimate, totalsPageItemDtos: TotalsPageItemDto[], costTypeCodes: string[], estimateDataAccess: EstimateDataAccess, translation: TranslocoService) {
         const totalsPageItems = totalsPageItemDtos ? totalsPageItemDtos.map(dto => TotalsPageItem.fromDto(dto)) : [];
-        // const totalsPageItems = totalsPageItemDtos.map(dto => TotalsPageItem.fromDto(dto));
         const totalsPageItemsHaveOrder = totalsPageItems.any(tpi => tpi.order !== 0);
         
         if (totalsPageItemsHaveOrder)
