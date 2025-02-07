@@ -231,13 +231,13 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   prepareRequisitionItems(): ProductItem[] {
     const propertiesToRemove = [
       'commodityName',
-      'upc',
       'countryOfOriginName',
       'size',
       'material',
       'thumbnail',
       'isCustom',
       'id',
+      'image',
     ];
 
     return this.quickList.map((item) => {

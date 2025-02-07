@@ -11,7 +11,7 @@ export class AccessForbiddenComponent implements OnInit {
 
   ngOnInit() {
 
-    ////automatic logout after 3 secs
+    //Automatic logout after 3 secs
     setTimeout(() => {
       this.utilityService.setSignOut(true);
     }, 3 * 1000);
