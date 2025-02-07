@@ -104,9 +104,4 @@ describe('JobsResolverService', () => {
     subject.resolve();
     expect(layersFacadeStub.resetActiveLayer).toHaveBeenCalled();
   });
-
-  it('should call clear drawings', () => {
-    subject.resolve();
-    expect(drawingsFacadeStub.clearDrawings).toHaveBeenCalled();
-  });
 });

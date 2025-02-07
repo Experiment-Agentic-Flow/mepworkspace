@@ -21,7 +21,6 @@ import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
-  clearDrawings,
   clearSelectedDrawing,
   clearSelectedDrawingIds,
   convertDrawings,
@@ -646,18 +645,6 @@ describe('DrawingsFacade', () => {
       subject.selectDrawing('abc123');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(selectDrawing({ drawingId: 'abc123' }));
-    });
-  });
-
-  describe('clearDrawings', () => {
-    it('should dispatch a clearDrawings action', () => {
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-
-      subject.clearDrawings();
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(clearDrawings());
     });
   });
 
