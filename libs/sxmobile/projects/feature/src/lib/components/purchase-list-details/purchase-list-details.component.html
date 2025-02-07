@@ -1,4 +1,4 @@
-<div class="list-details-container position-relative w-100 d-block">
+<div class="list-details-container position-relative w-100 d-block" [ngClass]="{'list-details-container-collapsed':!displaySearchInput}">
   <mep-subheader
     (infoBtnClick)="openPopup()"
     [data]="selectedList"
@@ -27,14 +27,14 @@
     <ng-container *ngFor="let item of items">
       <mep-product-tile [item]="item"></mep-product-tile>
     </ng-container>
+    <div class="pagination-wrapper" *ngIf="isPaginationVisible">
+      <modus-pagination [activePage]="paginationDetails?.pageNumber"
+                        [maxPage]="paginationDetails.totalPages"
+                        (pageChange)="onPageChange($event)"
+                        min-page="1"
+      ></modus-pagination>
+    </div>
   </div>
-  <ng-container *ngIf="isPaginationVisible">
-    <modus-pagination [activePage]="paginationDetails?.pageNumber"
-                      [maxPage]="paginationDetails.totalPages"
-                      min-page="1"
-                      (pageChange)="onPageChange($event)"></modus-pagination>
-
-  </ng-container>
 </div>
 <div class="no-data-text d-flex text-center align-items-center flex-column"
      *ngIf="!productsLength && !showSpinner">

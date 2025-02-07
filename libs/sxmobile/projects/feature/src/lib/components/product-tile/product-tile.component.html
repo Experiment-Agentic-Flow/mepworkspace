@@ -4,20 +4,23 @@
     <div class="d-flex product-item-body">
       <div class="card-text-wrapper"
            (click)="navigateToDetails(item)">
-        <div class="card-title">{{ item.description }}</div>
         <div class="card-manufacturer">
-          <span>Manufacturer: </span>
           {{ item.manufacturerName }}
         </div>
+        <div class="card-title">{{ item.description }}</div>
         <div class="card-catalog-code">
-          <span>Catalog Code: </span>
-          {{ item.manufacturerCatalogCode }}
+          <span class="badge badge-text-tertiary badge-gray-light" *ngIf="item.manufacturerCatalogCode">
+            <i class="icon-folder-cube-outline"></i>
+            <span class="card-catalog-code-text">{{ item.manufacturerCatalogCode }}</span>
+          </span>
+
         </div>
       </div>
-      <div class="card-image-wrapper" (click)="navigateToDetails(item)">
+      <div class="card-image-wrapper">
         <img [src]="item.thumbnail || '/assets/images/placeholders/placeholder-image.svg'"
              [ngClass]="{ 'cover-image': !item.thumbnail }"
-             class="card-image">
+             class="card-image"
+             (click)="navigateToDetails(item)">
       </div>
     </div>
 
@@ -31,7 +34,7 @@
         (pointerdown)="addToQuickList(item)"
         (touchend)="addToQuickList(item)"
       >
-        <img src="/assets/images/quick-list-add-white.svg" class="chevron-icon" />
+        <img src="/assets/icons/icon-plus-white.svg" class="chevron-icon" />
       </dx-button>
       <ng-container *ngIf="isInQuickList(item)">
         <mep-counter-button [config]="getCounterConfig(item)"
@@ -44,7 +47,7 @@
           (pointerdown)="removeFromQuickList(item)"
           (touchend)="removeFromQuickList(item)"
         >
-          <img src="/assets/images/bin-white.svg" class="chevron-icon" />
+          <img src="/assets/images/bin-white.svg" class="chevron-icon"/>
         </dx-button>
       </ng-container>
     </div>
