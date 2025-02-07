@@ -1,5 +1,7 @@
+import { signal } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { IndustryType, LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -16,6 +18,7 @@ import { StylesFacade } from './styles.facade';
 describe('StylesEffects', () => {
   let actions$: Observable<any>;
   let effects: StylesEffects;
+  let applicationSettingsApiSpy: jasmine.SpyObj<ApplicationSettingsApi>;
 
   const STYLES_MOCK = [
     {
@@ -44,6 +47,10 @@ describe('StylesEffects', () => {
     selectedStyleId$: of('1234'),
   });
 
+  const applicationSettingsApiStub = MockService(ApplicationSettingsApi, {
+    region: signal('US' as Region),
+  });
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
@@ -51,6 +58,7 @@ describe('StylesEffects', () => {
         StylesEffects,
         { provide: StylesService, useFactory: () => stylesServiceStub },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
+        { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApiStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -71,13 +79,15 @@ describe('StylesEffects', () => {
   });
 
   describe('loadCompanyStyles$', () => {
-    it('should call getCompanyStyles and dispatch the action loadCompanyStylesSuccess()', () => {
+    it("should call getCompanyStyles with the customer's region and dispatch the action loadCompanyStylesSuccess()", async () => {
       const stylesService = TestBed.inject(StylesService);
       const getCompanyStylesSpy = spyOn(stylesService, 'getCompanyStyles').and.returnValues(<any>of(STYLES_MOCK));
 
       actions$ = hot('a', { a: StylesActions.loadCompanyStyles() });
 
       effects = TestBed.inject(StylesEffects);
+      await Promise.resolve();
+
       expect(effects.loadCompanyStyles$).toBeObservable(
         hot('a', {
           a: StylesActions.loadCompanyStylesSuccess({
@@ -85,16 +95,19 @@ describe('StylesEffects', () => {
           }),
         })
       );
-      expect(getCompanyStylesSpy).toHaveBeenCalled();
+
+      expect(getCompanyStylesSpy).toHaveBeenCalledWith('US');
     });
 
-    it('should dispatch loadCompanyStylesError action when service return result invalid', () => {
+    it('should dispatch loadCompanyStylesError action when service return result invalid', async () => {
       const stylesService = TestBed.inject(StylesService);
       spyOn(stylesService, 'getCompanyStyles').and.returnValue(<any>throwError(''));
 
       actions$ = hot('a', { a: StylesActions.loadCompanyStyles() });
 
       effects = TestBed.inject(StylesEffects);
+      await Promise.resolve();
+
       expect(effects.loadCompanyStyles$).toBeObservable(hot('a', { a: StylesActions.loadCompanyStylesError() }));
     });
   });
