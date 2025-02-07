@@ -37,8 +37,6 @@ describe('AppComponent', () => {
   let projectsFacade: SxmobileProjectsFacade;
   let quickListFacade: SxmobileQuickListFacade;
   let requisitionsFacade: SxmobileRequisitionsFacade;
-  let renderer2: Renderer2;
-  let elementRef: ElementRef;
   let mockMepAuthenticateFacade: Partial<MepAuthenticateFacade>;
   let mockAptrinsicService: Partial<AptrinsicService>;
   let mockSwUpdate: Partial<SwUpdate>;
@@ -203,8 +201,6 @@ describe('AppComponent', () => {
 
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
-    renderer2 = TestBed.inject(Renderer2);
-    elementRef = TestBed.inject(ElementRef);
   });
 
   afterEach(() => {
@@ -222,22 +218,6 @@ describe('AppComponent', () => {
     component.ngOnInit();
 
     expect(mockAptrinsicService.initializeGainsight).toHaveBeenCalledWith(environment.aptrinsicKey);
-  });
-
-  it('should return truncated searchPlaceholderTxt when in mobile view', () => {
-    const searchPlaceholderTxt = 'This is a long search placeholder text for testing purposes';
-    component['mobileView'] = true;
-    component['searchPlaceholderTxt'] = searchPlaceholderTxt;
-
-    expect(component.searchPlaceholder).toEqual('This is a long searc...');
-  });
-
-  it('should return full searchPlaceholderTxt when not in mobile view', () => {
-    const searchPlaceholderTxt = 'This is a long search placeholder text for testing purposes';
-    component['mobileView'] = false;
-    component['searchPlaceholderTxt'] = searchPlaceholderTxt;
-
-    expect(component.searchPlaceholder).toEqual(searchPlaceholderTxt);
   });
 
   describe('ngOnInit', () => {
@@ -279,28 +259,6 @@ describe('AppComponent', () => {
     });
   });
 
-  describe('Project dropdown change', () => {
-    it('it should change Project', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = jest.spyOn(router, 'navigate').mockImplementation(() => of(true).toPromise());
-
-      component.changeProject({ value: '4' } as ValueChangedEvent);
-
-      expect(routerSpy).toHaveBeenCalledWith(['/projects/4']);
-    });
-
-    it('should change project and navigate to project quick-list if on quick-list route', () => {
-      const router = TestBed.inject(Router);
-      jest.spyOn(router, 'navigate').mockResolvedValue(true);
-      component.selectedProjectId = '3';
-      jest.spyOn(router, 'url', 'get').mockReturnValue('/quick-list/3');
-
-      component.changeProject({ value: '4' } as ValueChangedEvent);
-
-      expect(router.navigate).toHaveBeenCalledWith(['/quick-list/4']);
-    });
-  });
-
   it('should set allUserProjectsItems$', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     projectsFacade.allUserProjectsItems$ = of(mockProjects as ProcurementProject[]);
@@ -332,21 +290,6 @@ describe('AppComponent', () => {
     expect(() => component.onContentReady(mockEventWithNoPopup)).not.toThrow();
   });
 
-  it('should navigate to quick-list when quick-list icon is clicked and not already on quick-list route', () => {
-    const router = TestBed.inject(Router);
-    const navigateSpy = jest.spyOn(router, 'navigate').mockResolvedValue(true);
-    const navigationStateService = TestBed.inject(NavigationStateService);
-
-    jest.spyOn(router, 'url', 'get').mockReturnValue('/projects/projectId');
-
-    component.selectedProjectId = 'projectId';
-    component.quickListIconClick();
-
-    fixture.detectChanges();
-
-    expect(navigateSpy).toHaveBeenCalledWith(['/quick-list/projectId']);
-  });
-
   describe('handleSearchIconVisibility', () => {
     let component: AppComponent;
     let mockRouter: any;
@@ -376,7 +319,6 @@ describe('AppComponent', () => {
         {} as any,
         {} as any,
         {} as any,
-        {} as any,
         {} as any
       );
     });
@@ -391,118 +333,6 @@ describe('AppComponent', () => {
       mockRouter.events.next(new NavigationEnd(1, '/invalid-route', '/invalid-route'));
 
       expect(component['navigationStateService']['searchIconVisible']).toBeUndefined();
-    });
-  });
-
-  describe('subscribeOnSearch', () => {
-    let component: AppComponent;
-    let mockProjectsFacade: any;
-
-    beforeEach(() => {
-      mockProjectsFacade = {
-        refreshProducts: jest.fn(),
-        setSearchText: jest.fn(),
-        isProductsSearchTriggered$: {
-          next: jest.fn(),
-        },
-      };
-
-      component = new AppComponent(
-        {} as any,
-        {} as any,
-        {} as any,
-        mockProjectsFacade,
-        {} as any,
-        {} as any,
-        {} as any,
-        {} as any,
-        {} as any,
-        {} as any,
-        {} as any,
-        {} as any
-      );
-
-      (component as any).searchSubject$ = new Subject<string>();
-      (component as any).subscribeOnSearch();
-    });
-
-    it('should set searchText when searchSubject$ emits', () => {
-      const searchValue = 'Test Search';
-      jest.useFakeTimers();
-      component['subscribeOnSearch']();
-      (component as any).searchSubject$.next(searchValue);
-      jest.advanceTimersByTime(1000);
-
-      expect(component['searchText']).toEqual(searchValue);
-      expect(mockProjectsFacade.setSearchText).toHaveBeenCalledWith(searchValue);
-      expect(mockProjectsFacade.isProductsSearchTriggered$.next).toHaveBeenCalledWith(true);
-      jest.useRealTimers();
-    });
-  });
-
-  describe('onSearch', () => {
-    let component: AppComponent;
-    let mockRenderer: Renderer2;
-    let mockElementRef: ElementRef;
-
-    beforeEach(() => {
-      mockRenderer = {
-        setStyle: jest.fn(),
-        createElement: jest.fn(),
-        addClass: jest.fn(),
-        appendChild: jest.fn(),
-        removeChild: jest.fn(),
-      } as unknown as Renderer2;
-
-      mockElementRef = {
-        nativeElement: {
-          querySelector: jest.fn(),
-        },
-      } as any as ElementRef;
-
-      component = new AppComponent(
-        {} as any,
-        {} as any,
-        {} as any,
-        {} as any,
-        {} as any,
-        {} as any,
-        {} as any,
-        {} as any,
-        {} as any,
-        {} as any,
-        {} as any,
-        {} as any
-      );
-    });
-
-    it('should call searchSubject with event value when search input is not empty', () => {
-      const searchValue = 'test search';
-      const searchSubjectSpy = jest.spyOn((component as any).searchSubject$, 'next');
-
-      const event = {
-        target: {
-          value: searchValue,
-        },
-      } as unknown as Event;
-
-      component.onSearch(event);
-
-      expect(searchSubjectSpy).toHaveBeenCalledWith(searchValue);
-    });
-
-    it('should call searchSubject with empty string when search input is empty', () => {
-      const searchSubjectSpy = jest.spyOn((component as any).searchSubject$, 'next');
-
-      const event = {
-        target: {
-          value: '',
-        },
-      } as unknown as Event;
-
-      component.onSearch(event);
-
-      expect(searchSubjectSpy).toHaveBeenCalledWith('');
     });
   });
 
@@ -529,24 +359,4 @@ describe('AppComponent', () => {
       expect(component['mobileView']).toBe(false);
     });
   });
-
-  it('should set searchText and update search box visibility when conditions are met', fakeAsync(() => {
-    component.searchInput = {
-      nativeElement: { value: '', focus: jest.fn() },
-    };
-
-    component.keepSearchValue$ = new Subject<boolean>();
-    component.viewInit$ = new Subject<boolean>();
-
-    component.keepSearchValueOnRefresh();
-
-    component.keepSearchValue$.next(true);
-    component.viewInit$.next(true);
-
-    tick(1000);
-
-    expect((component as any).searchText).toBe(mockSearchText);
-    expect(component.searchBoxVisible).toBe(true);
-    expect(component.searchInput.nativeElement.value).toBe(mockSearchText);
-  }));
 });
