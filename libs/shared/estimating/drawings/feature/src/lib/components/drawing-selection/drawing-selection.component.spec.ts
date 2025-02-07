@@ -1,9 +1,10 @@
 import { signal } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { NgSelectModule } from '@ng-select/ng-select';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
@@ -19,7 +20,7 @@ describe('DrawingSelectionComponent', () => {
     { id: 'id1', name: 'ABC' },
     { id: 'id2', name: 'abc' },
     { id: 'id3', name: 'def' },
-  ] as any;
+  ] as Drawing[];
 
   beforeEach(() => {
     drawingsFacade = MockService(DrawingsFacade);
@@ -37,6 +38,7 @@ describe('DrawingSelectionComponent', () => {
           },
         }),
         TranslocoLocaleModule,
+        NgSelectModule,
       ],
       declarations: [DrawingSelectionComponent],
       providers: [
@@ -92,6 +94,25 @@ describe('DrawingSelectionComponent', () => {
 
       expect(component.selectedDrawing()).toEqual({ id: multipleValues, name: translatedMultipleValues } as Drawing);
     });
+
+    it('should apply italic-text when selectedDrawing id is MULTIPLE_VALUES', fakeAsync(() => {
+      drawingsFacade.allActiveDrawings = signal(drawingList);
+      createComponent();
+
+      fixture.componentRef.setInput('selectedDrawingId', 'Multiple Values');
+      fixture.detectChanges();
+
+      const ngSelectComponent = fixture.debugElement.query(By.directive(NgSelectComponent))
+        .componentInstance as NgSelectComponent;
+      ngSelectComponent.open();
+
+      tick();
+      fixture.detectChanges();
+
+      const drawingElement = fixture.debugElement.query(By.css('#drawingName'));
+      expect(drawingElement).toBeTruthy();
+      expect(drawingElement.classes['italic-text']).toBeTruthy();
+    }));
   });
 
   describe('filteredSortedDrawings()', () => {

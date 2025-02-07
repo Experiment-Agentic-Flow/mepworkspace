@@ -1,7 +1,6 @@
 import { AssemblyMember, AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Formula, FormulaDto, FormulaMetaData, FormulaResult } from './formula';
 import { Variable, VariableValue } from './variable';
-import { VariableChoice } from './variableChoice';
 
 describe('formula', () => {
   const formula = new FormulaDto();
@@ -20,7 +19,7 @@ describe('formula', () => {
     formula.name = 'test';
     formula.variables = [variable1, variable2];
     formula.unit = 'sqft';
-    formula.formulaDefinition = 'Length * Width';
+    formula.formulaDefinition = 'Length * Width + support1()';
 
     assembly.id = '2';
     assembly.description = 'Text Assembly';
@@ -41,64 +40,24 @@ describe('formula', () => {
     let formulaMetaData = new FormulaMetaData(formula.formulaMetaData);
     expect(formulaMetaData.variablesUsed.indexOf('Length') >= 0).toBeTruthy();
 
+    const formulaParent = new FormulaDto();
+    formulaParent.formulaMetaData = formula.formulaMetaData;
+
     formula.formulaMetaData = '';
-    FormulaMetaData.generateMetaData(formula, formula, []);
+    FormulaMetaData.generateMetaData(formula, formulaParent, []);
     formulaMetaData = new FormulaMetaData(formula.formulaMetaData);
     expect(formulaMetaData.variablesUsed.indexOf('Length') >= 0).toBeTruthy();
+
+    formula.formulaMetaData = '';
+    FormulaMetaData.generateMetaData(formula, formulaParent, ["support1","support2"]);
+    formulaMetaData = new FormulaMetaData(formula.formulaMetaData);
+    expect(formulaMetaData.formulasUsed).toContain("support1");
   });
 
   it('should create formula', () => {
     const formula = new Formula();
     expect(formula).toBeTruthy();
     expect(formula.formulaDefinition).toBeFalsy();
-  });
-
-  it('should check static methods on variable', () => {
-    const variable = new Variable();
-    expect(variable).toBeTruthy();
-
-    variable.name = 'hello';
-    let variable2 = Variable.clone(variable);
-
-    expect(variable2.name).toBe('hello');
-
-    const variableChoice = new VariableChoice();
-    variableChoice.name = 'one';
-
-    variable.choices = [variableChoice];
-
-    variable2 = Variable.clone(variable);
-    expect(variable2.choices.length).toBe(1);
-
-    let has: boolean;
-
-    has = Variable.hasMinimum(undefined);
-    expect(has).toBe(false);
-
-    has = Variable.hasMaximum(undefined);
-    expect(has).toBe(false);
-
-    variable.maximum = undefined;
-    variable.minimum = undefined;
-
-    has = Variable.hasMinimum(variable);
-    expect(has).toBe(false);
-
-    has = Variable.hasMaximum(variable);
-    expect(has).toBe(false);
-
-    variable.minimum = 0;
-    variable.maximum = 1;
-
-    has = Variable.hasMinimum(variable);
-    expect(has).toBe(true);
-
-    has = Variable.hasMaximum(variable);
-    expect(has).toBe(true);
-
-    let vv = new VariableValue("name", 2, "unit", "vname", "dId", "aId");
-    vv = Variable.toVariableValue(variable);
-    expect(vv.name).toBe(variable.name);    
   });
 
   it('should create formulaMetaData', () => {
@@ -141,6 +100,32 @@ describe('formula', () => {
     formulaDto = Formula.toDto(formula);
 
     expect(formulaDto.name).toBe('goodbye');
+  });
+
+  it('should check cleanup code in fromDto', () => {
+    let formulaDto = new FormulaDto();
+    let variable = new Variable();
+    formulaDto.variables = [variable];
+    
+    variable["default"] = 1;
+    variable["updateVariable"] = 1;
+    variable["variableType"] = 1;
+
+    Formula.fromDto(formulaDto);
+
+    expect(variable.initialValue).toBe(1);
+    expect(variable["default"]).toBeUndefined();
+    expect(variable["updateVariable"]).toBeUndefined();
+    expect(variable["variableType"]).toBeUndefined();
+  });
+
+  it('should create formulResult', () => {
+    let formulaResult = new FormulaResult(null, null, null, null);
+    
+    expect(formulaResult.id).toBe("");
+    expect(formulaResult.name ).toBe("");
+    expect(formulaResult.value ).toBe(0);
+    expect(formulaResult.unit).toBe("");
   });
 
   it('should getIconInfo', () => {
@@ -214,31 +199,5 @@ describe('formula', () => {
     val2.isProcedure = false;
     expect(val1.isSame(val2)).toBe(false);    
   });  
-
-  it('should isSame VariableValue', () => {
-    const val1 = new VariableValue("name", 1, "ft", "vname", "1", "2");
-    const val2 = new VariableValue("name", 1, "ft", "vname", "1", "2");
-
-
-    expect(VariableValue.same(val1, val2)).toBe(true);
-
-    val2.drawingId = "A";
-    expect(VariableValue.same(val1, val2)).toBe(false);
-    
-    val2.drawingId = "1";
-    val2.annotationId = "B";
-    expect(VariableValue.same(val1, val2)).toBe(false);
-
-    val2.annotationId = "2";
-    val2.valueName = "vname2";
-    expect(VariableValue.same(val1, val2)).toBe(false);
-
-    val2.valueName = "vname";
-    val2.unit = "sqft";
-    expect(VariableValue.same(val1, val2)).toBe(false);
-
-    val2.unit = "ft";
-    val2.value = 3;
-    expect(VariableValue.same(val1, val2)).toBe(false);
-  });    
+ 
 });

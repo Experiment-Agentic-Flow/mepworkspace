@@ -30,9 +30,7 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
 
   @Input() set estimate(value: Estimate) {
     this._estimate = value;
-    //if (this._estimate)
-    //    this.wbsHierarchies = this.getEstimateHierarchies(this._estimate);      
-    }
+  }
     
   get estimate() { return this._estimate; }
   private _estimate: Estimate;

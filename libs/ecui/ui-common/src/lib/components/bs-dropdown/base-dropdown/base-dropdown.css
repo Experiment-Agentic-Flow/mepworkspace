@@ -34,10 +34,4 @@
 
 .disabled {
     color: lightgray;
-    /*cursor: not-allowed;*/
 }
-/*
-    .disabled:hover {
-        color: lightgray;
-    }
-*/

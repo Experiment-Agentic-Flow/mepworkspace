@@ -36,16 +36,18 @@ export class ValueToText {
   }
 }
 
+// catch some parameter type errors
+export type AlignText = "" | "left" | "center" | "right";
+
 // FieldInfo is like WinEst FieldInfo + SpreadCol
 
 export class FieldInfo implements FieldInfoBase {
     fieldName: string;
     fieldDisplayName: string;
     dataType: DataType;
-    align: string;
+    align: AlignText;
     width: number;
     format: string;
-    /*wordWrap: boolean; // for strings */  //this is incredibly expensive for a grid to do whe the number of rows gets large.  Removing for now.
     minLengthOrValue: number | undefined; // for string field length or number field value
     maxLengthOrValue: number | undefined; // for string field length or number field value
     readOnly: boolean;
@@ -63,18 +65,11 @@ export class FieldInfo implements FieldInfoBase {
     // valueToTextMap = [{ value: "left", "left_icon" }, { value: "right", "right_icon" }, { value: "center", "middle_icon" }, ];
     valueToTextMap: ValueToText[];
 
-    constructor(fieldName: string, fieldDisplayName: string, dataType: DataType, align?: string, width?: number, format?: string, readOnly: boolean = false) {
+    constructor(fieldName: string, fieldDisplayName: string, dataType: DataType, align?: AlignText, width?: number, format?: string, readOnly: boolean = false) {
         this.fieldName = fieldName;
         this.fieldDisplayName = fieldDisplayName;
         this.dataType = dataType;
-        // if (typeof align == "string") {
-        //     this.align = align;
-        // } else {
-        //     this.align = "center";
-        //     if (align !== 0)
-        //         this.align = align < 0 ? "left" : "right";
-        // }
-
+ 
         if (align === undefined)
             align = (dataType === DataType.Number) ? "right" : "left";
 
@@ -89,7 +84,6 @@ export class FieldInfo implements FieldInfoBase {
         this.format = format;
         this.readOnly = readOnly;
         this.nonEditable = false;
-        //this.locked = false;
     }
 
     static clone(fieldInfo: FieldInfo) {
