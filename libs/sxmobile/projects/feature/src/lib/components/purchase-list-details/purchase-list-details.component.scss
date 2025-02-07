@@ -1,13 +1,14 @@
 @import 'trimbleThemes/theme.scss';
 
-modus-pagination {
-  bottom: 64px !important;
-}
-
 .list-details-container {
   background-color: $col_neutral_white;
   height: 160px;
   border-bottom: 1px solid $col_neutral_gray_1;
+  box-sizing: initial;
+
+  &-collapsed {
+    height: 56px;
+  }
 }
 
 .products-container {
@@ -21,14 +22,26 @@ modus-pagination {
   .results-text {
     justify-content: space-between;
     padding: 16px 0 0 0;
-    font-size: $font-size-14;
-    font-weight: 400;
-    line-height: 20px;
-    letter-spacing: 0.25px;
+    font-size: $font-size-10;
+    font-weight: $font-weight-semi-bold;
+    line-height: 16px;
+    letter-spacing: 0.05px;
     margin-bottom: 10px;
+    color: $col_neutral_gray_8;
 
     @media screen and (max-width: 767px) {
       padding: 16px 0 12px 0;
+    }
+  }
+
+  .products-grid {
+    .pagination-wrapper {
+      margin-top: 74px;
+
+      modus-pagination {
+        display: contents;
+        background-color: transparent !important;
+      }
     }
   }
 }

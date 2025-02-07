@@ -42,7 +42,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     totalPages: 0,
     totalItems: 0,
     pageNumber: 1,
-    pageSize: 100,
+    pageSize: 25,
   };
   popupVisible$: Observable<boolean>;
 
@@ -67,7 +67,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   get getMaxHeight(): string {
-    const offset = this.isPaginationVisible ? 330 : 285;
+    const offset = this.displaySearchInput ? 280 : 175;
 
     return `calc(100dvh - ${offset}px)`;
   }
