@@ -25,14 +25,6 @@ export class BaseComboComponent {
 
     public get hasError() { return this.isError }
 
-    /*
-    get borderBottom() {
-        if (this.hasError)
-            return "3px solid #E72B2D";
-        return this.focused ? "3px solid #009AD9" : "3px solid white";
-    }
-    */
-
     //this is for the selections in the dropdown
     bgColor(option: any) {
         const str = option;
@@ -164,19 +156,6 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
             }
         }
     }
-
-    /*
-    setBorderBottom(): void {
-        if (!(this.cssBorderBottom && !this.focused)) {
-            this.cssBorderBottom = this.borderBottom;
-        } else {
-            this.cssBorderBottom = 'white';
-        }
-    }
-    get getBorderBottom(): string {
-        return this.cssBorderBottom;
-    }
-    */
 
     get showMagicLabel(): boolean {
         return this.alwaysShowLabel ? true : !!this.selectedValue;

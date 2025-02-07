@@ -30,8 +30,6 @@ export class SidePanelComponent {
    * Always pinned down to avoid hassles of keeping it open
    */
   pinUp = false;
-  //@Input() focusOutHide = false;
-  //@Output() pinned = new EventEmitter<boolean>();
   @Output() close = new EventEmitter();
 
   key = sidePanelConsts.key;
@@ -45,7 +43,6 @@ export class SidePanelComponent {
    * Makes the panel visible.
    */
   show(delay: boolean = true): void {
-    //console.log("show");
     this.isVisible = true;
 
     if (delay) {
@@ -75,30 +72,7 @@ export class SidePanelComponent {
    * Makes the panel not visible (hidden).
    */
   hide(): void {
-    //console.log("hide");
     this.isVisible = false;
     this.close.emit();
   }
-
-  /*@HostListener('document:keyup', ['$event.keyCode'])
-  onTabEsc(keyCode: number) {
-    switch (keyCode) {
-      case Key.Escape:
-        this.hide();
-    }
-  }*/
-  /* Always pinned down
-  onFocusOut(event: FocusEvent) {
-    // Commenting out below seems fix MEPTW-2500
-    //setTimeout(() => {
-    if (this.focusOutHide && (event.relatedTarget == null || (this.panel && !this.panel.nativeElement.contains(event.relatedTarget as HTMLElement)))) {
-      this.hide();
-    }
-    //}, 0);
-  }
-
-  togglePin() {
-    this.pinUp = !this.pinUp;
-    this.pinned.emit(this.pinUp);
-  }*/
 }

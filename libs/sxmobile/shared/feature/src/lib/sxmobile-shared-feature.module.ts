@@ -10,6 +10,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { BasePopupComponent } from './components/popups/base-popup/base-popup.component';
 import { DefaultPopupComponent } from './components/popups/default-popup/default-popup.component';
 import { DefaultPopupTitleComponent } from './components/popups/default-popup/default-popup-title/default-popup-title.component';
+import { DefaultPopupFooterComponent } from './components/popups/default-popup/default-popup-footer/default-popup-footer.component';
 import { SortButtonComponent } from './components/sort-button/sort-button.component';
 import { SubheaderComponent } from "./components/subheader/subheader.component";
 
@@ -23,6 +24,7 @@ import { SubheaderComponent } from "./components/subheader/subheader.component";
     BasePopupComponent,
     DefaultPopupComponent,
     DefaultPopupTitleComponent,
+    DefaultPopupFooterComponent,
     SortButtonComponent,
     SubheaderComponent,
   ],
@@ -32,6 +34,7 @@ import { SubheaderComponent } from "./components/subheader/subheader.component";
     SwitcherComponent,
     ToggleButtonComponent,
     DefaultPopupComponent,
+    DefaultPopupFooterComponent,
     SortButtonComponent,
     SubheaderComponent,
   ],

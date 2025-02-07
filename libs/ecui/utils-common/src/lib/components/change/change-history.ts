@@ -41,54 +41,7 @@ export class ChangeModel {
   isExpanded = false;
   changeTypeText: string;
   changeMethodText: string;
-  //changedEntityDescripOrName: string;
-
   changeHistoryRow: ChangeHistoryRow;
-
-/*
-  loadChangeHistory(changeHistoryRow: ChangeHistoryRow) {
-    let cm = this;
-    changeHistoryRow.dateOfChange = cm.dateOfChange;
-    changeHistoryRow.userName = cm.userName;
-    changeHistoryRow.userId = cm.userId;
-    changeHistoryRow.objectTypeId = cm.objectTypeId;
-    changeHistoryRow.objectId = cm.objectId;
-
-    changeHistoryRow.changeTypeText = cm.changeTypeText;
-    changeHistoryRow.changeMethodText = cm.changeMethodText;
-    changeHistoryRow.changedEntityTypeNameText = "";
-
-    let fieldChange = cm.values.firstOrDefault(v => v.fieldName === cm.baseFieldName);
-
-    if (fieldChange) {
-      changeHistoryRow.baseEntry = new ChangeHistoryRowEntry(fieldChange.fieldDisplayName, fieldChange.formatFromValue(), fieldChange.formatToValue());
-    }
-
-    let remainder = cm.values.filter(item => item != fieldChange);
-
-    if (cm.changeType == ChangeType.Update) {
-      if (remainder.length) {
-        let expandedSection = new ChangeHistoryRowSection(this.translation.translate("changeHistory.recalculatedChanges")); //
-
-        changeHistoryRow.expandedSections.push(expandedSection);
-        remainder.forEach(fieldChange => {
-          let entryFromText = fieldChange.formatFromValue();
-          let entryToText = fieldChange.formatToValue();
-          expandedSection.entries.push(new ChangeHistoryRowEntry(fieldChange.fieldDisplayName, entryFromText, entryToText));
-        });
-      }
-    }else if (cm.changeType == ChangeType.Add) {
-      if (remainder.length) {
-        let expandedSection = new ChangeHistoryRowSection(this.translation.translate("changeHistory.initialValues"));
-
-        changeHistoryRow.expandedSections.push(expandedSection);
-        remainder.forEach(fieldChange => {
-          let entryText = fieldChange.formatToValue();
-          expandedSection.entries.push(new ChangeHistoryRowEntry(fieldChange.fieldDisplayName, entryText));
-        });
-      }
-    }
-*/
 }
 
 export class ChangeHistoryGroup {

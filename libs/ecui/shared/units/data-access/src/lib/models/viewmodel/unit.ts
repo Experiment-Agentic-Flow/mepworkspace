@@ -44,11 +44,6 @@ export class Unit {
     this.id = dto.id;
     this.code = dto.code;
 
-    // transitional code
-    //if ( ! this.code && dto.unit)
-    //  this.code = dto.unit;
-
-
     this.name = dto.name;
     this.definition = dto.definition;
     //this.abbreviations = dto.abbreviations;
@@ -57,15 +52,11 @@ export class Unit {
     this.isDeleted = dto.isDeleted;
     this.isDefault = dto.isDefault;
     this.isBaseUnit = dto.isBaseUnit;
-    //this.defaultConversionUnitID = dto.defaultConversionUnitID;
 
     this.defaultConversionUnitCode = dto.defaultConversionUnitCode;
     this.unitSystemIndex = dto.unitSystemIndex;
     
     this.aliasCodes = dto.aliasCodes;
-    //if ( ! this.aliasCodes && dto.abbreviations)
-    //  this.aliasCodes = dto.abbreviations;
-
     Unit.copyConvertAndDimension(this, dto);
   }
 
@@ -108,15 +99,12 @@ export class Unit {
     const dto = new UnitDto();
     dto.id = this.id;
     dto.code = this.code;
-    //dto.unit = this.code;
     dto.name = this.name;
-    //dto.abbreviations = this.aliasCodes;
     dto.definition = this.definition;
     dto.unitTypeId = this.unitType.id;
     dto.unitSystemId = this.unitSystem.id;
     dto.isDefault = this.isDefault; // still no idea what this is for...
     dto.isBaseUnit = this.isBaseUnit;
-    //dto.defaultConversionUnitID = undefined;//this.defaultConversionUnitID;
 
     dto.defaultConversionUnitCode = this.defaultConversionUnitCode;
     dto.unitSystemIndex = this.unitSystemIndex;
