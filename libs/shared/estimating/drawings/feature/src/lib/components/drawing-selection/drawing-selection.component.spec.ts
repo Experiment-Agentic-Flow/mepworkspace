@@ -1,15 +1,15 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingSelectionComponent } from './drawing-selection.component';
-import { NgSelectModule } from '@ng-select/ng-select';
-import { MockModule, MockService } from 'ng-mocks';
-import { FormsModule } from '@angular/forms';
-import { signal } from '@angular/core';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('DrawingSelectionComponent', () => {
   let component: DrawingSelectionComponent;
@@ -28,7 +28,7 @@ describe('DrawingSelectionComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         FormsModule,
-        MockModule(NgSelectModule),
+        NgSelectModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -81,7 +81,7 @@ describe('DrawingSelectionComponent', () => {
       const translations = {
         'drawingsFeature.graphicalTakeoff.multipleValues': translatedMultipleValues,
       };
-      spyOn(translocoService, 'translate').and.callFake((key: string) => {
+      jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => {
         return translations[key] || '';
       });
       drawingsFacade.allActiveDrawings = signal(drawingList);
@@ -96,7 +96,7 @@ describe('DrawingSelectionComponent', () => {
 
   describe('filteredSortedDrawings()', () => {
     it('should show filtered sorted list of drawings', () => {
-      const sortSpy = spyOn(Array.prototype, 'sort').and.callThrough();
+      const sortSpy = jest.spyOn(Array.prototype, 'sort');
       drawingsFacade.allActiveDrawings = signal(drawingList);
       createComponent();
 
