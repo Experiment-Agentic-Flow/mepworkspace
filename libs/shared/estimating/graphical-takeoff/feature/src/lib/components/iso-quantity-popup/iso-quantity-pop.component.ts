@@ -8,12 +8,11 @@ import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/gra
 import { map } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-quantity-popup',
-  templateUrl: './quantity-popup.component.html',
-  styleUrls: ['./quantity-popup.component.scss'],
+  selector: 'mep-iso-quantity-popup',
+  templateUrl: './iso-quantity-popup.component.html',
+  styleUrls: ['./iso-quantity-popup.component.scss'],
 })
-export class QuantityPopupComponent {
-  // TODO: rename to IsoQuantityPopupComponent
+export class IsoQuantityPopupComponent {
   submitted = false;
   quantityForm: FormGroup;
   annotationLengthUom$ = this.drawingsApi.selectedDrawing$.pipe(
