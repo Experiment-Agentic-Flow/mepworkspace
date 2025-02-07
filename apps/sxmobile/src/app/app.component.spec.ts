@@ -203,7 +203,7 @@ describe('AppComponent', () => {
       ],
     }).compileComponents();
 
-    jest.spyOn(window, 'confirm').mockImplementation(() => true);
+    jest.spyOn(window, 'alert').mockImplementation(() => true);
 
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
@@ -257,28 +257,16 @@ describe('AppComponent', () => {
   });
 
   describe('handleVersionUpdates', () => {
-    it('should call swUpdate.activateUpdate and location.go when a new version is ready and user confirms', async () => {
-      jest.spyOn(window, 'confirm').mockImplementation(() => true); // Simulate user confirmation
-      const activateUpdateSpy = jest.spyOn(mockSwUpdate, 'activateUpdate');
+    it('should call swUpdate.activateUpdate and location.go when a new version is ready', async () => {
+      jest.spyOn(window, 'alert').mockImplementation(() => {}); // Мокаємо alert
+      const activateUpdateSpy = jest.spyOn(mockSwUpdate, 'activateUpdate').mockResolvedValue(undefined);
       const locationGoSpy = jest.spyOn(mockLocation, 'go');
 
       await fixture.componentInstance.handleVersionUpdates();
 
-      expect(window.confirm).toHaveBeenCalledWith('A new version is available. Do you want to update?');
+      expect(window.alert).toHaveBeenCalledWith('A new version is available. The page will now reload.');
       expect(activateUpdateSpy).toHaveBeenCalled();
       expect(locationGoSpy).toHaveBeenCalledWith('/test-path');
-    });
-
-    it('should not call swUpdate.activateUpdate if user does not confirm', async () => {
-      jest.spyOn(window, 'confirm').mockImplementation(() => false); // Simulate user rejection
-      const activateUpdateSpy = jest.spyOn(mockSwUpdate, 'activateUpdate');
-      const locationGoSpy = jest.spyOn(mockLocation, 'go');
-
-      await fixture.componentInstance.handleVersionUpdates();
-
-      expect(window.confirm).toHaveBeenCalledWith('A new version is available. Do you want to update?');
-      expect(activateUpdateSpy).not.toHaveBeenCalled();
-      expect(locationGoSpy).not.toHaveBeenCalled();
     });
   });
 
