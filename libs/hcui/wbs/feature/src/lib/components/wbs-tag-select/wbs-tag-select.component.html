@@ -8,7 +8,7 @@
     [ngModel]="selectedTag()"
     (ngModelChange)="onTagChanged($event)"
     [notFoundText]="noWbsTagsFoundText()"
-    (close)="onCloseNgSelect()"
+    (close)="onClose()"
     [closeOnSelect]="true"
   >
     <ng-template ng-header-tmp *transloco="let tc">
@@ -22,28 +22,31 @@
           (ngModelChange)="onSearchTextChanged($event)"
           autocomplete="off"
         />
-        <button
-          #btnClear
-          *ngIf="searchText() !== ''"
-          class="btn-clear theme-input-icon clear ticons ticons-clear"
-          (click)="onClearSearch()"
-        >
-          <dx-tooltip [target]="btnClear" position="top" showEvent="dxhoverstart" hideEvent="dxhoverend">
-            <div *dxTemplate="let data of 'content'">
-              {{ tc('clear') }}
-            </div>
-          </dx-tooltip>
-        </button>
+        @if (searchText() !== '') {
+          <button #btnClear class="btn-clear theme-input-icon clear ticons ticons-clear" (click)="onClearSearch()">
+            <dx-tooltip [target]="btnClear" position="top" showEvent="dxhoverstart" hideEvent="dxhoverend">
+              <div *dxTemplate="let data of 'content'">
+                {{ tc('clear') }}
+              </div>
+            </dx-tooltip>
+          </button>
+        }
       </div>
     </ng-template>
     <ng-template ng-label-tmp let-item="item">
-      <span #tooltipWbsTag class="preserve-whitespace tag-name" [innerHTML]="item.nodeName"></span>
+      <span
+        #tooltipWbsTag
+        id="tagName"
+        class="preserve-whitespace tag-name"
+        [ngClass]="{ 'italic-text': selectedTag()?.id === MULTIPLE_VALUES }"
+        >{{ item.nodeName }}</span
+      >
       <dx-tooltip [target]="tooltipWbsTag" position="bottom" [showEvent]="'mouseenter'" [hideEvent]="'mouseleave'">
-        <span class="preserve-whitespace" [innerHTML]="item.nodeName"></span>
+        <span class="preserve-whitespace">{{ item.nodeName }}</span>
       </dx-tooltip>
     </ng-template>
     <ng-template ng-option-tmp let-item="item" let-index="index">
-      <span class="preserve-whitespace" [innerHTML]="item.nodeName"></span>
+      <span class="preserve-whitespace">{{ item.nodeName }}</span>
     </ng-template>
     <ng-template ng-footer-tmp>
       <div class="btn create-tag" (click)="onCreateNewTagClick()">
