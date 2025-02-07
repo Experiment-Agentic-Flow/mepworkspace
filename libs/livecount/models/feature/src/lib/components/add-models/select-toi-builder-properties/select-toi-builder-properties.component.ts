@@ -1,29 +1,38 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../../transloco.scope';
 import { PropertyInfo } from '@hcworkspace/livecount/models/model';
-
+import { combineLatest, Subject, takeUntil } from 'rxjs';
+import { AddModelDialogService } from '../../../services/add-model-dialog.service';
 
 @Component({
   selector: 'mep-select-toi-builder-properties',
   templateUrl: './select-toi-builder-properties.component.html',
   styleUrl: './select-toi-builder-properties.component.scss',
 })
-export class SelectToiBuilderPropertiesComponent implements OnChanges {
+export class SelectToiBuilderPropertiesComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
-  @Output() continue = new EventEmitter<string[]>();
-  @Input() selectedProperties: PropertyInfo[];
+  @Output() continue = new EventEmitter();
   description: string;
   warningMessage: string;
+  selectedProperties$ = this.addModelDialogService.selectedModelProperties$;
   selectedToiBuilderProperties: string[] = [];
+  private unsubscribe$ = new Subject<void>();
 
-  constructor(private translocoService: TranslocoService) {
+  constructor(
+    private translocoService: TranslocoService,
+    private addModelDialogService: AddModelDialogService
+  ) {
     this.description = this.translocoService.translate(`${featureScopeName}.newModelList.toiBuilder.description`);
     this.warningMessage = this.translocoService.translate(`${featureScopeName}.newModelList.toiBuilder.warningMessage`);
   }
 
-  ngOnChanges() {
-    this.reconcileSelectedProperties();
+  ngOnInit() {
+    this.addModelDialogService.selectedToiBuilderProperties$
+    .pipe(takeUntil(this.unsubscribe$))
+    .subscribe((selectedToiBuilderProperties) => {
+      this.selectedToiBuilderProperties = selectedToiBuilderProperties;
+    });
   }
 
   cancel() {
@@ -31,18 +40,20 @@ export class SelectToiBuilderPropertiesComponent implements OnChanges {
   }
 
   continueToAddModel() {
-    this.continue.emit(this.selectedToiBuilderProperties);
+    this.continue.emit();
   }
 
   onTagRemoval(tagId: string) {
     this.selectedToiBuilderProperties = this.selectedToiBuilderProperties.filter((item) => item !== tagId);
+    this.addModelDialogService.setSelectedToiBuilderProperties(this.selectedToiBuilderProperties);
   }
 
-  //This is included to update the selectedTOIBuilderProperties if any changes are made to the selected properties using the back button.
-  reconcileSelectedProperties() {
-    this.selectedToiBuilderProperties = this.selectedToiBuilderProperties.filter((existingProperty) =>
-      this.selectedProperties.some((selectedProperty) => selectedProperty.id === existingProperty)
-    );
+  onValueChange() {
+    this.addModelDialogService.setSelectedToiBuilderProperties(this.selectedToiBuilderProperties);
   }
 
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
+  }
 }

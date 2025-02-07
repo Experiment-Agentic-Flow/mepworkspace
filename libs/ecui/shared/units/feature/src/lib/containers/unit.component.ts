@@ -105,21 +105,6 @@ export class UnitComponent implements OnInit, OnDestroy {
       }
     });
 
-    //tslint:disable-next-line: deprecation
-    // this.unitsFacade.createdId$.subscribe(createdId => {
-    //   if (createdId) {
-    //     const unit = this.allUnits.find(unit => unit.unit.id === createdId);
-    //     if (unit) {
-    //       this.showSnackbar(
-    //         this.translation.translate('units.addSuccess'),
-    //         SnackbarEntryMessageType.Success,
-    //         SnackbarEntryActionType.None
-    //       );
-    //     }
-    //   }
-    //   this.unitsFacade.clearCreatedUnit();
-    // });
-
     this.unitsFacade.getCreated$.pipe(takeUntil(this.unsubscribe)).subscribe(
       createdRecord => {
         if (createdRecord) {
@@ -234,21 +219,6 @@ export class UnitComponent implements OnInit, OnDestroy {
 
     this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
 
-    //tslint:disable-next-line: deprecation
-    // this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-    //   this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
-    //   if (this.unitsLoaded) {
-    //     this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
-    //   }
-    // });
-
-    // this.translation.events$
-    //   .pipe(filter(e => e.type === 'translationLoadSuccess'))
-    //   .pipe(takeUntil(this.unsubscribe))
-    //   //tslint:disable-next-line: deprecation
-    //   .subscribe(() => {
-    //     this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
-    //   });
   }
 
   languageChanged() {
@@ -354,13 +324,6 @@ export class UnitComponent implements OnInit, OnDestroy {
               setTimeout(() => {
                 if (unitRow.lastFocusElement && unitRow.divUnitRow.contains(unitRow.lastFocusElement)) {
                   unitRow.lastFocusElement.focus();
-                  // } else {
-                  //   unit.isRowSelected = true;
-                  //   setTimeout(() => {
-                  //     if (unit.unitInput) {
-                  //       unit.unitInput.input.nativeElement.focus();
-                  //     }
-                  //   }, 0);
                 }
               }, 0);
               unitRow.unit.loadFromDto(u, this.unitTypes, this.unitSystems);

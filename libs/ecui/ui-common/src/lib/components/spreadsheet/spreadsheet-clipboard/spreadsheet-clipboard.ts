@@ -350,32 +350,12 @@ export class BrowserClipboard {
         return this.canDo('write');
     }
 
-    // At the moment we don't actually use this and 'ClipboardItems' is not visible to the compiler for some reason
-    /*
-    read(): Promise<ClipboardItems> {
-        if ( ! this.canRead)
-            return Promise.reject(new Error(this.errorUnsupported));
-
-        return navigator.clipboard["read"]();
-    }
-    */
-
     readText(): Promise<string> {
         if ( ! this.canReadText)
             return Promise.reject(new Error(this.errorUnsupported));
     
         return navigator.clipboard["readText"]();
     }
-
-    // At the moment we don't actually use this and 'ClipboardItems' is not visible to the compiler for some reason
-    /*
-    write(data: ClipboardItems): Promise<void> {
-        if ( ! this.canWrite)
-            return Promise.reject(new Error(this.errorUnsupported));
-
-        return navigator.clipboard["write"](data);
-    }
-    */
 
     writeText(data: string): Promise<void> {
         if ( ! this.canWriteText)

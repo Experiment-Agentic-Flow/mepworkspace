@@ -141,6 +141,9 @@ namespace hcui_e2e.Pages.Typicals
     public int ReturnNoOfRowsInGrid() => ActionsHelper.ReturnCount(_byItemDescription, Times.TEN_SECONDS);
     public bool IsNoItemsTextInGridDisplayed() => ActionsHelper.IsElementTextPresent(_byNoItemsPlaceholder, "There are no Items to Display");
     public void WaitForCancelButtonToBeClickable(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsClickable(_byCancelButton, maxWaitMs);
+    public void WaitFotSaveButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySaveButton);
+    public void WaitForEditTypicalNameToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byEditTypicalNameTextbox);
+
 
     #endregion methods
   }
