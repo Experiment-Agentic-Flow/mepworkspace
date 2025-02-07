@@ -96,28 +96,6 @@
             <div id="search-bar-view">
               <div class="search-container prevent-dragdrop" draggable="false">
                 <div class="search-input mr-3">
-              <!-- <div class="search-container prevent-dragdrop" #search (focusout)="closeSearchDropdown($event)" draggable="false"> -->
-                <!-- <div (keyup)="onKeyUpSearch($event)" class="search-input mr-3"> -->
-                  <!-- 
-                  <bs-hierarchical-combo-box
-                    #searchBox
-                    style="width:100%"
-                    [id]="'search'"
-                    [itemsSource]="searchSource"
-                    [isHierarchyAvailable]="true"
-                    [hierarchy]="'childList'"
-                    (onItem)="onSearchSelection($event)"
-                    [placeHolder]="tl('addFromCostLibraryBrowser.searchBarPlaceholder')"
-                    [alignMenuRight]="false"
-                    menuWidth="100%"
-                    [showNoDataFound]="showNoDataFound"
-                    [itemFontIcon]="true"
-                    (searchRightIconClicked)="onSearchClear()"
-                    (searchedTextChanged)="onSearchedTextChanged()"
-                    (focus)="deselectSelectedSearchItem()"
-                    (dropdownToggled)="dropdownIndex = -1"
-                  ></bs-hierarchical-combo-box>
-                  -->
                   <bs-combo-box
                     #searchComboBox
                     style="width:100%"

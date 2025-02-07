@@ -70,7 +70,6 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     const navigationFacadeStub = MockService(NavigationFacade);
     const toastServiceStub = MockService(ToastService);
     const stateServiceStub = MockService(StateService, {
-      // selectedEstimateItem$: of(new EstimateItem('1', '')),
       selectedEstimateItem$: EMPTY,
       selectedEstimate$: EMPTY,
       selectEstimateItem: (estimateItem: EstimateItem) => {},

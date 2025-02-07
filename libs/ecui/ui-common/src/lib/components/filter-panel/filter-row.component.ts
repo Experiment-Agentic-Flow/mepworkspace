@@ -166,20 +166,16 @@ export class FilterRowComponent {
     let entry: any;
     switch (evt.changeType) {
       case FilterChangeTypes.ClearAll:
-        //this.editingInfo.condition.setOfValues.forEach(sv => sv.checked = false);
         Object.keys(this.editingInfo.filterSource.filterByValueChecked)
           .forEach(key => { const e = this.editingInfo.filterSource.filterByValueChecked[key]; if (e) e.checked = false });
         this.updateSetOfValues(this.editingInfo);
         break;
       case FilterChangeTypes.SelectAll:
-        //this.editingInfo.condition.setOfValues.forEach(sv => sv.checked = true);
         Object.keys(this.editingInfo.filterSource.filterByValueChecked)
           .forEach(key => { const e = this.editingInfo.filterSource.filterByValueChecked[key]; if (e) e.checked = true });
         this.updateSetOfValues(this.editingInfo);
         break;
       case FilterChangeTypes.ItemUnchecked:
-        //const value = this.editingInfo.condition.setOfValues.firstOrDefault(sv => sv.id === evt.data);
-        //if (value) value.checked = false;
         entry = this.editingInfo.filterSource.filterByValueChecked[evt.data.changed];
         if (entry)
             entry.checked = false;
@@ -187,18 +183,13 @@ export class FilterRowComponent {
         this.updateSetOfValues(this.editingInfo);
         break;
       case FilterChangeTypes.ItemChecked:
-        //const value2 = this.editingInfo.condition.setOfValues.firstOrDefault(sv => sv.id === evt.data);
-        //if (value2) value2.checked = true;
         entry = this.editingInfo.filterSource.filterByValueChecked[evt.data.changed];
         if (entry)
             entry.checked = true;
         this.updateSetOfValues(this.editingInfo);
         break;
       case FilterChangeTypes.ConditionChanged:
-        // acting the same as a clearall, not sure if this is right
-        // MEPTW-2839 item 4: Don't clear setOfValues
-        //Object.keys(this.editingInfo.filterSource.filterByValueChecked).forEach(key => { const e = this.editingInfo.filterSource.filterByValueChecked[key]; if (e) e.checked = false });
-        //this.updateSetOfValues(this.editingInfo);
+   
         break;
     }
     this.filterChanged.emit(evt);
