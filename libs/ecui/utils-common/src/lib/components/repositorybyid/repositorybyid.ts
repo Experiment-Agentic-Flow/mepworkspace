@@ -10,15 +10,16 @@
 // which lets you do things connect the element to other records on add and disconnect on remove
 // An array of the elements is also available via getAll(), which builds a cached array the first time it is called
 // The main purpose of this repository is for fast lookup of items by id, which is critical for
-// performance of many parts of data loading and grid behavior
+// performance of many parts of data loading and grid behavior and at the same time maintaining a cached arry of items 
+// if the user performs any array-like operations.
+// This class implement iterators to support array behavior, as well as some common methods used on arrays
+// like find(), filter(), forEach()
 
 export class RepositoryByKey<T> {
   private _elements: object; // maybe use a map?
   private _elementsArray: T[]; // we create this when called for and cache it until someone adds/removes an item
   private _connectOnAdd: undefined | ((element: T) => void);
   private _disconnectOnRemove: undefined | ((element: T) => void);
-  //private _sortOnGetAll: (element1: T, element2: T) => number;
-  // tslint:disable: triple-equals
 
   constructor(
     public fieldNameOfKey: string,
@@ -204,15 +205,9 @@ export class RepositoryByKey<T> {
     return count;
   }
 
-  public load(elems: T[]) {//} | Observable<T[]>) {
+  public load(elems: T[]) {
       if (Array.isArray(elems))
           elems.forEach(elem => this.add(elem));
-      // else if (elems instanceof Observable) {
-      //     elems.subscribe(elemsResolved => {
-      //         if (elemsResolved)
-      //             elemsResolved.forEach(elem => this.add(elem));
-      //     });
-      // }
   }
 }
 
@@ -270,8 +265,6 @@ export class RepositoryByKeys<T extends object> {
   private _elementsArray: T[]; // we create this when called for and cache it until someone adds/removes an item
   private _connectOnAdd: undefined | ((element: T) => void);
   private _disconnectOnRemove: undefined | ((element: T) => void);
-  //private _sortOnGetAll: (element1: T, element2: T) => number;
-  // tslint:disable: triple-equals
 
   constructor(
     public fieldNamesOfKeys: string[],
@@ -466,6 +459,10 @@ export class RepositoryByKeys<T extends object> {
     return undefined;
   }
 
+  public find(test: (element: T) => boolean): T | undefined {
+    return this.firstOrDefault(test);
+  }
+
   // Enumerate all the items, applying the enumerator function.
   public forEach(enumerator: (element: T) => void): void {
     for (const prop in this._elements) {
@@ -501,20 +498,5 @@ export class RepositoryByKeys<T extends object> {
   public load(elems: T[]) {//} | Observable<T[]>) {
       if (Array.isArray(elems))
           elems.forEach(elem => this.add(elem));
-      // else if (elems instanceof Observable) {
-      //     elems.subscribe(elemsResolved => {
-      //         if (elemsResolved)
-      //             elemsResolved.forEach(elem => this.add(elem));
-      //     });
-      // }
   }
-}
-
-
-export interface Enumerable<T> {
-  forEach: (enumerator: (element: T) => void) => void;
-  length: number;
-  firstOrDefault: (test: (element: T) => boolean) => T | undefined; 
-  filter: (test: (element: T) => boolean) => T[]; 
-  any: (test: (element: T) => boolean) => boolean;   
 }

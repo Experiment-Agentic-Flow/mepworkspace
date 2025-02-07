@@ -1,15 +1,15 @@
 <div class="drawing-list" *transloco="let t; read: 'drawingsFeature.graphicalTakeoff'">
   <ng-select
     #drawingsDropDown
-    [items]="drawings"
+    [items]="filteredSortedDrawings()"
     bindLabel="name"
     [multiple]="false"
     [clearable]="false"
     placeholder="{{ t('noDrawing') }}"
     [disabled]="isDisabled"
-    [ngModel]="selectedDrawing"
+    [ngModel]="selectedDrawing()"
     [searchable]="false"
-    (change)="onSelectedDrawingChanged($event)"
+    (ngModelChange)="onSelectedDrawingChanged($event)"
     [notFoundText]="t('notFoundText')"
     [closeOnSelect]="true"
     (close)="onCloseDrawingSelect()"
@@ -22,14 +22,14 @@
           type="text"
           class="theme-input input-with-icon"
           placeholder="{{ t('filterList') }}"
-          [ngModel]="drawingSearchText"
+          [ngModel]="drawingSearchText()"
           (ngModelChange)="handleDrawingSearch($event)"
           autocomplete="off"
         />
         <button
           id="btnClear"
           #btnClear
-          *ngIf="drawingSearchText !== ''"
+          *ngIf="drawingSearchText() !== ''"
           class="theme-input-icon clear ticons ticons-clear"
           (click)="clearDrawingSearch()"
         >
@@ -40,9 +40,9 @@
             showEvent="dxhoverstart"
             hideEvent="dxhoverend"
           >
-          <div *dxTemplate="let data of 'content'">
-            {{ tc('clear') }}
-          </div>
+            <div *dxTemplate="let data of 'content'">
+              {{ tc('clear') }}
+            </div>
           </dx-tooltip>
         </button>
       </div>
@@ -50,7 +50,7 @@
     <ng-template ng-option-tmp let-item="item" let-index="index">
       <div
         class="drawing-option"
-        [ngClass]="{ 'drawing-option-selected': item.id === selectedDrawing.id, 'no-drawing': item.isDigitalDrawing }"
+        [ngClass]="{ 'drawing-option-selected': item.id === selectedDrawing().id, 'no-drawing': item.isDigitalDrawing }"
       >
         <div class="drawing-option-namescale">
           <div class="drawing-option-name">
@@ -67,6 +67,11 @@
           <i class="ticons ticons-check"></i>
         </div>
       </div>
+    </ng-template>
+    <ng-template ng-label-tmp let-item="item">
+      <span id="drawingName" [ngClass]="{ 'italic-text': selectedDrawing()?.id === MULTIPLE_VALUES }">{{
+        item.name
+      }}</span>
     </ng-template>
   </ng-select>
 </div>

@@ -164,13 +164,12 @@ export class EstimateViewRecManager implements ViewRecManager {
           const conversionUnitName = CostItem.nameof("conversionUnit");
           if (
             dataType === DataType.String &&
-            EstimateItem.isCostItemFieldName(headerFieldName, conversionUnitName) &&
-            this.translation
+            EstimateItem.isCostItemFieldName(headerFieldName, conversionUnitName)
           ) {
             if (value === ConversionUnitKey.TimePerQty)
-              text = this.translation.translate("productivityUnit.timeOverQuantity");
+              text = this.prodUnitTimeOverQuantity;
             else if (value === ConversionUnitKey.QtyPerTime)
-              text = this.translation.translate("productivityUnit.quantityOverTime");
+              text = this.prodUnitQuantityOverTime;
           }
         }
       } else if (EstimateItem.isWbsMappableFieldName(fieldName)) {
@@ -380,65 +379,6 @@ export class EstimateViewRecManager implements ViewRecManager {
 
   public estimateItemFieldChangesEffectTotalsPage(entity: EstimateItem, fieldNames: string[]) {
     return true;
-
-    // the code below is being WAY too judgy and is incorrect in a number of cases
-
-    // let calculateTotalsPage = false;
-    // // check if any of the the changed fields is among the conditions
-    // fieldNames.forEach(fn => {
-    //   const cifn = entity.getCostItemAndFieldName(fn);
-    //   if (cifn) {
-    //     if (cifn.fieldName == CostItem.nameof("totalAdjusted")) {
-    //       calculateTotalsPage = true;
-    //     } else if (cifn.fieldName == CostItem.nameof("quantity")) {
-    //       let costType = cifn.costItem?.costType;
-    //       if ( ! costType) {
-    //         const cict = entity.getCostItemAndTypeFromFieldName(fn);
-    //         costType = cict?.costType;
-    //       }
-
-    //       if ( ! costType)
-    //         calculateTotalsPage = true;
-    //       else
-    //         calculateTotalsPage = costType.hasHours;
-    //     }
-    //   } else {
-    //     if (fn == EstimateItem.nameof("isTaxable")) {
-    //       const applyTaxableMarkups = this.estimate.totalsPageItems
-    //         .getAll()
-    //         .filter((tpi) => tpi.isMarkup && tpi.active && tpi.applyToOnlyTaxableItems);
-    //       if (applyTaxableMarkups.length > 0) 
-    //         calculateTotalsPage = true;
-    //     }
-    //   }
-    // });
-
-    // if (calculateTotalsPage == false) {
-    //   // gather all the fields in markup conditions
-    //   const markups = this.estimate.totalsPageItems
-    //     .getAll()
-    //     .filter((tpi) => tpi.isMarkup && tpi.active && tpi.conditions?.length);
-    //   const conditionFieldNames: string[] = [];
-    //   markups.forEach((tpi) => {
-    //     tpi.conditions.forEach((condition) => {
-    //       if (condition.fieldName) conditionFieldNames.push(condition.fieldName);
-    //     });
-    //   });
-
-    //   // check if any of the the changed fields is among the conditions
-    //   conditionFieldNames.forEach((condField) => {
-    //     if (calculateTotalsPage == false) {
-    //       fieldNames.forEach((changedField) => {
-    //         const matchCount = FieldPath.matchPartialPaths(condField, changedField);
-    //         if (EstimateItem.isWbsItemFieldName(condField) ? matchCount > 1 : matchCount > 0) {
-    //           calculateTotalsPage = true;
-    //         }
-    //       });
-    //     }
-    //   });
-    // }
-
-    // return calculateTotalsPage;
   }
 
   // One source is the grid
@@ -752,14 +692,12 @@ export class EstimateViewRecManager implements ViewRecManager {
     return true;
   }
 
-  //public resolveToRecsAndField(recType: number, id: number, fieldName, recTypeTo: number): { viewRecs: ViewRec[], fieldName: string } {
   public resolveToRecsAndField(
     entity: EstimatingEntity,
     fieldName: string,
     recTypeIdTo: string
   ): { viewRecs: ViewRec[]; fieldName: string } {
     const entities: EstimatingEntity[] = [];
-    // let estimate: Estimate;
     const typeId = entity.typeId;
 
     if (recTypeIdTo === typeId) {
@@ -986,7 +924,6 @@ export class EstimateViewRecManager implements ViewRecManager {
         restoreUIContext = false;
       }
 
-      //repository.removeById(entity.id);
       vrm.estimateDataAccess.deleteItem(entity.typeId, entity, method);
 
       const trackableChangeDelete = new TrackableChangeDeleteRecord(entity, ChangeMethod.Undo);

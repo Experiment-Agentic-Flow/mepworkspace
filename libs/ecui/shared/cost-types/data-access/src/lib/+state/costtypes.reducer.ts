@@ -12,41 +12,12 @@ export const COSTTYPES_FEATURE_KEY = 'costtypes';
  *  Note: replace if already defined in another module
  */
 
-/* tslint:disable:no-empty-interface */
-/*
-export interface CostType {
-  id: string;
-  name: string;
-  lastModified: Date;
-  isNewCostCategory: boolean;
-  code: string;
-  order: number;
-  quantityAdjustmentMethod: number;
-  costAdjustmentMethod: number;
-  displayNameCode: string;
-  displayNameConversion: string;
-  displayNameConversionAdjusted: string;
-  displayNameQuantity: string;
-  displayNameQuantityAdjustment: string;
-  displayNameQuantityAdjustmentMethod: string;
-  displayNameQuantityAdjusted: string;
-  displayNameUnit: string;
-  displayNameRate: string;
-  displayNameCostAdjustment: string;
-  displayNameCostAdjustmentMethod: string;
-  displayNameRateAdjusted: string;
-  displayNameUnitCost: string;
-  displayNameUnitCostAdjusted: string;
-  displayNameTotal: string;
-  displayNameTotalAdjusted: string;
-  displayNameGrossUnitCost: string;
-  displayNameGrossTotal: string;
-}
-*/
+
 export interface CosttypesState {
   list: CostTypeDto[]; // list of Costtypes; analogous to a sql normalized table
   loaded: boolean; // has the Costtypes list been loaded
   error?: any; // last none error (if any)
+  loadError?: any;
   created?: CostTypeDto;
   createdId?: string | number;
   updated?: CostTypeDto;
@@ -74,6 +45,7 @@ export const initialCostTypeState: CosttypesState = {
   created: undefined,
   updated: undefined,
   updatedError: undefined,
+  loadError: undefined,
 };
 
 export function costtypesReducer(
@@ -81,12 +53,31 @@ export function costtypesReducer(
   action: CosttypesAction
 ): CosttypesState {
   switch (action.type) {
+    case CosttypesActionTypes.LoadCosttypes: {
+      state = {
+        ...state,
+        loaded: false,
+        updatedError: undefined,
+        error: undefined,
+        loadError: undefined
+      };
+      break;
+    }
+
     case CosttypesActionTypes.CosttypesLoaded: {
       state = {
         ...state,
         list: action.payload,
         loaded: true,
-        updated: null
+        updated: undefined
+      };
+      break;
+    }
+    
+    case CosttypesActionTypes.CosttypesLoadError: {
+      state = {
+        ...state,
+        loadError: action.payload,
       };
       break;
     }
@@ -116,6 +107,14 @@ export function costtypesReducer(
       state = {
         ...state,
         updatedError: { costType: state.list.find(l => l.id === action.payload.id), error: action.payload.error.error }
+      };
+      break;
+    }
+
+    case CosttypesActionTypes.CosttypesLoadError: {
+      state = {
+        ...state,
+        loadError: { error: action.payload.error.error }
       };
       break;
     }
@@ -195,6 +194,14 @@ export function costtypesReducer(
       state = {
         ...state,
         updatedError: undefined
+      };
+      break;
+    }
+
+    case CosttypesActionTypes.ClearCostTypeLoadError: {
+      state = {
+        ...state,
+        loadError: undefined
       };
       break;
     }

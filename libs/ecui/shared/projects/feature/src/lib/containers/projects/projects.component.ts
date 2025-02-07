@@ -19,6 +19,7 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged, FieldPath, DataType, FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 
 @Component({
   selector: 'twineworkspace-projects',
@@ -30,11 +31,8 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 })
 export class ProjectsComponent implements OnInit, OnDestroy {
   @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
-
+  showTitleInTitleBar = true;
   projects: ProjectDto[] = [];
-  // sortColumn: string = nameof<ProjectDto>('lastModified');
-  // sortAscending = false;
-  // arrowIcon: string;
   selectedProjectId: string;
   projectDetails: any;
   moreButtonFocused = false;
@@ -60,6 +58,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     private readonly router: Router,
     private readonly snackbarService: SnackbarService,
     private readonly translation: TranslocoService,
+    private readonly titleBarService: TitleBarService,    
     private readonly projectService: ProjectService,
     private readonly projectEstimateService: ProjectEstimateService,
     private readonly route: ActivatedRoute,
@@ -73,6 +72,8 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     authFacade.sessionToken$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((data) => {
       this.userId = data.uuid;
     });
+
+    this.languageChanged();
   }
 
   ngOnInit() {
@@ -94,9 +95,16 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     );
   }
 
+  setupTitleBarItem() {
+    const title = this.translation.translate("projects.title");
+    this.titleBarService.titleBarMode = TitleBarMode.Name;
+    this.titleBarService.setTitleBarItem({name: title, id: ""});
+  }
+
   private languageChanged() {
     this.menuItems = [];
     this.menuItems.push(new DropdownItem(this.translation.translate('delete')));
+    this.setupTitleBarItem();
   }
 
   private init(projects: ProjectDto[]) {
@@ -126,6 +134,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     this.ngUnSubscribe.next();
     this.ngUnSubscribe.complete();
     this.snackbarService.clearEntry();
+    this.titleBarService.clear();    
   }
 
   navToCreate() {
@@ -134,123 +143,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   navToAdmin() {
     this.router.navigate(['/projects/admin']);
   }
-
-  // private fmtSortIcon(): string {
-  //   return 'ticons-' + (this.sortAscending ? 'arrow_upward' : 'arrow_downward');
-  // }
-
-  // onKeyUpColumnHeader(event: KeyboardEvent, columnName: string) {
-  //   if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
-  //     this.sort(columnName);
-  //   }
-  // }
-
-  // sort(columnName: string) {
-  //   this.sortColumn = columnName;
-  //   this.sortAscending = !this.sortAscending;
-  //   this.arrowIcon = this.fmtSortIcon();
-  //   this.sortByColumn();
-  // }
-
-  // showSortIcon(columnName: string): boolean {
-  //   return this.projects.any(pr => !pr.isDeleted) && this.sortColumn === columnName;
-  // }
-
-  // sortByColumn() {
-  //   let projects = [];
-  //   switch (this.sortColumn) {
-  //     case nameof<ProjectDto>('name'):
-  //       if (this.sortAscending) {
-  //         projects = this.projects.sort((a, b) => {
-  //           if (a.name == null || b.name == null) {
-  //             return -1;
-  //           }
-  //           return FieldUtils.compareStrings(a.name, b.name);
-  //         });
-  //       } else {
-  //         projects = this.projects.sort((a, b) => {
-  //           if (a.name == null || b.name == null) {
-  //             return -1;
-  //           }
-  //           return FieldUtils.compareStrings(b.name, a.name);
-  //         });
-  //       }
-  //       break;
-  //     case nameof<ProjectDto>('location'):
-  //       if (this.sortAscending) {
-  //         projects = this.projects.sort((a, b) => {
-  //           if (a.location == null || b.location == null) {
-  //             return -1;
-  //           }
-  //           return FieldUtils.compareStrings(a.location, b.location);
-  //         });
-  //       } else {
-  //         projects = this.projects.sort((a, b) => {
-  //           if (a.location == null || b.location == null) {
-  //             return -1;
-  //           }
-  //           return FieldUtils.compareStrings(b.location, a.location);
-  //         });
-  //       }
-
-  //       break;
-  //     case nameof<ProjectDto>('owner'):
-  //       if (this.sortAscending) {
-  //         projects = this.projects.sort((a, b) => {
-  //           if (a.owner == null || b.owner == null) {
-  //             return -1;
-  //           }
-  //           return FieldUtils.compareStrings(a.owner, b.owner);
-  //         });
-  //       } else {
-  //         projects = this.projects.sort((a, b) => {
-  //           if (a.owner == null || b.owner == null) {
-  //             return -1;
-  //           }
-  //           return FieldUtils.compareStrings(b.owner, a.owner);
-  //         });
-  //       }
-
-  //       break;
-
-  //     case nameof<ProjectDto>('created'):
-  //       if (this.sortAscending) {
-  //         projects = this.projects.sort((a, b) => {
-  //           if (a.startDate == null || b.startDate == null) {
-  //             return -1;
-  //           }
-  //           return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
-  //         });
-  //       } else {
-  //         projects = this.projects.sort((a, b) => {
-  //           if (a.startDate == null || b.startDate == null) {
-  //             return -1;
-  //           }
-  //           return new Date(b.startDate).getTime() - new Date(a.startDate).getTime();
-  //         });
-  //       }
-  //       break;
-  //     case nameof<ProjectDto>('lastModified'):
-  //       if (this.sortAscending) {
-  //         projects = this.projects.sort((a, b) => {
-  //           if (a.lastModified == null || b.lastModified == null) {
-  //             return -1;
-  //           }
-  //           return new Date(a.lastModified).getTime() - new Date(b.lastModified).getTime();
-  //         });
-  //       } else {
-  //         projects = this.projects.sort((a, b) => {
-  //           if (a.lastModified == null || b.lastModified == null) {
-  //             return -1;
-  //           }
-  //           return new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime();
-  //         });
-  //       }
-  //       break;
-  //   }
-
-  //   this.projects = [...projects];
-  // }
 
   navigateToProject(id: string) {
     this.router.navigate([`/projects/${id}`]);

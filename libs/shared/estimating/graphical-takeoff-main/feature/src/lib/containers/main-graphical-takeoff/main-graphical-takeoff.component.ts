@@ -8,6 +8,7 @@ import {
   Output,
   TemplateRef,
   ViewChild,
+  computed,
   effect,
   untracked,
 } from '@angular/core';
@@ -19,7 +20,7 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AdderElevationPaneComponent, ScalesService } from '@hcworkspace/shared/estimating/annotations/feature';
+import { ScalesService } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
   AnnotationGroup,
   AnnotationGroupType,
@@ -27,10 +28,8 @@ import {
   defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
-import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
-import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { AutocountContextType, PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
@@ -59,13 +58,13 @@ import {
 import {
   CANVAS_CALLBACK_NAME,
   CanvasCallback,
-  CanvasCommand,
   CanvasToolSource,
   CanvasTooltipInfo,
+  LeftNavigationType,
   LinkType,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -81,7 +80,6 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./main-graphical-takeoff.component.scss'],
 })
 export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
-  @ViewChild('adderElevationPane') adderElevationPane: AdderElevationPaneComponent;
   @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
   @ViewChild('mainToolbar') mainToolbar: MainGraphicalTakeoffToolbarComponent;
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
@@ -92,7 +90,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
   @Input() hasBottomPanel: boolean;
   @Input() isAnnotationPropertiesVisible: boolean = true;
-  @Input() isCanvasToolbarDisabled: boolean = false; // TODO: not used atm, should be turned into an observable to be combined for graphicalTakeoffToolsDisabled$
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
 
   @Output() activateDrawingCompareMode = new EventEmitter<void>();
@@ -101,7 +98,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     annotationGroup: AnnotationGroup;
     countedCount: number;
     countedLength: number;
-    idsToDelete?: string[];
+    idsToDelete: string[];
   }>();
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
 
@@ -118,7 +115,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   );
   activeDrawing: Drawing = null;
   allDrawings: Drawing[];
-  showDrawingsPanel = false;
 
   readonly multipleAnnotationGroupsSelectedConfig$: Observable<SnackbarConfig> =
     this.annotationsFacade.selectedAnnotationGroups$.pipe(
@@ -215,22 +211,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   userName: string = null;
   defaultUserSettings;
 
-  leftCanvasPanelTitleText: string;
-  showViewsPanel = false;
-  showFiltersPanel = false;
-
-  isDebugToolsPanelOpen = false;
-
   readonly enableAddersElevation$ = this.stateService.enableAddersElevation$;
   readonly selectedAddersElevation$ =
     this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
-  adderCanvasValue = 0;
+
   adderElevationMode: '' | 'Elevation' | 'Adder' = '';
-  adderOrElevationValue? = 0;
-  canvasSettingsAdderValue = 0;
-  isAddersAndElevationsEnabled = false;
-  isInAdderMode = false;
-  showAdderElevationPane = false;
 
   isIsometric = false;
   isIsoQuantityHandled = true;
@@ -242,7 +227,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     map((value) => value.length !== 0),
     distinctUntilChanged()
   );
-  readonly navigationToolsDisabled$ = this.isDigitalDrawingLoaded$.pipe(map((loaded) => !loaded));
 
   readonly graphicalTakeoffToolsDisabled$ = combineLatest([
     this.isDigitalDrawingLoaded$,
@@ -258,6 +242,24 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   );
 
   readonly AutocountContextType = AutocountContextType;
+  readonly LeftNavigationType = LeftNavigationType;
+  readonly leftNavigationContext = this.sharedGraphicalTakeoffApi.leftNavigationContext;
+  readonly leftCanvasPanelTitleText = computed(() => {
+    const leftNavigationContext = this.leftNavigationContext();
+
+    switch (leftNavigationContext.type) {
+      case LeftNavigationType.Drawings:
+        return this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings');
+      case LeftNavigationType.Views:
+        return this.translocoService.translate('sharedAnnotations.views.views');
+      case LeftNavigationType.AnnotationFilters:
+        return this.translocoService.translate('sharedAnnotations.filters.annotationFilters');
+      case LeftNavigationType.Debug:
+        return 'Debug';
+      default:
+        return null;
+    }
+  });
 
   displayHoverPanel = false;
   hoverInfo = null;
@@ -320,9 +322,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private annotationsApi: AnnotationsApi,
     private annotationSerializer: AnnotationSerializer,
     private authenticateApi: AuthenticateApi,
-    private autocountApi: AutocountApi,
     private autocountFacade: AutocountFacade, // TODO: AutocountApi
-    private autoRenameApi: AutoRenameApi,
     private canvasCallbackHandler: CanvasCallbackHandler,
     private canvasManager: CanvasManager,
     private drawingsApi: DrawingsApi,
@@ -335,7 +335,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private stateService: StateService,
     private stylesFacade: StylesFacade,
-    private symbolPointsFacade: SymbolPointsFacade,
+    private symbolPointsApi: SymbolPointsApi,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
     public annotationsFacade: AnnotationsFacade,
@@ -343,7 +343,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     public snackbarService: DrawingCanvasSnackbarService
   ) {
     effect(() => {
-      const context = this.symbolPointsFacade.activeContext();
+      const context = this.symbolPointsApi.activeContext();
 
       // making use of untracked because handler may dispatch ngrx actions, leading to "Writing to signals is not allowed" errors
       untracked(() => {
@@ -362,29 +362,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
 
     effect(() => {
-      const canvasToolName = this.sharedGraphicalTakeoffApi.canvasTool()?.name;
-      if (
-        canvasToolName === AnnotationGroupType.lengthTakeoff &&
-        this.adderElevationMode === 'Elevation' &&
-        this.adderOrElevationValue !== null &&
-        this.adderOrElevationValue !== 0
-      ) {
-        this.adderElevationPane?.enableCommitButton();
-      }
-
-      if (canvasToolName !== AnnotationGroupType.lengthTakeoff) {
-        this.toggleAdderElevationPane(false);
-        this.toggleAdderMode(false);
-      }
-    });
-
-    effect(() => {
       const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
       this.isOpenAddImage = tool?.name === AnnotationGroupType.image;
     });
 
     this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntilDestroyed()).subscribe((multiPageRunInfo) => {
-      if (multiPageRunInfo && !this.showDrawingsPanel) {
+      const leftNavigationContext = this.sharedGraphicalTakeoffApi.leftNavigationContext();
+
+      if (multiPageRunInfo && leftNavigationContext.type !== LeftNavigationType.Drawings) {
         this.drawingTab.toggleMenu();
       }
     });
@@ -395,21 +380,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
   }
 
-  private handleAddersAndElevations() {
-    this.toggleAdderElevationPane(!this.showAdderElevationPane);
-    if (this.adderElevationMode === 'Adder') {
-      this.toggleAdderMode(!this.isInAdderMode);
-    }
-    if (this.adderElevationMode === 'Elevation') {
-      this.toggleAdderMode(false);
-    }
-  }
-
   ngOnInit(): void {
-    this.stateService.enableAddersElevation$.pipe(take(1)).subscribe((enableAddersElevation) => {
-      this.isAddersAndElevationsEnabled = enableAddersElevation;
-    });
-
     this.startSubscriptions();
 
     (this.multiWindowService.onMessage() as Observable<DetachedMessage>)
@@ -530,18 +501,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
       });
 
-    combineLatest([this.stateService.canvasSettings$, this.annotationsApi.currentAdderOrElevationValue$])
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([settings, currentAdderOrElevationValue]) => {
-        this.adderElevationMode = settings.verticalLength;
-        if (this.adderElevationMode === 'Adder') {
-          this.canvasSettingsAdderValue = currentAdderOrElevationValue ?? settings.adderValue;
-        } else if (this.adderElevationMode === 'Elevation') {
-          this.canvasSettingsAdderValue = currentAdderOrElevationValue;
-        }
-        this.setDefaultAddersValue();
-      });
-
     this.handleSymbolPointToolCancelled();
 
     combineLatest([this.activeDrawing$, this.sharedGraphicalTakeoffApi.multiPageRunInfo$])
@@ -599,9 +558,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe((isCustomSymbolPointToolActive) => {
         if (
           !isCustomSymbolPointToolActive &&
-          this.symbolPointsFacade.activeContext().type === SymbolPointContextType.drawing
+          this.symbolPointsApi.activeContext().type === SymbolPointContextType.drawing
         ) {
-          this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
+          this.symbolPointsApi.activeContext.set({ type: SymbolPointContextType.none });
         }
       });
   }
@@ -639,18 +598,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
   }
 
-  onAdderOrElevationValueSubmitted(value) {
-    this.adderOrElevationValue = value;
-    if (this.adderElevationMode === 'Adder') {
-      this.adderCanvasValue = value;
-    }
-    if (this.adderElevationMode === 'Elevation') {
-      this.setElevation(this.adderOrElevationValue);
-    }
-
-    this.annotationsApi.updateCurrentAdderOrElevationValue(value);
-  }
-
   /*Fires when the drawing is changed from the drawings tab.
     1. When the selected drawing is 'No Drawing' then the canvas toolbar is disabled and HCUI should enable the takeoff toolbar but not expand it
     2. When the scale is not set on the selected drawing and it isn't a 'No Drawing' then it should open the scale selector
@@ -685,72 +632,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     })
   );
 
-  processCommand(command: CanvasCommand) {
-    if (!command) {
-      return;
-    }
-
-    //It is possible to not have canvasComponent when a physical drawing is selected, or there is no drawing
-    this.canvasComponent?.processCommand(command);
-  }
-
-  onToolSelected(command: CanvasCommand) {
-    if (command.callback) {
-      command.callback();
-      return;
-    }
-
-    this.processCommand(command);
-  }
-
-  onFilterSelected(show: boolean) {
-    if (!show) {
-      this.closeLeftCanvasPanel();
-      return;
-    }
-
-    this.resetLeftCanvasPanel();
-
-    this.showFiltersPanel = true;
-    this.leftCanvasPanelTitleText = this.translocoService.translate('sharedAnnotations.filters.annotationFilters');
-  }
-
-  onViewsSelected(show: boolean) {
-    if (!show) {
-      this.closeLeftCanvasPanel();
-      return;
-    }
-
-    this.resetLeftCanvasPanel();
-
-    this.showViewsPanel = true;
-    this.leftCanvasPanelTitleText = this.translocoService.translate('sharedAnnotations.views.views');
-  }
-
-  onDrawingsSelected(show: boolean) {
-    if (!show) {
-      this.closeLeftCanvasPanel();
-      return;
-    }
-
-    this.resetLeftCanvasPanel();
-
-    this.showDrawingsPanel = true;
-    this.leftCanvasPanelTitleText = this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings');
-  }
-
   closeLeftCanvasPanel() {
-    this.resetLeftCanvasPanel();
-    this.drawingViewToolbarComponent?.deselectFiltersAndViews();
-  }
-
-  private resetLeftCanvasPanel() {
-    this.showFiltersPanel = false;
-    this.showViewsPanel = false;
-    this.showDrawingsPanel = false;
-    this.isDebugToolsPanelOpen = false;
-
-    this.leftCanvasPanelTitleText = undefined;
+    this.sharedGraphicalTakeoffApi.toggleLeftNavigation({ type: LeftNavigationType.None });
   }
 
   //canvas toolbar related
@@ -806,36 +689,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     switch (event?.name) {
       case CANVAS_CALLBACK_NAME.endRunCallBack:
         this.canvasCallback.emit(event);
-        break;
-      case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:
-        this.autocountFacade.toggleListingResults();
-        break;
-      case CANVAS_CALLBACK_NAME.toggleDebugToolsCallback:
-        this.toggleDebugToolsPanel();
-        break;
-      case CANVAS_CALLBACK_NAME.patternSearchAreaCallBack:
-        const patternSearchArea = event.data as PatternSearchArea;
-        switch (event.data.source) {
-          case CanvasToolSource.autoCountSearch: {
-            if (patternSearchArea.secondarySearchArea) {
-              this.autocountFacade.defineSecondarySearch(patternSearchArea);
-            } else {
-              this.autocountFacade.definePrimarySearch(patternSearchArea);
-            }
-            break;
-          }
-          case CanvasToolSource.autoRenameDrawing: {
-            this.autoRenameApi.snapshotTaken(patternSearchArea);
-            break;
-          }
-          case CanvasToolSource.customSymbolPoint: {
-            this.setSymbolPointContextToDefining(patternSearchArea);
-            break;
-          }
-        }
-        break;
-      case CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback:
-        this.handleAddersAndElevations();
         break;
       default: {
         this.canvasCallbackHandler.handleNotifyCallback(event, {
@@ -893,7 +746,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         const idsToDelete = takeoffIdsToDelete.filter((takeoffId) => takeoffId !== annotationGroup.estimateLineItemId);
         this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength, idsToDelete });
       } else {
-        this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength });
+        this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength, idsToDelete: [] });
       }
     },
     endRunCallBack: (annotationGroup) => {
@@ -952,23 +805,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.unsubscribe.next();
   }
 
-  private toggleDebugToolsPanel() {
-    const show = !this.isDebugToolsPanelOpen;
-
-    this.closeLeftCanvasPanel();
-
-    if (show) {
-      this.isDebugToolsPanelOpen = true;
-      this.leftCanvasPanelTitleText = 'Debug';
-    }
-  }
-
   onMultiPageRunCancelled(): void {
     this.canvasManager.cancelRun(false);
-  }
-
-  onMergeModeActivated(): void {
-    this.snackbarService.toggleAnnotationMerge(true);
   }
 
   onMergeModeCancelled(): void {
@@ -977,23 +815,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onSplitModeCancelled(): void {
     this.sharedGraphicalTakeoffApi.setSplitMode(false);
-  }
-
-  toggleAdderMode(state: boolean): void {
-    this.isInAdderMode = state;
-  }
-
-  toggleAdderElevationPane(state: boolean): void {
-    this.showAdderElevationPane = state;
-  }
-
-  setElevation(elevation: number): void {
-    this.canvasManager.setElevation(elevation);
-  }
-
-  private setDefaultAddersValue(): void {
-    this.adderOrElevationValue = this.canvasSettingsAdderValue;
-    this.adderCanvasValue = this.canvasSettingsAdderValue;
   }
 
   private cancelRun(): void {
@@ -1059,22 +880,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stylesFacade.toggleCreateStyleDialog();
   }
 
-  private setSymbolPointContextToDefining(patternSearchArea: PatternSearchArea) {
-    const drawing = this.activeDrawing;
-    if (!drawing.pngPath) {
-      return;
-    }
-
-    const supportsPdf = drawing.pdfPath && !drawing.transformMatrix && !drawing.rotation;
-    this.symbolPointsFacade.activeContext.set({
-      type: SymbolPointContextType.defining,
-      area: patternSearchArea,
-      sourcePngUrl: drawing.pngPath,
-      sourcePdfUrl: supportsPdf ? drawing.pdfPath : undefined,
-    });
-  }
-
   onManageSymbolPointsCancelled() {
-    this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
+    this.symbolPointsApi.activeContext.set({ type: SymbolPointContextType.none });
   }
 }

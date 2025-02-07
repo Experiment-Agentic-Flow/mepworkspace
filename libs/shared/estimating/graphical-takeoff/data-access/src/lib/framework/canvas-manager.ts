@@ -47,7 +47,6 @@ import {
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
-import { includes } from 'lodash';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
@@ -113,7 +112,6 @@ export class CanvasManager {
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
-    private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationObjectLoader: AnnotationObjectLoader,
     private calculate: Calculate,
@@ -257,7 +255,6 @@ export class CanvasManager {
     snapAngles: number[];
     detached: boolean;
     polarCountEnabled?: boolean;
-    adderValue: number;
     showAdderAndElevation?: boolean;
     callback: (typeof CallbackInvoker)['invoke'];
     perimeterText: string;
@@ -295,7 +292,6 @@ export class CanvasManager {
     ActiveUser.user.id = options.activeUserId;
     ActiveUser.user.name = options.activeUserName;
     Config.snapAngles = options.snapAngles;
-    ActiveCanvas.adderValue = options.adderValue;
     Config.showAdderAndElevation = options.showAdderAndElevation !== false;
     PolarUtils.polarCountEnabled = Boolean(options.polarCountEnabled);
 
@@ -388,26 +384,13 @@ export class CanvasManager {
     this.keyboardEventsHandler.unbindDocumentEvents();
   }
 
-  setAdderValue(adderValue: number) {
-    ActiveCanvas.adderValue = adderValue;
-  }
-
   setElevation(elevationValue: number) {
-    this.sharedGraphicalTakeoffFacade.setElevationValue(elevationValue);
-    ActiveCanvas.isElevationMode = true;
-    this.sendElevationChange(elevationValue);
-  }
-
-  setAdderModeOnCanvas(enabled: boolean) {
-    ActiveCanvas.isInAdderMode = enabled;
+    ActiveCanvas.canvas.fire(Constants.EVENTS.setElevation, { elevation: elevationValue });
+    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.setElevation, { elevation: elevationValue });
   }
 
   setManualAlignStep(step: ManualAlignStep) {
     ActiveCanvas.manualAlignStep = step;
-  }
-
-  toggleAddersAndElevationsMode() {
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback);
   }
 
   setDrawingView(drawingViewport: DrawingViewport) {
@@ -803,22 +786,6 @@ export class CanvasManager {
     const positionSettings: PositionSettings = { x: -centerMatchX, y: -centerMatchY, scale };
 
     ActiveCanvas.setPosition(positionSettings);
-  }
-
-  private changeMode(mode: MODES) {
-    if (this.sharedGraphicalTakeoffFacade.canvasMode() === mode) {
-      this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.select);
-    } else {
-      this.sharedGraphicalTakeoffFacade.changeCanvasMode(mode);
-    }
-
-    if (this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan) {
-      Utilities.disableAll();
-    } else {
-      this.utilities.setAllObjectsSelectionBehavior();
-    }
-
-    ActiveCanvas.canvas.selection = this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.select;
   }
 
   updateAnnotationProperties(properties: AnnotationPropertiesToUpdate) {
@@ -1254,7 +1221,7 @@ export class CanvasManager {
   }
 
   endRun(continueRun: boolean) {
-    this.changeMode(MODES.select);
+    this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.select);
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     this.resumeActiveTool();
@@ -1265,11 +1232,6 @@ export class CanvasManager {
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.undoInRun);
   }
 
-  sendElevationChange(elevation: number) {
-    ActiveCanvas.canvas.fire(Constants.EVENTS.setElevation, { elevation: elevation });
-    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.setElevation, { elevation: elevation });
-  }
-
   removeReviewAnnotations() {
     const allCanvasObjects = ActiveCanvas.canvas.getObjects();
     allCanvasObjects.forEach((obj) => {
@@ -1277,10 +1239,6 @@ export class CanvasManager {
         ObjectUtils.destroy(obj);
       }
     });
-  }
-
-  nextOnDrawingCompare() {
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack);
   }
 
   cancelRun(isExternal: boolean) {
@@ -1495,10 +1453,6 @@ export class CanvasManager {
     });
 
     this.dataSerializer.saveAnnotationGroups(saveObjects, {});
-  }
-
-  toggleDebugTools() {
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.toggleDebugToolsCallback);
   }
 
   getViewportTransform() {

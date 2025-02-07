@@ -485,7 +485,9 @@ describe('QuickListComponent', () => {
       const result = component.prepareRequisitionItems();
 
       expect(result).toEqual([
-        {},
+        {
+          upc: '123456789',
+        },
         {
           description: 'Product 2',
         },
@@ -546,7 +548,9 @@ describe('QuickListComponent', () => {
       const result = component.prepareRequisitionItems();
 
       expect(result).toEqual([
-        {},
+        {
+          upc: '123456789',
+        },
         {
           description: 'Product 2',
         },

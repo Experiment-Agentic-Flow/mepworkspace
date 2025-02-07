@@ -1,11 +1,10 @@
-import { DateTime } from "@mescius/wijmo";
 import { CostCenterDto } from "../costlibraries/costcenter";
 
 export interface CostLibraryDto {
   id: string;
   name: string;
   isOnline: boolean;
-  lastModified?: DateTime;
+  lastModified?: Date;
   isDefault? : boolean;
   workBreakdownTypeIds?: string[];
   costCenters?: CostCenterDto[];

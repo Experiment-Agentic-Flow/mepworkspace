@@ -1,0 +1,81 @@
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { StateService } from '../../application-services/state.service';
+import { AssemblyType, Catalog, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { MEPGridOptions, MEPGridComponent, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
+import { cloneDeep, take } from 'lodash';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { Subject, takeUntil } from 'rxjs';
+import { TakeoffAuditTrailGridExtensionMethods } from '../takeoff-audit-trail-grid/configuration/takeoff-audit-trail-grid-extension-methods';
+import { TakeoffAuditTrailAssemblyDetailGridColumnDefinition } from './configuration/takeoff-audit-trail-assembly-detail-grid-column-definition';
+import { TakeoffAuditTrailAssemblyDetailGridConfig } from './configuration/takeoff-audit-trail-assembly-detail-grid.config';
+
+@Component({
+  selector: 'mep-takeoff-audit-trail-assembly-detail-grid', 
+  templateUrl: './takeoff-audit-trail-assembly-detail-grid.component.html',
+  styleUrl: './takeoff-audit-trail-assembly-detail-grid.component.scss', 
+   providers: [
+      TakeoffAuditTrailAssemblyDetailGridColumnDefinition,  
+      TakeoffAuditTrailAssemblyDetailGridConfig,
+    ],
+})
+export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnDestroy {
+  @ViewChild(MEPGridComponent, { static: true }) assemblyDetailGrid: MEPGridComponent;
+  @Input() data;
+  @Input() estimateId;
+  @Input() assemblyLineItemId;
+  
+  unsubscribe$ = new Subject<void>();  
+  gridOptions: MEPGridOptions;
+  dataLoaded = false;
+
+  constructor(
+    private gridConfig: TakeoffAuditTrailAssemblyDetailGridConfig,
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
+  ) { }
+
+  ngOnInit(): void {
+    const options = this.gridConfig.options;
+    this.gridOptions =  cloneDeep(options);
+    this.createGridOptions();
+
+    this.estimateTakeoffFacade.getAssemblyLineItemsDetails(this.estimateId, this.assemblyLineItemId);
+
+    this.estimateTakeoffFacade.expandedAssemblyLineItems$.pipe(takeUntil(this.unsubscribe$))
+    .subscribe((expandedAssemblyLineItems) => {
+      if (!this.dataLoaded && expandedAssemblyLineItems) {
+        const lineItem = expandedAssemblyLineItems.find((item) => item.id === this.assemblyLineItemId);
+        if (lineItem && this.gridOptions) {
+          this.gridOptions.dataSource = lineItem.children;
+          //Stop the grids from keep refreshing when scrolling the main audit trail grid
+          this.dataLoaded = true;          
+         this.refreshGrid();
+        }
+      }
+    });
+  }
+
+  refreshGrid() {
+    this.assemblyDetailGrid?.dxGrid?.instance.refresh();
+  }
+  
+
+  private createGridOptions() {  
+    this.gridOptions.width = '70%';  
+    this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.remoteOperations = false;
+    this.gridOptions.scrolling.rowRenderingMode = 'virtual';
+    this.gridOptions.scrolling.mode = 'virtual';
+    this.gridOptions.paging.pageSize = 100;
+    this.gridOptions.allowColumnReordering = false;
+    this.gridOptions.filterRow.showOperationChooser = true;
+    this.gridOptions.selection.showRowSelector = true;  
+    this.gridOptions.toolbarOptions.visible = false;
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+  }
+ 
+}

@@ -15,17 +15,26 @@ export enum PassType {
 }
 
 export class PassValue {
+    public valueName?: string;
+    public drawingId?: string;
+    public annotationId?: string;
+
     constructor(
         public name: string,
         public unit: string,
         public value: number,
-        public valueName?: string, // this is for variables with choices
-        public drawingId?: string,
-        public annotationId?: string) {
+        valueName?: string, // this is for variables with choices
+        drawingId?: string,
+        annotationId?: string) {
+          
+        if (valueName)
+            this.valueName = valueName;
 
-        // TODO: not ready yet for this inthe service  
-        if (this.valueName)
-          delete this.valueName;
+        if (drawingId)
+            this.drawingId = drawingId;
+
+        if (annotationId)
+            this.annotationId = annotationId;
     }    
 }
 
@@ -47,7 +56,7 @@ export class Pass {
     }
 
     static composePassNumberFieldName(passNumber: number): string {
-      return Pass.passNumberFieldNamePrefix + passNumber.toString().replace(".", "_");      
+      return Pass.passNumberFieldNamePrefix + passNumber?.toString().replace(".", "_");      
     }
 
     static decomposePassNumberFieldName(fieldName: string): number {
