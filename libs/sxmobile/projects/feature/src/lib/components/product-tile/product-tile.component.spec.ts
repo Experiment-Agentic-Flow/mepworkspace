@@ -91,7 +91,6 @@ describe('ProductTileComponent', () => {
     fixture = TestBed.createComponent(ProductTileComponent);
     component = fixture.componentInstance;
     component.item = MOCK_ITEM;
-    component.type = MOCKED_TYPE;
 
     component.quickList = mockQuickList;
 
@@ -104,10 +103,6 @@ describe('ProductTileComponent', () => {
 
   it('should set item property', () => {
     expect(component.item).toBe(MOCK_ITEM);
-  });
-
-  it('should set type property', () => {
-    expect(component.type).toBe(MOCKED_TYPE);
   });
 
   it('should set proper selectedList', () => {
