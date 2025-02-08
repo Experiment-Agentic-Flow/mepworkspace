@@ -6,7 +6,6 @@ import {
   ViewChild,
   OnDestroy,
   TemplateRef,
-  AfterViewInit,
   ChangeDetectorRef,
 } from '@angular/core';
 import { MEPColumnOptions, MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -23,8 +22,8 @@ import {
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { delayWhen, filter, first, map, skip, startWith, take, takeUntil, tap } from 'rxjs/operators';
-import { BehaviorSubject, combineLatest, firstValueFrom, interval, Subject } from 'rxjs';
+import { filter, first, map, skip, take, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, firstValueFrom, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
 import $ from 'jquery';
@@ -32,7 +31,6 @@ import { StateService } from '../../application-services/state.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import { USER_SELECTED_VIEW, View } from '@hcworkspace/livecount/mep-grid-views/model';
-import { Guid } from 'guid-typescript';
 import { formatDate } from '@angular/common';
 import { Workbook } from 'exceljs';
 import { exportDataGrid } from 'devextreme/excel_exporter';
@@ -52,7 +50,7 @@ type excelExporterType = { exportDataGrid };
   templateUrl: './quantity-takeoff-item-grid.component.html',
   styleUrls: ['./quantity-takeoff-item-grid.component.scss'],
 })
-export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestroy {
+export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent ) mepGrid: MEPGridComponent;
   @ViewChild('viewSelector', { static: true }) viewSelector: TemplateRef<any>;
   @ViewChild('viewMenus', { static: true }) viewMenus: TemplateRef<any>;
@@ -136,10 +134,10 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.mepGridViewsApiService.setDefaultView(this.defaultView);
     this.changeDetectorRef.detectChanges();
     this.mepGrid.dxGrid?.instance.on('cellClick', this.onCellClick);
-    this.intializeSubscriptions();
+    this.initializeSubscriptions();
   }
 
-  private intializeSubscriptions(): void {
+  private initializeSubscriptions(): void {
     this.quantityTakeoffManagerFacade.columnOptions$
       .pipe(
         filter((columnOptions) => columnOptions != undefined),
@@ -386,9 +384,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.dataSource = this.takeoffItems;
     this.gridOptions.editing.trimValues = true;
     this.gridOptions.selection.showRowSelector = true;
-    this.gridOptions.stateStoring.customLoad = async () => {
-      return this.stateService.loadSelectedViewGridConfig
-    };
+    this.gridOptions.stateStoring.customLoad = this.stateService.loadSelectedViewGridConfig;
     this.gridOptions.stateStoring.customSave = (e) => this.currentGridState(e);
 
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
@@ -841,7 +837,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
       hiddenColumnsNameList.forEach((column) => {
         let columnDetails = this.gridOptions.columns.find((col) => col?.name === column);
-
         if (columnDetails) {
           if (Object.values(QuantityNames).includes(columnDetails.name as QuantityNames)) {
             this.hiddenColumnsList.push({ text: columnDetails.caption.split('(')[0].trim(), id: columnDetails.name });
