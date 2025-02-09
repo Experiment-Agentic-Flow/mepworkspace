@@ -23,7 +23,7 @@ describe('TakeoffItemGridConfig', () => {
 
   const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
     getItemTypes: () => <any>{},
-    getDataSourceConfiguration: () => <any>{},
+    getDataSourceConfiguration: jest.fn(),
   });
 
   const origin: OriginTypeTranslated[] = [
