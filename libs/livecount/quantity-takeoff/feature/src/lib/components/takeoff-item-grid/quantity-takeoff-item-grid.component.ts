@@ -763,7 +763,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     } else if (!this.isGridEdited && eventName) {
       this.isGridEdited = this.gridConfig.validateGridEditEvent(event);
     }
-    this.quantityTakeoffManagerFacade.setGridEdited(this.isGridEdited && this.selectedView?.gridConfig?.columns);
+    this.quantityTakeoffManagerFacade.setGridEdited(this.isGridEdited);
   }
 
   private removeColumnConfiguration(columnNames: string[]) {
