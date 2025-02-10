@@ -105,7 +105,10 @@ import {
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
-import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
+import {
+  MepInfographicComponent,
+  SharedUserInterfaceMepInfographicModule,
+} from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import {
   SharedUserInterfaceMepSnackbarModule,
@@ -115,7 +118,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -469,9 +472,10 @@ describe('MainGraphicalTakeoffComponent', () => {
           },
         }),
         MultiWindowModule,
-        SharedLegacyUiModule,
+        MockModule(SharedLegacyUiModule),
         RouterTestingModule,
-        SharedUserInterfaceMepSnackbarModule,
+        MockModule(SharedUserInterfaceMepSnackbarModule),
+        MockModule(SharedUserInterfaceMepInfographicModule),
       ],
       providers: [
         { provide: AnnotationLayersApi, useValue: annotationLayersApi },
