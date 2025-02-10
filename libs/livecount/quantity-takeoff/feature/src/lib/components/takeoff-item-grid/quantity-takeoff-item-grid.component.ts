@@ -117,7 +117,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     const estimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
     this.selectedEstimateId = estimate.id;
     this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
-
     const columnOptions = await firstValueFrom(
       this.quantityTakeoffManagerFacade.columnOptions$.pipe(filter(options => options !== undefined))
     );
@@ -701,18 +700,19 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       ...this.gridConfig.columnsToShow,
     ];
 
-
+    let visibilityStartIndex = 1;
     return this.gridOptions.columns.map((column) => {
       const newColumn: MEPColumnOptions = {
-        dataField:column.dataField,
-        name:column.name,
-        dataType:column.dataType,
-        width:column.width,
-        fixed:column.fixed,
+        dataField: column.dataField,
+        name: column.name,
+        dataType: column.dataType,
+        width: column.width,
+        fixed: column.fixed,
         visible: currentVisibleColumns.includes(column.name)
       };
       if (newColumn.visible) {
-        newColumn.visibleIndex = currentVisibleColumns.indexOf(column.name);
+        newColumn.visibleIndex = visibilityStartIndex;
+        visibilityStartIndex++;
       }
       return newColumn
     });
