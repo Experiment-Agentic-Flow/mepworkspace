@@ -56,7 +56,7 @@ export abstract class AnnotationsApi {
    * `persistGroups` can be used to finalize this operations with the Annotation service.
    *
    * Known use case for how to linked groups are handled:
-   * - Estimation MEP will save the annotation groups together with the Estimate Line Item service in a single request
+   * - Estimation MEP will save the annotation groups together with estimate line items in a single request
    * to the Takeoff Orchestrator service.
    * - LiveCount just saves the annotation groups via `persistGroups` and listens to `annotationQtyOrLinkChanged$` to
    * know when to notify Accubid/CM via SignalR.
