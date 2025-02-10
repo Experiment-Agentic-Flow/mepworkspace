@@ -131,11 +131,6 @@ export class CableTemperatureUi implements OnInit {
     }
   }
 
-  clearDetailsValidationErrors(controlName: string) {
-    console.log("%ccontrolName: %s", "background:rgb(235, 248, 248); color: green;", controlName);
-    this.cableFacade.updateDetailsValidationErrors(true, CableTemperatureUi.validationGroup, controlName);
-  }
-    
   onUpdateShouldOverrideCa(shouldOverrideCa: boolean) {
 
     this.cableFacade.updateShouldOverrideCa(shouldOverrideCa);
