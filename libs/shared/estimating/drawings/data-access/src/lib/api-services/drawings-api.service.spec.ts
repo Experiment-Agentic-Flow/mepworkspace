@@ -1,13 +1,14 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Drawing, DrawingOverlay, StatusType, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
 import { TrimbleConversionPageReviewer } from '../services/trimble-conversion.page-reviewer';
 import { DrawingsApiService } from './drawings-api.service';
-import { signal } from '@angular/core';
 
 describe('DrawingsApiService', () => {
   let drawingsService: DrawingsService;
@@ -140,7 +141,7 @@ describe('DrawingsApiService', () => {
       estimatesApi.selectedEstimateId$ = of('estimate-id');
 
       const drawingService = TestBed.inject(DrawingsService);
-      spyOn(drawingService, 'drawingNameExists').and.returnValue(of(true));
+      jest.spyOn(drawingService, 'drawingNameExists').mockReturnValue(of(true));
 
       const subject = TestBed.inject(DrawingsApiService);
       let drawingExists;
@@ -222,7 +223,7 @@ describe('DrawingsApiService', () => {
 
   describe('rotateSelectedDrawing', () => {
     it('should edit selected drawing rotation', () => {
-      (drawingsFacade.selectedDrawing as any as jasmine.Spy).and.returnValue({
+      (drawingsFacade.selectedDrawing as any as jest.Mock).mockReturnValue({
         id: 'test-drawing-id',
         rotation: 270,
       } as Drawing);

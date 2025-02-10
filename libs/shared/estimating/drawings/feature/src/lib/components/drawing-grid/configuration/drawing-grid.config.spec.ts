@@ -87,7 +87,7 @@ describe('DrawingGridConfig', () => {
 
   it('should call getGridOptions()', () => {
     const config = TestBed.inject(DrawingGridConfig);
-    const spy = spyOn(config, 'getGridOptions').and.callThrough();
+    const spy = jest.spyOn(config, 'getGridOptions');
     config.getGridOptions();
     expect(spy).toHaveBeenCalled();
   });

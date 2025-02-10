@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
   ActionType,
   AnnotationFilterState,
@@ -26,10 +26,14 @@ import { AnnotationsSelectors } from './annotations.selectors';
 
 @Injectable()
 export class AnnotationsFacade {
-  annotationGroups$ = this.store.select(this.annotationsSelectors.getAnnotationGroups);
+  annotationGroups = this.store.selectSignal(this.annotationsSelectors.getAnnotationGroups);
+  annotationGroups$ = toObservable(this.annotationGroups);
+
   pendingAnnotationGroupsById$ = this.store.select(this.annotationsSelectors.getPendingAnnotationGroupsById);
 
-  annotationsSaved$ = this.store.select(this.annotationsSelectors.getAnnotationsSaved);
+  annotationsSaved = this.store.selectSignal(this.annotationsSelectors.getAnnotationsSaved);
+  annotationsSaved$ = toObservable(this.annotationsSaved);
+
   annotationsDeleted$ = this.store.select(this.annotationsSelectors.getAnnotationsDeleted);
 
   /**
@@ -159,7 +163,9 @@ export class AnnotationsFacade {
   selectedAnnotationGroups$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationGroups);
   selectedAnnotationStyleId$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationStyleId);
   selectedAnnotationLayerId$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationLayerId);
+  /** @deprecated Multiple annotations can be selected at the same time. This is potentially just one of many. */
   selectedAnnotationId$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationId);
+  /** @deprecated Multiple annotations can be selected at the same time. This is potentially just one of many. */
   selectedAnnotation$ = this.store.select(this.annotationsSelectors.getSelectedAnnotation);
   selectedAnnotationIds$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationIds);
   selectedCountAnnotations$ = this.store.select(this.annotationsSelectors.getSelectedCountAnnotations);

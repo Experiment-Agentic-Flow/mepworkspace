@@ -1,11 +1,14 @@
-import { Component, Pipe, PipeTransform } from '@angular/core';
+import { Component } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
-import { LinkDrawingsCellTemplateComponent } from './link-drawings-cell-template.component';
+import { validateDevExtremeLicense } from 'devextreme-validator';
 import { NewVersionDrawingsGridExtensionMethods } from '../../configuration/new-version-drawings-grid-extension-methods';
+import { LinkDrawingsCellTemplateComponent } from './link-drawings-cell-template.component';
+
+validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
@@ -105,7 +108,7 @@ describe('LinkDrawingsCellTemplateComponent', () => {
         linkDrawingsClicked: () => {},
       };
       const component = fixture.componentInstance;
-      spyOn(<any>component.extensionMethods, 'linkDrawingsClicked');
+      jest.spyOn(<any>component.extensionMethods, 'linkDrawingsClicked');
 
       component.linkDrawingsClicked({ id: '123', name: '123' });
 

@@ -41,9 +41,5 @@
   },
   "saveOverlayModal": {
     "title": "Saved Overlays"
-  },
-  "measurementSummary": {
-    "title": "Measurement Summary",
-    "downloadMeasurementSummary": "Download Measurement Summary"
   }
 }

@@ -3,8 +3,9 @@ import { Router } from '@angular/router';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { DrawingsFacade, drawingsLoaded, drawingsLoadError } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Observable } from 'rxjs';
 import { StateService } from '../application-services/state.service';
@@ -19,9 +20,9 @@ describe('DrawingsResolverService', () => {
 
   beforeEach(() => {
     autocountApi = MockService(AutocountApi, {
-      loadDoneAIDetectionsForEstimate: jasmine.createSpy('loadDoneAIDetectionsForEstimate'),
+      loadDoneAIDetectionsForEstimate: jest.fn().mockName('loadDoneAIDetectionsForEstimate'),
       activeContext$: EMPTY,
-      runAIForSelectedDrawings: jasmine.createSpy('runAIForSelectedDrawings'),
+      runAIForSelectedDrawings: jest.fn().mockName('runAIForSelectedDrawings'),
     });
 
     const drawingsFacade: DrawingsFacade = <any>{
@@ -35,8 +36,8 @@ describe('DrawingsResolverService', () => {
       },
     };
     router = MockService(Router, {
-      navigate: jasmine.createSpy('router.navigate'),
-      getCurrentNavigation: jasmine.createSpy('router.getCurrentNavigation').and.returnValue({}),
+      navigate: jest.fn().mockName('router.navigate'),
+      getCurrentNavigation: jest.fn().mockName('router.getCurrentNavigation').mockReturnValue({}),
     });
 
     stateService = MockService(StateService, {
@@ -67,25 +68,28 @@ describe('DrawingsResolverService', () => {
   });
 
   it('should redirect to graphical take-off when physical drawings exist', fakeAsync(() => {
-    (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
+    (router.getCurrentNavigation as jest.Mock).mockReturnValue(<any>{ extras: { state: { waitForResolver: true } } });
     const drawing1 = { name: 'drawing1', isDigitalDrawing: true } as Drawing;
     actions$ = hot('a', { a: drawingsLoaded({ drawings: [drawing1] }) });
 
     const expected$ = hot('(a|)', { a: true });
     expect(subject.resolve()).toBeObservable(expected$);
-
-    expect(router.navigate).toHaveBeenCalledWith(['estimate-takeoff']);
+    expect(subject.resolve()).toSatisfyOnFlush(() => {
+      expect(router.navigate).toHaveBeenCalledWith(['estimate-takeoff']);
+    });
   }));
 
   it('should redirect to fullscreen takeoff when no physical drawings exist', () => {
-    (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
+    (router.getCurrentNavigation as jest.Mock).mockReturnValue(<any>{ extras: { state: { waitForResolver: true } } });
     const drawing1 = { name: 'drawing1', isDigitalDrawing: false } as Drawing;
     actions$ = hot('a', { a: drawingsLoaded({ drawings: [drawing1] }) });
 
     const expected$ = hot('(a|)', { a: true });
 
     expect(subject.resolve()).toBeObservable(expected$);
-    expect(router.navigate).toHaveBeenCalledWith(['graphical-takeoff']);
+    expect(subject.resolve()).toSatisfyOnFlush(() => {
+      expect(router.navigate).toHaveBeenCalledWith(['graphical-takeoff']);
+    });
   });
 
   it('should NOT perform any redirects when the router state is blank', () => {
@@ -94,12 +98,13 @@ describe('DrawingsResolverService', () => {
 
     const expected$ = hot('(a|)', { a: true });
     expect(subject.resolve()).toBeObservable(expected$);
-
-    expect(router.navigate).not.toHaveBeenCalled();
+    expect(subject.resolve()).toSatisfyOnFlush(() => {
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
   });
 
   it('should NOT perform any redirects when the router state has specified not to wait for the resolver', () => {
-    (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{
+    (router.getCurrentNavigation as jest.Mock).mockReturnValue(<any>{
       extras: { state: { waitForResolver: false } },
     });
 
@@ -112,7 +117,7 @@ describe('DrawingsResolverService', () => {
     const drawingsError = drawingsLoadError({ error: Error('error') });
     actions$ = hot('a', { a: drawingsError });
 
-    (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
+    (router.getCurrentNavigation as jest.Mock).mockReturnValue(<any>{ extras: { state: { waitForResolver: true } } });
 
     const expected$ = hot('#', null, drawingsError);
     expect(subject.resolve()).toBeObservable(expected$);

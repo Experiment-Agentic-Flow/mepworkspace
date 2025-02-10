@@ -112,7 +112,6 @@ export class CanvasManager {
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
-    private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationObjectLoader: AnnotationObjectLoader,
     private calculate: Calculate,
@@ -789,22 +788,6 @@ export class CanvasManager {
     ActiveCanvas.setPosition(positionSettings);
   }
 
-  private changeMode(mode: MODES) {
-    if (this.sharedGraphicalTakeoffFacade.canvasMode() === mode) {
-      this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.select);
-    } else {
-      this.sharedGraphicalTakeoffFacade.changeCanvasMode(mode);
-    }
-
-    if (this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan) {
-      Utilities.disableAll();
-    } else {
-      this.utilities.setAllObjectsSelectionBehavior();
-    }
-
-    ActiveCanvas.canvas.selection = this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.select;
-  }
-
   updateAnnotationProperties(properties: AnnotationPropertiesToUpdate) {
     const group = Selector.getObjectGroup(properties.groupId) as FabricAnnotation[];
     group.forEach((obj) => {
@@ -1238,7 +1221,7 @@ export class CanvasManager {
   }
 
   endRun(continueRun: boolean) {
-    this.changeMode(MODES.select);
+    this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.select);
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     this.resumeActiveTool();

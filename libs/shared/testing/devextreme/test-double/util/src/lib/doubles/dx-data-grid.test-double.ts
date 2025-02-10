@@ -53,6 +53,7 @@ export class DxDataGridTestDoubleComponent {
     filter() {},
     clearFilter() {},
     clearGrouping() {},
+    clearSorting() {},
     getDataSource() {
       return { load() {} };
     },
