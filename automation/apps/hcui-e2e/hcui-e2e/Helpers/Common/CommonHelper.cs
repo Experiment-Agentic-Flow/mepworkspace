@@ -128,6 +128,10 @@ namespace hcui_e2e.Helpers.Common
     private CreateEstimateDataModel _createMechanicalLabor1EstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[11];
     private CreateEstimateDataModel _createMechanicalLabor2EstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[12];
     private CreateEstimateDataModel _createMechanicalLabor3EstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[13];
+    private EstimateLineItemData areaSetup = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/WBSData.json"))[2];
+    private EstimateLineItemData phaseSetup = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/WBSData.json"))[3];
+    string wbsAreaTag = "Area1";
+    string wbsPhaseTag = "Phase1";
 
     public CommonHelper(
       AuditTrailPage auditTrailPage, hcui_e2e.Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper,
@@ -293,14 +297,26 @@ namespace hcui_e2e.Helpers.Common
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
 
-    public void CommonStepsTillTakeOffWithDrawings()
+    public void CommonStepsTillTakeOffWithDrawings(bool notNecessaryToMultiDuplicate = false)
     {
-      SelectMenuFromMyContent("Work Breakdown");
-      _estimateWbsHelper.AddWBSTag("Area 1", 0);
-      _estimateHelper.NavigateToAllEstimates();
-      _estimatesPage.IsEstimatesPageVisible();
-      _estimateHelper.CreateEstimate();
-      _takeoffOptionsPage.ClickContinueWithDrawingButton();
+      if (notNecessaryToMultiDuplicate)
+      {
+        SelectMenuFromMyContent("Work Breakdown");
+        _estimateWbsHelper.AddWBSTag("Area 1", 0);
+        _estimateHelper.NavigateToAllEstimates();
+        _estimatesPage.IsEstimatesPageVisible();
+        _estimateHelper.CreateEstimate();
+        _takeoffOptionsPage.ClickContinueWithDrawingButton();
+      }
+      else
+      {
+        SelectMenuFromMyContent("Work Breakdown");
+        _estimateWbsHelper.AddWBSTag("Area 1", 0);
+        _estimateHelper.NavigateToAllEstimates();
+        _estimatesPage.IsEstimatesPageVisible();
+        _estimateHelper.CreateEstimate();
+        _takeoffOptionsPage.ClickContinueWithDrawingButton();
+      }
     }
 
     public void CommonStepsTillTakeOffWithoutDrawings()
@@ -668,16 +684,18 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsAfterTakeoff();
     }
 
-    public void CommonStepsToTakeoffACountBasedItemLibraryItemInGraphical()
+    public void CommonStepsToTakeoffACountBasedItemLibraryItemInGraphical(bool necessaryToMultiDuplicate = false, bool notNecessaryToMultiDuplicate = false)
     {
       CommonStepsToCreateList("Item Library");
       var item = new List<EstimateLineItemData>() { itemlibraryData[2] };
       _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10]);
-      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsTillTakeOffWithDrawings(notNecessaryToMultiDuplicate);
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      if (necessaryToMultiDuplicate) _estimateWbsHelper.AddWbsTagAndNavigateToTakeoffGraphical(0, wbsAreaTag);
       SearchForLibraryInGraphicalTakeOff(naElecItem.Source, naElecItem.CatalogNumber);
-      TakeOffMyContentInGraphicalTakeOff();
+      if (necessaryToMultiDuplicate) TakeoffGraphicalWithWBS(areaSetup, true);
+      else TakeOffMyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
@@ -799,13 +817,24 @@ namespace hcui_e2e.Helpers.Common
       Takeoff(_countBasedTrimbleAssembly, quantityAssembly, true);
     }
 
-    public void CommonStepsToTakeoffACountOnlyAssemblyInGraphical(string contentSource, string searchString)
+    public void CommonStepsToTakeoffACountOnlyAssemblyInGraphical(string contentSource, string searchString, bool necessaryToMultiDuplicate = false, bool notNecessaryToMultiDuplicate = false)
     {
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      if (notNecessaryToMultiDuplicate)
+      {
+        CommonStepsTillTakeOffWithDrawings();
+        CommonStepsToUploadASinglePageDrawingAndSetScale();
+        _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      }
+      else
+      {
+        CommonStepsTillTakeOffWithDrawings();
+        CommonStepsToUploadASinglePageDrawingAndSetScale();
+        _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      }
+      if (necessaryToMultiDuplicate) _estimateWbsHelper.AddWbsTagAndNavigateToTakeoffGraphical(1, wbsPhaseTag);
       _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(contentSource, searchString);
-      _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      if (necessaryToMultiDuplicate) TakeoffGraphicalWithWBS(phaseSetup, false, true);
+      else _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
@@ -913,16 +942,18 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsAfterTakeoff();
     }
 
-    public void CommonStepsToTakeoffALengthBasedItemLibraryItemInGraphical()
+    public void CommonStepsToTakeoffALengthBasedItemLibraryItemInGraphical(bool necessaryToMultiDuplicate = false, bool notNecessaryToMultiDuplicate = false)
     {
       CommonStepsToCreateList("Item Library");
       var item = new List<EstimateLineItemData>() { naElecItem_lengthBased };
       _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10], true);
-      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsTillTakeOffWithDrawings(notNecessaryToMultiDuplicate);
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      if (necessaryToMultiDuplicate) _estimateWbsHelper.AddWbsTagAndNavigateToTakeoffGraphical(0, wbsAreaTag);
       SearchForLibraryInGraphicalTakeOff(naElecItem_lengthBased.Source, naElecItem_lengthBased.CatalogNumber);
-      TakeOffMyContentInGraphicalTakeOff();
+      if (necessaryToMultiDuplicate) TakeoffGraphicalWithWBS(areaSetup, true);
+      else TakeOffMyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
@@ -1295,9 +1326,29 @@ namespace hcui_e2e.Helpers.Common
     public void TakeOffMyContentInGraphicalTakeOff()
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickFirstDataRowForGraphicalMyContent();
+      _contentSearchPage.ClickFirstDataRowForGraphicalMyContent(); 
       _contentSearchPage.ClickTakeoffButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void TakeoffGraphicalWithWBS(EstimateLineItemData content, bool searchMyContent = false, bool searchAssembly = false)
+    {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      if (searchMyContent) _contentSearchPage.ClickFirstDataRowForGraphicalMyContent();
+      if (searchAssembly) _contentSearchPage.ClickFirstDataRowForGraphicalAssembly();
+      _contentSearchPage.ClickTakeoffButton();
+
+      switch ((content.Area, content.Phase))
+      {
+        case (string area, _) when !string.IsNullOrEmpty(area):
+          _wbsHelper.SetWBSTag(area);
+          break;
+        case (_, string phase) when !string.IsNullOrEmpty(phase):
+          _wbsHelper.SetWBSTag(phase);
+          break;
+        default:
+          break; // No action needed if both Area and Phase are null or empty, or if one is empty and another one is not.
+      }
     }
 
     public void CommonStepsToNavigateToCloseout()
@@ -1463,16 +1514,30 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToCreateLibraryItems();
     }
 
-    public void CommonStepsToTakeoffLengthOnlyAssemblyWithMultipleDrawingsInGraphical()
-    {
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      _leftHandNavigationPanelPage.ClickDrawingsLink();
-      CommonStepsToUploadAMultiPageDrawingAndSetScale();
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
-      _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+    public void CommonStepsToTakeoffLengthOnlyAssemblyWithMultipleDrawingsInGraphical(bool necessaryToMultiDuplicate = false, bool notNecessaryToMultiDuplicate = false)
+      {
+      if (notNecessaryToMultiDuplicate)
+      {
+        CommonStepsTillTakeOffWithDrawings();
+        CommonStepsToUploadASinglePageDrawingAndSetScale();
+        _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+        _leftHandNavigationPanelPage.ClickDrawingsLink();
+        CommonStepsToUploadAMultiPageDrawingAndSetScale();
+        _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      }
+      else
+      {
+        CommonStepsTillTakeOffWithDrawings();
+        CommonStepsToUploadASinglePageDrawingAndSetScale();
+        _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+        _leftHandNavigationPanelPage.ClickDrawingsLink();
+        CommonStepsToUploadAMultiPageDrawingAndSetScale();
+        _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      }
+      if (necessaryToMultiDuplicate) _estimateWbsHelper.AddWbsTagAndNavigateToTakeoffGraphical(1, wbsPhaseTag);
+     _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
+      if (necessaryToMultiDuplicate) TakeoffGraphicalWithWBS(phaseSetup, false, true);
+      else _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
   }
