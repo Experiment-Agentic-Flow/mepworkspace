@@ -21,6 +21,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byCanvasSelectButton = By.CssSelector("#sidePanelToolbar button[data-test-id='canvasToolSelect']");
     private By _byCloseLeftHandPanelButton = By.Id("closeLeftCanvasPanelBtn");
     private By _byDrawingHasAnnotationsIcon = By.CssSelector("[src='assets/images/has_annotations.svg']");
+    private By _byDrawingRotationButtonRight = By.CssSelector("[data-test-id=\"rotateDrawingRight\"]");
     private By _byDrawingStatusDropdown = By.Id("status-selector");
     private By _byDrawingStatusDropdownOptions = By.CssSelector("[class=\"drawing-status-badge-drop-down-option\"]");
     private By _byDuplicatedNamedViewWarning = By.CssSelector("[class=\"theme-input-error-message\"]");
@@ -33,6 +34,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byNamedViewsDeleteButton = By.CssSelector(".view-container .ticons.ticons-trash_outline");
     private By _byNamedViewsSaveButton = By.Id("btnSaveView");
     private By _byNamedViewsTextField = By.Id("view-name");
+    private By _byRotateDrawingButtonDisabled = By.CssSelector("button[data-test-id='rotateDrawingRight'][disabled]");
     private By _bySavedNamedViewRow = By.CssSelector("#viewListSection .view-container");
     private By _bySavedNamedViewText = By.CssSelector("[class=\"name\"]");
     private By _bySelectedDrawingStatus = By.CssSelector("#status-selector .drawing-status-badge-drop-down-label");
@@ -69,6 +71,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickNamedViewsTextField() => ActionsHelper.Click(_byNamedViewsTextField);
 
+    public void ClickRotateButton90DegreeRight() => ActionsHelper.Click(_byDrawingRotationButtonRight);
+
     public void ClickSavedNamedViewText(int index) => ActionsHelper.Click(_bySavedNamedViewText, index: index);
 
     public void ClickSecondaryDrawingWindowButton(int index) => ActionsHelper.Click(By.Id("detachedWindow" + index));
@@ -86,6 +90,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void IsVisibleDuplicatedNamedViewWarning() => ActionsHelper.IsElementVisible(_byDuplicatedNamedViewWarning);
 
+    public bool IsVisibleRoateDrawingButton() => ActionsHelper.IsElementVisible(_byDrawingRotationButtonRight);
+
+    public bool IsVisibleRoateDrawingButtonDisabled() => ActionsHelper.IsElementVisible(_byRotateDrawingButtonDisabled);
+
     public void MoveToNamedViewRow(int index) => ActionsHelper.MoveToElementByIndex(_bySavedNamedViewRow, index: index);
 
     public int ReturnCountOfAllCanvasDrawingListDrawingName() => ActionsHelper.ReturnCount(_byCanvasDrawingListDrawingName);
@@ -97,6 +105,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextCanvasDrawingListDrawingScale(int index) => ActionsHelper.ReturnText(_byCanvasDrawingListDrawingScale, index: index);
 
     public string ReturnTextCanvasDrawingListDrawingStatus() => ActionsHelper.ReturnText(_byCanvasDrawingListDrawingStatus);
+
+    public string ReturnTextDisabledRoateDrawingButton() => ActionsHelper.ReturnAttributeValue(_byDrawingRotationButtonRight, "title");
 
     public string ReturnTextDuplicatedNamedViewWarning() => ActionsHelper.ReturnText(_byDuplicatedNamedViewWarning);
 
