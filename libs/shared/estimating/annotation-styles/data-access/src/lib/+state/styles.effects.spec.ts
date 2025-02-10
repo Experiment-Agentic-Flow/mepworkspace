@@ -1,7 +1,5 @@
-import { signal } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { IndustryType, LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -18,7 +16,6 @@ import { StylesFacade } from './styles.facade';
 describe('StylesEffects', () => {
   let actions$: Observable<any>;
   let effects: StylesEffects;
-  let applicationSettingsApiSpy: jasmine.SpyObj<ApplicationSettingsApi>;
 
   const STYLES_MOCK = [
     {
@@ -47,9 +44,9 @@ describe('StylesEffects', () => {
     selectedStyleId$: of('1234'),
   });
 
-  const applicationSettingsApiStub = MockService(ApplicationSettingsApi, {
-    region: signal('US' as Region),
-  });
+  // const applicationSettingsApiStub = MockService(ApplicationSettingsApi, {
+  //   region: signal(null),
+  // });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -58,7 +55,7 @@ describe('StylesEffects', () => {
         StylesEffects,
         { provide: StylesService, useFactory: () => stylesServiceStub },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
-        { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApiStub },
+        //{ provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApiStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -69,6 +66,24 @@ describe('StylesEffects', () => {
     effects = TestBed.inject(StylesEffects);
     expect(effects).toBeTruthy();
   });
+
+  // describe('constructor', () => {
+  //   it('should not dispatch any actions when region$$ emits false', async () => {
+  //     effects = TestBed.inject(StylesEffects);
+  //     await Promise.resolve();
+
+  //     expect(store.dispatch).not.toHaveBeenCalled();
+  //   });
+
+  //   it('should dispatch loadCompanyStyles action when region$ emits truthy', async () => {
+  //     spyOn(applicationSettingsApiStub, 'region').and.returnValue('US');
+  //     effects = TestBed.inject(StylesEffects);
+
+  //     await Promise.resolve();
+
+  //     expect(store.dispatch).toHaveBeenCalledWith(StylesActions.loadCompanyStyles({ region: 'US' }));
+  //   });
+  // });
 
   describe('ngrxOnInitEffects', () => {
     it('should return an action of stylesEffectsInit type', () => {
@@ -83,7 +98,7 @@ describe('StylesEffects', () => {
       const stylesService = TestBed.inject(StylesService);
       const getCompanyStylesSpy = spyOn(stylesService, 'getCompanyStyles').and.returnValues(<any>of(STYLES_MOCK));
 
-      actions$ = hot('a', { a: StylesActions.loadCompanyStyles() });
+      actions$ = hot('a', { a: StylesActions.loadCompanyStyles({ region: 'US' }) });
 
       effects = TestBed.inject(StylesEffects);
       await Promise.resolve();
@@ -103,7 +118,7 @@ describe('StylesEffects', () => {
       const stylesService = TestBed.inject(StylesService);
       spyOn(stylesService, 'getCompanyStyles').and.returnValue(<any>throwError(''));
 
-      actions$ = hot('a', { a: StylesActions.loadCompanyStyles() });
+      actions$ = hot('a', { a: StylesActions.loadCompanyStyles({ region: 'US' }) });
 
       effects = TestBed.inject(StylesEffects);
       await Promise.resolve();
