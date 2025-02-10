@@ -4,3 +4,16 @@
   height: 100vh;
   background-color: $col_neutral_white;
 }
+
+.header-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  width: 100%;
+  background-color: $col_neutral_white;
+}
+
+.content-wrapper {
+  margin-top: 57px; //height of header
+}
