@@ -293,13 +293,20 @@ namespace hcui_e2e.Helpers.Common
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
 
-    public void CommonStepsTillTakeOffWithDrawings()
+    public void CommonStepsTillTakeOffWithDrawings(bool NECANormal = false)
     {
       SelectMenuFromMyContent("Work Breakdown");
       _estimateWbsHelper.AddWBSTag("Area 1", 0);
       _estimateHelper.NavigateToAllEstimates();
       _estimatesPage.IsEstimatesPageVisible();
-      _estimateHelper.CreateEstimate();
+      if (NECANormal)
+      {
+        _estimateHelper.CreateNECANormalEstimate();
+      }
+      else
+      {
+        _estimateHelper.CreateEstimate();
+      }
       _takeoffOptionsPage.ClickContinueWithDrawingButton();
     }
 
@@ -954,10 +961,10 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
-    public void CommonStepsToTakeoffALengthOrCountBasedTradeServiceItemInGraphical(EstimateLineItemData itemType, bool isNewFavorites = false, bool drawAnnotationForLinkInSplit = false)
+    public void CommonStepsToTakeoffALengthOrCountBasedTradeServiceItemInGraphical(EstimateLineItemData itemType, bool isNewFavorites = false, bool drawAnnotationForLinkInSplit = false, bool NECANormal = false)
     {
       NavigateToFavoritesPageAndAddItem(itemType);
-      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsTillTakeOffWithDrawings(NECANormal);
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
 

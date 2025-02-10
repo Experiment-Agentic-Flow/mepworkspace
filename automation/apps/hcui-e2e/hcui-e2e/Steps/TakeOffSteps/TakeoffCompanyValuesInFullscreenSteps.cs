@@ -111,12 +111,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInFullscreenWithCompanyNetPrice();
     }
 
-    [When(@"the estimator creates an estimate with Neca Labor and takeoff a Favorite with an item with company labor")]
-    public void WhenTheEstimatorCreatesAnEstimateWithNecaLaborAndTakeoffAFavoriteWithAnItemWithCompanyLabor()
-    {
-      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen(true, true);
-    }
-
     [When(@"the estimator takes off the Trade Service item with company net price")]
     public void WhenTheEstimatorTakesOffTheTradeServiceItemWithCompanyNetPrice()
     {
@@ -206,13 +200,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItem, 0);
-    }
-
-    [Then(@"the Audit Trail Grid contains the Favorite item with Neca labor")]
-    public void ThenTheAuditTrailGridContainsTheFavoriteItemWithNecaLabor()
-    {
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItemWithNecaNormalLabor, 0);
     }
 
     [Then(@"the estimator deletes the Assembly")]

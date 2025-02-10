@@ -142,10 +142,11 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _auditTrailPage.ClickAuditTrailLink();
     }
 
-    [When(@"the estimator creates an estimate and takes off in canvas the Assembly Library item with company discount multiplier")]
-    public void WhenTheEstimatorCreatesAnEstimateAndTakesOffInCanvasTheAssemblyLibraryItemWithCompanyDiscountMultiplier()
+    [When(@"the estimator creates an estimate and takes off in canvas a Favorite item with NECA Labor")]
+    public void WhenTheEstimatorCreatesAnEstimateAndTakesOffInCanvasAFavoriteItemWithNECALabor()
     {
-      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInGraphicalWithDiscountMultipliers();
+      _commonHelper.CommonStepsToTakeoffALengthOrCountBasedTradeServiceItemInGraphical(_laborCompanyValueForTradeServiceItem, true, false, true);
+      _commonHelper.CommonStepsToDrawInCanvasUsingCanvasToolCountIcon();
       _auditTrailPage.ClickAuditTrailLink();
     }
 
@@ -196,6 +197,13 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _trimbleAssembly, 0);
+    }
+
+    [Then(@"the Audit Trail Grid contains the Favorites item with no company labor with Neca Labor")]
+    public void ThenTheAuditTrailGridContainsTheFavoritesItemWithNoCompanyLaborWithNecaLabor()
+    {
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItemWithNecaLabor, 0);
     }
 
     [Then(@"the Audit Trail Grid contains the Assembly Library item with company labor with Trimble Labor")]
