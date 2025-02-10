@@ -92,7 +92,7 @@ describe('DrawingScaleSelectComponent', () => {
   describe('open', () => {
     it('should open the ngSelect', () => {
       createComponent();
-      spyOn(component.ngSelect, 'open');
+      jest.spyOn(component.ngSelect, 'open');
 
       component.open();
 
@@ -105,7 +105,7 @@ describe('DrawingScaleSelectComponent', () => {
       createComponent({
         activeDrawing: { scale: { id: 'previous-scale' } } as Drawing,
       });
-      spyOn(component.change, 'emit');
+      jest.spyOn(component.change, 'emit');
 
       component.onChange({ id: 'new-scale' } as Scale);
 
@@ -119,7 +119,7 @@ describe('DrawingScaleSelectComponent', () => {
   describe('onClose', () => {
     it('should blur the ngSelect', () => {
       createComponent();
-      spyOn(component.ngSelect, 'blur');
+      jest.spyOn(component.ngSelect, 'blur');
 
       component.onClose();
 
@@ -130,8 +130,8 @@ describe('DrawingScaleSelectComponent', () => {
   describe('onCalibrate', () => {
     it('should close the ngSelect and emit calibrate event', () => {
       createComponent();
-      spyOn(component.ngSelect, 'close');
-      spyOn(component.calibrate, 'emit');
+      jest.spyOn(component.ngSelect, 'close');
+      jest.spyOn(component.calibrate, 'emit');
 
       component.onCalibrate();
 

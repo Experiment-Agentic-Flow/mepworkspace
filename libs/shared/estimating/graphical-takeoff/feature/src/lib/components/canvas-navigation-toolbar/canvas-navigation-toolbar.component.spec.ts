@@ -16,6 +16,9 @@ describe('CanvasNavigationToolbarComponent', () => {
 
   beforeEach(async () => {
     navigationToolbarButtonsConfig = MockService(NavigationToolbarButtonsConfig, {
+      annotationFiltersPanel: { dataTestId: 'annotationFiltersPanel' } as ToolbarButtonData,
+      drawingsPanel: { dataTestId: 'drawingsPanel' } as ToolbarButtonData,
+      viewsPanel: { dataTestId: 'viewsPanel' } as ToolbarButtonData,
       actualSize: { dataTestId: 'actualSize' } as ToolbarButtonData,
       fitToWindow: { dataTestId: 'fitToWindow' } as ToolbarButtonData,
       pan: { dataTestId: 'pan' } as ToolbarButtonData,
@@ -55,12 +58,17 @@ describe('CanvasNavigationToolbarComponent', () => {
 
     // isInDrawingCompareMode === false
     expect(component.navButtonsDataSource()).toEqual([
+      navigationToolbarButtonsConfig.drawingsPanel,
       navigationToolbarButtonsConfig.select,
       navigationToolbarButtonsConfig.pan,
       navigationToolbarButtonsConfig.zoomIn,
       navigationToolbarButtonsConfig.zoomOut,
       navigationToolbarButtonsConfig.actualSize,
       navigationToolbarButtonsConfig.fitToWindow,
+      navigationToolbarButtonsConfig.annotationFiltersPanel,
+      navigationToolbarButtonsConfig.viewsPanel,
+      navigationToolbarButtonsConfig.rotateDrawingLeft,
+      navigationToolbarButtonsConfig.rotateDrawingRight,
     ]);
 
     fixture.componentRef.setInput('isInDrawingCompareMode', true);
@@ -73,76 +81,45 @@ describe('CanvasNavigationToolbarComponent', () => {
     ]);
   });
 
-  describe('onViewsSelected', () => {
-    it('should toggle the viewsActive state and emit a viewsSelected event and set filterActive to false', () => {
-      createComponent();
+  it('should set navButtonsDataSource depending on input isInDrawingCompareMode and detachedMode = false', () => {
+    createComponent();
 
-      const emitSpy = jest.spyOn(component.viewsSelected, 'emit');
-
-      component.drawingsActive = true;
-      component.filterActive = true;
-      component.viewsActive = true;
-
-      component.onViewsSelected();
-
-      expect(component.drawingsActive).toBe(false);
-      expect(component.filterActive).toBe(false);
-      expect(component.viewsActive).toBe(false);
-      expect(emitSpy).toHaveBeenCalledWith(false);
-    });
+    // isInDrawingCompareMode === false
+    // detachedMode === false
+    expect(component.navButtonsDataSource()).toEqual([
+      navigationToolbarButtonsConfig.drawingsPanel,
+      navigationToolbarButtonsConfig.select,
+      navigationToolbarButtonsConfig.pan,
+      navigationToolbarButtonsConfig.zoomIn,
+      navigationToolbarButtonsConfig.zoomOut,
+      navigationToolbarButtonsConfig.actualSize,
+      navigationToolbarButtonsConfig.fitToWindow,
+      navigationToolbarButtonsConfig.annotationFiltersPanel,
+      navigationToolbarButtonsConfig.viewsPanel,
+      navigationToolbarButtonsConfig.rotateDrawingLeft,
+      navigationToolbarButtonsConfig.rotateDrawingRight,
+    ]);
   });
 
-  describe('onFilterSelected', () => {
-    it('should toggle the filterActive state and emit a filterSelected event and set viewsActive to false', () => {
-      createComponent();
+  it('should set navButtonsDataSource depending on input isInDrawingCompareMode and detachedMode = true', () => {
+    createComponent();
 
-      const emitSpy = jest.spyOn(component.filterSelected, 'emit');
+    // isInDrawingCompareMode === false
+    // detachedMode === true
 
-      component.drawingsActive = true;
-      component.filterActive = true;
-      component.viewsActive = true;
-
-      component.onFilterSelected();
-
-      expect(component.drawingsActive).toBe(false);
-      expect(component.filterActive).toBe(false);
-      expect(component.viewsActive).toBe(false);
-      expect(emitSpy).toHaveBeenCalledWith(false);
-    });
-  });
-
-  describe('onDrawingsSelected', () => {
-    it('should toggle the drawingsActive state and emit a drawingsSelected event and set drawingsActive to false', () => {
-      createComponent();
-
-      const emitSpy = jest.spyOn(component.drawingsSelected, 'emit');
-
-      component.drawingsActive = true;
-      component.filterActive = true;
-      component.viewsActive = true;
-
-      component.onDrawingsSelected();
-
-      expect(component.drawingsActive).toBe(false);
-      expect(component.filterActive).toBe(false);
-      expect(component.viewsActive).toBe(false);
-      expect(emitSpy).toHaveBeenCalledWith(false);
-    });
-  });
-
-  describe('deselectFiltersAndViews', () => {
-    it('should deselect both the filter and view button', () => {
-      createComponent();
-
-      component.drawingsActive = true;
-      component.filterActive = true;
-      component.viewsActive = true;
-
-      component.deselectFiltersAndViews();
-
-      expect(component.drawingsActive).toBe(false);
-      expect(component.filterActive).toBe(false);
-      expect(component.viewsActive).toBe(false);
-    });
+    fixture.componentRef.setInput('detachedMode', true);
+    fixture.detectChanges();
+    expect(component.navButtonsDataSource()).toEqual([
+      navigationToolbarButtonsConfig.drawingsPanel,
+      navigationToolbarButtonsConfig.select,
+      navigationToolbarButtonsConfig.pan,
+      navigationToolbarButtonsConfig.zoomIn,
+      navigationToolbarButtonsConfig.zoomOut,
+      navigationToolbarButtonsConfig.actualSize,
+      navigationToolbarButtonsConfig.fitToWindow,
+      navigationToolbarButtonsConfig.viewsPanel,
+      navigationToolbarButtonsConfig.rotateDrawingLeft,
+      navigationToolbarButtonsConfig.rotateDrawingRight,
+    ]);
   });
 });

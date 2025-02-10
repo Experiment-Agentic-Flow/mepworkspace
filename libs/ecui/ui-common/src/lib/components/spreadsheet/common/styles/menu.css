@@ -20,29 +20,18 @@ ul#navigation {
 ul#navigation li {
     display:inline;
     font-size:13px;
-    /*font-weight:bold;*/
     margin:0;
     padding:0;
     float:left;
     position:relative;
     border:none;
-    /*
-    border-top:1px solid #c4dbe7;
-    border-bottom:2px solid #c4dbe7;
-    */
 }
 
 ul#navigation li span {
     padding:3px 10px;
     color:#363545;
-    /*text-shadow:1px 1px 0px #fff;*/
     text-decoration:none;
     display:inline-block;
-    /*
-    border-right:1px solid #fff;
-    border-left:1px solid #C2C2C2;
-    border-top:1px solid #fff;
-    */
     background: #f3f3f7;
  
     -webkit-transition:color 0.2s linear, background 0.2s linear;
@@ -109,14 +98,13 @@ ul#navigation ul {
  
 ul#navigation ul li ul {
     top: 0;
-    left: 231px; /* strong related to width:230px; from above */
+    left: 231px;
 }
  
 ul#navigation ul li {
     clear:both;
     width:100%;
     border:0 none;
-    /*border-bottom:1px solid #c9c9c9;*/
 }
  
 ul#navigation ul li a {

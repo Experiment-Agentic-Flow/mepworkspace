@@ -7,6 +7,7 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import * as ProjectsActions from './projects.actions';
 import {
   FacetsItem,
+  FilterType,
   IndustryType,
   PresetList,
   PurchaseList,
@@ -14,7 +15,6 @@ import {
 } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { FilterType } from "@hcworkspace/sxmobile/projects/model";
 
 @Injectable()
 export class SxmobileProjectsFacade {
@@ -149,8 +149,22 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.loadProducts({ mode, searchText, pageSize, pageNumber }));
   }
 
-  updateChildFilters(filterType: FilterType, parentFilters: FilterType[], searchText: string, pageSize: number, pageNumber: number) {
-    this.store.dispatch(ProjectsActions.updateChildFilters({ filterType, parentFilters, searchText, pageSize, pageNumber }));
+  updateChildFilters(
+    filterType: FilterType,
+    parentFilters: FilterType[],
+    searchText: string,
+    pageSize: number,
+    pageNumber: number
+  ) {
+    this.store.dispatch(
+      ProjectsActions.updateChildFilters({
+        filterType,
+        parentFilters,
+        searchText,
+        pageSize,
+        pageNumber,
+      })
+    );
   }
 
   getProjectById(projectId: string) {

@@ -23,6 +23,7 @@ export class EstimateTakeoffFacade {
   isDuplicatedSuccessfully = this.store.selectSignal(estimateTakeoffQuery.getIsDuplicatedSuccessfully);
   isLineItemError = this.store.selectSignal(estimateTakeoffQuery.getIsLineItemError);
   isLineItemError$ = this.store.select(estimateTakeoffQuery.getIsLineItemError);
+  expandedAssemblyLineItems$ = this.store.select(estimateTakeoffQuery.getExpandedAssemblyLineItems);
 
   selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);
   isLineItemReplaced$ = this.store.select(estimateTakeoffQuery.getIsLineItemReplaced);
@@ -100,6 +101,10 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.setSelectedLineItemSize({ size }));
   }
 
+  getAssemblyLineItemsDetails(estimateId: string, assemblyLineItemId: string) {
+    this.store.dispatch(EstimateTakeoffActions.getAssemblyLineItemDetails({ estimateId, assemblyLineItemId }));
+  }
+
   replaceEstimateLineItem(
     estimateId: string,
     itemToReplace: EstimateLineItem,
@@ -116,6 +121,10 @@ export class EstimateTakeoffFacade {
     );
   }
 
+  getItemsByAnnotationGroupIds(annotationGroupIds: string[]) {
+    this.store.dispatch(EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds }));
+  }
+
   linkAnnotation(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType) {
     this.store.dispatch(
       EstimateTakeoffActions.linkAnnotation({
@@ -124,5 +133,9 @@ export class EstimateTakeoffFacade {
         lineItemType,
       })
     );
+  }
+
+  loadTypicalItemsDialog(selectedItems: EstimateLineItem[]) {
+    this.store.dispatch(EstimateTakeoffActions.loadItemsForTypicalDialog({selectedItems: selectedItems}));
   }
 }

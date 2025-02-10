@@ -49,9 +49,9 @@ export class EstInfo {
     estimateName: string; // this shadows the actial estimate name, but is here so we have a fieldName for a FieldInfo
     projectSize: number;
     projectUnit: string;
-    attributeWbsTypeIds: string[];
+    attributeWbsTypeIds: string[] = [];
      // A WBS can be an alternate in estimate A but not in B, so store type IDs here. Storing alternate status/others is FU.
-     alternateWbsTypeIds: string[];
+    alternateWbsTypeIds: string[] = [];
     alternateBaseEstimateName: string; 
 }
 
@@ -387,32 +387,6 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     public static isPseudoId(id: string): boolean {
         return id && id.startsWith("@");
     }
-/*
-    public newRecordCreated(typeId: string, entity: EstimatingEntity) {
-        if (this.addItemToDbEstimate)
-            this.addItemToDbEstimate.addNewItem(entity.typeId, entity.estimate, entity, "");
-    }
-*/
-    // public fieldWasChanged(entity: EstimatingEntity, fieldName: string, changeMethod: string) {
-    //     //const userName = "Dan"; // TODO: fix
-
-    //     let resolved = entity.resolveToUpdateableEntityAndField(entity, fieldName);
-    //     if (resolved != undefined && this.updateToDbEstimate) {
-    //       this.updateToDbEstimate.updateItem(entity.typeId, resolved.entity, resolved.fieldName, {}, changeMethod);
-    //     }
-    // }
-
-    // get estimateItemFieldInfos(): FieldInfo[] {
-    //     if (this._estimateItemFieldInfos == null)
-    //         this._estimateItemFieldInfos = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation,this.getFieldInfoTemplatesByTypeId(EstimateItem.typeId), this.costTypes.getAll(), this.wbsTypes.getAll());
-
-    //     return this._estimateItemFieldInfos;
-    // }
-
-    // set estimateItemFieldInfos(value: FieldInfo[]) {
-    //     this._estimateItemFieldInfos = value;
-    //     this._estimateItemTotalsFieldNames = null; // force reload
-    // }
 
     getPopulatedCostTypes(checkOnlyHoursAndTotals = false): CostType[] {
         const costTypes: CostType[] = []
@@ -444,25 +418,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     get estimateItemTotalsFieldNames(): string[] {
         if (this._estimateItemTotalsFieldNames)
             return this._estimateItemTotalsFieldNames;
-/*
-        const wbsItemsDot = EstimateItem.getWbsItemsByCodeFieldName() + ".";
-        const costItemsDot = EstimateItem.getCostItemsByCodeFieldName() + ".";
-        const fieldNames: string[] = [];
-        let allFields = this.estimateItemFieldInfos;
 
-        allFields.forEach((entry) => {
-            let include = false;
-            let fieldName: string = entry.fieldName;
-            if (fieldName == EstimateItem.nameof("total"))
-                include = true;
-            else if (fieldName.startsWith(costItemsDot)) {
-                //DVRBCB include = this.isTotalizeQuantityCostItemFieldName(fieldName) || this.isTotalsCostItemFieldName(fieldName);
-            }
-
-            if (include)
-                fieldNames.push(entry.fieldName);
-        });
-*/
         const fieldNames: string[] = [];
 
         fieldNames.push(FieldPath.nameof<EstimateItem>("total"));
@@ -479,66 +435,6 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         this._estimateItemTotalsFieldNames = fieldNames;
         return this._estimateItemTotalsFieldNames;
     }
-
-    // DVRBCB
-    // private isTotalizeQuantityCostItemFieldName(fieldName: string) {
-    //     const ctfn = this.getCostTypeAndFieldName(fieldName);
-
-    //     if (ctfn && ctfn.costType && (ctfn.costType.costTypeFlags & CostTypeFlags.QuantityIsTotalizable) && ctfn.fieldName == CostItem.nameof("quantity"))
-    //         return true;
-
-    //     return false;
-    // }
-    // Not in Use - Uncomment when needed and cover unit test as well
-    // private isTotalsCostItemFieldName(fieldName: string) {
-    //     const costItemsDot = EstimateItem.getCostItemsByCodeFieldName() + ".";
-    //     if (fieldName.startsWith(costItemsDot)) {
-    //         let parts = fieldName.split(".");
-    //         if (parts.length > 2) {
-    //             if (parts[2] == CostItem.nameof("total"))
-    //                 return true;
-    //         }
-    //     }
-
-    //     return false;
-    // }
-
-    // TODO: remove this? It appears to be unused
-    /*
-    public notifyViewStateItemSetChanged(viewState: ViewState) {
-        let viewRecs = this.estimateItems.getAll();
-        let viewRecTypeId = EstimateItem.typeId as number;
-
-        viewState.setViewRecs(
-            viewRecTypeId,
-            viewRecs,
-            (id: string, recTypeId: string) => this.gridGroupRowFactory(id, recTypeId));
-    }
-    */
-    // DVRBCB
-    // public getCostTypeAndFieldName(fieldName: string): CostTypeAndFieldName | undefined {
-    //     const costItemsPropName = EstimateItem.getCostItemsByCodeFieldName();
-
-    //     let parts = fieldName.split(".");
-
-    //     if (parts.length < 3)
-    //         return undefined;
-
-    //     if (parts[0] != costItemsPropName)
-    //         return undefined;
-
-    //     let costType: CostType | undefined = undefined;
-    //     if (this) {
-    //         let costTypeCode = parts[1];
-    //         costType = this.getCostTypeByCode(costTypeCode);
-    //     }
-
-    //     if (costType == undefined)
-    //         return undefined;
-
-    //     return new CostTypeAndFieldName(costType, parts[2]);
-    // }
-
 
     public fromMepEstimateDto(mepEstimateDto: MEPEstimateDto) {
         if (mepEstimateDto) {
@@ -604,10 +500,6 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         entity.estimateId = estimate.id;
     }
 
-    //private removeEstRec(entity: EstimatingEntity) {
-    //    // nothing to do
-    //}
-
     private removeEstimateItem(estimateItem: EstimateItem): void {
         // TODO: ponder this
         //if (estimateItem.childItems) {
@@ -638,22 +530,6 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         const costType = this.costTypes.firstOrDefault(ct => ct.code === code);
         return costType;
     }
-    /*
-    getCostCenterByCode(code: string): CostCenter | undefined {
-        return this.costCenters.firstOrDefault(cc => cc.code == code);
-    }
-    */
-    // private addCostItem(estimate: Estimate, costItem: CostItem) {
-    //     this.addEstimatingEntity(estimate, costItem);
-    // }
-    //Not In Use - Uncomment when needed and cover unit test as well
-    // private removeCostItem(costItem: CostItem): void {
-    //     if (costItem.costType && costItem.costType.costItems) {
-    //         costItem.costType.costItems.removeById(costItem.id);
-    //         if (costItem.estimateItem)
-    //             costItem.estimateItem.removeCostItemByCode(costItem);
-    //     }
-    // }
 
     public getDefaultCostType(): CostType | undefined {
         return this.costTypes.firstOrDefault(ct => ct.isDefaultType);
@@ -681,16 +557,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         // TODO: probably should throw an exception here
         return "";
     }
-    /*
-    public keyWbsTypeChanged(): void {
-
-        // TODO we would have to a whole lot more if we allowed changing this on a Cost Library.
-        if (this._thisEstimateIsACostLibrary)
-            throw "Not implemented yet: keyWbsTypeChanged() on a cost library";
-
-        this.estimateItems.forEach(item => item.resetKeyWbsItem());
-    }
-    */
+  
     // Go through the cost types and ensure that one (and only one) of them is marked as default.  Return false if
     // if that was not the case and fixes had to be made
     // Ideally this would never need to do anything because this would be set correctly inb the database, but
@@ -896,57 +763,14 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         this.costTypes.forEach(costType => {
             let estimateItem: EstimateItem;
             costType.costItems.forEach(costItem => {
-                //if (costItem.itemId) {
-                    estimateItem = this.estimateItems.getById(costItem.itemId);
+                estimateItem = this.estimateItems.getById(costItem.itemId);
 
-                    if (estimateItem) {
-                        //if (!this.isCostLibrary)
-                            this.connectCostItemToEstimateItem(costItem, estimateItem);
-                        /*else {
-                            if (!costItem.costCenterId)
-                                this.connectCostItemToEstimateItem(costItem, estimateItem);
-                            else {
-                                //
-                                let costCenterInEstimate = this.costCenters.getById(costItem.costCenterId);
-                                if (costCenterInEstimate) {
-                                    let costCenterInItem = estimateItem.costCenters[costCenterInEstimate.code] as CostCenter;
-                                    if (!costCenterInItem) {
-                                        // each estimate item gets a clones set of cost centers to hang the costItems of
-                                        costCenterInItem = new CostCenter(this.id, 0, costCenterInEstimate.name, costCenterInEstimate.code);
-                                        costCenterInItem.estimate = this;
-                                        estimateItem.costCenters[costCenterInEstimate.code] = costCenterInItem;
-                                    }
-
-                                    this.connectCostItemToCostCenter(costItem, costCenterInItem);
-                                }
-                                //
-                            }
-                        }*/
-                    }
-                //}
+                if (estimateItem) {
+                    this.connectCostItemToEstimateItem(costItem, estimateItem);
+                }
             });
         });
     }
-
-    // connectCostItemsToCostCenters() {
-    //     this.costTypes.forEach(costType => {
-    //         if (costType) {
-    //             let costCenter: CostCenter | undefined = undefined;
-    //             let lastCostCenter: CostCenter | undefined = undefined;
-    //             costType.costItems.forEach(costItem => {
-    //                 if (costItem.costCenterId) {
-    //                     if (lastCostCenter && lastCostCenter.id == costItem.costCenterId)
-    //                         costCenter = lastCostCenter;
-    //                     else
-    //                         costCenter = this.costCenters.getById(costItem.costCenterId);
-
-    //                     if (costCenter)
-    //                         this.connectCostItemToCostCenter(costItem, costCenter);
-    //                 }
-    //             });
-    //         }
-    //     });
-    // }
 
     connectEstimateItemToParents(estimateItem: EstimateItem) {
         // should not include footer here
@@ -996,8 +820,6 @@ export class Estimate extends EstimateBase implements ViewRecParent {
             if (code)
                 this.estimateItems.forEach(ei => {
                   ei.removeWbsItemByCode(wbsItem);
-                  //if (ei.wbsItemsAsArray !== undefined && ei.wbsItemsAsArray[code] !== undefined)
-                    //    delete ei.wbsItemsAsArray[code];
                 });
         }
     }
@@ -1008,8 +830,6 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
 
     totalizeWbsItems(): void {
-        //let estimateItems = this.estimateItems.getAll();
-
         this.wbsTypes.forEach(wbsType => wbsType.wbsItems.forEach(wbsItem => wbsItem.total = 0));
 
         this.estimateItems.forEach(estimateItem => {
@@ -1076,19 +896,6 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         return FieldPath.getValueFromPropertyPath(this, fieldName);
     }
 
-    // public getFieldInfoList(typeId: string): FieldInfo[] {
-    //     if (typeId == EstimateItem.typeId)
-    //         return this.estimateItemFieldInfos;
-    //     /* TODO
-    //     if (typeId == CostType.typeId)
-    //         return EstimateFieldsLoader.getCostTypeFieldInfos(this);
-
-    //     if (typeId == WbsType.typeId)
-    //         return EstimateFieldsLoader.getWbsTypeFieldInfos(this);
-    //     */
-    //     return [];
-    // }
-
     private getNextGroupRowId(): string {
         // create dummy id, prefix it with a special char just for easy identifying when debugging
         return "%" + (++this._nextGroupRowId);
@@ -1113,53 +920,22 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         const estimate = this;
 
         estimate.wbsTypes.forEach(wbsType => {
-            // if (wbsType.isJobCostCategoryType)
-            //     wbsTypeJobCostCategory = wbsType;
-
             wbsType.wbsItems.forEach(wbsItem => {
                 wbsItem.clearWbsItemTotal();
             });
         });
 
         estimate.estimateItems?.forEach(item => {
-            //let wbsItems = item.getWbsItemsAsArray();
             item.getWbsItemsAsArray().forEach(wbsItem => {
                 wbsItem.total += item.total;
-                //if (wbsItem.quantity)
-                //    wbsItem.unitCost = wbsItem.total / wbsItem.quantity;
             });
-
-
-            // job cost category requires some extra effort of iterating through the costitems
-          // DVBCB
-            // if (wbsTypeJobCostCategory) {
-            //     let costItems = item.getCostItemsAsArray();
-
-            //     costItems.forEach(costItem => {
-            //         if (costItem.costType) {
-            //             let wbsItem: WbsItem = costItem.jobCostCategoryWbsItem;
-            //             if (!wbsItem && wbsTypeJobCostCategory)
-            //                 wbsItem = wbsTypeJobCostCategory.unassignedWbsItem;
-
-            //             if (wbsItem) {
-            //                 let code = costItem.costType.code;
-            //                 wbsItem.addToWbsItemCostTypeTotals(code, costItem.total);
-            //             }
-            //         }
-            //     });
-            // }
         });
 
     }
 
     public retotalWbsItemsFromDelta(item: EstimateItem, totalDelta: number, costTypeDeltas: object) {
-        const estimate = this;
-        //let wbsItems = item.getWbsItemsAsArray();
-
         item.getWbsItemsAsArray().forEach(wbsItem => {
             wbsItem.total += totalDelta;
-            //if (wbsItem.quantity)
-            //    wbsItem.unitCost = wbsItem.total / wbsItem.quantity;
         });
 
         const costItems = item.getCostItemsAsArray();
@@ -1179,19 +955,12 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     }
 
     public getRepositoryByTypeId(typeId: string): RepositoryById<{ id: string }> | undefined {
-        const estimate = this;
         const rep = this._mapRepositories.get(typeId);
         if  ( ! rep)
             TwineException.logException("type " + typeId + " does not have a repository")
 
         return rep;
     }
-
-    // public getFieldInfoTemplatesByTypeId(typeId: string): TemplateFieldInfo[] | undefined {
-    //     let templates = this.estimateFieldInfoTemplates.get(typeId);
-
-    //     return templates;
-    // }
 }
 
 
