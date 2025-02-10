@@ -200,7 +200,7 @@ describe('HcuiEstimatesEffects', () => {
 
         const subject = TestBed.inject(HcuiEstimatesEffects);
 
-        expect(subject.createEstimateOrchestrator$).toBeObservable(cold(''));
+        expect(subject.createEstimateByOrchestrator$).toBeObservable(cold(''));
         expect(actions$).toSatisfyOnFlush(() => {
           expect(localStorage.getItem('lastCreatedEstimateId-' + data.userId)).toEqual(estimateId);
           expect(serviceSpy).toHaveBeenCalledTimes(1);
@@ -247,7 +247,7 @@ describe('HcuiEstimatesEffects', () => {
 
         const subject = TestBed.inject(HcuiEstimatesEffects);
 
-        expect(subject.createEstimateOrchestrator$).toBeObservable(cold(''));
+        expect(subject.createEstimateByOrchestrator$).toBeObservable(cold(''));
         expect(actions$).toSatisfyOnFlush(() => {
           expect(serviceSpy).toHaveBeenCalledTimes(1);
           expect(serviceSpy).toHaveBeenCalledWith(
@@ -294,9 +294,9 @@ describe('HcuiEstimatesEffects', () => {
 
         const subject = TestBed.inject(HcuiEstimatesEffects);
 
-        expect(subject.createEstimateOrchestrator$).toBeObservable(
+        expect(subject.createEstimateByOrchestrator$).toBeObservable(
           hot('a|', {
-            a: HcuiEstimateActions.createEstimateOrchestratorFailed({
+            a: HcuiEstimateActions.createEstimateByOrchestratorFailed({
               createEstimateInformation: { success: false, errorMessage: errorMessage.message },
             }),
           })
@@ -308,7 +308,7 @@ describe('HcuiEstimatesEffects', () => {
     });
   });
 
-  describe('createEstimateOrchestrator$', () => {
+  describe('createEstimateByOrchestrator$', () => {
     [
       {
         isNewProject: false,
@@ -343,7 +343,7 @@ describe('HcuiEstimatesEffects', () => {
         });
         authenticateApi.userId$ = of(data.userId);
 
-        const serviceSpy = jest.spyOn(serviceStub, 'createEstimateOrchestrator').mockReturnValue(of({}));
+        const serviceSpy = jest.spyOn(serviceStub, 'createEstimateByOrchestrator').mockReturnValue(of({}));
 
         actions$ = hot('a', {
           a: signalrConnected({
@@ -354,7 +354,7 @@ describe('HcuiEstimatesEffects', () => {
 
         const subject = TestBed.inject(HcuiEstimatesEffects);
 
-        expect(subject.createEstimateOrchestrator$).toBeObservable(cold(''));
+        expect(subject.createEstimateByOrchestrator$).toBeObservable(cold(''));
         expect(actions$).toSatisfyOnFlush(() => {
           expect(localStorage.getItem('lastCreatedEstimateId-' + data.userId)).toEqual(estimateId);
           expect(serviceSpy).toHaveBeenCalledTimes(1);
@@ -392,7 +392,7 @@ describe('HcuiEstimatesEffects', () => {
         });
         authenticateApi.userId$ = of(userId);
 
-        const serviceSpy = jest.spyOn(serviceStub, 'createEstimateOrchestrator').mockReturnValue(of({}));
+        const serviceSpy = jest.spyOn(serviceStub, 'createEstimateByOrchestrator').mockReturnValue(of({}));
 
         actions$ = hot('-a', {
           a: signalrConnected({
@@ -403,7 +403,7 @@ describe('HcuiEstimatesEffects', () => {
 
         const subject = TestBed.inject(HcuiEstimatesEffects);
 
-        expect(subject.createEstimateOrchestrator$).toBeObservable(cold(''));
+        expect(subject.createEstimateByOrchestrator$).toBeObservable(cold(''));
         expect(actions$).toSatisfyOnFlush(() => {
           expect(serviceSpy).toHaveBeenCalledTimes(1);
           expect(serviceSpy).toHaveBeenCalledWith(
@@ -422,7 +422,7 @@ describe('HcuiEstimatesEffects', () => {
         const serviceStub = TestBed.inject(EstimateDataService);
         const errorMessage = { message: 'Server error' };
         const serviceSpy = jest
-          .spyOn(serviceStub, 'createEstimateOrchestrator')
+          .spyOn(serviceStub, 'createEstimateByOrchestrator')
           .mockImplementation(() => throwError(errorMessage.message));
         const estimateId = '112';
         const userId = 'userId';
@@ -451,9 +451,9 @@ describe('HcuiEstimatesEffects', () => {
 
         const subject = TestBed.inject(HcuiEstimatesEffects);
 
-        expect(subject.createEstimateOrchestrator$).toBeObservable(
+        expect(subject.createEstimateByOrchestrator$).toBeObservable(
           hot('a|', {
-            a: HcuiEstimateActions.createEstimateOrchestratorFailed({
+            a: HcuiEstimateActions.createEstimateByOrchestratorFailed({
               createEstimateInformation: { success: false, errorMessage: errorMessage.message },
             }),
           })
@@ -521,7 +521,7 @@ describe('HcuiEstimatesEffects', () => {
 
       expect(hcuiEstimatesEffect.listenToCreateEstimateEvents$).toBeObservable(
         hot('(ab|)', {
-          a: HcuiEstimateActions.createEstimateOrchestratorSuccess({
+          a: HcuiEstimateActions.createEstimateByOrchestratorSuccess({
             createEstimateInformation: { success: true, estimate: createResult.estimate },
           }),
           b: { type: 'fake-startSignalRHub', hub },
@@ -569,7 +569,7 @@ describe('HcuiEstimatesEffects', () => {
 
       expect(hcuiEstimatesEffect.listenToCreateEstimateEvents$).toBeObservable(
         hot('(ab|)', {
-          a: HcuiEstimateActions.createEstimateOrchestratorFailed({
+          a: HcuiEstimateActions.createEstimateByOrchestratorFailed({
             createEstimateInformation: { success: false, errorMessage: errorMessage },
           }),
           b: { type: 'fake-startSignalRHub', hub },
@@ -578,7 +578,7 @@ describe('HcuiEstimatesEffects', () => {
     });
   });
 
-  it('should stop the signalr hub and dispatch clearEstimateToCreate and openEstimateOnCreateSuccess actions on createEstimateOrchestratorSuccess', () => {
+  it('should stop the signalr hub and dispatch clearEstimateToCreate and openEstimateOnCreateSuccess actions on createEstimateByOrchestratorSuccess', () => {
     const estimate = <Estimate>{
       id: 'estimate-1',
     };
@@ -603,7 +603,7 @@ describe('HcuiEstimatesEffects', () => {
     }) as any);
 
     actions$ = hot('-a', {
-      a: HcuiEstimateActions.createEstimateOrchestratorSuccess({
+      a: HcuiEstimateActions.createEstimateByOrchestratorSuccess({
         createEstimateInformation: { success: true, estimate: createResult.estimate },
       }),
     });
@@ -626,7 +626,7 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   describe('createEstimateFailed$', () => {
-    it('should stop the signalr hub, clear the estimateToCreate and show a toaster on createEstimateOrchestratorFailed', () => {
+    it('should stop the signalr hub, clear the estimateToCreate and show a toaster on createEstimateByOrchestratorFailed', () => {
       const errorMessage = { message: 'Create estimate failed' };
       const userId = 'userId';
       const transactionId = 'transactionId';
@@ -653,7 +653,7 @@ describe('HcuiEstimatesEffects', () => {
       }) as any);
 
       actions$ = hot('-a', {
-        a: HcuiEstimateActions.createEstimateOrchestratorFailed({
+        a: HcuiEstimateActions.createEstimateByOrchestratorFailed({
           createEstimateInformation: { success: false, errorMessage: errorMessage.message },
         }),
       });
@@ -679,7 +679,7 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   describe('hubError$', () => {
-    it('should return createEstimateOrchestratorFailed on signalrError', () => {
+    it('should return createEstimateByOrchestratorFailed on signalrError', () => {
       const errorMessage = { message: 'Create estimate failed' };
       const userId = 'userId';
       const transactionId = 'transactionId';
@@ -695,7 +695,7 @@ describe('HcuiEstimatesEffects', () => {
 
       expect(subject.hubError$).toBeObservable(
         cold('a', {
-          a: HcuiEstimateActions.createEstimateOrchestratorFailed({
+          a: HcuiEstimateActions.createEstimateByOrchestratorFailed({
             createEstimateInformation: { success: false, errorMessage: errorMessage.message },
           }),
         })

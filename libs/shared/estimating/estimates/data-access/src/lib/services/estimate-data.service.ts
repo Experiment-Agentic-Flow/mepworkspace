@@ -86,7 +86,7 @@ export class EstimateDataService {
     return this.httpClient.post<any>(`${this.copyjobURI}/copyjob/estimate`, request);
   }
 
-  createEstimateOrchestrator(
+  createEstimateByOrchestrator(
     estimate: Estimate,
     isNewProject: boolean,
     projectInfo: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string },
