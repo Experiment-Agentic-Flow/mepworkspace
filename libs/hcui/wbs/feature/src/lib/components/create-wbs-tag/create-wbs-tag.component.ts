@@ -50,7 +50,6 @@ export class CreateWbsTagComponent implements OnDestroy {
   @ViewChild('tagName') tagNameInput: ElementRef;
 
   constructor(private translocoService: TranslocoService) {
-    const wbsTreeList = this.hcuiEstimatesApi.estimateWbsTreeList();
 
     this.availableBreakdowns = this.hcuiEstimatesApi
       .estimateWbsTreeList()
