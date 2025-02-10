@@ -8,13 +8,13 @@ export interface MeasurementsState {
   trackingMeasurements: boolean;
 }
 
-export const measurementsState: MeasurementsState = {
+export const initialMeasurementsState: MeasurementsState = {
   isSummaryOpen: false,
   trackingMeasurements: false,
 };
 
 const reducer = createReducer(
-  measurementsState,
+  initialMeasurementsState,
   on(MeasurementsActions.setIsSummaryOpen, (state, { isOpen }) => {
     return {
       ...state,

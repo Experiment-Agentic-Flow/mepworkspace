@@ -14,6 +14,11 @@ export class MeasurementsMapper {
     private readonly annotationQuantityProcessor: AnnotationQuantityProcessor
   ) {}
 
+  /**
+   * Returns measurements for every given annotation group that is of type takeoff:
+   * - annotation groups that are not of type takeoff are ignored;
+   * - if there are multiple annotation groups from the same multi-page run, a single measurement is returned the run.
+   */
   fromAnnotationGroups(annotationGroups: AnnotationGroup[]): Measurement[] {
     const measurements: Measurement[] = [];
 
