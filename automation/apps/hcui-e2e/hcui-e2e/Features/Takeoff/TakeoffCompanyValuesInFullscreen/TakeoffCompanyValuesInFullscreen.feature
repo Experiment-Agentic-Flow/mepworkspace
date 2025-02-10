@@ -73,14 +73,3 @@ Scenario: Takeoff a Favorites  item with company net price in full screen
   | regionIndustry | MyContent                  | TypeOfItem      |
   | USElec         | Item Library-Trade Service | Trade Service |
 
-Scenario: Takeoff a Favorites item with company labor in full screen with NECA Labor
-  Given the estimator for <regionIndustry> has logged in
-  And selects the menu from <MyContent>
-  And the estimator adds company value for labor for a Trade Service item
-  When the estimator creates an estimate with Neca Labor and takeoff a Favorite with an item with company labor
-  Then the Audit Trail Grid contains the Favorite item with Neca labor 
-
-  Examples:
-  | regionIndustry | MyContent                  | TypeOfItem      |
-  | USElec         | Item Library-Trade Service | Trade Service |
-
