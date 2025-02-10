@@ -2,5 +2,6 @@
   "projectsText": "Projekte",
   "noProjectText": "Offerten ohne Projekt",
   "allEstimatesText":"[All Estimates]",
-  "notInvitedToProjectText":"[Not Invited to Project]"
+  "notInvitedToProjectText":"[Not Invited to Project]",
+  "designations": "[Designations]"
 }
