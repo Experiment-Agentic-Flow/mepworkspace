@@ -59,7 +59,7 @@ export class SearchComponent implements OnInit, AfterViewInit {
   items: Product[] = [];
   filtersData: Filters;
   selectedProducts: Product[];
-  isAllItemsSelected: boolean;
+  allProductsPerPageSelectionState: boolean | null; // false - unchecked, true - checked, null - indeterminate
   hasSelectedSchedule: boolean;
   hasExtendedAccess: boolean;
   productDetails$: Observable<any>;
@@ -80,6 +80,7 @@ export class SearchComponent implements OnInit, AfterViewInit {
   toastConfig: ToastConfig;
   selectedProductsMap: Record<number, boolean> = {};
   Math = Math;
+  selectedProductsPerPage: Record<number, Set<number>> = {};
 
   private unsubscribe = new Subject<void>();
 
@@ -145,6 +146,8 @@ export class SearchComponent implements OnInit, AfterViewInit {
       this.totalResultCount = products.totalItems;
       this.areProductsLoading = products.loading;
       this.totalPages = products.totalPages;
+
+      this.setAllProductsPerPageSelectionState();
     });
   }
 
@@ -152,6 +155,9 @@ export class SearchComponent implements OnInit, AfterViewInit {
     this.searchFacade.filtersState$.pipe(takeUntil(this.unsubscribe)).subscribe((filtersState) => {
       this.transformedFilters = this.transformToFilters(filtersState);
       this.searchFacade.clearSelectedProductsWithFiles();
+
+      this.clearSelectedProductsPerPage();
+
       this.filtersState = filtersState;
 
       if (filtersState.touched) {
@@ -206,9 +212,10 @@ export class SearchComponent implements OnInit, AfterViewInit {
 
   subscribeToProductSelection(): void {
     this.searchFacade.selectProductsWithFiles$.pipe(takeUntil(this.unsubscribe)).subscribe((products) => {
-      this.isAllItemsSelected = !!products.length && products.length === this.items.length;
       this.selectedProducts = products;
       this.selectedProductsMap = this.generateSelectedProductsMap();
+
+      this.setAllProductsPerPageSelectionState();
     });
   }
 
@@ -218,11 +225,18 @@ export class SearchComponent implements OnInit, AfterViewInit {
       .subscribe((data) => (this.routePopupData = data));
   }
 
-  handleCheckboxClick(event: boolean): void {
-    if (event && !this.isAllItemsSelected) {
+  toggleProductsSelectionPerPage(event: boolean): void {
+    const itemIds = this.items.map((item) => item.id);
+
+    if (
+      (event && !this.allProductsPerPageSelectionState) ||
+      (event === null && !this.selectedProductsPerPage[this.pageNumber]?.size)
+    ) {
+      this.selectAllProductsOnPage(itemIds);
       this.searchFacade.selectProductsWithFiles(this.items);
-    } else if (!event && this.isAllItemsSelected) {
-      this.searchFacade.removeSelectedProductsWithFiles(this.items.map((item) => item.id));
+    } else if (event === false && this.allProductsPerPageSelectionState) {
+      this.deselectAllProductsOnPage();
+      this.searchFacade.removeSelectedProductsWithFiles(itemIds);
     }
   }
 
@@ -371,10 +385,12 @@ export class SearchComponent implements OnInit, AfterViewInit {
   }
 
   productSelected(product: Product): void {
+    this.addToSelectedProductsPerPage(product.id);
     this.searchFacade.selectProductsWithFiles([product]);
   }
 
   productSelectRemoved(productId: number): void {
+    this.removeFromSelectedProductsPerPage(productId);
     this.searchFacade.removeSelectedProductsWithFiles([productId]);
   }
 
@@ -418,6 +434,7 @@ export class SearchComponent implements OnInit, AfterViewInit {
             this.hasExtendedAccess
           );
           this.searchFacade.clearSelectedProductsWithFiles();
+          this.clearSelectedProductsPerPage();
           this.displayToastNotification();
         }
       });
@@ -474,5 +491,35 @@ export class SearchComponent implements OnInit, AfterViewInit {
       },
       {} as Record<number, boolean>
     );
+  }
+
+  addToSelectedProductsPerPage(productId: number): void {
+    if (!this.selectedProductsPerPage[this.pageNumber]) {
+      this.selectedProductsPerPage[this.pageNumber] = new Set();
+    }
+
+    this.selectedProductsPerPage[this.pageNumber].add(productId);
+  }
+
+  removeFromSelectedProductsPerPage(productId: number): void {
+    this.selectedProductsPerPage[this.pageNumber]?.delete(productId);
+  }
+
+  selectAllProductsOnPage(productIds: number[]) {
+    this.selectedProductsPerPage[this.pageNumber] = new Set(productIds);
+  }
+
+  deselectAllProductsOnPage() {
+    this.selectedProductsPerPage[this.pageNumber]?.clear();
+  }
+
+  clearSelectedProductsPerPage() {
+    this.selectedProductsPerPage = {};
+  }
+
+  setAllProductsPerPageSelectionState() {
+    const size = this.selectedProductsPerPage[this.pageNumber]?.size;
+
+    this.allProductsPerPageSelectionState = !size ? false : size < this.items.length ? null : true;
   }
 }
