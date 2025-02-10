@@ -1,5 +1,5 @@
-import { CellType } from "@mescius/wijmo.grid";
-import { Menu } from "@mescius/wijmo.input";
+import { GridCellType } from "@hcworkspace/ecui/ui-common";
+import { ContextMenu } from "@hcworkspace/ecui/ui-common";
 import { waitForAsync, ComponentFixture, TestBed, tick, fakeAsync } from "@angular/core/testing";
 import { BaseRateColumnRow, LabEqRateTableComponent, PtbItemNames, UserRateColumnRow } from "./labeqratetable.component";
 //import { LabEqRateTableRowComponent } from "../../components/labeqdbrow/labeqdb-row.component";
@@ -315,7 +315,7 @@ describe(LabEqRateTableComponent.name, () => {
 
     labEqRateTableMemberRow.fieldChangeAllowed("name", ChangeMethod.Edit);
 
-    const menu = {selectedItem: new ContextMenuCommand("spreadsheetRowCell.ClipboardCopy", "Copy", new CommandRouter(), CellType.ColumnHeader)} as Menu;
+    const menu = {selectedItem: new ContextMenuCommand("spreadsheetRowCell.ClipboardCopy", "Copy", new CommandRouter(), GridCellType.ColumnHeader)} as ContextMenu;
     component.menuItemClicked(menu);
     menu.selectedItem.name = "spreadsheetRowCell.ClipboardCut";
     menu.selectedItem.caption = "Cut";

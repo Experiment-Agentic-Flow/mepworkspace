@@ -128,7 +128,7 @@
         <div class="row section-header" style="flex-wrap: nowrap">
           <div class="col">
             <div id="section-title" class="section-title">
-              {{ tl('editFormula.formula') | uppercase }}
+              {{ tl('editFormula.formula') }}
             </div>
           </div>
         </div>
@@ -158,7 +158,11 @@
             [variableToEdit]="selectedVariable"
             [autoSelectNameOnLoad]="selectedVariableIsNew"
             [allVariables]="formula ? formula.variables : []"
-            (fieldChanged)="onChangeVariable($event)"
+            (fieldChanged)="onChangedVariable($event)"
+            (choiceChanged)="onChangedVariableChoice($event)"
+            (choicesReordered)="onReorderedVariableChoice($event)"
+            (choiceAdded)="onAddedVariableChoice($event)"
+            (choiceDeleted)="onDeletedVariableChoice($event)"            
             (disableButtonOnError)="isVariableAddDisabled = $event"
             (tabSelectionReset) = "selectedVariableIsNew = $event"
           ></edit-variable>

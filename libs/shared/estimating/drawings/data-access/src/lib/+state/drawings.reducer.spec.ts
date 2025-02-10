@@ -149,7 +149,7 @@ describe('Drawings Reducer', () => {
       const result = drawingsReducer(<any>state, saveDocumentToConvert({ fileName: 'file-name', documentToConvert }));
 
       expect(result.convertingList).toEqual(
-        jasmine.arrayContaining(<Drawing[]>[
+        expect.arrayContaining(<Drawing[]>[
           {
             id: documentToConvert.documentId,
             name: 'file-name',
@@ -313,8 +313,7 @@ describe('Drawings Reducer', () => {
             {
               name: 'drawing-id-7',
               completedSuccessfully: false,
-            }
-
+            },
           ],
           totalDrawingsToConvert: 22,
         };
@@ -329,8 +328,7 @@ describe('Drawings Reducer', () => {
           {
             name: 'drawing-id-7',
             completedSuccessfully: false,
-          }
-
+          },
         ]);
         expect(result.totalDrawingsToConvert).toEqual(27);
       });
@@ -347,8 +345,7 @@ describe('Drawings Reducer', () => {
             {
               name: 'drawing-id-7',
               completedSuccessfully: false,
-            }
-
+            },
           ],
           totalDrawingsToConvert: 2,
         };
@@ -368,8 +365,7 @@ describe('Drawings Reducer', () => {
             {
               name: 'drawing-id-7',
               completedSuccessfully: false,
-            }
-
+            },
           ],
           totalDrawingsToConvert: 22,
         };
@@ -454,8 +450,7 @@ describe('Drawings Reducer', () => {
             {
               name: 'drawing-id-7',
               completedSuccessfully: false,
-            }
-
+            },
           ],
           totalDrawingsToConvert: 2,
         };
@@ -793,7 +788,7 @@ describe('Drawings Reducer', () => {
 
       expect(result.drawingsList.length).toBe(3);
       expect(result.drawingsList).toEqual(
-        jasmine.arrayContaining(<Drawing[]>[
+        expect.arrayContaining(<Drawing[]>[
           { id: 'drawing-1', name: 'drawing one' },
           { id: 'drawing-2', name: 'name' },
           { id: 'drawing-3', name: 'drawing three' },
@@ -814,7 +809,7 @@ describe('Drawings Reducer', () => {
       );
 
       expect(result.drawingsList).toEqual(
-        jasmine.arrayContaining(<Drawing[]>[
+        expect.arrayContaining(<Drawing[]>[
           { id: 'drawing-1', name: 'drawing one' },
           { id: 'drawing-2', name: 'drawing two' },
           { id: 'drawing-3', name: 'drawing three' },
@@ -836,7 +831,7 @@ describe('Drawings Reducer', () => {
 
       expect(result.drawingsList.length).toBe(3);
       expect(result.drawingsList).toEqual(
-        jasmine.arrayContaining(<Drawing[]>[
+        expect.arrayContaining(<Drawing[]>[
           { id: 'drawing-1', versionText: 'drawing one' },
           { id: 'drawing-2', versionText: 'versionText' },
           { id: 'drawing-3', versionText: 'drawing three' },
@@ -857,7 +852,7 @@ describe('Drawings Reducer', () => {
       );
 
       expect(result.drawingsList).toEqual(
-        jasmine.arrayContaining(<Drawing[]>[
+        expect.arrayContaining(<Drawing[]>[
           { id: 'drawing-1', versionText: 'drawing one' },
           { id: 'drawing-2', versionText: 'drawing two' },
           { id: 'drawing-3', versionText: 'drawing three' },
@@ -883,7 +878,7 @@ describe('Drawings Reducer', () => {
 
       expect(result.drawingsList.length).toBe(3);
       expect(result.drawingsList).toEqual(
-        jasmine.arrayContaining(<Drawing[]>[
+        expect.arrayContaining(<Drawing[]>[
           { id: 'drawing-1', status: 0 },
           { id: 'drawing-2', status: 1 },
           { id: 'drawing-3', status: 2 },
@@ -907,7 +902,7 @@ describe('Drawings Reducer', () => {
       );
 
       expect(result.drawingsList).toEqual(
-        jasmine.arrayContaining(<Drawing[]>[
+        expect.arrayContaining(<Drawing[]>[
           { id: 'drawing-1', status: 0 },
           { id: 'drawing-2', status: 1 },
           { id: 'drawing-3', status: 2 },
@@ -929,7 +924,7 @@ describe('Drawings Reducer', () => {
 
       expect(result.drawingsList.length).toBe(3);
       expect(result.drawingsList).toEqual(
-        jasmine.arrayContaining(<Drawing[]>[
+        expect.arrayContaining(<Drawing[]>[
           { id: 'drawing-1', order: 1 },
           { id: 'drawing-2', order: 0.5 },
           { id: 'drawing-3', order: 3 },
@@ -1199,7 +1194,7 @@ describe('Drawings Reducer', () => {
       );
 
       expect(result.drawingsList).toEqual(
-        jasmine.arrayContaining(<Drawing[]>[
+        expect.arrayContaining(<Drawing[]>[
           { id: 'drawing-1', order: 1 },
           { id: 'drawing-2', order: 2 },
           { id: 'drawing-3', order: 3 },

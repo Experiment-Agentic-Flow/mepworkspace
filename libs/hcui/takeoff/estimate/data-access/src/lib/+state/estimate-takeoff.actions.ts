@@ -27,6 +27,16 @@ export const editAssemblySuccess = createAction(
   props<{ assembly: EstimateLineItem }>()
 );
 
+export const getAssemblyLineItemDetails  = createAction(
+  '[EstimateTakeoff] Get Assembly Line Item Details',
+  props<{ estimateId: string; assemblyLineItemId: string }>()
+);
+
+export const assemblyLineItemDetailsLoaded  = createAction(
+  '[EstimateTakeoff] Assembly Line Item Details Loaded',
+  props<{ assemblyContents: EstimateLineItem[], assemblyLineItemId: string }>()
+);
+
 export const deleteLineItem = createAction('[EstimateTakeoff] Delete Line Item', props<{ itemId: string }>());
 
 export const deleteLineItemsByAnnotations = createAction(
@@ -134,6 +144,12 @@ export const setIsLineItemDescriptionUniqueError = createAction(
 export const resetIsAuditTrailLoaded = createAction('[EstimateTakeoff] Reset Is Audit Trail Loaded');
 
 export const auditTrailLoadedSuccess = createAction('[EstimateTakeoff] Audit Trail Loaded Success');
+
+export const getItemsByAnnotationGroupIds = createAction(
+  '[EstimateTakeoff] Get Items By Annotation Group Ids',
+  props<{ annotationGroupIds: string[] }>()
+);
+
 export const saveLineItemsSuccess = createAction(
   '[EstimateTakeoff] Save Line Item Success',
   props<{ lineItems: EstimateLineItem[] }>()
@@ -159,6 +175,8 @@ export const linkAnnotation = createAction(
 );
 
 export const toggleTakeoff = createAction('[EstimateTakeoff] Toggle Takeoff', props<{ toggleTakeoff: boolean }>());
+export const loadItemsForTypicalDialog = createAction('[EstimateTakeoff] Load Items For Typical Dialog', props<{selectedItems: EstimateLineItem[]}>());
+export const typicalItemsLoadedSuccess = createAction('[EstimateTakeoff] Typical Items Loaded Success');
 
 const estimateTakeoffActions = union({
   clearSelectedLineItem,
@@ -198,6 +216,11 @@ const estimateTakeoffActions = union({
   editAssemblySuccess,
   linkAnnotation,
   toggleTakeoff,
+  getAssemblyLineItemDetails,
+  assemblyLineItemDetailsLoaded,
+  getItemsByAnnotationGroupIds,
+  loadItemsForTypicalDialog,
+  typicalItemsLoadedSuccess
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

@@ -14,7 +14,7 @@ import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ChangeDetectorRef } from '@angular/core';
-import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   SnackbarService,
   TextInputComponent,
@@ -54,7 +54,10 @@ describe('CostTypeTableComponent', () => {
         return of([]);
       },
       get loaded$() {
-        return of(true);
+        return of(false);
+      },
+      get loadError$() {
+        return of(undefined);
       },
       get restoredCostType$() {
         return of(undefined);
@@ -83,6 +86,8 @@ describe('CostTypeTableComponent', () => {
       get restoredCostTypeId$() {
         return of(undefined);
       },
+      
+      clearCostTypeLoadError: () => {},
       editCostType: () => {},
       loadAllCostTypes: () => {},
       clearDeletedCostType: () => {},
@@ -273,15 +278,6 @@ describe('CostTypeTableComponent', () => {
       },
     };
 
-    // const newCostType = new EditingCostTypeRow();
-    // newCostType.costType = new CostTypeVM();
-    // newCostType.costType.id = null;
-    // newCostType.costType.name = 'Material';
-    // newCostType.isCreateSave = false;
-    // newCostType.pendingRestore = false;
-    // newCostType.nameLogic.value = 'Material';
-    // allCostTypes.push(newCostType);
-
     fixture.detectChanges();
   });
 
@@ -319,31 +315,6 @@ describe('CostTypeTableComponent', () => {
     expect(component.allCostTypes[1].costType.name).toBe('Labor');
     expect(component.allCostTypes[1].costType.order).toBe(2);
     expect(component.allCostTypes[2].costType.name).toBe('Material');
-
-    // TODO: fix these tests:
-
-    // move Labor down to bottom
-    // component.dropRow({currentIndex: 2, previousIndex: 1} as CdkDragDrop<any[]>);
-    // expect(component.allCostTypes[0].costType.name).toBe("Equipment");
-    // expect(component.allCostTypes[1].costType.name).toBe("Material");
-    // expect(component.allCostTypes[2].costType.name).toBe("Labor");
-    // expect(component.allCostTypes[2].costType.order).toBe(3);
-
-    // move Labor up from bottom
-    // component.dropRow({currentIndex: 1, previousIndex: 2} as CdkDragDrop<any[]>);
-    // expect(component.allCostTypes[1].costType.order).toBe(2);
-
-    // move Labor to top
-    // component.dropRow({currentIndex: 0, previousIndex: 1} as CdkDragDrop<any[]>);
-    // expect(component.allCostTypes[0].costType.order).toBe(1);
-
-    // move Labor from top to bottom
-    // component.dropRow({currentIndex: 2, previousIndex: 0} as CdkDragDrop<any[]>);
-    // expect(component.allCostTypes[2].costType.order).toBe(3);
-
-    // move Labor from bottom to top
-    // component.dropRow({currentIndex: 0, previousIndex: 2} as CdkDragDrop<any[]>);
-    // expect(component.allCostTypes[0].costType.order).toBe(1);
 
     component.allCostTypes = saveall;
     component.saveCostTypeOrder = savesave;
@@ -392,10 +363,10 @@ describe('CostTypeTableComponent', () => {
   });
 
   it('add new cost type row while clicking add button', () => {
-    component.addCostType();
+    component.addCostType(CostCategory.Labor);
     expect(component.hasCostTypeError).toBe(true);
     // for else part
-    component.addCostType();
+    component.addCostType(CostCategory.Labor);
   });
 
   it('onNewRowDelete', () => {
@@ -415,19 +386,6 @@ describe('CostTypeTableComponent', () => {
     expect(component.allCostTypes[0].costType).toBeDefined();
     component.setUpCostTypes([allCostTypeDtos[1]]);
     expect(component.allCostTypes.length).toBe(1);
-  });
-
-  it('snack bar with undo', () => {
-    const snackbarService = TestBed.inject(SnackbarService);
-    snackbarService.entry = new SnackbarEntry(
-      'costType',
-      SnackbarEntryMessageType.Success,
-      'message',
-      SnackbarEntryActionType.Undo,
-      null,
-      null
-    );
-    expect(component.snackBarIsOpen).toBeTruthy();
   });
 
   it('should push data if allCostTypes is null', () => {
@@ -461,6 +419,16 @@ describe('CostTypeTableComponent', () => {
     component.ngOnInit();
     expect(component.allCostTypes[0].pendingRestore).toBeFalsy();
     expect(component.costTypeIndex).toBe(allCostTypes.indexOf(costType));
+  });
+
+  it('should check ngOnInit calls - loadError$', () => {
+    component.allCostTypes = allCostTypes;
+    let costType = allCostTypes[0];
+    costType.costType = null;
+    const costTypesFacade = TestBed.inject(CosttypesFacade);
+    spyOnProperty(costTypesFacade, 'loadError$', 'get').and.returnValue(of({error: "oops", status: 404}) as any);
+    component.ngOnInit();
+    expect(component.costTypesLoadError ).toBe(true);
   });
 
   it('should check ngOnInit calls - getCreated$', () => {

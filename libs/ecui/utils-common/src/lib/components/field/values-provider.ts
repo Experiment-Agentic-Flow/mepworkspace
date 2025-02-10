@@ -1,4 +1,4 @@
-import { DataType } from '@mescius/wijmo';
+import { DataType } from "./datatype";
 
 export class ValuesProvider {
   getValues: (fieldName: string, dataType: DataType) => ProvidedValue[];

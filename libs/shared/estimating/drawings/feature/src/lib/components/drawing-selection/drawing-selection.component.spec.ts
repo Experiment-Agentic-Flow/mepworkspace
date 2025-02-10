@@ -1,42 +1,48 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingSelectionComponent } from './drawing-selection.component';
-import { NgSelectModule } from '@ng-select/ng-select';
-import { MockModule } from 'ng-mocks';
-import { FormsModule } from '@angular/forms';
 
 describe('DrawingSelectionComponent', () => {
   let component: DrawingSelectionComponent;
   let fixture: ComponentFixture<DrawingSelectionComponent>;
-  let drawingsFacadeStub: DrawingsFacade;
+  let drawingsFacade: DrawingsFacade;
   const drawingList = [
     { id: 'id1', name: 'ABC' },
     { id: 'id2', name: 'abc' },
     { id: 'id3', name: 'def' },
-  ] as any;
+  ] as Drawing[];
 
-  beforeEach(async () => {
-    drawingsFacadeStub = <any>{
-      allActiveDrawings$: of([]),
-    };
-    await TestBed.configureTestingModule({
-      imports: [FormsModule, MockModule(NgSelectModule), 
+  beforeEach(() => {
+    drawingsFacade = MockService(DrawingsFacade);
+    drawingsFacade.allActiveDrawings$ = of([]);
+
+    TestBed.configureTestingModule({
+      imports: [
+        FormsModule,
+        NgSelectModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
+        NgSelectModule,
       ],
       declarations: [DrawingSelectionComponent],
       providers: [
-        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
+        { provide: DrawingsFacade, useValue: drawingsFacade },
         {
           provide: StateService,
           useValue: {
@@ -47,137 +53,136 @@ describe('DrawingSelectionComponent', () => {
     }).compileComponents();
   });
 
-  beforeEach(() => {
+  function createComponent() {
     fixture = TestBed.createComponent(DrawingSelectionComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+  }
 
   it('should create', () => {
+    drawingsFacade.allActiveDrawings = signal(drawingList);
+    createComponent();
     expect(component).toBeTruthy();
   });
 
-  it('should set selected drawing on initial loading', () => {
-    fixture = TestBed.createComponent(DrawingSelectionComponent);
-    component = fixture.componentInstance;
-    const drawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingsFacade.allActiveDrawings$ = of(drawingList);
-    component.selectedDrawingId = 'id1';
-    fixture.detectChanges();
-    expect(component.selectedDrawing).toEqual({ id: 'id1', name: 'ABC' });
-  });
+  describe('selectedDrawing', () => {
+    it('should show selected drawing', () => {
+      drawingsFacade.allActiveDrawings = signal(drawingList);
+      createComponent();
+      const expected = 'id2';
+      fixture.componentRef.setInput('selectedDrawingId', expected);
+      fixture.detectChanges();
 
-  it('should show un filtered drawings on initial loading', () => {
-    fixture = TestBed.createComponent(DrawingSelectionComponent);
-    component = fixture.componentInstance;
-    const drawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingsFacade.allActiveDrawings$ = of(drawingList);
-    component.selectedDrawingId = 'id1';
-    fixture.detectChanges();
-
-    expect(component.drawings).toEqual(drawingList);
-  });
-
-  it('clearDrawingSearch should set and call filterDrawings function', () => {
-    component.drawingSearchText = '';
-    const searchSpy = spyOn(component, 'filterDrawings');
-
-    component.clearDrawingSearch();
-
-    expect(component.drawingSearchText).toEqual('');
-    expect(searchSpy).toHaveBeenCalledWith('');
-  });
-
-  it('onCloseDrawingSelect should set and call filterDrawings function', () => {
-    component.drawingSearchText = '';
-    const searchSpy = spyOn(component, 'filterDrawings');
-
-    component.onCloseDrawingSelect();
-
-    expect(component.drawingSearchText).toEqual('');
-    expect(searchSpy).toHaveBeenCalledWith('');
-  });
-
-  describe('onSelectedDrawingChanged()', () => {
-    it('should emit the selectedDrawingIdChange', () => {
-      component.drawings = [
-        { id: 'id1', name: 'ABC' },
-        { id: 'id2', name: 'abc' },
-        { id: 'id3', name: 'def' },
-      ];
-      const selectedDrawingChangedSpy = spyOn(component.selectedDrawingIdChange, 'emit');
-      const expected = { id: 'id2', name: 'abc' };
-      component.onSelectedDrawingChanged(expected);
-
-      expect(selectedDrawingChangedSpy).toHaveBeenCalledWith('id2');
+      expect(component.selectedDrawing()).toEqual({ id: 'id2', name: 'abc' } as Drawing);
     });
 
-    it('should emit the drawingSelectionChanged', () => {
-      component.drawings = [
-        { id: 'id1', name: 'ABC' },
-        { id: 'id2', name: 'abc' },
-        { id: 'id3', name: 'def' },
-      ];
-      const drawingSelectionChangedSpy = spyOn(component.drawingSelectionChanged, 'emit');
+    it('should show drawing with translated multiple values name when multiple drawings are selected', () => {
+      const multipleValues = 'Multiple Values';
+      const translatedMultipleValues = 'Multiple Values Translated';
+      const translocoService = TestBed.inject(TranslocoService);
+      const translations = {
+        'drawingsFeature.graphicalTakeoff.multipleValues': translatedMultipleValues,
+      };
+      jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => {
+        return translations[key] || '';
+      });
+      drawingsFacade.allActiveDrawings = signal(drawingList);
+      createComponent();
 
-      const expected = { id: 'id2', name: 'abc' };
-      component.onSelectedDrawingChanged(expected);
+      fixture.componentRef.setInput('selectedDrawingId', multipleValues);
+      fixture.detectChanges();
 
-      expect(drawingSelectionChangedSpy).toHaveBeenCalledWith(expected);
+      expect(component.selectedDrawing()).toEqual({ id: multipleValues, name: translatedMultipleValues } as Drawing);
     });
 
-    it('should set selectedDrawingId', () => {
-      component.drawings = [
+    it('should apply italic-text when selectedDrawing id is MULTIPLE_VALUES', fakeAsync(() => {
+      drawingsFacade.allActiveDrawings = signal(drawingList);
+      createComponent();
+
+      fixture.componentRef.setInput('selectedDrawingId', 'Multiple Values');
+      fixture.detectChanges();
+
+      const ngSelectComponent = fixture.debugElement.query(By.directive(NgSelectComponent))
+        .componentInstance as NgSelectComponent;
+      ngSelectComponent.open();
+
+      tick();
+      fixture.detectChanges();
+
+      const drawingElement = fixture.debugElement.query(By.css('#drawingName'));
+      expect(drawingElement).toBeTruthy();
+      expect(drawingElement.classes['italic-text']).toBeTruthy();
+    }));
+  });
+
+  describe('filteredSortedDrawings()', () => {
+    it('should show filtered sorted list of drawings', () => {
+      const sortSpy = jest.spyOn(Array.prototype, 'sort');
+      drawingsFacade.allActiveDrawings = signal(drawingList);
+      createComponent();
+
+      const expected = 'ABC';
+      component.handleDrawingSearch(expected);
+
+      expect(component.filteredSortedDrawings()).toEqual([
         { id: 'id1', name: 'ABC' },
         { id: 'id2', name: 'abc' },
-        { id: 'id3', name: 'def' },
-      ];
-      const expected = { id: 'id2', name: 'abc' };
-      component.onSelectedDrawingChanged(expected);
+      ] as Drawing[]);
+      expect(sortSpy).toHaveBeenCalled();
+    });
 
-      expect(component.selectedDrawingId).toEqual('id2');
+    it('should show no items in the list of drawings when no matches found', () => {
+      drawingsFacade.allActiveDrawings = signal(drawingList);
+      createComponent();
+      const expected = 'id10';
+      component.handleDrawingSearch(expected);
+
+      expect(component.filteredSortedDrawings()).toEqual([]);
+    });
+
+    it('should show no items if drawings are empty', () => {
+      drawingsFacade.allActiveDrawings = signal([]);
+      createComponent();
+      const expected = 'abc';
+      component.handleDrawingSearch(expected);
+
+      expect(component.filteredSortedDrawings()).toEqual([]);
     });
   });
 
   describe('handleDrawingSearch()', () => {
     it('should set drawingSearchText and call filterDrawings function', () => {
-      component.drawingSearchText = '';
-      const searchSpy = spyOn(component, 'filterDrawings');
+      drawingsFacade.allActiveDrawings = signal(drawingList);
+      createComponent();
       const expected = 'search123';
 
       component.handleDrawingSearch(expected);
 
-      expect(component.drawingSearchText).toEqual(expected);
-      expect(searchSpy).toHaveBeenCalledWith(expected);
+      expect(component.drawingSearchText()).toEqual(expected);
     });
   });
 
-  describe('filterDrawings()', () => {
-    it('should show filtered list', () => {
-      component.allDrawings = drawingList;
-      const expected = 'ABC';
-      component.handleDrawingSearch(expected);
+  describe('clearDrawingSearch()', () => {
+    it('should set drawingSearchText on empty string', () => {
+      drawingsFacade.allActiveDrawings = signal(drawingList);
+      createComponent();
+      component.drawingSearchText.set('search123');
 
-      expect(component.drawings).toEqual([
-        { id: 'id1', name: 'ABC' },
-        { id: 'id2', name: 'abc' },
-      ]);
+      component.clearDrawingSearch();
+
+      expect(component.drawingSearchText()).toEqual('');
     });
+  });
 
-    it('should show no items in the list when no matches found', () => {
-      component.allDrawings = drawingList;
-      const expected = 'id10';
-      component.handleDrawingSearch(expected);
+  describe('onCloseDrawingSelect()', () => {
+    it('should set drawingSearchText on empty string', () => {
+      drawingsFacade.allActiveDrawings = signal(drawingList);
+      createComponent();
+      component.drawingSearchText.set('search123');
 
-      expect(component.drawings).toEqual([]);
-    });
+      component.onCloseDrawingSelect();
 
-    it('should show no items if drawings are empty', () => {
-      component.allDrawings = [];
-      const expected = 'abc';
-      component.handleDrawingSearch(expected);
-
-      expect(component.drawings).toEqual([]);
+      expect(component.drawingSearchText()).toEqual('');
     });
   });
 });

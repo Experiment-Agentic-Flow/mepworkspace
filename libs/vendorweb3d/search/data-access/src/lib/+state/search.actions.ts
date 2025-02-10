@@ -33,7 +33,6 @@ export const loadProductsFailure = createAction('[Search] Load Products Failure'
 
 export const clearSearchResults = createAction('[Search] Clear Search Results');
 
-export const setGridColumnCount = createAction('[Search] Grid Column Count', props<{ count: number }>());
 export const setFiltersState = createAction('[Filter] Set Filters State', props<{ filtersState: FiltersState }>());
 
 export const selectProductsWithFiles = createAction(

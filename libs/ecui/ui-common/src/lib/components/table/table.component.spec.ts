@@ -484,11 +484,11 @@ describe('TableComponent', () => {
     const event: Event = new MouseEvent("click");
     const spy = spyOn(component.rowClick, 'emit');
     const index = 1;
-    component.onRowClick(event, row, index);
+    component.onRowClick(event, row, index, 0);
     expect(component.isDisabledRow(index)).toBe(false);
     component.notDraggable  = true;
     component.disabled = true;
-    component.onRowClick(event, row, index);
+    component.onRowClick(event, row, index, 0);
     expect(spy).toHaveBeenCalled();
     expect(component.isDisabledRow(index)).toBe(true);
   });
@@ -498,11 +498,11 @@ describe('TableComponent', () => {
     const event: Event = new MouseEvent("click");
     const spy = spyOn(component.rowDoubleClick, 'emit');
     const index = 1;
-    component.onDoubleClick(event, row, index);
+    component.onDoubleClick(event, row, index, 0);
     expect(component.isDisabledRow(index)).toBe(false);
     component.notDraggable  = true;
     component.disabled = true;
-    component.onDoubleClick(event, row, index);
+    component.onDoubleClick(event, row, index, 0);
     expect(spy).toHaveBeenCalled();
     expect(component.isDisabledRow(index)).toBe(true);
   });

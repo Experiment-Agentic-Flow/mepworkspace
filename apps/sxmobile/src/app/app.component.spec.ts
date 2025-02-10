@@ -21,6 +21,7 @@ import { SidebarComponent } from './sidebar/sidebar.component';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 import { environment } from '../environments/environment';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
+import { SwUpdate, VersionEvent } from '@angular/service-worker';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 
 @Directive({ selector: '[mepSpinner]' })
@@ -39,6 +40,7 @@ describe('AppComponent', () => {
   let elementRef: ElementRef;
   let mockMepAuthenticateFacade: Partial<MepAuthenticateFacade>;
   let mockAptrinsicService: Partial<AptrinsicService>;
+  let mockSwUpdate: Partial<SwUpdate>;
 
   const windowMatchMediaMock = jest.fn().mockImplementation((query) => {
     return {
@@ -117,6 +119,13 @@ describe('AppComponent', () => {
       setActiveTabId: jest.fn(),
     });
 
+    mockSwUpdate = {
+      isEnabled: true,
+      versionUpdates: of({ type: 'VERSION_READY' } as VersionEvent),
+      activateUpdate: jest.fn(() => Promise.resolve(true)),
+      checkForUpdate: jest.fn(() => Promise.resolve(true)),
+    };
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -182,13 +191,20 @@ describe('AppComponent', () => {
         { provide: ElementRef, useValue: { nativeElement: mockElement } },
         { provide: MepAuthenticateFacade, useValue: mockMepAuthenticateFacade },
         { provide: AptrinsicService, useValue: mockAptrinsicService },
+        { provide: SwUpdate, useValue: mockSwUpdate },
       ],
     }).compileComponents();
+
+    jest.spyOn(window, 'alert').mockImplementation(() => true);
 
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
     renderer2 = TestBed.inject(Renderer2);
     elementRef = TestBed.inject(ElementRef);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   it('should create the app', () => {
@@ -218,6 +234,46 @@ describe('AppComponent', () => {
     component['searchPlaceholderTxt'] = searchPlaceholderTxt;
 
     expect(component.searchPlaceholder).toEqual(searchPlaceholderTxt);
+  });
+
+  describe('ngOnInit', () => {
+    it('should call handleVersionUpdates and schedulePeriodicUpdateChecks when swUpdate.isEnabled is true', () => {
+      const handleVersionUpdatesSpy = jest.spyOn(fixture.componentInstance, 'handleVersionUpdates');
+      const schedulePeriodicUpdateChecksSpy = jest.spyOn(fixture.componentInstance, 'schedulePeriodicUpdateChecks');
+
+      fixture.componentInstance.ngOnInit();
+
+      expect(handleVersionUpdatesSpy).toHaveBeenCalled();
+      expect(schedulePeriodicUpdateChecksSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('handleVersionUpdates', () => {
+    it('should show an alert and reload the page when a new version is ready', async () => {
+      jest.spyOn(window, 'alert').mockImplementation(() => {});
+      Object.defineProperty(window, 'location', {
+        value: { reload: jest.fn() },
+        writable: true,
+      });
+
+      await fixture.componentInstance.handleVersionUpdates();
+
+      expect(window.alert).toHaveBeenCalledWith('A new version is available. The page will now reload.');
+      expect(window.location.reload).toHaveBeenCalled();
+    });
+  });
+
+  describe('schedulePeriodicUpdateChecks', () => {
+    it('should call swUpdate.checkForUpdate periodically', (done) => {
+      const checkForUpdateSpy = jest.spyOn(mockSwUpdate, 'checkForUpdate');
+
+      fixture.componentInstance.schedulePeriodicUpdateChecks();
+
+      setTimeout(() => {
+        expect(checkForUpdateSpy).toHaveBeenCalled();
+        done();
+      }, 100);
+    });
   });
 
   describe('Project dropdown change', () => {
@@ -334,6 +390,7 @@ describe('AppComponent', () => {
         mockActivatedRoute,
         {} as any,
         {} as any,
+        {} as any,
         {} as any
       );
     });
@@ -369,6 +426,7 @@ describe('AppComponent', () => {
         {} as any,
         {} as any,
         mockProjectsFacade,
+        {} as any,
         {} as any,
         {} as any,
         {} as any,
@@ -416,6 +474,7 @@ describe('AppComponent', () => {
       } as any as ElementRef;
 
       component = new AppComponent(
+        {} as any,
         {} as any,
         {} as any,
         {} as any,

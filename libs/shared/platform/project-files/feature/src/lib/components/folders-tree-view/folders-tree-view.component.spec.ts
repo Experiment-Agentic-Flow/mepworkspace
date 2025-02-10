@@ -2,8 +2,8 @@ import { SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { DxTemplateDirective, DxTreeViewModule } from 'devextreme-angular';
-import { FoldersTreeViewComponent } from './folders-tree-view.component';
 import { MockModule } from 'ng-mocks';
+import { FoldersTreeViewComponent } from './folders-tree-view.component';
 
 describe('FoldersTreeViewComponent', () => {
   let component: FoldersTreeViewComponent;
@@ -35,9 +35,9 @@ describe('FoldersTreeViewComponent', () => {
       ] as ConnectFileOrFolderItem[];
       component.treeView = {
         instance: {
-          selectItem: jasmine.createSpy('selectItem'),
-          unselectItem: jasmine.createSpy('unselectItem'),
-          unselectAll: jasmine.createSpy('unselectAll'),
+          selectItem: jest.fn().mockName('selectItem'),
+          unselectItem: jest.fn().mockName('unselectItem'),
+          unselectAll: jest.fn().mockName('unselectAll'),
         },
       } as any;
       component.selectedFileIds = ['File_1_Id', 'File_2_Id'];
@@ -62,9 +62,9 @@ describe('FoldersTreeViewComponent', () => {
       ] as ConnectFileOrFolderItem[];
       component.treeView = {
         instance: {
-          selectItem: jasmine.createSpy('selectItem'),
-          unselectItem: jasmine.createSpy('unselectItem'),
-          unselectAll: jasmine.createSpy('unselectAll'),
+          selectItem: jest.fn().mockName('selectItem'),
+          unselectItem: jest.fn().mockName('unselectItem'),
+          unselectAll: jest.fn().mockName('unselectAll'),
         },
       } as any;
       component.selectedFileIds = ['File_1_Id', 'File_2_Id'];
@@ -102,9 +102,9 @@ describe('FoldersTreeViewComponent', () => {
       component.showCheckboxes = true;
       component.treeView = {
         instance: {
-          selectItem: jasmine.createSpy('selectItem'),
-          unselectItem: jasmine.createSpy('unselectItem'),
-          unselectAll: jasmine.createSpy('unselectAll'),
+          selectItem: jest.fn().mockName('selectItem'),
+          unselectItem: jest.fn().mockName('unselectItem'),
+          unselectAll: jest.fn().mockName('unselectAll'),
         },
       } as any;
 
@@ -120,9 +120,9 @@ describe('FoldersTreeViewComponent', () => {
       component.showCheckboxes = false;
       component.treeView = {
         instance: {
-          selectItem: jasmine.createSpy('selectItem'),
-          unselectItem: jasmine.createSpy('unselectItem'),
-          unselectAll: jasmine.createSpy('unselectAll'),
+          selectItem: jest.fn().mockName('selectItem'),
+          unselectItem: jest.fn().mockName('unselectItem'),
+          unselectAll: jest.fn().mockName('unselectAll'),
         },
       } as any;
 
@@ -138,9 +138,9 @@ describe('FoldersTreeViewComponent', () => {
       component.showCheckboxes = false;
       component.treeView = {
         instance: {
-          selectItem: jasmine.createSpy('selectItem'),
-          unselectItem: jasmine.createSpy('unselectItem'),
-          unselectAll: jasmine.createSpy('unselectAll'),
+          selectItem: jest.fn().mockName('selectItem'),
+          unselectItem: jest.fn().mockName('unselectItem'),
+          unselectAll: jest.fn().mockName('unselectAll'),
         },
       } as any;
 
@@ -156,9 +156,9 @@ describe('FoldersTreeViewComponent', () => {
       component.showCheckboxes = false;
       component.treeView = {
         instance: {
-          selectItem: jasmine.createSpy('selectItem'),
-          unselectItem: jasmine.createSpy('unselectItem'),
-          unselectAll: jasmine.createSpy('unselectAll'),
+          selectItem: jest.fn().mockName('selectItem'),
+          unselectItem: jest.fn().mockName('unselectItem'),
+          unselectAll: jest.fn().mockName('unselectAll'),
         },
       } as any;
 
@@ -178,9 +178,9 @@ describe('FoldersTreeViewComponent', () => {
       component.showCheckboxes = false;
       component.treeView = {
         instance: {
-          selectItem: jasmine.createSpy('selectItem'),
-          unselectItem: jasmine.createSpy('unselectItem'),
-          unselectAll: jasmine.createSpy('unselectAll'),
+          selectItem: jest.fn().mockName('selectItem'),
+          unselectItem: jest.fn().mockName('unselectItem'),
+          unselectAll: jest.fn().mockName('unselectAll'),
         },
       } as any;
 
@@ -208,7 +208,7 @@ describe('FoldersTreeViewComponent', () => {
     it('should emit the current folder id on click', () => {
       createComponent();
 
-      const onFolderIdActivatedEmit = spyOn(component.onFolderIdActivated, 'emit');
+      const onFolderIdActivatedEmit = jest.spyOn(component.onFolderIdActivated, 'emit').mockImplementation();
       const folderToEmit = { itemData: { id: 'Folder_id_to_emit' } as ConnectFileOrFolderItem };
 
       component.onItemClick(folderToEmit);
@@ -221,7 +221,7 @@ describe('FoldersTreeViewComponent', () => {
     it('should emit the selected folder', () => {
       createComponent();
 
-      const onFolderSelectedEmit = spyOn(component.onFolderSelected, 'emit');
+      const onFolderSelectedEmit = jest.spyOn(component.onFolderSelected, 'emit').mockImplementation();
       const folderToEmit = { itemData: { id: 'Folder_id_to_emit', type: FOLDER_TYPE } as ConnectFileOrFolderItem };
 
       component.onItemSelectionChanged(folderToEmit);
@@ -232,7 +232,7 @@ describe('FoldersTreeViewComponent', () => {
     it('should not emit if selected item is a file', () => {
       createComponent();
 
-      const onFolderSelectedEmit = spyOn(component.onFolderSelected, 'emit');
+      const onFolderSelectedEmit = jest.spyOn(component.onFolderSelected, 'emit').mockImplementation();
       const folderToEmit = { itemData: { id: 'Folder_id_to_emit', type: FILE_TYPE } as ConnectFileOrFolderItem };
 
       component.onItemSelectionChanged(folderToEmit);
@@ -275,15 +275,15 @@ describe('FoldersTreeViewComponent', () => {
       component.selectedFolderId = 'folder-id';
       component.treeView = {
         instance: {
-          selectItem: jasmine.createSpy('selectItem'),
-          unselectItem: jasmine.createSpy('unselectItem'),
-          unselectAll: jasmine.createSpy('unselectAll'),
+          selectItem: jest.fn().mockName('selectItem'),
+          unselectItem: jest.fn().mockName('unselectItem'),
+          unselectAll: jest.fn().mockName('unselectAll'),
         },
       } as any;
 
       component.ngAfterViewInit();
 
-      expect(component.treeView.instance.selectItem).toHaveBeenCalledOnceWith('folder-id');
+      expect(component.treeView.instance.selectItem as jest.Mock).toHaveBeenCalledExactlyOnceWith('folder-id');
     });
   });
 });

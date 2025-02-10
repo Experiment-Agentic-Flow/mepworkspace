@@ -35,6 +35,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void SendKeysIsometricQuantityField(string isometricLength) => ActionsHelper.SendKeys(_byIsometricQuantityField, isometricLength);
 
+    public void WaitForInvisibilityOfIsometricLengthInputDialog() => ActionsHelper.IsElementInvisible(_byIsometricLengthInputDialog);
+
     public void WaitForVisibilityOfIsometricLengthInputDialog() => ActionsHelper.IsElementVisible(_byIsometricLengthInputDialog);
 
     #endregion Methods

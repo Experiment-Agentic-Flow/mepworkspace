@@ -28,7 +28,7 @@ export class DistributionBoardIncomerProtectionComponent implements OnInit, OnDe
     private navigationService: ProtectivedeviceSelectorNavigationService, private saveService: ProtectivedeviceSaveService) {
     this.projectId = route.parent?.snapshot.paramMap.get('projectId') ?? '';
     this.dbId = route.parent?.snapshot.paramMap.get('dbId') ?? '';
-    this.locationId = 'input';
+    this.locationId = 'INPUT';
 
     navigationService.deviceCallerPath = `/db/${this.projectId}/${this.dbId}/incomerprotection`;
 

@@ -27,7 +27,6 @@ describe('Search Reducer', () => {
         products: PRODUCTS_EMPTY_STATE,
         filtersState: FILTER_INITIAL_STATE,
         filtersData: null,
-        gridColumnCount: GRID_COLUMN_COUNT_THREE,
         selectedProductsWithFiles: [],
       },
       action
@@ -286,24 +285,6 @@ describe('Search Reducer', () => {
       const result = searchReducer(originalState, action);
 
       expect(result.products).toEqual(initialState.products);
-    });
-  });
-
-  describe('Set GridColumnCount', () => {
-    it('should set column count', () => {
-      const action = SearchActions.setGridColumnCount({
-        count: GRID_COLUMN_COUNT_THREE,
-      });
-
-      const result = searchReducer(initialState, action);
-
-      expect(result.gridColumnCount).toEqual(GRID_COLUMN_COUNT_THREE);
-    });
-
-    it('should set null column count', () => {
-      const action = SearchActions.setGridColumnCount({ count: null });
-      const result = searchReducer(initialState, action);
-      expect(result.gridColumnCount).toBeNull();
     });
   });
 

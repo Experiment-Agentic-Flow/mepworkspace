@@ -1,5 +1,5 @@
-import { FieldInfo } from './fieldinfo';
-import { DataType } from '@mescius/wijmo';
+import { FieldInfo, ValueToText } from './fieldinfo';
+import { DataType } from './datatype';
 
 describe('FieldInfo', () => {
   beforeEach(() => {});
@@ -18,5 +18,20 @@ describe('FieldInfo', () => {
 
     fieldInfo = new FieldInfo('total', 'Total', DataType.Number, undefined, undefined, undefined, true);
     expect(fieldInfo.readOnly).toBeTruthy();
+
+    expect(FieldInfo.clone(fieldInfo)).toBeDefined();
+  });
+});
+
+
+describe('ValueToText', () => {
+  beforeEach(() => {});
+
+  it('should create', () => {
+    let vtt = new ValueToText("value", "text");
+
+    expect(vtt).toBeTruthy();
+
+    expect(ValueToText.lookupValueText([vtt], "value")).toBeTruthy();
   });
 });

@@ -73,7 +73,7 @@ describe('EstimateWbsItemRowComponent', () => {
     component.wbs.workBreakDownTypeId = '1234';
     component.leafWbsHierarchyId = '1234';
     component.rowClicked();
-    BrowserListWbsItem.wbsItemClicked$.next(component.wbs);
+    component.wbsItemClicked.emit(component.wbs);
     expect(component.wbs.workBreakDownTypeId).toEqual(component.leafWbsHierarchyId);
 
     const spy= spyOn(component, 'rowClicked');
