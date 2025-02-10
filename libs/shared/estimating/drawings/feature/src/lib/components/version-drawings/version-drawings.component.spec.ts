@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { VersionDrawingsComponent } from './version-drawings.component';
-import { VersionDrawingsConfig } from './configuration/version-drawings.config';
-import { MockComponent, MockService } from 'ng-mocks';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent } from 'ng-mocks';
+import { VersionDrawingsConfig } from './configuration/version-drawings.config';
+import { VersionDrawingsComponent } from './version-drawings.component';
 
 describe('VersionDrawingsComponent', () => {
   let component: VersionDrawingsComponent;
@@ -88,21 +88,19 @@ describe('VersionDrawingsComponent', () => {
   function createComponent() {
     fixture = TestBed.createComponent(VersionDrawingsComponent);
     component = fixture.componentInstance;
-    component.mepGrid = <any>{
-      dxGrid: {
-        instance: {
-          deselectAll() {},
-          selectAll() {},
-          option() {},
-          columnOption() {},
-        },
-      },
-    };
-
     fixture.detectChanges();
 
-    spyOn(component.close, 'emit');
-    spyOn(component.continueToLink, 'emit');
+    component.mepGrid.dxGrid = {
+      instance: {
+        deselectAll: jest.fn().mockName('deselectAll'),
+        selectAll: jest.fn().mockName('selectAll'),
+        option: jest.fn().mockName('option'),
+        columnOption: jest.fn().mockName('columnOption'),
+      },
+    } as any;
+
+    jest.spyOn(component.close, 'emit');
+    jest.spyOn(component.continueToLink, 'emit');
   }
 
   it('should create', () => {
@@ -113,29 +111,29 @@ describe('VersionDrawingsComponent', () => {
   describe('constructor', () => {
     it('should configure the grid options', () => {
       createComponent();
-      expect(component.gridOptions).toEqual(jasmine.objectContaining(partialExpectedGridOptions));
+      expect(component.gridOptions).toEqual(expect.objectContaining(partialExpectedGridOptions));
     });
+
     it('gridOptions.selection.selectionValueChanged() method should call its handler', () => {
       createComponent();
-      spyOn(component, 'onHeaderCheckboxSelectionValueChanged');
-      fixture.detectChanges();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      expect(mepGrid).toBeTruthy();
+      const mepGrid = component.mepGrid;
 
       mepGrid.gridOptions.selection.selectionValueChanged({ value: false });
-      expect(component.onHeaderCheckboxSelectionValueChanged).toHaveBeenCalledWith({ value: false });
+      expect(mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
+
+      mepGrid.gridOptions.selection.selectionValueChanged({ value: true });
+      expect(mepGrid.dxGrid.instance.selectAll).toHaveBeenCalled();
     });
 
     it('gridOptions.onSelectionChanged() method should call its handler', () => {
       createComponent();
-      spyOn(component, 'onRowSelectionChanged');
-      fixture.detectChanges();
+      jest.spyOn(component, 'onRowSelectionChanged').mockImplementation();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid).toBeTruthy();
 
-      const mockEventData = <any>{ selectedRowKeys: [], component: { totalCount() {} } };
+      const mockEventData = <any>{ selectedRowKeys: [], component: { totalCount: () => 0 }, selectedRowsData: [] };
       mepGrid.gridOptions.onSelectionChanged(mockEventData);
       expect(component.onRowSelectionChanged).toHaveBeenCalledWith(mockEventData);
     });
@@ -159,8 +157,8 @@ describe('VersionDrawingsComponent', () => {
 
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
-          selectAll: jasmine.createSpy('selectAll'),
-          repaint: jasmine.createSpy('repaint'),
+          selectAll: jest.fn().mockName('selectAll'),
+          repaint: jest.fn().mockName('repaint'),
         },
       };
 
@@ -173,8 +171,8 @@ describe('VersionDrawingsComponent', () => {
       const mockEventData = <any>{ value: false };
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
-          deselectAll: jasmine.createSpy('deselectAll'),
-          repaint: jasmine.createSpy('repaint'),
+          deselectAll: jest.fn().mockName('deselectAll'),
+          repaint: jest.fn().mockName('repaint'),
         },
       };
 
@@ -258,37 +256,6 @@ describe('VersionDrawingsComponent', () => {
     });
   });
 
-  describe('constructor', () => {
-    it('should configure the grid options', () => {
-      createComponent();
-      expect(component.gridOptions).toEqual(jasmine.objectContaining(partialExpectedGridOptions));
-    });
-    it('gridOptions.selection.selectionValueChanged() method should call its handler', () => {
-      createComponent();
-      spyOn(component, 'onHeaderCheckboxSelectionValueChanged');
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      expect(mepGrid).toBeTruthy();
-
-      mepGrid.gridOptions.selection.selectionValueChanged({ value: false });
-      expect(component.onHeaderCheckboxSelectionValueChanged).toHaveBeenCalledWith({ value: false });
-    });
-
-    it('gridOptions.onSelectionChanged() method should call its handler', () => {
-      createComponent();
-      spyOn(component, 'onRowSelectionChanged');
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      expect(mepGrid).toBeTruthy();
-
-      const mockEventData = <any>{ selectedRowKeys: [], component: { totalCount() {} } };
-      mepGrid.gridOptions.onSelectionChanged(mockEventData);
-      expect(component.onRowSelectionChanged).toHaveBeenCalledWith(mockEventData);
-    });
-  });
-
   describe('onHeaderCheckboxSelectionValueChanged', () => {
     it("should call grid's selectAll when checkbox is checked", () => {
       createComponent();
@@ -296,8 +263,8 @@ describe('VersionDrawingsComponent', () => {
 
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
-          selectAll: jasmine.createSpy('selectAll'),
-          repaint: jasmine.createSpy('repaint'),
+          selectAll: jest.fn().mockName('selectAll'),
+          repaint: jest.fn().mockName('repaint'),
         },
       };
 
@@ -310,8 +277,8 @@ describe('VersionDrawingsComponent', () => {
       const mockEventData = <any>{ value: false };
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
-          deselectAll: jasmine.createSpy('deselectAll'),
-          repaint: jasmine.createSpy('repaint'),
+          deselectAll: jest.fn().mockName('deselectAll'),
+          repaint: jest.fn().mockName('repaint'),
         },
       };
 

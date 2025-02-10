@@ -215,7 +215,6 @@
     [config]="drawingVersioningSuccessSnackbarConfig"
     (snackbarClose)="drawingVersioningSuccessCloseClicked()"
   ></mep-snackbar>
-
 </ng-container>
 
 <ng-template #connectFoldersDropdown>
@@ -227,11 +226,7 @@
 </ng-template>
 
 <ng-template #drawingConversionSummary>
-  <div
-    *ngIf="showDrawingConversionSummary"
-    id="drawing-conversion-summary"
-    (click)="onTogglePopover()"
-  >
+  <div *ngIf="showDrawingConversionSummary" id="drawing-conversion-summary" (click)="onTogglePopover()">
     <mep-drawing-conversion-summary
       [drawingConversionResults]="drawingConversionResults"
       [drawingRecentlyFailedConversionResults]="drawingRecentlyFailedConversionResults"
@@ -257,15 +252,13 @@
         {{ drawing.name }}
       </li>
     </ul>
-    <button
-      id="dismissButton"
-      class="btn dismiss-button"
-      (click)="dismissFailedConversionSummary()"
-    >{{ t('dismiss') }}</button>
+    <button id="dismissButton" class="btn dismiss-button" (click)="dismissFailedConversionSummary()">
+      {{ t('dismiss') }}
+    </button>
   </div>
 </dx-popover>
 
-<ng-template #drawingsConvertedProgress >
+<ng-template #drawingsConvertedProgress>
   <div *ngIf="showConvertedDrawingsProgress">
     <mep-drawings-converted-progress
       [drawingsToUpload]="totalDrawingsBeingConverted"
@@ -274,10 +267,8 @@
   </div>
 </ng-template>
 
-<ng-template #totalDrawings >
+<ng-template #totalDrawings>
   <div *transloco="let t; read: 'drawingsFeature'">
-    <div *ngIf="drawingsCount > 0">
-      {{drawingsCount}} {{t('drawings.drawingsText')}}
-    </div>
+    <div *ngIf="drawingsCount > 0">{{ drawingsCount }} {{ t('drawings.drawingsText') }}</div>
   </div>
 </ng-template>
