@@ -30,6 +30,7 @@ export const downloadFilesInitialState: Vendorweb3dDownloadFilesState = {
     items: [],
     screenType: null,
     addedItemsCount: null,
+    testField: null
   },
   downloadFiles: [],
   downloadCSV: null,
