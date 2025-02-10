@@ -1,14 +1,14 @@
-import { Component, OnInit } from '@angular/core';
-import { map } from 'rxjs/operators';
-import { Observable } from 'rxjs';
+import { Component } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-takeoff-options',
   templateUrl: './takeoff-options.component.html',
   styleUrls: ['./takeoff-options.component.scss'],
 })
-export class TakeoffOptionsComponent implements OnInit {
+export class TakeoffOptionsComponent {
   get showSelectSystems$(): Observable<boolean> {
     return this.drawingsFacade.allActiveDrawings$.pipe(
       map((drawings) => drawings.filter((x) => x.isDigitalDrawing).length > 0)
@@ -16,6 +16,4 @@ export class TakeoffOptionsComponent implements OnInit {
   }
 
   constructor(private drawingsFacade: DrawingsFacade) {}
-
-  ngOnInit() {}
 }

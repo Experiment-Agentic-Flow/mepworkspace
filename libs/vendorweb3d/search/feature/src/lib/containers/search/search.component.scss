@@ -11,6 +11,15 @@ $paginationControlMarginTop: 24px;
 
 .search-container {
   height: max(100%, $minScreenHeight);
+  padding-top: $pageHeaderHeight;
+
+  .header-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    width: 100%;
+  }
 
   .search-view-container {
     display: flex;
@@ -20,6 +29,7 @@ $paginationControlMarginTop: 24px;
     min-width: 340px;
     padding: 24px 12px 24px 64px;
     height: calc(100vh - $pageHeaderHeight - $pageFooterHeight - $paginationControlHeight - $paginationControlMarginTop - 10px);
+    min-height: calc($minScreenHeight - $pageHeaderHeight - $pageFooterHeight - $paginationControlHeight - $paginationControlMarginTop - 10px);
   }
 
   .categories-container {
@@ -27,6 +37,7 @@ $paginationControlMarginTop: 24px;
     flex-direction: column;
     width: min(100%, calc(372px * 5 + 16px * 4 + 20px)); /* max width for 5 columns, 20px - space for scroll */
     height: calc(100vh - $pageHeaderHeight - $pageFooterHeight);
+    min-height: calc($minScreenHeight - $pageHeaderHeight - $pageFooterHeight);
     padding: $categoriesContainerPadding;
     margin: 0 auto;
     will-change: margin-left;
