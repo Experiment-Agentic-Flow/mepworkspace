@@ -17,7 +17,7 @@ import {
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 
-type MeasurementRowData = {
+export type MeasurementRowData = {
   layerName: string;
   itemDescription: string;
   annotationDescription: string;
