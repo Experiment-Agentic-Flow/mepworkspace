@@ -52,7 +52,13 @@ export class CreateWbsTagComponent implements OnDestroy {
   constructor(private translocoService: TranslocoService) {
     const wbsTreeList = this.hcuiEstimatesApi.estimateWbsTreeList();
 
-    this.initializeBreakdowns(wbsTreeList);
+    this.availableBreakdowns = this.hcuiEstimatesApi
+      .estimateWbsTreeList()
+      .map((item) => ({
+        id: item.id,
+        name: this.getTranslatedWbsTreeName(item.name),
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name));
 
     this.newWbsTagForm = new FormGroup({
       tagName: new FormControl(''),
@@ -77,13 +83,6 @@ export class CreateWbsTagComponent implements OnDestroy {
 
   onShown() {
     this.tagNameInput.nativeElement.focus();
-  }
-
-  private initializeBreakdowns(list: WorkBreakdownTree[]): void {
-    for (const tree of list) {
-      this.availableBreakdowns.push({ id: tree.id, name: this.getTranslatedWbsTreeName(tree.name) });
-    }
-    this.availableBreakdowns.sort((a, b) => a.name.localeCompare(b.name));
   }
 
   private getTranslatedWbsTreeName(wbsTreeName: string): string {
