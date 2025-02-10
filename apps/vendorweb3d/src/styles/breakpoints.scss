@@ -1,5 +1,12 @@
+$minDesktopResolution: 1280px;
 $wideResolution: 1920px;
 $ultraResolution: 2560px;
+
+@mixin desktop {
+  @media (min-width: $minDesktopResolution) and (max-width: $wideResolution - 1px) {
+    @content;
+  }
+}
 
 @mixin wide {
   @media (min-width: $wideResolution) and (max-width: $ultraResolution) {
