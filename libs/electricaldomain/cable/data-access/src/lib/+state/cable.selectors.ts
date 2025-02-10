@@ -52,20 +52,15 @@ export const selectValidationErrors = createSelector(
     getCableState,
     (state: CableState) => state.validationErrors
 );
-export const selectHasValidationErrors = createSelector(
-    selectValidationErrors,
-    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => {
-        return !Object.values(validationErrors).every(subDictionary => Object.keys(subDictionary).length === 0);
-    }
-);
 
 export const selectDetailsValidationErrors = createSelector(
     selectValidationErrors,
     (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Details'] ?? {}
 );
 export const selectHasDetailsValidationErrors = createSelector(
+    isLoaded,
     selectDetailsValidationErrors,
-    (validationErrors: Dictionary<string, boolean>) => Object.keys(validationErrors).length !== 0
+    (isLoaded: boolean, validationErrors: Dictionary<string, boolean>) => isLoaded && (Object.keys(validationErrors).length !== 0)
 );
 
 export const selectConnectionValidationErrors = createSelector(
@@ -73,8 +68,9 @@ export const selectConnectionValidationErrors = createSelector(
     (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Connection'] ?? {}
 );
 export const selectHasConnectionValidationErrors = createSelector(
+    isLoaded,
     selectConnectionValidationErrors,
-    (validationErrors: Dictionary<string, boolean>) => Object.keys(validationErrors).length !== 0
+    (isLoaded: boolean, validationErrors: Dictionary<string, boolean>) => isLoaded && (Object.keys(validationErrors).length !== 0)
 );
 
 export const selectGroupingValidationErrors = createSelector(
@@ -82,8 +78,9 @@ export const selectGroupingValidationErrors = createSelector(
     (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Grouping'] ?? {}
 );
 export const selectHasGroupingValidationErrors = createSelector(
+    isLoaded,
     selectGroupingValidationErrors,
-    (validationErrors: Dictionary<string, boolean>) => Object.keys(validationErrors).length !== 0
+    (isLoaded: boolean, validationErrors: Dictionary<string, boolean>) => isLoaded && (Object.keys(validationErrors).length !== 0)
 );
 
 export const selectIsCpcChecked = createSelector(
@@ -95,10 +92,12 @@ export const isApplyEnabled = createSelector(
     isLoaded,
     isApplying,
     selectError,
-    selectHasValidationErrors,
+    selectValidationErrors,
     selectIsCpcChecked,
-    (isLoaded, isApplying, error, hasValidationErrors, isCpcChecked) =>
-        isLoaded && !isApplying && (error === null) && !hasValidationErrors && isCpcChecked
+    (isLoaded, isApplying, error, validationErrors, isCpcChecked) =>
+        !isApplying && (error === null) && isLoaded && 
+        Object.values(validationErrors).every(subDictionary => Object.keys(subDictionary).length === 0) && 
+        isCpcChecked
 );
 
 export const selectNoInGroupWithOptions = createSelector(
