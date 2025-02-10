@@ -1,7 +1,5 @@
 export interface IExceptionLogger {
     logException(ex: any, showAlert: boolean): void;
-    // Maybe someday
-    // logHttpResult(oResult: any): void;
   }
   
   // Simple logger to console for unit test
@@ -14,11 +12,6 @@ export interface IExceptionLogger {
          alert("TwineException:\r\n" + JSON.stringify(ex));
       }
     }
-  
-    // Maybe someday
-    //logHttpResult(oResult: any): void {
-    //  console.log(oResult);
-    //}
   }
   
   // Just a wrapper for wemiException (for now)
@@ -29,16 +22,5 @@ export interface IExceptionLogger {
     static logException(ex: any, showAlert = false): void {
       TwineException.logger.logException(ex, showAlert);
     }
-  
-    // Maybe someday
-    //static logHttpResult(oResult: any): void {
-    //  TwineException.logger.logHttpResult(oResult);
-    //}
-  
-    // App must call it to set logger for browser
-    // Maybe someday
-    //static setLogger(value: IExceptionLogger) {
-    //  TwineException.logger = value;
-    //}
   }
   

@@ -1,15 +1,16 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingSelectionComponent } from './drawing-selection.component';
-import { NgSelectModule } from '@ng-select/ng-select';
-import { MockModule, MockService } from 'ng-mocks';
-import { FormsModule } from '@angular/forms';
-import { signal } from '@angular/core';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('DrawingSelectionComponent', () => {
   let component: DrawingSelectionComponent;
@@ -19,7 +20,7 @@ describe('DrawingSelectionComponent', () => {
     { id: 'id1', name: 'ABC' },
     { id: 'id2', name: 'abc' },
     { id: 'id3', name: 'def' },
-  ] as any;
+  ] as Drawing[];
 
   beforeEach(() => {
     drawingsFacade = MockService(DrawingsFacade);
@@ -28,7 +29,7 @@ describe('DrawingSelectionComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         FormsModule,
-        MockModule(NgSelectModule),
+        NgSelectModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -37,6 +38,7 @@ describe('DrawingSelectionComponent', () => {
           },
         }),
         TranslocoLocaleModule,
+        NgSelectModule,
       ],
       declarations: [DrawingSelectionComponent],
       providers: [
@@ -81,7 +83,7 @@ describe('DrawingSelectionComponent', () => {
       const translations = {
         'drawingsFeature.graphicalTakeoff.multipleValues': translatedMultipleValues,
       };
-      spyOn(translocoService, 'translate').and.callFake((key: string) => {
+      jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => {
         return translations[key] || '';
       });
       drawingsFacade.allActiveDrawings = signal(drawingList);
@@ -92,11 +94,30 @@ describe('DrawingSelectionComponent', () => {
 
       expect(component.selectedDrawing()).toEqual({ id: multipleValues, name: translatedMultipleValues } as Drawing);
     });
+
+    it('should apply italic-text when selectedDrawing id is MULTIPLE_VALUES', fakeAsync(() => {
+      drawingsFacade.allActiveDrawings = signal(drawingList);
+      createComponent();
+
+      fixture.componentRef.setInput('selectedDrawingId', 'Multiple Values');
+      fixture.detectChanges();
+
+      const ngSelectComponent = fixture.debugElement.query(By.directive(NgSelectComponent))
+        .componentInstance as NgSelectComponent;
+      ngSelectComponent.open();
+
+      tick();
+      fixture.detectChanges();
+
+      const drawingElement = fixture.debugElement.query(By.css('#drawingName'));
+      expect(drawingElement).toBeTruthy();
+      expect(drawingElement.classes['italic-text']).toBeTruthy();
+    }));
   });
 
   describe('filteredSortedDrawings()', () => {
     it('should show filtered sorted list of drawings', () => {
-      const sortSpy = spyOn(Array.prototype, 'sort').and.callThrough();
+      const sortSpy = jest.spyOn(Array.prototype, 'sort');
       drawingsFacade.allActiveDrawings = signal(drawingList);
       createComponent();
 

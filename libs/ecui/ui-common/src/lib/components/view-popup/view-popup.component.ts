@@ -173,17 +173,6 @@ export class ViewPopupComponent {
   get disableViewTypeComboBox(): boolean {
     return this.showViewTypeComboBox && this.operation === "rename";
 }
-  /*
-  get yesDisabled(): boolean {
-    return this.okDisabled;
-  }
-  get noDisabled(): boolean {
-    return false;
-  }
-  onYes() {
-  }
-  onNo() {
-  }*/
 
   get okDisabled(): boolean {
  

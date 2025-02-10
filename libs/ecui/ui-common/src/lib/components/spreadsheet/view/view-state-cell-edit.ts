@@ -24,10 +24,6 @@ export class ViewStateCellEdit {
     constructor(private viewState: ViewState) {
 
     }
-    /* TODO: Uncomment if needed
-    get viewInfo(): ViewInfo { return this.viewState.getViewInfo(); }
-    
-    get columns(): ColumnInfo[] { return this.viewInfo ? this.viewInfo.columns : []; }*/
     
     // ========================================================
     //
@@ -68,15 +64,6 @@ export class ViewStateCellEdit {
                     value = value.substr(0, column.maxLengthOrValue);
                 }
                 break;
-            
-            /* TODO: Uncomment if needed
-            case DataType.Date:
-                value = Date.parse(valueText);//LocaleFormats.parseDate(valueText, column.format);
-                break;
-
-            default:
-                //OTM Logger.assert(false, "bad dataType");
-                break;*/
         }
 
         return value;
@@ -103,7 +90,6 @@ export class ViewStateCellEdit {
     // that is mal-formed
     //
     public cellEditEnding(editorValue: any, viewRec: ViewRec, column: ColumnInfo): boolean {
-        //const oldVal = flexGrid.getCellData(rowIndex, colIndex, false);
         const cancelEdit = true;
 
         if (viewRec === undefined)

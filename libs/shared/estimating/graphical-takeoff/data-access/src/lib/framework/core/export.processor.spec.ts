@@ -160,7 +160,7 @@ describe('ExportProcessor', () => {
       expect(backgroundImage.top).toEqual(0);
 
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
-      expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
+      expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects, true);
       expect(decoration.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects, {
         id: 'test-drawing-scale-id',
       } as Scale);
@@ -253,7 +253,7 @@ describe('ExportProcessor', () => {
       expect((fabric.util as any).applyTransformToObject).not.toHaveBeenCalled();
 
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
-      expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
+      expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects, true);
       expect(decoration.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects, {
         id: 'test-drawing-scale-id',
       } as Scale);
@@ -352,7 +352,7 @@ describe('ExportProcessor', () => {
         undefined
       );
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
-      expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
+      expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects, true);
       expect(decoration.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects, {
         id: 'test-drawing-scale-id',
       } as Scale);
@@ -785,7 +785,7 @@ describe('ExportProcessor', () => {
       const annotationsImage = await exportProcessor.getAnnotationsImage(drawing, annotationGroups, dimensions);
 
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
-      expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects);
+      expect(connection.bindConnectedObjects).toHaveBeenCalledWith(loadedObjects, true);
       expect(decoration.bindObjectDecorations).toHaveBeenCalledWith(loadedObjects, drawing.scale);
       expect(imageService.loadImage).toHaveBeenCalledWith(dataUrl);
       expect(annotationsImage.src).toEqual('html-image');

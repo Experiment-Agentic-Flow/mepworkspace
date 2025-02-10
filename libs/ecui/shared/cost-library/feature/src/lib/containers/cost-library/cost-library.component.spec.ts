@@ -6,7 +6,6 @@ import { ComponentFixture, TestBed} from '@angular/core/testing';
 // ActivatedRoute needs it
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
-import { Key } from '@mescius/wijmo';
 import { UnitService } from '@hcworkspace/ecui/shared/units/data-access';
 import { CostLibraryComponent } from './cost-library.component';
 import { ItemsContainerComponent, Expanded } from '../../components/items/ItemsContainer/ItemsContainerComponent';
@@ -498,8 +497,6 @@ describe(CostLibraryComponent.name, () => {
     // Must have buttons
     helper.mustHaveIds([
       'add-item',
-      /* "filter", */
-      /* "gridonButton",*/
       'import',
       'panelWbsTypes',
     ]);

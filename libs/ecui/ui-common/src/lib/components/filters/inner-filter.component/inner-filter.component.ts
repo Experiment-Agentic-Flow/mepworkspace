@@ -95,33 +95,7 @@ export class InnerFilterComponent implements OnInit, OnDestroy{
         return;
 
     this.conditions.clear();
-/*
-        const keys = Object.keys(FilterConditionTypeUtils.filterConditionInfos);
-    const none = keys[0];
-        let condInfo = FilterConditionTypeUtils.filterConditionInfos[none];
-    this.conditions.push({ id: none, name: condInfo.text });
 
-    // Add 2 nullables if applicable
-    if (this.filterSource.isDataNullable) {
-      [1, 2].forEach(ix => {
-        let key = keys[ix];
-                condInfo = FilterConditionTypeUtils.filterConditionInfos[key];
-        this.conditions.push({ id: key, name: condInfo.text });
-      });
-    }
-
-    // Then mine
-    if (this.filterSource.dataType != ConditionDateTypes.Boolean) {
-            for (let key in FilterConditionTypeUtils.filterConditionInfos){
-                condInfo = FilterConditionTypeUtils.filterConditionInfos[key];
-        if (condInfo.dataType == this.filterSource.dataType) {
-          this.conditions.push({ id: key, name: condInfo.text });
-        }
-      }
-    } else {
-            ['Equal', 'NotEqual'].forEach(key => this.conditions.push({id: key, name: fc.filterConditionInfos[key].text}));
-        }
-*/
   const emptyKey = FilterConditionTypeUtils.getTypeAsString(FilterConditionTypes.Empty);
   const notEmptyKey = FilterConditionTypeUtils.getTypeAsString(FilterConditionTypes.NotEmpty);
   
@@ -192,11 +166,6 @@ export class InnerFilterComponent implements OnInit, OnDestroy{
       this.filterChecked(filter);
     }
   }
-
-  /* What is it for?
-    searchfunction(x: any, filter: FilterItem) {
-        return x.filterItem.value.toString().trim() == filter.value.toString().trim() && x.columnName === this.filterSource.displayName;
-    }*/
 
   onExpandCollapseClick() {
     if (!this.notifyFilterChanged)
