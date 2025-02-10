@@ -15,10 +15,6 @@ import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-acces
 })
 export class ProductTileComponent implements OnInit, OnDestroy {
   @Input() item: ProductItem;
-  @Input() type: string;
-  @Input() cardView: boolean;
-  @Input() mobileView: boolean;
-  @Input() cardImageWrapperHeight: number;
   private readonly unsubscribe$ = new Subject<void>();
   protected readonly ProductTileType = ProductTileType;
   selectedProject: ProcurementProject;

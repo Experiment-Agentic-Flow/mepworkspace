@@ -1,12 +1,12 @@
-<div class="project-details-container">
+<div class="subheader-container">
   <div class="info" [ngClass]="{'display-search-input': displaySearchInput}">
     <span><i class="icon icon-chevron-left" (click)="navigateBack()"></i></span>
-    <div class="info-name">{{project.projectName}}</div>
+    <div class="info-name">{{data[nameProperty]}}</div>
     <div class="info-actions">
       <ng-container *ngIf="!displaySearchInput">
         <img src="/assets/images/search.svg" alt="search" />
       </ng-container>
-      <i class="icon icon-info-rounded" (click)="openProjectPopup()"></i>
+      <i class="icon icon-info-rounded" (click)="handleInfoBtnClick()"></i>
     </div>
   </div>
 

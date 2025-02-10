@@ -4,14 +4,14 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { SxmobileProjectsActions, SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { Urls } from '../../assets/constants/project.constants';
-import { ProjectDetailsComponent } from '../project-details/project-details.component';
+import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { PurchaseListItemComponent } from '../purchase-list-item/purchase-list-item.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input } from '@angular/core';
 import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { Router } from '@angular/router';
 import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
+import { SubheaderComponent } from "../../../../../../shared/feature/src/lib/components/subheader/subheader.component";
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -131,7 +131,7 @@ describe('PurchaseListsComponent', () => {
       declarations: [
         PurchaseListsComponent,
         MockComponent(MepBreadcrumbComponent),
-        MockComponent(ProjectDetailsComponent),
+        MockComponent(SubheaderComponent),
         MockComponent(PurchaseListItemComponent),
       ],
       providers: [
