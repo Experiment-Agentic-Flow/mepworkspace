@@ -47,10 +47,9 @@ describe('CanvasNavigationToolbarComponent', () => {
     }).compileComponents();
   });
 
-  function createComponent(detachedMode = false) {
+  function createComponent() {
     fixture = TestBed.createComponent(CanvasNavigationToolbarComponent);
     component = fixture.componentInstance;
-    component.detachedMode = detachedMode;
     fixture.detectChanges();
   }
 
@@ -75,13 +74,10 @@ describe('CanvasNavigationToolbarComponent', () => {
     fixture.componentRef.setInput('isInDrawingCompareMode', true);
     fixture.detectChanges();
     expect(component.navButtonsDataSource()).toEqual([
-      navigationToolbarButtonsConfig.drawingsPanel,
       navigationToolbarButtonsConfig.select,
       navigationToolbarButtonsConfig.pan,
       navigationToolbarButtonsConfig.zoomIn,
       navigationToolbarButtonsConfig.zoomOut,
-      navigationToolbarButtonsConfig.rotateDrawingLeft,
-      navigationToolbarButtonsConfig.rotateDrawingRight,
     ]);
   });
 
@@ -106,11 +102,13 @@ describe('CanvasNavigationToolbarComponent', () => {
   });
 
   it('should set navButtonsDataSource depending on input isInDrawingCompareMode and detachedMode = true', () => {
-    createComponent(true);
+    createComponent();
 
     // isInDrawingCompareMode === false
     // detachedMode === true
 
+    fixture.componentRef.setInput('detachedMode', true);
+    fixture.detectChanges();
     expect(component.navButtonsDataSource()).toEqual([
       navigationToolbarButtonsConfig.drawingsPanel,
       navigationToolbarButtonsConfig.select,

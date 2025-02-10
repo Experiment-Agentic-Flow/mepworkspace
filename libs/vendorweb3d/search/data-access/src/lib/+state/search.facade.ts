@@ -13,7 +13,6 @@ export class Vendorweb3dSearchFacade {
   toggleTreeView$ = this.store.select(searchQuery.getToggleTreeView);
   selectSchedule$ = this.store.select(searchQuery.getSelectSchedule);
   allProducts$ = this.store.select(searchQuery.getAllProducts);
-  gridColumnCount$ = this.store.select(searchQuery.getGridColumnCount);
   filtersState$ = this.store.select(searchQuery.getFiltersState);
   filtersData$ = this.store.select(searchQuery.getFiltersData);
   selectProductsWithFiles$ = this.store.select(searchQuery.getSelectProductsWithFiles);
@@ -49,10 +48,6 @@ export class Vendorweb3dSearchFacade {
 
   clearSearchResults(): void {
     this.store.dispatch(SearchActions.clearSearchResults());
-  }
-
-  setGridColumnCount(count: number): void {
-    this.store.dispatch(SearchActions.setGridColumnCount({ count }));
   }
 
   setFiltersState(filtersState: FiltersState): void {

@@ -5,13 +5,14 @@ import {
   DrawingsSelectionOptions,
   FOLDER_TYPE,
 } from '@hcworkspace/shared/estimating/drawings/model';
+import { FoldersTreeViewComponent } from '@hcworkspace/shared/platform/project-files/feature';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDropDownBoxComponent, DxTextBoxComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { FoldersTreeViewComponent } from '@hcworkspace/shared/platform/project-files/feature';
 import { DrawingFolderOptionsComponent } from './drawings-folder-options.component';
 
 describe('DrawingFolderOptionsComponent', () => {
@@ -28,7 +29,7 @@ describe('DrawingFolderOptionsComponent', () => {
     });
     spyOnAllFunctions(stateService);
 
-    spyOn(console, 'log');
+    jest.spyOn(console, 'log').mockImplementation();
 
     drawingsFacade.currentDrawingsSelection$ = of({
       type: DrawingsSelectionOptions.folder,
@@ -43,13 +44,14 @@ describe('DrawingFolderOptionsComponent', () => {
         MockComponent(DxDropDownBoxComponent),
         MockComponent(DxTextBoxComponent),
       ],
-      imports: [DevextremeTestDoublesModule, 
+      imports: [
+        DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -68,7 +70,7 @@ describe('DrawingFolderOptionsComponent', () => {
   describe('onUnmanagedDrawingSelection', () => {
     it('should close dropdown', () => {
       createComponent();
-      spyOn(component.closeDropdown, 'emit');
+      jest.spyOn(component.closeDropdown, 'emit');
 
       component.onUnmanagedDrawingSelection();
 
@@ -77,11 +79,11 @@ describe('DrawingFolderOptionsComponent', () => {
 
     it('should set current drawings selection to unmanaged', () => {
       createComponent();
-      spyOn(component.closeDropdown, 'emit');
+      jest.spyOn(component.closeDropdown, 'emit');
 
       component.onUnmanagedDrawingSelection();
 
-      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledOnceWith({
+      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledExactlyOnceWith({
         type: DrawingsSelectionOptions.unmanaged,
       });
     });
@@ -90,7 +92,7 @@ describe('DrawingFolderOptionsComponent', () => {
   describe('onFolderSelectionChanged', () => {
     it('should close dropdown', () => {
       createComponent();
-      spyOn(component.closeDropdown, 'emit');
+      jest.spyOn(component.closeDropdown, 'emit');
 
       component.onFolderSelectionChanged(<ConnectFileOrFolderItem>{
         id: 'folder-id-1',
@@ -104,11 +106,11 @@ describe('DrawingFolderOptionsComponent', () => {
     [undefined, <ConnectFileOrFolderItem>{ selected: false }].forEach((selectedDropdownValue) => {
       it('should set current drawings selection as all drawings when user deselects folder', () => {
         createComponent();
-        spyOn(component.closeDropdown, 'emit');
+        jest.spyOn(component.closeDropdown, 'emit');
 
         component.onFolderSelectionChanged(selectedDropdownValue);
 
-        expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledOnceWith({
+        expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledExactlyOnceWith({
           type: DrawingsSelectionOptions.all,
         });
       });
@@ -116,7 +118,7 @@ describe('DrawingFolderOptionsComponent', () => {
 
     it('should set current drawings selection as selected folder from tree view', () => {
       createComponent();
-      spyOn(component.closeDropdown, 'emit');
+      jest.spyOn(component.closeDropdown, 'emit');
 
       component.onFolderSelectionChanged(<ConnectFileOrFolderItem>{
         id: 'folder-id-1',
@@ -125,7 +127,7 @@ describe('DrawingFolderOptionsComponent', () => {
         selected: true,
       });
 
-      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledOnceWith({
+      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledExactlyOnceWith({
         type: DrawingsSelectionOptions.folder,
         id: 'folder-id-1',
         name: 'folder1',
@@ -136,7 +138,7 @@ describe('DrawingFolderOptionsComponent', () => {
   describe('onSelectAll', () => {
     it('should close dropdown', () => {
       createComponent();
-      spyOn(component.closeDropdown, 'emit');
+      jest.spyOn(component.closeDropdown, 'emit');
 
       component.onSelectAll();
 
@@ -145,11 +147,11 @@ describe('DrawingFolderOptionsComponent', () => {
 
     it('should set current drawings selection to all', () => {
       createComponent();
-      spyOn(component.closeDropdown, 'emit');
+      jest.spyOn(component.closeDropdown, 'emit');
 
       component.onSelectAll();
 
-      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledOnceWith({
+      expect(drawingsFacade.setCurrentDrawingsSelection).toHaveBeenCalledExactlyOnceWith({
         type: DrawingsSelectionOptions.all,
       });
     });

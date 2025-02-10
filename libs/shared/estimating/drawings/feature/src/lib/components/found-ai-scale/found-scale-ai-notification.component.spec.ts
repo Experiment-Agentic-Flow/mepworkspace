@@ -1,9 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FoundScaleAiNotificationComponent } from './found-scale-ai-notification.component';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { MockService } from 'ng-mocks';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { MockService } from 'ng-mocks';
+import { FoundScaleAiNotificationComponent } from './found-scale-ai-notification.component';
 
 describe('FoundScaleAiNotificationComponent', () => {
   let component: FoundScaleAiNotificationComponent;
@@ -43,7 +44,7 @@ describe('FoundScaleAiNotificationComponent', () => {
     const drawingId = 'drawing-id';
     const drawing = { id: drawingId } as Drawing;
     createComponent({ activeDrawing: drawing });
-    spyOn(sessionStorage, 'set');
+    jest.spyOn(sessionStorage, 'set');
 
     component.onCancelClicked();
 
@@ -55,7 +56,7 @@ describe('FoundScaleAiNotificationComponent', () => {
     const drawingId = 'drawing-id';
     const drawing = { id: drawingId } as Drawing;
     createComponent({ activeDrawing: drawing });
-    spyOn(sessionStorage, 'set');
+    jest.spyOn(sessionStorage, 'set');
 
     component.onChecked();
     component.onCancelClicked();

@@ -27,10 +27,10 @@ describe('ScalesService', () => {
 
   beforeEach(() => {
     storage = {
-      getItem: jasmine.createSpy('windowLocalStorage.getItem'),
-      setItem: jasmine.createSpy('windowLocalStorage.setItem'),
+      getItem: jest.fn().mockName('windowLocalStorage.getItem'),
+      setItem: jest.fn().mockName('windowLocalStorage.setItem'),
     };
-    spyOnProperty(window, 'localStorage').and.returnValue(storage as any);
+    jest.spyOn(window, 'localStorage', 'get').mockReturnValue(storage as any);
 
     scalesFacade = MockService(ScalesFacade, {
       scales$: of([]),
@@ -46,24 +46,30 @@ describe('ScalesService', () => {
     });
 
     isometricScaleService = MockService(IsometricScalesService, {
-      getIsoScale: jasmine.createSpy('getIsoScale').and.returnValue({
-        id: 'iso_scale_id',
-        name: '1/39 = 1',
-        screenLength: 1,
-        screenLengthUoM: 'Inches',
-        drawingLength: 5,
-        drawingUoM: { isMetric: false, UnitOfMeasure: 'Meters', id: '1', name: 'Meters', abbreviation: 'M' },
-        scaleType: ScaleType.NoScale,
-      } as Scale),
-      getIsoMetricScale: jasmine.createSpy('getIsoMetricScale').and.returnValue({
-        id: 'iso_metric_scale_id',
-        name: '1/39 = 1',
-        screenLength: 1,
-        screenLengthUoM: 'Inches',
-        drawingLength: 5,
-        drawingUoM: { isMetric: true, UnitOfMeasure: 'Meters', id: '1', name: 'Meters', abbreviation: 'M' },
-        scaleType: ScaleType.NoScale,
-      } as Scale),
+      getIsoScale: jest
+        .fn()
+        .mockName('getIsoScale')
+        .mockReturnValue({
+          id: 'iso_scale_id',
+          name: '1/39 = 1',
+          screenLength: 1,
+          screenLengthUoM: 'Inches',
+          drawingLength: 5,
+          drawingUoM: { isMetric: false, UnitOfMeasure: 'Meters', id: '1', name: 'Meters', abbreviation: 'M' },
+          scaleType: ScaleType.NoScale,
+        } as Scale),
+      getIsoMetricScale: jest
+        .fn()
+        .mockName('getIsoMetricScale')
+        .mockReturnValue({
+          id: 'iso_metric_scale_id',
+          name: '1/39 = 1',
+          screenLength: 1,
+          screenLengthUoM: 'Inches',
+          drawingLength: 5,
+          drawingUoM: { isMetric: true, UnitOfMeasure: 'Meters', id: '1', name: 'Meters', abbreviation: 'M' },
+          scaleType: ScaleType.NoScale,
+        } as Scale),
     });
 
     drawingsFacade = MockService(DrawingsFacade, {
@@ -335,7 +341,7 @@ describe('ScalesService', () => {
     });
 
     it('should sort by ascending name if no user customization is found', () => {
-      (storage.getItem as jasmine.Spy).and.returnValue(undefined);
+      (storage.getItem as jest.Mock).mockReturnValue(undefined);
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
@@ -363,7 +369,7 @@ describe('ScalesService', () => {
           { name: 'drawingLength' },
         ],
       };
-      (storage.getItem as jasmine.Spy).and.returnValue(JSON.stringify(storedGridState));
+      (storage.getItem as jest.Mock).mockReturnValue(JSON.stringify(storedGridState));
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
@@ -391,7 +397,7 @@ describe('ScalesService', () => {
           { name: 'drawingLength' },
         ],
       };
-      (storage.getItem as jasmine.Spy).and.returnValue(JSON.stringify(storedGridState));
+      (storage.getItem as jest.Mock).mockReturnValue(JSON.stringify(storedGridState));
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
@@ -419,7 +425,7 @@ describe('ScalesService', () => {
           },
         ],
       };
-      (storage.getItem as jasmine.Spy).and.returnValue(JSON.stringify(storedGridState));
+      (storage.getItem as jest.Mock).mockReturnValue(JSON.stringify(storedGridState));
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
@@ -447,7 +453,7 @@ describe('ScalesService', () => {
           { name: 'drawingLength' },
         ],
       };
-      (storage.getItem as jasmine.Spy).and.returnValue(JSON.stringify(storedGridState));
+      (storage.getItem as jest.Mock).mockReturnValue(JSON.stringify(storedGridState));
 
       const subject = TestBed.inject(ScalesService);
       subject.scales$.pipe(take(1)).subscribe((result) => {
@@ -475,7 +481,7 @@ describe('ScalesService', () => {
           { name: 'drawingLength' },
         ],
       };
-      (storage.getItem as jasmine.Spy).and.returnValue(JSON.stringify(storedGridState));
+      (storage.getItem as jest.Mock).mockReturnValue(JSON.stringify(storedGridState));
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
@@ -503,7 +509,7 @@ describe('ScalesService', () => {
           },
         ],
       };
-      (storage.getItem as jasmine.Spy).and.returnValue(JSON.stringify(storedGridState));
+      (storage.getItem as jest.Mock).mockReturnValue(JSON.stringify(storedGridState));
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
@@ -587,7 +593,7 @@ describe('ScalesService', () => {
       stateService.isMetric$ = of(true);
       stateService.userId$ = of('user-id');
 
-      (storage.getItem as jasmine.Spy).and.returnValue(undefined);
+      (storage.getItem as jest.Mock).mockReturnValue(undefined);
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
@@ -604,7 +610,7 @@ describe('ScalesService', () => {
       stateService.isMetric$ = of(false);
       stateService.userId$ = of('user-id');
 
-      (storage.getItem as jasmine.Spy).and.returnValue(undefined);
+      (storage.getItem as jest.Mock).mockReturnValue(undefined);
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];

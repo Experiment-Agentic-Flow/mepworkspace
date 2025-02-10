@@ -19,7 +19,6 @@ import { ActivatedRoute } from '@angular/router';
   styleUrls: ['./filters.component.scss'],
 })
 export class FiltersComponent implements OnInit {
-  @Input() width: number;
   filtersData: FilterData[];
   showClearBtn = false;
   showCategories = false;
