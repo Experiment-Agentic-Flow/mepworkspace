@@ -1,13 +1,15 @@
-import { Injectable } from '@angular/core';
+import { effect, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { Store } from '@ngrx/store';
 import * as StylesActions from './styles.actions';
 import { StylesPartialState } from './styles.reducer';
 import { stylesQuery } from './styles.selectors';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class StylesFacade {
   companyStyles$ = this.store.select(stylesQuery.getCompanyStyles);
   jobStyles$ = this.store.select(stylesQuery.getJobStyles);
@@ -34,10 +36,22 @@ export class StylesFacade {
 
   forceClosePopupDialogs = () => this.store.dispatch(StylesActions.forceClosePopupDialogs());
 
-  constructor(private store: Store<StylesPartialState>) {}
+  constructor(
+    private store: Store<StylesPartialState>,
+    private licenseApi: LicenseApi,
+    private applicationSettingsApi: ApplicationSettingsApi
+  ) {
+    effect(
+      () => {
+        const licenseAccountId = this.licenseApi.licenseAccountId();
+        const region = this.applicationSettingsApi.region();
 
-  loadCompanyStyles() {
-    this.store.dispatch(StylesActions.loadCompanyStyles());
+        if (licenseAccountId && region) {
+          this.store.dispatch(StylesActions.loadCompanyStyles({ region }));
+        }
+      },
+      { allowSignalWrites: true }
+    );
   }
 
   loadJobStyles(jobId: string, industry: DiscriminatorIndustry) {
