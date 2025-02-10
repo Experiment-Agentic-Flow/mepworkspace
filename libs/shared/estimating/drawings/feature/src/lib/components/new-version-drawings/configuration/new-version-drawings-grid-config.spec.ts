@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-
-import { NewVersionDrawingsGridConfig } from './new-version-drawings-grid-config';
 import { NewVersionDrawingsGridColumnDefinition } from './new-version-drawings-grid-column-definition';
+import { NewVersionDrawingsGridConfig } from './new-version-drawings-grid-config';
 
 describe('NewVersionDrawingsGridConfig', () => {
   const newVersionDrawingsGridColumnDefinitionMock = {
@@ -31,7 +30,7 @@ describe('NewVersionDrawingsGridConfig', () => {
   });
 
   it('should provide the columns for version drawings', () => {
-    const dataFields = ['name','createdDate', 'showLinkButton'];
+    const dataFields = ['name', 'createdDate', 'showLinkButton'];
     const config = TestBed.inject(NewVersionDrawingsGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
@@ -40,7 +39,6 @@ describe('NewVersionDrawingsGridConfig', () => {
     });
   });
 
-
   it('should set the toolbarOptions to the default settings', () => {
     const config = TestBed.inject(NewVersionDrawingsGridConfig);
     expect(config.options.toolbarOptions.visible).toEqual(false);
@@ -48,7 +46,7 @@ describe('NewVersionDrawingsGridConfig', () => {
 
   it('should call getGridOptions()', () => {
     const config = TestBed.inject(NewVersionDrawingsGridConfig);
-    const spy = spyOn(config, 'getGridOptions').and.callThrough();
+    const spy = jest.spyOn(config, 'getGridOptions');
     config.getGridOptions();
     expect(spy).toHaveBeenCalled();
   });

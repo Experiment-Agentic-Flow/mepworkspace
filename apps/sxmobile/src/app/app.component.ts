@@ -19,7 +19,6 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { environment } from '../environments/environment';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { SwUpdate } from '@angular/service-worker';
-import { Location } from '@angular/common';
 
 validateDevExtremeLicense();
 
@@ -49,8 +48,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private activatedRoute: ActivatedRoute,
     public navigationFacade: NavigationFacade,
     private requisitionsFacade: SxmobileRequisitionsFacade,
-    private swUpdate: SwUpdate,
-    private location: Location
+    private swUpdate: SwUpdate
   ) {}
 
   ngOnInit() {
@@ -160,9 +158,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.swUpdate.versionUpdates.subscribe((event) => {
       if (event.type === 'VERSION_READY') {
         alert('A new version is available. The page will now reload.');
-        this.swUpdate.activateUpdate().then(() => {
-          this.location.go(this.location.path());
-        });
+        window.location.reload();
       }
     });
   }
