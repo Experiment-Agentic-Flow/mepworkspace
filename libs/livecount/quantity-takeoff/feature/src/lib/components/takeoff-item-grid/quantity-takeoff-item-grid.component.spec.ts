@@ -266,7 +266,7 @@ describe(TakeoffItemGridComponent.name, () => {
                 columns: [
                   ...columnOptions
                     .filter((x) => columnsAlwaysToShow.includes(x.name))
-                    .map((x, i) => ({ ...x, visible: true, visibleIndex: i })),
+                    .map((x, i) => ({ ...x, visible: true, visibleIndex: i+1 })),
 
                   ...columnOptions
                     .filter((x) => !columnsAlwaysToShow.includes(x.name))
@@ -296,7 +296,7 @@ describe(TakeoffItemGridComponent.name, () => {
               id: 'QUANTITY_TAKEOFF_DEFAULT_VIEW',
               isDefaultView: true,
               gridConfig: {
-                columns: columnOptions.map((x, i) => ({ ...x, visible: true, visibleIndex: i })),
+                columns: columnOptions.map((x, i) => ({ ...x, visible: true, visibleIndex: i+1 })),
               }
             } as View
 
