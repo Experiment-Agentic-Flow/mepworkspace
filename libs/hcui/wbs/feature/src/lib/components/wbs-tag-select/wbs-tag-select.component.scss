@@ -6,7 +6,7 @@
   }
 
   .ng-select.ng-select-single:not(.ignore-overrides) .ng-option.ng-option-selected {
-    background-color: $col_blue_pale ;
+    background-color: $col_blue_pale;
   }
 
   .ng-dropdown-panel .ng-dropdown-panel-items {
@@ -73,4 +73,8 @@
 .btn-clear {
   font-size: $font-size-16;
   top: $spacing-02;
+}
+
+.italic-text {
+  font-style: italic;
 }

@@ -5,6 +5,7 @@ import {
   AnnotationGroupSaveObjectRequest,
   AnnotationGroupType,
   DescriptionByTakeoffIds,
+  Measurement,
   TakeOffIdsByDrawingId,
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
@@ -155,5 +156,9 @@ export class AnnotationsService {
     return firstValueFrom(
       this.httpClient.post<string[]>(`${this.annotationsBaseUri}/annotations/drawingidsbytakeoffids`, takeoffIds)
     );
+  }
+
+  getMeasurementsByEstimateId(estimateId: string) {
+    return this.httpClient.get<Measurement[]>(`${this.annotationsBaseUri}/measurements/estimate/${estimateId}`);
   }
 }

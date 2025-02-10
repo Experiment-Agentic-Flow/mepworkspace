@@ -92,7 +92,7 @@
     >
     </mep-canvas>
 
-    <mep-measurement-summary bottomCanvasPanel *ngIf="!isPhysicalDrawing"></mep-measurement-summary>
+    <mep-measurement-summary bottomCanvasPanel *ngIf="isMeasurementSummaryOpen()"></mep-measurement-summary>
 
     <mep-infographic
       *ngIf="isPhysicalDrawing"

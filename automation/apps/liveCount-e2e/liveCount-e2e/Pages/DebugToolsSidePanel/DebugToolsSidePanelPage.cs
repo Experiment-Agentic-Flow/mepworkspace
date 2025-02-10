@@ -15,7 +15,7 @@ namespace liveCount_e2e.Pages.DebugToolsSidePanel
 
     private By _byAddTakeoffButton = By.XPath("//button[.='addTakeoff']");
     private By _byCanvasDisabledAlert = By.CssSelector("[class=\"canvas-alert-text\"]");
-    private By _byDebugToolsButton = By.Id("canvasToolDebugTool");
+    private By _byDebugToolsButton = By.CssSelector("button[data-test-id='canvasDebugTool']");
     private By _byDisableTakeoffEditingButton = By.XPath("//button[.='disableTakeoffEditing']");
     private By _byEnableTakeoffEditingButton = By.XPath("//button[.='enableTakeoffEditing']");
     private By _byFilterAnnotationsByIdButton = By.XPath("//button[.='filterAnnotationsByTakeoffIds']");
@@ -42,7 +42,7 @@ namespace liveCount_e2e.Pages.DebugToolsSidePanel
 
     public void ClickFilterAnnotationsByIdButton() => ActionsHelper.Click(_byFilterAnnotationsByIdButton);
 
-    public void ClickLinkExistingTakeoffAnnotationButton() => ActionsHelper.Click(_byLinkExistingTakeoffAnnotationButton, index: 1);
+    public void ClickLinkExistingTakeoffAnnotationButton() => ActionsHelper.Click(_byLinkExistingTakeoffAnnotationButton, index: 0);
 
     public void ClickSelectTakeoffButton() => ActionsHelper.Click(_bySelectTakeoffButton);
 

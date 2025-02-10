@@ -14,5 +14,5 @@ export class MEPTemplateDirective {
   // eslint-disable-next-line @angular-eslint/no-input-rename
   @Input('mepTemplateOf') templateName: string;
 
-  constructor(private tRef: TemplateRef<any>, private vcRef: ViewContainerRef) { }
+  constructor(public tRef: TemplateRef<any>, private vcRef: ViewContainerRef) { }
 }
