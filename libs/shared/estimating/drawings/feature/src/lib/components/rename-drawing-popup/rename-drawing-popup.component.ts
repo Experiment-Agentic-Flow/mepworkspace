@@ -28,9 +28,9 @@ export class RenameDrawingPopupComponent {
     this.autoRenameApi.autoRenameCancelled$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.drawingsFacade.setRenameDrawingContext('none');
     });
-    this.autoRenameApi.autoRenameCompleted$.pipe(takeUntilDestroyed()).subscribe(() => {
+    this.autoRenameApi.autoRenameCompleted$.pipe(takeUntilDestroyed()).subscribe(async () => {
       this.drawingsFacade.setRenameDrawingContext('none');
-      this.reloadDrawings();
+      await this.reloadDrawings();
     });
   }
 
@@ -39,7 +39,7 @@ export class RenameDrawingPopupComponent {
       this.drawingsFacade.setRenameDrawingContext('manual');
     } else if (option == RenameMenuOptions.AutoRename) {
       this.drawingsFacade.setRenameDrawingContext('auto');
-      this.startAutoRename();
+      await this.startAutoRename();
     }
   }
 

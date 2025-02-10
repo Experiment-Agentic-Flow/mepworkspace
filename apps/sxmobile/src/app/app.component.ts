@@ -21,7 +21,6 @@ import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-acces
 import { environment } from '../environments/environment';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { SwUpdate } from '@angular/service-worker';
-import { Location } from '@angular/common';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 
 validateDevExtremeLicense();
@@ -63,8 +62,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     private activatedRoute: ActivatedRoute,
     public navigationFacade: NavigationFacade,
     private requisitionsFacade: SxmobileRequisitionsFacade,
-    private swUpdate: SwUpdate,
-    private location: Location
+    private swUpdate: SwUpdate
   ) {}
 
   get isQuickListRoute(): boolean {
@@ -263,19 +261,15 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   handleVersionUpdates(): void {
     this.swUpdate.versionUpdates.subscribe((event) => {
       if (event.type === 'VERSION_READY') {
-        const confirmed = window.confirm('A new version is available. Do you want to update?');
-        if (confirmed) {
-          this.swUpdate.activateUpdate().then(() => {
-            this.location.go(this.location.path());
-          });
-        }
+        alert('A new version is available. The page will now reload.');
+        window.location.reload();
       }
     });
   }
 
   schedulePeriodicUpdateChecks(): void {
-    // check for the new version every 6 hours, in case it was not automatically checked
-    timer(0, 6 * 60 * 60 * 1000).subscribe(() => this.swUpdate.checkForUpdate());
+    // check for the new version every 30min, in case it was not automatically checked
+    timer(0, 30 * 60 * 1000).subscribe(() => this.swUpdate.checkForUpdate());
   }
 
   ngOnDestroy(): void {
