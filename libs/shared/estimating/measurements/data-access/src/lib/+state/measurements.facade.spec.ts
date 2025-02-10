@@ -1,0 +1,238 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationGroup, Measurement } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { Store, StoreModule } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
+import { MockService } from 'ng-mocks';
+import { of, Subject } from 'rxjs';
+import { MeasurementsMapper } from '../util/measurements-mapper';
+import { MeasurementsActions } from './measurements.actions';
+import { MeasurementsFacade } from './measurements.facade';
+import { MEASUREMENTS_FEATURE_KEY, MeasurementsState } from './measurements.reducer';
+
+describe('MeasurementsFacade', () => {
+  let annotationsApi: AnnotationsApi;
+  let annotationsService: AnnotationsService;
+  let estimatesApi: EstimatesApi;
+  let measurementsMapper: MeasurementsMapper;
+
+  let initialState: MeasurementsState;
+
+  beforeEach(() => {
+    annotationsApi = MockService(AnnotationsApi, {
+      annotationGroups: signal([]),
+    });
+    spyOnAllFunctions(annotationsApi);
+
+    annotationsService = MockService(AnnotationsService, {});
+    spyOnAllFunctions(annotationsService);
+
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimateId: signal(undefined),
+    });
+    spyOnAllFunctions(estimatesApi);
+
+    measurementsMapper = MockService(MeasurementsMapper, {
+      fromAnnotationGroups: () => [],
+    });
+    spyOnAllFunctions(measurementsMapper);
+
+    initialState = { isSummaryOpen: false, trackingMeasurements: false };
+
+    TestBed.configureTestingModule({
+      imports: [StoreModule.forRoot({})],
+      providers: [
+        { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: AnnotationsService, useValue: annotationsService },
+        { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: MeasurementsMapper, useValue: measurementsMapper },
+        provideMockStore({
+          initialState: { [MEASUREMENTS_FEATURE_KEY]: initialState },
+        }),
+      ],
+    });
+  });
+
+  describe('isSummaryOpen', () => {
+    it('should dispatch setIsSummaryOpen', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatch = jest.spyOn(storeStub, 'dispatch');
+
+      const measurementsFacade = TestBed.inject(MeasurementsFacade);
+      measurementsFacade.setIsSummaryOpen(true);
+
+      expect(dispatch).toHaveBeenCalledWith(MeasurementsActions.setIsSummaryOpen({ isOpen: true }));
+    });
+  });
+
+  describe('selectedEstimateMeasurements', () => {
+    it('should be empty array by default', () => {
+      const measurementsFacade = TestBed.inject(MeasurementsFacade);
+      expect(measurementsFacade.selectedEstimateMeasurements()).toEqual([]);
+    });
+
+    describe('when tracking measurements', () => {
+      beforeEach(() => {
+        initialState.trackingMeasurements = true;
+      });
+
+      it('should fetch measurements on estimate change', async () => {
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal('test-estimate-id'));
+
+        const fetchedMeasurements = [{ id: 'test-mmt-id' }] as Measurement[];
+        jest.spyOn(annotationsService, 'getMeasurementsByEstimateId').mockReturnValue(of(fetchedMeasurements));
+
+        const measurementsFacade = TestBed.inject(MeasurementsFacade);
+        await Promise.resolve(); // run effect fetchMeasurementsOnEstimateChange
+
+        expect(annotationsService.getMeasurementsByEstimateId).toHaveBeenCalledWith('test-estimate-id');
+        await Promise.resolve(); // resolve promise getMeasurementsByEstimateId
+
+        expect(measurementsFacade.selectedEstimateMeasurements()).toEqual(fetchedMeasurements);
+      });
+
+      it('should not fetch measurements if no estimate is selected', async () => {
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal(undefined));
+
+        const fetchedMeasurements = [{ id: 'test-mmt-id' }] as Measurement[];
+        jest.spyOn(annotationsService, 'getMeasurementsByEstimateId').mockReturnValue(of(fetchedMeasurements));
+
+        const measurementsFacade = TestBed.inject(MeasurementsFacade);
+        await Promise.resolve(); // run effect fetchMeasurementsOnEstimateChange
+
+        expect(annotationsService.getMeasurementsByEstimateId).not.toHaveBeenCalled();
+        await Promise.resolve(); // resolve promise getMeasurementsByEstimateId
+
+        expect(measurementsFacade.selectedEstimateMeasurements()).toEqual([]);
+      });
+
+      it('should cancel an ongoing request if a different estimate is selected', async () => {
+        const selectedEstimateId = signal('test-estimate-id1');
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(selectedEstimateId);
+
+        const fetchedMeasurements1$ = new Subject<Measurement[]>();
+        const fetchedMeasurements2$ = new Subject<Measurement[]>();
+        jest.spyOn(annotationsService, 'getMeasurementsByEstimateId').mockImplementation((estimateId) => {
+          if (estimateId === 'test-estimate-id1') {
+            return fetchedMeasurements1$;
+          } else if (estimateId === 'test-estimate-id2') {
+            return fetchedMeasurements2$;
+          }
+        });
+
+        jest.spyOn(console, 'debug').mockImplementation();
+
+        const measurementsFacade = TestBed.inject(MeasurementsFacade);
+        await Promise.resolve(); // run effect fetchMeasurementsOnEstimateChange
+
+        expect(annotationsService.getMeasurementsByEstimateId).toHaveBeenCalledWith('test-estimate-id1');
+
+        selectedEstimateId.set('test-estimate-id2');
+        await Promise.resolve(); // run effect fetchMeasurementsOnEstimateChange
+
+        expect(annotationsService.getMeasurementsByEstimateId).toHaveBeenCalledWith('test-estimate-id2');
+
+        fetchedMeasurements2$.next([{ id: 'test-mmt-id2' } as Measurement]);
+        await Promise.resolve(); // resolve promise getMeasurementsByEstimateId
+
+        expect(console.debug).toHaveBeenCalledWith(
+          expect.stringContaining('Failed to get measurements'),
+          expect.anything()
+        ); // because we unsubscribed from #1
+
+        fetchedMeasurements1$.next([{ id: 'test-mmt-id1' } as Measurement]);
+        await Promise.resolve(); // nothing should really happen here if we unsubscribed correctly from #1
+
+        expect(measurementsFacade.selectedEstimateMeasurements()).toEqual([{ id: 'test-mmt-id2' } as Measurement]);
+      });
+
+      it('should update measurements on annotation changes', async () => {
+        // This test sets up a scenario where the server returns measurements for 3 different drawings (did1, did2,
+        // did3). Then we simulate that the annotations are loaded for drawing 1 (did1) and the measurements list is
+        // updated correctly:
+        // - new measurements are added to the list,
+        // - updated measurements are replaced in the list,
+        // - deleted measurements are removed,
+        // - measurements from other drawings are left untouched (unless they are multi-page measurements that include
+        //   the current drawing, did1)
+
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal('test-estimate-id'));
+
+        const fetchedMeasurements = [
+          { id: 'mid11', drawingIds: ['did1'], count: 11 },
+          { id: 'mid12', drawingIds: ['did1'], count: 12 },
+
+          { id: 'mid21', drawingIds: ['did2'], count: 21 },
+          { id: 'mid22', drawingIds: ['did2'], count: 22 },
+          { id: 'mid23', drawingIds: ['did2'], count: 23 },
+
+          { id: 'mid31', drawingIds: ['did3'], count: 31 },
+
+          { id: 'mid120', drawingIds: ['did1', 'did2'], count: 120 },
+          { id: 'mid210', drawingIds: ['did2', 'did1'], count: 210 },
+
+          { id: 'mid230', drawingIds: ['did2', 'did3'], count: 230 },
+          { id: 'mid320', drawingIds: ['did3', 'did2'], count: 320 },
+        ] as Measurement[];
+        jest.spyOn(annotationsService, 'getMeasurementsByEstimateId').mockReturnValue(of(fetchedMeasurements));
+
+        const annotationGroups = signal<AnnotationGroup[]>([]);
+        jest.spyOn(annotationsApi, 'annotationGroups').mockImplementation(annotationGroups);
+
+        jest.spyOn(measurementsMapper, 'fromAnnotationGroups').mockImplementation((groups) => {
+          if (!groups.length) {
+            return [];
+          }
+
+          // when annotationGroups is set to [{}] we'll pretend to return measurements for drawing 1 (did1)
+          return [
+            { id: 'mid11', drawingIds: ['did1'], count: 110 }, // updated count
+            // mid12 is deleted
+            { id: 'mid13', drawingIds: ['did1'], count: 130 }, // added
+
+            { id: 'mid120', drawingIds: ['did1', 'did2'], count: 1200 }, // updated count
+            // mid210 is deleted
+          ] as Measurement[];
+        });
+
+        const measurementsFacade = TestBed.inject(MeasurementsFacade);
+        await Promise.resolve(); // run effect fetchMeasurementsOnEstimateChange
+
+        expect(annotationsService.getMeasurementsByEstimateId).toHaveBeenCalledWith('test-estimate-id');
+        await Promise.resolve(); // resolve promise getMeasurementsByEstimateId
+
+        expect(measurementsFacade.selectedEstimateMeasurements()).toEqual(fetchedMeasurements);
+
+        annotationGroups.set([{}] as AnnotationGroup[]);
+        await Promise.resolve(); // run effect updateMeasurementsOnAnnotationChanges
+
+        expect(measurementsFacade.selectedEstimateMeasurements()).toEqual([
+          // mid11 is updated (found below)
+          // mid12 is deleted
+
+          { id: 'mid21', drawingIds: ['did2'], count: 21 },
+          { id: 'mid22', drawingIds: ['did2'], count: 22 },
+          { id: 'mid23', drawingIds: ['did2'], count: 23 },
+
+          { id: 'mid31', drawingIds: ['did3'], count: 31 },
+
+          // mid120 is updated (found below)
+          // mid210 is deleted
+
+          { id: 'mid230', drawingIds: ['did2', 'did3'], count: 230 },
+          { id: 'mid320', drawingIds: ['did3', 'did2'], count: 320 },
+
+          // replaced measurements will end up last in the array (not a requirement, we don't care about the order):
+
+          { id: 'mid11', drawingIds: ['did1'], count: 110 }, // updated count
+          { id: 'mid13', drawingIds: ['did1'], count: 130 }, // added
+          { id: 'mid120', drawingIds: ['did1', 'did2'], count: 1200 }, // updated count
+        ] as Measurement[]);
+      });
+    });
+  });
+});

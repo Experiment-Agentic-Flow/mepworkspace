@@ -33,35 +33,49 @@ export class MeasurementsFacade {
   }
 
   private trackMeasurements() {
+    // request all measurements from server only once (or again if estimate changes)
+    this.fetchMeasurementsOnEstimateChange();
+
+    // keep measurements list up to date as annotations are loaded and changed on the selected drawing
+    this.updateMeasurementsOnAnnotationChanges();
+  }
+
+  private fetchMeasurementsOnEstimateChange() {
     const getMeasurementsRequest$ = new Subject<void>();
     effect(
-      () => {
+      async () => {
         getMeasurementsRequest$.next(); // ensures any pending request is cancelled
 
         if (!this.trackingMeasurements()) {
           return;
         }
 
+        const selectedEstimateId = this.estimatesApi.selectedEstimateId();
+        if (!selectedEstimateId) {
+          return;
+        }
+
         this._selectedEstimateMeasurements.set([]);
 
-        firstValueFrom(
-          this.annotationsService
-            .getMeasurementsByEstimateId(this.estimatesApi.selectedEstimateId())
-            .pipe(takeUntil(getMeasurementsRequest$))
-        )
-          .then((measurements) => {
-            this._selectedEstimateMeasurements.set(measurements);
-          })
-          .catch((err) => {
-            console.debug(
-              'Failed to get measurements (the request may have been cancelled because we got a new selected estimate).',
-              err
-            );
-          });
+        try {
+          const measurements = await firstValueFrom(
+            this.annotationsService
+              .getMeasurementsByEstimateId(selectedEstimateId)
+              .pipe(takeUntil(getMeasurementsRequest$))
+          );
+          this._selectedEstimateMeasurements.set(measurements);
+        } catch (err) {
+          console.debug(
+            'Failed to get measurements (possible reason: request cancelled because a different estimate was selected or server returned a failure response).',
+            err
+          );
+        }
       },
       { allowSignalWrites: true }
     );
+  }
 
+  private updateMeasurementsOnAnnotationChanges() {
     effect(
       () => {
         if (!this.trackingMeasurements()) {
@@ -79,7 +93,7 @@ export class MeasurementsFacade {
 
         this._selectedEstimateMeasurements.update((selectedEstimateMeasurements) =>
           selectedEstimateMeasurements
-            .filter((m) => !m.drawingIds.includes(selectedDrawingId)) // TODO: replace multi-page?
+            .filter((m) => !m.drawingIds.includes(selectedDrawingId))
             .concat(selectedDrawingMeasurements)
         );
       },
