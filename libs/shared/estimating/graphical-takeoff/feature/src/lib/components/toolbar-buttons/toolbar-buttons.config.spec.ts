@@ -15,6 +15,7 @@ import {
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasTool, LeftNavigationType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -27,6 +28,7 @@ describe('ToolbarButtonsConfig', () => {
   let drawingsApi: DrawingsApi;
   let drawingCompareApi: DrawingCompareApi;
   let linkedViewService: LinkedViewService;
+  let measurementsApi: MeasurementsApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
   let translocoService: TranslocoService;
@@ -66,13 +68,11 @@ describe('ToolbarButtonsConfig', () => {
       areAnnotationsHidden$: EMPTY,
       pointText$: EMPTY,
       isCrossHairEnabled$: EMPTY,
-      isInAppMeasurementSummaryEnabled$: EMPTY,
       polarMode$: EMPTY,
       pointText: signal(false),
       isCrossHairEnabled: signal(false),
       polarMode: signal(false),
       takeoffEditingDisabled: signal(false),
-      isInAppMeasurementSummaryEnabled: signal(false),
       leftNavigationContext: signal({ type: LeftNavigationType.None }),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -83,6 +83,12 @@ describe('ToolbarButtonsConfig', () => {
 
     linkedViewService = MockService(LinkedViewService);
     spyOnAllFunctions(linkedViewService);
+
+    measurementsApi = MockService(MeasurementsApi, {
+      isSummaryOpen: signal(false),
+      setIsSummaryOpen: jest.fn(),
+    });
+    spyOnAllFunctions(measurementsApi);
 
     translocoService = MockService(TranslocoService);
     jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => key as any);
@@ -95,6 +101,7 @@ describe('ToolbarButtonsConfig', () => {
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: LinkedViewService, useValue: linkedViewService },
+        { provide: MeasurementsApi, useValue: measurementsApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
         { provide: TranslocoService, useValue: translocoService },
@@ -2913,12 +2920,12 @@ describe('ToolbarButtonsConfig', () => {
 
   describe('inAppMeasurementSummary', () => {
     it('should call setIsSummaryOpen when clicked', () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'isInAppMeasurementSummaryEnabled').mockReturnValue(false);
+      jest.spyOn(measurementsApi, 'isSummaryOpen').mockReturnValue(false);
       const config = TestBed.inject(ToolbarButtonsConfig);
 
       config.inAppMeasurementSummary.onClick();
 
-      expect(sharedGraphicalTakeoffFacade.setIsSummaryOpen).toHaveBeenCalledWith(true);
+      expect(measurementsApi.setIsSummaryOpen).toHaveBeenCalledWith(true);
     });
 
     it('should have the correct tooltip', async () => {
@@ -2959,7 +2966,7 @@ describe('ToolbarButtonsConfig', () => {
     });
 
     it('should be active when isInAppMeasurementSummaryEnabled is true', async () => {
-      sharedGraphicalTakeoffFacade.isInAppMeasurementSummaryEnabled$ = of(true);
+      jest.spyOn(measurementsApi, 'isSummaryOpen').mockImplementation(signal(true));
 
       const config = TestBed.inject(ToolbarButtonsConfig);
 
