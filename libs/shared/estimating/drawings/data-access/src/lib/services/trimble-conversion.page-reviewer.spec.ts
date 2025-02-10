@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { PdfRenderer } from '@hcworkspace/shared/utilities/pdf';
 import { MockService } from 'ng-mocks';
 import { firstValueFrom, of, throwError } from 'rxjs';
@@ -49,10 +50,10 @@ describe('TrimbleConversionPageReviewer', () => {
         pdfDownloadUrl: 'pdf-download-url1',
         pngUploadUrl: 'png-upload-url1',
       };
-      (trimbleConversionService.getPagesToReview as jasmine.Spy).and.callFake(() => {
+      (trimbleConversionService.getPagesToReview as jest.Mock).mockImplementation(() => {
         return of([pageToReview]);
       });
-      (trimbleConversionService.setPageReviewToDone as jasmine.Spy).and.callFake((donePageId) => {
+      (trimbleConversionService.setPageReviewToDone as jest.Mock).mockImplementation((donePageId) => {
         if (donePageId === 'id1') {
           pageToReview = {
             id: 'id2',
@@ -67,17 +68,23 @@ describe('TrimbleConversionPageReviewer', () => {
 
       const blob1 = { type: 'blob1' } as Blob;
       const canvas1 = {
-        toBlob: jasmine.createSpy('toBlob').and.callFake((callback) => {
-          callback(blob1);
-        }) as any,
+        toBlob: jest
+          .fn()
+          .mockName('toBlob')
+          .mockImplementation((callback) => {
+            callback(blob1);
+          }) as any,
       } as HTMLCanvasElement;
       const blob2 = { type: 'blob2' } as Blob;
       const canvas2 = {
-        toBlob: jasmine.createSpy('toBlob').and.callFake((callback) => {
-          callback(blob2);
-        }) as any,
+        toBlob: jest
+          .fn()
+          .mockName('toBlob')
+          .mockImplementation((callback) => {
+            callback(blob2);
+          }) as any,
       } as HTMLCanvasElement;
-      (pdfRenderer.renderPdfToCanvas as jasmine.Spy).and.callFake(() => {
+      (pdfRenderer.renderPdfToCanvas as jest.Mock).mockImplementation(() => {
         if (pageToReview.pdfDownloadUrl === 'pdf-download-url1') {
           return Promise.resolve(canvas1);
         }
@@ -116,7 +123,7 @@ describe('TrimbleConversionPageReviewer', () => {
     });
 
     it('if get request fails, it should reset reviewingPage$ to false', (done) => {
-      (trimbleConversionService.getPagesToReview as jasmine.Spy).and.callFake(() => {
+      (trimbleConversionService.getPagesToReview as jest.Mock).mockImplementation(() => {
         return throwError(() => '😭');
       });
 
@@ -134,10 +141,10 @@ describe('TrimbleConversionPageReviewer', () => {
         pdfDownloadUrl: 'pdf-download-url1',
         pngUploadUrl: 'png-upload-url1',
       };
-      (trimbleConversionService.getPagesToReview as jasmine.Spy).and.callFake(() => {
+      (trimbleConversionService.getPagesToReview as jest.Mock).mockImplementation(() => {
         return of([pageToReview]);
       });
-      (trimbleConversionService.setPageReviewToDone as jasmine.Spy).and.callFake((donePageId) => {
+      (trimbleConversionService.setPageReviewToDone as jest.Mock).mockImplementation((donePageId) => {
         if (donePageId === 'id1') {
           pageToReview = null;
         }
@@ -146,11 +153,14 @@ describe('TrimbleConversionPageReviewer', () => {
 
       const blob1 = { type: 'blob1' } as Blob;
       const canvas1 = {
-        toBlob: jasmine.createSpy('toBlob').and.callFake((callback) => {
-          callback(blob1);
-        }) as any,
+        toBlob: jest
+          .fn()
+          .mockName('toBlob')
+          .mockImplementation((callback) => {
+            callback(blob1);
+          }) as any,
       } as HTMLCanvasElement;
-      (pdfRenderer.renderPdfToCanvas as jasmine.Spy).and.callFake(() => {
+      (pdfRenderer.renderPdfToCanvas as jest.Mock).mockImplementation(() => {
         if (pageToReview.pdfDownloadUrl === 'pdf-download-url1') {
           return Promise.resolve(canvas1);
         }
@@ -183,10 +193,10 @@ describe('TrimbleConversionPageReviewer', () => {
         pdfDownloadUrl: 'pdf-download-url1',
         pngUploadUrl: 'png-upload-url1',
       };
-      (trimbleConversionService.getPagesToReview as jasmine.Spy).and.callFake(() => {
+      (trimbleConversionService.getPagesToReview as jest.Mock).mockImplementation(() => {
         return of([pageToReview]);
       });
-      (trimbleConversionService.setPageReviewToDone as jasmine.Spy).and.callFake((donePageId) => {
+      (trimbleConversionService.setPageReviewToDone as jest.Mock).mockImplementation((donePageId) => {
         if (donePageId === 'id1') {
           pageToReview = null;
         }
@@ -195,11 +205,14 @@ describe('TrimbleConversionPageReviewer', () => {
 
       const blob1 = { type: 'blob1' } as Blob;
       const canvas1 = {
-        toBlob: jasmine.createSpy('toBlob').and.callFake((callback) => {
-          callback(blob1);
-        }) as any,
+        toBlob: jest
+          .fn()
+          .mockName('toBlob')
+          .mockImplementation((callback) => {
+            callback(blob1);
+          }) as any,
       } as HTMLCanvasElement;
-      (pdfRenderer.renderPdfToCanvas as jasmine.Spy).and.callFake(() => {
+      (pdfRenderer.renderPdfToCanvas as jest.Mock).mockImplementation(() => {
         if (pageToReview.pdfDownloadUrl === 'pdf-download-url1') {
           return Promise.resolve(canvas1);
         }
@@ -221,7 +234,7 @@ describe('TrimbleConversionPageReviewer', () => {
 
       await timeout();
 
-      expect(trimbleConversionService.setPageReviewToDone).toHaveBeenCalledOnceWith('id1');
+      expect(trimbleConversionService.setPageReviewToDone).toHaveBeenCalledExactlyOnceWith('id1');
       expect(await firstValueFrom(subject.reviewingPage$)).toBe(false);
     });
 
@@ -231,17 +244,17 @@ describe('TrimbleConversionPageReviewer', () => {
         pdfDownloadUrl: 'pdf-download-url1',
         pngUploadUrl: 'png-upload-url1',
       };
-      (trimbleConversionService.getPagesToReview as jasmine.Spy).and.callFake(() => {
+      (trimbleConversionService.getPagesToReview as jest.Mock).mockImplementation(() => {
         return of([pageToReview]);
       });
-      (trimbleConversionService.setPageReviewToDone as jasmine.Spy).and.callFake((donePageId) => {
+      (trimbleConversionService.setPageReviewToDone as jest.Mock).mockImplementation((donePageId) => {
         if (donePageId === 'id1') {
           pageToReview = null;
         }
         return of(null);
       });
 
-      (pdfRenderer.renderPdfToCanvas as jasmine.Spy).and.callFake(() => {
+      (pdfRenderer.renderPdfToCanvas as jest.Mock).mockImplementation(() => {
         return Promise.reject('😭');
       });
 
@@ -251,7 +264,7 @@ describe('TrimbleConversionPageReviewer', () => {
 
       await timeout();
 
-      expect(trimbleConversionService.setPageReviewToDone).toHaveBeenCalledOnceWith('id1');
+      expect(trimbleConversionService.setPageReviewToDone).toHaveBeenCalledExactlyOnceWith('id1');
       expect(await firstValueFrom(subject.reviewingPage$)).toBe(false);
     });
 
@@ -261,10 +274,10 @@ describe('TrimbleConversionPageReviewer', () => {
         pdfDownloadUrl: 'pdf-download-url1',
         pngUploadUrl: 'png-upload-url1',
       };
-      (trimbleConversionService.getPagesToReview as jasmine.Spy).and.callFake(() => {
+      (trimbleConversionService.getPagesToReview as jest.Mock).mockImplementation(() => {
         return of([pageToReview]);
       });
-      (trimbleConversionService.setPageReviewToDone as jasmine.Spy).and.callFake((donePageId) => {
+      (trimbleConversionService.setPageReviewToDone as jest.Mock).mockImplementation((donePageId) => {
         if (donePageId === 'id1') {
           pageToReview = null;
         }
@@ -272,11 +285,14 @@ describe('TrimbleConversionPageReviewer', () => {
       });
 
       const canvas1 = {
-        toBlob: jasmine.createSpy('toBlob').and.callFake((callback) => {
-          callback(); // no blob 😭
-        }) as any,
+        toBlob: jest
+          .fn()
+          .mockName('toBlob')
+          .mockImplementation((callback) => {
+            callback(); // no blob 😭
+          }) as any,
       } as HTMLCanvasElement;
-      (pdfRenderer.renderPdfToCanvas as jasmine.Spy).and.callFake(() => {
+      (pdfRenderer.renderPdfToCanvas as jest.Mock).mockImplementation(() => {
         if (pageToReview.pdfDownloadUrl === 'pdf-download-url1') {
           return Promise.resolve(canvas1);
         }
@@ -289,7 +305,7 @@ describe('TrimbleConversionPageReviewer', () => {
 
       await timeout();
 
-      expect(trimbleConversionService.setPageReviewToDone).toHaveBeenCalledOnceWith('id1');
+      expect(trimbleConversionService.setPageReviewToDone).toHaveBeenCalledExactlyOnceWith('id1');
       expect(await firstValueFrom(subject.reviewingPage$)).toBe(false);
     });
   });

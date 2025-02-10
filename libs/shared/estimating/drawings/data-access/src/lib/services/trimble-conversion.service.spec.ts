@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { CONVERSION_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { PdfLoader } from '@hcworkspace/shared/utilities/pdf';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -39,8 +40,8 @@ describe('TrimbleConversionService', () => {
   });
 
   describe('uploadFiles()', () => {
-    it('should call given callback after uploading the given file', (done) => {
-      spyOn(trimbleConversionService, 'getNewUploads').and.returnValue(
+    it('should call given callback after uploading the given file', async () => {
+      jest.spyOn(trimbleConversionService, 'getNewUploads').mockReturnValue(
         of([
           {
             uploadUrl: 'upload-url',
@@ -48,29 +49,23 @@ describe('TrimbleConversionService', () => {
           },
         ])
       );
-      let flushedUploadRequest = false;
 
       const file = { blob: {} as Blob, fileName: 'file-name.pdf', connectFileId: 'connect-file-id' };
-      const callback = jasmine.createSpy('callback');
+      const callback = jest.fn().mockName('callback');
 
-      trimbleConversionService.uploadFiles([file], callback).then(() => {
-        expect(flushedUploadRequest).toBe(true);
-        expect(callback).toHaveBeenCalledWith('file-name.pdf', 'drawing-id', 'connect-file-id');
-        done();
-      });
+      trimbleConversionService.uploadFiles([file], callback);
+      await jest.runAllTimersAsync();
 
-      // queue microtask so that upload request is checked only after getNewUploads is resolved
-      queueMicrotask(() => {
-        const req = httpTestingController.expectOne('upload-url');
+      const req = httpTestingController.expectOne('upload-url');
+      expect(req.request.method).toBe('PUT');
+      expect(req.request.url).toEqual('upload-url');
+      expect(req.request.body).toBe(file.blob);
+      expect(req.request.headers.get('skipIntercept')).toEqual('true');
+      req.flush('👌');
 
-        expect(req.request.method).toBe('PUT');
-        expect(req.request.url).toEqual('upload-url');
-        expect(req.request.body).toBe(file.blob);
-        expect(req.request.headers.get('skipIntercept')).toEqual('true');
-        req.flush('👌');
+      await jest.runAllTimersAsync();
 
-        flushedUploadRequest = true;
-      });
+      expect(callback).toHaveBeenCalledWith('file-name.pdf', 'drawing-id', 'connect-file-id');
     });
   });
 
@@ -92,7 +87,7 @@ describe('TrimbleConversionService', () => {
 
   describe('begin()', () => {
     it('should begin given conversion', (done) => {
-      spyOnProperty(pdfLoader, 'isSupported').and.returnValue(true);
+      jest.spyOn(pdfLoader, 'isSupported', 'get').mockReturnValue(true);
       trimbleConversionService.begin('drawing-id', 'estimate-id', 'file-name.pdf').subscribe((result: any) => {
         expect(result).toBe('👌');
         done();

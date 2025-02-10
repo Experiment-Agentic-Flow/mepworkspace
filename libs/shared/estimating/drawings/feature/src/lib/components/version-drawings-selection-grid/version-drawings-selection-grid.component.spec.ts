@@ -1,11 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockComponent } from 'ng-mocks';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { By } from '@angular/platform-browser';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+import { MockComponent } from 'ng-mocks';
 import { VersionDrawingsSelectionGridConfig } from './configuration/version-drawings-selection-grid.config';
 import { VersionDrawingsSelectionGridComponent } from './version-drawings-selection-grid.component';
+
+validateDevExtremeLicense();
 
 describe('VersionDrawingsSelectionGridComponent', () => {
   beforeEach(async () => {
@@ -16,7 +19,7 @@ describe('VersionDrawingsSelectionGridComponent', () => {
           scrolling: {},
           selection: {},
           columns: [{}],
-          toolbarOptions: { visible: true, items: []},
+          toolbarOptions: { visible: true, items: [] },
           filterRow: { visible: true },
         };
       },
@@ -28,10 +31,10 @@ describe('VersionDrawingsSelectionGridComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-      ],      
+      ],
       declarations: [VersionDrawingsSelectionGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         {
@@ -104,11 +107,11 @@ describe('VersionDrawingsSelectionGridComponent', () => {
     });
 
     it('should emit an event when grid selection changed', () => {
-      spyOn(component.drawingSelected, 'emit');
+      jest.spyOn(component.drawingSelected, 'emit');
 
-      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{id:'id-1'}] } as any);
+      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 'id-1' }] } as any);
 
-      expect(component.drawingSelected.emit).toHaveBeenCalledWith(<any>{id: 'id-1'});
+      expect(component.drawingSelected.emit).toHaveBeenCalledWith(<any>{ id: 'id-1' });
     });
   });
 
@@ -133,11 +136,13 @@ describe('VersionDrawingsSelectionGridComponent', () => {
     });
 
     it('should initiallySelected', () => {
-      let drawings = [{id: '1'}, { id: '2'}] as Drawing[];
-      spyOn(component, 'selectRow').and.callThrough();
+      let drawings = [{ id: '1' }, { id: '2' }] as Drawing[];
+      jest.spyOn(component, 'selectRow');
       component.drawings = drawings;
       component.initiallySelected = drawings[1];
-      component.ngOnChanges({ initiallySelected: { previousValue: undefined, currentValue: component.initiallySelected } } as any);
+      component.ngOnChanges({
+        initiallySelected: { previousValue: undefined, currentValue: component.initiallySelected },
+      } as any);
 
       expect(component.selectRow).toHaveBeenCalled();
     });
