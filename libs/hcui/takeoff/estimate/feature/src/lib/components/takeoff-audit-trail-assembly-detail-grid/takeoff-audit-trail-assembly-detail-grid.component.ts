@@ -67,7 +67,6 @@ export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnD
   
 
   private createGridOptions() {  
-    this.gridOptions.width = '70%';  
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = false;

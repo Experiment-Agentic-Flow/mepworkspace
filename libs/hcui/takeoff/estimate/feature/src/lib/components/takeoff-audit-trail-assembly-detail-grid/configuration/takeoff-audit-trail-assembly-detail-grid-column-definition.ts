@@ -16,6 +16,7 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.catalogueNumber'),
     allowSorting: false,
     allowFiltering: false,
+    width: 150,
   });
 
   itemDescription = createColumnOptions({
@@ -31,6 +32,7 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.size'),
     allowSorting: false,
     allowFiltering: false,
+    width: 135,
   });
 
   installationType = createColumnOptions({
@@ -38,6 +40,7 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.installationType'),
     allowSorting: false,
     allowFiltering: false,
+    width: 125,
   });
 
   manufacturer = createColumnOptions({
@@ -45,6 +48,7 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.manufacturer'),
     allowSorting: false,
     allowFiltering: false,
+    width: 150,
   });
 
   material = createColumnOptions({
@@ -52,6 +56,7 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.material'),
     allowSorting: false,
     allowFiltering: false,
+    width: 150,
   });
 
   color = createColumnOptions({
@@ -59,6 +64,7 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.color'),
     allowSorting: false,
     allowFiltering: false,
+    width: 125,
   });
 
   finish = createColumnOptions({
@@ -66,6 +72,7 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.finish'),
     allowSorting: false,
     allowFiltering: false,
+    width: 125,
   });
 
   length = createColumnOptions({
