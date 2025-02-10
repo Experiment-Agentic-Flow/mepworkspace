@@ -605,4 +605,11 @@ describe('WbsFacade', () => {
       expect(subject.isCreateWbsTagPopupVisible()).toBe(false);
     });
   });
+  describe('categoryWbsTagId', () => {
+    it('should provide initial value for categoryWbsTagId', () => {
+      const subject = TestBed.inject(WbsFacade);
+
+      expect(subject.categoryWbsTagId()).toBe('');
+    });
+  });
 });
