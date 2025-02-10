@@ -47,6 +47,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   @Input() showNoDataFound = false;
   @Input() noDataFoundMessage: string;
   @Input() usedByFlexGrid = false;
+  @Input() hierarchySeparatorChar: string = "@"; // @ works fine as a separator for GUIDS but could be a problem with other keys 
 
   @Input() editable = false;
   @Input("text") set set_text(value: string) {
@@ -55,7 +56,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
 
   editText = "";
   @Output() editTextChanged = new EventEmitter<string>();
-
+  @Output() enterKeyPressed = new EventEmitter();
   @Output() focusout = new EventEmitter();
   @Output() focus = new EventEmitter();
   @Output() OnValidateSelectedValue = new EventEmitter<any>();
@@ -157,6 +158,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
           (text: string) => new HierarchicalItem(text),
           this.textPath,
           this.keyPath,
+          this.hierarchySeparatorChar,
           undefined,
           this.hierarchy,
           this.hierarchyTextPath,
@@ -233,6 +235,10 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
         this.editTextChanged.emit(this.editText);
         break;
 
+      case KeyboardEventKey.Enter:
+        this.enterKeyPressed.emit();
+        break;
+
       default:
         this._selectedItem = undefined;
         this.editText = input.value;
@@ -290,6 +296,10 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
       combobox.focus();
       //then can collapse the list
       this.collapse();
+      // realy should put the focus on the text
+      const textInput = document.getElementById(this.id + "TextInput") as HTMLInputElement;
+      if (textInput && ! textInput.disabled)
+        textInput.focus();
     }
   }
 
@@ -297,36 +307,6 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
     if (!this.editable)
       this.collapse();
   }
-
-  /*
-    setBorderBottom(): void {
-        if (!(this.cssBorderBottom && !this.focused)) {
-            this.cssBorderBottom = this.borderBottom;
-        } else {
-            this.cssBorderBottom = 'white';
-        }
-    }
-    get getBorderBottom(): string {
-        return this.cssBorderBottom;
-    }
-    */
-
-  // onMouseDownDropDownArrow(event: MouseEvent) {
-  //   if (this.editable) {
-  //     //fighting with angular and bootstrap once again...
-  //     //after thousands of build/test iterations, this finally works
-  //     this.toggleExpandCollapse();
-
-  //     event.preventDefault();
-  //     event.stopPropagation();
-
-  //     this.focused = true;
-  //     let input = document.getElementById(this.id + "TextInput");
-  //     if (input) {
-  //       input.focus();
-  //     }
-  //   }
-  // }
 
   onClickEditableText(event: MouseEvent) {
     this.focused = true;
@@ -428,48 +408,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
 
   onFocusEditableText(e: FocusEvent) {
     this.focused = true;
-    //e.stopPropagation();
-    //e.preventDefault();
   }
-
-  //onClick() {
-    //console.log("hello from click on button");
-  //}
-
-  //onKeyUp(event: KeyboardEvent) {
-    // if (event.keyCode === Key.Tab || event.keyCode === Key.Up || event.keyCode === Key.Down) {
-    //   // This will flicker the blue line. Still need the line?
-    //   this.focused = true;
-    //   if (this.focused) {
-    //     let element = document.getElementById(this.id);
-
-    //     if (element) { element.focus(); }
-    //   }
-    //   return;
-    // }
-  //}
-
-  //choices are the focusable <a> elements within a <li>
-  // private getNextChoice(element: Element): Element {
-  //   let listItem = element.parentElement;
-  //   let nextListItem = listItem.nextElementSibling;
-
-  //   if (nextListItem)
-  //     return nextListItem.firstElementChild;
-
-  //   return null;
-  // }
-
-  //choices are the focusable <a> elements within a <li>
-  // private getPrevChoice(element: Element): Element {
-  //   let listItem = element.parentElement;
-  //   let prevListItem = listItem.previousElementSibling;
-
-  //   if (prevListItem)
-  //     return prevListItem.firstElementChild;
-
-  //   return null;
-  // }
 
   private focusFirstChoice() {
     const list = document.getElementById(this.id + "List");
@@ -484,45 +423,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
     }
   }
 
-  // private focusButton(): boolean {
-  //   let button = document.getElementById(this.id + "Button");
-  //   if (button) {
-  //     button.focus();
-  //     return true;
-  //   }
-
-  //   return false;
-  // }
-
-  // private focusTextInput(): boolean {
-  //   let input = document.getElementById(this.id + "TextInput");
-  //   if (input) {
-  //     input.focus();
-  //     return true;
-  //   }
-
-  //   return false;
-  // }
-
   onKeyUpChoice(event: KeyboardEvent, item: BsBaseItem) {
-    //console.log("onKeyUpChoice focused", this.focused, this.selectedItem);
-
-    // if (event.key == KeyboardEventKey.ArrowDown) {
-    //   let nextChoice = this.getNextChoice(event.target as Element);
-    //   if (nextChoice) {
-    //     (nextChoice as HTMLElement).focus();
-    //   }
-    // }
-    // else if (event.key == KeyboardEventKey.ArrowUp) {
-    //   let prevChoice = this.getPrevChoice(event.target as Element);
-    //   if (prevChoice) {
-    //     (prevChoice as HTMLElement).focus();
-    //   }
-    // }
-    // else {
-    //   super.onKeyUp(event, item);
-    // }
-
     super.onKeyUp(event, item);
   }
 
@@ -582,8 +483,8 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   }
 
   private assignSelectedItem(value: any) {
-    if (value.indexOf('@') !== -1) {
-      const selected = value.split('@');
+    if (value.indexOf(this.hierarchySeparatorChar) !== -1) {
+      const selected = value.split(this.hierarchySeparatorChar);
       this._selectedItem = this.items.find(x => x.key === selected[0]);
       const childList: any[] = [];
       this.items.forEach(item => { 

@@ -37,6 +37,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
   isLoading = true;
   assemblies: AssemblyDto[] = [];
+  assemblyRows: AssemblyDto[] = [];  
   columnHeadersLogic: SortingColumnHeadersLogic<AssemblyDto>;
   menuItems: DropdownItem[] = [];
   idRemoving: string;
@@ -154,7 +155,16 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
   init(assembliesData: AssemblyDto[]) {
     this.assemblies = assembliesData;
+    this.assemblyRows = this.assemblies;
     this.columnHeadersLogic.rows = this.assemblies;
+  }
+
+  get noneBySearch(): boolean {
+    return this.assemblies?.length && this.assemblies?.length != this.assemblyRows?.length;
+  }
+
+  assembliesFiltered(assemblies: AssemblyDto[]) {
+    this.assemblyRows = assemblies;
   }
 
   resortedRows(fieldName: string) {
@@ -164,8 +174,9 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
   navigateToAssembly(id: string) {
     const assemblyDto = this.assemblies.find(assembly => assembly.id === id);
     const assembly = new Assembly();
-    assembly.systemWbses = this.library.systemWbses ?? [];
-    assembly.loadFromDto(assemblyDto);
+    const systemWbsItems = [];
+    this.library.wbsHierarchies.forEach(wh => wh.wbsTypes.forEach(wt => wt.wbsItems.forEach(wi => systemWbsItems.push(wi))));
+    assembly.loadFromDto(assemblyDto, systemWbsItems);
     this.edit.emit(assembly);
   }
 

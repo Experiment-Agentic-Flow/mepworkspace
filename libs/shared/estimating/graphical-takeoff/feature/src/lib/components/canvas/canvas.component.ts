@@ -27,11 +27,8 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CANVAS_CALLBACK_TYPE,
-  COMMAND,
   CanvasCallback,
-  CanvasCommand,
   MODES,
-  TOOL_TYPE,
   scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -65,7 +62,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   readonly foregroundCanvasVisible = computed(() => {
     const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
-    return Boolean(tool && tool.name !== scaleCalibrationToolName);
+    return (
+      Boolean(tool && tool.name !== scaleCalibrationToolName) ||
+      this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan
+    );
   });
 
   resizeId = null;
@@ -252,14 +252,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       this.sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized(() => {
         this.canvasManager.loadAnnotations(changes.activeAnnotations.currentValue);
       });
-    }
-  }
-
-  processCommand(command: CanvasCommand) {
-    if (command?.type === TOOL_TYPE.debug) {
-      this.canvasManager.toggleDebugTools();
-    } else {
-      console.warn('No handler for command.type: ' + command?.type);
     }
   }
 

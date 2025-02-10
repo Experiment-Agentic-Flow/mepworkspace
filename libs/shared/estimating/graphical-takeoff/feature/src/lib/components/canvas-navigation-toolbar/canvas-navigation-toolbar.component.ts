@@ -1,4 +1,5 @@
-import { Component, EventEmitter, Input, Output, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
+import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
 import { NavigationToolbarButtonsConfig } from './navigation-toolbar-buttons.config';
 
 @Component({
@@ -7,56 +8,29 @@ import { NavigationToolbarButtonsConfig } from './navigation-toolbar-buttons.con
   styleUrls: ['./canvas-navigation-toolbar.component.scss'],
 })
 export class CanvasNavigationToolbarComponent {
-  @Input() activeDrawing: any; //Required as input to the mep-drawing-rotation component.
-  @Input() disabled = false;
   readonly isInDrawingCompareMode = input(false);
-  @Input() detachedMode = false;
-
-  @Output() filterSelected: EventEmitter<any> = new EventEmitter<any>();
-  @Output() viewsSelected: EventEmitter<any> = new EventEmitter<any>();
-  @Output() drawingsSelected: EventEmitter<boolean> = new EventEmitter<boolean>();
-
-  filterActive = false;
-  viewsActive = false;
-  drawingsActive = false;
+  readonly detachedMode = input(false);
 
   readonly navButtonsDataSource = computed(() => {
-    const dataSource = [this.config.select, this.config.pan, this.config.zoomIn, this.config.zoomOut];
-    if (!this.isInDrawingCompareMode()) {
-      dataSource.push(this.config.actualSize);
-      dataSource.push(this.config.fitToWindow);
-    }
+    const compare = this.isInDrawingCompareMode();
+    const detached = this.detachedMode();
+
+    const dataSource: ToolbarButtonData[] = [];
+
+    !compare && dataSource.push(this.config.drawingsPanel);
+    dataSource.push(this.config.select);
+    dataSource.push(this.config.pan);
+    dataSource.push(this.config.zoomIn);
+    dataSource.push(this.config.zoomOut);
+    !compare && dataSource.push(this.config.actualSize);
+    !compare && dataSource.push(this.config.fitToWindow);
+    !compare && !detached && dataSource.push(this.config.annotationFiltersPanel);
+    !compare && dataSource.push(this.config.viewsPanel);
+    !compare && dataSource.push(this.config.rotateDrawingLeft);
+    !compare && dataSource.push(this.config.rotateDrawingRight);
+
     return dataSource;
   });
 
-  readonly rotationButtonsDataSource = [this.config.rotateDrawingLeft, this.config.rotateDrawingRight];
-
   constructor(private config: NavigationToolbarButtonsConfig) {}
-
-  deselectFiltersAndViews() {
-    this.viewsActive = false;
-    this.filterActive = false;
-    this.drawingsActive = false;
-  }
-
-  onFilterSelected() {
-    this.viewsActive = false;
-    this.drawingsActive = false;
-    this.filterActive = !this.filterActive;
-    this.filterSelected.emit(this.filterActive);
-  }
-
-  onViewsSelected() {
-    this.filterActive = false;
-    this.drawingsActive = false;
-    this.viewsActive = !this.viewsActive;
-    this.viewsSelected.emit(this.viewsActive);
-  }
-
-  onDrawingsSelected() {
-    this.filterActive = false;
-    this.viewsActive = false;
-    this.drawingsActive = !this.drawingsActive;
-    this.drawingsSelected.emit(this.drawingsActive);
-  }
 }

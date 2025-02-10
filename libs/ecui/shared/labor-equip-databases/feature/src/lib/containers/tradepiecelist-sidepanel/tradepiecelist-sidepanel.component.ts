@@ -72,7 +72,6 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
   allTradesCheckbox: TradePieceListCheckBox;
 
     private translationLanguageChanged: TranslationLanguageChanged;
-    //private focusHelper = new FocusHelper();
     public allCheckBoxLabel: string = "All";
     searchTextLogic: TextInputLogic = new TextInputLogic();
 
@@ -81,9 +80,6 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
         this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     }
 
-    //ngOnInit() {
-    //}
-
     languageChanged() {
       this.allCheckBoxLabel = this.translate(this.labEqType == LabEqType.Equipment ? "allEquipment" : "allTrades");
     }
@@ -91,11 +87,6 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
     ngOnDestroy() {
         this.translationLanguageChanged.destroy();
     }
-
-    //ngAfterViewChecked() {
-    //    this.focusHelper.setFocusOnPendingId();
-    //}
-
     translate(key: string): string {
         return this.translation.translate("labEqRateTable." + key);
     }

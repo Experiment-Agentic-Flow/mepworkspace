@@ -51,26 +51,6 @@ export class LocalizationManager {
   // Index to above
   private langIndex = 0;
 
-  // Commenting out for unit test code coverage. Uncomment when needed.
-  // switchWijmoCulture() {
-
-  //     if (!document.head)
-  //         return;
-
-  //     // See this: https://demos.wijmo.com/5/Angular/WijmoHelp/WijmoHelp/topic/wijmo.Globalize.Class.html
-  //     const scripts = document.getElementsByTagName('script');
-  //     for (let i = 0; i < scripts.length; i++) {
-  //         if (scripts[i].src.indexOf("/cultures/wijmo.culture.") != -1) {
-  //             document.head.removeChild(scripts[i]);
-
-  //             const script = document.createElement('script');
-  //             script.src = `https://cdn.grapecity.com/wijmo/5.latest/controls/cultures/wijmo.culture.${this.getLocaleId().primary}.min.js`;
-  //             document.head.appendChild(script);
-  //             break;
-  //         }
-  //     }
-  // }
-
   static getElementText(id: string, args: object | string[] = []) {
     let message = id; // fallback
     const elem = document.getElementById(id) as HTMLElement;

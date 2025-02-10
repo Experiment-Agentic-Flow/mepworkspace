@@ -97,7 +97,7 @@
             "atleastOneCpc": "At least one Cpc should be selected."
         }
     },
-    "protection": {
+    "cableProtection": {
         "isNotConnectedUpstream": "No protection devices are available because the cable is not connected to an upstream component."
     }
 }

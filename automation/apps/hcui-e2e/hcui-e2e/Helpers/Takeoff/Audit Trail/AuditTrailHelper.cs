@@ -195,18 +195,12 @@ namespace hcui_e2e.Helpers.AuditTrail
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
-    public void SelectDrawingFromDuplicateAssembly(string drawing)
-    {
-      _auditTrailPage.WaitForDrawingListDropdownOnDuplaicteToBeVisible();
-      _auditTrailPage.ClickDrawingListDropdownOnDuplicate();
-      _auditTrailPage.SelectDrawingFromDuplicatePanelList(drawing, 2);
-    }
-
     public void VerifyMultipleDuplicateRows(List<EstimateLineItemData> auditTrailDataList)
     {
       for (int index = 0; index < auditTrailDataList.Count; index++)
       {
-        _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, auditTrailDataList[index], index);
+        bool shouldScroll = (index == 0);
+        _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, auditTrailDataList[index], index, scrollRequired: shouldScroll);
       }
     }
 

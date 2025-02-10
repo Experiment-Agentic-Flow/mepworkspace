@@ -96,7 +96,7 @@
             "atleastOneCpc": "Er moet tenminste één beveiligingsgeleider geselecteerd worden!"
         }
     },
-    "protection": {
+    "cableProtection": {
         "isNotConnectedUpstream": "Geen beveiligingstoestellen beschikbaar omdat de kabel niet verbonden is met een stroomopwaartse component."
     }
 }
