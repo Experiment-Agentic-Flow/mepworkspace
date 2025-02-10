@@ -89,8 +89,6 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     this.setStep(this.firstStep);
 
     this.nameLogic = new TextInputLogic();
-    //this.levelLogic = new TextInputLogic();
-    //this.title = 1;
     this.wbsCreateURL = '/wbs/create';
     this.numberOfLevelsLogic = new TextInputLogic(TextInputLogicMode.Integer);
     this.numberOfLevelsLogic.setInitialValue(1);

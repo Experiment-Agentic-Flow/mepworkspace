@@ -38,6 +38,7 @@ export class DistributionboardDiversityComponent {
     let manualDiversityItemAlignItems: string;
     switch (language) {
       case 'nl':
+      case 'de':
         diversityPropertyInputWidth = 120;
         manualDiversityItemAlignItems = 'stretch';
         break;

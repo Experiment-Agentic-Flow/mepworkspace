@@ -1,5 +1,4 @@
 import { Component, Input, Output, SimpleChanges, EventEmitter, ChangeDetectorRef, OnInit, OnChanges, AfterContentChecked } from "@angular/core";
-import { Key } from "@mescius/wijmo";
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { BaseDropdown, BsBaseItem } from "../../bs-dropdown/base-dropdown/base-dropdown";
 import { KeyboardEventKey } from '../../common/keyboard';

@@ -66,14 +66,6 @@ export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
             this.errorMessage = "";
     }
 
-    //added the below input to reset the unit textinput
-    //since the units input is not getting reassigned, if two records having same units and it is in error state
-    // @Input('assemblyMemberItem') set assemblyMemberItemValues(assemblyMember: AssemblyMember){
-    //     this.unit = assemblyMember.unit ? assemblyMember.unit.trim() : "";
-    //     this.unitLogic = new TextInputLogic();
-    //     this.unitLogic.value = this.unit;
-    // }
-
     @Input('variables') set setVariables(variables: Variable[]) {
         if (variables)
             this.variables = variables.map(v => Variable.clone(v));
@@ -177,10 +169,6 @@ export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
                     varNum--; // 0-based index
                     formulaDefinitionLogic.value = text.substr(0, caretPos - 1) + variables[varNum].name + text.substr(caretPos + digitText.length);
                     newCaretPos = caretPos + variables[varNum].name.length;
-                    // // we have to wait for ngModel to update formulaDefinitionLogic.value
-                    // setTimeout(() => {
-                    //     this.setCaretPosition(inputElement, after, after);
-                    // }, 50);
                 }
             }
         }

@@ -1,4 +1,4 @@
-import { Column as WijmoColumn } from '@mescius/wijmo.grid'
+import { ViewColumn } from '../view/view-column';
 import { FlexGridUpdatableWrapper } from "./flexgrid-updatable-wrapper";
 import { DataType } from "@hcworkspace/ecui/utils-common";
 import { ViewState } from './view-state';
@@ -19,7 +19,7 @@ describe('FlexGridUpdatableWrapper', () => {
         const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(undefined, viewState);
 
         const column = new ViewColumnInfo("test", "Test", DataType.Number);
-        const wjColumn = new WijmoColumn();
+        const wjColumn = new ViewColumn();
         FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
         expect(wjColumn.name).toBe(column.fieldName);
         expect(wjColumn.dataType).toBe(column.dataType);

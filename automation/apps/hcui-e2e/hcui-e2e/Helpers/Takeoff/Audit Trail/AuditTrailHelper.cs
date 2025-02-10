@@ -210,7 +210,8 @@ namespace hcui_e2e.Helpers.AuditTrail
     {
       for (int index = 0; index < auditTrailDataList.Count; index++)
       {
-        _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, auditTrailDataList[index], index);
+        bool shouldScroll = (index == 0);
+        _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, auditTrailDataList[index], index, scrollRequired: shouldScroll);
       }
     }
 

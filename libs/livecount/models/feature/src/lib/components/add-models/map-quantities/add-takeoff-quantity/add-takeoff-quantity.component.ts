@@ -1,24 +1,20 @@
-import { Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
-import { MappingQuantities } from '../../../../assets/default-data/mapping-quantities';
-import { QuantityField } from '@hcworkspace/livecount/models/model';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { SelectedQuantityFieldMapping } from '@hcworkspace/livecount/models/model';
+import { getQuantityFields } from '../../../../services/add-model-dialog.service';
 
 @Component({
   selector: 'mep-add-takeoff-quantity',
   templateUrl: './add-takeoff-quantity.component.html',
   styleUrl: './add-takeoff-quantity.component.scss',
 })
-export class AddTakeoffQuantityComponent {
-  @Output() applyFields = new EventEmitter<QuantityField[]>();
-  @Input() selectedQuantityFields: QuantityField[] = [];
+export class AddTakeoffQuantityComponent implements OnChanges {
+  @Output() applyFields = new EventEmitter<SelectedQuantityFieldMapping[]>();
+  @Input() selectedQuantityFields: SelectedQuantityFieldMapping[] = [];
 
   dropdownOpen: boolean = false;
-  quantityFields: QuantityField[] = Object.keys(MappingQuantities).map((key) => {
-    return { id: key, name: MappingQuantities[key] };
-  });
-  appliedFields: QuantityField[] = [];
+  quantityFields: SelectedQuantityFieldMapping[] = getQuantityFields();
+  appliedFields: SelectedQuantityFieldMapping[] = [];
   disabled: boolean = true;
-
-  constructor() {}
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.selectedQuantityFields) {
@@ -30,7 +26,7 @@ export class AddTakeoffQuantityComponent {
     this.dropdownOpen = !this.dropdownOpen;
   }
 
-  onChange(quantityField: QuantityField, event: any) {
+  onChange(quantityField: SelectedQuantityFieldMapping, event: any) {
     if (event.target.checked && this.selectedQuantityFields.findIndex((item) => item.id == quantityField.id) === -1) {
       this.selectedQuantityFields = [...this.selectedQuantityFields, quantityField];
     } else if (!event.target.checked) {
@@ -59,11 +55,16 @@ export class AddTakeoffQuantityComponent {
       document.removeEventListener('click', this.closeDropdownIfClickedOutside.bind(this), true);
     }
   }
+
   closeDropdownIfClickedOutside(event: MouseEvent): void {
     const dropdownElement = document.getElementById('addTakeoffQuantityContainer');
     if (dropdownElement && !dropdownElement.contains(event.target as Node)) {
       this.dropdownOpen = false;
       document.removeEventListener('click', this.closeDropdownIfClickedOutside.bind(this), true);
     }
+  }
+
+  isSelected(field: SelectedQuantityFieldMapping): boolean {
+    return this.selectedQuantityFields.some((selectedField) => selectedField.id === field.id);
   }
 }
