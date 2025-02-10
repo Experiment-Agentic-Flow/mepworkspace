@@ -9,6 +9,10 @@
     background: $col_neutral_gray_1;
   }
 
+  &.badge-gray-light {
+    background-color: $col_neutral_gray_light;
+  }
+
   &.badge-success {
     background-color: $col-green_dark;
   }
@@ -18,7 +22,7 @@
   }
 
   &.badge-dark {
-    background-color: #252a2e;
+    background-color: $col_trimble_gray;
   }
 
   &.badge-dark,
