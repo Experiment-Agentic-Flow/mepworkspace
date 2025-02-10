@@ -437,7 +437,7 @@ describe('EstimateDataService', () => {
     });
   });
 
-  describe('createEstimateOrchestrator', () => {
+  describe('createEstimateByOrchestrator', () => {
     it('should make a httpClient POST request with correct URL to create estimate endpoint', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(EstimateDataService);
@@ -456,7 +456,7 @@ describe('EstimateDataService', () => {
       };
       const transactionId = 'transactionId';
 
-      subject.createEstimateOrchestrator(estimate, isNewEstimate, projectInfo, templateEstimateId, transactionId).subscribe();
+      subject.createEstimateByOrchestrator(estimate, isNewEstimate, projectInfo, templateEstimateId, transactionId).subscribe();
 
       const requestResult = httpTestingController.expectOne(estimateDataUri + '/estimateorchestrator/estimate');
       expect(requestResult.request.method).toEqual('POST');

@@ -108,7 +108,7 @@ export class OrchestrationEffects {
 
   createEstimateSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(HcuiEstimateActions.createEstimateOrchestratorSuccess),
+      ofType(HcuiEstimateActions.createEstimateByOrchestratorSuccess),
       mergeMap((action) => {
         this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
         return [
