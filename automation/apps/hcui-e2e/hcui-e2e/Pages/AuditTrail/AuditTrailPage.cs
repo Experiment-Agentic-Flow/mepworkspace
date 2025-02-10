@@ -28,6 +28,7 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byDuplicateAuditTrailForm = By.Id("duplicateAuditTrailForm");
     private By _byDuplicateButton = By.Id("duplicate");
     private By _byDuplicateTakeoffButton = By.Id("duplicateTakeoffButton");
+    private By _byDuplicateMultipleItems = By.Id("btnDuplicateMultipleItems");
     private By _byEditAssemblyIcon = By.Id("editAssemblyOrTypical");
     private By _byEstimateAssembliesLink = By.Id("estimateAssembliesTakeoff");
     private By _byFavoritesLink = By.Id("favoritesTakeoff");
@@ -71,6 +72,8 @@ namespace hcui_e2e.Pages.AuditTrail
     public void ClickDuplicateButton() => ActionsHelper.Click(_byDuplicateButton);
 
     public void ClickDuplicateTakeoffButton() => ActionsHelper.Click(_byDuplicateTakeoffButton);
+
+    public void ClickMultipleDuplicateButton() => ActionsHelper.Click(_byDuplicateMultipleItems);
 
     public void ClickEditAssemblyIcon() => ActionsHelper.Click(_byEditAssemblyIcon);
 

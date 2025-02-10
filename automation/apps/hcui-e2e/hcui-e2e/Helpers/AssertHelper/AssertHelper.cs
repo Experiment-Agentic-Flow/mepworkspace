@@ -548,7 +548,7 @@ namespace hcui_e2e.Helpers.AssertHelper
 
         foreach (var propertyGetter in propertyGetters)
         {
-          AssertHelper.Equals(propertyGetter(originalRowIndex), propertyGetter(duplicateRowIndex));
+          Assert.Equal(propertyGetter(originalRowIndex), propertyGetter(duplicateRowIndex));
         }
       }
     }
