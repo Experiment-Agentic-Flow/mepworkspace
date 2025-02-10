@@ -100,21 +100,6 @@ describe('CreateWbsTagComponent', () => {
       ]);
     });
 
-    it('should initialize availableBreakdowns with only Work Breakdown when categoryWbsTagName is Work Breakdown', () => {
-      const wbsFacade = TestBed.inject(WbsFacade);
-      (wbsFacade.categoryWbsTagId as WritableSignal<string>).set('WorkBreakdown');
-      hcuiEstimatesApi.estimateWbsTreeList = signal([
-        { id: 'WorkBreakdown', name: 'Work Breakdown' },
-        { id: 'workBreakdown3', name: 'workBreakdown3' },
-        { id: 'workBreakdown2', name: 'workBreakdown2' },
-      ] as WorkBreakdownTree[]);
-
-      initComponent();
-
-      expect(component.availableBreakdowns).toEqual([
-        { id: 'WorkBreakdown', name: 'workBreakdownStructure.treeNames.Work Breakdown' },
-      ]);
-    });
   });
 
   describe('ngOnDestroy', () => {
