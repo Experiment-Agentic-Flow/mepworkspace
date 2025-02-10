@@ -105,6 +105,7 @@ describe('Download Files Reducer', () => {
         items: productFiles,
         screenType: DownloadScreenType.ProductView,
         addedItemsCount: productFiles.length,
+        testField: null
       });
     });
   });
@@ -158,6 +159,7 @@ describe('Download Files Reducer', () => {
         items: [{ id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 }],
         screenType: DownloadScreenType.ProductPopup,
         addedItemsCount: null,
+        testField: null
       };
       const stateWithDownloads = {
         ...downloadFilesInitialState,
@@ -167,7 +169,7 @@ describe('Download Files Reducer', () => {
       const action = DownloadFilesActions.clearDownloadsList();
       const newState = downloadFilesReducer(stateWithDownloads, action);
 
-      expect(newState.downloadsList).toEqual({ items: [], screenType: null, addedItemsCount: null });
+      expect(newState.downloadsList).toEqual({ items: [], screenType: null, addedItemsCount: null, testField: null });
     });
   });
 
@@ -181,7 +183,7 @@ describe('Download Files Reducer', () => {
       const action = DownloadFilesActions.clearDownloadFiles();
       const newState = downloadFilesReducer(stateWithDownloads, action);
 
-      expect(newState.downloadsList).toEqual({ items: [], screenType: null, addedItemsCount: null });
+      expect(newState.downloadsList).toEqual({ items: [], screenType: null, addedItemsCount: null, testField: null });
     });
   });
 
