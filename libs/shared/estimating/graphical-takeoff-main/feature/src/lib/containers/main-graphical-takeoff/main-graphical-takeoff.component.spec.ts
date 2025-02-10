@@ -77,7 +77,6 @@ import {
   KeyboardShortcutData,
   KeyboardShortcutsComponent,
   MainGraphicalTakeoffToolbarComponent,
-  MeasurementSummaryComponent,
   NotifyHandlerOptions,
   QuantityEventData,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
@@ -93,6 +92,7 @@ import {
   MultiPageRunInfo,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
 import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
 import { SymbolPointCreateComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
@@ -133,16 +133,17 @@ describe('MainGraphicalTakeoffComponent', () => {
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let drawingsApi: DrawingsApi;
   let estimatesApi: EstimatesApi;
+  let keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig;
   let linkedViewService: LinkedViewService;
+  let measurementApi: MeasurementsApi;
   let multiWindowService: MultiWindowService;
   let scalesService: ScalesService;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
   let stylesFacade: StylesFacade;
   let symbolPointsApi: SymbolPointsApi;
   let toastService: MepToastService;
-  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
-  let keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig;
 
   beforeEach(() => {
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
@@ -303,6 +304,10 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
     jest.spyOn(linkedViewService, 'getTemporaryLinksForDrawing').mockReturnValue([]);
 
+    measurementApi = MockService(MeasurementsApi, {
+      isSummaryOpen: signal(false),
+    });
+
     canvasCallbackHandler = MockService(CanvasCallbackHandler);
     spyOnAllFunctions(canvasCallbackHandler);
 
@@ -452,7 +457,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(KeyboardShortcutsComponent),
         MockComponent(FoundScaleAiNotificationComponent),
         MockComponent(CreateWorkspacePopupComponent),
-        MockComponent(MeasurementSummaryComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -483,6 +487,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: GraphicalTakeoffKeyboardShortcutConfig, useValue: keyboardShortcutConfig },
         { provide: LinkedViewService, useValue: linkedViewService },
+        { provide: MeasurementsApi, useValue: measurementApi },
         { provide: MepToastService, useValue: toastService },
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: ScalesService, useValue: scalesService },
