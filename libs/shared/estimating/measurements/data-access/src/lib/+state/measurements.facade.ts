@@ -93,7 +93,7 @@ export class MeasurementsFacade {
 
         this._selectedEstimateMeasurements.update((selectedEstimateMeasurements) =>
           selectedEstimateMeasurements
-            .filter((m) => !m.drawingIds.includes(selectedDrawingId)) // TODO: replace multi-page?
+            .filter((m) => !m.drawingIds.includes(selectedDrawingId))
             .concat(selectedDrawingMeasurements)
         );
       },
