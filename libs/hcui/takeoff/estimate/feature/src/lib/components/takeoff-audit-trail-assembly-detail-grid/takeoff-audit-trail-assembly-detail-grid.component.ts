@@ -46,17 +46,21 @@ export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnD
       if (assemblyDetails) {
         const lineItem = assemblyDetails.find((item) => item.lineItemId === this.assemblyLineItemId);
         if (lineItem?.rowUpdated === false) {
-          this.gridOptions.dataSource = lineItem.lineItems;
-          //Stop the grids from keep refreshing when scrolling the main audit trail grid
-          this.dataLoaded = true;          
-          this.refreshGrid();
+          if (this.dataLoaded === false) {
+            this.gridOptions.dataSource = lineItem.lineItems;
+            //Stop all the rows from refreshing when a new row is expanded
+            this.dataLoaded = true;          
+            this.refreshGrid();
+          }
         }
         else{
           this.estimateTakeoffFacade.getAssemblyLineItemsDetails(this.estimateId, this.assemblyLineItemId);
+          this.dataLoaded = false; 
         }
       }
       else{
         this.estimateTakeoffFacade.getAssemblyLineItemsDetails(this.estimateId, this.assemblyLineItemId);
+        this.dataLoaded = false; 
       }
     });
   }
