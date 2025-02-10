@@ -4,27 +4,27 @@ Delete model
 
 @LcProjects
 Scenario: Delete model
-   Given the estimator for <regionIndustry> has logged in
-   And Created a job within an existing project
-   And the estimator clicks the Add Model button on the Models page
-   And added a model into a job
-   When the estimator click on delete icon and click  Delete Model and Takeoff Items button in the prompt
-   Then the selected model is removed from the table and takeoff items are removed from the takeoff manager
+  Given the estimator for <regionIndustry> has logged in
+  And Created a job within an existing project using <unitOfMeasure>
+  And the estimator clicks the Add Model button on the Models page
+  And added a model into a job
+  When the estimator click on delete icon and click  Delete Model and Takeoff Items button in the prompt
+  Then the selected model is removed from the table and takeoff items are removed from the takeoff manager
 
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcQaVenkat     | Imperial (feet, inches)      |
+Examples:
+  | regionIndustry | unitOfMeasure           |
+  | LcQaVenkat     | Imperial (feet, inches) |
 
 
 @LcProjects
 Scenario: Cancel delete Model
   Given the estimator for <regionIndustry> has logged in
-  And Created a job within an existing project
+  And Created a job within an existing project using <unitOfMeasure>
   And the estimator clicks the Add Model button on the Models page
   And added a model into a job
   When the estimator click on delete icon and click Cancel button in the prompt
   Then the selected model is not removed from the table and takeoff items are not removed from the takeoff manager
 
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcQaVenkat     | Imperial (feet, inches)      |
+Examples:
+  | regionIndustry | unitOfMeasure           |
+  | LcQaVenkat     | Imperial (feet, inches) |

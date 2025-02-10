@@ -15,7 +15,6 @@
     "strict": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
-	"types": ["jest"],
     "target": "es2020"
   },
   "angularCompilerOptions": {

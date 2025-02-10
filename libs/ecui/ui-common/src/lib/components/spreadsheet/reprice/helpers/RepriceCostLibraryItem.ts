@@ -1,5 +1,5 @@
 import { ConversionUnitKey, Cost, CostDto, CostItemFlags, CostLibraryItemService, Item, ItemDto, CostLibraryDto, CostCenterDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostType as CostTypeVM, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType, CostType as CostTypeVM, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostItem, Estimate, EstimateItem, WbsItem } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -381,7 +381,7 @@ export class RepriceCostLibraryItem {
       const costLibrary = this.costLibraries.find(cl => cl.id === item.libraryId);
       const isWbsLinkedToCL = costLibrary.workBreakdownTypeIds.find(id => id === estimateWbsItem.wbsType.wbsHierarchyId)?.length > 0;
       if (isWbsLinkedToCL) {
-        const patchPath = "workBreakDownIds/" + estimateWbsItem.wbsType.code;
+        const patchPath = FieldPath.nameof<ItemDto>("workBreakDownIds") + "/" + estimateWbsItem.wbsType.code;
         this.itemRepriced = true;
         if (estimateWbsItem.isUnassignedWbsItem)
           this.itemPatches.remove(patchPath);
@@ -454,7 +454,7 @@ export class RepriceCostLibraryItem {
       );
 
       if (costCenterAvailable) 
-        estimateItemCostTypeCode = estimateItemCostTypeCode + '@' + costCenterAvailable.name;
+        estimateItemCostTypeCode = CostType.composeCostKey(estimateItemCostTypeCode,  costCenterAvailable.name);
 
       const costTypeToUpdate = item.costs[estimateItemCostTypeCode];
       if (costTypeToUpdate && costTypeToUpdate.costTypeId) {
@@ -563,7 +563,7 @@ export class RepriceCostLibraryItem {
     valueToTextMap?: any,
     displayAsIcon?: boolean
   ): ColumnInfo {
-    const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, format);
+    const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, "", format);
 
     columnInfo.label = label;
     columnInfo.valueToTextMap = valueToTextMap;

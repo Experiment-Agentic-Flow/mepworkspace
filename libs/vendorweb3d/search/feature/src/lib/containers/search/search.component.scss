@@ -1,20 +1,94 @@
 @import 'trimbleThemes/theme.scss';
 @import 'ferguson-colors.scss';
+@import 'breakpoints.scss';
+
+$pageHeaderHeight: 64px;
+$pageFooterHeight: 72px; // We don't have real footer. It is empty space, like margin
+$minScreenHeight: 832px;
+$categoriesContainerPadding: 10px;
+$paginationControlHeight: 28px;
+$paginationControlMarginTop: 24px;
 
 .search-container {
+  height: max(100%, $minScreenHeight);
+  padding-top: $pageHeaderHeight;
+
+  .header-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    width: 100%;
+  }
+
   .search-view-container {
     display: flex;
   }
 
   .tree-container {
-    min-width: 350px;
-    padding: 24px 12px 0 64px;
+    min-width: 340px;
+    padding: 24px 12px 24px 64px;
+    height: calc(100vh - $pageHeaderHeight - $pageFooterHeight - $paginationControlHeight - $paginationControlMarginTop - 10px);
+    min-height: calc($minScreenHeight - $pageHeaderHeight - $pageFooterHeight - $paginationControlHeight - $paginationControlMarginTop - 10px);
   }
 
   .categories-container {
-    padding: 10px;
-    width: 1170px;
+    display: flex;
+    flex-direction: column;
+    width: min(100%, calc(372px * 5 + 16px * 4 + 20px)); /* max width for 5 columns, 20px - space for scroll */
+    height: calc(100vh - $pageHeaderHeight - $pageFooterHeight);
+    min-height: calc($minScreenHeight - $pageHeaderHeight - $pageFooterHeight);
+    padding: $categoriesContainerPadding;
     margin: 0 auto;
+    will-change: margin-left;
+
+    @include desktop {
+      margin: 0 calc(64px - $categoriesContainerPadding);
+    }
+
+    @include wide {
+      margin: 0 calc(248px - $categoriesContainerPadding);
+    }
+
+    @media ((min-width: 2420px) and (max-width: 2559px)) {
+      margin: 0 calc(328px - $categoriesContainerPadding);;
+    }
+
+    @include ultra {
+      margin: 0 calc(420px - $categoriesContainerPadding);
+    }
+
+    @media (min-width: 2746px) {
+      margin: 0 auto;
+    }
+
+    &.opened-tree-view {
+      @include desktop{
+        margin-left: 0;
+        padding-left: 0;
+      }
+
+      @include wide {
+        margin-left: 0;
+        padding-left: 0;
+      }
+
+      @media ((min-width: 2420px) and (max-width: 2559px)) {
+        margin-left: 0;
+        padding-left: 0;
+      }
+
+      @include ultra {
+        padding-left: 0;
+        margin-left: 80px;
+      }
+
+      @media (min-width: 2746px) {
+        margin: 0 auto;
+        position: relative;
+        left: calc(var(--tree-view-width)/-2);
+      }
+    }
 
     .total-result-count {
       margin: 0;
@@ -36,6 +110,7 @@
     font-size: 24px;
     font-weight: $font-weight-regular;
     color: $col_neutral_gray_10;
+    min-height: 36px;
   }
 
   .mep-spinner {
@@ -51,9 +126,11 @@
 
 .result-and-view-controls {
   display: flex;
+  flex-shrink: 0;
   justify-content: space-between;
   align-items: center;
   margin-top: 24px;
+  min-height: 32px;
 }
 
 .view-toggle-container {
@@ -93,4 +170,47 @@
     margin-right: 8px;
     padding-bottom: 5px;
   }
+}
+
+.search-results-wrapper {
+  flex: 1;
+  overflow-y: auto;
+  margin-top: 20px;
+}
+
+.search-results-grid {
+  display: grid;
+  row-gap: 16px;
+  column-gap: 16px;
+  justify-content: center;
+  align-content: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(max(276px, 100%/6), 372px), 1fr));
+  max-width: min(100%, calc(372px * var(--max-columns-count, 5) + 16px * (var(--max-columns-count, 5) - 1)));
+}
+
+.search-results-list {
+  height: 100%;
+}
+
+.list-item-wrapper {
+  margin-bottom: 16px;
+
+  &.last-item {
+    margin-bottom: 0;
+  }
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: $paginationControlMarginTop;
+  height: $paginationControlHeight;
+}
+
+.toast-container {
+  bottom: 160px;
+  left: 50%;
+  transform: translate(-50%, 0);
+  position: absolute;
 }

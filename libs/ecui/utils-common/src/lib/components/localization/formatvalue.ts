@@ -1,5 +1,5 @@
 import { TwineException } from "../common/twineexception";
-import { DataType } from '@mescius/wijmo';
+import { DataType } from "../field/datatype";
 import { FormatParse } from "./formatparse";
 
 export class FormatValue {

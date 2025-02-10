@@ -5,7 +5,7 @@
     [maxHeight]="'calc(100vh - 64px)'"
     [dragEnabled]="false"
     [hideOnOutsideClick]="false"
-    [(visible)]="visible"
+    [visible]="visible()"
     [tabIndex]="-1"
     title="{{ t('multipleDuplicateItems.title') }}"
     id="multipleDuplicatePopup"
@@ -19,10 +19,14 @@
     </dxi-toolbar-item>
 
     <div *dxTemplate="let data of 'content'" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
-      <div class="explanation-text">{{t('multipleDuplicateItems.explanationText')}}</div>
+      <div class="explanation-text">{{ t('multipleDuplicateItems.explanationText') }}</div>
       <div id="duplicateItemsDrawingsDropdown">
         <label class="theme-input-label">{{ t('multipleDuplicateItems.drawing') }} </label>
-        <mep-drawing-selection [selectedDrawingId]="selectedDrawingId"> </mep-drawing-selection>
+        <mep-drawing-selection
+          [selectedDrawingId]="selectedDrawingId()"
+          (drawingSelectionChanged)="onDrawingSelectionChanged($event)"
+        >
+        </mep-drawing-selection>
       </div>
       <mep-wbs-select></mep-wbs-select>
     </div>

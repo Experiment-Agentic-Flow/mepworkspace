@@ -6,7 +6,7 @@ import {
   ItemDto
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { AssemblyMember, AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { WbsDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsItemDto} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import {
   //AddEstimateItemUserAppData,
   AddEstimateTakeoffItem,
@@ -25,7 +25,7 @@ describe('EstimateModel', () => {
     let title = browserListWbsItem.title;
     expect(title).toEqual('');
 
-    const wbsDto = new WbsDto();
+    const wbsDto = new WbsItemDto();
     wbsDto.id = '1';
     wbsDto.code = 'code';
     wbsDto.name = 'name';
@@ -45,7 +45,7 @@ describe('EstimateModel', () => {
     //    title = addEstimateWbsItem.title;
     //    expect(title).toEqual('101 - name');
 
-    const wbsDto2 = new WbsDto();
+    const wbsDto2 = new WbsItemDto();
     wbsDto2.code = '101';
     wbsDto2.name = 'name';
     expect(BrowserListWbsItem.compare(wbsDto, wbsDto2)).toBe(0);
@@ -229,7 +229,7 @@ describe('EstimateModel', () => {
   });
 
   it('createFromWbsItemDto', () => {
-    const wbsDto = new WbsDto();
+    const wbsDto = new WbsItemDto();
     const bli = BrowserListItem.createFromWbsItemDto(wbsDto);
     
     wbsDto.id = '1';
@@ -248,7 +248,7 @@ describe('EstimateModel', () => {
   });
 
   it('BrowserListWbsItem getters setters', () => {
-    const wbsDto = new WbsDto();
+    const wbsDto = new WbsItemDto();
     const bli = new BrowserListWbsItem(wbsDto);
 
     bli.id = "1";

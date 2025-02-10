@@ -5,6 +5,7 @@ import { CostItem } from './CostItem';
 import { EstimateItem } from './EstimateItem';
 import { WbsItem } from './WbsItem';
 import { RepositoryById } from "@hcworkspace/ecui/utils-common";
+import { WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe('EstimateDataSource Coverage', () => {
     const eid = 'eid';
@@ -50,40 +51,45 @@ describe('EstimateDataSource Coverage', () => {
         EstimateDataSource.addEstimateItemsToEstimate(estimate, [estimateItem]);
     })
 
-    it('connectWbsParts', () => {
+    it('it should connectWbsParts', () => {
         let estimate = new Estimate(eid);
         let parts = new EstimateDataSourceParts();
 
-        const hier = <any>{
-            id: '1',
-            name: 'name1',
-            code: 'code1',
-            wbsTypeClient: 0,
-            parentWbsTypeId: undefined,
-            isOnline: false,
-            wbsItems: new RepositoryById<WbsItem>()
-        };
-        const type1 = <any>{
-            id: '2',
-            name: 'name2',
-            code: 'code2',
-            wbsTypeClient: 1,
-            wbsHierarchyId: hier.id,
-            parentWbsTypeId: hier.id,
-            isOnline: true,
-            wbsItems: new RepositoryById<WbsItem>()
-        };
-        const type2 = <any>{
-            id: '3',
-            name: 'name3',
-            code: 'code3',
-            wbsTypeClient: 1,
-            wbsHierarchyId: hier.id,
-            parentWbsTypeId: hier.id,
-            isOnline: false,
-            wbsItems: new RepositoryById<WbsItem>()
-        };
-        parts.wbsTypes.push(hier, type1, type2);
+        const hier = WbsHierarchy.createSimpleHierarchy("1", 2);
+
+        // const hier = <any>{
+        //     id: '1',
+        //     name: 'name1',
+        //     code: 'code1',
+        //     wbsTypeClient: 0,
+        //     parentWbsTypeId: undefined,
+        //     isOnline: false,
+        //     wbsItems: new RepositoryById<WbsItem>()
+        // };
+        // const type1 = <any>{
+        //     id: '2',
+        //     name: 'name2',
+        //     code: 'code2',
+        //     wbsTypeClient: 1,
+        //     wbsHierarchyId: hier.id,
+        //     parentWbsTypeId: hier.id,
+        //     isOnline: true,
+        //     wbsItems: new RepositoryById<WbsItem>()
+        // };
+        // const type2 = <any>{
+        //     id: '3',
+        //     name: 'name3',
+        //     code: 'code3',
+        //     wbsTypeClient: 1,
+        //     wbsHierarchyId: hier.id,
+        //     parentWbsTypeId: hier.id,
+        //     isOnline: false,
+        //     wbsItems: new RepositoryById<WbsItem>()
+        // };
+        // hier.wbsTypes.push(type1, type2);
+
+        hier.isOnline = false;
+        parts.wbsHierarchies.push(hier);
 
         EstimateDataSource.connectWbsParts(estimate, parts);
         expect(hier.isOnline).toBeFalsy();

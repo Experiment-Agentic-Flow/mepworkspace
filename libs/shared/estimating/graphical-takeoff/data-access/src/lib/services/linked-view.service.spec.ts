@@ -13,10 +13,11 @@ import { EMPTY } from 'rxjs';
 import { LinkedViewService } from './linked-view.service';
 
 describe('LinkedViewService', () => {
+  let toolSignal = signal<CanvasTool>(undefined);
   let canvasManager: CanvasManager;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
     setCanvasTool: jest.fn(),
-    canvasTool: signal<CanvasTool>(undefined),
+    canvasTool: toolSignal,
     canvasTool$: EMPTY,
   });
 
@@ -60,6 +61,24 @@ describe('LinkedViewService', () => {
 
       expect(service.temporaryLinks).toEqual(expectedResult);
       expect(service.setCurrentStep).toHaveBeenCalled();
+    });
+
+    describe('canvas tool change', () => {
+      it('should reset temporary links if the canvas tool is not linkedView', () => {
+        toolSignal.set(<any>{ name: AnnotationGroupType.polygon });
+        const service = TestBed.inject(LinkedViewService);
+        service.temporaryLinks = <any>[
+          { linkedViewAnnotationGroup: { id: '1234', drawingId: 'draw_1' }, viewPort: { a: 123 } },
+          { linkedViewAnnotationGroup: { id: '78910', drawingId: 'draw_2' }, viewPort: { a: 567 } },
+        ];
+
+        expect(service.temporaryLinks.length).toEqual(2);
+
+        toolSignal.set(<any>{ name: AnnotationGroupType.polygon });
+        TestBed.flushEffects();
+
+        expect(service.temporaryLinks.length).toEqual(0);
+      });
     });
 
     it('should pause the linkView tool if the current step after adding is firstLinkAdded', () => {
@@ -127,27 +146,18 @@ describe('LinkedViewService', () => {
     });
   });
 
-  describe('resetTemporaryLinkedViews', () => {
-    it('should set temporaryLinks to an empty list, should set linkedView tool to not be paused., should set the current step to notStarted', () => {
+  describe('cancel', () => {
+    it('should set temporaryLinks to an empty list and cancel the current run', () => {
       const service = TestBed.inject(LinkedViewService);
       service.temporaryLinks = <any>[
         { id: '1234', drawingId: 'draw_1' },
         { id: '78910', drawingId: 'draw_2' },
       ];
-      const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'resumeActiveTool').mockImplementation(() => {});
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'cancelRun').mockImplementation(() => {});
 
-      service.resetTemporaryLinkedViews();
+      service.cancel();
 
-      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
-        {
-          name: AnnotationGroupType.linkedView,
-          paused: false,
-          currentStep: LinkedViewStep.notStarted,
-        },
-        false
-      );
-      expect(service.temporaryLinks.length).toBe(0);
+      expect(sharedGraphicalTakeoffFacade.cancelRun).toHaveBeenCalledWith(false);
     });
   });
 

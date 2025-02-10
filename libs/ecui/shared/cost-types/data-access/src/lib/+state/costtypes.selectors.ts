@@ -8,6 +8,7 @@ const getLoaded = createSelector(getCosttypesState, (state: CosttypesState) => s
 const getError = createSelector(getCosttypesState, (state: CosttypesState) => state.error);
 const getUpdated = createSelector(getCosttypesState, (state: CosttypesState) => state.updated);
 const getUpdatedError = createSelector(getCosttypesState, (state: CosttypesState) => state.updatedError);
+const getLoadError = createSelector(getCosttypesState, (state: CosttypesState) => state.loadError);
 const getCreatedId = createSelector(getCosttypesState, (state: CosttypesState) => state.createdId);
 const getDuplicatedCostTypeId = createSelector(getCosttypesState, (state: CosttypesState) => state.duplicatedId);
 const getDuplicatedCostType = createSelector(getCosttypesState, (state: CosttypesState) => state.duplicated);
@@ -41,6 +42,7 @@ const getDeletedCostType = createSelector(
 
 export const costtypesQuery = {
   getLoaded,
+  getLoadError,
   getError,
   getAllCostTypes,
   getCreated,

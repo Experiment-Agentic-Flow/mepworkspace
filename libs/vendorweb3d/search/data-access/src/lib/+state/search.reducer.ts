@@ -21,7 +21,6 @@ export interface Vendorweb3dSearchState {
   products: Paginated<Product>;
   filtersState: FiltersState;
   filtersData: Filters;
-  gridColumnCount: number;
   selectedProductsWithFiles: Product[];
 }
 
@@ -51,7 +50,6 @@ export const initialState: Vendorweb3dSearchState = {
   },
   filtersState: FILTER_INITIAL_STATE,
   filtersData: null,
-  gridColumnCount: GRID_COLUMN_COUNT_THREE,
   selectedProductsWithFiles: [],
 };
 
@@ -108,10 +106,6 @@ export const searchReducer = createReducer(
   on(searchActions.clearSearchResults, (state) => ({
     ...state,
     products: initialState.products,
-  })),
-  on(searchActions.setGridColumnCount, (state, { count }) => ({
-    ...state,
-    gridColumnCount: count,
   })),
   on(searchActions.setFiltersState, (state, { filtersState }) => ({
     ...state,
