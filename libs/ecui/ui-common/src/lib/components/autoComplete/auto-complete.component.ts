@@ -381,16 +381,6 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     onKeyDown(event: KeyboardEvent) {
-        //console.log(`ac(${this.id}).onKeyDown: ${event.keyCode}`);
-
-        // if (event && event.stopPropagation && event.keyCode !== Key.Escape) {
-        //     event.stopPropagation();
-        // }
-
-        // if (event && event.preventDefault) {
-        //     event.preventDefault();
-        // }
-
         //MEPTW-2483
         // if (event && event.stopPropagation) {
         //     event.stopPropagation();
@@ -473,7 +463,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
             //    this.enterSuggestion();
             //    //this.hideDropdown();
             // }
-        } else if (/*event.key !== KeyboardEventKey.Tab &&*/ event.key !== KeyboardEventKey.ArrowDown && event.key !== KeyboardEventKey.ArrowUp) {
+        } else if (event.key !== KeyboardEventKey.ArrowDown && event.key !== KeyboardEventKey.ArrowUp) {
             this.textInput.errorCode = "";
             if(!this.textInput.hasValue && this.textInput.value?.length === 0) {
                 this.gotSuggestions();
@@ -505,20 +495,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
                         } else {
                             this.droplistselectedindex = 0;
                         }
-                        
-                        // if (index < this.suggestions.length - 1) {
-                        //     //move down
-                        //     ++index;
-                        //     const suggestion = document.getElementById(this.id + "Suggestion" + index);
-                        //     if (suggestion) {
-                        //         suggestion.focus();
-                        //     }
-                        // } else {
-                        //     const suggestion = document.getElementById(this.id + "Suggestion" + "0");
-                        //     if (suggestion) {
-                        //         suggestion.focus();
-                        //     }
-                        // }
+
                     } else if (!this.turnOffError && ret === 0) {
                         this.textInput.errorCode = "noMatchesFound"
                     } else if (this.textInput.value !== undefined && this.textInput.value.length >= this.maxLength) {

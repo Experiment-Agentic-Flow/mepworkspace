@@ -71,9 +71,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   allGroups: GroupingSelectionModel[] = [];
   groupByColumns: string[] = [];
   isRowSelected = false;
-  private isReorderingItems = signal(false);
-  private isReorderingDisabled: Signal<boolean>;
-  allowItemReordering: Signal<boolean>;
+  private isRowOrderingActive = signal(false);
+  isRowOrderingDisabled: Signal<boolean>;
+  showRowDragAndDropIcons: Signal<boolean>;
 
   private destroyed$: Subject<void> = new Subject();
   private customCellTemplateComponents = [];
@@ -150,15 +150,12 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       this.gridOptions.filterRow
     );
 
-    this.isReorderingDisabled = computed(
-      () => this.gridOptions.toolbarOptions.reorderItems.isDisabled() || this.isGridEmpty()
-    );
+    this.showRowDragAndDropIcons = computed(() => {
+      return !this.isRowOrderingDisabled() && this.isRowOrderingActive();
+    });
 
-    this.allowItemReordering = computed(
-      () =>
-        this.gridOptions.toolbarOptions.reorderItems.isVisible() &&
-        !this.isReorderingDisabled() &&
-        this.isReorderingItems()
+    this.isRowOrderingDisabled = computed(
+      () => this.gridOptions.toolbarOptions.reorderItems.isDisabled?.() || this.isGridEmpty()
     );
   }
 
@@ -291,7 +288,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
       this.setupConsumerToolbarItems(toolbarItems);
 
-      this.setupReorderItems(toolbarItems);
+      if (this.gridOptions.toolbarOptions.reorderItems.isVisible) {
+        this.setupReorderItems(toolbarItems);
+      }
 
       if (this.gridOptions.toolbarOptions.showColumnGrouping) {
         this.setupGridGroupSelectionPicker(toolbarItems);
@@ -417,45 +416,56 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.dxGrid.instance.columnOption(rowSelectorColumn.name, 'visible', this.gridOptions.selection.showRowSelector);
 
-    this.dxGrid.onOptionChanged
-      .pipe(
-        filter((option) => option.fullName === 'rowDragging.showDragIcons'),
-        takeUntil(this.destroyed$)
-      )
-      .subscribe((e) => {
-        this.dxGrid.instance.columnOption(
-          rowSelectorColumn.name,
-          'visible',
-          !e.value && this.gridOptions.selection.showRowSelector
-        );
-      });
-
     gridToolbarItems.unshift(
       getDefaultCustomButtonToolbarItem({
         id: reorderItemsId,
         location: 'before',
         isVisible: this.gridOptions.toolbarOptions.reorderItems.isVisible,
-        isDisabled: this.isReorderingDisabled,
+        isDisabled: this.isRowOrderingDisabled,
         tooltip: computed(() => {
           if (this.gridOptions.toolbarOptions.reorderItems.isDisabled()) {
-            if (this.gridOptions.toolbarOptions.reorderItems.disabledText) {
-              return this.gridOptions.toolbarOptions.reorderItems.disabledText();
-            } else {
-              return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabled');
-            }
+            return (
+              this.gridOptions.toolbarOptions.reorderItems.disabledText?.() ||
+              this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabled') // fallback to default text when consumer hasn't configured
+            );
           } else {
+            // HON-30903 - Missing case where grid has disabled drag and drop ordering e.g. due to there being no rows to order.
             return this.translocoService.translate('mepGrid.toolbar.reorderItems');
           }
         }),
         imageSrc: 'assets/shared/images/content-ordering.svg',
         templateClass: computed(() =>
-          this.isReorderingItems() && !this.isReorderingDisabled() ? 'reorder-items-active' : ''
+          !this.isRowOrderingDisabled() && this.isRowOrderingActive() ? 'reorder-items-active' : ''
         ),
         itemClicked: () => {
-          this.isReorderingItems.set(!this.isReorderingItems());
+          this.isRowOrderingActive.set(!this.isRowOrderingActive());
+          this.dxGrid.instance.clearSorting();
         },
       })
     );
+
+    this.dxGrid.onOptionChanged
+      .pipe(
+        filter((option) => option.fullName === 'rowDragging.showDragIcons'),
+        takeUntil(this.destroyed$)
+      )
+      .subscribe((showDragIconsEvent) => {
+        this.dxGrid.instance.columnOption(
+          rowSelectorColumn.name,
+          'visible',
+          !showDragIconsEvent.value && this.gridOptions.selection.showRowSelector
+        );
+      });
+
+    const columnSortChangedRegex = /^columns\[\d+\]\.sortOrder$/;
+    this.dxGrid.onOptionChanged
+      .pipe(
+        takeUntil(this.destroyed$),
+        filter((event) => columnSortChangedRegex.test(event.fullName) && !!event.value)
+      )
+      .subscribe(() => {
+        this.isRowOrderingActive.set(false);
+      });
   }
 
   // HON-25925 - Move functionality into column picker setup service

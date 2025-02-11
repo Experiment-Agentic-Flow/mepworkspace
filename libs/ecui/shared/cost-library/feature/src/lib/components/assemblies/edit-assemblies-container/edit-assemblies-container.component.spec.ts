@@ -172,7 +172,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     let variable = new Variable();
     variable.id = '1';
     component.assemblyVariables = [variable];
-    component.addNewVariable(/*AssemblyVariableType.Dimensional*/);
+    component.addNewVariable();
     expect(component.assemblyVariables.length).toBeGreaterThan(0);
   });
 
@@ -887,6 +887,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     
     component.assembly = new Assembly();
     component.assembly.id = '1234';
+    component.assembly.formulaMetaData = '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": [], "formulasUsed": [], "errors": []}';
 
     let member1 = new AssemblyMember();
     member1.id = undefined;

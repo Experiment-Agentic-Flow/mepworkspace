@@ -199,7 +199,8 @@ namespace hcui_e2e.Helpers.AuditTrail
     {
       for (int index = 0; index < auditTrailDataList.Count; index++)
       {
-        _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, auditTrailDataList[index], index);
+        bool shouldScroll = (index == 0);
+        _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, auditTrailDataList[index], index, scrollRequired: shouldScroll);
       }
     }
 
@@ -210,6 +211,17 @@ namespace hcui_e2e.Helpers.AuditTrail
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, estimateLineItemDataList, 0);
       _projectHelper.DeleteAllProjects();
+    }
+    public void DeleteMultipleItemsFromAuditTrail(int noofLineItems)
+    {
+      _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
+      _auditTrailPage.WaitForDeleteIconToBeClickableAndVisible();
+      _auditTrailPage.ClickOnDeleteIcon();
+      _auditTrailPage.ClickOnModalDialogDeleteButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
+      _auditTrailPage.WaitForNoDataTextToBeVisible();
     }
   }
 }

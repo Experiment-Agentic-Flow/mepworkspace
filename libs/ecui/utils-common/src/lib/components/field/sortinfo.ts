@@ -1,4 +1,4 @@
-import { DataType } from '@mescius/wijmo';
+import { DataType } from './datatype';
 import { FieldInfoBase } from './fieldinfo'
 
 export enum SortCompareMode {

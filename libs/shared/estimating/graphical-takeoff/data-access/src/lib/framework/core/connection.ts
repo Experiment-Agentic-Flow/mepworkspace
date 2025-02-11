@@ -165,7 +165,7 @@ export default class Connection {
    * @param objects Array of potentially connected objects (should contain both the
    * objects to be connected and the objects to connect to).
    */
-  bindConnectedObjects(objects: any[]) {
+  bindConnectedObjects(objects: any[], ignoreLengths = false) {
     objects.forEach((obj) => {
       if (!Array.isArray(obj.connectionIds)) {
         return;
@@ -186,7 +186,7 @@ export default class Connection {
           line,
           mirrorObj,
         };
-        this.connect(obj, [connection]);
+        this.connect(obj, [connection], ignoreLengths);
       });
     });
   }

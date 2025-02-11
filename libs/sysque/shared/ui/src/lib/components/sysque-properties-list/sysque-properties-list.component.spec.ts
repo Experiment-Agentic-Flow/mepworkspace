@@ -32,7 +32,7 @@ describe('SysquePropertiesListComponent', () => {
       {label: 'title1', value: '100', isEditable: false},
       {label: 'title2', value: '200', isEditable: true}
     ] as PropertiesListItemsVM[];
-    component.ngOnInit();
+    component.ngOnChanges({propertiesListItems: {currentValue: component.propertiesListItems, previousValue: null, firstChange: true, isFirstChange: () => true}});
     expect(component.items.length).toBe(2);
     expect(component.items[0]).toEqual({label: 'title1', value: '100', isEditable: false});
     expect(component.items[1]).toEqual({label: 'title2', value: '200', isEditable: true});

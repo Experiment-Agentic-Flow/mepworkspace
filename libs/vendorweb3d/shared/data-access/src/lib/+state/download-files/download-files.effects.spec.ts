@@ -7,6 +7,7 @@ import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import * as DownloadFilesActions from './download-files.actions';
 import { DOWNLOAD_HISTORY_PAGINATED_OBJECT, MOCK_DOWNLOAD_FILES } from '@hcworkspace/vendorweb3d/shared/model';
 import { DownloadFilesService } from '../../services/download-files/download-files.services';
+import { Store } from '@ngrx/store';
 
 describe('DownloadFilesEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -31,6 +32,10 @@ describe('DownloadFilesEffects', () => {
       },
     };
 
+    const storeStub = {
+      select() {},
+    };
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -38,6 +43,7 @@ describe('DownloadFilesEffects', () => {
         { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => mockDownloadFilesFacade },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
         { provide: DownloadFilesService, useFactory: () => serviceStub },
+        { provide: Store, useFactory: () => storeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -53,6 +59,13 @@ describe('DownloadFilesEffects', () => {
   it('should be created', () => {
     const effects = TestBed.inject(Vendorweb3dDownloadFilesEffects);
     expect(effects).toBeTruthy();
+  });
+
+  describe('ngrxOnInitEffects', () => {
+    it('should dispatch downloadsEffectsInit action', () => {
+      const action = effects.ngrxOnInitEffects();
+      expect(action).toEqual({ type: DownloadFilesActions.downloadsEffectsInit.type });
+    });
   });
 
   describe('loadDownloadHistory$', () => {

@@ -1,6 +1,8 @@
 ﻿{
   "cancel": "Cancel",
   "estimates": {
+    "copyButtonTooltip": "Duplicate",
+    "disabledCopyButtonTooltip": "To duplicate an estimate, select an estimate first",
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
     "duplicate": "Duplicate",

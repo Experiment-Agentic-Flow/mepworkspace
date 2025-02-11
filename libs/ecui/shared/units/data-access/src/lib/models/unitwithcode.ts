@@ -84,11 +84,6 @@ export class UnitWithCode {
         
     }
 
-    // I prefer the field "code", but UnitDto uses "unit".  Someday that might get fixed...
-    // get unit(): string {
-    //     return this.code;
-    // }
-
     get name(): string {
         return this.unitBase ? this.unitBase.name : "";
     }

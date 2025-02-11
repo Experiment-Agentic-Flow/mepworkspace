@@ -121,9 +121,9 @@ export class FormulaMetaData {
         formulaMetaData.formulasUsed = [];
         if (supportFormulaNames) {
             supportFormulaNames.forEach(name => {
-                if (definition.match(name + "\s*\(")) {
+                if (definition.match(name + "\\s*\\(")) {
                     formulaMetaData.formulasUsed.push(name);
-                    while (definition.match(name + "\s*\("))
+                    while (definition.match(name + "\\s*\\("))
                         definition = definition.replaceAll(name, "[[@f@]]");
                 }
             });

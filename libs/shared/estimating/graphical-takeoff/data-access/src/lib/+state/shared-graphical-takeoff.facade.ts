@@ -26,6 +26,8 @@ import {
   DrawingViewport,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
+  LeftNavigationContext,
+  LeftNavigationType,
   MODES,
   MultiPageRunInfo,
   PendingCalibrationScale,
@@ -120,11 +122,6 @@ export class SharedGraphicalTakeoffFacade {
   isMultiPageRunInProgress$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsMultiPageRunInProgress);
   isMultiPageRunInProgress = toSignal(this.isMultiPageRunInProgress$);
 
-  isInAppMeasurementSummaryEnabled$ = this.store.select(
-    SharedGraphicalTakeoffSelectors.getIsInAppMeasurementSummaryEnabled
-  );
-  isInAppMeasurementSummaryEnabled = toSignal(this.isInAppMeasurementSummaryEnabled$);
-
   takeoffQtyOrLinkChanged$ = this.annotationsApi.annotationQtyOrLinkChanged$.pipe(
     withLatestFrom(this.annotationsApi.annotationGroups$),
     map(([annotationQtyOrLinkChanged, annotationGroups]) => {
@@ -177,6 +174,8 @@ export class SharedGraphicalTakeoffFacade {
   readonly workspaceToCreate = signal<WorkspaceToCreate>(undefined);
 
   readonly canvasTooltip = signal<CanvasTooltipInfo>(null);
+
+  readonly leftNavigationContext = signal<LeftNavigationContext>({ type: LeftNavigationType.None });
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
@@ -265,6 +264,14 @@ export class SharedGraphicalTakeoffFacade {
 
   resetActiveTool() {
     this.store.dispatch(SharedGraphicalTakeoffActions.resetCanvasTool());
+  }
+
+  toggleLeftNavigation(leftNavigationContext: LeftNavigationContext) {
+    if (this.leftNavigationContext().type === leftNavigationContext.type) {
+      this.leftNavigationContext.set({ type: LeftNavigationType.None });
+    } else {
+      this.leftNavigationContext.set(leftNavigationContext);
+    }
   }
 
   startTakeoff(takeoff: TakeoffInProgress) {
@@ -524,10 +531,6 @@ export class SharedGraphicalTakeoffFacade {
 
   measurementSummary() {
     this.store.dispatch(SharedGraphicalTakeoffActions.measurementSummary());
-  }
-
-  toggleIsInAppMeasurementSummaryEnabled(isEnabled: boolean) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsInAppMeasurementSummaryEnabled({ isEnabled }));
   }
 
   setCurrentRunAnnotationGroup(serializedAnnotationObjects: SerializedAnnotationObject[]): void {

@@ -56,9 +56,10 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private string _scenarioRegionIndustry;
     private string quantity = "  10  ";
     private int index = 0;
+
     public GraphicalTakeoffCompanyValuesSteps(Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper, Helpers.Assemblies.AssembliesHelper assembliesHelper, AuditTrailPage auditTrailPage, AssertHelper assertHelper, CommonHelper commonHelper,
       GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
-      GraphicalTakeOffHelper graphicalTakeOffHelper, DrawingHelper hcuiDrawingHelper, 
+      GraphicalTakeOffHelper graphicalTakeOffHelper, DrawingHelper hcuiDrawingHelper,
       DrawingsHelper lcuiDrawingsHelper, ItemLibraryHelper itemLibraryHelper, NavigationMenuPage navigationMenuPage,
       ProjectHelper projectHelper, SummaryPage summaryPage, Spinners spinner, TradeServiceHelper tradeServiceHelper)
     {
@@ -133,10 +134,19 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _auditTrailPage.ClickAuditTrailLink();
     }
 
-    [When(@"the estimator creates an estimate and takes off in canvas the Assembly Library item with company discount multiplier")]
-    public void WhenTheEstimatorCreatesAnEstimateAndTakesOffInCanvasTheAssemblyLibraryItemWithCompanyDiscountMultiplier()
+    [When(@"the estimator creates an estimate and takes off in canvas a Favorite item with company discount multiplier")]
+    public void WhenTheEstimatorCreatesAnEstimateAndTakesOffInCanvasAFavoriteItemWithCompanyDiscountMultiplier()
     {
-      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInGraphicalWithDiscountMultipliers();
+      _commonHelper.CommonStepsToTakeoffALengthOrCountBasedTradeServiceItemInGraphical(_discountMultiplierCompanyValueForTradeServiceItem, true, false);
+      _commonHelper.CommonStepsToDrawInCanvasUsingCanvasToolCountIcon();
+      _auditTrailPage.ClickAuditTrailLink();
+    }
+
+    [When(@"the estimator creates an estimate and takes off in canvas a Favorite item with NECA Labor")]
+    public void WhenTheEstimatorCreatesAnEstimateAndTakesOffInCanvasAFavoriteItemWithNECALabor()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthOrCountBasedTradeServiceItemInGraphical(_laborCompanyValueForTradeServiceItem, true, false, true);
+      _commonHelper.CommonStepsToDrawInCanvasUsingCanvasToolCountIcon();
       _auditTrailPage.ClickAuditTrailLink();
     }
 
@@ -175,11 +185,25 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _AssemblyCompanyDiscountMultiplier, 0);
     }
 
+    [Then(@"the Audit Trail Grid contains the Favorites item with company discount multiplier")]
+    public void ThenTheAuditTrailGridContainsTheFavoritesItemWithCompanyDiscountMultiplier()
+    {
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _discountMultiplierCompanyValueForTradeServiceItem, 0);
+    }
+
     [Then(@"the Audit Trail Grid contains the Trimble Assembly with company net price item")]
     public void ThenTheAuditTrailGridContainsTheTrimbleAssemblyWithCompanyNetPriceItem()
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _trimbleAssembly, 0);
+    }
+
+    [Then(@"the Audit Trail Grid contains the Favorites item with no company labor with Neca Labor")]
+    public void ThenTheAuditTrailGridContainsTheFavoritesItemWithNoCompanyLaborWithNecaLabor()
+    {
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItemWithNecaLabor, 0);
     }
 
     [Then(@"the Audit Trail Grid contains the Assembly Library item with company labor with Trimble Labor")]
@@ -188,7 +212,5 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _AssemblyCompanyTrimbleLabor, 0);
     }
-
-
   }
 }

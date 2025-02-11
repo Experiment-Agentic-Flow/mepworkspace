@@ -11,7 +11,7 @@ import {
 } from '@hcworkspace/hcui/estimates/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
-import { MainPageBreadcrumbResolver, QuotationBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
+import { MainPageBreadcrumbResolver, QuotationBreadcrumbResolver, DesignationsBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { ReportsComponent, ReportsGuard } from '@hcworkspace/hcui/shared/reports/feature';
 import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
 import {
@@ -24,7 +24,7 @@ import { AccessGuard, FeatureGuard } from '@hcworkspace/shared/application/guard
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
-import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { ROUTE_PATHS, ASSEMBLY_CATEGORIES } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { ROUTE_PATHS as APP_ROUTE_PATHS } from './app.constants';
 import {
   AssembliesComponent,
@@ -298,6 +298,30 @@ const appRoutes: Routes = [
     data: {
       breadcrumb: { skip: true },
       menuItemIds: ['menuEstimateTakeoff'],
+    },
+  },
+  {
+    path: ROUTE_PATHS.DESIGNATIONS,
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, FeatureFlagGuard],
+    component: AssembliesComponent,
+    data: {
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
+      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE},
+      menuType: menuType.estimates,
+      menuItemIds: ['menuDesignations'],
+      assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION,
+      featureFlagGuard: {
+        name: 'TruEst_Designations',
+        redirectTo: '',
+        useDefaultRedirect: false,
+      },
+    },
+    resolve: {
+      breadcrumbData: DesignationsBreadcrumbResolver,
     },
   },
   {
@@ -581,7 +605,10 @@ const appRoutes: Routes = [
 @NgModule({
   providers: [RedirectGuard, EstimatesGuard],
   declarations: [RedirectGuard],
-  imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
+  imports: [RouterModule.forRoot(appRoutes, {
+    scrollPositionRestoration: 'enabled',
+    bindToComponentInputs: true,
+  })],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

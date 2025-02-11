@@ -11,7 +11,6 @@ export enum CANVAS_CALLBACK_NAME {
   endRunCallBack = 'endRunCallBack',
   saveLinkedAnnotationGroupsCallBack = 'saveLinkedAnnotationGroupsCallBack',
   saveAnnotationsCallBack = 'saveAnnotationsCallBack',
-  toggleDebugToolsCallback = 'toggleDebugToolsCallback',
 }
 
 export enum CANVAS_CALLBACK_TYPE {
