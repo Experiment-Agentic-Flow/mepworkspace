@@ -42,15 +42,30 @@ describe('StylesService', () => {
   });
 
   describe('getCompanyStyles', () => {
-    it('should call the styles service GET endpoint for styles with no job id', (done) => {
+    it('should call the styles service GET endpoint for styles with no job id and no region set', (done) => {
       const annotationsStylesURI = TestBed.inject(ANNOTATIONS_BASE_URI);
-      service.getCompanyStyles().subscribe((result) => {
+      service.getCompanyStyles(null).subscribe((result) => {
         expect(result).toEqual([STYLE_MOCK]);
         done();
       });
 
       const req = httpTestingController.expectOne({
-        url: `${annotationsStylesURI}/styles?jobId=null`,
+        url: `${annotationsStylesURI}/styles?jobId=null&region=null`,
+        method: 'GET',
+      });
+      expect(req.request.method).toEqual('GET');
+      req.flush([STYLE_MOCK]);
+    });
+
+    it('should call the styles service GET endpoint for styles with no job id and region set', (done) => {
+      const annotationsStylesURI = TestBed.inject(ANNOTATIONS_BASE_URI);
+      service.getCompanyStyles('US').subscribe((result) => {
+        expect(result).toEqual([STYLE_MOCK]);
+        done();
+      });
+
+      const req = httpTestingController.expectOne({
+        url: `${annotationsStylesURI}/styles?jobId=null&region=US`,
         method: 'GET',
       });
       expect(req.request.method).toEqual('GET');
