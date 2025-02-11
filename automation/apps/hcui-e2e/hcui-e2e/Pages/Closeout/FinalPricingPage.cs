@@ -143,7 +143,6 @@ namespace hcui_e2e.Pages.Closeout
     public void EnterTax(string tax, int index)
     {
       ActionsHelper.IsElementVisible(_byTaxTxtbox, index);
-      ActionsHelper.Click(_byTaxTxtbox, index);
       ActionsHelper.SendKeys(_byTaxTxtbox, tax + Keys.Tab, index);
       WaitHelper.PowerNap("large");
     }
@@ -151,7 +150,6 @@ namespace hcui_e2e.Pages.Closeout
     public void EnterOverhead(string overhead, int index)
     {
       ActionsHelper.IsElementVisible(_byOverheadTxtbox, index);
-      ActionsHelper.Click(_byOverheadTxtbox, index);
       ActionsHelper.SendKeys(_byOverheadTxtbox, overhead + Keys.Tab, index);
       WaitHelper.PowerNap("large");
     }
@@ -159,7 +157,6 @@ namespace hcui_e2e.Pages.Closeout
     public void EnterMarkup(string markup, int index)
     {
       ActionsHelper.IsElementVisible(_byMarkupTxtbox, index);
-      ActionsHelper.Click(_byMarkupTxtbox, index);
       ActionsHelper.SendKeys(_byMarkupTxtbox, markup + Keys.Tab, index);
       WaitHelper.PowerNap("large");
     }
