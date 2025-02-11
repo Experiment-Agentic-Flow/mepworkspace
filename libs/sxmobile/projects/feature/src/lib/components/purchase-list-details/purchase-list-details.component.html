@@ -10,9 +10,9 @@
 <div class="products-container d-flex flex-column {{ productsLength ? '' : 'products-container-empty' }}" [mepSpinner]="showSpinner" mepSpinnerSize="large"
      #productsContainer [ngClass]="displaySearchInput ? 'regular' : 'narrower'"
      [ngStyle]="{ 'max-height': getMaxHeight }">
-  <div class="results-text d-flex w-100" *ngIf="productsLength">
+  <div class="results-wrapper d-flex w-100" *ngIf="productsLength">
     <div>
-      <span>{{ totalItems$ | async }} results</span>
+      <span class="results-text">{{ totalItems$ | async }} results</span>
     </div>
     <div>
       <mep-sort-button
@@ -36,10 +36,10 @@
     </div>
   </div>
 </div>
-<div class="no-data-text d-flex text-center align-items-center flex-column"
+<div class="no-data-wrapper d-flex text-center align-items-center flex-column"
      *ngIf="!productsLength && !showSpinner">
   <i class="icon icon-large icon-folder-outline d-flex no-data-icon"></i>
-  There are no products in this list yet.
+  <span class="no-data-text">There are no products in this list yet.</span>
 </div>
 
 
