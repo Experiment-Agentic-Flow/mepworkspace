@@ -1,10 +1,7 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import {
-  AnnotationGroupType,
-  AnnotationPropertiesToUpdate,
-  AnnotationType,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationPropertiesToUpdate } from '@hcworkspace/shared/estimating/annotations/model';
+import { SelectedAnnotationsHelper } from '@hcworkspace/shared/estimating/annotations/util';
 import { Subject, combineLatest } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 
@@ -56,7 +53,10 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
     '#f0f',
   ];
 
-  constructor(private annotationsFacade: AnnotationsFacade) {}
+  constructor(
+    private annotationsFacade: AnnotationsFacade,
+    private selectedAnnotationsHelper: SelectedAnnotationsHelper
+  ) {}
 
   ngOnInit(): void {
     if (this.defaultColor) {
@@ -64,28 +64,17 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
     }
     combineLatest([this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationIds$])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([annotationsGroup, selectedAnnotationIds]) => {
+      .subscribe(([annotationsGroup, initialSelectedAnnotationIds]) => {
         this.groupId = annotationsGroup?.id;
+
+        const { selectedAnnotations, selectedAnnotationIds } = this.selectedAnnotationsHelper.getSelectedAnnotations(
+          annotationsGroup,
+          initialSelectedAnnotationIds
+        );
+
         this.selectedAnnotationIds = selectedAnnotationIds;
 
-        let selectedAnnotation = annotationsGroup?.annotations.find((a) => selectedAnnotationIds.includes(a.id));
-
-        // we have multi selection on canvas
-        if (selectedAnnotationIds.length > 1) {
-          if (
-            selectedAnnotation &&
-            selectedAnnotation.groupType === AnnotationGroupType.lineHighlighter &&
-            selectedAnnotation.type === AnnotationType.circle
-          ) {
-            const lineId = selectedAnnotation.connectionIds.find((connection) => connection.attach === 'start')?.lineId;
-
-            if (lineId) {
-              selectedAnnotation = annotationsGroup?.annotations.find((a) => a.id === lineId);
-            }
-          }
-        }
-
-        const value = selectedAnnotation?.[this.annotationProperty] as string;
+        const value = selectedAnnotations[0]?.[this.annotationProperty] as string;
 
         if (value) {
           this.annotationColor = value;
