@@ -23,8 +23,6 @@
           [hasBottomPanel]="true"
           [takeoffIdToSelect]="selectedItemIdFromAuditTrail$"
           (scaleChanged)="onScaleChanged($event)"
-          (canvasCallback)="onCanvasCallback($event)"
-          (canvasLineItemAnnotationsUpdated)="updateLineItemAnnotationGroup($event)"
           (activateDrawingCompareMode)="onActivateDrawingCompareMode()"
           [isAnnotationPropertiesVisible]="isAnnotationDetailsPanelOpen"
         >

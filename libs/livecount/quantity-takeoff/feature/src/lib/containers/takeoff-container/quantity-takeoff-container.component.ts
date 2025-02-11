@@ -6,11 +6,16 @@ import {
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { AnnotationGroup, AnnotationGroupType, AnnotationWith } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import {
+  AnnotationGroup,
+  AnnotationGroupType,
+  AnnotationWith,
+  AreaTakeoffAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { Guid } from 'guid-typescript';
@@ -55,6 +60,7 @@ export class TakeoffContainerComponent implements OnInit {
   imageURL: string;
 
   constructor(
+    private annotationsApi: AnnotationsApi,
     private autocountFacade: AutocountFacade,
     private canvasManager: CanvasManager,
     private localStorageService: LocalStorageService,
@@ -66,6 +72,29 @@ export class TakeoffContainerComponent implements OnInit {
     private stateService: StateService
   ) {
     this.handleCancelRunSuccess();
+
+    this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
+      .pipe(takeUntilDestroyed())
+      .subscribe((data) => {
+        if (
+          data.groupsToCreate.length === 1 &&
+          data.groupsToUpdate.length === 0 &&
+          data.groupIdsToDelete.length === 0
+        ) {
+          const groupToCreate = data.groupsToCreate[0];
+
+          // Update area annotation quantity takeoff state
+          this.updateTakeoffWithAreaAnnotation(groupToCreate as AnnotationGroup<AreaTakeoffAnnotation>);
+
+          // Save committed annotation group to state
+          this.quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup(groupToCreate);
+
+          this.quantitiesResolvedWithAnnotation = true;
+          this.quantityTakeoffFacade.quantityResolved(this.activeQuantity.name);
+        } else {
+          this.annotationsApi.persistGroups(data);
+        }
+      });
   }
 
   ngOnInit(): void {
@@ -225,22 +254,6 @@ export class TakeoffContainerComponent implements OnInit {
   onDragEnd(e: { sizes: number[] }) {
     this.showIframeHider = false;
     this.localStorageService.set(this.splitSizeStorageKey, e.sizes[1]);
-  }
-
-  onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data?: any }) {
-    switch (e.name) {
-      case CANVAS_CALLBACK_NAME.endRunCallBack: {
-        // Update area annotation quantity takeoff state
-        this.updateTakeoffWithAreaAnnotation(e.data);
-
-        // Save committed annotation group to state
-        this.quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup(e.data);
-
-        this.quantitiesResolvedWithAnnotation = true;
-        this.quantityTakeoffFacade.quantityResolved(this.activeQuantity.name);
-        break;
-      }
-    }
   }
 
   private handleCancelRunSuccess() {

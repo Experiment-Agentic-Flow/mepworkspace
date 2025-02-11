@@ -6,6 +6,7 @@ import {
   AnnotationGroupType,
   AnnotationType,
   CountTakeoffAnnotation,
+  LengthTakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -1252,6 +1253,26 @@ describe('SharedGraphicalTakeoffFacade', () => {
       subject.setSplitMode(true);
       expect(dispatchSpy).toHaveBeenCalledExactlyOnceWith(
         SharedGraphicalTakeoffActions.setSplitMode({ isSplit: true })
+      );
+    });
+  });
+
+  describe('requestIsoInput', () => {
+    it('should dispatch action request Iso length Input', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const annotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup<LengthTakeoffAnnotation>;
+
+      subject.requestIsoInput(annotationGroup);
+
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.requestIsoInput({ group: annotationGroup })
       );
     });
   });
