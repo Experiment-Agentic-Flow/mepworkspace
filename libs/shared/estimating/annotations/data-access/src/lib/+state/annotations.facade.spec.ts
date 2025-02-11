@@ -1426,7 +1426,7 @@ describe('AnnotationsFacade', () => {
   });
 
   describe('persistGroups', () => {
-    it('should call saveAnnotationGroupsByAction', () => {
+    it('should call saveAnnotationGroupsByAction for groups to create', () => {
       const storeStub = TestBed.inject(Store);
       const subject = TestBed.inject(AnnotationsFacade);
       const annotationGroup = {
@@ -1448,6 +1448,59 @@ describe('AnnotationsFacade', () => {
       expect(subject.saveAnnotationGroupsByAction).toHaveBeenCalledWith([
         {
           annotationGroup: annotationGroup,
+          actionType: annotationGroupPersistenceData.actionType,
+          crudOperation: CrudOperation.save,
+        },
+      ] as AnnotationGroupSaveObject[]);
+    });
+
+    it('should call saveAnnotationGroupsByAction for groups to update', () => {
+      const storeStub = TestBed.inject(Store);
+      const subject = TestBed.inject(AnnotationsFacade);
+      const annotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+      const annotationGroupPersistenceData = {
+        groupsToCreate: [],
+        groupsToUpdate: [annotationGroup],
+        groupIdsToDelete: [],
+        actionType: ActionType.split,
+      } as AnnotationGroupPersistenceData;
+
+      spyOn(subject, 'saveAnnotationGroupsByAction');
+
+      subject.persistGroups(annotationGroupPersistenceData);
+
+      expect(subject.saveAnnotationGroupsByAction).toHaveBeenCalledWith([
+        {
+          annotationGroup: annotationGroup,
+          actionType: annotationGroupPersistenceData.actionType,
+          crudOperation: CrudOperation.save,
+        },
+      ] as AnnotationGroupSaveObject[]);
+    });
+
+    it('should call saveAnnotationGroupsByAction for group ids to delete', () => {
+      const storeStub = TestBed.inject(Store);
+      const subject = TestBed.inject(AnnotationsFacade);
+      const idsToDelete = ['id'];
+      const groupsToDelete = { id: idsToDelete[0], annotations: [] } as AnnotationGroup;
+      const annotationGroupPersistenceData = {
+        groupsToCreate: [],
+        groupsToUpdate: [],
+        groupIdsToDelete: idsToDelete,
+        actionType: ActionType.split,
+      } as AnnotationGroupPersistenceData;
+
+      spyOn(subject, 'saveAnnotationGroupsByAction');
+
+      subject.persistGroups(annotationGroupPersistenceData);
+
+      expect(subject.saveAnnotationGroupsByAction).toHaveBeenCalledWith([
+        {
+          annotationGroup: groupsToDelete,
           actionType: annotationGroupPersistenceData.actionType,
           crudOperation: CrudOperation.save,
         },
