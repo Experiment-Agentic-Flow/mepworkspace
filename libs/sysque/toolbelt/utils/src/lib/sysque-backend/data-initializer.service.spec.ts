@@ -60,11 +60,11 @@ describe('DataInitializerService', () => {
     });
   });
 
-  it('should send request and return fittings list', (done) => {
-    service.InitializeFittingsList('', '',false).subscribe((data) => {
-      expect(data).toEqual(null);
-      done();
-    });
+  it('should send request and return fittings list', async () => {
+    jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockResolvedValue(null);
+  
+    const data = await service.initializeFittingsList('', '', false);
+    expect(data).toEqual(null);
   });
 
   it('should send request and return root path', (done) => {

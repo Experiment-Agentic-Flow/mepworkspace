@@ -5,14 +5,11 @@
 >
   <div class="product-main-info-container">
     <div *ngIf="hasExtendedAccess" class="chekbox-container">
-      <input
+      <dx-check-box
         class="custom-checkbox"
-        type="checkbox"
-        [ngClass]="{ checked: selected }"
-        [checked]="selected"
-        (click)="stopCheckboxClick($event)"
-        (change)="handleCheckboxClick($event, item)"
-      />
+        [value]="selected"
+        (onValueChanged)="handleCheckboxClick($event, item)"
+      ></dx-check-box>
     </div>
     <div class="product-image">
       <ng-container *ngIf="item.image; else emptyImage">

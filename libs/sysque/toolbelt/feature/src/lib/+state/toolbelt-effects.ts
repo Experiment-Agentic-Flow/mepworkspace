@@ -14,8 +14,6 @@ import {
   InitializeToolbeltAccordionGroupsSuccess,
   UpdateSystemInfo,
   UpdateSystemInfoSuccess,
-  getFittingsListAction,
-  getFittingsListActionSuccess,
   sendPopupRoutingAction,
   sendPopupRoutingActionSuccess,
   InitializeRootPath,
@@ -141,17 +139,6 @@ export class ToolbeltEffects {
         this.dataInitializerService
           .InitializeRootPath()
           .pipe(map((data) => InitializeRootPathSuccess({ filePath: data })))
-      )
-    );
-  });
-
-  FittingsListAction$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(getFittingsListAction),
-      concatMap((action) =>
-        this.dataInitializerService
-          .InitializeFittingsList(action.systemName, action.category, action.isSysQueConnect)
-          .pipe(map((data) => data && getFittingsListActionSuccess({ fittingList: data })))
       )
     );
   });

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
-import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
+import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
 import { of } from 'rxjs';
 import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
@@ -10,7 +10,7 @@ import * as StylesActions from './styles.actions';
 import { StylesActionTypes } from './styles.actions';
 import { StylesFacade } from './styles.facade';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class StylesEffects implements OnInitEffects {
   constructor(
     private actions$: Actions,
@@ -25,10 +25,10 @@ export class StylesEffects implements OnInitEffects {
   loadCompanyStyles$ = createEffect(() =>
     this.actions$.pipe(
       ofType(StylesActions.loadCompanyStyles),
-      switchMap(() => {
-        return this.stylesService.getCompanyStyles().pipe(
-          map((data) => {
-            return StylesActions.loadCompanyStylesSuccess({ payload: data });
+      switchMap((action) => {
+        return this.stylesService.getCompanyStyles(action.region).pipe(
+          map((styles) => {
+            return StylesActions.loadCompanyStylesSuccess({ payload: styles });
           }),
           catchError((_) => {
             return of(StylesActions.loadCompanyStylesError());

@@ -37,7 +37,7 @@ export class FittingTreeViewFacade implements IFittingTreeViewFacade {
     return this.backendService.updateTreeViewNodeOnExpansionChanged(itemData);
   }
 
-  getTreeViewItems(): any {
+  getTreeViewItems(): Observable<any> {
     return this.store.select(selectTreeViewItems);
   }
 
