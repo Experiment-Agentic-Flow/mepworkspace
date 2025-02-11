@@ -5,7 +5,7 @@ import {
   DevextremeTestDoublesModule,
   DxDataGridTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService, Type } from 'ng-mocks';
 import { CommonHeaderCellTemplatesComponent } from './templates/common/common-header-cell-templates.component';
 import { CommonCellTemplatesComponent } from './templates/common/common-cell-templates.component';
 import { CommonModule } from '@angular/common';
@@ -25,7 +25,7 @@ import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
-import { createGridOptions, MEPGridOptions } from './options/grid-options';
+import { createGridOptions } from './options/grid-options';
 import { CellPreparedEvent, EditorPreparingEvent, FilterRow } from 'devextreme/ui/data_grid';
 import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.service';
 import { CustomCellTemplateLoaderService } from './services/custom-cell-template-loader.service';
@@ -36,25 +36,6 @@ class MockCellTemplateComponent extends BaseCellTemplateComponent {
   isGroupingApplied: boolean;
   @Input() extensionMethods: MEPExtensionMethods;
 }
-
-@Component({ selector: 'mock-edit-cell-template' })
-class MockEditCellTemplateComponent extends BaseCellTemplateComponent {
-  isGroupingApplied: boolean;
-  @Input() extensionMethods: MEPExtensionMethods;
-}
-
-@Component({ selector: 'mock-header-cell-template' })
-class MockHeaderCellTemplateComponent extends BaseCellTemplateComponent {
-  isGroupingApplied: boolean;
-  @Input() extensionMethods: MEPExtensionMethods;
-}
-
-@Component({ selector: 'mep-mock-group-cell-template' })
-class MockGroupCellTemplateComponent extends BaseCellTemplateComponent {
-  isGroupingApplied: boolean;
-  @Input() extensionMethods: MEPExtensionMethods;
-}
-
 @Component({
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'wrapper-component',
@@ -357,6 +338,23 @@ describe('MEPGridComponent', () => {
           .injector.get(CommonCellTemplatesComponent);
         expect(commonCellTemplates.extensionMethods).toEqual(defaultMEPExtensionMethods);
       });
+    });
+  });
+
+  describe('Custom templates', () => {
+    it('should call the loadCustomCellTemplates with the correct parameters', () => {
+      const { component } = initComponent();
+      const customCellTemplateLoaderService = TestBed.inject(CustomCellTemplateLoaderService);
+
+      const loadCustomCellTemplatesSpy = jest.spyOn(customCellTemplateLoaderService, 'loadCustomCellTemplates');
+
+      component.ngOnInit();
+
+      expect(loadCustomCellTemplatesSpy).toHaveBeenCalledWith(
+        component.gridOptions.columns,
+        component.gridOptions.extensionMethods,
+        component.templateHost
+      );
     });
   });
 
@@ -1346,7 +1344,7 @@ describe('MEPGridComponent', () => {
         const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
 
         expect(reorderItems.tooltip()).toEqual('mepGrid.toolbar.reorderItemsDisabled');
-      })
+      });
 
       it('should return disabledText tooltip when isDisabled is true and disabledText exists', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
@@ -1378,7 +1376,7 @@ describe('MEPGridComponent', () => {
         const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
 
         expect(reorderItems.tooltip()).toEqual('disabledText');
-      })
+      });
 
       it('should return reorderItems tooltip when isDisabled is false', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
@@ -1410,7 +1408,7 @@ describe('MEPGridComponent', () => {
         const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
 
         expect(reorderItems.tooltip()).toEqual('mepGrid.toolbar.reorderItems');
-      })
+      });
     });
 
     it('should hide the row selector column when reordering is activated', () => {
