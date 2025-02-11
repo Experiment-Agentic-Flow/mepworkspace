@@ -77,7 +77,6 @@ import {
   KeyboardShortcutData,
   KeyboardShortcutsComponent,
   MainGraphicalTakeoffToolbarComponent,
-  MeasurementSummaryComponent,
   NotifyHandlerOptions,
   QuantityEventData,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
@@ -93,6 +92,8 @@ import {
   MultiPageRunInfo,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
+import { MeasurementSummaryComponent } from '@hcworkspace/shared/estimating/measurements/feature';
 import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
 import { SymbolPointCreateComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
@@ -104,7 +105,10 @@ import {
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
-import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
+import {
+  MepInfographicComponent,
+  SharedUserInterfaceMepInfographicModule,
+} from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import {
   SharedUserInterfaceMepSnackbarModule,
@@ -114,7 +118,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -133,16 +137,17 @@ describe('MainGraphicalTakeoffComponent', () => {
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let drawingsApi: DrawingsApi;
   let estimatesApi: EstimatesApi;
+  let keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig;
   let linkedViewService: LinkedViewService;
+  let measurementApi: MeasurementsApi;
   let multiWindowService: MultiWindowService;
   let scalesService: ScalesService;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
   let stylesFacade: StylesFacade;
   let symbolPointsApi: SymbolPointsApi;
   let toastService: MepToastService;
-  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
-  let keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig;
 
   beforeEach(() => {
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
@@ -302,6 +307,10 @@ describe('MainGraphicalTakeoffComponent', () => {
       },
     });
     jest.spyOn(linkedViewService, 'getTemporaryLinksForDrawing').mockReturnValue([]);
+
+    measurementApi = MockService(MeasurementsApi, {
+      isSummaryOpen: signal(false),
+    });
 
     canvasCallbackHandler = MockService(CanvasCallbackHandler);
     spyOnAllFunctions(canvasCallbackHandler);
@@ -463,9 +472,10 @@ describe('MainGraphicalTakeoffComponent', () => {
           },
         }),
         MultiWindowModule,
-        SharedLegacyUiModule,
+        MockModule(SharedLegacyUiModule),
         RouterTestingModule,
-        SharedUserInterfaceMepSnackbarModule,
+        MockModule(SharedUserInterfaceMepSnackbarModule),
+        MockModule(SharedUserInterfaceMepInfographicModule),
       ],
       providers: [
         { provide: AnnotationLayersApi, useValue: annotationLayersApi },
@@ -483,6 +493,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: GraphicalTakeoffKeyboardShortcutConfig, useValue: keyboardShortcutConfig },
         { provide: LinkedViewService, useValue: linkedViewService },
+        { provide: MeasurementsApi, useValue: measurementApi },
         { provide: MepToastService, useValue: toastService },
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: ScalesService, useValue: scalesService },
