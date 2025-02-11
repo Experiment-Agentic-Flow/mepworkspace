@@ -1,7 +1,7 @@
 <sysque-frame [componentTitle]="componentTitle">
   <div class="content-container">
     <div class="tab-container">
-      <sysque-annotation-settings-tab #child (validationResult)="handleValidationResult($event)">
+      <sysque-annotation-settings-tab #child [dataLoaded]="dataLoaded$"  (validationResult)="handleValidationResult($event)">
       </sysque-annotation-settings-tab>
     </div>
     <div class="bottom-container">

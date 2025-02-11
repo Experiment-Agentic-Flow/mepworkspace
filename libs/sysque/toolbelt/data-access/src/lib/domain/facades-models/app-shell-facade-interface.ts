@@ -10,7 +10,7 @@ import { ElectricalSettingsReturnCodes } from 'libs/sysque/toolbelt/feature/src/
 
 export interface IAppShellFacade {
   dispatchShowSysquePopupAction(action: { sysquePopupConfig: SysquePopupConfig }): void;
-  selectSysquePopup(): void;
+  selectSysquePopup(): Observable<SysquePopupConfig>;
   selectShowAddFittingResultPanel(): Observable<boolean>;
   selectAddFittingMode(): Observable<boolean>;
   selectToolBeltItems(): Observable<ToolGroup[]>;

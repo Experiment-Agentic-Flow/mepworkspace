@@ -5,6 +5,7 @@
 import { Injectable } from '@angular/core';
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { from, Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -24,23 +25,23 @@ export class SysQueGaugeService {
   /**
    * Closes the window.
    */
-  public closeWindow(): void {
-    this.messageHandler.sendRequestAsync(GlobalConstants.OnCloseWindow);
+  public closeWindow(): Observable<any> {
+    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnCloseWindow));
   }
 
   /**
    * Rotates the SysQue connect.
    * @param angle The angle to rotate.
    */
-  public rotateSysQueConnect(angle: string): void {
-    this.messageHandler.sendRequestAsync(GlobalConstants.RotateSysQueConnect, [angle]);
+  public rotateSysQueConnect(angle: string): Observable<any> {
+    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.RotateSysQueConnect, [angle]));
   }
 
   /**
    * Initializes the SysQue gauge.
    */
-  public initializeSysQueGauge(): void {
-    this.messageHandler.sendRequestAsync(GlobalConstants.InitializeSysQueGauge);
+  public initializeSysQueGauge(): Observable<any> {
+    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.InitializeSysQueGauge));
   }
 
   /**

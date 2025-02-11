@@ -15,7 +15,6 @@ import { AddModelsComponent } from '../add-models/add-models.component';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 
@@ -26,7 +25,6 @@ describe('ModelGridComponent', () => {
   let mepDialogService: MepDialogService;
   let toastService: MepToastService;
   let estimatesApi: EstimatesApi;
-  let quantityTakeoffApi: QuantityTakeoffApi;
   const router: Router = <any>{
     navigate() {},
   };
@@ -98,11 +96,6 @@ describe('ModelGridComponent', () => {
     });
     spyOnAllFunctions(estimatesApi);
 
-    quantityTakeoffApi = MockService(QuantityTakeoffApi, {
-      loadColumnOptions(estimateId: string) {},
-    });
-    spyOnAllFunctions(quantityTakeoffApi);
-
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -126,8 +119,7 @@ describe('ModelGridComponent', () => {
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: MepToastService, useValue: toastService },
-        { provide: EstimatesApi, useValue: estimatesApi },
-        { provide: QuantityTakeoffApi, useValue: quantityTakeoffApi },
+        { provide: EstimatesApi, useValue: estimatesApi }
       ],
       schemas: [ NO_ERRORS_SCHEMA ]
     }).compileComponents();
@@ -536,29 +528,5 @@ describe('ModelGridComponent', () => {
     component.isAddModelsModalVisible = true;
     component.toggleAddModelModal();
     component.isAddModelsModalVisible = false;
-  });
-
-  it('should call loadColumnOptions on models$ change', () => {
-    createComponent();
-    modelsFacade.models$ = of([
-      {
-        id: 'modelID',
-        estimateId: 'estimateId',
-        connectFileId: 'fileId',
-        name: '3D Model File Name',
-        thumbnailPath: '',
-        createdDate: '',
-        status: '',
-        groupProperties: [],
-        itemTypes: [],
-        modelProperties: [],
-        customerId: 'CustomerId',
-        projectId: 'ProjectId',
-        versionId: '1',
-      },
-    ]);
-    fixture.detectChanges();
-    component.ngOnInit();
-    expect(quantityTakeoffApi.loadColumnOptions).toHaveBeenCalledWith('estimateId');
   });
 });

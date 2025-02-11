@@ -63,14 +63,11 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
   constructor(
     @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade,
     private acrylicSurfaceService: AcrylicSurfaceService
-  ) {
-    this.getDataForInit();
-  }
+  ) {}
 
   public ngOnInit(): void {
-    this.initData();
-    this.validateSelection();
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
+    this.getDataForInit();
   }
 
   public ngOnDestroy(): void {
@@ -98,6 +95,8 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
         this.itemToApply.discipline = this.itemData.discipline;
         this.itemToApply.partType = this.itemData.partType;
         this.itemToApply.category = this.itemData.category;
+        this.initData();
+        this.validateSelection();
       });
   }
 
@@ -125,6 +124,10 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
   }
 
   private propertiesInit(): void {
+    if (!this.itemData) {
+      console.error('itemData is undefined');
+      return;
+    }
     this.propertiesListItems = [
       {
         label: GlobalConstants.DISCIPLINE_LABEL,
