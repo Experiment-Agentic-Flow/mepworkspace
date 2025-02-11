@@ -50,7 +50,7 @@ export class ConfigurationLocationFacade implements IConfigurationLocationFacade
   }
 
   public windowResize(height: number): void {
-    this.backendCallsService.onWindowResize(GlobalConstants.ChangeHeight, height);
+    this.backendCallsService.onWindowResize(GlobalConstants.ChangeHeight, height).subscribe();
   }
 
   public folderSelection(): void {
@@ -92,8 +92,8 @@ export class ConfigurationLocationFacade implements IConfigurationLocationFacade
     );
   }
 
-  public setTetheredConfiguration(path: string): Observable<void> {
-    return from<Promise<void>>(
+  public setTetheredConfiguration(path: string): Observable<any> {
+    return from<Promise<any>>(
       this.backendCallsService.messageHandler.sendRequestAsync(GlobalConstants.SetTetherConfigurationLocationPath, [
         path,
       ])
