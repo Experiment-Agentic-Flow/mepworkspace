@@ -1,3 +1,4 @@
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import {
   QuantityTakeoffFacade,
@@ -10,13 +11,14 @@ import {
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
@@ -27,9 +29,6 @@ import { StateService } from '../../application-services/state.service';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/quantity-takeoff-manager-overview.component';
 import { TakeoffContainerComponent } from './quantity-takeoff-container.component';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
 describe('TakeoffContainerComponent', () => {
   let annotationsApi: AnnotationsApi;
@@ -53,7 +52,7 @@ describe('TakeoffContainerComponent', () => {
     };
 
     annotationsApi = MockService(AnnotationsApi, {
-      linkedAnnotationGroupsPersistenceRequiresHandling$: new BehaviorSubject(null),
+      linkedAnnotationGroupsPersistenceRequiresHandling$: new Subject<AnnotationGroupPersistenceData>(),
       persistGroups: jest.fn(),
     });
     spyOnAllFunctions(annotationsApi);
@@ -266,10 +265,12 @@ describe('TakeoffContainerComponent', () => {
       } as AnnotationGroup;
       const annotationGroupPersistenceData = {
         groupsToCreate: [annotationGroup],
+        groupsToUpdate: [],
+        groupIdsToDelete: [],
       };
 
       const linkedAnnotationGroupsPersistenceRequiresHandling$ =
-        annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as BehaviorSubject<AnnotationGroupPersistenceData>;
+        annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
       quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
         name: QuantityNames.width,
@@ -310,6 +311,8 @@ describe('TakeoffContainerComponent', () => {
       } as AnnotationGroup;
       const annotationGroupPersistenceData = {
         groupsToCreate: [annotationGroup],
+        groupsToUpdate: [],
+        groupIdsToDelete: [],
       };
 
       const linkedAnnotationGroupsPersistenceRequiresHandling$ =
