@@ -17,6 +17,10 @@ export const initialGuestTermsState: GuestTermsState = {
 
 export const guestTermsReducer = createReducer(
   initialGuestTermsState,
+  on(guestTermsActions.updateGuestTermsState, (state, { restoredState }) => ({
+    ...state,
+    ...restoredState,
+  })),
   on(guestTermsActions.setGuestTerms, (state, { value }) => {
     return {
       ...state,

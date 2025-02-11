@@ -152,8 +152,8 @@ describe('ScaleSelectComponent', () => {
 
       scalesService.scales = signal(sampleScales);
 
-      spyOn(drawingsFacade, 'editDrawingScale');
-      spyOn(stateService, 'updateAnnotationsScale');
+      jest.spyOn(drawingsFacade, 'editDrawingScale');
+      jest.spyOn(stateService, 'updateAnnotationsScale');
 
       createComponent({ drawingId: 'drawing1' });
       component.onValueChanged(sampleScales[1]);
@@ -170,8 +170,8 @@ describe('ScaleSelectComponent', () => {
         { id: 'scale2-id', scaleType: ScaleType.NoScale },
       ] as Scale[]);
 
-      spyOn(drawingsFacade, 'editDrawingScale');
-      spyOn(stateService, 'updateAnnotationsScale');
+      jest.spyOn(drawingsFacade, 'editDrawingScale');
+      jest.spyOn(stateService, 'updateAnnotationsScale');
 
       createComponent({ drawingId: 'drawing1' });
       component.onValueChanged({ id: 'scale2-id' } as Scale);

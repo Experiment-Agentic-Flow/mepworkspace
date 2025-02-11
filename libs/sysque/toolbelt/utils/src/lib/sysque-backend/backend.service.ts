@@ -47,55 +47,55 @@ export class BackendService {
       const routingKey = keys.find((key) => dialogMap.get(key) === route);
       this.popupRoutingValue = `dialog/${routingKey}`;
       console.log('Before making the request, value of the route of add fitting dialog', this.popupRoutingValue)
-      from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnToolBeltItemClick, [this.popupRoutingValue, width, height]));
+      from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnToolBeltItemClick, [this.popupRoutingValue, width, height]));
     }
   }
 
-  public onAddProjectClick(width: number, height: number): Observable<void> {
-   return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnAddProjectClick, [width, height]));
+  public onAddProjectClick(width: number, height: number): Observable<any> {
+   return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnAddProjectClick, [width, height]));
   }
 
-  public onSystemManagerItemClick(route: string, width: number, height: number): Observable<void> {
-    return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnSystemManagerItemClick, [route, width, height]));
+  public onSystemManagerItemClick(route: string, width: number, height: number): Observable<any> {
+    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnSystemManagerItemClick, [route, width, height]));
   }
 
   public getRevitInformation(): Observable<DisplayUnit> {
     return from<Promise<DisplayUnit>>(this.messageHandler.sendRequestAsync(GlobalConstants.GET_REVIT_INFORMATION_METHOD_NAME));
   }
 
-  public changeDialogHeight(height: number): Observable<void> {
-    return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.ChangeHeight, [height]));
+  public changeDialogHeight(height: number): Observable<any> {
+    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.ChangeHeight, [height]));
   }
 
-  public onCloseWindow(): Observable<void> {
-    return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnCloseWindow));
+  public onCloseWindow(): Observable<any> {
+    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnCloseWindow));
   }
 
-  public sendClosePopupAction(): Observable<void> {
-    return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnClosePopupAction));
+  public sendClosePopupAction(): Observable<any> {
+    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnClosePopupAction));
   }
 
-  public getCurateGroups() {
+  public getCurateGroups(): Observable<any> {
     return from<Promise<unknown>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetCurateGroups));
   }
 
-  public getInstallTypes() {
+  public getInstallTypes(): Observable<any> {
     return from<Promise<unknown>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetInstallTypes));
   }
 
-  public getManufacturers() {
+  public getManufacturers(): Observable<any> {
     return from<Promise<unknown>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetManufacturers));
   }
 
-  public getProductTypes() {
+  public getProductTypes(): Observable<any> {
     return from<Promise<unknown>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetProductTypes));
   }
 
-  public getSubProductTypes() {
+  public getSubProductTypes(): Observable<any> {
     return from<Promise<unknown>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetSubProductTypes));
   }
 
-  public getMaterialTypes() {
+  public getMaterialTypes(): Observable<any> {
     return from<Promise<unknown>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetMaterialTypes));
   }
 
