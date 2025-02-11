@@ -1,25 +1,30 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { LicenseApiService } from './license-api.service';
+import { CustomerApiService } from './customer-api.service';
 
-describe('LicenseApiService', () => {
-  let licenseFacade: LicenseFacade;
+describe('CustomerApiService ', () => {
+  let customerFacade: CustomerFacade;
 
   beforeEach(() => {
-    licenseFacade = MockService(LicenseFacade, {
-      licenseAccountId$: of('customer-id'),
+    customerFacade = MockService(CustomerFacade, {
+      customer$: of(<any>{accountId: '1234'}),
     });
     TestBed.configureTestingModule({
-      providers: [LicenseApiService, { provide: LicenseFacade, useValue: licenseFacade }],
+      providers: [
+        CustomerApiService, 
+        { provide: CustomerFacade, useValue: customerFacade }
+      ],
     });
   });
 
-  describe('licenseAccountId$', () => {
-    it('should be LicenseFacade.licenseAccountId$', () => {
-      const service = TestBed.inject(LicenseApiService);
-      expect(service.licenseAccountId$).toBe(licenseFacade.licenseAccountId$);
+  describe('customer', () => {
+    it('should convert customerFacade.customer$ to a signal', () => {
+      const service = TestBed.inject(CustomerApiService);
+      
+      expect(service.customer()).toEqual({accountId: '1234'});
     });
   });
 });
