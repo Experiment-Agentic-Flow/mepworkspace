@@ -46,6 +46,7 @@ export class StylesFacade {
         const licenseAccountId = this.licenseApi.licenseAccountId();
         const region = this.applicationSettingsApi.region();
 
+        // check for licenseAccountId updates when the user is switching companies on the same region
         if (licenseAccountId && region) {
           this.store.dispatch(StylesActions.loadCompanyStyles({ region }));
         }
