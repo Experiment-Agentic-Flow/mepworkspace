@@ -140,12 +140,7 @@ describe('CustomCellTemplateLoader', () => {
         MockCellTemplateComponent,
         MockEditCellTemplateComponent,
       ],
-      expectedTemplateNames: [
-        'mockCellTemplate',
-        'mockEditCellTemplate',
-        'mockEditCellTemplate',
-        'mockGroupCellTemplate',
-      ],
+
     },
   ];
 
@@ -172,7 +167,7 @@ describe('CustomCellTemplateLoader', () => {
 
       customCellTemplateLoader.loadCustomCellTemplates(columns, extensionMethods, templateHost);
 
-      expect(columns[0].customCellTemplate.templateName).toEqual('mockCellTemplate');
+      expect(columns[0].cellTemplate).toEqual('mockCellTemplate');
     });
 
     it('should set customEditCellTemplate template name correctly', () => {
@@ -188,7 +183,7 @@ describe('CustomCellTemplateLoader', () => {
 
       customCellTemplateLoader.loadCustomCellTemplates(columns, extensionMethods, templateHost);
 
-      expect(columns[0].customEditCellTemplate.templateName).toEqual('mockEditCellTemplate');
+      expect(columns[0].editCellTemplate).toEqual('mockEditCellTemplate');
     });
 
     it('should set customHeaderCellTemplate template name correctly', () => {
@@ -204,7 +199,7 @@ describe('CustomCellTemplateLoader', () => {
 
       customCellTemplateLoader.loadCustomCellTemplates(columns, extensionMethods, templateHost);
 
-      expect(columns[0].customHeaderCellTemplate.templateName).toEqual('mockHeaderCellTemplate');
+      expect(columns[0].headerCellTemplate).toEqual('mockHeaderCellTemplate');
     });
 
     it('should set customGroupCellTemplate template name correctly', () => {
@@ -220,7 +215,7 @@ describe('CustomCellTemplateLoader', () => {
 
       customCellTemplateLoader.loadCustomCellTemplates(columns, extensionMethods, templateHost);
 
-      expect(columns[0].customGroupCellTemplate.templateName).toEqual('mockGroupCellTemplate');
+      expect(columns[0].groupCellTemplate).toEqual('mockGroupCellTemplate');
     });
 
     it('should set template names correctly for nested columns', () => {
@@ -249,10 +244,10 @@ describe('CustomCellTemplateLoader', () => {
 
       customCellTemplateLoader.loadCustomCellTemplates(columns, extensionMethods, templateHost);
 
-      expect(columns[0].customCellTemplate.templateName).toEqual('mockCellTemplate');
-      expect(columns[0].customEditCellTemplate.templateName).toEqual('mockEditCellTemplate');
-      expect(columns[0].columns[0].customEditCellTemplate.templateName).toEqual('mockEditCellTemplate');
-      expect(columns[0].columns[0].customGroupCellTemplate.templateName).toEqual('mockGroupCellTemplate');
+      expect(columns[0].cellTemplate).toEqual('mockCellTemplate');
+      expect(columns[0].editCellTemplate).toEqual('mockEditCellTemplate');
+      expect(columns[0].columns[0].editCellTemplate).toEqual('mockEditCellTemplate');
+      expect(columns[0].columns[0].groupCellTemplate).toEqual('mockGroupCellTemplate');
     });
   });
 
