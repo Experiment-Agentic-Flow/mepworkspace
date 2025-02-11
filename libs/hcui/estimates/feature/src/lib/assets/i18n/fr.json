@@ -1,6 +1,8 @@
 ﻿{
   "cancel": "Annuler",
   "estimates": {
+    "copyButtonTooltip": "Dupliquer",
+    "disabledCopyButtonTooltip": "Pour dupliquer une offre, sélectionnez d'abord une offre",
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",
     "duplicate": "Dupliquer",

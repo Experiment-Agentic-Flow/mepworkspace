@@ -1,21 +1,13 @@
 import { Injectable } from '@angular/core';
-import {
-  createColumnOptions,
-  MEPColumnOptions,
-  getDateFormatter,
-} from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, getDateFormatter, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { LinkDrawingsCellTemplateComponent } from '../templates/link-drawings-cell-template/link-drawings-cell-template.component';
 
 @Injectable({
   providedIn: 'root',
 })
 export class NewVersionDrawingsGridColumnDefinition {
-
-  constructor(
-    private translocoService: TranslocoService,
-  ) {}
+  constructor(private translocoService: TranslocoService) {}
 
   get name(): MEPColumnOptions {
     return createColumnOptions({
@@ -54,7 +46,6 @@ export class NewVersionDrawingsGridColumnDefinition {
         templateName: 'linkDrawingsCellTemplate',
         component: LinkDrawingsCellTemplateComponent,
       },
-
     });
   }
 

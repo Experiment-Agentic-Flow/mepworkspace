@@ -1283,7 +1283,7 @@ describe('CategoryScopeFacade', () => {
   it('should call backendService.messageHandler.sendRequestAsync with "ShowReportIssue"', () => {
     // Arrange
     const fittingId = '344';
-    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync');
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(true));
 
     // Act
     facade.showReportIssue(fittingId);

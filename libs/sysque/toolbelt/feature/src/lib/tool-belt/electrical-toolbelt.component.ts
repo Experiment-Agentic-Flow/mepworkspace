@@ -74,6 +74,7 @@ export class ElectricalToolbeltComponent implements OnInit {
     switch (event.key) {
       case GlobalConstants.SHOW_NON_STANDARD_RESPONSE:
         this.showNonStandard = result;
+        this.cdr.detectChanges();
         break;
       case GlobalConstants.ROTATE_ELEMENT_RESPONSE:
         if (result !== RotateElementReturnCodes.Success) {

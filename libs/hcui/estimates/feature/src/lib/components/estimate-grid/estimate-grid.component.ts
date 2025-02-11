@@ -26,6 +26,7 @@ export class HcuiEstimateGridComponent implements OnInit {
 
   hideCreateEstimateButton = true;
   hideEditEstimateButton = true;
+  hideCopyEstimateTakeoffButton = true;
 
   user: string;
   estimateViewModel: HcuiEstimateViewModel;
@@ -53,7 +54,7 @@ export class HcuiEstimateGridComponent implements OnInit {
     this.gridOptions = this.gridConfig.options;
 
     this.hideEditEstimateButton = false;
-
+    this.hideCopyEstimateTakeoffButton = false;
     this.route.url.pipe(take(1)).subscribe((urlSegments) => {
       if (urlSegments && urlSegments.length > 1) {
         const pathParts = urlSegments.map((segment) => segment.path);

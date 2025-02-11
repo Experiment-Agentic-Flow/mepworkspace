@@ -32,6 +32,10 @@ export const initialState: ProductState = {
 
 export const productReducer = createReducer(
   initialState,
+  on(ProductActions.updateProductState, (state, { restoredState }) => ({
+    ...state,
+    ...restoredState,
+  })),
   on(ProductActions.loadProductDetails, (state, { productId }) => {
     return {
       ...state,

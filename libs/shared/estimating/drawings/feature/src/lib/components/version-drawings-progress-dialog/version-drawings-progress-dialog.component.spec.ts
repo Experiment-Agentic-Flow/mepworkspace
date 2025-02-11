@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { VersionDrawingsProgressDialogComponent } from './version-drawings-progress-dialog.component';
-import { MockModule } from 'ng-mocks';
 import { DxPopupModule } from 'devextreme-angular';
+import { MockModule } from 'ng-mocks';
+import { VersionDrawingsProgressDialogComponent } from './version-drawings-progress-dialog.component';
 
 describe('VersionDrawingsLinkComponent', () => {
   let component: VersionDrawingsProgressDialogComponent;
@@ -39,7 +39,7 @@ describe('VersionDrawingsLinkComponent', () => {
   describe('onCancelClicked', () => {
     it('should emit that cancel was clicked', () => {
       createComponent();
-      spyOn(component.cancelClicked, 'emit');
+      jest.spyOn(component.cancelClicked, 'emit');
 
       component.onCancelClicked();
 
