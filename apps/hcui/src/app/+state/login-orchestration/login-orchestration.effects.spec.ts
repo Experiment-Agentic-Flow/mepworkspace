@@ -22,7 +22,6 @@ import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
@@ -36,6 +35,7 @@ import {
 import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
@@ -45,7 +45,6 @@ import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
 import { ActionWithFeatureFlag } from '../orchestration.reducer';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
@@ -95,12 +94,12 @@ describe('LoginOrchestrationEffects', () => {
     spyOnAllFunctions(appSettingsFacadeStub);
 
     aptrinsicServiceStub = MockService(AptrinsicService);
-    spyOnAllFunctions(aptrinsicServiceStub)
+    spyOnAllFunctions(aptrinsicServiceStub);
 
     orchestrationFacadeStub = MockService(OrchestrationFacade, {
       get actionsWithFeatureFlag$() {
         return EMPTY;
-      }
+      },
     });
     spyOnAllFunctions(orchestrationFacadeStub);
 
@@ -168,7 +167,7 @@ describe('LoginOrchestrationEffects', () => {
       const subject = TestBed.inject(LoginOrchestrationEffects);
 
       expect(subject.userAccessError$).toBeObservable(actions$);
-      subject.userAccessError$.subscribe(() => { 
+      subject.userAccessError$.subscribe(() => {
         expect(routerSpy).toHaveBeenCalledWith(['apiError']);
       });
     });
@@ -202,7 +201,7 @@ describe('LoginOrchestrationEffects', () => {
           a: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }),
         })
       );
-      subject.applicationSettingsError$.subscribe(() => { 
+      subject.applicationSettingsError$.subscribe(() => {
         expect(routerSpy).toHaveBeenCalledWith(['apiError']);
       });
     });
@@ -229,7 +228,7 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: CustomerActions.NoCustomerAvailable() });
 
     expect(subject.invalidLicense$).toBeObservable(hot('a', { a: CustomerActions.NoCustomerAvailable() }));
-    subject.invalidLicense$.subscribe(() =>{
+    subject.invalidLicense$.subscribe(() => {
       expect(routerSpy).toHaveBeenCalledWith(['invalidLicense']);
     });
   });
@@ -285,13 +284,12 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: new SessionAcquired() });
 
     expect(subject.loadFeatureFlags$).toBeObservable(
-      hot('(abcdef)', {
+      hot('(abcde)', {
         a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }),
         b: new RequestLoadUserSettings(),
         c: loadScales(),
         d: LayersActions.initializeLayersForest(),
         e: LayersActions.initializeLayerTemplatesForest(),
-        f: loadCompanyStyles(),
       })
     );
   });
@@ -308,7 +306,7 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.selectRegion$).toBeObservable(actions$);
     subject.selectRegion$.subscribe(() => {
       expect(routerSpy).toHaveBeenCalledWith(['region']);
-     });
+    });
   });
 
   describe('fetchFlagsByRegionAndCustomerId', () => {
@@ -400,7 +398,7 @@ describe('LoginOrchestrationEffects', () => {
       );
       subject.navigateToHome$.subscribe(() => {
         expect(routerSpy).toHaveBeenCalledWith(['all-estimates']);
-       });
+      });
     });
 
     it('should navigate to the create-estimate path if the returnUrl contains create-estimate', () => {
@@ -420,7 +418,9 @@ describe('LoginOrchestrationEffects', () => {
         })
       );
       subject.navigateToHome$.subscribe(() => {
-        expect(routerSpy).toHaveBeenCalledWith('/project_id/estimates/create-estimate?id=12345&name=test@number=678910');
+        expect(routerSpy).toHaveBeenCalledWith(
+          '/project_id/estimates/create-estimate?id=12345&name=test@number=678910'
+        );
       });
     });
   });
