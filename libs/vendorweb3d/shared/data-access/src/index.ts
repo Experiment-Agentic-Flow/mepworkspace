@@ -12,3 +12,4 @@ export * from './lib/+state/download-files/download-files.facade';
 export * from './lib/+state/download-files/download-files.effects';
 export * from './lib/+state/download-files/download-files.actions';
 export * from './lib/+state/download-files/download-files.selectors';
+export * from './lib/services/state-restore/state-restore.service';

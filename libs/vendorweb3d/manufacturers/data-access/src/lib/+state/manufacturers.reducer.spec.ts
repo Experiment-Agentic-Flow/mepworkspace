@@ -17,7 +17,7 @@ describe('Manufacturers Reducer', () => {
           pageSize: null,
         },
         loading: false,
-        errorMessage: null
+        errorMessage: null,
       },
       action
     );
@@ -30,13 +30,50 @@ describe('Manufacturers Reducer', () => {
       const props = {
         pageNum: 1,
         pageSize: 10,
-        apiVer: '1.0'
+        apiVer: '1.0',
       };
       const action = ManufacturersActions.loadManufacturers(props);
 
       const newState = manufacturersReducer(initialState, action);
 
       expect(newState.loading).toBeTruthy();
+    });
+  });
+
+  describe('Update Manufacturers State', () => {
+    it('should update the state with the restored state', () => {
+      const restoredState = {
+        manufacturersData: {
+          itemCount: 1,
+          totalPages: null,
+          totalItems: null,
+          items: [],
+          pageNumber: null,
+          pageSize: null,
+        },
+        loading: false,
+        errorMessage: null,
+      };
+
+      const action = ManufacturersActions.updateManufecturersState({ restoredState });
+      const currentState = {
+        ...initialState,
+        manufacturersData: {
+          itemCount: null,
+          totalPages: null,
+          totalItems: null,
+          items: [],
+          pageNumber: null,
+          pageSize: null,
+        },
+      };
+
+      const newState = manufacturersReducer(currentState, action);
+
+      expect(newState).toEqual({
+        ...currentState,
+        ...restoredState,
+      });
     });
   });
 
@@ -58,6 +95,6 @@ describe('Manufacturers Reducer', () => {
 
       expect(result.loading).toBeFalsy();
       expect(result.errorMessage).toEqual(errorMessage);
-    })
+    });
   });
 });
