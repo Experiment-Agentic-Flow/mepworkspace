@@ -196,23 +196,6 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
       expect(component.isBusy).toBe(false);
     });
 
-    [
-      {signal: true, expected: true},
-      {signal: false, expected: false},
-    ].forEach((testCase)=>{
-      it('should set isLineItemError to correct value based on estimateTakeoffFacade.isLineItemError()', () => {
-        const isLineItemError = signal(false);
-        jest.spyOn(estimateTakeoffFacade, 'isLineItemError').mockImplementation(isLineItemError);
-
-        createComponent();
-
-        isLineItemError.set(testCase.signal);
-        fixture.detectChanges();
-
-        expect(component.isLineItemError()).toBe(testCase.expected);
-      });
-    });
-
     it('should reset correctly after failure', () => {
       const isLineItemError = signal(false);
       jest.spyOn(estimateTakeoffFacade, 'isLineItemError').mockImplementation(isLineItemError);
@@ -227,7 +210,6 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
       isLineItemError.set(false);
       fixture.detectChanges();
       emits.push(component.isLineItemError().valueOf());
-
 
       expect(emits).toHaveLength(2);
       expect(emits[0]).toBeTruthy();
