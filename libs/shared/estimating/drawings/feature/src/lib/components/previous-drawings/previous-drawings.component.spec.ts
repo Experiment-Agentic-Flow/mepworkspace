@@ -1,18 +1,21 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { ProjectFilesSelectorComponent } from '@hcworkspace/shared/platform/project-files/feature';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
-import { EMPTY, of } from 'rxjs';
-import { MockComponent, MockService } from 'ng-mocks';
-import { PreviousDrawingsComponent } from './previous-drawings.component';
-import { PreviousDrawingsGridConfig } from './configuration/previous-drawings-grid.config';
-import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { StateService } from '../../application-services/state.service';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { PreviousDrawingsGridConfig } from './configuration/previous-drawings-grid.config';
+import { PreviousDrawingsComponent } from './previous-drawings.component';
+
+validateDevExtremeLicense();
 
 describe('PreviousDrawingsComponent', () => {
   let component: PreviousDrawingsComponent;
@@ -74,7 +77,6 @@ describe('PreviousDrawingsComponent', () => {
     showBorders: false,
   };
 
-
   beforeEach(async () => {
     component = undefined;
     fixture = undefined;
@@ -100,7 +102,7 @@ describe('PreviousDrawingsComponent', () => {
       },
     });
     spyOnAllFunctions(stateService);
-    (stateService.exportDrawings as jasmine.Spy).and.returnValue(Promise.resolve());
+    (stateService.exportDrawings as jest.Mock).mockReturnValue(Promise.resolve());
 
     toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
@@ -138,7 +140,6 @@ describe('PreviousDrawingsComponent', () => {
     fixture.detectChanges();
   }
 
-
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
@@ -149,19 +150,50 @@ describe('PreviousDrawingsComponent', () => {
 
     it('should configure grid options and the datasource to a list of previous drawings for the specified active drawing', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.currentActiveAndInactiveDrawings$ = <any>(
-        of([
-          { id: 'drawing-id-1', scaleId: scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true, activeVersionId: null },
-          { id: 'drawing-id-2', scaleId: scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true, activeVersionId: 'drawing-id-1' },
-          { id: 'drawing-id-3', scaleId: scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true, activeVersionId: 'drawing-id-1' },
-          { id: 'drawing-id-4', scaleId: scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true, activeVersionId: 'drawing-id-5' },
-        ])
-      );
-      drawingsFacade.convertingDrawings$ = <any>(
-        of([
-          { id: 'drawing-id-7', scaleId: scaleId, hasAnnotations: false, isConverting: true, isDigitalDrawing: true, activeVersionId: 'drawing-id-1' },
-        ])
-      );
+      drawingsFacade.currentActiveAndInactiveDrawings$ = <any>of([
+        {
+          id: 'drawing-id-1',
+          scaleId: scaleId,
+          hasAnnotations: true,
+          isConverting: false,
+          isDigitalDrawing: true,
+          activeVersionId: null,
+        },
+        {
+          id: 'drawing-id-2',
+          scaleId: scaleId,
+          hasAnnotations: true,
+          isConverting: false,
+          isDigitalDrawing: true,
+          activeVersionId: 'drawing-id-1',
+        },
+        {
+          id: 'drawing-id-3',
+          scaleId: scaleId,
+          hasAnnotations: true,
+          isConverting: false,
+          isDigitalDrawing: true,
+          activeVersionId: 'drawing-id-1',
+        },
+        {
+          id: 'drawing-id-4',
+          scaleId: scaleId,
+          hasAnnotations: true,
+          isConverting: false,
+          isDigitalDrawing: true,
+          activeVersionId: 'drawing-id-5',
+        },
+      ]);
+      drawingsFacade.convertingDrawings$ = <any>of([
+        {
+          id: 'drawing-id-7',
+          scaleId: scaleId,
+          hasAnnotations: false,
+          isConverting: true,
+          isDigitalDrawing: true,
+          activeVersionId: 'drawing-id-1',
+        },
+      ]);
 
       createComponent();
       component.key = 'drawing-id-1';
@@ -172,11 +204,32 @@ describe('PreviousDrawingsComponent', () => {
 
       fixture.detectChanges();
       expect(component.gridOptions.dataSource).toEqual([
-        { id: 'drawing-id-2', scaleId: scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true, activeVersionId: 'drawing-id-1' },
-        { id: 'drawing-id-3', scaleId: scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true, activeVersionId: 'drawing-id-1' },
-        { id: 'drawing-id-7', scaleId: scaleId, hasAnnotations: false, isConverting: true, isDigitalDrawing: true, activeVersionId: 'drawing-id-1' },
+        {
+          id: 'drawing-id-2',
+          scaleId: scaleId,
+          hasAnnotations: true,
+          isConverting: false,
+          isDigitalDrawing: true,
+          activeVersionId: 'drawing-id-1',
+        },
+        {
+          id: 'drawing-id-3',
+          scaleId: scaleId,
+          hasAnnotations: true,
+          isConverting: false,
+          isDigitalDrawing: true,
+          activeVersionId: 'drawing-id-1',
+        },
+        {
+          id: 'drawing-id-7',
+          scaleId: scaleId,
+          hasAnnotations: false,
+          isConverting: true,
+          isDigitalDrawing: true,
+          activeVersionId: 'drawing-id-1',
+        },
       ]);
-      expect(component.gridOptions).toEqual(jasmine.objectContaining(partialExpectedGridOptions));
+      expect(component.gridOptions).toEqual(expect.objectContaining(partialExpectedGridOptions));
     });
 
     it('should filter out non physical drawings', () => {
@@ -223,7 +276,6 @@ describe('PreviousDrawingsComponent', () => {
           hasAnnotations: false,
           isConverting: true,
           isDigitalDrawing: true,
-
         },
       ]);
 
@@ -294,7 +346,7 @@ describe('PreviousDrawingsComponent', () => {
       component.oldDrawingName = 'old drawing name';
       fixture.detectChanges();
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacade, 'editDrawingName');
+      jest.spyOn(drawingsFacade, 'editDrawingName');
 
       component.onRowUpdated(<any>{ data: { id: '1234' } });
 
@@ -309,7 +361,7 @@ describe('PreviousDrawingsComponent', () => {
       component.oldDrawingName = 'drawing name';
       fixture.detectChanges();
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacade, 'editDrawingName');
+      jest.spyOn(drawingsFacade, 'editDrawingName');
 
       component.onRowUpdated(<any>{ data: { id: '1234' } });
 
@@ -322,11 +374,15 @@ describe('PreviousDrawingsComponent', () => {
       component.oldDrawingVersionText = 'old version text';
       fixture.detectChanges();
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacade, 'editDrawingVersionText');
+      jest.spyOn(drawingsFacade, 'editDrawingVersionText');
 
       component.onRowUpdated(<any>{ data: { id: '1234' } });
 
-      expect(drawingsFacade.editDrawingVersionText).toHaveBeenCalledWith('1234', 'new version text', 'old version text');
+      expect(drawingsFacade.editDrawingVersionText).toHaveBeenCalledWith(
+        '1234',
+        'new version text',
+        'old version text'
+      );
       expect(component.oldDrawingVersionText).toBeUndefined();
       expect(component.newDrawingVersionText).toBeUndefined();
     });
@@ -337,7 +393,7 @@ describe('PreviousDrawingsComponent', () => {
       component.oldDrawingVersionText = 'version text';
       fixture.detectChanges();
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacade, 'editDrawingVersionText');
+      jest.spyOn(drawingsFacade, 'editDrawingVersionText');
 
       component.onRowUpdated(<any>{ data: { id: '1234' } });
 
@@ -351,12 +407,12 @@ describe('PreviousDrawingsComponent', () => {
       const editingEvent = <any>{
         parentType: 'dataRow',
         editorOptions: {
-          disabled: false
+          disabled: false,
         },
         row: { data: { isConverting: true } },
       };
 
-     component.onEditorPreparing(editingEvent);
+      component.onEditorPreparing(editingEvent);
 
       expect(editingEvent.editorOptions.disabled).toBe(true);
     });
@@ -366,12 +422,12 @@ describe('PreviousDrawingsComponent', () => {
       const editingEvent = <any>{
         parentType: 'test',
         editorOptions: {
-          disabled: false
+          disabled: false,
         },
         row: { data: { isConverting: true } },
       };
 
-     component.onEditorPreparing(editingEvent);
+      component.onEditorPreparing(editingEvent);
 
       expect(editingEvent.editorOptions.disabled).toBe(false);
     });
@@ -382,7 +438,7 @@ describe('PreviousDrawingsComponent', () => {
         parentType: 'dataRow',
         editorOptions: {
           disabled: false,
-          maxLength: 10
+          maxLength: 10,
         },
         dataField: 'name',
         row: { data: { isConverting: false } },
@@ -399,7 +455,7 @@ describe('PreviousDrawingsComponent', () => {
         parentType: 'test',
         editorOptions: {
           disabled: false,
-          maxlength: 10
+          maxLength: 10,
         },
         dataField: 'name',
         row: { data: { isConverting: true } },
@@ -407,24 +463,24 @@ describe('PreviousDrawingsComponent', () => {
 
       component.onEditorPreparing(editingEvent);
 
-      expect(editingEvent.editorOptions.maxlength).toBe(10);
+      expect(editingEvent.editorOptions.maxLength).toBe(10);
     });
   });
 
   describe('onCellClick', () => {
     it('should call onCellClick event when click on downloadPreviousVersion dataField ', () => {
       createComponent();
-      const downloadPreviousVersionSpy = spyOn(component, 'downloadPreviousVersion');
+      const downloadPreviousVersionSpy = jest.spyOn(component, 'downloadPreviousVersion');
 
       const event = <any>{
         rowType: 'data',
-        data: { id: 'test123', name: 'name123'},
+        data: { id: 'test123', name: 'name123' },
         column: { dataField: 'downloadPreviousVersion' },
         row: { data: {} },
       };
 
       const cellData = {
-        id: 'test123' ,
+        id: 'test123',
         name: 'name123',
       };
 
@@ -468,7 +524,7 @@ describe('PreviousDrawingsComponent', () => {
       createComponent();
 
       const cellData = {
-        id: 'drawing-1' ,
+        id: 'drawing-1',
         name: 'drawing name',
       };
 
@@ -485,13 +541,13 @@ describe('PreviousDrawingsComponent', () => {
       const promise = new Promise<void>((resolve) => {
         resolvePromise = resolve;
       });
-      (stateService.exportDrawings as jasmine.Spy).and.callFake(() => promise);
+      (stateService.exportDrawings as jest.Mock).mockImplementation(() => promise);
       drawingsFacade.busy$ = of(false);
 
       createComponent();
 
       const cellData = {
-        id: 'drawing-1' ,
+        id: 'drawing-1',
         name: 'drawing name',
       };
 
@@ -520,7 +576,7 @@ describe('PreviousDrawingsComponent', () => {
     }));
 
     it('should log error and reset progress', (done) => {
-      (stateService.exportDrawings as jasmine.Spy).and.callFake(() => Promise.reject());
+      (stateService.exportDrawings as jest.Mock).mockImplementation(() => Promise.reject());
       createComponent();
 
       const cellData = {

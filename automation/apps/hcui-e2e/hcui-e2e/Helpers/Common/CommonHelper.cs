@@ -59,6 +59,7 @@ namespace hcui_e2e.Helpers.Common
     private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
     private EstimateLineItemData _countBasedTradeServiceContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
     private EstimateLineItemData _countBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[5];
+    private EstimateLineItemData _countBasedTradeServiceFavoriteItemWithCompanyPrice = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[42];
     private EstimateAssembliesHelper _estimateAssembliesHelper;
     private EstimateHelper _estimateHelper;
     private EstimateItemsHelper _estimateItemsHelper;
@@ -680,13 +681,27 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
-    public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen()
+    public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen(bool itemWithCompanyPrice = false)
     {
-      NavigateToFavoritesPageAndAddItem(_countBasedTradeServiceFavoriteItem);
+      if (itemWithCompanyPrice)
+      {
+        NavigateToFavoritesPageAndAddItem(_countBasedTradeServiceFavoriteItemWithCompanyPrice);
+      }
+      else
+      {
+        NavigateToFavoritesPageAndAddItem(_countBasedTradeServiceFavoriteItem);
+      }
       _favoritesHelper.WaitForAllThreeSpinnersToBeInvisible();
       CommonStepsTillTakeOffWithoutDrawings();
       _favoritesHelper.SearchForFavorites();
-      Takeoff(_countBasedTradeServiceFavoriteItem, quantity);
+      if (itemWithCompanyPrice)
+      {
+        Takeoff(_countBasedTradeServiceFavoriteItemWithCompanyPrice, quantity);
+      }
+      else
+      {
+        Takeoff(_countBasedTradeServiceFavoriteItem, quantity);
+      }
     }
 
     public void CommonStepsToTakeoffATrimbleRecommendedListInFullscreen(EstimateLineItemData content)

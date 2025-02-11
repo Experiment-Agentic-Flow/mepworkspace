@@ -146,13 +146,21 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _finalPricingHelper.MaterialCalculations(closeoutDataList[6]);
     }
 
+    // CI/CD Issue: Getting ElementNotInteractableException while entering Tax, Overhead, and Markup for Material.
+    //This method will be updated later based on CI/CD results.
+
     [When(@"the estimator enters tax,overhead,markup for material")]
     public void WhenTheEstimatorEntersTaxOverheadMarkupForMaterial()
     {
+      _finalPricingPage.IsTaxFieldInteractable();
       _finalPricingPage.EnterTax(closeoutDataList[7].Tax, 0);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+
+      _finalPricingPage.IsOverheadFieldInteractable();
       _finalPricingPage.EnterOverhead(closeoutDataList[7].Overhead, 0);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+
+      _finalPricingPage.IsMarkupFieldInteractable();
       _finalPricingPage.EnterMarkup(closeoutDataList[7].Markup, 0);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
@@ -179,12 +187,23 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _finalPricingHelper.LaborCalculations(closeoutDataList[8]);
     }
 
+    // CI/CD Issue: Getting ElementNotInteractableException while entering Tax, Overhead, and Markup for Material.
+    //This method will be updated later based on CI/CD results.
+
     [When(@"the estimator enters tax,overhead,markup for labor")]
     public void WhenTheEstimatorEntersTaxOverheadMarkupForLabor()
     {
+      _finalPricingPage.IsTaxFieldInteractable();
       _finalPricingPage.EnterTax(closeoutDataList[9].Tax, 1);
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+
+      _finalPricingPage.IsOverheadFieldInteractable();
       _finalPricingPage.EnterOverhead(closeoutDataList[9].Overhead, 1);
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+
+      _finalPricingPage.IsMarkupFieldInteractable();
       _finalPricingPage.EnterMarkup(closeoutDataList[9].Markup, 1);
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
     [Then(@"labor calculations should be displayed correctly after tax,overhead,markup")]

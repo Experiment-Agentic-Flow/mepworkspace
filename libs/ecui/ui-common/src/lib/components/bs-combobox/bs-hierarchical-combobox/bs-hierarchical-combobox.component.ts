@@ -278,10 +278,6 @@ export class BsHierarchicalComboBoxComponent extends BaseDropdown implements OnI
     this.focus.emit();
   }
 
-  /*validateSelectedValue() {
-    this.OnValidateSelectedValue.emit(this);
-  }*/
-
   expandHierarchy(event: Event, id: number, item: any) {
     if (item.childList !== undefined && item.childList.length > 0) {
       // tslint:disable-next-line: deprecation

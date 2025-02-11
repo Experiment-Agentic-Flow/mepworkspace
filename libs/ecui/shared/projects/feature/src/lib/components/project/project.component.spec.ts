@@ -16,7 +16,6 @@ import {
   ProjectDetails,
   ProjectConfig,
 } from '@hcworkspace/ecui/shared/projects/data-access';
-import { WjInputDate } from '@mescius/wijmo.angular2.input';
 import { MockComponent } from 'ng-mocks';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -70,7 +69,7 @@ describe('ProjectComponent', () => {
         }),
         TranslocoLocaleModule,
       ],
-      declarations: [ProjectComponent, MockComponent(ProjectSettingsComponent), MockComponent(WjInputDate)],
+      declarations: [ProjectComponent, MockComponent(ProjectSettingsComponent)],
       providers: [
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },

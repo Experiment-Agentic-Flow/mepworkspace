@@ -20,7 +20,7 @@ import { WbsHierarchy, WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-br
 import { ItemRow, ItemRowCollections } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { of, throwError } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
-import { CostType, CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
@@ -142,7 +142,7 @@ describe(ItemsContainerComponent.name, () => {
     item1.code = '001';
     item1.libraryId = 'L1';
     const cost = new CostItem();
-    cost.costType = new CostTypeVM();
+    cost.costType = new CostType();
     cost.costType.id = '1';
     cost.costType.code = '1';
     item1.costs = { ['c1']: cost };
@@ -364,7 +364,7 @@ describe(ItemsContainerComponent.name, () => {
     item.code = '001';
     item.libraryId = 'L1';
     const cost = new CostItem();
-    cost.costType = new CostTypeVM();
+    cost.costType = new CostType();
     cost.costType.id = '1';
     cost.costType.code = '001';
     item.costs = { ['c1']: cost };
@@ -525,7 +525,7 @@ describe(ItemsContainerComponent.name, () => {
     item.code = '001';
     item.libraryId = 'L1';
     const cost = new CostItem();
-    cost.costType = new CostTypeVM();
+    cost.costType = new CostType();
     cost.costType.id = '1';
     cost.costType.code = '001';
     item.costs = { ['c1']: cost };
@@ -602,7 +602,7 @@ describe(ItemsContainerComponent.name, () => {
     item.code = '1';
     item.libraryId = 'L1';
     const cost = new CostItem();
-    cost.costType = new CostTypeVM();
+    cost.costType = new CostType();
     cost.costType.id = '1';
     cost.costType.code = '1';
     cost.costCenter = new CostCenter();
@@ -693,7 +693,7 @@ describe(ItemsContainerComponent.name, () => {
     item.code = '001';
     item.libraryId = 'L1';
     const cost = new CostItem();
-    cost.costType = new CostTypeVM();
+    cost.costType = new CostType();
     cost.costType.id = '1';
     cost.costType.code = '001';
     item.costs = { ['1']: cost, '2': cost };
@@ -735,7 +735,7 @@ describe(ItemsContainerComponent.name, () => {
     item.code = '1';
     item.libraryId = 'L1';
     const costItem = new CostItem();
-    costItem.costType = new CostTypeVM();
+    costItem.costType = new CostType();
     costItem.costType.id = '1';
     costItem.costType.code = '1';
     costItem.costCenter = new CostCenter();
