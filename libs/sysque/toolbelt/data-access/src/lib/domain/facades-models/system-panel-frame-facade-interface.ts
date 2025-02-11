@@ -19,11 +19,10 @@ export interface ISystemPanelFrameFacade {
   getHangerSetUpStatus(): boolean;
   getAddFittingState(): SysqueElectricalState;
   getDockedState(): SysqueElectricalState;
-  notifyGetFittingsListAction(system: string, category: string, isSysQueConnect: boolean): Observable<Item[]>;
+  getFittingsList(system: string, category: string, isSysQueConnect: boolean): Promise<Item[]>
   getCategories(systemName: string): Promise<TabDescription[]>;
   updateLocalStorage(key: string, value: any): any;
   sendPopupRoutingAction(route: string, width: number, height: number): any;
-  selectFitting(): Observable<Item[]>;
   selectSystems(): Observable<SystemInfo[]>;
   getTooltipItemInfo(item: Item, category: string): TooltipItem[];
   selectDockablePanelList(): Observable<PanelDetails[]>;

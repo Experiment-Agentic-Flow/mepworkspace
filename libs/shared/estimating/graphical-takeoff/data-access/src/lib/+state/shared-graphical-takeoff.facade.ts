@@ -124,11 +124,6 @@ export class SharedGraphicalTakeoffFacade {
   isMultiPageRunInProgress$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsMultiPageRunInProgress);
   isMultiPageRunInProgress = toSignal(this.isMultiPageRunInProgress$);
 
-  isInAppMeasurementSummaryEnabled$ = this.store.select(
-    SharedGraphicalTakeoffSelectors.getIsInAppMeasurementSummaryEnabled
-  );
-  isInAppMeasurementSummaryEnabled = toSignal(this.isInAppMeasurementSummaryEnabled$);
-
   takeoffQtyOrLinkChanged$ = this.annotationsApi.annotationQtyOrLinkChanged$.pipe(
     withLatestFrom(this.annotationsApi.annotationGroups$),
     map(([annotationQtyOrLinkChanged, annotationGroups]) => {
@@ -547,10 +542,6 @@ export class SharedGraphicalTakeoffFacade {
 
   measurementSummary() {
     this.store.dispatch(SharedGraphicalTakeoffActions.measurementSummary());
-  }
-
-  toggleIsInAppMeasurementSummaryEnabled(isEnabled: boolean) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsInAppMeasurementSummaryEnabled({ isEnabled }));
   }
 
   setCurrentRunAnnotationGroup(serializedAnnotationObjects: SerializedAnnotationObject[]): void {

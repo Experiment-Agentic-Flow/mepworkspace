@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import {
   ActionType,
@@ -76,6 +77,15 @@ describe('AnnotationsFacade', () => {
       }
       return EMPTY;
     });
+    (mockStore.selectSignal as jasmine.Spy).and.callFake((_selector) => {
+      const item = selectorAndResultsPair.find((x) => x[0] === _selector);
+      if (item) {
+        const selectedSignal = signal<any>(undefined);
+        item[1].pipe(take(1)).subscribe((value) => selectedSignal.set(value));
+        return selectedSignal;
+      }
+      return EMPTY;
+    });
   }
 
   type SelectorAndResultsPair<T> = [selector: MemoizedSelector<any, T>, fakeResult: Observable<T>];
@@ -83,6 +93,7 @@ describe('AnnotationsFacade', () => {
   beforeEach(() => {
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'select');
+    spyOn(mockStore, 'selectSignal');
 
     // ensure that selectors return an EMPTY observable rather than undefined
     fakeSelectors([]);
