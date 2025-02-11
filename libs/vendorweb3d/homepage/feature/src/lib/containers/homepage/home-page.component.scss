@@ -15,3 +15,15 @@
     border-color: $primary-prog-grey7 transparent transparent transparent;
   }
 }
+
+.header-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  width: 100%;
+}
+
+.content-wrapper {
+  margin-top: 352px; //height of header and banner
+}

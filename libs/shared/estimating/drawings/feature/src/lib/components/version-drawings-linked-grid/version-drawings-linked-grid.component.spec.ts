@@ -1,13 +1,13 @@
+import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockComponent } from 'ng-mocks';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { By } from '@angular/platform-browser';
 import { LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { CellHoverChangedEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
+import { MockComponent } from 'ng-mocks';
 import { VersionDrawingsLinkedGridConfig } from './configuration/version-drawings-linked-grid.config';
 import { VersionDrawingsLinkedGridComponent } from './version-drawings-linked-grid.component';
-import { CellHoverChangedEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
-import { SimpleChange, SimpleChanges } from '@angular/core';
 
 describe('VersionDrawingsLinkedGridComponent', () => {
   let component: VersionDrawingsLinkedGridComponent;
@@ -16,8 +16,16 @@ describe('VersionDrawingsLinkedGridComponent', () => {
 
   beforeEach(async () => {
     linkedDrawings = [
-      { currentDrawing: { id: '1', name: 'drawing1' }, newDrawing: { id: '2', name: 'drawing2'}, showUnlinkButton: false } as LinkedDrawingItem, 
-      { currentDrawing: { id: '3', name: 'drawing3' }, newDrawing: { id: '4', name: 'drawing4'}, showUnlinkButton: false } as LinkedDrawingItem, 
+      {
+        currentDrawing: { id: '1', name: 'drawing1' },
+        newDrawing: { id: '2', name: 'drawing2' },
+        showUnlinkButton: false,
+      } as LinkedDrawingItem,
+      {
+        currentDrawing: { id: '3', name: 'drawing3' },
+        newDrawing: { id: '4', name: 'drawing4' },
+        showUnlinkButton: false,
+      } as LinkedDrawingItem,
     ];
 
     const gridConfigMock = {
@@ -27,7 +35,7 @@ describe('VersionDrawingsLinkedGridComponent', () => {
           scrolling: {},
           selection: {},
           columns: [{}],
-          toolbarOptions: { visible: true, items: []},
+          toolbarOptions: { visible: true, items: [] },
           filterRow: { visible: true },
         };
       },
@@ -39,10 +47,10 @@ describe('VersionDrawingsLinkedGridComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-      ],      
+      ],
       declarations: [VersionDrawingsLinkedGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         {
@@ -69,7 +77,7 @@ describe('VersionDrawingsLinkedGridComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
-    
+
   it('should create', () => {
     createComponent();
 
@@ -153,10 +161,9 @@ describe('VersionDrawingsLinkedGridComponent', () => {
     });
   });
 
-
   describe('onCellHoverChanged', () => {
     it('should leave', () => {
-      let event = {eventType: 'mouseout'} as CellHoverChangedEvent;
+      let event = { eventType: 'mouseout' } as CellHoverChangedEvent;
 
       createComponent();
       component.linkedDrawings = linkedDrawings;
@@ -167,7 +174,7 @@ describe('VersionDrawingsLinkedGridComponent', () => {
     });
 
     it('should enter', () => {
-      let event = {eventType: 'mouseover', data: linkedDrawings[1]} as CellHoverChangedEvent;
+      let event = { eventType: 'mouseover', data: linkedDrawings[1] } as CellHoverChangedEvent;
 
       createComponent();
       component.allowUnlinking = false;
@@ -183,21 +190,20 @@ describe('VersionDrawingsLinkedGridComponent', () => {
 
       expect(component.hoveredRow).toBe(linkedDrawings[1]);
       expect(component.hoveredRow.showUnlinkButton).toBe(true);
-    });    
-
+    });
   });
 
   describe('focus', () => {
     it('should onSelectionChanged', () => {
-      let event = { selectedRowsData: [ linkedDrawings[1] ] } as SelectionChangedEvent;
+      let event = { selectedRowsData: [linkedDrawings[1]] } as SelectionChangedEvent;
 
       createComponent();
-      spyOn(component, 'updateFocusRow');
+      jest.spyOn(component, 'updateFocusRow');
       component.onSelectionChanged(event);
 
       expect(component.updateFocusRow).toHaveBeenCalled();
     });
-        
+
     it('should updateFocusRow', () => {
       createComponent();
       component.allowUnlinking = false;
@@ -208,22 +214,21 @@ describe('VersionDrawingsLinkedGridComponent', () => {
 
       component.focusedRow.showUnlinkButton = true;
       component.updateFocusRow(linkedDrawings[1]);
-      
+
       expect(component.focusedRow).toBe(linkedDrawings[1]);
       expect(component.focusedRow.showUnlinkButton).toBe(false);
 
       component.allowUnlinking = true;
       component.updateFocusRow(linkedDrawings[0]);
       expect(component.focusedRow).toBe(linkedDrawings[0]);
-      expect(component.focusedRow.showUnlinkButton).toBe(true);      
-    });        
+      expect(component.focusedRow.showUnlinkButton).toBe(true);
+    });
   });
 
   describe('onUnlinkDrawingsClicked', () => {
     it('should onUnlinkDrawingsClicked', () => {
-
       createComponent();
-      spyOn(component.unlinkDrawingsClicked, 'emit');
+      jest.spyOn(component.unlinkDrawingsClicked, 'emit');
       component.onUnlinkDrawingsClicked(linkedDrawings[0]);
 
       expect(component.unlinkDrawingsClicked.emit).toHaveBeenCalled();

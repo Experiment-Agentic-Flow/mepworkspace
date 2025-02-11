@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -54,8 +55,8 @@ describe('AddDrawingsWithoutConnectComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -82,12 +83,12 @@ describe('AddDrawingsWithoutConnectComponent', () => {
   });
 
   describe('uploadDrawings to Conversion', () => {
-    it('should call uploadDrawings method of drawingsFacade when onFileUploaded is called', () => {
+    it('should call uploadDrawings method of drawingsFacade when onFileUploaded is called', async () => {
       createComponent();
 
       const file = new File([''], 'filename');
 
-      component.onFileUploaded(file);
+      await component.onFileUploaded(file);
 
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalled();
     });
@@ -97,7 +98,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
 
       const file = new File([''], 'filename');
 
-      (drawingsFacade.uploadDrawings as jasmine.Spy).and.returnValue(Promise.reject('Error'));
+      (drawingsFacade.uploadDrawings as jest.Mock).mockRejectedValue('Error');
 
       await component.onFileUploaded(file);
 

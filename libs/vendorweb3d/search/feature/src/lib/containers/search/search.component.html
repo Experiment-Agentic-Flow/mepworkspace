@@ -1,13 +1,15 @@
 <div class="search-container">
   <div [mepSpinner]="areProductsLoading || (areProductDetailsLoading$ | async)" mepSpinnerSize="large"></div>
-  <mep-general-page-header>
-    <mep-search-bar
-      [searchQuery]="searchKey"
-      [placeHolder]="defaultSearchPlaceholder"
-      (startSearch)="startSearchProcess($event)"
-    >
-    </mep-search-bar>
-  </mep-general-page-header>
+  <div class="header-wrapper">
+    <mep-general-page-header>
+      <mep-search-bar
+        [searchQuery]="searchKey"
+        [placeHolder]="defaultSearchPlaceholder"
+        (startSearch)="startSearchProcess($event)"
+      >
+      </mep-search-bar>
+    </mep-general-page-header>
+  </div>
   <div class="search-view-container">
     <div class="tree-container-wrapper" #treeContainer>
       <div *ngIf="toggleTreeView" class="tree-container">
@@ -35,8 +37,8 @@
               <ng-container *ngIf="hasSelectedSchedule && hasExtendedAccess">
                 <mep-multi-select-checkbox
                   class="check-box-container"
-                  [isChecked]="isAllItemsSelected"
-                  (checkboxChanged)="handleCheckboxClick($event)"
+                  [selectionState]="allProductsPerPageSelectionState"
+                  (checkboxChanged)="toggleProductsSelectionPerPage($event)"
                 ></mep-multi-select-checkbox>
               </ng-container>
 

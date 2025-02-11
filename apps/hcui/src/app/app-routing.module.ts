@@ -11,7 +11,7 @@ import {
 } from '@hcworkspace/hcui/estimates/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
-import { MainPageBreadcrumbResolver, QuotationBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
+import { MainPageBreadcrumbResolver, QuotationBreadcrumbResolver, DesignationsBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { ReportsComponent, ReportsGuard } from '@hcworkspace/hcui/shared/reports/feature';
 import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
 import {
@@ -305,7 +305,11 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, FeatureFlagGuard],
     component: AssembliesComponent,
     data: {
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
       estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE},
       menuType: menuType.estimates,
       menuItemIds: ['menuDesignations'],
@@ -317,7 +321,7 @@ const appRoutes: Routes = [
       },
     },
     resolve: {
-      breadcrumbData: BreadcrumbRoutingResolver,
+      breadcrumbData: DesignationsBreadcrumbResolver,
     },
   },
   {
@@ -601,9 +605,9 @@ const appRoutes: Routes = [
 @NgModule({
   providers: [RedirectGuard, EstimatesGuard],
   declarations: [RedirectGuard],
-  imports: [RouterModule.forRoot(appRoutes, { 
-    scrollPositionRestoration: 'enabled', 
-    bindToComponentInputs: true,  
+  imports: [RouterModule.forRoot(appRoutes, {
+    scrollPositionRestoration: 'enabled',
+    bindToComponentInputs: true,
   })],
   exports: [RouterModule],
 })
