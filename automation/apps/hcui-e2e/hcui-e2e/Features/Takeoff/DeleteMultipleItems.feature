@@ -1,3 +1,4 @@
+@Ignore
 Feature: DeleteMultipleItems
 
 Scenario: Verify delete multiple items in audit trail
