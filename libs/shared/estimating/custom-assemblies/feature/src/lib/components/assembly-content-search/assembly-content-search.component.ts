@@ -21,7 +21,7 @@ import { Guid } from 'guid-typescript';
 import { combineLatest } from 'rxjs';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { featureScopeFactory } from '../../transloco.scope';
-import { AssembliesSearchConfigFactoryApi } from '@hcworkspace/shared/estimating/content-provider/trimble-library/api';
+import { AssembliesSearchConfigFactoryService } from '../../services/assemblies-search-config-factory.service';
 
 @Component({
   selector: 'mep-assembly-content-search',
@@ -49,7 +49,7 @@ export class AssemblyContentSearchComponent implements OnInit {
     private toastService: MepToastService,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
     private applicationSettingsApi: ApplicationSettingsApi,
-    private assembliesSearchConfigFactoryApi: AssembliesSearchConfigFactoryApi,
+    private assembliesSearchConfigFactoryService: AssembliesSearchConfigFactoryService,
   ) {
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
       'assemblies.assembliesContentSearch.addButtonText'
@@ -68,7 +68,7 @@ export class AssemblyContentSearchComponent implements OnInit {
       .getSearchConfig(this.applicationSettingsApi.region())
       .pipe(map((searchConfig) => [searchConfig]));
 
-    return combineLatest([this.assembliesSearchConfigFactoryApi.contentSearchProvidersConfig$, itemLibrarySearchConfig])
+    return combineLatest([this.assembliesSearchConfigFactoryService.contentSearchProvidersConfig$, itemLibrarySearchConfig])
       .pipe(map(([config1, config2]) => [...config1, ...config2]))
       .subscribe((providers) => {
         this.contentSearchOptions.providers.push(...providers);

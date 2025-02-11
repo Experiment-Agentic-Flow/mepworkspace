@@ -1,1 +1,1 @@
-export * from './assemblies-search-config-factory.api';
+export * from './trimble-library-search-config.factory.api';
