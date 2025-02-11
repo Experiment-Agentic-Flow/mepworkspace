@@ -97,6 +97,23 @@
     letter-spacing: 0.15px;
     color:  $col_gray_8;
   }
+
+  .template-dropdown-header {
+    color: $col_neutral_gray_10;
+    font-size: $font-size-regular;
+    font-family: $primary-font;
+    padding-left: 3px;
+  }
+
+  .add-model-templates-count{
+    font-size: $font-size-regular;
+    font-weight: $font-weight-regular;
+  }
+
+  .ng-dropdown-header {
+    border: none;
+    padding-top: 7px;
+  }
 }
 
 ::ng-deep .propertyListItems-shared {
@@ -141,3 +158,4 @@
     null
   );
 }
+
