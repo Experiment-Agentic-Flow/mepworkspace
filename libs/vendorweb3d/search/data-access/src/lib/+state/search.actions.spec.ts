@@ -6,7 +6,7 @@ import {
   MOCK_START_INDEX,
   PRODUCTS_PAGINATED_OBJECT,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { FILTER_INITIAL_STATE, GRID_COLUMN_COUNT_THREE, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
+import { FILTER_INITIAL_STATE, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Actions', () => {
   it('should create searchEffectsInit action', () => {

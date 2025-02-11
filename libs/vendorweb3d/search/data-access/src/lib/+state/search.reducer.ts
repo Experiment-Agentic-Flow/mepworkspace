@@ -7,7 +7,6 @@ import {
   FILTER_INITIAL_STATE,
   Filters,
   FiltersState,
-  GRID_COLUMN_COUNT_THREE,
   SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { uniqBy } from 'lodash';
