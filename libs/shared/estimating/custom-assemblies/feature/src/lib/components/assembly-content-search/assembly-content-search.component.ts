@@ -43,7 +43,6 @@ export class AssemblyContentSearchComponent implements OnInit {
   private readonly Items_Limit = 100;
 
   constructor(
-    
     private translocoService: TranslocoService,
     private assembliesFacade: AssembliesFacade,
     private toastService: MepToastService,
