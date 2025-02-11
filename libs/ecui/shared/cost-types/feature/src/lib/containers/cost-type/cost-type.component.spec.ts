@@ -278,15 +278,6 @@ describe('CostTypeTableComponent', () => {
       },
     };
 
-    // const newCostType = new EditingCostTypeRow();
-    // newCostType.costType = new CostTypeVM();
-    // newCostType.costType.id = null;
-    // newCostType.costType.name = 'Material';
-    // newCostType.isCreateSave = false;
-    // newCostType.pendingRestore = false;
-    // newCostType.nameLogic.value = 'Material';
-    // allCostTypes.push(newCostType);
-
     fixture.detectChanges();
   });
 
@@ -324,31 +315,6 @@ describe('CostTypeTableComponent', () => {
     expect(component.allCostTypes[1].costType.name).toBe('Labor');
     expect(component.allCostTypes[1].costType.order).toBe(2);
     expect(component.allCostTypes[2].costType.name).toBe('Material');
-
-    // TODO: fix these tests:
-
-    // move Labor down to bottom
-    // component.dropRow({currentIndex: 2, previousIndex: 1} as CdkDragDrop<any[]>);
-    // expect(component.allCostTypes[0].costType.name).toBe("Equipment");
-    // expect(component.allCostTypes[1].costType.name).toBe("Material");
-    // expect(component.allCostTypes[2].costType.name).toBe("Labor");
-    // expect(component.allCostTypes[2].costType.order).toBe(3);
-
-    // move Labor up from bottom
-    // component.dropRow({currentIndex: 1, previousIndex: 2} as CdkDragDrop<any[]>);
-    // expect(component.allCostTypes[1].costType.order).toBe(2);
-
-    // move Labor to top
-    // component.dropRow({currentIndex: 0, previousIndex: 1} as CdkDragDrop<any[]>);
-    // expect(component.allCostTypes[0].costType.order).toBe(1);
-
-    // move Labor from top to bottom
-    // component.dropRow({currentIndex: 2, previousIndex: 0} as CdkDragDrop<any[]>);
-    // expect(component.allCostTypes[2].costType.order).toBe(3);
-
-    // move Labor from bottom to top
-    // component.dropRow({currentIndex: 0, previousIndex: 2} as CdkDragDrop<any[]>);
-    // expect(component.allCostTypes[0].costType.order).toBe(1);
 
     component.allCostTypes = saveall;
     component.saveCostTypeOrder = savesave;

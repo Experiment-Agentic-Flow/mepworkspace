@@ -33,7 +33,6 @@ export class AccessGuard  {
             return this.buildTree(ROUTE_PATHS.CUSTOMERS);
           }
 
-          //Note: we need to think about doing this here
           if (isLicenseCheckedOut && isSessionAcquired) {
             return this.buildTree(ROUTE_PATHS.ESTIMATES);
           }

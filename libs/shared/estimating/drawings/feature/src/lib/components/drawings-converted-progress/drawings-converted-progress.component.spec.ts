@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DrawingsConvertedProgressComponent } from './drawings-converted-progress.component';
-import { MockModule } from 'ng-mocks';
 import { DxPopupModule } from 'devextreme-angular';
+import { MockModule } from 'ng-mocks';
+import { DrawingsConvertedProgressComponent } from './drawings-converted-progress.component';
 
 describe('DrawingsConvertedProgressComponent', () => {
   let component: DrawingsConvertedProgressComponent;
@@ -39,7 +39,7 @@ describe('DrawingsConvertedProgressComponent', () => {
   describe('Set drawingsToUpload', () => {
     it('should set the progress on the progress indicator based on a percentage of the amount of drawings completed', () => {
       createComponent();
-      fixture.componentRef.setInput('drawingsToUpload', 10 );     
+      fixture.componentRef.setInput('drawingsToUpload', 10);
 
       expect(component.currentProgressStyle()).toBe('conic-gradient(#0063A3 0deg, #ededed 0deg)');
     });
@@ -48,8 +48,8 @@ describe('DrawingsConvertedProgressComponent', () => {
   describe('Set drawingsUploaded', () => {
     it('should set the progress on the progress indicator based on a percentage of the amount of drawings completed', () => {
       createComponent();
-      fixture.componentRef.setInput('drawingsToUpload', 10 );     
-      fixture.componentRef.setInput('drawingsUploaded', 5 );   
+      fixture.componentRef.setInput('drawingsToUpload', 10);
+      fixture.componentRef.setInput('drawingsUploaded', 5);
 
       expect(component.currentProgressStyle()).toBe('conic-gradient(#0063A3 180deg, #ededed 0deg)');
     });

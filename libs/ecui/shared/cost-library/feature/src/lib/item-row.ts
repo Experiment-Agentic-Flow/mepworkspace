@@ -333,28 +333,6 @@ export class ItemRow {
     this.loadItemRowWbsItems();
   }
 
-  // getCostItemsObject(): { [costTypeCode: string]: CostItem } {
-  //     let costs: { [costTypeCode: string]: CostItem } = {};
-  //     if (this.item) {
-  //         // TODO: must find a way to resolve this without circular dependency
-  //         // if (this.item instanceof EstimateItem)
-  //         //     costs = this.item.costItemsByCode;
-  //         // else if (this.item instanceof CostLibraryItem)
-  //         //     costs = this.item.costs;
-  //         // else {
-  //             const estimateItemCostItemsKey = "costItemsByCode";//FieldPath.nameof<EstimateItem>('costItemsByCode');
-  //             const costlibraryItemCostItemsKey = "costs";//FieldPath.nameof<CostLibraryItem>('costs');
-  //             if (this.item[estimateItemCostItemsKey]) {
-  //                 costs = this.item[estimateItemCostItemsKey];
-  //             } else if (this.item[costlibraryItemCostItemsKey]) {
-  //                 costs = this.item[costlibraryItemCostItemsKey];
-  //             }
-  //         //}
-  //     }
-
-  //     return costs;
-  // }
-
   deleteFromCostItemsObject(costTypeCode: string): void {
       //const costs = this.getCostItemsObject();
       if (this.item && this.item.costItemsByCode) {
@@ -362,30 +340,7 @@ export class ItemRow {
               delete this.item.costItemsByCode[costTypeCode];
       }
   }
-/*
-  getWbsItemsObject(): { [wbsTypeCode: string]: WbsItem } {
-      let wbses: { [wbsTypeCode: string]: WbsItem } = {};
-      if (this.item) {
-          // TODO: must find a way to resolve this without circular dependency
-          // if (this.item instanceof EstimateItem)
-          //     wbses = this.item.wbsItemsByCode as any; // TODO: resolve this
-          // else if (this.item instanceof CostLibraryItem)
-          //     wbses = this.item.wbses;
-          // else {
-              const estimateItemWbsItemsKey = "wbsItemsByCode";//FieldPath.nameof<EstimateItem>('wbsItemsByCode');
-              const costlibraryItemWbsItemsKey = "wbses";//FieldPath.nameof<CostLibraryItem>('wbses');
 
-              if (this.item[estimateItemWbsItemsKey]) {
-                  wbses = this.item[estimateItemWbsItemsKey];
-              } else if (this.item[costlibraryItemWbsItemsKey]) {
-                  wbses = this.item[costlibraryItemWbsItemsKey];
-              }
-          //}
-      }
-
-      return wbses;
-  }
-*/
   getCostCenterFromCostItem(costItem: CostItem): CostCenter {
     //return costItem instanceof CLCost ? costItem.costCenter : undefined;
     return costItem["costCenter"] ?? undefined;
