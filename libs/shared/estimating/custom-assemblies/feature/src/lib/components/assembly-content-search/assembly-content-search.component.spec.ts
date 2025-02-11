@@ -21,8 +21,8 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Guid } from 'guid-typescript';
-import { StateService } from '../../application-services/state.service';
 import { AssemblyContentSearchComponent } from './assembly-content-search.component';
+import { AssembliesSearchConfigFactoryService } from '../../services/assemblies-search-config-factory.service';
 
 describe('AssemblyContentSearchComponent', () => {
   let component: AssemblyContentSearchComponent;
@@ -32,7 +32,7 @@ describe('AssemblyContentSearchComponent', () => {
   const fakeGuidAsGuid = Guid.parse(fakeGuid);
   jest.spyOn(Guid, 'create').mockReturnValue(fakeGuidAsGuid);
 
-  const stateServiceStub = MockService(StateService, {
+  const assembliesSearchConfigFactoryService = MockService(AssembliesSearchConfigFactoryService, {
     contentSearchProvidersConfig$: EMPTY,
   });
 
@@ -72,8 +72,8 @@ describe('AssemblyContentSearchComponent', () => {
           useFactory: () => toastServiceStub,
         },
         {
-          provide: StateService,
-          useFactory: () => stateServiceStub,
+          provide: AssembliesSearchConfigFactoryService,
+          useFactory: () => assembliesSearchConfigFactoryService,
         },
         { provide: AssembliesFacade, useValue: assembliesFacadeStub },
         { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
@@ -112,7 +112,7 @@ describe('AssemblyContentSearchComponent', () => {
   });
 
   it('should add the content search configuration for each configuration', () => {
-    const stateService: StateService = TestBed.inject(StateService);
+    const assembliesSearchConfigFactoryService: AssembliesSearchConfigFactoryService = TestBed.inject(AssembliesSearchConfigFactoryService);
     const assemblyItems = [
       {
         id: '1',
@@ -129,7 +129,7 @@ describe('AssemblyContentSearchComponent', () => {
 
     const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
     assembliesFacade.assemblyItems$ = of(assemblyItems);
-    stateService.contentSearchProvidersConfig$ = of(<ContentSearchProviderConfig[]>[
+    assembliesSearchConfigFactoryService.contentSearchProvidersConfig$ = of(<ContentSearchProviderConfig[]>[
       { providerName: 'first' } as ContentSearchProviderConfig,
       { providerName: 'TrimbleLibrary' } as ContentSearchProviderConfig,
     ]);
@@ -392,8 +392,6 @@ describe('AssemblyContentSearchComponent', () => {
       },
     ].forEach((testCase) =>
       it(testCase.message, () => {
-        const stateService: StateService = TestBed.inject(StateService);
-
         const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
         fixture.detectChanges();
         const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
