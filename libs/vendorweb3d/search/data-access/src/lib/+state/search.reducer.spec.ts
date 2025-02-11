@@ -12,7 +12,6 @@ import {
   MOCK_TREE_DATA_RESPONSE,
   TreeNode,
   FILTER_INITIAL_STATE,
-  GRID_COLUMN_COUNT_THREE,
   SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
 
@@ -35,18 +34,19 @@ describe('Search Reducer', () => {
     expect(result).toStrictEqual(initialState);
   });
 
-  describe('Projects Effects Init', () => {
-    it('should reset state for missing or null keys to initial state', () => {
-      const initialStateWithMissingKeys = {
+  describe('Update Search State', () => {
+    it('should update the state with the restored state', () => {
+      const restoredState = {
         ...initialState,
         products: null,
       };
+      const action = SearchActions.updateSearchState({ restoredState });
+      const state = searchReducer(initialState, action);
 
-      const action = SearchActions.projectsEffectsInit();
-      const result = searchReducer(initialStateWithMissingKeys, action);
-
-      expect(result.products).toEqual(initialState.products);
-      expect(result).toEqual(initialState);
+      expect(state).toEqual({
+        ...initialState,
+        ...restoredState,
+      });
     });
   });
 

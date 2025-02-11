@@ -16,7 +16,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { FeatureFlags } from '../../../../../models-flags';
 import { AddModelDialogService } from '../../services/add-model-dialog.service';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { PropertyInfo, SelectedQuantityFieldMapping } from '@hcworkspace/livecount/models/model';
+import { PropertyInfo, SelectedQuantityFieldMapping, Template } from '@hcworkspace/livecount/models/model';
 import { MappingQuantities } from '../../assets/default-data/mapping-quantities';
 
 // Define the ENVIRONMENT_TYPE token
@@ -552,6 +552,27 @@ describe(AddModelsComponent.name, () => {
 
       expect(component['unsubscribe$'].next).toHaveBeenCalled();
       expect(component['unsubscribe$'].complete).toHaveBeenCalled();
+    });
+  });
+
+  it('should sort templates by name', (done) => {
+    const unsortedTemplates: Template[] = [
+      { id: '3', name: 'Template 3', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] },
+      { id: '1', name: 'Template 1', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] },
+      { id: '2', name: 'Template 2', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] }
+    ];
+    const sortedTemplates = [
+      { id: '1', name: 'Template 1', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] },
+      { id: '2', name: 'Template 2', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] },
+      { id: '3', name: 'Template 3', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] }
+    ];
+    modelsFacade.templates$ = of(unsortedTemplates);
+
+    createComponent();
+
+    component.templates$.subscribe(templates => {
+      expect(templates).toEqual(sortedTemplates);
+      done();
     });
   });
 });

@@ -7,4 +7,9 @@ describe('Guest Terms Actions', () => {
     expect(action.type).toBe('[Guest Terms] Set Guest Terms');
     expect(action.value).toBe(value);
   });
+
+  it('should create guestTermsEffectsInit action', () => {
+    const action = GuestTermsActions.guestTermsEffectsInit();
+    expect(action.type).toBe('[Guest Terms] Init');
+  });
 });

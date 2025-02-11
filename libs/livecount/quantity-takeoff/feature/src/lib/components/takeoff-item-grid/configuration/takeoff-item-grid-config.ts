@@ -7,13 +7,13 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import {
+  ColumnOptions,
   ItemType,
   OriginType,
   OriginTypeTranslated,
-  QuantityValue,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
-import { filter, map, take, takeUntil } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 import { QuantityNames } from '../../../assets/default-data/quantity-names';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -22,9 +22,8 @@ import {
   QuantityTakeoffService,
   RequestOptions,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { Subject } from 'rxjs';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { firstValueFrom, Subject } from 'rxjs';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { QuantitiesUnitTypeMapping } from '../../../assets/default-data/quantities-unit-type-mapping';
 import { UnitDefinitions, UnitTypes } from '../../../assets/default-data/unit-definitions';
 import { invisibleUnicodeText } from '../../../constants/take-off-item-description.constants';
@@ -56,31 +55,9 @@ export class TakeoffItemGridConfig {
     private stateService: StateService,
     private translocoService: TranslocoService,
     private quantityTakeoffService: QuantityTakeoffService,
-    private estimatesApi: EstimatesApi,
     private quantitiesUnitTypeMapping: QuantitiesUnitTypeMapping,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
   ) {
-    this.estimatesApi.selectedEstimate$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((selectedEstimate) => selectedEstimate != undefined && selectedEstimate.measurementSystem != undefined)
-      )
-      .subscribe((selectedEstimate) => {
-        this.selectedEstimateId = selectedEstimate.id;
-        this.selectedEstimateMeasurementSystem = selectedEstimate.measurementSystem;
-        const gridColumns = this.getGridColumns();
-        this.options = createGridOptions({
-          columns: gridColumns,
-          toolbarOptions: createToolbarOptions(),
-        });
-      });
-
-    this.stateService.userId$
-      .pipe(
-        take(1),
-        map((userId) => `takeoff-manager-grid-user-state-${userId}`)
-      )
-      .subscribe((gridStorageKey) => (this.options.stateStoring.storageKey = gridStorageKey));
     this.takeoffItemGridColumnDefinition.origin.lookup = {
       dataSource: (options) => {
         return {
@@ -92,13 +69,13 @@ export class TakeoffItemGridConfig {
       displayExpr: 'translation',
     };
 
-    this.quantityTakeoffManagerFacade.columnOptions$.pipe(takeUntil(this.unsubscribe$)).subscribe((columnOptions) => {
-      if (columnOptions === undefined) this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
-      else {
-        this.jobModelProperties = columnOptions.jobModelProperties;
-        this.columnsToShow = columnOptions.defaultVisibleColumns;
-        this.jobItemTypes = columnOptions.itemTypes;
-      }
+    this.quantityTakeoffManagerFacade.columnOptions$.pipe(
+      filter(columnOptions => columnOptions !== undefined),
+      takeUntil(this.unsubscribe$)
+    ).subscribe((columnOptions) => {
+      this.jobModelProperties = columnOptions.jobModelProperties;
+      this.columnsToShow = columnOptions.defaultVisibleColumns;
+      this.jobItemTypes = columnOptions.itemTypes;
     });
 
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
@@ -109,6 +86,20 @@ export class TakeoffItemGridConfig {
       this.takeoffItemGridColumnDefinition.origin.name,
       this.takeoffItemGridColumnDefinition.documentName.name,
     ];
+  }
+
+  public async initializeConfigurations(selectedEstimate: Estimate, columnOptions: ColumnOptions): Promise<void> {
+    this.selectedEstimateId = selectedEstimate.id;
+    this.selectedEstimateMeasurementSystem = selectedEstimate.measurementSystem;
+    this.jobModelProperties = columnOptions.jobModelProperties;
+    this.columnsToShow = columnOptions.defaultVisibleColumns;
+    this.jobItemTypes = columnOptions.itemTypes;
+    this.options = createGridOptions({
+      columns: this.getGridColumns(),
+      toolbarOptions: createToolbarOptions(),
+    });
+    const userId = await firstValueFrom(this.stateService.userId$);
+    this.options.stateStoring.storageKey = `takeoff-manager-grid-user-state-${userId}`;
   }
 
   getGridColumns() {
@@ -230,6 +221,7 @@ export class TakeoffItemGridConfig {
       case ValidEditOperations.sorting: {
         return event.value !== null || (event.value === null && event.previousValue !== null);
       }
+      default: return false;
     }
   }
 

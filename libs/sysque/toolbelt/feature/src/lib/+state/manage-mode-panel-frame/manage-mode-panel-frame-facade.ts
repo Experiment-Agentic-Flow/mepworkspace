@@ -150,19 +150,19 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     this.stateManager.saveChanges(actionName);
   }
 
-  public resetFittingModeState() {
+  public resetFittingModeState(): void {
     this.stateManager.resetFittingMode();
   }
 
-  public resetManageState() {
+  public resetManageState(): void {
     this.stateManager.resetManageMode();
   }
 
-  public resetDockedState() {
+  public resetDockedState(): void {
     this.stateManager.getDockedModeState();
   }
 
-  public updateSystemList() {
+  public updateSystemList(): void {
     const manageModeSourceState = this.getManageModeSourceState();
     const manageModeDestinationState = this.getManageModeDestinationState();
     this.store.dispatch(InitializeSystemInfo());
