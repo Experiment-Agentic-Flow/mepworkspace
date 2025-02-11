@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { TrimbleLibrarySearchConfigFactory } from '../search-config/trimble-library-search-config.factory';
+
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
@@ -7,7 +7,7 @@ import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { forkJoin, Observable } from 'rxjs';
 import { switchMap, take } from 'rxjs/operators';
-import { AssembliesSearchConfigFactoryApi } from '@hcworkspace/shared/estimating/content-provider/trimble-library/api';
+import { TrimbleLibrarySearchConfigFactoryApi } from '@hcworkspace/shared/estimating/content-provider/trimble-library/api';
 
 /**
  * `LicenseApiService`
@@ -19,12 +19,12 @@ import { AssembliesSearchConfigFactoryApi } from '@hcworkspace/shared/estimating
 @Injectable({
   providedIn: 'root',
 })
-export class AssembliesSearchConfigFactoryService implements AssembliesSearchConfigFactoryApi {
+export class AssembliesSearchConfigFactoryService {
     contentSearchProvidersConfig$: Observable<ContentSearchProviderConfig[]>;
 
     constructor(
       private featureFlagsApi: FeatureFlagsApi,
-      private trimbleLibrarySearchConfigFactory: TrimbleLibrarySearchConfigFactory,
+      private trimbleLibrarySearchConfigFactory: TrimbleLibrarySearchConfigFactoryApi,
       private applicationSettingsApi: ApplicationSettingsApi
     ) {
       this.contentSearchProvidersConfig$ = this.getSearchConfigs();
