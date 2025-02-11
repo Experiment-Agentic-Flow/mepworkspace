@@ -20,8 +20,8 @@ import { DxToolbarModule } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { combineLatest } from 'rxjs';
 import { map, withLatestFrom } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import { featureScopeFactory } from '../../transloco.scope';
+import { AssembliesSearchConfigFactoryApi } from '@hcworkspace/shared/estimating/content-provider/trimble-library/api';
 
 @Component({
   selector: 'mep-assembly-content-search',
@@ -43,12 +43,13 @@ export class AssemblyContentSearchComponent implements OnInit {
   private readonly Items_Limit = 100;
 
   constructor(
-    private stateService: StateService,
+    
     private translocoService: TranslocoService,
     private assembliesFacade: AssembliesFacade,
     private toastService: MepToastService,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
-    private applicationSettingsApi: ApplicationSettingsApi
+    private applicationSettingsApi: ApplicationSettingsApi,
+    private assembliesSearchConfigFactoryApi: AssembliesSearchConfigFactoryApi,
   ) {
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
       'assemblies.assembliesContentSearch.addButtonText'
@@ -67,7 +68,7 @@ export class AssemblyContentSearchComponent implements OnInit {
       .getSearchConfig(this.applicationSettingsApi.region())
       .pipe(map((searchConfig) => [searchConfig]));
 
-    return combineLatest([this.stateService.contentSearchProvidersConfig$, itemLibrarySearchConfig])
+    return combineLatest([this.assembliesSearchConfigFactoryApi.contentSearchProvidersConfig$, itemLibrarySearchConfig])
       .pipe(map(([config1, config2]) => [...config1, ...config2]))
       .subscribe((providers) => {
         this.contentSearchOptions.providers.push(...providers);

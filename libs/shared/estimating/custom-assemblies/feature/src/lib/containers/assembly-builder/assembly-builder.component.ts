@@ -21,14 +21,13 @@ import {
   SharedUserInterfaceMepNavigationBreadcrumbsModule,
 } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
-import { StateService } from '../../application-services/state.service';
 import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 import { featureScopeFactory } from '../../transloco.scope';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 
 const ASSEMBLY_DETAIL_AREA_INDEX = 0;
 const CONTENT_SEARCH_AREA_INDEX = 1;
@@ -83,16 +82,14 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
   constructor(
     private assembliesFacade: AssembliesFacade,
-    private stateService: StateService,
+    private customerApi: CustomerApi,
     private router: Router,
     private toastService: ToastService,
     private mepDialogService: MepDialogService,
     private translocoService: TranslocoService,
     private contentListManagementApi: ContentListManagementApi
   ) {
-    this.stateService.selectedCustomerId$
-      .pipe(take(1))
-      .subscribe((customerId) => (this.currentCustomerId = customerId));
+    this.currentCustomerId = this.customerApi.selectedCustomerId();
   }
 
   ngOnInit() {

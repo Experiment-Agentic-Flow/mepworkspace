@@ -1,0 +1,8 @@
+{
+  "name": "shared-estimating-content-provider-trimble-library-feature-api",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/content-provider/trimble-library/api/src",
+  "prefix": "mep",
+  "tags": ["scope:estimating", "type:api"]
+}
