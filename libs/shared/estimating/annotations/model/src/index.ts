@@ -32,6 +32,7 @@ export * from './lib/server/annotation-domain/annotations/rectangular-workspace-
 export * from './lib/server/annotation-domain/enums/annotation-group-type';
 export * from './lib/server/annotation-domain/enums/annotation-type';
 export * from './lib/server/annotation-domain/enums/circle-style';
+export * from './lib/server/measurement';
 export * from './lib/server/requests/description-by-takeoffIds.model';
 export * from './lib/server/requests/measurement-report-request.model';
 export * from './lib/server/requests/takeoffIds-by-drawingId.model';
