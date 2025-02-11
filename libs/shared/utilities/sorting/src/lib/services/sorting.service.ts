@@ -38,7 +38,7 @@ export class SortingService {
   static sortDataByMultipleProperties<T>(data: T[], sortProperties: string[]) {
     const areDistinctValues = Array.from(new Set(sortProperties)).length === sortProperties.length;
 
-    if (areDistinctValues && sortProperties.length > 1) {
+    if (areDistinctValues) {
       const mappedTags = new Map<string, string>();
 
       data.forEach((tag) => {
