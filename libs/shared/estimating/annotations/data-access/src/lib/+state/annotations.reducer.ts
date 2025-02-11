@@ -80,11 +80,11 @@ import {
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 export interface AnnotationsState {
   /**
-   * The current drawing id for which annotations are loaded (as requested by `loadDrawingAnnotations`).
+   * The current drawing id for which annotations are loaded/loading (as requested by `loadDrawingAnnotations`).
    */
   drawingId: string | undefined;
   /**
-   * Annotation groups for the current drawing id (on the active drawing, as requested by `loadDrawingAnnotations`).
+   * Annotation groups for the current drawing id (on the selected drawing, as requested by `loadDrawingAnnotations`).
    */
   annotationGroups: AnnotationGroup[];
   pendingAnnotationGroupsById: { [groupId: string]: AnnotationGroup };

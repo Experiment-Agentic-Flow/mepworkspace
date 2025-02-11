@@ -25,7 +25,12 @@ export abstract class AnnotationsApi {
   readonly annotationQtyOrLinkChanged$: Observable<{ changedAnnotationGroupIds: string[] }>;
 
   /**
-   * Emits the annotations groups for the current drawing (the ones that already saved and the ones that are in pending).
+   * Annotations groups for the current drawing (the ones that are already saved and the ones that are in pending).
+   */
+  readonly annotationGroups: Signal<AnnotationGroup[]>;
+
+  /**
+   * Emits the annotations groups for the current drawing (the ones that are already saved and the ones that are in pending).
    */
   readonly annotationGroups$: Observable<AnnotationGroup[]>;
 

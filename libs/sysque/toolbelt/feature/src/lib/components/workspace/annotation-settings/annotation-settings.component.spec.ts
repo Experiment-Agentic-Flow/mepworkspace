@@ -12,7 +12,7 @@ import {
   IAnnotationSettingsInterface,
 } from '../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-interface';
 import { GlobalConstants } from '../../../constants/global-constants';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
 import { AnnotationSettingsTabComponent } from './annotation-settings-tab/annotation-settings-tab.component';
 import { AnnotationSettingsReturnCodes } from '../../../models/annotation-settings-codes';
@@ -28,6 +28,7 @@ describe('AnnotationSettingsComponent', () => {
   let component: AnnotationSettingsComponent;
   let fixture: ComponentFixture<AnnotationSettingsComponent>;
   let child: AnnotationSettingsTabComponent;
+  let dataLoadedSubject: Subject<void>;
 
   const itemsFromXml : Annotation[] = [
     new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME, '2022'),
@@ -76,6 +77,8 @@ describe('AnnotationSettingsComponent', () => {
     selectedTab: jest.fn().mockReturnValue(0),
   };
 
+  dataLoadedSubject = new Subject<void>();
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
@@ -101,6 +104,7 @@ describe('AnnotationSettingsComponent', () => {
 
     fixture = TestBed.createComponent(AnnotationSettingsComponent);
     component = fixture.componentInstance;
+    component.dataLoaded$ = dataLoadedSubject.asObservable();
     component.data = {
       discardButtonName: 'Discard',
       saveButtonName: 'Save',
@@ -140,6 +144,7 @@ describe('AnnotationSettingsComponent', () => {
   it('should get data from xml', () => {
     // Act
     component.ngOnInit();
+    dataLoadedSubject.next();
 
     // Assert
     expect(mockAnnotationSettingsFacade.getAnnotationSettings).toHaveBeenCalled();
@@ -287,14 +292,14 @@ describe('AnnotationSettingsComponent', () => {
     child.selectedTab = AnnotationSettingsTabType.CableTray;
     const childrenComponents = new QueryList<IAnnotationSettingsInterface>();
     childrenComponents.reset([child]);
-    const reloadSpy = jest.spyOn(child, 'reload');
+    const reloadSpy = jest.spyOn(child, 'reload').mockImplementation(() => {});
     component.childComponents = childrenComponents;
 
     // Act
     component.discard();
 
     // Assert
-    expect(reloadSpy).toBeCalledTimes(1);
+    expect(reloadSpy).toHaveBeenCalledTimes(1);
   });
 
 });

@@ -49,17 +49,11 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       TERMS_FEATURE_KEY,
       NAVIGATION_FEATURE_KEY,
       FEATURE_FLAGS_FEATURE_KEY,
+      MANUFACTURERS_FEATURE_KEY,
+      GUEST_TERMS_FEATURE_KEY,
+      REQUEST_LICENSE_FEATURE_KEY,
       {
         [SEARCH_FEATURE_KEY]: ['schedule', 'selectedSchedule', 'toggleTreeView', 'searchBreadcrumbs'],
-      },
-      {
-        [MANUFACTURERS_FEATURE_KEY]: [],
-      },
-      {
-        [REQUEST_LICENSE_FEATURE_KEY]: ['requestedLicense'],
-      },
-      {
-        [GUEST_TERMS_FEATURE_KEY]: ['acceptedGuestTerms'],
       },
       {
         [DOWNLOAD_FILES_FEATURE_KEY]: ['downloadsList'],

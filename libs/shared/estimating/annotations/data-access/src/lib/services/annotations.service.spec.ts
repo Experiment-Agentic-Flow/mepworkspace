@@ -398,4 +398,16 @@ describe('AnnotationsService', () => {
       req.flush('Error', { status: 500, statusText: 'Server Error' });
     });
   });
+
+  describe('getMeasurementsByEstimateId', () => {
+    it('should fetch measurements by estimate id', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+
+      subject.getMeasurementsByEstimateId('test-estimate-id').subscribe();
+
+      const req = httpTestingController.expectOne(`${annotationsBaseUri}/measurements/estimate/test-estimate-id`);
+      expect(req.request.method).toEqual('GET');
+    });
+  });
 });

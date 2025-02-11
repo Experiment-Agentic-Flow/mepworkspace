@@ -1,0 +1,12 @@
+<ng-container *transloco="let t; read: 'measurements'">
+  <div id="header-container">
+    <div class="header-left-side">
+      <label class="header-title">{{ t('summary.title') }}</label>
+    </div>
+    <div class="header-right-side">
+      <i class="modus-icons" aria-hidden="true" (click)="close()">close</i>
+    </div>
+  </div>
+
+  <mep-grid class="mep-grid-compact" [gridOptions]="gridOptions()" [isLoadPanelDisabled]="true"></mep-grid>
+</ng-container>

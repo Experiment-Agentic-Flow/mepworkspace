@@ -336,39 +336,33 @@ describe('SearchComponent', () => {
     expect(component.productsViewType).toEqual(ProductsViewTypes.ListView);
   });
 
-  it('should call selectProductsWithFiles when event is true and not all items are selected', () => {
-    component.isAllItemsSelected = false;
+  it('should call selectProductsWithFiles when event value is "null" and not all items are selected', () => {
+    component.items = [{ id: 1 }, { id: 2 }] as any;
 
-    component.handleCheckboxClick(true);
+    component.allProductsPerPageSelectionState = false;
+
+    component.toggleProductsSelectionPerPage(null);
+
+    expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith(component.items);
+    expect(searchFacade.removeSelectedProductsWithFiles).not.toHaveBeenCalled();
+  });
+
+  it('should call selectProductsWithFiles when event is true and not all items are selected', () => {
+    component.allProductsPerPageSelectionState = false;
+
+    component.toggleProductsSelectionPerPage(true);
 
     expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith(component.items);
     expect(searchFacade.removeSelectedProductsWithFiles).not.toHaveBeenCalled();
   });
 
   it('should call removeSelectedProductsWithFiles when event is false and all items are selected', () => {
-    component.isAllItemsSelected = true;
+    component.allProductsPerPageSelectionState = true;
 
-    component.handleCheckboxClick(false);
+    component.toggleProductsSelectionPerPage(false);
 
     expect(searchFacade.removeSelectedProductsWithFiles).toHaveBeenCalledWith([]);
     expect(searchFacade.selectProductsWithFiles).not.toHaveBeenCalled();
-  });
-
-  it('should set isAllItemsSelected to true when products.length equals items.length', () => {
-    searchFacade.selectProductsWithFiles$ = of([PRODUCT_MOCK]);
-    component.items = [PRODUCT_MOCK];
-
-    component.subscribeToProductSelection();
-
-    expect(component.isAllItemsSelected).toBe(true);
-  });
-
-  it('should set isAllItemsSelected to false when products.length does not equal items.length', () => {
-    searchFacade.selectProductsWithFiles$ = of([]);
-
-    component.subscribeToProductSelection();
-
-    expect(component.isAllItemsSelected).toBe(false);
   });
 
   it('trackProducts should return product id', () => {
@@ -483,5 +477,85 @@ describe('SearchComponent', () => {
 
       expect(result).toEqual({});
     });
+  });
+
+  it('addToSelectedProductsPerPage should add a product to the selected set', () => {
+    component.pageNumber = 5;
+
+    const testProductId = 25;
+
+    component.addToSelectedProductsPerPage(testProductId);
+
+    expect(component.selectedProductsPerPage[component.pageNumber].has(testProductId)).toBe(true);
+  });
+
+  it('removeFromSelectedProductsPerPage should remove a product from the selected set', () => {
+    component.pageNumber = 5;
+
+    const testProductId = 25;
+
+    component.addToSelectedProductsPerPage(testProductId);
+
+    component.removeFromSelectedProductsPerPage(testProductId);
+    expect(component.selectedProductsPerPage[component.pageNumber].has(testProductId)).toBe(false);
+  });
+
+  it('selectAllProductsOnPage should select all products on the page', () => {
+    const productIds = [1, 2, 3];
+    component.pageNumber = 1;
+
+    component.selectAllProductsOnPage(productIds);
+
+    expect(component.selectedProductsPerPage[component.pageNumber].size).toBe(productIds.length);
+  });
+
+  it('deselectAllProductsOnPage should clear selected products on the page', () => {
+    const productIds = [1, 2, 3];
+    component.pageNumber = 1;
+
+    component.selectAllProductsOnPage(productIds);
+    component.deselectAllProductsOnPage();
+
+    expect(component.selectedProductsPerPage[component.pageNumber].size).toBe(0);
+  });
+
+  it('clearSelectedProductsPerPage should clear all selected products', () => {
+    const productIds = [1, 2, 3];
+    component.pageNumber = 1;
+
+    component.selectAllProductsOnPage(productIds);
+    component.clearSelectedProductsPerPage();
+
+    expect(component.selectedProductsPerPage).toEqual({});
+  });
+
+  it('setAllProductsPerPageSelectionState should update selection state to "null" if some items are selected', () => {
+    component.pageNumber = 1;
+    component.items = [1, 2, 3, 4] as any;
+
+    component.selectAllProductsOnPage([1, 2, 3]);
+
+    component.setAllProductsPerPageSelectionState();
+
+    expect(component.allProductsPerPageSelectionState).toBeNull();
+  });
+
+  it('setAllProductsPerPageSelectionState should update selection state to "true" if all items are selected', () => {
+    component.pageNumber = 1;
+    component.items = [1, 2, 3, 4] as any;
+
+    component.selectAllProductsOnPage([1, 2, 3, 4]);
+    component.setAllProductsPerPageSelectionState();
+
+    expect(component.allProductsPerPageSelectionState).toBe(true);
+  });
+
+  it('setAllProductsPerPageSelectionState should update selection state to "false" if all items are deselected', () => {
+    component.pageNumber = 1;
+
+    component.deselectAllProductsOnPage();
+    component.setAllProductsPerPageSelectionState();
+
+    expect(component.allProductsPerPageSelectionState).toBe(false);
   });
 });
