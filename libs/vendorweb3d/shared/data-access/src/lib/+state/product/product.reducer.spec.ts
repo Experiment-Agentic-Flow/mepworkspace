@@ -27,6 +27,49 @@ describe('Product Reducer', () => {
     expect(result).toStrictEqual(initialState);
   });
 
+  describe('Update Product State', () => {
+    it('should update the state with the restored state', () => {
+      const restoredState = {
+        productDetails: {
+          description: null,
+          files: [],
+          id: null,
+          image: null,
+          isFergusonApproved: null,
+          material: null,
+          manufacturer: null,
+          path: null,
+          productLine: null,
+        },
+        loading: false,
+        errorMessage: null,
+      };
+
+      const action = ProductActions.updateProductState({ restoredState });
+      const currentState = {
+        ...initialState,
+        productDetails: {
+          description: 'test',
+          files: [],
+          id: null,
+          image: null,
+          isFergusonApproved: null,
+          material: null,
+          manufacturer: null,
+          path: null,
+          productLine: null,
+        },
+      };
+
+      const newState = productReducer(currentState, action);
+
+      expect(newState).toEqual({
+        ...currentState,
+        ...restoredState,
+      });
+    });
+  });
+
   describe('Load Product Details', () => {
     it('should update the state with the load product details', () => {
       const props = {

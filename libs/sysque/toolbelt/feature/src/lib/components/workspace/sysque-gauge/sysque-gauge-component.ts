@@ -11,6 +11,7 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { sysqueFamilyPartTypeList } from '../../../../../../data-access/src/lib/domain/data/sysque-family-part-type-list';
+import { take } from 'rxjs';
 
 @Component({
   selector: 'sysque-gauge-component',
@@ -39,7 +40,7 @@ export class SysqueGaugeComponent implements OnInit {
    * This lifecycle hook is called once after the first `ngOnChanges` hook is called.
    */
   public ngOnInit(): void {
-    this.sysqueGaugeFacade.initializeSysQueGauge();
+    this.sysqueGaugeFacade.initializeSysQueGauge().pipe(take(1)).subscribe();;
     this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SYSQUE_CONNECT_SYSTEM_NAME, '');
     this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
   }
@@ -50,7 +51,7 @@ export class SysqueGaugeComponent implements OnInit {
    */
   public updateRotationValue(event: any): void {
     this.rotationValue = event.value;
-    this.sysqueGaugeFacade.rotateSysQueConnect(this.rotationValue.toString());
+    this.sysqueGaugeFacade.rotateSysQueConnect(this.rotationValue.toString()).pipe(take(1)).subscribe();
   }
 
   /**

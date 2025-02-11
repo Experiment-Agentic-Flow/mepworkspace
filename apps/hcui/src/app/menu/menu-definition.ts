@@ -29,6 +29,17 @@ export class MenuDefinition {
     };
   }
 
+  designations(): Menu {
+    return {
+      id: 'menuDesignations',
+      text: 'Designations',
+      link: '/designations',
+      icon: 'icon-designations.svg',
+      items: [],
+    };
+  }
+
+
   drawings(): Menu {
     return {
       id: 'menuDrawings',

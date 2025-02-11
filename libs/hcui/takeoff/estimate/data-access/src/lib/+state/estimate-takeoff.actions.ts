@@ -27,6 +27,25 @@ export const editAssemblySuccess = createAction(
   props<{ assembly: EstimateLineItem }>()
 );
 
+export const getAssemblyLineItemDetails  = createAction(
+  '[EstimateTakeoff] Get Assembly Line Item Details',
+  props<{ estimateId: string; assemblyLineItemId: string }>()
+);
+
+export const auditTrailRowUpdated  = createAction(
+  '[EstimateTakeoff] Audit Trail Row Updated',
+  props<{ lineItemId: string }>()
+);
+
+export const clearAuditTrailExpandedRowDetails  = createAction(
+  '[EstimateTakeoff] Clear Audit Trail Expanded Row Details'
+);
+
+export const assemblyLineItemDetailsLoaded  = createAction(
+  '[EstimateTakeoff] Assembly Line Item Details Loaded',
+  props<{ assemblyContents: EstimateLineItem[], assemblyLineItemId: string }>()
+);
+
 export const deleteLineItem = createAction('[EstimateTakeoff] Delete Line Item', props<{ itemId: string }>());
 
 export const deleteLineItemsByAnnotations = createAction(
@@ -114,7 +133,9 @@ export const updateLineItemQuantities = createAction(
 
 export const updateLineItemQuantitySuccess = createAction('[EstimateTakeoff] Update Line Item Quantity Success');
 
-export const updateLineItemQuantitiesSuccess = createAction('[EstimateTakeoff] Update Line Item Quantities Success');
+export const updateLineItemQuantitiesSuccess = createAction('[EstimateTakeoff] Update Line Item Quantities Success',
+  props<{ lineItemId: string }>()
+);
 
 export const setAvailableLineItemSizes = createAction(
   '[EstimateTakeoff] Set Available Line Item Sizes',
@@ -206,9 +227,13 @@ const estimateTakeoffActions = union({
   editAssemblySuccess,
   linkAnnotation,
   toggleTakeoff,
+  getAssemblyLineItemDetails,
+  assemblyLineItemDetailsLoaded,
   getItemsByAnnotationGroupIds,
   loadItemsForTypicalDialog,
-  typicalItemsLoadedSuccess
+  typicalItemsLoadedSuccess,
+  auditTrailRowUpdated,
+  clearAuditTrailExpandedRowDetails
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

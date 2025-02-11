@@ -91,4 +91,9 @@ describe('DownloadFilesActions Actions', () => {
     const action = DownloadFilesActions.clearDownloadCSV();
     expect(action.type).toBe('[ClearDownloadCSV] Clear Download CSV');
   });
+
+  it('should create downloadsEffectsInit action', () => {
+    const action = DownloadFilesActions.downloadsEffectsInit();
+    expect(action.type).toBe('[Downloads] Init');
+  });
 });

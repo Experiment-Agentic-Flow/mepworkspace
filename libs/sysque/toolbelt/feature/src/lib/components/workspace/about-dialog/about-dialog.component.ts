@@ -97,6 +97,10 @@ export class AboutDialogComponent implements OnInit, OnDestroy {
    * @param url - The URL to open.
    */
   public openUrl(url: string): void {
-    this.aboutDialogFacade.openUrl(url);
+    this.aboutDialogFacade.openUrl(url).pipe(take(1)).subscribe({
+      error: (err) => {
+        console.error('Error:', err);
+      },
+    });
   }
 }

@@ -29,6 +29,7 @@ import {
   CanvasTooltipInfo,
   DrawingViewport,
   ISO_IMPERIAL_SCALE_ID,
+  LeftNavigationType,
   MODES,
   MultiPageRunInfo,
   PendingCalibrationScale,
@@ -1697,21 +1698,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('toggleIsInAppMeasurementSummaryEnabled()', () => {
-    it('should dispatch action toggleIsInAppMeasurementSummaryEnabled', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      facade.toggleIsInAppMeasurementSummaryEnabled(true);
-
-      expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        SharedGraphicalTakeoffActions.toggleIsInAppMeasurementSummaryEnabled({ isEnabled: true })
-      );
-    });
-  });
-
   describe('displayCanvasTooltip()', () => {
     it('should set canvasTooltip', () => {
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -1725,6 +1711,27 @@ describe('SharedGraphicalTakeoffFacade', () => {
       facade.displayCanvasTooltip(canvasTooltip);
 
       expect(facade.canvasTooltip()).toBe(canvasTooltip);
+    });
+  });
+
+  describe('toggleLeftNavigation()', () => {
+    it('should reset left navigation context for the same value', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.None });
+
+      facade.toggleLeftNavigation({ type: LeftNavigationType.Drawings });
+      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.Drawings });
+
+      facade.toggleLeftNavigation({ type: LeftNavigationType.Drawings });
+      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.None });
+    });
+
+    it('should set left navigation context for different value', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.None });
+
+      facade.toggleLeftNavigation({ type: LeftNavigationType.Drawings });
+      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.Drawings });
     });
   });
 });

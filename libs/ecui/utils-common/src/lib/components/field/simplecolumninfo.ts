@@ -1,13 +1,13 @@
 import { ColumnInfo } from './columninfo'
-import { DataEntryMode } from './fieldinfo'
-import { DataType } from '@mescius/wijmo';
+import { DataEntryMode, AlignText } from './fieldinfo'
+import { DataType } from './datatype';
 
 export class SimpleColumnInfo implements ColumnInfo {
     fieldName: string;
     fieldDisplayName: string; // could always look this up, but makes sense to do that one and store
     label = "";
     dataType: DataType;
-    align = "left";
+    align: AlignText = "left";
     width: number;
     format = "";
     minLengthOrValue: number | undefined; // for string field length or number field value
@@ -27,7 +27,7 @@ export class SimpleColumnInfo implements ColumnInfo {
         fieldDisplayName: string,
         dataType: DataType,
         width: any = 60,
-        align: string = "left",
+        align: AlignText = "left",
         format?: string,
         readOnly: boolean = false) {
         this.label = fieldDisplayName; //initially

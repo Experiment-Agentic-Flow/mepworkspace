@@ -22,6 +22,7 @@ import { AnnotationsService } from '../services/annotations.service';
 })
 export class AnnotationsApiService implements AnnotationsApi {
   readonly annotationQtyOrLinkChanged$ = this.annotationsFacade.annotationQtyOrLinkChanged$;
+  readonly annotationGroups = this.annotationsFacade.annotationGroups;
   readonly annotationGroups$ = this.annotationsFacade.annotationGroups$;
   readonly filterableAnnotationGroups$ = this.annotationsFacade.filterableAnnotationGroups$;
   readonly filteredAnnotationGroups$ = this.annotationsFacade.filteredAnnotationGroups$;
@@ -32,14 +33,14 @@ export class AnnotationsApiService implements AnnotationsApi {
   readonly deleteLinkedGroupConfirmed$ = this.actions$.pipe(
     ofType(AnnotationActions.deleteLinkedGroupConfirmed),
     map((action) => action.annotationGroup)
-  );   
+  );
 
   constructor(
     private actions$: Actions,
     private annotationsFacade: AnnotationsFacade,
     private annotationsService: AnnotationsService
   ) {}
-  
+
   promptDeleteLinkedGroup(annotationGroupId: string): void {
     this.annotationsFacade.promptDeleteLinkedGroup(annotationGroupId);
   }

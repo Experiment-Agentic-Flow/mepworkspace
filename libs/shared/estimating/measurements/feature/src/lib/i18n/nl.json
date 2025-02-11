@@ -1,0 +1,22 @@
+{
+  "summary": {
+    "title": "Tellijst",
+    "layer": "Laag",
+    "itemDescription": "Itembeschrijving",
+    "annotationDescription": "Annotatie Beschrijving",
+    "quantity": "Hoeveelheid",
+    "length": "Lengte",
+    "count": "Aantal",
+    "type": "Type",
+    "area": "Gebied",
+    "uom": "Eenheid",
+    "ea": "Stuks",
+    "feet": "Voet",
+    "meter": "Meter",
+    "linked": "Gelinkt",
+    "yes": "Ja",
+    "no": "Nee",
+    "drawing": "Tekening",
+    "user": "Gebruiker"
+  }
+}
