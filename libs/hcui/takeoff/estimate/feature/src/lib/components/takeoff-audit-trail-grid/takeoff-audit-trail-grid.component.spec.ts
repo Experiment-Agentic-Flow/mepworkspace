@@ -264,6 +264,15 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([]);
     });
   });
+  
+  it('should set clear the expanded row details on construct', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    jest.spyOn(estimateTakeoffFacade, 'clearAuditTrailExpandedRowDetails');
+
+    TestBed.createComponent(TakeoffAuditTrailGridComponent);
+
+    expect(estimateTakeoffFacade.clearAuditTrailExpandedRowDetails).toHaveBeenCalled();
+  });
 
   it('should set isTypicalsEnabled to true when Typicals feature enabled', () => {
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
@@ -1040,6 +1049,19 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.onRowPrepared(event);
 
       expect(event.rowElement.querySelector).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onRowUpdated', () => {
+    it('should call auditTrailRowUpdated', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+
+      component.onRowUpdated({ key: "123456" });
+
+      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith("123456");
     });
   });
 

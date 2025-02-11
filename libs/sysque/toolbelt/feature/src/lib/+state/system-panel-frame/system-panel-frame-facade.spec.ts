@@ -6,7 +6,6 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { SystemPanelFrameFacade } from './system-panel-frame-facade';
 import {
-  getFittingsListAction,
   sendPopupRoutingAction,
   initializeProjectList,
   updateIsClearance,
@@ -15,10 +14,8 @@ import {
 } from '../toolbelt.actions';
 import { from, of } from 'rxjs';
 import {
-  selectCategories,
   selectDockablePanelList,
   selectDockableProjectList,
-  selectFittings,
   selectHangerNeeded,
   selectIsClearance,
 } from '../tool-belt.selector';
@@ -60,6 +57,7 @@ describe('SystemPanelFrameFacade', () => {
   let dataInitializerService = <DataInitializerService>(<unknown>{
     initializeWireList: jest.fn(),
     checkPanelSystem: jest.fn().mockResolvedValue(true),
+    initializeFittingsList: jest.fn().mockResolvedValue([]),
     getCircuitList: jest.fn().mockResolvedValue([]),
   });
 
@@ -182,14 +180,16 @@ describe('SystemPanelFrameFacade', () => {
     expect(result).toBe(value);
   });
 
-  it('should dispatch getFittingsListAction when notifyGetFittingsListAction is called', () => {
-    const system = 'testSystem';
-    const value = 'testValue';
-    const dispatchSpy = jest.spyOn(store, 'dispatch');
+  it('should call dataInitializerService.initializeFittingsList with the correct data', async () => {
+    const systemName = 'testSystem';
+    const category = 'testValue';
+    const isSysQueConnect = false;
 
-    facade.notifyGetFittingsListAction(system, value, false);
+    const spy = jest.spyOn(dataInitializerService, 'initializeFittingsList').mockResolvedValue([]);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(getFittingsListAction({ systemName: system, category: value, isSysQueConnect: false }));
+    await facade.getFittingsList(systemName, category, isSysQueConnect);
+    
+    expect(spy).toHaveBeenCalledWith(systemName, category, isSysQueConnect);    
   });
 
   it('should update localStorage when updateLocalStorage is called', () => {
@@ -210,21 +210,6 @@ describe('SystemPanelFrameFacade', () => {
     facade.sendPopupRoutingAction(route, width, height);
 
     expect(dispatchSpy).toHaveBeenCalledWith(sendPopupRoutingAction({ route, width, height }));
-  });
-
-  it('should select fittings when selectFitting is called', (done) => {
-    const fittings = [
-      {
-        /* your Item here */
-      },
-    ];
-    store.select = jest.fn().mockReturnValue(of(fittings));
-
-    facade.selectFitting().subscribe((result) => {
-      expect(store.select).toHaveBeenCalledWith(selectFittings);
-      expect(result).toEqual(fittings);
-      done();
-    });
   });
 
   it('should get tooltip item info', () => {

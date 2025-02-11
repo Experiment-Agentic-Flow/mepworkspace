@@ -16,18 +16,21 @@ import {
 } from './apply-id-actions';
 import { concatMap, map } from 'rxjs/operators';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
-import { of } from 'rxjs';
+import { from, of } from 'rxjs';
 
 @Injectable()
 export class ApplyIdEffects {
-  constructor(private readonly actions$: Actions, private backendService: BackendService) {}
+  constructor(
+    private readonly actions$: Actions, 
+    private backendService: BackendService
+  ) {}
 
   changeDialogDimensions$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(ChangeHeight),
       concatMap((action) => {
         this.backendService.changeDialogHeight(action.height);
-        return of(ChangeHeightSuccess({ response: 'OK' }));
+        return from([ChangeHeightSuccess({ response: 'OK' })]);
       })
     );
   });
@@ -36,9 +39,9 @@ export class ApplyIdEffects {
     return this.actions$.pipe(
       ofType(ValidateSelection),
       concatMap(() =>
-        this.backendService
-          .validateSelection()
-          .pipe(map((data) => data && ValidateSelectionSuccess({ response: data })))
+        this.backendService.validateSelection().pipe(
+          map((data) => data && ValidateSelectionSuccess({ response: data }))
+        )
       )
     );
   });
@@ -48,7 +51,7 @@ export class ApplyIdEffects {
       ofType(ApplyIdClick),
       concatMap((action) => {
         this.backendService.applyButtonClick(action.id);
-        return of(ApplyIdClickSuccess({ response: 'OK' }));
+        return from([ApplyIdClickSuccess({ response: 'OK' })]);
       })
     );
   });
@@ -58,9 +61,8 @@ export class ApplyIdEffects {
       ofType(ClosePopupAction),
       concatMap(() => {
         this.backendService.sendClosePopupAction();
-        return of(ClosePopupActionSuccess({ response: 'OK' }));
+        return from([ClosePopupActionSuccess({ response: 'OK' })]);
       })
     );
   });
-
 }

@@ -7,10 +7,10 @@ import {
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import {
   CustomerActions,
   CustomerFacade,
@@ -24,7 +24,6 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
 import * as OrchestrationActions from '../orchestration.actions';
-import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -90,7 +89,6 @@ export class LoginOrchestrationEffects {
         loadScales(),
         LayersActions.initializeLayersForest(),
         LayersActions.initializeLayerTemplatesForest(),
-        loadCompanyStyles(),
       ])
     )
   );

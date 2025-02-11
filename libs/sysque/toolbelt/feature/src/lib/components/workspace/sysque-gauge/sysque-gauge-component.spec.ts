@@ -17,14 +17,15 @@ import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/compon
 import { DxButtonModule, DxCircularGaugeModule, DxNumberBoxModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
 
 describe('SysqueGaugeComponent', () => {
   let component: SysqueGaugeComponent;
   let fixture: ComponentFixture<SysqueGaugeComponent>;
   let mockActivatedRoute;
   const mockFacade = {
-    initializeSysQueGauge: jest.fn(),
-    rotateSysQueConnect: jest.fn(),
+    initializeSysQueGauge: jest.fn().mockReturnValue(of(null)),
+    rotateSysQueConnect: jest.fn().mockReturnValue(of(null)),
     getSystemState: jest.fn(),
     applyGaugeValue: jest.fn(),
     updateLocalStorage: jest.fn(),

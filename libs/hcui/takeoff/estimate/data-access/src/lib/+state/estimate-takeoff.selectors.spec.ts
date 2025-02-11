@@ -35,9 +35,9 @@ describe('EstimateTakeoff Selectors', () => {
     expect(result).toBe(true);
   });
 
-  it("getExpandedAssemblyLineItems () should return the value of 'expandedAssemblyLineItems'", () => {
-    const storeState = { estimateTakeoff: { expandedAssemblyLineItems: [{drawingId: "56789"}] }};
-    const result = estimateTakeoffQuery.getExpandedAssemblyLineItems(storeState);
+  it("getAuditTrailExpandedRowDetails () should return the value of 'auditTrailExpandedRowDetails'", () => {
+    const storeState = { estimateTakeoff: { auditTrailExpandedRowDetails: [{drawingId: "56789"}] }};
+    const result = estimateTakeoffQuery.getAuditTrailExpandedRowDetails(storeState);
 
     expect(result).toEqual([{drawingId: "56789"}]);
   });
