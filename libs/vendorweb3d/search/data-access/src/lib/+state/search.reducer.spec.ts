@@ -12,7 +12,6 @@ import {
   MOCK_TREE_DATA_RESPONSE,
   TreeNode,
   FILTER_INITIAL_STATE,
-  GRID_COLUMN_COUNT_THREE,
   SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
 
