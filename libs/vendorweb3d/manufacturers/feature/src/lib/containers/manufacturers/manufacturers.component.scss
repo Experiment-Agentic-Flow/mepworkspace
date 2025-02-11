@@ -2,6 +2,7 @@
 @import 'ferguson-colors.scss';
 
 .manufacturers-view-container {
+  margin-top: 64px; //height of header
   display: flex;
 }
 
@@ -27,4 +28,12 @@
   div {
     border-color: $primary-prog-grey7 transparent transparent transparent;
   }
+}
+
+.header-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  width: 100%;
 }
