@@ -17,10 +17,12 @@
         </div>
       </div>
       <div class="card-image-wrapper">
-        <img [src]="item.thumbnail || '/assets/images/placeholders/placeholder-image.svg'"
-             [ngClass]="{ 'cover-image': !item.thumbnail }"
-             class="card-image"
-             (click)="navigateToDetails(item)">
+        <div class="card-image-inner-wrapper">
+          <img [src]="item.thumbnail || '/assets/images/placeholders/placeholder-image.svg'"
+               [ngClass]="{ 'cover-image': !item.thumbnail }"
+               class="card-image"
+               (click)="navigateToDetails(item)">
+        </div>
       </div>
     </div>
 
