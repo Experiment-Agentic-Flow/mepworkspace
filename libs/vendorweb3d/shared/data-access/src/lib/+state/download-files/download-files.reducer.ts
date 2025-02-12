@@ -30,7 +30,27 @@ export const downloadFilesInitialState: Vendorweb3dDownloadFilesState = {
     items: [],
     screenType: null,
     addedItemsCount: null,
-    testField: null
+    testField: null,
+  },
+  downloadFiles: [],
+  downloadCSV: null,
+};
+
+const emptyStateCopy: Vendorweb3dDownloadFilesState = {
+  downloadHistory: {
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null,
+    loading: true,
+  },
+  downloadsList: {
+    items: [],
+    screenType: null,
+    addedItemsCount: null,
+    testField: null,
   },
   downloadFiles: [],
   downloadCSV: null,
@@ -114,5 +134,8 @@ export const downloadFilesReducer = createReducer(
       ...state,
       downloadCSV: null,
     };
+  }),
+  on(downloadFilesActions.resetState, () => {
+    return emptyStateCopy;
   })
 );

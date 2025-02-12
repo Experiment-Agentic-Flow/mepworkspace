@@ -15,6 +15,10 @@ export const initialGuestTermsState: GuestTermsState = {
   acceptedGuestTerms: false,
 };
 
+const emptyStateCopy: GuestTermsState = {
+  acceptedGuestTerms: false,
+};
+
 export const guestTermsReducer = createReducer(
   initialGuestTermsState,
   on(guestTermsActions.updateGuestTermsState, (state, { restoredState }) => ({
@@ -26,5 +30,8 @@ export const guestTermsReducer = createReducer(
       ...state,
       acceptedGuestTerms: value,
     };
+  }),
+  on(guestTermsActions.resetState, () => {
+    return emptyStateCopy;
   })
 );
