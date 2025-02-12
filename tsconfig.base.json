@@ -390,6 +390,9 @@
       "@hcworkspace/shared/estimating/content-provider/item-library/model": [
         "libs/shared/estimating/content-provider/item-library/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/content-provider/topaz-assemblies/api": [
+        "libs/shared/estimating/content-provider/topaz-assemblies/api/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature": [
         "libs/shared/estimating/content-provider/topaz-assemblies/feature/src/index.ts"
       ],
