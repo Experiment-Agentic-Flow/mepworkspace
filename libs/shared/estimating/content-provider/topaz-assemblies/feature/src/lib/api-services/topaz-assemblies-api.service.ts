@@ -7,7 +7,7 @@ import { TopazAssembliesApi } from '@hcworkspace/shared/estimating/content-provi
 
 /**
  * `TopazAssembliesApiService`
- * Implements the TrimbleLibrarySearchConfigFactoryApi interface that provides access to license related state and operations
+ * Implements the TopazAssembliesApi interface that provides access to license related state and operations
  *
  * IMPORTANT: This class is responsible for satisfying the TopazAssembliesApi. It is not intended to be used directly.
  * Consumers should instead inject the TrimbleLibrarySearchConfigFactoryApi abstract type
