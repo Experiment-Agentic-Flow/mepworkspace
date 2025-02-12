@@ -96,7 +96,7 @@ export const searchReducer = createReducer(
   })),
   on(searchActions.resetToggleTreeView, (state) => ({
     ...state,
-    toggleTreeView: initialState.toggleTreeView,
+    toggleTreeView: emptyStateCopy.toggleTreeView,
   })),
   on(searchActions.selectSchedule, (state, { selectedSchedule }) => ({ ...state, selectedSchedule })),
   on(searchActions.clearSelectedSchedule, (state) => ({ ...state, selectedSchedule: { path: '', schedulePath: '' } })),
@@ -132,7 +132,7 @@ export const searchReducer = createReducer(
   }),
   on(searchActions.clearSearchResults, (state) => ({
     ...state,
-    products: initialState.products,
+    products: emptyStateCopy.products,
   })),
   on(searchActions.setFiltersState, (state, { filtersState }) => ({
     ...state,
