@@ -312,7 +312,6 @@ describe('AppComponent', () => {
         {} as any,
         {} as any,
         {} as any,
-        {} as any
       );
     });
 
