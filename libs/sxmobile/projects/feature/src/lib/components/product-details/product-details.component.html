@@ -7,7 +7,7 @@
   <div class="product-details-container justify-content-between">
     <div class="product-main-info">
       <div class="product-image">
-        <img [src]="selectedProduct.image || '/assets/images/placeholders/placeholder-image.svg'"
+        <img [src]="selectedProduct.image || '/assets/images/placeholder-image.svg'"
              alt="Product Image"
              class="img-fluid">
       </div>
@@ -93,7 +93,7 @@
         *ngIf="!addedToQuickList"
         (click)="addToQuickList()"
       >
-        <img src="/assets/images/quick-list-white.svg" class="chevron-icon" />
+        <img src="/assets/icons/icon-quick-list-white.svg" class="chevron-icon" />
         Add to Quick List
       </dx-button>
       <ng-container *ngIf="addedToQuickList">
@@ -104,7 +104,7 @@
           type="default"
           (click)="removeFromQuickList()"
         >
-          <img src="/assets/images/bin-white.svg" class="chevron-icon" />
+          <img src="/assets/icons/icon-bin-white.svg" class="chevron-icon" />
         </dx-button>
       </ng-container>
     </div>
