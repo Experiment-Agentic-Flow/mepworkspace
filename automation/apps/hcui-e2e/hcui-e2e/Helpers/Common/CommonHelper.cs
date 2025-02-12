@@ -825,12 +825,6 @@ namespace hcui_e2e.Helpers.Common
         CommonStepsToUploadASinglePageDrawingAndSetScale();
         _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       }
-      else
-      {
-        CommonStepsTillTakeOffWithDrawings();
-        CommonStepsToUploadASinglePageDrawingAndSetScale();
-        _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      }
       if (necessaryToMultiDuplicate) _estimateWbsHelper.AddWbsTagAndNavigateToTakeoffGraphical(1, wbsPhaseTag);
       _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(contentSource, searchString);
       if (necessaryToMultiDuplicate) TakeoffGraphicalWithWBS(phaseSetup, false, true);
@@ -1338,16 +1332,9 @@ namespace hcui_e2e.Helpers.Common
       if (searchAssembly) _contentSearchPage.ClickFirstDataRowForGraphicalAssembly();
       _contentSearchPage.ClickTakeoffButton();
 
-      switch ((content.Area, content.Phase))
+      if (!string.IsNullOrEmpty(content.Area))
       {
-        case (string area, _) when !string.IsNullOrEmpty(area):
-          _wbsHelper.SetWBSTag(area);
-          break;
-        case (_, string phase) when !string.IsNullOrEmpty(phase):
-          _wbsHelper.SetWBSTag(phase);
-          break;
-        default:
-          break; // No action needed if both Area and Phase are null or empty, or if one is empty and another one is not.
+        _wbsHelper.SetWBSTag(content.Area);
       }
     }
 
@@ -1517,15 +1504,6 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToTakeoffLengthOnlyAssemblyWithMultipleDrawingsInGraphical(bool necessaryToMultiDuplicate = false, bool notNecessaryToMultiDuplicate = false)
       {
       if (notNecessaryToMultiDuplicate)
-      {
-        CommonStepsTillTakeOffWithDrawings();
-        CommonStepsToUploadASinglePageDrawingAndSetScale();
-        _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-        _leftHandNavigationPanelPage.ClickDrawingsLink();
-        CommonStepsToUploadAMultiPageDrawingAndSetScale();
-        _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      }
-      else
       {
         CommonStepsTillTakeOffWithDrawings();
         CommonStepsToUploadASinglePageDrawingAndSetScale();
