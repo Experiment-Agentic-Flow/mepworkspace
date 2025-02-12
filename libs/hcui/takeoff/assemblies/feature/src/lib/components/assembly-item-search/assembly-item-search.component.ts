@@ -8,8 +8,8 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
-import { LibraryTakeoffSearchConfigFactory } from '../../services/library-takeoff-search-config-factory.service';
-import { FavoriteListsSearchConfigFactory } from '../../services/favorite-lists-search-config-factory.service';
+import { LibraryTakeoffSearchConfigFactoryService } from '../../services/library-takeoff-search-config-factory.service';
+import { FavoriteListsSearchConfigFactoryService } from '../../services/favorite-lists-search-config-factory.service';
 
 @Component({
   selector: 'mep-assembly-item-search',
@@ -37,8 +37,8 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
 
   constructor(
     private assemblyItemsFacade: AssemblyItemsFacade,
-    private libraryTakeoffSearchConfigFactory: LibraryTakeoffSearchConfigFactory,
-    private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory,
+    private libraryTakeoffSearchConfigFactoryService: LibraryTakeoffSearchConfigFactoryService,
+    private favoriteListsSearchConfigFactoryService: FavoriteListsSearchConfigFactoryService,
     private translocoService: TranslocoService,
     private toastService: MepToastService,
     private assemblyMapper: AssemblyMapperService
@@ -49,11 +49,11 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
       'assembliesTakeoffFeature.assemblyItemSearch.add'
     );
 
-    this.libraryTakeoffSearchConfigFactory.librarySearchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
+    this.libraryTakeoffSearchConfigFactoryService.librarySearchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
       this.libraryContentSearchOptions.providers = providers;
     });
 
-    this.favoriteListsSearchConfigFactory.favoritesSearchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
+    this.favoriteListsSearchConfigFactoryService.favoritesSearchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
       this.favoritesContentSearchOptions.providers = providers;
     });
   }
