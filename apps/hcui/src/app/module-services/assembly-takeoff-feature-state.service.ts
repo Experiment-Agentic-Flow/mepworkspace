@@ -12,7 +12,6 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatureStateServiceInterface {
-  searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   librarySearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   favoritesSearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
 
@@ -23,7 +22,6 @@ export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatu
     private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory
   ) {
     super();
-    this.searchProviderConfigs$ = this.assembliesTakeoffSearchConfigFactory.getSearchConfigs();
     this.librarySearchProviderConfigs$ = this.libraryTakeoffSearchConfigFactory.getSearchConfigs();
     this.favoritesSearchProviderConfigs$ = this.estimateFacade.selectedEstimate$.pipe(
       switchMap((selectedEstimate) => {
