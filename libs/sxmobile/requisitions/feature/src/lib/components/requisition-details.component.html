@@ -70,15 +70,21 @@
               <div class="product-options">
                 <ul class="list-unstyled mb-0">
                   <li>
-                    <div class="product-option" *ngIf="product?.manufacturerName?.length">
+                    <div class="product-option">
                       <div class="product-option-label">Manufacturer:</div>
                       <div class="product-option-value">{{ product?.manufacturerName }}</div>
                     </div>
                   </li>
                   <li>
-                    <div class="product-option" *ngIf="product?.manufacturerCatalogCode?.length">
+                    <div class="product-option">
                       <div class="product-option-label">Catalog Code:</div>
-                      <div class="product-option-value">{{ product?.manufacturerCatalogCode }}</div>
+                      <div class="product-option-value">{{ product?.manufacturerCatalogCode || '-' }}</div>
+                    </div>
+                  </li>
+                  <li>
+                    <div class="product-option">
+                      <div class="product-option-label">Cost Code:</div>
+                      <div class="product-option-value">{{ product?.costCode || '-' }}</div>
                     </div>
                   </li>
                   <li>
