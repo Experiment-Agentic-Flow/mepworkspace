@@ -3,7 +3,6 @@ import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { Observable, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { AssembliesTakeoffSearchConfigFactoryService } from '../../services/assemblies-takeoff-search-config-factory.service';
 @Component({
   selector: 'mep-assembly-takeoff',

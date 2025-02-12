@@ -1,7 +1,6 @@
 import { Component, OnDestroy, OnInit, Signal } from '@angular/core';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { Observable, Subject } from 'rxjs';
-import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
+import { Subject } from 'rxjs';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({

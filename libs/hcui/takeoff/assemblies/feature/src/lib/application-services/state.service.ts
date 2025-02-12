@@ -1,7 +1,0 @@
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { Observable } from 'rxjs';
-
-export abstract class TakeoffAssembliesFeatureStateServiceInterface {
-  abstract favoritesSearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
-  abstract librarySearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
-}

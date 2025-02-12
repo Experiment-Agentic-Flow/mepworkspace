@@ -2,8 +2,7 @@ import { Component, Input, OnChanges, OnDestroy, Signal, SimpleChanges, ViewChil
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { Observable, Subject } from 'rxjs';
-import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
+import { Subject } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 

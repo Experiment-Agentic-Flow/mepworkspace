@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { Observable } from 'rxjs';
 import { ItemLibraryApi } from '@hcworkspace/shared/estimating/content-provider/item-library/api';
 import { ItemLibrarySearchConfigFactory } from '../search-config/item-library-search-config.factory';
