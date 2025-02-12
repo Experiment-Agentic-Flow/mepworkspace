@@ -817,7 +817,7 @@ namespace hcui_e2e.Helpers.Common
       Takeoff(_countBasedTrimbleAssembly, quantityAssembly, true);
     }
 
-    public void CommonStepsToTakeoffACountOnlyAssemblyInGraphical(string contentSource, string searchString, bool necessaryToMultiDuplicate = false, bool notNecessaryToMultiDuplicate = false)
+    public void CommonStepsToTakeoffACountOnlyAssemblyInGraphical(string contentSource, string searchString, bool necessaryToMultiDuplicate = false, bool notNecessaryToMultiDuplicate = true)
     {
       if (notNecessaryToMultiDuplicate)
       {
@@ -1501,7 +1501,7 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToCreateLibraryItems();
     }
 
-    public void CommonStepsToTakeoffLengthOnlyAssemblyWithMultipleDrawingsInGraphical(bool necessaryToMultiDuplicate = false, bool notNecessaryToMultiDuplicate = false)
+    public void CommonStepsToTakeoffLengthOnlyAssemblyWithMultipleDrawingsInGraphical(bool necessaryToMultiDuplicate = false, bool notNecessaryToMultiDuplicate = true)
       {
       if (notNecessaryToMultiDuplicate)
       {
