@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { featureScopeFactory } from './transloco.scope';
+import { WorkbenchAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/api';
+import { WorkbenchAssembliesApiService } from './api-services/workbench-assemblies.service';
 
 @NgModule({
   imports: [CommonModule, TranslocoModule, TranslocoLocaleModule],
@@ -12,6 +14,7 @@ import { featureScopeFactory } from './transloco.scope';
       useFactory: featureScopeFactory,
       multi: true,
     },
+    { provide: WorkbenchAssembliesApi, useExisting: WorkbenchAssembliesApiService }
   ],
 })
 export class SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule {}
