@@ -2,30 +2,31 @@ import { Injectable } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
-import { TrimbleLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/trimble-library/feature';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { combineLatest, forkJoin, Observable } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { ItemLibraryApi } from '@hcworkspace/shared/estimating/content-provider/item-library/api';
+import { TrimbleLibraryApi } from '@hcworkspace/shared/estimating/content-provider/trimble-library/api';
 
 @Injectable({
   providedIn: 'root',
 })
 export class LibraryTakeoffSearchConfigFactory {
   private searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
+  librarySearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
 
   constructor(
     private estimatesApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
     private itemLibraryApi: ItemLibraryApi,
-    private trimbleLibrarySearchConfigFactory: TrimbleLibrarySearchConfigFactory,
+    private trimbleLibraryApi: TrimbleLibraryApi,
     private applicationSettingsApi: ApplicationSettingsApi
-  ) {}
+  ) {
+    this.searchProviderConfigs$ = this.getSearchConfigs();
+  }
 
   getSearchConfigs() {
     this.searchProviderConfigs$ = combineLatest([
@@ -43,7 +44,7 @@ export class LibraryTakeoffSearchConfigFactory {
           return factory.getSearchConfig(provider, laborUnits, region);
         };
 
-        const factory = this.trimbleLibrarySearchConfigFactory;
+        const factory = this.trimbleLibraryApi;
 
         if (isUKLicense) {
           if (industry === DiscriminatorIndustry.Electrical) {
@@ -59,7 +60,7 @@ export class LibraryTakeoffSearchConfigFactory {
           }
         }
 
-        configs.push(this.itemLibraryApi.getSearchConfig(region, laborUnits));
+        configs.push(this.itemLibraryApi.getSearchConfig(region, laborUnits, []));
 
         return forkJoin(configs);
       })
