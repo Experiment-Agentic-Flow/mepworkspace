@@ -17,7 +17,6 @@ import { TranslocoDirective } from '@ngneat/transloco';
   styleUrls: ['./cable-depth-of-lay.ui.scss'],
 })
 export class CableDepthOfLayUi {
-  size$: Observable<CableSize | undefined>;
   inGroudProperties$: Observable<InGroundProperties | undefined>;
   inGroudPropertiesOptions$: Observable<InGroundPropertiesOptions | undefined>;
   calculatedCd$: Observable<number | undefined>;
@@ -26,7 +25,6 @@ export class CableDepthOfLayUi {
   private isOverrideCdValid: boolean;
 
   constructor(private cableFacade: CableFacade) {
-    this.size$ = cableFacade.size$;
     this.inGroudProperties$ = cableFacade.inGroudProperties$;
     this.inGroudPropertiesOptions$ = cableFacade.fetchedInGroundPropertiesOptions$;
     this.calculatedCd$ = cableFacade.fetchedCalculatedCd$;
