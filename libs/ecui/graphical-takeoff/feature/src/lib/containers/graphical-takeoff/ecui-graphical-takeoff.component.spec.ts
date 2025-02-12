@@ -3,12 +3,11 @@ import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { BsSimpleModalComponent, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -70,7 +69,6 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     const navigationFacadeStub = MockService(NavigationFacade);
     const toastServiceStub = MockService(ToastService);
     const stateServiceStub = MockService(StateService, {
-      // selectedEstimateItem$: of(new EstimateItem('1', '')),
       selectedEstimateItem$: EMPTY,
       selectedEstimate$: EMPTY,
       selectEstimateItem: (estimateItem: EstimateItem) => {},
@@ -100,6 +98,8 @@ describe('EcuiGraphicalTakeoffComponent', () => {
 
     annotationsApi = MockService(AnnotationsApi, {
       deleteLinkedGroupConfirmed$: new BehaviorSubject(null as AnnotationGroup),
+      linkedAnnotationGroupsPersistenceRequiresHandling$: new Subject<AnnotationGroupPersistenceData>(),
+      persistGroups: jasmine.createSpy('persistGroups'),
     });
 
     await TestBed.configureTestingModule({
@@ -153,63 +153,27 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     component.multiWindowServiceMessageHandler({ event: 'estimateItemAddedNotVisible' } as Message);
   });
 
-  describe('onCanvasCallback', () => {
-    it('should call saveAnnotationGroup when the callback is endRunCallback', () => {
-      spyOn(component, 'saveAnnotationGroup');
-      const updateGroup = <any>{
-        annotations: [{ takeoffId: 'test-takeoff-id' }],
-      };
-      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.endRunCallBack, data: updateGroup });
-
-      expect(component.saveAnnotationGroup).toHaveBeenCalledWith(updateGroup);
-    });
-
-    it('should call saveAnnotationGroupsByAction on the state service when the callback is saveLinkedAnnotationGroupsCallBack', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'saveAnnotationGroupsByAction');
-      const updateGroup = {
-        annotationGroup: { annotations: [{ takeoffId: 'test-takeoff-id' }] },
-      } as AnnotationGroupSaveObject;
-      component.onCanvasCallback({
-        name: CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack,
-        data: [updateGroup],
-      });
-
-      expect(stateService.saveAnnotationGroupsByAction).toHaveBeenCalledWith([updateGroup]);
-    });
-
-    it('should not call saveAnnotationGroupsByAction on the state service when the callback is saveLinkedAnnotationGroupsCallBack and data does not contain groups to save', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'saveAnnotationGroupsByAction');
-      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack, data: [] });
-
-      expect(stateService.saveAnnotationGroupsByAction).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('updateAnnotationGroup', () => {
-    it('should call saveNonTakeoffAnnotations with the annotationGroup', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'saveNonTakeoffAnnotations');
+  describe('linkedAnnotationGroupsPersistenceRequiresHandling()', () => {
+    it('should persist the annotation groups', () => {
       const annotationGroup = {
-        annotations: [{ takeoffId: 'test-takeoff-id' }],
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
-      component.onCanvasLineItemAnnotationsUpdated({ annotationGroup });
+      const annotationGroupPersistenceData = {
+        groupsToCreate: [annotationGroup],
+      } as AnnotationGroupPersistenceData;
 
-      expect(stateService.saveNonTakeoffAnnotations).toHaveBeenCalledWith(annotationGroup);
-    });
-  });
+      const linkedAnnotationGroupsPersistenceRequiresHandling$ =
+        annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
-  describe('saveAnnotationGroup', () => {
-    it('should call graphicalTakeoff facade after populating estimateLineItemId', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'saveNonTakeoffAnnotations');
-      const group = {
-        annotations: [{ takeoffId: 'test-takeoff-id' }],
-      } as AnnotationGroup;
-      component.saveAnnotationGroup(group);
+      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
 
-      expect(stateService.saveNonTakeoffAnnotations).toHaveBeenCalledWith(group);
+      linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
+
+      expect(annotationsApi.persistGroups).toHaveBeenCalledWith(annotationGroupPersistenceData);
     });
   });
 

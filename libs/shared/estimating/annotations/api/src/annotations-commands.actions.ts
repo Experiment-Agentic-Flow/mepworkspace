@@ -34,9 +34,14 @@ export const syncSavedAnnotationGroup = createAction(
   (payload: AnnotationGroup) => ({ payload })
 );
 
-export const syncDeletedAnnotationGroup = createAction(
+export const syncDeletedAnnotationGroups = createAction(
   '[Annotations API] Sync Delete Annotation Group',
-  (deletedAnnotationGroupId: string) => ({ deletedAnnotationGroupId })
+  (deletedAnnotationGroupIds: string[]) => ({ deletedAnnotationGroupIds })
+);
+
+export const deleteAnnotationGroupsByItemIdsFromTypical = createAction(
+  '[Annotations API] Delete Annotation Groups By Item Ids From Typical',
+  (deletedLineItemIdsWithLinkedAnnotations: string[]) => ({ deletedLineItemIdsWithLinkedAnnotations })
 );
 
 export const AnnotationCommands = {
@@ -45,7 +50,8 @@ export const AnnotationCommands = {
   syncLinkedAnnotationGroup,
   syncUnlinkedAnnotationGroup,
   syncSavedAnnotationGroup,
-  syncDeletedAnnotationGroup,
+  syncDeletedAnnotationGroups,
+  deleteAnnotationGroupsByItemIdsFromTypical,
 };
 
 const allAnnotationCommands = union(AnnotationCommands);

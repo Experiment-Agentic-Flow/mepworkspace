@@ -47,7 +47,6 @@ import { CanvasAlertComponent } from './components/canvas-alert/canvas-alert.com
 import { CreateWorkspacePopupComponent } from './components/create-workspace-popup/create-workspace-popup.component';
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
 import { DeleteTakeOffPopupComponent } from './components/delete-takeoff-popup/delete-takeoff-popup.component';
-import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
 import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
@@ -98,7 +97,6 @@ import { featureScopeFactory } from './transloco.scope';
     AnnotationStyleComponent,
     AdderElevationPaneComponent,
     AnnotationDetailsComponent,
-    QuantityPopupComponent,
     AnnotationAdderElevationComponent,
     DebugToolsPanelComponent,
     AnnotationColorComponent,
@@ -117,7 +115,6 @@ import { featureScopeFactory } from './transloco.scope';
     CreateWorkspacePopupComponent,
     DebugToolsPanelComponent,
     AnnotationFlyoutComponent,
-    QuantityPopupComponent,
     AnnotationPropertiesComponent,
     AnnotationFiltersPanelComponent,
     AnnotationDetailsStyleCreator,

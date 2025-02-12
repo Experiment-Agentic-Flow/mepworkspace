@@ -17,7 +17,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { cold, getTestScheduler, hot } from 'jasmine-marbles';
+import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import { OrchestrationEffects } from './orchestration.effects';
@@ -72,17 +72,16 @@ describe('Orchestration effects', () => {
   describe('navigateToProjectEstimates$', () => {
     it('should redirect to ./{id}/estimates when the createProjectSuccess action is dispatched', () => {
       const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
+      jest.spyOn(router, 'navigate');
 
       const projectCreated: any = ProjectsActions.createProjectSuccess;
       projectCreated.payload = { id: 'test' };
       actions$ = hot('--a', { a: projectCreated });
 
       const subject = TestBed.inject(OrchestrationEffects);
-      subject.navigateToProjectEstimates$.subscribe();
-      getTestScheduler().flush();
-
-      expect(router.navigate).toHaveBeenCalledWith(['./test/estimates'], { state: { waitForResolver: false } });
+      subject.navigateToProjectEstimates$.subscribe(() => {
+        expect(router.navigate).toHaveBeenCalledWith(['./test/estimates'], { state: { waitForResolver: false } });
+      });
     });
   });
 
@@ -104,35 +103,33 @@ describe('Orchestration effects', () => {
   describe('navigateToDrawings$', () => {
     it('should redirect to takeoff-options when the createEstimateSuccess action is dispatched and the drawingList feature flag is true', () => {
       const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
+      jest.spyOn(router, 'navigate');
 
       actions$ = hot('--a', { a: EstimateActions.createEstimateSuccess(<any>{}) });
 
       const subject = TestBed.inject(OrchestrationEffects);
-      subject.navigateToDrawings$.subscribe();
-      getTestScheduler().flush();
-
-      expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
+      subject.navigateToDrawings$.subscribe(() => {
+        expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
+      });
     });
   });
 
   it('should redirect to drawings when the selectEstimateSuccess action is dispatched', () => {
     const router = TestBed.inject(Router);
-    spyOn(router, 'navigate');
+    jest.spyOn(router, 'navigate');
 
     actions$ = hot('--a', { a: EstimateActions.selectEstimateSuccess({ estimate: <Estimate>{ id: 'id' } }) });
     const subject = TestBed.inject(OrchestrationEffects);
 
-    subject.navigateFromEstimateSelectedToDrawings$.subscribe();
-    getTestScheduler().flush();
-
-    expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: true } });
+    subject.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
+      expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: true } });
+    });
   });
 
   describe('api errors', () => {
     it('should redirect to api error on estimates api error', () => {
       const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
+      jest.spyOn(router, 'navigate');
 
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.isAuthenticated$ = of(true);
@@ -143,22 +140,21 @@ describe('Orchestration effects', () => {
       const emits = [];
 
       const subject = TestBed.inject(OrchestrationEffects);
-      subject.apiError$.subscribe((e) => emits.push(e));
+      subject.apiError$.subscribe((e) => {
+        emits.push(e);
+        expect(emits[0]).toEqual([apiError, true]);
 
-      getTestScheduler().flush();
+        jest.spyOn(subject, 'navigateApiError');
+        subject.navigateApiError({ test: 'test' });
+        expect(subject.navigateApiError).toHaveBeenCalled();
 
-      expect(emits[0]).toEqual([apiError, true]);
-
-      spyOn(subject, 'navigateApiError');
-      subject.navigateApiError({ test: 'test' });
-      expect(subject.navigateApiError).toHaveBeenCalled();
-
-      expect(router.navigate).toHaveBeenCalledWith(
-        ['apiError'],
-        Object({
-          queryParams: Object({ errorMessage: '{"error":"estimate-id","type":"[Estimates] API Error Estimates"}' }),
-        })
-      );
+        expect(router.navigate).toHaveBeenCalledWith(
+          ['apiError'],
+          Object({
+            queryParams: Object({ errorMessage: '{"error":"estimate-id","type":"[Estimates] API Error Estimates"}' }),
+          })
+        );
+      });
     });
 
     it('should redirect to api error on closeout api error', () => {
@@ -166,26 +162,26 @@ describe('Orchestration effects', () => {
       mepAuthenticateFacade.isAuthenticated$ = of(true);
 
       const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
+      jest.spyOn(router, 'navigate');
 
       const apiError: ApiErrorCloseout = new ApiErrorCloseout('any');
       actions$ = hot('--a', { a: apiError, b: true });
       const emits = [];
 
       const subject = TestBed.inject(OrchestrationEffects);
-      subject.apiError$.subscribe((e) => emits.push(e));
-      getTestScheduler().flush();
+      subject.apiError$.subscribe((e) => {
+        emits.push(e);
+        expect(emits[0]).toEqual([apiError, true]);
 
-      expect(emits[0]).toEqual([apiError, true]);
+        jest.spyOn(subject, 'navigateApiError');
+        subject.navigateApiError({});
+        expect(subject.navigateApiError).toHaveBeenCalled();
 
-      spyOn(subject, 'navigateApiError');
-      subject.navigateApiError({});
-      expect(subject.navigateApiError).toHaveBeenCalled();
-
-      expect(router.navigate).toHaveBeenCalledWith(
-        ['apiError'],
-        Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Closeout"}' }) })
-      );
+        expect(router.navigate).toHaveBeenCalledWith(
+          ['apiError'],
+          Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Closeout"}' }) })
+        );
+      });
     });
   });
 
@@ -265,7 +261,7 @@ describe('Orchestration effects', () => {
 
   it('should redirect to takeoff-options when the createEstimateSagaSuccess action is dispatched', () => {
     const router = TestBed.inject(Router);
-    spyOn(router, 'navigate');
+    jest.spyOn(router, 'navigate');
 
     actions$ = hot('--a', {
       a: HcuiEstimateActions.createEstimateSagaSuccess({
@@ -274,10 +270,9 @@ describe('Orchestration effects', () => {
     });
 
     const subject = TestBed.inject(OrchestrationEffects);
-    subject.createEstimateSuccess$.subscribe();
-    getTestScheduler().flush();
-
-    expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
+    subject.createEstimateSuccess$.subscribe(() => {
+      expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
+    });
   });
 
   it(`should dispatch ${LayersActions.initializeEstimateTree},
@@ -311,16 +306,15 @@ describe('Orchestration effects', () => {
     });
 
     const router = TestBed.inject(Router);
-    spyOn(router, 'navigate');
+    jest.spyOn(router, 'navigate');
 
     actions$ = hot('--a', {
       a: HcuiEstimateActions.openEstimateOnCreateSuccess(),
     });
 
     const subject = TestBed.inject(OrchestrationEffects);
-    subject.openEstimateOnCreateSuccess$.subscribe();
-    getTestScheduler().flush();
-
-    expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
+    subject.openEstimateOnCreateSuccess$.subscribe(() => {
+      expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
+    });
   });
 });

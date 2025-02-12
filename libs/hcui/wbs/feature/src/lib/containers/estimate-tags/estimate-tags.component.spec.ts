@@ -14,6 +14,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import CustomStore from 'devextreme/data/custom_store';
 import { WbsTagsService } from '../../services/wbs-tags.service';
+import DataSource from 'devextreme/data/data_source';
 
 describe('EstimateTagsComponent', () => {
   @Component({
@@ -203,7 +204,7 @@ describe('EstimateTagsComponent', () => {
       expect(component.categoryDetails).toEqual(expectedSelectedCategory);
     });
 
-    it('should load the store with the sorted tags list from wbsNodes$', () => {
+    it('should load the store with tags list from wbsNodes$', async () => {
       const columns = [
         {
           dataField: 'name_test',
@@ -215,7 +216,7 @@ describe('EstimateTagsComponent', () => {
         },
       ];
       const estimateTagsGridConfig: EstimateTagsGridConfig = TestBed.inject(EstimateTagsGridConfig);
-      estimateTagsGridConfig.getGridOptions = jest.fn().mockReturnValue(<any>{
+      estimateTagsGridConfig.getGridOptions = jest.fn().mockReturnValue(<MEPGridOptions>{
         columns: columns,
         editing: {
           mode: 'cell',
@@ -224,15 +225,21 @@ describe('EstimateTagsComponent', () => {
           visible: true,
           items: [],
         },
-        dataSource: <any>{},
+        dataSource: {},
       });
+
+      const expectedTagList: { id: string; name: string; forestId: string; treeId: string }[] = [
+        { id: '3', name: 'a3', treeId: 't1', forestId: 'f1' },
+        { id: '2', name: 'k2', treeId: 't1', forestId: 'f1' },
+        { id: '1', name: 'n1', treeId: 't1', forestId: 'f1' },
+      ];
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       wbsFacade.wbsNodes$ = of([
-        <WbsNode>{ id: '1', nodeName: 'n1', treeId: 't1', forestId: 'f1' },
-        <WbsNode>{ id: '2', nodeName: 'k2', treeId: 't2', forestId: 'f1' },
-        <WbsNode>{ id: '3', nodeName: 'a3', treeId: 't3', forestId: 'f1' },
-      ]);
+        { id: '3', nodeName: 'a3', treeId: 't1', forestId: 'f1' },
+        { id: '2', nodeName: 'k2', treeId: 't1', forestId: 'f1' },
+        { id: '1', nodeName: 'n1', treeId: 't1', forestId: 'f1' },
+      ] as WbsNode[]);
 
       wbsFacade.selectedCategory$ = of({
         id: 't1',
@@ -242,23 +249,19 @@ describe('EstimateTagsComponent', () => {
         industry: DiscriminatorIndustry.Electrical,
       });
 
-      const expectedTagList: { id: string; name: string; forestId: string; treeId: string }[] = [
-        { id: '3', name: 'a3', treeId: 't3', forestId: 'f1' },
-        { id: '2', name: 'k2', treeId: 't2', forestId: 'f1' },
-        { id: '1', name: 'n1', treeId: 't1', forestId: 'f1' },
-      ];
       const fixture = TestBed.createComponent(EstimateTagsComponent);
       const component = fixture.componentInstance;
+
       fixture.detectChanges();
 
-      const result = (component.gridOptions.dataSource as CustomStore).load({});
-
       let items: any;
-      result.then((res) => {
+
+      await (component.gridOptions.dataSource as DataSource).load().then((res) => {
         items = res;
-        expect(items.data).toEqual(expectedTagList);
-        expect(items.totalCount).toEqual(expectedTagList.length);
       });
+
+      expect(items.data).toEqual(expectedTagList);
+      expect(items.totalCount).toEqual(expectedTagList.length);
     });
   });
 

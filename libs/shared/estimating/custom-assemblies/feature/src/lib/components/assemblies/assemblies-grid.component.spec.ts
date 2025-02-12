@@ -9,7 +9,7 @@ import {
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 
 import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
@@ -234,7 +234,7 @@ describe('AssembliesGridComponent', () => {
     });
 
     describe('on selectedList$ emits', () => {
-      it('should call translation to display list name', () => {
+      it('should call translation for an assembly to display list name if assemblyCategory is not a designation', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = jest.spyOn(translateService, 'translate');
 
@@ -248,11 +248,34 @@ describe('AssembliesGridComponent', () => {
 
         contentListManagementApiMock.selectedList$ = of(item);
         initializeComponent();
-
+        
         expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.viewAssemblyInList', {
           list: 'Test Assembly List 1',
         });
       });
+
+      it('should call translation to display list name for a designation if assemblyCategory is a designation', () => {
+        const subject = new Subject<ContentList>();
+        const translateService = TestBed.inject(TranslocoService);
+        const item: ContentList = {
+          id: '1',
+          parentId: '1',
+          description: 'Test Designation List 1',
+          isSeeded: false,
+          hasChildren: false,
+        };
+
+        contentListManagementApiMock.selectedList$ = subject.asObservable();
+        initializeComponent();
+        component.assemblyCategory = 'designation';
+        const translateSpy = jest.spyOn(translateService, 'translate');
+        subject.next(item);
+        
+        expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.viewDesignationInList', {
+          list: 'Test Designation List 1',
+        });
+      });
+
 
       it('should set selectedListId', () => {
         const item = {
@@ -601,10 +624,11 @@ describe('AssembliesGridComponent', () => {
         jest.spyOn(assembliesFacade, 'loadAssemblyItems');
 
         initializeComponent();
+        component.assemblyCategory = 'designation';
 
         component.gridOptions.toolbarOptions.items[2].itemClicked(undefined);
 
-        expect(assembliesFacade.loadAssemblyItems).toHaveBeenCalledWith('selectedAssemblyId');
+        expect(assembliesFacade.loadAssemblyItems).toHaveBeenCalledWith('selectedAssemblyId', 'designation');
       });
 
       it('should provide translated tooltip of editItem when row is selected', () => {
@@ -685,9 +709,10 @@ describe('AssembliesGridComponent', () => {
       jest.spyOn(assembliesFacade, 'loadAssemblyItems');
 
       initializeComponent();
+      component.assemblyCategory = 'designation';
 
       component.onRowDblClick({ selectedRowsData: [{ id: 'selectedAssemblyId' }] } as any);
-      expect(assembliesFacade.loadAssemblyItems).toHaveBeenCalledWith('selectedAssemblyId');
+      expect(assembliesFacade.loadAssemblyItems).toHaveBeenCalledWith('selectedAssemblyId', 'designation');
     });
   });
 
@@ -794,10 +819,11 @@ describe('AssembliesGridComponent', () => {
       jest.spyOn(assembliesFacade, 'createAssembly');
 
       initializeComponent();
+      component.assemblyCategory = 'designation';
 
       component.createAssembly();
 
-      expect(assembliesFacade.createAssembly).toHaveBeenCalled();
+      expect(assembliesFacade.createAssembly).toHaveBeenCalledWith('designation');
     });
   });
 
@@ -830,6 +856,30 @@ describe('AssembliesGridComponent', () => {
 
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.createAssemblyButton');
     });
+
+    it('should set the button text to designation when assemblyCategory is designation', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = jest.spyOn(translateService, 'translate');
+
+      initializeComponent();
+      component.assemblyCategory = 'designation';
+
+      component.setToolbarItems();
+
+      expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.createDesignationButton');
+    });
+
+    it('should call createAssembly when create designation button is clicked', () => {
+      initializeComponent();
+      component.assemblyCategory = 'designation';
+      const spyCreateAssembly = jest.spyOn(component, 'createAssembly');
+
+      component.setToolbarItems();
+      component.toolbarItems[0].itemClicked();
+
+      expect(spyCreateAssembly).toHaveBeenCalled();
+    });
+
 
     it('should call createAssembly when item clicked', () => {
       initializeComponent();
@@ -907,6 +957,7 @@ describe('AssembliesGridComponent', () => {
       jest.spyOn(assembliesFacade, 'duplicateAssembly');
 
       initializeComponent();
+      component.assemblyCategory = 'designation';
       component.gridOptions.dataSource = [{}, {}, selectedAssembly] as any;
       component.selectedListId = 'listId';
 
@@ -914,7 +965,8 @@ describe('AssembliesGridComponent', () => {
       const expected : CreateAssemblyRequest = {
         assemblyId: '1',
         description: 'Dummy Description',
-        listId: 'listId'
+        listId: 'listId',
+        assemblyCategory: 'designation'
       };
       expect(assembliesFacade.duplicateAssembly).toHaveBeenCalledWith(expected);
     });

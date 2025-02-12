@@ -16,12 +16,6 @@ import {
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  CanvasCommand,
-  COMMAND,
-  TOOL_CATEGORY,
-  TOOL_TYPE,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Guid } from 'guid-typescript';
 import * as annotationsActions from './annotations.actions';
 import { annotationsReducer, AnnotationsState, initialState } from './annotations.reducer';
@@ -848,9 +842,7 @@ describe('Annotations Reducer', () => {
         });
       });
 
-      it('should not modify other state variables (such as active command; see HON-20077)', () => {
-        const previousActiveCommand = { command: COMMAND.addImage } as CanvasCommand;
-
+      it('should not modify other state variables (such as isDetailsPanelPinned; see HON-20077)', () => {
         const state = {
           ...initialState,
           drawingId: 'test-drawingId',
@@ -860,7 +852,7 @@ describe('Annotations Reducer', () => {
               estimateLineItemId: null,
             } as AnnotationGroup,
           ],
-          activeCommand: previousActiveCommand,
+          isDetailsPanelPinned: true,
         };
         deepFreeze(state);
 
@@ -870,7 +862,7 @@ describe('Annotations Reducer', () => {
         } as AnnotationGroup);
         const result: AnnotationsState = annotationsReducer(state, action);
 
-        expect(result.activeCommand).toBe(previousActiveCommand);
+        expect(result.isDetailsPanelPinned).toBe(true);
       });
 
       it('should not add saved annotation group to list if it is from a different drawing', () => {
@@ -2409,29 +2401,6 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('canvas active command actions', () => {
-    it('should set activeCommand when setActiveCanvasCommand action is executed.', () => {
-      const newCommand: CanvasCommand = {
-        id: '1',
-        command: COMMAND.changeTool,
-        type: TOOL_TYPE.annotation,
-        category: TOOL_CATEGORY.annotations,
-      };
-      const state = { ...initialState };
-      const action = annotationsActions.setActiveCanvasCommand(newCommand);
-      const result: AnnotationsState = annotationsReducer(state, action);
-      expect(result.activeCommand.id).toBe('1');
-    });
-  });
-
-  describe('clear activeCanvasCommand', () => {
-    it('should remove an active command if clearActiveCanvasCommand action is executed', () => {
-      const state = { ...initialState, activeCommand: <any>{} };
-      const result: AnnotationsState = annotationsReducer(state, annotationsActions.clearActiveCanvasCommand());
-      expect(result.activeCommand).toEqual(null);
-    });
-  });
-
   describe('updateAnnotationScale', () => {
     it('should set isAnnotationScaleUpdated as false when updateAnnotationScale action is executed', () => {
       const state = <any>{ ...initialState, isAnnotationScaleUpdated: true };
@@ -3009,7 +2978,7 @@ describe('Annotations Reducer', () => {
         ],
       } as AnnotationsState;
 
-      const action = annotationsActions.deleteTakeoffSuccess(deletedAnnotationGroupId);
+      const action = annotationsActions.deleteTakeoffSuccess([deletedAnnotationGroupId]);
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
       expect(result.annotationGroups).toEqual([
@@ -3025,7 +2994,7 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('syncDeletedAnnotationGroup', () => {
+  describe('syncDeletedAnnotationGroups', () => {
     it('should remove the deleted annotation group with the passed in id', () => {
       const deletedAnnotationGroupId = '156';
       const state = {
@@ -3051,7 +3020,7 @@ describe('Annotations Reducer', () => {
         selectedAnnotationGroupId: deletedAnnotationGroupId,
       } as AnnotationsState;
 
-      const action = AnnotationCommands.syncDeletedAnnotationGroup(deletedAnnotationGroupId);
+      const action = AnnotationCommands.syncDeletedAnnotationGroups([deletedAnnotationGroupId]);
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
       expect(result.annotationGroups).toEqual([
@@ -3392,6 +3361,73 @@ describe('Annotations Reducer', () => {
       const result = annotationsReducer(
         state,
         annotationsActions.deleteAnnotationGroupsByItemIdsSuccess(['test-takeoffId'])
+      );
+
+      expect(result.annotationsDeleted).toEqual({
+        drawingId: undefined,
+        correlationId: 'new-guid',
+      });
+    });
+  });
+
+  describe('deleteAnnotationGroupsByItemIdsFromTypicalSuccess', () => {
+    it('should remove the deleted annotation group with the passed in id when deleteAnnotationGroupsByItemIdsFromTypicalSuccess action is executed', () => {
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: '111',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '999',
+            order: 1,
+          },
+          {
+            id: '156',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '123456',
+            order: 2,
+          },
+        ],
+        isAnnotationGroupDeleted: false,
+      } as AnnotationsState;
+
+      const action = annotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['123456']);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.annotationGroups).toEqual([
+        {
+          id: '111',
+          annotations: [],
+          drawingId: '222',
+          estimateId: '333',
+          estimateLineItemId: '999',
+          order: 1,
+        },
+      ]);
+      expect(result.isAnnotationGroupDeleted).toBe(true);
+      expect(result.annotationsDeleted).toEqual({ drawingId: '222', correlationId: 'new-guid' });
+    });
+
+    it('should not specify drawingId in annotationsDeleted if deleted group is multi-page', () => {
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: 'test-groupId',
+            estimateLineItemId: 'test-takeoffId',
+            drawingId: 'test-drawingId',
+            multiPageId: 'test-multiPageId',
+          },
+        ] as AnnotationGroup[],
+      } as AnnotationsState;
+
+      const result = annotationsReducer(
+        state,
+        annotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['test-takeoffId'])
       );
 
       expect(result.annotationsDeleted).toEqual({

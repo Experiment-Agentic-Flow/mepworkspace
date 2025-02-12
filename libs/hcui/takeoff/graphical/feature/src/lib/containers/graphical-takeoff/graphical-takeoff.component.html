@@ -9,7 +9,7 @@
   mepSpinnerPosition="centre"
   class="hasBreadcrumbs"
 >
-  <ng-container *ngIf="!isDrawingCompareMode">
+  @if (!isDrawingCompareAlignmentInProgress()) {
     <as-split direction="vertical" [useTransition]="true" [disabled]="isSplitDisabled" (dragEnd)="onDragEnd($event)">
       <as-split-area
         id="takeoffCanvasSplitArea"
@@ -23,11 +23,8 @@
           [hasBottomPanel]="true"
           [takeoffIdToSelect]="selectedItemIdFromAuditTrail$"
           (scaleChanged)="onScaleChanged($event)"
-          (canvasCallback)="onCanvasCallback($event)"
-          (canvasLineItemAnnotationsUpdated)="updateLineItemAnnotationGroup($event)"
-          (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"
+          (activateDrawingCompareMode)="onActivateDrawingCompareMode()"
           [isAnnotationPropertiesVisible]="isAnnotationDetailsPanelOpen"
-          [isCanvasToolbarDisabled]="isCanvasToolbarDisabled"
         >
         </mep-main-graphical-takeoff>
         <mep-snackbar
@@ -62,15 +59,12 @@
         </div>
       </as-split-area>
     </as-split>
-  </ng-container>
-
-  <ng-container *ngIf="isDrawingCompareMode">
+  } @else {
     <mep-drawing-compare-align-container
       (deactivateDrawingCompare)="onDeactivateDrawingCompareMode($event)"
       (toggleSpinner)="onToggleSpinner($event)"
-      [drawingCompareConfig]="drawingCompareConfig"
     ></mep-drawing-compare-align-container>
-  </ng-container>
+  }
 </div>
 <div>
   <mep-takeoff-replace-item (replacementSuccess)="onReplacementSuccess()"></mep-takeoff-replace-item>

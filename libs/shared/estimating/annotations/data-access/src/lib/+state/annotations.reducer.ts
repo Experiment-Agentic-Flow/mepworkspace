@@ -11,7 +11,6 @@ import {
   UNKNOWN_USER,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Guid } from 'guid-typescript';
 import { cloneDeep } from 'lodash';
 import {
@@ -19,7 +18,6 @@ import {
   annotationsError,
   automaticallyAlignDrawingsError,
   automaticallyAlignDrawingsSuccess,
-  clearActiveCanvasCommand,
   clearSelectedAnnotations,
   commitPendingAnnotationGroup,
   commitPendingAnnotationGroupSuccess,
@@ -32,6 +30,9 @@ import {
   deleteAnnotationGroupsByItemIds,
   deleteAnnotationGroupsByItemIdsError,
   deleteAnnotationGroupsByItemIdsSuccess,
+  deleteAnnotationGroupsByItemIdsFromTypical,
+  deleteAnnotationGroupsByItemIdsFromTypicalSuccess,
+  deleteAnnotationGroupsByItemIdsFromTypicalError,
   deleteLinkedGroupCancelled,
   deleteLinkedGroupConfirmed,
   deleteLinkedViewAnnotationsSuccess,
@@ -53,7 +54,6 @@ import {
   saveAnnotationGroupsSuccess,
   saveLinkedViewAnnotationsSuccess,
   saveNonTakeoffAnnotationsSuccess,
-  setActiveCanvasCommand,
   setAnnotationsVisibilityByGroupIdsSuccess,
   setAnnotationsVisibilityByTakeoffIdSuccess,
   setCurrentAnnotationGroup,
@@ -80,11 +80,11 @@ import {
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 export interface AnnotationsState {
   /**
-   * The current drawing id for which annotations are loaded (as requested by `loadDrawingAnnotations`).
+   * The current drawing id for which annotations are loaded/loading (as requested by `loadDrawingAnnotations`).
    */
   drawingId: string | undefined;
   /**
-   * Annotation groups for the current drawing id (on the active drawing, as requested by `loadDrawingAnnotations`).
+   * Annotation groups for the current drawing id (on the selected drawing, as requested by `loadDrawingAnnotations`).
    */
   annotationGroups: AnnotationGroup[];
   pendingAnnotationGroupsById: { [groupId: string]: AnnotationGroup };
@@ -93,7 +93,6 @@ export interface AnnotationsState {
   isAnnotationGroupUpdated: boolean;
   isAnnotationGroupDeleted: boolean;
   isAnnotationGroupError: boolean;
-  activeCommand?: CanvasCommand;
   isAnnotationScaleUpdated: boolean;
   selectedAnnotationIds: string[];
   selectionFromExternal: boolean;
@@ -136,7 +135,6 @@ export const initialState: AnnotationsState = {
   isAnnotationGroupUpdated: false,
   isAnnotationGroupDeleted: false,
   isAnnotationGroupError: false,
-  activeCommand: null,
   isAnnotationScaleUpdated: false,
   selectedAnnotationIds: [],
   selectionFromExternal: false,
@@ -374,6 +372,7 @@ export function annotationsReducer(
         annotationGroups,
         annotationsSaved,
         annotationsDeleted,
+        currentAnnotation: null,
         filterTakeoffIds,
       };
       break;
@@ -437,6 +436,7 @@ export function annotationsReducer(
     }
 
     case deleteAnnotationGroupByEstimateLineItemId.type:
+    case deleteAnnotationGroupsByItemIdsFromTypical.type:
     case deleteAnnotationGroupsByItemIds.type: {
       state = {
         ...state,
@@ -492,6 +492,7 @@ export function annotationsReducer(
       break;
     }
     case deleteAnnotationGroupByEstimateLineItemIdError.type:
+    case deleteAnnotationGroupsByItemIdsFromTypicalError.type:
     case deleteAnnotationGroupsByItemIdsError.type: {
       state = {
         ...state,
@@ -622,20 +623,6 @@ export function annotationsReducer(
       state = {
         ...state,
         isAnnotationGroupError: true,
-      };
-      break;
-    }
-    case setActiveCanvasCommand.type: {
-      state = {
-        ...state,
-        activeCommand: action.payload,
-      };
-      break;
-    }
-    case clearActiveCanvasCommand.type: {
-      state = {
-        ...state,
-        activeCommand: null,
       };
       break;
     }
@@ -961,13 +948,10 @@ export function annotationsReducer(
       break;
     }
     case deleteTakeoffSuccess.type:
-    case AnnotationCommands.syncDeletedAnnotationGroup.type: {
-      const annotationGroups = state.annotationGroups.filter((group) => {
-        if (group.id === action.deletedAnnotationGroupId) {
-          return false;
-        }
-        return true;
-      });
+    case AnnotationCommands.syncDeletedAnnotationGroups.type: {
+      const annotationGroups = state.annotationGroups.filter(
+        (group) => !action.deletedAnnotationGroupIds.includes(group.id)
+      );
 
       state = {
         ...state,
@@ -975,7 +959,8 @@ export function annotationsReducer(
       };
       break;
     }
-    case deleteAnnotationGroupsByItemIdsSuccess.type: {
+    case deleteAnnotationGroupsByItemIdsSuccess.type:
+    case deleteAnnotationGroupsByItemIdsFromTypicalSuccess.type: {
       let drawingId: string;
 
       const listWithDeletedGroupRemoved = state.annotationGroups.filter((group) => {

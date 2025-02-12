@@ -1,6 +1,6 @@
 import { ConditionUtils } from "./condition-utils";
 import { ConditionCriteria, ConditionInfo } from "./conditioninfo";
-import { DataType } from "./datatype";
+import { DataType } from './datatype';
 
 describe('ConditionUtils', () => {
     let nameCondition: ConditionInfo;

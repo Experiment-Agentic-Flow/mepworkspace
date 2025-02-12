@@ -264,6 +264,15 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([]);
     });
   });
+  
+  it('should set clear the expanded row details on construct', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    jest.spyOn(estimateTakeoffFacade, 'clearAuditTrailExpandedRowDetails');
+
+    TestBed.createComponent(TakeoffAuditTrailGridComponent);
+
+    expect(estimateTakeoffFacade.clearAuditTrailExpandedRowDetails).toHaveBeenCalled();
+  });
 
   it('should set isTypicalsEnabled to true when Typicals feature enabled', () => {
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
@@ -650,7 +659,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid).toBeTruthy();
       expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
       expect(mepGrid.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
-      expect(mepGrid.gridOptions.scrolling.mode).toEqual('virtual');
+      expect(mepGrid.gridOptions.scrolling.mode).toEqual('infinite');
       expect(mepGrid.gridOptions.paging.pageSize).toEqual(100);
       expect(mepGrid.gridOptions.onContentReady).toBeDefined();
       expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
@@ -681,7 +690,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
             return signal(testCase.isMultipleDuplicateInAuditTrailEnable);
           }
-          if(arg === 'TruEst_DEV_Typicals'){
+          if (arg === 'TruEst_DEV_Typicals') {
             return signal(testCase.isTypicalsEnabled);
           }
           return signal(true);
@@ -705,10 +714,27 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
+
+        component.mepGrid.dxGrid = <any>{
+          instance: <any>{
+            getSelectedRowsData: jest.fn().mockReturnValue([
+              { id: '1', quantity: 10 },
+              { id: '2', quantity: 20 },
+            ]),
+          },
+        };
+        fixture.detectChanges();
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '2', quantity: 20 }] });
+        const selectedRowsData = component.mepGrid.dxGrid.instance.getSelectedRowsData();
+
         expect(mepGrid.gridOptions.selection.mode).toEqual('multiple');
         expect(mepGrid.gridOptions.selection.selectAllMode).toEqual('page');
         expect(mepGrid.gridOptions.selection.allowSelectAll).toBeTruthy();
-        expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('none');
+        expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('onClick');
+        expect(selectedRowsData.length).toBe(2);
+        expect(selectedRowsData[0]).toEqual({ id: '1', quantity: 10 });
+        expect(selectedRowsData[1]).toEqual({ id: '2', quantity: 20 });
       });
     });
 
@@ -720,7 +746,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
           return signal(false);
         }
-        if(arg === 'TruEst_DEV_Typicals'){
+        if (arg === 'TruEst_DEV_Typicals') {
           return signal(false);
         }
         return signal(true);
@@ -907,8 +933,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       const expectedDeleteItem = {
-        estimateLineItemId: selectedRowData.id,
-        annotationGroupIdList: null,
+        estimateLineItemIdList: [selectedRowData.id],
+        annotationGroupIdList: [],
         estimateId: selectedRowData.estimateId,
       };
 
@@ -931,6 +957,114 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(emits[emits.length - 1]).toEqual(false);
     });
   });
+
+  describe('Expand Row', () => {
+    it('should configure the master detail template if isExpandAssembliesEnabled is true ', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === FeatureFlags.TruEst_ExpandAssemblies) {
+          return signal(true);
+        }
+        return signal(true);
+      });
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.masterDetail.template).toEqual('expandedRowTemplate');
+    });
+
+    it('should not configure the master detail template if isExpandAssembliesEnabled is false ', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === FeatureFlags.TruEst_ExpandAssemblies) {
+          return signal(false);
+        }
+        return signal(true);
+      });
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.masterDetail).toBeUndefined();
+    });
+  });
+
+  describe('onRowPrepared', () => {
+    it('should hide the expand arrow if not an assembly and isExpandAssembliesEnabled is true', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === FeatureFlags.TruEst_ExpandAssemblies) {
+          return signal(true);
+        }
+        return signal(true);
+      });
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      fixture.detectChanges();
+
+      const rowElement = document.createElement('div');
+      rowElement.classList.add('dx-command-expand');
+      rowElement.append(document.createElement('div'));
+
+      fixture.detectChanges();
+
+      const event = {
+        rowType: 'data',
+        data: { isAssembly: false },
+        rowElement: rowElement,
+      };
+
+      jest.spyOn(event.rowElement, 'querySelector').mockReturnValue(rowElement);
+      component.onRowPrepared(event);
+
+      expect(event.rowElement.querySelector).toHaveBeenCalledWith('.dx-command-expand');
+    });
+
+    it('should show the expand arrow if an assembly and isExpandAssembliesEnabled is true', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === FeatureFlags.TruEst_ExpandAssemblies) {
+          return signal(true);
+        }
+        return signal(true);
+      });
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      fixture.detectChanges();
+
+      const rowElement = document.createElement('div');
+      rowElement.classList.add('dx-command-expand');
+      rowElement.append(document.createElement('div'));
+
+      fixture.detectChanges();
+
+      const event = {
+        rowType: 'data',
+        data: { isAssembly: true },
+        rowElement: rowElement,
+      };
+
+      jest.spyOn(event.rowElement, 'querySelector').mockReturnValue(rowElement);
+      component.onRowPrepared(event);
+
+      expect(event.rowElement.querySelector).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onRowUpdated', () => {
+    it('should call auditTrailRowUpdated', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+
+      component.onRowUpdated({ key: "123456" });
+
+      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith("123456");
+    });
+  });
+
 
   describe('Window Resize', () => {
     it('should prepare no data text on window resize', () => {
@@ -1301,7 +1435,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         singleRow: false,
         singleRowTypical: true,
         truEst_MultipleDuplicateAuditTrail: false,
-      }
+      },
     ].forEach((testcase) => {
       it('should be enable or disable according to selection and TruEst_MultipleDuplicateAuditTrail', () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
@@ -1352,7 +1486,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           }
           return signal(true);
         });
-        
+
         initComponent();
 
         const translateService = TestBed.inject(TranslocoService);
@@ -1772,7 +1906,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('openCreateTypicalsDialog', () => {
-    it('should call router.navigate', () => {
+    it('should call router.navigate when isTypicalsGraphicalTakeoff is disabled ', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -1822,6 +1956,36 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([{ id: '1', quantity: 10 }] as any);
       expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call estimateTakeoffFacade.loadTypicalItemsDialog with selected items when isTypicalsGraphicalTakeoff is enabled', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation(() => signal(true));
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+
+      const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }];
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: mockData,
+        },
+      });
+
+      fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getSelectedRowsData: jest.fn().mockReturnValue([{ id: '1', quantity: 10 }]),
+        },
+      };
+      fixture.detectChanges();
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
+
+      component.openCreateTypicalsDialog();
+
+      expect(estimateTakeoffFacade.loadTypicalItemsDialog).toHaveBeenCalledWith([{ id: '1', quantity: 10 }]);
     });
   });
 
@@ -3061,18 +3225,18 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('Delete with saga flow', () => {
-    it('should call refreshGrid when isDeleteTakeoffSuccessfully$ is true', () => {
+    it('should call reloadGrid when isDeleteTakeoffSuccessfully$ is true', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const stateService = TestBed.inject(StateService);
       jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(true));
       jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
 
       const component = fixture.componentInstance;
-      component.refreshGrid = jest.fn();
+      component.reloadGrid = jest.fn();
 
       fixture.detectChanges();
 
-      expect(component.refreshGrid).toHaveBeenCalledTimes(1);
+      expect(component.reloadGrid).toHaveBeenCalledTimes(1);
     });
 
     it('should stop the spinner when isDeleteTakeoffSuccessfully$ is true', () => {
@@ -3082,7 +3246,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
 
       const component = fixture.componentInstance;
-      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
       const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner').mockImplementation();
 
       fixture.detectChanges();
@@ -3093,19 +3256,19 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should not call refreshGrid and stop the spinner when isDeleteTakeoffSuccessfully$ is false', () => {
+    it('should not call reloadGrid and stop the spinner when isDeleteTakeoffSuccessfully$ is false', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const stateService = TestBed.inject(StateService);
       jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(false));
       jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
 
       const component = fixture.componentInstance;
-      component.refreshGrid = jest.fn();
+      component.reloadGrid = jest.fn();
       const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner').mockImplementation();
 
       fixture.detectChanges();
 
-      expect(component.refreshGrid).not.toHaveBeenCalled();
+      expect(component.reloadGrid).not.toHaveBeenCalled();
       expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
     });
 
@@ -3129,7 +3292,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowsData: jest.fn().mockReturnValue([selectedRowData]),
-            refresh() {},
           },
         },
       };
@@ -3140,7 +3302,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.deleteSelectedRows();
 
       const expectedDeleteItem = {
-        estimateLineItemId: selectedRowData.id,
+        estimateLineItemIdList: [selectedRowData.id],
         annotationGroupIdList: [selectedRowData.annotationGroupId],
         estimateId: selectedRowData.estimateId,
       };
@@ -3169,7 +3331,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowsData: jest.fn().mockReturnValue([selectedRowData]),
-            refresh() {},
           },
         },
       };
@@ -3180,8 +3341,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.deleteSelectedRows();
 
       const expectedDeleteItem = {
-        estimateLineItemId: selectedRowData.id,
-        annotationGroupIdList: null,
+        estimateLineItemIdList: [selectedRowData.id],
+        annotationGroupIdList: [],
         estimateId: selectedRowData.estimateId,
       };
       expect(startDeleteTakeoffSpy).toHaveBeenCalledWith(expectedDeleteItem);
@@ -3224,72 +3385,75 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.deleteSelectedRows();
 
       const expectedDeleteItem = {
-        estimateLineItemId: selectedRowData.id,
-        annotationGroupIdList: null,
+        estimateLineItemIdList: [selectedRowData.id],
+        annotationGroupIdList: [],
         estimateId: selectedRowData.estimateId,
       };
 
       expect(startDeleteTakeoffSpy).toHaveBeenCalledWith(expectedDeleteItem);
     });
-  });
 
-  it('should stop the spinner when deleteErrorInformation$ is defined', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const stateService = TestBed.inject(StateService);
-    jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(undefined));
-    jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of({ errorMessage: 'error on delete' }));
-
-    const component = fixture.componentInstance;
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-    const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner').mockImplementation();
-
-    fixture.detectChanges();
-
-    const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-    expect(spinner.mepSpinner).toEqual(false);
-    expect(onToggleSpinnerSpy).toHaveBeenCalledWith(false);
-    expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
-  });
-
-  [
-    { deleteErrorInformation: { errorMessage: null } },
-    { deleteErrorInformation: { errorMessage: undefined } },
-    { deleteErrorInformation: undefined },
-    { deleteErrorInformation: null },
-    { deleteErrorInformation: { errorMessage: undefined } },
-  ].forEach((item) => {
-    it(`should not call refreshGrid and stop the spinner when deleteErrorInformation$ is undefined`, () => {
+    it('should stop the spinner when deleteErrorInformation$ is defined', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const stateService = TestBed.inject(StateService);
       jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(undefined));
-      jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(item.deleteErrorInformation));
+      jest
+        .spyOn(stateService, 'deleteErrorInformation$', 'get')
+        .mockReturnValue(of({ errorMessage: 'error on delete' }));
 
       const component = fixture.componentInstance;
-      component.refreshGrid = jest.fn();
       const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner').mockImplementation();
 
       fixture.detectChanges();
 
-      expect(component.refreshGrid).not.toHaveBeenCalled();
-      expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toEqual(false);
+      expect(onToggleSpinnerSpy).toHaveBeenCalledWith(false);
+      expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
     });
-  });
 
-  it('should call refreshGrid and stop the spinner when deleteErrorInformation$ is defined', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const stateService = TestBed.inject(StateService);
+    [
+      { deleteErrorInformation: { errorMessage: null } },
+      { deleteErrorInformation: { errorMessage: undefined } },
+      { deleteErrorInformation: undefined },
+      { deleteErrorInformation: null },
+      { deleteErrorInformation: { errorMessage: undefined } },
+    ].forEach((item) => {
+      it(`should not call reloadGrid and stop the spinner when deleteErrorInformation$ is undefined`, () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const stateService = TestBed.inject(StateService);
+        jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(undefined));
+        jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(item.deleteErrorInformation));
 
-    jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(undefined));
-    jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of({ errorMessage: 'error on delete' }));
+        const component = fixture.componentInstance;
+        component.reloadGrid = jest.fn();
+        const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner').mockImplementation();
 
-    const component = fixture.componentInstance;
-    component.refreshGrid = jest.fn();
-    const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner').mockImplementation();
+        fixture.detectChanges();
 
-    fixture.detectChanges();
+        expect(component.reloadGrid).not.toHaveBeenCalled();
+        expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
+      });
+    });
 
-    expect(component.refreshGrid).toHaveBeenCalled();
-    expect(onToggleSpinnerSpy).toHaveBeenCalled();
+    it('should call reloadGrid and stop the spinner when deleteErrorInformation$ is defined', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const stateService = TestBed.inject(StateService);
+
+      jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(undefined));
+      jest
+        .spyOn(stateService, 'deleteErrorInformation$', 'get')
+        .mockReturnValue(of({ errorMessage: 'error on delete' }));
+
+      const component = fixture.componentInstance;
+      component.reloadGrid = jest.fn();
+      const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner').mockImplementation();
+
+      fixture.detectChanges();
+
+      expect(component.reloadGrid).toHaveBeenCalled();
+      expect(onToggleSpinnerSpy).toHaveBeenCalled();
+    });
   });
 
   describe('can editAssemblyOrTypical', () => {
@@ -3400,12 +3564,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should enable editAssemblyOrTypical if grid row selected, is typical, hasGraphicalTakeoff is true and isTypicalsGraphicalTakeoff enabled', () => {
-    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-      if (arg === 'TruEst_DEV_Typicals') {
-        return signal(true);
-      }
-      return signal(false);
-    });
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === 'TruEst_DEV_Typicals') {
+          return signal(true);
+        }
+        return signal(false);
+      });
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
         if (arg === 'TruEst_DEV_TypicalsGraphicalTakeoff') {
           return signal(true);

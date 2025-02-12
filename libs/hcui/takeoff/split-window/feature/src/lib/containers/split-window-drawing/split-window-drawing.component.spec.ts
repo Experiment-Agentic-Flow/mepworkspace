@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -6,21 +7,14 @@ import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitWindowDrawingFacade,
 } from '@hcworkspace/hcui/takeoff/split-window/data-access';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import {
-  AnnotationGroup,
-  AnnotationGroupSaveObject,
-  AnnotationGroupType,
-  CrudOperation,
-  DrawingCompareConfig,
-  SnackbarNames,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationGroup, AnnotationGroupType, SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { CancelRunData, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SnackbarComponent, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -34,13 +28,14 @@ describe('SplitWindowDrawingComponent', () => {
   let component: SplitWindowDrawingComponent;
   let fixture: ComponentFixture<SplitWindowDrawingComponent>;
 
-  let splitWindowDrawingFacade: SplitWindowDrawingFacade;
-  let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
-  let primaryDrawingStateService: PrimaryDrawingStateService;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
-  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
-  let takeoffAutomaticFittingService: TakeoffAutomaticFittingService;
   let annotationsApi: AnnotationsApi;
+  let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
+  let drawingCompareApi: DrawingCompareApi;
+  let primaryDrawingStateService: PrimaryDrawingStateService;
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let splitWindowDrawingFacade: SplitWindowDrawingFacade;
+  let takeoffAutomaticFittingService: TakeoffAutomaticFittingService;
 
   beforeEach(() => {
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
@@ -76,6 +71,11 @@ describe('SplitWindowDrawingComponent', () => {
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
 
+    drawingCompareApi = MockService(DrawingCompareApi, {
+      isAlignmentInProgress: signal(false),
+    });
+    spyOnAllFunctions(drawingCompareApi);
+
     primaryDrawingStateService = MockService(PrimaryDrawingStateService);
     spyOnAllFunctions(primaryDrawingStateService);
     primaryDrawingStateService.selectedAnnotationGroup$ = new Subject<AnnotationGroup>();
@@ -99,7 +99,9 @@ describe('SplitWindowDrawingComponent', () => {
     spyOnAllFunctions(takeoffAutomaticFittingService);
 
     annotationsApi = MockService(AnnotationsApi, {
+      persistGroups: jest.fn(),
       deleteLinkedGroupConfirmed$: new BehaviorSubject(null as AnnotationGroup),
+      linkedAnnotationGroupsPersistenceRequiresHandling$: new BehaviorSubject(null),
     });
 
     TestBed.configureTestingModule({
@@ -113,6 +115,7 @@ describe('SplitWindowDrawingComponent', () => {
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
+        { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: PrimaryDrawingStateService, useValue: primaryDrawingStateService },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
@@ -716,168 +719,129 @@ describe('SplitWindowDrawingComponent', () => {
     });
   });
 
-  describe('onCanvasCallback', () => {
-    it('should call windowDrawingFacade.commitTakeoff when callback is endRunCallBack', () => {
+  describe('linkedAnnotationGroupsPersistenceRequiresHandling$', () => {
+    it('should call commitTakeoff on coreTakeoffFacade there is only 1 group to create', () => {
+      const annotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+      const annotationGroupPersistenceData = {
+        groupsToCreate: [annotationGroup],
+        groupsToUpdate: [],
+        groupIdsToDelete: [],
+      };
+
+      const linkedAnnotationGroupsPersistenceRequiresHandling$ =
+        annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+
+      jest.spyOn(splitWindowDrawingFacade, 'commitTakeoff');
+
       initComponent();
-      const data = 'No data';
-      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.endRunCallBack, data: data });
+
+      linkedAnnotationGroupsPersistenceRequiresHandling$.next(
+        annotationGroupPersistenceData as AnnotationGroupPersistenceData
+      );
 
       expect(splitWindowDrawingFacade.commitTakeoff).toHaveBeenCalledTimes(1);
     });
-    describe('on saveLinkedAnnotationGroupsCallBack', () => {
-      it('should call windowDrawingFacade.saveAnnotationGroups when callback is saveLinkedAnnotationGroupsCallBack', () => {
-        // ARRANGE
-        const linkedGroupToSave1 = {
-          id: 'linked-group-to-save-id-1',
-          estimateLineItemId: 'takeoff-to-save-id-1',
+
+    describe('when there is more than 1 group to create', () => {
+      it('should update line items for linked annotations groups and should persist any unlinked annotations', () => {
+        const linkedAnnotationGroupToCreate = {
+          id: 'annotationGroup1Id',
+          estimateId: 'estimate1Id',
+          estimateLineItemId: 'estimateLineItemId',
         } as AnnotationGroup;
-        const linkedGroupToDelete1 = {
-          id: 'linked-group-to-delete-id-1',
-          estimateLineItemId: 'takeoff-to-delete-id-1',
+
+        const unlinkedAnnotationGroupToCreate = {
+          id: 'annotationGroup1Id',
+          estimateId: 'estimate1Id',
         } as AnnotationGroup;
-        const linkedGroupToSave2 = {
-          id: 'linked-group-to-save-id-2',
-          estimateLineItemId: 'takeoff-to-save-id-2',
+
+        const linkedAnnotationGroupToUpdate = {
+          id: 'annotationGroup1Id',
+          estimateId: 'estimate1Id',
+          estimateLineItemId: 'estimateLineItemId',
         } as AnnotationGroup;
-        const linkedGroupToDelete2 = {
-          id: 'linked-group-to-delete-id-2',
-          estimateLineItemId: 'takeoff-to-delete-id-2',
+
+        const unlinkedAnnotationGroupToUpdate = {
+          id: 'annotationGroup1Id',
+          estimateId: 'estimate1Id',
         } as AnnotationGroup;
-        const unlinkedGroupToSave = {
-          id: 'unlinked-group-to-save-id-1',
-          estimateLineItemId: undefined,
-        } as AnnotationGroup;
-        const unlinkedGroupToDelete = {
-          id: 'unlinked-group-to-delete-id-1',
-          estimateLineItemId: undefined,
-        } as AnnotationGroup;
+
+        const annotationGroupPersistenceData = {
+          groupsToCreate: [linkedAnnotationGroupToCreate, unlinkedAnnotationGroupToCreate],
+          groupsToUpdate: [linkedAnnotationGroupToUpdate, unlinkedAnnotationGroupToUpdate],
+          groupIdsToDelete: [],
+          takeoffIdsToDelete: [],
+        } as AnnotationGroupPersistenceData;
+
+        const quantities1 = { countedCount: 1, countedLength: 2 } as Quantities;
+        const quantities2 = { countedCount: 3, countedLength: 4 } as Quantities;
 
         jest
           .spyOn(annotationQuantityProcessor, 'getGroupQuantities')
-          .mockImplementation((group: AnnotationGroup): Quantities => {
-            switch (group) {
-              case linkedGroupToSave1: {
-                return {
-                  countedCount: 1001,
-                  countedLength: 1002,
-                } as Quantities;
-              }
-              case linkedGroupToSave2: {
-                return {
-                  countedCount: 2001,
-                  countedLength: 2002,
-                } as Quantities;
-              }
-            }
-          });
-        const data = [
-          {
-            annotationGroup: linkedGroupToSave1,
-            crudOperation: CrudOperation.save,
-          },
-          {
-            annotationGroup: unlinkedGroupToSave,
-            crudOperation: CrudOperation.save,
-          },
-          {
-            annotationGroup: linkedGroupToDelete1,
-            crudOperation: CrudOperation.delete,
-          },
-          {
-            annotationGroup: unlinkedGroupToDelete,
-            crudOperation: CrudOperation.delete,
-          },
-          {
-            annotationGroup: linkedGroupToSave2,
-            crudOperation: CrudOperation.save,
-          },
-          {
-            annotationGroup: linkedGroupToDelete2,
-            crudOperation: CrudOperation.delete,
-          },
-        ] as AnnotationGroupSaveObject[];
+          .mockReturnValueOnce(quantities1)
+          .mockReturnValueOnce(quantities2);
+        jest.spyOn(splitWindowDrawingFacade, 'updateLineItemByChangingAnnotationGroup').mockImplementation();
 
-        // ACT
-        (primaryDrawingStateService.selectedEstimateId$ as BehaviorSubject<string>).next('estimate-id');
+        const linkedAnnotationGroupsPersistenceRequiresHandling$ =
+          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+
         initComponent();
 
-        component.onCanvasCallback({
-          name: CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack,
-          data,
-        });
+        linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
 
-        // ASSERT
+        const calls = (splitWindowDrawingFacade.updateLineItemByChangingAnnotationGroup as jest.Mock).mock.calls;
+
+        expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledTimes(2);
+
         expect(splitWindowDrawingFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledTimes(2);
-        expect(splitWindowDrawingFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledWith([], {
-          annotationGroup: linkedGroupToSave1,
-          countedCount: 1001,
-          countedLength: 1002,
-        });
-        expect(splitWindowDrawingFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledWith([], {
-          annotationGroup: linkedGroupToSave2,
-          countedCount: 2001,
-          countedLength: 2002,
-        });
-
-        expect(splitWindowDrawingFacade.startDeleteTakeoff).toHaveBeenCalledTimes(2);
-        expect(splitWindowDrawingFacade.saveAnnotationGroups).toHaveBeenCalledWith([
+        expect(calls[0]).toEqual([
+          [],
           {
-            annotationGroup: unlinkedGroupToSave,
-            crudOperation: CrudOperation.save,
+            annotationGroup: linkedAnnotationGroupToCreate,
+            countedCount: quantities1.countedCount,
+            countedLength: quantities1.countedLength,
           },
+        ]);
+        expect(calls[1]).toEqual([
+          [],
           {
-            annotationGroup: unlinkedGroupToDelete,
-            crudOperation: CrudOperation.delete,
+            annotationGroup: linkedAnnotationGroupToUpdate,
+            countedCount: quantities2.countedCount,
+            countedLength: quantities2.countedLength,
           },
-        ] as AnnotationGroupSaveObject[]);
+        ]);
+        expect(annotationsApi.persistGroups).toHaveBeenCalledTimes(1);
+        expect(annotationsApi.persistGroups).toHaveBeenCalledWith({
+          groupsToCreate: [unlinkedAnnotationGroupToCreate],
+          groupsToUpdate: [unlinkedAnnotationGroupToUpdate],
+          groupIdsToDelete: [],
+          takeoffIdsToDelete: [],
+        });
       });
     });
   });
 
   describe('onActivateDrawingCompareMode', () => {
-    it('should set the drawing config, set the spinner and drawing compare flag to true and disable Takeoff', () => {
+    it('should set the spinner and drawing compare flag to true and disable Takeoff', () => {
       initComponent();
-      const drawingConfig = {
-        originalDrawing: { id: 'abc123' },
-        revisedDrawing: { id: 'def456' },
-        realignMode: false,
-      } as DrawingCompareConfig;
 
-      component.onActivateDrawingCompareMode(drawingConfig);
+      component.onActivateDrawingCompareMode();
 
-      expect(component.drawingCompareConfig).toEqual(drawingConfig);
-      expect(component.drawingCompareConfig.realignMode).toEqual(false);
       expect(component.isSpinnerVisible).toEqual(true);
-      expect(component.isDrawingCompareMode).toEqual(true);
-      expect(splitWindowDrawingFacade.toggleTakeoff).toHaveBeenCalledWith(true);
-    });
-
-    it('should activate drawing compare mode and set realignMode to true', () => {
-      initComponent();
-      const drawingConfig = {
-        originalDrawing: { id: 'test1' },
-        revisedDrawing: { id: 'test2' },
-        realignMode: true,
-      } as DrawingCompareConfig;
-
-      component.onActivateDrawingCompareMode(drawingConfig);
-
-      expect(component.drawingCompareConfig).toEqual(drawingConfig);
-      expect(component.drawingCompareConfig.realignMode).toEqual(true);
-      expect(component.isSpinnerVisible).toEqual(true);
-      expect(component.isDrawingCompareMode).toBe(true);
       expect(splitWindowDrawingFacade.toggleTakeoff).toHaveBeenCalledWith(true);
     });
   });
 
   describe('onDeactivateDrawingCompareMode', () => {
-    it('should set the drawing config to undefined, set the spinner and drawing compare flag to false and enable Takeoff', () => {
+    it('should set the spinner and drawing compare flag to false and enable Takeoff', () => {
       initComponent();
       component.onDeactivateDrawingCompareMode();
 
-      expect(component.drawingCompareConfig).toEqual(undefined);
       expect(component.isSpinnerVisible).toEqual(false);
-      expect(component.isDrawingCompareMode).toEqual(false);
       expect(splitWindowDrawingFacade.toggleTakeoff).toHaveBeenCalledWith(false);
     });
   });
@@ -1025,37 +989,11 @@ describe('SplitWindowDrawingComponent', () => {
 
       expect(splitWindowDrawingFacade.startDeleteTakeoff).toHaveBeenCalledTimes(1);
       expect(splitWindowDrawingFacade.startDeleteTakeoff).toHaveBeenCalledWith(
-        annotationGroupToDelete.estimateLineItemId,
+        [annotationGroupToDelete.estimateLineItemId],
         [annotationGroupToDelete.id],
         annotationGroupToDelete.estimateId
       );
       expect(component.isSpinnerVisible).toEqual(true);
-    });
-  });
-
-  describe('updateLineItemAnnotationGroup', () => {
-    it('should call windowDrawingFacade.updateLineItemByChangingAnnotationGroup', () => {
-      initComponent();
-      const estimateId = '3';
-      const expectedItemId = 'eli_id1';
-      (primaryDrawingStateService.selectedEstimateId$ as BehaviorSubject<string>).next(estimateId);
-
-      component.updateLineItemAnnotationGroup({
-        annotationGroup: null,
-        countedCount: 10,
-        countedLength: 0,
-        idsToDelete: [expectedItemId],
-      });
-      const annotationDetails = {
-        annotationGroup: null,
-        countedCount: 10,
-        countedLength: 0,
-      };
-
-      expect(splitWindowDrawingFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledWith(
-        [expectedItemId],
-        annotationDetails
-      );
     });
   });
 
@@ -1105,7 +1043,6 @@ describe('SplitWindowDrawingComponent', () => {
         } as SnackbarConfig;
         const fixture = TestBed.createComponent(SplitWindowDrawingComponent);
         const component = fixture.componentInstance;
-        component.isDrawingCompareMode = false;
         fixture.detectChanges();
         const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent)).injector.get(SnackbarComponent);
 
@@ -1123,7 +1060,6 @@ describe('SplitWindowDrawingComponent', () => {
       } as SnackbarConfig;
       const fixture = TestBed.createComponent(SplitWindowDrawingComponent);
       const component = fixture.componentInstance;
-      component.isDrawingCompareMode = false;
       fixture.detectChanges();
       const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent)).injector.get(SnackbarComponent);
 
@@ -1137,7 +1073,6 @@ describe('SplitWindowDrawingComponent', () => {
 
       const fixture = TestBed.createComponent(SplitWindowDrawingComponent);
       const component = fixture.componentInstance;
-      component.isDrawingCompareMode = false;
       fixture.detectChanges();
       const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent));
 
@@ -1149,7 +1084,6 @@ describe('SplitWindowDrawingComponent', () => {
         drawingCanvasSnackbarService.annotationLinkConfig = annotationLinkConfig;
         const fixture = TestBed.createComponent(SplitWindowDrawingComponent);
         const component = fixture.componentInstance;
-        component.isDrawingCompareMode = false;
         const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent));
         fixture.detectChanges();
 

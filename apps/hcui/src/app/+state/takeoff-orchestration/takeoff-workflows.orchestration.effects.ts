@@ -132,7 +132,7 @@ export class TakeoffWorkflowsOrchestrationEffects {
       ofType(TakeoffOrchestratorActions.deleteTakeoffSuccess),
       map((action) => {
         if (action.deleteInformation.annotationGroupIdList != null) {
-          return AnnotationsActions.deleteTakeoffSuccess(action.deleteInformation.annotationGroupIdList[0]);
+          return AnnotationsActions.deleteTakeoffSuccess(action.deleteInformation.annotationGroupIdList);
         }
         return TakeoffOrchestratorActions.deleteTakeoffCompleted();
       })

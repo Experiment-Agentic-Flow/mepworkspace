@@ -42,10 +42,10 @@
       <div id="noAssembliesCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
         <div class="no-assemblies-content">
           <div id="noAssembliesMessage">
-            {{ t('noAssemblies') }}
+            {{ assemblyCategory === 'designation' ? t('noDesignations') : t('noAssemblies') }}
           </div>
           <div id="noAssembliesDescription">
-            {{ t('noAssembliesDescription') }}
+            {{ assemblyCategory === 'designation' ? t('noDesignationsDescription') : t('noAssembliesDescription') }}
           </div>
         </div>
       </div>

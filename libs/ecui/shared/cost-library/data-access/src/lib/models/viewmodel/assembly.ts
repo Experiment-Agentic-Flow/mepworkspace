@@ -1,5 +1,5 @@
 import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
-import { Wbs as WbsVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { AssemblyMember } from '../assemblyMember';
 import { AssemblyDto } from '../assembly';
 
@@ -16,16 +16,9 @@ export class Assembly {
   variables: Variable[];
   formulaDefinition: string;
   formulaMetaData: string;    
-  wbses: { [wbsTypeCode: string]: WbsVM };
-  systemWbses: WbsVM[];
+  wbsItemsByCode: { [wbsTypeCode: string]: WbsItem };
 
   // TODO: Add more properties
-
-  static fromDto(dto: AssemblyDto): Assembly {
-    const vm = new Assembly();
-    vm.loadFromDto(dto);
-    return vm;
-  }
 
   static loadAssemblyFormulaIntoDto(assembly: AssemblyDto | Assembly, dto: { id: string, name: string, formulaDefinition: string, formulaMetaData: string, unit: string, variables: { name: string, unit: string }[] }) {
     dto.id = assembly.id;
@@ -45,7 +38,7 @@ export class Assembly {
     dto.variables = assembly.variables;
   }
 
-  loadFromDto(dto: AssemblyDto) {
+  loadFromDto(dto: AssemblyDto, systemWbsItems: WbsItem[]) {
     this.id = dto.id;
     this.libraryId = dto.libraryId;
     this.code = dto.code;
@@ -59,34 +52,14 @@ export class Assembly {
     this.formulaDefinition = dto.formulaDefinition;
     this.formulaMetaData = dto.formulaMetaData;
 
-    // cleanup
-    if (this.variables) {
-      this.variables.forEach(fv => {
-        if (typeof fv["default"] === "number") {
-          fv.initialValue = fv["default"];
-          delete(fv["default"])
-        }
-        if (typeof fv["variableType"] === "string" || typeof fv["variableType"] === "number") {
-          delete(fv["variableType"]);
-        }
-        if (fv["updateVariable"] != undefined) {
-          delete(fv["updateVariable"]);
-        }
-      });
-    }
-    
-    this.wbses = {};
+    this.wbsItemsByCode = {};
     let workBreakDownIds = dto.workBreakDownIds;
-    // TODO: remove this transitional code
-    if (workBreakDownIds === undefined)
-      workBreakDownIds = dto["wbses"];
-      
     if (workBreakDownIds) {
       Object.keys(workBreakDownIds).forEach(key => {
         const wbsid = workBreakDownIds[key];
         if (wbsid) {
-          const wbsvm = this.systemWbses.find(w => w.id === wbsid);
-          this.wbses[key] = wbsvm;
+          const wbsItem = systemWbsItems.find(w => w.id === wbsid);
+          this.wbsItemsByCode[key] = wbsItem;
         }
       });
     }
@@ -108,9 +81,9 @@ export class Assembly {
     dto.formulaMetaData = this.formulaMetaData;
       
     dto.workBreakDownIds = {};
-    if(this.wbses) {
-      Object.keys(this.wbses).forEach(key => {
-        const wbsItem = this.wbses[key];
+    if (this.wbsItemsByCode) {
+      Object.keys(this.wbsItemsByCode).forEach(key => {
+        const wbsItem = this.wbsItemsByCode[key];
         if (wbsItem)
           dto.workBreakDownIds[key] = wbsItem.id;
       });
@@ -122,20 +95,23 @@ export class Assembly {
     return this.id == null;
   }
 
-  assignWbsItemByWbsTypeCode(wbsTypeCode: string, wbs: WbsVM) {
-    if (wbs) this.wbses[wbsTypeCode] = wbs;
-    else delete this.wbses[wbsTypeCode];
+  assignWbsItemByWbsTypeCode(wbsTypeCode: string, wbs: WbsItem) {
+    if (wbs) 
+      this.wbsItemsByCode[wbsTypeCode] = wbs;
+    else 
+      delete this.wbsItemsByCode[wbsTypeCode];
   }
 
-  getWbsItemByWbsTypeCode(wbsTypeCode: string): WbsVM {
-    return this.wbses[wbsTypeCode];
+  getWbsItemByWbsTypeCode(wbsTypeCode: string): WbsItem {
+    return this.wbsItemsByCode[wbsTypeCode];
   }
 
   hasWbsItemByWbsTypeCode(wbsTypeCode: string): boolean {
-    if (this.wbses) {
-      const wbsItem = this.wbses[wbsTypeCode];
+    if (this.wbsItemsByCode) {
+      const wbsItem = this.wbsItemsByCode[wbsTypeCode];
       return wbsItem !== undefined;
     }
-    return undefined;
+
+    return false;
   }
 }

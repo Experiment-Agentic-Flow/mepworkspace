@@ -6,21 +6,11 @@ export type CanvasCallback = {
 };
 
 export enum CANVAS_CALLBACK_NAME {
-  addersOrElevationsModeCallback = 'addersOrElevationsModeCallback',
-  cancelDrawingCompareCallBack = 'cancelDrawingCompareCallBack',
   deleteAnnotationCallBack = 'deleteAnnotationCallBack',
   deletePreventedCallBack = 'deletePreventedCallBack',
-  endRunCallBack = 'endRunCallBack',
-  nextOnDrawingCompareCallBack = 'nextOnDrawingCompareCallBack',
-  patternSearchAreaCallBack = 'patternSearchAreaCallBack',
-  saveLinkedAnnotationGroupsCallBack = 'saveLinkedAnnotationGroupsCallBack',
-  saveAnnotationsCallBack = 'saveAnnotationsCallBack',
-  toggleAutoCountResultsCallback = 'toggleAutoCountResultsCallback',
-  toggleDebugToolsCallback = 'toggleDebugToolsCallback',
 }
 
 export enum CANVAS_CALLBACK_TYPE {
-  data = 'data',
   input = 'input',
   notify = 'notify',
   other = 'other',

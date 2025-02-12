@@ -1,6 +1,12 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { PopupDescription, PopupResponse, PopupType, ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  PopupDescription,
+  PopupResponse,
+  PopupType,
+  ProductDetails,
+  PopupState,
+} from '@hcworkspace/vendorweb3d/shared/model';
 
 @Injectable({
   providedIn: 'root',
@@ -9,7 +15,7 @@ export class PopupControlService {
   showProductPopup = new BehaviorSubject<boolean>(false);
   showDownloadsPopup = new BehaviorSubject<boolean>(false);
   showSignInPopup = new BehaviorSubject<boolean>(false);
-  showRouteFolderPopup = new BehaviorSubject<boolean>(false);
+  showRouteFolderPopup = new BehaviorSubject<PopupState>({ screenType: '', visible: false });
   showDisclaimerPopup = new BehaviorSubject<boolean>(false);
   showGuestPopup = new BehaviorSubject<boolean>(false);
   showFileReplacePopup = new BehaviorSubject<boolean>(false);
@@ -18,7 +24,7 @@ export class PopupControlService {
   popupResponse = new BehaviorSubject<PopupResponse>(null);
   popupDescription = new BehaviorSubject<PopupDescription>(null);
 
-  switchPopup(value: boolean, popupType: string) {
+  switchPopup(value: boolean, popupType: string, screenType?: string) {
     switch (popupType) {
       case PopupType.Product:
         this.showProductPopup.next(value);
@@ -30,7 +36,7 @@ export class PopupControlService {
         this.showSignInPopup.next(value);
         break;
       case PopupType.RouteFolder:
-        this.showRouteFolderPopup.next(value);
+        this.showRouteFolderPopup.next({ screenType, visible: value });
         break;
       case PopupType.Disclaimer:
         this.showDisclaimerPopup.next(value);

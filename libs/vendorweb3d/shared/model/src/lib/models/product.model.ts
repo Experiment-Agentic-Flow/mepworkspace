@@ -7,21 +7,6 @@ export interface Product {
   path: string;
   isFergusonApproved: boolean;
   fileTypes: string[];
-  selected?: boolean;
-}
-
-export interface ProductCardConfig {
-  perPage: number;
-  itemHeight: number;
-  itemWidth?: number;
-  rows: number;
-  margin: number;
-}
-
-export interface VirtualProduct {
-  data: Product;
-  offsetTop?: number;
-  offsetLeft?: number;
 }
 
 export interface ProductDetails {

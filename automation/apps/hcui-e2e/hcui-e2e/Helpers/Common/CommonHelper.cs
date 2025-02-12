@@ -55,9 +55,11 @@ namespace hcui_e2e.Helpers.Common
     private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     private EstimateLineItemData _countBasedAssemblyCompanyNetprice = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[56];
     private EstimateLineItemData _countBasedAssemblyDiscountMultiplier = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[57];
+    private EstimateLineItemData _countBasedTrimbleAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[71];
     private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
     private EstimateLineItemData _countBasedTradeServiceContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
     private EstimateLineItemData _countBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[5];
+    private EstimateLineItemData _countBasedTradeServiceFavoriteItemWithCompanyPriceOrLabor = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[42];
     private EstimateAssembliesHelper _estimateAssembliesHelper;
     private EstimateHelper _estimateHelper;
     private EstimateItemsHelper _estimateItemsHelper;
@@ -106,6 +108,7 @@ namespace hcui_e2e.Helpers.Common
     private PointCoords[] drawingPointCoords = { new(207, 200), new(407, 400) };
     private PointCoords[] drawingPoint3Coords = { new(207, 200), new(407, 400), new(607, 600) };
     private PointCoords[] offsetDrawingPointCoords = { new(807, 200), new(1007, 400) };
+    private PointCoords[] offsetDrawingPoint3Coords = { new(807, 200), new(1007, 400), new(1207, 600) };
     private PointCoords[] offsetSinglePointCoordsSelection = { new(1007, 400) };
     private PointCoords[] singlePointCoordsSelection = { new(407, 400) };
     private string firstFavoriteListName = favoritesData[0].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
@@ -214,11 +217,13 @@ namespace hcui_e2e.Helpers.Common
       _itemLibraryHelper.AddCompanyValuesInTopazViewer(_initialValuesForTradeServiceItem[45], "RevertNetPriceAndLabor", index, true, true);
       _projectHelper.DeleteAllProjects();
     }
+
     public void CommonStepsAfterTakeoffTrimbleAssembly()
     {
       _itemLibraryHelper.AddCompanyValuesInTopazViewer(_initialValuesTradeServiceItemForTrimbleAssembly, "RevertNetPriceAndLabor", index, true, true);
       _projectHelper.DeleteAllProjects();
     }
+
     public void CommonStepsAfterTakeoffAssemblyLibrary()
     {
       _projectHelper.DeleteAllProjects();
@@ -288,13 +293,20 @@ namespace hcui_e2e.Helpers.Common
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
 
-    public void CommonStepsTillTakeOffWithDrawings()
+    public void CommonStepsTillTakeOffWithDrawings(bool NECANormal = false)
     {
       SelectMenuFromMyContent("Work Breakdown");
       _estimateWbsHelper.AddWBSTag("Area 1", 0);
       _estimateHelper.NavigateToAllEstimates();
       _estimatesPage.IsEstimatesPageVisible();
-      _estimateHelper.CreateEstimate();
+      if (NECANormal)
+      {
+        _estimateHelper.CreateNECANormalEstimate();
+      }
+      else
+      {
+        _estimateHelper.CreateEstimate();
+      }
       _takeoffOptionsPage.ClickContinueWithDrawingButton();
     }
 
@@ -385,16 +397,30 @@ namespace hcui_e2e.Helpers.Common
       _estimatesPage.IsEstimatesPageVisible();
     }
 
-    public void CommonStepsToDrawInCanvasAndContextMenuCommit(bool standardDrawingPointCoords = true)
+    public void CommonStepsToDrawInCanvasAndContextMenuCommit(bool standardDrawingPointCoords = true, int numberOfPoints = 2)
     {
       _waitHelper.PowerNap("large");
-      if (standardDrawingPointCoords)
+      if (numberOfPoints == 2)
       {
-        _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointCoords);
+        if (standardDrawingPointCoords)
+        {
+          _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointCoords);
+        }
+        else
+        {
+          _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(offsetDrawingPointCoords);
+        }
       }
       else
       {
-        _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(offsetDrawingPointCoords);
+        if (standardDrawingPointCoords)
+        {
+          _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPoint3Coords);
+        }
+        else
+        {
+          _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(offsetDrawingPoint3Coords);
+        }
       }
       _waitHelper.PowerNap("large");
       CommonStepsToContextMenuCommit(standardDrawingPointCoords);
@@ -662,13 +688,34 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
-    public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen()
+    public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen(bool itemWithCompanyPrice = false, bool NECANormal = false)
     {
-      NavigateToFavoritesPageAndAddItem(_countBasedTradeServiceFavoriteItem);
+      if (itemWithCompanyPrice)
+      {
+        NavigateToFavoritesPageAndAddItem(_countBasedTradeServiceFavoriteItemWithCompanyPriceOrLabor);
+      }
+      else
+      {
+        NavigateToFavoritesPageAndAddItem(_countBasedTradeServiceFavoriteItem);
+      }
       _favoritesHelper.WaitForAllThreeSpinnersToBeInvisible();
-      CommonStepsTillTakeOffWithoutDrawings();
+      if (NECANormal)
+      {
+        CommonStepsTillNECANormalTakeOffWithoutDrawings();
+      }
+      else
+      {
+        CommonStepsTillTakeOffWithoutDrawings();
+      }
       _favoritesHelper.SearchForFavorites();
-      Takeoff(_countBasedTradeServiceFavoriteItem, quantity);
+      if (itemWithCompanyPrice)
+      {
+        Takeoff(_countBasedTradeServiceFavoriteItemWithCompanyPriceOrLabor, quantity);
+      }
+      else
+      {
+        Takeoff(_countBasedTradeServiceFavoriteItem, quantity);
+      }
     }
 
     public void CommonStepsToTakeoffATrimbleRecommendedListInFullscreen(EstimateLineItemData content)
@@ -751,12 +798,19 @@ namespace hcui_e2e.Helpers.Common
       Takeoff(_countBasedAssembly, quantity, true);
     }
 
-    public void CommonStepsToTakeoffACountOnlyAssemblyInFullscreenWithCompanyNetPrice()
+    public void CommonStepsToTakeoffACountOnlyAssemblyInFullscreenWithCompanyNetPrice(bool notNeededWithNeca = true)
     {
-      CommonStepsTillTakeOffWithoutDrawings();
+      if (notNeededWithNeca) CommonStepsTillTakeOffWithoutDrawings();
       _assembliesHelper.SearchForAssembly(_countBasedAssemblyCompanyNetprice.Source, _countBasedAssemblyCompanyNetprice.SearchString);
       _waitHelper.PowerNap("large");
       Takeoff(_countBasedAssemblyCompanyNetprice, quantityAssembly, true);
+    }
+
+    public void CommonStepsToTakeoffACountOnlyAssemblyInFullscreenWithLabor(bool notNeededWithNeca = true)
+    {
+      if (notNeededWithNeca) CommonStepsTillTakeOffWithoutDrawings();
+      _assembliesHelper.SearchForAssembly(_countBasedTrimbleAssembly.Source, _countBasedTrimbleAssembly.SearchString);
+      Takeoff(_countBasedTrimbleAssembly, quantityAssembly, true);
     }
 
     public void CommonStepsToTakeoffACountOnlyAssemblyInGraphical(string contentSource, string searchString)
@@ -907,10 +961,10 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
-    public void CommonStepsToTakeoffALengthOrCountBasedTradeServiceItemInGraphical(EstimateLineItemData itemType, bool isNewFavorites = false, bool drawAnnotationForLinkInSplit = false)
+    public void CommonStepsToTakeoffALengthOrCountBasedTradeServiceItemInGraphical(EstimateLineItemData itemType, bool isNewFavorites = false, bool drawAnnotationForLinkInSplit = false, bool NECANormal = false)
     {
       NavigateToFavoritesPageAndAddItem(itemType);
-      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsTillTakeOffWithDrawings(NECANormal);
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
 
@@ -1416,6 +1470,7 @@ namespace hcui_e2e.Helpers.Common
       _tradeServiceHelper.SearchForContent(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
       Takeoff(_lengthBasedTradeService, quantity, true);
     }
+
     public void CommonStepsToCreateEstimateAndTakeoffLibraryItemsInFullscreen()
     {
       CommonStepsTillTakeOffWithoutDrawings();

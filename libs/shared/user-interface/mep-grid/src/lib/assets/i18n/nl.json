@@ -3,7 +3,9 @@
     "showHideColumns": "Show or hide columns",
     "columnPicker": {
       "itemRequired": "This item is mandatory and can't be hidden"
-    }
+    },
+    "reorderItems": "Set the order of rows in the grid",
+    "reorderItemsDisabled": "Ordering is disabled"
   },
   "grouping": {
     "groupings": "Groupings",

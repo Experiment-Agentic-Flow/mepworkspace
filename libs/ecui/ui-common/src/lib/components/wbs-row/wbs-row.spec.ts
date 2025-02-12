@@ -2,11 +2,6 @@ import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { WbsRowComponent } from './wbs-row';
-import {
-  WbsType as WbsTypeVM,
-  Wbs as WbsVM,
-  WbsHierarchy as WbsHierarchyVM
-} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { AssemblyDto, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Item as ItemVM, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { EventEmitter, SimpleChange } from '@angular/core';
@@ -17,6 +12,7 @@ import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { SnackbarService } from '../snackbar/snackbar.service';
 import { KeyboardEventKey } from '../common/keyboard';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { WbsHierarchy, WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe(WbsRowComponent.name, () => {
   const itemServiceStub = <any>{
@@ -68,54 +64,48 @@ describe(WbsRowComponent.name, () => {
     fixture = TestBed.createComponent(WbsRowComponent);
     comp = fixture.componentInstance;
 
-    // set up the component's inputs
-    // TODO: Fix these
-    //comp.library = new LibraryDataVM();
-
-    //comp.library.systemWbsTypes = [];
-
     //wbstypes three level hierarchy
-    const wt0 = new WbsTypeVM();
+    const wt0 = new WbsType();
     wt0.id = '1';
     wt0.code = 'csi';
     wt0.name = 'csi';
-    wt0.wbses = [];
+    wt0.wbsItems = [];
     // Defined in WbsType of estimates
     wt0['unassignedWbsItem'] = {id: '1', wbsType: wt0}
 
     //comp.wbsType = wt0;
 
-    const wt1 = new WbsTypeVM();
+    const wt1 = new WbsType();
     wt1.id = '2';
     wt1.code = 'div';
     wt1.name = 'div';
-    wt1.parent = wt0;
-    wt1.parentId = wt0.id;
-    wt1.wbses = [];
+    wt1.parentWbsType = wt0;
+    //wt1.parentId = wt0.id;
+    wt1.wbsItems = [];
     wt1['unassignedWbsItem'] = {id: '2', wbsType: wt1}
 
-    const wt2 = new WbsTypeVM();
+    const wt2 = new WbsType();
     wt2.id = '3';
     wt2.code = 'maj';
     wt2.name = 'maj';
-    wt2.parent = wt1;
-    wt2.parentId = wt1.id;
-    wt2.wbses = [];
+    wt2.parentWbsType = wt1;
+    //wt2.parentId = wt1.id;
+    wt2.wbsItems = [];
     wt2['unassignedWbsItem'] = {id: '2', wbsType: wt2}
 
-    const wt3 = new WbsTypeVM();
+    const wt3 = new WbsType();
     wt3.id = '4';
     wt3.code = 'min';
     wt3.name = 'min';
-    wt3.parent = wt2;
-    wt3.parentId = wt2.id;
-    wt3.wbses = [];
+    wt3.parentWbsType = wt2;
+    //wt3.parentId = wt2.id;
+    wt3.wbsItems = [];
     wt3['unassignedWbsItem'] = {id: '3', wbsType: wt3}
 
-    const wt4 = { id: '5', code: 'min', name: 'min', parent: wt3, parentId: wt3.id, wbses: [], unassignedWbsItem: wt2 };
+    const wt4 = { id: '5', code: 'min', name: 'min', parent: wt3, parentId: wt3.id, wbsItems: [], unassignedWbsItem: wt2 };
 
     //wbshierarchy - redundant and circular, but client side requires it
-    const wbsHierarchy = new WbsHierarchyVM();
+    const wbsHierarchy = new WbsHierarchy();
     wbsHierarchy.id = wt0.id;
     wbsHierarchy.code = wt0.code;
     wbsHierarchy.name = wt0.name;
@@ -135,177 +125,177 @@ describe(WbsRowComponent.name, () => {
     wt3.wbsHierarchy = wbsHierarchy;
     wt3.wbsHierarchyId = wbsHierarchy.id;
 
-    //wbses 1st level
+    //wbsItems 1st level
     //division 1
-    const wbs1 = new WbsVM();
+    const wbs1 = new WbsItem();
     wbs1.id = '1';
     wbs1.code = '1';
     wbs1.name = 'Div 1';
     wbs1.wbsType = wt1;
-    wbs1.workBreakDownTypeId = wt1.id;
+    //wbs1.workBreakDownTypeId = wt1.id;
 
-    wt1.wbses.push(wbs1);
+    wt1.wbsItems.push(wbs1);
 
     //division 2
-    const wbs2 = new WbsVM();
+    const wbs2 = new WbsItem();
     wbs2.id = '2';
     wbs2.code = '2';
     wbs2.name = 'Div 2';
     wbs2.wbsType = wt1;
-    wbs2.workBreakDownTypeId = wt1.id;
+    //wbs2.workBreakDownTypeId = wt1.id;
 
-    wt1.wbses.push(wbs2);
+    wt1.wbsItems.push(wbs2);
 
-    //wbses 2nd level
+    //wbsItems 2nd level
     //major sections
-    const wbs11 = new WbsVM();
+    const wbs11 = new WbsItem();
     wbs11.id = '3';
     wbs11.code = '11';
     wbs11.name = 'Maj 11';
     wbs11.wbsType = wt2;
-    wbs11.workBreakDownTypeId = wt2.id;
-    wbs11.parent = wbs1;
-    wbs11.parentWorkBreakDownId = wbs1.id;
+    //wbs11.workBreakDownTypeId = wt2.id;
+    wbs11.parentWbsItem = wbs1;
+    //wbs11.parentWorkBreakDownId = wbs1.id;
 
-    wt2.wbses.push(wbs11);
+    wt2.wbsItems.push(wbs11);
 
-    const wbs12 = new WbsVM();
+    const wbs12 = new WbsItem();
     wbs12.id = '4';
     wbs12.code = '12';
     wbs12.name = 'Maj 12';
     wbs12.wbsType = wt2;
-    wbs12.workBreakDownTypeId = wt2.id;
-    wbs12.parent = wbs1;
-    wbs12.parentWorkBreakDownId = wbs1.id;
+    //wbs12.workBreakDownTypeId = wt2.id;
+    wbs12.parentWbsItem = wbs1;
+    //wbs12.parentWorkBreakDownId = wbs1.id;
 
-    wt2.wbses.push(wbs12);
+    wt2.wbsItems.push(wbs12);
 
-    const wbs21 = new WbsVM();
+    const wbs21 = new WbsItem();
     wbs21.id = '5';
     wbs21.code = '21';
     wbs21.name = 'Maj 21';
     wbs21.wbsType = wt2;
-    wbs21.workBreakDownTypeId = wt2.id;
-    wbs21.parent = wbs2;
-    wbs21.parentWorkBreakDownId = wbs2.id;
+    //wbs21.workBreakDownTypeId = wt2.id;
+    wbs21.parentWbsItem = wbs2;
+    //wbs21.parentWorkBreakDownId = wbs2.id;
 
-    wt2.wbses.push(wbs21);
+    wt2.wbsItems.push(wbs21);
 
-    const wbs22 = new WbsVM();
+    const wbs22 = new WbsItem();
     wbs22.id = '6';
     wbs22.code = '22';
     wbs22.name = 'Maj 22';
     wbs22.wbsType = wt2;
-    wbs22.workBreakDownTypeId = wt2.id;
-    wbs22.parent = wbs2;
-    wbs22.parentWorkBreakDownId = wbs2.id;
+    //wbs22.workBreakDownTypeId = wt2.id;
+    wbs22.parentWbsItem = wbs2;
+    //wbs22.parentWorkBreakDownId = wbs2.id;
 
-    wt2.wbses.push(wbs22);
+    wt2.wbsItems.push(wbs22);
 
-    //wbses 3rd level
+    //wbsItems 3rd level
     //minor sections
-    const wbs111 = new WbsVM();
+    const wbs111 = new WbsItem();
     wbs111.id = '7';
     wbs111.code = '111';
     wbs111.name = 'Min 111';
     wbs111.wbsType = wt3;
-    wbs111.workBreakDownTypeId = wt3.id;
-    wbs111.parent = wbs11;
-    wbs111.parentWorkBreakDownId = wbs11.id;
+    //wbs111.workBreakDownTypeId = wt3.id;
+    wbs111.parentWbsItem = wbs11;
+    //wbs111.parentWorkBreakDownId = wbs11.id;
 
-    wt3.wbses.push(wbs111);
+    wt3.wbsItems.push(wbs111);
 
-    const wbs112 = new WbsVM();
+    const wbs112 = new WbsItem();
     wbs112.id = '8';
     wbs112.code = '112';
     wbs112.name = 'Min 112';
     wbs112.wbsType = wt3;
-    wbs112.workBreakDownTypeId = wt3.id;
-    wbs112.parent = wbs11;
-    wbs112.parentWorkBreakDownId = wbs11.id;
+    //wbs112.workBreakDownTypeId = wt3.id;
+    wbs112.parentWbsItem = wbs11;
+    //wbs112.parentWorkBreakDownId = wbs11.id;
 
-    wt3.wbses.push(wbs112);
+    wt3.wbsItems.push(wbs112);
 
-    const wbs121 = new WbsVM();
+    const wbs121 = new WbsItem();
     wbs121.id = '9';
     wbs121.code = '121';
     wbs121.name = 'Min 121';
     wbs121.wbsType = wt3;
-    wbs121.workBreakDownTypeId = wt3.id;
-    wbs121.parent = wbs12;
-    wbs121.parentWorkBreakDownId = wbs12.id;
+    //wbs121.workBreakDownTypeId = wt3.id;
+    wbs121.parentWbsItem = wbs12;
+    //wbs121.parentWorkBreakDownId = wbs12.id;
 
-    wt3.wbses.push(wbs121);
+    wt3.wbsItems.push(wbs121);
 
-    const wbs122 = new WbsVM();
+    const wbs122 = new WbsItem();
     wbs122.id = '10';
     wbs122.code = '122';
     wbs122.name = 'Min 122';
     wbs122.wbsType = wt3;
-    wbs122.workBreakDownTypeId = wt3.id;
-    wbs122.parent = wbs12;
-    wbs122.parentWorkBreakDownId = wbs12.id;
+    //wbs122.workBreakDownTypeId = wt3.id;
+    wbs122.parentWbsItem = wbs12;
+    //wbs122.parentWorkBreakDownId = wbs12.id;
 
-    wt3.wbses.push(wbs111);
+    wt3.wbsItems.push(wbs111);
 
-    const wbs211 = new WbsVM();
+    const wbs211 = new WbsItem();
     wbs211.id = '11';
     wbs211.code = '211';
     wbs211.name = 'Min 211';
     wbs211.wbsType = wt3;
-    wbs211.workBreakDownTypeId = wt3.id;
-    wbs211.parent = wbs21;
-    wbs211.parentWorkBreakDownId = wbs21.id;
+    //wbs211.workBreakDownTypeId = wt3.id;
+    wbs211.parentWbsItem = wbs21;
+    //wbs211.parentWorkBreakDownId = wbs21.id;
 
-    wt3.wbses.push(wbs211);
+    wt3.wbsItems.push(wbs211);
 
-    const wbs212 = new WbsVM();
+    const wbs212 = new WbsItem();
     wbs212.id = '12';
     wbs212.code = '212';
     wbs212.name = 'Min 212';
     wbs212.wbsType = wt3;
-    wbs212.workBreakDownTypeId = wt3.id;
-    wbs212.parent = wbs21;
-    wbs212.parentWorkBreakDownId = wbs21.id;
+    //wbs212.workBreakDownTypeId = wt3.id;
+    wbs212.parentWbsItem = wbs21;
+    //wbs212.parentWorkBreakDownId = wbs21.id;
 
-    wt3.wbses.push(wbs212);
+    wt3.wbsItems.push(wbs212);
 
-    const wbs221 = new WbsVM();
+    const wbs221 = new WbsItem();
     wbs221.id = '13';
     wbs221.code = '221';
     wbs221.name = 'Min 221';
     wbs221.wbsType = wt3;
-    wbs221.workBreakDownTypeId = wt3.id;
-    wbs221.parent = wbs22;
-    wbs221.parentWorkBreakDownId = wbs22.id;
+    //wbs221.workBreakDownTypeId = wt3.id;
+    wbs221.parentWbsItem = wbs22;
+    //wbs221.parentWorkBreakDownId = wbs22.id;
 
-    wt3.wbses.push(wbs221);
+    wt3.wbsItems.push(wbs221);
 
-    const wbs222 = new WbsVM();
+    const wbs222 = new WbsItem();
     wbs222.id = '14';
     wbs222.code = '222';
     wbs222.name = 'Min 222';
     wbs222.wbsType = wt3;
-    wbs222.workBreakDownTypeId = wt3.id;
-    wbs222.parent = wbs22;
-    wbs222.parentWorkBreakDownId = wbs22.id;
+    //wbs222.workBreakDownTypeId = wt3.id;
+    wbs222.parentWbsItem = wbs22;
+    //wbs222.parentWorkBreakDownId = wbs22.id;
 
-    wt3.wbses.push(wbs222);
+    wt3.wbsItems.push(wbs222);
 
     const item = new ItemVM();
-    item.wbses = {};
+    item.wbsItemsByCode = {};
     comp.item = item;
     //assign a minor section to our item
     comp.item.assignWbsItemByWbsTypeCode('min', wbs111);
 
     //this wbs row should not care about this
-    const xxx = new WbsVM();
+    const xxx = new WbsItem();
     xxx.id = '12345';
     xxx.code = 'blah';
     xxx.name = 'blah blah';
     comp.item.assignWbsItemByWbsTypeCode('xxx', xxx);
 
-    const dummy = comp.wbses; //force creation of the internal (private) structures
+    const dummy = comp.wbsItems; //force creation of the internal (private) structures
 
     fixture.detectChanges();
     comp.ngOnChanges({ item: new SimpleChange(undefined, undefined, undefined) });
@@ -334,32 +324,32 @@ describe(WbsRowComponent.name, () => {
     const helper = new TestHelper(fixture.debugElement);
     fixture.detectChanges();
     // Must have these
-    helper.mustHaveIds([`wbs${comp.wbses[1].wbsType.id}`]);
+    helper.mustHaveIds([`wbs${comp.wbsItems[1].wbsType.id}`]);
   });
 
   it('should display choices in a dropdown', () => {
     const helper = new TestHelper(fixture.debugElement);
-    helper.cantHaveIds([`droplist${comp.wbses[1].wbsType.id}`]);
+    helper.cantHaveIds([`droplist${comp.wbsItems[1].wbsType.id}`]);
     const selectEmitterspy = spyOn(comp.select, 'emit');
     comp.initDropDown(null, '5');
     expect(selectEmitterspy).toHaveBeenCalled();
 
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '2');
     fixture.detectChanges();
-    helper.mustHaveIds([`droplist${comp.wbses[0].wbsType.id}`]);
+    helper.mustHaveIds([`droplist${comp.wbsItems[0].wbsType.id}`]);
 
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '3');
     fixture.detectChanges();
-    helper.mustHaveIds([`droplist${comp.wbses[1].wbsType.id}`]);
+    helper.mustHaveIds([`droplist${comp.wbsItems[1].wbsType.id}`]);
 
     comp.isItemExplorer = true;
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '4');
     fixture.detectChanges();
-    helper.mustHaveIds([`droplist${comp.wbses[2].wbsType.id}`]);
+    helper.mustHaveIds([`droplist${comp.wbsItems[2].wbsType.id}`]);
   });
 
   it('should select a choice from the dropdown', () => {
-    const elem = document.getElementById('wbs' + comp.wbses[1].wbsType.id) as HTMLInputElement;
+    const elem = document.getElementById('wbs' + comp.wbsItems[1].wbsType.id) as HTMLInputElement;
     elem.id = 'tab2content';
     //spyOn(document,'getElementById').and.returnValue(elem).calls.reset();
 
@@ -423,7 +413,7 @@ describe(WbsRowComponent.name, () => {
 
   // TODO: Revisit
   xit('should unassign a wbs', () => {
-    const id = comp.wbses[2].wbsType.id; //minor wbstype = 4
+    const id = comp.wbsItems[2].wbsType.id; //minor wbstype = 4
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, id);
     fixture.detectChanges();
     comp.selectWbs(id, comp.unassignText);
@@ -468,7 +458,7 @@ describe(WbsRowComponent.name, () => {
     const helper = new TestHelper(fixture.debugElement);
     comp.filterWbs('2');
 
-    const wbsinput = document.getElementById(`wbs${comp.wbses[2].wbsType.id}`) as EventTarget;
+    const wbsinput = document.getElementById(`wbs${comp.wbsItems[2].wbsType.id}`) as EventTarget;
     comp.onkeydown({ key: 'shift', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
     comp.onkeydown({ key: 'tab', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
     comp.onkeydown({ key: 'enter', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
@@ -487,12 +477,12 @@ describe(WbsRowComponent.name, () => {
     comp.onkeydown({ key: '', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
 
     fixture.detectChanges();
-    comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, comp.wbses[2].wbsType.id);
+    comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, comp.wbsItems[2].wbsType.id);
     comp.onkeydown({ key: 'enter', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
     fixture.detectChanges();
-    comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, comp.wbses[2].wbsType.id);
+    comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, comp.wbsItems[2].wbsType.id);
     fixture.detectChanges();
-    helper.mustHaveIds([`droplist${comp.wbses[2].wbsType.id}`]);
+    helper.mustHaveIds([`droplist${comp.wbsItems[2].wbsType.id}`]);
 
     const event = { key: KeyboardEventKey.Escape, target:document.getElementById(`wbs2`) as EventTarget, preventDefault: () => {} } as KeyboardEvent;    
     comp.isItemExplorer = true;
@@ -506,71 +496,71 @@ describe(WbsRowComponent.name, () => {
     comp.onkeydown({ key: KeyboardEventKey.Enter, target:document.getElementById(`wbs2`) as EventTarget } as KeyboardEvent);
     expect(spy).toHaveBeenCalled();
 
-    const wt0 = new WbsTypeVM();
+    const wt0 = new WbsType();
     wt0.id = '1';
     wt0.code = 'csi';
     wt0.name = 'csi';
-    wt0.wbses = [];
+    wt0.wbsItems = [];
     wt0['unassignedWbsItem'] = {id: '1', wbsType: wt0}
 
-    const wt1 = new WbsTypeVM();
+    const wt1 = new WbsType();
     wt1.id = '2';
     wt1.code = 'div';
     wt1.name = 'div';
-    wt1.parent = wt0;
-    wt1.parentId = wt0.id;
-    wt1.wbses = [];
+    wt1.parentWbsType = wt0;
+    //wt1.parentId = wt0.id;
+    wt1.wbsItems = [];
     wt1['unassignedWbsItem'] = {id: '2', wbsType: wt1}
 
-    const wt2 = new WbsTypeVM();
+    const wt2 = new WbsType();
     wt2.id = '3';
     wt2.code = 'maj';
     wt2.name = 'maj';
-    wt2.parent = wt1;
-    wt2.parentId = wt1.id;
-    wt2.wbses = [];
+    wt2.parentWbsType = wt1;
+    //wt2.parentId = wt1.id;
+    wt2.wbsItems = [];
     wt2['unassignedWbsItem'] = {id: '2', wbsType: wt2}
 
-    const wt3 = new WbsTypeVM();
+    const wt3 = new WbsType();
     wt3.id = '4';
     wt3.code = 'min';
     wt3.name = 'min';
-    wt3.parent = wt2;
-    wt3.parentId = wt2.id;
-    wt3.wbses = [];
+    wt3.parentWbsType = wt2;
+    //wt3.parentId = wt2.id;
+    wt3.wbsItems = [];
     wt3['unassignedWbsItem'] = {id: '3', wbsType: wt3}
 
-    const wbs1 = new WbsVM();
+    const wbs1 = new WbsItem();
     wbs1.id = '1';
     wbs1.code = '';
     wbs1.name = 'Div 1';
     wbs1.wbsType = wt1;
-    wbs1.workBreakDownTypeId = wt1.id;
+    //wbs1.workBreakDownTypeId = wt1.id;
 
-    wt1.wbses.push(wbs1);
+    wt1.wbsItems.push(wbs1);
 
-    const wbs11 = new WbsVM();
+    const wbs11 = new WbsItem();
     wbs11.id = '3';
     wbs11.code = '11';
     wbs11.name = 'Maj 11';
     wbs11.wbsType = wt2;
-    wbs11.workBreakDownTypeId = wt2.id;
-    wbs11.parent = wbs1;
-    wbs11.parentWorkBreakDownId = wbs1.id;
+    //wbs11.workBreakDownTypeId = wt2.id;
+    wbs11.parentWbsItem = wbs1;
+    //wbs11.parentWorkBreakDownId = wbs1.id;
 
-    const wbs111 = new WbsVM();
+    const wbs111 = new WbsItem();
     wbs111.id = '7';
     wbs111.code = '111';
     wbs111.name = 'Min 111';
     wbs111.wbsType = wt3;
-    wbs111.workBreakDownTypeId = wt3.id;
-    wbs111.parent = wbs11;
-    wbs111.parentWorkBreakDownId = wbs11.id;
+    //wbs111.workBreakDownTypeId = wt3.id;
+    wbs111.parentWbsItem = wbs11;
+    //wbs111.parentWorkBreakDownId = wbs11.id;
 
-    wt3.wbses.push(wbs111);
+    wt3.wbsItems.push(wbs111);
 
     const item = new ItemVM();
-    item.wbses = {};
+    item.wbsItemsByCode = {};
     comp.item = item;
     //assign a minor section to our item
     comp.item.assignWbsItemByWbsTypeCode('min', wbs111);
@@ -614,7 +604,7 @@ describe(WbsRowComponent.name, () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should loose focus', () => {
+  it('should lose focus', () => {
     comp.collapseLists = undefined;
     comp.loseFocus({} as FocusEvent, '2');
     expect(comp.escKeyPressed).toBeFalsy();
@@ -633,30 +623,29 @@ describe(WbsRowComponent.name, () => {
   });
 
   it('should check whether the wbs Has Complete Path', () => {
-    const wt0 = new WbsTypeVM();
+    const wt0 = new WbsType();
     wt0.id = '1';
     wt0.code = 'csi';
     wt0.name = 'csi';
-    wt0.wbses = [];
+    wt0.wbsItems = [];
 
-    const wt1 = new WbsTypeVM();
+    const wt1 = new WbsType();
     wt1.id = '2';
     wt1.code = 'div';
     wt1.name = 'div';
-    wt1.parent = wt0;
-    wt1.parentId = wt0.id;
-    wt1.wbses = [];
+    wt1.parentWbsType = wt0;
+    wt1.wbsItems = [];
 
-    let wbs1 = new WbsVM();
+    let wbs1 = new WbsItem();
     wbs1.id = '01';
     wbs1.code = '00Trump';
     wbs1.name = 'Agent Orange';
-    wbs1.wbsType = new WbsTypeVM();
+    wbs1.wbsType = new WbsType();
     wbs1.wbsType = wt1;
 
     expect(comp.wbsHasCompletePath(wbs1)).toBeFalsy();
 
-    wbs1 = new WbsVM();
+    wbs1 = new WbsItem();
     wbs1.id = '01';
     wbs1.code = '00Trump';
     wbs1.name = 'Agent Orange';

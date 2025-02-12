@@ -12,7 +12,7 @@
       <!-- <div class="d-flex align-items-center" style="margin-top: 15px;">
       </div> -->
     <!-- </div> -->
-    <div *ngIf="keyQuantityTypesLoaded" class="container" [style.height]="'calc(100vh - 120px)'" style="overflow:auto;" >
+    <div class="container" [style.height]="'calc(100vh - 120px)'" style="overflow:auto;" >
       <twineworkspace-table
         id="keyquantitytype-table"
         [isDisableButton]="disableCreateButton"
@@ -44,6 +44,6 @@
 
       <!-- <div *ngIf="showSpace" style="height: 70px;"></div> -->
     </div>
-    <twineworkspace-spinner [loading]="!keyQuantityTypesLoaded"></twineworkspace-spinner>
+    <twineworkspace-spinner [loading]="!keyQuantityTypesLoaded && !keyQuantityTypesLoadError"></twineworkspace-spinner>
   </div>
 </div>

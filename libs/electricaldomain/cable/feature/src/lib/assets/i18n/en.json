@@ -65,7 +65,7 @@
         "fixed": "Fixed"
     },
     "grouping": {
-        "parallelCables": "Parallel cables",
+        "parallelCables": "Parallel Cables",
         "noOfParallelCables": "Numbers of cables in parallel (per phase)",
         "spacedMoreThan": "Spaced more than two cable diameter (grouping not applied)",
         "noInGroup": "Grouped Cables",
@@ -78,7 +78,7 @@
         "notApplicable": "N/A",
         "errors": {
             "spacing": "Spacing should be a number between {{min}} and {{max}}.",
-            "noInGroup": "No. in group should be an integar between {{min}} and {{max}}.",
+            "noInGroup": "No. in group should be an integer between {{min}} and {{max}}.",
             "parallelCables": "No. of parallel cables should be an integer between {{min}} and {{max}}."
         }
     },
@@ -97,7 +97,7 @@
             "atleastOneCpc": "At least one Cpc should be selected."
         }
     },
-    "protection": {
+    "cableProtection": {
         "isNotConnectedUpstream": "No protection devices are available because the cable is not connected to an upstream component."
     }
 }

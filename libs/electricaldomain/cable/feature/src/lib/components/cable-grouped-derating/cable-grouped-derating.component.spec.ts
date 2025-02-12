@@ -16,7 +16,9 @@ describe('CableGroupedDeratingComponent', () => {
     available: true,
     notAvailableReason: '',
     decimalPlaces: 0,
-    additionalInfo: null
+    selectAlternativeStep: 1,
+    preferredAlternativeValue: 0.1,
+    additionalInfo: ''
   };
   let shouldOverrideCgOpts : BooleanOptions = {
     available: true,

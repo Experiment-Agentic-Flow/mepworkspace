@@ -60,29 +60,25 @@ export class CurateSearchService {
   public async getFittingDataByQuery(fittingDataQuery: CurateSearchVm, unitType: string): Promise<ResultInformation[]> {
     this.localStorageService.updateStorage('resultLength', 1);
     const queries = this.createQueries(fittingDataQuery);
-    const resultInformation: ResultInformation[] = [];
-
-    const queryPromises = queries.map(async (query) => {
-        const result = await this.buildDataApiService.GetFittingDataByQuery(query);
-        const resultInformationPromises = result.map(async (doc) => {
-            if (doc.base64Image !== null && doc.base64Image !== undefined) {
-                const isValid = await this.isValidBase64Image(doc.base64Image);
-                if (isValid) {
-                    const resultInfo = await this.getResultInformation(doc, unitType);
-                    if (resultInfo) {
-                        resultInformation.push(resultInfo);
-                    }
-                }
-            }
-        });
-
-        await Promise.all(resultInformationPromises);
-    });
-
-    await Promise.all(queryPromises);
+  
+    const allQueryResults = await Promise.all(
+      queries.map((query) => this.buildDataApiService.GetFittingDataByQuery(query))
+    );
+    const allDocs: DocumentResult[] = ([] as DocumentResult[]).concat(...allQueryResults);
+    const results = await Promise.all(
+      allDocs.map(async (doc) => {
+        if (!doc.base64Image) return null;
+        const isValid = await this.isValidBase64Image(doc.base64Image);
+        if (!isValid) return null;
+        return this.getResultInformation(doc, unitType);
+      })
+    );
+    const validResults = results.filter(
+      (item): item is ResultInformation => !!item
+    );
     this.localStorageService.updateStorage('resultState', true);
-    return resultInformation;
-  }
+    return validResults;
+  }  
 
   private createQueries(fittingDataQuery: CurateSearchVm): QueryParams[] {
     const queries = [];

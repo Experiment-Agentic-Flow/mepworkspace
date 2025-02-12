@@ -27,6 +27,7 @@ import {
   deleteDrawing,
   deleteDrawingOverlay,
   deleteDrawings,
+  dismissFailedConversionSummary,
   editDrawingMatrix,
   editDrawingName,
   editDrawingOrder,
@@ -43,7 +44,8 @@ import {
   realignDrawingOverlay,
   refreshDrawings,
   replaceDrawingOverlay,
-  resetConvertDrawings,
+  resetDrawingsConverted,
+  resetTotalDrawingsToConvert,
   restoreDrawing,
   saveAndSwapDrawingOverlay,
   saveCalibratedDrawingScale,
@@ -310,7 +312,7 @@ describe('DrawingsFacade', () => {
           estimateId,
         } as Drawing,
       ]);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
 
       const subject = TestBed.inject(DrawingsFacade);
 
@@ -331,7 +333,7 @@ describe('DrawingsFacade', () => {
           estimateId: previousEstimateId,
         } as Drawing,
       ]);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
 
       const subject = TestBed.inject(DrawingsFacade);
 
@@ -348,7 +350,7 @@ describe('DrawingsFacade', () => {
   describe('refreshDrawings', () => {
     it('should dispatch refresh drawings action for the specified estimate id', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.refreshDrawings('estimate-id-test');
@@ -357,24 +359,48 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  describe('resetConvertDrawings', () => {
-    it('should dispatch reset convert drawings action', () => {
+  describe('resetTotalDrawingsToConvert', () => {
+    it('should dispatch reset total drawings to convert action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.resetConvertDrawings();
+      subject.resetTotalDrawingsToConvert();
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(resetConvertDrawings());
+      expect(mockStore.dispatch).toHaveBeenCalledWith(resetTotalDrawingsToConvert());
+    });
+  });
+
+  describe('resetDrawingsConverted', () => {
+    it('should dispatch reset drawings converted action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jest.fn().mockName('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.resetDrawingsConverted();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(resetDrawingsConverted());
+    });
+  });
+
+  describe('dismissFailedConversionSummary', () => {
+    it('should dispatch dismiss failed conversion summary action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jest.fn().mockName('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.dismissFailedConversionSummary();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(dismissFailedConversionSummary());
     });
   });
 
   describe('uploadDrawings', () => {
     it('should upload files to trimble conversion service and dispatch a convertDrawings action with the number of drawings to convert', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const promise = Promise.resolve();
-      spyOn(trimbleConversionService, 'uploadFiles').and.returnValue(promise);
+      jest.spyOn(trimbleConversionService, 'uploadFiles').mockReturnValue(promise);
       const subject = TestBed.inject(DrawingsFacade);
 
       const files = [{ blob: {} as Blob, fileName: 'file-name.pdf', connectFileId: 'connect-file-id' }];
@@ -382,12 +408,13 @@ describe('DrawingsFacade', () => {
       const result = subject.uploadDrawings(files, 'estimate-id');
 
       expect(result).toBe(promise);
+      expect(mockStore.dispatch).toHaveBeenCalledWith(resetDrawingsConverted());
       expect(mockStore.dispatch).toHaveBeenCalledWith(convertDrawings({ totalDrawingsToConvert: 1 }));
-      expect(trimbleConversionService.uploadFiles).toHaveBeenCalledWith(files, jasmine.anything());
+      expect(trimbleConversionService.uploadFiles).toHaveBeenCalledWith(files, expect.anything());
     });
 
     it('should save document to convert by file uploaded callback (runScaleDetectionOption false if no ff)', async () => {
-      spyOn(featureFlagsApi, 'getFlagStatus').and.callFake(() => signal(false));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation(() => signal(false));
 
       estimatesApi.selectedEstimate$ = of({
         id: '1111',
@@ -395,8 +422,8 @@ describe('DrawingsFacade', () => {
       } as Estimate);
 
       const subject = TestBed.inject(DrawingsFacade);
-      spyOn(subject, 'saveDocumentToConvert');
-      spyOn(trimbleConversionService, 'uploadFiles').and.callFake(async (_files, callback) => {
+      jest.spyOn(subject, 'saveDocumentToConvert').mockImplementation();
+      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
         expect(subject.saveDocumentToConvert).not.toHaveBeenCalled();
         await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
         return;
@@ -414,9 +441,9 @@ describe('DrawingsFacade', () => {
     });
 
     it('should save document to convert by file uploaded callback (runScaleDetectionOption true for metric if ff and estimate measurement system is metric)', async () => {
-      spyOn(featureFlagsApi, 'getFlagStatus').and.callFake((flag) =>
-        signal(flag === 'TruEst_LC_2DCanvas_AutomateTakeoffScales' ? true : false)
-      );
+      jest
+        .spyOn(featureFlagsApi, 'getFlagStatus')
+        .mockImplementationOnce((flag) => signal(flag === 'TruEst_LC_2DCanvas_AutomateTakeoffScales' ? true : false));
 
       estimatesApi.selectedEstimate$ = of({
         id: '1111',
@@ -424,8 +451,8 @@ describe('DrawingsFacade', () => {
       } as Estimate);
 
       const subject = TestBed.inject(DrawingsFacade);
-      spyOn(subject, 'saveDocumentToConvert');
-      spyOn(trimbleConversionService, 'uploadFiles').and.callFake(async (_files, callback) => {
+      jest.spyOn(subject, 'saveDocumentToConvert').mockImplementation();
+      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
         expect(subject.saveDocumentToConvert).not.toHaveBeenCalled();
         await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
         return;
@@ -443,9 +470,9 @@ describe('DrawingsFacade', () => {
     });
 
     it('should save document to convert by file uploaded callback (runScaleDetectionOption true for imperial if ff and estimate measurement system is imperial)', async () => {
-      spyOn(featureFlagsApi, 'getFlagStatus').and.callFake((flag) =>
-        signal(flag === 'TruEst_LC_2DCanvas_AutomateTakeoffScales' ? true : false)
-      );
+      jest
+        .spyOn(featureFlagsApi, 'getFlagStatus')
+        .mockImplementation((flag) => signal(flag === 'TruEst_LC_2DCanvas_AutomateTakeoffScales' ? true : false));
 
       estimatesApi.selectedEstimate$ = of({
         id: '1111',
@@ -453,8 +480,8 @@ describe('DrawingsFacade', () => {
       } as Estimate);
 
       const subject = TestBed.inject(DrawingsFacade);
-      spyOn(subject, 'saveDocumentToConvert');
-      spyOn(trimbleConversionService, 'uploadFiles').and.callFake(async (_files, callback) => {
+      jest.spyOn(subject, 'saveDocumentToConvert').mockImplementation();
+      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
         expect(subject.saveDocumentToConvert).not.toHaveBeenCalled();
         await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
         return;
@@ -475,7 +502,7 @@ describe('DrawingsFacade', () => {
   describe('saveDocumentToConvert', () => {
     it('should dispatch saveDocumentToConvert', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       const documentToConvert: DocumentToConvert = {
@@ -496,7 +523,7 @@ describe('DrawingsFacade', () => {
   describe('deleteDrawing', () => {
     it('should dispatch a deleteDrawing action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.deleteDrawing('drawing-id');
@@ -508,7 +535,7 @@ describe('DrawingsFacade', () => {
   describe('deleteDrawings', () => {
     it('should dispatch a deleteDrawings action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.deleteDrawings(['drawing-id']);
@@ -520,7 +547,7 @@ describe('DrawingsFacade', () => {
   describe('nextDrawing', () => {
     it('should dispatch nextDrawing', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.nextDrawing();
@@ -532,7 +559,7 @@ describe('DrawingsFacade', () => {
   describe('previousDrawing', () => {
     it('should dispatch previousDrawing', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.previousDrawing();
@@ -544,7 +571,7 @@ describe('DrawingsFacade', () => {
   describe('selectPreviouslySelectedDrawing', () => {
     it('should dispatch selectPreviouslySelectedDrawing', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.selectPreviouslySelectedDrawing();
@@ -556,7 +583,7 @@ describe('DrawingsFacade', () => {
   describe('selectNextSelectedDrawing', () => {
     it('should dispatch selectNextSelectedDrawing', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.selectNextSelectedDrawing();
@@ -568,7 +595,7 @@ describe('DrawingsFacade', () => {
   describe('editDrawingName', () => {
     it('should dispatch an editDrawingName action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.editDrawingName('drawing-id', 'name', 'old name');
@@ -582,7 +609,7 @@ describe('DrawingsFacade', () => {
   describe('editDrawingVersionText', () => {
     it('should dispatch an editDrawingVersionText action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.editDrawingVersionText('drawing-id', 'versionText', 'old versionText');
@@ -600,7 +627,7 @@ describe('DrawingsFacade', () => {
   describe('editDrawingOrder', () => {
     it('should dispatch an editDrawingOrder action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.editDrawingOrder('drawing-id', 2, 1);
@@ -612,7 +639,7 @@ describe('DrawingsFacade', () => {
   describe('selectDrawing', () => {
     it('should dispatch a selectDrawing action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.selectDrawing('abc123');
@@ -624,7 +651,7 @@ describe('DrawingsFacade', () => {
   describe('clearSelectedDrawing', () => {
     it('should dispatch a clearSelectedDrawing action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.clearSelectedDrawing();
@@ -636,7 +663,7 @@ describe('DrawingsFacade', () => {
   describe('editDrawingRotation', () => {
     it('should dispatch a editDrawingRotation action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.editDrawingRotation('drawing-id', 'new-rotation', 'old-rotation');
@@ -650,7 +677,7 @@ describe('DrawingsFacade', () => {
   describe('editDrawingScale', () => {
     it('should dispatch a editDrawingScale action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.editDrawingScale('drawing-id', <Scale>{ id: 'new-scale' }, 'old-scale');
@@ -664,7 +691,7 @@ describe('DrawingsFacade', () => {
   describe('setScaleDetectionVerified', () => {
     it('should dispatch a setScaleDetectionVerified action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.setScaleDetectionVerified('drawing-id', true);
@@ -678,7 +705,7 @@ describe('DrawingsFacade', () => {
   describe('editMultipleDrawingsScale', () => {
     it('should dispatch a editMultipleDrawingsScale action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.editMultipleDrawingsScale(['d-1', 'd-2'], <Scale>{ id: 'new-scale' });
@@ -692,7 +719,7 @@ describe('DrawingsFacade', () => {
   describe('editDrawingMatrix', () => {
     it('should dispatch a editDrawingMatrix action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.editDrawingMatrix('drawing-id', <TransformMatrix>{ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
@@ -709,7 +736,7 @@ describe('DrawingsFacade', () => {
   describe('editDrawingStatus', () => {
     it('should dispatch a editDrawingStatus action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.editDrawingStatus('drawing-id', 1, 2);
@@ -723,7 +750,7 @@ describe('DrawingsFacade', () => {
   describe('saveCalibratedDrawingScale', () => {
     it('should dispatch a saveCalibratedDrawingScale action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.saveCalibratedDrawingScale(<Scale>{ id: 'scale-id' });
@@ -737,7 +764,7 @@ describe('DrawingsFacade', () => {
   describe('saveLegend', () => {
     it('should dispatch saveLegend', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.saveLegend('drawing-id', { active: true } as Legend);
@@ -847,7 +874,7 @@ describe('DrawingsFacade', () => {
   describe('selectDrawingIds', () => {
     it('should dispatch a selectDrawingIds action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.setSelectedDrawingIds(['drawing-id-1', 'drawing-id-2']);
@@ -860,7 +887,7 @@ describe('DrawingsFacade', () => {
     describe('clearSelectedDrawingIds', () => {
       it('should dispatch a clearSelectedDrawingIds action', () => {
         const mockStore = TestBed.inject(Store);
-        mockStore.dispatch = jasmine.createSpy('dispatch');
+        mockStore.dispatch = jest.fn().mockName('dispatch');
         const subject = TestBed.inject(DrawingsFacade);
 
         subject.clearSelectedDrawingIds();
@@ -887,17 +914,17 @@ describe('DrawingsFacade', () => {
   describe('getDrawingsWithAnnotations', () => {
     it('should dispatch an action to load drawing Ids which has annotations', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(DrawingsFacade);
       subject.getDrawingsWithAnnotations('estimateId');
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(getDrawingsWithAnnotations({ estimateId: 'estimateId' }));
+      expect(dispatchSpy.mock.calls[0][0]).toEqual(getDrawingsWithAnnotations({ estimateId: 'estimateId' }));
     });
   });
 
   describe('restoreDrawing', () => {
     it('should dispatch restoreDrawing', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.restoreDrawing('drawing-id');
@@ -909,17 +936,17 @@ describe('DrawingsFacade', () => {
   describe('sortDrawings', () => {
     it('should dispatch an action to sort drawings', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(DrawingsFacade);
       subject.sortDrawings('scale', 'asc');
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(sortDrawings({ sortName: 'scale', sortOrder: 'asc' }));
+      expect(dispatchSpy.mock.calls[0][0]).toEqual(sortDrawings({ sortName: 'scale', sortOrder: 'asc' }));
     });
   });
 
   describe('setRenameDrawingContext', () => {
     it('should dispatch setRenameDrawingContext', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.setRenameDrawingContext('chooseManualOrAuto');
@@ -931,7 +958,7 @@ describe('DrawingsFacade', () => {
   describe('setDrawingsListFilterText', () => {
     it('should dispatch setDrawingsListFilterText action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.setDrawingsListFilterText('text');
@@ -943,7 +970,7 @@ describe('DrawingsFacade', () => {
   describe('saveDrawingOverlay', () => {
     it('should dispatch saveDrawingOverlay action if onCopyAnnotations is false', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
       const mockOverlay = { name: 'Test ' } as DrawingOverlay;
 
@@ -956,7 +983,7 @@ describe('DrawingsFacade', () => {
 
     it('should dispatch a saveAndSwapDrawingOverlay action if onCopyAnnotations is true', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
       const mockOverlay = { name: 'Test ' } as DrawingOverlay;
 
@@ -971,7 +998,7 @@ describe('DrawingsFacade', () => {
   describe('realignDrawingOverlay', () => {
     it('should dispatch a realignDrawingOverlay action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
       const mockOverlay = { name: 'Test ' } as DrawingOverlay;
 
@@ -986,7 +1013,7 @@ describe('DrawingsFacade', () => {
   describe('replaceDrawingOverlay', () => {
     it('should dispatch a replaceDrawingOverlay action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
       const mockOverlay = { name: 'Test ' } as DrawingOverlay;
 
@@ -1001,7 +1028,7 @@ describe('DrawingsFacade', () => {
   describe('updateDrawingOverlay', () => {
     it('should dispatch a updateDrawingOverlay action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
       const mockOverlay = { name: 'Test ' } as DrawingOverlay;
 
@@ -1016,7 +1043,7 @@ describe('DrawingsFacade', () => {
   describe('getDrawingOverlays', () => {
     it('should dispatch getDrawingOverlays action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
       const estimateId = 'test-id';
 
@@ -1029,7 +1056,7 @@ describe('DrawingsFacade', () => {
   describe('deleteDrawingOverlay', () => {
     it('should dispatch deleteDrawingOverlay action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
       const drawingOverlayId = 'test-id';
 
@@ -1042,7 +1069,7 @@ describe('DrawingsFacade', () => {
   describe('setCurrentDrawingsSelection', () => {
     it('should dispatch a setCurrentDrawingsSelection action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.setCurrentDrawingsSelection({ type: DrawingsSelectionOptions.unmanaged });

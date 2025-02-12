@@ -72,6 +72,11 @@ export class TotalsPageEditItem {
   }
 
   //to display in column
+  public get activeColumnDisplay(): boolean {
+    return this.totalsPageItem.active;
+  }
+
+  //to display in column
   public get nameColumnDisplay(): string {
     return this.totalsPageItem.name;
   }
@@ -168,6 +173,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
   deleteOrDeactivate: string;
   selectedIndex: number;
   focusHelper = new FocusHelper();
+  public activateColumnFieldName  = FieldPath.nameof<TotalsPageEditItem>('activeColumnDisplay');
 
   @ViewChild('totalsPageConfirmModal') totalsPageConfirmModal: BsConfirmModalComponent;
   @Input() filterValuesProvider = new ValuesProvider();
@@ -594,7 +600,15 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
   }
 
   createColumnInfos() {
+    this.activateColumnFieldName = FieldPath.nameof<TotalsPageEditItem>('activeColumnDisplay');
     this.totalsPageItemColumnInfos = [
+      this.createColumnInfo(
+        this.activateColumnFieldName,
+        this.translate('columns.active'),
+        10,
+        DataType.Boolean,
+        ''
+      ),
       this.createColumnInfo(
         FieldPath.nameof<TotalsPageEditItem>('nameColumnDisplay'),
         this.translate('columns.name'),

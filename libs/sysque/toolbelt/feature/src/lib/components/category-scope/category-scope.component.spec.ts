@@ -73,7 +73,7 @@ describe('CategoryScopeComponent', () => {
     updateManageDestStateFittingListProperty: jest.fn(),
     saveNewFittingsOrder: jest.fn(),
     isTooltipOn: jest.fn().mockReturnValue(of(true)),
-    showReportIssue: jest.fn(),
+    showReportIssue: jest.fn().mockReturnValue(of(null)),
     windowKey: {
       next: jest.fn(),
     },

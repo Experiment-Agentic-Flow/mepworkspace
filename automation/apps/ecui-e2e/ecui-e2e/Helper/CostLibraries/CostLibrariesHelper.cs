@@ -4,11 +4,6 @@ using ecui_e2e.Pages.CostLibraries;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ecui_e2e.Helper.CostLibraries
 {

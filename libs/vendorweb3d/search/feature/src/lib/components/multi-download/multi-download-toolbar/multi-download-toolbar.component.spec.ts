@@ -35,7 +35,6 @@ describe('MultiDownloadToolbarComponent', () => {
     const mockFileDownloadService = {
       stopDownloading: jest.fn(),
       downloading: new BehaviorSubject<DownloadState>({ screenType: '', isDownloading: false }),
-      openHistoryTab: new Subject<boolean>(),
       downloadFilesInit: new Subject<boolean>(),
       initDownloadFiles: jest.fn(),
     };
@@ -89,7 +88,7 @@ describe('MultiDownloadToolbarComponent', () => {
 
   it('should call switchPopup when showRouteFolderPopup is invoked', () => {
     component['showRouteFolderPopup']();
-    expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.RouteFolder);
+    expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.RouteFolder, DownloadScreenType.ProductView);
   });
 
   it('should add files to download list', () => {
@@ -102,7 +101,7 @@ describe('MultiDownloadToolbarComponent', () => {
     component.downloadOption = MultiDownloadOptions.ITM;
 
     component.ngOnInit();
-    downloadFilesService.downloadFilesInit.next(true);
+    downloadFilesService.downloadFilesInit.next({ screenType: DownloadScreenType.ProductView, initDownload: true });
 
     expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(
       [{ productId: 1, id: '1itm', fileType: 'itm', fileName: 'ABB', image: '' }],
@@ -135,16 +134,19 @@ describe('MultiDownloadToolbarComponent', () => {
       expect(showRouteFolderPopupSpy).toHaveBeenCalled();
     });
 
-    it('should open history tab if hideRoutePopup is true', () => {
+    it('should start download if hideRoutePopup is true', () => {
       popupService.hideRoutePopup = new BehaviorSubject<boolean>(true);
 
-      const openHistoryTabSpy = jest.spyOn(downloadFilesService.openHistoryTab, 'next');
+      const downloadFilesInit = jest.spyOn(downloadFilesService.downloadFilesInit, 'next');
 
       component.download(MultiDownloadOptions.ALL);
 
-      downloadFilesService.openHistoryTab.next(true);
+      downloadFilesService.downloadFilesInit.next({ screenType: DownloadScreenType.ProductView, initDownload: true });
 
-      expect(openHistoryTabSpy).toHaveBeenCalledWith(true);
+      expect(downloadFilesInit).toHaveBeenCalledWith({
+        initDownload: true,
+        screenType: DownloadScreenType.ProductView,
+      });
       expect(component.isDownloadExpanded).toBe(false);
       expect(component.downloadOption).toBe(MultiDownloadOptions.ALL);
     });

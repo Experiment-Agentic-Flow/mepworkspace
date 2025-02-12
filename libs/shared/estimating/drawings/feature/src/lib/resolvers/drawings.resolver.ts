@@ -4,7 +4,7 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { DrawingsFacade, drawingsLoadError, drawingsLoaded } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { Observable, merge, of, throwError } from 'rxjs';
-import { filter, switchMap, take } from 'rxjs/operators';
+import { switchMap, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
 @Injectable({

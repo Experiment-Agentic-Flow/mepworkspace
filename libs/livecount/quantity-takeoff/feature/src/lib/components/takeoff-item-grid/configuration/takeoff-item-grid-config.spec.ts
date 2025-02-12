@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
-import { TakeoffItemGridConfig } from './takeoff-item-grid-config';
-import { OriginTypeTranslated } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { TakeoffItemGridConfig, ValidEditOperations } from './takeoff-item-grid-config';
+import { ColumnOptions, OriginTypeTranslated } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import {
@@ -12,24 +12,18 @@ import {
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { UnitTypes } from '../../../assets/default-data/unit-definitions';
 import { invisibleUnicodeText } from '../../../constants/take-off-item-description.constants';
 
 describe('TakeoffItemGridConfig', () => {
   let stateServiceStub = MockService(StateService, {
-    userId$: EMPTY,
+    userId$: of('1'),
   });
-
-  let estimatesApiStub = MockService(EstimatesApi);
-  estimatesApiStub.selectedEstimate$ = of({
-    measurementSystem: 'US customary units (feet, inches)',
-  } as Estimate);
 
   const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
     getItemTypes: () => <any>{},
-    getDataSourceConfiguration: () => <any>{},
+    getDataSourceConfiguration: jest.fn(),
   });
 
   const origin: OriginTypeTranslated[] = [
@@ -44,7 +38,7 @@ describe('TakeoffItemGridConfig', () => {
   ];
 
   let quantityTakeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
-    columnOptions$: EMPTY,
+    columnOptions$: new Subject<ColumnOptions>(),
   });
 
   beforeEach(() => {
@@ -64,10 +58,14 @@ describe('TakeoffItemGridConfig', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: QUANTITY_TAKEOFF_BASE_URI, useFactory: () => 'http://quantityTakeoff.service' },
         { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
-        { provide: EstimatesApi, useFactory: () => estimatesApiStub },
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacade },
       ],
     });
+  });
+
+  beforeEach(() => {
+    const config = TestBed.inject(TakeoffItemGridConfig);
+    config.initializeConfigurations({measurementSystem: 'US customary units (feet, inches)'} as Estimate, {} as any);
   });
 
   it('should provide the columns to the grid', () => {
@@ -400,6 +398,232 @@ describe('TakeoffItemGridConfig', () => {
       gridConfigFactory.getPropertiesColumnConfiguration('Family Name, other');
 
       expect(configSpy).toHaveBeenCalledExactlyOnceWith('Family Name, other');
+    });
+  });
+
+  describe('validateGridEditEvent', () => {
+    [
+      {
+        event: {
+          fullName: `columns.${ValidEditOperations.resizing}`,
+          value: 20
+        },
+        expected: true
+      },
+      {
+        event: {
+          fullName: `columns.${ValidEditOperations.resizing}`,
+          previousValue: 20,
+          value: 20
+        },
+        expected: false
+      },
+      {
+        event: {
+          fullName: `columns.${ValidEditOperations.orderChange}`,
+          value: 20
+        },
+        expected: true
+      },
+      {
+        event: {
+          fullName: `columns.${ValidEditOperations.orderChange}`,
+          previousValue: 20,
+          value: 20
+        },
+        expected: false
+      },
+      {
+        event: {
+          fullName: `columns.${ValidEditOperations.filtering}`,
+          value: 20
+        },
+        expected: true
+      },
+      {
+        event: {
+          fullName: `columns.${ValidEditOperations.filtering}`,
+          value: null,
+          previousValue: null
+        },
+        expected: false
+      },
+      {
+        event: {
+          fullName: `columns.${ValidEditOperations.sorting}`,
+          value: null,
+          previousValue: 20
+        },
+        expected: true
+      },
+      {
+        event: {
+          fullName: `${ValidEditOperations.resizing}`,
+          value: 20
+        },
+        expected: true
+      },
+      {
+        event: {
+          fullName: `${ValidEditOperations.resizing}`,
+          previousValue: 20,
+          value: 20
+        },
+        expected: false
+      },
+      {
+        event: {
+          fullName: `${ValidEditOperations.orderChange}`,
+          value: 20
+        },
+        expected: true
+      },
+      {
+        event: {
+          fullName: `${ValidEditOperations.orderChange}`,
+          previousValue: 20,
+          value: 20
+        },
+        expected: false
+      },
+      {
+        event: {
+          fullName: `${ValidEditOperations.filtering}`,
+          value: 20
+        },
+        expected: true
+      },
+      {
+        event: {
+          fullName: `${ValidEditOperations.filtering}`,
+          value: null,
+          previousValue: null
+        },
+        expected: false
+      },
+      {
+        event: {
+          fullName: `${ValidEditOperations.sorting}`,
+          value: null,
+          previousValue: 20
+        },
+        expected: true
+      },
+      {
+        event: {
+          fullName: `anythingElse`
+        },
+        expected: false
+      }
+    ].forEach(x => {
+      it(`should return ${x.expected} when the event fullname is ${x.event.fullName}`, () => {
+        expect(TestBed.inject(TakeoffItemGridConfig).validateGridEditEvent(x.event)).toBe(x.expected);
+      });
+    })
+  });
+
+  describe('getAllApplicableColumns', () => {
+    it('should return the expected column names when jobModelProperties is blank', () => {
+      const service = TestBed.inject(TakeoffItemGridConfig);
+      service.jobModelProperties = [];
+      service.quantityTakeoffItemDetailColumns = [
+        service.rowSelector,
+        'item1',
+        'item2'
+      ];
+      service.columnsToShow = [
+        'item3',
+        'item4'
+      ];
+
+      const result = service.getAllApplicableColumns();
+
+      expect(result).toEqual([
+        'item1',
+        'item2',
+        'item3',
+        'item4'
+      ])
+    });
+
+    it('should return the expected column names when jobModelProperties is NOT blank', () => {
+      const service = TestBed.inject(TakeoffItemGridConfig);
+      service.jobModelProperties = ['modelProperty'];
+      service.quantityTakeoffItemDetailColumns = [
+        service.rowSelector,
+        'item1',
+        'item2'
+      ];
+      service.columnsToShow = [
+        'item3',
+        'item4'
+      ];
+
+      const result = service.getAllApplicableColumns();
+
+      expect(result).toEqual([
+        'item1',
+        'item2',
+        'item3',
+        'item4',
+        'modelProperty'
+      ])
+    });
+  });
+
+  describe('getDataSourceConfiguration', () => {
+    beforeEach(() => {
+      jest.clearAllMocks()
+    });
+
+    it('should make a call to configure datasource without parent id when parent id is not sent', () => {
+      const service = TestBed.inject(TakeoffItemGridConfig);
+
+      service.getDataSourceConfiguration('estimateId');
+
+      expect(quantityTakeoffServiceStub.getDataSourceConfiguration).toHaveBeenCalledWith({
+        filterOptions: { estimateId: 'estimateId' }
+      });
+    });
+
+    it('should make a call to configure datasource with parent id when parent id is sent', () => {
+      const service = TestBed.inject(TakeoffItemGridConfig);
+
+      service.getDataSourceConfiguration('estimateId', 'parent');
+
+      expect(quantityTakeoffServiceStub.getDataSourceConfiguration).toHaveBeenCalledWith({
+        filterOptions: { estimateId: 'estimateId', parentId: 'parent' }
+      });
+    });
+  });
+
+  describe('columnOptions', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
+
+    it('should set the column options when it is not undefinded', () => {
+      const service = TestBed.inject(TakeoffItemGridConfig);
+
+      (quantityTakeoffManagerFacade.columnOptions$ as Subject<ColumnOptions>).next({
+        defaultVisibleColumns: ['column1'],
+        itemTypes: ['itemType1'],
+        jobModelProperties: ['property1']
+      });
+
+      expect(service.columnsToShow).toEqual(['column1']);
+      expect(service.jobItemTypes).toEqual(['itemType1']);
+      expect(service.jobModelProperties).toEqual(['property1']);
+    });
+
+    it('should NOT set the column options when it is undefinded', () => {
+      const service = TestBed.inject(TakeoffItemGridConfig);
+
+      (quantityTakeoffManagerFacade.columnOptions$ as Subject<ColumnOptions>).next(undefined);
+
+      expect(service.columnsToShow).not.toBeDefined();
+      expect(service.jobItemTypes).not.toBeDefined();
+      expect(service.jobModelProperties).not.toBeDefined();
     });
   });
 });

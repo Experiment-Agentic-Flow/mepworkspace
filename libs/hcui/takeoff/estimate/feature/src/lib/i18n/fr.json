@@ -149,6 +149,8 @@
     "duplicateItems": "Dupliquer",
     "cancel": "Annuler",
     "successDuplicate": "Articles dupliqués avec succès",
-    "drawing": "Drawing"
+    "drawing": "Drawing",
+    "explanationText" : "Spécifiez les nouvelles valeurs ou ne faites aucun changement pour conserver les valeurs d'origine.",
+    "duplicationFailure": "Erreur lors de la duplication d'articles"
   }
 }

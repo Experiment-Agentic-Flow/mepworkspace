@@ -3,7 +3,7 @@ import { environment as dev } from './environment.dev';
 import { environment as stg } from './environment.stg';
 import { environment as prodEu } from './environment.prod-eu';
 import { environment as prodNa } from './environment.prod';
-import { IEnvironmentTest } from './ienvironment';
+import { IEnvironment, IEnvironmentTest } from './ienvironment';
 
 describe('Environment File Validations', () => {
   const validateKeys = (environment): string => {
@@ -43,5 +43,50 @@ describe('Environment File Validations', () => {
         fail(result);
       }
     });
+  });
+});
+
+describe('Environment Variables', () => {
+  let environment: IEnvironment;
+  const originalHostname = 'stg-vendorweb3d';
+
+  beforeEach(() => {
+    jest.resetModules();
+  });
+
+  afterAll(() => {
+    Object.defineProperty(window, 'location', {
+      value: { hostname: originalHostname },
+      writable: true,
+    });
+  });
+
+  const loadEnvironment = async (mockHostname: string): Promise<IEnvironment> => {
+    Object.defineProperty(window, 'location', {
+      value: { hostname: mockHostname },
+      writable: true,
+    });
+
+    jest.resetModules(); // Clear module cache so `isStage` is re-evaluated
+    const envModule = await import('./environment.stg'); // Re-import the module
+    return envModule.environment;
+  };
+
+  it('should use staging config when hostname includes "stg-vendorweb3d"', async () => {
+    environment = await loadEnvironment('stg-vendorweb3d');
+
+    expect(environment.consumerKey).toBe('17961390-ecdf-45f9-a9b3-289aca95c00b');
+    expect(environment.productId).toBe('58fa4534-8938-47e1-a877-35e0a2c9d436');
+    expect(environment.redirectUrl).toBe('https://stg-vendorweb3d.mepdevelopment.net/login');
+    expect(environment.tpaasUrl).toContain('mep_vendorweb3d_stg');
+  });
+
+  it('should use QA config when hostname does not include "stg-vendorweb3d"', async () => {
+    environment = await loadEnvironment('qa-vendorweb3d');
+
+    expect(environment.consumerKey).toBe('a3f1e44a-e642-4f25-993a-f7f23750f6a0');
+    expect(environment.productId).toBe('57f30bf5-affb-4388-be70-69298e8c97d0');
+    expect(environment.redirectUrl).toBe('https://qa-vendorweb3d.mepdevelopment.net/login');
+    expect(environment.tpaasUrl).toContain('mep_vendorweb3d_qa');
   });
 });

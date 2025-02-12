@@ -13,12 +13,8 @@ import {
   PRODUCTS_EMPTY_STATE,
   PRODUCTS_PAGINATED_OBJECT,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import {
-  FILTERS_DATA_EMPTY_MOCK,
-  FILTERS_DATA_MOCK,
-  SearchLoadTypes,
-  MOCK_TREE_DATA_RESPONSE,
-} from '@hcworkspace/vendorweb3d/search/model';
+import { SearchLoadTypes, MOCK_TREE_DATA_RESPONSE } from '@hcworkspace/vendorweb3d/search/model';
+import { Store } from '@ngrx/store';
 
 describe('SearchEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -41,6 +37,10 @@ describe('SearchEffects', () => {
       },
     };
 
+    const storeStub = {
+      select() {},
+    };
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -48,6 +48,7 @@ describe('SearchEffects', () => {
         { provide: Vendorweb3dSearchFacade, useFactory: () => mockSearchFacade },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
         { provide: SearchService, useFactory: () => serviceStub },
+        { provide: Store, useFactory: () => storeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -66,9 +67,9 @@ describe('SearchEffects', () => {
   });
 
   describe('ngrxOnInitEffects', () => {
-    it('should dispatch projectsEffectsInit action', () => {
+    it('should dispatch searchEffectsInit action', () => {
       const action = effects.ngrxOnInitEffects();
-      expect(action).toEqual({ type: SearchActions.projectsEffectsInit.type });
+      expect(action).toEqual({ type: SearchActions.searchEffectsInit.type });
     });
   });
 

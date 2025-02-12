@@ -11,6 +11,7 @@ import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/d
 import { ProjectFilesSelectorComponent } from '@hcworkspace/shared/platform/project-files/feature';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { NO_ACCESS, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -39,7 +40,7 @@ describe('AddDrawingsComponent', () => {
 
     projectFilesFacade = MockService(ProjectFilesFacade, {});
     spyOnAllFunctions(projectFilesFacade);
-    (projectFilesFacade.downloadConnectFile as jasmine.Spy).and.returnValue(Promise.resolve({} as Blob));
+    (projectFilesFacade.downloadConnectFile as jest.Mock).mockReturnValue(Promise.resolve({} as Blob));
 
     projectsApi = MockService(ProjectsApi, {
       get permissionDeniedProjectsIds$() {
@@ -74,7 +75,7 @@ describe('AddDrawingsComponent', () => {
       langChanges$: of(),
     };
 
-    spyOn(console, 'log');
+    jest.spyOn(console, 'log').mockImplementation();
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -107,7 +108,7 @@ describe('AddDrawingsComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    spyOn(component.close, 'emit');
+    jest.spyOn(component.close, 'emit').mockImplementation();
   }
 
   it('should create', () => {
@@ -672,7 +673,7 @@ describe('AddDrawingsComponent', () => {
       expect(projectFilesFacade.downloadConnectFile).toHaveBeenCalledWith('file_Id_2');
       expect(projectFilesFacade.downloadConnectFile).toHaveBeenCalledWith('file_Id_3');
 
-      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledOnceWith(
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
         [
           { blob: {} as Blob, fileName: 'file_name_1.pdf', connectFileId: 'file_Id_1' },
           { blob: {} as Blob, fileName: 'file_name_2.pdf', connectFileId: 'file_Id_2' },
@@ -684,7 +685,7 @@ describe('AddDrawingsComponent', () => {
     }));
 
     it('should not upload files to S3 if fails download of files from Trimble Connect', fakeAsync(() => {
-      (projectFilesFacade.downloadConnectFile as jasmine.Spy).and.returnValue(Promise.reject('error'));
+      (projectFilesFacade.downloadConnectFile as jest.Mock).mockReturnValue(Promise.reject('error'));
 
       const filesAndFolders: FSObject[] = [
         {
@@ -753,21 +754,21 @@ describe('AddDrawingsComponent', () => {
       expect(projectFilesFacade.downloadConnectFile).toHaveBeenCalledWith('file_Id_3');
 
       expect(drawingsFacade.uploadDrawings).not.toHaveBeenCalled();
-      expect(console.log).toHaveBeenCalledOnceWith('error');
+      expect(console.log).toHaveBeenCalledExactlyOnceWith('error');
     }));
   });
 
   describe('file upload to Connect', () => {
-    it('should upload file to Connect and Conversion service', fakeAsync(async () => {
+    it('should upload file to Connect and Conversion service', async () => {
       // Create a mock File object
       const fileContent = 'mock content';
       const fileName = 'mock_filename.pdf';
       const fileType = 'pdf';
       const mockFile = new File([fileContent], fileName, { type: fileType });
-      (projectFilesFacade.uploadFileToConnect as jasmine.Spy).and.returnValue(
+      (projectFilesFacade.uploadFileToConnect as jest.Mock).mockReturnValue(
         Promise.resolve({ connectFileIdPromise: 'connectFileId' })
       );
-      (drawingsFacade.uploadDrawings as jasmine.Spy).and.callFake(async (files) => {
+      (drawingsFacade.uploadDrawings as jest.Mock).mockImplementation(async (files) => {
         const connectFileId = await files[0].connectFileId;
         expect(connectFileId).toEqual('connectFileId');
       });
@@ -776,22 +777,18 @@ describe('AddDrawingsComponent', () => {
 
       expect(component.uploadMoreEnabled).toBeFalse();
 
-      component.onFileUploaded(mockFile);
+      await component.onFileUploaded(mockFile);
 
       expect(component.isDropZoneActive).toBeFalse();
       expect(component.uploadInProgress).toBeTrue();
-      expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: true, uploadSuccessIcon: true }]);
-
-      flush();
-
       expect(projectFilesFacade.uploadFileToConnect).toHaveBeenCalledTimes(1);
-      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledOnceWith(
-        [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: jasmine.any(Promise) }],
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
+        [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: expect.anything() }],
         'selected_estimate_Id'
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
       expect(component.uploadMoreEnabled).toBeTrue();
-    }));
+    });
 
     it('should display failed upload icon when upload to Trimble Connect failed', async function () {
       // Create a mock File object
@@ -799,13 +796,11 @@ describe('AddDrawingsComponent', () => {
       const fileName = 'mock_filename.pdf';
       const fileType = 'pdf';
       const mockFile = new File([fileContent], fileName, { type: fileType });
-      (projectFilesFacade.uploadFileToConnect as jasmine.Spy).and.returnValue(
-        Promise.reject('upload to Connect failed')
-      );
-      (drawingsFacade.uploadDrawings as jasmine.Spy).and.callFake(async (files) => {
+      (projectFilesFacade.uploadFileToConnect as jest.Mock).mockReturnValue(Promise.reject('upload to Connect failed'));
+      (drawingsFacade.uploadDrawings as jest.Mock).mockImplementation(async (files) => {
         await files[0].connectFileId;
       });
-      spyOn(console, 'error');
+      jest.spyOn(console, 'error').mockImplementation();
 
       createComponent();
       await component.onFileUploaded(mockFile);
@@ -820,8 +815,8 @@ describe('AddDrawingsComponent', () => {
       const fileName = 'mock_filename.pdf';
       const fileType = 'pdf';
       const mockFile = new File([fileContent], fileName, { type: fileType });
-      spyOnProperty(projectsApi, 'permissionDeniedProjectsIds$', 'get').and.returnValue(of([]));
-      (drawingsFacade.uploadDrawings as jasmine.Spy).and.callFake(async (files) => {
+      jest.spyOn(projectsApi, 'permissionDeniedProjectsIds$', 'get').mockReturnValue(of([]));
+      (drawingsFacade.uploadDrawings as jest.Mock).mockImplementation(async (files) => {
         const connectFileId = await files[0].connectFileId;
         expect(connectFileId).toBeUndefined();
       });
@@ -839,8 +834,8 @@ describe('AddDrawingsComponent', () => {
       await component.onFileUploaded(mockFile);
 
       expect(projectFilesFacade.uploadFileToConnect).not.toHaveBeenCalled();
-      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledOnceWith(
-        [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: jasmine.any(Promise) }],
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
+        [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: expect.anything() }],
         'selected_estimate_Id'
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
@@ -853,11 +848,11 @@ describe('AddDrawingsComponent', () => {
       const fileName = 'mock_filename.pdf';
       const fileType = 'pdf';
       const mockFile = new File([fileContent], fileName, { type: fileType });
-      spyOnProperty(projectsApi, 'permissionDeniedProjectsIds$', 'get').and.returnValue(of(['selected_project_Id']));
-      (projectFilesFacade.uploadFileToConnect as jasmine.Spy).and.returnValue(
+      jest.spyOn(projectsApi, 'permissionDeniedProjectsIds$', 'get').mockReturnValue(of(['selected_project_Id']));
+      (projectFilesFacade.uploadFileToConnect as jest.Mock).mockReturnValue(
         Promise.resolve({ connectFileIdPromise: 'connectFileId' })
       );
-      (drawingsFacade.uploadDrawings as jasmine.Spy).and.callFake(async (files) => {
+      (drawingsFacade.uploadDrawings as jest.Mock).mockImplementation(async (files) => {
         const connectFileId = await files[0].connectFileId;
         expect(connectFileId).toBeUndefined();
       });
@@ -869,8 +864,8 @@ describe('AddDrawingsComponent', () => {
       await component.onFileUploaded(mockFile);
 
       expect(projectFilesFacade.uploadFileToConnect).not.toHaveBeenCalled();
-      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledOnceWith(
-        [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: jasmine.any(Promise) }],
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
+        [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: expect.anything() }],
         'selected_estimate_Id'
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);

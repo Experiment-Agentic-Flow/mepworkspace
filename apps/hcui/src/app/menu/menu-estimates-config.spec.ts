@@ -29,6 +29,9 @@ describe('MenuEstimatesConfig', () => {
     drawings() {
       return <any>{ id: 'menuDrawings', link: '/drawings' };
     },
+    designations() {
+      return <any>{ id: 'menuDesignations', link: '/designations' };
+    },
     graphicalTakeoff() {
       return <any>{ id: 'menuGraphicalTakeoff', link: '/graphical-takeoff' };
     },
@@ -91,7 +94,7 @@ describe('MenuEstimatesConfig', () => {
   };
 
   const estimateFacadeStub = {
-    selectedEstimate$: of(<any>{ physicalDrawings: [], version: undefined }),
+    selectedEstimate$: of(<Estimate>{ physicalDrawings: [], version: undefined }),
   };
 
   const featureFlagsApiStub = MockService(FeatureFlagsApi,{
@@ -507,10 +510,11 @@ describe('MenuEstimatesConfig', () => {
       };
 
       const wbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
+      jest.spyOn(wbsStateService, 'companySettings$',"get").mockReturnValue(of(companySettings));
 
       const wbsFacade = TestBed.inject(WbsFacade);
-      spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').and.returnValue(of(companyCategories));
+
+      jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
 
       const workBreakdownTreeList = [
         <WorkBreakdownTree>{
@@ -583,10 +587,12 @@ describe('MenuEstimatesConfig', () => {
       };
 
       const wbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
+
+      jest.spyOn(wbsStateService, 'companySettings$',"get").mockReturnValue(of(companySettings));
 
       const wbsFacade = TestBed.inject(WbsFacade);
-      spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').and.returnValue(of(companyCategories));
+
+      jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
 
       const workBreakdownTreeList = [
         <WorkBreakdownTree>{
@@ -626,4 +632,39 @@ describe('MenuEstimatesConfig', () => {
       expect(emissions[0].menuTop[9].id).toEqual('menuCloseout');
     })
   );
+
+  it('should include the Designations link when the user has the TruEst_Designations', () => {
+    let flagEnabled = true;
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimate$ = of({ physicalDrawings: [], version: 2 } as Estimate);
+    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+      if (arg === 'TruEst_Designations') {
+        return signal(flagEnabled);
+      }      
+    });
+
+    const projectsFacade = TestBed.inject(ProjectsFacade);
+    projectsFacade.selectedProjectId$ = of('1');
+
+    const subject = TestBed.inject(MenuEstimatesConfig);
+
+    subject.menuOptions$.subscribe((emissions) => {
+      expect(emissions[0].menuTop.length).toEqual(12);
+      expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
+      expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
+      expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
+      expect(emissions[0].menuTop[3].id).toEqual('menuEstimates');
+      expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
+      expect(emissions[0].menuTop[5].isSeparator).toBeTruthy();
+      expect(emissions[0].menuTop[6].id).toEqual('menuEstimateWBS');
+      expect(emissions[0].menuTop[7].id).toEqual('menuDesignations');
+      expect(emissions[0].menuTop[8].id).toEqual('menuDrawings');
+      expect(emissions[0].menuTop[9].id).toEqual('menuEstimateTakeoff');
+      expect(emissions[0].menuTop[10].id).toEqual('menuSummary');
+      expect(emissions[0].menuTop[11].id).toEqual('menuCloseout');
+      flagEnabled = false;
+    });
+   
+  });
 });
