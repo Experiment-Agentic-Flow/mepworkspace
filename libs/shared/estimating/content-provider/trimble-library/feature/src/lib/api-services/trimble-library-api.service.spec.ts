@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { TrimbleLibrarySearchConfigFactory } from '../search-config/trimble-library-search-config.factory';
-import { TrimbleLibrarySearchConfigFactoryApiService } from './trimble-library-search-config-factory.service';
+import { TrimbleLibraryApiService } from './trimble-library-api.service';
 
-describe('TrimbleLibrarySearchConfigFactoryApiService  ', () => {
+describe('TrimbleLibraryApiService  ', () => {
   let trimbleLibrarySearchConfigFactory: TrimbleLibrarySearchConfigFactory;
 
   beforeEach(() => {
@@ -12,7 +12,7 @@ describe('TrimbleLibrarySearchConfigFactoryApiService  ', () => {
     
     TestBed.configureTestingModule({
       providers: [
-        TrimbleLibrarySearchConfigFactoryApiService , 
+        TrimbleLibraryApiService , 
         { provide: TrimbleLibrarySearchConfigFactory, useValue: trimbleLibrarySearchConfigFactory }
       ],
     });
@@ -21,7 +21,7 @@ describe('TrimbleLibrarySearchConfigFactoryApiService  ', () => {
   describe('getSearchConfig', () => {
     it('should call getSearchConfig on the TrimbleLibrarySearchConfigFactory', () => {
         jest.spyOn(trimbleLibrarySearchConfigFactory, 'getSearchConfig').mockReturnValue(of(<any>{}));
-      const service = TestBed.inject(TrimbleLibrarySearchConfigFactoryApiService );
+      const service = TestBed.inject(TrimbleLibraryApiService );
 
       service.getSearchConfig(<any>{id: "1234"}, <any>{id: "456"}, 'region');
 
@@ -31,7 +31,7 @@ describe('TrimbleLibrarySearchConfigFactoryApiService  ', () => {
     
     it('should call getSearchConfig on the TrimbleLibrarySearchConfigFactory setting region to empty string if not set', () => {
         jest.spyOn(trimbleLibrarySearchConfigFactory, 'getSearchConfig').mockReturnValue(of(<any>{}));
-      const service = TestBed.inject(TrimbleLibrarySearchConfigFactoryApiService );
+      const service = TestBed.inject(TrimbleLibraryApiService );
 
       service.getSearchConfig(<any>{id: "1234"}, <any>{id: "456"});
 

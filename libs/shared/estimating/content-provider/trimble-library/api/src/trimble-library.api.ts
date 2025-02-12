@@ -2,8 +2,8 @@ import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-p
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 /**
- * `TrimbleLibrarySearchConfigFactoryApi` - Defines state and operations that are exposed as part of the libraries public interface
+ * `TrimbleLibraryApi` - Defines state and operations that are exposed as part of the libraries public interface
  */
-export abstract class TrimbleLibrarySearchConfigFactoryApi {
+export abstract class TrimbleLibraryApi {
   abstract getSearchConfig(provider: TopazComponentProvider, laborUnits: LaborUnits, region: string);
 }
