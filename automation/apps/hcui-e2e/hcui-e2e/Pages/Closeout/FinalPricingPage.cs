@@ -10,6 +10,7 @@ namespace hcui_e2e.Pages.Closeout
   public class FinalPricingPage : BasePageModel
   {
     private Spinners _spinner;
+
     public FinalPricingPage(Spinners spinner, WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _spinner = spinner;
@@ -32,6 +33,7 @@ namespace hcui_e2e.Pages.Closeout
     private By _byTaxInFooterTextbox = By.CssSelector("#footerTax .dx-texteditor-input");
     private By _byOverheadInFooterTextbox = By.CssSelector("#footerOverhead .dx-texteditor-input");
     private By _byMarkupInFooterTextbox = By.CssSelector("#footerMarkup .dx-texteditor-input");
+
     #endregion By locators
 
     #region methods
@@ -51,6 +53,21 @@ namespace hcui_e2e.Pages.Closeout
       WaitHelper.PowerNap("large");
       ActionsHelper.SendKeys(_byAdjustmentTxtbox, adjustment + Keys.Tab, index);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public bool IsTaxFieldInteractable()
+    {
+      return ActionsHelper.IsElementDisplayed(_byTaxTxtbox) && ActionsHelper.IsElementEnabled(_byTaxTxtbox);
+    }
+
+    public bool IsOverheadFieldInteractable()
+    {
+      return ActionsHelper.IsElementDisplayed(_byTaxTxtbox) && ActionsHelper.IsElementEnabled(_byOverheadTxtbox);
+    }
+
+    public bool IsMarkupFieldInteractable()
+    {
+      return ActionsHelper.IsElementDisplayed(_byTaxTxtbox) && ActionsHelper.IsElementEnabled(_byMarkupTxtbox);
     }
 
     public string ReturnTotalGeneralExpenseAfterAdjustment()
@@ -126,8 +143,6 @@ namespace hcui_e2e.Pages.Closeout
     public void EnterTax(string tax, int index)
     {
       ActionsHelper.IsElementVisible(_byTaxTxtbox, index);
-      ActionsHelper.Click(_byTaxTxtbox, index);
-      ActionsHelper.Clear(_byTaxTxtbox);
       ActionsHelper.SendKeys(_byTaxTxtbox, tax + Keys.Tab, index);
       WaitHelper.PowerNap("large");
     }
@@ -135,8 +150,6 @@ namespace hcui_e2e.Pages.Closeout
     public void EnterOverhead(string overhead, int index)
     {
       ActionsHelper.IsElementVisible(_byOverheadTxtbox, index);
-      ActionsHelper.Click(_byOverheadTxtbox, index);
-      ActionsHelper.Clear(_byOverheadTxtbox);
       ActionsHelper.SendKeys(_byOverheadTxtbox, overhead + Keys.Tab, index);
       WaitHelper.PowerNap("large");
     }
@@ -144,8 +157,6 @@ namespace hcui_e2e.Pages.Closeout
     public void EnterMarkup(string markup, int index)
     {
       ActionsHelper.IsElementVisible(_byMarkupTxtbox, index);
-      ActionsHelper.Click(_byMarkupTxtbox, index);
-      ActionsHelper.Clear(_byMarkupTxtbox);
       ActionsHelper.SendKeys(_byMarkupTxtbox, markup + Keys.Tab, index);
       WaitHelper.PowerNap("large");
     }
@@ -176,51 +187,61 @@ namespace hcui_e2e.Pages.Closeout
       ActionsHelper.SendKeys(_byMarkupInFooterTextbox, markup + Keys.Enter);
       WaitHelper.PowerNap("large");
     }
+
     public string ReturnTaxForMaterial()
     {
       List<string> MaterialTax = ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byTaxTxtbox, "aria-valuenow");
       return MaterialTax[0];
     }
+
     public string ReturnOverheadForMaterial()
     {
       List<string> MaterialOverhead = ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byOverheadTxtbox, "aria-valuenow");
       return MaterialOverhead[0];
     }
+
     public string ReturnMarkupForMaterial()
     {
       List<string> MaterialMarkup = ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byMarkupTxtbox, "aria-valuenow");
       return MaterialMarkup[0];
     }
+
     public string ReturnTaxForLabor()
     {
       List<string> LaborTax = ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byTaxTxtbox, "aria-valuenow");
       return LaborTax[1];
     }
+
     public string ReturnOverheadForLabor()
     {
       List<string> LaborOverhead = ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byOverheadTxtbox, "aria-valuenow");
       return LaborOverhead[1];
     }
+
     public string ReturnMarkupForLabor()
     {
       List<string> LaborMarkup = ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byMarkupTxtbox, "aria-valuenow");
       return LaborMarkup[1];
     }
+
     public string ReturnTaxInFooter()
     {
       string FooterTax = ActionsHelper.ReturnAttributeValue(_byTaxInFooterTextbox, "aria-valuenow");
       return FooterTax;
     }
+
     public string ReturnOverheadInFooter()
     {
       string FooterOverhead = ActionsHelper.ReturnAttributeValue(_byOverheadInFooterTextbox, "aria-valuenow");
       return FooterOverhead;
     }
+
     public string ReturnMarkupInFooter()
     {
       string FooterMarkup = ActionsHelper.ReturnAttributeValue(_byMarkupInFooterTextbox, "aria-valuenow");
       return FooterMarkup;
     }
+
     #endregion methods
   }
 }

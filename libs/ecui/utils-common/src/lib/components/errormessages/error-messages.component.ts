@@ -97,8 +97,6 @@ export class ErrorMessagesComponent {
           message = message.replace('[[' + propertyName + ']]', argValue.toString());
         }
       }
-      //message = message.replace("[[", "{");
-      //message = message.replace("]]", "}");
     }
 
     callback(message);

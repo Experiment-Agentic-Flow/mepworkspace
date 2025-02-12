@@ -17,9 +17,11 @@ describe('DistributionboardDemandthresholdComponent', () => {
     minValueInclusive: true,
     maxValueInclusive: true,
     decimalPlaces: 2,
-    additionalInfo: null
+    selectAlternativeStep: 1,
+    preferredAlternativeValue: 1,
+    additionalInfo: ''
   }
-
+  
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -66,22 +68,24 @@ describe('DistributionboardDemandthresholdComponent', () => {
   });
  
   it('should update local demand threshold be called', () => {
-    let localDemandThreshold = 100; 
-    var spy = spyOn(dbFacadeStub, 'updateLocalDemandThreshold');
-    component.onUpdateLocalDemandThreshold(localDemandThreshold, numberOptions);
+    const localDemandThreshold = 100;
+
+    const spy = spyOn(dbFacadeStub, 'updateLocalDemandThreshold');
+
+    component.onLocalDemandThresholdEditComplete(localDemandThreshold, numberOptions);
+
     expect(spy).toHaveBeenCalled();
   });
 
   it('should update local demand threshold not be called', () => {
     let localDemandThreshold = 1001; 
     var spy = spyOn(dbFacadeStub, 'updateLocalDemandThreshold');
-    component.onUpdateLocalDemandThreshold(localDemandThreshold, numberOptions);
+    component.onLocalDemandThresholdEditComplete(localDemandThreshold, numberOptions);
     expect(spy).not.toHaveBeenCalled();
   });
 
   it('should update local demand threshold not be called', () => {
-    let localDemandThreshold = 1001; 
-    var errorMessage = component.getLocalDemandThresholdError('Local Demand Threshold', localDemandThreshold, numberOptions);
-    expect(errorMessage).toBe("common.error.error");
+    var errorMessage = component.getLocalDemandThresholdError('Local Demand Threshold', numberOptions);
+    expect(errorMessage).toBe("1 ≤ Local Demand Threshold ≤ 1000");
   });
 });

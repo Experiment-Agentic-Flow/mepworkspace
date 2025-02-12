@@ -2,22 +2,38 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Vendorweb3dSearchFacade } from './search.facade';
 import * as SearchActions from './search.actions';
-import { catchError, map, concatMap, switchMap } from 'rxjs/operators';
+import { catchError, map, concatMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { SearchService } from '../services/search.service';
-import { Action } from '@ngrx/store';
+import { Action, Store } from '@ngrx/store';
+import { initialState, SEARCH_FEATURE_KEY, Vendorweb3dSearchState } from './search.reducer';
+import { StateRestoreService } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Injectable()
 export class Vendorweb3dSearchEffects {
   constructor(
     protected actions$: Actions,
     protected searchFacade: Vendorweb3dSearchFacade,
-    protected searchService: SearchService
+    protected searchService: SearchService,
+    protected stateRestoreService: StateRestoreService,
+    private store: Store<{ search: Vendorweb3dSearchState }>
   ) {}
 
   ngrxOnInitEffects(): Action {
-    return { type: SearchActions.projectsEffectsInit.type };
+    return { type: SearchActions.searchEffectsInit.type };
   }
+
+  initEffect$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SearchActions.searchEffectsInit),
+      withLatestFrom(this.store.select(SEARCH_FEATURE_KEY)),
+      map(([_, currentState]) => {
+        const restoredState = this.stateRestoreService.restoreState(currentState, initialState);
+
+        return SearchActions.updateSearchState({ restoredState });
+      })
+    )
+  );
 
   loadTreeData$ = createEffect(() =>
     this.actions$.pipe(

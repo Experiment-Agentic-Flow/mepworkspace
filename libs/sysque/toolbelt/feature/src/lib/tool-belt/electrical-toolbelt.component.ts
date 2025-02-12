@@ -19,6 +19,7 @@ import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/
 import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
 import { ShiftElementDirections } from '../../../../../shared/ui/src/lib/enums/shift-segment-directions';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
+import { ElectricalCategoryNames } from '../../../../../shared/ui/src/lib/enums/electrical-category-names';
 
 @Component({
   selector: 'sysque-electrical-toolbelt',
@@ -34,7 +35,6 @@ export class ElectricalToolbeltComponent implements OnInit {
   rotationValue: number;
   infoDialogVisible = false;
   itemName: string;
-  processStatus: boolean;
   processOnlyStatus: Subscription;
   processStatus$: Observable<BooleanObject>;
   dockedState = new SysqueElectricalState();
@@ -74,6 +74,7 @@ export class ElectricalToolbeltComponent implements OnInit {
     switch (event.key) {
       case GlobalConstants.SHOW_NON_STANDARD_RESPONSE:
         this.showNonStandard = result;
+        this.cdr.detectChanges();
         break;
       case GlobalConstants.ROTATE_ELEMENT_RESPONSE:
         if (result !== RotateElementReturnCodes.Success) {
@@ -102,13 +103,13 @@ export class ElectricalToolbeltComponent implements OnInit {
         this.cdr.detectChanges();
         break;
       case GlobalConstants.UPDATE_PROCESS_FITTINGS_ONLY:
-        if(result === 'true'){
+        if(result === 'true' || result === true){
           this.processFittings = true;
         }
         else {
           this.processFittings = false;
         }
-        this.cdr.detectChanges();
+        this.cdr.detectChanges();       
         this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
         this.selectedCategory = this.dockedState.selectedCategory;
         this.facade.updateOnlyFitting(this.selectedCategory, result as boolean);
@@ -131,13 +132,17 @@ export class ElectricalToolbeltComponent implements OnInit {
   }
 
   private initializeProcessOnlyStatus(): void {
+    this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
     this.facade.getProcessStatus();
     this.processStatus$ = this.facade.selectProcessFitting();
     this.processStatus$.subscribe((response) => {
-      this.processStatus = response.value;
-      this.dockedState.onlyFittingProcess = response.value;
-      this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
-      this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+      if (typeof response === 'boolean') {
+        this.processFittings = response;
+      } else {
+        return;
+      }
+      this.dockedState.onlyFittingProcess = this.processFittings;
+      this.facade.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     });
   }
 
@@ -150,7 +155,11 @@ export class ElectricalToolbeltComponent implements OnInit {
       this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
       this.processFittings = event[1];
       this.selectedCategory = this.dockedState.selectedCategory;
-      this.facade.updateOnlyFitting(this.selectedCategory, event[1] as boolean);
+      this.dockedState.onlyFittingProcess = this.processFittings;
+      this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+      // On toggle change, we want to write to the file the value that the user set, regardless of the selected category
+      // By passing conduit to the backend side, we will ensure the value is written to the file
+      this.facade.updateOnlyFitting(ElectricalCategoryNames.Conduit, event[1] as boolean);
     } else if (event[0] === GlobalConstants.ShowNonStandard && event[1] !== undefined) {
       this.facade.showNonStandard(event[1]);
       this.showNonStandard = event[1];

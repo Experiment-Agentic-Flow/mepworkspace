@@ -1,12 +1,17 @@
-import { Component, effect, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
-import { TranslocoModule } from '@ngneat/transloco';
-import { DxPopupModule } from 'devextreme-angular';
-import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { Component, computed, effect, EventEmitter, inject, input, Output } from '@angular/core';
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { TranslocoModule } from '@ngneat/transloco';
+import { DxPopupModule } from 'devextreme-angular';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Component({
   selector: 'mep-takeoff-duplicate-multiple-items',
@@ -21,18 +26,32 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
   templateUrl: './takeoff-duplicate-multiple-items.component.html',
   styleUrl: './takeoff-duplicate-multiple-items.component.scss',
 })
-export class TakeoffDuplicateMultipleItemsComponent implements OnChanges {
-  @Input() visible: boolean;
+export class TakeoffDuplicateMultipleItemsComponent {
+  readonly visible = input<boolean>(false);
   @Output() isPopUpOpen = new EventEmitter<boolean>();
   @Output() duplicationSuccess = new EventEmitter();
 
   private readonly estimateTakeoffFacade = inject(EstimateTakeoffFacade);
   private readonly estimateApi = inject(EstimatesApi);
+  private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private readonly selectedItemsSignalService = inject(SelectedItemsSignalService);
-  private selectedEstimateLineItems: EstimateLineItem[] = [];
+  private readonly takeoffWbsService = inject(TakeoffWbsBuilderService);
+  private readonly hcuiWbsApi = inject(HcuiWbsApi);
+
+  private readonly MULTIPLE_VALUES = 'Multiple Values';
 
   isBusy = false;
-  selectedDrawingId: string;
+  isLineItemError = computed<boolean>(()=> this.estimateTakeoffFacade.isLineItemError());
+
+  readonly selectedDrawingId = computed<string>(() => {
+    if (this.visible()) {
+      return this.setSelectedDrawingId(this.selectedItemsSignalService.getSelectedItems());
+    }
+  });
+
+  private readonly wbsTreeList = computed<WorkBreakdownTree[]>(() => {
+    return this.hcuiEstimatesApi.estimateWbsTreeList();
+  });
 
   constructor() {
     effect(() => {
@@ -42,15 +61,22 @@ export class TakeoffDuplicateMultipleItemsComponent implements OnChanges {
         this.duplicationSuccess.emit();
       }
     });
+
+    effect(
+      () => {
+        const selectedWbsTags = this.takeoffWbsService.getWbsTagsForLineItems(
+          this.selectedItemsSignalService.getSelectedItems(),
+          this.wbsTreeList()
+        );
+        this.hcuiWbsApi.setSelectedNodesExtended(selectedWbsTags);
+      },
+      { allowSignalWrites: true }
+    );
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes.visible.currentValue) { // pop-up shows up
-      this.selectedEstimateLineItems = this.selectedItemsSignalService.getSelectedItems();
-
-      // needs a filter on how many drawing ids are and based on that this header should adjust
-      this.selectedDrawingId = this.selectedEstimateLineItems[0]?.drawingId;
-    }
+  private setSelectedDrawingId(selectedItems: EstimateLineItem[]): string {
+    const uniqueDrawingIds: string[] = [...new Set(selectedItems.map((item) => item.drawingId))];
+    return uniqueDrawingIds.length > 1 ? this.MULTIPLE_VALUES : uniqueDrawingIds[0];
   }
 
   closePopUp() {
@@ -60,9 +86,22 @@ export class TakeoffDuplicateMultipleItemsComponent implements OnChanges {
   onSubmit(): void {
     this.isBusy = true;
 
+    const selectedNodesExtended = this.hcuiWbsApi.selectedNodesExtended();
+    const selectEstimateLineItems = this.selectedItemsSignalService.getSelectedItems();
+
+    selectEstimateLineItems.forEach((item) => {
+      this.takeoffWbsService.setWbsPropertiesForLineItem(item, selectedNodesExtended);
+    });
+
     this.estimateTakeoffFacade.duplicateEstimateLineItems(
       this.estimateApi.selectedEstimateId(),
-      this.selectedEstimateLineItems
+      selectEstimateLineItems
     );
+  }
+
+  onDrawingSelectionChanged(selectedDrawing: Drawing) {
+    this.selectedItemsSignalService.getSelectedItems().forEach((item) => {
+      item.drawingId = selectedDrawing.id;
+    });
   }
 }

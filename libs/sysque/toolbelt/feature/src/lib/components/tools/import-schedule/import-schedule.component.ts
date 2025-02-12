@@ -5,7 +5,7 @@
 import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { ImportScheduleInfo } from '../../../models/import-schedule-model';
 import { ImportScheduleReturnCodes } from '../../../models/import-schedule-return-codes';
-import { Observable, Subscription } from 'rxjs';
+import { filter, Observable, Subscription } from 'rxjs';
 import {
   IImportScheduleFacade,
   IMPORT_SCHEDULE_FACADE_TOKEN
@@ -65,7 +65,9 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
   }
 
   onBrowseClick() {
-    this.selectedFileName$ = this.importScheduleFacade.browseImportSchedule();
+    this.selectedFileName$ = this.importScheduleFacade.browseImportSchedule().pipe(
+      filter(response => response !== 'initial file name')
+    );
     this.selectedFileNameSub = this.selectedFileName$.subscribe((response) => {
       if (response === ImportScheduleReturnCodes[ImportScheduleReturnCodes.NoFileSelected]) {
         return;

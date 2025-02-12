@@ -59,14 +59,6 @@ input {
   color: #7b7a86;
   cursor: pointer;
 }
-/* Commented out to allow button to disable hover circle
-.icon-button:hover {
-  background-color: rgb(23, 125, 134, 0.15);
-  border-radius: 50%;
-}*/
-/* END - Pure CSS Icon Button */
-
-/* TODO: (ED - 060319)  I think the below were just copied from HCUI.  Which ones are actually needed? */
 
 .footer {
   position: fixed;
@@ -122,7 +114,6 @@ input {
 
 /* Fixed positioning classes */
 /* Used primarily on the takeoff canvas to float action bars and panels*/
-
 /* Drawing Select and scale change inside app header */
 .fixed-top-left-header {
   position: fixed;
@@ -256,8 +247,6 @@ input {
   font-size: 14px;
   line-height: 19px;
   height: 26.38px;
-  /* width adjusting dynamically */
-  /* width: 292px; */
 }
 
 .ctx-menu .wj-state-selected {

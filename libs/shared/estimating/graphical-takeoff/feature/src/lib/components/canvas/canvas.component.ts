@@ -14,7 +14,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   PointTexts,
@@ -27,13 +26,9 @@ import {
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
-  CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
-  COMMAND,
   CanvasCallback,
-  CanvasCommand,
   MODES,
-  TOOL_TYPE,
   scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -55,13 +50,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   };
   @Input() activeAnnotations: UngroupedAnnotation[];
   @Input() activeDrawing: Drawing;
-  @Input() isInAdderMode: boolean;
-  @Input() adderElevationPaneOpen: boolean;
-  @Input() adderValue: number;
   @Input() detachedMode = false;
-  @Input() canvasCommand: CanvasCommand;
 
-  @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
   @Output() notificationEvent = new EventEmitter<CanvasCallback>();
 
   @ViewChild('canvasContainer') canvasContainerElementRef: ElementRef;
@@ -71,7 +61,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   readonly foregroundCanvasVisible = computed(() => {
     const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
-    return Boolean(tool && tool.name !== scaleCalibrationToolName);
+    return (
+      Boolean(tool && tool.name !== scaleCalibrationToolName) ||
+      this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan
+    );
   });
 
   resizeId = null;
@@ -89,7 +82,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   constructor(
     private annotationReverter: AnnotationReverter,
     public canvasManager: CanvasManager,
-    private drawingCompareApi: DrawingCompareApi,
     private stateService: StateService,
     private translocoService: TranslocoService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
@@ -127,7 +119,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         detached: this.detachedMode,
         polarCountEnabled: this.polarSettings.polarCountEnabled,
         snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
-        adderValue: this.adderValue,
         showAdderAndElevation: showVerticalLength,
         callback: this.callbackDelegate,
         perimeterText: this.translocoService.translate('canvas.perimeter'),
@@ -250,15 +241,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.canvasCommand) {
-      const canvasCommand: CanvasCommand = changes.canvasCommand.currentValue;
-      if (canvasCommand !== null && canvasCommand.type !== null) {
-        setTimeout(() => {
-          this.processCommand(canvasCommand);
-        });
-      }
-    }
-
     if (changes.activeDrawing) {
       this.sharedGraphicalTakeoffFacade.whenViewportIsSet(() => {
         this.canvasManager.loadDrawing({ ...this.activeDrawing });
@@ -270,77 +252,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.loadAnnotations(changes.activeAnnotations.currentValue);
       });
     }
-
-    if (changes.isInAdderMode) {
-      this.canvasManager.setAdderModeOnCanvas(changes.isInAdderMode.currentValue);
-    }
-
-    if (changes.adderValue) {
-      this.canvasManager.setAdderValue(changes.adderValue.currentValue);
-    }
-  }
-
-  // switch tool commands to activate the correct canvas behavior
-  processCommand(command: CanvasCommand) {
-    if (command !== null && command.type !== null) {
-      switch (command.type) {
-        case TOOL_TYPE.mode:
-          this.canvasManager.changeMode(MODES[command.name]);
-          break;
-        case TOOL_TYPE.annotation:
-        case TOOL_TYPE.annotationList:
-          this.sharedGraphicalTakeoffFacade.toggleCanvasTool(command.tool);
-          break;
-        case TOOL_TYPE.toggle:
-          this.toggleTool(command);
-          break;
-        case TOOL_TYPE.simple:
-        case TOOL_TYPE.debug:
-          // executes command.command string on the canvasManager object, js treats it like a function call
-          this.canvasManager[command.command](command.commandArgs);
-          break;
-        default:
-          console.log('No handler for tool.type: ' + command.type);
-          break;
-      }
-    }
-  }
-
-  private toggleTool(
-    canvasCommand: Pick<CanvasCommand, 'command' | 'state' | 'tool' | 'commandsCombo' | 'commandArgs'>
-  ) {
-    if (canvasCommand.commandsCombo) {
-      canvasCommand.commandsCombo.forEach((command) => {
-        this.toggleTool({
-          command,
-          state: canvasCommand.state,
-          tool: canvasCommand.tool,
-        });
-      });
-      return;
-    }
-
-    switch (canvasCommand.command) {
-      case COMMAND.toggleShadows:
-        this.canvasManager.toggleShadows(canvasCommand.state);
-        break;
-      case COMMAND.toggleMode:
-        this.canvasManager.changeMode(canvasCommand.commandArgs as MODES);
-        break;
-      case COMMAND.togglePolar:
-        this.sharedGraphicalTakeoffFacade.setPolarMode(!canvasCommand.state);
-        break;
-      case COMMAND.togglePointText:
-        this.sharedGraphicalTakeoffFacade.setPointText(!canvasCommand.state);
-        break;
-
-      case COMMAND.toggleCrosshair:
-        this.sharedGraphicalTakeoffFacade.toggleIsCrossHairEnabled(!canvasCommand.state);
-        break;
-      default:
-        console.log('No handler for toggle tool.command: ' + canvasCommand.command);
-        break;
-    }
   }
 
   // a callbackEvent is an object returned from the canvas after a data change, request for input or notify event
@@ -348,12 +259,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   public callbackDelegate = (callbackEvent: CanvasCallback): any => {
     if (callbackEvent !== null && callbackEvent.type !== null) {
       switch (callbackEvent.type) {
-        case CANVAS_CALLBACK_TYPE.data:
-          this.dataChangedEvent.emit(callbackEvent);
-          break;
         case CANVAS_CALLBACK_TYPE.notify:
           this.notificationEvent.emit(callbackEvent);
-
           break;
         default:
           console.log('Invalid callback event type');

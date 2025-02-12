@@ -1,34 +1,20 @@
 <div class="compare-drawings-layout">
   <mep-compare-drawings-toolbar
-    [originalDrawingName]="drawingCompareConfig.originalDrawing.name"
-    [revisedDrawingName]="drawingCompareConfig.revisedDrawing.name"
-    [drawingCompareMode]="drawingCompareMode"
     [isInManualAlignMode]="isInManualAlignMode"
-    [isInRealignMode]="this.drawingCompareConfig?.realignMode"
     [isNextBtnDisabled]="isNextBtnDisabled"
-    [manualAlignStep]="manualAlignStep"
     [canCopyAllAnnotations]="canCopyAllAnnotations"
     (cancelDrawingCompareMode)="onCancelDrawingCompareMode()"
-    (activateManualAlignMode)="onActivateManualAlignMode()"
     (copyAllAnnotations)="onCopyAllAnnotations()"
     (manualAlignCancel)="onManualAlignCancel()"
-    (manualAlignNext)="onManualAlignNextClick()"
     (saveOverlay)="onSaveOverlay()"
     (realignDrawingOverlay)="onRealignDrawingOverlay()"
   >
   </mep-compare-drawings-toolbar>
 
   <mep-canvas-layout>
-    <mep-canvas
-      id="drawingCompareCanvas"
-      [canvasCommand]="activeCommand"
-      (notificationEvent)="onNotifyUser($event)"
-    ></mep-canvas>
+    <mep-canvas id="drawingCompareCanvas"></mep-canvas>
 
-    <mep-canvas-navigation-toolbar
-      [isInDrawingCompareMode]="true"
-      (toolSelected)="onToolSelected($event)"
-    ></mep-canvas-navigation-toolbar>
+    <mep-canvas-navigation-toolbar [isInDrawingCompareMode]="true"></mep-canvas-navigation-toolbar>
   </mep-canvas-layout>
 </div>
 

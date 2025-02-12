@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
 import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import * as EstimateTakeoffActions from './estimate-takeoff.actions';
+import { Observable } from 'rxjs';
 import * as EstimateTakeoffBroadcastActions from './estimate-takeoff-broadcast.actions';
+import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
-import { Actions, ofType } from '@ngrx/effects';
-import { Observable } from 'rxjs';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable({
   providedIn: 'root',
@@ -21,7 +21,9 @@ export class EstimateTakeoffFacade {
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
   isLineItemDuplicated$ = this.store.select(estimateTakeoffQuery.getIsDuplicatedSuccessfully);
   isDuplicatedSuccessfully = this.store.selectSignal(estimateTakeoffQuery.getIsDuplicatedSuccessfully);
+  isLineItemError = this.store.selectSignal(estimateTakeoffQuery.getIsLineItemError);
   isLineItemError$ = this.store.select(estimateTakeoffQuery.getIsLineItemError);
+  auditTrailExpandedRowDetails$ = this.store.select(estimateTakeoffQuery.getAuditTrailExpandedRowDetails);
 
   selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);
   isLineItemReplaced$ = this.store.select(estimateTakeoffQuery.getIsLineItemReplaced);
@@ -99,6 +101,18 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.setSelectedLineItemSize({ size }));
   }
 
+  getAssemblyLineItemsDetails(estimateId: string, assemblyLineItemId: string) {
+    this.store.dispatch(EstimateTakeoffActions.getAssemblyLineItemDetails({ estimateId, assemblyLineItemId }));
+  }
+
+  auditTrailRowUpdated(lineItemId: string) {
+    this.store.dispatch(EstimateTakeoffActions.auditTrailRowUpdated({ lineItemId }));
+  }
+
+  clearAuditTrailExpandedRowDetails() {
+    this.store.dispatch(EstimateTakeoffActions.clearAuditTrailExpandedRowDetails());
+  }
+
   replaceEstimateLineItem(
     estimateId: string,
     itemToReplace: EstimateLineItem,
@@ -115,6 +129,10 @@ export class EstimateTakeoffFacade {
     );
   }
 
+  getItemsByAnnotationGroupIds(annotationGroupIds: string[]) {
+    this.store.dispatch(EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds }));
+  }
+
   linkAnnotation(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType) {
     this.store.dispatch(
       EstimateTakeoffActions.linkAnnotation({
@@ -123,5 +141,9 @@ export class EstimateTakeoffFacade {
         lineItemType,
       })
     );
+  }
+
+  loadTypicalItemsDialog(selectedItems: EstimateLineItem[]) {
+    this.store.dispatch(EstimateTakeoffActions.loadItemsForTypicalDialog({selectedItems: selectedItems}));
   }
 }

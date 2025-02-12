@@ -16,7 +16,17 @@ describe('AssembliesGridColumnDefinition', () => {
   describe('configure assemblies columns', () => {
     const cases = [
       {
-        propertyName: 'description',
+        propertyName: 'assemblyDescription',
+        expected: {
+          dataField: 'description',
+          caption: 'caption',
+          allowSorting: false,
+          allowFiltering: false,
+          width: '33%',
+        },
+      },
+      {
+        propertyName: 'designationDescription',
         expected: {
           dataField: 'description',
           caption: 'caption',

@@ -1,5 +1,6 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions } from '@ngrx/effects';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
@@ -22,6 +23,7 @@ describe('AnnotationsApiService', () => {
         return EMPTY;
       },
       currentAdderOrElevationValue$: of(12345),
+      currentAdderOrElevationValue: signal(12345),
       get currentAnnotation$() {
         return of(undefined);
       },
@@ -110,6 +112,14 @@ describe('AnnotationsApiService', () => {
     });
   });
 
+  describe('currentAdderOrElevationValue', () => {
+    it('should return the current Adder Or Elevation Value', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+
+      expect(api.currentAdderOrElevationValue()).toEqual(12345);
+    });
+  });
+
   describe('updateCurrentAdderOrElevationValue', () => {
     it('should update the current Adder Or Elevation Value', () => {
       const api = TestBed.inject(AnnotationsApiService);
@@ -189,8 +199,35 @@ describe('AnnotationsApiService', () => {
     });
   });
 
-  describe('deleteLinkedGroupConfirmed$', () => {
+  describe('linkedAnnotationGroupsPersistenceRequiresHandling$', () => {
     it('should return the annotation group when a linked group is deleted', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      const emits = [];
+
+      api.linkedAnnotationGroupsPersistenceRequiresHandling$.subscribe((value) => emits.push(value));
+
+      const annotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+      const annotationGroupPersistenceData = {
+        groupsToCreate: [annotationGroup],
+        groupsToUpdate: [],
+        groupIdsToDelete: [],
+        takeoffIdsToDelete: [],
+        actionType: ActionType.merge,
+      };
+      actions$.next(
+        AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling(annotationGroupPersistenceData)
+      );
+
+      expect(emits[0]).toEqual(annotationGroupPersistenceData);
+    });
+  });
+
+  describe('deleteLinkedGroupConfirmed$', () => {
+    it('should return the linked annotation persistence groups that require handling', () => {
       const api = TestBed.inject(AnnotationsApiService);
       const emits = [];
 
@@ -203,6 +240,65 @@ describe('AnnotationsApiService', () => {
       actions$.next(AnnotationActions.deleteLinkedGroupConfirmed(annotationGroup));
 
       expect(emits[0]).toEqual(annotationGroup);
+    });
+  });
+
+  describe('loadAnnotationsForDrawing', () => {
+    it('should load annotations for a given drawingId', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      const loadAnnotationsForDrawingSpy = spyOn(annotationsFacade, 'loadAnnotationsForDrawing');
+
+      api.loadAnnotationsForDrawing('123');
+
+      expect(loadAnnotationsForDrawingSpy).toHaveBeenCalledWith('123');
+    });
+  });
+
+  describe('handleGroupPersistence', () => {
+    it('should handle the persistence state of a group of annotations', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      const handleGroupPersistenceSpy = spyOn(annotationsFacade, 'handleGroupPersistence');
+
+      const annotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+      const annotationGroupPersistenceData = {
+        groupsToCreate: [annotationGroup],
+        groupsToUpdate: [],
+        groupIdsToDelete: [],
+        takeoffIdsToDelete: [],
+        actionType: ActionType.merge,
+      };
+
+      api.handleGroupPersistence(annotationGroupPersistenceData);
+
+      expect(handleGroupPersistenceSpy).toHaveBeenCalledWith(annotationGroupPersistenceData);
+    });
+  });
+
+  describe('persistGroups', () => {
+    it('should finalize the persistence a group of annotations', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      const persistGroupsSpy = spyOn(annotationsFacade, 'persistGroups');
+
+      const annotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+      const annotationGroupPersistenceData = {
+        groupsToCreate: [annotationGroup],
+        groupsToUpdate: [],
+        groupIdsToDelete: [],
+        takeoffIdsToDelete: [],
+        actionType: ActionType.merge,
+      };
+
+      api.persistGroups(annotationGroupPersistenceData);
+
+      expect(persistGroupsSpy).toHaveBeenCalledWith(annotationGroupPersistenceData);
     });
   });
 

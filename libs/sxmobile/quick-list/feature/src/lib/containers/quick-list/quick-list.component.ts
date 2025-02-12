@@ -36,6 +36,7 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   formattedAddresses: string[] = [];
   isNameEditing: boolean = false;
   quickListName: string = '';
+  maxRequisitionNameLength = 100;
 
   get isSubmitDisabled(): boolean {
     return this.quickList.some((item) => item?.quantity <= 0);
@@ -167,7 +168,10 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
             this.form.get('deliverTo')?.patchValue(quickLists[selectedProject?.id]?.address);
           }
 
-          if (quickLists[selectedProject?.id]?.name) {
+          if (
+            quickLists[selectedProject?.id]?.name &&
+            quickLists[selectedProject?.id]?.name.length <= this.maxRequisitionNameLength
+          ) {
             this.form.get('name')?.setValue(quickLists[selectedProject?.id]?.name);
           } else {
             const date = new Date();
@@ -198,12 +202,18 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onFormSubmit(): void {
     this.showSpinner = true;
+    const needByDateValue = this.form.get('needByDate')?.value;
+
+    const selectedDate = new Date(needByDateValue);
+    const utcMidnight = new Date(
+      Date.UTC(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate())
+    ).toISOString();
 
     let payload: CreateRequisitionRequest = {
       projectId: this.selectedProject.id,
       requisitionName: this.quickListName,
       items: this.prepareRequisitionItems(),
-      needByDate: new Date(this.form.get('needByDate')?.value).toISOString(),
+      needByDate: utcMidnight,
     };
 
     if (this.form.get('comment')?.value?.trim() !== '') {
@@ -221,13 +231,13 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   prepareRequisitionItems(): ProductItem[] {
     const propertiesToRemove = [
       'commodityName',
-      'upc',
       'countryOfOriginName',
       'size',
       'material',
       'thumbnail',
       'isCustom',
       'id',
+      'image',
     ];
 
     return this.quickList.map((item) => {

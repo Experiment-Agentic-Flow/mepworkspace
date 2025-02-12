@@ -104,8 +104,10 @@ namespace liveCount_e2e.Steps.NamedViews
     {
       // Create Named View and validate name and drawing on side panel
       _namedViewHelper.CreateNamedView("View B");
+      _waitHelper.PowerNap("large");
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
-      _canvasLeftHandNavigationToolbarPage.ClickNamedViewsButton();
+      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("large");
       _assertHelper.NamedViewAssertHelper("View B", "MultiPageDrawing1", 1);
     }
 
@@ -122,7 +124,6 @@ namespace liveCount_e2e.Steps.NamedViews
     {
       // Access Named View after chaging zoom level
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
-      _canvasLeftHandNavigationToolbarPage.ClickNamedViewsButton();
       _namedViewHelper.AccessSavedNamedViewByIndex(0);
     }
 

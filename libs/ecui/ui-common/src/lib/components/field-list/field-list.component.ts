@@ -13,21 +13,6 @@ import { SearchPipe } from 'libs/ecui/utils-common/src/lib/components/pipes/sear
 })
 export class FieldListComponent implements OnChanges {
   @ViewChild('fieldContainer') fieldContainer: ElementRef;
-/*
-  @Input() keyPath: string = 'id';
-  @Input() displayPath: string = 'dispayName';
-
-  private dataSource: any;
-  @Input('dataSource') set setData(values: any[]) {
-    if (values && values.length > 0) {
-      this.dataSource = values;
-      this.getFieldInfoItems();
-    }
-    else {
-      this.data = [];
-    }
-  }
-*/
   @Input() displayCategories: DisplayCategory[] = [];
   @Input() disabledMembers: string[] = [];
   @Input() selectionMode: FieldInfoSelectionMode = FieldInfoSelectionMode.Multiple;

@@ -27,6 +27,7 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
     {
       if(categoryIndex==0){
         _wbsPage.ClickAreaCategory();
+        _wbsPage.WaitUntilCreateTagButtonVisible();
       }
       else if (categoryIndex == 1){
         _wbsPage.ClickPhaseCategory();

@@ -13,14 +13,13 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import {
-  DevextremeTestDoublesModule,
-  DxContextMenuDoubleComponent,
-} from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
@@ -31,7 +30,11 @@ import { AddDrawingsWithoutConnectComponent } from '../add-drawings-without-conn
 import { AddDrawingsComponent } from '../add-drawings/add-drawings.component';
 import { AutomateSearchCategoryComponent } from '../automate-search-category/automate-search-category.component';
 import { ConnectDrawingsDropdownFoldersComponent } from '../connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
+import { DrawingConversionSummaryComponent } from '../drawings-conversion-summary/drawing-conversion-summary.component';
+import { DrawingsConvertedProgressComponent } from '../drawings-converted-progress/drawings-converted-progress.component';
 import { NewVersionDrawingsGridComponent } from '../new-version-drawings/new-version-drawings-grid.component';
+import { VersionDrawingsFailuresDialogComponent } from '../version-drawings-failures-dialog/version-drawings-failures-dialog.component';
+import { VersionDrawingsProgressDialogComponent } from '../version-drawings-progress-dialog/version-drawings-progress-dialog.component';
 import { DrawingGridColumnDefinition } from './configuration/drawing-grid-column-definition';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import {
@@ -40,12 +43,8 @@ import {
   DrawingGridComponent,
   GridRowDrawing,
 } from './drawing-grid.component';
-import { provideTranslocoLocale } from '@ngneat/transloco-locale';
-import { VersionDrawingsProgressDialogComponent } from '../version-drawings-progress-dialog/version-drawings-progress-dialog.component';
-import { VersionDrawingsFailuresDialogComponent } from '../version-drawings-failures-dialog/version-drawings-failures-dialog.component';
-import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
-import { DrawingsConvertedProgressComponent } from '../drawings-converted-progress/drawings-converted-progress.component';
-import { DrawingConversionSummaryComponent } from '../drawings-conversion-summary/drawing-conversion-summary.component';
+
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -126,8 +125,8 @@ describe('DrawingGridComponent', () => {
     autocountApi = MockService(AutocountApi, {
       pendingAIDetections$: of([]),
       doneAIDetections$: of([]),
-      runAIForSelectedDrawings: jasmine.createSpy('runAIForSelectedDrawings'),
-      loadDoneAIDetectionsForEstimate: jasmine.createSpy('loadDoneAIDetectionsForEstimate'),
+      runAIForSelectedDrawings: jest.fn().mockName('runAIForSelectedDrawings'),
+      loadDoneAIDetectionsForEstimate: jest.fn().mockName('loadDoneAIDetectionsForEstimate'),
     });
 
     versionDrawingsFacade = MockService(VersionDrawingsFacade, {
@@ -166,7 +165,7 @@ describe('DrawingGridComponent', () => {
       },
     });
     spyOnAllFunctions(stateService);
-    (stateService.exportDrawings as jasmine.Spy).and.returnValue(Promise.resolve());
+    (stateService.exportDrawings as jest.Mock).mockReturnValue(Promise.resolve());
 
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
@@ -191,7 +190,6 @@ describe('DrawingGridComponent', () => {
         MockComponent(ConnectDrawingsDropdownFoldersComponent),
         MockComponent(AddDrawingsWithoutConnectComponent),
         DevExtremeFileUploaderStubComponent,
-        DxContextMenuDoubleComponent,
         DevextremeTestDoublesModule,
         MockDirective(SpinnerDirective),
         MockDirective(MEPTemplateDirective),
@@ -201,7 +199,7 @@ describe('DrawingGridComponent', () => {
         MockComponent(VersionDrawingsFailuresDialogComponent),
         MockComponent(SnackbarComponent),
         MockComponent(DrawingsConvertedProgressComponent),
-        MockComponent(DrawingConversionSummaryComponent)
+        MockComponent(DrawingConversionSummaryComponent),
       ],
 
       providers: [
@@ -266,12 +264,12 @@ describe('DrawingGridComponent', () => {
         selectedRowKeys: [],
         hoverStateEnabled: true,
       };
-      expect(component.gridOptions).toEqual(jasmine.objectContaining(partialExpectedGridOptions));
+      expect(component.gridOptions).toEqual(expect.objectContaining(partialExpectedGridOptions));
     });
 
     it('gridOptions.selection.selectionValueChanged() method should call its handler', () => {
       createComponent();
-      spyOn(component, 'onHeaderCheckboxSelectionValueChanged');
+      jest.spyOn(component, 'onHeaderCheckboxSelectionValueChanged');
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -354,7 +352,7 @@ describe('DrawingGridComponent', () => {
 
     it('gridOptions.selection.menuItemClick() method should call its handler', () => {
       createComponent();
-      spyOn(component, 'onMenuItemClick');
+      jest.spyOn(component, 'onMenuItemClick');
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -367,13 +365,12 @@ describe('DrawingGridComponent', () => {
 
     it('gridOptions.onSelectionChanged() method should call its handler', () => {
       createComponent();
-      spyOn(component, 'onRowSelectionChanged');
-      fixture.detectChanges();
+      jest.spyOn(component, 'onRowSelectionChanged').mockImplementation();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid).toBeTruthy();
 
-      const mockEventData = <any>{ selectedRowKeys: [], component: { totalCount() {} } };
+      const mockEventData = <any>{ selectedRowKeys: [], component: { totalCount: () => 0 }, selectedRowData: [] };
       mepGrid.gridOptions.onSelectionChanged(mockEventData);
       expect(component.onRowSelectionChanged).toHaveBeenCalledWith(mockEventData);
     });
@@ -464,7 +461,7 @@ describe('DrawingGridComponent', () => {
 
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
-          selectAll: jasmine.createSpy('selectAll'),
+          selectAll: jest.fn().mockName('selectAll'),
         },
       };
       component.onMenuItemClick(mockEventData);
@@ -479,7 +476,7 @@ describe('DrawingGridComponent', () => {
 
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
-          selectRows: jasmine.createSpy('selectRows'),
+          selectRows: jest.fn().mockName('selectRows'),
           getDataSource: () =>
             <any>{
               store: () =>
@@ -500,41 +497,42 @@ describe('DrawingGridComponent', () => {
   });
 
   describe('onRetryFailedVersions', () => {
-    it("should start a new copy annotations with the failed drawings", () => {
+    it('should start a new copy annotations with the failed drawings', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService,'translate').and.callThrough();
+      jest.spyOn(translocoService, 'translate');
       const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
-      spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
+      jest.spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
       createComponent();
       component.failuresDialogVisible = true;
       component.isProgressDialogVisible = false;
-      component.drawingVersioningSuccessSnackbarConfig = {id: "12374" }
+      component.drawingVersioningSuccessSnackbarConfig = { id: '12374' };
       component.drawingVersioningResults = <any>{
         failures: [
           {
             originalDrawingId: 'orig_123',
             originalDrawingName: 'orig_name',
-            revisedDrawingId: 'rev_123',            
-            estimateId: 'est_123',     
-          }
-        ]
-      }
-     
+            revisedDrawingId: 'rev_123',
+            estimateId: 'est_123',
+          },
+        ],
+      };
+
       component.onRetryFailedVersions();
 
       expect(component.failuresDialogVisible).toBeFalse();
       expect(component.isProgressDialogVisible).toBeTrue();
-      expect(versionDrawingsFacade.orchestrateCopyAnnotations).toHaveBeenCalledWith([jasmine.objectContaining(
-        {
+      expect(versionDrawingsFacade.orchestrateCopyAnnotations).toHaveBeenCalledWith([
+        expect.objectContaining({
           originalDrawingId: 'orig_123',
           originalDrawingName: 'orig_name',
           revisedDrawingId: 'rev_123',
           transformMatrix: null,
           estimateId: 'est_123',
-          status: null
-        })
-      ])
-      expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.progressDialogText',
+          status: null,
+        }),
+      ]);
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'drawingsFeature.batchDrawingVersioning.progressDialogText',
         {
           requestsCompleted: 0,
           totalRequests: 1,
@@ -551,8 +549,8 @@ describe('DrawingGridComponent', () => {
 
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
-          selectAll: jasmine.createSpy('selectAll'),
-          repaint: jasmine.createSpy('repaint'),
+          selectAll: jest.fn().mockName('selectAll'),
+          repaint: jest.fn().mockName('repaint'),
         },
       };
 
@@ -565,8 +563,8 @@ describe('DrawingGridComponent', () => {
       const mockEventData = <any>{ value: false };
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
-          deselectAll: jasmine.createSpy('deselectAll'),
-          repaint: jasmine.createSpy('repaint'),
+          deselectAll: jest.fn().mockName('deselectAll'),
+          repaint: jest.fn().mockName('repaint'),
         },
       };
 
@@ -707,11 +705,15 @@ describe('DrawingGridComponent', () => {
   describe('No Data Infographic', () => {
     it('should set a translate no data infographic title', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translate = jasmine
-        .createSpy('translate')
-        .and.returnValue('')
-        .withArgs('drawingsFeature.noDrawingList.title')
-        .and.returnValue('translated-title');
+      translocoService.translate = jest
+        .fn()
+        .mockName('translate')
+        .mockImplementation((key) => {
+          if (key === 'drawingsFeature.noDrawingList.title') {
+            return 'translated-title';
+          }
+          return '';
+        });
 
       createComponent();
 
@@ -728,11 +730,15 @@ describe('DrawingGridComponent', () => {
         stateService.selectedProject$ = of(undefined);
         estimatesFacade.selectedEstimate$ = of(undefined);
         const translocoService = TestBed.inject(TranslocoService);
-        translocoService.translate = jasmine
-          .createSpy('translate')
-          .and.returnValue('')
-          .withArgs(`drawingsFeature.noDrawingList.${testCase.message}`)
-          .and.returnValue('translated-message');
+        translocoService.translate = jest
+          .fn()
+          .mockName('translate')
+          .mockImplementation((key) => {
+            if (key === `drawingsFeature.noDrawingList.${testCase.message}`) {
+              return 'translated-message';
+            }
+            return '';
+          });
 
         createComponent();
 
@@ -756,7 +762,7 @@ describe('DrawingGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      const editDrawingSpy = spyOn(drawingsFacade, 'editDrawingName');
+      const editDrawingSpy = jest.spyOn(drawingsFacade, 'editDrawingName');
 
       const rowUpdateArgs = <any>{
         newData: { name: 'drawing name', id: 1 },
@@ -775,7 +781,7 @@ describe('DrawingGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      const editDrawingSpy = spyOn(drawingsFacade, 'editDrawingVersionText');
+      const editDrawingSpy = jest.spyOn(drawingsFacade, 'editDrawingVersionText');
 
       const rowUpdateArgs = <any>{
         newData: { versionText: 'drawing versionText', id: 1 },
@@ -797,7 +803,7 @@ describe('DrawingGridComponent', () => {
         value: [{ data: { id: 'test', status: 0 }, key: 'test123' }],
         previousValue: [{ data: { status: 2 } }],
       };
-      const editDrawingStatusSpy = spyOn(drawingsFacade, 'editDrawingStatus');
+      const editDrawingStatusSpy = jest.spyOn(drawingsFacade, 'editDrawingStatus');
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       mepGrid.gridOptions.onOptionChanged(<any>optionChangeArgs);
 
@@ -815,7 +821,7 @@ describe('DrawingGridComponent', () => {
         value: [{ data: { id: 'test', status: -1 }, key: 'test123' }],
         previousValue: [{ data: { status: 1 } }],
       };
-      const editDrawingStatusSpy = spyOn(drawingsFacade, 'editDrawingStatus');
+      const editDrawingStatusSpy = jest.spyOn(drawingsFacade, 'editDrawingStatus');
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       mepGrid.gridOptions.onOptionChanged(<any>optionChangeArgs);
 
@@ -826,7 +832,7 @@ describe('DrawingGridComponent', () => {
     });
 
     it('should not call editDrawingStatus if it is not editing', () => {
-      const editDrawingStatusSpy = spyOn(drawingsFacade, 'editDrawingStatus');
+      const editDrawingStatusSpy = jest.spyOn(drawingsFacade, 'editDrawingStatus');
       const optionChangeArgs = {
         name: 'hover',
         value: [{ data: { id: 'test', status: 2 }, key: 'test123' }],
@@ -880,7 +886,7 @@ describe('DrawingGridComponent', () => {
 
     component.mepGrid.dxGrid = <any>{
       instance: <any>{
-        columnOption: jasmine.createSpy('columnOption'),
+        columnOption: jest.fn().mockName('columnOption'),
       },
     };
     fixture.detectChanges();
@@ -914,7 +920,7 @@ describe('DrawingGridComponent', () => {
     ]);
 
     createComponent();
-    spyOn(component.mepGrid.dxGrid.instance, 'option');
+    jest.spyOn(component.mepGrid.dxGrid.instance, 'option');
 
     component.ngOnInit();
     fixture.detectChanges();
@@ -933,7 +939,7 @@ describe('DrawingGridComponent', () => {
     createComponent();
     component.drawingsCount = 5;
     component.isProgressDialogVisible = false;
-    spyOn(component.mepGrid.dxGrid.instance, 'option');
+    jest.spyOn(component.mepGrid.dxGrid.instance, 'option');
     component.ngOnInit();
     fixture.detectChanges();
 
@@ -952,7 +958,7 @@ describe('DrawingGridComponent', () => {
     createComponent();
     component.drawingsCount = 5;
     component.isProgressDialogVisible = true;
-    spyOn(component.mepGrid.dxGrid.instance, 'option');
+    jest.spyOn(component.mepGrid.dxGrid.instance, 'option');
     component.ngOnInit();
     fixture.detectChanges();
 
@@ -969,7 +975,7 @@ describe('DrawingGridComponent', () => {
       <any>{ id: '1', name: 'drawingId', scale: null, scaleId: 'oldscale1', isDigitalDrawing: true },
     ]);
     createComponent();
-    spyOn(component.mepGrid.dxGrid.instance, 'option');
+    jest.spyOn(component.mepGrid.dxGrid.instance, 'option');
     component.ngOnInit();
     fixture.detectChanges();
 
@@ -987,7 +993,7 @@ describe('DrawingGridComponent', () => {
     ]);
 
     createComponent();
-    spyOn(component.mepGrid.dxGrid.instance, 'option');
+    jest.spyOn(component.mepGrid.dxGrid.instance, 'option');
     component.ngOnInit();
     fixture.detectChanges();
 
@@ -1014,7 +1020,7 @@ describe('DrawingGridComponent', () => {
 
       createComponent();
       component.isProgressDialogVisible = true;
-      spyOn(component.mepGrid.dxGrid.instance, 'option');
+      jest.spyOn(component.mepGrid.dxGrid.instance, 'option');
 
       component.ngOnInit();
       fixture.detectChanges();
@@ -1027,7 +1033,7 @@ describe('DrawingGridComponent', () => {
     it('should call sortDrawings when currentOrDefaultSortOrder is not same as column sort order ', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       createComponent();
-      spyOn(drawingsFacade, 'sortDrawings');
+      jest.spyOn(drawingsFacade, 'sortDrawings');
       component.currentOrDefaultSortOrder = {
         sortBy: 'scale',
         sortOrder: 'desc',
@@ -1036,9 +1042,10 @@ describe('DrawingGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const mockEvent = <any>{
         component: {
-          state: jasmine
-            .createSpy('state')
-            .and.returnValue({ columns: [{ name: 'status', sortOrder: 'asc', sortIndex: 0 }] }),
+          state: jest
+            .fn()
+            .mockName('state')
+            .mockReturnValue({ columns: [{ name: 'status', sortOrder: 'asc', sortIndex: 0 }] }),
         },
       };
       mepGrid.gridOptions.onContentReady(mockEvent);
@@ -1048,7 +1055,7 @@ describe('DrawingGridComponent', () => {
     it('should not  call sortDrawings when sortIndex is 1 ', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       createComponent();
-      spyOn(drawingsFacade, 'sortDrawings');
+      jest.spyOn(drawingsFacade, 'sortDrawings');
       component.currentOrDefaultSortOrder = {
         sortBy: 'scale',
         sortOrder: 'desc',
@@ -1057,9 +1064,10 @@ describe('DrawingGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const mockEvent = <any>{
         component: {
-          state: jasmine
-            .createSpy('state')
-            .and.returnValue({ columns: [{ name: 'status', sortOrder: 'asc', sortIndex: 1 }] }),
+          state: jest
+            .fn()
+            .mockName('state')
+            .mockReturnValue({ columns: [{ name: 'status', sortOrder: 'asc', sortIndex: 1 }] }),
         },
       };
       mepGrid.gridOptions.onContentReady(mockEvent);
@@ -1068,7 +1076,7 @@ describe('DrawingGridComponent', () => {
 
     it('should not call sortDrawings  when currentOrDefaultSortOrder is same as column sort order ', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacade, 'sortDrawings');
+      jest.spyOn(drawingsFacade, 'sortDrawings');
       drawingsFacade.activeSort$ = of({ sortBy: 'status', sortOrder: 'asc' });
       createComponent();
       component.currentOrDefaultSortOrder = {
@@ -1080,9 +1088,10 @@ describe('DrawingGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const mockEvent = <any>{
         component: {
-          state: jasmine
-            .createSpy('state')
-            .and.returnValue({ columns: [{ name: 'status', sortOrder: 'asc', sortIndex: 1 }, { name: 'thumnail' }] }),
+          state: jest
+            .fn()
+            .mockName('state')
+            .mockReturnValue({ columns: [{ name: 'status', sortOrder: 'asc', sortIndex: 1 }, { name: 'thumnail' }] }),
         },
       };
 
@@ -1129,7 +1138,7 @@ describe('DrawingGridComponent', () => {
     it('should set the class row expanded when the row has previous version and expanded is true', () => {
       createComponent();
 
-      const selectedRow = { classList: { add: jasmine.createSpy('add') } };
+      const selectedRow = { classList: { add: jest.fn().mockName('add') } };
       const event = <any>{
         component: {
           getRowElement(index) {},
@@ -1143,7 +1152,7 @@ describe('DrawingGridComponent', () => {
           rowIndex: 7,
         },
       };
-      spyOn(event.component, 'getRowElement').and.returnValue([selectedRow]);
+      jest.spyOn(event.component, 'getRowElement').mockReturnValue([selectedRow]);
       component.onCellPrepared(event);
 
       expect(selectedRow.classList.add).toHaveBeenCalledWith('row-expanded');
@@ -1200,8 +1209,8 @@ describe('DrawingGridComponent', () => {
 
       const event = <any>{
         component: {
-          collapseRow: jasmine.createSpy('collapseRow'),
-          getKeyByRowIndex: jasmine.createSpy('getKeyByRowIndex').and.returnValue('test123'),
+          collapseRow: jest.fn().mockName('collapseRow'),
+          getKeyByRowIndex: jest.fn().mockName('getKeyByRowIndex').mockReturnValue('test123'),
         },
         rowType: 'data',
         column: { dataField: 'previousVersions' },
@@ -1223,12 +1232,12 @@ describe('DrawingGridComponent', () => {
     and add the drawing id to the expanded rows list`, () => {
       createComponent();
 
-      const selectedRow = { classList: { add: jasmine.createSpy('add') } };
+      const selectedRow = { classList: { add: jest.fn().mockName('add') } };
       const event = <any>{
         component: {
-          getRowElement(index) {},
-          expandRow: jasmine.createSpy('expandRow'),
-          getKeyByRowIndex: jasmine.createSpy('getKeyByRowIndex').and.returnValue('test123'),
+          getRowElement() {},
+          expandRow: jest.fn().mockName('expandRow'),
+          getKeyByRowIndex: jest.fn().mockName('getKeyByRowIndex').mockReturnValue('test123'),
         },
         rowType: 'data',
         column: { dataField: 'previousVersions' },
@@ -1240,7 +1249,7 @@ describe('DrawingGridComponent', () => {
           rowIndex: 7,
         },
       };
-      spyOn(event.component, 'getRowElement').and.returnValue([selectedRow]);
+      jest.spyOn(event.component, 'getRowElement').mockReturnValue([selectedRow]);
       component.onCellClick(event);
 
       expect(event.component.expandRow).toHaveBeenCalledWith('test123');
@@ -1259,19 +1268,22 @@ describe('DrawingGridComponent', () => {
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowKeys: () => ['drawing-id-1'],
-            deselectAll: jasmine.createSpy('deselectAll'),
+            deselectAll: jest.fn().mockName('deselectAll'),
           },
         },
       };
       component.mepGrid.dxGrid.selectedRowKeys = ['drawing-id-1'];
       fixture.detectChanges();
-      const alertSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
-        return {
-          show: () => {
-            return Promise.resolve(true);
-          },
-        };
-      }));
+      const alertSpy = (component.dialogFns.custom = jest
+        .fn()
+        .mockName('custom')
+        .mockImplementation(() => {
+          return {
+            show: () => {
+              return Promise.resolve(true);
+            },
+          };
+        }));
       component.deleteDrawings();
       expect(alertSpy).toHaveBeenCalled();
     });
@@ -1285,21 +1297,24 @@ describe('DrawingGridComponent', () => {
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowKeys: () => ['drawing-id-1'],
-            deselectAll: jasmine.createSpy('deselectAll'),
+            deselectAll: jest.fn().mockName('deselectAll'),
           },
         },
       };
       component.mepGrid.dxGrid.selectedRowKeys = ['drawing-id-1'];
       fixture.detectChanges();
-      const alertSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
-        return {
-          show: () => {
-            return Promise.resolve(true);
-          },
-        };
-      }));
+      const alertSpy = (component.dialogFns.custom = jest
+        .fn()
+        .mockName('custom')
+        .mockImplementation(() => {
+          return {
+            show: () => {
+              return Promise.resolve(true);
+            },
+          };
+        }));
       component.deleteDrawings();
-      const okButtonResult = alertSpy.calls.first().args[0].buttons[0].onClick({});
+      const okButtonResult = alertSpy.mock.calls[0][0].buttons[0].onClick({});
       expect(okButtonResult).toBeTruthy();
     });
 
@@ -1312,14 +1327,14 @@ describe('DrawingGridComponent', () => {
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowKeys: () => ['drawing-id-1'],
-            deselectAll: jasmine.createSpy('deselectAll'),
+            deselectAll: jest.fn().mockName('deselectAll'),
           },
         },
       };
       component.mepGrid.dxGrid.selectedRowKeys = ['drawing-id-1'];
       fixture.detectChanges();
       const dialogService = TestBed.inject(MepDialogService);
-      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
 
       component.deleteDrawings();
       expect(dialogService.deleteConfirmation).toHaveBeenCalled();
@@ -1334,7 +1349,7 @@ describe('DrawingGridComponent', () => {
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowKeys: () => ['drawing-id-1'],
-            deselectAll: jasmine.createSpy('deselectAll'),
+            deselectAll: jest.fn().mockName('deselectAll'),
           },
         },
       };
@@ -1342,8 +1357,8 @@ describe('DrawingGridComponent', () => {
       fixture.detectChanges();
       const dialogService = TestBed.inject(MepDialogService);
       const drawingFacade = TestBed.inject(DrawingsFacade);
-      const deleteDrawingSpy = spyOn(drawingFacade, 'deleteDrawings');
-      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      const deleteDrawingSpy = jest.spyOn(drawingFacade, 'deleteDrawings');
+      jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });
 
       component.deleteDrawings();
       expect(deleteDrawingSpy).not.toHaveBeenCalled();
@@ -1353,7 +1368,7 @@ describe('DrawingGridComponent', () => {
   describe('setScaleOnSelectedDrawings', () => {
     it('does nothing when the parameters are invalid', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacade, 'editMultipleDrawingsScale');
+      jest.spyOn(drawingsFacade, 'editMultipleDrawingsScale');
       createComponent();
       component.drawings = <any>[{ id: 'drawing-id-1' }];
 
@@ -1364,7 +1379,7 @@ describe('DrawingGridComponent', () => {
 
     it('toggles the dialog when selected drawings contain annotations', () => {
       createComponent();
-      spyOn(component, 'toggleDialog');
+      jest.spyOn(component, 'toggleDialog');
       component.drawings = <any>[
         {
           id: 'drawing-id-1',
@@ -1384,7 +1399,7 @@ describe('DrawingGridComponent', () => {
 
     it('calls editMultipleDrawingsScale on the drawingsFacade', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacade, 'editMultipleDrawingsScale');
+      jest.spyOn(drawingsFacade, 'editMultipleDrawingsScale');
       createComponent();
       component.drawings = <any>[
         {
@@ -1422,7 +1437,7 @@ describe('DrawingGridComponent', () => {
     it('should upload given file as a drawing of the selected estimate', async () => {
       createComponent();
       component.selectedEstimateId = 'estimate-id';
-      spyOn(drawingsFacade, 'uploadDrawings');
+      jest.spyOn(drawingsFacade, 'uploadDrawings');
       const file = { name: 'file-name.pdf' } as File;
 
       // calling with a different "this" because that's how dx-file-uploader calls it
@@ -1439,7 +1454,7 @@ describe('DrawingGridComponent', () => {
     it('should reset the dx file uploader component if all files are loaded', () => {
       const e = {
         component: {
-          reset: jasmine.createSpy('reset'),
+          reset: jest.fn().mockName('reset'),
           _files: [{ _isLoaded: true }],
         },
       };
@@ -1452,7 +1467,7 @@ describe('DrawingGridComponent', () => {
     it('should NOT reset the dx file uploader component if any files are NOT loaded', () => {
       const e = {
         component: {
-          reset: jasmine.createSpy('reset'),
+          reset: jest.fn().mockName('reset'),
           _files: [{ _isLoaded: false }],
         },
       };
@@ -1526,9 +1541,7 @@ describe('DrawingGridComponent', () => {
       it('should show the total drawings', () => {
         createComponent();
 
-        const totalDrawingsItem = component.gridOptions.toolbarOptions.items.find(
-          (i) => i.id === 'total-drawings'
-        );
+        const totalDrawingsItem = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'total-drawings');
 
         expect(totalDrawingsItem).toBeDefined();
       });
@@ -1553,17 +1566,17 @@ describe('DrawingGridComponent', () => {
         expect(secondItem.id).toEqual('drawings-being-converted-status');
       });
     });
-   
+
     describe('Delete button', () => {
       it('should disable the button when no drawings are selected', () => {
         createComponent();
 
-        const deletebutton = component.gridOptions.toolbarOptions.items.find(
+        const deleteButton = component.gridOptions.toolbarOptions.items.find(
           (i) => i.id === 'new-drawing-list-delete-button'
         );
 
         let expected: boolean;
-        deletebutton.disableItem$.subscribe((disabled) => (expected = disabled));
+        deleteButton.disableItem$.subscribe((disabled) => (expected = disabled));
         component.disableDeleteDrawing$.next(true);
 
         expect(expected).toEqual(true);
@@ -1572,12 +1585,12 @@ describe('DrawingGridComponent', () => {
       it('should enable the button when drawings are selected', () => {
         createComponent();
 
-        const deletebutton = component.gridOptions.toolbarOptions.items.find(
+        const deleteButton = component.gridOptions.toolbarOptions.items.find(
           (i) => i.id === 'new-drawing-list-delete-button'
         );
 
         let expected: boolean;
-        deletebutton.disableItem$.subscribe((disabled) => (expected = disabled));
+        deleteButton.disableItem$.subscribe((disabled) => (expected = disabled));
         component.disableDeleteDrawing$.next(true);
 
         expect(expected).toEqual(true);
@@ -1799,7 +1812,7 @@ describe('DrawingGridComponent', () => {
       const promise = new Promise<void>((resolve) => {
         resolvePromise = resolve;
       });
-      (stateService.exportDrawings as jasmine.Spy).and.callFake(() => promise);
+      (stateService.exportDrawings as jest.Mock).mockImplementation(() => promise);
       drawingsFacade.busy$ = of(false);
 
       createComponent();
@@ -1841,7 +1854,7 @@ describe('DrawingGridComponent', () => {
     }));
 
     it('should log error and reset progress', (done) => {
-      (stateService.exportDrawings as jasmine.Spy).and.callFake(() => Promise.reject());
+      (stateService.exportDrawings as jest.Mock).mockImplementation(() => Promise.reject());
       createComponent();
       component.drawings = [
         { id: 'drawing-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
@@ -1900,9 +1913,9 @@ describe('DrawingGridComponent', () => {
         {
           name: 'drawing-2',
           completedSuccessfully: true,
-        }
+        },
       ]);
-  
+
       const fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
       component.drawingsConvertedCount = 0;
@@ -1920,7 +1933,7 @@ describe('DrawingGridComponent', () => {
     it('should set the drawingsConvertedCount but not hide the converted progress if total drawings being converted is 0', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.drawingsConverted$ = of([]);
-  
+
       const fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
       component.drawingsConvertedCount = 5;
@@ -1937,7 +1950,7 @@ describe('DrawingGridComponent', () => {
 
     it('should hide the converted progress toolbar item when finished and show an error success toast if all drawings didnt complete successfully', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
-     
+
       drawingFacade.drawingsConverted$ = of([
         {
           name: 'drawing-1',
@@ -1946,24 +1959,24 @@ describe('DrawingGridComponent', () => {
         {
           name: 'drawing-2',
           completedSuccessfully: false,
-        }
+        },
       ]);
-  
+
       const fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
       component.drawingsConvertedCount = 0;
       component.totalDrawingsBeingConverted = 2;
-      component.showConvertedDrawingsProgress  = true;
+      component.showConvertedDrawingsProgress = true;
 
       component.ngOnInit();
 
       expect(component.showConvertedDrawingsProgress).toBeFalse();
-      expect(toastService.error).toHaveBeenCalledWith("1 drawingsFeature.drawings.drawingsFailedConversion");
+      expect(toastService.error).toHaveBeenCalledWith('1 drawingsFeature.drawings.drawingsFailedConversion');
     });
 
     it('should hide the converted progress toolbar item when finished and show a success toast if all completed successfully ', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
-     
+
       drawingFacade.drawingsConverted$ = of([
         {
           name: 'drawing-1',
@@ -1972,25 +1985,25 @@ describe('DrawingGridComponent', () => {
         {
           name: 'drawing-2',
           completedSuccessfully: true,
-        }
+        },
       ]);
-  
+
       const fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
       component.drawingsConvertedCount = 0;
       component.totalDrawingsBeingConverted = 2;
-      component.showConvertedDrawingsProgress  = true;
+      component.showConvertedDrawingsProgress = true;
 
       component.ngOnInit();
 
       expect(component.showConvertedDrawingsProgress).toBeFalse();
-      expect(toastService.success).toHaveBeenCalledWith("2 drawingsFeature.drawings.drawingsSuccessfullyConverted");
+      expect(toastService.success).toHaveBeenCalledWith('2 drawingsFeature.drawings.drawingsSuccessfullyConverted');
     });
 
     it('should set the totalDrawingsBeingConverted count and show the converted progress if total drawings > 0', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.totalDrawingsToConvert$ = of(20);
-  
+
       const fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
       component.totalDrawingsBeingConverted = 0;
@@ -2007,7 +2020,7 @@ describe('DrawingGridComponent', () => {
     it('should set the totalDrawingsBeingConverted count and hide the converted progress if total drawings = 0', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.totalDrawingsToConvert$ = of(0);
-  
+
       const fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
       component.totalDrawingsBeingConverted = 5;
@@ -2018,10 +2031,63 @@ describe('DrawingGridComponent', () => {
 
       expect(component.totalDrawingsBeingConverted).toEqual(0);
       expect(component.showConvertedDrawingsProgress).toBeFalse();
-      expect(component.showDrawingConversionSummary).toBeFalse();
     });
 
+    it('should set the totalDrawingsBeingConverted count and show the summary if there are drawingConversionResults failures and total drawings = 0', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.totalDrawingsToConvert$ = of(0);
 
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      component = fixture.componentInstance;
+      component.totalDrawingsBeingConverted = 0;
+      component.showConvertedDrawingsProgress = false;
+      component.showDrawingConversionSummary = false;
+      component.drawingRecentlyFailedConversionResults = [{ name: 'drawing-1', completedSuccessfully: false }];
+
+      component.ngOnInit();
+
+      expect(component.totalDrawingsBeingConverted).toEqual(0);
+      expect(component.showConvertedDrawingsProgress).toBeFalse();
+      expect(component.showDrawingConversionSummary).toBeTrue();
+    });
+
+    it('should set the totalDrawingsBeingConverted count and show the summary if there are drawingConversionResults successes and total drawings = 0', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.totalDrawingsToConvert$ = of(0);
+
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      component = fixture.componentInstance;
+      component.totalDrawingsBeingConverted = 0;
+      component.showConvertedDrawingsProgress = false;
+      component.showDrawingConversionSummary = false;
+      component.showDrawingConversionSummarySuccess = true;
+      component.drawingConversionResults = [{ name: 'drawing-1', completedSuccessfully: true }];
+
+      component.ngOnInit();
+
+      expect(component.totalDrawingsBeingConverted).toEqual(0);
+      expect(component.showConvertedDrawingsProgress).toBeFalse();
+      expect(component.showDrawingConversionSummary).toBeTrue();
+    });
+
+    it('should set the totalDrawingsBeingConverted count and NOT show the summary if completed when user has navigated away', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.totalDrawingsToConvert$ = of(0);
+
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      component = fixture.componentInstance;
+      component.totalDrawingsBeingConverted = 0;
+      component.showConvertedDrawingsProgress = false;
+      component.showDrawingConversionSummary = false;
+      component.drawingConversionResults = [{ name: 'drawing-1', completedSuccessfully: true }];
+      component.showDrawingConversionSummarySuccess = false;
+
+      component.ngOnInit();
+
+      expect(component.totalDrawingsBeingConverted).toEqual(0);
+      expect(component.showConvertedDrawingsProgress).toBeFalse();
+      expect(component.showDrawingConversionSummary).toBeFalse();
+    });
 
     it('should set hasPendingAIDetection = true if there are automated searches in pending', () => {
       const drawings: Drawing[] = [{ id: 'drawing-1', pngPath: 'drawing-url-1' } as Drawing];
@@ -2081,7 +2147,7 @@ describe('DrawingGridComponent', () => {
 
         tick(AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS);
 
-        expect(autocountApi.loadDoneAIDetectionsForEstimate).toHaveBeenCalledOnceWith(estimateId);
+        expect(autocountApi.loadDoneAIDetectionsForEstimate).toHaveBeenCalledExactlyOnceWith(estimateId);
       }));
     });
   });
@@ -2143,14 +2209,14 @@ describe('DrawingGridComponent', () => {
   });
 
   describe('ngOnDestroy', () => {
-    it('should call resetConvertDrawings', () => {
+    it('should call resetTotalDrawingsToConvert', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingFacade, 'resetConvertDrawings');
+      jest.spyOn(drawingFacade, 'resetTotalDrawingsToConvert');
       createComponent();
-     
+
       component.ngOnDestroy();
 
-      expect(drawingFacade.resetConvertDrawings).toHaveBeenCalled();
+      expect(drawingFacade.resetTotalDrawingsToConvert).toHaveBeenCalled();
     });
   });
 
@@ -2181,20 +2247,24 @@ describe('DrawingGridComponent', () => {
   describe('versionDrawingsFacade.requestsInProgress$', () => {
     it('should set isProgressDialogVisible to false if all requests in progress have completed and call showDrawingVersioningResults', () => {
       const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
-      versionDrawingsFacade.requestsInProgress$ = of(<any>[{
-        status: VersionDrawingRequestStatus.CompletedSuccessfully,
-      }]);
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[
+        {
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
+        },
+      ]);
       createComponent();
       component.isProgressDialogVisible = true;
-      spyOn(component, 'showDrawingVersioningResults').and.returnValue();
+      jest.spyOn(component, 'showDrawingVersioningResults').mockReturnValue();
 
       component.ngOnInit();
       fixture.detectChanges();
 
       expect(component.isProgressDialogVisible).toEqual(false);
-      expect(component.showDrawingVersioningResults).toHaveBeenCalledWith(<any>[{
-        status: VersionDrawingRequestStatus.CompletedSuccessfully,
-      }]);
+      expect(component.showDrawingVersioningResults).toHaveBeenCalledWith(<any>[
+        {
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
+        },
+      ]);
     });
 
     it('should set isProgressDialogVisible to false if there are no requests but not call showDrawingVersioningResults', () => {
@@ -2202,7 +2272,7 @@ describe('DrawingGridComponent', () => {
       versionDrawingsFacade.requestsInProgress$ = of(<any>[]);
       createComponent();
       component.isProgressDialogVisible = true;
-      spyOn(component, 'showDrawingVersioningResults').and.returnValue();
+      jest.spyOn(component, 'showDrawingVersioningResults').mockReturnValue();
 
       component.ngOnInit();
       fixture.detectChanges();
@@ -2213,12 +2283,14 @@ describe('DrawingGridComponent', () => {
 
     it('should not set isProgressDialogVisible to false if all requests in progress have not completed', () => {
       const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
-      versionDrawingsFacade.requestsInProgress$ = of(<any>[{
-        status: null,
-      }]);
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[
+        {
+          status: null,
+        },
+      ]);
       createComponent();
       component.isProgressDialogVisible = true;
-      spyOn(component, 'showDrawingVersioningResults').and.returnValue();
+      jest.spyOn(component, 'showDrawingVersioningResults').mockReturnValue();
 
       component.ngOnInit();
       fixture.detectChanges();
@@ -2229,25 +2301,26 @@ describe('DrawingGridComponent', () => {
 
     it('should update the progress dialog text to show the latest progress when a request completes and not all requests in progress have completed', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService,'translate');
+      jest.spyOn(translocoService, 'translate');
       const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
-      versionDrawingsFacade.requestsInProgress$ = of(<any>[{
-        status: null,
-      },
-      {
-        status: VersionDrawingRequestStatus.CompletedSuccessfully,
-      },
-      {
-        status: VersionDrawingRequestStatus.Failed,
-      },
-    ]);
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[
+        {
+          status: null,
+        },
+        {
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
+        },
+        {
+          status: VersionDrawingRequestStatus.Failed,
+        },
+      ]);
       createComponent();
       component.progressText = '';
 
-
       component.ngOnInit();
       fixture.detectChanges();
-      expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.progressDialogText',
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'drawingsFeature.batchDrawingVersioning.progressDialogText',
         {
           requestsCompleted: 2,
           totalRequests: 3,
@@ -2257,26 +2330,27 @@ describe('DrawingGridComponent', () => {
 
     it('should change the progress dialog text to show cancel message when cancel in progress', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService,'translate');
+      jest.spyOn(translocoService, 'translate');
       const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
-      versionDrawingsFacade.requestsInProgress$ = of(<any>[{
-        status: null,
-      },
-      {
-        status: VersionDrawingRequestStatus.CompletedSuccessfully,
-      },
-      {
-        status: VersionDrawingRequestStatus.Failed,
-      },
-    ]);
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[
+        {
+          status: null,
+        },
+        {
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
+        },
+        {
+          status: VersionDrawingRequestStatus.Failed,
+        },
+      ]);
       createComponent();
       component.progressText = '';
       component.cancellingInProgress = true;
 
-
       component.ngOnInit();
       fixture.detectChanges();
-      expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.cancelDialogText',
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'drawingsFeature.batchDrawingVersioning.cancelDialogText',
         {
           requestsCompleted: 2,
           totalRequests: 3,
@@ -2289,9 +2363,9 @@ describe('DrawingGridComponent', () => {
     it(`should set the total successes, refresh the drawings list, show a success snackbar and clear the requestsInProgress
       if all requests completed successfully`, () => {
       const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
-      spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCompleted');
+      jest.spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotationsToNewDrawingsCompleted');
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacade,'refreshDrawings');
+      jest.spyOn(drawingsFacade, 'refreshDrawings');
       createComponent();
       fixture.detectChanges();
       expect(fixture.debugElement.nativeElement.querySelector('mep-snackbar')).toBeNull();
@@ -2331,15 +2405,15 @@ describe('DrawingGridComponent', () => {
         type: 'snack-success',
         icon: '',
         showCloseBtn: true,
-      })
+      });
     });
 
     it(`should show the failures dialog with the list of failures and refresh the drawings but still clear the requestsInProgress
       if all requests didnt complete successfully`, () => {
       const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
-      spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCompleted');
+      jest.spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotationsToNewDrawingsCompleted');
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacade,'refreshDrawings');
+      jest.spyOn(drawingsFacade, 'refreshDrawings');
       createComponent();
       component.failuresDialogVisible = false;
       component.selectedEstimateId = 'estimate-id';
@@ -2371,9 +2445,9 @@ describe('DrawingGridComponent', () => {
 
     it(`should set the drawingVersioningResults to an object containing both successes and failures`, () => {
       const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
-      spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCompleted');
+      jest.spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotationsToNewDrawingsCompleted');
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacade,'refreshDrawings');
+      jest.spyOn(drawingsFacade, 'refreshDrawings');
       createComponent();
       component.failuresDialogVisible = false;
       component.selectedEstimateId = 'estimate-id';
@@ -2411,7 +2485,7 @@ describe('DrawingGridComponent', () => {
             revisedDrawingId: '567',
             estimateId: 'estimate-id',
           },
-        ]
+        ],
       });
     });
   });
@@ -2431,16 +2505,17 @@ describe('DrawingGridComponent', () => {
     it(`should update the progress text to show that the process is being cancelled and call orchestrateCopyAnnotationsToNewDrawingsCancelled
       with a list of the items still to cancel and then close the subscription`, () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService,'translate');
+      jest.spyOn(translocoService, 'translate');
       const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
-      spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCancelled');
+      jest.spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotationsToNewDrawingsCancelled');
       createComponent();
       component.isProgressDialogVisible = true;
-      spyOn(component.cancelStarted$,'next');
+      jest.spyOn(component.cancelStarted$, 'next');
       component.selectedEstimateId = 'estimate-id';
 
-      versionDrawingsFacade.requestsInProgress$ = of(<any>[{
-        correlationId: '1234',
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[
+        {
+          correlationId: '1234',
           status: null,
         },
         {
@@ -2455,14 +2530,18 @@ describe('DrawingGridComponent', () => {
 
       component.onCancelDrawingVersioning();
 
-      expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.cancelDialogText',
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'drawingsFeature.batchDrawingVersioning.cancelDialogText',
         {
           requestsCompleted: 2,
           totalRequests: 3,
         }
       );
 
-      expect(versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled).toHaveBeenCalledWith(['1234'],'estimate-id');
+      expect(versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled).toHaveBeenCalledWith(
+        ['1234'],
+        'estimate-id'
+      );
       expect(component.cancellingInProgress).toEqual(true);
       expect(component.isProgressDialogVisible).toEqual(true);
       expect(component.cancelStarted$.next).toHaveBeenCalled();
@@ -2471,19 +2550,20 @@ describe('DrawingGridComponent', () => {
     it(`should update the progress text to show that the process is being cancelled but not call orchestrateCopyAnnotationsToNewDrawingsCancelled
       with a list of the items still to cancel and not close the subscription if the requests are not yet in state`, () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService,'translate');
+      jest.spyOn(translocoService, 'translate');
       const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
-      spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCancelled');
+      jest.spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotationsToNewDrawingsCancelled');
       createComponent();
       component.isProgressDialogVisible = true;
-      spyOn(component.cancelStarted$,'next');
+      jest.spyOn(component.cancelStarted$, 'next');
       component.selectedEstimateId = 'estimate-id';
 
       versionDrawingsFacade.requestsInProgress$ = of(<any>[]);
 
       component.onCancelDrawingVersioning();
 
-      expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.cancelDialogText',
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'drawingsFeature.batchDrawingVersioning.cancelDialogText',
         {
           requestsCompleted: 0,
           totalRequests: 0,
@@ -2510,7 +2590,7 @@ describe('DrawingGridComponent', () => {
 
       fixture.detectChanges();
       expect(fixture.debugElement.nativeElement.querySelector('mep-snackbar')).not.toBeNull();
-      
+
       component.drawingVersioningSuccessCloseClicked();
       fixture.detectChanges();
       expect(fixture.debugElement.nativeElement.querySelector('mep-snackbar')).toBeNull();
@@ -2519,9 +2599,9 @@ describe('DrawingGridComponent', () => {
   });
 
   describe('copyAnnotationsToNewVersions', () => {
-    it('should close the version draings link modal, hide the success snackbar and show the progress dialog with the 0 of total requests', () => {
+    it('should close the version drawings link modal, hide the success snackbar and show the progress dialog with the 0 of total requests', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService,'translate').and.callThrough();
+      jest.spyOn(translocoService, 'translate');
       createComponent();
       component.isProgressDialogVisible = false;
       component.isVersionDrawingsLinkModalVisible = true;
@@ -2536,13 +2616,14 @@ describe('DrawingGridComponent', () => {
       component.progressText = '';
 
       component.onCopyAnnotationsToNewVersions(10);
-      
+
       expect(component.isVersionDrawingsLinkModalVisible).toEqual(false);
       expect(component.isProgressDialogVisible).toEqual(true);
       expect(component.cancellingInProgress).toEqual(false);
       expect(component.drawingVersioningSuccessSnackbarConfig).toBeNull();
       expect(component.progressText).toEqual('drawingsFeature.batchDrawingVersioning.progressDialogText');
-      expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.progressDialogText',
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'drawingsFeature.batchDrawingVersioning.progressDialogText',
         {
           requestsCompleted: 0,
           totalRequests: 10,
@@ -2551,4 +2632,39 @@ describe('DrawingGridComponent', () => {
     });
   });
 
+  describe('onTogglePopover', () => {
+    it('should set isConversionPopoverVisible to false if hideEvent is true', () => {
+      createComponent();
+      component.isConversionPopoverVisible = true;
+      component.drawingRecentlyFailedConversionResults = [{ name: 'drawing-1', completedSuccessfully: false }];
+
+      component.onTogglePopover(true);
+
+      expect(component.isConversionPopoverVisible).toEqual(false);
+    });
+
+    it('should set isConversionPopoverVisible to inverted value', () => {
+      createComponent();
+      component.isConversionPopoverVisible = false;
+      component.drawingRecentlyFailedConversionResults = [{ name: 'drawing-1', completedSuccessfully: false }];
+
+      component.onTogglePopover();
+
+      expect(component.isConversionPopoverVisible).toEqual(true);
+    });
+  });
+
+  describe('dismissFailedConversionSummary', () => {
+    it('should call dismissFailedConversionSummary and set isConversionPopoverVisible to false', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const dismissFailedConversionSummarySpy = jest.spyOn(drawingsFacade, 'dismissFailedConversionSummary');
+      createComponent();
+      component.isConversionPopoverVisible = true;
+
+      component.dismissFailedConversionSummary();
+
+      expect(dismissFailedConversionSummarySpy).toHaveBeenCalled();
+      expect(component.isConversionPopoverVisible).toEqual(false);
+    });
+  });
 });

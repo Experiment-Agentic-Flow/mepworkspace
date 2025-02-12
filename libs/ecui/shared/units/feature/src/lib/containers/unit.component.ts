@@ -12,12 +12,16 @@ import {
   SnackbarEntryMessageType,
   SnackbarEntryActionType,
   BaseModalData,
+  SortingColumnHeadersLogic,  
   BreadcrumbItem,
   TitleBarService,
-  TitleBarMode
+  TitleBarMode,
+  SearchState
 } from '@hcworkspace/ecui/ui-common';
-import { FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { FieldUtils, FieldPath, TranslationLanguageChanged, DataType } from '@hcworkspace/ecui/utils-common';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitTypeTypeName } from '../../../../data-access/src/lib/models/dto/unittype';
+import { UnitSystemName } from '../../../../data-access/src/lib/models/dto/unitsystem';
 @Component({
   selector: 'twineworkspace-units',
   templateUrl: './unit.component.html',
@@ -26,16 +30,19 @@ import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access
 export class UnitComponent implements OnInit, OnDestroy {
   @ViewChild('unitCantDeleteModal') unitCantDeleteModal: BsSimpleModalComponent;
   readonly breadcrumbItems: BreadcrumbItem[] = [];
-  allUnits: EditingUnitRow[] = [];
+  allUnitRows: EditingUnitRow[] = [];
+  displayedUnitRows: EditingUnitRow[] = [];    
   allUnitsDto: UnitDto[] = [];
   unitTypes: UnitTypeVM[] = [];
   unitSystems: UnitSystemVM[] = [];
   unitsLoaded = false;
+  unitsLoadFailed = false;
   unsubscribe = new Subject<void>();
-  getElementText = this.translation.translate;
   customTypeString = 'custom';
   showSpace = false;
   showTitleInTitleBar = true;
+  public searchState = new SearchState();
+  public columnHeadersLogic: SortingColumnHeadersLogic<EditingUnitRow>;  
   private translationLanguageChanged: TranslationLanguageChanged;
   
   constructor(
@@ -45,6 +52,8 @@ export class UnitComponent implements OnInit, OnDestroy {
     private readonly _snackbarService: SnackbarService,
     private translation: TranslocoService
   ) {
+    this.columnHeadersLogic = new SortingColumnHeadersLogic<EditingUnitRow>();
+    this.columnHeadersLogic.addSort(FieldPath.nameof<EditingUnitRow>("unitCode"), DataType.String, false);    
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.languageChanged();
   }
@@ -68,10 +77,7 @@ export class UnitComponent implements OnInit, OnDestroy {
           UnitDto.transitionRepair(elem, results.uom, results.unitType);
         });
 
-        this.setUpUnits([...results.uom]);
-        this.allUnits = [...this.allUnits];
-        this.allUnitsDto = [...results.uom];
-
+        // do unitSystems and unitTypes first!!!
         this.unitSystems = results.unitSystem.map(dto => {
           const unitSystem = new UnitSystemVM();
           unitSystem.loadFromDto(dto);
@@ -86,36 +92,26 @@ export class UnitComponent implements OnInit, OnDestroy {
           unitType.loadFromDto(dto);
           return unitType;
         });
+
         this.unitTypes.sort((a, b) => FieldUtils.compareStrings(a.typeName, b.typeName));
+
+        this.setUpUnits([...results.uom]);
+        this.allUnitRows = [...this.allUnitRows];
+        this.allUnitsDto = [...results.uom];
+
+        this.displayedUnitRows = [...this.allUnitRows];
+        this.columnHeadersLogic.rows = this.displayedUnitRows;  
+        this.columnHeadersLogic.sortRows();      
       }
     });
-
-    //tslint:disable-next-line: deprecation
-    // this.unitsFacade.createdId$.subscribe(createdId => {
-    //   if (createdId) {
-    //     const unit = this.allUnits.find(unit => unit.unit.id === createdId);
-    //     if (unit) {
-    //       this.showSnackbar(
-    //         this.translation.translate('units.addSuccess'),
-    //         SnackbarEntryMessageType.Success,
-    //         SnackbarEntryActionType.None
-    //       );
-    //     }
-    //   }
-    //   this.unitsFacade.clearCreatedUnit();
-    // });
 
     this.unitsFacade.getCreated$.pipe(takeUntil(this.unsubscribe)).subscribe(
       createdRecord => {
         if (createdRecord) {
-          const unitRow = this.allUnits.find(unit => unit.unit.id === createdRecord.id);
+          const unitRow = this.allUnitRows.find(unit => unit.unit.id === createdRecord.id);
           if (unitRow) {
             UnitVM.copyConvertAndDimension(unitRow.unit, createdRecord);   
-            this.showSnackbar(
-              this.translation.translate('units.addSuccess'),
-              SnackbarEntryMessageType.Success,
-              SnackbarEntryActionType.None
-            );                             
+            this.showSnackbar(this.translation.translate('units.addSuccess'));                             
           }
         }
         this.unitsFacade.clearCreatedUnit();        
@@ -126,7 +122,7 @@ export class UnitComponent implements OnInit, OnDestroy {
     //tslint:disable-next-line: deprecation
     this.unitsFacade.deletedUnit$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
       if (id) {
-        const unitRow = this.allUnits.find(unitRow => unitRow.unit.id === id);
+        const unitRow = this.allUnitRows.find(unitRow => unitRow.unit.id === id);
 
         if (unitRow) {
           unitRow.pendingDelete = false;
@@ -148,7 +144,7 @@ export class UnitComponent implements OnInit, OnDestroy {
     this.unitsFacade.getUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(
       (unit: UnitDto) => {
         if (unit) {
-            const unitRow = this.allUnits.find(ur => ur.unit.id === unit.id)
+            const unitRow = this.allUnitRows.find(ur => ur.unit.id === unit.id)
             if (unitRow) {
               UnitVM.copyConvertAndDimension(unitRow.unit, unit); 
             }
@@ -162,8 +158,14 @@ export class UnitComponent implements OnInit, OnDestroy {
       //tslint:disable-next-line: deprecation
       .subscribe((error: { id: string; message: string; type: string }) => {
         if (error) {
-          if (error.id && error.message) {
-            const unitRow = this.allUnits.find(unit => unit.unit.id === error.id);
+          if (error.type === 'load') {
+            this.showSnackbar(
+              this.translation.translate('units.loadFailed'),
+              SnackbarEntryMessageType.Error
+            );
+            this.unitsLoadFailed = true;           
+          } else if (error.id && error.message) {
+            const unitRow = this.allUnitRows.find(unit => unit.unit.id === error.id);
             if (unitRow) {
               if (error.type === 'delete') {
                 unitRow.pendingDelete = false;
@@ -176,17 +178,15 @@ export class UnitComponent implements OnInit, OnDestroy {
                 unitRow.pendingRestore = false;
               }  else if (error.type === 'create') {
                 this.showSnackbar(
-                  "Save Failed", // TODO: LOC //this.translation.translate('units.deleteSuccess'),
-                  SnackbarEntryMessageType.Error,
-                  SnackbarEntryActionType.None
+                  this.translation.translate('units.saveFailed'),
+                  SnackbarEntryMessageType.Error
                 );
-              }  else if (error.type === 'edit') {
+              } else if (error.type === 'edit') {
                 this.showSnackbar(
-                  "Update Failed", // TODO: LOC //this.translation.translate('units.deleteSuccess'),
-                  SnackbarEntryMessageType.Error,
-                  SnackbarEntryActionType.None
+                  this.translation.translate('units.updateFailed'),
+                  SnackbarEntryMessageType.Error
                 );              
-              }
+              } 
             }
           }
 
@@ -197,13 +197,13 @@ export class UnitComponent implements OnInit, OnDestroy {
     //tslint:disable-next-line: deprecation
     this.unitsFacade.restoredUnit$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
       if (id) {
-        const unit = this.allUnits.find(unit => unit.unit.id === id);
+        const unit = this.allUnitRows.find(unit => unit.unit.id === id);
 
         if (unit && !unit.unit.isDeleted) {
           unit.pendingRestore = false;
           unit.applyVMChanges(this.allUnitsDto, true);
           setTimeout(() => {
-            unit.divUnitRow.scrollIntoView();
+            unit.divUnitRow?.scrollIntoView();
           }, 0);
         }
         this.unitsFacade.clearRestoredUnit();
@@ -219,21 +219,6 @@ export class UnitComponent implements OnInit, OnDestroy {
 
     this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
 
-    //tslint:disable-next-line: deprecation
-    // this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-    //   this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
-    //   if (this.unitsLoaded) {
-    //     this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
-    //   }
-    // });
-
-    // this.translation.events$
-    //   .pipe(filter(e => e.type === 'translationLoadSuccess'))
-    //   .pipe(takeUntil(this.unsubscribe))
-    //   //tslint:disable-next-line: deprecation
-    //   .subscribe(() => {
-    //     this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
-    //   });
   }
 
   languageChanged() {
@@ -255,22 +240,27 @@ export class UnitComponent implements OnInit, OnDestroy {
     this.unsubscribe.complete();
   }
 
+  resortedRows() {
+    // force angular to refresh with a new array
+    this.displayedUnitRows = [...this.columnHeadersLogic.rows];
+  }
+
   get hasUnitError(): boolean {
-    return this.allUnits.any(
+    return this.allUnitRows.any(
       unit => !unit.unit.isDeleted && (unit.isNewUnit || unit.unitHasError || unit.pendingDelete || unit.pendingRestore)
     );
   }
 
   addUnit() {
     if (!this.hasUnitError && !this.snackBarIsOpen && this.unitsLoaded) {
-      this.allUnits.forEach(units => (units.isExpanded = false));
+      this.allUnitRows.forEach(units => (units.isExpanded = false));
       const unit = new UnitVM();
       unit.code = '';
       unit.definition = '';
-      unit.unitTypeId = this.unitTypes.find(ut => ut.typeName === 'Count').id;
-      unit.unitSystemId = this.unitSystems.find(us => us.systemName === 'None').id;
-      const unitRow = EditingUnitRow.fromUnitVM(unit, this.allUnits.map(e => e.unit));
-      const targetUnits = this.allUnits.filter(unit => unit.unitTypeId === unit.unitTypeId);
+      unit.unitType = this.unitTypes.find(ut => ut.typeName === UnitTypeTypeName.Count);
+      unit.unitSystem = this.unitSystems.find(us => us.systemName === UnitSystemName.None);
+      const unitRow = EditingUnitRow.fromUnitVM(unit, this.allUnitRows.map(e => e.unit));
+      const targetUnits = this.allUnitRows.filter(unit => unit.unitType?.id === unit.unitType?.id);
 
       if (targetUnits && targetUnits.length > 0) {
         unitRow.targetUnitID = targetUnits[0].unit.id;
@@ -280,7 +270,9 @@ export class UnitComponent implements OnInit, OnDestroy {
       unitRow.isExpanded = true;
       unitRow.isRowSelected = true;
       unitRow.showCantDeleteModal = this.showCantDeleteModal.bind(this);
-      this.allUnits = [...this.allUnits, unitRow];
+      this.allUnitRows = [...this.allUnitRows, unitRow];
+      this.displayedUnitRows = [...this.displayedUnitRows, unitRow];
+      this.columnHeadersLogic.rows = this.displayedUnitRows;
 
       setTimeout(() => {
         if (unitRow.divUnitRow) {
@@ -297,7 +289,7 @@ export class UnitComponent implements OnInit, OnDestroy {
   setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
     this.breadcrumbItems.push(
-      BreadcrumbItem.createRouteItem(this.translation.translate('units.breadcrumbTitle'), '/libraries/units')
+      BreadcrumbItem.createRouteItem(this.translation.translate('units.breadcrumbTitle'), '/libraries/system-tables')
     );
     this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(this.translation.translate('units.breadcrumbTableName')));
   }
@@ -306,15 +298,15 @@ export class UnitComponent implements OnInit, OnDestroy {
     const cloneUnits: UnitDto[] = [...units];
 
     if (units && units.length > 0) {
-      if (this.allUnits != undefined && this.allUnits.length > 0) {
+      if (this.allUnitRows != undefined && this.allUnitRows.length > 0) {
         const deletedUnits: EditingUnitRow[] = [];
-        this.allUnits
+        this.allUnitRows
           .filter(eu => !eu.isNewUnit)
           .forEach(eu => {
             const unit = units.find(u => u.id === eu.unit.id);
 
             if (unit) {
-              eu.unit.loadFromDto(unit);
+              eu.unit.loadFromDto(unit, this.unitTypes, this.unitSystems);
               if (!eu.unitHasError) {
                 eu.applyVMChanges(cloneUnits);
               }
@@ -326,38 +318,31 @@ export class UnitComponent implements OnInit, OnDestroy {
 
         if (units.length > 0) {
           units.forEach(u => {
-            const unitRow = this.allUnits.find(eu => eu.unitCode === u.code && eu.isNewUnit && eu.unit.isDeleted !== true);
+            const unitRow = this.allUnitRows.find(eu => eu.unitCode === u.code && eu.isNewUnit && eu.unit.isDeleted !== true);
             if (unitRow) {
               unitRow.isCreateSave = false;
               setTimeout(() => {
                 if (unitRow.lastFocusElement && unitRow.divUnitRow.contains(unitRow.lastFocusElement)) {
                   unitRow.lastFocusElement.focus();
-                  // } else {
-                  //   unit.isRowSelected = true;
-                  //   setTimeout(() => {
-                  //     if (unit.unitInput) {
-                  //       unit.unitInput.input.nativeElement.focus();
-                  //     }
-                  //   }, 0);
                 }
               }, 0);
-              unitRow.unit.loadFromDto(u);
+              unitRow.unit.loadFromDto(u, this.unitTypes, this.unitSystems);
               unitRow.applyVMChanges(cloneUnits);
             } else {
               const unitVM = new UnitVM();
-              unitVM.loadFromDto(u);
-              this.allUnits.push(EditingUnitRow.fromUnitVM(unitVM, units));
+              unitVM.loadFromDto(u, this.unitTypes, this.unitSystems);
+              this.allUnitRows.push(EditingUnitRow.fromUnitVM(unitVM, units));
             }
           });
         }
 
         if (deletedUnits.length > 0) {
           deletedUnits.forEach(unit => {
-            this.allUnits.remove(unit);
+            this.allUnitRows.remove(unit);
           });
         }
       } else {
-        this.allUnits = units
+        this.allUnitRows = units
           .sort((a, b) => {
             let cmp = Number(!a.isBaseUnit) - Number(!b.isBaseUnit);
 
@@ -371,20 +356,20 @@ export class UnitComponent implements OnInit, OnDestroy {
           })
           .map(result => {
             const unitVM = new UnitVM();
-            unitVM.loadFromDto(result);
+            unitVM.loadFromDto(result, this.unitTypes, this.unitSystems);
             const eu = EditingUnitRow.fromUnitVM(unitVM, units);
             eu.showCantDeleteModal = this.showCantDeleteModal.bind(this);
             return eu;
           });
       }
     } else {
-      this.allUnits = [];
+      this.allUnitRows = [];
     }
   }
 
   onUndoDelete(data: EditingUnitRow) {
     if (data) {
-      const unit = this.allUnits.find(unit => unit.unit.id === data.unit.id);
+      const unit = this.allUnitRows.find(unit => unit.unit.id === data.unit.id);
       unit.unit.isDeleted = false;
       unit.pendingRestore = true;
       this.unitsFacade.restoreUnit(unit.unit.id);
@@ -393,8 +378,8 @@ export class UnitComponent implements OnInit, OnDestroy {
 
   showSnackbar(
     message: string,
-    messageType: SnackbarEntryMessageType,
-    actionType: SnackbarEntryActionType,
+    messageType = SnackbarEntryMessageType.Success,
+    actionType = SnackbarEntryActionType.None,
     data?: any,
     action?: any
   ) {
@@ -422,7 +407,7 @@ export class UnitComponent implements OnInit, OnDestroy {
   }
 
   unitCantDeleteOkClick() {
-    const unit = this.allUnits.find(au => au.unitHasError);
+    const unit = this.allUnitRows.find(au => au.unitHasError);
 
     if (unit) {
       unit.setFocusOnErrorElement();
@@ -430,13 +415,16 @@ export class UnitComponent implements OnInit, OnDestroy {
   }
 
   onNewRowDelete(unit: EditingUnitRow) {
-    this.allUnits.remove(unit);
-    this.allUnits = [...this.allUnits];
+    this.allUnitRows.remove(unit);
+    this.allUnitRows = [...this.allUnitRows];
+    this.displayedUnitRows.remove(unit);
+    this.displayedUnitRows = [...this.displayedUnitRows];
+    this.columnHeadersLogic.rows = this.displayedUnitRows;
   }
 
   showSpaceOnNewRowError(event: boolean) {
     this.showSpace = event;
-    const divUnitRow = this.allUnits[this.allUnits.length - 1].divUnitRow;
+    const divUnitRow = this.allUnitRows[this.allUnitRows.length - 1].divUnitRow;
     if(this.showSpace) {
       setTimeout(() => {
         if (divUnitRow && Object.keys(divUnitRow).length > 0) {
@@ -451,5 +439,34 @@ export class UnitComponent implements OnInit, OnDestroy {
       this._snackbarService.entry !== undefined &&
       this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo
     );
+  }
+
+  onSearchClear() {
+    this.searchState.searchInputText = "";
+    this.displayedUnitRows = [...this.allUnitRows];
+    this.columnHeadersLogic.rows = this.displayedUnitRows;  
+    this.columnHeadersLogic.sortRows();          
+  }
+
+  onSearchGo() {
+    if (this.searchState.searchInputText) {
+      let searchText = this.searchState.searchInputText;
+      if ( ! this.searchState.matchCase)
+        searchText = FieldUtils.toLocaleLowerCase(searchText);    
+      
+      this.searchState.addToRecentText(this.searchState.searchInputText);
+      this.displayedUnitRows = [];
+      this.allUnitRows.forEach((unit) => {
+        if (
+          FieldUtils.findTextIn(unit.name, searchText, this.searchState.matchCase, this.searchState.matchWholeWord) ||
+          FieldUtils.findTextIn(unit.unitCode, searchText, this.searchState.matchCase, this.searchState.matchWholeWord) ||
+          FieldUtils.findTextIn(unit.aliasCodes, searchText, this.searchState.matchCase, this.searchState.matchWholeWord)
+        )
+        this.displayedUnitRows.push(unit);
+      });
+
+      this.columnHeadersLogic.rows = this.displayedUnitRows;  
+      this.columnHeadersLogic.sortRows();          
+    }      
   }
 }

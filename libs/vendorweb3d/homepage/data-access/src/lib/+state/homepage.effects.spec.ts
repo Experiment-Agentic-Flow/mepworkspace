@@ -7,6 +7,7 @@ import { HomePageService } from '../services/homepage.service';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { categoriesMockData } from '@hcworkspace/vendorweb3d/homepage/model';
 import * as HomePageActions from './homepage.actions';
+import { Store } from '@ngrx/store';
 
 describe('HomePageEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -23,6 +24,10 @@ describe('HomePageEffects', () => {
       },
     };
 
+    const storeStub = {
+      select() {},
+    };
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -30,6 +35,7 @@ describe('HomePageEffects', () => {
         { provide: Vendorweb3dHomePageFacade, useFactory: () => vendorweb3dHomePageFacadeStub },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
         { provide: HomePageService, useFactory: () => homePageServiceStub },
+        { provide: Store, useFactory: () => storeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -41,6 +47,13 @@ describe('HomePageEffects', () => {
   it('should be created', () => {
     const effects = TestBed.inject(Vendorweb3dHomePageEffects);
     expect(effects).toBeTruthy();
+  });
+
+  describe('ngrxOnInitEffects', () => {
+    it('should dispatch homePageEffectsInit action', () => {
+      const action = effects.ngrxOnInitEffects();
+      expect(action).toEqual({ type: HomePageActions.homePageEffectsInit.type });
+    });
   });
 
   describe('loadCategories$', () => {

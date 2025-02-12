@@ -105,6 +105,72 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
+  describe('assemblyLineItemDetailsLoaded', () => {
+    it('should add the assembly details if doesnt already exist in the auditTrailExpandedDetails array', () => {
+      const action = EstimateTakeoffActions.assemblyLineItemDetailsLoaded(
+        {assemblyContents: <any>[{drawingId: "DRAW_123"}], assemblyLineItemId: '123456'});
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        auditTrailExpandedRowDetails: [],
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.auditTrailExpandedRowDetails).toEqual([{
+        lineItemId: "123456",
+        rowUpdated: false,
+        lineItems: [{drawingId: "DRAW_123"}]
+      }]);
+    });
+
+    it('should update the assembly details if already exist in the expandedAssemblyLineItems array', () => {
+      const action = EstimateTakeoffActions.assemblyLineItemDetailsLoaded(
+        {assemblyContents: <any>[{drawingId: "DRAW_567"}], assemblyLineItemId: '123456'});
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        auditTrailExpandedRowDetails: [
+          <any>{
+            lineItemId: "123456",
+            rowUpdated: true,
+            lineItems: [<any>{ drawingId: "DRAW_123"}]
+          },
+          <any>{
+            lineItemId: "7891011",
+            rowUpdated: true,
+            lineItems: [<any>{drawingId: "DRAW_101112"}]
+          }
+        ],
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.auditTrailExpandedRowDetails).toEqual([
+        <any>{
+          lineItemId: "123456",
+          rowUpdated: false,
+          lineItems: [<any>{ drawingId: "DRAW_567"}]
+        },
+        <any>{
+          lineItemId: "7891011",
+          rowUpdated: true,
+          lineItems: [<any>{drawingId: "DRAW_101112"}]
+        }
+      ]);
+    });
+
+    it('should clear the selected line item available sizes', () => {
+      const action = EstimateTakeoffActions.createLineItemSuccess(<any>{});
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        availableLineItemSizes: [{ size: 'size', laborHours: 0, unitPrice: 1 }],
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.availableLineItemSizes).toEqual([]);
+    });
+  });
+
   describe('updateEstimateLineItemQuantity', () => {
     it('should set the isEstimateItemUpdated and isEstimateError to false', () => {
       const action = EstimateTakeoffActions.updateLineItemQuantity({ itemId: '4151', quantity: 23.45 });
@@ -304,6 +370,9 @@ describe('EstimateTakeoff Reducer', () => {
       const currentState: EstimateTakeoffState = {
         ...initialState,
         selectedEstimateLineItem: <any>{},
+        availableLineItemSizes: [{ size: 'size', laborHours: 0, unitPrice: 1 }],
+        isEstimateItemCreated: false,
+        isLineItemDescriptionUniqueError: true,
       };
 
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
@@ -341,6 +410,168 @@ describe('EstimateTakeoff Reducer', () => {
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
       expect(updatedState.availableLineItemSizes).toEqual([]);
+    });
+
+    it('should clear the currently selected estimate line item and the line item to create', () => {
+      const action = EstimateTakeoffActions.editAssemblySuccess(<any>{});
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        selectedEstimateLineItem: <any>{},
+        availableLineItemSizes: [{ size: 'size', laborHours: 0, unitPrice: 1 }],
+        isEstimateItemCreated: false,
+        isLineItemDescriptionUniqueError: true,
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.selectedEstimateLineItem).toBeUndefined();
+    });
+
+    it('should set the rowUpdated flag to true if the expanded row details exists in the auditTrailExpandedRowDetails array ', () => {
+      const item = <EstimateLineItem>{
+        id: '123456',
+        itemDescription: 'description',
+      };
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        auditTrailExpandedRowDetails: [
+          <any>{
+            lineItemId: '123456',
+            rowUpdated: false,
+            lineItems: [<any>{ drawingId: "DRAW_123", }]
+          },
+          <any>{
+            lineItemId: "7891011",
+            rowUpdated: false,
+            lineItems: [<any>{drawingId: "DRAW_101112" }]
+          }
+        ],
+      };
+      const action = EstimateTakeoffActions.editAssemblySuccess({ assembly: item });
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.auditTrailExpandedRowDetails).toEqual([
+        <any>{
+          lineItemId: "123456",
+          rowUpdated: true,
+          lineItems : [<any>{ drawingId: "DRAW_123"}]
+        },
+        <any>{
+          lineItemId: "7891011",
+          rowUpdated: false,
+          lineItems : [<any>{drawingId: "DRAW_101112" }]
+        }
+      ]);
+    });
+
+    it('should not set the rowUpdated flag to true if the expanded row details does not exist in the auditTrailExpandedRowDetails array ', () => {
+      const item = <EstimateLineItem>{
+        id: '13141516',
+        itemDescription: 'description',
+      };
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        auditTrailExpandedRowDetails: [
+          <any>{
+            lineItemId: "123456",
+            rowUpdated: false,
+            lineItems: [<any>{ drawingId: "DRAW_123", }]
+          },
+          <any>{
+            lineItemId: "7891011",
+            rowUpdated: false,
+            lineItems: [<any>{drawingId: "DRAW_101112"}]
+          }
+        ],
+      };
+      const action = EstimateTakeoffActions.editAssemblySuccess({ assembly: item });
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.auditTrailExpandedRowDetails).toEqual([
+        <any>{
+          lineItemId: "123456",
+          rowUpdated: false,
+          lineItems : [<any>{ drawingId: "DRAW_123"}]
+        },
+        <any>{
+          lineItemId: "7891011",
+          rowUpdated: false,
+          lineItems : [<any>{drawingId: "DRAW_101112" }]
+        }
+      ]);
+    });
+  });
+
+  describe('auditTrailRowUpdated', () => {
+    it('should set the rowUpdated flag to true if the expanded row details exists in the auditTrailExpandedRowDetails array ', () => {
+      const item = <EstimateLineItem>{
+        id: '123456',
+        itemDescription: 'description',
+      };
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        auditTrailExpandedRowDetails: [
+          <any>{
+            lineItemId: '123456',
+            rowUpdated: false,
+            lineItems: [<any>{ drawingId: "DRAW_123", }]
+          },
+          <any>{
+            lineItemId: "7891011",
+            rowUpdated: false,
+            lineItems: [<any>{drawingId: "DRAW_101112" }]
+          }
+        ],
+      };
+      const action = EstimateTakeoffActions.auditTrailRowUpdated({ lineItemId: '123456' });
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.auditTrailExpandedRowDetails).toEqual([
+        <any>{
+          lineItemId: "123456",
+          rowUpdated: true,
+          lineItems : [<any>{ drawingId: "DRAW_123"}]
+        },
+        <any>{
+          lineItemId: "7891011",
+          rowUpdated: false,
+          lineItems : [<any>{drawingId: "DRAW_101112" }]
+        }
+      ]);
+    });
+
+    it('should not set the rowUpdated flag to true if the expanded row details does not exist in the auditTrailExpandedRowDetails array ', () => {
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        auditTrailExpandedRowDetails: [
+          <any>{
+            lineItemId: "123456",
+            rowUpdated: false,
+            lineItems: [<any>{ drawingId: "DRAW_123", }]
+          },
+          <any>{
+            lineItemId: "7891011",
+            rowUpdated: false,
+            lineItems: [<any>{drawingId: "DRAW_101112"}]
+          }
+        ],
+      };
+
+      const action = EstimateTakeoffActions.auditTrailRowUpdated({ lineItemId: '10111213' });
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.auditTrailExpandedRowDetails).toEqual([
+        <any>{
+          lineItemId: "123456",
+          rowUpdated: false,
+          lineItems : [<any>{ drawingId: "DRAW_123"}]
+        },
+        <any>{
+          lineItemId: "7891011",
+          rowUpdated: false,
+          lineItems : [<any>{drawingId: "DRAW_101112" }]
+        }
+      ]);
     });
   });
 
@@ -448,12 +679,83 @@ describe('EstimateTakeoff Reducer', () => {
 
   describe('updateLineItemQuantitiesSuccess', () => {
     it('should set the isEstimateItemUpdated to true', () => {
-      const action = EstimateTakeoffActions.updateLineItemQuantitiesSuccess();
+      const action = EstimateTakeoffActions.updateLineItemQuantitiesSuccess({ lineItemId: '4151' });
       const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
       expect(result).toBeDefined();
       expect(result.isLineItemQuantitiesUpdated).toBe(true);
       expect(result.isEstimateItemError).toBe(false);
+    });
+
+    it('should set the rowUpdated flag to true if the expanded row details exists in the auditTrailExpandedRowDetails array ', () => {
+      const item = <EstimateLineItem>{
+        id: '123456',
+        itemDescription: 'description',
+      };
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        auditTrailExpandedRowDetails: [
+          <any>{
+            lineItemId: '123456',
+            rowUpdated: false,
+            lineItems: [<any>{ drawingId: "DRAW_123", }]
+          },
+          <any>{
+            lineItemId: "7891011",
+            rowUpdated: false,
+            lineItems: [<any>{drawingId: "DRAW_101112" }]
+          }
+        ],
+      };
+      const action = EstimateTakeoffActions.updateLineItemQuantitiesSuccess({ lineItemId: '123456' });
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.auditTrailExpandedRowDetails).toEqual([
+        <any>{
+          lineItemId: "123456",
+          rowUpdated: true,
+          lineItems : [<any>{ drawingId: "DRAW_123"}]
+        },
+        <any>{
+          lineItemId: "7891011",
+          rowUpdated: false,
+          lineItems : [<any>{drawingId: "DRAW_101112" }]
+        }
+      ]);
+    });
+
+    it('should not set the rowUpdated flag to true if the expanded row details does not exist in the auditTrailExpandedRowDetails array ', () => {
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        auditTrailExpandedRowDetails: [
+          <any>{
+            lineItemId: "123456",
+            rowUpdated: false,
+            lineItems: [<any>{ drawingId: "DRAW_123", }]
+          },
+          <any>{
+            lineItemId: "7891011",
+            rowUpdated: false,
+            lineItems: [<any>{drawingId: "DRAW_101112"}]
+          }
+        ],
+      };
+
+      const action = EstimateTakeoffActions.updateLineItemQuantitiesSuccess({ lineItemId: '10111213' });
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.auditTrailExpandedRowDetails).toEqual([
+        <any>{
+          lineItemId: "123456",
+          rowUpdated: false,
+          lineItems : [<any>{ drawingId: "DRAW_123"}]
+        },
+        <any>{
+          lineItemId: "7891011",
+          rowUpdated: false,
+          lineItems : [<any>{drawingId: "DRAW_101112" }]
+        }
+      ]);
     });
   });
 
@@ -517,6 +819,30 @@ describe('EstimateTakeoff Reducer', () => {
       expect(result).toBeDefined();
       expect(result.isEstimateItemCreated).toBe(false);
       expect(result.isEstimateItemError).toBe(true);
+    });
+  });
+
+  describe('clearAuditTrailExpandedRowDetails', () => {
+    it('should clear the expanded rows details array', () => {
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        auditTrailExpandedRowDetails: [
+          <any>{
+            lineItemId: '123456',
+            rowUpdated: false,
+            lineItems: [<any>{ drawingId: "DRAW_123", }]
+          },
+          <any>{
+            lineItemId: "7891011",
+            rowUpdated: false,
+            lineItems: [<any>{drawingId: "DRAW_101112" }]
+          }
+        ],
+      };
+      const action = EstimateTakeoffActions.clearAuditTrailExpandedRowDetails();
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.auditTrailExpandedRowDetails).toEqual([]);
     });
   });
 

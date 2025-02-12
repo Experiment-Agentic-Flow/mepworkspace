@@ -4,8 +4,9 @@
   </div>
 
   <div popup-body>
-    <mep-route-folder-popup-footer (closePopup)="handlePopupHiding()"></mep-route-folder-popup-footer>
+    <mep-route-folder-popup-footer
+      [screenType]="screenType"
+      (closePopup)="handlePopupHiding()"
+    ></mep-route-folder-popup-footer>
   </div>
 </mep-base-popup>
-
-

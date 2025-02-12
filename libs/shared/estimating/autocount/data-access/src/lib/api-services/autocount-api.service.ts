@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
+import { MatchSelection, PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { AutocountFacade } from '../+state/autocount.facade';
 
 /**
@@ -52,5 +52,12 @@ export class AutocountApiService implements AutocountApi {
 
   drawPrimarySearch() {
     this.autocountFacade.drawPrimarySearch();
+  }
+
+  definePrimarySearch(area: PatternSearchArea): void {
+    this.autocountFacade.definePrimarySearch(area);
+  }
+  defineSecondarySearch(area: PatternSearchArea): void {
+    this.autocountFacade.defineSecondarySearch(area);
   }
 }

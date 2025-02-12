@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationSettingsTabComponent } from './annotation-settings-tab.component';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
 import { GlobalConstants } from "../../../../constants/global-constants";
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { Annotation, CurrentSelectionResult } from '../../../../models/annotation-settings';
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
@@ -18,6 +18,7 @@ import { MockModule } from 'ng-mocks';
 describe('AnnotationSettingsTabComponent', () => {
   let component: AnnotationSettingsTabComponent;
   let fixture: ComponentFixture<AnnotationSettingsTabComponent>;
+  let dataLoadedSubject: Subject<void>;
   const itemsFromXml : Annotation[] = [
     new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME, '2022'),
     new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022'),
@@ -53,8 +54,9 @@ describe('AnnotationSettingsTabComponent', () => {
     setFittingTagPathValueToStorage: jest.fn(),
     loadImageByTabAndState: jest.fn(),
     getTagsStateFromStorageByTabName: jest.fn(),
-    getDataToLoadByTabAndAnnonationName: jest.fn().mockReturnValue(itemsFromXml[0]),
+    getDataToLoadByTabAndAnnonationName: jest.fn().mockReturnValue(of(itemsFromXml[0])),
   };
+  dataLoadedSubject = new Subject<void>();
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -66,6 +68,8 @@ describe('AnnotationSettingsTabComponent', () => {
 
     fixture = TestBed.createComponent(AnnotationSettingsTabComponent);
     component = fixture.componentInstance;
+    component.dataLoaded = dataLoadedSubject.asObservable();
+    component.destroy$ = new Subject<void>(); 
     fixture.detectChanges();
   });
 
@@ -76,6 +80,7 @@ describe('AnnotationSettingsTabComponent', () => {
   it('should load data', () => {
     // Act
     component.loadData();
+    dataLoadedSubject.next();
 
     // Assert
     expect(component.content.length).toBeGreaterThan(0);
@@ -87,6 +92,7 @@ describe('AnnotationSettingsTabComponent', () => {
 
     // Act
     component.ngOnInit();
+    dataLoadedSubject.next();
 
     // Assert
     expect(loadDataSpy).toHaveBeenCalled();

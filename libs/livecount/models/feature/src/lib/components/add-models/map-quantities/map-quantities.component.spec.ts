@@ -1,22 +1,42 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MapQuantitiesComponent } from './map-quantities.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxPopupModule, DxTagBoxComponent, DxTagBoxModule } from 'devextreme-angular';
+import {
+  DxPopupModule,
+  DxScrollViewComponent,
+  DxScrollViewModule,
+  DxTagBoxComponent,
+  DxTagBoxModule,
+  DxTemplateModule,
+} from 'devextreme-angular';
 import { provideMockStore } from '@ngrx/store/testing';
 import { AddTakeoffQuantityComponent } from './add-takeoff-quantity/add-takeoff-quantity.component';
 import { MockComponent } from 'ng-mocks';
-import { MappingQuantities } from '../../../assets/default-data/mapping-quantities';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
+import { PropertyInfo, SelectedQuantityFieldMapping, QuantityMappingDetail } from '@hcworkspace/livecount/models/model';
+import { AddModelDialogService, getQuantityFields } from '../../../services/add-model-dialog.service';
+import { featureScopeName } from '../../../transloco.scope';
+import { MappingQuantities } from '../../../assets/default-data/mapping-quantities';
 
 describe(MapQuantitiesComponent.name, () => {
   let component: MapQuantitiesComponent;
   let fixture: ComponentFixture<MapQuantitiesComponent>;
+  let addModelDialogService: jest.Mocked<AddModelDialogService>;
 
   beforeEach(async () => {
+    const addModelDialogServiceMock = {
+      setSelectedQuantityFieldMappings: jest.fn(),
+      selectedModelProperties$: new BehaviorSubject<PropertyInfo[]>([]),
+      selectedQuantityFieldMappings$: new BehaviorSubject<SelectedQuantityFieldMapping[]>([]),
+    };
+
     await TestBed.configureTestingModule({
-      declarations: [MapQuantitiesComponent,
+      declarations: [
+        MapQuantitiesComponent,
         AddTakeoffQuantityComponent,
-        MockComponent(DxTagBoxComponent)
+        MockComponent(DxTagBoxComponent),
+        MockComponent(DxScrollViewComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -27,21 +47,21 @@ describe(MapQuantitiesComponent.name, () => {
           },
         }),
         DxPopupModule,
-        DxTagBoxModule
+        DxTagBoxModule,
+        DxScrollViewModule,
+        DxTemplateModule,
       ],
-      providers: [provideMockStore()],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      providers: [provideMockStore(), { provide: AddModelDialogService, useValue: addModelDialogServiceMock }],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
+
+    addModelDialogService = TestBed.inject(AddModelDialogService) as jest.Mocked<AddModelDialogService>;
   });
 
   function createComponent() {
     fixture = TestBed.createComponent(MapQuantitiesComponent);
     component = fixture.componentInstance;
-    component.selectedProperties = [
-      { id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' },
-      { id: 'Width on side 1,Dimensions', name: 'Width on side 1', setName: 'Dimensions', type: 'lengthMeasure' }
-    ];
-    component.ngOnChanges();
+
     fixture.detectChanges();
 
     jest.spyOn(component.close, 'emit').mockImplementation(() => {});
@@ -51,7 +71,49 @@ describe(MapQuantitiesComponent.name, () => {
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
-    expect(component.quantityProperties).toEqual([{ id: 'Width on side 1,Dimensions', name: 'Width on side 1', setName: 'Dimensions', type: 'lengthMeasure' }]);
+  });
+
+  it('should initialize description', () => {
+    createComponent();
+    expect(component.description).toBe(`${featureScopeName}.newModelList.mapQuantities.description`);
+  });
+
+  it('should initialize quantityFields from getQuantityFields', () => {
+    createComponent();
+    expect(component.quantityFields).toEqual(getQuantityFields());
+  });
+
+  describe('ngOnInit', () => {
+    it('should subscribe to selectedModelProperties$ on ngOnInit', () => {
+      createComponent();
+      const selectedModelProperties: PropertyInfo[] = [
+        { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
+        { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
+        { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
+      ];
+      (addModelDialogService.selectedModelProperties$ as BehaviorSubject<PropertyInfo[]>).next(selectedModelProperties);
+  
+      component.excludedTypes = ['string'];
+      component.ngOnInit();
+  
+      expect(component.quantityProperties).toEqual([
+        { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
+        { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
+      ]);
+    });
+
+    it('should subscribe to selectedQuantityFieldMappings$ on ngOnInit', () => {
+      createComponent();
+      const selectedQuantityFieldMappings: SelectedQuantityFieldMapping[] = [
+        { id: 'length', name: 'Length' as MappingQuantities, mappingFields: ['Length,Other'] },
+        { id: 'width', name: 'Width' as MappingQuantities, mappingFields: ['Width,Construction', 'Width on side 1,Dimensions'] },
+      ];
+      (addModelDialogService.selectedQuantityFieldMappings$ as BehaviorSubject<SelectedQuantityFieldMapping[]>).next(selectedQuantityFieldMappings);
+  
+      component.ngOnInit();
+  
+      expect(component.selectedQuantityFieldMappings).toEqual(selectedQuantityFieldMappings);
+    });
   });
 
   it('should emit close event on clicking cancel', () => {
@@ -62,81 +124,90 @@ describe(MapQuantitiesComponent.name, () => {
 
   it('should emit continue event on clicking continue', () => {
     createComponent();
-    component.mappedQuantities = {
-      [MappingQuantities.length]: ['Length,Other'],
-      [MappingQuantities.width]: ['Width,Construction', 'Width on side 1,Dimensions'],
-      [MappingQuantities.height]: []
-    };
     component.onContinue();
-    expect(component.continue.emit).toHaveBeenCalledWith([
-      { quantityName: MappingQuantities.length, mappingFields: ['Length,Other'] },
-      { quantityName: MappingQuantities.width, mappingFields: ['Width,Construction', 'Width on side 1,Dimensions'] }
+    expect(component.continue.emit).toHaveBeenCalled();
+  });
+
+  it('should return true for showMessage when selectedQuantityFieldMappings is empty', () => {
+    createComponent();
+    component.selectedQuantityFieldMappings = [];
+    expect(component.showMessage).toBe(true);
+  });
+
+  it('should return false for showMessage when selectedQuantityFieldMappings is not empty', () => {
+    createComponent();
+    component.selectedQuantityFieldMappings = [
+      { id: 'length', name: 'Length' as MappingQuantities, mappingFields: ['Length,Other'] },
+    ];
+    expect(component.showMessage).toBe(false);
+  });
+
+  it('should update selectedQuantityFieldMappings on onSelectedQuantityFieldsChanged', () => {
+    createComponent();
+    const selectedQuantityFieldMappings: SelectedQuantityFieldMapping[] = [
+      { id: 'length', name: 'Length' as MappingQuantities, mappingFields: ['Length,Other'] },
+      { id: 'width', name: 'Width' as MappingQuantities, mappingFields: ['Width,Construction', 'Width on side 1,Dimensions'] },
+    ];
+
+    component.onSelectedQuantityFieldsChanged(selectedQuantityFieldMappings);
+
+    expect(component.selectedQuantityFieldMappings).toEqual(selectedQuantityFieldMappings);
+    expect(addModelDialogService.setSelectedQuantityFieldMappings).toHaveBeenCalledWith(selectedQuantityFieldMappings);
+  });
+
+  it('should delete field from selectedQuantityFieldMappings on deleteField', () => {
+    createComponent();
+    component.selectedQuantityFieldMappings = [
+      { id: 'length', name: 'Length' as MappingQuantities, mappingFields: ['Length,Other'] },
+      { id: 'width', name: 'Width' as MappingQuantities, mappingFields: ['Width,Construction', 'Width on side 1,Dimensions'] },
+    ];
+
+    component.deleteField('length');
+
+    expect(component.selectedQuantityFieldMappings).toEqual([
+      { id: 'width', name: 'Width' as MappingQuantities, mappingFields: ['Width,Construction', 'Width on side 1,Dimensions'] },
+    ]);
+    expect(addModelDialogService.setSelectedQuantityFieldMappings).toHaveBeenCalledWith([
+      { id: 'width', name: 'Width' as MappingQuantities, mappingFields: ['Width,Construction', 'Width on side 1,Dimensions'] },
     ]);
   });
 
-  it('should delete quantity field', () => {
+  it('should update selectedQuantityFieldMappings on onQuantityMappingsChange', () => {
     createComponent();
-    component.selectedQuantityFields = [
-      { id: 'length', name: 'Length' }
+    component.selectedQuantityFieldMappings = [
+      { id: 'length', name: 'Length' as MappingQuantities, mappingFields: ['Length,Other'] },
+      { id: 'width', name: 'Width' as MappingQuantities, mappingFields: ['Width,Construction', 'Width on side 1,Dimensions'] },
     ];
-    component.mappedQuantities = {
-      length: ['Length,Other']
-    }
-    component.deleteField(component.selectedQuantityFields[0].id);
-    expect(component.selectedQuantityFields).toEqual([]);
-    expect(component.mappedQuantities).toEqual({});
-    expect(component.showMessage).toBeTrue();
+
+    component.onQuantityMappingsChange();
+
+    expect(addModelDialogService.setSelectedQuantityFieldMappings).toHaveBeenCalledWith(component.selectedQuantityFieldMappings);
   });
 
-  it('should add quantity fields', () => {
+  it('should remove mappingField from selectedQuantityFieldMappings on onTagRemoval', () => {
     createComponent();
-    component.mappedQuantities = {
-      length: ['Length,Other'],
-      width: ['Width,Construction', 'Width on side 1,Dimensions'],
-      height: []
-    }
-    const selectedFields = [
-      { id: 'length', name: 'Length' },
-      { id: 'width', name: 'Width' }
+    component.selectedQuantityFieldMappings = [
+      { id: 'length', name: 'Length' as MappingQuantities, mappingFields: ['Length,Other'] },
+      { id: 'width', name: 'Width' as MappingQuantities, mappingFields: ['Width,Construction', 'Width on side 1,Dimensions'] },
     ];
-    component.addQuantityFields(selectedFields);
-    expect(component.selectedQuantityFields).toEqual(selectedFields);
-    expect(component.mappedQuantities).toEqual({
-      length: ['Length,Other'],
-      width: ['Width,Construction', 'Width on side 1,Dimensions']
-    })
-    expect(component.showMessage).toBeFalse();
-  });
 
-  it('should remove a tag from the specified quantity field', () => {
-    createComponent();
-    component.mappedQuantities = {
-      length: ['Length,Other'],
-      width: ['Width,Construction', 'Width on side 1,Dimensions']
-    }
     component.onTagRemoval('Width on side 1,Dimensions', 'width');
-    expect(component.mappedQuantities).toEqual(
-      {
-        length: ['Length,Other'],
-        width: ['Width,Construction']
-      }
-    );
+
+    expect(component.selectedQuantityFieldMappings).toEqual([
+      { id: 'length', name: 'Length' as MappingQuantities, mappingFields: ['Length,Other'] },
+      { id: 'width', name: 'Width' as MappingQuantities, mappingFields: ['Width,Construction'] }
+    ]);
   });
 
-  describe('reconcileSelectedProperties', () => {
-    it('should remove the non selected properties from mappedQuantities', () => {
-      createComponent();
-      component.mappedQuantities = {
-        length: ['Length,Other'],
-        width: ['Width,Construction', 'Width on side 1,Dimensions']
-      }
-      component.quantityProperties = [
-        { id: 'Width on side 1,Dimensions', name: 'Width on side 1', setName: 'Dimensions', type: 'lengthMeasure' }
-      ];
+  describe('ngOnDestroy', () => {
+    it('should complete unsubscribe$ on ngOnDestroy', () => {
+      jest.spyOn(component['unsubscribe$'], 'next');
+      jest.spyOn(component['unsubscribe$'], 'complete');
 
-      component.reconcileSelectedProperties();
+      component.ngOnDestroy();
 
-      expect(component.mappedQuantities).toEqual({ length: [], width: ['Width on side 1,Dimensions'] });
+      expect(component['unsubscribe$'].next).toHaveBeenCalled();
+      expect(component['unsubscribe$'].complete).toHaveBeenCalled();
     });
   });
 });

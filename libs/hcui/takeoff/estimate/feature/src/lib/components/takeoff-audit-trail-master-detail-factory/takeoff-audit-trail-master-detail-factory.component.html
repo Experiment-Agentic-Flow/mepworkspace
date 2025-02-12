@@ -1,0 +1,8 @@
+@if (rowData?.data?.isAssembly){
+    <mep-takeoff-audit-trail-assembly-detail-grid
+        [data]="rowData.data"
+        [estimateId]="rowData.data.estimateId"
+        [assemblyLineItemId]="rowData.data.id"
+    >
+    </mep-takeoff-audit-trail-assembly-detail-grid>
+}
