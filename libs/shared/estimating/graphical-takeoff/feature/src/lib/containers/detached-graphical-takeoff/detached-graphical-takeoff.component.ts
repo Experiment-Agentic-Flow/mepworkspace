@@ -203,8 +203,4 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.unsubscribe.next();
   }
-
-  onDataChanged(event: any) {
-    this.canvasCallbackHandler.handleDataCallback(event, {}, this.activeDrawing.id);
-  }
 }

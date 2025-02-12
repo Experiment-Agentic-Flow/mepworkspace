@@ -2,8 +2,10 @@ import { computed, Injectable, signal, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
+  AnnotationGroup,
   AnnotationGroupType,
   CountTakeoffAnnotation,
+  LengthTakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -122,11 +124,6 @@ export class SharedGraphicalTakeoffFacade {
   isMultiPageRunInProgress$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsMultiPageRunInProgress);
   isMultiPageRunInProgress = toSignal(this.isMultiPageRunInProgress$);
 
-  isInAppMeasurementSummaryEnabled$ = this.store.select(
-    SharedGraphicalTakeoffSelectors.getIsInAppMeasurementSummaryEnabled
-  );
-  isInAppMeasurementSummaryEnabled = toSignal(this.isInAppMeasurementSummaryEnabled$);
-
   takeoffQtyOrLinkChanged$ = this.annotationsApi.annotationQtyOrLinkChanged$.pipe(
     withLatestFrom(this.annotationsApi.annotationGroups$),
     map(([annotationQtyOrLinkChanged, annotationGroups]) => {
@@ -170,6 +167,11 @@ export class SharedGraphicalTakeoffFacade {
 
     return isIsometric;
   });
+
+  isoInputRequested$ = this.actions$.pipe(
+    ofType(SharedGraphicalTakeoffActions.requestIsoInput),
+    map((action) => action.group)
+  );
 
   canvasTool$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getCanvasTool));
   canvasTool = toSignal(this.canvasTool$);
@@ -429,6 +431,10 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.uncountAnnotation());
   }
 
+  requestIsoInput(group: AnnotationGroup<LengthTakeoffAnnotation>) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.requestIsoInput({ group }));
+  }
+
   disconnect() {
     this.store.dispatch(SharedGraphicalTakeoffActions.disconnect());
   }
@@ -536,10 +542,6 @@ export class SharedGraphicalTakeoffFacade {
 
   measurementSummary() {
     this.store.dispatch(SharedGraphicalTakeoffActions.measurementSummary());
-  }
-
-  toggleIsInAppMeasurementSummaryEnabled(isEnabled: boolean) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsInAppMeasurementSummaryEnabled({ isEnabled }));
   }
 
   setCurrentRunAnnotationGroup(serializedAnnotationObjects: SerializedAnnotationObject[]): void {

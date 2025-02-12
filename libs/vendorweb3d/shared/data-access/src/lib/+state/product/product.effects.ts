@@ -1,16 +1,37 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
-import { ProductDetailsService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { initialState, PRODUCT_FEATURE_KEY, ProductDetailsService, ProductState } from '@hcworkspace/vendorweb3d/shared/data-access';
 import * as ProductActions from './product.actions';
+import { Action, Store } from '@ngrx/store';
+import { StateRestoreService } from '../../services/state-restore/state-restore.service';
+
 
 @Injectable()
 export class Vendorweb3dProductEffects {
   constructor(
     protected actions$: Actions,
-    protected productDetailsService: ProductDetailsService
+    protected productDetailsService: ProductDetailsService,
+    protected stateRestoreService: StateRestoreService,
+    private store: Store<{ product: ProductState }>
   ) {}
+
+  ngrxOnInitEffects(): Action {
+    return { type: ProductActions.productEffectsInit.type };
+  }
+  
+  initEffect$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProductActions.productEffectsInit),
+      withLatestFrom(this.store.select(PRODUCT_FEATURE_KEY)),
+      map(([_, currentState]) => {
+        const restoredState = this.stateRestoreService.restoreState(currentState, initialState);
+
+        return ProductActions.updateProductState({ restoredState });
+      })
+    )
+  );
 
   loadProductDetails$ = createEffect(() =>
     this.actions$.pipe(

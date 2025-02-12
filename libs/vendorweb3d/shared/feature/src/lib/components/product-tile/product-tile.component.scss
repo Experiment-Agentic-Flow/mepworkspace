@@ -62,11 +62,13 @@
 
       .chekbox-container {
         display: flex;
-        padding: 4px;
         border-radius: 4px;
+        .custom-checkbox {
+          padding: 8px;
+        }
 
         &:hover {
-          background-color: #d6dbde;
+          background-color: $neutral-prog-grey11;
         }
       }
 

@@ -21,6 +21,7 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   gridOptions: MEPGridOptions;
   allEstimates: EstimateInfo[] = [];
   hideCreateEstimateButton = false;
+  hideCopyEstimateTakeoffButton = false;
   hideEditEstimateButton = false;
   private readonly destroy: DestroyRef = inject(DestroyRef);
   isDataLoaded: boolean = false;

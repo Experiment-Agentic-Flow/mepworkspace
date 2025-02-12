@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { ANNOTATIONS_BASE_URI } from '@hcworkspace/shared/estimating/annotations/tokens';
 import { Observable } from 'rxjs';
@@ -22,8 +23,8 @@ export class StylesService {
     return this.http.get<Style[]>(`${this.annotationsBaseURI}/styles?jobId=${jobId}`);
   }
 
-  getCompanyStyles(): Observable<Style[]> {
-    return this.http.get<Style[]>(`${this.annotationsBaseURI}/styles?jobId=null`);
+  getCompanyStyles(region: Region): Observable<Style[]> {
+    return this.http.get<Style[]>(`${this.annotationsBaseURI}/styles?jobId=null&region=${region}`);
   }
 
   copyCompanyStylesToJob(jobId: string, industry: string) {

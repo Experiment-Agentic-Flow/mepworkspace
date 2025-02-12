@@ -17,6 +17,10 @@ export const initialState: RequestLicenseState = {
 
 export const requestLicenseReducer = createReducer(
   initialState,
+  on(requestLicenseActions.updateRequestedLicenseState, (state, { restoredState }) => ({
+    ...state,
+    ...restoredState,
+  })),
   on(requestLicenseActions.setRequestedLicense, (state, { value }) => {
     return {
       ...state,

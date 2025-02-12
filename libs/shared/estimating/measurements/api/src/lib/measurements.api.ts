@@ -1,0 +1,7 @@
+import { Signal } from '@angular/core';
+
+export abstract class MeasurementsApi {
+  abstract isSummaryOpen: Signal<boolean>;
+
+  abstract setIsSummaryOpen(isOpen: boolean): void;
+}

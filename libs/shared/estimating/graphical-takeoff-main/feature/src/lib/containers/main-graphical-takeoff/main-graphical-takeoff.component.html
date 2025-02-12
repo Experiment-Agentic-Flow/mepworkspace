@@ -88,11 +88,10 @@
       [userSettings]="this.defaultUserSettings"
       [activeAnnotations]="activeAnnotations$ | async"
       (notificationEvent)="onNotifyUser($event)"
-      (dataChangedEvent)="onDataChanged($event)"
     >
     </mep-canvas>
 
-    <mep-measurement-summary bottomCanvasPanel *ngIf="!isPhysicalDrawing"></mep-measurement-summary>
+    <mep-measurement-summary bottomCanvasPanel *ngIf="isMeasurementSummaryOpen()"></mep-measurement-summary>
 
     <mep-infographic
       *ngIf="isPhysicalDrawing"
@@ -175,13 +174,7 @@
     [config]="snackbarService.annotationSplitConfig"
   ></mep-snackbar>
 
-  <mep-quantity-popup
-    [showQuantityPopup]="!isIsoQuantityHandled"
-    [previousQuantity]="previousAnnotationQuantity"
-    (quantitySubmitted)="onQuantitySubmitted($event)"
-    (quantityCanceled)="onQuantityCanceled()"
-  >
-  </mep-quantity-popup>
+  <mep-iso-quantity-popup></mep-iso-quantity-popup>
 
   <mep-snackbar
     *ngIf="snackbarService.linkExistingTakeoffConfig"

@@ -119,7 +119,7 @@ export class EstimateTakeoffEffects {
       concatMap((action) =>
         this.estimateItemService.updateLineItemQuantities(action.itemId, action.count, action.length).pipe(
           map(() => {
-            return EstimateTakeoffActions.updateLineItemQuantitiesSuccess();
+            return EstimateTakeoffActions.updateLineItemQuantitiesSuccess({ lineItemId: action.itemId});
           }),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.updateItem.failedUpdate'));

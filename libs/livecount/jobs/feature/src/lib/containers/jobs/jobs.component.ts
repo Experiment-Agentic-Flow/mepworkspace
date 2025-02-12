@@ -40,6 +40,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   gridOptions: MEPGridOptions;
   allEstimates: EstimateInfo[] = [];
   hideCopyEstimateButton = true;
+  hideCopyEstimateTakeoffButton = true;
   hideEditEstimateButton: boolean;
 
   isOnEditJob = this.livecountJobsFacade.isOnEditJob;
