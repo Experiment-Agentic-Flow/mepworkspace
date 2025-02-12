@@ -1,5 +1,10 @@
 @import 'trimbleThemes/theme';
 
+:host::ng-deep .canvas-toolbar-svg-icon {
+  --fill: #{$col_trimble_gray};
+  --stroke: #{$col_trimble_gray};
+}
+
 :host::ng-deep .btn-active .canvas-toolbar-svg-icon {
   --fill: #{$col_trimble_blue_mid};
   --stroke: #{$col_trimble_blue_mid};
@@ -20,7 +25,6 @@ button {
   padding: 0;
 
   &:disabled {
-    pointer-events: none;
     opacity: 0.5;
   }
 }

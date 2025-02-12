@@ -1,5 +1,4 @@
 import { TestBed, inject } from '@angular/core/testing';
-
 import { ToastService } from './toast.service';
 
 describe('ToastService', () => {
@@ -7,9 +6,9 @@ describe('ToastService', () => {
     TestBed.configureTestingModule({
       providers: [ToastService]
     });
-    spyOn(window.console, 'log');
-    spyOn(window.console, 'error');
-    spyOn(window.console, 'warn');
+    jest.spyOn(window.console, 'log').mockImplementation(() => {});
+    jest.spyOn(window.console, 'error').mockImplementation(() => {});
+    jest.spyOn(window.console, 'warn').mockImplementation(() => {});
   });
 
   it('should be created', inject([ToastService], (service: ToastService) => {
@@ -17,13 +16,13 @@ describe('ToastService', () => {
   }));
 
   it('should call info if a create toast of type info is called', inject([ToastService], (service: ToastService) => {
-    spyOn(service, 'info');
+    jest.spyOn(service, 'info').mockImplementation(() => {});
     service.createToast('test', 'info');
     expect(service.info).toHaveBeenCalled();
   }));
 
   it('should call error if a create toast of type error is called', inject([ToastService], (service: ToastService) => {
-    spyOn(service, 'error');
+    jest.spyOn(service, 'error').mockImplementation(() => {});
     service.createToast('test', 'error');
     expect(service.error).toHaveBeenCalled();
   }));
@@ -31,7 +30,7 @@ describe('ToastService', () => {
   it('should call success if a create toast of type success is called', inject(
     [ToastService],
     (service: ToastService) => {
-      spyOn(service, 'success');
+      jest.spyOn(service, 'success').mockImplementation(() => {});
       service.createToast('test', 'success');
       expect(service.success).toHaveBeenCalled();
     }
@@ -40,7 +39,7 @@ describe('ToastService', () => {
   it('should call warning if a create toast of type warning is called', inject(
     [ToastService],
     (service: ToastService) => {
-      spyOn(service, 'warning');
+      jest.spyOn(service, 'warning').mockImplementation(() => {});
       service.createToast('test', 'warning');
       expect(service.warning).toHaveBeenCalled();
     }
@@ -49,14 +48,14 @@ describe('ToastService', () => {
   it('should call custom if a create toast of type custom is called', inject(
     [ToastService],
     (service: ToastService) => {
-      spyOn(service, 'custom');
+      jest.spyOn(service, 'custom').mockImplementation(() => {});
       service.createToast('test', 'custom');
       expect(service.custom).toHaveBeenCalled();
     }
   ));
 
   it('should call info if a create toast is called with no type', inject([ToastService], (service: ToastService) => {
-    spyOn(service, 'info');
+    jest.spyOn(service, 'info').mockImplementation(() => {});
     service.createToast('test', '');
     expect(service.info).toHaveBeenCalled();
   }));

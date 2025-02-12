@@ -16,7 +16,7 @@
             <input
               *ngIf="isNameEditing; else nameTpml"
               formControlName="name"
-              maxlength="150"
+              maxlength="{{maxRequisitionNameLength}}"
               class="theme-input input-with-clear width-100"
               (blur)="onNameChangeFocusOut()"
               #editNameInput
@@ -42,7 +42,7 @@
                 role="button"
                 (mousedown)="addCustomItemToQuickList()"
                 type='submit'>
-          <span class="dx-icon-plus mr-2"></span> Add Custom Item
+          <span class="dx-icon-plus mr-2"></span> Add custom item
         </button>
       </div>
     </div>
@@ -135,7 +135,7 @@
             (mousedown)="addCustomItemToQuickList()"
             class='theme-button-ghost justify-content-center align-items-center d-flex'
             type='submit'>
-      <span class="dx-icon-plus mr-2"></span> Add Custom Item
+      <span class="dx-icon-plus mr-2"></span> Add custom item
     </button>
   </div>
 </ng-template>

@@ -7,7 +7,7 @@ import { ProjectsPartialState } from './projects.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as ProjectsActions from './projects.actions';
 import { FacetsItem, FilterType, IndustryType, PurchaseList, SortOrder } from '@hcworkspace/sxmobile/projects/model';
-import { ProcurementProject, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
+import { MOCK_PURCHASE_LIST_ITEMS, ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -18,7 +18,6 @@ describe('ProjectsFacade', () => {
     {
       id: '1',
       projectName: 'Westminster Building',
-      managerName: 'Tom Green',
       formattedAddress: '123 A St. Beverly Hills, CA 90210',
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
@@ -26,7 +25,6 @@ describe('ProjectsFacade', () => {
     {
       id: '2',
       projectName: 'Children’s Hospital #223',
-      managerName: 'Tom Green',
       formattedAddress: '123 Hospital ln., Cambridge, AL, 89098',
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
@@ -318,6 +316,16 @@ describe('ProjectsFacade', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
 
       projectsFacade.loadProducts('testMode', 'testSearchText', 1, 1);
+
+      expect(store.dispatch).toHaveBeenCalled();
+    });
+  });
+
+  describe('updateChildFilters', () => {
+    it('should dispatch a updateChildFilters action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      projectsFacade.updateChildFilters(FilterType.Commodity, [FilterType.Manufacturer], 'test', 20, 1);
 
       expect(store.dispatch).toHaveBeenCalled();
     });

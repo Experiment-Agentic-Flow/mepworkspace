@@ -35,7 +35,7 @@ describe('RequestConnectAccessComponent', () => {
   });
 
   it('should emit close event when onClose is called', () => {
-    spyOn(component.close, 'emit');
+    jest.spyOn(component.close, 'emit');
 
     component.onClose();
 

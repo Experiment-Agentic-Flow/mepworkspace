@@ -43,18 +43,17 @@ import { AddImageComponent } from './components/add-image/add-image.component';
 import { CalibrateScalePaneComponent } from './components/calibrate-scale/calibrate-scale.component';
 import { CanvasContextMenuComponent } from './components/canvas-context-menu/canvas-context-menu.component';
 import { CanvasNavigationToolbarComponent } from './components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
-import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
 import { CanvasComponent } from './components/canvas/canvas.component';
 import { CanvasLayoutComponent } from './components/canvas/layout/canvas-layout.component';
 import { DetachedGraphicalTakeoffToolbarComponent } from './components/detached-graphical-takeoff-toolbar/detached-graphical-takeoff-toolbar.component';
 import { DrawingsListPanelItemComponent } from './components/drawings-list-panel-item/drawings-list-panel-item.component';
 import { DrawingsListPanelComponent } from './components/drawings-list-panel/drawings-list-panel.component';
-import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
 import { KeyboardShortcutsComponent } from './components/keyboard-shortcuts/keyboard-shortcuts.component';
 import { MainGraphicalTakeoffToolbarComponent } from './components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
 import { ToolbarButtonsComponent } from './components/toolbar-buttons/toolbar-buttons.component';
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
+import { IsoQuantityPopupComponent } from './components/iso-quantity-popup/iso-quantity-pop.component';
 import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
@@ -111,16 +110,15 @@ import { featureScopeFactory } from './transloco.scope';
     CanvasContextMenuComponent,
     CanvasLayoutComponent,
     CanvasNavigationToolbarComponent,
-    CanvasToolbarComponent,
     DetachedGraphicalTakeoffComponent,
     DetachedGraphicalTakeoffToolbarComponent,
     DrawingsListPanelComponent,
-    FiltersAndViewsPanelComponent,
     HoverPanelComponent,
     MainGraphicalTakeoffToolbarComponent,
     DrawingsListPanelItemComponent,
     KeyboardShortcutsComponent,
     ToolbarButtonsComponent,
+    IsoQuantityPopupComponent,
   ],
   exports: [
     DetachedGraphicalTakeoffComponent,
@@ -132,8 +130,8 @@ import { featureScopeFactory } from './transloco.scope';
     HoverPanelComponent,
     AddImageComponent,
     MainGraphicalTakeoffToolbarComponent,
-    CanvasToolbarComponent,
     KeyboardShortcutsComponent,
+    IsoQuantityPopupComponent,
   ],
   providers: [
     {

@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
 import { DeviceWidth, ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
-import { Urls } from '@hcworkspace/sxmobile/projects/feature';
+import { Urls } from '../../assets/constants/project.constants';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -72,9 +72,11 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       loading: false,
     },
   ];
+
   get isClearFiltersButtonVisible() {
     return this.dropdownButtons.some((dropdown) => dropdown.items.some((item) => item.active));
   }
+
   totalItems$: Observable<number>;
   toggleConfigs: ToggleConfigItem[] = [
     {
@@ -85,8 +87,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       type: 'default',
       height: '48px',
       width: '48px',
-      imgWhite: '/assets/images/card-view-white.svg',
-      imgBlack: '/assets/images/card-view-black.svg',
+      imgWhite: '/assets/icons/icon-card-view-white.svg',
+      imgBlack: '/assets/icons/icon-card-view-black.svg',
     },
     {
       active: false,
@@ -96,8 +98,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       type: 'default',
       height: '48px',
       width: '48px',
-      imgWhite: '/assets/images/list-view-white.svg',
-      imgBlack: '/assets/images/list-view-black.svg',
+      imgWhite: '/assets/icons/icon-list-view-white.svg',
+      imgBlack: '/assets/icons/icon-list-view-black.svg',
     },
   ];
   toggleVisible = false;
@@ -230,6 +232,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
         this.paginationDetails.pageSize = products?.pageSize;
         this.paginationDetails.totalPages = products?.totalPages;
         this.paginationDetails.totalItems = products?.totalItems;
+      } else {
+        this.items = [];
       }
     });
   }
@@ -241,30 +245,29 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     const drodpdowns = [
       {
         id: FilterType.Commodity,
-        items$: this.projectsFacade.getFacetsCommodity$
+        items$: this.projectsFacade.getFacetsCommodity$,
       },
       {
         id: FilterType.Material,
-        items$: this.projectsFacade.getFacetsMaterial$
+        items$: this.projectsFacade.getFacetsMaterial$,
       },
       {
         id: FilterType.Size,
-        items$: this.projectsFacade.getFacetsSize$
+        items$: this.projectsFacade.getFacetsSize$,
       },
       {
         id: FilterType.Manufacturer,
-        items$: this.projectsFacade.getFacetsManufacturer$
+        items$: this.projectsFacade.getFacetsManufacturer$,
       },
       {
         id: FilterType.ItemType,
-        items$: this.projectsFacade.getFacetsItemType$
+        items$: this.projectsFacade.getFacetsItemType$,
       },
     ];
-    drodpdowns.forEach(drodpdown => {
-
+    drodpdowns.forEach((drodpdown) => {
       drodpdown.items$?.pipe(takeUntil(this.unsubscribe$)).subscribe((items) => {
         if (items?.length) {
-          const index = this.dropdownButtons.findIndex(item => item.id === drodpdown.id);
+          const index = this.dropdownButtons.findIndex((item) => item.id === drodpdown.id);
           if (index > -1) {
             this.dropdownButtons[index].items = items;
             this.dropdownButtons[index].loading = false;

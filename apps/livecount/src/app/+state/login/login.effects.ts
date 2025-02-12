@@ -9,7 +9,6 @@ import {
   updateApplicationSettingsLoading,
 } from '@hcworkspace/shared/application-settings/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -30,9 +29,6 @@ import { ROUTE_PATHS } from './../../app.constants';
 @Injectable()
 export class LoginEffects {
   private environmentFeatures = environment.features;
-  private allJobsPageFlag = toSignal(
-    this.featureFlagsApi.featureFlagData$.pipe(map((featureFlags) => featureFlags.LC_AllJobsPage))
-  );
   private isStandaloneBrowserApp = toSignal(this.authenticateApi.hasIdToken$);
 
   constructor(
@@ -118,7 +114,6 @@ export class LoginEffects {
         loadScales(),
         LayersActions.initializeLayersForest(),
         LayersActions.initializeLayerTemplatesForest(),
-        loadCompanyStyles(),
       ])
     )
   );
@@ -127,9 +122,7 @@ export class LoginEffects {
     () =>
       this.actions$.pipe(
         ofType(OrchestrationActions.navigateToHome),
-        tap(() =>
-          this.allJobsPageFlag() && this.isStandaloneBrowserApp() ? this.navigateToAllJobs() : this.navigateToJobs()
-        )
+        tap(() => (this.isStandaloneBrowserApp() ? this.navigateToAllJobs() : this.navigateToJobs()))
       ),
     { dispatch: false }
   );

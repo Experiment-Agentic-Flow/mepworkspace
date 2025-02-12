@@ -5,16 +5,19 @@
   .inner-container {
     border: 1px solid $col_neutral_gray_0;
     border-radius: 8px;
-    width: 276px;
+    min-width: 276px;
     background: white;
     display: flex;
     flex-direction: column;
-    padding-left: 16px;
     cursor: pointer;
 
     &:hover {
       -webkit-box-shadow: 1px 1px 3px 2px #d4d4d4;
       box-shadow: 1px 1px 3px 2px #d4d4d4;
+    }
+
+    &.selected {
+      border: 1px solid $secondary-prog-grey4;
     }
 
     .product-main-data {
@@ -25,16 +28,13 @@
         display: flex;
         flex-direction: column;
         padding-top: 16px;
-        height: 86px;
+        height: 84px;
 
         .manufacturers-container {
           display: flex;
           align-items: center;
           margin-bottom: 4px;
-
-          dx-check-box {
-            margin-right: 5px;
-          }
+          padding-left: 12px;
         }
 
         .manufacturers {
@@ -42,23 +42,38 @@
           font-weight: $font-weight-bold;
           line-height: 18px;
           letter-spacing: 0.15px;
+          padding-left: 4px;
           color: $primary-prog-grey6;
         }
 
         .description {
+          padding-left: 16px;
           font-size: $font-size-14;
           font-weight: $font-weight-bold;
           letter-spacing: 0.15px;
           color: $col_neutral_gray_10;
           display: -webkit-box;
-          -webkit-line-clamp: 2;
+          -webkit-line-clamp: 1;
           -webkit-box-orient: vertical;
           overflow: hidden;
           line-height: 1.7;
         }
       }
 
+      .chekbox-container {
+        display: flex;
+        border-radius: 4px;
+        .custom-checkbox {
+          padding: 8px;
+        }
+
+        &:hover {
+          background-color: $neutral-prog-grey11;
+        }
+      }
+
       .product-image {
+        padding: 8px;
         img {
           width: 80px;
           height: 80px;
@@ -73,8 +88,7 @@
       line-height: 18px;
       letter-spacing: 0.15px;
       color: $col_neutral_gray_10;
-      padding-bottom: 8px;
-      padding-right: 8px;
+      padding: 0px 8px 8px 16px;
       width: 245px;
       white-space: nowrap;
       overflow: hidden;
@@ -87,7 +101,7 @@
 
     .footer {
       border-top: 1px solid $col_neutral_gray_0;
-      padding: 8px 8px 8px 0;
+      padding: 8px 8px 8px 16px;
       height: 48px;
       display: flex;
       justify-content: space-between;

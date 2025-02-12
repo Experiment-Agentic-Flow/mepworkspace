@@ -9,7 +9,7 @@
       [showBorders]="false"
       [paging]="{ pageSize: 10 }"
       (onSelectionChanged)="onSelectionChanged($event)"
-      (onOptionChanged)="clearProductFilesImageLoadStateMap()"
+      (onOptionChanged)="clearProductFilesImageLoadStateMap($event)"
     >
       <dxo-selection [selectAllMode]="'allPages'" [showCheckBoxesMode]="'always'" mode="multiple"></dxo-selection>
       <dxi-column
@@ -55,7 +55,7 @@
         caption="File type"
         cellTemplate="fileType"
         alignment="center"
-        [width]="65"
+        [width]="60"
       >
         <div *dxTemplate="let mkc of 'fileType'">
           <img

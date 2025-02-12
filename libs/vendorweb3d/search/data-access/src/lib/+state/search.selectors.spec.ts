@@ -2,7 +2,6 @@ import { SEARCH_FEATURE_KEY, Vendorweb3dSearchState } from './search.reducer';
 import { getSearchState, searchQuery } from './search.selectors';
 import { MOCK_PRODUCTS, PRODUCTS_EMPTY_STATE, PRODUCTS_PAGINATED_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
 import {
-  GRID_COLUMN_COUNT_THREE,
   FILTER_INITIAL_STATE,
   FILTERS_DATA_MOCK,
   MOCK_TREE_DATA_RESPONSE,
@@ -24,8 +23,7 @@ describe('Search Selectors', () => {
         products: PRODUCTS_PAGINATED_OBJECT,
         filtersState: FILTER_INITIAL_STATE,
         filtersData: FILTERS_DATA_MOCK,
-        gridColumnCount: GRID_COLUMN_COUNT_THREE,
-        selectedProductsWithFiles: MOCK_PRODUCTS
+        selectedProductsWithFiles: MOCK_PRODUCTS,
       },
     };
   });
@@ -39,8 +37,7 @@ describe('Search Selectors', () => {
         products: PRODUCTS_EMPTY_STATE,
         filtersState: FILTER_INITIAL_STATE,
         filtersData: FILTERS_DATA_MOCK,
-        gridColumnCount: GRID_COLUMN_COUNT_THREE,
-        selectedProductsWithFiles: MOCK_PRODUCTS
+        selectedProductsWithFiles: MOCK_PRODUCTS,
       };
       const state = {
         [SEARCH_FEATURE_KEY]: mockSearchState,
@@ -143,24 +140,6 @@ describe('Search Selectors', () => {
       };
       const result = searchQuery.getAllProducts(storeState);
       expect(result).toEqual(undefined);
-    });
-  });
-
-  describe('getGridColumnCount', () => {
-    it('should return grid column count', () => {
-      const result = searchQuery.getGridColumnCount(storeState);
-      expect(result).toEqual(GRID_COLUMN_COUNT_THREE);
-    });
-
-    it('should handle null grid column count', () => {
-      storeState = {
-        search: {
-          ...storeState.search,
-          gridColumnCount: null,
-        },
-      };
-      const result = searchQuery.getGridColumnCount(storeState);
-      expect(result).toBeNull();
     });
   });
 

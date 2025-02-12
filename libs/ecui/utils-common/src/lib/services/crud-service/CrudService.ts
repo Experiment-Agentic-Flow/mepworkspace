@@ -4,6 +4,7 @@ import { catchError } from 'rxjs/operators';
 
 // Base class for all CRUD services (which can be used in persist layer) based on oldtwine's
 // Or you can use them w/o persist!
+
 export class CrudService {
   // serviceUri: Value like "http://localhost:49792" to be injected from config svc, for given type (and its related ones like item to library)
   // area: E.g. libraries. Must match of controller's
@@ -130,7 +131,7 @@ export class CrudService {
 
 // Use other if bette. See http://jsonpatch.com/ for ref
 export class JsonPatch {
-  items: object[] = [];
+  items: { op: string, path: string, value?: any, from?: string}[] = [];
 
   add(path: string, value: any) {
     this.checkPath(path);
@@ -151,6 +152,10 @@ export class JsonPatch {
   }
 
   // TODO: More ops when needed
+
+  getReplacePatchItemByFieldName(fieldName: string) {
+    return this.items.firstOrDefault(item => item.op === "replace" && item.path == "/" + fieldName);
+  }
 
   private checkPath(path: string): string {
     // allow dotted paths, convert to dots to slash

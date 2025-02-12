@@ -13,6 +13,14 @@ describe('search selectors', () => {
     };
   });
 
+  describe('getIsSearchResultsCleared', () => {
+    it('should return the search results cleared flag ', () => {
+      contentSearchState.search.searchResultsCleared = true;
+      const result = SearchQuery.getSearchResultsCleared(contentSearchState);
+      expect(result).toEqual(true);
+    });
+  });
+
   describe('getIsSearching', () => {
     it('should return the search in progress flag ', () => {
       contentSearchState.search.isSearching = true;

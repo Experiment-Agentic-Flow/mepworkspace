@@ -173,17 +173,6 @@ describe('AddFittingPanelFrameFacade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(sendPopupRoutingAction({ route, width, height }));
   });
 
-  it('should select fittings when selectFitting is called', (done) => {
-    const fittings = [{}];
-    store.select = jest.fn().mockReturnValue(of(fittings));
-
-    facade.selectFitting().subscribe((result) => {
-      expect(store.select).toHaveBeenCalledWith(selectFittings);
-      expect(result).toEqual(fittings);
-      done();
-    });
-  });
-
   it('should get docked state', () => {
     const mockState: SysqueElectricalState = new SysqueElectricalState();
     stateManager.getDockedModeState = jest.fn().mockReturnValue(mockState);

@@ -2,7 +2,6 @@ import { FieldFormat, FieldFormatShow, FieldFormatMode, FieldFormatBooleanMode, 
 import { FieldValueGetter } from "../field/fieldinfo"
 
 // TODO: use intl
-import { Globalize } from "@mescius/wijmo";
 import { Translation, TranslocoService } from "@ngneat/transloco";
 import { DataType } from "../field/datatype";
 import { LocaleId } from "./LocalizationManager";
@@ -185,7 +184,7 @@ export class FormatParse {
 
                 // for some reason 'currencyDisplay: "symbol"' is not allowed.  However, "symbol" is the default setting, so we will just remove the entry 
                 //intlNumberFormat = new Intl.NumberFormat(locale, { useGrouping: groupSep, minimumFractionDigits: digits, maximumFractionDigits: digits, style: "currency", currency: currencyCode, currencySign: currencySign, currencyDisplay: "symbol" });
-                intlNumberFormat = new Intl.NumberFormat(locale, { useGrouping: groupSep, minimumFractionDigits: digits, maximumFractionDigits: digits, style: "currency", currency: currencyCode, currencySign: currencySign });
+                intlNumberFormat = new Intl.NumberFormat(locale, { useGrouping: groupSep, minimumFractionDigits: digits, maximumFractionDigits: digits, style: "currency", currency: currencyCode });
                 break;
 
             case FieldFormatMode.NumberFixedDecimal:
@@ -212,44 +211,6 @@ export class FormatParse {
 
         return intlNumberFormat;
     }
-
-    //commentted below function since it is not in use. Please Uncomment when required and cover unit test as well
-    // private getFormattedNumberTextIntl(value: number, fieldFormat: FieldFormat): string {
-    //     let numberFormat: Intl.NumberFormat | null = null;
-    //     let result: string;
-
-    //     if (fieldFormat.fieldFormatMode === FieldFormatMode.IndexedListOfTextValues) {
-    //         if (fieldFormat.listOfStringValues == undefined)
-    //         {
-    //         // TODO
-    //         }
-
-    //         result = "";
-    //         if (fieldFormat.listOfStringValues && fieldFormat.listOfStringValues.constructor == Array) {
-    //             const length: number = fieldFormat.listOfStringValues.length;
-    //             const valueNumber: number = value ? value : 0;
-    //             const integer = parseInt(valueNumber.toString(), 10);
-    //             if (integer < length) {
-    //                 result = fieldFormat.listOfStringValues[integer];
-    //             }
-    //         }
-
-    //         return result;
-    //     }
-
-    //     if (this._browserSupportsIntlNumberFormat)
-    //         numberFormat = this.getIntlNumberFormat(fieldFormat);
-
-    //     if (numberFormat && numberFormat.format)
-    //         result = numberFormat.format(value);
-    //     else {
-    //         // TODO log this?
-    //         result = value.toString(); // this should never happen
-    //     }
-
-    //     return result;
-    // }
-
 
     static getFormattedValueText(value: number | boolean | string | Date, formatString: string, valueRec?: object, valueGetter?: FieldValueGetter): string {
 
@@ -296,9 +257,6 @@ export class FormatParse {
                 localeFormats._fieldFormats["Number." + formatString] = fieldFormat;
             }
 
-            // if (valueRec && fieldFormat.transformOperator)
-            //     value = FieldFormat.transformValue(value, fieldFormat.transformOperator, fieldFormat.transformOperand, false, valueRec, valueGetter);
-
             // zero values can get special treatment
             if (value === 0) {
                 // tslint:disable-next-line: triple-equals
@@ -316,12 +274,7 @@ export class FormatParse {
             if (numberFormat !== undefined && numberFormat.format !== undefined) {
                 result = numberFormat.format(value);
             }
-            // Commented out for coverage        
-            /*else {
-                // well, we really hope we are not supporing browsers that don't have intl support, but...'
-                // TODO log this?
-                result = FormatParse.getFormattedNumberText(value, ''); // this should never happen
-            }*/
+         
         }
         catch (error) {
             //TwineException.logException(error);
@@ -402,9 +355,6 @@ export class FormatParse {
             fieldFormat = new FieldFormat(formatString, DataType.Boolean);
             localeFormats._fieldFormats["Boolean." + formatString] = fieldFormat;
         }
-
-        // if (valueRec && fieldFormat.transformOperator)
-        //     value = FieldFormat.transformValue(value, fieldFormat.transformOperator, fieldFormat.transformOperand, false, valueRec, valueGetter);
 
         if (value)
             resultText = FormatParse.getYesText();

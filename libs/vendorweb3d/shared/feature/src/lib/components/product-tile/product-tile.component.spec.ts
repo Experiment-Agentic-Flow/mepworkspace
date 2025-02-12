@@ -1,12 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductTileComponent } from './product-tile.component';
-import { ProductTileType, VirtualProduct, ProductCardPosition } from '@hcworkspace/vendorweb3d/shared/model';
+import { Product } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxButtonModule } from 'devextreme-angular';
-import { ImageFallbackDirective } from '../../directives/image-fallback.directive';
+import { ImageFallbackDirective } from '@hcworkspace/vendorweb3d/shared/feature';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { ValueChangedEvent } from 'devextreme/ui/check_box';
 
-const MOCK_ITEM: VirtualProduct = {
-  data: {
+const MOCK_ITEM: Product = {
     id: 1,
     manufacturer: 'Manufacturer 1',
     description: 'Material 1',
@@ -14,13 +14,8 @@ const MOCK_ITEM: VirtualProduct = {
     image: 'Image 1',
     path: '',
     isFergusonApproved: false,
-    fileTypes: ['itm']
-  },
+    fileTypes: ['itm'],
 };
-
-const MOCKED_TYPE = ProductTileType.Search;
-const MOCKED_ITEM_HEIGHT = 100;
-const MOCKED_POSITION = ProductCardPosition.Absolute;
 
 describe('ProductTileComponent', () => {
   let component: ProductTileComponent;
@@ -36,9 +31,6 @@ describe('ProductTileComponent', () => {
     fixture = TestBed.createComponent(ProductTileComponent);
     component = fixture.componentInstance;
     component.item = MOCK_ITEM;
-    component.type = MOCKED_TYPE;
-    component.itemHeight = MOCKED_ITEM_HEIGHT;
-    component.position = MOCKED_POSITION;
     fixture.detectChanges();
   });
 
@@ -50,28 +42,25 @@ describe('ProductTileComponent', () => {
     expect(component.item).toEqual(MOCK_ITEM);
   });
 
-  it('should set type property', () => {
-    expect(component.type).toBe(MOCKED_TYPE);
-  });
+  describe('handleCheckboxClick', () => {
+    it('should emit selectProducts when the checkbox is checked', () => {
+      const selectProductsSpy = jest.spyOn(component.selectProducts, 'emit');
+      const mockEvent = { value: true } as unknown as ValueChangedEvent;
+      const mockData = MOCK_ITEM;
 
-  it('should set itemHeight property', () => {
-    expect(component.itemHeight).toBe(MOCKED_ITEM_HEIGHT);
-  });
+      component.handleCheckboxClick(mockEvent, mockData);
 
-  it('should set position property', () => {
-    expect(component.position).toBe(MOCKED_POSITION);
-  });
+      expect(selectProductsSpy).toHaveBeenCalledWith(mockData);
+    });
 
-  it('should expose ProductTileType', () => {
-    expect(component['ProductTileType']).toBe(ProductTileType);
-  });
+    it('should emit removeSelectedProduct when the checkbox is unchecked', () => {
+      const removeSelectedProductSpy = jest.spyOn(component.removeSelectedProduct, 'emit');
+      const mockEvent = { value: false } as unknown as ValueChangedEvent;
+      const mockData = MOCK_ITEM;
 
-  it('should emit productClicked event with the correct product when handleProductClick is called', () => {
-    const product: VirtualProduct = { id: 1, name: 'Sample Product' } as any;
-    jest.spyOn(component.productClicked, 'emit');
+      component.handleCheckboxClick(mockEvent, mockData);
 
-    component.handleProductClick(product);
-
-    expect(component.productClicked.emit).toHaveBeenCalledWith(product);
+      expect(removeSelectedProductSpy).toHaveBeenCalledWith(mockData.id);
+    });
   });
 });

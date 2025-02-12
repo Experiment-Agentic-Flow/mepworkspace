@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { IOutputAreaSizes, IOutputData } from 'angular-split';
 
@@ -29,7 +30,12 @@ export class CanvasLayoutComponent {
 
   sizes: IOutputAreaSizes = this.localStorageService.get(SIZES_STORAGE_KEY) || [225, '*'];
 
-  constructor(private localStorageService: LocalStorageService) {}
+  readonly isBottomPanelOpen = this.measurementsApi.isSummaryOpen;
+
+  constructor(
+    private localStorageService: LocalStorageService,
+    private measurementsApi: MeasurementsApi
+  ) {}
 
   onLeftPanelCloseClick() {
     this.leftPanelClose.emit();

@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AssemblyDetailsGridColumnDefinition } from './assembly-details-grid-column-definition';
+import { RegionService } from '@hcworkspace/shared/utilities/region';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 
 /**
  * Wrapper class to inject the underlying grid view configuration
@@ -9,9 +11,10 @@ import { AssemblyDetailsGridColumnDefinition } from './assembly-details-grid-col
 export class AssemblyDetailsGridConfig {
   options: MEPGridOptions;
 
-  constructor(public columnDefinitions: AssemblyDetailsGridColumnDefinition) {
+  constructor(public columnDefinitions: AssemblyDetailsGridColumnDefinition, private regionService: RegionService, private applicationSettingsApi: ApplicationSettingsApi) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
+      currencySymbol : this.regionService.getCurrencySymbolBasedOnRegion(this.applicationSettingsApi.region())
     });
   }
 
@@ -32,6 +35,8 @@ export class AssemblyDetailsGridConfig {
       this.columnDefinitions.color,
       this.columnDefinitions.material,
       this.columnDefinitions.finish,
+      this.columnDefinitions.totalPrice,
+      this.columnDefinitions.totalLabor,
     ];
   }
 }
