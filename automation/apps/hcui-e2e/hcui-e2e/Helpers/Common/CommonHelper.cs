@@ -297,10 +297,8 @@ namespace hcui_e2e.Helpers.Common
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
 
-    public void CommonStepsTillTakeOffWithDrawings(bool notNecessaryToMultiDuplicate = false)
+    public void CommonStepsTillTakeOffWithDrawings(bool NECANormal = false)
     {
-      if (notNecessaryToMultiDuplicate)
-      {
         SelectMenuFromMyContent("Work Breakdown");
         _estimateWbsHelper.AddWBSTag("Area 1", 0);
         _estimateHelper.NavigateToAllEstimates();
@@ -314,23 +312,6 @@ namespace hcui_e2e.Helpers.Common
             _estimateHelper.CreateEstimate();
         }
         _takeoffOptionsPage.ClickContinueWithDrawingButton();
-      }
-      else
-      {
-        SelectMenuFromMyContent("Work Breakdown");
-        _estimateWbsHelper.AddWBSTag("Area 1", 0);
-        _estimateHelper.NavigateToAllEstimates();
-        _estimatesPage.IsEstimatesPageVisible();
-        if (NECANormal)
-        {
-            _estimateHelper.CreateNECANormalEstimate();
-        }
-        else
-        {
-            _estimateHelper.CreateEstimate();
-        }
-        _takeoffOptionsPage.ClickContinueWithDrawingButton();
-      }
     }
 
     public void CommonStepsTillTakeOffWithoutDrawings()
@@ -698,12 +679,12 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsAfterTakeoff();
     }
 
-    public void CommonStepsToTakeoffACountBasedItemLibraryItemInGraphical(bool necessaryToMultiDuplicate = false, bool notNecessaryToMultiDuplicate = false)
+    public void CommonStepsToTakeoffACountBasedItemLibraryItemInGraphical(bool necessaryToMultiDuplicate = false)
     {
       CommonStepsToCreateList("Item Library");
       var item = new List<EstimateLineItemData>() { itemlibraryData[2] };
       _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10]);
-      CommonStepsTillTakeOffWithDrawings(notNecessaryToMultiDuplicate);
+      CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       if (necessaryToMultiDuplicate) _estimateWbsHelper.AddWbsTagAndNavigateToTakeoffGraphical(0, wbsAreaTag);
@@ -957,12 +938,12 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsAfterTakeoff();
     }
 
-    public void CommonStepsToTakeoffALengthBasedItemLibraryItemInGraphical(bool necessaryToMultiDuplicate = false, bool notNecessaryToMultiDuplicate = false)
+    public void CommonStepsToTakeoffALengthBasedItemLibraryItemInGraphical(bool necessaryToMultiDuplicate = false)
     {
       CommonStepsToCreateList("Item Library");
       var item = new List<EstimateLineItemData>() { naElecItem_lengthBased };
       _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10], true);
-      CommonStepsTillTakeOffWithDrawings(notNecessaryToMultiDuplicate);
+      CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       if (necessaryToMultiDuplicate) _estimateWbsHelper.AddWbsTagAndNavigateToTakeoffGraphical(0, wbsAreaTag);

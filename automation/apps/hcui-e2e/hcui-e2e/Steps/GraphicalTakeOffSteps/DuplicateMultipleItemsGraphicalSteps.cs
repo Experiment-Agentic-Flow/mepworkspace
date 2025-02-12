@@ -35,7 +35,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
         [Given(@"the estimator takeoff a Count based Item Library item in Graphical Takeoff with WBS data")]
         public void GivenTheEstimatorTakeoffACountBasedItemLibraryItemInGraphicalTakeoffWithWBSData()
         {
-            _commonHelper.CommonStepsToTakeoffACountBasedItemLibraryItemInGraphical(true, true);
+            _commonHelper.CommonStepsToTakeoffACountBasedItemLibraryItemInGraphical(true);
         }
 
         [Given(@"the estimator takeoff a Length only Assembly in Graphical Takeoff with WBS data")]
@@ -47,7 +47,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
         [Given(@"the estimator takeoff a Length based Item Library item in Graphical Takeoff with WBS data")]
         public void GivenTheEstimatorTakeoffALengthBasedItemLibraryItemInGraphicalTakeoffWithWBSData()
         {
-            _commonHelper.CommonStepsToTakeoffALengthBasedItemLibraryItemInGraphical(true, true);
+            _commonHelper.CommonStepsToTakeoffALengthBasedItemLibraryItemInGraphical(true);
         }
 
         [Given(@"the estimator takeoff a Count only Assembly item in Graphical Takeoff with WBS data")]
