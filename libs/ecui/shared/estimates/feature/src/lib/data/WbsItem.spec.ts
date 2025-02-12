@@ -13,16 +13,6 @@ describe('WbsItem', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      //imports: [
-      //  TranslocoTestingModule.forRoot({
-      //    langs: { en: {} },
-      //    translocoConfig: {
-      //      availableLangs: ['en'],
-      //       defaultLang: 'en',
-      //    }
-      //  }),
-      //],
-      //providers: [TranslocoHelper.getServiceStub()]
     }).compileComponents();
   });
 
@@ -41,7 +31,6 @@ describe('WbsItem', () => {
   });
 
   it('parent check', () => {
-    //let trans:TranslocoService;
     const estimate = new Estimate('@test', 'test estimate');
     EstimateDataSource.buildMockEstimate(estimate);
     let parentcount = 0;
@@ -50,12 +39,10 @@ describe('WbsItem', () => {
       const parent = wi.parentWbsItem;
       if (parent) ++parentcount;
     });
-    //expect(parentcount).toBeGreaterThan(0);
     expect(wbsItems.length).toBeGreaterThan(0);
   });
 
   it('isUnassignedField', () => {
-    //let trans:TranslocoService;
     const estimate = new Estimate('@test', 'test estimate');
     EstimateDataSource.buildMockEstimate(estimate);
 
@@ -67,7 +54,7 @@ describe('WbsItem', () => {
     let result = wbsItem.isUnassignedField(FieldPath.nameof<WbsItem>('parentWbsItem'));
     expect(result).toBeTruthy();
 
-    wbsItem.parentWbsItem = undefined; //wbsItems[1];
+    wbsItem.parentWbsItem = undefined;
     result = wbsItem.isUnassignedField(FieldPath.nameof<WbsItem>('parentWbsItem'));
     expect(result).toBeTruthy();
 
@@ -82,7 +69,6 @@ describe('WbsItem', () => {
   });
 
   it('createUnassignedWbsItem', () => {
-    //let trans:TranslocoService;
     const estimate = new Estimate('@test', 'test estimate');
     EstimateDataSource.buildMockEstimate(estimate);
 
@@ -90,9 +76,6 @@ describe('WbsItem', () => {
     wbsItem = wbsItems[0];
     const wbsItemUnassigned = WbsItem.createUnassignedWbsItem('', '', wbsItem.wbsType);
     expect(wbsItemUnassigned).toBeTruthy();
-
-    // wbsItemUnassigned = WbsItem.createUnassignedWbsItem("", "", undefined);
-    // expect(wbsItemUnassigned).toBeFalsy();
   });
 
   it('codeAndName', () => {

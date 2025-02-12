@@ -1,6 +1,6 @@
 ﻿{
   "assembliesGrid": {
-    "description": "Beschreibung der Baugruppe",
+    "assemblyDescription": "Beschreibung der Baugruppe",
     "creationDate": "Datum der Erstellung",
     "modificationDate": "Datum der Änderung",
     "selectList": "Ordner auswählen",
@@ -59,7 +59,9 @@
     "installationType":"[Installation Type]",
     "color":"[Color]",
     "material":"[Material]",
-    "finish" :"[Finish]"
+    "finish" :"[Finish]",
+    "totalPrice": "[Total Price]",
+    "totalLabor": "[Total Labor (Hrs)]"
   },
   "assembliesBuilder": {
     "closeDialogTitle": "Verlassen?",
@@ -77,7 +79,7 @@
     "addItemFailMessage":"[Item was not added.  Maximum number of items in an assembly is {{limit}}.]"
   },
   "assemblyDetails": {
-    "nameLabel": "Baugruppenname",
+    "assemblyNameLabel": "Baugruppenname",
     "namePlaceholder": "Name eingeben",
     "priceLaborLabel": "Preise und Arbeitskosten",
     "assemblyUnitPrice": "Preis pro Baugruppe Einheit",

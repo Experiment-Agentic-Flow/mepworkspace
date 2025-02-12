@@ -54,11 +54,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   calculationResultLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V6:Z-");
   passRemarkLogic = new TextInputLogic();
   closeButtonId = "closeButton";
-  //variable: Variable[];
-  //annotationLength: number;
-  //annotationCount: { counted: number; totalCount: number };
-  //variableKey = 'variable';
-  //unlinkKey = 'unlink';
+
   public formula: Formula;
   public formulaId = "";
   public formulaName = "";
@@ -71,7 +67,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   @Input() canLinkVariables: boolean = false;
   @Input() showAddSubButtons: boolean = true;
-  //public showAddSubButtons: boolean = true;
   @Input() showPassControls = true;
   public showTakeoff2DButton = false;
 
@@ -92,33 +87,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.isActiveState = newActiveState;
   }
 
-  // It made sense to allow input of status when the takeoff calculator was simpler, maybe a refactor someday will make this useful again
-  /*
-  @Input("status") set status(newStatus: TakeoffCalculatorStatus) {
-    if (newStatus !== this.currentStatus) {
-      if (newStatus === TakeoffCalculatorStatus.Calculating) {
-        //this.statusText = this.statusTextCalculating;
-        this.quantityResultLogic.setValueDirect(0);
-        //this.quantityResult.isPendingNumber = true;
-      } else if (newStatus === TakeoffCalculatorStatus.Loading) {
-        //this.statusText = this.statusTextLoading;
-        this.quantityResultLogic.setValueDirect(0);
-        //this.quantityResult.isPendingNumber = true;
-      } //else {
-        //this.statusText = this.statusTextNone;
-        //this.quantityResult.isPendingNumber = false;
-      //}
-    }
-
-    this.currentStatus = newStatus;
-  }
-  */
-
   resultUnit: string;
-
-  // @Input("variablesList") set set_variablesList(variables: Variable[]) {
-  //   this.setVariablesList(variables);
-  // }
 
   @Input("formula") set set_formula(formula: Formula) {
     this.formula = formula;
@@ -250,8 +219,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
   
   setSelectedAnnotationGroup(selectedAnnotationGroup: AnnotationGroup) {
-      this.selectedAnnotationGroup = selectedAnnotationGroup;
-    //this.setVariablesList(this.takeoffCalculatorState.variablesList);
+    this.selectedAnnotationGroup = selectedAnnotationGroup;
 
     if ( ! this.selectedAnnotationGroup) {
       this.selectedAnnotationGroupHasLength = false;
@@ -276,7 +244,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   @Input("unitByCodeRepository") set setUnitByCodeRepository(repo: RepositoryByKey<UnitWithCode>) {
     this.unitByCodeRepository = repo;
   }
-  //assemblyMemberCalculationResults: FormulaResult[] = [];
   takeoffCalculatorValues: VariableValue[] = []; // keeps track of values generated from Takeoff calc locally
 
   showLinkButtons = false;
@@ -293,8 +260,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   @Output() reviewPass = new EventEmitter<Pass>();
   @Output() onValueChanged = new EventEmitter();
   @Output() takeoff2DButtonClicked = new EventEmitter();
-  // @Output() onLinkingVariable = new EventEmitter();
-  // @Output() onVariableLink = new EventEmitter();
   @Output() isInvalidLink = new EventEmitter<boolean>();
   @Output() selectAnnotationGroup = new EventEmitter<string>()
   
@@ -1078,16 +1043,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       }
     }
 
-    // TODO: DineshDanDiscuss - not sure what this was for:
-    // if (variable.name == UnitTypeTypeName.Number) {
-    //   variableUnitTypeName = UnitTypeTypeName.Count;
-    // }
-    //
-    // TODO: DineshDanDiscuss - not sure what this was for:
-    // if (!variable.name) {
-    //   variable.name = variableUnitTypeName;
-    // }
-    
     return variableUnitTypeName;
   }
   getAnnotationValueByUnit(annotationGroup: AnnotationGroup, unit: string): number {

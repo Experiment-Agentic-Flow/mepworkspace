@@ -27,7 +27,7 @@
     <mep-toolbar-buttons [dataSource]="workspacesButtonsDataSource"></mep-toolbar-buttons>
   </div>
   <div class="control-section right-separator">
-    <mep-toolbar-buttons [dataSource]="takeoffButtonsDataSource"></mep-toolbar-buttons>
+    <mep-toolbar-buttons [dataSource]="takeoffButtonsDataSource()"></mep-toolbar-buttons>
   </div>
   <div class="control-section right-separator">
     <mep-toolbar-buttons [dataSource]="nonTakeoffButtonsDataSource"></mep-toolbar-buttons>
@@ -36,10 +36,10 @@
     <mep-toolbar-buttons [dataSource]="modeButtonsDataSource"></mep-toolbar-buttons>
   </div>
   <div class="control-section">
-    <mep-toolbar-buttons [dataSource]="drawingUtilitySettingsDataSource"></mep-toolbar-buttons>
+    <mep-toolbar-buttons [dataSource]="drawingUtilitySettingsDataSource()"></mep-toolbar-buttons>
   </div>
 
-  <div class="debug-tool-icon" *ngIf="debugTools.length > 0">
-    <mep-canvas-toolbar [tools]="debugTools" (toolSelectedEvent)="onToolSelected($event)"> </mep-canvas-toolbar>
+  <div class="debug-tool-icon">
+    <mep-toolbar-buttons [dataSource]="debugButtonsDataSource()"></mep-toolbar-buttons>
   </div>
 </div>

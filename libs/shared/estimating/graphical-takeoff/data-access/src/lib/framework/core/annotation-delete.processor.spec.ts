@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroupType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { ActionType, AnnotationGroupType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
@@ -35,9 +36,14 @@ describe('AnnotationDeleteProcessor', () => {
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
   let destroySpy;
+  let annotationsApi: AnnotationsApi;
 
   let spyResults;
   beforeEach(() => {
+    annotationsApi = MockService(AnnotationsApi, {
+      persistGroups: jest.fn(),
+    });
+
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
 
@@ -76,9 +82,7 @@ describe('AnnotationDeleteProcessor', () => {
     };
 
     jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
-    jest.spyOn(CallbackInvoker, 'invokeData').mockImplementation();
     jest.spyOn(CallbackInvoker, 'invokeDeleteAnnotationCallBack').mockImplementation();
-    jest.spyOn(CallbackInvoker, 'invokeDeleteLinkedViewsCallBack').mockImplementation();
     jest.spyOn(CallbackInvoker, 'invokeDeletePrevented').mockImplementation();
 
     jest.spyOn(Connection, 'disconnect');
@@ -89,6 +93,7 @@ describe('AnnotationDeleteProcessor', () => {
 
     annotationDeleteProcessor = TestBed.configureTestingModule({
       providers: [
+        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: AnnotationReverter, useValue: annotationReverter },
         { provide: Calculate, useValue: calculate },
@@ -903,10 +908,17 @@ describe('AnnotationDeleteProcessor', () => {
           linkedViewPartnerGroupId: 'GRP_567',
         },
       };
+      const annotationsPersistenceGroup = {
+        groupsToCreate: [],
+        groupsToUpdate: [],
+        groupIdsToDelete: [linkedViewObject.groupId, linkedViewObject.linkedView.linkedViewPartnerGroupId],
+        takeoffIdsToDelete: [],
+        actionType: ActionType.linkedViewDelete,
+      };
 
       annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
 
-      expect(CallbackInvoker.invokeDeleteLinkedViewsCallBack).toHaveBeenCalledWith('123', 'GRP_567');
+      expect(annotationsApi.persistGroups).toHaveBeenCalledWith(annotationsPersistenceGroup);
       expect(ObjectUtils.destroy).toHaveBeenCalledWith([linkedViewObject]);
     });
 
@@ -931,10 +943,17 @@ describe('AnnotationDeleteProcessor', () => {
         },
       };
       spyResults.Selector.getObjectGroup = [linkViewPartner];
+      const annotationsPersistenceGroup = {
+        groupsToCreate: [],
+        groupsToUpdate: [],
+        groupIdsToDelete: [linkedViewObject.groupId, linkedViewObject.linkedView.linkedViewPartnerGroupId],
+        takeoffIdsToDelete: [],
+        actionType: ActionType.linkedViewDelete,
+      };
 
       annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
 
-      expect(CallbackInvoker.invokeDeleteLinkedViewsCallBack).toHaveBeenCalledWith('123', 'GRP_567');
+      expect(annotationsApi.persistGroups).toHaveBeenCalledWith(annotationsPersistenceGroup);
       expect(destroySpy.mock.calls[0]).toEqual([[linkViewPartner]]);
       expect(destroySpy.mock.calls[1]).toEqual([[linkedViewObject]]);
     });
@@ -960,10 +979,17 @@ describe('AnnotationDeleteProcessor', () => {
         },
       };
       spyResults.Selector.getObjectGroup = [linkViewPartner];
+      const annotationsPersistenceGroup = {
+        groupsToCreate: [],
+        groupsToUpdate: [],
+        groupIdsToDelete: [linkedViewObject.groupId, linkedViewObject.linkedView.linkedViewPartnerGroupId],
+        takeoffIdsToDelete: [],
+        actionType: ActionType.linkedViewDelete,
+      };
 
       annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
 
-      expect(CallbackInvoker.invokeDeleteLinkedViewsCallBack).toHaveBeenCalledWith('123', 'GRP_567');
+      expect(annotationsApi.persistGroups).toHaveBeenCalledWith(annotationsPersistenceGroup);
       expect(destroySpy).toHaveBeenCalledTimes(1);
       expect(destroySpy).toHaveBeenCalledWith([linkedViewObject]);
     });

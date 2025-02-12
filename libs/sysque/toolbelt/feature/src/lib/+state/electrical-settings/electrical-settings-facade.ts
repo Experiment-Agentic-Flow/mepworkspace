@@ -5,7 +5,7 @@
 import { Injectable } from '@angular/core';
 import { ElectricalSettingsState } from './electrical-settings-reducer';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
+import { Observable, take } from 'rxjs';
 import { IElectricalSettingsFacade } from '../../../../../data-access/src/lib/domain/facades-models/electrical-settings-facade-interface';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { ElectricalSettingsInformation, ElectricalSettingsObjectInformation } from '../../models/electrical-settings-information';
@@ -37,7 +37,7 @@ export class ElectricalSettingsFacade implements IElectricalSettingsFacade {
   ) {}
 
   public onWindowResize(height: number): void {
-    this.service.onWindowResize(GlobalConstants.ChangeHeight, height);
+    this.service.onWindowResize(GlobalConstants.ChangeHeight, height).pipe(take(1)).subscribe();
   }
 
   public getElectricalSystemsInformation(): Observable<ElectricalSettingsObjectInformation> {
@@ -62,7 +62,7 @@ export class ElectricalSettingsFacade implements IElectricalSettingsFacade {
   }
 
   public closeWindow(): void {
-    this.backendService.onCloseWindow();
+    this.backendService.onCloseWindow().pipe(take(1)).subscribe();;
   }
 
   public updateLocalStorage(key: string, value: any): void {

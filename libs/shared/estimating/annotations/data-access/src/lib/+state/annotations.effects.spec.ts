@@ -31,6 +31,7 @@ import { updateAnnotationFilterCategories } from './annotations.actions';
 import { AnnotationsEffects } from './annotations.effects';
 import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsPartialState } from './annotations.reducer';
+import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 
 describe('AnnotationsEffects', () => {
   let actions$: Observable<any>;
@@ -2559,6 +2560,41 @@ describe('AnnotationsEffects', () => {
 
       expect(annotationsEffects.deleteAnnotationGroupsByItemIds$).toBeObservable(
         hot('a', { a: AnnotationsActions.deleteAnnotationGroupsByItemIdsError() })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+  describe('deleteAnnotationGroupsByItemIdsFromTypical$', () => {
+    it('should call deleteAnnotationGroupsByItemIdsFromTypical and dispatch deleteAnnotationGroupsByItemIdsFromTypicalSuccess() action when service result is valid', () => {
+      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical(['lineItemId']) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupsByItemIds').and.returnValue(of(true));
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.deleteAnnotationGroupsByItemIdsFromTypical$).toBeObservable(
+        hot('(ab)', {
+          a: AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['lineItemId']),
+          b: AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call deleteAnnotationGroupsByItemIdsFromTypical$ method and dispatch deleteAnnotationGroupsByItemIdsFromTypicalError when the service errors', () => {
+      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical(['lineItemId']) });
+      annotationsService = TestBed.inject(AnnotationsService);
+
+      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupsByItemIds').and.returnValue(
+        throwError('Delete annotations error')
+      );
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.deleteAnnotationGroupsByItemIdsFromTypical$).toBeObservable(
+        hot('(ab)', {
+          a: AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalError(),
+          b: AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError(),
+        })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });

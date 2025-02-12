@@ -1,17 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DrawingConversionSummaryComponent  } from './drawing-conversion-summary.component';
-import { MockModule } from 'ng-mocks';
-import { DxPopupModule } from 'devextreme-angular';
 import { By } from '@angular/platform-browser';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { DrawingConversionSummaryComponent } from './drawing-conversion-summary.component';
 
 describe('DrawingsConvertedProgressComponent', () => {
-  let component: DrawingConversionSummaryComponent ;
-  let fixture: ComponentFixture<DrawingConversionSummaryComponent >;
+  let component: DrawingConversionSummaryComponent;
+  let fixture: ComponentFixture<DrawingConversionSummaryComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [DrawingConversionSummaryComponent ],
+      declarations: [DrawingConversionSummaryComponent],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -26,7 +24,7 @@ describe('DrawingsConvertedProgressComponent', () => {
   });
 
   function createComponent() {
-    fixture = TestBed.createComponent(DrawingConversionSummaryComponent );
+    fixture = TestBed.createComponent(DrawingConversionSummaryComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
@@ -43,7 +41,7 @@ describe('DrawingsConvertedProgressComponent', () => {
         { completedSuccessfully: true },
         { completedSuccessfully: false },
         { completedSuccessfully: true },
-      ] );     
+      ]);
 
       expect(component.drawingsConvertedSuccessfully()).toEqual(2);
     });
@@ -56,7 +54,7 @@ describe('DrawingsConvertedProgressComponent', () => {
         { completedSuccessfully: true },
         { completedSuccessfully: false },
         { completedSuccessfully: true },
-      ]);     
+      ]);
 
       expect(component.drawingConversionsFailed()).toEqual(1);
     });
@@ -70,7 +68,7 @@ describe('DrawingsConvertedProgressComponent', () => {
         { completedSuccessfully: false },
         { completedSuccessfully: true },
       ]);
-      
+
       fixture.detectChanges();
 
       const conversionFailedMessage = fixture.debugElement.query(By.css('#conversion-failed-message'));
@@ -94,10 +92,9 @@ describe('DrawingsConvertedProgressComponent', () => {
 
       const conversionFailedMessage = fixture.debugElement.query(By.css('#conversion-failed-message'));
       const successMessage = fixture.debugElement.query(By.css('#success-check-box'));
-      
+
       expect(successMessage).toBeTruthy();
       expect(conversionFailedMessage).toBeNull();
     });
   });
-
 });

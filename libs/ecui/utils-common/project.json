@@ -6,16 +6,10 @@
   "prefix": "mep",
   "targets": {
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/ecui/utils-common/src/test.ts",
         "tsConfig": "libs/ecui/utils-common/tsconfig.spec.json",
-        "karmaConfig": "libs/ecui/utils-common/karma.conf.js",
-        "codeCoverageExclude": [
-          "libs/ecui/utils-common/src/lib/components/directives/keep-focus-on-error.directive.ts",
-          "libs/ecui/utils-common/src/lib/components/directives/text-input/**/*.ts",
-          "libs/ecui/utils-common/src/lib/components/errormessages/**/*.ts"
-        ]
+        "jestConfig": "libs/ecui/utils-common/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/ecui-utils-common"]
     },

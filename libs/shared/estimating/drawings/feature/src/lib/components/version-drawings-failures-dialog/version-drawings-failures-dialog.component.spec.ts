@@ -38,7 +38,7 @@ describe('VersionDrawingsFailuresDialogComponent  ', () => {
   describe('onCloseClicked', () => {
     it('should emit that close was clicked', () => {
       createComponent();
-      spyOn(component.closeClicked, 'emit');
+      jest.spyOn(component.closeClicked, 'emit');
 
       component.onCloseClicked({});
 
@@ -49,7 +49,7 @@ describe('VersionDrawingsFailuresDialogComponent  ', () => {
   describe('onRetryClicked', () => {
     it('should emit that retry was clicked', () => {
       createComponent();
-      spyOn(component.retryClicked, 'emit');
+      jest.spyOn(component.retryClicked, 'emit');
 
       component.onRetryClicked();
 

@@ -1,5 +1,12 @@
-<as-split unit="pixel" direction="horizontal" (dragEnd)="onDragEnd($event)">
-  <as-split-area *ngIf="leftPanelTitle" [order]="0" [size]="sizes[0]" [minSize]="225" [maxSize]="675">
+<as-split class="left-horizontal-split" unit="pixel" direction="horizontal" (dragEnd)="onDragEnd($event)">
+  <as-split-area
+    class="left-split-area"
+    *ngIf="leftPanelTitle"
+    [order]="0"
+    [size]="sizes[0]"
+    [minSize]="225"
+    [maxSize]="675"
+  >
     <aside>
       <header>
         <h3>{{ leftPanelTitle }}</h3>
@@ -19,12 +26,17 @@
   </as-split-area>
 
   <as-split-area [order]="1" [size]="sizes[1]">
-    <div id="mep-canvas-layout">
-      <ng-content>
-        <!-- it is expected that the content includes mep-canvas and other floating elements on top of it -->
-      </ng-content>
-
-      <div *ngIf="leftPanelTitle" id="left-canvas-shadow"></div>
-    </div>
+    <as-split class="bottom-vertical-split" unit="pixel" direction="vertical">
+      <as-split-area [order]="0">
+        <div id="mep-canvas-layout">
+          <ng-content>
+            <!-- it is expected that the content includes mep-canvas and other floating elements on top of it -->
+          </ng-content>
+        </div>
+      </as-split-area>
+      <as-split-area class="bottom-split-area" *ngIf="isBottomPanelOpen()" [order]="1" [size]="400" [minSize]="50">
+        <ng-content select="[bottomCanvasPanel]"></ng-content>
+      </as-split-area>
+    </as-split>
   </as-split-area>
 </as-split>

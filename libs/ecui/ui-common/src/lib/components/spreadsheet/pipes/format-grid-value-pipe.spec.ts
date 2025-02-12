@@ -1,12 +1,12 @@
 import { FormatGridValuePipe } from './format-grid-value-pipe';
-import { Column } from '@mescius/wijmo.grid'
+import { ViewColumn } from '../view/view-column';
 import { ViewRow } from '../view/view-row'
 import { DataType } from "@hcworkspace/ecui/utils-common";
 
 describe('FormatGridValuePipe', () => {
     it('transform', () => {
         let value: any;
-        let column: Column;
+        let column: ViewColumn;
         let row: ViewRow;
 
         const subject = new FormatGridValuePipe();
@@ -16,7 +16,7 @@ describe('FormatGridValuePipe', () => {
         row.dataItem = {desc: 'Desc', visible: true, total: 1.23, date: new Date(Date.now())};
 
         value = '';
-        column = new Column();
+        column = new ViewColumn();
         column.dataType = DataType.Object;
         expect(subject.transform(value, column, row)).toBe('');
 
@@ -48,7 +48,7 @@ describe('FormatGridValuePipe', () => {
     });
 
     function makeColumn(binding: string, dataType: DataType) {
-        const col =  new Column();
+        const col =  new ViewColumn();
         col.binding = binding;
         col.dataType = dataType;
         return col;

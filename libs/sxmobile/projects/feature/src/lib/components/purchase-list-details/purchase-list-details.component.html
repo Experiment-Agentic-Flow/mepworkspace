@@ -23,7 +23,7 @@
           [activeBtn]="sortFirstBtn"
           [firstBtnTxt]="sortFirstBtnTxt"
           [secondBtnTxt]="sortSecondBtnTxt"
-          prefix="sort"
+          prefix="icon-sort"
           (changed)="sortDirectionChanged($event)"></mep-switcher>
       </div>
       <div class="toggle-btn-wrapper" *ngIf="toggleVisible">
@@ -46,7 +46,7 @@
     <div class="clear-all-filters-btn" *ngIf="isClearFiltersButtonVisible">
       <dx-button
         stylingMode="text"
-        text="Clear All"
+        text="Clear all"
         type="default"
         (onClick)="clearAllFilters()">
       </dx-button>
@@ -65,6 +65,7 @@
           [type]="ProductTileType.Search"
           [cardView]="cardView"
           [mobileView]="mobileView"
+          [ngClass]="{'list-view': !cardView}"
         ></mep-product-tile>
       </ng-container>
     </div>

@@ -91,8 +91,6 @@ export class EstimateTagsComponent {
                 })
               );
 
-              this.wbsTagsService.sortTagsByName(tags);
-
               return {
                 data: tags,
                 totalCount: tags.length,

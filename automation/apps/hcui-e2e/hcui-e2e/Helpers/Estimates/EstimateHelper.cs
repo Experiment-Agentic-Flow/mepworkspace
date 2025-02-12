@@ -100,6 +100,7 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
+
     public void CreateLaborEstimate(CreateEstimateDataModel createEstimateData, bool mechanical = false)
     {
       _estimatesPage.ClickCreateEstimateButton();
@@ -107,6 +108,7 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
+
     public void CreateNECANormalEstimate()
     {
       _estimatesPage.ClickCreateEstimateButton();
@@ -130,6 +132,7 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
+
     public void CreateEstimateFromProjectPageNewProject()
     {
       _projectHelper.NavigateToProjects();

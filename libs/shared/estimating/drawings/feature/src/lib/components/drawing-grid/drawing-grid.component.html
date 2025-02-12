@@ -189,7 +189,7 @@
   </dx-popup>
 </div>
 
-<mep-version-drawings-progress-dialog 
+<mep-version-drawings-progress-dialog
   [isVisible]="isProgressDialogVisible"
   [disableCancelButton]="cancellingInProgress"
   (cancelClicked)="onCancelDrawingVersioning()"
@@ -197,7 +197,7 @@
 >
 </mep-version-drawings-progress-dialog>
 
-<mep-version-drawings-failures-dialog 
+<mep-version-drawings-failures-dialog
   [isVisible]="failuresDialogVisible"
   (closeClicked)="onCloseFailuresDialog()"
   (retryClicked)="onRetryFailedVersions()"
@@ -215,7 +215,6 @@
     [config]="drawingVersioningSuccessSnackbarConfig"
     (snackbarClose)="drawingVersioningSuccessCloseClicked()"
   ></mep-snackbar>
-
 </ng-container>
 
 <ng-template #connectFoldersDropdown>
@@ -227,14 +226,39 @@
 </ng-template>
 
 <ng-template #drawingConversionSummary>
-  <div *ngIf="showDrawingConversionSummary" id="drawing-conversion-summary">
+  <div *ngIf="showDrawingConversionSummary" id="drawing-conversion-summary" (click)="onTogglePopover()">
     <mep-drawing-conversion-summary
-      [drawingConversionResults]="drawingConversionResults">
+      [drawingConversionResults]="drawingConversionResults"
+      [drawingRecentlyFailedConversionResults]="drawingRecentlyFailedConversionResults"
+      [selected]="isConversionPopoverVisible"
+    >
     </mep-drawing-conversion-summary>
   </div>
 </ng-template>
 
-<ng-template #drawingsConvertedProgress >
+<dx-popover
+  *transloco="let t; read: 'drawingsFeature.drawings'"
+  target="#drawing-conversion-summary"
+  title="{{ t('drawingsFailedConversionPopover') }}"
+  [visible]="isConversionPopoverVisible"
+  [showTitle]="true"
+  [position]="{ my: 'top left', at: 'bottom left', offset: '0 -10' }"
+  [wrapperAttr]="{ class: 'drawing-conversion-popover-wrapper custom-popover' }"
+  (onHiding)="onTogglePopover(true)"
+>
+  <div *dxTemplate="let data of 'content'">
+    <ul>
+      <li *ngFor="let drawing of drawingRecentlyFailedConversionResults">
+        {{ drawing.name }}
+      </li>
+    </ul>
+    <button id="dismissButton" class="btn dismiss-button" (click)="dismissFailedConversionSummary()">
+      {{ t('dismiss') }}
+    </button>
+  </div>
+</dx-popover>
+
+<ng-template #drawingsConvertedProgress>
   <div *ngIf="showConvertedDrawingsProgress">
     <mep-drawings-converted-progress
       [drawingsToUpload]="totalDrawingsBeingConverted"
@@ -243,10 +267,8 @@
   </div>
 </ng-template>
 
-<ng-template #totalDrawings >
+<ng-template #totalDrawings>
   <div *transloco="let t; read: 'drawingsFeature'">
-    <div *ngIf="drawingsCount > 0">
-      {{drawingsCount}} {{t('drawings.drawingsText')}}
-    </div>
+    <div *ngIf="drawingsCount > 0">{{ drawingsCount }} {{ t('drawings.drawingsText') }}</div>
   </div>
 </ng-template>

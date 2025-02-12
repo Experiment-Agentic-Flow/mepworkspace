@@ -35,6 +35,7 @@ import {
   DxFileUploaderModule,
   DxListModule,
   DxLoadIndicatorModule,
+  DxPopoverModule,
   DxPopupModule,
   DxScrollViewModule,
   DxSelectBoxModule,
@@ -51,7 +52,6 @@ import { DrawingFileUploaderComponent } from './components/drawing-file-uploader
 import { DrawingGridComponent } from './components/drawing-grid/drawing-grid.component';
 import { ScaleSelectCellTemplateComponent } from './components/drawing-grid/templates/scale-select-template/scale-select-cell-template.component';
 import { ScaleSelectComponent } from './components/drawing-grid/templates/scale-select/scale-select.component';
-import { DrawingRotationComponent } from './components/drawing-rotation/drawing-rotation.component';
 import { DrawingSelectionComponent } from './components/drawing-selection/drawing-selection.component';
 import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
 import { DropdownUtilitiesService } from './components/drawing-tab/dropdown-utilities.service';
@@ -103,6 +103,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DxTemplateModule,
     DxTextBoxModule,
     DxTooltipModule,
+    DxPopoverModule,
     NgSelectModule,
     SharedDrawingsUiModule,
     SharedLegacyUiModule,
@@ -138,7 +139,6 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DrawingFileUploaderComponent,
     DrawingFolderOptionsComponent,
     DrawingGridComponent,
-    DrawingRotationComponent,
     DrawingSelectionComponent,
     DrawingTabComponent,
     LinkDrawingsCellTemplateComponent,
@@ -160,7 +160,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     FoundScaleAiNotificationComponent,
     ScaleSelectCellTemplateComponent,
     DrawingsConvertedProgressComponent,
-    DrawingConversionSummaryComponent
+    DrawingConversionSummaryComponent,
   ],
   exports: [
     AddDrawingsComponent,
@@ -169,7 +169,6 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DrawingComponent,
     DrawingFileUploaderComponent,
     DrawingGridComponent,
-    DrawingRotationComponent,
     DrawingSelectionComponent,
     DrawingTabComponent,
     NewVersionDrawingsGridComponent,

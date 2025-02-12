@@ -1,11 +1,14 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CanvasLayoutComponent, SIZES_STORAGE_KEY } from './canvas-layout.component';
+import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { IOutputData, SplitAreaDirective, SplitComponent } from 'angular-split';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { CanvasLayoutComponent, SIZES_STORAGE_KEY } from './canvas-layout.component';
 
 describe('CanvasLayoutComponent', () => {
   let localStorageService: LocalStorageService;
+  let measurementsApi: MeasurementsApi;
 
   beforeEach(() => {
     const localStoreMock: Record<string, any> = {};
@@ -14,13 +17,15 @@ describe('CanvasLayoutComponent', () => {
       set: jest.fn().mockImplementation((key: string, value: any) => (localStoreMock[key] = value)),
     });
 
+    measurementsApi = MockService(MeasurementsApi, {
+      isSummaryOpen: signal(true),
+    });
+
     TestBed.configureTestingModule({
       declarations: [CanvasLayoutComponent, MockComponent(SplitComponent), MockDirective(SplitAreaDirective)],
       providers: [
-        {
-          provide: LocalStorageService,
-          useValue: localStorageService,
-        },
+        { provide: LocalStorageService, useValue: localStorageService },
+        { provide: MeasurementsApi, useValue: measurementsApi },
       ],
     });
   });
@@ -76,6 +81,18 @@ describe('CanvasLayoutComponent', () => {
 
       expect(component.sizes).toEqual([500, '*']);
       expect(localStorageService.get(SIZES_STORAGE_KEY)).toEqual([500, '*']);
+    });
+  });
+
+  describe('isBottomPanelOpen', () => {
+    [true, false].forEach((isSummaryOpen) => {
+      it(`should be set to ${isSummaryOpen} if measurement summary is ${isSummaryOpen ? 'open' : 'closed'}`, () => {
+        jest.spyOn(measurementsApi, 'isSummaryOpen').mockReturnValue(isSummaryOpen);
+
+        createComponent();
+
+        expect(component.isBottomPanelOpen()).toBe(isSummaryOpen);
+      });
     });
   });
 });

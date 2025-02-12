@@ -44,6 +44,10 @@ describe('StylesEffects', () => {
     selectedStyleId$: of('1234'),
   });
 
+  // const applicationSettingsApiStub = MockService(ApplicationSettingsApi, {
+  //   region: signal(null),
+  // });
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
@@ -51,6 +55,7 @@ describe('StylesEffects', () => {
         StylesEffects,
         { provide: StylesService, useFactory: () => stylesServiceStub },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
+        //{ provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApiStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -62,6 +67,24 @@ describe('StylesEffects', () => {
     expect(effects).toBeTruthy();
   });
 
+  // describe('constructor', () => {
+  //   it('should not dispatch any actions when region$$ emits false', async () => {
+  //     effects = TestBed.inject(StylesEffects);
+  //     await Promise.resolve();
+
+  //     expect(store.dispatch).not.toHaveBeenCalled();
+  //   });
+
+  //   it('should dispatch loadCompanyStyles action when region$ emits truthy', async () => {
+  //     spyOn(applicationSettingsApiStub, 'region').and.returnValue('US');
+  //     effects = TestBed.inject(StylesEffects);
+
+  //     await Promise.resolve();
+
+  //     expect(store.dispatch).toHaveBeenCalledWith(StylesActions.loadCompanyStyles({ region: 'US' }));
+  //   });
+  // });
+
   describe('ngrxOnInitEffects', () => {
     it('should return an action of stylesEffectsInit type', () => {
       const result = effects.ngrxOnInitEffects();
@@ -71,13 +94,15 @@ describe('StylesEffects', () => {
   });
 
   describe('loadCompanyStyles$', () => {
-    it('should call getCompanyStyles and dispatch the action loadCompanyStylesSuccess()', () => {
+    it("should call getCompanyStyles with the customer's region and dispatch the action loadCompanyStylesSuccess()", async () => {
       const stylesService = TestBed.inject(StylesService);
       const getCompanyStylesSpy = spyOn(stylesService, 'getCompanyStyles').and.returnValues(<any>of(STYLES_MOCK));
 
-      actions$ = hot('a', { a: StylesActions.loadCompanyStyles() });
+      actions$ = hot('a', { a: StylesActions.loadCompanyStyles({ region: 'US' }) });
 
       effects = TestBed.inject(StylesEffects);
+      await Promise.resolve();
+
       expect(effects.loadCompanyStyles$).toBeObservable(
         hot('a', {
           a: StylesActions.loadCompanyStylesSuccess({
@@ -85,16 +110,19 @@ describe('StylesEffects', () => {
           }),
         })
       );
-      expect(getCompanyStylesSpy).toHaveBeenCalled();
+
+      expect(getCompanyStylesSpy).toHaveBeenCalledWith('US');
     });
 
-    it('should dispatch loadCompanyStylesError action when service return result invalid', () => {
+    it('should dispatch loadCompanyStylesError action when service return result invalid', async () => {
       const stylesService = TestBed.inject(StylesService);
       spyOn(stylesService, 'getCompanyStyles').and.returnValue(<any>throwError(''));
 
-      actions$ = hot('a', { a: StylesActions.loadCompanyStyles() });
+      actions$ = hot('a', { a: StylesActions.loadCompanyStyles({ region: 'US' }) });
 
       effects = TestBed.inject(StylesEffects);
+      await Promise.resolve();
+
       expect(effects.loadCompanyStyles$).toBeObservable(hot('a', { a: StylesActions.loadCompanyStylesError() }));
     });
   });

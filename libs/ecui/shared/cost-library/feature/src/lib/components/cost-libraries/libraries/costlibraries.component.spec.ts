@@ -8,7 +8,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 
 import { Store, StoreModule } from '@ngrx/store';
 import { ActivatedRoute, ActivatedRouteSnapshot, Router } from '@angular/router';
-import { CostLibrariesFacade, SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibrariesComponent } from './costlibraries.component';
 import { ViewCostLibrariesComponent } from '../viewcostlibraries/viewcostlibraries.component';
 import { ItemsContainerComponent } from '../../items/ItemsContainer/ItemsContainerComponent';
@@ -16,7 +16,7 @@ import { ItemRowContainerComponent } from '../../items/ItemRowContainer/ItemRowC
 //TODO: Import should start with @hcworkspace/ecui/
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { costLibrariesFacadeStub, systemWbsesFacadeStub } from '../viewcostlibraries/viewcostlibraries.component.spec';
+import { costLibrariesFacadeStub } from '../viewcostlibraries/viewcostlibraries.component.spec';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import {
@@ -25,6 +25,7 @@ import {
   ItemFormCostRowComponent,
 } from '@hcworkspace/ecui/shared/components';
 import { WbsRowComponent } from 'libs/ecui/ui-common/src/lib/components/wbs-row/wbs-row';
+import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe(CostLibrariesComponent.name, () => {
   let component: CostLibrariesComponent;
@@ -60,7 +61,7 @@ describe(CostLibrariesComponent.name, () => {
       providers: [
         { provide: Store },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
-        { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
+        WbsLoadSaveServiceStub.provide(),        
       ],
     }).compileComponents();
   });

@@ -32,14 +32,14 @@ export class TakeoffOrchestratorService {
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/unlink`, request);
   }
 
-  linkLineItemAnnotation(linkItem: { 
-    estimateLineItemId: string, 
-    annotationGroupId: string, 
+  linkLineItemAnnotation(linkItem: {
+    estimateLineItemId: string,
+    annotationGroupId: string,
     estimateId: string,
-    count: number, 
+    count: number,
     length: number,
     itemDescription: string,
-    annotationSourceName: string 
+    annotationSourceName: string
   }
     ) {
 
@@ -50,9 +50,9 @@ export class TakeoffOrchestratorService {
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/link`, request);
   }
 
-  deleteTakeoff(deleteItem: { estimateLineItemIdList: string[], annotationGroupIdList: string[], estimateId: string }) {
+  deleteTakeoff(deleteItems: { estimateLineItemIdList: string[], annotationGroupIdList: string[], estimateId: string }) {
     const request = {
-      ...deleteItem,
+      ...deleteItems,
       correlationId: Guid.create().toString()
     }
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/delete`, request);

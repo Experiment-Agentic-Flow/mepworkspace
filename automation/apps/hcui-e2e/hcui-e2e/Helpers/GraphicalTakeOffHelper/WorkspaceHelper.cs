@@ -54,6 +54,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       _graphicalTakeoffAnnotationSidePanelHelper.UpdateWorkspaceScaleAnnotationSidePanel("Imperial (feet, inches)");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectWSCoords);
       _auditTrailPage.VerifyGreenToastMessage(toastMessageDataList[15].Message);
+      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
     }
 
     public void DeleteWorkspace(PointCoords deleteCoords, PointCoords[] selectCoords)

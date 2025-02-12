@@ -151,18 +151,32 @@ describe('FavoriteListsFeatureStateService', () => {
 
       featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(true);
 
-      spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazComponentProvider.UK, LaborUnits.TrimbleLabor, 'UK')
-        .and.returnValue(of(trimbleLibrarySearchConfig));
-      spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazAssembliesProvider.UK)
-        .and.returnValue(of(assembliesConfig));
-      spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs()
-        .and.returnValue(of(workbenchAssembliesConfig));
-      spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig')
-        .withArgs('UK')
-        .and.returnValue(of(itemLibraryConfig));
+      jest.spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
+      .mockImplementation((provider, laborUnits, region) => {
+        if (provider === TopazComponentProvider.UK && laborUnits === LaborUnits.TrimbleLabor && region === 'UK') {
+          return of(trimbleLibrarySearchConfig);
+        }
+        return of(null);
+      });
+
+    jest.spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
+      .mockImplementation((provider) => {
+        if (provider === TopazAssembliesProvider.UK) {
+          return of(assembliesConfig);
+        }
+        return of(null);
+      });
+
+    jest.spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
+      .mockImplementation(() => of(workbenchAssembliesConfig));
+
+    jest.spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig')
+      .mockImplementation((region) => {
+        if (region === 'UK') {
+          return of(itemLibraryConfig);
+        }
+        return of(null);
+      });
 
       let actualConfigs: ContentSearchProviderConfig[];
       subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
@@ -180,21 +194,34 @@ describe('FavoriteListsFeatureStateService', () => {
       ];
 
       featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(false);
-      spyOn(applicationSettingsApi, 'region').and.returnValue('US');
+      jest.spyOn(applicationSettingsApi, 'region').mockReturnValue('US');
 
-      spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor, 'US')
-        .and.returnValue(of(trimbleLibrarySearchConfig));
-      spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazAssembliesProvider.NA)
-        .and.returnValue(of(assembliesConfig));
-      spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs()
-        .and.returnValue(of(workbenchAssembliesConfig));
-      spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig')
-        .withArgs('US')
-        .and.returnValue(of(itemLibraryConfig));
+      jest.spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
+        .mockImplementation((provider, laborUnits, region) => {
+          if (provider === TopazComponentProvider.NA && laborUnits === LaborUnits.TrimbleLabor && region === 'US') {
+            return of(trimbleLibrarySearchConfig);
+          }
+          return of(null);
+        });
 
+      jest.spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
+        .mockImplementation((provider) => {
+          if (provider === TopazAssembliesProvider.NA) {
+            return of(assembliesConfig);
+          }
+          return of(null);
+        });
+
+      jest.spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
+        .mockImplementation(() => of(workbenchAssembliesConfig));
+
+      jest.spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig')
+        .mockImplementation((region) => {
+          if (region === 'US') {
+            return of(itemLibraryConfig);
+          }
+          return of(null);
+        });
       let actualConfigs: ContentSearchProviderConfig[];
       subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
 
@@ -210,20 +237,34 @@ describe('FavoriteListsFeatureStateService', () => {
         itemLibraryConfig,
       ];
 
-      spyOn(applicationSettingsApi, 'region').and.returnValue('US');
+      jest.spyOn(applicationSettingsApi, 'region').mockReturnValue('US');
 
-      spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor, 'US')
-        .and.returnValue(of(trimbleLibrarySearchConfig));
-      spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazAssembliesProvider.NA)
-        .and.returnValue(of(assembliesConfig));
-      spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs()
-        .and.returnValue(of(workbenchAssembliesConfig));
-      spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig')
-        .withArgs('US')
-        .and.returnValue(of(itemLibraryConfig));
+    jest.spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
+      .mockImplementation((provider, laborUnits, region) => {
+        if (provider === TopazComponentProvider.NA && laborUnits === LaborUnits.TrimbleLabor && region === 'US') {
+          return of(trimbleLibrarySearchConfig);
+        }
+        return of(null);
+      });
+
+    jest.spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
+      .mockImplementation((provider) => {
+        if (provider === TopazAssembliesProvider.NA) {
+          return of(assembliesConfig);
+        }
+        return of(null);
+      });
+
+    jest.spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
+      .mockImplementation(() => of(workbenchAssembliesConfig));
+
+    jest.spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig')
+      .mockImplementation((region) => {
+        if (region === 'US') {
+          return of(itemLibraryConfig);
+        }
+        return of(null);
+      });
 
       let actualConfigs: ContentSearchProviderConfig[];
       subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));

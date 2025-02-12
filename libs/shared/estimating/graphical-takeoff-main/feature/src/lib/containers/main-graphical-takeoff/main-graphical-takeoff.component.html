@@ -17,9 +17,7 @@
       [availableScales]="scales$ | async"
       [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || (isIsometricDrawingWithAnnotation$ | async)"
       [disabled]="graphicalTakeoffToolsDisabled$ | async"
-      (toolSelected)="onToolSelected($event)"
       (scaleChanged)="onScaleChanged($event)"
-      [isDebugToolsEnabled]="isDebugToolsPanelOpen"
       [isMultiPageRunPanelOpen]="isMultiPageRunInProgress()"
       [mepSpinner]="(isMeasurementReportInProgress$ | async) || (isMigratingCompanyStylesInProgress$ | async)"
       mepSpinnerSize="large"
@@ -36,21 +34,28 @@
   >
   </mep-annotation-properties>
 
-  <mep-canvas-layout [leftPanelTitle]="leftCanvasPanelTitleText" (leftPanelClose)="closeLeftCanvasPanel()">
+  <mep-canvas-layout [leftPanelTitle]="leftCanvasPanelTitleText()" (leftPanelClose)="closeLeftCanvasPanel()">
     <mep-drawings-list-panel
       leftCanvasPanel
-      *ngIf="showDrawingsPanel"
+      *ngIf="leftNavigationContext().type === LeftNavigationType.Drawings"
       [activeDrawing]="activeDrawing"
     ></mep-drawings-list-panel>
-    <mep-annotation-filters-panel leftCanvasPanel *ngIf="showFiltersPanel"> </mep-annotation-filters-panel>
+    <mep-annotation-filters-panel
+      leftCanvasPanel
+      *ngIf="leftNavigationContext().type === LeftNavigationType.AnnotationFilters"
+    >
+    </mep-annotation-filters-panel>
     <mep-views-panel
       leftCanvasPanel
-      *ngIf="showViewsPanel"
+      *ngIf="leftNavigationContext().type === LeftNavigationType.Views"
       [drawingId]="activeDrawing.id"
       [estimateJobId]="selectedEstimateId"
     >
     </mep-views-panel>
-    <mep-debug-tool-panel leftCanvasPanel *ngIf="isDebugToolsPanelOpen"></mep-debug-tool-panel>
+    <mep-debug-tool-panel
+      leftCanvasPanel
+      *ngIf="leftNavigationContext().type === LeftNavigationType.Debug"
+    ></mep-debug-tool-panel>
 
     <mep-found-scale-ai-notification [activeDrawing]="activeDrawing"> </mep-found-scale-ai-notification>
 
@@ -59,14 +64,7 @@
       (scaleChangeCancelled)="onCalibrateScaleChangeCancelled()"
     ></mep-calibrate-scale>
 
-    <mep-adder-elevation-pane
-      #adderElevationPane
-      [paneOpen]="showAdderElevationPane"
-      [adderElevationMode]="adderElevationMode"
-      [adderOrElevationValue]="adderOrElevationValue"
-      (valueSubmitted)="onAdderOrElevationValueSubmitted($event)"
-    >
-    </mep-adder-elevation-pane>
+    <mep-adder-elevation-pane> </mep-adder-elevation-pane>
 
     <div *transloco="let d; read: 'sharedAnnotations.alert'" class="canvas-alert-container">
       <mep-canvas-alert *ngIf="takeoffEditingDisabled()" message="{{ d('canvasDisabled') }}"></mep-canvas-alert>
@@ -88,15 +86,13 @@
       id="canvas"
       [activeDrawing]="activeDrawing$ | async"
       [userSettings]="this.defaultUserSettings"
-      [canvasCommand]="activeCommand"
       [activeAnnotations]="activeAnnotations$ | async"
       (notificationEvent)="onNotifyUser($event)"
-      (dataChangedEvent)="onDataChanged($event)"
-      [isInAdderMode]="isInAdderMode"
-      [adderValue]="adderCanvasValue"
-      [adderElevationPaneOpen]="showAdderElevationPane"
     >
     </mep-canvas>
+
+    <mep-measurement-summary bottomCanvasPanel *ngIf="isMeasurementSummaryOpen()"></mep-measurement-summary>
+
     <mep-infographic
       *ngIf="isPhysicalDrawing"
       id="physicalDrawingInfographic"
@@ -111,16 +107,7 @@
     >
     </mep-infographic>
 
-    <mep-canvas-navigation-toolbar
-      id="sidePanelToolbar"
-      [activeDrawing]="activeDrawing"
-      [canRotate]="canRotate$ | async"
-      [disabled]="navigationToolsDisabled$ | async"
-      (toolSelected)="onToolSelected($event)"
-      (filterSelected)="onFilterSelected($event)"
-      (viewsSelected)="onViewsSelected($event)"
-      (drawingsSelected)="onDrawingsSelected($event)"
-    ></mep-canvas-navigation-toolbar>
+    <mep-canvas-navigation-toolbar id="sidePanelToolbar"></mep-canvas-navigation-toolbar>
 
     <mep-hover-panel
       [display]="displayHoverPanel"
@@ -133,7 +120,7 @@
     <mep-autocount-container></mep-autocount-container>
 
     <mep-drawing-compare-setup-container
-      (activateDrawingCompareMode)="activateDrawingCompareMode.emit($event)"
+      (activateDrawingCompareMode)="activateDrawingCompareMode.emit()"
     ></mep-drawing-compare-setup-container>
   </mep-canvas-layout>
 </div>
@@ -145,7 +132,9 @@
 <ng-container>
   <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutsDataSource$ | async"></mep-gt-keyboard-shortcuts>
 
-  <mep-rename-drawing-popup containerElement="mep-toolbar-buttons button[data-test-id='canvasRenameCurrentDrawing']"></mep-rename-drawing-popup>
+  <mep-rename-drawing-popup
+    containerElement="mep-toolbar-buttons button[data-test-id='canvasRenameCurrentDrawing']"
+  ></mep-rename-drawing-popup>
 
   <mep-delete-takeoff-popup></mep-delete-takeoff-popup>
 
@@ -185,13 +174,7 @@
     [config]="snackbarService.annotationSplitConfig"
   ></mep-snackbar>
 
-  <mep-quantity-popup
-    [showQuantityPopup]="!isIsoQuantityHandled"
-    [previousQuantity]="previousAnnotationQuantity"
-    (quantitySubmitted)="onQuantitySubmitted($event)"
-    (quantityCanceled)="onQuantityCanceled()"
-  >
-  </mep-quantity-popup>
+  <mep-iso-quantity-popup></mep-iso-quantity-popup>
 
   <mep-snackbar
     *ngIf="snackbarService.linkExistingTakeoffConfig"

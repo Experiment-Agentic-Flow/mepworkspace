@@ -36,7 +36,6 @@ describe('QuickListComponent', () => {
     {
       id: '1',
       projectName: 'Westminster Building',
-      managerName: 'Tom Green',
       formattedAddress: '123 A St. Beverly Hills, CA 90210',
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
@@ -45,7 +44,6 @@ describe('QuickListComponent', () => {
     {
       id: '2',
       projectName: 'Westminster Building',
-      managerName: 'Tom Green',
       formattedAddress: '123 A St. Beverly Hills, CA 90210',
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
@@ -56,7 +54,6 @@ describe('QuickListComponent', () => {
   const mockProjectWithoutAddresses = {
     id: '3',
     projectName: 'Westminster Building',
-    managerName: 'Tom Green',
     formattedAddress: '123 A St. Beverly Hills, CA 90210',
     createdAt: new Date('01 July 2001').toDateString(),
     startDate: new Date('17 July 2001').toDateString(),
@@ -488,7 +485,9 @@ describe('QuickListComponent', () => {
       const result = component.prepareRequisitionItems();
 
       expect(result).toEqual([
-        {},
+        {
+          upc: '123456789',
+        },
         {
           description: 'Product 2',
         },
@@ -549,7 +548,9 @@ describe('QuickListComponent', () => {
       const result = component.prepareRequisitionItems();
 
       expect(result).toEqual([
-        {},
+        {
+          upc: '123456789',
+        },
         {
           description: 'Product 2',
         },
