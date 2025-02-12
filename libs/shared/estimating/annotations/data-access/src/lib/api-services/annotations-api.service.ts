@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   AnnotationFilterState,
   AnnotationGroup,
@@ -30,6 +30,10 @@ export class AnnotationsApiService implements AnnotationsApi {
   readonly currentAdderOrElevationValue = this.annotationsFacade.currentAdderOrElevationValue;
   readonly selectedAnnotationGroups$ = this.annotationsFacade.selectedAnnotationGroups$;
   readonly currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
+  readonly linkedAnnotationGroupsPersistenceRequiresHandling$ = this.actions$.pipe(
+    ofType(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling),
+    map((action) => action.data)
+  );
   readonly deleteLinkedGroupConfirmed$ = this.actions$.pipe(
     ofType(AnnotationActions.deleteLinkedGroupConfirmed),
     map((action) => action.annotationGroup)
@@ -40,6 +44,18 @@ export class AnnotationsApiService implements AnnotationsApi {
     private annotationsFacade: AnnotationsFacade,
     private annotationsService: AnnotationsService
   ) {}
+
+  loadAnnotationsForDrawing(drawingId: string) {
+    this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
+  }
+
+  handleGroupPersistence(data: AnnotationGroupPersistenceData) {
+    this.annotationsFacade.handleGroupPersistence(data);
+  }
+
+  persistGroups(data: AnnotationGroupPersistenceData) {
+    this.annotationsFacade.persistGroups(data);
+  }
 
   promptDeleteLinkedGroup(annotationGroupId: string): void {
     this.annotationsFacade.promptDeleteLinkedGroup(annotationGroupId);
