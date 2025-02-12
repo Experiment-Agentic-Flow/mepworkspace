@@ -57,7 +57,6 @@ import { SystemOperationsService } from '../system-operations/system-operations.
 export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
-  @Input() fittingList$: Observable<Item[]>;
   @Input() showAddFittingBtn: boolean;
   @Input() manageMode: boolean;
   @Input() showRootPath: boolean;
@@ -208,30 +207,27 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     }
   }
 
-  public onValueChanged(e: any): void {
+  public async onValueChanged(e: any): Promise<void> {
     if (e.value === undefined || e.value === '' || !this.facade.checkIfCurrentWindowIsDockable()) {
       return;
     }
 
     this.clearFittingsAndCategories();
 
+    if (e.value) {
+      await this.initializeSystem(e.value);
+    }
     this.system = e.value;
     this.showApplyBtn = true;
     this.facade.updateLocalStorage(GlobalConstants.SELECTED_SYSTEM_NAME, this.system);
 
-    this.retrieveCategories(e.value as string);
+    await this.retrieveCategories(e.value as string);
     this.checkIfUnreferencedFamilies();
 
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-    this.isPanelSystem = !this.isPanelSystem;
 
-    this.updateFittingsList(false);
+    await this.updateFittingsList();
 
-    if (e.value) {
-      this.initializeSystem(e.value);
-    }
-
-    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     this.acrylicSurfaceService.hide();
     this.selectedSystemIndex = this.dockedState.systemList.findIndex((x) => x.name === this.dockedState.selectedSystem);
   }
@@ -408,7 +404,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   public clearFittingsAndCategories(): void {
-    this.fittingList$ = of([]);
     this.dockedState.fittingList = [];
     this.categoryList$ = of([]);
     this.circuitList$ = of([]);
@@ -437,12 +432,11 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.copyPasteService.setUniqueCopiedItemsList([]);
   }
 
-  private initializeSystem(selectedSystem: any): void {
+  private async initializeSystem(selectedSystem: any): Promise<void> {
     this.showAddFittingBtn = true;
-    this.system = selectedSystem;
     this.dockedState.selectedSystem = selectedSystem;
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-    this.initializeSystemTypeInfo(selectedSystem);
+    await this.initializeSystemTypeInfo(selectedSystem);
   }
 
   private async initializeSystemTypeInfo(selectedSystem: any): Promise<void> {
@@ -466,27 +460,19 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       this.dockedState.selectedCategory = this.dockedState.categoryList[0].tabName;
       this.selectedCategory = this.dockedState.categoryList[0].tabName;
       this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-    }
 
-    if (this.selectedCategory !== undefined) {
-      this.facade.notifyGetFittingsListAction(
-        this.system,
-        this.selectedCategory,
-        this.facade.getSysQueConnectOnState()
+      this.isClearanceCategory = !(
+        this.selectedCategory === GlobalConstants.Conduit || this.selectedCategory === GlobalConstants.FieldFabConduit
       );
-    }
-
-    this.isClearanceCategory = !(
-      this.selectedCategory === GlobalConstants.Conduit || this.selectedCategory === GlobalConstants.FieldFabConduit
-    );
-    if (this.isClearanceCategory) {
-      this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROCESS_FITTINGS_ONLY, 'true');
-    } else {
-      this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROCESS_FITTINGS_ONLY, 
-        this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY)?.onlyFittingProcess);
-    }
-
-    this.toggleDirectTakeoffLocalStorage();
+      if (this.isClearanceCategory) {
+        this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROCESS_FITTINGS_ONLY, 'true');
+      } else {
+        this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROCESS_FITTINGS_ONLY, 
+          this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY)?.onlyFittingProcess);
+      }
+  
+      this.toggleDirectTakeoffLocalStorage();
+    } 
   }
 
   public getUpdatedCircuit(event: any): void {
@@ -578,6 +564,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
 
     this.updateFittingsList();
   }
+
   // to be removed
   public handleContextMenuItem(item: string): void {
     this.facade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
@@ -900,29 +887,17 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   /**
    * This method is used to update the fittings list
    */
-  private updateFittingsList(shouldDispatch: boolean = true): void {
-    this.fittingList$ = this.facade.selectFitting();
+  private async updateFittingsList(): Promise<void> {
+    
+    const fittingsList = await this.facade.getFittingsList(
+      this.dockedState.selectedSystem, this.dockedState.selectedCategory, this.facade.getSysQueConnectOnState());
 
-    if(shouldDispatch){
-      this.facade
-      .notifyGetFittingsListAction(
-        this.dockedState.selectedSystem,
-        this.dockedState.selectedCategory,
-        this.facade.getSysQueConnectOnState()
-      )
-    }
-
-    this.fittingList$
-      .pipe(take(2))
-      .subscribe((data) => {
-      const fittings = [];
-      data.forEach((item) => {
-        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.selectedCategory);
-        fittings.push(item);
-      });
-      this.dockedState.fittingList = fittings;
-      this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+   fittingsList.forEach(fitting => {
+      fitting.tooltipItems = this.facade.getTooltipItemInfo(fitting, this.selectedCategory);
     });
+
+    this.dockedState.fittingList = fittingsList;
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     this.cd.detectChanges();
   }
 

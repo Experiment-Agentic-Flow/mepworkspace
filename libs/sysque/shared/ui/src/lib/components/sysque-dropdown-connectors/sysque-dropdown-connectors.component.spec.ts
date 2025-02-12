@@ -37,7 +37,7 @@ describe('SysqueDropdownConnectorsComponent', () => {
         data: ['Female End1', 'Female End2', 'Plain End'],
       }
     ];
-    component.ngOnInit();
+    component.ngOnChanges({connectors: {currentValue: component.connectors, previousValue: null, firstChange: true, isFirstChange: () => true}});
     expect(component.items.length).toBe(1);
     expect(component.items[0].label).toBe('C1');
     expect(component.items[0].placeholder).toBe('Connector');
@@ -57,7 +57,7 @@ describe('SysqueDropdownConnectorsComponent', () => {
         height: '40px'
       }
     ];
-    component.ngOnInit();
+    component.ngOnChanges({connectors: {currentValue: component.connectors, previousValue: null, firstChange: true, isFirstChange: () => true}});
     expect(component.items.length).toBe(1);
     expect(component.items[0].label).toBe('C1');
     expect(component.items[0].placeholder).toBe('Connector');

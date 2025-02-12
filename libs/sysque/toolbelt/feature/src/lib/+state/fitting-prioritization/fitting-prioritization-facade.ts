@@ -8,7 +8,7 @@ import { BackendService, LocalStorageService } from '../../../../../utils/src';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
-import { from, Observable } from 'rxjs';
+import { from, Observable, take } from 'rxjs';
 import { FittingPrioritization } from '../../../../../data-access/src/lib/domain/fitting-prioritization-types';
 import { FittingPrioritizationReturnCodes } from '../../models/fitting-prioritization-return-codes-types';
 
@@ -22,12 +22,12 @@ export class FittingPrioritizationFacade implements IFittingPrioritizationFacade
   ) {}
 
   public closeWindow(): void {
-    this.backendService.onCloseWindow();
+    this.backendService.onCloseWindow().pipe(take(1)).subscribe();
   }
 
   public resizeWindowHeight(height: number): void {
     if (!!height) {
-      this.backendService.changeDialogHeight(height);
+      this.backendService.changeDialogHeight(height).pipe(take(1)).subscribe();
     }
   }
 

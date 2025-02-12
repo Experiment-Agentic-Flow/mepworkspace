@@ -30,6 +30,7 @@ export const downloadFilesInitialState: Vendorweb3dDownloadFilesState = {
     items: [],
     screenType: null,
     addedItemsCount: null,
+    testField: null
   },
   downloadFiles: [],
   downloadCSV: null,
@@ -37,6 +38,10 @@ export const downloadFilesInitialState: Vendorweb3dDownloadFilesState = {
 
 export const downloadFilesReducer = createReducer(
   downloadFilesInitialState,
+  on(downloadFilesActions.updateDownloadsState, (state, { restoredState }) => ({
+    ...state,
+    ...restoredState,
+  })),
   on(downloadFilesActions.addDownloads, (state, { productFiles, screenType }) => ({
     ...state,
     downloadsList: {

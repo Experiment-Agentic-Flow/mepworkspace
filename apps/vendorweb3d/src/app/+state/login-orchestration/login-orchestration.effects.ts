@@ -143,4 +143,19 @@ export class LoginOrchestrationEffects {
       ),
     { dispatch: false }
   );
+
+  loggedOut$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(MepAuthenticateActionTypes.LogoutSuccess),
+      map(() => {
+        window.localStorage.clear();
+
+        caches.keys().then((keys) => {
+          keys.forEach((key) => caches.delete(key));
+        });
+      }),
+      
+    ),
+    { dispatch: false }
+  );
 }

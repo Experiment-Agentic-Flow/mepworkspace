@@ -14,11 +14,11 @@ namespace liveCount_e2e.Helper
     public ImageComparisonHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
-      _baseDirectory = Path.Combine(
-          AppDomain.CurrentDomain.BaseDirectory,
-          @"..\..\..\TestData\ComparisonImages"
-      );
-      _baseDirectory = Path.GetFullPath(_baseDirectory);
+      _baseDirectory = Path.GetFullPath(Path.Combine(
+        AppDomain.CurrentDomain.BaseDirectory,
+        "..", "..", "..", "TestData", "ComparisonImages"
+    ));
+      //_baseDirectory = Path.GetFullPath(_baseDirectory);
     }
 
     public bool TakeScreenshotAndCompare(string baselineFileName, string actualFileName, string croppedFileName)
@@ -95,6 +95,7 @@ namespace liveCount_e2e.Helper
 
           if (similarity < 0.99) // 99% similarity threshold
           {
+            Console.WriteLine($"Images are not identical. Similarity: {similarity:P2}");
             SaveDifferenceImage(baselineImage, actualImage, diffImagePath);
           }
 
@@ -136,6 +137,14 @@ namespace liveCount_e2e.Helper
       }
     }
 
+    private void EnsureDirectoryExists(string path)
+    {
+      if (!Directory.Exists(path))
+      {
+        Directory.CreateDirectory(path);
+      }
+    }
+
     // Helper method to get the image path
     private string GetImagePath(string folderName, string fileName)
     {
@@ -144,6 +153,10 @@ namespace liveCount_e2e.Helper
 
     private MagickImage LoadImage(string path)
     {
+      if (!File.Exists(path))
+      {
+        throw new FileNotFoundException($"Image not found: {path}");
+      }
       return new MagickImage(path);
     }
 
@@ -151,13 +164,10 @@ namespace liveCount_e2e.Helper
     {
       try
       {
-        string diffDir = Path.GetDirectoryName(diffImagePath);
-        if (!Directory.Exists(diffDir))
-        {
-          Directory.CreateDirectory(diffDir);
-        }
+        EnsureDirectoryExists(Path.GetDirectoryName(diffImagePath));
 
         baselineImage.Composite(actualImage, CompositeOperator.Difference);
+        EnsureDirectoryExists(Path.GetDirectoryName(diffImagePath));
         baselineImage.Write(diffImagePath);
 
         Console.WriteLine($"Diff image saved at: {diffImagePath}");

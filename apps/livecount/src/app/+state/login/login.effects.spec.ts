@@ -13,7 +13,6 @@ import {
   updateApplicationSettingsLoading,
 } from '@hcworkspace/shared/application-settings/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -201,13 +200,12 @@ describe('LoginEffects', () => {
     actions$ = hot('a', { a: new SessionAcquired() });
     const effects = TestBed.inject(LoginEffects);
     expect(effects.sessionAcquired$).toBeObservable(
-      hot('(abcdef)', {
+      hot('(abcde)', {
         a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }),
         b: new RequestLoadUserSettings(),
         c: loadScales(),
         d: LayersActions.initializeLayersForest(),
         e: LayersActions.initializeLayerTemplatesForest(),
-        f: loadCompanyStyles(),
       })
     );
   });

@@ -52,7 +52,6 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   public optionsKeyThree: string[];
   public selectedValueMap: ElectricalSettingsShortcutInformation[] = [];
   public invalidElements: { element: string; message: string }[] = [];
-  public isApplyButtonDisabled: boolean = false;
   public isApplyButtonClicked: boolean = false;
   public isRevertButtonClicked: boolean = false;
   public dockedState = new SysqueElectricalState();
@@ -292,7 +291,6 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   public onValueChanged(key: string, item: ElectricalSettingsShortcutInformation, event: any): void {
     // Reset the buttons values
     this.isApplyButtonClicked = false;
-    this.isApplyButtonDisabled = false;
 
     // Check if the value is placeholder
     // If it is placeholder, then return
@@ -450,7 +448,6 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
           this.isAlertVisible = false;
         }
       });
-    this.isApplyButtonDisabled = true;
   }
 
   /**
@@ -632,8 +629,6 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
       // Check if combination already assign
       this.validateShortcut(item);
     });
-
-    this.isApplyButtonDisabled = this.invalidElements.length > 0;
   }
 
   /**

@@ -1,12 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductTileComponent } from './product-tile.component';
-import { VirtualProduct } from '@hcworkspace/vendorweb3d/shared/model';
+import { Product } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxButtonModule } from 'devextreme-angular';
 import { ImageFallbackDirective } from '@hcworkspace/vendorweb3d/shared/feature';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { ValueChangedEvent } from 'devextreme/ui/check_box';
 
-const MOCK_ITEM: VirtualProduct = {
-  data: {
+const MOCK_ITEM: Product = {
     id: 1,
     manufacturer: 'Manufacturer 1',
     description: 'Material 1',
@@ -15,7 +15,6 @@ const MOCK_ITEM: VirtualProduct = {
     path: '',
     isFergusonApproved: false,
     fileTypes: ['itm'],
-  },
 };
 
 describe('ProductTileComponent', () => {
@@ -43,21 +42,11 @@ describe('ProductTileComponent', () => {
     expect(component.item).toEqual(MOCK_ITEM);
   });
 
-  describe('stopCheckboxClick', () => {
-    it('should call stopPropagation on the event', () => {
-      const mockEvent = { stopPropagation: jest.fn() } as unknown as Event;
-
-      component.stopCheckboxClick(mockEvent);
-
-      expect(mockEvent.stopPropagation).toHaveBeenCalled();
-    });
-  });
-
   describe('handleCheckboxClick', () => {
     it('should emit selectProducts when the checkbox is checked', () => {
       const selectProductsSpy = jest.spyOn(component.selectProducts, 'emit');
-      const mockEvent = { target: { checked: true } } as unknown as Event;
-      const mockData = MOCK_ITEM.data;
+      const mockEvent = { value: true } as unknown as ValueChangedEvent;
+      const mockData = MOCK_ITEM;
 
       component.handleCheckboxClick(mockEvent, mockData);
 
@@ -66,8 +55,8 @@ describe('ProductTileComponent', () => {
 
     it('should emit removeSelectedProduct when the checkbox is unchecked', () => {
       const removeSelectedProductSpy = jest.spyOn(component.removeSelectedProduct, 'emit');
-      const mockEvent = { target: { checked: false } } as unknown as Event;
-      const mockData = MOCK_ITEM.data;
+      const mockEvent = { value: false } as unknown as ValueChangedEvent;
+      const mockData = MOCK_ITEM;
 
       component.handleCheckboxClick(mockEvent, mockData);
 
