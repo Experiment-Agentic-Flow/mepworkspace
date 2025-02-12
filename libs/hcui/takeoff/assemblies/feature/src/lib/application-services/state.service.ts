@@ -4,5 +4,4 @@ import { Observable } from 'rxjs';
 export abstract class TakeoffAssembliesFeatureStateServiceInterface {
   abstract favoritesSearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   abstract librarySearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
-  abstract searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
 }

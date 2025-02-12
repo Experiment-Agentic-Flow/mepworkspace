@@ -1,33 +1,36 @@
 import { Injectable } from '@angular/core';
 import { DiscriminatorIndustry, Discriminator } from '@hcworkspace/data-models/estimate-models';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { combineLatest, forkJoin, Observable, Subject } from 'rxjs';
 import { filter, map, switchMap, takeUntil } from 'rxjs/operators';
 import { TopazAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/api';
 import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
+import { WorkbenchAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AssembliesTakeoffSearchConfigFactoryService {
-    readonly unsubscribe$ = new Subject<void>();
+  readonly unsubscribe$ = new Subject<void>();
+  searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
 
   assembliesContentSearchProvidersConfigs$: Observable<ContentSearchProviderConfig[]>;
-
+  
   constructor(
     private topazAssembliesApi: TopazAssembliesApi,
-    private estimatesFacade: EstimatesFacade,
-    private appSettingsFacade: ApplicationSettingsFacade,
-    private workbenchAssembliesSearchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
-  ) {}
+    private estimatesApi: EstimatesApi,
+    private appSettingsApi: ApplicationSettingsApi,
+    private workbenchAssembliesSearchConfigFactory: WorkbenchAssembliesApi,
+  ) {
+    this.searchProviderConfigs$ = this.getSearchConfigs();
+  }
 
   getSearchConfigs() {
     this.assembliesContentSearchProvidersConfigs$ = combineLatest([
-      this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
-      this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
+      this.appSettingsApi.applicationSettings$.pipe(map((x) => x.region)),
+      this.estimatesApi.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
       switchMap(
