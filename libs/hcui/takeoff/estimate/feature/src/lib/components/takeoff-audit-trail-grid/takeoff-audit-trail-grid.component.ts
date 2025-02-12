@@ -177,12 +177,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         template: 'expandedRowTemplate',
       };
     }
-    
+
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = true;
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
-    this.gridOptions.scrolling.mode = 'virtual';
+    this.gridOptions.scrolling.mode = 'infinite';
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.allowColumnReordering = true;
     this.gridOptions.onKeyDown = () => this.onCtrlAShortcut();
@@ -257,13 +257,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.toolbarOptions.showColumnPicker = true;
   }
 
-  onRowPrepared(e) {  
+  onRowPrepared(e) {
     if (this.isExpandAssembliesEnabled()){
       //To remove the expand/collapse icon for non assembly rows
       if (e.rowType === "data" && !e.data.isAssembly) {  
         e.rowElement.querySelector(".dx-command-expand")?.firstChild?.classList.remove("dx-datagrid-group-closed");  
         e.rowElement.querySelector(".dx-command-expand")?.classList?.remove("dx-datagrid-expand");  
-      }  
+      }
     }
   }   
 
@@ -589,7 +589,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         )
       )
       .subscribe(() => {
-        this.refreshGrid();
+        this.reloadGrid();
         this.onToggleSpinner(false);
       });
 
@@ -837,6 +837,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   refreshGrid() {
     this.mepGrid?.dxGrid?.instance.refresh();
+  }
+
+  /**
+   *  Use this method when you want to reload/refresh the grid after you delete a greater number of items/rows.
+   */
+  reloadGrid() {
+    this.mepGrid?.dxGrid?.instance.pageIndex(0);
+    this.mepGrid?.dxGrid?.instance.getDataSource().reload();
+    this.mepGrid?.dxGrid?.instance.repaint();
   }
 
   getWbsTreeNameFromDatafield(dataField: string) {
