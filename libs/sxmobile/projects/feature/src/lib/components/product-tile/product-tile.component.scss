@@ -10,7 +10,7 @@
 
     &-body {
       .card-text-wrapper {
-        min-height: 81px;
+        min-height: 70px;
         padding: 8px;
         flex: 1;
         order: 1;
@@ -62,12 +62,12 @@
       .card-image-wrapper {
         order: 2;
         .card-image {
-          width: 72px;
           max-height: 60px;
-          object-fit: fill;
+          max-width: 80px;
         }
 
         .cover-image {
+          max-height: 50px;
           object-fit: cover;
         }
       }
@@ -78,8 +78,8 @@
       justify-content: end;
 
       .quick-list-btn {
-        height: 48px;
-        width: 48px;
+        height: 40px;
+        width: 40px;
         background-color: $col_trimble_blue;
         padding: 0;
       }
