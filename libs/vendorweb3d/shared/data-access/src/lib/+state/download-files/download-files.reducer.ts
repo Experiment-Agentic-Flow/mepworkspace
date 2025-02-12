@@ -82,7 +82,7 @@ export const downloadFilesReducer = createReducer(
   on(downloadFilesActions.clearDownloadsList, (state) => {
     return {
       ...state,
-      downloadsList: downloadFilesInitialState.downloadsList,
+      downloadsList: emptyStateCopy.downloadsList,
     };
   }),
   on(downloadFilesActions.loadDownloadHistory, (state) => ({
@@ -116,13 +116,13 @@ export const downloadFilesReducer = createReducer(
   on(downloadFilesActions.clearDownloadFiles, (state) => {
     return {
       ...state,
-      downloadFiles: downloadFilesInitialState.downloadFiles,
+      downloadFiles: emptyStateCopy.downloadFiles,
     };
   }),
   on(downloadFilesActions.clearDownloadsHistory, (state) => {
     return {
       ...state,
-      downloadHistory: downloadFilesInitialState.downloadHistory,
+      downloadHistory: emptyStateCopy.downloadHistory,
     };
   }),
   on(downloadFilesActions.downloadCSVSuccess, (state, { text }) => ({
