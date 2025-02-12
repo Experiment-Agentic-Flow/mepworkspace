@@ -2,6 +2,6 @@ import { ApplicationSettingsConfig } from '@hcworkspace/shared/application-setti
 import { environment } from '../../environments/environment';
 
 export const applicationSettingsConfig: ApplicationSettingsConfig = {
-  regionLocales: environment.regionLocales,
   applicationHome: environment.applicationHome,
+  regionKeys: ['US', 'CH'],
 };
