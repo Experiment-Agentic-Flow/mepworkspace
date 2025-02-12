@@ -20,6 +20,7 @@ import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
+import { ASSEMBLY_CATEGORIES } from '../util/constants';
 
 describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
@@ -146,9 +147,9 @@ describe('AssembliesFacade', () => {
   it('loadAssemblyItems should dispatch loadAssemblyItems action', () => {
     const subject = TestBed.inject(AssembliesFacade);
 
-    subject.loadAssemblyItems('id');
+    subject.loadAssemblyItems('id', 'category');
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' }));
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id', assemblyCategory: 'category' }));
   });
 
   it('selectedListChanged should dispatch a selectList action', () => {
@@ -211,9 +212,9 @@ describe('AssembliesFacade', () => {
   it('createAssembly should dispatch a createAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
 
-    subject.createAssembly();
+    subject.createAssembly(ASSEMBLY_CATEGORIES.ASSEMBLY);
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.createAssembly());
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.createAssembly({assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY}));
   });
 
   it('saveAssembly should dispatch saveAssembly action', () => {
@@ -231,10 +232,10 @@ describe('AssembliesFacade', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const description = 'Test Assembly';
 
-    subject.saveNewAssembly(description, assemblyItems);
+    subject.saveNewAssembly(description, ASSEMBLY_CATEGORIES.ASSEMBLY, assemblyItems);
 
     expect(store.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.saveNewAssembly({ name: 'Test Assembly', assemblyItems: assemblyItems })
+      AssembliesActions.saveNewAssembly({ name: 'Test Assembly', assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY, assemblyItems: assemblyItems })
     );
   });
 
