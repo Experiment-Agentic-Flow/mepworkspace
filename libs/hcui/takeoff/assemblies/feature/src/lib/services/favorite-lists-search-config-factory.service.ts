@@ -9,7 +9,7 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 @Injectable({
   providedIn: 'root',
 })
-export class FavoriteListsSearchConfigFactory {
+export class FavoriteListsSearchConfigFactoryService {
   favoritesSearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
 
   constructor(

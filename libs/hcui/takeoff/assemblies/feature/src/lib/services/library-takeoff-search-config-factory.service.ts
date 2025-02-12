@@ -14,7 +14,7 @@ import { TrimbleLibraryApi } from '@hcworkspace/shared/estimating/content-provid
 @Injectable({
   providedIn: 'root',
 })
-export class LibraryTakeoffSearchConfigFactory {
+export class LibraryTakeoffSearchConfigFactoryService {
   private searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   librarySearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
 
@@ -25,7 +25,7 @@ export class LibraryTakeoffSearchConfigFactory {
     private trimbleLibraryApi: TrimbleLibraryApi,
     private applicationSettingsApi: ApplicationSettingsApi
   ) {
-    this.searchProviderConfigs$ = this.getSearchConfigs();
+    this.librarySearchProviderConfigs$ = this.getSearchConfigs();
   }
 
   getSearchConfigs() {
