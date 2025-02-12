@@ -87,7 +87,7 @@ namespace liveCount_e2e.Steps.Settings
     [When(@"the estimator creates a new company style")]
     public void WhenTheEstimatorCreatesANewCompanyStyle()
     {
-      CreateJobWithCustomCompanyStyle();
+      CreateNewJobWithCustomStyle();
       Assert.Equal(customStyleProperties.styleName, _settingsStylesPage.ReturnTextFirstRowInStylesList());
     }
 
@@ -96,7 +96,7 @@ namespace liveCount_e2e.Steps.Settings
     {
       PointCoords[] selectArrowCoords = { new(85, 200) };
 
-      _settingsStyleHelper.EditCompanySettingStyle();
+      _settingsStyleHelper.EditSettingStyles();
       _settingsStyleHelper.ImportCompanyStyleToJobStyles();
       _headerPage.ClickGoBackLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
@@ -106,8 +106,8 @@ namespace liveCount_e2e.Steps.Settings
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
     }
 
-    [Then(@"the estimator deletes the edit company style and job style")]
-    public void ThenTheEstimatorDeletesTheEditCompanyStyleAndJobStyle()
+    [Then(@"the estimator deletes the edit styles")]
+    public void ThenTheEstimatorDeletesTheEditStyles()
     {
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _waitHelper.WaitUntilUrlContains("settings");
@@ -124,10 +124,10 @@ namespace liveCount_e2e.Steps.Settings
 
     #region Scenario: Create and delete duplicate Company Style
 
-    [When(@"the estimator duplicates a company style")]
-    public void WhenTheEstimatorDuplicatesACompanyStyle()
+    [When(@"the estimator duplicates a company styles")]
+    public void WhenTheEstimatorDuplicatesACompanyStyles()
     {
-      CreateJobWithCustomCompanyStyle();
+      CreateNewJobWithCustomStyle();
       _settingsStyleHelper.DuplicateStyle();
     }
 
@@ -147,7 +147,7 @@ namespace liveCount_e2e.Steps.Settings
       Assert.Equal(customStyleProperties.duplicateCompanyStyleName, _settingsStylesPage.ReturnTextFirstRowInStylesList());
     }
 
-    private void CreateJobWithCustomCompanyStyle()
+    public void CreateNewJobWithCustomStyle()
     {
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _leftHandNavigationPanelPage.ClickSettingsLink();
