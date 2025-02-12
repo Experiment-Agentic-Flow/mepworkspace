@@ -1,4 +1,4 @@
-import { Inject, Injectable } from "@angular/core";
+import { Inject, Injectable, Signal } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
 import {
   createHub,
@@ -27,6 +27,8 @@ import { versionDrawingsCreateSignalRHub, versionDrawingsSignalrConnected, versi
 import { VersionDrawingsFacade } from "./version-drawings.facade";
 import { createDrawingVersionSuccess } from "../drawings.actions";
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
+import { FeatureFlags } from "libs/shared/estimating/drawings/drawings-flags";
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -36,11 +38,14 @@ export const ngrxSignalr = {
 
 @Injectable()
 export class VersionDrawingsEffects {
+  readonly featureDrawingCompareServiceChange: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DrawingCompareServiceChange);
+  
   constructor(
     private actions$: Actions,
     private versionDrawingsService: VersionDrawingsService,
     private versionDrawingsFacade: VersionDrawingsFacade,
     private estimatesFacade: EstimatesFacade,
+    private featureFlagsApi: FeatureFlagsApi,
     @Inject(VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE) private versionDrawingsSagaHub
 ) { }
 
@@ -121,7 +126,7 @@ export class VersionDrawingsEffects {
   versionDrawingsSignalrConnected$ = createEffect(() =>
     this.actions$.pipe(
       ofType(versionDrawingsSignalrConnected),
-      withLatestFrom(this.versionDrawingsFacade.newRequests$),
+      withLatestFrom(this.versionDrawingsFacade.newRequests$, ),
       distinctUntilChanged(([prev, prevReq], [curr, currReq]) => {
         return (prev.connectionId === curr.connectionId) && (prevReq === currReq);
       }),
