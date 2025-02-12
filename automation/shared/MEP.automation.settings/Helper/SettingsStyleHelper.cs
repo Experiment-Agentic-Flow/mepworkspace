@@ -186,11 +186,9 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.ClickCreateDefinedStyleButton();
     }
 
-    public void EditCompanySettingStyle()
+    public void EditSettingStyles()
     {
       _settingsStylePage.ClickCustomLcnStyle();
-      // small sleep to let dialog render
-      //_waitHelper.PowerNap("large");
       _settingsStylePage.ClickEditStyleButton();
       _settingsStylePage.ClearEditStyleNameField();
       DefineStyleName(editStyleProperties.styleName);
