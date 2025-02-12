@@ -3,12 +3,7 @@ import * as searchActions from './search.actions';
 import { TreeNode } from '@hcworkspace/vendorweb3d/search/model';
 import { Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import { Paginated, Product } from '@hcworkspace/vendorweb3d/shared/model';
-import {
-  FILTER_INITIAL_STATE,
-  Filters,
-  FiltersState,
-  SearchLoadTypes,
-} from '@hcworkspace/vendorweb3d/search/model';
+import { FILTER_INITIAL_STATE, Filters, FiltersState, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 import { uniqBy } from 'lodash';
 
 export const SEARCH_FEATURE_KEY = 'search';
@@ -48,6 +43,39 @@ export const initialState: Vendorweb3dSearchState = {
     loading: false,
   },
   filtersState: FILTER_INITIAL_STATE,
+  filtersData: null,
+  selectedProductsWithFiles: [],
+};
+
+const emptyStateCopy: Vendorweb3dSearchState = {
+  treeData: null,
+  selectedSchedule: { path: '', schedulePath: '' },
+  toggleTreeView: false,
+  products: {
+    facets: {
+      categories: [],
+      manufacturers: [],
+      materials: [],
+      installTypes: [],
+      productTypes: [],
+    },
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null,
+    loading: false,
+  },
+  filtersState: {
+    categories: 'all',
+    manufacturers: 'all',
+    materials: 'all',
+    installTypes: 'all',
+    productTypes: 'all',
+    path: '',
+    touched: false,
+  },
   filtersData: null,
   selectedProductsWithFiles: [],
 };
@@ -123,5 +151,8 @@ export const searchReducer = createReducer(
     selectedProductsWithFiles: state.selectedProductsWithFiles.filter(
       (product) => !productIds.some((id) => id === product.id)
     ),
-  }))
+  })),
+  on(searchActions.resetState, () => {
+    return emptyStateCopy;
+  })
 );
