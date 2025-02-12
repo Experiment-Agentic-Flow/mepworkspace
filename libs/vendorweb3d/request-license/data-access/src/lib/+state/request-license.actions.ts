@@ -8,3 +8,4 @@ export const updateRequestedLicenseState = createAction(
   '[[Request License] Update State',
   props<{ restoredState: RequestLicenseState }>()
 );
+export const resetState = createAction('[Request License] Reset Request License State');
