@@ -5,22 +5,26 @@
       <div class="card-text-wrapper"
            (click)="navigateToDetails(item)">
         <div class="card-manufacturer">
-          {{ item.manufacturerName }}
+          {{ (item.manufacturerName?.length > 30) ? (item.manufacturerName | slice:0:30) + '...' : (item.manufacturerName) }}
         </div>
-        <div class="card-title">{{ item.description }}</div>
+        <div class="card-title" *ngIf="item.description">{{ item.description }}</div>
         <div class="card-catalog-code">
           <span class="badge badge-text-tertiary badge-gray-light" *ngIf="item.manufacturerCatalogCode">
             <i class="icon-folder-cube-outline"></i>
-            <span class="card-catalog-code-text">{{ item.manufacturerCatalogCode }}</span>
+            <span class="card-catalog-code-text">
+              {{ (item.manufacturerCatalogCode?.length > 30) ? (item.manufacturerCatalogCode | slice:0:30) + '...' : (item.manufacturerCatalogCode) }}
+            </span>
           </span>
 
         </div>
       </div>
       <div class="card-image-wrapper">
-        <img [src]="item.thumbnail || '/assets/images/placeholders/placeholder-image.svg'"
-             [ngClass]="{ 'cover-image': !item.thumbnail }"
-             class="card-image"
-             (click)="navigateToDetails(item)">
+        <div class="card-image-inner-wrapper">
+          <img [src]="item.thumbnail || '/assets/images/placeholders/placeholder-image.svg'"
+               [ngClass]="{ 'cover-image': !item.thumbnail }"
+               class="card-image"
+               (click)="navigateToDetails(item)">
+        </div>
       </div>
     </div>
 

@@ -2,7 +2,7 @@
 
 .list-details-container {
   background-color: $col_neutral_white;
-  height: 160px;
+  height: 159px;
   border-bottom: 1px solid $col_neutral_gray_1;
   box-sizing: initial;
 
@@ -12,25 +12,29 @@
 }
 
 .products-container {
-  padding: 0 19px 16px 19px;
+  padding: 0 16px 16px 16px;
   overflow-y: auto;
 
   @media screen and (max-width: 767px) {
     padding: 0 24px 16px 24px;
   }
 
-  .results-text {
+  .results-wrapper {
     justify-content: space-between;
-    padding: 16px 0 0 0;
+    padding: 8px 0 16px;
     font-size: $font-size-10;
     font-weight: $font-weight-semi-bold;
     line-height: 16px;
     letter-spacing: 0.05px;
-    margin-bottom: 10px;
     color: $col_neutral_gray_8;
 
     @media screen and (max-width: 767px) {
-      padding: 16px 0 12px 0;
+      padding: 8px 0;
+    }
+
+    .results-text {
+      position: relative;
+      bottom: -8px;
     }
   }
 
@@ -50,8 +54,12 @@
   padding: 0 !important;
 }
 
-.no-data-text {
-  margin-top: 70px;
+.no-data-wrapper {
+  margin-top: 85px;
+
+  @media only screen and (max-height: 668px) {
+    margin-top: 54px;
+  }
 
   @media only screen and (orientation: landscape) and (max-height: 500px) {
     margin-top: 30px;
@@ -67,6 +75,10 @@
 
   @media only screen and (orientation: landscape) and (max-height: 361px) {
     margin-top: 0;
+  }
+
+  .no-data-text {
+    margin-top: 8px;
   }
 }
 
