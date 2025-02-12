@@ -59,6 +59,8 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.ClickAuditTrailLink();
       _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
       _auditTrailPage.ClickDuplicateButton();
+      _auditTrailPage.WaitForDuplicateButtonToBeClickableAndVisible();
+      _waitHelper.PowerNap("large");
       _auditTrailPage.ClickMultipleDuplicateButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();

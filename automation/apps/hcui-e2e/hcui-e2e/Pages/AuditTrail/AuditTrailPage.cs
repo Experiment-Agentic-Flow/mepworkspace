@@ -213,6 +213,8 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public void WaitForDrawingListDropdownOnDuplaicteToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byDrawingListDropDown);
 
+    public void WaitForDuplicateButtonToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byDuplicateMultipleItems);
+
     public void WaitForEditAssemblyIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byEditAssemblyIcon);
 
     public void WaitForGreenToastMessageToBeInVisible() => WaitHelper.WaitUntilElementIsInvisible(_byGreenToastMessage);
