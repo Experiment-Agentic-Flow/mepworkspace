@@ -36,8 +36,9 @@ export class SortingService {
   }
 
   static sortDataByMultipleProperties<T>(data: T[], sortProperties: string[]) {
-    if(sortProperties == null || sortProperties.length === 0) 
+    if (!sortProperties?.length) {
       return;
+    } 
 
     const areDistinctValues = Array.from(new Set(sortProperties)).length === sortProperties.length;
 
