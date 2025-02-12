@@ -48,7 +48,7 @@ export const initialState: Vendorweb3dSearchState = {
 };
 
 const emptyStateCopy: Vendorweb3dSearchState = {
-  treeData: null,
+  treeData: [],
   selectedSchedule: { path: '', schedulePath: '' },
   toggleTreeView: false,
   products: {
