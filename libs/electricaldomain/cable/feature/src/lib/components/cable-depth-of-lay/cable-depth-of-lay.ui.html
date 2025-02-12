@@ -43,7 +43,7 @@
                         }
                         @else {
                             <div class="input-container medium cable-temp-input-text">
-                                @if (!(size$ | async)?.isAuto) {
+                                @if (inGroudProperties.calcValue && inGroudProperties.calcValue > 0) {
                                     <input id="cd" name="cd" type="number" [value]="inGroudProperties.calcValue" />
                                 }
                                 @else {
