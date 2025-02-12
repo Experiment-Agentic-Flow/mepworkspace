@@ -16,7 +16,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AssembliesSearchConfigFactoryService } from './assemblies-search-config-factory.service';
-import { TrimbleLibrarySearchConfigFactoryApi } from '@hcworkspace/shared/estimating/content-provider/trimble-library/api';
+import { TrimbleLibraryApi } from '@hcworkspace/shared/estimating/content-provider/trimble-library/api';
 
 describe('AssembliesSearchConfigFactoryService', () => {
   let featureFlagsApi;
@@ -43,7 +43,7 @@ describe('AssembliesSearchConfigFactoryService', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
         { provide: ComponentSearchConfigFactory, useValue: topazComponentSearchConfigFactory },
-        { provide: TrimbleLibrarySearchConfigFactoryApi, useValue: trimbleLibraryComponentSearchConfigFactory },
+        { provide: TrimbleLibraryApi, useValue: trimbleLibraryComponentSearchConfigFactory },
       ],
     });
   });

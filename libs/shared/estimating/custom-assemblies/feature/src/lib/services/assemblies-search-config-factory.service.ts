@@ -7,15 +7,8 @@ import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { forkJoin, Observable } from 'rxjs';
 import { switchMap, take } from 'rxjs/operators';
-import { TrimbleLibrarySearchConfigFactoryApi } from '@hcworkspace/shared/estimating/content-provider/trimble-library/api';
+import { TrimbleLibraryApi } from '@hcworkspace/shared/estimating/content-provider/trimble-library/api';
 
-/**
- * `LicenseApiService`
- * Implements the LicenseApi interface that provides access to license related state and operations
- *
- * IMPORTANT: This class is responsible for satisfying the LicenseApi. It is not intended to be used directly.
- * Consumers should instead inject the LicenseApi abstract type
- */
 @Injectable({
   providedIn: 'root',
 })
@@ -24,7 +17,7 @@ export class AssembliesSearchConfigFactoryService {
 
     constructor(
       private featureFlagsApi: FeatureFlagsApi,
-      private trimbleLibrarySearchConfigFactory: TrimbleLibrarySearchConfigFactoryApi,
+      private trimbleLibraryApi: TrimbleLibraryApi,
       private applicationSettingsApi: ApplicationSettingsApi
     ) {
       this.contentSearchProvidersConfig$ = this.getSearchConfigs();
@@ -36,7 +29,7 @@ export class AssembliesSearchConfigFactoryService {
         switchMap((isUKLicense) => {
           const configs$: Observable<ContentSearchProviderConfig>[] = [];
   
-          const factory = this.trimbleLibrarySearchConfigFactory;
+          const factory = this.trimbleLibraryApi;
   
           configs$.push(
             factory.getSearchConfig(
