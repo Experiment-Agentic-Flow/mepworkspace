@@ -357,7 +357,7 @@ describe('Wbs Reducer', () => {
       { treeId: 'testTree2', treeName: 'Tree 2' },
     ];
 
-    const action = WbsActions.updateWbsForestAndTrees({
+    const action = WbsActions.checkAdditionalTreesForForest({
       forestId: expectedForestId,
       existingTrees: expectedCustomerTrees,
       additionalTreeIdNameList: expectedAdditionalTreesToCreate,

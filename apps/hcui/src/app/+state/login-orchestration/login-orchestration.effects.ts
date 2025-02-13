@@ -25,7 +25,6 @@ import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/dat
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { cloneDeep } from 'lodash';
 import { of } from 'rxjs';
 import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as OrchestrationActions from '../orchestration.actions';
