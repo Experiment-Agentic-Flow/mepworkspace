@@ -97,4 +97,14 @@ describe('HomePage Reducer', () => {
       expect(result.errorMessage).toEqual(errorMessage);
     });
   });
+
+  describe('resetState', () => {
+    it('should reset current state to initial', () => {
+      const expectedResult = { ...initialState };
+      const action = HomePageActions.resetState();
+      const result = homePageReducer(initialState, action);
+
+      expect(result).toEqual(expectedResult);
+    });
+  });
 });

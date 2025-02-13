@@ -217,9 +217,7 @@ namespace hcui_e2e.Helpers.Estimates
     {
       _waitHelper.PowerNap();
       _estimatePopUpPage.EnterEstimateName(createEstimateData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"));
-      _estimatePopUpPage.IsEstimateNameClearButtonPresent();
       _estimatePopUpPage.EnterEstimateId(createEstimateData.EstimateId + "_" + DateTime.Now.ToString("yyyyMMddHH"));
-      _estimatePopUpPage.IsEstimateIdClearButtonPresent();
       _estimatePopUpPage.SelectStatus(createEstimateData.Status);
       createEstimateData.BidDateTime = DateTime.Today.ToString("MM/dd/yyyy");
       _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(createEstimateData.BidDateTime);

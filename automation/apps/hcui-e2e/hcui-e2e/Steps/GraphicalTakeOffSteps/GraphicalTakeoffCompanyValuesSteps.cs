@@ -157,6 +157,13 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _auditTrailPage.ClickAuditTrailLink();
     }
 
+    [When(@"the estimator creates an estimate and takes off in canvas the Assembly Library item with company discount multiplier")]
+    public void WhenTheEstimatorCreatesAnEstimateAndTakesOffInCanvasTheAssemblyLibraryItemWithCompanyDiscountMultiplier()
+    {
+      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInGraphicalWithDiscountMultipliers();
+      _auditTrailPage.ClickAuditTrailLink();
+    }
+
     [When(@"the estimator creates an estimate and take off in canvas the Assembly Library item with company labor")]
     public void WhenTheEstimatorCreatesAnEstimateAndTakeOffInCanvasTheAssemblyLibraryItemWithCompanyLabor()
     {

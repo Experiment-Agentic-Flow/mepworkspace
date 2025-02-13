@@ -321,7 +321,26 @@ const appRoutes: Routes = [
       },
     },
     resolve: {
-      breadcrumbData: DesignationsBreadcrumbResolver,
+      breadcrumbData: DesignationsBreadcrumbResolver,TrimbleContentExplorerResolver 
+    },
+  },
+  {
+    path: ROUTE_PATHS.DESIGNATION_BUILDER,
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssemblyBuilderGuard, FeatureFlagGuard],
+    canDeactivate: [CanDeactivateGuard],
+    component: AssemblyBuilderComponent,
+    data: {
+      breadcrumb: { skip: true },
+      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE},
+      menuType:  menuType.estimates,
+      menuItemIds: ['menuDesignations'],
+      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.DESIGNATIONS },
+      featureFlagGuard: {
+        name: 'TruEst_Designations',
+        redirectTo: '',
+        useDefaultRedirect: false,
+      },
+      assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION,
     },
   },
   {
@@ -333,6 +352,7 @@ const appRoutes: Routes = [
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
+      assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY,
     },
     resolve: { TrimbleContentExplorerResolver },
   },
@@ -347,6 +367,7 @@ const appRoutes: Routes = [
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
+      assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY,
     },
   },
   {

@@ -24,7 +24,7 @@ export class CheckboxDropdownComponent {
     return (
       this.config?.id +
       ' chevron-icon ' +
-      'chevron-down-' +
+      'icon-chevron-down-' +
       (this.config.dropdownOpen ? 'white' : 'black') +
       (this.config.dropdownOpen ? ' chevron-icon-up' : '')
     );
@@ -71,7 +71,7 @@ export class CheckboxDropdownComponent {
         e.target !== this.toggleBtnIcon.nativeElement &&
         !this.eRef.nativeElement.contains(e.target) &&
         !this.menu?.nativeElement.contains(e.target) &&
-        [...e.target['classList']].findIndex((className) =>  className === this.config?.id) === -1
+        [...e.target['classList']].findIndex((className) => className === this.config?.id) === -1
       ) {
         this.changeDropdownOpen.emit(false);
         if (this.hasChanges()) {
