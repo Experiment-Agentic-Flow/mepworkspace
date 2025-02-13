@@ -423,14 +423,16 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         isVisible: this.gridOptions.toolbarOptions.reorderItems.isVisible,
         isDisabled: this.isRowOrderingDisabled,
         tooltip: computed(() => {
-          if (this.isGridEmpty()) {
-            return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledEmptyGrid');
-          } else if (this.gridOptions.toolbarOptions.reorderItems.isDisabled()) {
+          if (this.gridOptions.toolbarOptions.reorderItems.isDisabled()) {
             return (
               this.gridOptions.toolbarOptions.reorderItems.disabledText?.() ||
               this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabled') // fallback to default text when consumer hasn't configured
             );
           } else {
+            if (this.isGridEmpty()) {
+              return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledEmptyGrid');
+            }
+
             return this.translocoService.translate('mepGrid.toolbar.reorderItems');
           }
         }),
