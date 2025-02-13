@@ -61,16 +61,7 @@
         </ng-select>
       </div>
 
-      <modus-dropdown toggle-element-id="templateOptions" border-radius="5px">
-        <modus-button id="templateOptions" slot="dropdownToggle" show-caret="true" class="template-options"
-          button-style="outline" color="primary" critical-action="false" size="medium">Template options</modus-button>
-        <modus-list slot="dropdownList">
-          <modus-list-item size="condensed" class="header" borderless>Template Options</modus-list-item>
-          <modus-list-item size="condensed" borderless [disabled]="!((isInitialStateChanged$ | async) || selectedTemplate)">
-            <span>Save as new template</span>
-          </modus-list-item>
-        </modus-list>
-      </modus-dropdown>
+      <mep-model-template-options [disabled]="!((isInitialStateChanged$ | async) || selectedTemplate)"></mep-model-template-options>
     </section>
     
     <div [ngClass]="[currentStep === addModelSteps.ItemTypeSelection ? 'showPanel' : 'hidePanel']">
