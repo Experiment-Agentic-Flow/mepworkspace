@@ -132,7 +132,7 @@ export const reducer = createReducer(
     customerTrees: [],
     additionalTreesToCreate: [],
   })),
-  on(WbsActions.updateWbsForestAndTrees, (state, action) => ({
+  on(WbsActions.checkAdditionalTreesForForest, (state, action) => ({
     ...state,
     customerForest: action.forestId,
     customerTrees: [...state.customerTrees, ...action.existingTrees],

@@ -3,7 +3,6 @@ import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
-import { HcuiApplicationSettingsDataAccessModule } from '@hcworkspace/hcui/application-settings/data-access';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 import {
   CloseoutStateService as CloseoutStateServiceInterface,
@@ -64,9 +63,7 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
-import {
-  SharedApplicationSettingsDataAccessModule,
-} from '@hcworkspace/shared/application-settings/data-access';
+import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { StateService as LicenseStateServiceInterface } from '@hcworkspace/shared/application/guard/data-access';
 import {
@@ -505,7 +502,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     DragDropModule,
     SharedContactsFeatureModule,
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
-    HcuiApplicationSettingsDataAccessModule,
     HcuiTakeoffEstimateFeatureModule,
     SharedTermsOfServiceDataAccessModule,
     FeatureToggleModule,

@@ -66,7 +66,6 @@ export class RegionSelectionComponent implements OnInit {
     this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((applicationSettings: ApplicationSettings) => {
       const appSettings: ApplicationSettings = cloneDeep(applicationSettings);
       this.applicationSettingsModel.region = appSettings.region;
-      this.applicationSettingsModel.estimationSettings = appSettings.estimationSettings;
       this.isRegionSaved = Boolean(appSettings.region);
     });
 
