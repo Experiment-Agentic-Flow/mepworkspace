@@ -7,6 +7,7 @@ import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/
 import { FormsModule, NgModel } from '@angular/forms';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { TranslocoDirective } from '@ngneat/transloco';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-cable-distance-ui',
@@ -26,6 +27,8 @@ export class CableDistanceUi implements OnInit {
   cableThermalInsulationOptions$: Observable<CableThermalInsulationOptions | undefined>;
   calculatedCi$: Observable<number | undefined>;
 
+  overrideCi: number | null = null;
+
   private isDistanceValid: boolean;
   private isOverrideCiValid: boolean;
 
@@ -35,7 +38,10 @@ export class CableDistanceUi implements OnInit {
     this.calculatedCi$ = cableFacade.fetchedCalculatedCi$;
     this.isDistanceValid = true;
     this.isOverrideCiValid = true;
+
+    cableFacade.thermalInsulation$.pipe(takeUntilDestroyed()).subscribe(ctp => this.overrideCi = ctp?.overrideCi ?? null);
   }
+  
   ngOnInit() {
       const distanceWithOptions = this.cableFacade.distanceWithOptionsSignal();
 
@@ -76,9 +82,6 @@ export class CableDistanceUi implements OnInit {
     return this.isOverrideCiValid;
   }
 
-  checkApplyBtnStatus() : void {
-     this.cableFacade.updateApplyEnable( this.isOverrideCiValid && this.isDistanceValid ); 
-  }
   onDistanceEditing(model: NgModel, opts: NumberOptions): void {
  
     const isValid = this.checkIfDistanceValid(model.value, opts);
@@ -119,6 +122,12 @@ export class CableDistanceUi implements OnInit {
     }
   }
 
-  onUpdateShouldOverrideCi(updatedValue: boolean) { this.cableFacade.updateShouldOverrideCi(updatedValue);
+  onUpdateShouldOverrideCi(shouldOverrideCi: boolean) {
+
+    this.cableFacade.updateShouldOverrideCi(shouldOverrideCi);
+
+    if (!shouldOverrideCi) {
+      this.cableFacade.updateDetailsValidationErrors(true, CableDistanceUi.validationGroup, this.ciInputName);
+    }
   }
 }

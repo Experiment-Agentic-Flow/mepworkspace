@@ -1,11 +1,47 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CableDetailsComponent } from './cable-details.component';
-import { AllowanceType, CableConfig, CableEuroClassificationOptions, CableFacade, CableLength, CableLengthOptions, CableSize, CableSizeOptions, CableThermalInsulation, CableThermalInsulationOptions, CableThermalProperties, CableThermalPropertiesOptions, CableTypeOptions, ComplianceRuleOptions, ConduitTrunkingMaterial, ConduitTrunkingMaterialOptions, GroupingArrangement, InGroundProperties, InGroundPropertiesOptions, InstallationMethod, InstallationMethodOptions, NeutralSizeConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { ElectableNumberWithOptions, NumberWithOptions, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import {
+  AllowanceType,
+  CableConfig,
+  CableEuroClassificationOptions,
+  CableFacade,
+  CableLength,
+  CableLengthOptions,
+  CableSize,
+  CableSizeOptions,
+  CableThermalInsulation,
+  CableThermalInsulationOptions,
+  CableThermalProperties,
+  CableThermalPropertiesOptions,
+  CableTypeOptions,
+  ComplianceRuleOptions,
+  ConduitTrunkingMaterial,
+  ConduitTrunkingMaterialOptions,
+  Cpc,
+  CpcOptions,
+  GenericCpcConductor,
+  GenericCpcConductorOptions,
+  InGroundProperties,
+  InGroundPropertiesOptions,
+  InstallationMethod,
+  InstallationMethodOptions,
+  IntegralCpcConductorOptions,
+  NeutralSizeConductorOptions,
+  SeparateCpcConductor,
+  SeparateCpcConductorOptions,
+} from '@hcworkspace/electricaldomain/cable/data-access';
+import { CableDetailsComponent } from './cable-details.component';
+import { ElectableNumberWithOptions, NumberWithOptions, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { defNumberOptions } from '../../../test';
+import { CableCpcComponent } from '../cable-cpc/cable-cpc.component';
+import { CableSeparateCpcComponent } from '../cable-separate-cpc/cable-separate-cpc.component';
+import { CableMetallicConduitCpcComponent } from '../cable-metallic-conduit-cpc/cable-metallic-conduit-cpc.component';
+import { CableArmouredCpcComponent } from '../cable-armoured-cpc/cable-armoured-cpc.component';
+import { CableIntegralCpcComponent } from '../cable-integral-cpc/cable-integral-cpc.component';
+import { CableMetallicTrunkingCpcComponent } from '../cable-metallic-trunking-cpc/cable-metallic-trunking-cpc.component';
+import { CableSheathedCpcComponent } from '../cable-sheathed-cpc/cable-sheathed-cpc.component';
 
 describe('CableDetailsComponent', () => {
   let component: CableDetailsComponent;
@@ -60,13 +96,11 @@ describe('CableDetailsComponent', () => {
     availableOptions: [{ available: true, displayValue: "Flat touching", notAvailableReason: "", value: CableConfig.FlatTouching }],
     notAvailableReason: ""
   }
-
   let thIns : CableThermalInsulation = {
     distance: 10,
     shouldOverrideCi: true,
     overrideCi: 0.56
   }
-
   let thInsOpts : CableThermalInsulationOptions = {
     distance: {
       minValue: 0,
@@ -94,7 +128,6 @@ describe('CableDetailsComponent', () => {
     },
     calculatedCi: 0
   }
-
   let thermalSettings : CableThermalProperties = {
     temperature: 15,
     overrideCa: 35,
@@ -128,7 +161,6 @@ describe('CableDetailsComponent', () => {
     },
     isInGround: false
   }
-
   let complianceRulesOptions: ComplianceRuleOptions = {
     concealedInCeilingsOrFloorsComplianceRule: { compliesTo5226201Or5226204: { available: false, notAvailableReason: "" } },
     concealedInWallsOrPartitionsComplianceRule: {
@@ -256,6 +288,45 @@ describe('CableDetailsComponent', () => {
     notAvailableReason: ''
   };
 
+  let sepCpc: SeparateCpcConductor = { isAuto: true, isUsed: true, sizeId: 1 };
+  let sepCpcOpts: SeparateCpcConductorOptions = {
+    isAuto: { available: true, notAvailableReason: "" },
+    isInteractable: true,
+    unInteractableReason: '',
+    isUsed: { available: true, notAvailableReason: "" },
+    sizeId: { available: true, availableOptions: [], notAvailableReason: "" }
+  };
+  let genCpc: GenericCpcConductor = {isUsed: true };
+  let genCpcOpts: GenericCpcConductorOptions = {
+    isUsed : {
+      available : true,
+      notAvailableReason: ''
+    }
+  };
+  let intCpcOpts : IntegralCpcConductorOptions = {
+    isUsed: {available : true, notAvailableReason: ''},
+    isInteractable: true,
+    unInteractableReason: ''
+  };
+  let cpc: Cpc = {
+    sheathedConductor: genCpc,
+    armouredConductor: genCpc,
+    earthConductor: genCpc,
+    integralConductor: genCpc,
+    metallicConduit: genCpc,
+    metallicTrunking: genCpc,
+    separateConductor: sepCpc
+  };
+  let cpcOpts: CpcOptions = {
+    sheathedConductor: genCpcOpts,
+    armouredConductor: genCpcOpts,
+    earthConductor: genCpcOpts,
+    integralConductor: intCpcOpts,
+    metallicConduit: genCpcOpts,
+    metallicTrunking: genCpcOpts,
+    separateConductor: sepCpcOpts
+  };
+
   let cableFacade: Partial<CableFacade> = {
     //store: {},
     fetchedProjectId$: undefined,
@@ -269,6 +340,8 @@ describe('CableDetailsComponent', () => {
     fetchedInGroundPropertiesOptions$: of(inGroundPropertiesOpts),
     fetchedCalculatedCd$: undefined,
     fetchedCalculatedCs$: undefined,
+    cpc$: of(cpc),
+    cpcOpts$: of(cpcOpts),
     fetchedConfigurationOptions$: of(cableConfigOpts),
     fetchedthermalInsulationOptions$: of(thInsOpts),
     fetchedCalculatedCi$: undefined,
@@ -293,7 +366,7 @@ describe('CableDetailsComponent', () => {
     size$: of(size),
     complianceRules$: undefined,
     inGroudProperties$: of(inGroudProperties),
-    thermalInsulation$: undefined,
+    thermalInsulation$: of(thIns),
     parallelCables$: undefined,
     groupedNoInGroup$: undefined,
     groupedNoInGroupOpts$: undefined,
@@ -324,10 +397,22 @@ describe('CableDetailsComponent', () => {
     soilThermalResistivityWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
     overrideCsWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
     updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },
+
+    areNoneChecked(cpc, cpcOpts) {
+      return false;
+    },
+    isSepAndIntChecked(cpc, cpcOpts) {
+      return false;
+    },
   }
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CableDetailsComponent, TranslocoTestingModule.forRoot({
+      imports: [
+        CableDetailsComponent,
+        CableCpcComponent,
+        CableSeparateCpcComponent, CableArmouredCpcComponent, CableSheathedCpcComponent,
+        CableMetallicConduitCpcComponent, CableMetallicTrunkingCpcComponent, CableIntegralCpcComponent,
+        TranslocoTestingModule.forRoot({
         langs: { en: {} },
         translocoConfig: {
           availableLangs: ['en'],
