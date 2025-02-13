@@ -2,18 +2,16 @@ import {
   AdditionalPsets,
   PropertyInfo,
   SelectedQuantityFieldMapping,
-  QuantityMappingDetail,
   Template,
 } from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { BehaviorSubject, filter, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, filter, map, Observable, Subject, takeUntil } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { getPropertiesForAdditionalPSet } from '@hcworkspace/livecount/models/data-access';
 import { Injectable, OnDestroy } from '@angular/core';
 import { MappingQuantities } from '../assets/default-data/mapping-quantities';
-import { map } from 'jquery';
-import { set } from 'date-fns';
+import { isEqual } from 'lodash-es';
 
 @Injectable()
 export class AddModelDialogService implements OnDestroy {
@@ -34,11 +32,20 @@ export class AddModelDialogService implements OnDestroy {
   public readonly selectedModelProperties$ = this.selectedModelProperties.asObservable();
   public readonly selectedQuantityFieldMappings$ = this.selectedQuantityFieldMappings.asObservable();
   public readonly selectedToiBuilderProperties$ = this.selectedToiBuilderProperties.asObservable();
+  public readonly isInitialStateChanged$: Observable<boolean>;
 
   constructor(
     private quantityTakeoffService: QuantityTakeoffService,
     private stateService: StateService
   ) {
+    this.isInitialStateChanged$ = combineLatest([
+      this.selectedItemTypes,
+      this.selectedModelProperties,
+      this.selectedQuantityFieldMappings,
+      this.selectedToiBuilderProperties
+    ])
+    .pipe(map(() => !this.checkIfInitialState()));
+    
     this.initialize();
   }
 
@@ -132,6 +139,15 @@ export class AddModelDialogService implements OnDestroy {
   ngOnDestroy(): void {
     this.unsubscribe$.next();
     this.unsubscribe$.complete();
+  }
+
+  private checkIfInitialState(): boolean {
+    return (
+      this.selectedItemTypes.value.length === this.itemTypes.length &&
+      this.selectedModelProperties.value.length === 0 &&
+      this.selectedQuantityFieldMappings.value.length === 0 &&
+      this.selectedToiBuilderProperties.value.length === 0
+    );
   }
 }
 
