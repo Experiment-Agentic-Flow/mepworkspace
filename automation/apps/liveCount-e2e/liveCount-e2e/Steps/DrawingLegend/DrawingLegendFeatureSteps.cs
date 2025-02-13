@@ -103,7 +103,7 @@ namespace liveCount_e2e.Steps.DrawingLegend
       PointCoords[] xyPointCoords = { new(85, 85), new(100, 85), new(200, 85), new(250, 85) };
       PointCoords[] selectCoords = { new(85, 85) };
 
-      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
       _lengthHelper.DrawUnlinkedLengthOnLayerStyle("default", xyPointCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
