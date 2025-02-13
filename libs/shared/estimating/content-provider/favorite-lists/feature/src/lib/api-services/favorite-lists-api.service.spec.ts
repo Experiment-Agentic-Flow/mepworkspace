@@ -1,43 +1,41 @@
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { TrimbleLibrarySearchConfigFactory } from '../search-config/trimble-library-search-config.factory';
-import { TrimbleLibraryApiService } from './trimble-library-api.service';
 import { FavoriteListsApiService } from './favorite-lists-api.service';
+import { FavoriteListsSearchConfigFactory } from '../search-config/favorite-lists-search-config.factory';
 
 describe('FavoriteListsApiService  ', () => {
-  let trimbleLibrarySearchConfigFactory: TrimbleLibrarySearchConfigFactory;
+  const  favoriteListsSearchConfigFactory = MockService(FavoriteListsSearchConfigFactory);
 
   beforeEach(() => {
-    trimbleLibrarySearchConfigFactory = MockService(TrimbleLibrarySearchConfigFactory);
-    
+  
     TestBed.configureTestingModule({
       providers: [
-        FavoriteListsApiService , 
-        { provide: TrimbleLibrarySearchConfigFactory, useValue: trimbleLibrarySearchConfigFactory }
+        FavoriteListsApiService, 
+        { provide: FavoriteListsSearchConfigFactory, useValue: favoriteListsSearchConfigFactory }
       ],
     });
   });
 
   describe('getSearchConfig', () => {
-    it('should call getSearchConfig on the TrimbleLibrarySearchConfigFactory', () => {
-        jest.spyOn(trimbleLibrarySearchConfigFactory, 'getSearchConfig').mockReturnValue(of(<any>{}));
-      const service = TestBed.inject(TrimbleLibraryApiService );
+    it('should call getSearchConfig on the FavoriteListsSearchConfigFactory', () => {
+        jest.spyOn(favoriteListsSearchConfigFactory, 'getSearchConfig').mockReturnValue(of(<any>{}));
+      const service = TestBed.inject(FavoriteListsApiService );
 
-      service.getSearchConfig(<any>{id: "1234"}, <any>{id: "456"}, 'region');
+      service.getSearchConfig('UK', ['source1', 'source2']);
 
       
-      expect(trimbleLibrarySearchConfigFactory.getSearchConfig).toHaveBeenCalledWith({id: "1234"}, {id: "456"}, 'region');
+      expect(favoriteListsSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith('UK', ['source1', 'source2']);
     });
     
-    it('should call getSearchConfig on the TrimbleLibrarySearchConfigFactory setting region to empty string if not set', () => {
-        jest.spyOn(trimbleLibrarySearchConfigFactory, 'getSearchConfig').mockReturnValue(of(<any>{}));
-      const service = TestBed.inject(TrimbleLibraryApiService );
+    it('should call getSearchConfig on the FavoriteListsSearchConfigFactory setting sourcefilters to an empty array if not set', () => {
+        jest.spyOn(favoriteListsSearchConfigFactory, 'getSearchConfig').mockReturnValue(of(<any>{}));
+      const service = TestBed.inject(FavoriteListsApiService );
 
-      service.getSearchConfig(<any>{id: "1234"}, <any>{id: "456"});
+      service.getSearchConfig('UK');
 
       
-      expect(trimbleLibrarySearchConfigFactory.getSearchConfig).toHaveBeenCalledWith({id: "1234"}, {id: "456"}, '');
+      expect(favoriteListsSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith('UK', []);
     });
   });
 });

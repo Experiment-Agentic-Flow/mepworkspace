@@ -19,6 +19,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { LibraryTakeoffSearchConfigFactoryService } from './library-takeoff-search-config-factory.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { TrimbleLibraryApi } from '@hcworkspace/shared/estimating/content-provider/trimble-library/api';
+import { ItemLibraryApi } from '@hcworkspace/shared/estimating/content-provider/item-library/api';
 
 describe('LibraryTakeoffSearchConfigFactoryService ', () => {
   const libraryConfig = { providerKey: 'ItemLibrary' } as any;
@@ -38,7 +39,7 @@ describe('LibraryTakeoffSearchConfigFactoryService ', () => {
       selectedEstimate$: new BehaviorSubject({ industry: DiscriminatorIndustry.Electrical } as any),
     });
 
-    const itemLibrarySearchConfigFactory = MockService(ItemLibrarySearchConfigFactory, {
+    const itemLibraryApi = MockService(ItemLibrarySearchConfigFactory, {
       getSearchConfig: () => of(libraryConfig),
     });
     trimbleLibraryApi = MockService(TrimbleLibraryApi, {
@@ -56,7 +57,7 @@ describe('LibraryTakeoffSearchConfigFactoryService ', () => {
       providers: [
         LibraryTakeoffSearchConfigFactoryService,
         { provide: EstimatesApi, useValue: estimatesApi },
-        { provide: ItemLibrarySearchConfigFactory, useFactory: () => itemLibrarySearchConfigFactory },
+        { provide: ItemLibraryApi, useFactory: () => itemLibraryApi },
         { provide: TrimbleLibraryApi, useValue: trimbleLibraryApi },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApi },

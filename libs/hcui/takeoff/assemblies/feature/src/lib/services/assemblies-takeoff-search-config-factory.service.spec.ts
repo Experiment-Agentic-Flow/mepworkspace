@@ -146,7 +146,7 @@ describe('AssembliesTakeoffSearchConfigFactoryService ', () => {
         const applicationSettings = TestBed.inject(ApplicationSettingsApi);
         const estimatesApi = TestBed.inject(EstimatesApi);
 
-        jest.spyOn(applicationSettings,'applicationSettings$','get').mockReturnValue(of(<any>{ region: Discriminator.US }));
+        jest.spyOn(applicationSettings,'applicationSettings$','get').mockReturnValue(of(<any>{ region: Discriminator.UK }));
         estimatesApi.selectedEstimate$ = of({ industry: testCase.estimateIndustry } as Estimate);
 
         const subject = TestBed.inject(AssembliesTakeoffSearchConfigFactoryService);
