@@ -99,9 +99,12 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
     }).compileComponents();
   });
 
-  function createComponent() {
+  function createComponent(inputs: { visible?: boolean } = {}) {
     fixture = TestBed.createComponent(TakeoffDuplicateMultipleItemsComponent);
     component = fixture.componentInstance;
+    if (inputs.visible !== undefined) {
+      fixture.componentRef.setInput('visible', inputs.visible);
+    }
     fixture.detectChanges();
   }
 
@@ -216,7 +219,40 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
       expect(emits[1]).toBeFalsy();
     });
 
-    it('should set the selected wbs tags for selected line items', () => {
+    it('should set the selected wbs tags for selected line items when isVisible', () => {
+      const selectedNodesExtended = [
+        {
+          id: '1234',
+          nodeName: 'node1',
+          treeName: 'WorkBreakdown2',
+          forestId: 'forest1',
+          treeId: 'treeId1',
+        } as WbsNodeExtended,
+        {
+          id: '1111',
+          nodeName: 'node2',
+          isSelected: true,
+          treeName: 'WorkBreakdown3',
+          forestId: 'forest1',
+          treeId: 'treeId2',
+        } as WbsNodeExtended,
+        {
+          id: '1115',
+          nodeName: 'node2',
+          isSelected: true,
+          treeName: 'WorkBreakdown4',
+          forestId: 'forest1',
+          treeId: 'treeId3',
+        } as WbsNodeExtended,
+      ];
+      jest.spyOn(takeoffWbsService, 'getWbsTagsForLineItems').mockReturnValue(selectedNodesExtended);
+
+      createComponent({ visible: true });
+
+      expect(hcuiWbsApi.setSelectedTagsForMultipleDuplicate).toHaveBeenCalledWith(selectedNodesExtended);
+    });
+
+    it('should not set the selected wbs tags for selected line items when isVisible=false', () => {
       const selectedNodesExtended = [
         {
           id: '1234',
@@ -246,7 +282,7 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
 
       createComponent();
 
-      expect(hcuiWbsApi.setSelectedTagsForMultipleDuplicate).toHaveBeenCalledWith(selectedNodesExtended);
+      expect(hcuiWbsApi.setSelectedTagsForMultipleDuplicate).not.toHaveBeenCalled();
     });
   });
 
