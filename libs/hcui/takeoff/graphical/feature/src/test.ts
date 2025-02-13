@@ -1,5 +1,7 @@
 import '@hcworkspace/shared/testing/utilities/jest-extensions';
-import 'jest-preset-angular/setup-jest';
+import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
+
+setupZoneTestEnv();
 
 jest.mock('lodash/cloneDeep', () => {
   return {
