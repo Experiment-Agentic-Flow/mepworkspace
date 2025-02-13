@@ -64,11 +64,13 @@ export class TakeoffDuplicateMultipleItemsComponent {
 
     effect(
       () => {
-        const selectedWbsTags = this.takeoffWbsService.getWbsTagsForLineItems(
-          this.selectedItemsSignalService.getSelectedItems(),
-          this.wbsTreeList()
-        );
-        this.hcuiWbsApi.setSelectedTagsForMultipleDuplicate(selectedWbsTags);
+        if (this.visible()) {
+          const selectedWbsTags = this.takeoffWbsService.getWbsTagsForLineItems(
+            this.selectedItemsSignalService.getSelectedItems(),
+            this.wbsTreeList()
+          );
+          this.hcuiWbsApi.setSelectedTagsForMultipleDuplicate(selectedWbsTags);
+        }
       },
       { allowSignalWrites: true }
     );
