@@ -4,7 +4,7 @@
     <div class="info-name">{{data[nameProperty]}}</div>
     <div class="info-actions">
       <ng-container *ngIf="!displaySearchInput">
-        <img src="/assets/images/search.svg" alt="search" />
+        <img src="/assets/icons/icon-search.svg" alt="search" />
       </ng-container>
       <i class="icon icon-info-rounded" (click)="handleInfoBtnClick()"></i>
     </div>
@@ -12,7 +12,7 @@
 
   <ng-container *ngIf="displaySearchInput">
     <div class="search">
-      <img src="/assets/images/search.svg" alt="search" />
+      <img src="/assets/icons/icon-search.svg" alt="search" />
       <input placeholder="Quick search products & materials" />
     </div>
   </ng-container>
