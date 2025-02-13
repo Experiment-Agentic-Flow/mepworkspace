@@ -39,20 +39,21 @@ export const selectValidationErrors = createSelector(
     getLoadState,
     (state: LoadState) => state.validationErrors
 );
-export const selectHasValidationErrors = createSelector(
-    selectValidationErrors,
-    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => {
-        return !Object.values(validationErrors).every(subDictionary => Object.keys(subDictionary).length === 0);
-    }
-);
+// export const selectHasValidationErrors = createSelector(
+//     selectValidationErrors,
+//     (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => {
+//         return !Object.values(validationErrors).every(subDictionary => Object.keys(subDictionary).length === 0);
+//     }
+// );
 
 export const selectDetailsValidationErrors = createSelector(
     selectValidationErrors,
     (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Details'] ?? {}
 );
 export const selectHasDetailsValidationErrors = createSelector(
+    isLoaded,
     selectDetailsValidationErrors,
-    (validationErrors: Dictionary<string, boolean>) => Object.keys(validationErrors).length !== 0
+    (isLoaded: boolean, validationErrors: Dictionary<string, boolean>) => isLoaded && (Object.keys(validationErrors).length !== 0)
 );
 
 export const selectConnectionValidationErrors = createSelector(
@@ -60,8 +61,9 @@ export const selectConnectionValidationErrors = createSelector(
     (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Connection'] ?? {}
 );
 export const selectHasConnectionValidationErrors = createSelector(
+    isLoaded,
     selectConnectionValidationErrors,
-    (validationErrors: Dictionary<string, boolean>) => Object.keys(validationErrors).length !== 0
+    (isLoaded: boolean, validationErrors: Dictionary<string, boolean>) => isLoaded && (Object.keys(validationErrors).length !== 0)
 );
 
 export const selectVoltageDropValidationErrors = createSelector(
@@ -69,35 +71,28 @@ export const selectVoltageDropValidationErrors = createSelector(
     (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['VoltageDrop'] ?? {}
 );
 export const selectHasVoltageDropValidationErrors = createSelector(
+    isLoaded,
     selectVoltageDropValidationErrors,
-    (validationErrors: Dictionary<string, boolean>) => Object.keys(validationErrors).length !== 0
-);
-
-export const selectLegacyValidationErrors = createSelector(
-    selectValidationErrors,
-    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Legacy'] ?? {}
-);
-export const selectHasLegacyValidationErrors = createSelector(
-    selectLegacyValidationErrors,
-    (validationErrors: Dictionary<string, boolean>) => Object.keys(validationErrors).length !== 0
+    (isLoaded: boolean, validationErrors: Dictionary<string, boolean>) => isLoaded && (Object.keys(validationErrors).length !== 0)
 );
 
 export const isApplyEnabled = createSelector(
     isLoaded,
     selectIsApplying,
     selectError,
-    selectHasValidationErrors,
-    (isLoaded, isApplying, error, hasValidationErrors) =>
-        isLoaded && !isApplying && (error === null) && !hasValidationErrors
+    selectValidationErrors,
+    (isLoaded, isApplying, error, validationErrors) =>
+        !isApplying && (error === null) && isLoaded && 
+        Object.values(validationErrors).every(subDictionary => Object.keys(subDictionary).length === 0)
 );
 
-export const selectXxWithOptions = createSelector(
-    getLoadState,
-    (state: LoadState) => {
-        return {
-            value: state.loadEntity?.currentState?.diversity?.diversityFactor ?? null, // state.loadEntity?.currentState
-            options: state.loadEntity?.options?.diversity?.diversityFactor ?? null
-        } as NumberWithOptions;
-    }
-);
+// export const selectXxWithOptions = createSelector(
+//     getLoadState,
+//     (state: LoadState) => {
+//         return {
+//             value: state.loadEntity?.currentState?.diversity?.diversityFactor ?? null, // state.loadEntity?.currentState
+//             options: state.loadEntity?.options?.diversity?.diversityFactor ?? null
+//         } as NumberWithOptions;
+//     }
+// );
 
