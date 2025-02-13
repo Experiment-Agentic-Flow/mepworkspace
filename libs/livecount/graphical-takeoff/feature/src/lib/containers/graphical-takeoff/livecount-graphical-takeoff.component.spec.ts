@@ -14,12 +14,13 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { LinkTakeoffComponent } from '../link-takeoff/link-takeoff.component';
 import { LiveCountGraphicalTakeoffComponent } from './livecount-graphical-takeoff.component';
+import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
 describe('LiveCountGraphicalTakeoffComponent', () => {
-  let annotationsFacade: AnnotationsFacade;
+  let annotationsApi: AnnotationsApi;
   let canvasManager: CanvasManager;
   let drawingCompareApi: DrawingCompareApi;
   let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
@@ -37,8 +38,11 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
 
-    annotationsFacade = MockService(AnnotationsFacade);
-    spyOnAllFunctions(annotationsFacade);
+    annotationsApi = MockService(AnnotationsApi, {
+      linkedAnnotationGroupsPersistenceRequiresHandling$: new BehaviorSubject<AnnotationGroupPersistenceData>(null),
+      persistGroups: jest.fn(),
+    });
+    spyOnAllFunctions(annotationsApi);
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
@@ -66,7 +70,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
         MockDirective(SpinnerDirective),
       ],
       providers: [
-        { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: NavigationFacade, useValue: navigationFacade },
         { provide: ToastService, useValue: toastService },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
@@ -87,55 +91,25 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('onCanvasCallback', () => {
-    it('should call saveAnnotationGroup when the callback is endRunCallback', () => {
-      jest.spyOn(component, 'saveAnnotationGroup');
-      const updateGroup = <any>{
-        annotations: [{ takeoffId: 'test-takeoff-id' }],
-      };
-      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.endRunCallBack, data: updateGroup });
-
-      expect(component.saveAnnotationGroup).toHaveBeenCalledWith(updateGroup);
-    });
-
-    it('should call saveAnnotationGroupsByAction on the annotations Facade when the callback is saveLinkedAnnotationGroupsCallBack', () => {
-      const updateGroup = {
-        annotationGroup: { annotations: [{ takeoffId: 'test-takeoff-id' }] },
-      } as AnnotationGroupSaveObject;
-      component.onCanvasCallback({
-        name: CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack,
-        data: [updateGroup],
-      });
-
-      expect(annotationsFacade.saveAnnotationGroupsByAction).toHaveBeenCalledWith([updateGroup]);
-    });
-
-    it('should not call saveAnnotationGroupsByAction on the annotations Facade when the callback is saveLinkedAnnotationGroupsCallBack and data does not contain groups to save', () => {
-      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack, data: [] });
-
-      expect(annotationsFacade.saveAnnotationGroupsByAction).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('updateAnnotationGroup', () => {
-    it('should call annotationsFacade.saveNonTakeoffAnnotations with the annotationGroup', () => {
+  describe('linkedAnnotationGroupsPersistenceRequiresHandling$', () => {
+    it('should persist the annotation groups', () => {
       const annotationGroup = {
-        annotations: [{ takeoffId: 'test-takeoff-id' }],
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
-      component.onCanvasLineItemAnnotationsUpdated({ annotationGroup });
+      const annotationGroupPersistenceData = {
+        groupsToCreate: [annotationGroup],
+      };
 
-      expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith(annotationGroup);
-    });
-  });
+      const linkedAnnotationGroupsPersistenceRequiresHandling$ =
+        annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as BehaviorSubject<AnnotationGroupPersistenceData>;
 
-  describe('saveAnnotationGroup', () => {
-    it('should call graphicalTakeoff facade after populating estimateLineItemId', () => {
-      const group = {
-        annotations: [{ takeoffId: 'test-takeoff-id' }],
-      } as AnnotationGroup;
-      component.saveAnnotationGroup(group);
+      linkedAnnotationGroupsPersistenceRequiresHandling$.next(
+        annotationGroupPersistenceData as AnnotationGroupPersistenceData
+      );
 
-      expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith(group);
+      expect(annotationsApi.persistGroups).toHaveBeenCalledWith(annotationGroupPersistenceData);
     });
   });
 

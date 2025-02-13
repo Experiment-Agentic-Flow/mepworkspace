@@ -20,7 +20,7 @@
       </div>
       <div class="card-image-wrapper">
         <div class="card-image-inner-wrapper">
-          <img [src]="item.thumbnail || '/assets/images/placeholders/placeholder-image.svg'"
+          <img [src]="item.thumbnail || '/assets/images/placeholder-image.svg'"
                [ngClass]="{ 'cover-image': !item.thumbnail }"
                class="card-image"
                (click)="navigateToDetails(item)">
@@ -51,10 +51,9 @@
           (pointerdown)="removeFromQuickList(item)"
           (touchend)="removeFromQuickList(item)"
         >
-          <img src="/assets/images/bin-white.svg" class="chevron-icon"/>
+          <img src="/assets/icons/icon-bin-white.svg" class="chevron-icon"/>
         </dx-button>
       </ng-container>
     </div>
-
   </div>
 </div>

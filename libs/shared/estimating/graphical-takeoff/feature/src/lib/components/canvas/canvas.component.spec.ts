@@ -141,7 +141,6 @@ describe('CanvasComponent', () => {
 
     setCanvasViewPortSpy = jest.spyOn(component, 'setCanvasViewPort').mockImplementation();
     calcCanvasSizeSpy = jest.spyOn(component, 'calculateCanvasSize').mockImplementation();
-    jest.spyOn(component.dataChangedEvent, 'emit').mockImplementation(() => {});
     jest.spyOn(component.notificationEvent, 'emit').mockImplementation(() => {});
     jest.spyOn(window.console, 'log').mockImplementation(() => {});
 
@@ -448,16 +447,6 @@ describe('CanvasComponent', () => {
     expect(component.currentViewport.height).toEqual(42);
     expect(component.currentViewport.width).toEqual(4242);
     expect(component.canvasManager.setViewport).toHaveBeenCalledWith({ width: 4242, height: 42 });
-  });
-
-  it('should emit data callbacks from the canvas with a dataChangedEvent', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.data,
-      name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
-      data: '',
-    };
-    createComponent().callbackDelegate(callback);
-    expect(component.dataChangedEvent.emit).toHaveBeenCalled();
   });
 
   it('should emit notify callbacks from the canvas with a notificationEvent', () => {

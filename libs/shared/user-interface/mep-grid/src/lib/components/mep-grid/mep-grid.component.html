@@ -3,6 +3,7 @@
   id="mepGrid"
   [mepGridOptions]="gridOptions"
   [dataSource]="gridOptions?.dataSource"
+  [scrolling]="gridOptions?.scrolling"
   (onSelectionChanged)="onSelectionChanged($event)"
   (onContentReady)="onGridContentReady($event)"
   (onCellPrepared)="onCellPrepared($event)"

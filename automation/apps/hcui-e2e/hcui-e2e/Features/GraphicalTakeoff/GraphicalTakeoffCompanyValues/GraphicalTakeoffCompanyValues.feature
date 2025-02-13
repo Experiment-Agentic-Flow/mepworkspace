@@ -40,12 +40,23 @@ Scenario: Takeoff Trimble Assembly item with company discount multiplier in grap
   | regionIndustry | MyContent                  | TypeOfItem |
   | USElec         | Item Library-Trade Service | Trimble Assembly |
 
-  Scenario: Takeoff a Favorites item with company discount multiplier in graphical 
+Scenario: Takeoff a Favorites item with company discount multiplier in graphical 
   Given the estimator for <regionIndustry> has logged in
   And selects the menu from <MyContent>
   And the estimator adds company value for discount multiplier for a Trade Service item
   When the estimator creates an estimate and takes off in canvas a Favorite item with company discount multiplier
   Then the Audit Trail Grid contains the Favorites item with company discount multiplier
+
+  Examples:
+  | regionIndustry | MyContent                  | TypeOfItem |
+  | USElec         | Item Library-Trade Service | Trade Service |
+
+Scenario: Takeoff a Favorites item with company labor in graphical with Neca Labor
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  And the estimator adds company value for labor for a Trade Service item with Neca Labor
+  When the estimator creates an estimate and takes off in canvas a Favorite item with NECA Labor
+  Then the Audit Trail Grid contains the Favorites item with no company labor with Neca Labor
 
   Examples:
   | regionIndustry | MyContent                  | TypeOfItem |

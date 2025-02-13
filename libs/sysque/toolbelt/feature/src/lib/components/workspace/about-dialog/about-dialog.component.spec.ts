@@ -22,7 +22,7 @@ describe('AboutDialogComponent', () => {
     mockAboutDialogFacade = {
       closeWindow: jest.fn(),
       getUserData: jest.fn().mockReturnValue(of({ item1: 'testuser@trimble.com', item2: '2.0.0' })),
-      openUrl: jest.fn(),
+      openUrl: jest.fn().mockReturnValue(of(null)),
     };
 
     acrylicSurfaceService = {

@@ -139,6 +139,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
         this.paginationDetails.pageSize = products?.pageSize;
         this.paginationDetails.totalPages = products?.totalPages;
         this.paginationDetails.totalItems = products?.totalItems;
+      } else {
+        this.items = [];
       }
     });
   }

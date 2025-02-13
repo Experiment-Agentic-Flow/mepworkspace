@@ -1,4 +1,4 @@
-import { QuantityUom } from "./quantity-uom.enam";
+import { QuantityUom } from './quantity-uom.enam';
 
 export interface ProductItem {
   id: string;
@@ -17,4 +17,5 @@ export interface ProductItem {
   quantity?: number;
   quantityUom?: QuantityUom;
   isCustom?: boolean;
+  costCode?: string;
 }
