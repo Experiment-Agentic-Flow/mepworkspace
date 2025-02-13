@@ -6,7 +6,7 @@
 }
 
 ::ng-deep .create-wbs-tag-configuration {
-   .dx-popup-title {
+  .dx-popup-title {
     &.dx-toolbar {
       padding: 0 20px;
     }
@@ -21,4 +21,29 @@
     padding: 20px 20px 0 20px !important;
     gap: 12px;
   }
+  .dx-popup-content-scrollable {
+    overflow: unset;
+  }
+
+  .theme-input-label {
+    font-size: $font-size-regular !important;
+    font-weight: $font-weight-semi-bold !important;
+    color: $col_neutral_gray_8 !important;
+  }
+
+  .form-group {
+    position: relative;
+  }
+
+  .ng-select.ng-select-single:not(.ignore-overrides) .ng-option.ng-option-selected {
+    background-color: $col_blue_pale;
+  }
+}
+
+::ng-deep .dx-overlay-content {
+  overflow: unset;
+}
+
+::ng-deep #newWbsTagForm .clear-button {
+  top: $spacing-05 !important;
 }

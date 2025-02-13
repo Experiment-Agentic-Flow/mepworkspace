@@ -1,17 +1,17 @@
+import { Component, Pipe, PipeTransform } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { DownloadPreviousVersionCellTemplateComponent } from './download-previous-version-cell-template.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule } from 'devextreme-angular';
-import { Component, Pipe, PipeTransform } from '@angular/core';
-import { validateDevExtremeLicense } from 'devextreme-license-validator';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+import { DownloadPreviousVersionCellTemplateComponent } from './download-previous-version-cell-template.component';
 
 validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-download-previous-version-cell-template> </mep-download-previous-version-cell-template>
-  </dx-data-grid>` ,
+  </dx-data-grid>`,
 })
 class WrapperComponent {
   dataSource = [];
@@ -36,10 +36,10 @@ describe('DownloadPreviousVersionCellTemplateComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        DxDataGridModule
+        DxDataGridModule,
       ],
       declarations: [
         DownloadPreviousVersionCellTemplateComponent,
@@ -66,7 +66,7 @@ describe('DownloadPreviousVersionCellTemplateComponent', () => {
       previousVersions: {
         expanded: true,
         hasPreviousDrawings: true,
-      }
+      },
     };
 
     const component = fixture.componentInstance;
@@ -82,7 +82,9 @@ describe('DownloadPreviousVersionCellTemplateComponent', () => {
     fixture.detectChanges();
     tick(100);
 
-    const showButton = fixture.debugElement.nativeElement.querySelector('#downloadPreviousVersionButton') as HTMLDivElement;
+    const showButton = fixture.debugElement.nativeElement.querySelector(
+      '#downloadPreviousVersionButton'
+    ) as HTMLDivElement;
 
     expect(showButton).toBeTruthy();
   }));

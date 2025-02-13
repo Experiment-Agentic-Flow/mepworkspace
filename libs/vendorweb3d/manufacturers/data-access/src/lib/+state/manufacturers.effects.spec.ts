@@ -7,6 +7,7 @@ import { ManufacturersService } from '../services/manufacturers.service';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { manufacturersMockData } from '@hcworkspace/vendorweb3d/manufacturers/model';
 import * as ManufacturersActions from './manufacturers.actions';
+import { Store } from '@ngrx/store';
 
 describe('ManufacturersEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -23,6 +24,10 @@ describe('ManufacturersEffects', () => {
       },
     };
 
+    const storeStub = {
+      select() {},
+    };
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -30,6 +35,7 @@ describe('ManufacturersEffects', () => {
         { provide: Vendorweb3dManufacturersFacade, useFactory: () => vendorweb3dManufacturersFacadeStub },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
         { provide: ManufacturersService, useFactory: () => manufacturersServiceStub },
+        { provide: Store, useFactory: () => storeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -41,6 +47,13 @@ describe('ManufacturersEffects', () => {
   it('should be created', () => {
     const effects = TestBed.inject(Vendorweb3dManufacturersEffects);
     expect(effects).toBeTruthy();
+  });
+
+  describe('ngrxOnInitEffects', () => {
+    it('should dispatch manufecturersEffectsInit action', () => {
+      const action = effects.ngrxOnInitEffects();
+      expect(action).toEqual({ type: ManufacturersActions.manufecturersEffectsInit.type });
+    });
   });
 
   describe('loadManufacturers$', () => {

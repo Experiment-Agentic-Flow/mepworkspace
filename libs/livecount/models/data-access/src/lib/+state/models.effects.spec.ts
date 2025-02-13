@@ -1,17 +1,20 @@
-import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
-import { mapSettingsGroupToTemplate, mapTemplateToSettingsGroup, ModelsEffects } from './models.effects';
-import { ModelsService } from '../services/models.service';
-import { EffectsModule } from '@ngrx/effects';
 import { TestBed } from '@angular/core/testing';
-import { StoreModule } from '@ngrx/store';
-import { provideMockActions } from '@ngrx/effects/testing';
-import * as ModelsActions from './models.actions';
-import { MockService } from 'ng-mocks';
-import { hot } from 'jasmine-marbles';
 import { AddModelDetails, Model3D, Template } from '@hcworkspace/livecount/models/model';
-import { ApplicationSettingsGroup, ApplicationSettingsGroupService } from '@hcworkspace/shared/platform/application-settings-group/data-access';
+import {
+  ApplicationSettingsGroup,
+  ApplicationSettingsGroupService,
+} from '@hcworkspace/shared/platform/application-settings-group/data-access';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
+import { EffectsModule } from '@ngrx/effects';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { StoreModule } from '@ngrx/store';
+import { hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
+import { ModelsService } from '../services/models.service';
+import * as ModelsActions from './models.actions';
+import { mapSettingsGroupToTemplate, mapTemplateToSettingsGroup, ModelsEffects } from './models.effects';
 import { MODELS_TEMPLATE_APP_SETTING_KEY } from './models.reducer';
 
 describe(ModelsEffects.name, () => {
@@ -57,9 +60,11 @@ describe(ModelsEffects.name, () => {
   beforeEach(() => {
     service = MockService(ModelsService);
     applicationSettingsGroupService = MockService(ApplicationSettingsGroupService);
-    licenseApi = {
-      get licenseAccountId$() {return licenseApi$}
-    };
+    licenseApi = MockService(LicenseApi, {
+      get licenseAccountId$() {
+        return licenseApi$;
+      },
+    });
 
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
@@ -227,7 +232,9 @@ describe(ModelsEffects.name, () => {
   describe('saveTemplate$', () => {
     it('should dispatch saveTemplateSuccess', () => {
       const { template, appSetting: response } = getSampleTemplateAndAppSettingData();
-      const saveSpy = jest.spyOn(applicationSettingsGroupService, 'saveApplicationSettingsGroup').mockReturnValue(of(response));
+      const saveSpy = jest
+        .spyOn(applicationSettingsGroupService, 'saveApplicationSettingsGroup')
+        .mockReturnValue(of(response));
 
       actions = hot('-a-|', { a: ModelsActions.saveTemplate({ template }) });
       const expected = hot('-a-|', {
@@ -248,7 +255,9 @@ describe(ModelsEffects.name, () => {
       const { template, appSetting } = getSampleTemplateAndAppSettingData();
       const response = [appSetting];
 
-      const getAllSpy = jest.spyOn(applicationSettingsGroupService, 'getAllApplicationSettingsGroups').mockReturnValue(of(response));
+      const getAllSpy = jest
+        .spyOn(applicationSettingsGroupService, 'getAllApplicationSettingsGroups')
+        .mockReturnValue(of(response));
       actions = hot('-a-|', { a: ModelsActions.getAllTemplates() });
       const expected = hot('-a-|', {
         a: ModelsActions.getAllTemplatesSuccess({ templates: [template] }),
@@ -295,7 +304,7 @@ describe(ModelsEffects.name, () => {
   });
 });
 
-function getSampleTemplateAndAppSettingData(): { template: Template, appSetting: ApplicationSettingsGroup } {
+function getSampleTemplateAndAppSettingData(): { template: Template; appSetting: ApplicationSettingsGroup } {
   const template: Template = {
     id: 'templateId',
     name: 'templateName',

@@ -12,7 +12,7 @@ namespace hcui_e2e.Helpers.Closeout
     private CloseoutPage _closeoutPage;
     private WaitHelper _waitHelper;
     private ProjectHelper _projectHelper;
- 
+
     public IndirectLaborHelper(IndirectLaborPage indirectLaborPage, WaitHelper waitHelper, CloseoutPage closeoutPage, ProjectHelper projectHelper)
     {
       _indirectLaborPage = indirectLaborPage;
@@ -20,7 +20,8 @@ namespace hcui_e2e.Helpers.Closeout
       _closeoutPage = closeoutPage;
       _projectHelper = projectHelper;
     }
-    public void AddIndirectLabor(CloseoutLineItemData indirectLaborData,int index)
+
+    public void AddIndirectLabor(CloseoutLineItemData indirectLaborData, int index)
     {
       _waitHelper.PowerNap("large");
       _indirectLaborPage.WaitUntilIndirectLaborContentIsVisible();
@@ -29,24 +30,27 @@ namespace hcui_e2e.Helpers.Closeout
       _indirectLaborPage.EnterHours(indirectLaborData.Hours, index);
       _indirectLaborPage.EnterCost(indirectLaborData.Cost, index);
       _indirectLaborPage.EnterBurden(indirectLaborData.Burden, index);
-      _indirectLaborPage.EnterFringe(indirectLaborData.Fringe, index);
+      _indirectLaborPage.EnterFringe(indirectLaborData.Fringe);
       _waitHelper.PowerNap("large");
     }
-    public void EditIndirectLabor(CloseoutLineItemData indirectLaborData,int index)
+
+    public void EditIndirectLabor(CloseoutLineItemData indirectLaborData, int index)
     {
       _waitHelper.PowerNap("large");
       _indirectLaborPage.EditDescription(indirectLaborData.Description, index);
       _indirectLaborPage.EnterHours(indirectLaborData.Hours, index);
       _indirectLaborPage.EnterCost(indirectLaborData.Cost, index);
       _indirectLaborPage.EnterBurden(indirectLaborData.Burden, index);
-      _indirectLaborPage.EnterFringe(indirectLaborData.Fringe, index);
+      _indirectLaborPage.EnterFringe(indirectLaborData.Fringe);
       _waitHelper.PowerNap("large");
     }
+
     public void DeleteIndirectLabor(int index)
     {
       _indirectLaborPage.ClickDeleteIndirectLaborIcon(index);
       _waitHelper.PowerNap("large");
     }
+
     public void VerifyCalculatedTotalValues(CloseoutLineItemData calculatedTotalValues)
     {
       _waitHelper.PowerNap("large");
@@ -57,6 +61,7 @@ namespace hcui_e2e.Helpers.Closeout
       Assert.Equal(calculatedTotalValues.ProjectTotal, _closeoutPage.ReturnProjectTotal());
       _projectHelper.DeleteAllProjects();
     }
+
     public void VerifyIndirectLaborValues(CloseoutLineItemData calculatedTotalValues)
     {
       _waitHelper.PowerNap("large");
@@ -74,4 +79,3 @@ namespace hcui_e2e.Helpers.Closeout
     }
   }
 }
-

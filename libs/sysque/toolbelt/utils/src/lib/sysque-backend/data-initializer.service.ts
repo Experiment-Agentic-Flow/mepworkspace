@@ -52,12 +52,12 @@ export class DataInitializerService {
     return from<Promise<ConfigurationLocationPathPickerObject>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnFolderPickerClick));
   }
 
-  public InitializeFittingsList(systemName: string, category: string, isSysQueConnect: boolean): Observable<Item[]> {
-    return from<Promise<Item[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
+  public initializeFittingsList(systemName: string, category: string, isSysQueConnect: boolean): Promise<Item[]> {
+    return this.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
       systemName,
       category,
       isSysQueConnect
-    ]));
+    ]);
   }
 
   public InitializeRootPath(): Observable<string> {

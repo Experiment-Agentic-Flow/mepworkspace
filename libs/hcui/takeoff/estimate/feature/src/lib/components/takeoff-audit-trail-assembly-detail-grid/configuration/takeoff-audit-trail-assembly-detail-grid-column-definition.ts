@@ -3,8 +3,7 @@ import {
   createColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
-import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
@@ -17,6 +16,7 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.catalogueNumber'),
     allowSorting: false,
     allowFiltering: false,
+    width: 150,
   });
 
   itemDescription = createColumnOptions({
@@ -32,6 +32,7 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.size'),
     allowSorting: false,
     allowFiltering: false,
+    width: 135,
   });
 
   installationType = createColumnOptions({
@@ -39,6 +40,7 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.installationType'),
     allowSorting: false,
     allowFiltering: false,
+    width: 125,
   });
 
   manufacturer = createColumnOptions({
@@ -46,6 +48,7 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.manufacturer'),
     allowSorting: false,
     allowFiltering: false,
+    width: 150,
   });
 
   material = createColumnOptions({
@@ -53,6 +56,7 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.material'),
     allowSorting: false,
     allowFiltering: false,
+    width: 150,
   });
 
   color = createColumnOptions({
@@ -60,6 +64,7 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.color'),
     allowSorting: false,
     allowFiltering: false,
+    width: 125,
   });
 
   finish = createColumnOptions({
@@ -67,6 +72,7 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.finish'),
     allowSorting: false,
     allowFiltering: false,
+    width: 125,
   });
 
   length = createColumnOptions({
@@ -94,24 +100,22 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
   });
 
   countCalculateDisplayValue(lineItem) {
-    if (lineItem.assemblyType === AssemblyType.Count) {
-      return lineItem.assemblyCount;
-    } else if (lineItem.measureType?.toLowerCase() === ItemMeasureType.Count) {
+    const calculationBase = lineItem.assemblyProperties.calculationBase;
+    if (calculationBase === CalculationBaseType.Count) {
       return lineItem.quantity;
-    } 
+    }
     else {
       return null;
     }
   }
 
   lengthCalculateDisplayValue(lineItem) {
-    if (lineItem.assemblyType === AssemblyType.Length) {
-      return lineItem.assemblyLength;
-    } else if (lineItem.measureType?.toLowerCase() === ItemMeasureType.Length) {
+    const calculationBase = lineItem.assemblyProperties.calculationBase;
+    if (calculationBase === CalculationBaseType.Length){
       return lineItem.quantity;
-    } else {
+    } 
+    else {
       return null
     }
-   
   }
 }

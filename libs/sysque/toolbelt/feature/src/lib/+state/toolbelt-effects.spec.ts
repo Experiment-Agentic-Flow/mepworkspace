@@ -23,7 +23,6 @@ import {
   sendClosePopupActionSuccess,
   sendPopupRoutingAction,
   sendPopupRoutingActionSuccess,
-  getFittingsListAction,
   getFittingsListActionSuccess,
   UpdateSystemInfo,
   InitializeRootPath,
@@ -31,8 +30,6 @@ import {
   initializeProjectListSuccess,
   getProcessFittingStatus,
   getProcessFittingStatusSuccess,
-  updateIsHangerNeeded,
-  updateIsHangerNeededSuccess,
   updateIsClearanceSuccess,
   updateIsClearance,
   CheckInvalidShortcuts,
@@ -167,8 +164,8 @@ describe('ToolbeltEffects', () => {
     ])
   );
 
-  dataInitializerService.InitializeFittingsList = jest.fn(() =>
-    of([
+  dataInitializerService.initializeFittingsList = jest.fn(() =>
+    Promise.resolve([
       {
         name: 'test',
         fittingType: 'test',
@@ -336,15 +333,6 @@ describe('ToolbeltEffects', () => {
     const spy = jest.spyOn(backendService, 'sendClosePopupAction');
     effects.SendClosePopupAction$.subscribe((res) => {
       expect(res).toEqual(sendClosePopupActionSuccess({ response: res.response }));
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  it('should populate fittings', () => {
-    actions$ = of(getFittingsListAction);
-    const spy = jest.spyOn(dataInitializerService, 'InitializeFittingsList');
-    effects.FittingsListAction$.subscribe((res) => {
-      expect(res).toEqual(getFittingsListActionSuccess({ fittingList: res.fittingList }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

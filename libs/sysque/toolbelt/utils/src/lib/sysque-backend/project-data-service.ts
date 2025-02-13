@@ -85,8 +85,8 @@ export class ProjectDataService {
    * @param height - The height of the menu item.
    * @param width - The width of the menu item.
    */
-  public onModifyMenuItemClick(dialogRoute: string, height: number, width: number): void {
-    this.messageHandler.sendRequestAsync(GlobalConstants.OnModifyMenuItemClick, [dialogRoute, height, width]);
+  public onModifyMenuItemClick(dialogRoute: string, height: number, width: number): Observable<any> {
+    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnModifyMenuItemClick, [dialogRoute, height, width]));
   }
 
   /**
@@ -95,16 +95,16 @@ export class ProjectDataService {
    * @param height - The new height of the dialog.
    * @returns An observable that emits 'OK' when the dimensions are successfully changed.
    */
-  public changeDialogDimensions(height: number): Observable<void> {
-    return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.ChangeDialogDimensions, [height]));
+  public changeDialogDimensions(height: number): Observable<any> {
+    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.ChangeDialogDimensions, [height]));
   }
 
   /**
    * Handles the click event for importing the parameters sizes from Excel.
    * @param parametersSizes - An array of ParamSize objects.
    */
-  public importExcelClick(parametersSizes: ParamSize[]): void {
-    this.messageHandler.sendRequestAsync(GlobalConstants.ImportExcelClick, [parametersSizes]);
+  public importExcelClick(parametersSizes: ParamSize[]): Observable<any> {
+    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.ImportExcelClick, [parametersSizes]));
   }
 
   /**
@@ -113,14 +113,14 @@ export class ProjectDataService {
    * @param parametersSizes - An array of ParamSize objects.
    * @param fileName - The name of the Excel file.
    */
-  public exportExcelClick(parametersSizes: ParamSize[], fileName: string): void {
-    this.messageHandler.sendRequestAsync(GlobalConstants.ExportExcelClick, [parametersSizes, fileName]);
+  public exportExcelClick(parametersSizes: ParamSize[], fileName: string): Observable<any> {
+    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.ExportExcelClick, [parametersSizes, fileName]));
   }
 
   /**
    * Handles the logic when the window is closed.
    */
-  public onCloseWindow(): void {
-    this.messageHandler.sendRequestAsync(GlobalConstants.OnCloseWindow);
+  public onCloseWindow(): Observable<any> {
+    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnCloseWindow));
   }
 }

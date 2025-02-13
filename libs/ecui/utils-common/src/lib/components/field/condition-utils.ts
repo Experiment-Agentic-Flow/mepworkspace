@@ -229,11 +229,6 @@ export class ConditionUtils {
             compareTo2 = 0;
 
         switch (criteria) {
-            /*case ConditionCriteria.Contains:
-            case ConditionCriteria.BeginsWith:
-            case ConditionCriteria.EndsWith:
-                // None of these apply to numbers.
-                return false;*/
             case ConditionCriteria.LessThan:
                 return value < compareTo;
             case ConditionCriteria.LessThanOrEqualTo:

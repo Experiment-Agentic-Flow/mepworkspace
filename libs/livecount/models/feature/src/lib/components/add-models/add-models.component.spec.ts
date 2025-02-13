@@ -4,17 +4,23 @@ import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxPopupModule, DxScrollViewComponent } from 'devextreme-angular';
-import { MappingQuantities } from '../../assets/default-data/mapping-quantities';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { CUSTOM_ELEMENTS_SCHEMA, signal, WritableSignal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, InjectionToken, signal, WritableSignal } from '@angular/core';
 import { DialogRef, DialogService } from '@ngneat/dialog';
 import { SaveTemplateComponent } from '../save-template/save-template.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { FeatureFlags } from '../../../../../models-flags';
+import { AddModelDialogService } from '../../services/add-model-dialog.service';
+import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { PropertyInfo, SelectedQuantityFieldMapping, Template } from '@hcworkspace/livecount/models/model';
+import { MappingQuantities } from '../../assets/default-data/mapping-quantities';
+
+// Define the ENVIRONMENT_TYPE token
+export const ENVIRONMENT_TYPE = new InjectionToken<string>('ENVIRONMENT_TYPE');
 
 describe(AddModelsComponent.name, () => {
   let component: AddModelsComponent;
@@ -23,9 +29,12 @@ describe(AddModelsComponent.name, () => {
   let estimatesApiStub = MockService(EstimatesApi);
   let featureFlagSignalMock: WritableSignal<boolean>;
   let featureFlagsApi: FeatureFlagsApi;
+  let addModelDialogService: jest.Mocked<AddModelDialogService>;
+
   estimatesApiStub.selectedEstimate$ = of({
     measurementSystem: MeasurementSystem.MetricScale,
   } as Estimate);
+
   const dialogServiceStub = <Partial<DialogService>>{
     open: (): Partial<DialogRef> => {
       return { afterClosed$: of(undefined) };
@@ -33,9 +42,19 @@ describe(AddModelsComponent.name, () => {
   };
 
   beforeEach(async () => {
+    const addModelDialogServiceMock = {
+      selectedItemTypes$: new BehaviorSubject<ItemType[]>([]),
+      selectedModelProperties$: new BehaviorSubject<PropertyInfo[]>([]),
+      selectedQuantityFieldMappings$: new BehaviorSubject<SelectedQuantityFieldMapping[]>([]),
+      selectedToiBuilderProperties$: new BehaviorSubject<string[]>([]),
+      setSelectedTemplate: jest.fn(),
+    };
+
     modelsFacade = MockService(ModelsFacade) as jest.Mocked<ModelsFacade>;
     spyOnAllFunctions(modelsFacade);
     modelsFacade.templates$ = of([]);
+    modelsFacade.saveTemplate = jest.fn();
+    modelsFacade.getAllTemplates = jest.fn();
     featureFlagSignalMock = signal(false);
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => featureFlagSignalMock,
@@ -62,10 +81,19 @@ describe(AddModelsComponent.name, () => {
         { provide: ModelsFacade, useValue: modelsFacade },
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: DialogService, useValue: dialogServiceStub }
+        { provide: DialogService, useValue: dialogServiceStub },
+        { provide: AddModelDialogService, useValue: addModelDialogServiceMock },
       ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
-    }).compileComponents();
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    })
+      .overrideComponent(AddModelsComponent, {
+        set: {
+          providers: [{ provide: AddModelDialogService, useValue: addModelDialogServiceMock }],
+        },
+      })
+      .compileComponents();
+
+    addModelDialogService = TestBed.inject(AddModelDialogService) as jest.Mocked<AddModelDialogService>;
   });
 
   function createComponent() {
@@ -80,7 +108,55 @@ describe(AddModelsComponent.name, () => {
     createComponent();
     expect(component).toBeTruthy();
   });
-  
+
+  describe('OnInit()', () => {
+    it('should call getAllTemplates on ngOnInit', () => {
+      createComponent();
+      component.ngOnInit();
+      expect(modelsFacade.getAllTemplates).toHaveBeenCalled();
+    });
+  });
+
+  describe('subscribeToAddModelDialogService()', () => {
+    it('should subscribe to addModelDialogService observables and set component properties', () => {
+      createComponent();
+      const selectedItemTypes = [
+        { id: 'slab', name: 'Slab' },
+        { id: 'stair', name: 'Stair' },
+        { id: 'surface', name: 'Surface' },
+      ];
+      const selectedModelProperties = [
+        { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
+        { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
+        { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
+      ];
+      const selectedQuantityFieldMappings = [
+        { id: 'length' as keyof typeof MappingQuantities , name: 'Length' as MappingQuantities, mappingFields: ['Length,Other'] },
+        { id: 'width' as keyof typeof MappingQuantities, name: 'Width' as MappingQuantities, mappingFields: ['Width,Other'] },
+      ];
+      const selectedToiBuilderProperties = ['Assembly Code,Identity Data'];
+    
+      (addModelDialogService.selectedItemTypes$ as BehaviorSubject<ItemType[]>).next(selectedItemTypes);
+      (addModelDialogService.selectedModelProperties$ as BehaviorSubject<PropertyInfo[]>).next(selectedModelProperties);
+      (addModelDialogService.selectedQuantityFieldMappings$ as BehaviorSubject<SelectedQuantityFieldMapping[]>).next(selectedQuantityFieldMappings);
+      (addModelDialogService.selectedToiBuilderProperties$ as BehaviorSubject<string[]>).next(selectedToiBuilderProperties);
+    
+      component.subscribeToAddModelDialogServices();
+    
+      expect(component.selectedItemTypes).toEqual(selectedItemTypes.map((itemType) => itemType.id));
+      expect(component.selectedProperties).toEqual(selectedModelProperties.map((property) => property.id));
+      expect(component.mappedQuantities).toEqual(
+        selectedQuantityFieldMappings
+          .filter((quantity) => quantity.mappingFields.length > 0)
+          .map((quantity) => ({
+            quantityName: quantity.id,
+            mappingFields: quantity.mappingFields,
+          }))
+      );
+      expect(component.selectedToiBuilderProperties).toEqual(selectedToiBuilderProperties);
+    });
+  });
+
   describe('addModel()', () => {
     it('should read the selected file and add model', fakeAsync(() => {
       createComponent();
@@ -96,10 +172,13 @@ describe(AddModelsComponent.name, () => {
         selectedProjectId: 'selected_project_Id',
         selectedCustomerId: 'customerId',
       };
-      component.addModel(['Class,Tekla Common', 'Weight,Tekla Quantity']);
+
+      const subscribeToAddModelDialogServicesSpy = jest.spyOn(component, 'subscribeToAddModelDialogServices');
+      component.addModel();
 
       flush();
       expect(component.close.emit).toHaveBeenCalledTimes(1);
+      expect(subscribeToAddModelDialogServicesSpy).toHaveBeenCalled();
     }));
 
     it('should not add model if load file thumbnail from Trimble Connect fails', async () => {
@@ -110,8 +189,8 @@ describe(AddModelsComponent.name, () => {
         selectedProjectId: 'selected_project_Id',
         selectedCustomerId: 'customerId',
       };
-      await component.addModel([]);
-      
+      await component.addModel();
+
       expect(component.close.emit).toHaveBeenCalledTimes(1);
       expect(modelsFacade.addModel).not.toHaveBeenCalled();
     });
@@ -140,9 +219,9 @@ describe(AddModelsComponent.name, () => {
         featureFlagSignalMock.set(false);
       });
 
-      it(`should NOT be shown when add model is clicked`,  async () => {
-        await component.addModel(['Assembly Code,Identity Data']);
-  
+      it(`should NOT be shown when add model is clicked`, async () => {
+        await component.addModel();
+
         expect(dialogSpy).not.toHaveBeenCalled();
       });
     });
@@ -152,60 +231,59 @@ describe(AddModelsComponent.name, () => {
         featureFlagSignalMock.set(true);
       });
 
-      it(`should not be shown when add model is clicked and template is loaded`,  async () => {
-        component.selectedTemplate = "12345";
-        await component.addModel(['Assembly Code,Identity Data']);
-  
+      it(`should not be shown when add model is clicked and template is loaded`, async () => {
+        component.selectedTemplate = {
+          id: '1',
+          name: 'Template1',
+          itemTypes: ['objectType'],
+          modelProperties: ['Assembly Code,Identity Data', 'Length,Other', 'Width,Other'],
+          quantityMappings: [
+            { quantityName: 'length', mappingFields: ['Length,Other'] },
+            { quantityName: 'width', mappingFields: ['Width,Other'] },
+          ],
+          groupProperties: ['Assembly Code,Identity Data'],
+        };
+        await component.addModel();
+
         expect(dialogSpy).not.toHaveBeenCalled();
       });
 
-      it(`should be shown when add model is clicked and no template is loaded`,  async () => {
-        component.selectedTemplate = "";
-        await component.addModel(['Assembly Code,Identity Data']);
-  
+      it(`should be shown when add model is clicked and no template is loaded`, async () => {
+        component.selectedTemplate = null;
+        await component.addModel();
+
         expect(dialogSpy).toHaveBeenCalledWith(SaveTemplateComponent, { width: '550px' });
       });
-  
+
       describe('when "Save Template" button is clicked (indicates a truthy value being returned from prompt)', () => {
         const templateName = 'templateName';
         beforeEach(() => {
           dialogSpy.mockReturnValue({ afterClosed$: of(templateName) } as DialogRef);
-          component.selectedItemTypes = ['wall'];
-          component.selectedProperties = [
-            {
-              id: 'Assembly Code,Identity Data',
-              name: 'Assembly Code',
-              setName: 'Identity Data',
-              type: 'string',
-            },
-            {
-              id: 'NetSurfaceArea,Trimble Connect Quantity Data',
-              name: 'NetSurfaceArea',
-              setName: 'Trimble Connect Quantity Data',
-              type: 'areaMeasure',
-            },
-            {
-              id: 'NetVolume,Trimble Connect Quantity Data',
-              name: 'NetVolume',
-              setName: 'Trimble Connect Quantity Data',
-              type: 'volumeMeasure',
-            },
+          const selectedItemTypes = [
+            { id: 'wall', name: 'Wall' },
           ];
-          component.mappedQuantities = [
-            {
-              quantityName: MappingQuantities.netVolume,
-              mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-            },
-            {
-              quantityName: MappingQuantities.bottomSurfaceArea,
-              mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-            },
+          const selectedProperties = [
+            { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
+            { id: 'NetSurfaceArea,Trimble Connect Quantity Data', name: 'NetSurfaceArea', setName: 'Trimble Connect Quantity Data', type: 'number' },
+            { id: 'NetVolume,Trimble Connect Quantity Data', name: 'NetVolume', setName: 'Trimble Connect Quantity Data', type: 'number' },
           ];
+          const selectedQuantityFieldMappings = [
+            { id: 'netVolume' as keyof typeof MappingQuantities, name: 'NetVolume' as MappingQuantities, mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'] },
+            { id: 'bottomSurfaceArea' as keyof typeof MappingQuantities, name: 'BottomSurfaceArea' as MappingQuantities, mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'] },
+          ];
+          const selectedToiBuilderProperties = ['Assembly Code,Identity Data'];
+
+          (addModelDialogService.selectedItemTypes$ as BehaviorSubject<ItemType[]>).next(selectedItemTypes);
+          (addModelDialogService.selectedModelProperties$ as BehaviorSubject<PropertyInfo[]>).next(selectedProperties);
+          (addModelDialogService.selectedQuantityFieldMappings$ as BehaviorSubject<SelectedQuantityFieldMapping[]>).next(selectedQuantityFieldMappings);
+          (addModelDialogService.selectedToiBuilderProperties$ as BehaviorSubject<string[]>).next(selectedToiBuilderProperties);
         });
-  
+
         it('should save template', async () => {
-          await component.addModel(['Assembly Code,Identity Data']);
-  
+          component.selectedTemplate = undefined;
+
+          await component.addModel();
+
           expect(modelsFacade.saveTemplate).toHaveBeenCalledWith({
             id: null,
             name: templateName,
@@ -217,46 +295,44 @@ describe(AddModelsComponent.name, () => {
             ],
             quantityMappings: [
               {
-                quantityName: MappingQuantities.netVolume,
+                quantityName: 'netVolume',
                 mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
               },
               {
-                quantityName: MappingQuantities.bottomSurfaceArea,
+                quantityName: 'bottomSurfaceArea',
                 mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
               },
             ],
             groupProperties: ['Assembly Code,Identity Data'],
           });
         });
-  
+
         it('should process the model', async () => {
-          await component.addModel(['Assembly Code,Identity Data']);
-  
+          await component.addModel();
+
           expect(processModelSpy).toHaveBeenCalled();
         });
       });
-  
+
       describe('When "Continue without saving" button is clicked (indicates a falsy value being returned from prompt)', () => {
         beforeEach(async () => {
           dialogSpy.mockReturnValue({ afterClosed$: of(undefined) } as DialogRef);
-        })
-  
+        });
+
         it('should NOT save template', async () => {
-          await component.addModel(['Assembly Code,Identity Data']);
-  
+          await component.addModel();
+
           expect(modelsFacade.saveTemplate).not.toHaveBeenCalled();
         });
-  
+
         it('should still process the model', async () => {
-          await component.addModel(['Assembly Code,Identity Data']);
-  
+          await component.addModel();
+
           expect(processModelSpy).toHaveBeenCalled();
         });
       });
-    })
-
-    
-  })
+    });
+  });
 
   describe('Add Model Template Dropdown', () => {
     const isTemplateFlagEnabledSignal = signal(false);
@@ -300,38 +376,6 @@ describe(AddModelsComponent.name, () => {
     });
 
     expect(component.currentStep as AddModelSteps).toBe(AddModelSteps.ItemTypeSelection);
-  });
-
-  it('should continue to Add properties popup on click of continue button in Add Model Popup', () => {
-    createComponent();
-    component.currentStep = AddModelSteps.ItemTypeSelection;
-
-    component.continueToAddProperties(['other', 'beam', 'column']);
-
-    expect(component.currentStep as AddModelSteps).toBe(AddModelSteps.PropertiesSelection);
-    expect(component.selectedItemTypes).toEqual(['other', 'beam', 'column']);
-  });
-
-  it('should continue to map quantities modal on click of continue button in Add Properites modal', () => {
-    createComponent();
-    component.currentStep = AddModelSteps.PropertiesSelection;
-
-    component.continueToMapQuantities([
-      { id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' },
-    ]);
-
-    expect(component.currentStep as AddModelSteps).toBe(AddModelSteps.QuantityMappings);
-  });
-
-  it('should continue to TOI builder properties  modal on click of continue button in map quantities modal', () => {
-    createComponent();
-    const quantityMappings = [{ quantityName: MappingQuantities.width, mappingFields: ['Frame Width,Construction'] }];
-    component.currentStep = AddModelSteps.QuantityMappings;
-
-    component.continueToAddToiBuilderProperties(quantityMappings);
-
-    expect(component.currentStep as AddModelSteps).toBe(AddModelSteps.TOIBuilder);
-    expect(component.mappedQuantities).toEqual(quantityMappings);
   });
 
   it('should set isMetricJob to true if selectedEstimate is metric type', () => {
@@ -434,6 +478,101 @@ describe(AddModelsComponent.name, () => {
           expect(component.currentStep).toBe(AddModelSteps.QuantityMappings);
         });
       });
+    });
+    describe('On click (moveToNextStep())', () => {
+      beforeEach(() => {
+        createComponent();
+      });
+
+      describe('When current step is Select Item Types', () => {
+        beforeEach(() => {
+          component.currentStep = AddModelSteps.ItemTypeSelection;
+          component.moveToNextStep();
+        });
+
+        it('should reset the Select Item Types step and move forward to Select Properties step', () => {
+          expect(component.currentStep).toBe(AddModelSteps.PropertiesSelection);
+        });
+      });
+
+      describe('When current step is Select Properties', () => {
+        beforeEach(() => {
+          component.currentStep = AddModelSteps.PropertiesSelection;
+          component.moveToNextStep();
+        });
+
+        it('should reset the Select Properties step and move forward to Quantity Mappings step', () => {
+          expect(component.currentStep).toBe(AddModelSteps.QuantityMappings);
+        });
+      });
+
+      describe('When current step is Quantity Mappings', () => {
+        beforeEach(() => {
+          component.currentStep = AddModelSteps.QuantityMappings;
+          component.moveToNextStep();
+        });
+
+        it('should reset the Quantity Mappings step and move forward to TOI Builder step', () => {
+          expect(component.currentStep).toBe(AddModelSteps.TOIBuilder);
+        });
+      });
+    });
+  });
+
+  describe('onTemplateChange()', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
+    it('should set the selected template', () => {
+      const template = {
+        id: '1',
+        name: 'Template1',
+        itemTypes: ['objectType'],
+        modelProperties: ['Assembly Code,Identity Data', 'Length,Other', 'Width,Other'],
+        quantityMappings: [
+          { quantityName: 'length' as keyof typeof MappingQuantities, mappingFields: ['Length,Other'] },
+          { quantityName: 'width' as keyof typeof MappingQuantities, mappingFields: ['Width,Other'] },
+        ],
+        groupProperties: ['Assembly Code,Identity Data'],
+      };
+
+      component.onTemplateChange(template);
+
+      expect(addModelDialogService.setSelectedTemplate).toHaveBeenCalledWith(template);
+    });
+  });
+
+  describe('ngOnDestroy()', () => {
+    it('should complete unsubscribe$ on ngOnDestroy', () => {
+      jest.spyOn(component['unsubscribe$'], 'next');
+      jest.spyOn(component['unsubscribe$'], 'complete');
+
+      component.ngOnDestroy();
+
+      expect(component['unsubscribe$'].next).toHaveBeenCalled();
+      expect(component['unsubscribe$'].complete).toHaveBeenCalled();
+    });
+  });
+
+  it('should sort templates by name', (done) => {
+    const unsortedTemplates: Template[] = [
+      { id: '3', name: 'Template 3', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] },
+      { id: '1', name: 'Template 1', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] },
+      { id: '2', name: 'Template 2', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] }
+    ];
+    const sortedTemplates = [
+      { id: '1', name: 'Template 1', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] },
+      { id: '2', name: 'Template 2', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] },
+      { id: '3', name: 'Template 3', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] }
+    ];
+    modelsFacade.templates$ = of(unsortedTemplates);
+
+    createComponent();
+
+    component.templates$.subscribe(templates => {
+      expect(templates).toEqual(sortedTemplates);
+      done();
     });
   });
 });

@@ -30,6 +30,14 @@
           > td {
             border-width: $tb_compact_header_border_width;
             border-style: $tb_compact_header_border_style;
+
+            &:first-child {
+              border-left: 1px solid $col_neutral_gray_1;
+            }
+
+            &:last-child {
+              border-right: 1px solid $col_neutral_gray_1;
+            }
           }
         }
       }
@@ -69,7 +77,7 @@
               &.amber-notification {
                 background-color: $tb_compact_cell_amber_notification_backgroud_color;
               }
-  
+
               &.green-notification {
                 background-color: $tb_compact_cell_green_notification_backgroud_color;
               }
@@ -196,6 +204,14 @@
       border-right-width: $tb_compact_column_border_width;
       border-left-style: $tb_compact_column_border_style;
       border-right-style: $tb_compact_column_border_style;
+
+      &:first-child {
+        border-left: inherit;
+      }
+
+      &:last-child {
+        border-right: inherit;
+      }
     }
   }
 

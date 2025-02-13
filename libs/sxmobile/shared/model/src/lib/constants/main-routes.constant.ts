@@ -5,7 +5,7 @@ export const mainRoutes = [
     title: 'Projects',
     active: false,
     expanded: false,
-    img: './assets/icons/folder-outline-black.svg',
+    img: './assets/icons/icon-folder-outline-black.svg',
   },
   {
     id: 'requisitions',
@@ -13,6 +13,6 @@ export const mainRoutes = [
     route: '/requisitions',
     active: false,
     expanded: false,
-    img: './assets/icons/clipboard-black.svg',
+    img: './assets/icons/icon-clipboard-black.svg',
   },
 ];

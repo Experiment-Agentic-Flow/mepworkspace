@@ -1,5 +1,13 @@
 import { createAction, props } from '@ngrx/store';
 import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
+import { ProductState } from './product.reducer';
+
+export const productEffectsInit = createAction('[ProductDetails] Init');
+export const updateProductState = createAction(
+  '[ProductDetails] Update State',
+  props<{ restoredState: ProductState }>()
+);
+export const resetState = createAction('[ProductDetails] Reset Product Details State');
 
 export const loadProductDetails = createAction(
   '[ProductDetails] Load Product Details',

@@ -1,0 +1,28 @@
+{
+  "name": "shared-estimating-measurements-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/estimating/measurements/feature/src",
+  "prefix": "mep",
+  "projectType": "library",
+  "tags": ["scope:estimating", "type:feature"],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-measurements-feature"],
+      "options": {
+        "jestConfig": "libs/shared/estimating/measurements/feature/jest.config.ts",
+        "tsConfig": "libs/shared/estimating/measurements/feature/tsconfig.spec.json"
+      }
+    },
+    "lint": {
+      "executor": "@nx/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/measurements/feature/**/*.ts",
+          "libs/shared/estimating/measurements/feature/**/*.html"
+        ]
+      }
+    }
+  }
+}

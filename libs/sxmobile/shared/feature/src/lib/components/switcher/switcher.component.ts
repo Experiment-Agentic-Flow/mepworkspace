@@ -33,7 +33,7 @@ export class SwitcherComponent implements OnInit, OnDestroy {
 
   get firstBtnIcon() {
     return (
-      (this.prefix ? this.prefix + '-' : '') +
+      (this.prefix ? this.prefix + '-' : 'icon-') +
       this.activeBtn?.toLowerCase() +
       '-' +
       (this.dropdownOpen ? 'white' : 'black') +
@@ -43,7 +43,7 @@ export class SwitcherComponent implements OnInit, OnDestroy {
 
   get secondBtnIcon() {
     return (
-      (this.prefix ? this.prefix + '-' : '') +
+      (this.prefix ? this.prefix + '-' : 'icon-') +
       (this.activeBtn !== this.firstBtn ? this.firstBtn : this.secondBtn)?.toLowerCase() +
       '-black' +
       ' switcher-icon'
@@ -53,7 +53,7 @@ export class SwitcherComponent implements OnInit, OnDestroy {
   get chevronIcon() {
     return (
       'chevron-icon ' +
-      'chevron-down-' +
+      'icon-chevron-down-' +
       (this.dropdownOpen ? 'white' : 'black') +
       (this.dropdownOpen ? ' chevron-icon-up' : '')
     );
