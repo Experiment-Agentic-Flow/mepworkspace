@@ -2,7 +2,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { Subject, takeUntil, timer } from 'rxjs';
-import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, NavigationStart, Router } from '@angular/router';
 import {
   DeviceHeight,
   DeviceWidth,
@@ -77,6 +77,12 @@ export class AppComponent implements OnInit, OnDestroy {
       this.handleVersionUpdates();
       this.schedulePeriodicUpdateChecks();
     }
+
+    this.router.events.subscribe((event) => {
+      if (event instanceof NavigationStart) {
+        this.swUpdate.checkForUpdate();
+      }
+    });
   }
 
   private subscribeOnProjectId() {
@@ -164,8 +170,8 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   schedulePeriodicUpdateChecks(): void {
-    // check for the new version every 30min, in case it was not automatically checked
-    timer(0, 30 * 60 * 1000).subscribe(() => this.swUpdate.checkForUpdate());
+    // check for the new version every 10min, in case it was not automatically checked
+    timer(0, 10 * 60 * 1000).subscribe(() => this.swUpdate.checkForUpdate());
   }
 
   ngOnDestroy(): void {

@@ -53,9 +53,17 @@
         [virtualScroll]="true"
         [clearable]="false"
         [searchable]="false"
+        [disabled]="currentStep !== addModelSteps.ItemTypeSelection"
+        placeholder="{{ t('newModelList.addModelTemplate.selectTemplate') }}"
         [(ngModel)]="selectedTemplate"
         (change)="onTemplateChange($event)"
       >
+      <ng-template ng-header-tmp>
+        <span class="template-dropdown-header">
+          <strong>{{ t('newModelList.addModelTemplate.savedTemplates') }} </strong>
+        </span>
+        <span class="add-model-templates-count">({{(templates$ | async)?.length}})</span>
+      </ng-template>
       </ng-select>
     </div>
     <div [ngClass]="[currentStep === addModelSteps.ItemTypeSelection ? 'showPanel' : 'hidePanel']">

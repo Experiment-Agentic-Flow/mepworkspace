@@ -59,7 +59,7 @@ namespace hcui_e2e.Helpers.Common
     private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
     private EstimateLineItemData _countBasedTradeServiceContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
     private EstimateLineItemData _countBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[5];
-    private EstimateLineItemData _countBasedTradeServiceFavoriteItemWithCompanyPrice = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[42];
+    private EstimateLineItemData _countBasedTradeServiceFavoriteItemWithCompanyPriceOrLabor = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[42];
     private EstimateAssembliesHelper _estimateAssembliesHelper;
     private EstimateHelper _estimateHelper;
     private EstimateItemsHelper _estimateItemsHelper;
@@ -293,13 +293,20 @@ namespace hcui_e2e.Helpers.Common
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
 
-    public void CommonStepsTillTakeOffWithDrawings()
+    public void CommonStepsTillTakeOffWithDrawings(bool NECANormal = false)
     {
       SelectMenuFromMyContent("Work Breakdown");
       _estimateWbsHelper.AddWBSTag("Area 1", 0);
       _estimateHelper.NavigateToAllEstimates();
       _estimatesPage.IsEstimatesPageVisible();
-      _estimateHelper.CreateEstimate();
+      if (NECANormal)
+      {
+        _estimateHelper.CreateNECANormalEstimate();
+      }
+      else
+      {
+        _estimateHelper.CreateEstimate();
+      }
       _takeoffOptionsPage.ClickContinueWithDrawingButton();
     }
 
@@ -681,22 +688,29 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
-    public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen(bool itemWithCompanyPrice = false)
+    public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen(bool itemWithCompanyPrice = false, bool NECANormal = false)
     {
       if (itemWithCompanyPrice)
       {
-        NavigateToFavoritesPageAndAddItem(_countBasedTradeServiceFavoriteItemWithCompanyPrice);
+        NavigateToFavoritesPageAndAddItem(_countBasedTradeServiceFavoriteItemWithCompanyPriceOrLabor);
       }
       else
       {
         NavigateToFavoritesPageAndAddItem(_countBasedTradeServiceFavoriteItem);
       }
       _favoritesHelper.WaitForAllThreeSpinnersToBeInvisible();
-      CommonStepsTillTakeOffWithoutDrawings();
+      if (NECANormal)
+      {
+        CommonStepsTillNECANormalTakeOffWithoutDrawings();
+      }
+      else
+      {
+        CommonStepsTillTakeOffWithoutDrawings();
+      }
       _favoritesHelper.SearchForFavorites();
       if (itemWithCompanyPrice)
       {
-        Takeoff(_countBasedTradeServiceFavoriteItemWithCompanyPrice, quantity);
+        Takeoff(_countBasedTradeServiceFavoriteItemWithCompanyPriceOrLabor, quantity);
       }
       else
       {
@@ -947,10 +961,10 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
-    public void CommonStepsToTakeoffALengthOrCountBasedTradeServiceItemInGraphical(EstimateLineItemData itemType, bool isNewFavorites = false, bool drawAnnotationForLinkInSplit = false)
+    public void CommonStepsToTakeoffALengthOrCountBasedTradeServiceItemInGraphical(EstimateLineItemData itemType, bool isNewFavorites = false, bool drawAnnotationForLinkInSplit = false, bool NECANormal = false)
     {
       NavigateToFavoritesPageAndAddItem(itemType);
-      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsTillTakeOffWithDrawings(NECANormal);
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
 

@@ -7,4 +7,10 @@ describe('Request License Actions', () => {
     expect(action.type).toBe('[Request License] Set Requested License');
     expect(action.value).toBe(value);
   });
+
+  
+  it('should create requestedLicenseEffectsInit action', () => {
+    const action = RequestLicenseActions.requestedLicenseEffectsInit();
+    expect(action.type).toBe('[Request License] Init');
+  });
 });

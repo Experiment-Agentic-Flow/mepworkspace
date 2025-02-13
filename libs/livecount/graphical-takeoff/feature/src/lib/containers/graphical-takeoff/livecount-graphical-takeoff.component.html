@@ -2,8 +2,6 @@
   @if (!isDrawingCompareAlignmentInProgress()) {
     <mep-main-graphical-takeoff
       [hasBottomPanel]="false"
-      (canvasCallback)="onCanvasCallback($event)"
-      (canvasLineItemAnnotationsUpdated)="onCanvasLineItemAnnotationsUpdated($event)"
       (activateDrawingCompareMode)="onActivateDrawingCompareMode()"
     >
       <ng-template #actionBarTemplate>
