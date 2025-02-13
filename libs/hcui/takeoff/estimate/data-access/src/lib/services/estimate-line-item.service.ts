@@ -218,6 +218,7 @@ export class EstimateLineItemService {
       id: item.id,
       drawingId: item.drawingId,
       wbsMetadata: item.wbsMetadata,
+      workBreakdown1: item.workBreakdown1,
       workBreakdown2: item.workBreakdown2,
       workBreakdown3: item.workBreakdown3,
       workBreakdown4: item.workBreakdown4,

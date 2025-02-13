@@ -368,4 +368,14 @@ describe('Search Reducer', () => {
       expect(result.selectedProductsWithFiles).toEqual([]);
     });
   });
+
+  describe('resetState', () => {
+    it('should reset current state to initial', () => {
+      const expectedResult = { ...initialState };
+      const action = SearchActions.resetState();
+      const result = searchReducer(initialState, action);
+
+      expect(result).toEqual(expectedResult);
+    });
+  });
 });

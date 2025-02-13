@@ -162,6 +162,7 @@ import { scalesConfig } from './module-configs/scales.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
+import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { EcuiGraphicalTakeoffStateService } from './module-services/ecui-graphical-takeoff-state.service';
 import { EcuiSharedComponentsStateService } from './module-services/ecui-shared-components-state.service';
@@ -187,6 +188,7 @@ import { SharedStylesFeatureStateService } from './module-services/shared-styles
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -278,6 +280,7 @@ const env = browserWindow['__environment'] || {};
       provide: SharedGraphicalTakeoffMainFeatureStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffMainFeatureStateService,
     },
+    
   ],
   imports: [
     AppEndpointModule,
@@ -359,6 +362,7 @@ const env = browserWindow['__environment'] || {};
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedPlatformGainsightUtilModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
+    SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
   ],
   bootstrap: [AppComponent],
 })

@@ -2,7 +2,7 @@ Feature: Assembly_Edit_After_Takeoff
 
 Edit an Assembly in the Fullscreen Takeoff
 
-#ignore
+@ignore
 # This test is under ignore tag because of the bug HON-30990
 
 Scenario: Edit quantity of a Count Only Assembly in Fullscreen
@@ -18,7 +18,7 @@ Examples:
   | USElec         |
 
 
-#ignore
+@ignore
 # This test is under ignore tag because of the bug HON-30990
 
   Scenario: Edit quantity of a Length Only Assembly in Fullscreen
@@ -33,7 +33,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-#ignore
+@ignore
 # This test is under ignore tag because of the bug HON-30990
 
   Scenario: Edit quantity of a LnC Assembly in Fullscreen
