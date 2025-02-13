@@ -99,7 +99,7 @@ describe(BsComboBoxComponent.name, () => {
     component.onFocusOut(event);
     expect(component.dropDownErrorCode).toBeUndefined();
 
-    component.id = undefined || "1";
+    component.id = "1";
     component.onFocusOut(event);
     expect(component.focused).toBeFalsy();
   })
