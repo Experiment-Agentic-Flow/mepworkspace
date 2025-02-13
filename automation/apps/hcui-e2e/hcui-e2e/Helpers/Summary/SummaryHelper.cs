@@ -153,10 +153,6 @@ namespace hcui_e2e.Helpers.Summary
         case "length and count Assembly Item":
           VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList);
           break;
-
-        case "Typical Items":
-          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList);
-          break;
       }
     }
 
@@ -218,7 +214,7 @@ namespace hcui_e2e.Helpers.Summary
       {
         _assertHelper.AssertHelper_SummaryGrid(summaryGridDataList[index], index);
       }
-      //_projectHelper.DeleteAllProjects();
+      _projectHelper.DeleteAllProjects();
     }
 
     public void VerifyMultipleRowsInTheSummaryGridWithGrouping(List<EstimateLineItemData> summaryGridDataList)
@@ -380,6 +376,16 @@ namespace hcui_e2e.Helpers.Summary
         _assertHelper.AssertHelper_SummaryGrid(summaryGridDataListForStgEnv, 0, scrollRequired);
       }
       _projectHelper.DeleteAllProjects();
+    }
+    public void VerifyMultipleTypicalItemsInTheSummaryGrid(List<EstimateLineItemData> summaryGridDataList)
+    {
+      _waitHelper.PowerNap("large");
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible(Times.FIVE_SECONDS);
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      for (int index = 0; index < summaryGridDataList.Count; index++)
+      {
+        _assertHelper.AssertHelper_TypicalItems_SummaryGrid(summaryGridDataList[index], index,true);
+      }
     }
   }
 }

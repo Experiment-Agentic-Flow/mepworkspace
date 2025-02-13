@@ -169,8 +169,9 @@ Scenario:Add Assembly Item to existing Typicals
   And the estimator creates a typical with assembly items in full screen 
   When the estimator adds assembly item to existing typical
   Then typical added with assembly should be updated in audit trail grid
-  And items added to typicals doesn't exist in Audit Trail grid
+  And assembly added to typicals doesn't exist in Audit Trail grid
   And assembly items added to typicals exist in Summary grid
+  And area workbreakdown values are displayed correctly
 
 Examples:
   | regionIndustry |
