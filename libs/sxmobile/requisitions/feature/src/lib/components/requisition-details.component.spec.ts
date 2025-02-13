@@ -4,7 +4,7 @@ import { MockService } from 'ng-mocks';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
-import { Directive, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { RequisitionDetails } from '@hcworkspace/sxmobile/requisitions/model';
 import { mockRequisitions } from '../../../../data-access/src/lib/assets/constants/mock-requisition-items.const';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
@@ -53,6 +53,7 @@ describe('RequisitionDetailsComponent', () => {
           useValue: activatedRouteStub,
         },
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RequisitionDetailsComponent);

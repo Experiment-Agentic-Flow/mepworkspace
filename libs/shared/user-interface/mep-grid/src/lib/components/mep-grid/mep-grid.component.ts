@@ -14,7 +14,6 @@ import {
   Signal,
   signal,
   TemplateRef,
-  Type,
   ViewChild,
 } from '@angular/core';
 import {
@@ -39,13 +38,14 @@ import { MEPGridOptions } from './options/grid-options';
 import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPTemplateDirective } from './templates/mep-template.directive';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { CustomCellTemplateLoaderService } from './services/custom-cell-template-loader.service';
 import { FilterRowConfigurationService } from './services/filter-row-configuration.service';
 
 @Component({
   selector: 'mep-grid',
   templateUrl: './mep-grid.component.html',
   styleUrls: ['./mep-grid.component.scss'],
-  providers: [MepGridRowEditingService, FilterRowConfigurationService],
+  providers: [MepGridRowEditingService, CustomCellTemplateLoaderService, FilterRowConfigurationService],
 })
 export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('grid') dxGrid: DxDataGridComponent;
@@ -85,7 +85,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   constructor(
     private translocoService: TranslocoService,
     private mepGridRowEditingService: MepGridRowEditingService,
-    private filterRowConfigurationService: FilterRowConfigurationService
+    private filterRowConfigurationService: FilterRowConfigurationService,
+    private customCellTemplateLoaderService: CustomCellTemplateLoaderService
   ) {
     this.isGridEmpty = toSignal(this.isDataGridEmpty$);
   }
@@ -132,7 +133,12 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       this.gridOptions.columns = [{ ...rowSelectorColumn }, ...columns];
     }
 
-    this.loadCustomCellTemplates(this.gridOptions.columns);
+    this.customCellTemplateComponents = this.customCellTemplateLoaderService.loadCustomCellTemplates(
+      this.gridOptions.columns,
+      this.gridOptions.extensionMethods,
+      this.templateHost
+    );
+
     this.applySummaryTotalsStyles();
     this.applyReadOnlyColumnStyles(this.gridOptions.columns);
 
@@ -363,55 +369,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   private applySummaryTotalsStyles() {
     this.gridOptions.summary?.totalItems?.forEach((item) => {
       item.cssClass = [item.cssClass, 'overall-total'].join(' ');
-    });
-  }
-
-  // HON-25924 - Move responsibility into a custom cell templater loader service
-  /**
-   * Dynamically load any custom templates defined in the specified column options and set
-   * the appropriate cellTemplate name to match that of the custom template.
-   */
-  private loadColumnsCellTemplates(
-    columns: any[],
-    customCellTemplates: { templateName: string; component: Type<any> }[]
-  ) {
-    columns.forEach((column) => {
-      if (column.columns) {
-        this.loadColumnsCellTemplates(column.columns, customCellTemplates);
-      }
-      if (column.customCellTemplate) {
-        customCellTemplates.push(column.customCellTemplate);
-        column.cellTemplate = <any>column.customCellTemplate.templateName;
-      }
-      if (column.customEditCellTemplate) {
-        customCellTemplates.push(column.customEditCellTemplate);
-        column.editCellTemplate = <any>column.customEditCellTemplate.templateName;
-      }
-      if (column.customHeaderCellTemplate) {
-        customCellTemplates.push(column.customHeaderCellTemplate);
-        column.headerCellTemplate = <any>column.customHeaderCellTemplate.templateName;
-      }
-      if (column.customGroupCellTemplate) {
-        customCellTemplates.push(column.customGroupCellTemplate);
-        column.groupCellTemplate = <any>column.customGroupCellTemplate.templateName;
-      }
-    });
-  }
-
-  /**
-   * Dynamically load any custom templates defined in the specified column options and set
-   * the appropriate cellTemplate name to match that of the custom template.
-   */
-  private loadCustomCellTemplates(columns: MEPColumnOptions[]) {
-    const customCellTemplates: { templateName: string; component: Type<any> }[] = [];
-
-    this.loadColumnsCellTemplates(columns, customCellTemplates);
-
-    const templateViewContainerRef = this.templateHost.viewContainerRef;
-    customCellTemplates.forEach((template) => {
-      const component = templateViewContainerRef.createComponent(template.component);
-      component.instance.extensionMethods = this.gridOptions.extensionMethods;
-      this.customCellTemplateComponents.push(component);
     });
   }
 

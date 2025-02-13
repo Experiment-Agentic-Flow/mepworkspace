@@ -107,4 +107,14 @@ describe('Product Reducer', () => {
       expect(result.errorMessage).toEqual(errorMessage);
     });
   });
+
+  describe('resetState', () => {
+    it('should reset current state to initial', () => {
+      const expectedResult = { ...initialState };
+      const action = ProductActions.resetState();
+      const result = productReducer(initialState, action);
+
+      expect(result).toEqual(expectedResult);
+    });
+  });
 });

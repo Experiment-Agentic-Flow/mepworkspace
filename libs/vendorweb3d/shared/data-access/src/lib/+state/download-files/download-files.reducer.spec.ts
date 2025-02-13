@@ -105,7 +105,7 @@ describe('Download Files Reducer', () => {
         items: productFiles,
         screenType: DownloadScreenType.ProductView,
         addedItemsCount: productFiles.length,
-        testField: null
+        testField: null,
       });
     });
   });
@@ -159,7 +159,7 @@ describe('Download Files Reducer', () => {
         items: [{ id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 }],
         screenType: DownloadScreenType.ProductPopup,
         addedItemsCount: null,
-        testField: null
+        testField: null,
       };
       const stateWithDownloads = {
         ...downloadFilesInitialState,
@@ -297,6 +297,16 @@ describe('Download Files Reducer', () => {
 
       const newState = downloadFilesReducer(downloadFilesInitialState, action);
       expect(newState.downloadCSV).toEqual(null);
+    });
+  });
+
+  describe('resetState', () => {
+    it('should reset current state to initial', () => {
+      const expectedResult = { ...downloadFilesInitialState };
+      const action = DownloadFilesActions.resetState();
+      const result = downloadFilesReducer(downloadFilesInitialState, action);
+
+      expect(result).toEqual(expectedResult);
     });
   });
 });

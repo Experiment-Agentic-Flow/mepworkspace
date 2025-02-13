@@ -15,11 +15,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/estimating/drawings/ui/src/test.ts",
-        "tsConfig": "libs/shared/estimating/drawings/ui/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/drawings/ui/karma.conf.js"
+        "jestConfig": "libs/shared/estimating/drawings/ui/jest.config.ts",
+        "passWithNoTests": true
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-drawings-ui"]
     }
