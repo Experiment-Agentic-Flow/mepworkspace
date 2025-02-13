@@ -243,7 +243,7 @@
     "Origin": "Manual",
     "Source": "Typical"
   },
-  // [9] Assembly item in summary
+  // [9] Assembly item in summary - To verify after adding assembly item to existing typical
   {
     "ItemType": "Anchors",
     "CatalogNumber": "7400SD1",
@@ -254,15 +254,15 @@
     "QuoteRequest": "",
     "Quantity": "160.00",
     "Price": "38.35",
-    "DiscountMultiplier": "1.304",
-    "NetPrice": "50.00",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "38.35",
     "Labor": "8.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
-    "TotalPrice": "80.00",
+    "TotalPrice": "61.36",
     "TotalLabor": "12.800"
   },
-  // [10] Assembly item in summary
+  // [10] Assembly item in summary - - To verify after adding assembly item to existing typical
   {
     "ItemType": "Building Wire",
     "CatalogNumber": "THHN-12-BLK-19STR-CU-500S/R",
@@ -281,7 +281,7 @@
     "TotalPrice": "615.20",
     "TotalLabor": "1.360"
   },
-  // [11] Assembly item in summary
+  // [11] Assembly item in summary - To verify after adding assembly item to existing typical
   {
     "ItemType": "Building Wire",
     "CatalogNumber": "THHN-14-GRN-19STR-CU-500S/R",
@@ -300,7 +300,7 @@
     "TotalPrice": "69.40",
     "TotalLabor": "0.188"
   },
-  // [12] Assembly item in summary
+  // [12] Assembly item in summary - To verify after adding assembly item to existing typical
   {
     "ItemType": "Conduit",
     "CatalogNumber": "3/4-PVC-SCHED-40-10FT",
@@ -319,7 +319,7 @@
     "TotalPrice": "57.00",
     "TotalLabor": "1.440"
   },
-  // [13] Assembly item in summary
+  // [13] Assembly item in summary - To verify after adding assembly item to existing typical
   {
     "ItemType": "Conduit",
     "CatalogNumber": "3-IN-EB20",
@@ -338,7 +338,7 @@
     "TotalPrice": "307.76",
     "TotalLabor": "2.640"
   },
-  // [14] Assembly item in summary
+  // [14] Assembly item in summary - To verify after adding assembly item to existing typical
   {
     "ItemType": "Couplings",
     "CatalogNumber": "077002",
@@ -357,7 +357,7 @@
     "TotalPrice": "0.00",
     "TotalLabor": "0.000"
   },
-  // [15] Assembly item in summary
+  // [15] Assembly item in summary - To verify after adding assembly item to existing typical
   {
     "ItemType": "Duct Spacers",
     "CatalogNumber": "S288LLN",
@@ -368,15 +368,15 @@
     "QuoteRequest": "",
     "Quantity": "16.00",
     "Price": "701.86",
-    "DiscountMultiplier": "1.140",
-    "NetPrice": "800.00",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "701.86",
     "Labor": "3.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
-    "TotalPrice": "128.00",
+    "TotalPrice": "112.28",
     "TotalLabor": "0.480"
   },
-  // [16] Assembly item in summary
+  // [16] Assembly item in summary - To verify after adding assembly item to existing typical
   {
     "ItemType": "Elbows",
     "CatalogNumber": "3/4-90D-SCH-40-COND-ELL",
@@ -395,7 +395,7 @@
     "TotalPrice": "333.20",
     "TotalLabor": "15.200"
   },
-  // [17] Assembly item in summary
+  // [17] Assembly item in summary - To verify after adding assembly item to existing typical
   {
     "ItemType": "Fuses",
     "CatalogNumber": "FRS-R-30",
@@ -414,7 +414,7 @@
     "TotalPrice": "4,040.40",
     "TotalLabor": "4.800"
   },
-  // [18] Assembly item in summary
+  // [18] Assembly item in summary - To verify after adding assembly item to existing typical
   {
     "ItemType": "Safety Switches",
     "CatalogNumber": "TH3361",
@@ -433,7 +433,7 @@
     "TotalPrice": "27,050.80",
     "TotalLabor": "44.000"
   },
-  // [19] Assembly item in summary
+  // [19] Assembly item in summary - To verify after adding assembly item to existing typical
   {
     "ItemType": "Wire & Cable",
     "CatalogNumber": "RGP-2525",
@@ -446,10 +446,48 @@
     "Price": "53.74",
     "DiscountMultiplier": "1.000",
     "NetPrice": "53.74",
-    "Labor": "5.000",
+    "Labor": "3.000",
     "PriceUnit": "1",
     "LaborUnit": "1,000",
-    "TotalPrice": "21,496.00",
+    "TotalPrice": "4,299.20",
     "TotalLabor": "0.240"
+  },
+  // [20] Trade Service item in summary - To verify after creating typical with trade service item
+  {
+    "ItemType": "Aluminum Building Wire",
+    "CatalogNumber": "THHN-2-RED-STR-AL-1000R",
+    "ItemDescription": "Wire THHN - Aluminum Compact",
+    "Size": "#2 Red",
+    "Manufacturer": "Trimble Generic",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "40.00",
+    "Price": "787.68",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "787.68",
+    "Labor": "11.200",
+    "PriceUnit": "1,000",
+    "LaborUnit": "1,000",
+    "TotalPrice": "31.52",
+    "TotalLabor": "0.448"
+  },
+  // [21] Trade Service item in summary - To verify after creating typical with trade service item
+  {
+    "ItemType": "Diecast Aluminum Device Box",
+    "CatalogNumber": "TP7102",
+    "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
+    "Size": "2\" D x 1/2\"",
+    "Manufacturer": "Crouse-Hinds",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "40.00",
+    "Price": "2,547.01",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "2,547.01",
+    "Labor": "0.500",
+    "PriceUnit": "100",
+    "LaborUnit": "1",
+    "TotalPrice": "1,018.80",
+    "TotalLabor": "20.000"
   }
 ]
