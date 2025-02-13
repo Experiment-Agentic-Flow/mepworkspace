@@ -11,6 +11,7 @@ using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Typicals;
 using hcui_e2e.Pages.WBS;
+using hcui_e2e.Steps.CloseoutSteps;
 using hcui_e2e.Steps.TakeOffSteps;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
@@ -49,8 +50,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
     private BreakdownFactoringHelper _breakdownFactoringHelper;
     string wbsAreaTag,wbsPhaseTag;
     private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/BreakdownFactoring.json"));
-
-    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper)
+    private BreakdownFactoringSteps _breakdownFactoringSteps;
+    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps)
     { 
       _auditTrailPage = auditTrailPage;
       _typicalsHelper = typicalsHelper;
@@ -70,6 +71,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       wbsAreaTag = _commonHelper.GenerateRandomValue();
       wbsPhaseTag = _commonHelper.GenerateRandomValue();
+      _breakdownFactoringSteps= breakdownFactoringSteps;
     }
 
     [When(@"the estimator select items and open create typical dialog")]
@@ -419,6 +421,19 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void ThenAreaWorkbreakdownValuesShouldBeDisplayedCorrectly()
     {
       _breakdownFactoringHelper.VerifyCalculatedTotalValuesForAreaBreakdown(wbsAreaTag,closeoutDataList[5]);
+    }
+
+    [Then(@"assembly added to typicals doesn't exist in Audit Trail grid")]
+    public void ThenAssemblyAddedToTypicalsDoesntExistInAuditTrailGrid()
+    {
+      Assert.Equal(1, _auditTrailPage.ReturnNoOfRowsInGrid());
+    }
+
+    [Then(@"area workbreakdown values are displayed correctly")]
+    public void ThenAreaWorkbreakdownValuesAreDisplayedCorrectly()
+    {
+      _breakdownFactoringSteps.WhenTheEstimatorAddsAreaBreakdownInCloseoutBreakdownFactoringPage();
+      _breakdownFactoringHelper.VerifyCalculatedTotalValuesForAreaBreakdown(wbsAreaTag, closeoutDataList[6]);
     }
   }
 }
