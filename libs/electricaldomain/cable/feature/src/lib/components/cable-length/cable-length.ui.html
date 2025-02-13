@@ -92,7 +92,7 @@
                                         type="text" 
                                         maxlength="10" 
                                         disabled="true" 
-                                        [ngModel]="calculateDesignAllowance(cableLength.setting) | number: '0.0-2'" 
+                                        [value]="calculateDesignAllowance(cableLength.setting) | number: '0.0-2'" 
                                         />
                                 </div>
                             </div>
@@ -109,7 +109,7 @@
                                         type="text" 
                                         maxlength="10" 
                                         disabled="true" 
-                                        [ngModel]="totalLength(cableLength.setting.length) | number: '0.0-2'" />
+                                        [value]="totalLength(cableLength.setting.length) | number: '0.0-2'" />
                                 </div>
                             </div>
                         </div>

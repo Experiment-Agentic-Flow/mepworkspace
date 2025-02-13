@@ -90,39 +90,12 @@ export const setEarthCpc = createAction('[Set Earth Cpc]', props<{earthCpc: Gene
 export const setMetallicTrunkingCpc = createAction('[Set Metallic Trunking Cpc]', props<{metallicTrunkingCpc: GenericCpcConductor}>());
 export const setMetallicConduitCpc = createAction('[Set Metallic Conduit Cpc]', props<{metallicConduitCpc: GenericCpcConductor}>());
 
-// =======================================================================================================================================
+export const validityChecked = createAction(
+    '[Cable Settings] Validity Checked',
+     props<{ isValid: boolean, validationSection:string, validationGroup:string, controlName: string }>()
+);
 
-export const DetailsActions = createActionGroup({
-    source: 'Details Settings',
-    events: {
-        'Details Valid': props<{ validationGroup:string, controlName: string }>(),
-        'Details Invalid': props<{ validationGroup:string, controlName: string }>(),
-    }
-});
-export const ConnectionActions = createActionGroup({
-    source: 'Connection Settings',
-    events: {
-        'Connection Valid': props<{ validationGroup:string, controlName: string }>(),
-        'Connection Invalid': props<{ validationGroup:string, controlName: string }>(),
-    }
-});
-export const GroupingActions = createActionGroup({
-    source: 'Grouping Settings',
-    events: {
-        'Grouping Valid': props<{ validationGroup:string, controlName: string }>(),
-        'Grouping Invalid': props<{ validationGroup:string, controlName: string }>(),
-    }
-});
-export const LegacyActions = createActionGroup({
-    source: 'Legacy Settings',
-    events: {
-        'Legacy Valid': emptyProps(),
-        'Legacy Invalid': emptyProps(),
-    }
-});
-export const CableLogicActions = createActionGroup({
-    source: 'Cable Logic',
-    events: {
-        'Cpc Checked': props<{isCpcChecked: boolean}>(),
-    }
-});
+export const cpcChecked = createAction(
+    '[Cable Logic] Cpc Checked',
+     props<{ isCpcChecked: boolean }>()
+);

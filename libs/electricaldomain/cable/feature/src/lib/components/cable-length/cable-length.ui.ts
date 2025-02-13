@@ -121,6 +121,7 @@ export class CableLengthUi implements OnInit {
     cableLength.shouldOverrideDesignAllowance = overrideVal;
     if (!overrideVal) {
       cableLength.overrideDesignAllowance = 0;
+      this.cableFacade.updateDetailsValidationErrors(true, CableLengthUi.validationGroup, this.overrideDesignAllowanceInputName);
     }
     this.updateCableLength(cableLength);
   }

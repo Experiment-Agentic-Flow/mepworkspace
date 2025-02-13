@@ -77,34 +77,41 @@
                     <div class="modus-text-input"
                         [ngClass]="{'disabled' : inGroudProperties.settings.shouldOverrideCs === false}"
                         style="width: 240px; padding: 0px;">
-                        <div class="input-container medium correction-factor-input-text"
-                            [ngClass]="{
-                                'error' : !checkIfCsValid(csModel.value, inGroudProperties.opts.overrideCs, inGroudProperties.settings.shouldOverrideCs)
-                            }">
 
-                            <input id="cs" 
-                                name="{{csInputName}}" 
-                                type="number" 
-                                maxlength="10" 
-                                #csModel="ngModel"
-                                [ngModel]="inGroudProperties.settings.shouldOverrideCs === true ? inGroudProperties.settings.overrideCs : inGroudProperties.calcValue" 
-                                (input)="onOverrideCsEditing(
-                                    csModel, 
-                                    inGroudProperties.opts.overrideCs, 
-                                    inGroudProperties.settings.shouldOverrideCs
-                                )" 
-                                (change)="onOverrideCsEditComplete(
-                                    csModel.value, 
-                                    inGroudProperties.opts.overrideCs,
-                                    inGroudProperties.settings.shouldOverrideCs
-                                )"
-                                />
-                        </div>
-                        <label
-                            *ngIf="!checkIfCsValid(csModel.value, inGroudProperties.opts.overrideCs, inGroudProperties.settings.shouldOverrideCs)"
-                            class="sub-text error" style="line-height: normal">
-                            {{t('cable.details.errors.overriddenDeratingFactor', {deratingFactor:'Cs', min: inGroudProperties.opts.overrideCs.minValue,
-                            max: inGroudProperties.opts.overrideCs.maxValue})}}</label>
+                        @if (inGroudProperties.settings.shouldOverrideCs) {
+                            <div class="input-container medium correction-factor-input-text"
+                                [ngClass]="{
+                                    'error' : !checkIfCsValid(csModel.value, inGroudProperties.opts.overrideCs, inGroudProperties.settings.shouldOverrideCs)
+                                }">
+                                <input id="cs" 
+                                    name="{{csInputName}}" 
+                                    type="number" 
+                                    maxlength="10" 
+                                    #csModel="ngModel"
+                                    [(ngModel)]="overrideCs" 
+                                    (input)="onOverrideCsEditing(
+                                        csModel, 
+                                        inGroudProperties.opts.overrideCs, 
+                                        inGroudProperties.settings.shouldOverrideCs
+                                    )" 
+                                    (change)="onOverrideCsEditComplete(
+                                        csModel.value, 
+                                        inGroudProperties.opts.overrideCs,
+                                        inGroudProperties.settings.shouldOverrideCs
+                                    )"
+                                    />
+                            </div>
+                            <label
+                                *ngIf="!checkIfCsValid(csModel.value, inGroudProperties.opts.overrideCs, inGroudProperties.settings.shouldOverrideCs)"
+                                class="sub-text error" style="line-height: normal">
+                                {{t('cable.details.errors.overriddenDeratingFactor', {deratingFactor:'Cs', min: inGroudProperties.opts.overrideCs.minValue,
+                                max: inGroudProperties.opts.overrideCs.maxValue})}}</label>
+                        }
+                        @else {
+                            <div class="input-container medium">
+                                <input id="cs" name="cs" type="number" disabled [value]="inGroudProperties.calcValue" />
+                            </div>
+                        }
                     </div>
                 </div>
 
