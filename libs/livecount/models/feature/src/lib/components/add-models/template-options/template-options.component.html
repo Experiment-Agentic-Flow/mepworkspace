@@ -1,0 +1,22 @@
+<div *transloco="let t; read: 'modelsFeature.templateOptions'">
+  <dx-menu>
+    <dxi-item>
+      <button class="template-options-trigger theme-button-primary-outline">
+        {{t('title')}}
+        <i class="modus-icons" aria-hidden="true">caret_down</i>
+      </button>
+      <dxi-item [id]="'header'" [text]="t('title')" [template]="'headerTemplate'"></dxi-item>
+      <dxi-item [id]="options.saveAs" [text]="t(options.saveAs)" [disabled]="disabled"
+        [template]="'menusTemplate'"></dxi-item>
+    </dxi-item>
+    <div *dxTemplate="let data of 'headerTemplate'">
+      <span class="viewMenus header"> {{ data.text }}</span>
+    </div>
+    <div *dxTemplate="let data of 'menusTemplate'">
+      <span class="viewMenus menus"> {{ data.text }}</span>
+    </div>
+    <div *dxTemplate="let data of 'alertTemplate'">
+      <span class="viewMenus alertMenu"> {{ data.text }}</span>
+    </div>
+  </dx-menu>
+</div>
