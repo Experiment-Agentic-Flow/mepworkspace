@@ -22,7 +22,7 @@ export class AssembliesTakeoffSearchConfigFactoryService {
     private topazAssembliesApi: TopazAssembliesApi,
     private estimatesApi: EstimatesApi,
     private appSettingsApi: ApplicationSettingsApi,
-    private workbenchAssembliesSearchConfigFactory: WorkbenchAssembliesApi,
+    private workbenchAssembliesApi: WorkbenchAssembliesApi,
   ) {
     this.searchProviderConfigs$ = this.getSearchConfigs();
   }
@@ -82,7 +82,7 @@ export class AssembliesTakeoffSearchConfigFactoryService {
       }
     }
 
-    contentSearchProviderConfigs.push(this.workbenchAssembliesSearchConfigFactory.getSearchConfig());
+    contentSearchProviderConfigs.push(this.workbenchAssembliesApi.getSearchConfig());
     
     return contentSearchProviderConfigs;
   }
