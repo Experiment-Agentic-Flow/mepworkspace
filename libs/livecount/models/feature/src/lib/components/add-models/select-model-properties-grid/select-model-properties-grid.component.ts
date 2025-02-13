@@ -54,7 +54,7 @@ export class SelectModelPropertiesGridComponent implements OnInit, OnDestroy {
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.scrolling.mode = 'standard';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.sorting.mode = 'none';
+    this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.keyExpr = 'id';
     this.gridOptions.showColumnLines = false;
     this.gridOptions.selection.mode = 'multiple';
