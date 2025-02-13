@@ -114,7 +114,7 @@ describe('Wbs Actions', () => {
         additionalTreeIdNameList: [],
         existingTrees: [],
       }).type
-    ).toBe('[Wbs] Update Wbs Forest And Trees');
+    ).toBe('[Wbs] Check Additional Trees For Forest');
   });
 
   it('should return additionalTreesForForestChecked action', () => {
