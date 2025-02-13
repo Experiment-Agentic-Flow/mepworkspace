@@ -24,7 +24,20 @@ export const initialState: HomePageState = {
     pageSize: null,
   },
   loading: false,
-  errorMessage: null
+  errorMessage: null,
+};
+
+const emptyStateCopy: HomePageState = {
+  categoriesData: {
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    items: [],
+    pageNumber: null,
+    pageSize: null,
+  },
+  loading: false,
+  errorMessage: null,
 };
 
 export const homePageReducer = createReducer(
@@ -35,20 +48,21 @@ export const homePageReducer = createReducer(
       loading: true,
     };
   }),
-
   on(HomePageActions.loadCategoriesSuccess, (state, { categoriesData }) => {
     return {
       ...state,
       loading: false,
-      categoriesData
+      categoriesData,
     };
   }),
-
   on(HomePageActions.loadCategoriesFailure, (state, { errorMessage }) => {
     return {
       ...state,
       loading: false,
-      errorMessage
+      errorMessage,
     };
   }),
+  on(HomePageActions.resetState, () => {
+    return emptyStateCopy;
+  })
 );

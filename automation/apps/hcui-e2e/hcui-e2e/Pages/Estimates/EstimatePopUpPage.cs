@@ -1,7 +1,7 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
 using OpenQA.Selenium;
+using System;
 
 namespace hcui_e2e.Pages.Estimates
 {
@@ -20,7 +20,6 @@ namespace hcui_e2e.Pages.Estimates
     private By _byCreateFromEstimateDropdown = By.Id("copyEstimate");
     private By _byCreateFromEstimateInput = By.CssSelector("#copyEstimate .ng-input > input");
     private By _byEstimateId = By.Id("estimateId");
-    private By _byEstimateIdClearButton = By.Id("estimateIdClearBtn");
     private By _byEstimateName = By.Id("estimateName");
     private By _byEstimateNameClearButton = By.Id("estimateNameClearBtn");
     private By _byIndustryCombobox = By.CssSelector("div[class^='ng-option']");
@@ -62,15 +61,29 @@ namespace hcui_e2e.Pages.Estimates
       ActionsHelper.SendKeys(_byEstimateId, estimateId);
     }
 
+    //CI CD issue : Estimate name is not being entered in the text box (reproducible 2/532)
     public void EnterEstimateName(string estimateName)
     {
-      ActionsHelper.Clear(_byEstimateName);
-      ActionsHelper.SendKeys(_byEstimateName, estimateName + Keys.Tab);
+      try
+      {
+        ActionsHelper.Click(_byEstimateName);
+        ActionsHelper.Clear(_byEstimateName);
+        ActionsHelper.SendKeys(_byEstimateName, estimateName + Keys.Tab);
+
+        bool isClearButtonPresent = IsEstimateNameClearButtonPresent();
+
+        if (!isClearButtonPresent)
+        {
+          throw new Exception("Estimate Name Clear button did not appear, input may have failed.");
+        }
+      }
+      catch (Exception ex)
+      {
+        throw new Exception($"Failed to enter Estimate Name. Error: {ex.Message}");
+      }
     }
 
-    public void IsEstimateIdClearButtonPresent() => ActionsHelper.IsElementVisible(_byEstimateIdClearButton, Times.ONE_SECOND);
-
-    public void IsEstimateNameClearButtonPresent() => ActionsHelper.IsElementVisible(_byEstimateNameClearButton, Times.ONE_SECOND);
+    public bool IsEstimateNameClearButtonPresent() => ActionsHelper.IsElementVisible(_byEstimateNameClearButton);
 
     public void SelectCreateFromEstimate(string createFromEstimate)
     {

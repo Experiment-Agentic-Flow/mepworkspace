@@ -299,7 +299,7 @@ describe('DrawingGridColumnDefinition', () => {
       };
       const drawingsService = TestBed.inject(DrawingsService);
 
-      const spy = spyOn(drawingsService, 'drawingNameExists').and.returnValue(of(true));
+      const spy = jest.spyOn(drawingsService, 'drawingNameExists').mockReturnValue(of(true));
       definitions.validateUniqueName(eventArg2);
 
       expect(spy).toHaveBeenCalledTimes(1);

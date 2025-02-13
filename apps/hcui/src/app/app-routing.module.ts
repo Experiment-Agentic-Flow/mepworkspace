@@ -11,7 +11,7 @@ import {
 } from '@hcworkspace/hcui/estimates/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
-import { MainPageBreadcrumbResolver, QuotationBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
+import { MainPageBreadcrumbResolver, QuotationBreadcrumbResolver, DesignationsBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { ReportsComponent, ReportsGuard } from '@hcworkspace/hcui/shared/reports/feature';
 import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
 import {
@@ -305,7 +305,11 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, FeatureFlagGuard],
     component: AssembliesComponent,
     data: {
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
       estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE},
       menuType: menuType.estimates,
       menuItemIds: ['menuDesignations'],
@@ -317,7 +321,26 @@ const appRoutes: Routes = [
       },
     },
     resolve: {
-      breadcrumbData: BreadcrumbRoutingResolver,
+      breadcrumbData: DesignationsBreadcrumbResolver,TrimbleContentExplorerResolver 
+    },
+  },
+  {
+    path: ROUTE_PATHS.DESIGNATION_BUILDER,
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssemblyBuilderGuard, FeatureFlagGuard],
+    canDeactivate: [CanDeactivateGuard],
+    component: AssemblyBuilderComponent,
+    data: {
+      breadcrumb: { skip: true },
+      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE},
+      menuType:  menuType.estimates,
+      menuItemIds: ['menuDesignations'],
+      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.DESIGNATIONS },
+      featureFlagGuard: {
+        name: 'TruEst_Designations',
+        redirectTo: '',
+        useDefaultRedirect: false,
+      },
+      assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION,
     },
   },
   {
@@ -329,6 +352,7 @@ const appRoutes: Routes = [
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
+      assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY,
     },
     resolve: { TrimbleContentExplorerResolver },
   },
@@ -343,6 +367,7 @@ const appRoutes: Routes = [
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
+      assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY,
     },
   },
   {
@@ -601,9 +626,9 @@ const appRoutes: Routes = [
 @NgModule({
   providers: [RedirectGuard, EstimatesGuard],
   declarations: [RedirectGuard],
-  imports: [RouterModule.forRoot(appRoutes, { 
-    scrollPositionRestoration: 'enabled', 
-    bindToComponentInputs: true,  
+  imports: [RouterModule.forRoot(appRoutes, {
+    scrollPositionRestoration: 'enabled',
+    bindToComponentInputs: true,
   })],
   exports: [RouterModule],
 })

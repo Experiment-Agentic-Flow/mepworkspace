@@ -12,7 +12,7 @@ import {
   MOCK_SEARCH_KEY,
   MOCK_START_INDEX,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { FILTER_INITIAL_STATE, GRID_COLUMN_COUNT_THREE, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
+import { FILTER_INITIAL_STATE, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('SearchFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -95,16 +95,6 @@ describe('SearchFacade', () => {
   });
 
   describe('Grid and Filters', () => {
-    it('should dispatch setGridColumnCount action', () => {
-      searchFacade.setGridColumnCount(GRID_COLUMN_COUNT_THREE);
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setGridColumnCount({ count: GRID_COLUMN_COUNT_THREE }));
-    });
-
-    it('should dispatch an action to set null grid column count', () => {
-      searchFacade.setGridColumnCount(null);
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setGridColumnCount({ count: null }));
-    });
-
     it('should dispatch setFiltersState action', () => {
       searchFacade.setFiltersState(FILTER_INITIAL_STATE);
       expect(store.dispatch).toHaveBeenCalledWith(

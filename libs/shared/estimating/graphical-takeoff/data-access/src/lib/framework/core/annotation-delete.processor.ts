@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
+  ActionType,
   AnnotationGroupType,
   AnnotationType,
   ObjectConnectionIds,
@@ -29,6 +31,7 @@ import { ObjectUtils } from './utilities.object';
 })
 export class AnnotationDeleteProcessor {
   constructor(
+    private annotationsApi: AnnotationsApi,
     private annotationReverter: AnnotationReverter,
     private connection: Connection,
     private dataSerializer: DataSerializer,
@@ -267,10 +270,13 @@ export class AnnotationDeleteProcessor {
 
     ObjectUtils.destroy(selectedGroup);
 
-    CallbackInvoker.invokeDeleteLinkedViewsCallBack(
-      selectedGroup[0].groupId,
-      selectedGroup[0].linkedView.linkedViewPartnerGroupId
-    );
+    this.annotationsApi.persistGroups({
+      groupsToCreate: [],
+      groupsToUpdate: [],
+      groupIdsToDelete: [selectedGroup[0].groupId, selectedGroup[0].linkedView.linkedViewPartnerGroupId],
+      takeoffIdsToDelete: [],
+      actionType: ActionType.linkedViewDelete,
+    });
 
     return true;
   }

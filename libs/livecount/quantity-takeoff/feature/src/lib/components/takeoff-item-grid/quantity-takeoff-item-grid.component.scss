@@ -67,3 +67,22 @@
     width: 90%;
   }
 }
+
+::ng-deep #takeoff-item-grid {
+  position: relative;
+  
+  .dx-datagrid.dx-gridbase-container.dx-datagrid-borders {
+    position: unset;
+  }
+  
+  .dx-datagrid .dx-datagrid-header-panel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+  
+  .dx-datagrid .dx-datagrid-headers {
+    margin-top: 48px;
+  }
+}

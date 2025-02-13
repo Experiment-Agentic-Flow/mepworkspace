@@ -50,36 +50,44 @@
       <ng-select
         [items]="templates$ | async"
         bindLabel="name"
-        bindValue="id"
         [virtualScroll]="true"
+        [clearable]="false"
+        [searchable]="false"
+        [disabled]="currentStep !== addModelSteps.ItemTypeSelection"
+        placeholder="{{ t('newModelList.addModelTemplate.selectTemplate') }}"
         [(ngModel)]="selectedTemplate"
+        (change)="onTemplateChange($event)"
       >
+      <ng-template ng-header-tmp>
+        <span class="template-dropdown-header">
+          <strong>{{ t('newModelList.addModelTemplate.savedTemplates') }} </strong>
+        </span>
+        <span class="add-model-templates-count">({{(templates$ | async)?.length}})</span>
+      </ng-template>
       </ng-select>
     </div>
     <div [ngClass]="[currentStep === addModelSteps.ItemTypeSelection ? 'showPanel' : 'hidePanel']">
       <mep-select-model-item-types
         (close)="emitClose()"
-        (continue)="continueToAddProperties($event)"
+        (continue)="moveToNextStep()"
       ></mep-select-model-item-types>
     </div>
     <div [ngClass]="[currentStep === addModelSteps.PropertiesSelection ? 'showPanel' : 'hidePanel']">
       <mep-select-model-properties-grid
         (close)="emitClose()"
-        (continue)="continueToMapQuantities($event)"
+        (continue)="moveToNextStep()"
       ></mep-select-model-properties-grid>
     </div>
     <div [ngClass]="[currentStep === addModelSteps.QuantityMappings ? 'showPanel' : 'hidePanel']">
       <mep-map-quantities
         (close)="emitClose()"
-        (continue)="continueToAddToiBuilderProperties($event)"
-        [selectedProperties]="selectedProperties"
+        (continue)="moveToNextStep()"
       ></mep-map-quantities>
     </div>
     <div [ngClass]="[currentStep === addModelSteps.TOIBuilder ? 'showPanel' : 'hidePanel']">
       <mep-select-toi-builder-properties
         (close)="emitClose()"
-        (continue)="addModel($event)"
-        [selectedProperties]="selectedProperties"
+        (continue)="addModel()"
       ></mep-select-toi-builder-properties>
     </div>
   </ng-container>

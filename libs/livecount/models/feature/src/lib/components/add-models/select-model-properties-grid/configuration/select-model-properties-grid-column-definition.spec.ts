@@ -43,7 +43,7 @@ describe('SelectModelPropertiesColumnDefinition', () => {
         expected: {
           dataField: 'name',
           alignment: 'left',
-          allowSorting: false,
+          allowSorting: true,
           cssClass: 'read-only-cell',
           width: '35%',
         },
@@ -53,7 +53,7 @@ describe('SelectModelPropertiesColumnDefinition', () => {
         expected: {
           dataField: 'setName',
           alignment: 'left',
-          allowSorting: false,
+          allowSorting: true,
           cssClass: 'read-only-cell',
           width: '35%',
         },

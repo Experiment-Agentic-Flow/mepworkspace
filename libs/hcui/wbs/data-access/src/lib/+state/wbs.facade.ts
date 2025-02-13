@@ -28,9 +28,11 @@ export class WbsFacade {
   nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
   defaultNodeCopies$ = this.store.select(wbsQuery.getDefaultNodeCopies);
   selectedNodesExtended$ = this.store.select(wbsQuery.getSelectedNodesExtended);
+  selectedNodesExtended = this.store.selectSignal(wbsQuery.getSelectedNodesExtended);
   selectedCategory$ = this.store.select(wbsQuery.getSelectedCategory);
   allWbsNodes$ = this.store.select(wbsQuery.getAllWbsNodes);
   isCreateWbsTagPopupVisible: WritableSignal<boolean> = signal(false);
+  categoryWbsTagId: WritableSignal<string> = signal('');
 
   tagCreatedSuccess$ = this.actions$.pipe(
     ofType(WbsActions.bulkUpdateNodesSuccess),

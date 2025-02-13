@@ -14,7 +14,6 @@ import {
   Signal,
   signal,
   TemplateRef,
-  Type,
   ViewChild,
 } from '@angular/core';
 import {
@@ -39,13 +38,14 @@ import { MEPGridOptions } from './options/grid-options';
 import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPTemplateDirective } from './templates/mep-template.directive';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { CustomCellTemplateLoaderService } from './services/custom-cell-template-loader.service';
 import { FilterRowConfigurationService } from './services/filter-row-configuration.service';
 
 @Component({
   selector: 'mep-grid',
   templateUrl: './mep-grid.component.html',
   styleUrls: ['./mep-grid.component.scss'],
-  providers: [MepGridRowEditingService, FilterRowConfigurationService],
+  providers: [MepGridRowEditingService, CustomCellTemplateLoaderService, FilterRowConfigurationService],
 })
 export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('grid') dxGrid: DxDataGridComponent;
@@ -71,9 +71,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   allGroups: GroupingSelectionModel[] = [];
   groupByColumns: string[] = [];
   isRowSelected = false;
-  private isReorderingItems = signal(false);
-  private isReorderingDisabled: Signal<boolean>;
-  allowItemReordering: Signal<boolean>;
+  private isRowOrderingActive = signal(false);
+  isRowOrderingDisabled: Signal<boolean>;
+  showRowDragAndDropIcons: Signal<boolean>;
 
   private destroyed$: Subject<void> = new Subject();
   private customCellTemplateComponents = [];
@@ -85,7 +85,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   constructor(
     private translocoService: TranslocoService,
     private mepGridRowEditingService: MepGridRowEditingService,
-    private filterRowConfigurationService: FilterRowConfigurationService
+    private filterRowConfigurationService: FilterRowConfigurationService,
+    private customCellTemplateLoaderService: CustomCellTemplateLoaderService
   ) {
     this.isGridEmpty = toSignal(this.isDataGridEmpty$);
   }
@@ -132,7 +133,12 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       this.gridOptions.columns = [{ ...rowSelectorColumn }, ...columns];
     }
 
-    this.loadCustomCellTemplates(this.gridOptions.columns);
+    this.customCellTemplateComponents = this.customCellTemplateLoaderService.loadCustomCellTemplates(
+      this.gridOptions.columns,
+      this.gridOptions.extensionMethods,
+      this.templateHost
+    );
+
     this.applySummaryTotalsStyles();
     this.applyReadOnlyColumnStyles(this.gridOptions.columns);
 
@@ -144,15 +150,12 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       this.gridOptions.filterRow
     );
 
-    this.isReorderingDisabled = computed(
-      () => this.gridOptions.toolbarOptions.reorderItems.isDisabled() || this.isGridEmpty()
-    );
+    this.showRowDragAndDropIcons = computed(() => {
+      return !this.isRowOrderingDisabled() && this.isRowOrderingActive();
+    });
 
-    this.allowItemReordering = computed(
-      () =>
-        this.gridOptions.toolbarOptions.reorderItems.isVisible() &&
-        !this.isReorderingDisabled() &&
-        this.isReorderingItems()
+    this.isRowOrderingDisabled = computed(
+      () => this.gridOptions.toolbarOptions.reorderItems.isDisabled?.() || this.isGridEmpty()
     );
   }
 
@@ -285,7 +288,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
       this.setupConsumerToolbarItems(toolbarItems);
 
-      this.setupReorderItems(toolbarItems);
+      if (this.gridOptions.toolbarOptions.reorderItems.isVisible) {
+        this.setupReorderItems(toolbarItems);
+      }
 
       if (this.gridOptions.toolbarOptions.showColumnGrouping) {
         this.setupGridGroupSelectionPicker(toolbarItems);
@@ -367,55 +372,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     });
   }
 
-  // HON-25924 - Move responsibility into a custom cell templater loader service
-  /**
-   * Dynamically load any custom templates defined in the specified column options and set
-   * the appropriate cellTemplate name to match that of the custom template.
-   */
-  private loadColumnsCellTemplates(
-    columns: any[],
-    customCellTemplates: { templateName: string; component: Type<any> }[]
-  ) {
-    columns.forEach((column) => {
-      if (column.columns) {
-        this.loadColumnsCellTemplates(column.columns, customCellTemplates);
-      }
-      if (column.customCellTemplate) {
-        customCellTemplates.push(column.customCellTemplate);
-        column.cellTemplate = <any>column.customCellTemplate.templateName;
-      }
-      if (column.customEditCellTemplate) {
-        customCellTemplates.push(column.customEditCellTemplate);
-        column.editCellTemplate = <any>column.customEditCellTemplate.templateName;
-      }
-      if (column.customHeaderCellTemplate) {
-        customCellTemplates.push(column.customHeaderCellTemplate);
-        column.headerCellTemplate = <any>column.customHeaderCellTemplate.templateName;
-      }
-      if (column.customGroupCellTemplate) {
-        customCellTemplates.push(column.customGroupCellTemplate);
-        column.groupCellTemplate = <any>column.customGroupCellTemplate.templateName;
-      }
-    });
-  }
-
-  /**
-   * Dynamically load any custom templates defined in the specified column options and set
-   * the appropriate cellTemplate name to match that of the custom template.
-   */
-  private loadCustomCellTemplates(columns: MEPColumnOptions[]) {
-    const customCellTemplates: { templateName: string; component: Type<any> }[] = [];
-
-    this.loadColumnsCellTemplates(columns, customCellTemplates);
-
-    const templateViewContainerRef = this.templateHost.viewContainerRef;
-    customCellTemplates.forEach((template) => {
-      const component = templateViewContainerRef.createComponent(template.component);
-      component.instance.extensionMethods = this.gridOptions.extensionMethods;
-      this.customCellTemplateComponents.push(component);
-    });
-  }
-
   private setupGridColumnPicker(gridToolbarItems: any[]) {
     const columnPickerId = 'columnPicker';
     if (gridToolbarItems.some((item) => item.id === columnPickerId)) return;
@@ -460,45 +416,56 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.dxGrid.instance.columnOption(rowSelectorColumn.name, 'visible', this.gridOptions.selection.showRowSelector);
 
-    this.dxGrid.onOptionChanged
-      .pipe(
-        filter((option) => option.fullName === 'rowDragging.showDragIcons'),
-        takeUntil(this.destroyed$)
-      )
-      .subscribe((e) => {
-        this.dxGrid.instance.columnOption(
-          rowSelectorColumn.name,
-          'visible',
-          !e.value && this.gridOptions.selection.showRowSelector
-        );
-      });
-
     gridToolbarItems.unshift(
       getDefaultCustomButtonToolbarItem({
         id: reorderItemsId,
         location: 'before',
         isVisible: this.gridOptions.toolbarOptions.reorderItems.isVisible,
-        isDisabled: this.isReorderingDisabled,
+        isDisabled: this.isRowOrderingDisabled,
         tooltip: computed(() => {
           if (this.gridOptions.toolbarOptions.reorderItems.isDisabled()) {
-            if (this.gridOptions.toolbarOptions.reorderItems.disabledText) {
-              return this.gridOptions.toolbarOptions.reorderItems.disabledText();
-            } else {
-              return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabled');
-            }
+            return (
+              this.gridOptions.toolbarOptions.reorderItems.disabledText?.() ||
+              this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabled') // fallback to default text when consumer hasn't configured
+            );
           } else {
+            // HON-30903 - Missing case where grid has disabled drag and drop ordering e.g. due to there being no rows to order.
             return this.translocoService.translate('mepGrid.toolbar.reorderItems');
           }
         }),
         imageSrc: 'assets/shared/images/content-ordering.svg',
         templateClass: computed(() =>
-          this.isReorderingItems() && !this.isReorderingDisabled() ? 'reorder-items-active' : ''
+          !this.isRowOrderingDisabled() && this.isRowOrderingActive() ? 'reorder-items-active' : ''
         ),
         itemClicked: () => {
-          this.isReorderingItems.set(!this.isReorderingItems());
+          this.isRowOrderingActive.set(!this.isRowOrderingActive());
+          this.dxGrid.instance.clearSorting();
         },
       })
     );
+
+    this.dxGrid.onOptionChanged
+      .pipe(
+        filter((option) => option.fullName === 'rowDragging.showDragIcons'),
+        takeUntil(this.destroyed$)
+      )
+      .subscribe((showDragIconsEvent) => {
+        this.dxGrid.instance.columnOption(
+          rowSelectorColumn.name,
+          'visible',
+          !showDragIconsEvent.value && this.gridOptions.selection.showRowSelector
+        );
+      });
+
+    const columnSortChangedRegex = /^columns\[\d+\]\.sortOrder$/;
+    this.dxGrid.onOptionChanged
+      .pipe(
+        takeUntil(this.destroyed$),
+        filter((event) => columnSortChangedRegex.test(event.fullName) && !!event.value)
+      )
+      .subscribe(() => {
+        this.isRowOrderingActive.set(false);
+      });
   }
 
   // HON-25925 - Move functionality into column picker setup service

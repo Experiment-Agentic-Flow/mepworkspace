@@ -33,7 +33,6 @@ export interface SharedGraphicalTakeoffState {
   multiPageRunInfo: MultiPageRunInfo;
   mergeMode: boolean;
   splitMode: boolean;
-  isInAppMeasurementSummaryEnabled: boolean;
 }
 
 export interface SharedGraphicalTakeoffPartialState {
@@ -60,7 +59,6 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   multiPageRunInfo: null,
   mergeMode: false,
   splitMode: false,
-  isInAppMeasurementSummaryEnabled: false,
 };
 
 const reducer = createReducer(
@@ -161,9 +159,6 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.setSplitMode, (state, action) => {
     return { ...state, splitMode: action.isSplit };
-  }),
-  on(SharedGraphicalTakeoffActions.toggleIsInAppMeasurementSummaryEnabled, (state, action) => {
-    return { ...state, isInAppMeasurementSummaryEnabled: action.isEnabled };
   })
 );
 

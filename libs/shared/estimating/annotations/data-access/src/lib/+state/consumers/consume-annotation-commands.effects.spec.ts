@@ -5,7 +5,6 @@ import {
   CrudOperation,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -14,9 +13,9 @@ import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { ConsumeAnnotationCommandsEffects } from './consume-annotation-commands.effects';
+import { Observable } from 'rxjs';
 import * as AnnotationActions from '../annotations.actions';
+import { ConsumeAnnotationCommandsEffects } from './consume-annotation-commands.effects';
 
 describe('ConsumeAnnotationCommandsEffects', () => {
   let actions$: Observable<Action>;
@@ -150,15 +149,15 @@ describe('ConsumeAnnotationCommandsEffects', () => {
   describe('deleteAnnotationGroupsByItemIdsFromTypical$', () => {
     it('should dispatch deleteAnnotationGroupsByItemIdsFromTypical action from AnnotationCommands', () => {
       const deletedLineItemIdsWithLinkedAnnotations = ['id1', 'id2'];
-  
+
       actions$ = hot('a', {
-        a: AnnotationCommands.deleteAnnotationGroupsByItemIdsFromTypical(deletedLineItemIdsWithLinkedAnnotations)
+        a: AnnotationCommands.deleteAnnotationGroupsByItemIdsFromTypical(deletedLineItemIdsWithLinkedAnnotations),
       });
-  
+
       const expected = hot('a', {
-        a: AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypical(deletedLineItemIdsWithLinkedAnnotations)
+        a: AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypical(deletedLineItemIdsWithLinkedAnnotations),
       });
-  
+
       expect(effects.deleteAnnotationGroupsByItemIdsFromTypical$).toBeObservable(expected);
     });
   });

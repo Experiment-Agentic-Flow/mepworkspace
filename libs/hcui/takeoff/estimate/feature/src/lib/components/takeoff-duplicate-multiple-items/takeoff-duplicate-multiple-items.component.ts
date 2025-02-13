@@ -1,12 +1,17 @@
-import { ChangeDetectorRef, Component, computed, effect, EventEmitter, inject, input, Output } from '@angular/core';
+import { Component, computed, effect, EventEmitter, inject, input, Output } from '@angular/core';
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Component({
   selector: 'mep-takeoff-duplicate-multiple-items',
@@ -28,55 +33,45 @@ export class TakeoffDuplicateMultipleItemsComponent {
 
   private readonly estimateTakeoffFacade = inject(EstimateTakeoffFacade);
   private readonly estimateApi = inject(EstimatesApi);
+  private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private readonly selectedItemsSignalService = inject(SelectedItemsSignalService);
-  private selectedEstimateLineItems = computed<EstimateLineItem[]>(() =>
-    this.selectedItemsSignalService.getSelectedItems()
-  );
+  private readonly takeoffWbsService = inject(TakeoffWbsBuilderService);
+  private readonly hcuiWbsApi = inject(HcuiWbsApi);
 
   private readonly MULTIPLE_VALUES = 'Multiple Values';
 
   isBusy = false;
+  isLineItemError = computed<boolean>(()=> this.estimateTakeoffFacade.isLineItemError());
 
-  selectedDrawingId = computed<string>(() => {
+  readonly selectedDrawingId = computed<string>(() => {
     if (this.visible()) {
-      return this.setSelectedDrawingId(this.selectedEstimateLineItems());
+      return this.setSelectedDrawingId(this.selectedItemsSignalService.getSelectedItems());
     }
   });
 
-  selectedWbsTagByTreeName = computed<Map<string, string>>(() => {
-    if (this.visible()) {
-      return this.setSelectedWbsTags(this.selectedEstimateLineItems());
-    }
+  private readonly wbsTreeList = computed<WorkBreakdownTree[]>(() => {
+    return this.hcuiEstimatesApi.estimateWbsTreeList();
   });
 
-  constructor( private cd: ChangeDetectorRef ) {
+  constructor() {
     effect(() => {
       if (this.estimateTakeoffFacade.isDuplicatedSuccessfully()) {
         this.isBusy = false;
         this.closePopUp();
         this.duplicationSuccess.emit();
       }
-      if(this.estimateTakeoffFacade.isLineItemError()){
-        this.isBusy = false;
-        this.cd.markForCheck();
-      }
     });
-  }
 
-  private setSelectedWbsTags(selectedItems: EstimateLineItem[]): Map<string, string> {
-    const selectedWbsTagByTreeName = new Map<string, string>();
-    selectedItems.forEach((item) => {
-      Object.keys(item).forEach((key) => {
-        if (key.includes('workBreakdown')) {
-          if (!selectedWbsTagByTreeName.has(key)) {
-            selectedWbsTagByTreeName.set(key, item[key]);
-          } else if (selectedWbsTagByTreeName.get(key) !== item[key]) {
-            selectedWbsTagByTreeName.set(key, this.MULTIPLE_VALUES);
-          }
-        }
-      });
-    });
-    return selectedWbsTagByTreeName;
+    effect(
+      () => {
+        const selectedWbsTags = this.takeoffWbsService.getWbsTagsForLineItems(
+          this.selectedItemsSignalService.getSelectedItems(),
+          this.wbsTreeList()
+        );
+        this.hcuiWbsApi.setSelectedNodesExtended(selectedWbsTags);
+      },
+      { allowSignalWrites: true }
+    );
   }
 
   private setSelectedDrawingId(selectedItems: EstimateLineItem[]): string {
@@ -91,9 +86,22 @@ export class TakeoffDuplicateMultipleItemsComponent {
   onSubmit(): void {
     this.isBusy = true;
 
+    const selectedNodesExtended = this.hcuiWbsApi.selectedNodesExtended();
+    const selectEstimateLineItems = this.selectedItemsSignalService.getSelectedItems();
+
+    selectEstimateLineItems.forEach((item) => {
+      this.takeoffWbsService.setWbsPropertiesForLineItem(item, selectedNodesExtended);
+    });
+
     this.estimateTakeoffFacade.duplicateEstimateLineItems(
       this.estimateApi.selectedEstimateId(),
-      this.selectedEstimateLineItems()
+      selectEstimateLineItems
     );
+  }
+
+  onDrawingSelectionChanged(selectedDrawing: Drawing) {
+    this.selectedItemsSignalService.getSelectedItems().forEach((item) => {
+      item.drawingId = selectedDrawing.id;
+    });
   }
 }

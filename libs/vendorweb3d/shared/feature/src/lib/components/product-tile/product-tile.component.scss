@@ -5,7 +5,7 @@
   .inner-container {
     border: 1px solid $col_neutral_gray_0;
     border-radius: 8px;
-    width: 276px;
+    min-width: 276px;
     background: white;
     display: flex;
     flex-direction: column;
@@ -62,11 +62,13 @@
 
       .chekbox-container {
         display: flex;
-        padding: 4px;
         border-radius: 4px;
+        .custom-checkbox {
+          padding: 8px;
+        }
 
         &:hover {
-          background-color: #d6dbde;
+          background-color: $neutral-prog-grey11;
         }
       }
 
