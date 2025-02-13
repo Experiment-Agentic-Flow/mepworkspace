@@ -86,6 +86,29 @@ export class EstimateDataService {
     return this.httpClient.post<any>(`${this.copyjobURI}/copyjob/estimate`, request);
   }
 
+  createEstimateByOrchestrator(
+    estimate: Estimate,
+    isNewProject: boolean,
+    projectInfo: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string },
+    templateEstimateId?: string,
+    customerForestId?: string,
+    transactionId? : string,
+  ): Observable<any> {
+    const request = {
+      transactionId : transactionId,
+      isNewProject: isNewProject,
+      correlationId: Guid.create().toString(),
+      templateEstimateId: templateEstimateId,
+      newEstimate: estimate,
+      projectId: projectInfo.projectId,
+      projectName: projectInfo.projectName,
+      trimbleConnectLicenseId: projectInfo.trimbleConnectLicenseId,
+      customerForestId: customerForestId
+    };
+
+    return this.httpClient.post<any>(`${this.estimateDataURI}/estimateorchestrator/estimate`, request);
+  }
+
   loadCustomerEstimates(): Observable<EstimateInfo[]> {
 
     return this.httpClient.get<EstimateInfo[]>(`${this.estimateDataURI}/estimateinfo/allEstimates`, this.requestOptions);
