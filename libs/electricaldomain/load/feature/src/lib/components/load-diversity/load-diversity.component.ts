@@ -66,16 +66,17 @@ export class LoadDiversityComponent implements OnInit {
   }
 
   ngOnInit(): void {
+   
     if(this.diversityOptions?.diversityFactor) {
 
       this.isValidDiversityFactor = isNumberValid(this._diversityFactor, this.diversityOptions.diversityFactor);
-
-      this.loadFacade.updateDetailsValidationErrors(
-        this.isValidDiversityFactor,
-        LoadDiversityComponent.validationGroup,
-        this.diversityFactorInputName
-      );
     }
+
+    this.loadFacade.updateDetailsValidationErrors(
+      this.isValidDiversityFactor,
+      LoadDiversityComponent.validationGroup,
+      this.diversityFactorInputName
+    );
   }
 
   showDiversity(): boolean {
@@ -84,10 +85,6 @@ export class LoadDiversityComponent implements OnInit {
       this.diversityOptions.isDuty !== undefined && this.diversityOptions.isDuty.available &&
       this.diversityOptions!.calculatedDiversityFactor !== undefined;
   }
-
-  //
-  // "Diversity type" region
-  //
 
   onClickDuty(): void {
     console.log("Duty chip clicked");
@@ -140,9 +137,7 @@ export class LoadDiversityComponent implements OnInit {
 
   onDiversityFactorEditing(model: NgModel): void {
 
-    if (!this.diversityOptions?.diversityFactor) {
-      return;
-    }
+    if (!this.diversityOptions?.diversityFactor) { return; }
 
     this.isValidDiversityFactor = isNumberValid(model.value, this.diversityOptions.diversityFactor);
 
@@ -155,9 +150,7 @@ export class LoadDiversityComponent implements OnInit {
 
   onDiversityFactorEditComplete(diversityFactor: number | null): void {
 
-    if (!this.diversityOptions?.diversityFactor) {
-      return;
-    }
+    if (!this.diversityOptions?.diversityFactor) { return; }
 
     this.isValidDiversityFactor = isNumberValid(diversityFactor, this.diversityOptions.diversityFactor);
 

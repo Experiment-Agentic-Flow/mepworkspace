@@ -4,7 +4,6 @@ import { Action, createReducer, on } from '@ngrx/store';
 import { Dictionary } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import * as LoadActions from './load.actions';
 import { CalculatedValues, LoadEntity } from './load.models';
-import { ConnectionActions, DetailsActions, LegacyActions, VoltageDropActions } from './load.actions';
 
 export const LOAD_FEATURE_KEY = 'load';
 
@@ -442,91 +441,97 @@ const reducer = createReducer(
 
 // =======================================================================================================================================
 
-  on(DetailsActions.detailsInvalid, (state: LoadState, { validationGroup, controlName }) => ({
-    ...state,
-    validationErrors: {
-      ...state.validationErrors,
-      ['Details']: {
-        ...(state.validationErrors['Details'] ?? {}),
-        [`${validationGroup}.${controlName}`]: true,
+  // on(DetailsActions.detailsInvalid, (state: LoadState, { validationGroup, controlName }) => ({
+  //   ...state,
+  //   validationErrors: {
+  //     ...state.validationErrors,
+  //     ['Details']: {
+  //       ...(state.validationErrors['Details'] ?? {}),
+  //       [`${validationGroup}.${controlName}`]: true,
+  //     },
+  //   },
+  // })),
+  // on(DetailsActions.detailsValid, (state: LoadState, { validationGroup, controlName }) => ({
+  //   ...state,
+  //   validationErrors: {
+  //     ...state.validationErrors,
+  //     ['Details']: (
+  //       ({[`${validationGroup}.${controlName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
+  //     )(state.validationErrors['Details'] ?? {}),
+  //   },
+  // })),
+
+// =======================================================================================================================================
+
+  // on(ConnectionActions.connectionInvalid, (state: LoadState, { validationGroup, controlName }) => ({
+  //   ...state,
+  //   validationErrors: {
+  //     ...state.validationErrors,
+  //     ['Connection']: {
+  //       ...(state.validationErrors['Connection'] ?? {}),
+  //       [`${validationGroup}.${controlName}`]: true,
+  //     },
+  //   },
+  // })),
+  // on(ConnectionActions.connectionValid, (state: LoadState, { validationGroup, controlName }) => ({
+  //   ...state,
+  //   validationErrors: {
+  //     ...state.validationErrors,
+  //     ['Connection']: (
+  //       ({[`${validationGroup}.${controlName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
+  //     )(state.validationErrors['Connection'] ?? {}),
+  //   },
+  // })),
+
+// =======================================================================================================================================
+
+  // on(VoltageDropActions.voltageDropInvalid, (state: LoadState, { validationGroup, controlName }) => ({
+  // ...state,
+  // validationErrors: {
+  //   ...state.validationErrors,
+  //   ['VoltageDrop']: {
+  //     ...(state.validationErrors['VoltageDrop'] ?? {}),
+  //     [`${validationGroup}.${controlName}`]: true,
+  //   },
+  // },
+  // })),
+  // on(VoltageDropActions.voltageDropValid, (state: LoadState, { validationGroup, controlName }) => ({
+  // ...state,
+  // validationErrors: {
+  //   ...state.validationErrors,
+  //   ['VoltageDrop']: (
+  //     ({[`${validationGroup}.${controlName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
+  //   )(state.validationErrors['VoltageDrop'] ?? {}),
+  // },
+  // })),
+
+// =======================================================================================================================================
+
+on(LoadActions.validityChecked, (state: LoadState, { isValid, validationSection, validationGroup, validationName }) => {
+  if (isValid) {
+    return ({
+      ...state,
+      validationErrors: {
+        ...state.validationErrors,
+        [validationSection]: (
+          ({[`${validationGroup}.${validationName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
+        )(state.validationErrors[validationSection] ?? {}),
       },
-    },
-  })),
-  on(DetailsActions.detailsValid, (state: LoadState, { validationGroup, controlName }) => ({
-    ...state,
-    validationErrors: {
-      ...state.validationErrors,
-      ['Details']: (
-        ({[`${validationGroup}.${controlName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
-      )(state.validationErrors['Details'] ?? {}),
-    },
-  })),
-
-// =======================================================================================================================================
-
-  on(ConnectionActions.connectionInvalid, (state: LoadState, { validationGroup, controlName }) => ({
-    ...state,
-    validationErrors: {
-      ...state.validationErrors,
-      ['Connection']: {
-        ...(state.validationErrors['Connection'] ?? {}),
-        [`${validationGroup}.${controlName}`]: true,
+    })
+  }
+  else {
+    return ({
+      ...state,
+      validationErrors: {
+        ...state.validationErrors,
+        [validationSection]: {
+          ...(state.validationErrors[validationSection] ?? {}),
+          [`${validationGroup}.${validationName}`]: true,
+        },
       },
-    },
-  })),
-  on(ConnectionActions.connectionValid, (state: LoadState, { validationGroup, controlName }) => ({
-    ...state,
-    validationErrors: {
-      ...state.validationErrors,
-      ['Connection']: (
-        ({[`${validationGroup}.${controlName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
-      )(state.validationErrors['Connection'] ?? {}),
-    },
-  })),
-
-// =======================================================================================================================================
-
-  on(VoltageDropActions.voltageDropInvalid, (state: LoadState, { validationGroup, controlName }) => ({
-  ...state,
-  validationErrors: {
-    ...state.validationErrors,
-    ['VoltageDrop']: {
-      ...(state.validationErrors['VoltageDrop'] ?? {}),
-      [`${validationGroup}.${controlName}`]: true,
-    },
-  },
-  })),
-  on(VoltageDropActions.voltageDropValid, (state: LoadState, { validationGroup, controlName }) => ({
-  ...state,
-  validationErrors: {
-    ...state.validationErrors,
-    ['VoltageDrop']: (
-      ({[`${validationGroup}.${controlName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
-    )(state.validationErrors['VoltageDrop'] ?? {}),
-  },
-  })),
-
-// =======================================================================================================================================
-
-  on(LegacyActions.legacyInvalid, (state: LoadState) => ({
-  ...state,
-  validationErrors: {
-    ...state.validationErrors,
-    ['Legacy']: {
-      ...(state.validationErrors['Legacy'] ?? {}),
-      ['Legacy']: true,
-    },
-  },
-  })),
-  on(LegacyActions.legacyValid, (state: LoadState) => ({
-  ...state,
-  validationErrors: {
-    ...state.validationErrors,
-    ['Legacy']: (
-      ({['Legacy']: removedKey, ...remainingDictionary }) => remainingDictionary
-    )(state.validationErrors['Legacy'] ?? {}),
-  },
-  })),
+    })
+  }
+}),
 
 // =======================================================================================================================================
 );
