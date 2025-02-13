@@ -1,5 +1,12 @@
 import { Injectable } from '@angular/core';
-import { ActionType, AnnotationGroupType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import {
+  ActionType,
+  AnnotationGroup,
+  AnnotationGroupType,
+  CrudOperation,
+  LengthTakeoffAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
@@ -7,9 +14,9 @@ import {
   SerializedAnnotationObject,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import {
   FabricLegend,
-  FabricNoteAnnotation,
   FabricObjectWith,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -19,8 +26,6 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import Config from '../config/config';
 import { LegendProcessor } from '../legend/legend.processor';
 import { AnnotationObjectStyler } from './annotation.object.styler';
-import CallbackInvoker from './callback-invoker';
-import { SaveAnnotationGroupsCallbackDataCommand } from './callback.data';
 import Selector from './selector';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
@@ -35,10 +40,12 @@ import WorkspaceUtil from './utilities.workspace';
 })
 export default class DataSerializer {
   constructor(
+    private annotationsApi: AnnotationsApi,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationObjectStyler: AnnotationObjectStyler,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationSerializer: AnnotationSerializer,
+    private estimatesApi: EstimatesApi,
     private legendProcessor: LegendProcessor,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private utilities: Utilities,
@@ -73,10 +80,6 @@ export default class DataSerializer {
     this.saveAnnotationGroups([{ group: [objectToSave], crudOperation: CrudOperation.save }], options);
   }
 
-  /**
-   * Emits `CANVAS_CALLBACK_NAME.saveAnnotationsCallBack` with action `"saveGroups"` intended to save all (1 or more
-   * groups) to the database in a single transaction.
-   */
   saveAnnotationGroups(annotationGroupSaveData: AnnotationGroupSaveData[], options: CanvasDataSaveOptions) {
     const defaultOptions: CanvasDataSaveOptions = {
       isNew: false,
@@ -88,12 +91,48 @@ export default class DataSerializer {
     };
     options = Object.assign(defaultOptions, options);
 
-    const commandObjects = [];
+    if (
+      annotationGroupSaveData.length === 1 &&
+      annotationGroupSaveData[0].group[1]?.groupType === AnnotationGroupType.lengthTakeoff &&
+      annotationGroupSaveData[0].group[1]?.isIsometric &&
+      (options.isNew || options.isAddition)
+    ) {
+      const { groupsToCreate, groupsToUpdate } = this.parseAnnotationGroupSaveData(annotationGroupSaveData, options);
+      this.sharedGraphicalTakeoffFacade.requestIsoInput(
+        (groupsToCreate[0] || groupsToUpdate[0]) as AnnotationGroup<LengthTakeoffAnnotation>
+      );
+      return;
+    }
+
+    const { groupsToCreate, groupsToUpdate, groupIdsToDelete } = this.parseAnnotationGroupSaveData(
+      annotationGroupSaveData,
+      options
+    );
+
+    this.annotationsApi.handleGroupPersistence({
+      groupsToCreate,
+      groupsToUpdate,
+      groupIdsToDelete,
+      takeoffIdsToDelete: options.takeoffIdsToDelete?.filter(
+        // keep fitting ids as to delete, but not the main takeoff id set on the group level if it's just being updated
+        (takeoffIdToDelete) => !groupsToUpdate.find((group) => group.estimateLineItemId === takeoffIdToDelete)
+      ),
+      actionType: options.actionType,
+    });
+  }
+
+  private parseAnnotationGroupSaveData(
+    annotationGroupSaveData: AnnotationGroupSaveData[],
+    options: CanvasDataSaveOptions
+  ) {
+    const groupsToCreate: AnnotationGroup[] = [];
+    const groupsToUpdate: AnnotationGroup[] = [];
+    const groupIdsToDelete: string[] = [];
 
     annotationGroupSaveData.forEach((data) => {
       const groupedObjects: Record<string, FabricObjectWith<'groupId'>[]> = groupBy(data.group, 'groupId');
 
-      Object.values(groupedObjects).forEach((groupedAnnotations) => {
+      Object.entries(groupedObjects).forEach(([groupId, groupedAnnotations]) => {
         if (groupedAnnotations[0].groupType === MiscFabricGroupType.legend) {
           this.saveLegendPosition(groupedAnnotations[0]);
           return;
@@ -102,30 +141,39 @@ export default class DataSerializer {
         this.applyChangesBeforeSave(groupedAnnotations);
 
         const commandData = this.getSaveAnnotationsCommandData(groupedAnnotations, data.group, options);
-        // prevent null saves
-        if (commandData?.objects.length > 0) {
-          commandObjects.push({ command: commandData, crudOperation: data.crudOperation });
+
+        if (data.crudOperation === CrudOperation.delete) {
+          groupIdsToDelete.push(groupId);
+        } else {
+          // save
+          const group = this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
+            commandData.objects,
+            this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
+            this.estimatesApi.selectedEstimateId(),
+            ActiveCanvas.subJobId
+          );
+          if (options.isNew) {
+            groupsToCreate.push(group);
+          } else {
+            groupsToUpdate.push(group);
+          }
         }
       });
     });
 
-    CallbackInvoker.invokeSaveAnnotationGroupsCallback({
-      objects: commandObjects,
-      options: { actionType: options.actionType },
-    });
+    return {
+      groupsToCreate,
+      groupsToUpdate,
+      groupIdsToDelete,
+    };
   }
 
   private applyChangesBeforeSave(group: FabricObjectWith<'groupId'>[]) {
     if (group[0].groupType === AnnotationGroupType.note) {
-      const obj = group[0] as FabricNoteAnnotation;
-      obj.resizeToTextWidth();
+      group[0].resizeToTextWidth();
     }
   }
 
-  /**
-   * Emits `CANVAS_CALLBACK_NAME.saveAnnotationsCallBack` with action `"saveGroups"` intended to save the group to the
-   * database.
-   */
   saveObjects(objectsToSave: FabricObjectWith<'groupId'>[], options: CanvasDataSaveOptions) {
     if (objectsToSave.length === 1 && objectsToSave[0].groupType === MiscFabricGroupType.legend) {
       this.saveLegendPosition(objectsToSave[0]);
@@ -147,11 +195,7 @@ export default class DataSerializer {
     this.legendProcessor.saveLegendPosition(legendPosition, this.sharedGraphicalTakeoffFacade.loadedDrawing());
   }
 
-  getSaveAnnotationsCommandData(
-    groupedAnnotations,
-    objectsToSave,
-    options: CanvasDataSaveOptions
-  ): SaveAnnotationGroupsCallbackDataCommand {
+  getSaveAnnotationsCommandData(groupedAnnotations, objectsToSave, options: CanvasDataSaveOptions) {
     let objects: SerializedAnnotationObject[] = [];
     const groupCount = this.annotationQuantityProcessor.getQuantities(groupedAnnotations);
     let viewport = null;
@@ -265,7 +309,7 @@ export interface AnnotationGroupSaveData {
   crudOperation: CrudOperation;
 }
 
-export interface CanvasDataSaveOptions {
+interface CanvasDataSaveOptions {
   isNew?: boolean;
   isAddition?: boolean;
   unCount?: boolean;

@@ -18,7 +18,6 @@ namespace liveCount_e2e.Helper
         AppDomain.CurrentDomain.BaseDirectory,
         "..", "..", "..", "TestData", "ComparisonImages"
     ));
-      //_baseDirectory = Path.GetFullPath(_baseDirectory);
     }
 
     public bool TakeScreenshotAndCompare(string baselineFileName, string actualFileName, string croppedFileName)
@@ -26,7 +25,7 @@ namespace liveCount_e2e.Helper
       try
       {
         // Define file paths
-        string baselinePath = GetImagePath("BaseLineImage", baselineFileName);
+        string baselinePath = GetImagePath("BaselineImage", baselineFileName);
         string actualImagePath = GetImagePath("ActualImage", actualFileName);
         string croppedImagePath = GetImagePath("ActualCroppedImage", croppedFileName);
         string diffImagePath = GetImagePath("DiffImage", $"Diff-{actualFileName}");
@@ -83,23 +82,29 @@ namespace liveCount_e2e.Helper
       // reference link : https://csharp.hotexamples.com/examples/-/MagickImage/Compare/php-magickimage-compare-method-examples.html
       try
       {
+        Console.WriteLine($"Comparing baseline: {baselinePath} with actual: {actualImagePath}");
+
         using (var baselineImage = LoadImage(baselinePath))
         using (var actualImage = LoadImage(actualImagePath))
         {
           if (!AreImagesOfSameSize(baselineImage, actualImage))
           {
+            Console.WriteLine("Images have different dimensions. They are not identical.");
+            SaveDifferenceImage(baselineImage, actualImage, diffImagePath);
             return false; // Images of different sizes are not identical
           }
 
           double similarity = CompareImageSimilarity(baselineImage, actualImage);
+          Console.WriteLine($"Image similarity score: {similarity:F6}");
+          bool imagesAreIdentical = similarity >= 0.99; // 99% similarity threshold
 
-          if (similarity < 0.99) // 99% similarity threshold
+          if (!imagesAreIdentical)
           {
             Console.WriteLine($"Images are not identical. Similarity: {similarity:P2}");
             SaveDifferenceImage(baselineImage, actualImage, diffImagePath);
           }
 
-          return similarity >= 0.99;
+          return imagesAreIdentical;
         }
       }
       catch (Exception ex)
@@ -111,7 +116,15 @@ namespace liveCount_e2e.Helper
 
     private double CompareImageSimilarity(MagickImage baselineImage, MagickImage actualImage)
     {
-      return baselineImage.Compare(actualImage, ErrorMetric.StructuralSimilarity);
+      try
+      {
+        return baselineImage.Compare(actualImage, ErrorMetric.StructuralSimilarity);
+      }
+      catch (Exception ex)
+      {
+        Console.WriteLine($"Error during image comparison: {ex.Message}");
+        return double.NaN;
+      }
     }
 
     // Crop the image to the specified width and height
@@ -164,13 +177,13 @@ namespace liveCount_e2e.Helper
     {
       try
       {
-        EnsureDirectoryExists(Path.GetDirectoryName(diffImagePath));
-
-        baselineImage.Composite(actualImage, CompositeOperator.Difference);
-        EnsureDirectoryExists(Path.GetDirectoryName(diffImagePath));
-        baselineImage.Write(diffImagePath);
-
-        Console.WriteLine($"Diff image saved at: {diffImagePath}");
+        using (var diffImage = new MagickImage(baselineImage))
+        {
+          diffImage.Composite(actualImage, CompositeOperator.Difference);
+          EnsureDirectoryExists(Path.GetDirectoryName(diffImagePath));
+          diffImage.Write(diffImagePath);
+          Console.WriteLine($"Diff image saved at: {diffImagePath}");
+        }
       }
       catch (Exception ex)
       {

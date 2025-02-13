@@ -1,10 +1,19 @@
 import { Signal } from '@angular/core';
 import {
+  ActionType,
   AnnotationFilterState,
   AnnotationGroup,
   OrderDirection,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Observable } from 'rxjs';
+
+export interface AnnotationGroupPersistenceData {
+  groupsToCreate: AnnotationGroup[];
+  groupsToUpdate: AnnotationGroup[];
+  groupIdsToDelete: string[];
+  takeoffIdsToDelete: string[];
+  actionType: ActionType;
+}
 
 /**
  * `AnnotationsApi` - Defines state and operations that are exposed as part of the libraries public interface
@@ -47,6 +56,19 @@ export abstract class AnnotationsApi {
   readonly currentAnnotation$: Observable<AnnotationGroup>;
 
   /**
+   * Emits annotation groups to save, update and/or delete if at least one of those groups is linked.
+   *
+   * `persistGroups` can be used to finalize this operations with the Annotation service.
+   *
+   * Known use case for how to linked groups are handled:
+   * - Estimation MEP will save the annotation groups together with estimate line items in a single request
+   * to the Takeoff Orchestrator service.
+   * - LiveCount just saves the annotation groups via `persistGroups` and listens to `annotationQtyOrLinkChanged$` to
+   * know when to notify Accubid/CM via SignalR.
+   */
+  readonly linkedAnnotationGroupsPersistenceRequiresHandling$: Observable<AnnotationGroupPersistenceData>;
+
+  /**
    * Emits the current adder or elevation value shown in the adder or elevation pane.
    */
   currentAdderOrElevationValue$: Observable<number>;
@@ -55,6 +77,27 @@ export abstract class AnnotationsApi {
    * The current adder or elevation value shown in the adder or elevation pane.
    */
   currentAdderOrElevationValue: Signal<number>;
+
+  abstract loadAnnotationsForDrawing(drawingId: string);
+
+  /**
+   * Send annotation groups to save, update and/or delete.
+   *
+   * If any of the groups are linked, the linked groups need to handled by the applications by subscribing to
+   * `linkedAnnotationGroupsPersistenceRequiresHandling$`. Otherwise, the Annotation service will handle saving,
+   * updating and/or deleting all of the groups.
+   *
+   * Use `persistGroups` to handle all groups regardless of whether they are linked or not.
+   */
+  abstract handleGroupPersistence(data: AnnotationGroupPersistenceData): void;
+
+  /**
+   * Send annotation groups to save, update and/or delete.
+   *
+   * Unlike `handleGroupPersistence`, with this method the Annotation service will handle these operations regardless
+   * of whether the groups are linked or not.
+   */
+  abstract persistGroups(data: AnnotationGroupPersistenceData): void;
 
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number): void;
 

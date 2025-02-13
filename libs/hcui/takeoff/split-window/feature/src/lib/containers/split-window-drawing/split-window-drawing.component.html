@@ -8,10 +8,8 @@
     <mep-main-graphical-takeoff
       [class.disabled]="isPrimaryDrawingDisabled"
       (scaleChanged)="onScaleChanged($event)"
-      (canvasCallback)="onCanvasCallback($event)"
       (activateDrawingCompareMode)="onActivateDrawingCompareMode()"
       [takeoffIdToSelect]="selectedEstimateLineItemId$"
-      (canvasLineItemAnnotationsUpdated)="updateLineItemAnnotationGroup($event)"
     >
     </mep-main-graphical-takeoff>
 

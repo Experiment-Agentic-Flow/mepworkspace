@@ -30,8 +30,7 @@ import {
   ProductDetailsFile,
   PRODUCTS_OBJECT,
   SearchViewModes,
-  VIRTUAL_PRODUCT_MOCK,
-  VirtualProduct,
+  VIRTUAL_PRODUCT_MOCK
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dDownloadFilesFacade, Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { Store } from '@ngrx/store';

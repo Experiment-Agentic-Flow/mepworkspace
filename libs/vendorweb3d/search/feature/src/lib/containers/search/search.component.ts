@@ -215,6 +215,10 @@ export class SearchComponent implements OnInit, AfterViewInit {
       this.selectedProducts = products;
       this.selectedProductsMap = this.generateSelectedProductsMap();
 
+      if (!products.length && Object.entries(this.selectedProductsPerPage).length) {
+        this.clearSelectedProductsPerPage();
+      }
+
       this.setAllProductsPerPageSelectionState();
     });
   }

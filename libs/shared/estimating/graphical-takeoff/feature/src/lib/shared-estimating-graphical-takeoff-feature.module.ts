@@ -53,6 +53,7 @@ import { KeyboardShortcutsComponent } from './components/keyboard-shortcuts/keyb
 import { MainGraphicalTakeoffToolbarComponent } from './components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
 import { ToolbarButtonsComponent } from './components/toolbar-buttons/toolbar-buttons.component';
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
+import { IsoQuantityPopupComponent } from './components/iso-quantity-popup/iso-quantity-pop.component';
 import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
@@ -117,6 +118,7 @@ import { featureScopeFactory } from './transloco.scope';
     DrawingsListPanelItemComponent,
     KeyboardShortcutsComponent,
     ToolbarButtonsComponent,
+    IsoQuantityPopupComponent,
   ],
   exports: [
     DetachedGraphicalTakeoffComponent,
@@ -129,6 +131,7 @@ import { featureScopeFactory } from './transloco.scope';
     AddImageComponent,
     MainGraphicalTakeoffToolbarComponent,
     KeyboardShortcutsComponent,
+    IsoQuantityPopupComponent,
   ],
   providers: [
     {

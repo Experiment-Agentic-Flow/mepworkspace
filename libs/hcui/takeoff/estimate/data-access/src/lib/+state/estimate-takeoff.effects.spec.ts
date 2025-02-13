@@ -472,7 +472,7 @@ describe('EstimateTakeoffEffects', () => {
         () => {}
       );
 
-      expect(emits[0]).toEqual(EstimateTakeoffActions.updateLineItemQuantitiesSuccess());
+      expect(emits[0]).toEqual(EstimateTakeoffActions.updateLineItemQuantitiesSuccess({lineItemId: '12345'}));
       expect(serviceSpy).toHaveBeenCalledWith('12345', 7, 3);
     });
 

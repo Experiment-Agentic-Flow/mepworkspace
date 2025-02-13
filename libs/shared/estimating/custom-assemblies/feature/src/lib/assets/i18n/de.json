@@ -1,6 +1,6 @@
 ﻿{
   "assembliesGrid": {
-    "description": "Beschreibung der Baugruppe",
+    "assemblyDescription": "Beschreibung der Baugruppe",
     "creationDate": "Datum der Erstellung",
     "modificationDate": "Datum der Änderung",
     "selectList": "Ordner auswählen",
@@ -79,7 +79,7 @@
     "addItemFailMessage":"[Item was not added.  Maximum number of items in an assembly is {{limit}}.]"
   },
   "assemblyDetails": {
-    "nameLabel": "Baugruppenname",
+    "assemblyNameLabel": "Baugruppenname",
     "namePlaceholder": "Name eingeben",
     "priceLaborLabel": "Preise und Arbeitskosten",
     "assemblyUnitPrice": "Preis pro Baugruppe Einheit",
