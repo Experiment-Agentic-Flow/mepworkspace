@@ -1,9 +1,5 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import {
-  updateApplicationForWbs,
-  updateApplicationForWbsSuccess,
-} from '@hcworkspace/hcui/application-settings/data-access';
 import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import {
@@ -73,7 +69,7 @@ export class LoginOrchestrationEffects {
     private orchestrationFacade: OrchestrationFacade,
     private tokenParserService: TokenParserService,
     private featureFlagsApi: FeatureFlagsApi,
-    private activatedRoute: ActivatedRoute 
+    private activatedRoute: ActivatedRoute
   ) {}
 
   userAccessError$ = createEffect(
@@ -210,15 +206,12 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(OrchestrationActions.navigateToHome),
       tap(() => {
-        const returnUrl = this.activatedRoute.snapshot.queryParams['returnUrl']
-        if(returnUrl?.includes("create-estimate")) {
+        const returnUrl = this.activatedRoute.snapshot.queryParams['returnUrl'];
+        if (returnUrl?.includes('create-estimate')) {
           this.router.navigateByUrl(returnUrl);
-        }
-        else{
+        } else {
           this.router.navigate(['all-estimates']);
         }
-
-   
       }),
       switchMap(() =>
         of(ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }))
@@ -289,41 +282,6 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(OrchestrationActions.loginAndCustomerSetupDone),
       map(() => OrchestrationActions.navigateToHome())
-    )
-  );
-
-  updateSettingsWithCustomerWbsForest$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(WbsActions.createCustomerForestWbsSuccess),
-      withLatestFrom(this.appSettingsFacade.applicationSettings$),
-      map(([action, applicationSettings]) => {
-        const applicationSettingsToUpdate = cloneDeep(applicationSettings);
-        applicationSettingsToUpdate.estimationSettings = {
-          wbsForestId: action.wbsTreeResponse.forestId,
-        };
-        return updateApplicationForWbs({ applicationSettings: applicationSettingsToUpdate });
-      })
-    )
-  );
-
-  updateWbsForestAndAdditionalTrees$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(WbsActions.updateWbsForestAndTrees),
-      withLatestFrom(this.appSettingsFacade.applicationSettings$),
-      map(([action, applicationSettings]) => {
-        const applicationSettingsToUpdate = cloneDeep(applicationSettings);
-        applicationSettingsToUpdate.estimationSettings = {
-          wbsForestId: action.forestId,
-        };
-        return updateApplicationForWbs({ applicationSettings: applicationSettingsToUpdate });
-      })
-    )
-  );
-
-  saveCompanyWbsForestSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(updateApplicationForWbsSuccess),
-      map(() => WbsActions.checkAdditionalTreesForForest())
     )
   );
 
