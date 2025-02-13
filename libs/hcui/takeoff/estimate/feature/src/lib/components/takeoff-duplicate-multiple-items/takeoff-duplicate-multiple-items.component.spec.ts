@@ -64,8 +64,8 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
     });
 
     hcuiWbsApi = MockService(HcuiWbsApi, {
-      selectedNodesExtended: signal<WbsNodeExtended[]>([]),
-      setSelectedNodesExtended: jest.fn(),
+      selectedTagsForMultipleDuplicate: signal<WbsNodeExtended[]>([]),
+      setSelectedTagsForMultipleDuplicate: jest.fn(),
     });
 
     TestBed.configureTestingModule({
@@ -246,7 +246,7 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
 
       createComponent();
 
-      expect(hcuiWbsApi.setSelectedNodesExtended).toHaveBeenCalledWith(selectedNodesExtended);
+      expect(hcuiWbsApi.setSelectedTagsForMultipleDuplicate).toHaveBeenCalledWith(selectedNodesExtended);
     });
   });
 
@@ -283,7 +283,7 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
           treeId: 'treeId3',
         },
       ] as WbsNodeExtended[];
-      jest.spyOn(hcuiWbsApi, 'selectedNodesExtended').mockReturnValue(selectedNodesExtended);
+      jest.spyOn(hcuiWbsApi, 'selectedTagsForMultipleDuplicate').mockReturnValue(selectedNodesExtended);
 
       const selectedItems = [
         { id: '1', quantity: 10 } as EstimateLineItem,
