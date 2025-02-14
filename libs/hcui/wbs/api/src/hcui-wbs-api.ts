@@ -9,6 +9,6 @@ export abstract class HcuiWbsApi {
   wbsNodesList$: Observable<WbsNode[]>;
   allWbsNodesList$: Observable<WbsNode[]>;
   customerForestId$: Observable<string>;
-  abstract selectedNodesExtended: Signal<WbsNodeExtended[]>;
-  abstract setSelectedNodesExtended(wbsNodesExtended: WbsNodeExtended[]): void;
+  abstract selectedTagsForMultipleDuplicate: Signal<WbsNodeExtended[]>;
+  abstract setSelectedTagsForMultipleDuplicate(wbsNodesExtended: WbsNodeExtended[]): void;
 }
