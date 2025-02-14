@@ -11,7 +11,6 @@ import { FeatureFlags } from '@hcworkspace/livecount/models/feature';
 import { AddModelDialogService } from '../../services/add-model-dialog.service';
 import { DialogService } from '@ngneat/dialog';
 import { SaveTemplateComponent } from '../save-template/save-template.component';
-import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'mep-add-models',
