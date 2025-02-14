@@ -16,5 +16,5 @@
     "strictTemplates": true
   },
   "exclude": ["src/**/*.spec.ts", "jest.config.ts", "src/**/*.test.ts"],
-  "include": ["**/*.ts"]
+  "include": ["**/*.ts", "src/lib/components/mep-grid/configuration/mep-grid-options.directive.spec.tsx"]
 }
