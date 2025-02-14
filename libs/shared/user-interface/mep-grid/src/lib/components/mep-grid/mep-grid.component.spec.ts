@@ -1200,7 +1200,7 @@ describe('MEPGridComponent', () => {
     });
   });
 
-  describe('Grid item reordering', () => {
+  describe('Grid row reordering', () => {
     const setupReOrderingFixture = () => {
       fixture = TestBed.createComponent(MEPGridComponent);
       component = fixture.componentInstance;
@@ -1449,6 +1449,33 @@ describe('MEPGridComponent', () => {
 
         // Assert
         expect(component.showRowDragAndDropIcons()).toBeTrue();
+      });
+
+      it('should cancel row ordering when a new row is being inserted', () => {
+        setupReOrderingFixture();
+        const newRowActiveSignal = signal(false);
+        const rowEditingService = TestBed.inject(MepGridRowEditingService);
+        Object.defineProperty(rowEditingService, 'isNewRowActive', {
+          get: jest.fn().mockReturnValue(newRowActiveSignal),
+        });
+        fixture.detectChanges();
+        const optionChangedEvent = new EventEmitter<OptionChangedEvent>();
+        component.dxGrid.onOptionChanged = optionChangedEvent;
+        jest.spyOn(component.dxGrid.instance, 'option');
+
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItemOption = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+        reorderItemOption.itemClicked(); // Show
+
+        // Act
+        newRowActiveSignal.set(true);
+        component.onNewRowInitialized({} as any);
+
+        // Assert
+        expect(component.showRowDragAndDropIcons()).toBeFalse();
+        expect(component.isRowOrderingDisabled()).toBeFalse();
       });
     });
 
