@@ -179,14 +179,10 @@ export class LoadLoadingComponent implements OnInit {
   }
 
   showLoadLoadingForm(): boolean {
-    return !!(
-      this.loading && 
-      this.loading.current !== null &&
-      this.loading.powerFactor !== null && 
-      this.loading.thirdHarmonic !== null && 
-      this.loadingOptions && 
-      this.truePowerOptions && 
-      this.truePowerOptions.calculatedTruePower !== null);
+    return this.loading !== undefined &&
+      this.loadingOptions !== undefined && this.loading?.current !== undefined
+      && this.loading?.powerFactor !== undefined && this.loading?.thirdHarmonic !== undefined
+      && this.truePowerOptions !== undefined && this.truePowerOptions.calculatedTruePower !== null;
   }
 
   showDesignCurrentAdditionalInfo(): boolean {
@@ -215,14 +211,7 @@ export class LoadLoadingComponent implements OnInit {
       model.name
     );
   }
-  // onUpdateDesignCurrent() {
-  //   //console.log("Entered the \"onUpdateDesignCurrent\" function");
-  //   this.isValidDesignCurrent = isNumberValid(this.loading!.current, this.loadingOptions!.current);
 
-  //   if (this.isValidDesignCurrent) {
-  //     this.loadFacade.UpdateDesignCurrent(this.loading!.current);
-  //   }
-  // }
   onDesignCurrentEditComplete(designCurrent: number | null): void {
     
     if (!this.loadingOptions?.current) { return; }
@@ -246,14 +235,7 @@ export class LoadLoadingComponent implements OnInit {
       model.name
     );
   }
-  // onUpdateTruePower(): void {
-  //   //console.log(this.calculatedTruePower);
-  //   this.isValidTruePower = isNumberValid(this.truePowerOptions?.calculatedTruePower!, this.truePowerOptions!);
 
-  //   if (this.isValidTruePower) {
-  //     this.loadFacade.UpdateTruePower(this.calculatedTruePower);
-  //   }
-  // }
   onTruePowerEditComplete(truePower: number | null) {
     
     if (!this.truePowerOptions) { return; }
@@ -265,19 +247,22 @@ export class LoadLoadingComponent implements OnInit {
     }
   }
 
-  // onUpdatePowerFactor() {
-  //   //console.log("Entered the \"onUpdatePowerFactor\" function");
-  //   this.isValidPowerFactor = isNumberValid(this.loading!.powerFactor, this.loadingOptions!.powerFactor);
+  onPowerFactorEditing(model: NgModel) {
+    
+    if (!this.loadingOptions?.powerFactor) { return; }
 
-  //   if (this.isValidPowerFactor) {
-  //     this.loadFacade.UpdatePowerFactor(this.loading!.powerFactor);
-  //   }
-  // }
+    this.isValidPowerFactor = isNumberValid(model.value, this.loadingOptions.powerFactor);
+
+    this.loadFacade.updateDetailsValidationErrors(
+      this.isValidPowerFactor,
+      LoadLoadingComponent.validationGroup,
+      model.name
+    );
+  }
+
   onPowerFactorEditComplete(powerFactor: number | null) {
     
-    if (!this.loadingOptions?.powerFactor) {
-      return;
-    }
+    if (!this.loadingOptions?.powerFactor) { return; }
 
     this.isValidPowerFactor = isNumberValid(powerFactor, this.loadingOptions.powerFactor);
 
@@ -286,19 +271,22 @@ export class LoadLoadingComponent implements OnInit {
     }
   }
 
-  // onUpdateThirdHarmonic() {
-  //   //console.log("Entered the \"onUpdateThirdHarmonic\" function");
-  //   this.isValidThirdHarmonic = isNumberValid(this.loading!.thirdHarmonic, this.loadingOptions!.thirdHarmonic);
+  onThirdHarmonicEditing(model: NgModel) {
+    
+    if (!this.loadingOptions?.thirdHarmonic) { return; }
 
-  //   if (this.isValidThirdHarmonic) {
-  //     this.loadFacade.UpdateThirdHarmonic(this.loading!.thirdHarmonic);
-  //   }
-  // }
+    this.isValidThirdHarmonic = isNumberValid(model.value, this.loadingOptions.thirdHarmonic);
+
+    this.loadFacade.updateDetailsValidationErrors(
+      this.isValidThirdHarmonic,
+      LoadLoadingComponent.validationGroup,
+      model.name
+    );
+  }
+
   onThirdHarmonicEditComplete(thirdHarmonic: number | null) {
     
-    if (!this.loadingOptions?.thirdHarmonic) {
-      return;
-    }
+    if (!this.loadingOptions?.thirdHarmonic) { return; }
 
     this.isValidThirdHarmonic = isNumberValid(thirdHarmonic, this.loadingOptions.thirdHarmonic);
 
