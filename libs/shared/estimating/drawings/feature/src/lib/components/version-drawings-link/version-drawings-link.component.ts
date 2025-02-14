@@ -10,7 +10,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from 'libs/shared/estimating/drawings/drawings-flags';
+import { FeatureFlags } from '../../../../../drawings-flags';
 
 @Component({
   selector: 'mep-version-drawings-link',

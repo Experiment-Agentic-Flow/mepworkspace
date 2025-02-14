@@ -13,6 +13,8 @@ import { NewVersionDrawingsGridComponent } from '../new-version-drawings/new-ver
 import { VersionDrawingsLinkedGridComponent } from '../version-drawings-linked-grid/version-drawings-linked-grid.component';
 import { VersionDrawingsSelectionGridComponent } from '../version-drawings-selection-grid/version-drawings-selection-grid.component';
 import { VersionDrawingsLinkComponent } from './version-drawings-link.component';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 
 describe('VersionDrawingsLinkComponent', () => {
   let component: VersionDrawingsLinkComponent;
@@ -20,6 +22,7 @@ describe('VersionDrawingsLinkComponent', () => {
   let drawingsFacade: DrawingsFacade;
   let versionDrawingsFacade: VersionDrawingsFacade;
   let estimatesApi: EstimatesApi;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(async () => {
     drawingsFacade = MockService(DrawingsFacade, {
@@ -33,6 +36,10 @@ describe('VersionDrawingsLinkComponent', () => {
     estimatesApi = {
       selectedEstimateId$: of('estimate-id'),
     } as EstimatesApi;
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: jest.fn().mockReturnValue(signal(false)),
+    });
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -55,6 +62,7 @@ describe('VersionDrawingsLinkComponent', () => {
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: VersionDrawingsFacade, useFactory: () => versionDrawingsFacade },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         provideTranslocoLocale(),
       ],
     }).compileComponents();
@@ -172,6 +180,7 @@ describe('VersionDrawingsLinkComponent', () => {
           transformMatrix: null,
           estimateId: 'estimate-id',
           status: null,
+          useServiceEndpoint: false,
         },
         {
           correlationId: 'correlationId',
@@ -181,6 +190,7 @@ describe('VersionDrawingsLinkComponent', () => {
           transformMatrix: null,
           estimateId: 'estimate-id',
           status: null,
+          useServiceEndpoint: false,
         },
       ]);
       expect(component.copyingAnnotations.emit).toHaveBeenCalledWith(2);

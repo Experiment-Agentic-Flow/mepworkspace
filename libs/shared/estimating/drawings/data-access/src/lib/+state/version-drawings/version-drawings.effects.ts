@@ -28,7 +28,6 @@ import { VersionDrawingsFacade } from "./version-drawings.facade";
 import { createDrawingVersionSuccess } from "../drawings.actions";
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
-import { FeatureFlags } from "libs/shared/estimating/drawings/drawings-flags";
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -38,8 +37,6 @@ export const ngrxSignalr = {
 
 @Injectable()
 export class VersionDrawingsEffects {
-  readonly featureDrawingCompareServiceChange: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DrawingCompareServiceChange);
-  
   constructor(
     private actions$: Actions,
     private versionDrawingsService: VersionDrawingsService,
