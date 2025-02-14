@@ -1,4 +1,4 @@
-<div *transloco="let t; read: 'modelsFeature.templateOptions'">
+<div *transloco="let t; read: 'modelsFeature.templateOptions'" class="template-options-container">
   <dx-menu>
     <dxi-item>
       <button class="template-options-trigger theme-button-primary-outline">
@@ -6,17 +6,14 @@
         <i class="modus-icons" aria-hidden="true">caret_down</i>
       </button>
       <dxi-item [id]="'header'" [text]="t('title')" [template]="'headerTemplate'"></dxi-item>
-      <dxi-item [id]="options.saveAs" [text]="t(options.saveAs)" [disabled]="disabled"
-        [template]="'menusTemplate'"></dxi-item>
+      <dxi-item [id]="options.saveAs" [text]="t(options.saveAs)" [disabled]="disableSaveAs"
+        [template]="'standardTemplate'"></dxi-item>
     </dxi-item>
     <div *dxTemplate="let data of 'headerTemplate'">
-      <span class="viewMenus header"> {{ data.text }}</span>
+      <span class="menu-item header"> {{ data.text }}</span>
     </div>
-    <div *dxTemplate="let data of 'menusTemplate'">
-      <span class="viewMenus menus"> {{ data.text }}</span>
-    </div>
-    <div *dxTemplate="let data of 'alertTemplate'">
-      <span class="viewMenus alertMenu"> {{ data.text }}</span>
+    <div *dxTemplate="let data of 'standardTemplate'">
+      <span class="menu-item primary"> {{ data.text }}</span>
     </div>
   </dx-menu>
 </div>

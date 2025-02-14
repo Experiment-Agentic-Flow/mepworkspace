@@ -5,40 +5,7 @@
   align-items: center;
 }
 
-.modus-icon {
-  position: inherit;
-  @include trimble-toolbar-icon-wrapper;
-  border: #000;
-  &:active {
-    background-color: #cbcdd6;
-  }
-}
-.alertMenu {
-  color: var(--red-red-dark, #ab1f26);
-  font-weight: 400;
-  &:hover {
-    background-color: #dcedf9;
-    font-weight: 600;
-  }
-}
-.header {
-  color: #000;
-  font-feature-settings: 'clig' off, 'liga' off;
-  font-weight: 700;
-  cursor: default !important;
-  &:hover {
-    background: #ffffff !important;
-  }
-}
-.menus {
-  color: var(--primary-palette-trimble-gray, #252a2e);
-  font-weight: 400;
-  &:hover {
-    background-color: #dcedf9;
-    font-weight: 600;
-  }
-}
-.viewMenus {
+.menu-item {
   padding: 7px 12px !important;
   font-family: $primary-font;
   font-size: 12px;
@@ -49,21 +16,41 @@
   align-items: center;
   gap: 4px;
   align-self: stretch;
-  &:disabled {
+  font-weight: 400;
+
+  &:hover {
+    background-color: #dcedf9;
+    font-weight: 600;
+  }
+
+  &.header {
+    color: #000;
+    font-feature-settings: 'clig' off, 'liga' off;
+    font-weight: 700;
+    cursor: default important;
+
+    &:hover {
+      background: #ffffff important;
+    }
+  }
+
+  &.primary {
+    color: var(--primary-palette-trimble-gray, #252a2e);
+  }
+
+  &.alert {
+    color: var(--red-red-dark, #ab1f26);
   }
 }
-.menuShown {
-  background-color: #cbcdd6;
-}
-.menuHidden {
-  background-color: #ffffff;
-}
+
 ::ng-deep .dx-toolbar-button .dx-menu .dx-menu-item .dx-menu-item-content {
   padding: 0px 0px 0px 0px !important;
 }
+
 ::ng-deep .dx-context-menu.dx-overlay-content {
   padding-top: 3px;
 }
+
 ::ng-deep .dx-context-menu .dx-menu-items-container {
   display: flex;
   width: 193px;
@@ -74,9 +61,11 @@
   /* level-2 */
   box-shadow: 0px 0px 4px 0px rgba(54, 53, 69, 0.3);
 }
+
 ::ng-deep .dx-context-menu-content-delimiter {
   display: none !important;
 }
+
 ::ng-deep .dx-context-menu-container-border {
   border: none !important;
   box-shadow: none !important;

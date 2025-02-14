@@ -61,7 +61,7 @@
         </ng-select>
       </div>
 
-      <mep-model-template-options [disabled]="!((isInitialStateChanged$ | async) || selectedTemplate)"></mep-model-template-options>
+      <mep-add-model-template-options [disableSaveAs]="!((isInitialStateChanged$ | async) || selectedTemplate)"></mep-add-model-template-options>
     </section>
     
     <div [ngClass]="[currentStep === addModelSteps.ItemTypeSelection ? 'showPanel' : 'hidePanel']">

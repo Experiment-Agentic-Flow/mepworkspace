@@ -42,9 +42,16 @@ export class AddModelDialogService implements OnDestroy {
       this.selectedItemTypes,
       this.selectedModelProperties,
       this.selectedQuantityFieldMappings,
-      this.selectedToiBuilderProperties
-    ])
-    .pipe(map(() => !this.checkIfInitialState()));
+      this.selectedToiBuilderProperties,
+    ]).pipe(
+      map(
+        ([itemTypes, properties, quantityMappings, toiBuilderProperties]) =>
+          itemTypes.length !== this.itemTypes.length ||
+          properties.length !== 0 ||
+          quantityMappings.length !== 0 ||
+          toiBuilderProperties.length !== 0
+      )
+    );
     
     this.initialize();
   }
@@ -139,15 +146,6 @@ export class AddModelDialogService implements OnDestroy {
   ngOnDestroy(): void {
     this.unsubscribe$.next();
     this.unsubscribe$.complete();
-  }
-
-  private checkIfInitialState(): boolean {
-    return (
-      this.selectedItemTypes.value.length === this.itemTypes.length &&
-      this.selectedModelProperties.value.length === 0 &&
-      this.selectedQuantityFieldMappings.value.length === 0 &&
-      this.selectedToiBuilderProperties.value.length === 0
-    );
   }
 }
 
