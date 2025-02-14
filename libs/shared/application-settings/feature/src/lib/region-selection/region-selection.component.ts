@@ -26,8 +26,7 @@ export class RegionSelectionComponent implements OnInit {
     region: null,
     tenant: null,
     regionSettings: null,
-    isEditMode: false,
-    estimationSettings: null,
+    isEditMode: false
   };
 
   mousedownEvent = new Event('mousedown');
