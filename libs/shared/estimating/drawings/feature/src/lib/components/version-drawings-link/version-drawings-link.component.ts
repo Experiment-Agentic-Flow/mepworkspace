@@ -129,7 +129,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     return drawing;
   }
 
-  copyAnnotationsToNewVersions() {
+  copyAnnotationsToNewVersions(useNewServiceEndpoint: boolean = false) {
     if (this.selectedLinkedDrawings.length === 0) {
       return;
     }
@@ -143,7 +143,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
         transformMatrix: null,
         estimateId: this.estimateId,
         status: null,
-        useServiceEndpoint: this.featureDrawingCompareServiceChange() ? true : false
+        useServiceEndpoint: useNewServiceEndpoint
       }
     });
 
