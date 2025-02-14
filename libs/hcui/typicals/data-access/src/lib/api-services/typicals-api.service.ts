@@ -2,6 +2,7 @@ import { TypicalsFacade } from './../+state/typicals.facade';
 import { Injectable } from '@angular/core';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { Observable } from 'rxjs';
+import { TypicalsService } from '../services/typicals.service';
 
 /**
  * `TypicalsApiService`
@@ -15,7 +16,8 @@ import { Observable } from 'rxjs';
 })
 export class TypicalsApiService implements TypicalsApi {
   constructor(
-    private typicalsFacade: TypicalsFacade
+    private typicalsFacade: TypicalsFacade,
+    private typicalsService: TypicalsService
   ) {
     this.isTypicalSuccessfullyCreated$ = this.typicalsFacade.isTypicalSuccessfullyCreated$;
     this.itemsSuccesfullyAddedToTypical$ = this.typicalsFacade.itemsSuccesfullyAddedToTypical$;
@@ -26,11 +28,15 @@ export class TypicalsApiService implements TypicalsApi {
   isTypicalSuccessfullyUpdated$: Observable<boolean>;
 
   getTypicalDefinition(estimateId: string, id: string) {
-    this.typicalsFacade.getTypicalDefinition(estimateId, id);
+    return this.typicalsFacade.getTypicalDefinition(estimateId, id);
   }
 
   resetTypical() {
     this.typicalsFacade.resetTypical();
+  }
+
+  getTypicalRowDetails(estimateId: string, id: string) {
+    return this.typicalsService.getTypicalDefinition(estimateId, id);
   }
 
 }

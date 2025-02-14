@@ -9,6 +9,7 @@ import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
 import { Router } from '@angular/router';
+import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 
 @Injectable()
 export class EstimateTakeoffEffects {
@@ -20,6 +21,7 @@ export class EstimateTakeoffEffects {
     private assemblyTakeoffService: AssemblyTakeoffService,
     private selectedItemsSignalService: SelectedItemsSignalService,
     private router: Router,
+    private typicalsApi: TypicalsApi
   ) {}
 
   createEstimateLineItem$ = createEffect(() =>
@@ -192,7 +194,23 @@ export class EstimateTakeoffEffects {
       concatMap((action) =>
         this.assemblyTakeoffService.getAssemblyContents(action.estimateId, action.assemblyLineItemId).pipe(
           map((contents) => {
-            return EstimateTakeoffActions.assemblyLineItemDetailsLoaded({ assemblyContents: contents, assemblyLineItemId: action.assemblyLineItemId });
+            return EstimateTakeoffActions.expandedRowItemDetailsLoaded({ items: contents, rowId: action.assemblyLineItemId });
+          }),
+          catchError((error) => {
+            return of(EstimateTakeoffActions.estimateTakeoffError());
+          })
+        )
+      )
+    )
+  );
+
+  getTypicalLineItemDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.getTypicalLineItemDetails),
+      concatMap((action) =>
+        this.typicalsApi.getTypicalRowDetails(action.estimateId, action.typicalLineItemId).pipe(
+          map((contents) => {
+            return EstimateTakeoffActions.expandedRowItemDetailsLoaded({ items: contents.items, rowId: action.typicalLineItemId });
           }),
           catchError((error) => {
             return of(EstimateTakeoffActions.estimateTakeoffError());

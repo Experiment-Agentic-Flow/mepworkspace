@@ -50,12 +50,12 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
           }
         }
         else{
-          //this.estimateTakeoffFacade.getTypicalLineItemsDetails(this.estimateId, this.typicalLineItemId);
+          this.estimateTakeoffFacade.getTypicalLineItemsDetails(this.estimateId, this.typicalLineItemId);
           this.dataLoaded = false; 
         }
       }
       else{
-        //this.estimateTakeoffFacade.getTypicalLineItemsDetails(this.estimateId, this.typicalLineItemId);
+        this.estimateTakeoffFacade.getTypicalLineItemsDetails(this.estimateId, this.typicalLineItemId);
         this.dataLoaded = false; 
       }
     });

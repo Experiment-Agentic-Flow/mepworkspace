@@ -3,7 +3,7 @@ import {
   createColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class TakeoffAuditTrailTypicalDetailGridColumnDefinition  {
@@ -100,22 +100,31 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition  {
   });
 
   countCalculateDisplayValue(lineItem) {
-    const calculationBase = lineItem.assemblyProperties.calculationBase;
-    if (calculationBase === CalculationBaseType.Count) {
+    if (
+      lineItem.assemblyType === AssemblyType.Count ||
+      lineItem.assemblyType === AssemblyType.LengthAndCount
+    ) {
+       return lineItem.assemblyCount;
+    } else if (lineItem.measureType?.toLowerCase() === ItemMeasureType.Count) {
       return lineItem.quantity;
-    }
-    else {
-      return null;
+    } else {
+      return null
     }
   }
 
   lengthCalculateDisplayValue(lineItem) {
-    const calculationBase = lineItem.assemblyProperties.calculationBase;
-    if (calculationBase === CalculationBaseType.Length){
+    if (
+      lineItem.assemblyType === AssemblyType.Length ||
+      lineItem.assemblyType === AssemblyType.LengthAndCount
+    ) {
+      return lineItem.assemblyLength;
+    } else if (lineItem.measureType?.toLowerCase() === ItemMeasureType.Length) {
       return lineItem.quantity;
-    } 
-    else {
+    } else {
       return null
     }
+    
   }
+  
+  
 }
