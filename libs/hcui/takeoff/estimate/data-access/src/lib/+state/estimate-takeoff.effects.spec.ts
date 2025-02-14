@@ -12,11 +12,9 @@ import { EstimateLineItemService } from '../services/estimate-line-item.service'
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
-import { AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
 import { Router } from '@angular/router';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
-import { get } from 'jquery';
 import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 
 describe('EstimateTakeoffEffects', () => {

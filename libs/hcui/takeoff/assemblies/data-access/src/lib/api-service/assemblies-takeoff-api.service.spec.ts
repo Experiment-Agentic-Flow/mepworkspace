@@ -22,7 +22,7 @@ describe('EstimateTakeoffApiService', () => {
     });
   });
 
-  describe('getTypicalRowDetails', () => {
+  describe('getAssemblyContents', () => {
     it('should call the getTypicalDefinition from the typicals service', () => {
       const assembliesTakeoffApiService = TestBed.inject(AssembliesTakeoffApiService);
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
