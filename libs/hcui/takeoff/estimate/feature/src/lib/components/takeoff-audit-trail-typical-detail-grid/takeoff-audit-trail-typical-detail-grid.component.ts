@@ -43,7 +43,10 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
         const lineItem = typicalDetails.find((item) => item.lineItemId === this.typicalLineItemId);
         if (lineItem?.rowUpdated === false) {
           if (this.dataLoaded === false) {
-            this.gridOptions.dataSource = lineItem.lineItems;
+            const lineItems = [...lineItem.lineItems];
+            lineItems.sort((a, b) => new Date(b.metadata.createdDate).getTime() - new Date(a.metadata.createdDate).getTime());
+
+            this.gridOptions.dataSource = lineItems;
             //Stop all the rows from refreshing when a new row is expanded
             this.dataLoaded = true;          
             this.refreshGrid();

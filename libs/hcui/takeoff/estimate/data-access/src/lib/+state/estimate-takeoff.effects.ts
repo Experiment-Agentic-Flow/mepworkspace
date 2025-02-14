@@ -197,7 +197,7 @@ export class EstimateTakeoffEffects {
             return EstimateTakeoffActions.expandedRowItemDetailsLoaded({ items: contents, rowId: action.assemblyLineItemId });
           }),
           catchError((error) => {
-            return of(EstimateTakeoffActions.estimateTakeoffError());
+            return of(EstimateTakeoffActions.expandedRowItemDetailsError());
           })
         )
       )
@@ -213,7 +213,7 @@ export class EstimateTakeoffEffects {
             return EstimateTakeoffActions.expandedRowItemDetailsLoaded({ items: contents.items, rowId: action.typicalLineItemId });
           }),
           catchError((error) => {
-            return of(EstimateTakeoffActions.estimateTakeoffError());
+            return of(EstimateTakeoffActions.expandedRowItemDetailsError());
           })
         )
       )
