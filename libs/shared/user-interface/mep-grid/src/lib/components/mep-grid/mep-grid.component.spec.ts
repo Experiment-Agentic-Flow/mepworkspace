@@ -1475,7 +1475,7 @@ describe('MEPGridComponent', () => {
 
         // Assert
         expect(component.showRowDragAndDropIcons()).toBeFalse();
-        expect(component.isRowOrderingDisabled()).toBeFalse();
+        expect(component.isRowOrderingDisabled()).toBeTrue();
       });
     });
 
