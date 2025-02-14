@@ -51,6 +51,7 @@ describe('TakeoffAuditTrailComponent', () => {
     },
     getTypicalDefinition() {},
     resetTypical() {},
+    getTypicalRowDetails() {return EMPTY},
   };
 
   const takeoffOrchestratorApiStub = <TakeoffOrchestratorApi>{

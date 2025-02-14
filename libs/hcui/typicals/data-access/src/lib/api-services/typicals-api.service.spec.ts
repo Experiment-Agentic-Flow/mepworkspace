@@ -3,9 +3,11 @@ import { MockService } from 'ng-mocks';
 import { TypicalsApiService } from './typicals-api.service';
 import { TypicalsFacade } from '../+state/typicals.facade';
 import { of } from 'rxjs';
+import { TypicalsService } from '../services/typicals.service';
 
 describe('TypicalsApiService', () => {
   let typicalsFacade: TypicalsFacade;
+  let typicalsService: TypicalsService;
 
   beforeEach(() => {
     typicalsFacade = MockService(TypicalsFacade, {
@@ -14,11 +16,16 @@ describe('TypicalsApiService', () => {
       resetTypical: jest.fn(),
     });
 
+    typicalsService = MockService(TypicalsService, {
+      getTypicalDefinition: jest.fn(),
+    });
+
 
     TestBed.configureTestingModule({
       providers: [
         TypicalsApiService,
         { provide: TypicalsFacade, useValue: typicalsFacade },
+        { provide: TypicalsService, useValue: typicalsService },
       ],
     });
   });
@@ -45,6 +52,17 @@ describe('TypicalsApiService', () => {
       typicalsApi.getTypicalDefinition('estimateId', 'id');
 
       expect(typicalsFacade.getTypicalDefinition).toHaveBeenCalledWith('estimateId', 'id');
+    });
+  });
+
+  describe('getTypicalRowDetails', () => {
+    it('should call the getTypicalDefinition from the typicals service', () => {
+      const typicalsApi = TestBed.inject(TypicalsApiService);
+      const typicalsService = TestBed.inject(TypicalsService);
+
+      typicalsApi.getTypicalRowDetails('estimateId', 'id');
+
+      expect(typicalsService.getTypicalDefinition).toHaveBeenCalledWith('estimateId', 'id');
     });
   });
 

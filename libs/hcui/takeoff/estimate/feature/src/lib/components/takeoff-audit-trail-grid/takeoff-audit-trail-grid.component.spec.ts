@@ -138,6 +138,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       getTypicalDefinition() {},
       resetTypical() {},
+      getTypicalRowDetails() {return EMPTY},
     };
 
     const gridConfigFactoryStub = {
@@ -991,7 +992,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('onRowPrepared', () => {
-    it('should hide the expand arrow if not an assembly and isExpandAssembliesEnabled is true', () => {
+    it('should hide the expand arrow if not an assembly or a typical and isExpandAssembliesEnabled is true', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
         if (arg === FeatureFlags.TruEst_ExpandAssemblies) {
           return signal(true);
@@ -1020,7 +1021,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(event.rowElement.querySelector).toHaveBeenCalledWith('.dx-command-expand');
     });
-
+   
     it('should show the expand arrow if an assembly and isExpandAssembliesEnabled is true', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
         if (arg === FeatureFlags.TruEst_ExpandAssemblies) {
@@ -1050,6 +1051,40 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(event.rowElement.querySelector).not.toHaveBeenCalled();
     });
+
+    it('should show the expand arrow if a typical and isExpandAssembliesEnabled is true', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === FeatureFlags.TruEst_ExpandAssemblies) {
+          return signal(true);
+        }
+        return signal(true);
+      });
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      fixture.detectChanges();
+
+      const rowElement = document.createElement('div');
+      rowElement.classList.add('dx-command-expand');
+      rowElement.append(document.createElement('div'));
+
+      fixture.detectChanges();
+
+      const event = {
+        rowType: 'data',
+        data: { 
+          isAssembly: false,
+          catalog: Catalog.Typical,
+        },
+        rowElement: rowElement,
+      };
+
+      jest.spyOn(event.rowElement, 'querySelector').mockReturnValue(rowElement);
+      component.onRowPrepared(event);
+
+      expect(event.rowElement.querySelector).not.toHaveBeenCalled();
+    });
+
   });
 
   describe('onRowUpdated', () => {

@@ -66,7 +66,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
         initComponent();
         component.refreshGrid = jest.fn();
         component.dataLoaded = false;
-        component.assemblyLineItemId = '123456';
+        component.typicalLineItemId = '123456';
         component.gridOptions = { columns: [], width: 100, height: 100 };
         jest.spyOn(component, 'refreshGrid');
         jest.spyOn(estimateTakeoffFacade, 'getTypicalLineItemsDetails');
@@ -93,7 +93,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
           initComponent();
           component.refreshGrid = jest.fn();
           component.dataLoaded = false;
-          component.assemblyLineItemId = '123456';
+          component.typicalLineItemId = '123456';
           component.gridOptions = { columns: [], width: 100, height: 100 };
           jest.spyOn(component, 'refreshGrid');
           jest.spyOn(estimateTakeoffFacade, 'getTypicalLineItemsDetails');
@@ -114,7 +114,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
           initComponent();
           component.refreshGrid = jest.fn();
           component.dataLoaded = false;
-          component.assemblyLineItemId = '123456';
+          component.typicalLineItemId = '123456';
           component.gridOptions = { columns: [], width: 100, height: 100 };
           jest.spyOn(component, 'refreshGrid');
           jest.spyOn(estimateTakeoffFacade, 'getTypicalLineItemsDetails');
@@ -150,7 +150,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
      
       fixture.detectChanges();
 
-      component.assemblyDetailGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+      component.typicalDetailGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
       const refreshGridSpy = jest.spyOn(component, 'refreshGrid');
       component.refreshGrid();
 
