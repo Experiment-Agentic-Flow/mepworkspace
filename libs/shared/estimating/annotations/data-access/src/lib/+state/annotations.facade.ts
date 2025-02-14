@@ -413,6 +413,8 @@ export class AnnotationsFacade {
       this.splitSaveAnnotationGroups(annotationGroups);
     } else if (actionType === ActionType.merge) {
       this.mergeSaveAnnotationGroups(annotationGroups);
+    } else if (actionType === ActionType.linkedViewDelete) {
+      this.deleteLinkedViewAnnotations(annotationGroups);
     } else {
       this.saveAnnotationGroups(annotationGroups);
     }
@@ -481,7 +483,7 @@ export class AnnotationsFacade {
       payload.push({
         annotationGroup: { id: groupIdToDelete, annotations: [] } as AnnotationGroup,
         actionType: data.actionType,
-        crudOperation: CrudOperation.save,
+        crudOperation: CrudOperation.delete,
       });
     });
     this.saveAnnotationGroupsByAction(payload);
