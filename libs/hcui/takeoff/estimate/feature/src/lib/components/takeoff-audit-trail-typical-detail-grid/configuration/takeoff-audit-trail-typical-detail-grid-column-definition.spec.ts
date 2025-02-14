@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TakeoffAuditTrailTypicalDetailGridColumnDefinition } from './takeoff-audit-trail-typical-detail-grid-column-definition';
-import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
   beforeEach(() => {
@@ -159,36 +159,122 @@ describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
   });
 
   describe('countCalculateDisplayValue', () => {
-    it('should return the quantity if the calculationBase is count', () => {
+    it('should return the assembly count if the assembly type is count', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
      
-      const result = definitions.countCalculateDisplayValue({ assemblyProperties: {calculationBase: CalculationBaseType.Count}, measureType: 'Length', assemblyCount: 5, quantity: 10 });
+      const result = definitions.countCalculateDisplayValue(
+        { 
+          assemblyProperties: {calculationBase: CalculationBaseType.Count}, 
+          measureType: 'Length', 
+          assemblyCount: 10, 
+          assemblyType: AssemblyType.Count,
+          quantity: 5 
+        });
       
       expect(result).toEqual(10);
     });
 
-    it('should return null if the calculationBase is not count', () => {
+    it('should return the assembly count if the assembly type is lengthandcount', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
      
-      const result = definitions.countCalculateDisplayValue({ assemblyProperties: {calculationBase: CalculationBaseType.Length}, measureType: 'count', assemblyCount: 5, quantity: 10 });
+      const result = definitions.countCalculateDisplayValue(
+        { 
+          assemblyProperties: {calculationBase: CalculationBaseType.Count}, 
+          measureType: 'Length', 
+          assemblyCount: 10, 
+          assemblyType: AssemblyType.LengthAndCount,
+          quantity: 5 
+        });
+      
+      expect(result).toEqual(10);
+    });
+
+    it('should return the quantity if the measureType is count', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
+     
+      const result = definitions.countCalculateDisplayValue(
+        { 
+          assemblyProperties: {calculationBase: CalculationBaseType.Count}, 
+          measureType: ItemMeasureType.Count,
+          assemblyCount: 5, 
+          quantity: 10 
+        });
+      
+      expect(result).toEqual(10);
+    });
+
+    it('should return null if the measuretype and assemblyType are not count or length and count', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
+     
+      const result = definitions.countCalculateDisplayValue(
+        { 
+          assemblyProperties: {calculationBase: CalculationBaseType.Length}, 
+          measureType: 'length', 
+          assemblyCount: 5, 
+          quantity: 10,
+
+        });
       
       expect(result).toBeNull();
     });  
   });
 
   describe('lengthCalculateDisplayValue', () => {
-    it('should return the quantity if the calculationBase is length', () => {
+    it('should return the assembly length if the assembly type is length', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
      
-      const result = definitions.lengthCalculateDisplayValue({assemblyProperties: { calculationBase: CalculationBaseType.Length}, measureType: 'count', assemblyCount: 5, quantity: 10 });
+      const result = definitions.lengthCalculateDisplayValue(
+        { 
+          assemblyProperties: {calculationBase: CalculationBaseType.Count}, 
+          measureType: 'count', 
+          assemblyLength: 10, 
+          assemblyType: AssemblyType.Length,
+          quantity: 5 
+        });
       
       expect(result).toEqual(10);
     });
 
-    it('should return null if the calculationBase is not length', () => {
+    it('should return the assembly length if the assembly type is length and count', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
      
-      const result = definitions.lengthCalculateDisplayValue({ assemblyProperties: {calculationBase: CalculationBaseType.Count}, measureType: 'length', assemblyCount: 5, quantity: 10 });
+      const result = definitions.lengthCalculateDisplayValue(
+        { 
+          assemblyProperties: {calculationBase: CalculationBaseType.Count}, 
+          measureType: 'count', 
+          assemblyLength: 10, 
+          assemblyType: AssemblyType.LengthAndCount,
+          quantity: 5 
+        });
+      
+      expect(result).toEqual(10);
+    });
+
+    it('should return the quantity if the measureType is length', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
+     
+      const result = definitions.lengthCalculateDisplayValue(
+        { 
+          assemblyProperties: {calculationBase: CalculationBaseType.Count}, 
+          measureType: ItemMeasureType.Length,
+          assemblyCount: 5, 
+          quantity: 10 
+        });
+      
+      expect(result).toEqual(10);
+    });
+
+    it('should return null if the measuretype and assemblyType are not length or length and count', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
+     
+      const result = definitions.lengthCalculateDisplayValue(
+        { 
+          assemblyProperties: {calculationBase: CalculationBaseType.Length}, 
+          measureType: ItemMeasureType.Count,
+          assemblyCount: 5, 
+          quantity: 10,
+
+        });
       
       expect(result).toBeNull();
     });  
