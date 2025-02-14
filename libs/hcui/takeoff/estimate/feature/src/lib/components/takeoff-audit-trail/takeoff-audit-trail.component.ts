@@ -102,8 +102,8 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe(([isTypicalCreated, isTypicalUpdated]) => {
         if (this.isTypicalsEnabled() && (isTypicalCreated || isTypicalUpdated)) {
-          this.typicalsApi.resetTypical();
-          this.refreshAuditTrail();
+          this.typicalsApi.resetTypical();        
+          this.reloadAuditTrail();
         }
       });
 
@@ -111,8 +111,8 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe((itemsAddedToTypical) => {
         if (this.isTypicalsEnabled() && itemsAddedToTypical) {
-          this.typicalsApi.resetTypical();
-          this.refreshAuditTrail();
+          this.typicalsApi.resetTypical();          
+          this.reloadAuditTrail();
         }
       });
   }
@@ -168,6 +168,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   refreshAuditTrail() {
     this.auditTrailGrid.refreshGrid();
+  }
+
+  reloadAuditTrail() {
+    this.auditTrailGrid.reloadGrid();
   }
 
   showDuplicateItemPanel(): boolean {
