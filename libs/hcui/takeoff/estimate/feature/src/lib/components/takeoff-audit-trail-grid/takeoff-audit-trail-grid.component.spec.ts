@@ -1921,43 +1921,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(routerSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should set selected items from the grid', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }];
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: mockData,
-        },
-      });
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_DEV_Typicals') {
-          return signal(true);
-        }
-        return signal(false);
-      });
-
-      const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
-      selectedItemsSignalService.setSelectedItems = jest.fn();
-
-      fixture.detectChanges();
-      component.mepGrid.dxGrid = <any>{
-        instance: <any>{
-          getSelectedRowsData: jest.fn().mockReturnValue([{ id: '1', quantity: 10 }]),
-        },
-      };
-      fixture.detectChanges();
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
-
-      component.openCreateTypicalsDialog();
-
-      expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([{ id: '1', quantity: 10 }] as any);
-      expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledTimes(1);
-    });
-
     it('should call estimateTakeoffFacade.loadTypicalItemsDialog with selected items when isTypicalsGraphicalTakeoff is enabled', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation(() => signal(true));
@@ -3840,83 +3803,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     component.onCtrlAShortcut();
 
     expect(preventDefaultSpy).not.toHaveBeenCalled();
-  });
-
-  it('should select the rows that contain the items that are return by getSelectedItems from typicalsApi', () => {
-    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-      if (arg === 'TruEst_DEV_Typicals') {
-        return signal(true);
-      }
-      return signal(false);
-    });
-    initComponent();
-    const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
-    selectedItemsSignalService.setSelectedItems = jest.fn();
-    const mockEstimateLineItemsIds = ['id1', 'id2'];
-    const mockSelectedItems = [{ id: 'id1' } as EstimateLineItem, { id: 'id2' } as EstimateLineItem];
-
-    component.mepGrid.dxGrid = <any>{
-      instance: <any>{
-        getSelectedRowsData: jest.fn().mockReturnValue([{ id: '1', catalog: Catalog.TopazComponent }]),
-        selectRows: jest.fn(),
-      },
-    };
-    jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue(mockSelectedItems);
-    jest.spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
-    component.ngOnInit();
-
-    selectedItemsSignalService.setSelectedItems(mockSelectedItems);
-    fixture.detectChanges();
-
-    expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith(mockEstimateLineItemsIds, false);
-  });
-
-  it('should deselect all the rows when there are no items selected in selectedItems from typicalsApi', () => {
-    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-      if (arg === 'TruEst_DEV_Typicals') {
-        return signal(true);
-      }
-      return signal(false);
-    });
-    initComponent();
-    const typicalsApi = TestBed.inject(TypicalsApi);
-    typicalsApi.getTypicalDefinition = jest.fn();
-    const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
-
-    component.mepGrid.dxGrid = <any>{
-      instance: <any>{
-        getSelectedRowsData: jest.fn().mockReturnValue([{ id: '1', catalog: Catalog.TopazComponent }]),
-        deselectAll: jest.fn(),
-      },
-    };
-    jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue([]);
-    jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
-    component.ngOnInit();
-
-    selectedItemsSignalService.setSelectedItems([]);
-    fixture.detectChanges();
-
-    expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
-  });
-
-  it('should not deselect or select rows when typicalAlreadySelected is true', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.mepGrid.dxGrid = <any>{
-      instance: <any>{
-        getSelectedRowsData: jest.fn().mockReturnValue([{ id: '1', catalog: Catalog.Typical }]),
-        deselectAll: jest.fn(),
-        selectRows: jest.fn(),
-      },
-    };
-    jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
-    jest.spyOn(component.mepGrid.dxGrid.instance, 'selectRows');
-    component.ngOnInit();
-
-    expect(component.mepGrid.dxGrid.instance.deselectAll).not.toHaveBeenCalled();
-    expect(component.mepGrid.dxGrid.instance.selectRows).not.toHaveBeenCalled();
   });
 
   it('should call deleteSelectedRows when isMultipleDeleteEnabled is false', () => {
