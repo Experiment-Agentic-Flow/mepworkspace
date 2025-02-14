@@ -156,7 +156,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     });
 
     this.isRowOrderingDisabled = computed(
-      () => this.gridOptions.toolbarOptions.reorderItems.isDisabled?.() || this.isGridEmpty() || this.mepGridRowEditingService.isNewRowActive?.()
+      () => this.gridOptions.toolbarOptions.reorderItems.isDisabled?.() || this.isGridEmpty() || this.mepGridRowEditingService.isNewRowActive()
     );
   }
 
@@ -432,6 +432,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
           } else {
             if (this.isGridEmpty()) {
               return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledEmptyGrid');
+            }
+            else if(this.mepGridRowEditingService.isNewRowActive())
+            {
+              return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledAddingRow');
             }
 
             return this.translocoService.translate('mepGrid.toolbar.reorderItems');

@@ -7,5 +7,5 @@
     "useDefineForClassFields": false
   },
   "files": ["src/test.ts"],
-  "include": ["jest.config.ts", "**/*.spec.ts", "**/*.d.ts"]
+  "include": ["jest.config.ts", "**/*.spec.ts", "**/*.d.ts", "src/lib/components/mep-grid/configuration/mep-grid-options.directive.spec.tsx"]
 }
