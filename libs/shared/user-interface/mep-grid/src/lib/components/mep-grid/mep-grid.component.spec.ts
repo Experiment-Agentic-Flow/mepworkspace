@@ -1319,6 +1319,30 @@ describe('MEPGridComponent', () => {
         expect(reorderItems.tooltip()).toEqual('disabledText');
       });
 
+      it('should display reordering items disabled tooltip text when grid is empty', () => {
+        setupReOrderingFixture();
+        component.gridOptions.noDataInfoGraphic = {
+          imageSrc: 'noData.svg',
+          message: 'no data',
+          title: 'no data title',
+          showOnlyOnInitialLoad: true,
+        };
+        fixture.detectChanges();
+
+        jest.spyOn(component.dxGrid.instance, 'option');
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+        component.dxGrid.onOptionChanged.emit(<any>{
+          fullName: 'dataSource',
+          value: [],
+        });
+
+        expect(reorderItems.tooltip()).toEqual('mepGrid.toolbar.reorderItemsDisabledEmptyGrid');
+      });
+
       it('should show a tooltip when the item is enabled', () => {
         setupReOrderingFixture();
         fixture.detectChanges();
