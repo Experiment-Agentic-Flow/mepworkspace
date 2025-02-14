@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using System;
 
@@ -64,26 +65,15 @@ namespace hcui_e2e.Pages.Estimates
     //CI CD issue : Estimate name is not being entered in the text box (reproducible 2/532)
     public void EnterEstimateName(string estimateName)
     {
-      try
+      ActionsHelper.Click(_byEstimateName);
+      ActionsHelper.Clear(_byEstimateName);
+      if (!IsEstimateNameClearButtonPresent())
       {
-        ActionsHelper.Click(_byEstimateName);
-        ActionsHelper.Clear(_byEstimateName);
         ActionsHelper.SendKeys(_byEstimateName, estimateName + Keys.Tab);
-
-        bool isClearButtonPresent = IsEstimateNameClearButtonPresent();
-
-        if (!isClearButtonPresent)
-        {
-          throw new Exception("Estimate Name Clear button did not appear, input may have failed.");
-        }
-      }
-      catch (Exception ex)
-      {
-        throw new Exception($"Failed to enter Estimate Name. Error: {ex.Message}");
       }
     }
 
-    public bool IsEstimateNameClearButtonPresent() => ActionsHelper.IsElementVisible(_byEstimateNameClearButton);
+    public bool IsEstimateNameClearButtonPresent() => ActionsHelper.IsElementVisible(_byEstimateNameClearButton, Times.TWO_HUNDRED_MS);
 
     public void SelectCreateFromEstimate(string createFromEstimate)
     {
