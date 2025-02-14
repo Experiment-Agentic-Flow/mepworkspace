@@ -32,6 +32,11 @@ export const getAssemblyLineItemDetails  = createAction(
   props<{ estimateId: string; assemblyLineItemId: string }>()
 );
 
+export const getTypicalLineItemDetails  = createAction(
+  '[EstimateTakeoff] Get Assembly Line Item Details',
+  props<{ estimateId: string; typicalLineItemId: string }>()
+);
+
 export const auditTrailRowUpdated  = createAction(
   '[EstimateTakeoff] Audit Trail Row Updated',
   props<{ lineItemId: string }>()
@@ -41,9 +46,9 @@ export const clearAuditTrailExpandedRowDetails  = createAction(
   '[EstimateTakeoff] Clear Audit Trail Expanded Row Details'
 );
 
-export const assemblyLineItemDetailsLoaded  = createAction(
+export const expandedRowItemDetailsLoaded  = createAction(
   '[EstimateTakeoff] Assembly Line Item Details Loaded',
-  props<{ assemblyContents: EstimateLineItem[], assemblyLineItemId: string }>()
+  props<{ items: EstimateLineItem[], rowId: string }>()
 );
 
 export const deleteLineItem = createAction('[EstimateTakeoff] Delete Line Item', props<{ itemId: string }>());
@@ -228,12 +233,13 @@ const estimateTakeoffActions = union({
   linkAnnotation,
   toggleTakeoff,
   getAssemblyLineItemDetails,
-  assemblyLineItemDetailsLoaded,
+  assemblyLineItemDetailsLoaded: expandedRowItemDetailsLoaded,
   getItemsByAnnotationGroupIds,
   loadItemsForTypicalDialog,
   typicalItemsLoadedSuccess,
   auditTrailRowUpdated,
-  clearAuditTrailExpandedRowDetails
+  clearAuditTrailExpandedRowDetails,
+  getTypicalLineItemDetails
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
