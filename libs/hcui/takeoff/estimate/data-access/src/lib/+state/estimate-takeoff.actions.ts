@@ -33,7 +33,7 @@ export const getAssemblyLineItemDetails  = createAction(
 );
 
 export const getTypicalLineItemDetails  = createAction(
-  '[EstimateTakeoff] Get Assembly Line Item Details',
+  '[EstimateTakeoff] Get Typical Line Item Details',
   props<{ estimateId: string; typicalLineItemId: string }>()
 );
 

@@ -16,6 +16,8 @@ import { AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/dat
 import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
 import { Router } from '@angular/router';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { get } from 'jquery';
+import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -78,7 +80,9 @@ describe('EstimateTakeoffEffects', () => {
       selectedLineItem$: EMPTY,
     });
 
-    const assemblyTakeoffService = MockService(AssemblyTakeoffService);
+    const assembliesTakeoffApi = {
+      getAssemblyContents() {}
+    };
 
     const typicalApiStub = {
       getTypicalRowDetails(){}
@@ -119,7 +123,7 @@ describe('EstimateTakeoffEffects', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacadeStub },
         { provide: StateService, useValue: stateServiceStub },
-        { provide: AssemblyTakeoffService, useValue: assemblyTakeoffService },
+        { provide: AssembliesTakeoffApi, useValue: assembliesTakeoffApi },
         { provide: SelectedItemsSignalService, useValue: selectedItemsSignalService },
         { provide: Router, useFactory: () => router },
         provideMockActions(() => actions$),
@@ -334,8 +338,8 @@ describe('EstimateTakeoffEffects', () => {
   describe('getAssemblyLineItemDetails$', () => {
     it('should call getAssemblyContents() method and dispatch expandedRowItemDetailsLoaded() action when service result is valid', () => {
       const assemblyContents = [mockLineItem];
-      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
-      const serviceSpy = jest.spyOn(assemblyTakeoffService, 'getAssemblyContents').mockReturnValue(of(assemblyContents));
+      const assembliesTakeoffApi = TestBed.inject(AssembliesTakeoffApi);
+      const serviceSpy = jest.spyOn(assembliesTakeoffApi, 'getAssemblyContents').mockReturnValue(of(assemblyContents));
 
 
       actions$.next(EstimateTakeoffActions.getAssemblyLineItemDetails({ estimateId: "12345",assemblyLineItemId: "5678" }));
@@ -349,9 +353,9 @@ describe('EstimateTakeoffEffects', () => {
     });
 
     it('should call getAssemblyContents() method and dispatch an estimateTakeoffError() action when service throws an error', () => {
-      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      const assembliesTakeoffApi = TestBed.inject(AssembliesTakeoffApi);
       const errorMessage = { message: 'Server error', status: 500 };
-      jest.spyOn(assemblyTakeoffService, 'getAssemblyContents').mockReturnValue(throwError(errorMessage));
+      jest.spyOn(assembliesTakeoffApi, 'getAssemblyContents').mockReturnValue(throwError(errorMessage));
      
       actions$.next(EstimateTakeoffActions.getAssemblyLineItemDetails({ estimateId: "12345",assemblyLineItemId: "5678" }));
       const effect = TestBed.inject(EstimateTakeoffEffects);

@@ -35,8 +35,6 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
     this.gridOptions =  cloneDeep(options);
     this.createGridOptions();
 
-   
-
     this.estimateTakeoffFacade.auditTrailExpandedRowDetails$.pipe(takeUntil(this.unsubscribe$))
     .subscribe((typicalDetails) => {
       if (typicalDetails) {
