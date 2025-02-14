@@ -6,10 +6,10 @@ import { of } from 'rxjs';
 import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
-import { AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
 import { Router } from '@angular/router';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 
 @Injectable()
 export class EstimateTakeoffEffects {
@@ -18,7 +18,7 @@ export class EstimateTakeoffEffects {
     private estimateItemService: EstimateLineItemService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private assemblyTakeoffService: AssemblyTakeoffService,
+    private assembliesTakeoffApi: AssembliesTakeoffApi,
     private selectedItemsSignalService: SelectedItemsSignalService,
     private router: Router,
     private typicalsApi: TypicalsApi
@@ -192,7 +192,7 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.getAssemblyLineItemDetails),
       concatMap((action) =>
-        this.assemblyTakeoffService.getAssemblyContents(action.estimateId, action.assemblyLineItemId).pipe(
+        this.assembliesTakeoffApi.getAssemblyContents(action.estimateId, action.assemblyLineItemId).pipe(
           map((contents) => {
             return EstimateTakeoffActions.expandedRowItemDetailsLoaded({ items: contents, rowId: action.assemblyLineItemId });
           }),
