@@ -95,16 +95,16 @@
                 <div class="input-container medium" [ngClass]="{'error' : isValidPowerFactor === false }">
 
                     <input id="powerFactor" 
-                    name="{{powerFactorInputName}}"
-                    type="number" 
-                    maxlength="10" 
-                    step="0.1"
-                    [placeholder]="t('load.loading.powerFactor')" 
-                    #powerFactorModel="ngModel"
-                    [(ngModel)]="powerFactor" 
-                    (input)=""
-                    (change)="onUpdatePowerFactor()" 
-                    />
+                        name="{{powerFactorInputName}}"
+                        type="number" 
+                        maxlength="10" 
+                        step="0.1"
+                        [placeholder]="t('load.loading.powerFactor')" 
+                        #powerFactorModel="ngModel"
+                        [(ngModel)]="powerFactor" 
+                        (input)="onPowerFactorEditing(powerFactorModel)"
+                        (change)="onPowerFactorEditComplete(powerFactorModel.value)" 
+                        />
                 </div>
                 <!-- And: -->
                 @if (!isValidPowerFactor) {
@@ -142,8 +142,8 @@
                         [placeholder]="t('load.loading.thirdHarmonic')"
                         #thirdHarmonicModel="ngModel"
                         [(ngModel)]="thirdHarmonic" 
-                        (input)=""
-                        (change)="onUpdateThirdHarmonic()" 
+                        (input)="onThirdHarmonicEditing(thirdHarmonicModel)"
+                        (change)="onThirdHarmonicEditComplete(thirdHarmonicModel.value)" 
                         />
                         
                 </div>
