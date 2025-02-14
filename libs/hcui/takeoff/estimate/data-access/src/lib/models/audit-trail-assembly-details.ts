@@ -5,8 +5,3 @@ export interface AuditTrailExpandedRowDetails {
   lineItems: EstimateLineItem[];
   rowUpdated: boolean;
 }
-
-export enum AuditTrailRowType {
-  typical = 'typical',
-  assembly = 'assembly',
-}
