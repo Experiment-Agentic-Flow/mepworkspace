@@ -260,12 +260,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   onRowPrepared(e) {
     if (this.isExpandAssembliesEnabled()){
       //To remove the expand/collapse icon for non assembly rows
-      if (e.rowType === "data" && !e.data.isAssembly) {  
+      if (e.rowType === "data" && !this.isExpandableRow(e.data)) {  
         e.rowElement.querySelector(".dx-command-expand")?.firstChild?.classList.remove("dx-datagrid-group-closed");  
         e.rowElement.querySelector(".dx-command-expand")?.classList?.remove("dx-datagrid-expand");  
       }
     }
   }   
+
+  private isExpandableRow(data: any) {
+    return data.isAssembly || data.catalog === Catalog.Typical;
+  }
 
   onRowUpdated(e) {  
     this.estimateTakeoffFacade.auditTrailRowUpdated(e.key);
