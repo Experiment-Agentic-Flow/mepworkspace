@@ -1,8 +1,9 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Inject, Input, OnInit } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import {
   ContentSearchOptions,
+  ContentSearchProviderConfig,
   SharedContentUnifiedSearchFeatureModule,
 } from '@hcworkspace/shared/content/unified-search/feature';
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
@@ -19,17 +20,24 @@ import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/t
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
-import { combineLatest } from 'rxjs';
-import { map, withLatestFrom } from 'rxjs/operators';
+import { combineLatest, Observable } from 'rxjs';
+import { map, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { featureScopeFactory } from '../../transloco.scope';
+import { AssembliesContentSearchConfigFactoryService } from '../../services/assemblies-content-search-config-factory.service';
+
 
 @Component({
   selector: 'mep-assembly-content-search',
   templateUrl: './assembly-content-search.component.html',
   styleUrls: ['./assembly-content-search.component.scss'],
   standalone: true,
-  imports: [TranslocoDirective, AngularSvgIconModule, DxToolbarModule, SharedContentUnifiedSearchFeatureModule],
+  imports: [
+    TranslocoDirective, 
+    AngularSvgIconModule, 
+    DxToolbarModule, 
+    SharedContentUnifiedSearchFeatureModule,
+  ],
   providers: [
     MepToastService,
     {
@@ -37,11 +45,13 @@ import { featureScopeFactory } from '../../transloco.scope';
       useFactory: featureScopeFactory,
       multi: true,
     },
+    AssembliesContentSearchConfigFactoryService
   ],
 })
 export class AssemblyContentSearchComponent implements OnInit {
   libraryContentSearchOptions = new ContentSearchOptions();
   assembliesContentSearchOptions = new ContentSearchOptions();
+  assembliesProviderConfig$: Observable<ContentSearchProviderConfig[]>;
 
   private readonly Items_Limit = 100;
 
@@ -59,7 +69,8 @@ export class AssemblyContentSearchComponent implements OnInit {
     private assembliesFacade: AssembliesFacade,
     private toastService: MepToastService,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
-    private applicationSettingsApi: ApplicationSettingsApi
+    private applicationSettingsApi: ApplicationSettingsApi,
+    private assembliesContentSearchConfigFactoryService: AssembliesContentSearchConfigFactoryService
   ) {
     this.libraryContentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
       'assemblies.assembliesContentSearch.addButtonText'
@@ -85,6 +96,12 @@ export class AssemblyContentSearchComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.assembliesProviderConfig$ = this.assembliesContentSearchConfigFactoryService.searchProviderConfigs$.pipe(take(1));
+
+    this.assembliesProviderConfig$.pipe(take(1)).subscribe((providers) => {
+      this.assembliesContentSearchOptions.providers.push(...providers);
+    });
+
     const itemLibrarySearchConfig = this.itemLibrarySearchConfigFactory
       .getSearchConfig(this.applicationSettingsApi.region())
       .pipe(map((searchConfig) => [searchConfig]));

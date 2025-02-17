@@ -12,7 +12,7 @@ import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings
 @Injectable({
   providedIn: 'root',
 })
-export class AssembliesTakeoffSearchConfigFactoryService {
+export class AssembliesContentSearchConfigFactoryService {
   readonly unsubscribe$ = new Subject<void>();
   searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
 
