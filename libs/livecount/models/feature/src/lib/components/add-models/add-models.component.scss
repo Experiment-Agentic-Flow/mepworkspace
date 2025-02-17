@@ -166,3 +166,16 @@
 .header {
   font-weight: bold;
 }
+
+.save-as-new-template {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  padding: 20px;
+  
+  .buttons-container {
+    display: flex;
+    justify-content: end;
+    gap: 1rem;
+  }
+}
