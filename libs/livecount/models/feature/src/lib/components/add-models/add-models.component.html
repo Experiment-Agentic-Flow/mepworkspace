@@ -45,27 +45,25 @@
         ><span class="stepper-number mr-2">4</span><span>{{ t('newModelList.toiBuilder.title') }}</span></span
       >
     </div>
-    <div class="add-model-template-dropdown" *ngIf="isTemplateFlagEnabled()">
-      <label class="template-dropdown-label">{{ t('newModelList.addModelTemplate.templateDropdownLabel') }}</label>
-      <ng-select
-        [items]="templates$ | async"
-        bindLabel="name"
-        [virtualScroll]="true"
-        [clearable]="false"
-        [searchable]="false"
-        [disabled]="currentStep !== addModelSteps.ItemTypeSelection"
-        placeholder="{{ t('newModelList.addModelTemplate.selectTemplate') }}"
-        [(ngModel)]="selectedTemplate"
-        (change)="onTemplateChange($event)"
-      >
-      <ng-template ng-header-tmp>
-        <span class="template-dropdown-header">
-          <strong>{{ t('newModelList.addModelTemplate.savedTemplates') }} </strong>
-        </span>
-        <span class="add-model-templates-count">({{(templates$ | async)?.length}})</span>
-      </ng-template>
-      </ng-select>
-    </div>
+    <section class="template-container" *ngIf="isTemplateFlagEnabled()">
+      <div class="add-model-template-dropdown">
+        <label class="template-dropdown-label">{{ t('newModelList.addModelTemplate.templateDropdownLabel') }}</label>
+        <ng-select [items]="templates$ | async" bindLabel="name" [virtualScroll]="true" [clearable]="false"
+          [searchable]="false" [disabled]="currentStep !== addModelSteps.ItemTypeSelection"
+          placeholder="{{ t('newModelList.addModelTemplate.selectTemplate') }}" [(ngModel)]="selectedTemplate"
+          (change)="onTemplateChange($event)">
+          <ng-template ng-header-tmp>
+            <span class="template-dropdown-header">
+              <strong>{{ t('newModelList.addModelTemplate.savedTemplates') }} </strong>
+            </span>
+            <span class="add-model-templates-count">({{(templates$ | async)?.length}})</span>
+          </ng-template>
+        </ng-select>
+      </div>
+
+      <mep-add-model-template-options [disableSaveAs]="!((isInitialStateChanged$ | async) || selectedTemplate)"></mep-add-model-template-options>
+    </section>
+    
     <div [ngClass]="[currentStep === addModelSteps.ItemTypeSelection ? 'showPanel' : 'hidePanel']">
       <mep-select-model-item-types
         (close)="emitClose()"
