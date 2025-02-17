@@ -1,5 +1,5 @@
 import { Component, computed, ViewChild } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -19,6 +19,7 @@ import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/t
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 
 export type MeasurementRowData = {
+  id: string;
   layerName: string;
   itemDescription: string;
   annotationDescription: string;
@@ -55,7 +56,14 @@ export class MeasurementSummaryComponent {
     private estimatesApi: EstimatesApi,
     private measurementsFacade: MeasurementsFacade,
     private translocoService: TranslocoService
-  ) {}
+  ) {
+    this.measurementsFacade.measurementIdToSelect$.pipe(takeUntilDestroyed()).subscribe((id) => {
+      if (id) {
+        this.mepGrid?.dxGrid?.instance?.selectRows([id], false);
+        this.mepGrid?.dxGrid?.instance?.navigateToRow(id);
+      }
+    });
+  }
 
   private readonly drawings = toSignal(this.drawingsApi.allActiveDrawings$);
   private readonly drawingNamesByIds = computed(() =>
@@ -103,6 +111,7 @@ export class MeasurementSummaryComponent {
 
     return this.measurementsFacade.selectedEstimateMeasurements().map((measurement) => {
       const rowData: MeasurementRowData = {
+        id: measurement.id,
         layerName: layerNamesByIds.get(measurement.layerId),
         itemDescription: measurement.itemDescription,
         annotationDescription: measurement.annotationDescription,
@@ -224,13 +233,21 @@ export class MeasurementSummaryComponent {
       columns: this.columns(),
     });
 
-    gridOptions.selection.mode = 'none';
+    gridOptions.keyExpr = 'id';
+
+    gridOptions.selection.mode = 'single';
 
     gridOptions.editing.mode = 'cell';
 
     gridOptions.sorting.mode = 'multiple';
 
     gridOptions.scrolling.mode = 'virtual';
+
+    gridOptions.rowDragging = {
+      allowReordering: false,
+      allowDropInsideItem: false,
+      showDragIcons: false,
+    };
 
     // gridOptions.stateStoring.enabled = true; // to be able to preview changes to default column options (sorting, order, size, etc.) you can uncomment this to disable stateStoring when developing locally
     gridOptions.stateStoring.storageKey = 'mep-measurement-summary_grid';

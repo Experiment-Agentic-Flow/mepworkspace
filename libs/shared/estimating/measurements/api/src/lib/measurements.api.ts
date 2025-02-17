@@ -4,4 +4,6 @@ export abstract class MeasurementsApi {
   abstract isSummaryOpen: Signal<boolean>;
 
   abstract setIsSummaryOpen(isOpen: boolean): void;
+
+  abstract findInSummary(id: string): void;
 }
