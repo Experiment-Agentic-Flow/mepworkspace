@@ -1,11 +1,11 @@
+import { Component, Input, Pipe, PipeTransform } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { ThumbnailCellTemplateComponent } from './thumbnail-cell-template.component';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { MockComponent, MockDirective } from 'ng-mocks';
 import { DxDataGridModule } from 'devextreme-angular';
-import { Component, Input, Pipe, PipeTransform } from '@angular/core';
-import { validateDevExtremeLicense } from 'devextreme-license-validator';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+import { MockDirective } from 'ng-mocks';
+import { ThumbnailCellTemplateComponent } from './thumbnail-cell-template.component';
 
 validateDevExtremeLicense();
 
@@ -91,7 +91,9 @@ describe('ThumbnailCellTemplateComponent', () => {
 
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('.thumbnail-path') as HTMLImageElement;
 
-    expect(cellTemplate.style.transform).toEqual('matrix(1.4522, -0.0381792, 0.0381792, 1.4522, 0, 0)');
+    expect(cellTemplate.style.transform).toEqual(
+      'matrix( 1.4521995921818045, -0.038179240682081825, 0.03817924068208184, 1.4521995921818045, 0, 0 )'
+    );
   }));
 
   it('should not apply transformation matrix to the thumbnail image when transformMatrix value is "null" and instead apply the rotation', fakeAsync(() => {

@@ -1,6 +1,9 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
+  AnnotationGroup,
   AnnotationGroupType,
   AnnotationType,
   CrudOperation,
@@ -10,38 +13,36 @@ import {
   AnnotationQuantityProcessor,
   AnnotationSerializer,
 } from '@hcworkspace/shared/estimating/annotations/util';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import {
-  CANVAS_CALLBACK_NAME,
   FABRIC_LEGEND_GROUP_ID,
   FABRIC_LEGEND_ID,
-  FabricArrowAnnotation,
   FabricLegend,
   FabricNoteAnnotation,
   FabricObjectWith,
-  FabricRectangleAnnotation,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
+import { LegendProcessor } from '../legend/legend.processor';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import CallbackInvoker from './callback-invoker';
-import { SaveAnnotationGroupsCallbackData } from './callback.data';
 import DataSerializer from './data-serializer';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 import WorkspaceUtil from './utilities.workspace';
-import { LegendProcessor } from '../legend/legend.processor';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import { signal } from '@angular/core';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('DataSerializer', () => {
+  let annotationsApi: AnnotationsApi;
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationObjectStyler: AnnotationObjectStyler;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationSerializer: AnnotationSerializer;
+  let estimatesApi: EstimatesApi;
   let legendProcessor: LegendProcessor;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let dataSerializer: DataSerializer;
@@ -49,6 +50,11 @@ describe('DataSerializer', () => {
   let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
+    annotationsApi = MockService(AnnotationsApi, {
+      handleGroupPersistence: jest.fn(),
+    });
+    spyOnAllFunctions(annotationsApi);
+
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
 
@@ -61,11 +67,21 @@ describe('DataSerializer', () => {
     annotationSerializer = MockService(AnnotationSerializer);
     spyOnAllFunctions(annotationSerializer);
 
+    estimatesApi = MockService(EstimatesApi, {
+      get selectedEstimateId() {
+        return signal(undefined);
+      },
+    });
+    spyOnAllFunctions(estimatesApi);
+
     legendProcessor = MockService(LegendProcessor);
     spyOnAllFunctions(legendProcessor);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get loadedDrawing() {
+        return signal(undefined);
+      },
+      get loadedDrawingId() {
         return signal(undefined);
       },
     });
@@ -79,16 +95,17 @@ describe('DataSerializer', () => {
 
     CallbackInvoker.invoke = () => {};
     jest.spyOn(CallbackInvoker, 'invoke');
-    jest.spyOn(CallbackInvoker, 'invokeSaveAnnotationGroupsCallback');
 
     jest.spyOn(ObjectUtils, 'generateGuid');
 
     dataSerializer = TestBed.configureTestingModule({
       providers: [
+        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: AnnotationSerializer, useValue: annotationSerializer },
+        { provide: EstimatesApi, useValue: estimatesApi },
         { provide: LegendProcessor, useValue: legendProcessor },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
@@ -117,42 +134,6 @@ describe('DataSerializer', () => {
   });
 
   describe('saveObjects', () => {
-    it('should set default options', () => {
-      dataSerializer.saveObjects([{} as FabricArrowAnnotation], {});
-
-      expect(CallbackInvoker.invokeSaveAnnotationGroupsCallback).toHaveBeenCalled();
-      const callbackData: SaveAnnotationGroupsCallbackData = jest.spyOn(
-        CallbackInvoker,
-        'invokeSaveAnnotationGroupsCallback'
-      ).mock.lastCall[0];
-      const options = callbackData?.objects[0]?.command?.options;
-      expect(options).toBeDefined();
-      expect(options.isNew).toBe(false);
-      expect(options.unCount).toBe(false);
-      expect(options.notify).toBe(false);
-      expect(options.context).toBe(null);
-      expect(options.recalcOrdinal).toBe(false);
-      expect(options.runEnded).toBe(false);
-    });
-
-    it('should set default values for unspecified options', () => {
-      dataSerializer.saveObjects([{} as FabricRectangleAnnotation], { notify: true });
-
-      expect(CallbackInvoker.invokeSaveAnnotationGroupsCallback).toHaveBeenCalled();
-      const callbackData: SaveAnnotationGroupsCallbackData = jest.spyOn(
-        CallbackInvoker,
-        'invokeSaveAnnotationGroupsCallback'
-      ).mock.lastCall[0];
-      const options = callbackData?.objects[0]?.command?.options;
-      expect(options).toBeDefined();
-      expect(options.isNew).toBe(false);
-      expect(options.unCount).toBe(false);
-      expect(options.notify).toBe(true);
-      expect(options.context).toBe(null);
-      expect(options.recalcOrdinal).toBe(false);
-      expect(options.runEnded).toBe(false);
-    });
-
     it('should involve save legend position callback if object group type is legend', () => {
       annotationObjectInfo.getAbsoluteCoords = jest.fn().mockReturnValue({ top: -180, left: -50 });
       const loadedDrawing = signal({ id: 'drawingId' } as Drawing);
@@ -438,11 +419,14 @@ describe('DataSerializer', () => {
   });
 
   describe('saveAnnotationGroups', () => {
-    it('should invoke save annotation groups callback', () => {
+    it('should call annotationsApi handleGroupPersistence', () => {
       jest.spyOn(dataSerializer, 'getSaveAnnotationsCommandData').mockReturnValue(<any>{
         objects: [{ id: '12345' }],
         options: { test: 'test123' },
       });
+      jest.spyOn(annotationSerializer, 'getAnnotationObjectsAsAnnotationGroup').mockReturnValue({
+        annotations: [{ id: 'testAnnotationsId' }],
+      } as AnnotationGroup);
 
       const annotationGroupSaveObjects = [
         {
@@ -454,21 +438,40 @@ describe('DataSerializer', () => {
 
       dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, saveOptions);
 
-      expect(CallbackInvoker.invokeSaveAnnotationGroupsCallback).toHaveBeenCalled();
-      const callbackData: SaveAnnotationGroupsCallbackData = jest.spyOn(
-        CallbackInvoker,
-        'invokeSaveAnnotationGroupsCallback'
-      ).mock.lastCall[0];
-      expect(callbackData.objects).toEqual([
+      expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({
+        actionType: ActionType.split,
+        groupsToUpdate: [{ annotations: [{ id: 'testAnnotationsId' }] }],
+        groupIdsToDelete: [],
+        groupsToCreate: [],
+        takeoffIdsToDelete: undefined,
+      });
+    });
+
+    it('should call request Iso Input if isometric', () => {
+      jest.spyOn(dataSerializer, 'getSaveAnnotationsCommandData').mockReturnValue(<any>{
+        objects: [{ id: '12345' }],
+        options: { test: 'test123' },
+      });
+      jest.spyOn(annotationSerializer, 'getAnnotationObjectsAsAnnotationGroup').mockReturnValue({
+        annotations: [{ id: 'testAnnotationsId' }],
+      } as AnnotationGroup);
+
+      const annotationGroupSaveObjects = [
         {
-          command: {
-            objects: [{ id: '12345' }],
-            options: { test: 'test123' },
-          } as any,
+          group: [
+            { groupId: 'test1' },
+            { groupId: 'test1', groupType: AnnotationGroupType.lengthTakeoff, isIsometric: true },
+          ] as FabricObjectWith<'groupId'>[],
           crudOperation: CrudOperation.save,
         },
-      ]);
-      expect(callbackData.options).toEqual({ actionType: ActionType.split });
+      ];
+      const saveOptions = { isNew: true, unCount: false, notify: true, context: null };
+
+      dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, saveOptions);
+
+      expect(sharedGraphicalTakeoffFacade.requestIsoInput).toHaveBeenCalledWith({
+        annotations: [{ id: 'testAnnotationsId' }],
+      } as AnnotationGroup);
     });
 
     describe('applyChangesBeforeSave', () => {
@@ -478,7 +481,7 @@ describe('DataSerializer', () => {
       it('should call resizeToTextWidth for sticky note annotations', () => {
         const annotation = { groupType: AnnotationGroupType.note } as FabricNoteAnnotation;
         annotation.resizeToTextWidth = jest.fn().mockName('resizeToTextWidth');
-        jest.spyOn(CallbackInvoker, 'invokeSaveAnnotationGroupsCallback');
+        const saveSpy = jest.spyOn(annotationsApi, 'handleGroupPersistence');
 
         dataSerializer.saveAnnotationGroups(
           [
@@ -495,9 +498,7 @@ describe('DataSerializer', () => {
           }
         );
 
-        expect(annotation.resizeToTextWidth).toHaveBeenCalledBefore(
-          jest.spyOn(CallbackInvoker, 'invokeSaveAnnotationGroupsCallback')
-        );
+        expect(annotation.resizeToTextWidth).toHaveBeenCalledBefore(saveSpy);
       });
     });
   });

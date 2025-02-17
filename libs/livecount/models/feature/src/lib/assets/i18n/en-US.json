@@ -63,7 +63,9 @@
       "all": "All"
     },
     "addModelTemplate": {
-      "templateDropdownLabel":"Template"
+      "templateDropdownLabel":"Template",
+      "savedTemplates":"Saved Templates",
+      "selectTemplate":"Select template..."
     },
     "addModelTakeoffItemsCompleted": "3D Takeoff completed",
     "addModelTakeoffItemsFailed": "3D Takeoff failed"
@@ -74,6 +76,10 @@
     "textInputLabel": "Template name",
     "continueWithoutSavingBtn": "Continue without saving",
     "saveTemplateBtn": "Save template"
+  },
+  "templateOptions": {
+    "title": "Template options",
+    "saveAs":"Save as new template"
   },
   "validations": {
     "modelNameRequiredMessage": "Model name is required"

@@ -367,6 +367,7 @@ export function annotationsReducer(
         annotationGroups,
         annotationsSaved,
         annotationsDeleted,
+        currentAnnotation: null,
         filterTakeoffIds,
       };
       break;

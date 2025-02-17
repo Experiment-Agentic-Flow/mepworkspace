@@ -1213,14 +1213,20 @@ describe('AddEstimateItemComponent', () => {
     setupAttributes();
     component.attributes[0].included = true;
     component.onKeyDownAttribute(
-      ({ key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } || {
+      ({ key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } }) as KeyboardEvent,
+      0
+    );
+    expect(component.attributes[0].included).toBeFalsy();
+
+    component.onKeyDownAttribute(
+      ({
         key: KeyboardEventKey.Space,
         preventDefault: () => { },
         stopPropagation: () => { },
       }) as KeyboardEvent,
       0
     );
-    expect(component.attributes[0].included).toBeFalsy();
+    expect(component.attributes[0].included).toBeTruthy();
   });
 
   it('onKeyDownAttribute1', () => {

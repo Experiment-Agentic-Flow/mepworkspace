@@ -5,7 +5,7 @@
   display: flex;
   flex-direction: column;
   gap: $spacing-03;
-  padding-top: $spacing-02;
+  padding: $spacing-02 $spacing-03 0 $spacing-03;
 }
 
 #header-container {
@@ -13,8 +13,6 @@
   gap: 20px;
   justify-content: space-between;
   align-items: center;
-  padding-left: $spacing-03;
-  padding-right: $spacing-03;
 
   .header-title {
     font-family: $sans-serif;
@@ -45,5 +43,4 @@
 
 mep-grid {
   min-height: 0;
-  padding-left: $spacing-03;
 }

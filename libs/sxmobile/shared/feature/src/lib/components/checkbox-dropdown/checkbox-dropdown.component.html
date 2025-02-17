@@ -22,7 +22,7 @@
        (click)="toggleItemsSelection()"
   >
     <div class="dropdown-checkbox {{ config.id }}">
-      <span class="dropdown-checkbox-icon icon {{ config.id }}" [ngClass]="{'dropdown-checkbox-icon-checked': allItemsActive}"></span>
+      <span class="dropdown-checkbox-icon icon {{ config.id }}" [ngClass]="{'icon-checkbox-checked': allItemsActive}"></span>
     </div>
     <span class="checkbox-dropdown-item-text {{ config.id }}">Select all</span>
   </div>
@@ -31,7 +31,7 @@
        [ngClass]="{'checkbox-dropdown-item-active':item.active}"
        (click)="handleItemClick(item)">
     <div class="dropdown-checkbox {{ config.id }}">
-      <span class="dropdown-checkbox-icon icon {{ config.id }}" [ngClass]="{'dropdown-checkbox-icon-checked': item.active}"></span>
+      <span class="dropdown-checkbox-icon icon {{ config.id }}" [ngClass]="{'icon-checkbox-checked': item.active}"></span>
     </div>
     <span class="checkbox-dropdown-item-text {{ config.id }}">{{ item.name }}</span>
   </div>

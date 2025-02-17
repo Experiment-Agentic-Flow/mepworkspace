@@ -53,7 +53,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public toolBeltItems$: Observable<ToolGroup[]>;
   public config: SysquePopupConfig = null;
   public isMsgPopupVisible: boolean = false;
-  public selectSysquePopup$: any;
+  public selectSysquePopup$: Observable<SysquePopupConfig>;
   public isLoading = false;
   public areMissing = false;
   public isError = false;

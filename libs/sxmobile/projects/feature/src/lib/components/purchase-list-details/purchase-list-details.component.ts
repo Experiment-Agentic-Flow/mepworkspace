@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
 import { DeviceWidth, ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
-import { Urls } from '@hcworkspace/sxmobile/projects/feature';
+import { Urls } from '../../assets/constants/project.constants';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -87,8 +87,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       type: 'default',
       height: '48px',
       width: '48px',
-      imgWhite: '/assets/images/card-view-white.svg',
-      imgBlack: '/assets/images/card-view-black.svg',
+      imgWhite: '/assets/icons/icon-card-view-white.svg',
+      imgBlack: '/assets/icons/icon-card-view-black.svg',
     },
     {
       active: false,
@@ -98,8 +98,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       type: 'default',
       height: '48px',
       width: '48px',
-      imgWhite: '/assets/images/list-view-white.svg',
-      imgBlack: '/assets/images/list-view-black.svg',
+      imgWhite: '/assets/icons/icon-list-view-white.svg',
+      imgBlack: '/assets/icons/icon-list-view-black.svg',
     },
   ];
   toggleVisible = false;
@@ -232,6 +232,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
         this.paginationDetails.pageSize = products?.pageSize;
         this.paginationDetails.totalPages = products?.totalPages;
         this.paginationDetails.totalItems = products?.totalItems;
+      } else {
+        this.items = [];
       }
     });
   }

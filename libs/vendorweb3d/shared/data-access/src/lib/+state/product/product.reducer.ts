@@ -30,15 +30,34 @@ export const initialState: ProductState = {
   errorMessage: null,
 };
 
+const emptyStateCopy: ProductState = {
+  productDetails: {
+    description: null,
+    files: [],
+    id: null,
+    image: null,
+    isFergusonApproved: null,
+    material: null,
+    manufacturer: null,
+    path: null,
+    productLine: null,
+  },
+  loading: false,
+  errorMessage: null,
+};
+
 export const productReducer = createReducer(
   initialState,
+  on(ProductActions.updateProductState, (state, { restoredState }) => ({
+    ...state,
+    ...restoredState,
+  })),
   on(ProductActions.loadProductDetails, (state, { productId }) => {
     return {
       ...state,
       loading: true,
     };
   }),
-
   on(ProductActions.loadProductDetailsSuccess, (state, { productDetails }) => {
     return {
       ...state,
@@ -46,12 +65,14 @@ export const productReducer = createReducer(
       productDetails,
     };
   }),
-
   on(ProductActions.loadProductDetailsFailure, (state, { errorMessage }) => {
     return {
       ...state,
       loading: false,
       errorMessage,
     };
+  }),
+  on(ProductActions.resetState, () => {
+    return emptyStateCopy;
   })
 );

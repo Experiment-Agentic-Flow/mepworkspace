@@ -17,13 +17,13 @@ import { Observable, from } from 'rxjs';
 export class AboutDialogFacade implements IAboutDialogFacade {
   constructor(public messageHandler: DotNetRequestMessageService) {}
 
-/**
- * Opens the specified URL.
- * 
- * @param url - The URL to open.
- */
- public openUrl(url: string): void {
-    this.messageHandler.sendRequestAsync(GlobalConstants.OpenUrl,[url]);
+  /**
+   * Opens the specified URL.
+   *
+   * @param url - The URL to open.
+   */
+  public openUrl(url: string): Observable<any> {
+    return from(this.messageHandler.sendRequestAsync(GlobalConstants.OpenUrl, [url]));
   }
 
   /**

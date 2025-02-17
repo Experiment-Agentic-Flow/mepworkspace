@@ -1,18 +1,18 @@
 <dx-popup
   id="quantityPopupId"
-  [(visible)]="showQuantityPopup"
+  [visible]="showQuantityPopup()"
   [width]="'300px'"
   [height]="'250px'"
   title="{{ 'sharedAnnotations.quantityPopup.lengthMeasurement' | transloco }}"
   [showCloseButton]="true"
   [hideOnOutsideClick]="false"
-  (onHiding)="quantityCanceled.emit()"
+  (onHiding)="cancel()"
   (onShown)="onShown($event)"
 >
   <form [formGroup]="quantityForm" id="quantityForm" (ngSubmit)="onSave()">
     <div
       id="quantityPopup"
-      [class.open]="showQuantityPopup"
+      [class.open]="showQuantityPopup()"
       *transloco="let t; read: 'sharedAnnotations.quantityPopup'"
     >
       <div class="form-group">
@@ -31,7 +31,7 @@
         <div *ngIf="submitted && quantityForm.get('quantity').errors" class="invalid">
           {{ t('quantityRequired') }}
         </div>
-        <label *ngIf="previousQuantity">{{ t('previousValue') + " " + previousQuantity + " " + (annotationLengthUom$ | async) }}</label>
+        <label *ngIf="previousQuantity() as previousQuantity">{{ t('previousValue') + " " + previousQuantity + " " + (annotationLengthUom$ | async) }}</label>
       </div>
       <div class="buttons-section">
         <button type="button" class="btn btn-secondary" (click)="cancel()">

@@ -3,12 +3,8 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { PointStyleViewerComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import {
-  AnnotationGroup,
-  AnnotationGroupType,
-  AnnotationType,
-  LineHighlighterAnnotation,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { SelectedAnnotationsHelper } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   SharedEstimatingSymbolPointsFeatureModule,
   SymbolPointSelectorComponent,
@@ -30,14 +26,24 @@ describe('AnnotationStyleInputsComponent', () => {
   let component: AnnotationStyleInputsComponent;
   let fixture: ComponentFixture<AnnotationStyleInputsComponent>;
   let annotationsFacade: AnnotationsFacade;
+  let selectedAnnotationsHelper: SelectedAnnotationsHelper;
 
   beforeEach(async () => {
     component = undefined;
-    annotationsFacade = MockService(AnnotationsFacade);
-    annotationsFacade.selectedAnnotationGroup$ = EMPTY;
-    annotationsFacade.selectedAnnotationIds$ = EMPTY;
-    annotationsFacade.annotationGroupType$ = EMPTY;
+    annotationsFacade = MockService(AnnotationsFacade, {
+      selectedAnnotationGroup$: EMPTY,
+      selectedAnnotationIds$: EMPTY,
+      annotationGroupType$: EMPTY,
+    });
     jest.spyOn(annotationsFacade, 'updateAnnotationProperties').mockImplementation();
+
+    selectedAnnotationsHelper = MockService(SelectedAnnotationsHelper);
+    jest.spyOn(selectedAnnotationsHelper, 'getSelectedAnnotations').mockImplementation((annotationsGroup, ids) => {
+      return {
+        selectedAnnotations: annotationsGroup?.annotations.filter((a) => ids?.includes(a.id)),
+        selectedAnnotationIds: ids,
+      };
+    });
 
     jest
       .spyOn(window, 'getComputedStyle')
@@ -64,7 +70,10 @@ describe('AnnotationStyleInputsComponent', () => {
         MockComponent(SymbolPointSelectorComponent),
         MockComponent(AnnotationColorComponent),
       ],
-      providers: [{ provide: AnnotationsFacade, useValue: annotationsFacade }],
+      providers: [
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: SelectedAnnotationsHelper, useValue: selectedAnnotationsHelper },
+      ],
     }).compileComponents();
   });
 
@@ -185,45 +194,6 @@ describe('AnnotationStyleInputsComponent', () => {
       expect(component.updateAnnotationStyleForm.controls.fontFamily.value).toEqual('font Family');
       expect(component.updateAnnotationStyleForm.controls.fontSize.value).toEqual('12');
       expect(component.updateAnnotationStyleForm.controls.fontWeight.value).toEqual('font Weight');
-    });
-
-    it('should read properties from first segment of line highlighter when are multiple segments', () => {
-      annotationsFacade.selectedAnnotationGroup$ = of({
-        annotations: [
-          {
-            id: 'id_1',
-            radius: 1,
-            opacity: 0.1,
-            strokeWidth: 1,
-            connectionIds: [{ attach: 'start', lineId: 'id_2' }],
-            groupType: AnnotationGroupType.lineHighlighter,
-            type: AnnotationType.circle,
-          },
-          {
-            id: 'id_2',
-            opacity: 0.2,
-            strokeWidth: 2,
-            fontFamily: 'line_1 font Family',
-            groupType: AnnotationGroupType.lineHighlighter,
-            type: AnnotationType.line,
-          },
-          {
-            id: 'id_3',
-            radius: 3,
-            opacity: 0.3,
-            strokeWidth: 3,
-            groupType: AnnotationGroupType.lineHighlighter,
-            type: AnnotationType.circle,
-          },
-        ],
-      } as AnnotationGroup<LineHighlighterAnnotation>);
-      annotationsFacade.selectedAnnotationIds$ = of(['id_1', 'id_3']);
-
-      createComponent();
-
-      expect(component.updateAnnotationStyleForm).toBeDefined();
-      expect(component.updateAnnotationStyleForm.controls.strokeWidth.value).toEqual(2);
-      expect(component.updateAnnotationStyleForm.controls.transparency.value).toEqual(80);
     });
 
     it('should reset the form when change the selected annotation', () => {

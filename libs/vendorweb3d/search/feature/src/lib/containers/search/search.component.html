@@ -37,8 +37,8 @@
               <ng-container *ngIf="hasSelectedSchedule && hasExtendedAccess">
                 <mep-multi-select-checkbox
                   class="check-box-container"
-                  [isChecked]="isAllItemsSelected"
-                  (checkboxChanged)="handleCheckboxClick($event)"
+                  [selectionState]="allProductsPerPageSelectionState"
+                  (checkboxChanged)="toggleProductsSelectionPerPage($event)"
                 ></mep-multi-select-checkbox>
               </ng-container>
 

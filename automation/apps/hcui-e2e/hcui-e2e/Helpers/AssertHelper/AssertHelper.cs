@@ -551,8 +551,58 @@ namespace hcui_e2e.Helpers.AssertHelper
 
         foreach (var propertyGetter in propertyGetters)
         {
-          AssertHelper.Equals(propertyGetter(originalRowIndex), propertyGetter(duplicateRowIndex));
+          Assert.Equal(propertyGetter(originalRowIndex), propertyGetter(duplicateRowIndex));
         }
+      }
+    }
+    public void AssertHelper_TypicalItems_SummaryGrid(EstimateLineItemData summaryGridData, int lineItemRowindex, bool scrollRequired = false)
+    {
+      var assertionFailures = new List<string>();
+      int[] xyCoords1 = { 0, 0, 500, 0 };
+
+      void AddFailure(string propertyName, string expected, string actual)
+      {
+        assertionFailures.Add($"{propertyName} mismatch | Expected: {expected}, Actual: {actual}");
+      }
+
+      void AssertEqual(string propertyName, string expected, string actual)
+      {
+        try
+        {
+          Assert.Equal(expected, actual);
+        }
+        catch (Exception)
+        {
+          AddFailure(propertyName, expected, actual);
+        }
+      }
+      AssertEqual("Item Type", summaryGridData.ItemType, _summaryPage.ReturnTextForItemType(lineItemRowindex));
+      AssertEqual("Catalog Number", summaryGridData.CatalogNumber, _summaryPage.ReturnTextForCatalogNumber(lineItemRowindex));
+      AssertEqual("Item Description", summaryGridData.ItemDescription, _summaryPage.ReturnTextForItemDescription(lineItemRowindex));
+      AssertEqual("Size", summaryGridData.Size, _summaryPage.ReturnTextForSizeString(lineItemRowindex));
+      AssertEqual("Manufacturer", summaryGridData.Manufacturer, _summaryPage.ReturnTextForManufacturer(lineItemRowindex));
+      AssertEqual("Supplier", summaryGridData.Supplier, _summaryPage.ReturnTextForSupplier(lineItemRowindex));
+      AssertEqual("Quote Request", summaryGridData.QuoteRequest, _summaryPage.ReturnTextForQuotes(lineItemRowindex));
+      if (scrollRequired)
+      {
+        _summaryPage.MoveSummaryScrollbarToRight(xyCoords1);
+      }
+      AssertEqual("Quantity", summaryGridData.Quantity, _summaryPage.ReturnTextForQuantity(lineItemRowindex));
+      AssertEqual("Price", summaryGridData.Price, _summaryPage.ReturnTextForUnitPrice(lineItemRowindex));
+      AssertEqual("Discount Multiplier", summaryGridData.DiscountMultiplier, _summaryPage.ReturnTextForDiscountMultiplier(lineItemRowindex));
+      AssertEqual("Net Price", summaryGridData.NetPrice, _summaryPage.ReturnTextForNetPrice(lineItemRowindex));
+      AssertEqual("Labor", summaryGridData.Labor, _summaryPage.ReturnTextForLabor(lineItemRowindex));
+      AssertEqual("Price Unit", summaryGridData.PriceUnit, _summaryPage.ReturnTextForPriceQuantity(lineItemRowindex));
+      AssertEqual("Labor Unit", summaryGridData.LaborUnit, _summaryPage.ReturnTextForLaborQuantity(lineItemRowindex));
+      AssertEqual("Total Price", summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPrice(lineItemRowindex));
+      AssertEqual("Total Labor", summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLabor(lineItemRowindex));
+      if (scrollRequired)
+      {
+        _summaryPage.MoveSummaryScrollbarToLeft(xyCoords1);
+      }
+      if (assertionFailures.Any())
+      {
+        throw new AggregateException("One or more assertion errors occurred:", assertionFailures.Select(f => new Exception(f)));
       }
     }
   }

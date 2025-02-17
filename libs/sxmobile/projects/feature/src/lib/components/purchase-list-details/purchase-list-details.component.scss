@@ -115,7 +115,15 @@
 }
 
 .clear-all-filters-btn {
+  width: 92px;
   margin-left: auto;
+  position: absolute;
+  right: 0;
+  background: $col_neutral_white;
+  align-items: center;
+  display: flex;
+  border: 2px solid $col_neutral_white;
+
 
   ::ng-deep .dx-button {
     font-size: $font-size-14;

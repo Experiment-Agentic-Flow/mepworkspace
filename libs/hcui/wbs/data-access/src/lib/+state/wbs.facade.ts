@@ -28,10 +28,11 @@ export class WbsFacade {
   nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
   defaultNodeCopies$ = this.store.select(wbsQuery.getDefaultNodeCopies);
   selectedNodesExtended$ = this.store.select(wbsQuery.getSelectedNodesExtended);
-  selectedNodesExtended = this.store.selectSignal(wbsQuery.getSelectedNodesExtended);
+  selectedTagsForMultipleDuplicate = this.store.selectSignal(wbsQuery.getSelectedTagsForMultipleDuplicate);
   selectedCategory$ = this.store.select(wbsQuery.getSelectedCategory);
   allWbsNodes$ = this.store.select(wbsQuery.getAllWbsNodes);
   isCreateWbsTagPopupVisible: WritableSignal<boolean> = signal(false);
+  categoryWbsTagId: WritableSignal<string> = signal('');
 
   tagCreatedSuccess$ = this.actions$.pipe(
     ofType(WbsActions.bulkUpdateNodesSuccess),
@@ -100,6 +101,10 @@ export class WbsFacade {
 
   setSelectedNodesExtended(wbsNodesExtended: WbsNodeExtended[]) {
     this.store.dispatch(WbsActions.setSelectedNodesExtended({ wbsNodesExtended: wbsNodesExtended }));
+  }
+
+  setSelectedTagsForMultipleDuplicate(wbsNodesExtended: WbsNodeExtended[]) {
+    this.store.dispatch(WbsActions.setSelectedTagsForMultipleDuplicate({ wbsNodesExtended: wbsNodesExtended }));
   }
 
   setSelectedCategory(selectedCategory: {
