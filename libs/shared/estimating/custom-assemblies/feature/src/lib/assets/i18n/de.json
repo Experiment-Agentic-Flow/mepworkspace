@@ -6,6 +6,7 @@
     "modificationDate": "Datum der Änderung",
     "selectList": "Ordner auswählen",
     "selectListDescription": "Wählen Sie einen Ordner auf der linken Seite aus, um Ihre Baugruppen zu sehen",
+    "selectDesignationListDescription": "[Select a list on the left to see your designations]",
     "createInitialList": "Ersten Ordner erstellen",
     "createInitialListDescription": "Fügen Sie den ersten Ordner hinzu, indem Sie auf das \"+\"-Symbol in der oberen linken Ecke klicken",
     "noAssemblies": "Ausgewählter Ordner enthält keine Baugruppen",

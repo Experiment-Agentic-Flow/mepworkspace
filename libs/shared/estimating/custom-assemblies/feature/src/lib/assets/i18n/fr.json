@@ -6,6 +6,7 @@
     "modificationDate": "Date de modification",
     "selectList": "Sélectionnez une liste",
     "selectListDescription": "Sélectionnez une liste à gauche pour voir vos assemblages.",
+    "selectDesignationListDescription": "Sélectionnez une liste sur la gauche pour voir vos désignations.",
     "createInitialList": "Créer une liste initiale",
     "createInitialListDescription": "Ajouter une liste initiale en sélectionnant l'icône «+» dans le coin supérieur gauche.",
     "noAssemblies": "La liste sélectionnée n'a pas d'assemblées",
