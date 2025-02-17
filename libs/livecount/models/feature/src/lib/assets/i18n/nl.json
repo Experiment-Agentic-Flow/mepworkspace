@@ -77,6 +77,10 @@
     "continueWithoutSavingBtn": "Doorgaan zonder op te slaan",
     "saveTemplateBtn": "Template opslaan"
   },
+  "templateOptions": {
+    "title": "Template opties",
+    "saveAs":"Opslaan als nieuwe templates"
+  },
   "validations": {
     "modelNameRequiredMessage": "Modelnaam is vereist"
   }
