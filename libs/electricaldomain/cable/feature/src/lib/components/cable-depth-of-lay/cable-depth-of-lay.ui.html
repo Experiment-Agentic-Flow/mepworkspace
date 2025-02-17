@@ -1,6 +1,6 @@
 <div 
     *ngIf="{settings: inGroudProperties$ | async, opts: inGroudPropertiesOptions$ | async, calcValue: calculatedCd$ | async } as inGroudProperties">
-    <div *ngIf="inGroudProperties.settings !== undefined && inGroudProperties.opts !== undefined && inGroudProperties.opts.depthOfLay.available">
+    <div *ngIf="inGroudProperties.settings && inGroudProperties.opts && inGroudProperties.opts.depthOfLay.available">
         <div class="correction-factor-container" *transloco="let t">
             <div class="correction-factor-sub-container">
                 <div class="modus-text-input correction-factor-label-inputtext-container">
@@ -58,10 +58,14 @@
                         }
                         @else {
                             <div class="input-container medium cable-temp-input-text">
-                                <input id="cd" name="cd" type="number" [value]="inGroudProperties.calcValue" />
+                                @if (inGroudProperties.calcValue && inGroudProperties.calcValue > 0) {
+                                    <input id="cd" name="cd" type="number" [value]="inGroudProperties.calcValue" />
+                                }
+                                @else {
+                                    <input id="cd" name="cd" />
+                                }
                             </div>
                         }
-
                     </div>
                 </div>
             </div>
