@@ -45,4 +45,5 @@ export interface ScreenDownloads {
   items: ProductDetailsFile[];
   screenType: string;
   addedItemsCount: number;
+  testField?: string;
 }

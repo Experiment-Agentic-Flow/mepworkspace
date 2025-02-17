@@ -326,26 +326,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onDataChanged', () => {
-    it('should call canvasCallbackHandler.handleDataCallback', () => {
-      createComponent();
-      const data = {
-        objects: [],
-        groupCount: { countedLength: 456.25 },
-        options: { runEnded: false, isNew: false },
-      };
-      const fakeEvent = {
-        action: 'save',
-        data,
-      };
-
-      component.activeDrawing = { id: 'drawingId' } as Drawing;
-      component.onDataChanged(fakeEvent);
-
-      expect(canvasCallbackHandler.handleDataCallback).toHaveBeenCalledWith(fakeEvent, {}, 'drawingId');
-    });
-  });
-
   describe('annotationGroups$ subscribe in ngOnInit', () => {
     it('should set value for annotationGroups', () => {
       const groups = <any>[{ id: 'gid0', subJobId: 'subJobId' }, { id: 'gid1' }];

@@ -1,11 +1,10 @@
-import { AfterViewInit, Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import {
   FilterOptions,
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { Observable } from 'rxjs';
-import { MEPToolbarItem, defaultCustomHtmlToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { StateService } from '../../application-services/state.service';
 import config from 'devextreme/core/config';
@@ -16,7 +15,7 @@ import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/mod
   templateUrl: './quantity-takeoff-manager-overview.component.html',
   styleUrls: ['./quantity-takeoff-manager-overview.component.scss'],
 })
-export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
+export class TakeoffManagerOverviewComponent implements OnInit {
   @ViewChild(TakeoffItemGridComponent, { static: false }) takeoffItemGrid: TakeoffItemGridComponent;
 
   filter: FilterOptions;
@@ -29,7 +28,7 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
   hiddenColumnsInfo: string[];
 
   constructor(
-    private quantityTakeoffFacade: QuantityTakeoffFacade,
+    public quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private stateService: StateService
   ) {
@@ -49,25 +48,6 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
   ngOnInit(): void {
     this.stateService.showCreateViewDialog(false);
     this.currentGridState$ = this.quantityTakeoffManagerFacade.getCurrentGridState$;
-  }
-
-  ngAfterViewInit(): void {
-    let toolbarItems = this.takeoffItemGrid.mepGrid?.dxGrid?.instance.option('toolbar.items') as MEPToolbarItem[];
-    toolbarItems?.unshift(
-      {
-        ...defaultCustomHtmlToolbarItem,
-        id: 'selectView',
-        location: 'before',
-        htmlTemplateRef: this.takeoffItemGrid.viewSelector,
-      } as MEPToolbarItem,
-      {
-        ...defaultCustomHtmlToolbarItem,
-        id: 'viewMenus',
-        location: 'before',
-        htmlTemplateRef: this.takeoffItemGrid.viewMenus,
-      } as MEPToolbarItem
-    );
-    this.takeoffItemGrid.mepGrid?.dxGrid?.instance.option('toolbar.items', toolbarItems);
   }
 
   onAddTakeoffButtonClick(event: { isTakeoffElementButtonClick?: boolean }) {

@@ -90,10 +90,6 @@ export const sendClosePopupActionSuccess = createAction(
   props<{ response: string }>()
 );
 
-export const getFittingsListAction = createAction(
-  ToolbeltActionsNames.getFittingsListAction(),
-  props<{ systemName: string; category: string; isSysQueConnect?: boolean }>()
-);
 export const UpdateRootPath = createAction(ToolbeltActionsNames.UpdateRootPath());
 
 export const UpdateRootPathSuccess = createAction(

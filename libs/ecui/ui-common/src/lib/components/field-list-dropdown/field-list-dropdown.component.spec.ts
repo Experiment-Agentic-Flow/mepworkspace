@@ -46,7 +46,7 @@ describe(FieldListDropdownComponent.name, () => {
     component.onFocusOut({} as FocusEvent);
     expect(component.searchTextLogic.errorCode).toBeFalsy();
 
-    component.id = undefined || '1';
+    component.id = '1';
     component.onFocusOut({} as FocusEvent);
     expect(component.focused).toBeTruthy();
 
@@ -65,12 +65,12 @@ describe(FieldListDropdownComponent.name, () => {
     
 
     component.focused = false;
-    component.onKeyUp(({ key: KeyboardEventKey.ArrowDown } || { key: KeyboardEventKey.ArrowUp }) as KeyboardEvent);
+    component.onKeyUp(({ key: KeyboardEventKey.ArrowDown }) as KeyboardEvent);
 
     component.focused = true;
     const elem = document.getElementsByClassName('field-row');
     elem.item.bind([document.createElement('div')]);
-    component.onKeyUp(({ key: KeyboardEventKey.ArrowDown } || { key: KeyboardEventKey.ArrowUp }) as KeyboardEvent);
+    component.onKeyUp(({ key: KeyboardEventKey.ArrowUp }) as KeyboardEvent);
     expect(component.focused).toBeFalsy();
     expect(component.fieldContainer.fieldContainer.nativeElement).toBeDefined();
 

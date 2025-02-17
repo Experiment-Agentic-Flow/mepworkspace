@@ -3,13 +3,7 @@ import * as searchActions from './search.actions';
 import { TreeNode } from '@hcworkspace/vendorweb3d/search/model';
 import { Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import { Paginated, Product } from '@hcworkspace/vendorweb3d/shared/model';
-import {
-  FILTER_INITIAL_STATE,
-  Filters,
-  FiltersState,
-  GRID_COLUMN_COUNT_THREE,
-  SearchLoadTypes,
-} from '@hcworkspace/vendorweb3d/search/model';
+import { FILTER_INITIAL_STATE, Filters, FiltersState, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 import { uniqBy } from 'lodash';
 
 export const SEARCH_FEATURE_KEY = 'search';
@@ -53,17 +47,45 @@ export const initialState: Vendorweb3dSearchState = {
   selectedProductsWithFiles: [],
 };
 
+const emptyStateCopy: Vendorweb3dSearchState = {
+  treeData: [],
+  selectedSchedule: { path: '', schedulePath: '' },
+  toggleTreeView: false,
+  products: {
+    facets: {
+      categories: [],
+      manufacturers: [],
+      materials: [],
+      installTypes: [],
+      productTypes: [],
+    },
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null,
+    loading: false,
+  },
+  filtersState: {
+    categories: 'all',
+    manufacturers: 'all',
+    materials: 'all',
+    installTypes: 'all',
+    productTypes: 'all',
+    path: '',
+    touched: false,
+  },
+  filtersData: null,
+  selectedProductsWithFiles: [],
+};
+
 export const searchReducer = createReducer(
   initialState,
-  on(searchActions.projectsEffectsInit, (state) => {
-    state = { ...state };
-    Object.keys(initialState).forEach((key) => {
-      if (state[key] === undefined || state[key] === null) {
-        state[key] = initialState[key];
-      }
-    });
-    return state;
-  }),
+  on(searchActions.updateSearchState, (state, { restoredState }) => ({
+    ...state,
+    ...restoredState,
+  })),
   on(searchActions.loadTreeDataSuccess, (state, { nodes }) => ({
     ...state,
     treeData: nodes,
@@ -74,7 +96,7 @@ export const searchReducer = createReducer(
   })),
   on(searchActions.resetToggleTreeView, (state) => ({
     ...state,
-    toggleTreeView: initialState.toggleTreeView,
+    toggleTreeView: emptyStateCopy.toggleTreeView,
   })),
   on(searchActions.selectSchedule, (state, { selectedSchedule }) => ({ ...state, selectedSchedule })),
   on(searchActions.clearSelectedSchedule, (state) => ({ ...state, selectedSchedule: { path: '', schedulePath: '' } })),
@@ -110,7 +132,7 @@ export const searchReducer = createReducer(
   }),
   on(searchActions.clearSearchResults, (state) => ({
     ...state,
-    products: initialState.products,
+    products: emptyStateCopy.products,
   })),
   on(searchActions.setFiltersState, (state, { filtersState }) => ({
     ...state,
@@ -129,5 +151,8 @@ export const searchReducer = createReducer(
     selectedProductsWithFiles: state.selectedProductsWithFiles.filter(
       (product) => !productIds.some((id) => id === product.id)
     ),
-  }))
+  })),
+  on(searchActions.resetState, () => {
+    return emptyStateCopy;
+  })
 );

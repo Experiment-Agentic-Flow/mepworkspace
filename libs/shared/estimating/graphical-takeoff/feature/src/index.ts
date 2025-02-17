@@ -15,3 +15,4 @@ export * from './lib/services/canvas-callback.handler';
 export * from './lib/services/drawing-canvas-snackbar-service';
 export * from './lib/services/tool-hotkey.service';
 export * from './lib/shared-estimating-graphical-takeoff-feature.module';
+export * from './lib/components/iso-quantity-popup/iso-quantity-pop.component';

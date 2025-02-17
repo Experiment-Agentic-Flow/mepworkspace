@@ -8,13 +8,9 @@ export type CanvasCallback = {
 export enum CANVAS_CALLBACK_NAME {
   deleteAnnotationCallBack = 'deleteAnnotationCallBack',
   deletePreventedCallBack = 'deletePreventedCallBack',
-  endRunCallBack = 'endRunCallBack',
-  saveLinkedAnnotationGroupsCallBack = 'saveLinkedAnnotationGroupsCallBack',
-  saveAnnotationsCallBack = 'saveAnnotationsCallBack',
 }
 
 export enum CANVAS_CALLBACK_TYPE {
-  data = 'data',
   input = 'input',
   notify = 'notify',
   other = 'other',

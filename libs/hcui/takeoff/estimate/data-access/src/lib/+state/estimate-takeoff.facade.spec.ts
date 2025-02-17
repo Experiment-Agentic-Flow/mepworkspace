@@ -101,10 +101,10 @@ describe('EstimateTakeoffFacade', () => {
 
   describe('expandedAssemblyLineItems$', () => {
     it('should return the assembly line details', () => {
-      storeMock.overrideSelector(EstimateTakeoffSelectors.getExpandedAssemblyLineItems, [<any>{id: '1234'}]);
+      storeMock.overrideSelector(EstimateTakeoffSelectors.getAuditTrailExpandedRowDetails, [<any>{id: '1234'}]);
   
       const emits = [];
-      subject.expandedAssemblyLineItems$.subscribe((result) => emits.push(result));
+      subject.auditTrailExpandedRowDetails$.subscribe((result) => emits.push(result));
   
       expect(emits[0]).toEqual([<any>{id: '1234'}]);
     });
@@ -138,6 +138,22 @@ describe('EstimateTakeoffFacade', () => {
     subject.deleteLineItem('123456');
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.deleteLineItem({ itemId: '123456' }));
+  });
+
+  it('auditTrailRowUpdated() should dispatch an auditTrailRowUpdated() action to update the EstimateLineItem', () => {
+    jest.spyOn(storeMock, 'dispatch');
+
+    subject.auditTrailRowUpdated('123456');
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.auditTrailRowUpdated({ lineItemId : '123456' }));
+  });
+
+  it('clearAuditTrailExpandedRowDetails() should dispatch an clearAuditTrailExpandedRowDetails() action to clear all cached row details', () => {
+    jest.spyOn(storeMock, 'dispatch');
+
+    subject.clearAuditTrailExpandedRowDetails();
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.clearAuditTrailExpandedRowDetails());
   });
 
   it('deleteLineItemsByAnnotationGroup() should dispatch a deleteLineItemsByAnnotationGroup() action to update the EstimateLineItems and annotations', () => {

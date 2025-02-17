@@ -200,6 +200,7 @@ namespace hcui_e2e.Pages.Summary
     public bool IsWBSFilterInvisible() => ActionsHelper.IsElementInvisible(_byWBSGroupHeader);
 
     public void MoveSummaryScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_byScrollbar, coords);
+    public void MoveSummaryScrollbarToLeft(int[] coords) => ActionsHelper.MoveScrollbarToLeft(_byScrollbar, coords);
 
     public int ReturnNoOfRowsInSummaryGrid() => ActionsHelper.ReturnCount(_byCatalogNumber);
 

@@ -2,8 +2,10 @@ import { computed, Injectable, signal, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
+  AnnotationGroup,
   AnnotationGroupType,
   CountTakeoffAnnotation,
+  LengthTakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -165,6 +167,11 @@ export class SharedGraphicalTakeoffFacade {
 
     return isIsometric;
   });
+
+  isoInputRequested$ = this.actions$.pipe(
+    ofType(SharedGraphicalTakeoffActions.requestIsoInput),
+    map((action) => action.group)
+  );
 
   canvasTool$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getCanvasTool));
   canvasTool = toSignal(this.canvasTool$);
@@ -422,6 +429,10 @@ export class SharedGraphicalTakeoffFacade {
 
   uncountAnnotation() {
     this.store.dispatch(SharedGraphicalTakeoffActions.uncountAnnotation());
+  }
+
+  requestIsoInput(group: AnnotationGroup<LengthTakeoffAnnotation>) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.requestIsoInput({ group }));
   }
 
   disconnect() {

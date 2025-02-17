@@ -276,6 +276,49 @@ describe('MeasurementSummaryComponent', () => {
         expect((drawingNameColumn as any).sortingMethod(drawingName1, drawingName2)).toEqual(expectedResult);
       });
     });
+
+    it(`should display 'Item Description' and 'Linked' columns if measurement summary data source contains takeoffs`, () => {
+      createComponent();
+
+      const gridOptions = component.gridOptions();
+      const itemDescriptionColumn = gridOptions.columns.find(
+        (column) => column.dataField === 'itemDescription'
+      ) as Column<any, any>;
+      const isLinkedColumn = gridOptions.columns.find((column) => column.dataField === 'isLinked') as Column<any, any>;
+
+      expect(itemDescriptionColumn.visible).toEqual(true);
+      expect(isLinkedColumn.visible).toEqual(true);
+    });
+
+    it(`should not display 'Item Description' and 'Linked' columns if measurement summary data source does not contains takeoffs`, () => {
+      jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
+        signal([
+          {
+            layerId: 'layer-id',
+            itemDescription: 'item-description',
+            annotationDescription: 'annotation-description',
+            length: 5,
+            count: 6,
+            area: 7,
+            groupType: AnnotationGroupType.lengthTakeoff,
+            isLinked: false,
+            drawingIds: ['drawing-id'],
+            userName: 'user-name',
+          } as Measurement,
+        ])
+      );
+
+      createComponent();
+
+      const gridOptions = component.gridOptions();
+      const itemDescriptionColumn = gridOptions.columns.find(
+        (column) => column.dataField === 'itemDescription'
+      ) as Column<any, any>;
+      const isLinkedColumn = gridOptions.columns.find((column) => column.dataField === 'isLinked') as Column<any, any>;
+
+      expect(itemDescriptionColumn.visible).toEqual(false);
+      expect(isLinkedColumn.visible).toEqual(false);
+    });
   });
 
   describe('isDownloadDisabled', () => {

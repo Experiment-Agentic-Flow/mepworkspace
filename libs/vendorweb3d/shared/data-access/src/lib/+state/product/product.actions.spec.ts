@@ -1,5 +1,4 @@
 import * as ProductActions from './product.actions';
-import { manufacturersMockData } from '@hcworkspace/vendorweb3d/manufacturers/model';
 import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('Product Actions', () => {
@@ -43,5 +42,10 @@ describe('Product Actions', () => {
       expect(action.type).toBe('[ProductDetails] Load Product Details Failure');
       expect(action.errorMessage).toBe(errorMessage);
     });
+  });
+
+  it('should create productEffectsInit action', () => {
+    const action = ProductActions.productEffectsInit();
+    expect(action.type).toBe('[ProductDetails] Init');
   });
 });

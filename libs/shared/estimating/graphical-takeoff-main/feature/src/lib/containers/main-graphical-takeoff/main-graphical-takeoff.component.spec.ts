@@ -18,7 +18,6 @@ import {
   CreateWorkspacePopupComponent,
   DebugToolsPanelComponent,
   DeleteTakeOffPopupComponent,
-  QuantityPopupComponent,
   ScalesService,
 } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
@@ -69,7 +68,6 @@ import {
   CanvasComponent,
   CanvasLayoutComponent,
   CanvasNavigationToolbarComponent,
-  DataHandlerOptions,
   DrawingCanvasSnackbarService,
   DrawingsListPanelComponent,
   GraphicalTakeoffKeyboardShortcutConfig,
@@ -78,7 +76,7 @@ import {
   KeyboardShortcutsComponent,
   MainGraphicalTakeoffToolbarComponent,
   NotifyHandlerOptions,
-  QuantityEventData,
+  IsoQuantityPopupComponent,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
   CANVAS_CALLBACK_NAME,
@@ -105,7 +103,10 @@ import {
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
-import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
+import {
+  MepInfographicComponent,
+  SharedUserInterfaceMepInfographicModule,
+} from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import {
   SharedUserInterfaceMepSnackbarModule,
@@ -115,7 +116,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -444,7 +445,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(HoverPanelComponent),
         MockComponent(MainGraphicalTakeoffToolbarComponent),
         MockComponent(MepInfographicComponent),
-        MockComponent(QuantityPopupComponent),
         MockComponent(RenameDrawingPopupComponent),
         MockComponent(SliderPanelComponent),
         MockDirective(AutoSelectDirective),
@@ -460,6 +460,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(FoundScaleAiNotificationComponent),
         MockComponent(CreateWorkspacePopupComponent),
         MockComponent(MeasurementSummaryComponent),
+        MockComponent(IsoQuantityPopupComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -470,9 +471,10 @@ describe('MainGraphicalTakeoffComponent', () => {
           },
         }),
         MultiWindowModule,
-        SharedLegacyUiModule,
+        MockModule(SharedLegacyUiModule),
         RouterTestingModule,
-        SharedUserInterfaceMepSnackbarModule,
+        MockModule(SharedUserInterfaceMepSnackbarModule),
+        MockModule(SharedUserInterfaceMepInfographicModule),
       ],
       providers: [
         { provide: AnnotationLayersApi, useValue: annotationLayersApi },
@@ -1057,22 +1059,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('onNotifyUser()', () => {
-      describe('endRunCallBack', () => {
-        it('should emit canvas callback', () => {
-          createComponent();
-          jest.spyOn(component.canvasCallback, 'emit').mockImplementation();
-          const event = {
-            name: CANVAS_CALLBACK_NAME.endRunCallBack,
-            data: { takeoffId: null, groupId: 'groupId_234' },
-          } as CanvasCallback;
-
-          component.onNotifyUser(event);
-          fixture.detectChanges();
-
-          expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
-        });
-      });
-
       describe('other callbacks', () => {
         [CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, CANVAS_CALLBACK_NAME.deletePreventedCallBack].forEach(
           (callbackName) => {
@@ -1134,271 +1120,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         });
       });
     });
-
-    describe('onDataChanged()', () => {
-      beforeEach(() => {
-        createComponent();
-        jest.spyOn(component.canvasCallback, 'emit').mockImplementation();
-        jest.spyOn(component.canvasLineItemAnnotationsUpdated, 'emit').mockImplementation();
-      });
-
-      it('should call canvasCallbackHandler.handleDataCallback', () => {
-        const data = {
-          objects: [],
-          groupCount: { countedLength: 456.25 },
-          options: { runEnded: false, isNew: false },
-        };
-        const fakeEvent = {
-          action: 'save',
-          data,
-        };
-
-        const handleDataCallbackMockFn = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
-
-        component.activeDrawing = { id: 'drawingId' } as Drawing;
-        component.onDataChanged(fakeEvent);
-
-        expect(canvasCallbackHandler.handleDataCallback).toHaveBeenCalledWith(
-          fakeEvent,
-          expect.any(Object),
-          'drawingId'
-        );
-        const options = handleDataCallbackMockFn.mock.lastCall[1] as NotifyHandlerOptions;
-        expect(options).toBeDefined();
-      });
-
-      describe('dataHandlerOptions.saveNewIsometricCallback', () => {
-        it(`should call toggleQuantityPopup and set isIsoQuantityHandled to false`, () => {
-          const takeoffId = null;
-          const mockObject = {
-            groupType: AnnotationGroupType.lengthTakeoff,
-            groupId: 'a1',
-            id: 'foo42',
-            takeoffId,
-          } as Annotation;
-          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
-          const data = { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } } as QuantityEventData;
-          const fakeEvent = {
-            action: 'save',
-            data,
-          };
-
-          component.isIsoQuantityHandled = true;
-          component.isIsometric = true;
-          const handleDataCallbackMockFn = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
-
-          component.onDataChanged(fakeEvent);
-          const options = handleDataCallbackMockFn.mock.lastCall[1] as DataHandlerOptions;
-          options.saveNewIsometricCallback(data);
-
-          expect(component.isIsoQuantityHandled).toEqual(false);
-        });
-
-        it(`should call toggleQuantityPopup when isNew is false`, () => {
-          const takeoffId = null;
-          const mockObject = {
-            groupType: AnnotationGroupType.lengthTakeoff,
-            groupId: 'a1',
-            id: 'foo42',
-            takeoffId,
-          } as Annotation;
-          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
-          const data = { objects: mockCanvasObjects, options: { runEnded: false, isNew: false } } as QuantityEventData;
-          const fakeEvent = {
-            action: 'save',
-            data,
-          };
-
-          component.isIsoQuantityHandled = true;
-          component.isIsometric = true;
-          const handleDataCallbackMockFn = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
-
-          component.onDataChanged(fakeEvent);
-          const options = handleDataCallbackMockFn.mock.lastCall[1] as DataHandlerOptions;
-          options.saveNewIsometricCallback(data);
-
-          expect(component.isIsoQuantityHandled).toEqual(false);
-        });
-      });
-
-      it(`should emit CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack`, () => {
-        const handleDataCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
-        const takeoffId = 'takeOff';
-        const mockObject = {
-          groupType: AnnotationGroupType.lengthTakeoff,
-          groupId: 'a1',
-          id: 'foo42',
-          takeoffId,
-        } as Annotation;
-        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
-        const data = { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } };
-        const fakeEvent = {
-          action: 'saveGroup',
-          data,
-        };
-
-        const annotationGroupSaveObject = {
-          annotationGroup: {
-            id: 'a2',
-            drawingId: 'c3',
-            estimateId: 'b2',
-            estimateLineItemId: undefined,
-            annotations: mockCanvasObjects,
-            multiPageId: undefined,
-            subJobId: undefined,
-            totalIsoLength: null,
-          },
-          crudOperation: 'save',
-          actionType: 'split',
-        } as AnnotationGroupSaveObject;
-
-        component.onDataChanged(fakeEvent);
-        const options = handleDataCallbackSpy.mock.lastCall[1] as DataHandlerOptions;
-        options.saveLinkedAnnotationGroupsCallBack([annotationGroupSaveObject]);
-
-        const event = {
-          name: CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack,
-          data: [annotationGroupSaveObject],
-        };
-
-        expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
-      });
-
-      it('should emit updateLinkedAnnotationsCallback', () => {
-        const handleDataCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
-        const takeoffId = 'test-takeoff-id';
-        const objects = [
-          { id: '1', takeoffId },
-          { id: '2', takeoffId },
-          { id: '3', takeoffId },
-        ] as Annotation[];
-
-        const fakeEvent = {
-          action: 'save',
-          data: {
-            objects,
-            groupCount: { countedCount: 123.45, countedLength: 456.25 },
-            options: { runEnded: true, isNew: false },
-          },
-        };
-
-        const annotationGroup = {
-          id: 'a2',
-          drawingId: 'c3',
-          estimateId: 'b2',
-          estimateLineItemId: undefined,
-          annotations: objects,
-          multiPageId: undefined,
-          subJobId: undefined,
-          totalIsoLength: null,
-        } as AnnotationGroup;
-
-        component.onDataChanged(fakeEvent);
-        const options = handleDataCallbackSpy.mock.lastCall[1] as DataHandlerOptions;
-        options.updateLinkedAnnotationsCallback({
-          annotationGroup,
-          countedCount: 123.45,
-          countedLength: 456.25,
-          takeoffIdsToDelete: [],
-        });
-
-        expect(component.canvasLineItemAnnotationsUpdated.emit).toHaveBeenCalledWith({
-          annotationGroup,
-          countedCount: 123.45,
-          countedLength: 456.25,
-          idsToDelete: [],
-        });
-      });
-
-      it('should emit updateLinkedAnnotationsCallback with idsToDelete', () => {
-        const handleDataCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
-        const takeoffId = 'test-takeoff-id';
-        const objects = [
-          { id: '1', takeoffId },
-          { id: '2', takeoffId },
-          { id: '3', takeoffId },
-        ] as Annotation[];
-
-        const fakeEvent = {
-          action: 'save',
-          data: {
-            objects,
-            groupCount: { countedCount: 123.45, countedLength: 456.25 },
-            options: { runEnded: true, isNew: false },
-          },
-        };
-
-        const annotationGroup = {
-          id: 'a2',
-          drawingId: 'c3',
-          estimateId: 'b2',
-          estimateLineItemId: undefined,
-          annotations: objects,
-          multiPageId: undefined,
-          subJobId: undefined,
-          totalIsoLength: null,
-        } as AnnotationGroup;
-
-        component.onDataChanged(fakeEvent);
-        const options = handleDataCallbackSpy.mock.lastCall[1] as DataHandlerOptions;
-        options.updateLinkedAnnotationsCallback({
-          annotationGroup,
-          countedCount: 123.45,
-          countedLength: 456.25,
-          takeoffIdsToDelete: ['id1', 'id2'],
-        });
-
-        expect(component.canvasLineItemAnnotationsUpdated.emit).toHaveBeenCalledWith({
-          annotationGroup,
-          countedCount: 123.45,
-          countedLength: 456.25,
-          idsToDelete: ['id1', 'id2'],
-        });
-      });
-
-      it('should emit CANVAS_CALLBACK_NAME.endRunCallBack', () => {
-        const handleDataCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
-        const takeoffId = 'test-takeoff-id';
-        const objects = [
-          { id: '1', takeoffId },
-          { id: '2', takeoffId },
-          { id: '3', takeoffId },
-        ] as Annotation[];
-
-        const fakeEvent = {
-          action: 'save',
-          data: {
-            objects,
-            groupCount: { countedCount: 123.45, countedLength: 456.25 },
-            options: { runEnded: true, isNew: true },
-          },
-        };
-
-        const annotationGroup = {
-          id: 'a2',
-          drawingId: 'c3',
-          estimateId: 'b2',
-          estimateLineItemId: undefined,
-          annotations: objects,
-          multiPageId: undefined,
-          subJobId: undefined,
-          totalIsoLength: null,
-        } as AnnotationGroup;
-
-        component.onDataChanged(fakeEvent);
-        const options = handleDataCallbackSpy.mock.lastCall[1] as DataHandlerOptions;
-
-        options.endRunCallBack(annotationGroup);
-
-        const event = {
-          name: CANVAS_CALLBACK_NAME.endRunCallBack,
-          data: annotationGroup,
-        };
-
-        expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
-      });
-    });
   });
+
   describe('load job styles in ngOnInit', () => {
     it('should load job styles when they are not loaded', fakeAsync(() => {
       stylesFacade.jobStyles$ = of([]);
@@ -1738,118 +1461,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.onSplitModeCancelled();
 
       expect(sharedGraphicalTakeoffApi.setSplitMode).toHaveBeenCalledWith(false);
-    });
-  });
-
-  describe('onQuantitySubmitted()', () => {
-    it('should call onQuantitySubmitted when click on save button of quantity popup', fakeAsync(() => {
-      const mockObject = <any>[
-        { groupType: 'lengthTakeoff', groupId: 'a1', id: 'foo42', takeoffId: null },
-        {
-          groupType: 'lengthTakeoff',
-          groupId: 'a1',
-          id: 'foo42',
-          takeoffId: 'test',
-          rawShape: JSON.stringify({ id: '2' }),
-        },
-      ];
-      const fakeEvent = {
-        action: 'save',
-        data: {
-          objects: mockObject,
-          options: { runEnded: false, isNew: false },
-          groupCount: <any>{ countedLength: 12, countedCount: 0 },
-        },
-      };
-      jest.spyOn(annotationSerializer, 'getAnnotationObjectsAsAnnotationGroup').mockReturnValue({
-        annotations: [],
-      } as AnnotationGroup);
-
-      createComponent();
-
-      component.quantityEventData = fakeEvent.data;
-      component.activeDrawing.id = 'a1';
-      component.onQuantitySubmitted(6);
-
-      tick();
-      expect(canvasCallbackHandler.saveAnnotationObjects).toHaveBeenCalledWith(
-        mockObject,
-        <any>{ countedLength: 6, countedCount: 0 },
-        fakeEvent.data.options,
-        expect.any(Object),
-        'a1'
-      );
-    }));
-  });
-
-  describe('onQuantityCanceled()', () => {
-    it('should call annotationsFacade.loadAnnotationsForDrawing twice on call for onQuantityCanceled', () => {
-      createComponent();
-      component.activeDrawing.id = 'a1';
-      component.isIsoQuantityHandled = false;
-      component.onQuantityCanceled();
-
-      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('a1');
-      //gets called once on reset and once on loadAnnotationsForDrawing
-      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledTimes(2);
-    });
-
-    it('should call annotationsFacade.loadAnnotationsForDrawing after onQuantitySubmitted only once', fakeAsync(() => {
-      const mockObject = <any>[
-        { groupType: 'lengthTakeoff', groupId: 'a1', id: 'foo42', takeoffId: null },
-        {
-          groupType: 'lengthTakeoff',
-          groupId: 'a1',
-          id: 'foo42',
-          takeoffId: 'test',
-          rawShape: JSON.stringify({ id: '2' }),
-        },
-      ];
-      const fakeEvent = {
-        action: 'save',
-        data: {
-          objects: mockObject,
-          options: { runEnded: false, isNew: false },
-          groupCount: <any>{ countedLength: 12, countedCount: 0 },
-        },
-      };
-      jest.spyOn(annotationSerializer, 'getAnnotationObjectsAsAnnotationGroup').mockReturnValue({
-        annotations: [],
-      } as AnnotationGroup);
-      createComponent();
-      component.quantityEventData = fakeEvent.data;
-      component.isIsoQuantityHandled = true;
-
-      component.onQuantitySubmitted(6);
-      component.onQuantityCanceled();
-      flush();
-      //gets called at least once on reset
-      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledTimes(1);
-    }));
-
-    it('should call annotationsFacade.loadAnnotationsForDrawing after onDataChanged', () => {
-      const takeoffId = null;
-      const mockObject = <any>{ groupType: 'lengthTakeoff', groupId: 'id1', id: 'foo42', takeoffId };
-      const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
-      const fakeEvent = {
-        action: 'save',
-        data: {
-          objects: mockCanvasObjects,
-          options: { runEnded: false, isNew: true },
-          groupCount: <any>{ countedLength: 12, countedCount: 0 },
-        },
-      };
-
-      createComponent();
-      component.isIsometric = true;
-      annotationsFacade.annotationGroups$ = of([{ id: '1' } as AnnotationGroup]);
-      component.quantityEventData = fakeEvent.data;
-      component.activeDrawing.id = 'a1';
-
-      component.isIsoQuantityHandled = false;
-      component.onQuantityCanceled();
-
-      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('a1');
     });
   });
 

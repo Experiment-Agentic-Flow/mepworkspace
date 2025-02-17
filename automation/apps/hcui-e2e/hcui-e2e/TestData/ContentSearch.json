@@ -1734,5 +1734,32 @@
     "Area": "",
     "Size": "",
     "Manufacturer": ""
+  },
+  // 73 Company labor trade service item with Neca Labor full screen
+  {
+    "SearchString": "077724",
+    "CatalogNumber": "077724",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "Male Adapter - PVC Socket to Box",
+    "ItemType": "",
+    "Labor": "0.200",
+    "Manufacturer": "Ipex",
+    "Material": "PVC",
+    "MeasureType": "Count Based",
+    "NetPrice": "758.23",
+    "NoData": "Your Audit Trail is Currently Empty",
+    "Origin": "Manual",
+    "Price": "758.23",
+    "LaborUnit": "100",
+    "PriceUnit": "100",
+    "Count": "10.00",
+    "Size": "1-1/4\"",
+    "Source": "Trade Service",
+    "TotalLabor": "0.020",
+    "TotalPrice": "75.82",
+    "Area": "",
+    "Supplier": "",
+    "QuoteRequest": ""
   }
 ]

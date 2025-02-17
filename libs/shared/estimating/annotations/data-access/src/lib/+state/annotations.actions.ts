@@ -1,3 +1,4 @@
+import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   AnnotationFilterState,
   AnnotationGroup,
@@ -450,6 +451,13 @@ export const deleteLinkedGroupCancelled = createAction('[Annotations] Delete Lin
 export const deleteLinkedGroupConfirmed = createAction(
   '[Annotations] Delete Linked Group Confirmed',
   (annotationGroup: AnnotationGroup) => ({ annotationGroup })
+);
+
+export const linkedAnnotationGroupsPersistenceRequiresHandling = createAction(
+  '[Annotations] Linked Annotation Groups Persistence Requires Handling',
+  (data: AnnotationGroupPersistenceData) => ({
+    data,
+  })
 );
 
 const allAnnotationActions = union({
