@@ -1,6 +1,7 @@
-import { Component, Input } from '@angular/core';
+import { Component, computed, Input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -16,11 +17,16 @@ import {
   KeyboardEventsHandler,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { FabricLengthTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  FabricLengthTakeoffAnnotation,
+  FabricTakeoffAnnotation,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
+import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { StateService } from '../../application-services/state.service';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 
 @Component({
   selector: 'mep-canvas-context-menu',
@@ -38,21 +44,29 @@ export class CanvasContextMenuComponent {
   private canvasSettings: CanvasSettings;
   isIsometric = false;
 
+  private readonly enableInAppMeasurementSummary = computed(
+    () =>
+      this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_InAppMeasurementSummary)() &&
+      !this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_3dQuantityTakeoff)()
+  );
+
   constructor(
     private annotationAddPointProcessor: AnnotationAddPointProcessor,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
+    private annotationMergeProcessor: AnnotationMergeProcessor,
     private annotationsApi: AnnotationsApi,
     private annotationSplitProcessor: AnnotationSplitProcessor,
-    private annotationMergeProcessor: AnnotationMergeProcessor,
     private canvasManager: CanvasManager,
-    private contextProcessor: ContextProcessor,
     private contextEventsProcessor: ContextEventsProcessor,
+    private contextProcessor: ContextProcessor,
+    private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
+    private featureFlagsApi: FeatureFlagsApi,
     private keyboardEventsHandler: KeyboardEventsHandler,
+    private measurementsApi: MeasurementsApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
-    private translocoService: TranslocoService,
-    private drawingCompareApi: DrawingCompareApi
+    private translocoService: TranslocoService
   ) {
     combineLatest([
       this.stateService.enableMergeSplitAnnotations$,
@@ -98,6 +112,9 @@ export class CanvasContextMenuComponent {
       this.addItem_copy(contextInfo);
       this.addItem_paste(contextInfo);
       this.addItem_delete(contextInfo);
+    });
+    this.addItemsSection(() => {
+      this.addItems_findInMeasurementSummary(contextInfo);
     });
     this.addItemsSection(() => {
       this.addItems_annotationOrder(contextInfo);
@@ -356,6 +373,27 @@ export class CanvasContextMenuComponent {
       return this.translocoService.translate('canvas.contextMenu.elevation.enable');
     }
     return this.translocoService.translate('canvas.contextMenu.elevation.disable');
+  }
+
+  private addItems_findInMeasurementSummary(contextInfo: ContextInfo) {
+    if (!this.enableInAppMeasurementSummary()) {
+      return;
+    }
+
+    if (!this.contextProcessor.canFindInMeasurementSummary(contextInfo)) {
+      return;
+    }
+
+    const selectedObject: FabricTakeoffAnnotation = contextInfo.selectedObject;
+
+    this.items.push({
+      id: 'findInMeasurementSummaryMenuItem',
+      text: this.translocoService.translate('canvas.contextMenu.findInMeasurementSummary'),
+      disabled: !this.measurementsApi.isSummaryOpen(),
+      callback: () => {
+        this.measurementsApi.findInSummary(selectedObject.multiPageId || selectedObject.groupId);
+      },
+    });
   }
 
   private addItems_annotationOrder(contextInfo: ContextInfo) {

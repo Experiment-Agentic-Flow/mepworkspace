@@ -28,7 +28,8 @@
     "elevation": {
       "enable": "Höhe aktivieren",
       "disable": "Höhe deaktivieren"
-    }
+    },
+    "findInMeasurementSummary": "Find in Measurement Summary"
   },
   "showPointText": "Punkttext anzeigen",
   "hidePointText": "Punkttext ausblenden",

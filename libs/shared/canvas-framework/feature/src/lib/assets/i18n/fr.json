@@ -28,7 +28,8 @@
     "elevation": {
       "enable": "Activer l'élévation",
       "disable": "Désactiver l'élévation"
-    }
+    },
+    "findInMeasurementSummary": "Trouver dans le résumé des mesures"
   },
   "showPointText": "Afficher le texte de puce",
   "hidePointText": "Masquer le texte de puce",

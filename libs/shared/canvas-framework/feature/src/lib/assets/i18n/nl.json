@@ -28,7 +28,8 @@
     "elevation": {
       "enable": "Hoogte inschakelen",
       "disable": "Hoogte uitschakelen"
-    }
+    },
+    "findInMeasurementSummary": "In tellijst vinden"
   },
   "showPointText": "Punttekst tonen",
   "hidePointText": "Punttekst verbergen",
