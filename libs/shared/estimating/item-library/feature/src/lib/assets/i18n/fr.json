@@ -35,16 +35,16 @@
     "manufacturer": "Fabricant",
     "price": {
       "caption": "Prix",
-      "maxRangeError": "Le prix doit être compris entre 0.00 et 99999.00"
+      "maxRangeError": "Un maximum de 12 chiffres est autorisé"
     },
     "discountMultiplier":
     {
       "caption": "Facteur de réduction",
-      "minRangeError": "Le facteur de réduction doit être un nombre supérieur ou égal à 0"
+      "maxRangeError": "Le facteur de réduction doit être compris entre 0.00 et 99999.00"
     },
     "netPrice": {
       "caption": "Prix net",
-      "maxRangeError": "Prix net défini doit être un nombre supérieur ou égal à 0.00"
+      "minRangeError": "Prix net défini doit être un nombre supérieur ou égal à 0.00"
     },
     "laborHours": {
       "caption": "Travail 1",
