@@ -143,7 +143,7 @@ describe('AssemblyContentSearchComponent', () => {
     const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.contentSearchOptions.providers).toEqual([
+    expect(fixture.componentInstance.libraryContentSearchOptions.providers).toEqual([
       { providerName: 'first' },
       { providerName: 'TrimbleLibrary' },
       { providerName: 'ItemLibrary' },
