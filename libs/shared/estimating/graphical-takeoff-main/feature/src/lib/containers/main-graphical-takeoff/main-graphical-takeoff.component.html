@@ -19,7 +19,7 @@
       [disabled]="graphicalTakeoffToolsDisabled$ | async"
       (scaleChanged)="onScaleChanged($event)"
       [isMultiPageRunPanelOpen]="isMultiPageRunInProgress()"
-      [mepSpinner]="(isMeasurementReportInProgress$ | async) || (isMigratingCompanyStylesInProgress$ | async)"
+      [mepSpinner]="isMeasurementSummaryDownloadInProgress() || (isMigratingCompanyStylesInProgress$ | async)"
       mepSpinnerSize="large"
     >
     </mep-main-graphical-takeoff-toolbar>

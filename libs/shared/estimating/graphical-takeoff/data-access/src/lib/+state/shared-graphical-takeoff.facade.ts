@@ -529,10 +529,6 @@ export class SharedGraphicalTakeoffFacade {
     );
   }
 
-  measurementSummary() {
-    this.store.dispatch(SharedGraphicalTakeoffActions.measurementSummary());
-  }
-
   setCurrentRunAnnotationGroup(serializedAnnotationObjects: SerializedAnnotationObject[]): void {
     if (!serializedAnnotationObjects || serializedAnnotationObjects.length === 0) {
       this.annotationsApi.resetCurrentAnnotationGroup();

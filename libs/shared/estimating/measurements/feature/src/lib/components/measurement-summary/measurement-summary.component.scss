@@ -22,9 +22,24 @@
     font-weight: $font-weight-bold;
   }
 
-  .modus-icons {
-    font-size: $font-size-20;
-    cursor: default;
+  .header-right-side {
+    display: flex;
+    gap: $spacing-03;
+
+    .disabled {
+      color: lightgray;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .modus-icons {
+      font-size: $font-size-20;
+      cursor: pointer;
+    }
+
+    .right-separator {
+      cursor: default;
+    }
   }
 }
 

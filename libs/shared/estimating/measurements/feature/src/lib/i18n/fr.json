@@ -17,6 +17,7 @@
     "yes": "Oui",
     "no": "Non",
     "drawing": "Dessin",
-    "user": "Utilisateur"
+    "user": "Utilisateur",
+    "downloadMeasurementSummary": "Télécharger aperçu des mesures"
   }
 }

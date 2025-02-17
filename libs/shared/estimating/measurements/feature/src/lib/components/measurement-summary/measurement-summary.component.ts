@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import { Component, computed } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
@@ -36,7 +37,7 @@ export type MeasurementRowData = {
   templateUrl: './measurement-summary.component.html',
   styleUrl: './measurement-summary.component.scss',
   standalone: true,
-  imports: [TranslocoDirective, SharedUserInterfaceMepGridModule, MeasurementsDataAccessModule],
+  imports: [CommonModule, TranslocoDirective, SharedUserInterfaceMepGridModule, MeasurementsDataAccessModule],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -229,6 +230,12 @@ export class MeasurementSummaryComponent {
 
     return gridOptions;
   });
+
+  readonly isDownloadDisabled = computed(() => !this.dataSource().length);
+
+  download() {
+    this.measurementsFacade.downloadSummary();
+  }
 
   close() {
     this.measurementsFacade.setIsSummaryOpen(false);

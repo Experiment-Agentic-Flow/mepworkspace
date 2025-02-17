@@ -9,8 +9,13 @@ export class MeasurementsApiService implements MeasurementsApi {
   constructor(private measurementsFacade: MeasurementsFacade) {}
 
   isSummaryOpen = this.measurementsFacade.isSummaryOpen;
+  isSummaryDownloadInProgress = this.measurementsFacade.isSummaryDownloadInProgress;
 
   setIsSummaryOpen(isOpen: boolean): void {
     this.measurementsFacade.setIsSummaryOpen(isOpen);
+  }
+
+  downloadSummary(): void {
+    this.measurementsFacade.downloadSummary();
   }
 }
