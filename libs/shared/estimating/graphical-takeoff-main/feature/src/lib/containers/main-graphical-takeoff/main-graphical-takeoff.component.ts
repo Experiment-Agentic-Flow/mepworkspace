@@ -272,7 +272,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     overflow: 'visible',
   };
 
-  readonly isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
+  readonly isMeasurementSummaryDownloadInProgress = this.measurementsApi.isSummaryDownloadInProgress;
 
   readonly isMeasurementSummaryOpen = this.measurementsApi.isSummaryOpen;
 
