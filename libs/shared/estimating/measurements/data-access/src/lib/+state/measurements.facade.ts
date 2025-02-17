@@ -24,7 +24,7 @@ export class MeasurementsFacade {
   readonly isSummaryOpen = this.store.selectSignal(getIsSummaryOpen);
 
   private readonly measurementIdToSelectSubject = new Subject<string>();
-  readonly measurementIdToSelect$ = this.measurementIdToSelectSubject.asObservable();
+  measurementIdToSelect$ = this.measurementIdToSelectSubject.asObservable();
 
   private readonly trackingMeasurements = this.store.selectSignal(getTrackingMeasurements);
 
