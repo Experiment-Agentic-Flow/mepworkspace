@@ -15,7 +15,7 @@
           </mat-list-item>
 
           <mat-list-item id="loadConnectionTab" routerLink="connection" class="common-nav-list-item" [routerLinkActive]="['is-active']">
-            <span [ngClass]="{'error':  hasConnectionValidationErrorsSignal()}">{{t('load.navigation.connection')}}</span>
+            {{t('load.navigation.connection')}}
           </mat-list-item>
           
           <mat-list-item id="loadVoltageDropTab" routerLink="voltageDrop" class="common-nav-list-item" [routerLinkActive]="['is-active']">

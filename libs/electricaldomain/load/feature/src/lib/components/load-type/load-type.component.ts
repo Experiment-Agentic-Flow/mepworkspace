@@ -1,20 +1,22 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgModel } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
+import { Store } from '@ngrx/store';
+import { TranslocoDirective } from '@ngneat/transloco';
+
 import {
   LoadEntity, LoadFacade, LoadType, LoadTypeOptions,
   setLoadTypeId,
   setLoadTypeInstalledInLocationWhichRequiresAfdd,
-  setLoadTypeIsDomesticLighting, setLoadTypeLengthToFirstFitting,
+  setLoadTypeIsDomesticLighting,
   setLoadTypeSocketIsForSpecificEquipment,
   setLoadTypeSocketNotInDwelling,
   setLoadTypeSocketUsedByInstructedOrSkilledPerson, setLoadTypeSocketUsedUnderSupervision
 } from '@hcworkspace/electricaldomain/load/data-access';
-import { Store } from '@ngrx/store';
+
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { MAX_DECIMAL_PLACES_FOR_DISPLAY, Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-load-type',
@@ -30,6 +32,10 @@ import { TranslocoDirective } from '@ngneat/transloco';
   ],
 })
 export class LoadTypeComponent implements OnInit {
+  static validationGroup = 'Type';
+
+  readonly lengthToFirstFittingInputName: string = 'lengthToFirstFitting';
+
   loadType: LoadType | undefined;
   loadTypeOptions: LoadTypeOptions | undefined;
   regulation: Regulation | undefined;
@@ -53,22 +59,30 @@ export class LoadTypeComponent implements OnInit {
     //console.log('initialize in mep-load-type');
     this.loadFacade.fetchedLoad$.subscribe((load => {
       //console.log('%cIn fetchedLoad$ in mep-load-type', 'background: black; color: LightGreen');
-      if (load !== null && load !== undefined) {
+      if (load) {
         this.loadType = load.loadType;
       }
     }));
 
     this.loadFacade.fetchedLoadTypeOptions$.subscribe(loadTypeOpts => {
       //console.log('%cIn fetchedLoadTypeOptions$', 'background: black; color: LightGreen');
-      if (loadTypeOpts !== null && loadTypeOpts !== undefined) {
-        this.loadTypeOptions = loadTypeOpts;
-        this.isValidLengthToFirstFitting = isNumberValid(this.lengthToFirstFitting, this.loadTypeOptions.lengthToFirstFitting);
+      this.loadTypeOptions = loadTypeOpts;
+      
+      if (this.loadType?.lengthToFirstFitting && this.loadTypeOptions?.lengthToFirstFitting) {
+        this.isValidLengthToFirstFitting = 
+          isNumberValid(this.loadType.lengthToFirstFitting, this.loadTypeOptions.lengthToFirstFitting);
       }
+
+      this.loadFacade.updateDetailsValidationErrors(
+        this.isValidLengthToFirstFitting,
+        LoadTypeComponent.validationGroup,
+        this.lengthToFirstFittingInputName
+      );
     });
     
     this.loadFacade.fetchedRegulation$.subscribe(regulation => {
       //console.log('%cIn fetchedRegulation$', 'background: black; color: LightGreen');
-      if (regulation !== null && regulation !== undefined) {
+      if (regulation) {
         this.regulation = regulation;
       }
     });
@@ -144,13 +158,28 @@ export class LoadTypeComponent implements OnInit {
     this.loadType!.lengthToFirstFitting = value;
   }
 
-  onUpdateLengthToFirstFitting() {
-    //console.log("Entered the \"onUpdateLengthToFirstFitting\" function");
-    this.isValidLengthToFirstFitting = isNumberValid(this.loadType!.lengthToFirstFitting, this.loadTypeOptions!.lengthToFirstFitting);
+
+  onLengthToFirstFittingEditing(model: NgModel): void {
+    
+    if (!this.loadTypeOptions?.lengthToFirstFitting) { return; }
+
+    this.isValidLengthToFirstFitting = isNumberValid(model.value, this.loadTypeOptions.lengthToFirstFitting);
+
+    this.loadFacade.updateDetailsValidationErrors(
+      this.isValidLengthToFirstFitting,
+      LoadTypeComponent.validationGroup,
+      model.name
+    );
+  }
+
+  onLengthToFirstFittingEditComplete(lengthToFirstFitting: number | null): void {
+    
+    if (!this.loadTypeOptions?.lengthToFirstFitting) { return; }
+
+    this.isValidLengthToFirstFitting = isNumberValid(lengthToFirstFitting, this.loadTypeOptions.lengthToFirstFitting);
 
     if (this.isValidLengthToFirstFitting) {
-      //console.log("Called the \"setLoadTypeLengthToFirstFitting\" action";
-      this.store.dispatch(setLoadTypeLengthToFirstFitting({ lengthToFirstFitting: this.loadType!.lengthToFirstFitting }));
+      this.loadFacade.updateLengthToFirstFitting(lengthToFirstFitting!);
     }
   }
 

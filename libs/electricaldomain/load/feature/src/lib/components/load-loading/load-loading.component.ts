@@ -219,7 +219,7 @@ export class LoadLoadingComponent implements OnInit {
     this.isValidDesignCurrent = isNumberValid(designCurrent, this.loadingOptions.current);
 
     if (this.isValidDesignCurrent) {
-      this.loadFacade.UpdateDesignCurrent(designCurrent!);
+      this.loadFacade.updateDesignCurrent(designCurrent!);
     }
   }
 
@@ -243,7 +243,7 @@ export class LoadLoadingComponent implements OnInit {
     this.isValidTruePower = isNumberValid(truePower, this.truePowerOptions);
 
     if (this.isValidTruePower) {
-      this.loadFacade.UpdateTruePower(truePower!);
+      this.loadFacade.updateTruePower(truePower!);
     }
   }
 
@@ -267,7 +267,7 @@ export class LoadLoadingComponent implements OnInit {
     this.isValidPowerFactor = isNumberValid(powerFactor, this.loadingOptions.powerFactor);
 
     if (this.isValidPowerFactor) {
-      this.loadFacade.UpdatePowerFactor(powerFactor!);
+      this.loadFacade.updatePowerFactor(powerFactor!);
     }
   }
 
@@ -291,7 +291,7 @@ export class LoadLoadingComponent implements OnInit {
     this.isValidThirdHarmonic = isNumberValid(thirdHarmonic, this.loadingOptions.thirdHarmonic);
 
     if (this.isValidThirdHarmonic) {
-      this.loadFacade.UpdatePowerFactor(thirdHarmonic!);
+      this.loadFacade.updatePowerFactor(thirdHarmonic!);
     }
   }
 }
