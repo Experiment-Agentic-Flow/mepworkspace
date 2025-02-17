@@ -54,6 +54,19 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.IsDuplicateItemPanelDisplayed();
     }
 
+    public void MultiDuplicateSelectedItemsInAuditTrail(int noofLineItems)
+    {
+      _auditTrailPage.ClickAuditTrailLink();
+      _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
+      _auditTrailPage.ClickDuplicateButton();
+      _auditTrailPage.WaitForDuplicateButtonToBeClickableAndVisible();
+      _waitHelper.PowerNap("large");
+      _auditTrailPage.ClickMultipleDuplicateButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.IsGreenToastDisplayed();
+    }
+
     public void CommonStepsToVerifyTheScaleChangeInAuditTrailGrid(string contentType, EstimateLineItemData estimateLineItemDataList)
     {
       switch (contentType)

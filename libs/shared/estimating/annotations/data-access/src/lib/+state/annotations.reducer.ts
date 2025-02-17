@@ -459,7 +459,7 @@ export function annotationsReducer(
           baseFilters.users[userId] = { checked: true, isVisible: true };
         }
 
-        const layerId = group.annotations[0]?.layerId || DEFAULT_LAYER;
+        const layerId = group.annotations[0].layerId || DEFAULT_LAYER;
         if (baseFilters.layers[layerId]) {
           baseFilters.layers[layerId].isVisible = true;
         } else {
