@@ -6,6 +6,7 @@
     "modificationDate": "Modified Date",
     "selectList": "Select a List",
     "selectListDescription": "Select a list on the left to see your assemblies",
+    "selectDesignationListDescription": "Select a list on the left to see your designations",
     "createInitialList": "Create Initial List",
     "createInitialListDescription": "Add initial list by selecting the \"+\" icon in the upper left hand corner",
     "noAssemblies": "Selected list has no Assemblies",
