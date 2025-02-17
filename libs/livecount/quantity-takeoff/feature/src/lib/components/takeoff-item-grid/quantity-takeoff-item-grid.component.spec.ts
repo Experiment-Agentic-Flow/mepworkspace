@@ -830,12 +830,12 @@ describe(TakeoffItemGridComponent.name, () => {
         it('should remove the unit appended to each quantity column name from the visible columns list and hidden columns list', () => {
           const columns = [
             { name: 'itemDescription', caption: 'Item Description', type: '' },
-            { name: 'itemType', caption: 'Item Type', type: '' },
             { name: 'length', caption: 'Length (ft)', type: '' },
             { name: 'property (1),prop', caption: 'property (1)', type: '' },
             { name: 'property (2),prop', caption: 'property (2)', type: '' },
+            { name: 'itemType', caption: 'Item Type', type: '' },
           ];
-          const visibleColumns = columns.slice(0, 4);
+          const visibleColumns = columns.slice(0, 3);
           (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce(visibleColumns);
           (component[`gridConfig`].getAllApplicableColumns as jest.Mock).mockReturnValueOnce(columns.map(x => x.name));
           component.gridOptions.columns = columns as any;
@@ -844,12 +844,12 @@ describe(TakeoffItemGridComponent.name, () => {
 
           expect(component.visibleColumnsList).toEqual([
             { id: 'itemDescription', text: 'Item Description' },
-            { id: 'itemType', text: 'Item Type' },
             { id: 'length', text: 'Length' },
-            { id: 'property (1),prop', text: 'property (1)' },
+            { id: 'property (1),prop', text: 'property (1),prop' },
           ]);
           expect(component.hiddenColumnsList).toEqual([
-            { id: 'property (2),prop', text: 'property (2)' },
+            { id: 'itemType', text: 'Item Type' },
+            { id: 'property (2),prop', text: 'property (2),prop' },
           ]);
         });
 

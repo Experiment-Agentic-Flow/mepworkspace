@@ -8,7 +8,12 @@ import {
   TemplateRef,
   ChangeDetectorRef,
 } from '@angular/core';
-import { MEPColumnOptions, MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  MEPColumnOptions,
+  MEPGridComponent,
+  MEPGridOptions,
+  createExtensionMethods,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TranslocoService } from '@ngneat/transloco';
 import { QuantityTakeoffItem, UpdateItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -51,7 +56,7 @@ type excelExporterType = { exportDataGrid };
   styleUrls: ['./quantity-takeoff-item-grid.component.scss'],
 })
 export class TakeoffItemGridComponent implements OnInit, OnDestroy {
-  @ViewChild(MEPGridComponent ) mepGrid: MEPGridComponent;
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('viewSelector', { static: true }) viewSelector: TemplateRef<any>;
   @ViewChild('viewMenus', { static: true }) viewMenus: TemplateRef<any>;
   @ViewChild('columnOptions', { static: true }) columnOptionsTemplate: TemplateRef<any>;
@@ -88,6 +93,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   areColumnOptionsLoaded: boolean = false;
   fileSaver: fileSaverType = { saveAs };
   excelExporter: excelExporterType = { exportDataGrid };
+  quantityNames = new Set(Object.values(QuantityNames));
+  standardColumns = new Set(['itemDescription', 'itemType', 'origin', 'documentName']);
 
   @Output() addTakeoff: EventEmitter<{ isTakeoffElementButtonClick?: boolean }> = new EventEmitter();
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
@@ -118,7 +125,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.selectedEstimateId = estimate.id;
     this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
     const columnOptions = await firstValueFrom(
-      this.quantityTakeoffManagerFacade.columnOptions$.pipe(filter(options => options !== undefined))
+      this.quantityTakeoffManagerFacade.columnOptions$.pipe(filter((options) => options !== undefined))
     );
     await this.gridConfig.initializeConfigurations(estimate, columnOptions);
     this.takeoffItems = this.gridConfig.getDataSourceConfiguration(this.selectedEstimateId);
@@ -127,8 +134,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       ...this.defaultView,
       gridConfig: {
         ...this.defaultView.gridConfig,
-        columns: this.getDefaultViewColumns()
-      }
+        columns: this.getDefaultViewColumns(),
+      },
     };
     this.mepGridViewsApiService.setDefaultView(this.defaultView);
     this.changeDetectorRef.detectChanges();
@@ -451,8 +458,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   };
 
   private onOptionChanged = (event) => {
-    if (this.isGridLoaded)
-    this.validateIsGridEditEvent(event);
+    if (this.isGridLoaded) this.validateIsGridEditEvent(event);
     if (event.fullName.match(/columns\[\d+].filterValue/)) {
       this.isColumnFilterActive = event.value !== null;
     } else if (event.fullName.includes(ValidEditOperations.orderChange)) {
@@ -708,25 +714,27 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         dataType: column.dataType,
         width: column.width,
         fixed: column.fixed,
-        visible: currentVisibleColumns.includes(column.name)
+        visible: currentVisibleColumns.includes(column.name),
       };
       if (newColumn.visible) {
         newColumn.visibleIndex = visibilityStartIndex;
         visibilityStartIndex++;
       }
-      return newColumn
+      return newColumn;
     });
   }
 
   private handlePropertiesColumnConfigurations(currentVisibleColumns: string[], visibleListColumn: string[]) {
     const propertiesToRemove = currentVisibleColumns.filter(
-      (columnName) => !visibleListColumn.includes(columnName)  && is3DProperty(columnName));
+      (columnName) => !visibleListColumn.includes(columnName) && is3DProperty(columnName)
+    );
     if (propertiesToRemove.length > 0) {
       this.removeColumnConfiguration(propertiesToRemove);
     }
 
     const propertiesToAdd = visibleListColumn.filter(
-      (columnName) => !currentVisibleColumns.includes(columnName)  && is3DProperty(columnName));
+      (columnName) => !currentVisibleColumns.includes(columnName) && is3DProperty(columnName)
+    );
     if (propertiesToAdd.length > 0) {
       this.addColumnConfiguration(propertiesToAdd);
     }
@@ -817,11 +825,14 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     let allVisibleColumns = this.getCurrentApplicableVisibleColumns();
     if (allVisibleColumns) {
       this.visibleColumnsList = allVisibleColumns.map((column) => {
-        if (Object.values(QuantityNames).includes(column.name as QuantityNames)) {
-          return { text: column.caption.split('(')[0].trim(), id: column.name };
-        } else {
-          return { text: column.caption, id: column.name };
-        }
+        return {
+          text: this.quantityNames.has(column.name as QuantityNames)
+            ? column.caption.split('(')[0].trim()
+            : this.standardColumns.has(column.name)
+              ? column.caption
+              : column.name,
+          id: column.name,
+        };
       });
     }
   }
@@ -838,11 +849,14 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       hiddenColumnsNameList.forEach((column) => {
         let columnDetails = this.gridOptions.columns.find((col) => col?.name === column);
         if (columnDetails) {
-          if (Object.values(QuantityNames).includes(columnDetails.name as QuantityNames)) {
-            this.hiddenColumnsList.push({ text: columnDetails.caption.split('(')[0].trim(), id: columnDetails.name });
-          } else {
-            this.hiddenColumnsList.push({ text: columnDetails.caption, id: columnDetails.name });
-          }
+          this.hiddenColumnsList.push({
+            text: this.quantityNames.has(columnDetails.name as QuantityNames)
+              ? columnDetails.caption.split('(')[0].trim()
+              : this.standardColumns.has(columnDetails.name)
+                ? columnDetails.caption
+                : columnDetails.name,
+            id: columnDetails.name,
+          });
         } else {
           this.hiddenColumnsList.push({ text: column, id: column });
         }
