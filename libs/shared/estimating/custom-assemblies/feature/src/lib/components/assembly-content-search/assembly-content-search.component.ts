@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import {
@@ -10,6 +10,7 @@ import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assembli
 import {
   AssemblyItemUi,
   CalculationBaseType,
+  ContentSearchType,
   ItemSourceType,
   MeasureType,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
@@ -39,8 +40,18 @@ import { featureScopeFactory } from '../../transloco.scope';
   ],
 })
 export class AssemblyContentSearchComponent implements OnInit {
-  contentSearchOptions = new ContentSearchOptions();
+  libraryContentSearchOptions = new ContentSearchOptions();
+  assembliesContentSearchOptions = new ContentSearchOptions();
+
   private readonly Items_Limit = 100;
+
+   @Input() assemblyCategory: string;
+
+   get contentSearchType() {
+    return ContentSearchType;
+    }
+
+    activeSearchTab = ContentSearchType.Library
 
   constructor(
     private stateService: StateService,
@@ -50,14 +61,25 @@ export class AssemblyContentSearchComponent implements OnInit {
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
     private applicationSettingsApi: ApplicationSettingsApi
   ) {
-    this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
+    this.libraryContentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
       'assemblies.assembliesContentSearch.addButtonText'
     );
-    this.contentSearchOptions.actions.addSearchItem.isTooltipVisible = true;
-    this.contentSearchOptions.actions.addSearchItem.tooltipDisabledText = this.translocoService.translateObject(
+    this.libraryContentSearchOptions.actions.addSearchItem.isTooltipVisible = true;
+    this.libraryContentSearchOptions.actions.addSearchItem.tooltipDisabledText = this.translocoService.translateObject(
       'assemblies.assembliesContentSearch.addButtonDisabledTooltip'
     );
-    this.contentSearchOptions.actions.addSearchItem.tooltipEnabledText = this.translocoService.translateObject(
+    this.libraryContentSearchOptions.actions.addSearchItem.tooltipEnabledText = this.translocoService.translateObject(
+      'assemblies.assembliesContentSearch.addButtonTooltip'
+    );
+
+    this.assembliesContentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
+      'assemblies.assembliesContentSearch.addButtonText'
+    );
+    this.assembliesContentSearchOptions.actions.addSearchItem.isTooltipVisible = true;
+    this.assembliesContentSearchOptions.actions.addSearchItem.tooltipDisabledText = this.translocoService.translateObject(
+      'assemblies.assembliesContentSearch.addButtonDisabledTooltip'
+    );
+    this.assembliesContentSearchOptions.actions.addSearchItem.tooltipEnabledText = this.translocoService.translateObject(
       'assemblies.assembliesContentSearch.addButtonTooltip'
     );
   }
@@ -70,11 +92,11 @@ export class AssemblyContentSearchComponent implements OnInit {
     return combineLatest([this.stateService.contentSearchProvidersConfig$, itemLibrarySearchConfig])
       .pipe(map(([config1, config2]) => [...config1, ...config2]))
       .subscribe((providers) => {
-        this.contentSearchOptions.providers.push(...providers);
+        this.libraryContentSearchOptions.providers.push(...providers);
       });
   }
 
-  onContentSearchReady(options: ContentSearchOptions) {
+  onLibraryContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemsAdded$
       .pipe(withLatestFrom(this.assembliesFacade.assemblyItems$))
       .subscribe(([item, assemblyItems]) => {
@@ -94,6 +116,41 @@ export class AssemblyContentSearchComponent implements OnInit {
           this.assembliesFacade.addAssemblyItem(assemblyItem);
         }
       });
+  }
+
+  onAssembliesContentSearchReady(options: ContentSearchOptions) {
+    options.api.events.searchItemsAdded$
+      .pipe(withLatestFrom(this.assembliesFacade.assemblyItems$))
+      .subscribe(([item, assemblyItems]) => {
+        if (assemblyItems.length >= this.Items_Limit) {
+          this.toastService.error(
+            this.translocoService.translate('assemblies.assembliesContentSearch.addItemFailMessage', {
+              limit: this.Items_Limit,
+            })
+          );
+        } else {
+          let assemblyItem: AssemblyItemUi;
+          if (item.providerKey === Catalog.ItemLibrary) {
+            assemblyItem = this.convertFromItemLibraryItemToAssemblyItem(item);
+          } else {
+            assemblyItem = this.convertFromTopazToAssemblyItem(item);
+          }
+          this.assembliesFacade.addAssemblyItem(assemblyItem);
+        }
+      });
+  }
+
+  onToolbarItemClick(contentSearchType: ContentSearchType) {
+    this.activeSearchTab = contentSearchType;
+    switch (contentSearchType) {
+      case ContentSearchType.Library:
+
+        break;
+      case ContentSearchType.Library:
+        break;
+      }
+
+
   }
 
   private convertFromTopazToAssemblyItem(topazItem: any) {
@@ -184,4 +241,6 @@ export class AssemblyContentSearchComponent implements OnInit {
 
     return assemblyItem;
   }
+
+
 }
