@@ -18,7 +18,7 @@ import { TranslocoDirective, TranslocoTestingModule } from '@ngneat/transloco';
 import { StoreModule } from '@ngrx/store';
 import { Column } from 'devextreme/ui/data_grid';
 import { MockDirective, MockModule, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { MeasurementRowData, MeasurementSummaryComponent } from './measurement-summary.component';
 
 describe('MeasurementSummaryComponent', () => {
@@ -44,6 +44,7 @@ describe('MeasurementSummaryComponent', () => {
 
     measurementsFacade = MockService(MeasurementsFacade, {
       selectedEstimateMeasurements: signal(undefined),
+      measurementIdToSelect$: EMPTY,
     });
     spyOnAllFunctions(measurementsFacade);
 
@@ -85,6 +86,28 @@ describe('MeasurementSummaryComponent', () => {
 
   it('should create', () => {
     expect(createComponent()).toBeTruthy();
+  });
+
+  it('should selected the measurement when the measurementIdToSelect$ emits', () => {
+    const measurementId = 'measurement-id';
+    const measurementIdToSelectSubject = new Subject<string>();
+    measurementsFacade.measurementIdToSelect$ = measurementIdToSelectSubject.asObservable();
+
+    createComponent();
+
+    component.mepGrid = {
+      dxGrid: {
+        instance: {
+          selectRows: jest.fn().mockName('selectRows'),
+          navigateToRow: jest.fn().mockName('navigateToRow'),
+        },
+      },
+    } as any;
+
+    measurementIdToSelectSubject.next(measurementId);
+
+    expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalledExactlyOnceWith([measurementId], false);
+    expect(component.mepGrid.dxGrid.instance.navigateToRow).toHaveBeenCalledExactlyOnceWith(measurementId);
   });
 
   describe('dataSource', () => {
@@ -171,10 +194,16 @@ describe('MeasurementSummaryComponent', () => {
       createComponent();
 
       const gridOptions = component.gridOptions();
-      expect(gridOptions.selection.mode).toEqual('none');
+      expect(gridOptions.keyExpr).toEqual('id');
+      expect(gridOptions.selection.mode).toEqual('single');
       expect(gridOptions.editing.mode).toEqual('cell');
       expect(gridOptions.sorting.mode).toEqual('multiple');
       expect(gridOptions.scrolling.mode).toEqual('virtual');
+      expect(gridOptions.rowDragging).toEqual({
+        allowReordering: false,
+        allowDropInsideItem: false,
+        showDragIcons: false,
+      });
       expect(gridOptions.stateStoring.storageKey).toEqual('mep-measurement-summary_grid');
       expect(gridOptions.dataSource).toEqual([
         {

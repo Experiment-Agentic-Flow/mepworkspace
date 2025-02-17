@@ -13,4 +13,8 @@ export class MeasurementsApiService implements MeasurementsApi {
   setIsSummaryOpen(isOpen: boolean): void {
     this.measurementsFacade.setIsSummaryOpen(isOpen);
   }
+
+  findInSummary(id: string): void {
+    this.measurementsFacade.findInSummary(id);
+  }
 }

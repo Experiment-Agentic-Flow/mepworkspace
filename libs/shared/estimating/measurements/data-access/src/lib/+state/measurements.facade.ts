@@ -23,6 +23,9 @@ export class MeasurementsFacade {
 
   readonly isSummaryOpen = this.store.selectSignal(getIsSummaryOpen);
 
+  private readonly measurementIdToSelectSubject = new Subject<string>();
+  measurementIdToSelect$ = this.measurementIdToSelectSubject.asObservable();
+
   private readonly trackingMeasurements = this.store.selectSignal(getTrackingMeasurements);
 
   private readonly _selectedEstimateMeasurements = signal<Measurement[]>([]);
@@ -30,6 +33,10 @@ export class MeasurementsFacade {
 
   setIsSummaryOpen(isOpen: boolean) {
     this.store.dispatch(MeasurementsActions.setIsSummaryOpen({ isOpen }));
+  }
+
+  findInSummary(id: string) {
+    this.measurementIdToSelectSubject.next(id);
   }
 
   private trackMeasurements() {
