@@ -1,16 +1,5 @@
 import { CommonModule } from '@angular/common';
-import {
-  Component,
-  computed,
-  inject,
-  ViewChild,
-  ElementRef,
-  OnInit,
-  effect,
-  OnDestroy,
-  Signal,
-  signal,
-} from '@angular/core';
+import { Component, computed, inject, ViewChild, ElementRef, OnInit, effect, OnDestroy } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, FormControl, FormGroup } from '@angular/forms';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
@@ -18,7 +7,8 @@ import { DxPopupModule, DxTemplateModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-create-wbs-tag',
@@ -43,13 +33,17 @@ export class CreateWbsTagComponent implements OnDestroy {
   visible = computed(() => this.wbsFacade.isCreateWbsTagPopupVisible());
 
   newWbsTagForm: FormGroup<{
-    tagName: FormControl<string>;
+    nodeName: FormControl<string>;
   }>;
   currentBreakdown: { id: string; name: string };
   availableBreakdowns: { id: string; name: string }[] = [];
-  @ViewChild('tagName') tagNameInput: ElementRef;
+  @ViewChild('nodeName') nodeNameInput: ElementRef;
+  customerForestId: string;
 
   constructor(private translocoService: TranslocoService) {
+    this.wbsFacade.customerForestId$.subscribe((customerForestId) => {
+      this.customerForestId = customerForestId;
+    });
 
     this.availableBreakdowns = this.hcuiEstimatesApi
       .estimateWbsTreeList()
@@ -60,7 +54,7 @@ export class CreateWbsTagComponent implements OnDestroy {
       .sort((a, b) => a.name.localeCompare(b.name));
 
     this.newWbsTagForm = new FormGroup({
-      tagName: new FormControl(''),
+      nodeName: new FormControl(''),
     });
 
     effect(() => {
@@ -81,7 +75,23 @@ export class CreateWbsTagComponent implements OnDestroy {
   }
 
   onShown() {
-    this.tagNameInput.nativeElement.focus();
+    this.nodeNameInput.nativeElement.focus();
+  }
+
+  onSubmitWbsForm() {
+   
+    if (this.newWbsTagForm.valid) {
+      const wbsNode: WbsNode = {
+        id: Guid.create().toString(),
+        nodeName: this.newWbsTagForm.value.nodeName.trim(),
+        forestId: this.customerForestId,
+        treeId: this.currentBreakdown.id,
+        deleted: false,
+      };
+
+      this.wbsFacade.createNode(wbsNode);
+      this.closePopUp();
+    }
   }
 
   private getTranslatedWbsTreeName(wbsTreeName: string): string {
