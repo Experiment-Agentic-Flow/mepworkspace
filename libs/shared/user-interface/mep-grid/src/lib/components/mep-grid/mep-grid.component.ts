@@ -429,7 +429,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
               this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabled') // fallback to default text when consumer hasn't configured
             );
           } else {
-            // HON-30903 - Missing case where grid has disabled drag and drop ordering e.g. due to there being no rows to order.
+            if (this.isGridEmpty()) {
+              return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledEmptyGrid');
+            }
+
             return this.translocoService.translate('mepGrid.toolbar.reorderItems');
           }
         }),

@@ -1,5 +1,4 @@
 @import 'trimbleThemes/theme.scss';
-
 ::ng-deep .add-model-dialog {
   #selectItemTypesTitle {
     padding-left: 20px;
@@ -83,10 +82,15 @@
     }
   }
 
-  .add-model-template-dropdown {
-    width: 443px;
-    padding-left: 20px;
-    padding-top: 18px;
+  .template-container {
+    display: flex;
+    gap: 1rem;
+    align-items: end;
+    .add-model-template-dropdown {
+      width: 443px;
+      padding-left: 20px;
+      padding-top: 18px;
+    }
   }
 
   .template-dropdown-label{
@@ -159,3 +163,6 @@
   );
 }
 
+.header {
+  font-weight: bold;
+}
