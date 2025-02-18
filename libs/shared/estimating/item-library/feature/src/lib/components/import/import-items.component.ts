@@ -15,6 +15,8 @@ import {
   ImportItemsStatus,
 } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/item-library/tokens';
+import { TranslocoService } from '@ngneat/transloco';
+import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-import-items',
@@ -30,15 +32,18 @@ export class ImportItemsComponent implements OnChanges {
   invalidFileFormat = false;
   isFileProcessing: Signal<boolean>;
   isEstimatedTimeRemainingVisible: Signal<boolean>;
+  estimateTimeRemainingText: Signal<string>;
   importStatusMessageKey: Signal<string>;
   errorMessageKey: Signal<string>;
   isImportEnabled: Signal<boolean>;
   ImportStatus = ImportItemsStatus;
-  private allowedFileTypes = ['application/x-zip-compressed', 'application/zip']
+  importStatusMessage: Signal<string>;
+  private allowedFileTypes = ['application/x-zip-compressed', 'application/zip'];
 
   constructor(
     private importItemFacade: ImportItemsFacade,
-    @Inject(IMPORT_ITEMS_EXPORT_TOOL_LINK) private exportToolLink: string
+    @Inject(IMPORT_ITEMS_EXPORT_TOOL_LINK) private exportToolLink: string,
+    private translocoService: TranslocoService
   ) {
     this.isFileProcessing = computed(
       () => this.importItemFacade.importStatus() > ImportItemsStatus.fileUploadCompleted
@@ -53,11 +58,33 @@ export class ImportItemsComponent implements OnChanges {
         this.importItemFacade.importStatus() != ImportItemsStatus.dataAlreadyExtracted
     );
 
+    this.estimateTimeRemainingText = computed(() => {
+      return this.importItemFacade.selectedFile().estimatedTimeRemaining > 60
+        ? this.translocoService.translateObject(`${featureScopeName}.importItems.estimatedTimeRemainingMinutes`, {
+            estimatedTime: Math.ceil(this.importItemFacade.selectedFile().estimatedTimeRemaining / 60),
+          })
+        : this.importItemFacade.selectedFile().estimatedTimeRemaining > 1
+          ? this.translocoService.translateObject(`${featureScopeName}.importItems.estimatedTimeRemainingSeconds`, {
+              estimatedTime: this.importItemFacade.selectedFile().estimatedTimeRemaining,
+            })
+          : this.translocoService.translate(`${featureScopeName}.importItems.lessThanASecond`);
+    });
+
     this.selectedFile = this.importItemFacade.selectedFile;
 
-    this.importStatusMessageKey = computed(() =>
-      this.isFileProcessing() ? 'uploadingFile.messageProcessing' : 'uploadingFile.messageUploading'
-    );
+    this.importStatusMessageKey = computed(() => {
+      if (this.isFileProcessing()) {
+        switch (this.importItemFacade.importStatus()) {
+          case ImportItemsStatus.dataStagingInProgress:
+          case ImportItemsStatus.dataStaged:
+          case ImportItemsStatus.dataStagingFailed:
+            return 'uploadingFile.messagePreparingImport';
+          default:
+            return 'uploadingFile.messageProcessing';
+        }
+      }
+      return 'uploadingFile.messageUploading';
+    });
 
     this.errorMessageKey = computed(() =>
       this.importItemFacade.importStatus() === ImportItemsStatus.dataAlreadyExtracted
@@ -79,7 +106,7 @@ export class ImportItemsComponent implements OnChanges {
   onFileUploadValueChanged(event) {
     if (event.value.length === 0) return;
 
-    this.invalidFileFormat = !this.allowedFileTypes.some(allowedType => allowedType === event.value[0].type);
+    this.invalidFileFormat = !this.allowedFileTypes.some((allowedType) => allowedType === event.value[0].type);
     if (this.invalidFileFormat) return;
 
     this.importItemFacade.startImport(event.value[0]);
