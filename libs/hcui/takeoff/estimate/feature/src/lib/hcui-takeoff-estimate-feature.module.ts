@@ -4,6 +4,7 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
+import { HcuiTakeoffDesignationsFeatureModule } from '@hcworkspace/hcui/takeoff/designations/feature';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { HcuiTakeoffEstimateAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
@@ -99,6 +100,7 @@ import { TakeoffAuditTrailAssemblyDetailGridComponent } from './components/takeo
     SharedUserInterfaceMepSpinnerModule,
     HcuiTakeoffCoreFeatureModule,
     HcuiTakeoffAssembliesFeatureModule,
+    HcuiTakeoffDesignationsFeatureModule,
     HcuiTakeoffFavoritesFeatureModule,
     HcuiTakeoffHvacFeatureModule,
     HcuiTakeoffLibraryFeatureModule,
