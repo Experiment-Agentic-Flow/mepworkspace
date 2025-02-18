@@ -77,6 +77,10 @@
       "continueWithoutSavingBtn": "Continuer sans enregistrer",
       "saveTemplateBtn": "Enregistrer le modèle"
     },
+    "templateOptions": {
+      "title": "Options de modèle",
+      "saveAs":"Enregistrer comme nouveau modèle"
+    },
     "validations": {
       "modelNameRequiredMessage": "Le nom du modèle est requis"
     }

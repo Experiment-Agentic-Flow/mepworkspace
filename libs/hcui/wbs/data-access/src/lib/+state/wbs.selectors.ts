@@ -14,12 +14,12 @@ const getWbsReferenceDataTree = createSelector(
   (wbsReferenceData: WbsReferenceData[], props: { region: string; industry: string; tier: Tier; treeName: string }) =>
     wbsReferenceData
       ? wbsReferenceData.find(
-          (data) =>
-            data.region === props.region &&
-            data.industry === props.industry &&
-            data.tier === props.tier &&
-            data.treeName === props.treeName
-        )
+        (data) =>
+          data.region === props.region &&
+          data.industry === props.industry &&
+          data.tier === props.tier &&
+          data.treeName === props.treeName
+      )
       : null
 );
 
@@ -52,6 +52,10 @@ const getAdditionalTreesToCreate = createSelector(getWbsState, (state) => state.
 //WBS nodes
 const getNodesLoaded = createSelector(getWbsState, (state) => state.nodesLoaded);
 const getSelectedNodesExtended = createSelector(getWbsState, (state) => state.selectedNodesExtended);
+const getSelectedTagsForMultipleDuplicate = createSelector(
+  getWbsState,
+  (state) => state.selectedTagsForMultipleDuplicate
+);
 
 const getAllWbsNodes = createSelector(getWbsState, (state) =>
   SortingService.sortDataByProperty(state.activeNodes.concat(state.deletedNodes), 'nodeName')
@@ -100,6 +104,7 @@ export const wbsQuery = {
   getFilteredActiveNodes,
   getIsWbsUpdateInProgress,
   getSelectedNodesExtended,
+  getSelectedTagsForMultipleDuplicate,
   getSelectedCategory,
   getCustomerTrees,
   getAllWbsNodes,

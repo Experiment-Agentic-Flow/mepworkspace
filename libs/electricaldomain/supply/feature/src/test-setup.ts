@@ -5,7 +5,9 @@ globalThis.ngJest = {
     errorOnUnknownProperties: true,
   },
 };
-import 'jest-preset-angular/setup-jest';
+import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
+
+setupZoneTestEnv();
 import { NumberOptions, VoltageDropSupplyType, VoltageDropMode, FaultLevelOptions, VoltageDropSettingsOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of, EMPTY } from 'rxjs';
 import { SupplyFacade } from '../../data-access/src/lib/+state/supply.facade';
