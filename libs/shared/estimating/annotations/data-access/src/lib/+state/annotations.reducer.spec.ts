@@ -10,7 +10,6 @@ import {
   AnnotationWith,
   CrudOperation,
   DescriptionByTakeoffIds,
-  MeasurementReportRequest,
   TakeoffAnnotation,
   TakeOffIdsByDrawingId,
   TakeOffIdsByDrawingIdAndMultiPageId,
@@ -2925,33 +2924,6 @@ describe('Annotations Reducer', () => {
     const action = annotationsActions.toggleEstimatingFilters(false);
     const result: AnnotationsState = annotationsReducer(initialState, action);
     expect(result.isEstimatingFilteringEnabled).toBe(false);
-  });
-
-  it('getMeasurementReportData should set isMeasurementReportInProgress to true', () => {
-    const measurementReportRequestObject: MeasurementReportRequest = {
-      estimateId: '1234',
-      drawings: {
-        ['drawingId1']: { name: 'Drawing1', unitOfMeasure: 'Feet' },
-        ['drawingId2']: { name: 'Drawing2', unitOfMeasure: 'Metric' },
-      },
-      layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
-    };
-
-    const action = annotationsActions.getMeasurementReportData(measurementReportRequestObject, 'estimateName');
-    const result: AnnotationsState = annotationsReducer(initialState, action);
-    expect(result.isMeasurementReportInProgress).toBe(true);
-  });
-
-  it('getMeasurementReportDataError should set isMeasurementReportInProgress to false', () => {
-    const action = annotationsActions.getMeasurementReportDataError();
-    const result: AnnotationsState = annotationsReducer(initialState, action);
-    expect(result.isMeasurementReportInProgress).toBe(false);
-  });
-
-  it('getMeasurementReportDataSuccess should set isMeasurementReportInProgress to false', () => {
-    const action = annotationsActions.getMeasurementReportDataSuccess('fileName');
-    const result: AnnotationsState = annotationsReducer(initialState, action);
-    expect(result.isMeasurementReportInProgress).toBe(false);
   });
 
   describe('deleteTakeoffSuccess', () => {
