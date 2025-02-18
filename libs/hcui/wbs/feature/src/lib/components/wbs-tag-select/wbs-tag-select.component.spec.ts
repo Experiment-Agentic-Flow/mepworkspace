@@ -42,24 +42,23 @@ describe('WbsTagSelectComponent', () => {
     wbsFacade.isCreateWbsTagPopupVisible = signal(false);
     wbsFacade.selectedNodesExtended = signal([]);
     wbsFacade.wbsNodes = signal([]);
-    wbsFacade.categoryWbsTagId = signal(''),
-
-    TestBed.configureTestingModule({
-      imports: [
-        WbsTagSelectComponent,
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          },
-        }),
-      ],
-      providers: [
-        { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
-        { provide: WbsFacade, useValue: wbsFacade },
-      ],
-    }).compileComponents();
+    (wbsFacade.categoryWbsTagId = signal('')),
+      TestBed.configureTestingModule({
+        imports: [
+          WbsTagSelectComponent,
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+              defaultLang: 'en',
+            },
+          }),
+        ],
+        providers: [
+          { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
+          { provide: WbsFacade, useValue: wbsFacade },
+        ],
+      }).compileComponents();
   });
 
   function createComponent(inputs: { wbsTreeId?: string } = {}) {
@@ -201,7 +200,6 @@ describe('WbsTagSelectComponent', () => {
       expect(tagElement.classes['italic-text']).toBeFalsy();
     });
   });
-
 
   describe('onTagChanged', () => {
     it('should add selected tag with the tree name of initial selection and emit setSelectedNodesExtended', () => {
@@ -357,6 +355,21 @@ describe('WbsTagSelectComponent', () => {
       component.onCreateNewTagClick();
 
       expect(component.ngSelect.close).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('onOpenDrawingSelect()', () => {
+    it('should set focus when ng-select is opened', () => {
+      wbsFacade.wbsNodes = signal([]);
+      createComponent();
+      fixture.detectChanges();
+
+      const ngSelect = fixture.debugElement.query(By.css('ng-select')).nativeElement;
+      const setFocusSpy = jest.spyOn(component, 'onOpenDrawingSelect');
+
+      ngSelect.dispatchEvent(new Event('open'));
+
+      expect(setFocusSpy).toHaveBeenCalled();
     });
   });
 });
