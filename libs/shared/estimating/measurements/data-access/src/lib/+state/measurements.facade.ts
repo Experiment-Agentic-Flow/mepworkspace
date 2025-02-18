@@ -1,10 +1,13 @@
 import { effect, Injectable, signal } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { Measurement } from '@hcworkspace/shared/estimating/annotations/model';
+import { Measurement, MeasurementPatch } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { MeasurementsEvents } from '@hcworkspace/shared/estimating/measurements/api';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { firstValueFrom, Subject, takeUntil } from 'rxjs';
+import { MeasurementService } from '../services/measurement.service';
 import { MeasurementsMapper } from '../util/measurements-mapper';
 import { MeasurementsActions } from './measurements.actions';
 import { getIsSummaryDownloadInProgress, getIsSummaryOpen, getTrackingMeasurements } from './measurements.selectors';
@@ -13,10 +16,12 @@ import { getIsSummaryDownloadInProgress, getIsSummaryOpen, getTrackingMeasuremen
 export class MeasurementsFacade {
   constructor(
     private readonly annotationsApi: AnnotationsApi,
-    private readonly annotationsService: AnnotationsService,
     private readonly estimatesApi: EstimatesApi,
+    private readonly measurementService: MeasurementService,
     private readonly measurementsMapper: MeasurementsMapper,
-    private readonly store: Store
+    private readonly mepToastService: MepToastService,
+    private readonly store: Store,
+    private readonly translocoService: TranslocoService
   ) {
     this.trackMeasurements();
   }
@@ -43,6 +48,24 @@ export class MeasurementsFacade {
 
   findInSummary(id: string) {
     this.measurementIdToSelectSubject.next(id);
+  }
+
+  async patchMeasurementById(measurementId: string, patch: MeasurementPatch) {
+    const updatedMeasurement = await firstValueFrom(
+      this.measurementService.patchMeasurementById(measurementId, patch)
+    ).catch(() => {
+      this.mepToastService.error(this.translocoService.translate('measurements.failedToUpdateMeasurement'));
+    });
+    if (!updatedMeasurement) {
+      return;
+    }
+
+    this._selectedEstimateMeasurements.update((measurements) => {
+      return measurements.map((measurement) => {
+        return measurement.id === updatedMeasurement.id ? updatedMeasurement : measurement;
+      });
+    });
+    this.store.dispatch(MeasurementsEvents.measurementPatched({ measurementId, patch }));
   }
 
   private trackMeasurements() {
@@ -72,7 +95,7 @@ export class MeasurementsFacade {
 
         try {
           const measurements = await firstValueFrom(
-            this.annotationsService
+            this.measurementService
               .getMeasurementsByEstimateId(selectedEstimateId)
               .pipe(takeUntil(getMeasurementsRequest$))
           );
