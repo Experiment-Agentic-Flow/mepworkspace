@@ -1,35 +1,41 @@
+import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
-import { MEPGridComponent } from './mep-grid.component';
+import { By } from '@angular/platform-browser';
 import {
   DevextremeTestDoublesModule,
   DxDataGridTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
+import { MepToolbarComponent, ToolbarTemplatesComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import CustomStore from 'devextreme/data/custom_store';
+import DataSource from 'devextreme/data/data_source';
+import {
+  CellPreparedEvent,
+  ContextMenuPreparingEvent,
+  EditorPreparingEvent,
+  FilterRow,
+  OptionChangedEvent,
+} from 'devextreme/ui/data_grid';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { CommonHeaderCellTemplatesComponent } from './templates/common/common-header-cell-templates.component';
-import { CommonCellTemplatesComponent } from './templates/common/common-cell-templates.component';
-import { CommonModule } from '@angular/common';
-import { ContentHostDirective } from './templates/content-host.directive';
+import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.service';
 import { MEPGridOptionsDirective } from './configuration/mep-grid-options.directive';
-import { By } from '@angular/platform-browser';
-import { MEPTemplateDirective } from './templates/mep-template.directive';
-import { BaseCellTemplateComponent } from './templates/common/base-cell-template.component';
 import {
   createExtensionMethods,
   defaultMEPExtensionMethods,
   MEPExtensionMethods,
 } from './extensions/extension-methods';
-import { MepToolbarComponent, ToolbarTemplatesComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { rowSelectorColumn, MEPColumnOptions, createColumnOptions } from './options/column-options';
-import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
-import DataSource from 'devextreme/data/data_source';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import CustomStore from 'devextreme/data/custom_store';
+import { MEPGridComponent } from './mep-grid.component';
+import { createColumnOptions, MEPColumnOptions, rowSelectorColumn } from './options/column-options';
 import { createGridOptions } from './options/grid-options';
-import { CellPreparedEvent, EditorPreparingEvent, FilterRow, OptionChangedEvent } from 'devextreme/ui/data_grid';
-import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.service';
 import { CustomCellTemplateLoaderService } from './services/custom-cell-template-loader.service';
 import { FilterRowConfigurationService } from './services/filter-row-configuration.service';
+import { BaseCellTemplateComponent } from './templates/common/base-cell-template.component';
+import { CommonCellTemplatesComponent } from './templates/common/common-cell-templates.component';
+import { CommonHeaderCellTemplatesComponent } from './templates/common/common-header-cell-templates.component';
+import { ContentHostDirective } from './templates/content-host.directive';
+import { MEPTemplateDirective } from './templates/mep-template.directive';
 
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
@@ -1119,7 +1125,7 @@ describe('MEPGridComponent', () => {
       });
     });
 
-    it('should not clear selection when rowselector cell click of row which is not already selected row', () => {
+    it('should not clear selection when row selector cell click of row which is not already selected row', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
       const gridOptions = <any>{
@@ -1541,7 +1547,7 @@ describe('MEPGridComponent', () => {
     });
 
     describe('Initial load', () => {
-      it('should show when the datsource has NO data', () => {
+      it('should show when the datasource has NO data', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
           columns: [{}],
@@ -1566,7 +1572,7 @@ describe('MEPGridComponent', () => {
         expect(noDataPlaceholder.title).toEqual('no data title');
       });
 
-      it('should NOT show when the datsource has data', () => {
+      it('should NOT show when the datasource has data', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
           columns: [{}],
@@ -1754,7 +1760,7 @@ describe('MEPGridComponent', () => {
         expect(noDataPlaceholder).toBeDefined();
       });
 
-      it('should NOT show when the datasource is replaced with an empty datsource and has been configured to show on inital load ONLY', () => {
+      it('should NOT show when the datasource is replaced with an empty datasource and has been configured to show on initial load ONLY', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
           columns: [{}],
@@ -1825,7 +1831,7 @@ describe('MEPGridComponent', () => {
         expect(noDataPlaceholder).toBeDefined();
       });
 
-      it('should NOT show when the datasource finishes re-loading with NO data and has been configured to show on inital load ONLY', () => {
+      it('should NOT show when the datasource finishes re-loading with NO data and has been configured to show on initial load ONLY', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         const dataSource = new DataSource([]);
         let dataSourceDataChangedCallBack;
@@ -2884,6 +2890,27 @@ describe('MEPGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.gridOptions.filterRow).toBe(translatedFilterRow);
+    });
+  });
+
+  describe('onGridContextMenuPreparing()', () => {
+    it('should emit the context menu preparing event', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = {
+        columns: [],
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
+        trimValues: false,
+        filterRow: {},
+      } as any;
+      fixture.detectChanges();
+
+      jest.spyOn(component.onContextMenuPreparing, 'emit').mockImplementation();
+      const event: ContextMenuPreparingEvent = { items: [] } as ContextMenuPreparingEvent;
+
+      component.onGridContextMenuPreparing(event);
+
+      expect(component.onContextMenuPreparing.emit).toHaveBeenCalledWith(event);
     });
   });
 });

@@ -5,6 +5,7 @@ import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   MeasurementsDataAccessModule,
   MeasurementsFacade,
@@ -16,6 +17,7 @@ import {
   SharedUserInterfaceMepGridModule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 
 export type MeasurementRowData = {
@@ -31,6 +33,7 @@ export type MeasurementRowData = {
   isLinked: string;
   drawingName: string;
   userName: string;
+  drawingId: string;
 };
 
 @Component({
@@ -55,6 +58,7 @@ export class MeasurementSummaryComponent {
     private drawingsApi: DrawingsApi,
     private estimatesApi: EstimatesApi,
     private measurementsFacade: MeasurementsFacade,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private translocoService: TranslocoService
   ) {
     this.measurementsFacade.measurementIdToSelect$.pipe(takeUntilDestroyed()).subscribe((id) => {
@@ -123,6 +127,7 @@ export class MeasurementSummaryComponent {
         isLinked: measurement.isLinked ? yes : no,
         drawingName: drawingNamesByIds.get(measurement.drawingIds[0]),
         userName: measurement.userName,
+        drawingId: measurement.drawingIds[0],
       };
       return rowData;
     });
@@ -265,6 +270,28 @@ export class MeasurementSummaryComponent {
 
   close() {
     this.measurementsFacade.setIsSummaryOpen(false);
+  }
+
+  onContextMenuPreparing(e: ContextMenuPreparingEvent) {
+    if (e.row.rowType !== 'data') {
+      return;
+    }
+
+    e.items = [
+      {
+        html: `<div style='padding: 8px 15px;min-width: 150px;'>${this.translocoService.translate(`${featureScopeName}.contextMenu.findOnDrawing`)}</div>`,
+        onItemClick: () => {
+          const selectedMeasurement: MeasurementRowData = e.row.data;
+
+          if (selectedMeasurement) {
+            this.sharedGraphicalTakeoffApi.selectAnnotationsByMeasurementIdsOnDrawing(
+              [selectedMeasurement.id],
+              selectedMeasurement.drawingId
+            );
+          }
+        },
+      },
+    ];
   }
 
   private translate(key: string) {

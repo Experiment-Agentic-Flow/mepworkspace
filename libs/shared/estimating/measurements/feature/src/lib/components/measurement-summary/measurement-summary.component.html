@@ -8,5 +8,10 @@
     </div>
   </div>
 
-  <mep-grid class="mep-grid-compact" [gridOptions]="gridOptions()" [isLoadPanelDisabled]="true"></mep-grid>
+  <mep-grid
+    class="mep-grid-compact"
+    [gridOptions]="gridOptions()"
+    [isLoadPanelDisabled]="true"
+    (onContextMenuPreparing)="onContextMenuPreparing($event)"
+  ></mep-grid>
 </ng-container>

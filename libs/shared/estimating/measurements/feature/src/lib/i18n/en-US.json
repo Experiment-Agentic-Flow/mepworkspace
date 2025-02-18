@@ -18,5 +18,8 @@
     "no": "No",
     "drawing": "Drawing",
     "user": "User"
+  },
+  "contextMenu": {
+    "findOnDrawing": "Find on drawing"
   }
 }
