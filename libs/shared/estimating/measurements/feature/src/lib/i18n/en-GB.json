@@ -19,5 +19,6 @@
     "drawing": "Drawing",
     "user": "User",
     "downloadMeasurementSummary": "Download Measurement Summary"
-  }
+  },
+  "failedToUpdateMeasurement": "Failed to update measurement"
 }

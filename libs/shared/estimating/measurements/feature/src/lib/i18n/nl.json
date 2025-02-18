@@ -19,5 +19,6 @@
     "drawing": "Tekening",
     "user": "Gebruiker",
     "downloadMeasurementSummary": "Tellijst downloaden"
-  }
+  },
+  "failedToUpdateMeasurement": "Telling kon niet worden bijgewerkt"
 }
