@@ -34,6 +34,10 @@ import { loader } from '../../transloco.scope';
   styleUrls: ['./load-voltage-drop-limit.component.scss', '../../../../../../common/styles/common.styles.scss'],
 })
 export class LoadVoltageDropLimitComponent implements OnInit, OnDestroy {
+  static validationGroup = 'VoltageDropLimit';
+
+  readonly limitPercentageInputName: string = 'limitPercentage';
+  
   voltageDrop$: Observable<VoltageDrop | undefined>;
   voltageDropOptions$: Observable<VoltageDropOptions | undefined>;
 
@@ -77,7 +81,14 @@ export class LoadVoltageDropLimitComponent implements OnInit, OnDestroy {
 
         this.initializeLocalMinVoltage();
       }
+
+      this.loadFacade.updateVoltageDropValidationErrors(
+        true,
+        LoadVoltageDropLimitComponent.validationGroup,
+        this.limitPercentageInputName
+      );
     });
+    
     this.subscriptions.push(subscription2$);
   }
 
@@ -163,25 +174,32 @@ export class LoadVoltageDropLimitComponent implements OnInit, OnDestroy {
     return uiLimitPercentage;
   }
 
-  onUpdateLimitPercentage(event: Event, limitPercentageOpts: NumberOptions, supplySecondaryV1Actual: number): void {
-    //console.log("Entered the \"onUpdateLimitPercentage\" function");
+  onLimitPercentageEditing(model: NgModel, voltageDropOpts: VoltageDropOptions): void {
+    
+    if (!voltageDropOpts?.limitPercentage) { return; }
 
-    //console.log("event: " + event);
-    var limitPercentage = (event.target as HTMLInputElement).valueAsNumber;
+    var isValidLimitPercentage = this.isValidLimitPercentage(model.value, voltageDropOpts.limitPercentage);
+
+    this.loadFacade.updateVoltageDropValidationErrors(
+      isValidLimitPercentage,
+      LoadVoltageDropLimitComponent.validationGroup,
+      model.name
+    );
+  }
+
+  onLimitPercentageEditComplete(limitPercentage: number | null, voltageDropOpts: VoltageDropOptions): void {
+
+    if (!voltageDropOpts?.limitPercentage) { return; }
+
     //console.log("event Limit Percentage value: " + limitPercentage);
 
-    // We manually set the Limit Percentage HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
-    // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiLimitPercentage" function assigned to the input [value] property,
-    // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
-    (event.target as HTMLInputElement).valueAsNumber = this.uiLimitPercentage(limitPercentage, limitPercentageOpts.decimalPlaces);
-
-    var isValidLimitPercentage = this.isValidLimitPercentage(limitPercentage, limitPercentageOpts);
+    var isValidLimitPercentage = this.isValidLimitPercentage(limitPercentage, voltageDropOpts.limitPercentage);
 
     if (isValidLimitPercentage) {
-      this.loadFacade.updateLimitPercentage(limitPercentage);
+      this.loadFacade.updateLimitPercentage(limitPercentage!);
 
       // The Local Min Voltage needs to be updated.
-      this.localMinVoltage = this.calculateLocalMinVoltage(supplySecondaryV1Actual, limitPercentage);
+      this.localMinVoltage = this.calculateLocalMinVoltage(voltageDropOpts.supplySecondaryV1Actual, limitPercentage!);
     }
   }
 
@@ -189,7 +207,7 @@ export class LoadVoltageDropLimitComponent implements OnInit, OnDestroy {
     return supplySecondaryV1Actual - supplySecondaryV1Actual * limitPercentage / 100;
   }
 
-  isValidLimitPercentage(limitPercentage: number, limitPercentageOpts: NumberOptions): boolean {
+  isValidLimitPercentage(limitPercentage: number | null, limitPercentageOpts: NumberOptions): boolean {
     //console.log("Entered the \"isValidLimitPercentage\" function, limitPercentage is: " + limitPercentage);
     return isNumberValid(limitPercentage, limitPercentageOpts);
   }
