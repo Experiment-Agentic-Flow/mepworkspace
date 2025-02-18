@@ -4,6 +4,7 @@
     [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
     [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff$ | async"
     [showRecommendedTakeoff]="showRecommendedTakeoff$ | async"
+    [showDesignationsTakeoff]="designationsEnabled()"
     [isAddTakeoffDisabled]="isAddTakeoffDisabled"
     [(activeToolbarItem)]="activeToolbarItem"
     [showNextButton]="showNextButton"
@@ -25,6 +26,10 @@
   </div>
 
   <div id="assembliesTakeoffContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.Assemblies">
+    <mep-assembly-takeoff></mep-assembly-takeoff>
+  </div>
+
+  <div id="designationsTakeoffContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.Designations">
     <mep-assembly-takeoff></mep-assembly-takeoff>
   </div>
 
