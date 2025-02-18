@@ -438,102 +438,31 @@ const reducer = createReducer(
 
   on(LoadActions.calculateCurrentFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
-
-// =======================================================================================================================================
-
-  // on(DetailsActions.detailsInvalid, (state: LoadState, { validationGroup, controlName }) => ({
-  //   ...state,
-  //   validationErrors: {
-  //     ...state.validationErrors,
-  //     ['Details']: {
-  //       ...(state.validationErrors['Details'] ?? {}),
-  //       [`${validationGroup}.${controlName}`]: true,
-  //     },
-  //   },
-  // })),
-  // on(DetailsActions.detailsValid, (state: LoadState, { validationGroup, controlName }) => ({
-  //   ...state,
-  //   validationErrors: {
-  //     ...state.validationErrors,
-  //     ['Details']: (
-  //       ({[`${validationGroup}.${controlName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
-  //     )(state.validationErrors['Details'] ?? {}),
-  //   },
-  // })),
-
-// =======================================================================================================================================
-
-  // on(ConnectionActions.connectionInvalid, (state: LoadState, { validationGroup, controlName }) => ({
-  //   ...state,
-  //   validationErrors: {
-  //     ...state.validationErrors,
-  //     ['Connection']: {
-  //       ...(state.validationErrors['Connection'] ?? {}),
-  //       [`${validationGroup}.${controlName}`]: true,
-  //     },
-  //   },
-  // })),
-  // on(ConnectionActions.connectionValid, (state: LoadState, { validationGroup, controlName }) => ({
-  //   ...state,
-  //   validationErrors: {
-  //     ...state.validationErrors,
-  //     ['Connection']: (
-  //       ({[`${validationGroup}.${controlName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
-  //     )(state.validationErrors['Connection'] ?? {}),
-  //   },
-  // })),
-
-// =======================================================================================================================================
-
-  // on(VoltageDropActions.voltageDropInvalid, (state: LoadState, { validationGroup, controlName }) => ({
-  // ...state,
-  // validationErrors: {
-  //   ...state.validationErrors,
-  //   ['VoltageDrop']: {
-  //     ...(state.validationErrors['VoltageDrop'] ?? {}),
-  //     [`${validationGroup}.${controlName}`]: true,
-  //   },
-  // },
-  // })),
-  // on(VoltageDropActions.voltageDropValid, (state: LoadState, { validationGroup, controlName }) => ({
-  // ...state,
-  // validationErrors: {
-  //   ...state.validationErrors,
-  //   ['VoltageDrop']: (
-  //     ({[`${validationGroup}.${controlName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
-  //   )(state.validationErrors['VoltageDrop'] ?? {}),
-  // },
-  // })),
-
-// =======================================================================================================================================
-
-on(LoadActions.validityChecked, (state: LoadState, { isValid, validationSection, validationGroup, validationName }) => {
-  if (isValid) {
-    return ({
-      ...state,
-      validationErrors: {
-        ...state.validationErrors,
-        [validationSection]: (
-          ({[`${validationGroup}.${validationName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
-        )(state.validationErrors[validationSection] ?? {}),
-      },
-    })
-  }
-  else {
-    return ({
-      ...state,
-      validationErrors: {
-        ...state.validationErrors,
-        [validationSection]: {
-          ...(state.validationErrors[validationSection] ?? {}),
-          [`${validationGroup}.${validationName}`]: true,
+  on(LoadActions.validityChecked, (state: LoadState, { isValid, validationSection, validationGroup, validationName }) => {
+    if (isValid) {
+      return ({
+        ...state,
+        validationErrors: {
+          ...state.validationErrors,
+          [validationSection]: (
+            ({[`${validationGroup}.${validationName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
+          )(state.validationErrors[validationSection] ?? {}),
         },
-      },
-    })
-  }
-}),
-
-// =======================================================================================================================================
+      })
+    }
+    else {
+      return ({
+        ...state,
+        validationErrors: {
+          ...state.validationErrors,
+          [validationSection]: {
+            ...(state.validationErrors[validationSection] ?? {}),
+            [`${validationGroup}.${validationName}`]: true,
+          },
+        },
+      })
+    }
+  }),
 );
 
 export function loadReducer(state: LoadState | undefined, action: Action) {

@@ -61,37 +61,6 @@ export const calculateCurrent = createAction('[Calculate Load Current]');
 export const calculateCurrentSuccess = createAction('[Calculate Load Current Success]', props<{ current: number }>());
 export const calculateCurrentFailure = createAction('[Calculate Load Current Failure]', props<{ error: any }>());
 
-// =======================================================================================================================================
-
-// export const DetailsActions = createActionGroup({
-//     source: 'Details Settings',
-//     events: {
-//         'Details Valid': props<{ validationGroup:string, controlName: string }>(),
-//         'Details Invalid': props<{ validationGroup:string, controlName: string }>(),
-//     }
-// });
-// export const ConnectionActions = createActionGroup({
-//     source: 'Connection Settings',
-//     events: {
-//         'Connection Valid': props<{ validationGroup:string, controlName: string }>(),
-//         'Connection Invalid': props<{ validationGroup:string, controlName: string }>(),
-//     }
-// });
-// export const VoltageDropActions = createActionGroup({
-//     source: 'Voltage Drop Settings',
-//     events: {
-//         'Voltage Drop Valid': props<{ validationGroup:string, controlName: string }>(),
-//         'Voltage Drop Invalid': props<{ validationGroup:string, controlName: string }>(),
-//     }
-// });
-// export const LegacyActions = createActionGroup({
-//     source: 'Legacy Settings',
-//     events: {
-//         'Legacy Valid': emptyProps(),
-//         'Legacy Invalid': emptyProps(),
-//     }
-// });
-
 export const validityChecked = createAction(
     '[Load Settings] Validity Checked',
      props<{ isValid: boolean, validationSection:string, validationGroup:string, validationName: string }>()
