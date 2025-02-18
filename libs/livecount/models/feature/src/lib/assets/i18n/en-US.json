@@ -77,6 +77,10 @@
     "continueWithoutSavingBtn": "Continue without saving",
     "saveTemplateBtn": "Save template"
   },
+  "templateOptions": {
+    "title": "Template options",
+    "saveAs":"Save as new template"
+  },
   "validations": {
     "modelNameRequiredMessage": "Model name is required"
   }
