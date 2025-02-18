@@ -12,6 +12,7 @@ import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/m
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasSettings, verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ExportService, StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingViewport } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -351,6 +352,69 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     });
   });
 
+  describe('selectAnnotationsByMeasurementIdsOnDrawing$', () => {
+    beforeAll(() => {
+      jest.useFakeTimers();
+    });
+
+    afterAll(() => {
+      jest.useRealTimers();
+    });
+
+    describe('when loaded drawing is current drawing', () => {
+      it('should select annotations by measurement ids on drawing', () => {
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawing').mockReturnValue({ id: 'drawingId' } as Drawing);
+
+        actions$ = hot('-a', {
+          a: SharedGraphicalTakeoffCommands.selectAnnotationsByMeasurementIdsOnDrawing({
+            measurementIds: ['1', '2'],
+            drawingId: 'drawingId',
+            isExternal: false,
+          }),
+        });
+
+        effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+
+        expect(effects.selectAnnotationsByMeasurementIdsOnDrawing$).toSatisfyOnFlush(() => {
+          expect(drawingsApi.selectDrawing).not.toHaveBeenCalled();
+          expect(annotationSelectionManager.selectAnnotationsByMeasurementIds).toHaveBeenCalledExactlyOnceWith(
+            ['1', '2'],
+            false
+          );
+        });
+      });
+    });
+
+    describe('when loaded drawing is not current drawing', () => {
+      it('should select annotations by measurement ids on drawing', async () => {
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawing').mockReturnValue({ id: 'drawingId' } as Drawing);
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'annotationsLoaded$', 'get').mockReturnValue(
+          of({
+            type: '[SharedGraphicalTakeoff Page] Annotations Loaded',
+          } as Action<'[SharedGraphicalTakeoff Page] Annotations Loaded'> & { annotations: UngroupedAnnotation[] })
+        );
+
+        actions$ = hot('-a', {
+          a: SharedGraphicalTakeoffCommands.selectAnnotationsByMeasurementIdsOnDrawing({
+            measurementIds: ['1', '2'],
+            drawingId: 'anotherDrawingId',
+            isExternal: false,
+          }),
+        });
+
+        effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+        await jest.runAllTimersAsync();
+
+        expect(effects.selectAnnotationsByMeasurementIdsOnDrawing$).toSatisfyOnFlush(() => {
+          expect(drawingsApi.selectDrawing).toHaveBeenCalledExactlyOnceWith('anotherDrawingId');
+          expect(annotationSelectionManager.selectAnnotationsByMeasurementIds).toHaveBeenCalledExactlyOnceWith(
+            ['1', '2'],
+            false
+          );
+        });
+      });
+    });
+  });
   describe('drawSearchResults$', () => {
     it('should draw search results', () => {
       const resultsToDraw: ResultsToDraw = {

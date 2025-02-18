@@ -5,6 +5,7 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ExportService, StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -98,6 +99,26 @@ export class SharedGraphicalTakeoffFrameworkEffects {
         ofType(SharedGraphicalTakeoffActions.selectAnnotationsByGroupIds),
         map(({ groupIds, isExternal }) => {
           this.annotationSelectionManager.selectAnnotationsByGroupIds(groupIds, isExternal);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  selectAnnotationsByMeasurementIdsOnDrawing$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffCommands.selectAnnotationsByMeasurementIdsOnDrawing),
+        map(({ measurementIds, drawingId, isExternal }) => {
+          const loadedDrawing = this.sharedGraphicalTakeoffFacade.loadedDrawing();
+
+          if (loadedDrawing.id === drawingId) {
+            this.annotationSelectionManager.selectAnnotationsByMeasurementIds(measurementIds, isExternal);
+          } else {
+            this.drawingsApi.selectDrawing(drawingId);
+            this.sharedGraphicalTakeoffFacade.annotationsLoaded$.pipe(take(2)).subscribe(() => {
+              this.annotationSelectionManager.selectAnnotationsByMeasurementIds(measurementIds, isExternal);
+            });
+          }
         })
       ),
     { dispatch: false }

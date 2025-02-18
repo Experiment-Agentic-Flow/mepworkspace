@@ -23,6 +23,7 @@ import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model
 import { CanvasSettings, verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
   CancelRunData,
+  SharedGraphicalTakeoffCommands,
   TakeoffInProgress,
   WorkspaceToCreate,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -372,6 +373,24 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
       expect(dispatchSpy).toHaveBeenCalledWith(
         SharedGraphicalTakeoffActions.selectAnnotationsByGroupIds({ groupIds: ['1', '2'], isExternal: false })
+      );
+    });
+  });
+
+  describe('selectAnnotationsByMeasurementIdsOnDrawing', () => {
+    it('should dispatch action to select annotations by measurement ids on drawing', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.selectAnnotationsByMeasurementIdsOnDrawing(['1', '2'], 'drawing-id', true);
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffCommands.selectAnnotationsByMeasurementIdsOnDrawing({
+          measurementIds: ['1', '2'],
+          drawingId: 'drawing-id',
+          isExternal: true,
+        })
       );
     });
   });

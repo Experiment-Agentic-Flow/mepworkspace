@@ -8,6 +8,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   MeasurementsDataAccessModule,
   MeasurementsFacade,
@@ -16,7 +17,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoDirective, TranslocoTestingModule } from '@ngneat/transloco';
 import { StoreModule } from '@ngrx/store';
-import { Column } from 'devextreme/ui/data_grid';
+import { Column, ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
 import { MockDirective, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { MeasurementRowData, MeasurementSummaryComponent } from './measurement-summary.component';
@@ -28,6 +29,7 @@ describe('MeasurementSummaryComponent', () => {
   let drawingsApi: DrawingsApi;
   let estimatesApi: EstimatesApi;
   let measurementsFacade: MeasurementsFacade;
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
 
   beforeEach(() => {
     annotationLayersApi = MockService(AnnotationLayersApi, {
@@ -48,6 +50,10 @@ describe('MeasurementSummaryComponent', () => {
     });
     spyOnAllFunctions(measurementsFacade);
 
+    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      selectAnnotationsByMeasurementIdsOnDrawing: jest.fn().mockName('selectAnnotationsByMeasurementIdsOnDrawing'),
+    });
+
     TestBed.configureTestingModule({
       imports: [
         StoreModule.forRoot({}),
@@ -67,6 +73,7 @@ describe('MeasurementSummaryComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: MeasurementsFacade, useValue: measurementsFacade },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
       ],
     }).compileComponents();
   });
@@ -132,6 +139,7 @@ describe('MeasurementSummaryComponent', () => {
         jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
           signal([
             {
+              id: 'id',
               layerId: 'layer-id',
               itemDescription: 'item-description',
               annotationDescription: 'annotation-description',
@@ -150,6 +158,7 @@ describe('MeasurementSummaryComponent', () => {
 
         expect(component.dataSource()).toEqual([
           {
+            id: 'id',
             layerName: 'layer-name',
             itemDescription: 'item-description',
             annotationDescription: 'annotation-description',
@@ -161,6 +170,7 @@ describe('MeasurementSummaryComponent', () => {
             isLinked: isLinkedExpected,
             drawingName: 'drawing-name',
             userName: 'user-name',
+            drawingId: 'drawing-id',
           } as MeasurementRowData,
         ]);
       });
@@ -175,6 +185,7 @@ describe('MeasurementSummaryComponent', () => {
       jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
         signal([
           {
+            id: 'id',
             layerId: 'layer-id',
             itemDescription: 'item-description',
             annotationDescription: 'annotation-description',
@@ -207,6 +218,7 @@ describe('MeasurementSummaryComponent', () => {
       expect(gridOptions.stateStoring.storageKey).toEqual('mep-measurement-summary_grid');
       expect(gridOptions.dataSource).toEqual([
         {
+          id: 'id',
           layerName: 'layer-name',
           itemDescription: 'item-description',
           annotationDescription: 'annotation-description',
@@ -218,6 +230,7 @@ describe('MeasurementSummaryComponent', () => {
           isLinked: 'measurements.summary.yes',
           drawingName: 'drawing-name',
           userName: 'user-name',
+          drawingId: 'drawing-id',
         } as MeasurementRowData,
       ]);
     });
@@ -357,6 +370,55 @@ describe('MeasurementSummaryComponent', () => {
       component.close();
 
       expect(measurementsFacade.setIsSummaryOpen).toHaveBeenCalledExactlyOnceWith(false);
+    });
+  });
+
+  describe('onContextMenuPreparing()', () => {
+    it('should not add the context menu items if the event is not a row', () => {
+      createComponent();
+
+      const event: ContextMenuPreparingEvent = {
+        row: { rowType: 'something' },
+        items: undefined,
+      } as ContextMenuPreparingEvent;
+      component.onContextMenuPreparing(event);
+
+      expect(event.items).toBeUndefined();
+    });
+
+    it('should add the context menu items if context menu is displayed for a row', () => {
+      createComponent();
+
+      const event: ContextMenuPreparingEvent = {
+        row: { rowType: 'data' },
+        items: undefined,
+      } as ContextMenuPreparingEvent;
+      component.onContextMenuPreparing(event);
+
+      expect(event.items).toEqual([
+        {
+          html: "<div style='padding: 8px 15px;min-width: 150px;'>measurements.contextMenu.findOnDrawing</div>",
+          onItemClick: expect.any(Function),
+        },
+      ]);
+    });
+
+    it(`should select annotations on canvas when the 'Find on Canvas' context menu item is clicked`, () => {
+      createComponent();
+
+      const event: ContextMenuPreparingEvent = {
+        row: { rowType: 'data', data: { id: 'id', drawingId: 'drawing-id' } },
+        items: undefined,
+      } as ContextMenuPreparingEvent;
+      component.onContextMenuPreparing(event);
+
+      const item = event.items[0];
+      item.onItemClick();
+
+      expect(sharedGraphicalTakeoffApi.selectAnnotationsByMeasurementIdsOnDrawing).toHaveBeenCalledExactlyOnceWith(
+        ['id'],
+        'drawing-id'
+      );
     });
   });
 });

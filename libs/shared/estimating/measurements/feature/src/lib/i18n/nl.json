@@ -18,5 +18,8 @@
     "no": "Nee",
     "drawing": "Tekening",
     "user": "Gebruiker"
+  },
+  "contextMenu": {
+    "findOnDrawing": "Op tekening vinden"
   }
 }
