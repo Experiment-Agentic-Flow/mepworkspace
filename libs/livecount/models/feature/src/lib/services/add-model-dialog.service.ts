@@ -2,18 +2,16 @@ import {
   AdditionalPsets,
   PropertyInfo,
   SelectedQuantityFieldMapping,
-  QuantityMappingDetail,
   Template,
 } from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { BehaviorSubject, filter, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, filter, map, Observable, Subject, takeUntil } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { getPropertiesForAdditionalPSet } from '@hcworkspace/livecount/models/data-access';
 import { Injectable, OnDestroy } from '@angular/core';
 import { MappingQuantities } from '../assets/default-data/mapping-quantities';
-import { map } from 'jquery';
-import { set } from 'date-fns';
+import { isEqual } from 'lodash-es';
 
 @Injectable()
 export class AddModelDialogService implements OnDestroy {
@@ -34,11 +32,27 @@ export class AddModelDialogService implements OnDestroy {
   public readonly selectedModelProperties$ = this.selectedModelProperties.asObservable();
   public readonly selectedQuantityFieldMappings$ = this.selectedQuantityFieldMappings.asObservable();
   public readonly selectedToiBuilderProperties$ = this.selectedToiBuilderProperties.asObservable();
+  public readonly isInitialStateChanged$: Observable<boolean>;
 
   constructor(
     private quantityTakeoffService: QuantityTakeoffService,
     private stateService: StateService
   ) {
+    this.isInitialStateChanged$ = combineLatest([
+      this.selectedItemTypes,
+      this.selectedModelProperties,
+      this.selectedQuantityFieldMappings,
+      this.selectedToiBuilderProperties,
+    ]).pipe(
+      map(
+        ([itemTypes, properties, quantityMappings, toiBuilderProperties]) =>
+          itemTypes.length !== this.itemTypes.length ||
+          properties.length !== 0 ||
+          quantityMappings.length !== 0 ||
+          toiBuilderProperties.length !== 0
+      )
+    );
+    
     this.initialize();
   }
 

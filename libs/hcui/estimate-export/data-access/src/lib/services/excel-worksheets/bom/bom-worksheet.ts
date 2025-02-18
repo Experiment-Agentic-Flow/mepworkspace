@@ -11,7 +11,10 @@ import { CellFormat } from '../../../models/cell-format.enum';
 
 @Injectable()
 export class BomWorksheet {
-  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private translocoLocaleService: TranslocoLocaleService
+  ) {}
 
   export(workbook: Workbook, bomList: Bom[], closeoutState: CloseoutState, estimate: Estimate): Worksheet {
     const worksheet: Worksheet = workbook.getWorksheet('BOM');
@@ -22,33 +25,52 @@ export class BomWorksheet {
     const columnsToDelete = [];
     let columnWidth = 10;
     const additionalWidth = 5;
-    
-    const itemDescriptionValues = [bomData.itemDescription.translatedHeader, ...bomData.itemDescription.values];
-    worksheet.getColumn('A').values = itemDescriptionValues;
-    itemDescriptionValues.forEach((entry) => {
+
+    const catalogNumberValues = [bomData.catalogNumber.translatedHeader, ...bomData.catalogNumber.values];
+    worksheet.getColumn('A').values = catalogNumberValues;
+    catalogNumberValues.forEach((entry) => {
       columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
     });
     worksheet.getColumn('A').width = columnWidth + additionalWidth;
 
+    const itemDescriptionValues = [bomData.itemDescription.translatedHeader, ...bomData.itemDescription.values];
+    worksheet.getColumn('B').values = itemDescriptionValues;
+    itemDescriptionValues.forEach((entry) => {
+      columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
+    });
+    worksheet.getColumn('B').width = columnWidth + additionalWidth;
+
     const sizeValues = [bomData.size.translatedHeader, ...bomData.size.values];
-    worksheet.getColumn('B').values = sizeValues;
-    worksheet.getColumn('B').width = bomData.size.translatedHeader.length + additionalWidth;
+    worksheet.getColumn('C').values = sizeValues;
+    worksheet.getColumn('C').width = bomData.size.translatedHeader.length + additionalWidth;
+
+    const installTypeValues = [bomData.installType.translatedHeader, ...bomData.installType.values];
+    worksheet.getColumn('D').values = installTypeValues;
+
+    const materialValues = [bomData.material.translatedHeader, ...bomData.material.values];
+    worksheet.getColumn('E').values = materialValues;
+
+    const colorValues = [bomData.color.translatedHeader, ...bomData.color.values];
+    worksheet.getColumn('F').values = colorValues;
+
+    const finishValues = [bomData.finish.translatedHeader, ...bomData.finish.values];
+    worksheet.getColumn('G').values = finishValues;
 
     const quantityValues = [bomData.quantity.translatedHeader, ...bomData.quantity.values];
-    worksheet.getColumn('C').values = quantityValues;
-    worksheet.getColumn('C').width = bomData.quantity.translatedHeader.length + additionalWidth;
-    worksheet.getColumn('C').eachCell((cell) => {
+    worksheet.getColumn('H').values = quantityValues;
+    worksheet.getColumn('H').width = bomData.quantity.translatedHeader.length + additionalWidth;
+    worksheet.getColumn('H').eachCell((cell) => {
       cell.style = { ...cell.style, numFmt: bomData.quantity.cellFormat };
     });
     const totalPriceValues = [bomData.totalPrice.translatedHeader, ...bomData.totalPrice.values];
-    const totalPriceColumnIndex = 'D';
+    const totalPriceColumnIndex = 'I';
     worksheet.getColumn(totalPriceColumnIndex).values = totalPriceValues;
     worksheet.getColumn(totalPriceColumnIndex).width = bomData.totalPrice.translatedHeader.length + additionalWidth;
     worksheet.getColumn(totalPriceColumnIndex).eachCell((cell) => {
       cell.style = { ...cell.style, numFmt: bomData.totalPrice.cellFormat };
     });
     const totalLaborValues = [bomData.totalLabor.translatedHeader, ...bomData.totalFactoredLabor.values];
-    const totalLaborColumnIndex = 'E';
+    const totalLaborColumnIndex = 'J';
     worksheet.getColumn(totalLaborColumnIndex).values = totalLaborValues;
     worksheet.getColumn(totalLaborColumnIndex).width = bomData.totalLabor.translatedHeader.length + additionalWidth;
     worksheet.getColumn(totalLaborColumnIndex).eachCell((cell) => {
@@ -63,9 +85,10 @@ export class BomWorksheet {
   }
 
   getBomData(bomList: Bom[], closeoutState: CloseoutState, estimate: Estimate) {
-    let globalLaborFactor = closeoutState.breakdown.globalFactors.length > 0 && 
-                            closeoutState.breakdown.globalFactors[0].globalFactor ? 
-                            closeoutState.breakdown.globalFactors[0].globalFactor : 1;
+    let globalLaborFactor =
+      closeoutState.breakdown.globalFactors.length > 0 && closeoutState.breakdown.globalFactors[0].globalFactor
+        ? closeoutState.breakdown.globalFactors[0].globalFactor
+        : 1;
 
     const data: BomSheetTemplate = {
       itemType: {
@@ -83,6 +106,22 @@ export class BomWorksheet {
       size: {
         values: bomList.map((bomElement) => bomElement.size),
         translatedHeader: this.translocoService.translate('estimateExport.bom.size'),
+      },
+      installType: {
+        values: bomList.map((bomElement) => bomElement.installType),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.installType'),
+      },
+      material: {
+        values: bomList.map((bomElement) => bomElement.material),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.material'),
+      },
+      color: {
+        values: bomList.map((bomElement) => bomElement.color),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.color'),
+      },
+      finish: {
+        values: bomList.map((bomElement) => bomElement.finish),
+        translatedHeader: this.translocoService.translate('estimateExport.bom.finish'),
       },
       manufacturer: {
         values: bomList.map((bomElement) => bomElement.manufacturer),
@@ -151,7 +190,7 @@ export class BomWorksheet {
         translatedHeader:
           this.translocoService.translate('estimateExport.bom.totalLabor') +
           ` (${this.translocoService.translate('estimateExport.bom.hrs')})`,
-      }
+      },
     };
     return data;
   }
