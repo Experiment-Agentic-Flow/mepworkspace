@@ -61,11 +61,12 @@ export interface AutoCompleteCustomEditor {
 
 // = Old TWINE's SpreadsheetComponent
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: 'twine-spreadsheet',
   templateUrl: './spreadsheet.component.html',
   // TODO: Merge needed EC to SP
   styleUrls: ['./spreadsheet.component.css', '../../../../../shared/estimates/feature/src/lib/components/estimate/estimate.component.css'],
+  standalone: false
 })
 export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   // Public for UT

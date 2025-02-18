@@ -5,9 +5,10 @@ import { ModalService } from '../../../../src/app/services/modal.service';
 import { StateService } from '../../../../src/app/services/state.service';
 
 @Component({
-  selector: 'app-error',
+	selector: 'app-error',
   templateUrl: './error.component.html',
-  styleUrls: ['./error.component.scss']
+  styleUrls: ['./error.component.scss'],
+  standalone: false
 })
 export class ErrorComponent implements OnInit, OnDestroy {
 

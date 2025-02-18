@@ -6,12 +6,13 @@ import { DateTimeFormats } from '@hcworkspace/ecui/utils-common';
 
 
 @Component({
-    // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
     selector: "datetime-input",
     templateUrl: "./datetime-input.component.html",
     styleUrls: [
         "./datetime-input.component.css"
-    ]
+    ],
+  standalone: false
 })
 export class DateTimeInputComponent implements OnInit, OnChanges {
     @ViewChild('wjInputDate') wjInputDate: WjInputDate;

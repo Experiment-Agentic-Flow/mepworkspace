@@ -64,9 +64,10 @@ export class EstimateValidator {
 }
 
 @Component({
-  selector: 'twineworkspace-create-estimate',
+	selector: 'twineworkspace-create-estimate',
   templateUrl: './create-estimate.component.html',
   styleUrls: ['./create-estimate.component.css'],
+  standalone: false
 })
 export class CreateEstimateComponent implements OnInit, OnDestroy {
   consts = {

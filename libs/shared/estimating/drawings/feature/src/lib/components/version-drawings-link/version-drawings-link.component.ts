@@ -11,9 +11,10 @@ import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model'
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-version-drawings-link',
+	selector: 'mep-version-drawings-link',
   templateUrl: './version-drawings-link.component.html',
   styleUrls: ['./version-drawings-link.component.scss'],
+  standalone: false
 })
 export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();

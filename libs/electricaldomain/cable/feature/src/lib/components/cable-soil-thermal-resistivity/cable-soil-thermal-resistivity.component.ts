@@ -6,9 +6,10 @@ import { setOverrideCs, setShouldOverrideCs, setSoilThermalResistivity } from ".
 import { CableEntity, InGroundProperties, InGroundPropertiesOptions } from "../../../../../data-access/src/lib/+state/cable.models";
 
 @Component({
-  selector: 'mep-cable-soil-thermal-resistivity',
+	selector: 'mep-cable-soil-thermal-resistivity',
   templateUrl: './cable-soil-thermal-resistivity.component.html',
   styleUrls: ['./cable-soil-thermal-resistivity.component.scss', '../cable/cable.component.scss'],
+  standalone: false
 })
 export class CableSoilThermalResistivityComponent implements OnInit {
   constructor(private readonly store: Store<CableEntity>) {

@@ -37,9 +37,10 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
-  selector: 'mep-search',
+	selector: 'mep-search',
   templateUrl: './search.component.html',
   styleUrls: ['./search.component.scss'],
+  standalone: false
 })
 export class SearchComponent implements OnInit, AfterViewInit {
   @ViewChild('treeContainer') treeContainer!: ElementRef;

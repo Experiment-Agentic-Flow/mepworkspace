@@ -13,9 +13,10 @@ import { Annotation, TagsState } from '../../../../../models/annotation-settings
 import { GlobalConstants } from '../../../../../constants/global-constants';
 
 @Component({
-  selector: 'sysque-conduit-settings',
+	selector: 'sysque-conduit-settings',
   templateUrl: './conduit-settings.component.html',
   styleUrls: ['./conduit-settings.component.scss'],
+  standalone: false
 })
 export class ConduitSettingsComponent implements OnInit {
   options: SysqueOptionLineVM[] = [];

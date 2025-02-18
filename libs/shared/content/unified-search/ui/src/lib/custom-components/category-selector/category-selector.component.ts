@@ -2,9 +2,10 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { FilterCategory } from '../../models/filter-category';
 
 @Component({
-  selector: 'mep-category-selector',
+	selector: 'mep-category-selector',
   templateUrl: './category-selector.component.html',
   styleUrls: ['./category-selector.component.scss'],
+  standalone: false
 })
 export class CategorySelectorComponent {
   @Input() category: FilterCategory;

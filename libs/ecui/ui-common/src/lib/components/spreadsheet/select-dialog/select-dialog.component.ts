@@ -4,9 +4,10 @@ import { CostCenterDto } from '@hcworkspace/ecui/shared/cost-library/data-access
 import { selectionInfo, SourceInfo } from './selection-model';
 
 @Component({
-  selector: 'twineworkspace-select-dialogue',
+	selector: 'twineworkspace-select-dialogue',
   templateUrl: './select-dialog.component.html',
   styleUrls: ['./select-dialog.component.scss'],
+  standalone: false
 })
 export class SelectDialogComponent implements OnInit {
   selectedCostCenter: CostCenterDto;

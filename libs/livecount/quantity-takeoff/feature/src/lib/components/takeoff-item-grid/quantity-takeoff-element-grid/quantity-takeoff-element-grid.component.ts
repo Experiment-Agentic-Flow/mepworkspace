@@ -13,9 +13,10 @@ import { QuantityTakeoffGridExtensionMethods } from '../configuration/quantity-t
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 
 @Component({
-  selector: 'mep-quantity-takeoff-element-grid',
+	selector: 'mep-quantity-takeoff-element-grid',
   templateUrl: './quantity-takeoff-element-grid.component.html',
   styleUrls: ['./quantity-takeoff-element-grid.component.scss'],
+  standalone: false
 })
 export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) elementGrid: MEPGridComponent;

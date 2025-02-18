@@ -8,10 +8,11 @@ import { ISearchPanelComponent } from '@hcworkspace/shared/content/unified-searc
 import { Subject } from 'rxjs';
 import { SearchOptions } from './search-panel.options';
 @Component({
-  selector: 'mep-content-search-search-panel',
+	selector: 'mep-content-search-search-panel',
   templateUrl: './search-panel.component.html',
   styleUrls: ['./search-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent> implements OnInit, OnDestroy {
   @Input() options: SearchOptions = new SearchOptions();

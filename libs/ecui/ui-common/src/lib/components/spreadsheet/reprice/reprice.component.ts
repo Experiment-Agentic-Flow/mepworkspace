@@ -19,9 +19,10 @@ import { RepriceDetails } from './helpers/RepriceEstimateItem';
 import { TranslocoService } from "@ngneat/transloco";
 
 @Component({
-  selector: 'twineworkspace-reprice',
+	selector: 'twineworkspace-reprice',
   templateUrl: './reprice.component.html',
   styleUrls: ['./reprice.component.scss'],
+  standalone: false
 })
 export class RepriceComponent implements OnInit, AfterViewChecked, OnChanges, OnDestroy {
   @ViewChild('repriceContainer') repriceContainer: ElementRef;

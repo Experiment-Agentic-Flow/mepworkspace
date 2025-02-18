@@ -5,10 +5,11 @@ import { cloneDeep } from 'lodash';
 import { Observable, Subject } from 'rxjs';
 
 @Component({
-  selector: 'mep-custom-items-takeoff-search',
+	selector: 'mep-custom-items-takeoff-search',
   templateUrl: './custom-items-takeoff-search.component.html',
   styleUrls: ['./custom-items-takeoff-search.component.scss'],
   providers: [CustomItemsTakeoffSearchFacade],
+  standalone: false
 })
 export class CustomItemsTakeoffSearchComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();

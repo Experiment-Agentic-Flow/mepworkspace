@@ -7,9 +7,10 @@ import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.fac
 import { CableEntity, CableThermalInsulation, CableThermalInsulationOptions } from "../../../../../data-access/src/lib/+state/cable.models";
 
 @Component({
-  selector: 'mep-cable-distance',
+	selector: 'mep-cable-distance',
   templateUrl: './cable-distance.component.html',
   styleUrls: ['./cable-distance.component.scss', '../cable/cable.component.scss'],
+  standalone: false
 })
 export class CableDistanceComponent implements OnInit {
   constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>) {

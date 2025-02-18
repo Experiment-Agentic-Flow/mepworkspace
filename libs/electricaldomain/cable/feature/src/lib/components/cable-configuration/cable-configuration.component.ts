@@ -5,9 +5,10 @@ import { CableEntity, CableConfig } from "../../../../../data-access/src/lib/+st
 import { setConfiguration } from "../../../../../data-access/src/lib/+state/cable.actions";
 
 @Component({
-  selector: 'mep-cable-configuration',
+	selector: 'mep-cable-configuration',
   templateUrl: './cable-configuration.component.html',
   styleUrls: ['./cable-configuration.component.scss'],
+  standalone: false
 })
 export class CableConfigurationComponent implements OnInit {
   constructor(private readonly store: Store<CableEntity>) { }

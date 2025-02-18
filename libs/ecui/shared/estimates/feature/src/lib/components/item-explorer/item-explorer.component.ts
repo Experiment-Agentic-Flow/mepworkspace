@@ -38,9 +38,10 @@ import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-
 import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 @Component({
-  selector: 'twineworkspace-item-explorer',
+	selector: 'twineworkspace-item-explorer',
   templateUrl: './item-explorer.component.html',
-  styleUrls: ['./item-explorer.component.scss']
+  styleUrls: ['./item-explorer.component.scss'],
+  standalone: false
 })
 export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecked {
   @ViewChild(TabsComponent) tabsComp: TabsComponent;

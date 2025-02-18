@@ -31,7 +31,10 @@ import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.se
 import { CustomCellTemplateLoaderService } from './services/custom-cell-template-loader.service';
 import { FilterRowConfigurationService } from './services/filter-row-configuration.service';
 
-@Component({ selector: 'mock-cell-template' })
+@Component({
+	selector: 'mock-cell-template',
+  standalone: false
+})
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
   isGroupingApplied: boolean;
   @Input() extensionMethods: MEPExtensionMethods;

@@ -3,7 +3,7 @@ import { DistributorsGridComponent } from "../distributors-grid.component";
 import { DistributorManagementFacade } from "@hcworkspace/shared/content/distributor/management/data-access";
 
 @Component({
-  selector: 'mep-actions-template',
+	selector: 'mep-actions-template',
   template: `
     <div
       *dxTemplate="let cell of 'actionsTemplate'"
@@ -34,7 +34,8 @@ import { DistributorManagementFacade } from "@hcworkspace/shared/content/distrib
         background-color: #DCEDF9;
       }
     }
-  `]
+  `],
+  standalone: false
 })
 export class DistributorActionsCellTemplateComponent {
   constructor(

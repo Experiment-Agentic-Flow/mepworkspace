@@ -14,10 +14,11 @@ export class Breadcrumb {
 }
 
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: 'wbs-attribute',
   templateUrl: './attribute.component.html',
-  styleUrls: ['./attribute.component.css']
+  styleUrls: ['./attribute.component.css'],
+  standalone: false
 })
 export class AttributeComponent implements OnInit, OnDestroy {
   @ViewChild('wbsAttributeDropdown') wbsAttributeDropdown: ElementRef;

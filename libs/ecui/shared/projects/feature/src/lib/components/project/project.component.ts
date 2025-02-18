@@ -24,9 +24,10 @@ import * as WorkspaceAPI from 'trimble-connect-workspace-api';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
-  selector: 'twineworkspace-project',
+	selector: 'twineworkspace-project',
   templateUrl: './project.component.html',
-  styleUrls: ['./project.component.scss']
+  styleUrls: ['./project.component.scss'],
+  standalone: false
 })
 export class ProjectComponent implements OnInit, OnDestroy {
   @ViewChild('sidePanel') sidePanel: SidePanelComponent;

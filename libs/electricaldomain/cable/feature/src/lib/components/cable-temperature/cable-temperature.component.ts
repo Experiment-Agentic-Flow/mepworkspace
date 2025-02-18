@@ -7,9 +7,10 @@ import { setOverrideCa, setShouldOverrideCa, setTemperature } from "../../../../
 import { CableEntity, CableThermalProperties, CableThermalPropertiesOptions } from "../../../../../data-access/src/lib/+state/cable.models";
 
 @Component({
-  selector: 'mep-cable-temperature',
+	selector: 'mep-cable-temperature',
   templateUrl: './cable-temperature.component.html',
   styleUrls: ['./cable-temperature.component.scss', '../cable/cable.component.scss'],
+  standalone: false
 })
 export class CableTemperatureComponent implements OnInit {
   constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>) {

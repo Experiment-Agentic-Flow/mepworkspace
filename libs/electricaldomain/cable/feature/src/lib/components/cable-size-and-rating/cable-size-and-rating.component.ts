@@ -5,9 +5,10 @@ import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.fac
 import { setSizeId, setSizeIsAuto } from "../../../../../data-access/src/lib/+state/cable.actions";
 
 @Component({
-  selector: 'mep-cable-size-and-rating',
+	selector: 'mep-cable-size-and-rating',
   templateUrl: './cable-size-and-rating.component.html',
   styleUrls: ['./cable-size-and-rating.component.scss'],
+  standalone: false
 })
 export class CableSizeAndRatingComponent implements OnInit {
   constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>) {

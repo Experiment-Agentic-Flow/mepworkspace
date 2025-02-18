@@ -19,7 +19,7 @@ import { ContentSearchEventKeys } from '../../models/events/content-search-event
 import { IOutputData } from 'angular-split';
 
 @Component({
-  selector: 'mep-content-search',
+	selector: 'mep-content-search',
   templateUrl: './content-search.component.html',
   styleUrls: ['./content-search.component.scss'],
   providers: [
@@ -35,6 +35,7 @@ import { IOutputData } from 'angular-split';
     ResultFilterFacade,
     ResultFilterEffects,
   ],
+  standalone: false
 })
 export class ContentSearchComponent implements OnInit {
   @Input() options: ContentSearchOptions = new ContentSearchOptions();

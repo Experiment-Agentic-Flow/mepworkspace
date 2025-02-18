@@ -8,10 +8,11 @@ import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { ContractorStatusDateCellTemplateComponent } from "./contractor-status-date-cell-template.component";
 
 @Component({
-  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
   <dxi-column dataField="statusDate" caption="Status Date" cellTemplate="statusDateTemplate"></dxi-column>
   <mep-contractor-status-date-cell-template></mep-contractor-status-date-cell-template>
 </dx-data-grid>`,
+  standalone: false
 })
 
 class WrapperComponent {

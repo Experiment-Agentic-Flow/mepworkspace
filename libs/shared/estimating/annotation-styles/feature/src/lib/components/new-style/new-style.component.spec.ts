@@ -36,7 +36,10 @@ class UniqueItemNameStubDirective {
   }
 }
 
-@Component({ selector: 'mep-point-style-viewer', template: '' })
+@Component({
+	selector: 'mep-point-style-viewer', template: '',
+  standalone: false
+})
 class PointStyleViewerStubComponent {
   @Input() circleStyle;
   @Input() symbolPointId;

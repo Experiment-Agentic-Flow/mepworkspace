@@ -3,10 +3,11 @@ import { ViewColumnInfo } from "@hcworkspace/ecui/ui-common";
 import { DataType, FieldPath, FormatParse } from "@hcworkspace/ecui/utils-common";
 
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: "statusbar",
   templateUrl: "./statusbar.component.html",
-  styleUrls: ["statusbar.component.css"]
+  styleUrls: ["statusbar.component.css"],
+  standalone: false
 })
 export class StatusBarComponent {
     @Input() columnInfos: ViewColumnInfo[] = [];

@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { AssignPopupRequest, UploadPopupRequest, EditPopupRequest, Contractor } from '@hcworkspace/sxui/manage-contractors/model';
 @Component({
-  selector: 'mep-contractor-actions-cell-template',
+	selector: 'mep-contractor-actions-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'actionsTemplate'"
@@ -38,6 +38,7 @@ import { AssignPopupRequest, UploadPopupRequest, EditPopupRequest, Contractor } 
       </div>
     </div>
   `,
+  standalone: false
 })
 export class ContractorActionsCellTemplateComponent {
   constructor(private manageContractorsFacade: ManageContractorsFacade) { }

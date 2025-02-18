@@ -6,7 +6,10 @@ import { MockComponent } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { TermsRendererComponent } from './terms-renderer.component';
 
-@Component({ selector: 'mep-terms-view', template: '' })
+@Component({
+	selector: 'mep-terms-view', template: '',
+  standalone: false
+})
 class TermsViewComponent {
   @Input() pdfUrl;
   @Input() pdfConfig: PdfViewerConfig;

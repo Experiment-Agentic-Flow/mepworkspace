@@ -6,9 +6,10 @@ import { TranslocoService } from '@ngneat/transloco';
 import { TotalsPageItem } from '../../../../data/totalspageitem';
 
 @Component({
-  selector: 'twineworkspace-edit-spacer',
+	selector: 'twineworkspace-edit-spacer',
   templateUrl: './edit-spacer.component.html',
-  styleUrls: ['./edit-spacer.component.scss']
+  styleUrls: ['./edit-spacer.component.scss'],
+  standalone: false
 })
   export class EditSpacerComponent implements OnInit, OnChanges, AfterViewChecked {
   @Input() id: string;

@@ -4,7 +4,7 @@ import { ActionItem } from '@hcworkspace/sxui/quotes-and-orders/model';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-quotes-and-orders-actions-cell-template',
+	selector: 'mep-quotes-and-orders-actions-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'actionsTemplate'"
@@ -36,6 +36,7 @@ import { TranslocoService } from '@ngneat/transloco';
       </dx-drop-down-button>
     </div>
   `,
+  standalone: false
 })
 export class QuotesAndOrdersActionsCellTemplateComponent {
   private readonly translationBaseSelector = 'quotesAndOrders.quotesAndOrdersListGrid';

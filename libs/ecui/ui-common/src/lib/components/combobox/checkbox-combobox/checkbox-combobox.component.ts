@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter, ChangeDetectorRef } from "@angu
 import { ComboBoxComponent } from "../combobox.component";
 
 @Component({
-    // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
     selector: "check-box-combo-box",
     templateUrl: "./checkbox-combobox.component.html",
     styleUrls: [
@@ -14,7 +14,8 @@ import { ComboBoxComponent } from "../combobox.component";
         // Need these for positioning
         "(document:wheel)": "onWheel($event)",
         "(body:scroll)": "onScroll($event)"
-    }
+    ,
+  standalone: false
 })
 export class CheckBoxComboBoxComponent extends ComboBoxComponent {
     // tslint:disable-next-line: no-output-on-prefix

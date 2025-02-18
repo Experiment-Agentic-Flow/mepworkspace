@@ -7,9 +7,10 @@ import {
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-performance-settings',
+	selector: 'mep-performance-settings',
   templateUrl: './performance-settings.component.html',
   styleUrls: ['./performance-settings.component.scss'],
+  standalone: false
 })
 export class PerformanceSettingsComponent implements OnChanges {
   performanceSettingsForm: FormGroup;

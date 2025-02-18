@@ -5,11 +5,12 @@ import { CableEntity, CableEuroClassification, CableEuroClassificationOptions,
 import { getCableEuroClassificationOptions, setCableEuroClassification } from "../../../../../data-access/src/lib/+state/cable.actions";
 
 @Component({
-  selector: 'mep-cable-euro-class',
+	selector: 'mep-cable-euro-class',
   templateUrl: './cable-euro-class.component.html',
   styleUrls: ['./cable-euro-class.component.scss', '../cable/cable.component.scss'],
   // This is needed in order to use the "custom-tooltip" from '../supply/supply.component.scss'.
-  encapsulation: ViewEncapsulation.None
+  encapsulation: ViewEncapsulation.None,
+  standalone: false
 })
 export class CableEuroClassComponent implements OnInit {
   constructor(private readonly store: Store<CableEntity>) {

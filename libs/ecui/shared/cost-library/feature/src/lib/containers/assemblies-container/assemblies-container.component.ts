@@ -23,9 +23,10 @@ import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Router } from '@angular/router';
 
 @Component({
-  selector: 'twineworkspace-assemblies-container',
+	selector: 'twineworkspace-assemblies-container',
   templateUrl: './assemblies-container.component.html',
-  styleUrls: ['./assemblies-container.component.scss']
+  styleUrls: ['./assemblies-container.component.scss'],
+  standalone: false
 })
 export class AssembliesContainerComponent implements OnInit, OnDestroy {
   // Also used as snackbar id

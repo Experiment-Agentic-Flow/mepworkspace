@@ -7,9 +7,10 @@ import { AllowanceType, CableEntity, CableLength, CableLengthOptions } from '@hc
 import { setCableLength } from "../../../../../data-access/src/lib/+state/cable.actions";
 
 @Component({
-  selector: 'mep-cable-length',
+	selector: 'mep-cable-length',
   templateUrl: './cable-length.component.html',
   styleUrls: ['./cable-length.component.scss'],
+  standalone: false
 })
 export class CableLengthComponent implements OnInit, OnDestroy {
 

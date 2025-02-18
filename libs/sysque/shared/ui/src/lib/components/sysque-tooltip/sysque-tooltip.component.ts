@@ -7,9 +7,10 @@ import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/too
 import { IHTMLContent, ITooltip } from './sysque-tooltip-types';
 
 @Component({
-  selector: 'sysque-tooltip',
+	selector: 'sysque-tooltip',
   templateUrl: './sysque-tooltip.component.html',
   styleUrls: ['./sysque-tooltip.component.scss'],
+  standalone: false
 })
 export class SysqueTooltipComponent {
   @Input() tooltipData: ITooltip;

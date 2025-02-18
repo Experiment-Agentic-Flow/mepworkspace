@@ -6,9 +6,10 @@ import { SuggestionSelection, UnitSearchProvider } from '../autoComplete/search-
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
 
 @Component({
-    selector: 'twineworkspace-edit-formula-definition',
+	selector: 'twineworkspace-edit-formula-definition',
     templateUrl: './edit-formula-definition.component.html',
-    styleUrls: ['./edit-formula-definition.component.scss']
+    styleUrls: ['./edit-formula-definition.component.scss'],
+  standalone: false
 })
 export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
     @ViewChild("definitionTextArea") definitionTextArea: ElementRef;

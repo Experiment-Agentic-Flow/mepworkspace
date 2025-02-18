@@ -6,10 +6,11 @@ import { LabEqRateTableDto, LabEqType } from "../../../../../../data-access/src"
 import { LabEqRateTable } from "../labeqratetable-viewrec-manager";
 
 @Component({
-    // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
     selector: "twineworkspace-labeq-rate-table-info",
     templateUrl: "./labeq-rate-table-info-component.html",
     styleUrls: ["./labeq-rate-table-info-component.scss"],
+  standalone: false
 })
 
 export class LabEqRateTableInfoComponent implements OnInit {

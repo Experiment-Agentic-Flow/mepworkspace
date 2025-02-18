@@ -3,9 +3,10 @@ import { folderPopupDescription, SkeletonImageLoaderTypesEnum } from '@hcworkspa
 import { DownloadFilesService } from '@hcworkspace/vendorweb3d/shared/feature';
 
 @Component({
-  selector: 'mep-route-folder-popup-title',
+	selector: 'mep-route-folder-popup-title',
   templateUrl: './route-folder-popup-title.component.html',
   styleUrl: './route-folder-popup-title.component.scss',
+  standalone: false
 })
 export class RouteFolderPopupTitleComponent {
   @Input() screenType: string;
