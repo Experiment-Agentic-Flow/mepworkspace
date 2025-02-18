@@ -12,5 +12,8 @@ export class ButtonComponent {
 
   onClick() {
     this.active = !this.active;
+    Object.keys(this.iconClass).forEach(key => {
+      this.iconClass[key] = !this.iconClass[key];
+    });
   }
 }
