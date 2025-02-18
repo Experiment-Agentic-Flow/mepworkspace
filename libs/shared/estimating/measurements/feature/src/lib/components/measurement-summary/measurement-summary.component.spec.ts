@@ -16,7 +16,6 @@ import {
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoDirective, TranslocoTestingModule } from '@ngneat/transloco';
-import { StoreModule } from '@ngrx/store';
 import { Column, ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
 import { MockDirective, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
@@ -56,7 +55,6 @@ describe('MeasurementSummaryComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [
-        StoreModule.forRoot({}),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -75,7 +73,9 @@ describe('MeasurementSummaryComponent', () => {
         { provide: MeasurementsFacade, useValue: measurementsFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(MeasurementSummaryComponent, { set: { imports: [] } })
+      .compileComponents();
   });
 
   beforeEach(() => {
@@ -360,6 +360,49 @@ describe('MeasurementSummaryComponent', () => {
 
       expect(itemDescriptionColumn.visible).toEqual(false);
       expect(isLinkedColumn.visible).toEqual(false);
+    });
+  });
+
+  describe('isDownloadDisabled', () => {
+    beforeEach(() => {
+      drawingsApi.allActiveDrawings$ = of([{ id: 'drawing-id', name: 'drawing-name' } as Drawing]);
+      annotationLayersApi.layers$ = of([{ id: 'layer-id', nodeName: 'layer-name' } as LayerNode]);
+      estimatesApi.selectedEstimate$ = of({ measurementSystem: MeasurementSystem.MetricScale } as Estimate);
+    });
+
+    it('should be true when no data source available', () => {
+      jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockReturnValue([]);
+
+      expect(createComponent().isDownloadDisabled()).toBe(true);
+    });
+
+    it('should be false when data source is available', () => {
+      jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
+        signal([
+          {
+            layerId: 'layer-id',
+            itemDescription: 'item-description',
+            annotationDescription: 'annotation-description',
+            length: 5,
+            count: 6,
+            area: 7,
+            groupType: AnnotationGroupType.lengthTakeoff,
+            isLinked: true,
+            drawingIds: ['drawing-id'],
+            userName: 'user-name',
+          } as Measurement,
+        ])
+      );
+
+      expect(createComponent().isDownloadDisabled()).toBe(false);
+    });
+  });
+
+  describe('download', () => {
+    it('should download the measurement summary', () => {
+      createComponent().download();
+
+      expect(measurementsFacade.downloadSummary).toHaveBeenCalled();
     });
   });
 

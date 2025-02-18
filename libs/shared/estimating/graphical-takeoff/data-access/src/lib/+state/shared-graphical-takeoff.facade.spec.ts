@@ -1725,19 +1725,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('measurementSummary()', () => {
-    it('should dispatch action measurementSummary', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      facade.measurementSummary();
-
-      expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.measurementSummary());
-    });
-  });
-
   describe('displayCanvasTooltip()', () => {
     it('should set canvasTooltip', () => {
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);

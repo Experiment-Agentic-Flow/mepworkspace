@@ -273,20 +273,6 @@ describe('RegionSelectionComponent', () => {
     });
   });
 
-  it('should set estimationSettings from ApplicationSettings state', () => {
-    const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-    appSettingsFacade.applicationSettings$ = of({
-      region: 'UK',
-      estimationSettings: { wbsForestId: 'forestId1'}
-    } as ApplicationSettings);
-
-    const fixture = TestBed.createComponent(RegionSelectionComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.applicationSettingsModel.estimationSettings).toEqual({ wbsForestId: 'forestId1'});
-  });
-
   describe('In Progress', () => {
     it('should show progress indicator when application settings having any pending actions', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
