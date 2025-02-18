@@ -7,12 +7,13 @@ import { ColumnInfo, DataType, AlignText, FieldFormat, FieldFormatBooleanMode, F
 import { ViewColumnInfo } from './view/view-info';
 
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: 'column-popup',
   templateUrl: './column-popup.component.html',
   styleUrls: [
     '../modals/bs-modal.css'
-  ]
+  ],
+  standalone: false
 })
 export class ColumnPopupComponent implements OnDestroy {
   static DateFormatTypePrefix = "Date.";

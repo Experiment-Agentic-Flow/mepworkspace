@@ -7,9 +7,10 @@ import { PriceFileProcessingFacade } from '@hcworkspace/sxui/price-file-processi
 import { Observable } from 'rxjs';
 
 @Component({
-  selector: 'mep-price-file-upload',
+	selector: 'mep-price-file-upload',
   templateUrl: './price-file-upload.component.html',
   styleUrls: ['./price-file-upload.component.scss'],
+  standalone: false
 })
 export class PriceFileUploadComponent implements OnInit {
   translationBaseSelector: string = 'priceFileProcessing.priceFileProcessingListGrid';

@@ -4,10 +4,11 @@ import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { ContractorBranchCellTemplateComponent } from "./contractor-branch-cell-template.component";
 
 @Component({
-  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
   <dxi-column dataField="branch" caption="branch" cellTemplate="branchTemplate"></dxi-column>
   <mep-contractor-branch-cell-template></mep-contractor-branch-cell-template>
 </dx-data-grid>`,
+  standalone: false
 })
 
 class WrapperComponent {

@@ -3,9 +3,10 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 
 @Component({
-  selector: 'mep-finallabordetail',
+	selector: 'mep-finallabordetail',
   templateUrl: './finallabordetail.component.html',
-  styleUrls: ['./finallabordetail.component.scss', '../finalmaster/finalmaster.component.scss']
+  styleUrls: ['./finallabordetail.component.scss', '../finalmaster/finalmaster.component.scss'],
+  standalone: false
 })
 export class FinallabordetailComponent implements OnInit {
   @Input() currencySymbol$: Observable<string>;

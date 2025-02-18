@@ -4,9 +4,10 @@ import { CableEntity, CableType, CableTypeOptions, CableTypeSelectionOption } fr
 import { setCableType } from "../../../../../data-access/src/lib/+state/cable.actions";
 
 @Component({
-  selector: 'mep-cable-type',
+	selector: 'mep-cable-type',
   templateUrl: './cable-type.component.html',
   styleUrls: ['./cable-type.component.scss', '../cable/cable.component.scss'],
+  standalone: false
 })
 export class CableTypeComponent implements OnInit {
   constructor(private readonly store: Store<CableEntity>) {

@@ -5,9 +5,10 @@ import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 
 @Component({
-  selector: 'mep-sxui-projects',
+	selector: 'mep-sxui-projects',
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
+  standalone: false
 })
 export class ProjectsComponent implements OnInit {
   @ViewChild('projectsGrid', { static: true }) projectsGrid: SharedProjectsComponent;

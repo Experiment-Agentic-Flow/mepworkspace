@@ -13,9 +13,10 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { aptrinsicEvents } from '../../../aptrinsic/aptrinsic-events';
 
 @Component({
-  selector: 'mep-estimate-closeout-general-expenses',
+	selector: 'mep-estimate-closeout-general-expenses',
   templateUrl: './estimate-closeout-general-expenses.component.html',
   styleUrls: ['./estimate-closeout-general-expenses.component.scss'],
+  standalone: false
 })
 export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestroy {
   currency$ = this.stateService.currency$;

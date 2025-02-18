@@ -9,10 +9,11 @@ import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Component({
-  selector: 'mep-equipmenttab',
+	selector: 'mep-equipmenttab',
   templateUrl: './equipmenttab.component.html',
   styleUrls: ['./equipmenttab.component.scss'],
-  providers: [GridRowManagerService]
+  providers: [GridRowManagerService],
+  standalone: false
 })
 export class EquipmenttabComponent implements OnInit {
 

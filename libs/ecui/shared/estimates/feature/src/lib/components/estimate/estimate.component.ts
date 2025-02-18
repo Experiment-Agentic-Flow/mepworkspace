@@ -219,10 +219,11 @@ export enum PtbItemNames {
 
 // = Old TWINE's PageComponent
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: 'twine-estimate',
   templateUrl: './estimate.component.html',
   styleUrls: ['./estimate.component.css'],
+  standalone: false
 })
 export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, AfterViewChecked {
   estimate: Estimate;

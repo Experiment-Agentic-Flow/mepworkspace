@@ -4,9 +4,10 @@ import { CableEntity, InstallationMethod, InstallationMethodOptions, Installatio
 import { setInstallationMethod } from "../../../../../data-access/src/lib/+state/cable.actions";
 
 @Component({
-  selector: 'mep-cable-installation-method',
+	selector: 'mep-cable-installation-method',
   templateUrl: './cable-installation-method.component.html',
   styleUrls: ['./cable-installation-method.component.scss', '../cable/cable.component.scss'],
+  standalone: false
 })
 export class CableInstallationMethodComponent implements OnInit {
   constructor(private readonly store: Store<CableEntity>) {}

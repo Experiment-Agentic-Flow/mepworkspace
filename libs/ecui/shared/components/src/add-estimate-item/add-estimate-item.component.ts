@@ -52,9 +52,10 @@ import { WbsHierarchy, WbsType, WbsItem } from '@hcworkspace/ecui/shared/work-br
 
 
 @Component({
-  selector: 'twineworkspace-add-estimate-item',
+	selector: 'twineworkspace-add-estimate-item',
   templateUrl: './add-estimate-item.component.html',
   styleUrls: ['./add-estimate-item.component.scss'],
+  standalone: false
 })
 export class AddEstimateItemComponent implements OnInit, OnDestroy {
   @ViewChild('divTakeoffList') divTakeoffList: ElementRef;

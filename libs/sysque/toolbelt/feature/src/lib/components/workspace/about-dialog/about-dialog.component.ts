@@ -12,9 +12,10 @@ import { take } from 'rxjs';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 @Component({
-  selector: 'sysque-about-dialog',
+	selector: 'sysque-about-dialog',
   templateUrl: './about-dialog.component.html',
   styleUrls: ['./about-dialog.component.scss'],
+  standalone: false
 })
 
 /**

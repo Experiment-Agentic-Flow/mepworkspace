@@ -2,9 +2,10 @@ import { Component } from '@angular/core';
 import { FieldType, FieldTypeConfig } from '@ngx-formly/core';
 
 @Component({
-  selector: 'mep-dynamic-number-input',
+	selector: 'mep-dynamic-number-input',
   templateUrl: './number-input.component.html',
-  styleUrls: ['./number-input.component.scss']
+  styleUrls: ['./number-input.component.scss'],
+  standalone: false
 })
 export class CustomNumberInputFieldTypeComponent extends FieldType<FieldTypeConfig> {
   get inputType() {

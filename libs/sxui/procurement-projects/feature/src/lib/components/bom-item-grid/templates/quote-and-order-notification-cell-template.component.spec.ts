@@ -12,13 +12,14 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({
-  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column dataField="orders" caption="Order #" cellTemplate="quoteAndOrderNotificationCellTemplate"></dxi-column>
     <mep-quote-and-order-notification-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
     ></mep-quote-and-order-notification-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

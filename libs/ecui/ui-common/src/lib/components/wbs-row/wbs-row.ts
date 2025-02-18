@@ -13,10 +13,11 @@ import { KeyboardEventKey } from '../common/keyboard';
 import { ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: 'wbs-row',
   templateUrl: './wbs-row.html',
-  styleUrls: ['./wbs-row.css']
+  styleUrls: ['./wbs-row.css'],
+  standalone: false
 })
 export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
   @Input() updateToService = true; // set to false on input if this is estmate data

@@ -19,9 +19,10 @@ import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.
 import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
-  selector: 'sysque-configuration-location',
+	selector: 'sysque-configuration-location',
   templateUrl: './configuration-location.component.html',
   styleUrls: ['./configuration-location.component.scss'],
+  standalone: false
 })
 export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();

@@ -34,12 +34,13 @@ export const enum StepIndicators {
 }
 
 @Component({
-  selector: 'twineworkspace-wbs-create',
+	selector: 'twineworkspace-wbs-create',
   templateUrl: './wbs-create.component.html',
   styleUrls: ['./wbs-create.component.scss'],
   host: {
     '(document:keyup)': 'onKeyUp($event)'
-  }
+  ,
+  standalone: false
 })
 export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewChecked, OnDestroy {
   @ViewChild(PlusMinusTextInputComponent) child: PlusMinusTextInputComponent;

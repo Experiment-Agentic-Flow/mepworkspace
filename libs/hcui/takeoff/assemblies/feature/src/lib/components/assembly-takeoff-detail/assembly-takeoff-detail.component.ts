@@ -9,10 +9,11 @@ import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operato
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 
 @Component({
-  selector: 'mep-assembly-takeoff-detail',
+	selector: 'mep-assembly-takeoff-detail',
   templateUrl: './assembly-takeoff-detail.component.html',
   styleUrls: ['./assembly-takeoff-detail.component.scss'],
   providers: [AssemblyFacade],
+  standalone: false
 })
 export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;

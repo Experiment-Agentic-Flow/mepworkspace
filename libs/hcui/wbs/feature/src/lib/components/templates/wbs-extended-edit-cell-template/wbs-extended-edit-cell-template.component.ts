@@ -5,10 +5,11 @@ import { TranslocoService } from '@ngneat/transloco';
 import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
 
 @Component({
-  selector: 'mep-wbs-extended-edit-cell-template',
+	selector: 'mep-wbs-extended-edit-cell-template',
   templateUrl: './wbs-extended-edit-cell-template.component.html',
   styleUrls: ['./wbs-extended-edit-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateComponent implements OnInit, OnDestroy {
   extensionMethods: WBSGridExtensionMethods;

@@ -4,12 +4,13 @@ import { TextInputLogic } from "../logic/text-input-logic";
 import { ErrorMessagesComponent } from "@hcworkspace/ecui/utils-common";
 
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: "text-input-error",
   templateUrl: "./textinput-error.component.html",
   styleUrls: [
     "./textinput-error.component.css"
-  ]
+  ],
+  standalone: false
 })
 export class TextInputErrorComponent {
   @ViewChild(ErrorMessagesComponent, { static: true }) errorMessagesComponent: ErrorMessagesComponent;

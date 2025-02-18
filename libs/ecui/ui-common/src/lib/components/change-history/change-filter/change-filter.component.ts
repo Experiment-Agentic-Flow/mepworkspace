@@ -4,9 +4,10 @@ import { NameSearchProvider, SuggestionSelection, NameSearchType } from '../../a
 import { ChangeHistoryGroup } from '@hcworkspace/ecui/utils-common';
 
 @Component({
-    selector: 'twineworkspace-change-filter',
+	selector: 'twineworkspace-change-filter',
     templateUrl: './change-filter.component.html',
     styleUrls: ['./change-filter.component.css'],
+  standalone: false
 })
 export class ChangeFilterComponent {
     private _group: ChangeHistoryGroup;

@@ -24,9 +24,10 @@ import { DrawingCompareSnackbarService } from '../../services/drawing-compare-sn
 import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 
 @Component({
-  selector: 'mep-drawing-compare-align-container',
+	selector: 'mep-drawing-compare-align-container',
   templateUrl: './drawing-compare-align-container.component.html',
   styleUrls: ['./drawing-compare-align-container.component.scss'],
+  standalone: false
 })
 export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy {
   @ViewChild('saveOverlayModal') modal: DxPopupComponent;

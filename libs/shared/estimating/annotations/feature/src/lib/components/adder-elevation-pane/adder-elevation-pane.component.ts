@@ -8,7 +8,7 @@ import { DxNumberBoxComponent } from 'devextreme-angular';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'mep-adder-elevation-pane',
+	selector: 'mep-adder-elevation-pane',
   templateUrl: './adder-elevation-pane.component.html',
   styleUrls: ['./adder-elevation-pane.component.scss'],
   providers: [
@@ -18,6 +18,7 @@ import { StateService } from '../../application-services/state.service';
       multi: true,
     },
   ],
+  standalone: false
 })
 export class AdderElevationPaneComponent {
   @ViewChild(DxNumberBoxComponent) adderElevationNumberInput: DxNumberBoxComponent;

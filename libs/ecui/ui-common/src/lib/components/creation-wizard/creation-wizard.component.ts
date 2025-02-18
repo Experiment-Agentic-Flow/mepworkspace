@@ -3,13 +3,14 @@ import { Router } from '@angular/router';
 import { KeyboardEventKey } from '../common/keyboard';
 
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: 'creation-wizard',
   templateUrl: './creation-wizard.component.html',
   styleUrls: ['./creation-wizard.component.css'],
   host: {
     '(document:keyup)': 'onKeyUp($event)'
-  }
+  ,
+  standalone: false
 })
 // Simple wrapper for various creation wizards
 export class CreationWizardComponent {

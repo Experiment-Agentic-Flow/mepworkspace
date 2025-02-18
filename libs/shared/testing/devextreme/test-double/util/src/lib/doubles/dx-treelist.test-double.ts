@@ -4,7 +4,10 @@
 
 import { Component, Input } from '@angular/core';
 
-@Component({ selector: 'dx-tree-list', template: '' })
+@Component({
+	selector: 'dx-tree-list', template: '',
+  standalone: false
+})
 export class DxTreeListTestDoubleComponent {
   @Input() dataSource;
   @Input() showRowLines;

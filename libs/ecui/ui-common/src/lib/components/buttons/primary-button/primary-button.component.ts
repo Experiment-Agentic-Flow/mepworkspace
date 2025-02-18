@@ -6,13 +6,14 @@ import { KeyboardEventKey } from "../../common/keyboard";
 // Primary button based on https://sites.google.com/trimble.com/twine-styleguide/components/buttons
 // BsDropdownComponent depends on it
 @Component({
-    // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
     selector: "primary-button",
     templateUrl: "./primary-button.component.html",
     styleUrls: [
         "./../text-button/text-button.css",
         "./primary-button.component.css"
-    ]
+    ],
+  standalone: false
 })
 export class PrimaryButtonComponent extends TextButton {
     // Optional

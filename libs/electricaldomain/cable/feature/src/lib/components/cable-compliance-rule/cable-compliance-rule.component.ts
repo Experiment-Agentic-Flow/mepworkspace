@@ -5,11 +5,12 @@ import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.fac
 import { setCompliesTo5226201Or5226204, setCompliesTo5226202Or5226203, setCompliesTo5226204 } from "../../../../../data-access/src/lib/+state/cable.actions";
 
 @Component({
-  selector: 'mep-cable-compliance-rule',
+	selector: 'mep-cable-compliance-rule',
   templateUrl: './cable-compliance-rule.component.html',
   styleUrls: ['./cable-compliance-rule.component.scss'],
   // This is needed in order to use the "custom-tooltip" from './cable-compliance-rule.component.scss'
-  encapsulation: ViewEncapsulation.None
+  encapsulation: ViewEncapsulation.None,
+  standalone: false
 })
 export class CableComplianceRuleComponent implements OnInit {
 

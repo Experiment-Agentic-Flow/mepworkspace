@@ -6,9 +6,10 @@ import { setDepthOfLay, setOverrideCd, setShouldOverrideCd } from "../../../../.
 import { CableEntity, InGroundProperties, InGroundPropertiesOptions } from "../../../../../data-access/src/lib/+state/cable.models";
 
 @Component({
-  selector: 'mep-cable-depth-of-lay',
+	selector: 'mep-cable-depth-of-lay',
   templateUrl: './cable-depth-of-lay.component.html',
   styleUrls: ['./cable-depth-of-lay.component.scss', '../cable/cable.component.scss'],
+  standalone: false
 })
 export class CableDepthOfLayComponent implements OnInit {
   constructor(private readonly store: Store<CableEntity>) {

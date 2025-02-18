@@ -8,10 +8,11 @@ import { ISearchFilterPanelComponent } from '@hcworkspace/shared/content/unified
 import { Observable, combineLatest, Subject } from 'rxjs';
 
 @Component({
-  selector: 'mep-content-search-filter-panel',
+	selector: 'mep-content-search-filter-panel',
   templateUrl: './filter-panel.component.html',
   styleUrls: ['./filter-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelComponent> implements OnInit, OnDestroy {
   isLoadingFilters$: Observable<boolean>;

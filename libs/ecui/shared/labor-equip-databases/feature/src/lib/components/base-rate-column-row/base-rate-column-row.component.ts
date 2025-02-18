@@ -5,9 +5,10 @@ import { BaseRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/d
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 
 @Component({
-  selector: "twineworkspace-labeq-base-rate-column-row",
+	selector: "twineworkspace-labeq-base-rate-column-row",
   templateUrl: "./base-rate-column-row.component.html",
-  styleUrls: ["./base-rate-column-row.component.scss"]
+  styleUrls: ["./base-rate-column-row.component.scss"],
+  standalone: false
 })
 export class LabEqBaseRateColumnRowComponent {
   @Input("row") set setBaseRateColumnRow(value: BaseRateColumnRow) {

@@ -14,7 +14,8 @@ jest.mock('vectortracer', () => {
 //
 
 @Component({
-  selector: 'mep-point-style-viewer',
+	selector: 'mep-point-style-viewer',
+  standalone: false
 })
 class PointStyleViewerComponent {}
 

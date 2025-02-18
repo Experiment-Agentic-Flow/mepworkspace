@@ -48,12 +48,13 @@ export class CostLibraryNameValidator {
 
 // TODO: Rename to CreateLibraryComponent, avoiding collision w/ other creators
 @Component({
-  selector: 'twineworkspace-create',
+	selector: 'twineworkspace-create',
   templateUrl: './createcostlibrary.component.html',
   styleUrls: ['./createcostlibrary.component.scss'],
   host: {
     '(document:keyup)': 'onKeyUp($event)'
-  }
+  ,
+  standalone: false
 })
 export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
   public name: TextInputLogic;

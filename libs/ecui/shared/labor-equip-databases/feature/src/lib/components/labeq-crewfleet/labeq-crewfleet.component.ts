@@ -25,9 +25,10 @@ import { DropdownItem, EmptyStateData, FindState, SearchProvider } from "../../.
 import { TradePieceListCheckBox, TradePieceListCheckBoxChange } from "../../containers/tradepiecelist-sidepanel/tradepiecelist-sidepanel.component";
 
 @Component({
-  selector: "twineworkspace-labeq-creworfleet",
+	selector: "twineworkspace-labeq-creworfleet",
   templateUrl: "./labeq-crewfleet.component.html",
-  styleUrls: ["./labeq-crewfleet.component.scss"]
+  styleUrls: ["./labeq-crewfleet.component.scss"],
+  standalone: false
 })
 export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {
   @Input('crewOrFleet') crewOrFleet: LabEqCrewDto;

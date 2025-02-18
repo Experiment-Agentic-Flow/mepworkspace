@@ -9,7 +9,10 @@ import { Component } from '@angular/core';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { ReplaySubject } from 'rxjs';
 
-@Component({ template: '' })
+@Component({
+	template: '',
+  standalone: false
+})
 class FakeComponent {}
 
 describe('AccessDeniedComponent', () => {

@@ -7,10 +7,11 @@ import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 
 @Component({
-  selector: 'mep-edit-assembly-panel',
+	selector: 'mep-edit-assembly-panel',
   templateUrl: './edit-assembly-panel.component.html',
   styleUrls: ['./edit-assembly-panel.component.scss'],
   providers: [AssemblyFacade],
+  standalone: false
 })
 export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
   @ViewChild(AssemblyTakeoffDetailComponent) detailComponent: AssemblyTakeoffDetailComponent;

@@ -12,9 +12,10 @@ import { catchError, filter, map, startWith, switchMap, take, takeUntil, tap } f
 import { ExtendedView } from '../../models/extended-view';
 
 @Component({
-  selector: 'mep-views-panel',
+	selector: 'mep-views-panel',
   templateUrl: './views-panel.component.html',
   styleUrls: ['./views-panel.component.scss'],
+  standalone: false
 })
 export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked {
   @Input() drawingId: string;

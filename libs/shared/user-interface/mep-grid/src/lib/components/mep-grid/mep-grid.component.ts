@@ -42,10 +42,11 @@ import { CustomCellTemplateLoaderService } from './services/custom-cell-template
 import { FilterRowConfigurationService } from './services/filter-row-configuration.service';
 
 @Component({
-  selector: 'mep-grid',
+	selector: 'mep-grid',
   templateUrl: './mep-grid.component.html',
   styleUrls: ['./mep-grid.component.scss'],
   providers: [MepGridRowEditingService, CustomCellTemplateLoaderService, FilterRowConfigurationService],
+  standalone: false
 })
 export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('grid') dxGrid: DxDataGridComponent;

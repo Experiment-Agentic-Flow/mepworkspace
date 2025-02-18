@@ -4,9 +4,10 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-drawing-selection',
+	selector: 'mep-drawing-selection',
   templateUrl: './drawing-selection.component.html',
   styleUrls: ['./drawing-selection.component.scss'],
+  standalone: false
 })
 export class DrawingSelectionComponent {
   readonly selectedDrawingId = input<string>('');

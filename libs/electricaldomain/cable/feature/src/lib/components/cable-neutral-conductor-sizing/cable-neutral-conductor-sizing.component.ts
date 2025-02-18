@@ -5,9 +5,10 @@ import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.fac
 import { setReducedNeutral, setReducedNeutralSizeId } from "../../../../../data-access/src/lib/+state/cable.actions";
 
 @Component({
-  selector: 'mep-cable-neutral-conductor-sizing',
+	selector: 'mep-cable-neutral-conductor-sizing',
   templateUrl: './cable-neutral-conductor-sizing.component.html',
   styleUrls: ['./cable-neutral-conductor-sizing.component.scss'],
+  standalone: false
 })
 export class CableNeutralConductorSizingComponent implements OnInit {
   constructor(private readonly cableFacade: CableFacade, private readonly store: Store<CableEntity>) {

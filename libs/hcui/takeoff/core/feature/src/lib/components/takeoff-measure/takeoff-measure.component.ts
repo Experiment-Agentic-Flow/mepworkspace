@@ -19,10 +19,11 @@ import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/core/data-access
 import { DxNumberBoxComponent } from 'devextreme-angular';
 
 @Component({
-  selector: 'mep-takeoff-measure',
+	selector: 'mep-takeoff-measure',
   templateUrl: './takeoff-measure.component.html',
   styleUrls: ['./takeoff-measure.component.scss'],
   providers: [TakeoffMeasureFacade],
+  standalone: false
 })
 export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() takeoffForm: FormGroup;

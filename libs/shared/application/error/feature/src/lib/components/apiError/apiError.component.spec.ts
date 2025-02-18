@@ -7,7 +7,10 @@ import { Routes } from '@angular/router';
 import { Component } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
-@Component({ template: '' })
+@Component({
+	template: '',
+  standalone: false
+})
 class FakeComponent {}
 
 describe('ApierrorComponent', () => {

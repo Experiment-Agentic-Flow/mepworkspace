@@ -27,10 +27,11 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { Url } from '../../assets/constants/create-bom-constants';
 
 @Component({
-  selector: 'mep-sxui-bom-list-grid',
+	selector: 'mep-sxui-bom-list-grid',
   templateUrl: './bom-list-grid.component.html',
   styleUrls: ['./bom-list-grid.component.scss'],
   providers: [BomListGridConfig, BomListGridColumnDefinition],
+  standalone: false
 })
 export class BomListGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

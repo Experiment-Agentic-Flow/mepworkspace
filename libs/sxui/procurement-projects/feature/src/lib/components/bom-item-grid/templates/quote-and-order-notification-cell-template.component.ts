@@ -6,7 +6,7 @@ import { OrderLineModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({
-  selector: 'mep-quote-and-order-notification-cell-template',
+	selector: 'mep-quote-and-order-notification-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'quoteAndOrderNotificationCellTemplate'"
@@ -40,6 +40,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
   `,
   styleUrls: ['./quote-and-order-notification-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class QuoteAndOrderNotificationCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

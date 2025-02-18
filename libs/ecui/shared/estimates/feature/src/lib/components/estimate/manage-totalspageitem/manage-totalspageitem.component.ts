@@ -136,9 +136,10 @@ export class TotalsPageEditItem {
 }
 
 @Component({
-  selector: 'twineworkspace-manage-totalspageitem',
+	selector: 'twineworkspace-manage-totalspageitem',
   templateUrl: './manage-totalspageitem.component.html',
   styleUrls: ['./manage-totalspageitem.component.scss'],
+  standalone: false
 })
 export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, OnChanges, AfterViewChecked {
   breadcrumbItems: BreadcrumbItem[] = [];

@@ -34,9 +34,10 @@ export enum WbsMoreKeys {
 }
 
 @Component({
-  selector: "twineworkspace-wbshierarchiestable",
+	selector: "twineworkspace-wbshierarchiestable",
   templateUrl: "./wbs-table.component.html",
-  styleUrls: ["./wbs-table.component.scss"]
+  styleUrls: ["./wbs-table.component.scss"],
+  standalone: false
 })
 export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewChecked {
   static readonly constRouter = 'WBS Type';

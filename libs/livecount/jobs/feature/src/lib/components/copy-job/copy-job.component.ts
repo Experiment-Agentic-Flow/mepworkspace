@@ -6,9 +6,10 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-copy-job',
+	selector: 'mep-copy-job',
   templateUrl: './copy-job.component.html',
   styleUrls: ['./copy-job.component.scss'],
+  standalone: false
 })
 export class CopyJobComponent implements OnInit {
   copyJobForm: FormGroup;

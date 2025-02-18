@@ -8,9 +8,10 @@ import { SearchResultService } from '../../application-services/search-result.se
 import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
 
 @Component({
-  selector: 'mep-autocount-review-on-drawing-bottom-panel',
+	selector: 'mep-autocount-review-on-drawing-bottom-panel',
   templateUrl: './autocount-review-on-drawing-bottom-panel.component.html',
   styleUrls: ['./autocount-review-on-drawing-bottom-panel.component.scss'],
+  standalone: false
 })
 export class AutocountReviewOnDrawingBottomPanelComponent implements OnDestroy {
   @ViewChild(AutocountDrawComponent) autoDrawComponent: AutocountDrawComponent;

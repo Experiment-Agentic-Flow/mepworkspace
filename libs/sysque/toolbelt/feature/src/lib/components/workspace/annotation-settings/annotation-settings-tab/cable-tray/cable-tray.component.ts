@@ -13,9 +13,10 @@ import { Annotation, RevitInformation, TagsState } from '../../../../../models/a
 import { GlobalConstants } from '../../../../../constants/global-constants';
 
 @Component({
-  selector: 'sysque-cable-tray',
+	selector: 'sysque-cable-tray',
   templateUrl: './cable-tray.component.html',
   styleUrls: ['./cable-tray.component.scss'],
+  standalone: false
 })
 export class CableTrayComponent implements OnInit {
   options: SysqueOptionLineVM[] = [];

@@ -7,7 +7,10 @@ describe('IntervalUtils', () => {
     it('should call the callback function every intervalMs milliseconds until the component is destroyed', fakeAsync(() => {
       const callback = jest.fn();
 
-      @Component({})
+      @Component({
+	,
+  standalone: false
+})
       class TestComponent {
         constructor(intervalUtils: IntervalUtils) {
           intervalUtils.intervalUntilDestroyed(callback, 100);
