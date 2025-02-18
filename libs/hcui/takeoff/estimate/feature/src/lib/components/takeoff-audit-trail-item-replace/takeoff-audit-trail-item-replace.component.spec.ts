@@ -249,21 +249,21 @@ describe('TakeoffReplaceItemComponent', () => {
     });
 
     it('should set library search as active tab when library search tab clicked', () => {
-      takeoffToolbarComponent.searchClicked.emit(ToolbarOptions.Search);
+      takeoffToolbarComponent.activeToolbarItemChange.emit(ToolbarOptions.Search);
       fixture.detectChanges();
 
       expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.Search);
     });
 
     it('should set custom item as active tab when custom item tab clicked', () => {
-      takeoffToolbarComponent.addCustomItemClicked.emit(ToolbarOptions.CustomItem);
+      takeoffToolbarComponent.activeToolbarItemChange.emit(ToolbarOptions.CustomItem);
       fixture.detectChanges();
 
       expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.CustomItem);
     });
 
     it('should set favorites as active tab when favorites tab clicked', () => {
-      takeoffToolbarComponent.favoritesTakeoffClicked.emit(ToolbarOptions.Favorites);
+      takeoffToolbarComponent.activeToolbarItemChange.emit(ToolbarOptions.Favorites);
       fixture.detectChanges();
 
       expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.Favorites);
@@ -293,7 +293,7 @@ describe('TakeoffReplaceItemComponent', () => {
     const takeoffToolbarComponent = fixture.debugElement
       .query(By.directive(TakeoffToolbarComponent))
       .injector.get(TakeoffToolbarComponent);
-    takeoffToolbarComponent.addCustomItemClicked.emit(ToolbarOptions.CustomItem);
+    takeoffToolbarComponent.activeToolbarItemChange.emit(ToolbarOptions.CustomItem);
     fixture.detectChanges();
 
     const customItemGridComponent = fixture.debugElement
@@ -323,7 +323,7 @@ describe('TakeoffReplaceItemComponent', () => {
     const takeoffToolbarComponent = fixture.debugElement
       .query(By.directive(TakeoffToolbarComponent))
       .injector.get(TakeoffToolbarComponent);
-    takeoffToolbarComponent.addCustomItemClicked.emit(ToolbarOptions.CustomItem);
+    takeoffToolbarComponent.activeToolbarItemChange.emit(ToolbarOptions.CustomItem);
     fixture.detectChanges();
 
     const customItemGridComponent = fixture.debugElement
