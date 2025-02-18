@@ -12,7 +12,7 @@ import { CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 describe('BomWorksheet', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, 
+      imports: [HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -79,12 +79,16 @@ describe('BomWorksheet', () => {
 
       const bomList: Bom[] = [
         {
-          itemType: 'testTestTesttestTestTesttestTestTest',
-          catalogNumber: 'testTestTesttestTestTesttestTestTest',
+          itemType: 'itemType1',
+          catalogNumber: 'catalogNumber1',
           itemDescription: 'Description row 1',
           size: 'size row 1',
-          manufacturer: 'testTestTesttestTestTesttestTestTest',
-          supplier: 'testTestTesttestTestTesttestTestTest',
+          installType: 'None',
+          material: 'material1',
+          color: 'color1',
+          finish: 'finish1',
+          manufacturer: 'manufacturer1',
+          supplier: 'supplier1',
           quantity: 1,
           price: 1,
           discountMultiplier: 1,
@@ -96,12 +100,16 @@ describe('BomWorksheet', () => {
           totalLabor: 1.1234,
         },
         {
-          itemType: 'test',
-          catalogNumber: 'test',
+          itemType: 'itemType2',
+          catalogNumber: 'catalogNumber2',
           itemDescription: 'Description row 2',
           size: 'size row 2',
-          manufacturer: 'test',
-          supplier: 'test',
+          installType: 'None 2',
+          material: 'material2',
+          color: 'color2',
+          finish: 'finish2',
+          manufacturer: 'manufacturer2',
+          supplier: 'supplier2',
           quantity: 2,
           price: 1,
           discountMultiplier: 1,
@@ -113,7 +121,7 @@ describe('BomWorksheet', () => {
           totalLabor: 2.25648,
         },
       ];
-     
+
       const workbook: Workbook = new Workbook();
       const worksheet: Worksheet = workbook.addWorksheet('BOM');
 
@@ -122,24 +130,39 @@ describe('BomWorksheet', () => {
       bomWorksheet.export(workbook, bomList, closeoutState, estimate);
 
       expect(worksheet).toBeTruthy();
-      expect(worksheet.getCell('A1').value).toEqual('estimateExport.bom.itemDescription');
-      expect(worksheet.getCell('B1').value).toEqual('estimateExport.bom.size');
-      expect(worksheet.getCell('C1').value).toEqual('estimateExport.bom.quantity');
-      expect(worksheet.getCell('D1').value).toEqual('estimateExport.bom.totalPrice ($)');
-      expect(worksheet.getCell('E1').value).toEqual('estimateExport.bom.totalLabor (estimateExport.bom.hrs)');
+      expect(worksheet.getCell('A1').value).toEqual('estimateExport.bom.catalogNumber');
+      expect(worksheet.getCell('B1').value).toEqual('estimateExport.bom.itemDescription');
+      expect(worksheet.getCell('C1').value).toEqual('estimateExport.bom.size');
+      expect(worksheet.getCell('D1').value).toEqual('estimateExport.bom.installType');
+      expect(worksheet.getCell('E1').value).toEqual('estimateExport.bom.material');
+      expect(worksheet.getCell('F1').value).toEqual('estimateExport.bom.color');
+      expect(worksheet.getCell('G1').value).toEqual('estimateExport.bom.finish');
+      expect(worksheet.getCell('H1').value).toEqual('estimateExport.bom.quantity');
+      expect(worksheet.getCell('I1').value).toEqual('estimateExport.bom.totalPrice ($)');
+      expect(worksheet.getCell('J1').value).toEqual('estimateExport.bom.totalLabor (estimateExport.bom.hrs)');
       expect(worksheet.name).toEqual('estimateExport.bom.bomSheet');
 
-      expect(worksheet.getCell('A2').value).toEqual('Description row 1');
-      expect(worksheet.getCell('B2').value).toEqual('size row 1');
-      expect(worksheet.getCell('C2').value).toEqual(1);
-      expect(worksheet.getCell('D2').value).toEqual(105.56);
-      expect(worksheet.getCell('E2').value).toEqual(1.23574);
+      expect(worksheet.getCell('A2').value).toEqual('catalogNumber1');
+      expect(worksheet.getCell('B2').value).toEqual('Description row 1');
+      expect(worksheet.getCell('C2').value).toEqual('size row 1');
+      expect(worksheet.getCell('D2').value).toEqual('None');
+      expect(worksheet.getCell('E2').value).toEqual('material1');
+      expect(worksheet.getCell('F2').value).toEqual('color1');
+      expect(worksheet.getCell('G2').value).toEqual('finish1');
+      expect(worksheet.getCell('H2').value).toEqual(1);
+      expect(worksheet.getCell('I2').value).toEqual(105.56);
+      expect(worksheet.getCell('J2').value).toEqual(1.23574);
 
-      expect(worksheet.getCell('A3').value).toEqual('Description row 2');
-      expect(worksheet.getCell('B3').value).toEqual('size row 2');
-      expect(worksheet.getCell('C3').value).toEqual(2);
-      expect(worksheet.getCell('D3').value).toEqual(2898.45);
-      expect(worksheet.getCell('E3').value).toEqual(2.482128);
+      expect(worksheet.getCell('A3').value).toEqual('catalogNumber2');
+      expect(worksheet.getCell('B3').value).toEqual('Description row 2');
+      expect(worksheet.getCell('C3').value).toEqual('size row 2');
+      expect(worksheet.getCell('D3').value).toEqual('None 2');
+      expect(worksheet.getCell('E3').value).toEqual('material2');
+      expect(worksheet.getCell('F3').value).toEqual('color2');
+      expect(worksheet.getCell('G3').value).toEqual('finish2');
+      expect(worksheet.getCell('H3').value).toEqual(2);
+      expect(worksheet.getCell('I3').value).toEqual(2898.45);
+      expect(worksheet.getCell('J3').value).toEqual(2.482128);
      });
   });
 });
