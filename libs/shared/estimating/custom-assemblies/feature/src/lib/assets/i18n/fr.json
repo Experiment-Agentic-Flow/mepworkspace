@@ -71,6 +71,7 @@
   },
   "assembliesContentSearch": {
     "library": "Bibliothèque",
+    "assemblies": "Assemblées",
     "addButtonText": "Ajouter",
     "addButtonTooltip": "Ajouter l'article dans l'assemblage",
     "addButtonDisabledTooltip": "Sélectionner l'article à ajouter à l'assemblage",

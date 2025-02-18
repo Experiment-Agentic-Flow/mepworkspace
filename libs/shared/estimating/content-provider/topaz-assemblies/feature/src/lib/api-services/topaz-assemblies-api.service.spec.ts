@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TopazAssembliesApiService } from './topaz-assemblies-api.service';
 import { TopazAssembliesSearchConfigFactory } from '../search-config/topaz-assemblies-search-config.factory';
 

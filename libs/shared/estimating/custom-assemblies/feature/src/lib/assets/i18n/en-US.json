@@ -71,6 +71,7 @@
   },
   "assembliesContentSearch": {
     "library": "Library",
+    "assemblies": "Assemblies",
     "addButtonText": "Add",
     "addButtonTooltip": "Add Item to Assembly",
     "addButtonDisabledTooltip": "Select item to add to assembly",
