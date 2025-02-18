@@ -44,6 +44,7 @@ export class AddModelsComponent implements OnInit, OnDestroy {
   public readonly isTemplateFlagEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.LC_AddModelTemplate
   );
+  public isInitialStateChanged$ = this.addModelDialogService.isInitialStateChanged$;
   private unsubscribe$ = new Subject<void>();
 
   constructor(

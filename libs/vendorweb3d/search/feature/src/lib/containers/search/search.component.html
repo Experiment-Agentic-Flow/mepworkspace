@@ -34,7 +34,7 @@
         <div class="result-and-view-controls">
           <ng-container *ngIf="items.length && !areProductsLoading">
             <div class="multi-download-container">
-              <ng-container *ngIf="hasSelectedSchedule && hasExtendedAccess">
+              <ng-container *ngIf="hasExtendedAccess">
                 <mep-multi-select-checkbox
                   class="check-box-container"
                   [selectionState]="allProductsPerPageSelectionState"

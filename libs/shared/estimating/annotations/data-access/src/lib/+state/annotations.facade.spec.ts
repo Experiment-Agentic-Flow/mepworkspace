@@ -337,11 +337,20 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.mergeSaveAnnotationGroups(annotationGroups));
     });
 
-    [
-      { actionType: ActionType.addPoint },
-      { actionType: ActionType.linkedViewDelete },
-      { actionType: ActionType.linkedViewUpdate },
-    ].forEach((testCase) => {
+    it('should dispatch an action to delete linked views if action type is delete linkedViewDelete', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      const annotationGroups = [
+        { annotationGroup: { id: 'test' } as AnnotationGroup, actionType: ActionType.linkedViewDelete },
+      ] as AnnotationGroupSaveObject[];
+
+      subject.saveAnnotationGroupsByAction(annotationGroups);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.deleteLinkedViewAnnotations(annotationGroups));
+    });
+
+    [{ actionType: ActionType.addPoint }, { actionType: ActionType.linkedViewUpdate }].forEach((testCase) => {
       it(`should dispatch an action to save annotation group if action type is ${testCase.actionType}`, () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
@@ -1438,7 +1447,6 @@ describe('AnnotationsFacade', () => {
 
   describe('persistGroups', () => {
     it('should call saveAnnotationGroupsByAction for groups to create', () => {
-      const storeStub = TestBed.inject(Store);
       const subject = TestBed.inject(AnnotationsFacade);
       const annotationGroup = {
         id: 'annotationGroupId',
@@ -1466,7 +1474,6 @@ describe('AnnotationsFacade', () => {
     });
 
     it('should call saveAnnotationGroupsByAction for groups to update', () => {
-      const storeStub = TestBed.inject(Store);
       const subject = TestBed.inject(AnnotationsFacade);
       const annotationGroup = {
         id: 'annotationGroupId',
@@ -1494,7 +1501,6 @@ describe('AnnotationsFacade', () => {
     });
 
     it('should call saveAnnotationGroupsByAction for group ids to delete', () => {
-      const storeStub = TestBed.inject(Store);
       const subject = TestBed.inject(AnnotationsFacade);
       const idsToDelete = ['id'];
       const groupsToDelete = { id: idsToDelete[0], annotations: [] } as AnnotationGroup;
@@ -1513,7 +1519,7 @@ describe('AnnotationsFacade', () => {
         {
           annotationGroup: groupsToDelete,
           actionType: annotationGroupPersistenceData.actionType,
-          crudOperation: CrudOperation.save,
+          crudOperation: CrudOperation.delete,
         },
       ] as AnnotationGroupSaveObject[]);
     });
