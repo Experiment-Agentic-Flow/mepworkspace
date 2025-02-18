@@ -827,7 +827,7 @@ describe(TakeoffItemGridComponent.name, () => {
           ]);
         });
 
-        it('should remove the unit appended to each quantity column name from the visible columns list and hidden columns list', () => {
+        it('should correctly map text and id properties for visible columns and hidden columns', () => {
           const columns = [
             { name: 'itemDescription', caption: 'Item Description', type: '' },
             { name: 'length', caption: 'Length (ft)', type: '' },
