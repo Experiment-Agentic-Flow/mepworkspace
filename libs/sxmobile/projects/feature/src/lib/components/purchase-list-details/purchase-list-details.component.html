@@ -6,6 +6,9 @@
     [navigateDestination]="'/projects/'+selectedProject?.id"
     [displaySearchInput]="displaySearchInput">
   </mep-subheader>
+  <div class="filters-wrapper">
+    <mep-button [iconClass]="{'icon-filter-black': true}" [buttonText]="'Filters'"></mep-button>
+  </div>
 </div>
 <div class="products-container d-flex flex-column {{ productsLength ? '' : 'products-container-empty' }}" [mepSpinner]="showSpinner" mepSpinnerSize="large"
      #productsContainer [ngClass]="displaySearchInput ? 'regular' : 'narrower'"

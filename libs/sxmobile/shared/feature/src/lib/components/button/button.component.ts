@@ -1,0 +1,16 @@
+import { Component, Input } from "@angular/core";
+
+@Component({
+  selector: 'mep-button',
+  templateUrl: './button.component.html',
+  styleUrl: './button.component.scss',
+})
+export class ButtonComponent {
+  @Input() iconClass: any;
+  @Input() buttonText: string;
+  @Input() active: boolean = false;
+
+  onClick() {
+    this.active = !this.active;
+  }
+}
