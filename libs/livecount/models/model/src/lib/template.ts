@@ -1,10 +1,14 @@
-import { QuantityMappingDetail } from "./add-model-details";
+import { QuantityMappingDetail } from './add-model-details';
 
 export interface Template {
-    id: string;
-    name: string;
-    itemTypes: string[];
-    modelProperties: string[];
-    quantityMappings: QuantityMappingDetail[];
-    groupProperties: string[];
+  id: string;
+  name: string;
+  itemTypes: string[];
+  modelProperties: string[];
+  quantityMappings: QuantityMappingDetail[];
+  groupProperties: string[];
+}
+
+export enum TemplateOptions {
+  saveAs = 'saveAs'
 }
