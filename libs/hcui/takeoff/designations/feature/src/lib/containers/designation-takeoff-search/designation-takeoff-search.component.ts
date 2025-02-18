@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 
-
 @Component({
   selector: 'mep-designation-takeoff',
   templateUrl: './designation-takeoff-search.component.html',

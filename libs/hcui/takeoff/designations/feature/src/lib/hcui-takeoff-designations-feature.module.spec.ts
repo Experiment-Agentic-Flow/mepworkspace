@@ -1,16 +1,14 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  HcuiTakeoffAssembliesFeatureModule,
-} from './hcui-takeoff-designations-feature.module';
+import { HcuiTakeoffDesignationsFeatureModule } from './hcui-takeoff-designations-feature.module';
 
-describe('HcuiTakeoffAssembliesFeatureModule', () => {
+describe('HcuiTakeoffDesignationsFeatureModule', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HcuiTakeoffAssembliesFeatureModule],
+      imports: [HcuiTakeoffDesignationsFeatureModule],
     }).compileComponents();
   });
 
   it('should create', () => {
-    expect(HcuiTakeoffAssembliesFeatureModule).toBeDefined();
+    expect(HcuiTakeoffDesignationsFeatureModule).toBeDefined();
   });
 });
