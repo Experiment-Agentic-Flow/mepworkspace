@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup, Measurement } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Store, StoreModule } from '@ngrx/store';
@@ -13,11 +13,13 @@ import { MeasurementsMapper } from '../util/measurements-mapper';
 import { MeasurementsActions } from './measurements.actions';
 import { MeasurementsFacade } from './measurements.facade';
 import { MEASUREMENTS_FEATURE_KEY, MeasurementsState } from './measurements.reducer';
+import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
+import { MeasurementService } from '../services/measurement.service';
 
 describe('MeasurementsFacade', () => {
   let annotationsApi: AnnotationsApi;
-  let annotationsService: AnnotationsService;
   let estimatesApi: EstimatesApi;
+  let measurementService: MeasurementService;
   let measurementsMapper: MeasurementsMapper;
 
   let initialState: MeasurementsState;
@@ -28,13 +30,13 @@ describe('MeasurementsFacade', () => {
     });
     spyOnAllFunctions(annotationsApi);
 
-    annotationsService = MockService(AnnotationsService, {});
-    spyOnAllFunctions(annotationsService);
-
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimateId: signal(undefined),
     });
     spyOnAllFunctions(estimatesApi);
+
+    measurementService = MockService(MeasurementService, {});
+    spyOnAllFunctions(measurementService);
 
     measurementsMapper = MockService(MeasurementsMapper, {
       fromAnnotationGroups: () => [],
@@ -47,7 +49,7 @@ describe('MeasurementsFacade', () => {
       imports: [StoreModule.forRoot({})],
       providers: [
         { provide: AnnotationsApi, useValue: annotationsApi },
-        { provide: AnnotationsService, useValue: annotationsService },
+        { provide: AnnotationsService, useValue: measurementService },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: MeasurementsMapper, useValue: measurementsMapper },
         provideMockStore({
@@ -96,12 +98,12 @@ describe('MeasurementsFacade', () => {
         jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal('test-estimate-id'));
 
         const fetchedMeasurements = [{ id: 'test-mmt-id' }] as Measurement[];
-        jest.spyOn(annotationsService, 'getMeasurementsByEstimateId').mockReturnValue(of(fetchedMeasurements));
+        jest.spyOn(measurementService, 'getMeasurementsByEstimateId').mockReturnValue(of(fetchedMeasurements));
 
         const measurementsFacade = TestBed.inject(MeasurementsFacade);
         await Promise.resolve(); // run effect fetchMeasurementsOnEstimateChange
 
-        expect(annotationsService.getMeasurementsByEstimateId).toHaveBeenCalledWith('test-estimate-id');
+        expect(measurementService.getMeasurementsByEstimateId).toHaveBeenCalledWith('test-estimate-id');
         await Promise.resolve(); // resolve promise getMeasurementsByEstimateId
 
         expect(measurementsFacade.selectedEstimateMeasurements()).toEqual(fetchedMeasurements);
@@ -111,12 +113,12 @@ describe('MeasurementsFacade', () => {
         jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal(undefined));
 
         const fetchedMeasurements = [{ id: 'test-mmt-id' }] as Measurement[];
-        jest.spyOn(annotationsService, 'getMeasurementsByEstimateId').mockReturnValue(of(fetchedMeasurements));
+        jest.spyOn(measurementService, 'getMeasurementsByEstimateId').mockReturnValue(of(fetchedMeasurements));
 
         const measurementsFacade = TestBed.inject(MeasurementsFacade);
         await Promise.resolve(); // run effect fetchMeasurementsOnEstimateChange
 
-        expect(annotationsService.getMeasurementsByEstimateId).not.toHaveBeenCalled();
+        expect(measurementService.getMeasurementsByEstimateId).not.toHaveBeenCalled();
         await Promise.resolve(); // resolve promise getMeasurementsByEstimateId
 
         expect(measurementsFacade.selectedEstimateMeasurements()).toEqual([]);
@@ -128,7 +130,7 @@ describe('MeasurementsFacade', () => {
 
         const fetchedMeasurements1$ = new Subject<Measurement[]>();
         const fetchedMeasurements2$ = new Subject<Measurement[]>();
-        jest.spyOn(annotationsService, 'getMeasurementsByEstimateId').mockImplementation((estimateId) => {
+        jest.spyOn(measurementService, 'getMeasurementsByEstimateId').mockImplementation((estimateId) => {
           if (estimateId === 'test-estimate-id1') {
             return fetchedMeasurements1$;
           } else if (estimateId === 'test-estimate-id2') {
@@ -141,12 +143,12 @@ describe('MeasurementsFacade', () => {
         const measurementsFacade = TestBed.inject(MeasurementsFacade);
         await Promise.resolve(); // run effect fetchMeasurementsOnEstimateChange
 
-        expect(annotationsService.getMeasurementsByEstimateId).toHaveBeenCalledWith('test-estimate-id1');
+        expect(measurementService.getMeasurementsByEstimateId).toHaveBeenCalledWith('test-estimate-id1');
 
         selectedEstimateId.set('test-estimate-id2');
         await Promise.resolve(); // run effect fetchMeasurementsOnEstimateChange
 
-        expect(annotationsService.getMeasurementsByEstimateId).toHaveBeenCalledWith('test-estimate-id2');
+        expect(measurementService.getMeasurementsByEstimateId).toHaveBeenCalledWith('test-estimate-id2');
 
         fetchedMeasurements2$.next([{ id: 'test-mmt-id2' } as Measurement]);
         await Promise.resolve(); // resolve promise getMeasurementsByEstimateId
@@ -190,7 +192,7 @@ describe('MeasurementsFacade', () => {
           { id: 'mid230', drawingIds: ['did2', 'did3'], count: 230 },
           { id: 'mid320', drawingIds: ['did3', 'did2'], count: 320 },
         ] as Measurement[];
-        jest.spyOn(annotationsService, 'getMeasurementsByEstimateId').mockReturnValue(of(fetchedMeasurements));
+        jest.spyOn(measurementService, 'getMeasurementsByEstimateId').mockReturnValue(of(fetchedMeasurements));
 
         const annotationGroups = signal<AnnotationGroup[]>([]);
         jest.spyOn(annotationsApi, 'annotationGroups').mockImplementation(annotationGroups);
@@ -214,7 +216,7 @@ describe('MeasurementsFacade', () => {
         const measurementsFacade = TestBed.inject(MeasurementsFacade);
         await Promise.resolve(); // run effect fetchMeasurementsOnEstimateChange
 
-        expect(annotationsService.getMeasurementsByEstimateId).toHaveBeenCalledWith('test-estimate-id');
+        expect(measurementService.getMeasurementsByEstimateId).toHaveBeenCalledWith('test-estimate-id');
         await Promise.resolve(); // resolve promise getMeasurementsByEstimateId
 
         expect(measurementsFacade.selectedEstimateMeasurements()).toEqual(fetchedMeasurements);

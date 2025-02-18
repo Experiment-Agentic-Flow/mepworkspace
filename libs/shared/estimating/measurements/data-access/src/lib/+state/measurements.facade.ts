@@ -1,8 +1,8 @@
 import { effect, Injectable, signal } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { Measurement, MeasurementPatch } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementsEvents } from '@hcworkspace/shared/estimating/measurements/api';
+import { Measurement, MeasurementPatch } from '@hcworkspace/shared/estimating/measurements/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';

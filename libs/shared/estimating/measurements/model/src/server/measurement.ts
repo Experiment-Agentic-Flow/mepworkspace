@@ -1,4 +1,4 @@
-import { TakeoffAnnotation } from './annotation-domain/annotation';
+import { TakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 
 /**
  * @remarks See server side definition of Measurement here: https://bitbucket.trimble.tools/projects/MP/repos/annotationservice/browse/src/AnnotationService/Models/Measurement/MeasurementView.cs

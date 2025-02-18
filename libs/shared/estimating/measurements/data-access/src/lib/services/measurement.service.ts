@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { Measurement, MeasurementPatch } from '@hcworkspace/shared/estimating/annotations/model';
 import { ANNOTATIONS_BASE_URI } from '@hcworkspace/shared/estimating/annotations/tokens';
+import { Measurement, MeasurementPatch } from '@hcworkspace/shared/estimating/measurements/model';
 
 @Injectable({
   providedIn: 'root',
