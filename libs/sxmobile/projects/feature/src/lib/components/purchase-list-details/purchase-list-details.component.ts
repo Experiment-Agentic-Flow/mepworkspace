@@ -39,7 +39,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     pageNumber: 1,
     pageSize: 25,
   };
-  popupVisible$: Observable<boolean>;
+  infoPopupVisible$: Observable<boolean>;
 
   get industryFirstBtn() {
     return this.selectedIndustry === IndustryType.E ? IndustryType.E : IndustryType.P;
@@ -71,7 +71,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
               private popupControlService: PopupControlService) {}
 
   ngOnInit() {
-    this.popupVisible$ = this.popupControlService.showProjectPopup;
+    this.infoPopupVisible$ = this.popupControlService.showProjectPopup;
     this.projectsFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedList) => {
       this.selectedList = selectedList;
     });
@@ -230,5 +230,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   openPopup(): void {
     this.popupControlService.switchPopup(true, PopupTypes.Default);
+  }
+
+  handleFiltersBtnClick() {
   }
 }
