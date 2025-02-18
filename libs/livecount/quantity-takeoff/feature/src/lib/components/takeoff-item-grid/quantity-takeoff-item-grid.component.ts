@@ -93,8 +93,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   areColumnOptionsLoaded: boolean = false;
   fileSaver: fileSaverType = { saveAs };
   excelExporter: excelExporterType = { exportDataGrid };
-  quantityNames = new Set(Object.values(QuantityNames));
-  standardColumns = new Set(['itemDescription', 'itemType', 'origin', 'documentName']);
 
   @Output() addTakeoff: EventEmitter<{ isTakeoffElementButtonClick?: boolean }> = new EventEmitter();
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
@@ -815,6 +813,19 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     }
   }
 
+  private mapColumnDetails(columnDetails: any) {
+    const quantityNames = new Set(Object.values(QuantityNames));
+    const standardColumns = new Set(['itemDescription', 'itemType', 'origin', 'documentName']);
+    return {
+      text: quantityNames.has(columnDetails.name as QuantityNames)
+        ? columnDetails.caption.split('(')[0].trim()
+        : standardColumns.has(columnDetails.name)
+          ? columnDetails.caption
+          : columnDetails.name,
+      id: columnDetails.name,
+    };
+  }
+
   updateVisibleAndHiddenList() {
     //update the hidden and visisble columns list on close of column options panel
     this.getVisibleColumnsList();
@@ -824,16 +835,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private getVisibleColumnsList() {
     let allVisibleColumns = this.getCurrentApplicableVisibleColumns();
     if (allVisibleColumns) {
-      this.visibleColumnsList = allVisibleColumns.map((column) => {
-        return {
-          text: this.quantityNames.has(column.name as QuantityNames)
-            ? column.caption.split('(')[0].trim()
-            : this.standardColumns.has(column.name)
-              ? column.caption
-              : column.name,
-          id: column.name,
-        };
-      });
+      this.visibleColumnsList = allVisibleColumns.map((column) => this.mapColumnDetails(column));
     }
   }
 
@@ -849,14 +851,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       hiddenColumnsNameList.forEach((column) => {
         let columnDetails = this.gridOptions.columns.find((col) => col?.name === column);
         if (columnDetails) {
-          this.hiddenColumnsList.push({
-            text: this.quantityNames.has(columnDetails.name as QuantityNames)
-              ? columnDetails.caption.split('(')[0].trim()
-              : this.standardColumns.has(columnDetails.name)
-                ? columnDetails.caption
-                : columnDetails.name,
-            id: columnDetails.name,
-          });
+          this.hiddenColumnsList.push(this.mapColumnDetails(columnDetails));
         } else {
           this.hiddenColumnsList.push({ text: column, id: column });
         }
