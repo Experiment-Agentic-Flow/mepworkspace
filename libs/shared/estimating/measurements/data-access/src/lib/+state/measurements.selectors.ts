@@ -6,3 +6,8 @@ const getMeasurementsState = createFeatureSelector<MeasurementsState>(MEASUREMEN
 export const getIsSummaryOpen = createSelector(getMeasurementsState, (state) => state.isSummaryOpen);
 
 export const getTrackingMeasurements = createSelector(getMeasurementsState, (state) => state.trackingMeasurements);
+
+export const getIsSummaryDownloadInProgress = createSelector(
+  getMeasurementsState,
+  (state) => state.isSummaryDownloadInProgress
+);

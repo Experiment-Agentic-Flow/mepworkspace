@@ -41,7 +41,7 @@ describe('MeasurementsFacade', () => {
     });
     spyOnAllFunctions(measurementsMapper);
 
-    initialState = { isSummaryOpen: false, trackingMeasurements: false };
+    initialState = { isSummaryOpen: false, trackingMeasurements: false, isSummaryDownloadInProgress: false };
 
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
@@ -66,6 +66,18 @@ describe('MeasurementsFacade', () => {
       measurementsFacade.setIsSummaryOpen(true);
 
       expect(dispatch).toHaveBeenCalledWith(MeasurementsActions.setIsSummaryOpen({ isOpen: true }));
+    });
+  });
+
+  describe('downloadSummary', () => {
+    it('should dispatch downloadSummary', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatch = jest.spyOn(storeStub, 'dispatch');
+
+      const measurementsFacade = TestBed.inject(MeasurementsFacade);
+      measurementsFacade.downloadSummary();
+
+      expect(dispatch).toHaveBeenCalledWith(MeasurementsActions.downloadSummary());
     });
   });
 
