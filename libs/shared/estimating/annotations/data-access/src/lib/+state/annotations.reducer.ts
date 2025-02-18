@@ -7,12 +7,12 @@ import {
   CommonTakeoffAnnotationProps,
   CrudOperation,
   DEFAULT_LAYER,
-  MeasurementPatch,
   TakeoffAnnotation,
   UNKNOWN_USER,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { MeasurementsEvents } from '@hcworkspace/shared/estimating/measurements/api';
+import { MeasurementPatch } from '@hcworkspace/shared/estimating/measurements/model';
 import { union } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
 import { cloneDeep } from 'lodash';
