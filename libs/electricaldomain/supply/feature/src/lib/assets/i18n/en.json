@@ -5,16 +5,9 @@
         "applyingState": "Applying"
     },
     "navigation": {
-        "overview": "Overview",
         "connectionAndVoltage": "Connection & Voltage",
         "faultConditions": "Fault Conditions",
         "protection": "Protection"
-    },
-    "overview": {
-        "name": "Name",
-        "description": "Description",
-        "enterSupplyName": "Enter supply name",
-        "enterSupplyDescription": "Enter supply description"
     },
     "connectionVoltage": {
         "supplyFrequency": "Supply Frequency",

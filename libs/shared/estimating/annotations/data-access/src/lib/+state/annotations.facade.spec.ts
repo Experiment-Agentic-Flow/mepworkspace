@@ -9,7 +9,6 @@ import {
   AnnotationGroupType,
   CrudOperation,
   DescriptionByTakeoffIds,
-  MeasurementReportRequest,
   TakeOffIdsByDrawingId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
@@ -1276,30 +1275,6 @@ describe('AnnotationsFacade', () => {
 
       subject.toggleEstimatingFilters(false);
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.toggleEstimatingFilters(false));
-    });
-  });
-
-  describe('getMeasurementReportData', () => {
-    it('should dispatch action to get measurement report data', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      const measurementReportRequestObject: MeasurementReportRequest = {
-        estimateId: '1234',
-        drawings: {
-          ['drawingId1']: { name: 'Drawing1', unitOfMeasure: 'Feet' },
-          ['drawingId2']: { name: 'Drawing2', unitOfMeasure: 'Metric' },
-        },
-        layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
-      };
-      const estimateName = 'estimateName';
-
-      subject.getMeasurementReportData(measurementReportRequestObject, estimateName);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        annotationsActions.getMeasurementReportData(measurementReportRequestObject, estimateName)
-      );
     });
   });
 

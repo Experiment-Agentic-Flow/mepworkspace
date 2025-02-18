@@ -308,6 +308,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     measurementApi = MockService(MeasurementsApi, {
       isSummaryOpen: signal(false),
+      isSummaryDownloadInProgress: signal(false),
     });
 
     canvasCallbackHandler = MockService(CanvasCallbackHandler);

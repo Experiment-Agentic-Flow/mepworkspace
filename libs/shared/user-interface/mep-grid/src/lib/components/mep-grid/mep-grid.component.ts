@@ -68,7 +68,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   @Output() onContextMenuPreparing = new EventEmitter<ContextMenuPreparingEvent>();
 
   isGroupingApplied = false;
-  private isDataGridEmpty$ = new BehaviorSubject(false);
   isInfoGraphicVisible$: Observable<boolean>;
   columnPickerItems: ColumnPickerItem[];
   get columnPickerMaxHeight() {
@@ -77,10 +76,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   allGroups: GroupingSelectionModel[] = [];
   groupByColumns: string[] = [];
   isRowSelected = false;
-  private isRowOrderingActive = signal(false);
   isRowOrderingDisabled: Signal<boolean>;
   showRowDragAndDropIcons: Signal<boolean>;
 
+  private isDataGridEmpty$ = new BehaviorSubject(false);
+  private isRowOrderingActive = signal(false);
   private destroyed$: Subject<void> = new Subject();
   private customCellTemplateComponents = [];
   private renderedGridHeight;
@@ -110,6 +110,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onNewRowInitialized(e) {
+    this.isRowOrderingActive.set(false);
     this.mepGridRowEditingService.onNewRowInitialized(e);
   }
 
@@ -161,7 +162,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     });
 
     this.isRowOrderingDisabled = computed(
-      () => this.gridOptions.toolbarOptions.reorderItems.isDisabled?.() || this.isGridEmpty()
+      () => this.gridOptions.toolbarOptions.reorderItems.isDisabled?.() || this.isGridEmpty() || this.mepGridRowEditingService.isNewRowActive()
     );
   }
 
@@ -441,6 +442,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
           } else {
             if (this.isGridEmpty()) {
               return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledEmptyGrid');
+            }
+            else if(this.mepGridRowEditingService.isNewRowActive())
+            {
+              return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledAddingRow');
             }
 
             return this.translocoService.translate('mepGrid.toolbar.reorderItems');

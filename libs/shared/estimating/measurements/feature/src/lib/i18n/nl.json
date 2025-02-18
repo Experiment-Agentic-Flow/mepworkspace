@@ -17,7 +17,8 @@
     "yes": "Ja",
     "no": "Nee",
     "drawing": "Tekening",
-    "user": "Gebruiker"
+    "user": "Gebruiker",
+    "downloadMeasurementSummary": "Tellijst downloaden"
   },
   "contextMenu": {
     "findOnDrawing": "Op tekening vinden"
