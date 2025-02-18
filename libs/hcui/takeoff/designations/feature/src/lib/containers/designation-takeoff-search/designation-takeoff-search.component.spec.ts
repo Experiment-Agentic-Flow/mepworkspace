@@ -7,7 +7,7 @@ describe('DesignationTakeoffSearchComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DesignationTakeoffSearchComponent],
+      declarations: [DesignationTakeoffSearchComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DesignationTakeoffSearchComponent);
