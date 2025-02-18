@@ -17,6 +17,7 @@ using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
+using MEP.automation.project.Pages;
 using Newtonsoft.Json;
 using System.Collections;
 using System.Collections.Generic;
@@ -51,7 +52,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
     string wbsAreaTag,wbsPhaseTag;
     private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/BreakdownFactoring.json"));
     private BreakdownFactoringSteps _breakdownFactoringSteps;
-    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps)
+    private ProjectsPage _projectsPage;
+    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps,ProjectsPage projectsPage)
     { 
       _auditTrailPage = auditTrailPage;
       _typicalsHelper = typicalsHelper;
@@ -72,6 +74,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
       wbsAreaTag = _commonHelper.GenerateRandomValue();
       wbsPhaseTag = _commonHelper.GenerateRandomValue();
       _breakdownFactoringSteps= breakdownFactoringSteps;
+      _projectsPage = projectsPage;
     }
 
     [When(@"the estimator select items and open create typical dialog")]
@@ -101,10 +104,13 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _waitHelper.PowerNap("large");
       _typicalsHelper.AssertHelper_TypicalItemGrid(_scenarioRegionIndustry, EstimateItemsDataList[0], 0);
       _typicalsHelper.AssertHelper_TypicalItemGrid(_scenarioRegionIndustry, EstimateItemsDataList[1], 1);
-      _typicalsPage.WaitForEditTypicalNameToBeVisible();
-      _typicalsPage.WaitFotSaveButtonToBeVisible();
+      //_typicalsPage.WaitForEditTypicalNameToBeVisible();
+      //_typicalsPage.WaitFotSaveButtonToBeVisible();
+      _typicalsPage.WaitForCancelButtonToBeClickable();
       _typicalsPage.ClickCancelButton();
-      _auditTrailPage.IsAuditTrailLinkDisplayed();
+      //_auditTrailPage.IsAuditTrailLinkDisplayed();
+      _projectsPage.WaitUntilProjectLinkIsVisible();
+      _projectsPage.WaitUntilProjectLinkIsClickable();
       _projectHelper.DeleteAllProjects();
     }
 
@@ -288,10 +294,12 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _typicalsPage.ClickEditTypicalIcon();
       Assert.True(_typicalsPage.IsNoItemsTextInGridDisplayed());
       _typicalsPage.WaitForCancelButtonToBeClickable();
-      _typicalsPage.WaitForEditTypicalNameToBeVisible();
-      _typicalsPage.WaitFotSaveButtonToBeVisible();
+      //_typicalsPage.WaitForEditTypicalNameToBeVisible();
+     // _typicalsPage.WaitFotSaveButtonToBeVisible();
       _typicalsPage.ClickCancelButton();
-      _auditTrailPage.IsAuditTrailLinkDisplayed();
+      // _auditTrailPage.IsAuditTrailLinkDisplayed();
+      _projectsPage.WaitUntilProjectLinkIsVisible();
+      _projectsPage.WaitUntilProjectLinkIsClickable();
       _projectHelper.DeleteAllProjects();
     }
 
@@ -319,6 +327,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _typicalsHelper.VerifyEditTypicalDialog(typicalsDataList[2], "Phase", wbsPhaseTag, EstimateItemsDataList[1]);
       _typicalsPage.WaitForCancelButtonToBeClickable();
       _typicalsPage.ClickCancelButton();
+      _projectsPage.WaitUntilProjectLinkIsVisible();
+      _projectsPage.WaitUntilProjectLinkIsClickable();
       _projectHelper.DeleteAllProjects();
     }
 
