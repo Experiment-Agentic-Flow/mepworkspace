@@ -13,7 +13,6 @@
     },
     "details": {
         "cableType": "Kabeltyp",
-        "change": "Ändern",
         "euroClass": "Euroklasse",
         "euroClassToolTip": "Klasse Aca = Ein Produkt für Klasse Aca muss gemäß EN ISO 1716 geprüft werden.\n\nKlasse B1ca = Ein Produkt für Klasse B1ca muss gemäß EN 60332-1-2 geprüft werden. Produkte, die die Kriterien von EN 60332-1-2 erfüllen, müssen zusätzlich gemäß EN 50399 (30 kW Flammenquelle) geprüft werden.\n\nKlassen B2ca, Cca, Dca = Ein Produkt für Klasse Dca, Cca oder B2ca muss gemäß EN 60332-1-2 geprüft werden. Produkte, die die Kriterien der EN 60332-1-2 erfüllen, müssen zusätzlich gemäß EN 50399 (20,5 kW Flammenquelle) geprüft werden.\n\nKlasse Eca = Ein Produkt, das für die Klasse Eca in Frage kommt, muss gemäß EN 60332-1-2 geprüft werden.\n\nKlasse Fca = Wurde nicht in die Anwendung aufgenommen, da es keine gültige Kabeloption unter der Anwendung ist",
         "smokeProduction": "Rauchentwicklung",
