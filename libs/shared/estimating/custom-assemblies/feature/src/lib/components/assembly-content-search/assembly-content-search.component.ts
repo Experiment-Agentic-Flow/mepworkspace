@@ -145,29 +145,13 @@ export class AssemblyContentSearchComponent implements OnInit {
               limit: this.Items_Limit,
             })
           );
-        } else {
-          let assemblyItem: AssemblyItemUi;
-          if (item.providerKey === Catalog.ItemLibrary) {
-            assemblyItem = this.convertFromItemLibraryItemToAssemblyItem(item);
-          } else {
-            assemblyItem = this.convertFromTopazToAssemblyItem(item);
-          }
-          this.assembliesFacade.addAssemblyItem(assemblyItem);
-        }
+        } 
+        // else will Add the individual items included in the assembly chosen to add
       });
   }
 
   onToolbarItemClick(contentSearchType: ContentSearchType) {
     this.activeSearchTab = contentSearchType;
-    switch (contentSearchType) {
-      case ContentSearchType.Library:
-
-        break;
-      case ContentSearchType.Library:
-        break;
-      }
-
-
   }
 
   private convertFromTopazToAssemblyItem(topazItem: any) {
