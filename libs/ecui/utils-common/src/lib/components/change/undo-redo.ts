@@ -112,11 +112,31 @@ export class UndoRedoStack {
         return this.index < this.stack.length;
     }
 
+    // TODO: LOC
     get nextUndoActionToolTip(): string {
+      /*
+      if (this.canUndo) {
+        let urse = this.stack[this.index-1];
+        if (urse instanceof UndoRedoEndBlockStackEntry)
+            return urse.change && urse.change.changeMethod ? urse.change.changeMethod.toString() : "";  
+        if (urse instanceof UndoRedoStackEntry)
+            return urse.change && urse.change.changeMethod ? urse.change.changeMethod.toString() : "";  
+      }
+      */
       return "";
     }
 
+    // TODO: LOC
     get nextRedoActionToolTip(): string {
+      /*
+      if (this.canRedo) {
+        let urse = this.stack[this.index];
+        if (urse instanceof UndoRedoStartBlockStackEntry)
+            return urse.change && urse.change.changeMethod ? urse.change.changeMethod.toString() : "";  
+        if (urse instanceof UndoRedoStackEntry)
+          return urse.change && urse.change.changeMethod ? urse.change.changeMethod.toString() : "";
+      }
+      */
       return "";
     }
 
