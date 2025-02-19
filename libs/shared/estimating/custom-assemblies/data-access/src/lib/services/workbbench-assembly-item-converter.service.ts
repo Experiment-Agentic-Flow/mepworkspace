@@ -4,7 +4,7 @@ import { ItemSourceType, MeasureType } from "@hcworkspace/shared/estimating/cust
 import { Guid } from "guid-typescript";
 
 @Injectable()
-export class AssemblyItemConverterService {
+export class WorkbenchAssemblyItemConverterService {
   constructor() {}
 
    convert(item: any){
@@ -29,7 +29,7 @@ export class AssemblyItemConverterService {
      let assemblyItem = {
       id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
       sourceId: item.itemId,
-      source: ItemSourceType.Topaz,
+      source: item.Catalog,
       calculationBase: item.assemblyItemCalculationBase,
        //Used to display proper icon in the grid
       measureType:
