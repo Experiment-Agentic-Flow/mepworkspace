@@ -187,7 +187,7 @@ describe('DrawingSelectionComponent', () => {
   });
 
   describe('onOpenDrawingSelect()', () => {
-    it('should set focus when ng-select is opened', () => {
+    it('should set focus on the text search input when drawings dropdown is opened', () => {
       drawingsFacade.allActiveDrawings = signal([]);
       createComponent();
       fixture.detectChanges();

@@ -88,7 +88,7 @@ export class WbsTagSelectComponent {
     }));
   }
 
-  onOpenDrawingSelect() {
+  onOpenWbsSelect() {
     setTimeout(() => {
       if (this.txtSearch) {
         this.txtSearch.nativeElement.focus();
