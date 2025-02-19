@@ -31,7 +31,7 @@
                         </modus-checkbox>
                         <span class="rcd-required-icon-text-container">
                             <mat-icon class="rcd-required-icon"></mat-icon>
-                            <label class="rcd-required-text">30 mA RCD is required</label>
+                            <label class="rcd-required-text">{{t('cable.details.30mARCD')}}</label>
                         </span>
                         <modus-checkbox id="cb204" #cb204 [label]="t('cable.details.complies1Reg', {reg1:'522.6.204'})" size='small'
                             [ngModel]="compRules.setting.concealedInWallsOrPartitionsComplianceRule.compliesTo5226204"

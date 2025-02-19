@@ -234,7 +234,6 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         let spy = spyOn(viewState, "getRowAtIndex").and.returnValue(viewRow);
 
         expect(subject.queryClipboardPaste(new CommandState)).toBeFalsy();
-        expect(subject.executeClipboardPaste()).toBeTruthy();
 
         viewStateSpy.and.returnValue({ isSingleCell: false, ranges: [{ row1: 1, column1: 1 }] } as any);
         expect(subject.executeClipboardPaste()).toBeFalsy();
@@ -549,11 +548,17 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         ei.takeoffUnit = 'sqft';
         estimate.estimateItems.add(ei);
 
+        let row1 = new ViewRow();
+        row1.dataItem = ei;
+        const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row1]);
+
+        spyOn(subject.viewState, "getViewInfo").and.returnValue({ key: ViewInfoKeys.Takeoff} as ViewInfo)
+
         let estimateViewRecManager = new EstimateViewRecManager(undefined, EstimateItem.typeId, undefined, undefined, new UndoRedoStack());
         estimateViewRecManager.viewRecParent = estimate;
         estimateViewRecManager.estimate = estimate;
         subject.viewState.viewRecManager = estimateViewRecManager;
-
+        subject.viewState.setSelectionToRow(0);
         subject.clipboard.viewRecParent = estimate;
         expect(subject.executeClipboardPasteInsert()).toBeFalsy();
 

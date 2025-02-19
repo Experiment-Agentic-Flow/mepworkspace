@@ -247,4 +247,21 @@ describe('MeasurementsFacade', () => {
       });
     });
   });
+
+  describe('findInSummary', () => {
+    it('should dispatch measurementIdToSelect', (done) => {
+      const storeStub = TestBed.inject(Store);
+      const dispatch = jest.spyOn(storeStub, 'dispatch');
+
+      const measurementsFacade = TestBed.inject(MeasurementsFacade);
+
+      measurementsFacade.measurementIdToSelect$.subscribe((id) => {
+        expect(id).toEqual('test-id');
+        done();
+      });
+      measurementsFacade.findInSummary('test-id');
+
+      expect(dispatch).not.toHaveBeenCalled();
+    });
+  });
 });

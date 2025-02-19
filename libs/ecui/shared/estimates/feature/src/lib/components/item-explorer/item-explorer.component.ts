@@ -29,7 +29,7 @@ import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access
 import { TabsComponent } from 'libs/ecui/ui-common/src/lib/components/tabs/tabs.component';
 import { FieldPath, FieldUtils, FocusHelper } from '@hcworkspace/ecui/utils-common';
 import { FileHelper } from 'libs/ecui/utils-common/src/lib/components/file-helper/file-helper';
-import { ChipItem, FilterChipConfig, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from '@hcworkspace/ecui/ui-common';
+import { ChipItem, FilterChipConfig, ModalAdapterComponent, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { ItemFormItemRowComponent } from '@hcworkspace/ecui/shared/components';
 import { WbsHierarchy, WbsType } from '../../data/wbs-hierarchy-type-item';
@@ -43,7 +43,7 @@ import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto } from "@hcworkspace/ecui/s
   styleUrls: ['./item-explorer.component.scss'],
   standalone: false
 })
-export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecked {
+export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecked, ModalAdapterComponent {
   @ViewChild(TabsComponent) tabsComp: TabsComponent;
 
   @Input() id: string; // this is the HTML id of the containing twineworkspace-bs-component-modal

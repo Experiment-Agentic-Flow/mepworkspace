@@ -18,4 +18,8 @@ export class MeasurementsApiService implements MeasurementsApi {
   downloadSummary(): void {
     this.measurementsFacade.downloadSummary();
   }
+
+  findInSummary(id: string): void {
+    this.measurementsFacade.findInSummary(id);
+  }
 }
