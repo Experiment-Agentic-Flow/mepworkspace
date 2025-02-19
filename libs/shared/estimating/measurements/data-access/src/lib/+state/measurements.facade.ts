@@ -25,6 +25,9 @@ export class MeasurementsFacade {
 
   readonly isSummaryDownloadInProgress = this.store.selectSignal(getIsSummaryDownloadInProgress);
 
+  private readonly measurementIdToSelectSubject = new Subject<string>();
+  measurementIdToSelect$ = this.measurementIdToSelectSubject.asObservable();
+
   private readonly trackingMeasurements = this.store.selectSignal(getTrackingMeasurements);
 
   private readonly _selectedEstimateMeasurements = signal<Measurement[]>([]);
@@ -36,6 +39,10 @@ export class MeasurementsFacade {
 
   downloadSummary() {
     this.store.dispatch(MeasurementsActions.downloadSummary());
+  }
+
+  findInSummary(id: string) {
+    this.measurementIdToSelectSubject.next(id);
   }
 
   private trackMeasurements() {
