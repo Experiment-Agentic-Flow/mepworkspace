@@ -41,10 +41,7 @@ import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  EstimateTakeoffFacade,
-  SelectedItemsSignalService,
-} from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, Subject, combineLatest, of } from 'rxjs';
@@ -98,9 +95,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isMultipleDeleteEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_MultipleDeleteAuditTrail
   );
-  isExpandAssembliesEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_ExpandAssemblies
-  );
+  isExpandAssembliesEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_ExpandAssemblies);
   isTypicalsGraphicalTakeoffEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_TypicalsGraphicalTakeoff
   );
@@ -171,7 +166,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   private createGridOptions() {
-    if (this.isExpandAssembliesEnabled()){
+    if (this.isExpandAssembliesEnabled()) {
       this.gridOptions.masterDetail = {
         enabled: true,
         template: 'expandedRowTemplate',
@@ -201,7 +196,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       },
     };
 
-    if (this.isTypicalsEnabled() || this.isMultipleDeleteEnabled() || this.isMultipleDuplicateInAuditTrailEnabled()) {
+    if (this.isTypicalsEnabled() || this.isMultipleDeleteEnabled() || true) {
       this.gridOptions.selection = createSelectionOptions({
         mode: 'multiple',
         selectAllMode: 'page',
@@ -258,11 +253,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   onRowPrepared(e) {
-    if (this.isExpandAssembliesEnabled()){
+    if (this.isExpandAssembliesEnabled()) {
       //To remove the expand/collapse icon for non assembly rows
-      if (e.rowType === "data" && !e.data.isAssembly) {  
-        e.rowElement.querySelector(".dx-command-expand")?.firstChild?.classList.remove("dx-datagrid-group-closed");  
-        e.rowElement.querySelector(".dx-command-expand")?.classList?.remove("dx-datagrid-expand");  
+      if (e.rowType === 'data' && !e.data.isAssembly) {
+        e.rowElement.querySelector('.dx-command-expand')?.firstChild?.classList.remove('dx-datagrid-group-closed');
+        e.rowElement.querySelector('.dx-command-expand')?.classList?.remove('dx-datagrid-expand');
       }
     }
   }
@@ -457,7 +452,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           })
         ),
         itemClicked: (action: MEPToolbarItem) => {
-          this.isMultipleDuplicateInAuditTrailEnabled() ? this.duplicateMultipleItems() : this.duplicateSelectedRow();
+          true ? this.duplicateMultipleItems() : this.duplicateSelectedRow();
         },
         visible: this.isDuplicateRowAuditTrail(),
         templateCssClass: 'theme-input-icon ticons ticons-content_copy action-icon',
@@ -508,7 +503,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       return 'InvalidSelectionForDuplicate';
     }
 
-    if (rows.length > 1 && !this.isMultipleDuplicateInAuditTrailEnabled()) {
+    if (rows.length > 1 && false) {
       return 'DissableDuplicateButton';
     }
 
@@ -657,13 +652,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   onSelectionChanged(e) {
     this.selectedRows.next(e.selectedRowsData || []);
 
-    var event = window.event as KeyboardEvent;
-    const shift = event.shiftKey ? true : false;
-
     const selectedLineItem: EstimateLineItem = this.selectedRows.value[0];
-    // checked the shift key because in case of multiple selection if Shift key is used,
-    // we don't want to emit the selectedItemId which will display a Takeoff successfully updated message
-    if (selectedLineItem && e.selectedRowsData.length === 1 && !shift) {
+    if (selectedLineItem) {
       this.selectedItemId.emit(selectedLineItem.id);
     }
 
