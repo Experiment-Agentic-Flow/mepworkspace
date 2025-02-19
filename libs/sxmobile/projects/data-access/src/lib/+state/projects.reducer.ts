@@ -328,10 +328,10 @@ export const projectsReducer = createReducer(
     ...state,
     searchText: initialState.searchText,
   })),
-  on(projectsActions.applyDropdownFilter, (state, { items, dropdownId }) => {
+  on(projectsActions.applyFilter, (state, { items, filterType }) => {
     let filterState = [...state.filterState];
     const excludeFilter = items?.every((item) => !item.active);
-    const index = filterState.findIndex((item) => item.type === dropdownId);
+    const index = filterState.findIndex((item) => item.type === filterType);
 
     // When user select filter option and then deselect it, this filter is no longer a priority, and it is filtered based on selected options in other filters
     if (excludeFilter && index > -1) {
@@ -352,7 +352,7 @@ export const projectsReducer = createReducer(
         ...state,
         facets: {
           ...state.facets,
-          [dropdownId]: items,
+          [filterType]: items,
         },
         filterState,
       };
@@ -363,7 +363,7 @@ export const projectsReducer = createReducer(
     if (index === -1) {
       filterState[nextAvailableIndex] = {
         ...filterState[nextAvailableIndex],
-        type: dropdownId,
+        type: filterType,
       };
     }
     for (let i = 0; i < filterState.length; i++) {
@@ -376,16 +376,16 @@ export const projectsReducer = createReducer(
       ...state,
       facets: {
         ...state.facets,
-        [dropdownId]: items,
+        [filterType]: items,
       },
       filterState,
     };
   }),
-  on(projectsActions.toggleDropdownOptions, (state, { active, dropdownId }) => ({
+  on(projectsActions.toggleFilterOptions, (state, { active, filterType }) => ({
     ...state,
     facets: {
       ...state.facets,
-      [dropdownId]: state.facets[dropdownId]?.map((facetItem: any) => ({
+      [filterType]: state.facets[filterType]?.map((facetItem: any) => ({
         ...facetItem,
         active,
       })),

@@ -14,6 +14,7 @@ import { DefaultPopupFooterComponent } from './components/popups/default-popup/d
 import { SortButtonComponent } from './components/sort-button/sort-button.component';
 import { SubheaderComponent } from "./components/subheader/subheader.component";
 import { ButtonComponent } from "./components/button/button.component";
+import { CheckboxAccordionComponent } from "./components/checkbox-accordion/checkbox-accordion.component";
 
 @NgModule({
   imports: [CommonModule, DxButtonModule, FormsModule, SharedUserInterfaceMepSpinnerModule, DxPopupModule],
@@ -29,6 +30,7 @@ import { ButtonComponent } from "./components/button/button.component";
     SortButtonComponent,
     SubheaderComponent,
     ButtonComponent,
+    CheckboxAccordionComponent,
   ],
   exports: [
     CheckboxDropdownComponent,
@@ -40,6 +42,7 @@ import { ButtonComponent } from "./components/button/button.component";
     SortButtonComponent,
     SubheaderComponent,
     ButtonComponent,
+    CheckboxAccordionComponent,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

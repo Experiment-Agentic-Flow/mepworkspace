@@ -36,6 +36,7 @@ import { ProductTileComponent } from './components/product-tile/product-tile.com
 import { SxmobileSharedFeatureModule } from '@hcworkspace/sxmobile/shared/feature';
 import { SxmobileSharedDataAccessModule } from '@hcworkspace/sxmobile/shared/data-access';
 import { ProjectDetailsPopupContentComponent } from './components/project-details-popup-content/project-details-popup-content.component';
+import { FiltersComponent } from "./components/filters/filters.component";
 
 export const projectRoutes: Route[] = [
   {
@@ -111,6 +112,7 @@ export const projectRoutes: Route[] = [
     ProductDetailsComponent,
     ProductTileComponent,
     ProjectDetailsPopupContentComponent,
+    FiltersComponent,
   ],
   exports: [ProjectsComponent, PurchaseListsComponent],
   providers: [

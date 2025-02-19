@@ -1,0 +1,73 @@
+@import 'trimbleThemes/theme.scss';
+@import 'apps/sxmobile/src/styles/variables.scss';
+
+.mobile-accordion {
+  text-transform: capitalize;
+  height: 40px;
+  padding: 8px;
+  border-top: 1px solid $col_neutral_gray_0;
+
+  .mobile-accordion-content {
+    font-size: $font-size-12;
+    font-style: normal;
+    color: $black;
+    font-weight: $font-weight-bold;
+    line-height: 18px;
+    letter-spacing: 0.15px;
+  }
+}
+
+.chevron-icon {
+  width: 24px;
+  height: 24px;
+  background-repeat: no-repeat;
+}
+
+.checkbox-items-wrapper {
+  background-color: $col_neutral_white;
+  margin-top: 8px;
+  max-height: 40vh;
+  overflow-x: hidden;
+  text-overflow: ellipsis;
+  z-index: 9999;
+
+  .checkbox-item {
+    padding: 6px 12px;
+    font-size: $font-size-12;
+    font-style: normal;
+    font-weight: $font-weight-regular;
+    line-height: 18px;
+    letter-spacing: 0.018px;
+    color: $col_trimble_brand_blue;
+
+    &-active {
+      .checkbox-item-text {
+        font-weight: $font-weight-bold;
+        color: $black;
+        letter-spacing: 0.15px;
+      }
+    }
+
+    &-text {
+      white-space: break-spaces;
+      font-weight: $font-weight-regular;
+      color: $col_trimble_brand_neutral_gray;
+      margin-left: 8px;
+    }
+
+    .checkbox-icon-wrapper {
+      display: inline-flex;
+      vertical-align: text-bottom;
+    }
+
+    .checkbox-icon {
+      width: 18px;
+      height: 18px;
+      border: 1px solid $col_gray_4;
+    }
+
+    .icon-checkbox-checked {
+      border: 0;
+    }
+  }
+}
