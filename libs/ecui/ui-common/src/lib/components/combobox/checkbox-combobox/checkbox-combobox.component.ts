@@ -14,8 +14,8 @@ import { ComboBoxComponent } from "../combobox.component";
         // Need these for positioning
         "(document:wheel)": "onWheel($event)",
         "(body:scroll)": "onScroll($event)"
-    ,
-  standalone: false
+    },
+    standalone: false
 })
 export class CheckBoxComboBoxComponent extends ComboBoxComponent {
     // tslint:disable-next-line: no-output-on-prefix
