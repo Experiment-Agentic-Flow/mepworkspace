@@ -8,6 +8,9 @@ import {
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import DataSerializer from '../core/data-serializer';
+import Utilities from '../core/utilities';
+import { UncountUtils } from '../core/utilities.uncount';
 
 @Injectable({
   providedIn: 'root',
@@ -16,14 +19,31 @@ export class CursorEventsProcessor {
   private mostRecentMouseEvent: MouseEvent;
   private lastCanvasMouseEvent: MouseEvent;
 
-  constructor(private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
+  constructor(
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+
+    private utilities: Utilities,
+    private dataSerializer: DataSerializer
+  ) {}
 
   onMouseDown(e: MouseEvent, target: FabricObject) {
     this.registerMostRecentMouseEvent(e);
   }
 
-  onMouseUp(e: MouseEvent) {
+  onMouseUp(e: MouseEvent, target: any) {
     this.registerMostRecentMouseEvent(e);
+
+    if (UncountUtils.isUncountActive()) {
+      target.counted = !target.counted;
+      this.utilities.setObjectSpecialStyle(target);
+      this.dataSerializer.saveGroupByObject(target, {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+        runEnded: false,
+      });
+    }
   }
 
   onMouseOver(e: MouseEvent, target) {
