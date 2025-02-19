@@ -1,14 +1,10 @@
 import { Component, OnInit, Output, EventEmitter, Input, ViewChild, OnDestroy, AfterViewChecked } from '@angular/core';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CostItem } from '@hcworkspace/ecui/shared/estimates/feature';
-//import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ItemFieldNames, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import {
-  WbsType as WbsTypeVM,
-  WbsType,
-  //WbsTypeDto,
   WbsTypeClients
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
@@ -33,10 +29,10 @@ import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access
 import { TabsComponent } from 'libs/ecui/ui-common/src/lib/components/tabs/tabs.component';
 import { FieldPath, FieldUtils, FocusHelper } from '@hcworkspace/ecui/utils-common';
 import { FileHelper } from 'libs/ecui/utils-common/src/lib/components/file-helper/file-helper';
-import { ChipItem, FilterChipConfig, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from '@hcworkspace/ecui/ui-common';
+import { ChipItem, FilterChipConfig, ModalAdapterComponent, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { ItemFormItemRowComponent } from '@hcworkspace/ecui/shared/components';
-import { WbsHierarchy } from '../../data/WbsHierarchy';
+import { WbsHierarchy, WbsType } from '../../data/wbs-hierarchy-type-item';
 import { TypeId } from '../../data/TypeId';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
@@ -46,7 +42,7 @@ import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto } from "@hcworkspace/ecui/s
   templateUrl: './item-explorer.component.html',
   styleUrls: ['./item-explorer.component.scss']
 })
-export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecked {
+export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecked, ModalAdapterComponent {
   @ViewChild(TabsComponent) tabsComp: TabsComponent;
 
   @Input() id: string; // this is the HTML id of the containing twineworkspace-bs-component-modal
@@ -102,7 +98,8 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       this.collections = {
         units: this.units,
         formulas: this.formulas,
-        wbsTypes: this.wbsHierarchies.map(wh => { new WbsTypeVM(wh.id, wh.code, wh.name)}) as unknown as WbsTypeVM[],
+        wbsHierarchies: this.wbsHierarchies,
+        wbsTypes: this.wbsTypes,
         keyQuantityTypes: this.keyQuantityTypes,
         costCenters: [],
         labEqCrews: this.labEqCrews,
@@ -153,7 +150,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   keyQuantityTypes: KeyQuantityType[];
   private unsubscribe = new Subject<void>();
   errorCode: string;
-  selectedHierWbsTypes: WbsHierarchy[] = [];
+  selectedWbsHierarchies: WbsHierarchy[] = [];
   collapseChildWbsLists: Subject<any> = new Subject();
   estimateWbsTypes: WbsType[] = [];
   itemHasChanged = false;
@@ -171,6 +168,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     this.collections = {
       units: [],
       wbsTypes: [],
+      wbsHierarchies: [],
       costCenters: [],
       systemCostTypes: [],
       keyQuantityTypes: [], 
@@ -199,12 +197,12 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     if (chipItem.isSelected) {
       this.selectedChipWbsTypeIds.push(chipItem.id);
       if (hier)
-        this.selectedHierWbsTypes.push(hier);
+        this.selectedWbsHierarchies.push(hier);
     }
     else {
       this.selectedChipWbsTypeIds.remove(chipItem.id);
       if (hier) {
-        this.selectedHierWbsTypes.remove(hier);
+        this.selectedWbsHierarchies.remove(hier);
       }
     }
   }
@@ -374,19 +372,19 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     if (firstTime) {
       // this is the first time
       this.selectedChipWbsTypeIds.clear();
-      this.selectedHierWbsTypes.clear();
+      this.selectedWbsHierarchies.clear();
       hiers.forEach(h => {
         // initially select only system and estimate wbs types that are assigned to this item
         if (h.isOnline && this.estimateItem.hasWbsHier(h) && h.wbsTypes && h.wbsTypes.length) {
           this.selectedChipWbsTypeIds.push(h.id);
-          this.selectedHierWbsTypes.push(h);
+          this.selectedWbsHierarchies.push(h);
         }
       });
     }
     else {
       // first, look for wbs types in the existing list that have gone offline or unassigned
-      for (let ix = 0; ix < this.selectedHierWbsTypes.length; ix++) {
-        const hier = this.selectedHierWbsTypes[ix];
+      for (let ix = 0; ix < this.selectedWbsHierarchies.length; ix++) {
+        const hier = this.selectedWbsHierarchies[ix];
         const wbsHierarchy = this.wbsHierarchies.find(d => d.id === hier.id);
         if (!wbsHierarchy || !wbsHierarchy.isOnline) {
           if (!this.estimateItem.hasWbsHier(hier))
@@ -395,10 +393,10 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       }
 
       // then select the wbs types of the chips that are turned on
-      this.selectedHierWbsTypes.clear();
+      this.selectedWbsHierarchies.clear();
       this.selectedChipWbsTypeIds.forEach(id => {
         const hier = hiers.find(h => h.id === id);
-        this.selectedHierWbsTypes.push(hier);
+        this.selectedWbsHierarchies.push(hier);
       });
     }
   }

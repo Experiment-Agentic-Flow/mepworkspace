@@ -6,14 +6,10 @@ import { FlexGridUpdatableWrapper } from './flexgrid-updatable-wrapper'
 interface ViewState {
     viewRecTypeId: string;
     getViewInfo: () => ViewInfo;
-    //applyUserChange: (recTypeId: string, viewRec: ViewRec, fieldName: string, editValue: any, method: string) => void;
-    //fieldChangeAllowed: (viewRec: ViewRec, fieldName: string) => boolean;
     viewTable: ViewTable;
     grid: FlexGridUpdatableWrapper;
 }
 
-
-// some row utilities
 export class ViewStateRows {
     constructor(private viewState: ViewState) {
     }
@@ -26,6 +22,7 @@ export class ViewStateRows {
         return count;
     } 
 
+    // Uncomment if used
     // selectRows(focus: number, sel: number): void {
     //     this.viewState.setSelectionToRow(focus, sel);    
     // } 

@@ -1,17 +1,18 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
-  AnnotationGroupType,
   CountTakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { CanvasSettings, verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { ExportService, StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingViewport } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -25,7 +26,6 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
 import { SharedGraphicalTakeoffActions } from '../../+state/shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasManager } from '../canvas-manager';
 import { AnnotationClipboard } from '../clipboard/annotation.clipboard';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
@@ -49,6 +49,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
   let featureFlagsApi: FeatureFlagsApi;
   let legendProcessor: LegendProcessor;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let stateService: StateService;
   let toastService: MepToastService;
   let translocoService: TranslocoService;
 
@@ -111,8 +112,15 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       get loadedDrawingId() {
         return signal('loaded-drawing-Id');
       },
+      get isInitializedCanvasManager$() {
+        return EMPTY;
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
+    stateService = MockService(StateService, {
+      canvasSettings$: EMPTY,
+    });
 
     annotationSerializer = MockService(AnnotationSerializer);
 
@@ -140,6 +148,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         { provide: LegendProcessor, useValue: legendProcessor },
         { provide: MepToastService, useValue: toastService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: StateService, useValue: stateService },
         { provide: TranslocoService, useValue: translocoService },
       ],
     });
@@ -474,61 +483,79 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     });
   });
 
-  describe('toggleAddersAndElevations$', () => {
-    it('should not call canvasManager.toggleAddersAndElevations if the active drawing scale is Isometric', () => {
+  describe('updateCurrentAdderOrElevationValue$', () => {
+    it('should set elevation value when adder or elevation mode is Elevation', () => {
+      const currentAdderOrElevationValue = 5;
       actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.toggleAddersAndElevations(),
+        a: AnnotationsActions.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue),
       });
-
-      jest.spyOn(drawingsApi, 'activeDrawingScale$', 'get').mockReturnValue(
-        of({
-          scaleType: ScaleType.NoScale,
-        } as Scale)
-      );
+      stateService.canvasSettings$ = of({ verticalLength: verticalLength.elevation } as CanvasSettings);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager$', 'get').mockReturnValue(of(true));
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      expect(effects.toggleAddersAndElevations$).toSatisfyOnFlush(() => {
-        expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+
+      expect(effects.updateCurrentAdderOrElevationValue$).toSatisfyOnFlush(() => {
+        expect(canvasManager.setElevation).toHaveBeenCalledWith(currentAdderOrElevationValue);
       });
     });
 
-    it('should not call canvasManager.toggleAddersAndElevations if the active tool is not length takeoff', () => {
+    it('should not set adder or elevation value if canvas is not initialized', () => {
+      const currentAdderOrElevationValue = 5;
       actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.toggleAddersAndElevations(),
+        a: AnnotationsActions.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue),
       });
-
-      jest.spyOn(drawingsApi, 'activeDrawingScale$', 'get').mockReturnValue(
-        of({
-          scaleType: ScaleType.Imperial,
-        } as Scale)
-      );
-
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockReturnValue({ name: AnnotationGroupType.arrow });
+      stateService.canvasSettings$ = of({ verticalLength: verticalLength.elevation } as CanvasSettings);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager$', 'get').mockReturnValue(of(false));
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      expect(effects.toggleAddersAndElevations$).toSatisfyOnFlush(() => {
-        expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+
+      expect(effects.updateCurrentAdderOrElevationValue$).toSatisfyOnFlush(() => {
+        expect(canvasManager.setElevation).not.toHaveBeenCalled();
       });
     });
+  });
 
-    it('should call canvasManager.toggleAddersAndElevations if the active drawing scale is not Isometric and the active tool is length takeoff', () => {
+  describe('zoomCanvasWithStep$', () => {
+    it('should zoom canvas with step', () => {
+      jest.spyOn(ActiveCanvas, 'changeZoom').mockClear();
+
       actions$ = hot('-a', {
-        a: SharedGraphicalTakeoffActions.toggleAddersAndElevations(),
+        a: SharedGraphicalTakeoffActions.zoomCanvasWithStep({ step: 1.25 }),
       });
-
-      jest.spyOn(drawingsApi, 'activeDrawingScale$', 'get').mockReturnValue(
-        of({
-          scaleType: ScaleType.Imperial,
-        } as Scale)
-      );
-
-      jest
-        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-        .mockReturnValue({ name: AnnotationGroupType.lengthTakeoff });
-
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      expect(effects.toggleAddersAndElevations$).toSatisfyOnFlush(() => {
-        expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
+
+      expect(effects.zoomCanvasWithStep$).toSatisfyOnFlush(() => {
+        expect(ActiveCanvas.changeZoom).toHaveBeenCalledWith(1.25);
+      });
+    });
+  });
+
+  describe('zoomToActualSize$', () => {
+    it('should zoom canvas with step', () => {
+      jest.spyOn(ActiveCanvas, 'setActualSize').mockClear();
+
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.zoomCanvasToActualSize(),
+      });
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+
+      expect(effects.zoomToActualSize$).toSatisfyOnFlush(() => {
+        expect(ActiveCanvas.setActualSize).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('zoomToActualSize$', () => {
+    it('should zoom canvas with step', () => {
+      jest.spyOn(ActiveCanvas, 'fitToViewport').mockClear();
+
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.zoomCanvasToFitViewport(),
+      });
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+
+      expect(effects.zoomToFitViewport$).toSatisfyOnFlush(() => {
+        expect(ActiveCanvas.fitToViewport).toHaveBeenCalled();
       });
     });
   });
@@ -572,20 +599,30 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
 
   describe('downloadActiveDrawing$', () => {
     it('should call exportService.exportDrawingWithAnnotations successfully', () => {
-      const ungroupedAnnotations = [{ id: '1' }] as UngroupedAnnotation[];
+      const ungroupedAnnotations = [
+        { id: '1', groupId: 'group-id-1' },
+        { id: '2', groupId: 'group-id-2' },
+      ] as UngroupedAnnotation[];
       actions$ = hot('-a', {
         a: SharedGraphicalTakeoffActions.downloadActiveDrawing({ annotations: ungroupedAnnotations }),
       });
 
       jest.spyOn(drawingsApi, 'selectedDrawing$', 'get').mockReturnValue(of({ id: 'testDrawing' } as Drawing));
-      jest.spyOn(annotationSerializer, 'group').mockReturnValue({ id: 'testGroup' } as AnnotationGroup);
+      jest.spyOn(annotationSerializer, 'group').mockImplementation((annotations) => {
+        return { id: annotations[0].groupId } as AnnotationGroup;
+      });
       jest.spyOn(exportService, 'exportDrawingWithAnnotations').mockResolvedValue(undefined);
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+
       expect(effects.downloadActiveDrawing$).toSatisfyOnFlush(async () => {
-        expect(annotationSerializer.group).toHaveBeenCalledWith(ungroupedAnnotations);
+        expect(annotationSerializer.group).toHaveBeenCalledTimes(2);
+        expect(annotationSerializer.group).toHaveBeenCalledWith([ungroupedAnnotations[0]]);
+        expect(annotationSerializer.group).toHaveBeenCalledWith([ungroupedAnnotations[1]]);
+
         expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('testDrawing', [
-          { id: 'testGroup' } as AnnotationGroup,
+          { id: 'group-id-1' } as AnnotationGroup,
+          { id: 'group-id-2' } as AnnotationGroup,
         ]);
         await Promise.resolve();
         expect(translocoService.translate).toHaveBeenCalledWith('drawings.drawingExportSuccess');

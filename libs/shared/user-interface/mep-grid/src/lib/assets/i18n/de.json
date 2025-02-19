@@ -3,7 +3,11 @@
     "showHideColumns": "Spalten anzeigen oder ausblenden",
     "columnPicker": {
       "itemRequired": "This item is mandatory and can't be hidden"
-    }
+    },
+    "reorderItems": "Set the order of rows in the grid",
+    "reorderItemsDisabled": "Ordering is disabled",
+    "reorderItemsDisabledEmptyGrid": "There are no items to order",
+    "reorderItemsDisabledAddingRow": "Add in-progress item first"
   },
   "grouping": {
     "groupings": "Gruppierungen",

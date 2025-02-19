@@ -9,7 +9,8 @@ export interface WbsType {
     id: string;
     code: string;
     name: string;
-    wbses: WbsItem[];
+    unassignedWbsItem?: WbsItem;
+    wbsItems: WbsItem[];
     wbsHierarchy: WbsHierarchy;
 }
 
@@ -18,9 +19,10 @@ export interface WbsItem {
     code: string;
     name: string;
     unit: string;
+    isUnassignedWbsItem: boolean;
     keyQuantityType: string;    
     wbsType: WbsType;
-    parent: WbsItem;
+    parentWbsItem?: WbsItem;
 }
 
 export interface Item {

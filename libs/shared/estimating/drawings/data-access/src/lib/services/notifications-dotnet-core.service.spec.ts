@@ -52,30 +52,51 @@ describe('NotificationsDotnetCoreService', () => {
     });
     notificationsDotnetCoreService = TestBed.inject(NotificationsDotnetCoreService);
 
-    spyOn(notificationsDotnetCoreService.retryRunner, 'retry').and.callFake((cb) => {
+    jest.spyOn(notificationsDotnetCoreService.retryRunner, 'retry').mockImplementation((cb) => {
       cb();
     });
 
     hubConnection = {
-      start: jasmine.createSpy('start').and.callFake(function () {
-        return Promise.resolve();
-      }),
-      on: jasmine.createSpy('on').and.callFake(function () {}),
-      onclose: jasmine.createSpy('onclose').and.callFake(function () {}),
-      off: jasmine.createSpy('off').and.callFake(function () {}),
+      start: jest
+        .fn()
+        .mockName('start')
+        .mockImplementation(function () {
+          return Promise.resolve();
+        }),
+      on: jest
+        .fn()
+        .mockName('on')
+        .mockImplementation(function () {}),
+      onclose: jest
+        .fn()
+        .mockName('onclose')
+        .mockImplementation(function () {}),
+      off: jest
+        .fn()
+        .mockName('off')
+        .mockImplementation(function () {}),
     } as Partial<HubConnection> as HubConnection;
     hubConnectionBuilder = {
-      withUrl: jasmine.createSpy('withUrl').and.callFake(function () {
-        return this;
-      }),
-      configureLogging: jasmine.createSpy('configureLogging').and.callFake(function () {
-        return this;
-      }),
-      build: jasmine.createSpy('build').and.callFake(function () {
-        return { ...hubConnection };
-      }),
+      withUrl: jest
+        .fn()
+        .mockName('withUrl')
+        .mockImplementation(function () {
+          return this;
+        }),
+      configureLogging: jest
+        .fn()
+        .mockName('configureLogging')
+        .mockImplementation(function () {
+          return this;
+        }),
+      build: jest
+        .fn()
+        .mockName('build')
+        .mockImplementation(function () {
+          return { ...hubConnection };
+        }),
     } as Partial<HubConnectionBuilder> as HubConnectionBuilder;
-    signalR.HubConnectionBuilder = jasmine.createSpy().and.callFake(function () {
+    signalR.HubConnectionBuilder = jest.fn().mockImplementation(function () {
       Object.assign(this, hubConnectionBuilder);
       return this;
     }) as any;
@@ -85,16 +106,16 @@ describe('NotificationsDotnetCoreService', () => {
     it('should build and start the connection for the active user', () => {
       notificationsDotnetCoreService.startConnection();
 
-      expect((hubConnectionBuilder.withUrl as jasmine.Spy).calls.argsFor(0)).toEqual([
+      expect((hubConnectionBuilder.withUrl as jest.Mock).mock.calls[0]).toEqual([
         `${notificationsDotnetCoreBaseUri}/notification?userId=current-user-id&authToken=current-auth-token`,
         {
           skipNegotiation: true,
           transport: HttpTransportType.WebSockets,
         },
       ]);
-      expect(hubConnectionBuilder.withUrl).toHaveBeenCalledBefore(hubConnectionBuilder.build as jasmine.Spy);
+      expect(hubConnectionBuilder.withUrl).toHaveBeenCalledBefore(hubConnectionBuilder.build as jest.Mock);
       expect(hubConnectionBuilder.configureLogging).toHaveBeenCalledWith(LogLevel.Information);
-      expect(hubConnectionBuilder.configureLogging).toHaveBeenCalledBefore(hubConnectionBuilder.build as jasmine.Spy);
+      expect(hubConnectionBuilder.configureLogging).toHaveBeenCalledBefore(hubConnectionBuilder.build as jest.Mock);
 
       expect(hubConnection.start).toHaveBeenCalled();
       expect(hubConnection.on).toHaveBeenCalled();
@@ -106,7 +127,7 @@ describe('NotificationsDotnetCoreService', () => {
       notificationsDotnetCoreService.startConnection();
       notificationsDotnetCoreService.startConnection();
 
-      expect(signalR.HubConnectionBuilder as any as jasmine.Spy).toHaveBeenCalledTimes(1);
+      expect(signalR.HubConnectionBuilder as any as jest.Mock).toHaveBeenCalledTimes(1);
     });
 
     it('should not build a new connection if already connected', () => {
@@ -114,7 +135,7 @@ describe('NotificationsDotnetCoreService', () => {
       notificationsDotnetCoreService.startConnection();
       notificationsDotnetCoreService.startConnection();
 
-      expect(signalR.HubConnectionBuilder as any as jasmine.Spy).toHaveBeenCalledTimes(1);
+      expect(signalR.HubConnectionBuilder as any as jest.Mock).toHaveBeenCalledTimes(1);
     });
 
     it('should not build a new connection if sessionToken is undefined', () => {
@@ -143,7 +164,7 @@ describe('NotificationsDotnetCoreService', () => {
       stateService.sessionToken$ = new BehaviorSubject<SessionToken>(undefined);
 
       notificationsDotnetCoreService.startConnection();
-      expect(hubConnectionBuilder.withUrl as jasmine.Spy).not.toHaveBeenCalled();
+      expect(hubConnectionBuilder.withUrl as jest.Mock).not.toHaveBeenCalled();
 
       const expireDate = new Date();
       expireDate.setHours(expireDate.getHours() + 1);
@@ -153,13 +174,13 @@ describe('NotificationsDotnetCoreService', () => {
         expires: expireDate.toISOString(),
       } as SessionToken);
 
-      expect(hubConnectionBuilder.withUrl as jasmine.Spy).not.toHaveBeenCalled();
+      expect(hubConnectionBuilder.withUrl as jest.Mock).not.toHaveBeenCalled();
 
       (stateService.sessionToken$ as BehaviorSubject<SessionToken>).next({
         accessToken: 'valid-auth-token',
         expires: expireDate.toISOString(),
       } as SessionToken);
-      expect(hubConnectionBuilder.withUrl as jasmine.Spy).not.toHaveBeenCalled();
+      expect(hubConnectionBuilder.withUrl as jest.Mock).not.toHaveBeenCalled();
 
       (stateService.sessionToken$ as BehaviorSubject<SessionToken>).next({
         accessToken: 'valid-auth-token',
@@ -167,7 +188,7 @@ describe('NotificationsDotnetCoreService', () => {
         expires: expireDate.toISOString(),
       } as SessionToken);
 
-      expect(hubConnectionBuilder.withUrl as jasmine.Spy).toHaveBeenCalledWith(
+      expect(hubConnectionBuilder.withUrl as jest.Mock).toHaveBeenCalledWith(
         `${notificationsDotnetCoreBaseUri}/notification?userId=valid-user-id&authToken=valid-auth-token`,
         { skipNegotiation: true, transport: HttpTransportType.WebSockets }
       );
@@ -178,18 +199,18 @@ describe('NotificationsDotnetCoreService', () => {
       notificationsDotnetCoreService.startConnection();
       notificationsDotnetCoreService.startConnection();
 
-      expect(signalR.HubConnectionBuilder as any as jasmine.Spy).toHaveBeenCalledTimes(2);
+      expect(signalR.HubConnectionBuilder as any as jest.Mock).toHaveBeenCalledTimes(2);
     });
 
     it('should log a connection start error and attempt to reconnect', (done) => {
-      (hubConnection.start as jasmine.Spy).and.callFake(() => {
+      (hubConnection.start as jest.Mock).mockImplementation(() => {
         return Promise.reject('😢');
       });
-      spyOn(console, 'error');
+      jest.spyOn(console, 'error').mockImplementation();
 
       notificationsDotnetCoreService.startConnection();
 
-      spyOn(notificationsDotnetCoreService, 'startConnection');
+      jest.spyOn(notificationsDotnetCoreService, 'startConnection').mockImplementation();
       // queue microtask to assert only after start rejects
       queueMicrotask(() => {
         expect(console.error).toHaveBeenCalledWith('Notifications .NET Core connection failed to start', '😢');
@@ -200,13 +221,13 @@ describe('NotificationsDotnetCoreService', () => {
 
     it('should restart connection on close', () => {
       notificationsDotnetCoreService.startConnection();
-      const [onCloseCallback] = (hubConnection.onclose as jasmine.Spy).calls.mostRecent().args;
-      spyOn(notificationsDotnetCoreService, 'startConnection');
+      const [onCloseCallback] = (hubConnection.onclose as jest.Mock).mock.lastCall;
+      jest.spyOn(notificationsDotnetCoreService, 'startConnection').mockImplementation();
 
       onCloseCallback();
 
-      expect((hubConnection.off as jasmine.Spy).calls.argsFor(0)).toEqual(['Notify']);
-      expect(hubConnection.off).toHaveBeenCalledBefore(notificationsDotnetCoreService.startConnection as jasmine.Spy);
+      expect((hubConnection.off as jest.Mock).mock.calls[0]).toEqual(['Notify']);
+      expect(hubConnection.off).toHaveBeenCalledBefore(notificationsDotnetCoreService.startConnection as jest.Mock);
     });
 
     it('should emit drawingCreated notifications for converted file', (done) => {
@@ -219,7 +240,7 @@ describe('NotificationsDotnetCoreService', () => {
 
       notificationsDotnetCoreService.startConnection();
 
-      const [hubName, onNotify] = (hubConnection.on as jasmine.Spy).calls.mostRecent().args;
+      const [hubName, onNotify] = (hubConnection.on as jest.Mock).mock.lastCall;
       expect(hubName).toBe('Notify');
 
       onNotify({
@@ -244,7 +265,7 @@ describe('NotificationsDotnetCoreService', () => {
 
       notificationsDotnetCoreService.startConnection();
 
-      const [hubName, onNotify] = (hubConnection.on as jasmine.Spy).calls.mostRecent().args;
+      const [hubName, onNotify] = (hubConnection.on as jest.Mock).mock.lastCall;
       expect(hubName).toBe('Notify');
 
       onNotify({
@@ -266,7 +287,7 @@ describe('NotificationsDotnetCoreService', () => {
 
       notificationsDotnetCoreService.startConnection();
 
-      const [hubName, onNotify] = (hubConnection.on as jasmine.Spy).calls.mostRecent().args;
+      const [hubName, onNotify] = (hubConnection.on as jest.Mock).mock.lastCall;
       expect(hubName).toBe('Notify');
 
       onNotify({
@@ -286,7 +307,7 @@ describe('NotificationsDotnetCoreService', () => {
 
       notificationsDotnetCoreService.startConnection();
 
-      const [hubName, onNotify] = (hubConnection.on as jasmine.Spy).calls.mostRecent().args;
+      const [hubName, onNotify] = (hubConnection.on as jest.Mock).mock.lastCall;
       expect(hubName).toBe('Notify');
 
       onNotify({
@@ -302,9 +323,9 @@ describe('NotificationsDotnetCoreService', () => {
 
     it('should log invalid notifications', () => {
       notificationsDotnetCoreService.startConnection();
-      const [hubName, onNotify] = (hubConnection.on as jasmine.Spy).calls.mostRecent().args;
+      const [hubName, onNotify] = (hubConnection.on as jest.Mock).mock.lastCall;
       expect(hubName).toBe('Notify');
-      spyOn(console, 'warn');
+      jest.spyOn(console, 'warn').mockImplementation();
 
       onNotify(null);
 
@@ -313,9 +334,9 @@ describe('NotificationsDotnetCoreService', () => {
 
     it('should log unknown notifications', () => {
       notificationsDotnetCoreService.startConnection();
-      const [hubName, onNotify] = (hubConnection.on as jasmine.Spy).calls.mostRecent().args;
+      const [hubName, onNotify] = (hubConnection.on as jest.Mock).mock.lastCall;
       expect(hubName).toBe('Notify');
-      spyOn(console, 'debug');
+      jest.spyOn(console, 'debug').mockImplementation();
 
       onNotify({
         command: 'unknown.command.name',
@@ -333,7 +354,7 @@ describe('NotificationsDotnetCoreService', () => {
 
       notificationsDotnetCoreService.startConnection();
 
-      const [hubName, onNotify] = (hubConnection.on as jasmine.Spy).calls.mostRecent().args;
+      const [hubName, onNotify] = (hubConnection.on as jest.Mock).mock.lastCall;
       expect(hubName).toBe('Notify');
 
       onNotify({

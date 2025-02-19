@@ -1,6 +1,6 @@
 ﻿{
   "assembliesGrid": {
-    "description": "Description de l'assemblage",
+    "assemblyDescription": "Description de l'assemblage",
     "creationDate": "Date de création",
     "modificationDate": "Date de modification",
     "selectList": "Sélectionnez une liste",
@@ -59,7 +59,9 @@
     "installationType":"Type d'installation",
     "color":"Couleur",
     "material":"Matériel",
-    "finish" :"Finition"
+    "finish" :"Finition",
+    "totalPrice": "Prix total",
+    "totalLabor": "Total de la main d'œuvre"
   },
   "assembliesBuilder": {
     "closeDialogTitle": "Quitter?",
@@ -77,7 +79,7 @@
     "addItemFailMessage":"L'élément n'a pas été ajouté.  Le nombre maximum d'éléments dans un assemblage est de {{limit}}."
   },
   "assemblyDetails": {
-    "nameLabel": "Nom de l'assemblage",
+    "assemblyNameLabel": "Nom de l'assemblage",
     "namePlaceholder": "Entrer un nom",
     "priceLaborLabel": "Prix et main-d'œuvre",
     "assemblyUnitPrice": "Prix par unité d'assemblage",

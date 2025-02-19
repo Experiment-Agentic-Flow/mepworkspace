@@ -103,6 +103,8 @@ export abstract class DrawingsApi {
 
   abstract selectDrawing(drawingId: string): void;
 
+  abstract rotateSelectedDrawing(rotation: number): void;
+
   abstract saveCalibratedDrawingScale(calibratedScale: Scale): void;
 
   abstract saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean): void;

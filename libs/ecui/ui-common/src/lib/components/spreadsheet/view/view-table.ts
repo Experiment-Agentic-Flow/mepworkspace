@@ -206,13 +206,6 @@ export class ViewTable {
     public set objectTotalsCompleteNotify(callback: (record: object) => void) {
         this._objectTotalsCompleteNotify = callback;
     }
-    /*
-    public set progressNotify(callback: (rowsProcessed: number) => boolean) { // return of true means cancel!
-        this._progressNotify = callback;
-    }
-    */
-    //getChildItems: (record: ViewRec) => ViewRec[];
-    //hasChildItems: (record: ViewRec) => boolean; // we could get by with just checking getChildren() for undefined or empty, but might be expensive to acquire the child list
 
     // if this exists, keep the total of all recs here whenever totals are calculated (setViewRecs() sends in a record to put here for the grid footer row)
     public get viewRecTotals(): ViewGroupRec {
@@ -223,15 +216,6 @@ export class ViewTable {
         this._viewRecTotals = value;
     }
 
-    /*
-    set viewGroupRecService(value: ViewGroupRecService) {
-        this._viewGroupRecService = value;
-    }
-
-    get viewGroupRecService(): ViewGroupRecService {
-        return this._viewGroupRecService;
-    }
-    */
     get viewRecTypeId(): string {
         return this._viewRecTypeId;
     }
@@ -545,7 +529,6 @@ export class ViewTable {
         level: number,
         copyFrom?: ViewRec): ViewRow {
 
-        //const viewRecTypeId = this._viewRecTypeId;
         let groupRow: ViewGroupRow | ViewRow | undefined;
 
         try {
@@ -554,7 +537,6 @@ export class ViewTable {
             if (levelsToCopy >= sorts.length)
                 levelsToCopy = sorts.length - 1;
 
-            //viewRec.setRecType(viewRecTypeId);
             viewRec.groupType = groupType;
             viewRec.level = level;
 
@@ -753,7 +735,7 @@ export class ViewTable {
       return rows;
   }
 
-    // this is just some speculative code for handling something like assembly members
+    // TODO: Future - this is just some speculative code for handling something like assembly members
     /*
     public insertChildItems(rows: ViewRow[], sorts: ViewSortInfo[], descriptionOrNameFieldName: string): ViewRow[] {
         let newRows: ViewRow[] = [];
@@ -867,25 +849,6 @@ export class ViewTable {
         }
 
         const didSeps: boolean[] = [];
-
-        // switch (reason) {
-        //     case ViewTableRowsChangedReason.view:
-        //         // Reset all conditions' setOfValues
-        //         conditions.forEach(vci => {
-        //             vci.resetValues(true);
-        //             this.checkCondValues[vci.fieldName] = [];
-        //         });
-        //         break;
-        //     case ViewTableRowsChangedReason.estimate:
-        //     case ViewTableRowsChangedReason.sorts:
-        //         // No-op
-        //         break;
-        //     case ViewTableRowsChangedReason.rows:
-        //         // Backup setOfValues
-        //         conditions.forEach(vci => vci.backupValues(this.checkCondValues));
-        //         break;
-        // }
-
         const tableBuild = new TableBuild(viewRecTypeId, sorts, addOrderField, grandTotalRowInfo);
         // TableCreation might create a modified copy of the sort sent in if there is an orderfield
         sorts = tableBuild.sorts;
@@ -895,8 +858,6 @@ export class ViewTable {
 
         let newRows: ViewRow[] = [];
         try {
-            //const sortedViewRecs = this.sortViewRecs(viewRecs, sorts);
-            //const sortedRows = this.getConditionedRows(sortedViewRecs, conditions1, conditions2);
             const conditionedViewRecs = this.getConditionedViewRecs(viewRecs, conditions1, conditions2);
             const sortedRows = this.sortViewRecsIntoRows(conditionedViewRecs, sorts);
 
@@ -1058,16 +1019,6 @@ export class ViewTable {
             TwineException.logException(error);
         }
 
-        // Fire event for filtering done
-        // if (this.filteringService) {
-        //     this.filteringService.filtered.emit();
-        // }
-
-        //const timeEnd = Date.now();
-        //console.log("VT.createSortedAndGroupedRows end: " + ((timeEnd - timeStart) / 1000) + " secs");
-        
-        //newRows = this.insertChildItems(newRows, sorts);
-
         this._rows = newRows;
         this.totalizeTable(sorts);
 
@@ -1146,13 +1097,6 @@ export class ViewTable {
         if (this.totalingFieldNames)
             this.addSubtractZeroTotals(this.totalingFieldNames, toRec, fromRec, AddSubtractZero.Add);
     }
-    /* TODO: Uncomment if needed
-    private subtractFromTotals(toRec: object, fromRec: object): void {
-        if (this._objectTotalsAddSubtractZero)
-            this._objectTotalsAddSubtractZero(toRec, fromRec, AddSubtractZero.Subtract);
-        else
-            this.addSubtractZeroTotals(toRec, fromRec, AddSubtractZero.Subtract);
-    }*/
 
     private zeroOutTotals(toRec: object): void {
 
@@ -1179,12 +1123,6 @@ export class ViewTable {
             totalingFieldNames.forEach(fieldName => {
                 this.addSubtractZeroField(toRec, fromRec, mode, fieldName);
             });
-        // } else if (fromRec) {
-        //     Object.keys(fromRec).forEach(fieldName => {
-        //         const value = fromRec[fieldName];
-        //         if (typeof value === "number")
-        //             this.addSubtractZeroField(toRec, fromRec, mode, fieldName);
-        //     });
         }
     }
 

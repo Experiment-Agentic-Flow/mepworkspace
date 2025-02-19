@@ -25,8 +25,8 @@ CODEOWNERS               @@OwnersGroup
 
 apps/analytics-portal/                              @@Analytics
 apps/csui/		                                    @@Atom
-apps/ctui/                                          @@Atom
-apps/ecui/                                          @@Twine
+apps/ctui/                                          @@Beethoven
+apps/ecui/                                          @@Atom
 apps/electricaldomain-e2e/                          @@Rocket
 apps/electricaldomain/                              @@Rocket
 apps/fmsconnect/                                    @@A-Team
@@ -50,10 +50,10 @@ automation/shared/MEP.automation.graphicalTakeoff/  @@EstimationQAGroup @@PinkPa
 assets/estimation/                                  @@EstimationMepGroup
 
 libs/analytics-portal/data-sharing/                 @@Analytics
-libs/ctui/                                          @@Atom
+libs/ctui/                                          @@Beethoven
 libs/hangers/        		                        @@Pulsar
 libs/data-models/                                   @@EstimationMepGroup
-libs/ecui/                                          @@Twine
+libs/ecui/                                          @@Atom
 libs/sxui/                                          @@Blaze
 libs/sxmobile/                                      @@SoftServe1
 libs/vendorweb3d/                                   @@SoftServe2
@@ -114,7 +114,7 @@ libs/shared/estimating/annotations/	                @@PinkPanther @@Phoenix
 libs/shared/estimating/attachments/                 @@PinkPanther
 libs/shared/estimating/autocount/                   @@PinkPanther
 libs/shared/estimating/autorename/	                @@Willow
-libs/shared/estimating/custom-assemblies/           @@Atom
+libs/shared/estimating/custom-assemblies/           @@Beethoven
 libs/shared/estimating/drawing-compare/	            @@Phoenix
 libs/shared/estimating/drawings/                    @@PinkPanther
 libs/shared/estimating/estimates/                   @@Beethoven @@Quantum @@PinkPanther
@@ -122,6 +122,7 @@ libs/shared/estimating/graphical-takeoff-main/      @@PinkPanther
 libs/shared/estimating/graphical-takeoff-settings/	@@PinkPanther
 libs/shared/estimating/graphical-takeoff/           @@PinkPanther @@Phoenix
 libs/shared/estimating/item-library/                @@Beethoven @@Willow
+libs/shared/estimating/measurements/                @@PinkPanther
 libs/shared/estimating/symbol-points/               @@PinkPanther
 
 libs/shared/feature-flags/                          @@Beethoven

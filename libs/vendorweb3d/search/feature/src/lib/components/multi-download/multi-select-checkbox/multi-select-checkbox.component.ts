@@ -7,7 +7,7 @@ import { ValueChangedEvent } from 'devextreme/ui/check_box';
   styleUrl: './multi-select-checkbox.component.scss',
 })
 export class MultiSelectCheckboxComponent {
-  @Input() isChecked: boolean;
+  @Input() selectionState: boolean | null; // false - unchecked, true - checked, null - indeterminate
   @Output() checkboxChanged = new EventEmitter<boolean>();
 
   handleCheckboxClick(event: ValueChangedEvent): void {

@@ -1,7 +1,7 @@
 import { FieldPath } from "./fieldpath";
 import { ConditionInfo } from "./conditioninfo";
 import { ConditionCriteria } from "./conditioninfo";
-import { DataType } from "./datatype";
+import { DataType } from './datatype';
 import { FieldUtils } from "./field-utils";
 
 export class ConditionUtils {
@@ -229,11 +229,6 @@ export class ConditionUtils {
             compareTo2 = 0;
 
         switch (criteria) {
-            /*case ConditionCriteria.Contains:
-            case ConditionCriteria.BeginsWith:
-            case ConditionCriteria.EndsWith:
-                // None of these apply to numbers.
-                return false;*/
             case ConditionCriteria.LessThan:
                 return value < compareTo;
             case ConditionCriteria.LessThanOrEqualTo:

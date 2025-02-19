@@ -149,6 +149,8 @@
     "duplicateItems": "Duplicate",
     "cancel": "Cancel",
     "successDuplicate":"Successfully duplicated items",
-    "drawing": "Drawing"
+    "drawing": "Drawing",
+    "explanationText" : "Specify the new values or make no changes to retain the original values.",
+    "duplicationFailure": "Failed to duplicate items"
   }
 }

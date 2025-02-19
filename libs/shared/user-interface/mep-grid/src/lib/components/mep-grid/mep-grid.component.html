@@ -3,6 +3,7 @@
   id="mepGrid"
   [mepGridOptions]="gridOptions"
   [dataSource]="gridOptions?.dataSource"
+  [scrolling]="gridOptions?.scrolling"
   (onSelectionChanged)="onSelectionChanged($event)"
   (onContentReady)="onGridContentReady($event)"
   (onCellPrepared)="onCellPrepared($event)"
@@ -19,6 +20,11 @@
     text=""
     [enabled]="!isLoadPanelDisabled"
   ></dxo-load-panel>
+
+  <dxo-row-dragging
+    [allowReordering]="!isRowOrderingDisabled()"
+    [showDragIcons]="showRowDragAndDropIcons()"
+  ></dxo-row-dragging>
 
   <mep-common-header-cell-templates
     [currencySymbol]="gridOptions.currencySymbol"
@@ -43,7 +49,10 @@
   <!-- Inject dxTemplates that have been specified as part of the grid column options by providing a viewContainerRef -->
   <ng-template mepContentHost></ng-template>
 
-  <mep-toolbar-templates (toolbarItemClicked)="onToolbarItemClicked($event)" [itemSelected]="!isRowSelected"></mep-toolbar-templates>
+  <mep-toolbar-templates
+    (toolbarItemClicked)="onToolbarItemClicked($event)"
+    [itemSelected]="!isRowSelected"
+  ></mep-toolbar-templates>
 </dx-data-grid>
 
 <mep-infographic

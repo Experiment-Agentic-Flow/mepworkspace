@@ -248,8 +248,8 @@ export class SpreadsheetHelper {
       tr += '</tr>';
       return tr;
     }
-/*
-    // this takes a CssStyle and convert the 
+/* TODO: Future
+    // this takes a CssStyle and converts it to text
     public styleTextFromStyle(cssStyle: CSSStyleDeclaration, excludeCssKeys: string[] = []): string {
         let styleTexts: string[] = [];
         Object.keys(cssStyle).forEach(key => {

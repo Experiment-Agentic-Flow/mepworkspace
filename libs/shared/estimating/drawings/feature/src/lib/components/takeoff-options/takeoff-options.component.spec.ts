@@ -1,46 +1,32 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DxButtonTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { DrawingsNavigationService } from '../../application-services/drawings-navigation.service';
 import { TakeoffOptionsComponent } from './takeoff-options.component';
 
 describe('TakeoffOptionsComponent', () => {
   let component: TakeoffOptionsComponent;
   let fixture: ComponentFixture<TakeoffOptionsComponent>;
-
-  const drawingsFacadeStub = <any>{
-    allActiveDrawings$: of(),
-  };
-
-  const drawingsNavigationServiceStub = <any>{
-    menuItems$: of([]),
-  };
+  let drawingsFacade: DrawingsFacade;
 
   beforeEach(async () => {
+    drawingsFacade = MockService(DrawingsFacade, {
+      allActiveDrawings$: of(),
+    });
     await TestBed.configureTestingModule({
       declarations: [TakeoffOptionsComponent, DxButtonTestDoubleComponent],
-      imports: [HttpClientTestingModule, 
+      imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        {
-          provide: DrawingsFacade,
-          useFactory: () => drawingsFacadeStub,
-        },
-        {
-          provide: DrawingsNavigationService,
-          useFactory: () => drawingsNavigationServiceStub,
-        },
-      ],
+      providers: [{ provide: DrawingsFacade, useFactory: () => drawingsFacade }],
     }).compileComponents();
   });
 

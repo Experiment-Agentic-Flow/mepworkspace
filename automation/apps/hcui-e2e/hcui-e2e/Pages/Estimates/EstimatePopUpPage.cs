@@ -1,6 +1,8 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
+using System;
 
 namespace hcui_e2e.Pages.Estimates
 {
@@ -15,21 +17,22 @@ namespace hcui_e2e.Pages.Estimates
     private By _byBidDateCombobox = By.CssSelector("#submitDate .dx-texteditor-input");
     private By _byCancelButton = By.Id("btnCancelNewEstimate");
     private By _byCreateButton = By.Id("btnCreateNewEstimate");
+    private By _byCreateFromEstimateCombobox = By.CssSelector("div[class^='ng-option']");
+    private By _byCreateFromEstimateDropdown = By.Id("copyEstimate");
+    private By _byCreateFromEstimateInput = By.CssSelector("#copyEstimate .ng-input > input");
     private By _byEstimateId = By.Id("estimateId");
     private By _byEstimateName = By.Id("estimateName");
+    private By _byEstimateNameClearButton = By.Id("estimateNameClearBtn");
     private By _byIndustryCombobox = By.CssSelector("div[class^='ng-option']");
-    private By _byIndustryDropdown = By.Id("industry");    
+    private By _byIndustryDropdown = By.Id("industry");
     private By _byLaborUnitsCombobox = By.CssSelector("div[class^='ng-option']");
     private By _byLaborUnitsDropdown = By.Id("laborUnits");
     private By _byProjectsOptions = By.CssSelector("div[class^='ng-option']");
     private By _byRadioButtons = By.CssSelector(".theme-radio-label");
     private By _bySelectCreateNewProjectOption = By.Id("btnCreateNewProjectOption");
-    private By _bySelectProjectDropdown = By.Id("estimateProjects");    
+    private By _bySelectProjectDropdown = By.Id("estimateProjects");
     private By _byStatusCombobox = By.CssSelector("div[class^='ng-option']");
     private By _byStatusDropdown = By.Id("estimateStatus");
-    private By _byCreateFromEstimateCombobox = By.CssSelector("div[class^='ng-option']");
-    private By _byCreateFromEstimateDropdown = By.Id("copyEstimate");    
-    private By _byCreateFromEstimateInput = By.CssSelector("#copyEstimate .ng-input > input");
 
     #endregion By Elements
 
@@ -59,11 +62,18 @@ namespace hcui_e2e.Pages.Estimates
       ActionsHelper.SendKeys(_byEstimateId, estimateId);
     }
 
+    //CI CD issue : Estimate name is not being entered in the text box (reproducible 2/532)
     public void EnterEstimateName(string estimateName)
     {
+      ActionsHelper.Click(_byEstimateName);
       ActionsHelper.Clear(_byEstimateName);
-      ActionsHelper.SendKeys(_byEstimateName, estimateName + Keys.Tab);
+      if (!IsEstimateNameClearButtonPresent())
+      {
+        ActionsHelper.SendKeys(_byEstimateName, estimateName + Keys.Tab);
+      }
     }
+
+    public bool IsEstimateNameClearButtonPresent() => ActionsHelper.IsElementVisible(_byEstimateNameClearButton, Times.TWO_HUNDRED_MS);
 
     public void SelectCreateFromEstimate(string createFromEstimate)
     {
@@ -83,7 +93,6 @@ namespace hcui_e2e.Pages.Estimates
       ClickIndustryDropdown();
       ActionsHelper.ClickOnEqualText(_byIndustryCombobox, industry);
     }
-
 
     public void SelectLaborUnits(string laborUnits)
     {

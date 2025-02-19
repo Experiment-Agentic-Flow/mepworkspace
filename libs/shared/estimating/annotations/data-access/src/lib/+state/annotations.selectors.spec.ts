@@ -15,7 +15,6 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { CanvasCommand, COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
 import { ANNOTATIONS_FEATURE_KEY, AnnotationsState } from './annotations.reducer';
@@ -39,8 +38,6 @@ describe('AnnotationsSelectors', () => {
         isAnnotationGroupError: true,
         isAnnotationGroupUpdated: true,
         isAnnotationGroupDeleted: true,
-
-        activeCommand: null,
         isAnnotationScaleUpdated: false,
         selectedAnnotationIds: [],
         selectionFromExternal: false,
@@ -58,7 +55,6 @@ describe('AnnotationsSelectors', () => {
         isDetailsPanelPinned: true,
         showAnnotationDetailsPanel: true,
         isEstimatingFilteringEnabled: false,
-        isMeasurementReportInProgress: false,
         currentAdderOrElevationValue: 37.25,
         isAutoAlignComplete: false,
         isDrawingAlignError: false,
@@ -352,7 +348,7 @@ describe('AnnotationsSelectors', () => {
       expect(result).toBe(state[ANNOTATIONS_FEATURE_KEY].pendingAnnotationGroupsById);
     });
   });
-  
+
   describe('getIsAnnotationDetailsPanelPinned', () => {
     it('should return isAnnotationDetailsPanelPinned value', () => {
       const result = annotationsSelectors.getIsAnnotationDetailsPanelPinned(state);
@@ -371,24 +367,6 @@ describe('AnnotationsSelectors', () => {
     it('should return isEstimationFilteringToggled value', () => {
       const result = annotationsSelectors.getIsEstimatingFilteringEnabled(state);
       expect(result).toBe(false);
-    });
-  });
-
-  describe('getIsMeasurementReportInProgress', () => {
-    it('should return isMeasurementReportInProgress value', () => {
-      const result = annotationsSelectors.getIsMeasurementReportInProgress(state);
-      expect(result).toBe(false);
-    });
-  });
-
-  describe('getActiveCanvasCommand', () => {
-    it('should return activeCommand', () => {
-      const activeCommand = <CanvasCommand>{
-        command: COMMAND.addImage,
-      };
-      state[ANNOTATIONS_FEATURE_KEY].activeCommand = activeCommand;
-      const results = annotationsSelectors.getActiveCanvasCommand(state);
-      expect(results).toBe(activeCommand);
     });
   });
 

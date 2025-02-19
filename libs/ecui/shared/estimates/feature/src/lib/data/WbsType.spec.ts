@@ -4,29 +4,11 @@ import { WbsType } from "./WbsType";
 import { EstimateDataSource } from './EstimateDataSource';
 import { TypeId } from './TypeId';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
-// import { TranslocoTestingModule } from "@ngneat/transloco";
-// import { async, TestBed } from "@angular/core/testing";
-// import { TranslocoHelper } from './WbsItem.spec';
 
 describe('WbsType', () => {
     let estimate: Estimate;
     let estimateItem: EstimateItem;
     let wbsType: WbsType;
-
-    // beforeEach(async(() => {
-    //     TestBed.configureTestingModule({
-    //         imports: [
-    //           TranslocoTestingModule.forRoot({
-    //             langs: { en: {} },
-    //             translocoConfig: {
-    //               availableLangs: ['en'],
-    //                defaultLang: 'en',
-    //             }
-    //           }),
-    //         ],
-    //         providers: [TranslocoHelper.getServiceStub()]
-    //     }).compileComponents();
-    // }));
 
     beforeEach(() => {
         estimate = new Estimate("@test", "test estimate");
@@ -46,7 +28,7 @@ describe('WbsType', () => {
         wbsType.wbsItems = estimate.wbsItems;
         // TODO: Fix it: TypeError: Cannot read property 'length' of undefined
         //expect(wbsType.wbses.length).toEqual(estimate.wbsItems.length);
-        expect(wbsType.isJobCostCategoryType).toBeFalsy();
+        expect(wbsType.isJobCostCategory).toBeFalsy();
         expect(wbsType.isHierarchyHeadPlaceholderType).toBeFalsy();
         expect(wbsType.title).toBeDefined();
         expect(wbsType.wbses).toBeDefined();

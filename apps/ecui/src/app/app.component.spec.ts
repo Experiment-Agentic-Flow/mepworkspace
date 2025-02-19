@@ -7,7 +7,7 @@ import { EMPTY, of } from 'rxjs';
 import { TwineLocComponent } from './TwineLocComponent';
 import { HttpClientModule } from '@angular/common/http';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { Key } from '@mescius/wijmo';
+import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NavigationEnd, Router, Routes, UrlTree } from '@angular/router';
@@ -351,7 +351,7 @@ describe('AppComponent', () => {
     vm.selectedNavMenu = ROUTE_PATHS.ESTIMATES;
     const spy = spyOn(service, 'setSettingByKeys');
 
-    component.onKeyMenu({ code: 'Enter', key: 'Enter', keyCode: Key.Enter } as KeyboardEvent, menuText, menuLink);
+    component.onKeyMenu({ key: KeyboardEventKey.Enter } as KeyboardEvent, menuText, menuLink);
     component.clickMenu(menuText, menuLink);
 
     expect(routerSpy).toHaveBeenCalledWith([menuLink], {});
@@ -380,14 +380,14 @@ describe('AppComponent', () => {
 
   it('menu onKeyExpandCollapse press using enter key', () => {
     component.isMenuExpanded = true;
-    component.onKeyExpandCollapse({ key: 'Enter', code: 'Enter', keyCode: Key.Enter } as KeyboardEvent);
+    component.onKeyExpandCollapse({ key: KeyboardEventKey.Enter } as KeyboardEvent);
 
     expect(component.isMenuExpanded).toBe(true);
   });
 
   it('menu onKeyExpandCollapse press using space key', () => {
     component.isMenuExpanded = true;
-    component.onKeyExpandCollapse({ key: ' ', code: 'Space', keyCode: Key.Space } as KeyboardEvent);
+    component.onKeyExpandCollapse({ key: KeyboardEventKey.Space } as KeyboardEvent);
 
     expect(component.isMenuExpanded).toBe(true);
   });
@@ -414,8 +414,8 @@ describe('AppComponent', () => {
     const clickMenuExpandCollapseSpy = spyOn(component, 'clickMenuExpandCollapse');
 
     component.loadMenuItems();
-    component.onKeyMenu({ keyCode: Key.Up } as KeyboardEvent, menuText, menuLink);
-    component.onKeyExpandCollapse({ keyCode: Key.Down } as KeyboardEvent);
+    component.onKeyMenu({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent, menuText, menuLink);
+    component.onKeyExpandCollapse({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent);
 
     expect(clickMenuNavSpy).not.toHaveBeenCalled();
     expect(clickMenuExpandCollapseSpy).not.toHaveBeenCalled();
@@ -515,9 +515,6 @@ describe('AppComponent', () => {
     await fixture.ngZone.run(() => router.navigate(['drawings'], { queryParams: { estimateId: mockEstimate.id } }));
     fixture.detectChanges();
 
-    // TODO fix: setTimeout
-    // expect(component.titleBarItem.id).toBe(mockEstimate.id);
-    // expect(component.titleBarItem.name).toBe(mockEstimate.name);
     expect(component.showRightNavMenu).toBe(false);
 
     component.graphicalTakeoffMenuItems = [
@@ -667,16 +664,7 @@ describe('AppComponent', () => {
     component.ngOnInit();
     expect(routerSpy).toHaveBeenCalled();
 
-    // const sharedEstimateService = TestBed.inject(SharedEstimateService);
-    // const estDto = new MEPEstimateDto();
-    // estDto.id = '1';
-    // estDto.name = 'Test Est';
-    // spyOnProperty(sharedEstimateService, 'mepEstimates$', 'get').and.returnValue(of([estDto]) as any);
-    // component.ngOnInit();
-    // component.estimateDtos = [estDto];
-    // spyOnProperty(sharedEstimateService, 'mepEstimateName$', 'get').and.returnValue(of('1', 'Test Est') as any);
-    // component.ngOnInit();
-    // expect(component.estimateDtos.length).toBe(1);
+
   });
 
   it('should call beforeUnloadHandler and unloadHandler', () => {
@@ -816,7 +804,6 @@ describe('AppComponent', () => {
     const estimateId = '1';
     component.resetParentTabId(estimateId);
 
-    // TODO: Add respective asserts
     expect(localStorage).toBeDefined();
   });
 
@@ -854,8 +841,6 @@ describe('AppComponent', () => {
     tick(0);
     expect(setSpy).toHaveBeenCalled();
     expect(titleSpy).toHaveBeenCalled();
-    //To Do: Fix this assert
-    //expect(component.titleBarItem.name).toEqual("name");
   }));
 
   it('should update the title bar name', fakeAsync(() => {

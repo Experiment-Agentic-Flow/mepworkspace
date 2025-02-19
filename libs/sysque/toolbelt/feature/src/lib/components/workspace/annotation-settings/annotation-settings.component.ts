@@ -33,6 +33,8 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
     saveButtonName: 'Save',
     applyToSelectionButtonName: 'Apply to Selection',
   };
+  public dataLoadedSubject = new Subject<void>();
+  public dataLoaded$ = this.dataLoadedSubject.asObservable(); 
   public componentTitle = 'Annotation Settings';
   public alertStatus: AlertStatus = AlertStatus.Warning;
   public warningMessage = '';
@@ -70,11 +72,11 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
       .pipe(
         switchMap((data) => {
           this.annotationSettingsFacade.updateStorage(GlobalConstants.ANNOTATION_SETTINGS_DATA_FROM_XML_NAME, data);
-          let revitVersion = '';
-          this.annotationSettingsFacade.getRevitInformationFromStore().subscribe(data => {
-            revitVersion = data.revitVersion;
-          });
-          this.annotationSettingsFacade.updateStorage(GlobalConstants.REVIT_VERSION, revitVersion);
+           let revitVersion = '';
+              this.annotationSettingsFacade.getRevitInformationFromStore().subscribe((data) => {
+                revitVersion = data.revitVersion;
+              });
+              this.annotationSettingsFacade.updateStorage(GlobalConstants.REVIT_VERSION, revitVersion);
           return this.annotationSettingsFacade.isCurrentSelectionValid();
         }),
         takeUntil(this.closed$)
@@ -85,8 +87,10 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
           ? this.data.applyToSelectionButtonName
           : this.data.saveButtonName;
         this.removeSelectionsFromStorage();
+        // Emit event after data is fully loaded
+        this.dataLoadedSubject.next();  
       });
-  }
+    }
 
   public handleValidationResult(currentSelectionResult: CurrentSelectionResult): void {
     let selectedTab = this.childComponents.first.selectedTab;

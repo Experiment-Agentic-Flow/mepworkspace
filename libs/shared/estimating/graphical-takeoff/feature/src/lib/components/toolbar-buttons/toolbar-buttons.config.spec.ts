@@ -14,11 +14,14 @@ import {
   LinkedViewService,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, LeftNavigationType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, of } from 'rxjs';
+import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonsConfig } from './toolbar-buttons.config';
 
@@ -27,10 +30,12 @@ describe('ToolbarButtonsConfig', () => {
   let drawingsApi: DrawingsApi;
   let drawingCompareApi: DrawingCompareApi;
   let linkedViewService: LinkedViewService;
+  let measurementsApi: MeasurementsApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
   let translocoService: TranslocoService;
   let detachedWindowService: DetachedWindowService;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
     autocountApi = MockService(AutocountApi, {
@@ -49,11 +54,14 @@ describe('ToolbarButtonsConfig', () => {
 
     drawingCompareApi = MockService(DrawingCompareApi, {
       drawingCompareMode$: EMPTY,
+      get drawingCompareMode() {
+        return signal(false);
+      },
+      setDrawingCompareMode: jest.fn(),
     });
-    spyOnAllFunctions(drawingCompareApi);
 
     detachedWindowService = MockService(DetachedWindowService, {
-      isThisWindowDetached: jest.fn(),
+      isThisWindowDetached: jest.fn().mockReturnValue(false),
     });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
@@ -68,6 +76,7 @@ describe('ToolbarButtonsConfig', () => {
       isCrossHairEnabled: signal(false),
       polarMode: signal(false),
       takeoffEditingDisabled: signal(false),
+      leftNavigationContext: signal({ type: LeftNavigationType.None }),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -78,20 +87,33 @@ describe('ToolbarButtonsConfig', () => {
     linkedViewService = MockService(LinkedViewService);
     spyOnAllFunctions(linkedViewService);
 
+    measurementsApi = MockService(MeasurementsApi, {
+      isSummaryOpen: signal(false),
+      setIsSummaryOpen: jest.fn(),
+      downloadSummary: jest.fn(),
+    });
+    spyOnAllFunctions(measurementsApi);
+
     translocoService = MockService(TranslocoService);
     jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => key as any);
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: jest.fn(),
+    });
 
     TestBed.configureTestingModule({
       providers: [
         ToolbarButtonsConfig,
         { provide: AutocountApi, useValue: autocountApi },
-        { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: DetachedWindowService, useValue: detachedWindowService },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
+        { provide: DrawingsApi, useValue: drawingsApi },
         { provide: LinkedViewService, useValue: linkedViewService },
+        { provide: MeasurementsApi, useValue: measurementsApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
         { provide: TranslocoService, useValue: translocoService },
-        { provide: DetachedWindowService, useValue: detachedWindowService },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     });
   });
@@ -128,7 +150,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should disabled when loadedDrawingScale is not set', (done) => {
+    it('should disabled when activeDrawingScale is not set', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -173,7 +195,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should enable when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
+    it('should enable when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -247,7 +269,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should disabled when loadedDrawingScale is not set', (done) => {
+    it('should disabled when activeDrawingScale is not set', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -292,7 +314,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should enable when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
+    it('should enable when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -355,7 +377,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.areaTakeoff.isDisabled$)).toBeTrue();
     });
 
-    it('should disabled when loadedDrawingScale is not set', async () => {
+    it('should disabled when activeDrawingScale is not set', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -365,7 +387,7 @@ describe('ToolbarButtonsConfig', () => {
 
     it('should disabled when scale is Isometric and detached window', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
-      drawingsApi.activeDrawingScale$ = of({ scaleType: ScaleType.NoScale } as Scale);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId', scaleType: ScaleType.NoScale } as Scale);
       detachedWindowService.isThisWindowDetached = jest.fn().mockReturnValue(true);
 
       const config = TestBed.inject(ToolbarButtonsConfig);
@@ -400,7 +422,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.areaTakeoff.isDisabled$)).toBeTrue();
     });
 
-    it('should enable when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+    it('should enable when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -459,14 +481,14 @@ describe('ToolbarButtonsConfig', () => {
 
     it('should disabled when scale is Isometric and detached window', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
-      drawingsApi.activeDrawingScale$ = of({ scaleType: ScaleType.NoScale } as Scale);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId', scaleType: ScaleType.NoScale } as Scale);
       detachedWindowService.isThisWindowDetached = jest.fn().mockReturnValue(true);
 
       const config = TestBed.inject(ToolbarButtonsConfig);
       expect(await firstValueFrom(config.lengthTakeoff.isDisabled$)).toBeTrue();
     });
 
-    it('should disabled when loadedDrawingScale is not set', async () => {
+    it('should disabled when activeDrawingScale is not set', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -502,7 +524,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.lengthTakeoff.isDisabled$)).toBeTrue();
     });
 
-    it('should enable when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+    it('should enable when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -571,7 +593,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.manualCountTakeoff.isDisabled$)).toBeTrue();
     });
 
-    it('should disabled when loadedDrawingScale is not set', async () => {
+    it('should disabled when activeDrawingScale is not set', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -581,7 +603,7 @@ describe('ToolbarButtonsConfig', () => {
 
     it('should disabled when scale is Isometric and detached window', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
-      drawingsApi.activeDrawingScale$ = of({ scaleType: ScaleType.NoScale } as Scale);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId', scaleType: ScaleType.NoScale } as Scale);
       detachedWindowService.isThisWindowDetached = jest.fn().mockReturnValue(true);
 
       const config = TestBed.inject(ToolbarButtonsConfig);
@@ -616,7 +638,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.manualCountTakeoff.isDisabled$)).toBeTrue();
     });
 
-    it('should enable when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+    it('should enable when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -684,7 +706,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.autoCount.isDisabled$)).toBeTrue();
     });
 
-    it('should disabled when loadedDrawingScale is not set', async () => {
+    it('should disabled when activeDrawingScale is not set', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -720,7 +742,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.autoCount.isDisabled$)).toBeTrue();
     });
 
-    it('should enable when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+    it('should enable when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -784,7 +806,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should disabled when loadedDrawingScale is not set', (done) => {
+    it('should disabled when activeDrawingScale is not set', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -829,7 +851,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should enable when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
+    it('should enable when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -914,7 +936,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should disabled when loadedDrawingScale is not set', (done) => {
+    it('should disabled when activeDrawingScale is not set', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -959,7 +981,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should enable when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
+    it('should enable when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -1032,7 +1054,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should disabled when loadedDrawingScale is not set', (done) => {
+    it('should disabled when activeDrawingScale is not set', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -1077,7 +1099,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should enable when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
+    it('should enable when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -1150,7 +1172,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should disabled when loadedDrawingScale is not set', (done) => {
+    it('should disabled when activeDrawingScale is not set', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -1195,7 +1217,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should enable when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
+    it('should enable when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -1268,7 +1290,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should disabled when loadedDrawingScale is not set', (done) => {
+    it('should disabled when activeDrawingScale is not set', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -1313,7 +1335,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should enable when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
+    it('should enable when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -1386,7 +1408,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should disabled when loadedDrawingScale is not set', (done) => {
+    it('should disabled when activeDrawingScale is not set', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -1431,7 +1453,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should enable when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
+    it('should enable when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -1504,7 +1526,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should disabled when loadedDrawingScale is not set', (done) => {
+    it('should disabled when activeDrawingScale is not set', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -1549,7 +1571,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should enable when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
+    it('should enable when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -1622,7 +1644,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should disabled when loadedDrawingScale is not set', (done) => {
+    it('should disabled when activeDrawingScale is not set', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -1667,7 +1689,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should enable when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
+    it('should enable when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -1776,7 +1798,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should disabled when loadedDrawingScale is not set', (done) => {
+    it('should disabled when activeDrawingScale is not set', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -1821,7 +1843,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should enable when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
+    it('should enable when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -1904,7 +1926,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should disabled when loadedDrawingScale is not set', (done) => {
+    it('should disabled when activeDrawingScale is not set', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -1949,7 +1971,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should enable when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
+    it('should enable when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -2006,7 +2028,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.legend.isDisabled$)).toBeTrue();
     });
 
-    it('should be disabled when loadedDrawingScale is not set', async () => {
+    it('should be disabled when activeDrawingScale is not set', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -2042,7 +2064,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.legend.isDisabled$)).toBeTrue();
     });
 
-    it('should be enabled when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+    it('should be enabled when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -2109,7 +2131,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.toggleAnnotations.isDisabled$)).toBeTrue();
     });
 
-    it('should be disabled when loadedDrawingScale is not set', async () => {
+    it('should be disabled when activeDrawingScale is not set', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -2145,7 +2167,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.toggleAnnotations.isDisabled$)).toBeTrue();
     });
 
-    it('should be enabled when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+    it('should be enabled when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -2222,7 +2244,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.pointText.isDisabled$)).toBeTrue();
     });
 
-    it('should be disabled when loadedDrawingScale is not set', async () => {
+    it('should be disabled when activeDrawingScale is not set', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -2258,7 +2280,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.pointText.isDisabled$)).toBeTrue();
     });
 
-    it('should be enabled when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+    it('should be enabled when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -2328,7 +2350,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.crosshair.isDisabled$)).toBeTrue();
     });
 
-    it('should be disabled when loadedDrawingScale is not set', async () => {
+    it('should be disabled when activeDrawingScale is not set', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -2364,7 +2386,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.crosshair.isDisabled$)).toBeTrue();
     });
 
-    it('should be enabled when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+    it('should be enabled when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -2445,7 +2467,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.polar.isDisabled$)).toBeTrue();
     });
 
-    it('should be disabled when loadedDrawingScale is not set', async () => {
+    it('should be disabled when activeDrawingScale is not set', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -2481,7 +2503,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.polar.isDisabled$)).toBeTrue();
     });
 
-    it('should be enabled when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+    it('should be enabled when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -2519,6 +2541,17 @@ describe('ToolbarButtonsConfig', () => {
   });
 
   describe('drawingCompare', () => {
+    [{ enabled: true }, { enabled: false }].forEach((drawingCompareMode) => {
+      it('should toggle drawingCompare mode when clicked', () => {
+        jest.spyOn(drawingCompareApi, 'drawingCompareMode').mockImplementation(signal(drawingCompareMode.enabled));
+        const config = TestBed.inject(ToolbarButtonsConfig);
+
+        config.drawingCompare.onClick();
+
+        expect(drawingCompareApi.setDrawingCompareMode).toHaveBeenCalledWith(!drawingCompareMode.enabled);
+      });
+    });
+
     [
       { enabled: true, description1: 'be active', description2: 'enabled' },
       { enabled: false, description1: 'not be active', description2: 'disabled' },
@@ -2541,7 +2574,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.drawingCompare.isDisabled$)).toBeTrue();
     });
 
-    it('should be disabled when loadedDrawingScale is not set', async () => {
+    it('should be disabled when activeDrawingScale is not set', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
@@ -2580,7 +2613,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.drawingCompare.isDisabled$)).toBeTrue();
     });
 
-    it('should be disabled when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols and takeoffEditingDisabled is true', async () => {
+    it('should be disabled when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols and takeoffEditingDisabled is true', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
@@ -2590,7 +2623,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.drawingCompare.isDisabled$)).toBeTrue();
     });
 
-    it('should be enabled when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+    it('should be enabled when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
       sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
@@ -2645,7 +2678,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.renameCurrentDrawing.isDisabled$)).toBeTrue();
     });
 
-    it('should be disabled when loadedDrawingScale is not set', async () => {
+    it('should be disabled when activeDrawingScale is not set', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -2681,7 +2714,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.renameCurrentDrawing.isDisabled$)).toBeTrue();
     });
 
-    it('should be enabled when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+    it('should be enabled when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -2728,7 +2761,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.downloadActiveDrawing.isDisabled$)).toBeTrue();
     });
 
-    it('should be disabled when loadedDrawingScale is not set', async () => {
+    it('should be disabled when activeDrawingScale is not set', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -2772,7 +2805,7 @@ describe('ToolbarButtonsConfig', () => {
       });
     });
 
-    it('should be enabled when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+    it('should be enabled when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -2803,14 +2836,43 @@ describe('ToolbarButtonsConfig', () => {
   });
 
   describe('measurementSummary', () => {
-    it('should call measurementSummary when clicked', () => {
+    it('should call setIsSummaryOpen when clicked if InAppMeasurementSummary is enabled ', () => {
+      jest.spyOn(measurementsApi, 'isSummaryOpen').mockReturnValue(false);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((featureFlag) => {
+        if (featureFlag === FeatureFlags.LC_InAppMeasurementSummary) {
+          return signal(true);
+        } else if (featureFlag === FeatureFlags.LC_3dQuantityTakeoff) {
+          return signal(false);
+        }
+      });
       const config = TestBed.inject(ToolbarButtonsConfig);
 
       config.measurementSummary.onClick();
 
-      expect(sharedGraphicalTakeoffFacade.measurementSummary).toHaveBeenCalled();
+      expect(measurementsApi.setIsSummaryOpen).toHaveBeenCalledWith(true);
     });
-    ``;
+
+    [
+      { LC_InAppMeasurementSummary: true, LC_3dQuantityTakeoff: true },
+      { LC_InAppMeasurementSummary: false, LC_3dQuantityTakeoff: false },
+      { LC_InAppMeasurementSummary: false, LC_3dQuantityTakeoff: true },
+    ].forEach(({ LC_InAppMeasurementSummary, LC_3dQuantityTakeoff }) => {
+      it('should call downloadSummary when clicked if InAppMeasurementSummary is not enabled', () => {
+        jest.spyOn(measurementsApi, 'isSummaryOpen').mockReturnValue(false);
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((featureFlag) => {
+          if (featureFlag === FeatureFlags.LC_InAppMeasurementSummary) {
+            return signal(LC_InAppMeasurementSummary);
+          } else if (featureFlag === FeatureFlags.LC_3dQuantityTakeoff) {
+            return signal(LC_3dQuantityTakeoff);
+          }
+        });
+        const config = TestBed.inject(ToolbarButtonsConfig);
+
+        config.measurementSummary.onClick();
+
+        expect(measurementsApi.downloadSummary).toHaveBeenCalled();
+      });
+    });
 
     it('should be disabled when isDigitalDrawingLoaded is true', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
@@ -2820,7 +2882,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.measurementSummary.isDisabled$)).toBeTrue();
     });
 
-    it('should be disabled when loadedDrawingScale is not set', async () => {
+    it('should be disabled when activeDrawingScale is not set', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
@@ -2856,7 +2918,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.measurementSummary.isDisabled$)).toBeTrue();
     });
 
-    it('should be enabled when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+    it('should be enabled when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
@@ -2891,6 +2953,48 @@ describe('ToolbarButtonsConfig', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
 
       expect(config.measurementSummary.dataTestId).toBe('canvasMeasurementSummary');
+    });
+  });
+
+  describe('debug', () => {
+    it('should call toggleLeftNavigation when clicked', () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      config.debug.onClick();
+
+      expect(sharedGraphicalTakeoffFacade.toggleLeftNavigation).toHaveBeenCalledExactlyOnceWith({
+        type: LeftNavigationType.Debug,
+      });
+    });
+
+    it('should have the correct tooltip', async () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.debug.tooltipText$)).toBe('Debug');
+    });
+
+    it('should have correct icon', async () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.debug.icon$)).toEqual({
+        svgSrc: '/assets/estimation/images/build.svg',
+      });
+    });
+
+    it('should have correct dataTestId', () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(config.debug.dataTestId).toBe('canvasDebugTool');
+    });
+
+    it('should be active when left navigation context is Debug', async () => {
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'leftNavigationContext')
+        .mockReturnValue({ type: LeftNavigationType.Debug });
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.debug.isActive$)).toBeTrue();
     });
   });
 });

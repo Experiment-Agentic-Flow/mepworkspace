@@ -27,15 +27,6 @@ describe('EditFormulaComponent', () => {
   unit.code = 'meter';
   const unitsFromUnitRepository = units.uom.map(dto => new UnitWithCode(dto.code, undefined));
 
-//   units.uom.push(unit);
-
-//   const unitsFacadeStub = <any>{
-//     get allUnitOfMeasureAndMetadata$() {
-//       return of(units);
-//     },
-//     loadAllUnitOfMeasureAndMetadata() {}
-//   };
-
   const unitRepositoryStub = <any>{
     getUnits: () => {
       return of(unitsFromUnitRepository);
@@ -208,7 +199,7 @@ describe('EditFormulaComponent', () => {
 
     //change variable1 name
     let event = { fieldName: 'name', oldValue: "", newValue: 'test' };
-    component.onChangeVariable(event);
+    component.onChangedVariable(event);
     expect(component.formula.variables[0].name).toBe("test");
 
     //select variable2
@@ -217,7 +208,7 @@ describe('EditFormulaComponent', () => {
 
     //change variable2 name
     event = { fieldName: 'name', oldValue: "", newValue: 'test2' };
-    component.onChangeVariable(event);
+    component.onChangedVariable(event);
     expect(component.formula.variables[1].name).toBe("test2");
 
     //select variable1
@@ -226,12 +217,12 @@ describe('EditFormulaComponent', () => {
 
     //change variable1 unit
     event = { fieldName: 'unit', oldValue: "", newValue: 'each' };
-    component.onChangeVariable(event);
+    component.onChangedVariable(event);
     expect(component.formula.variables[0].unit).toBe("each");
 
     //change variable1 maximum
     const event2 = { fieldName: 'maximum', oldValue: 0, newValue: 24 };
-    component.onChangeVariable(event2);
+    component.onChangedVariable(event2);
     expect(component.formula.variables[0].maximum).toBe(24);
 
     //change order

@@ -1,4 +1,4 @@
-import { Component, computed, effect, EventEmitter, input, OnDestroy, Output, ViewChild } from '@angular/core';
+import { Component, computed, EventEmitter, input, OnDestroy, Output, ViewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -7,10 +7,10 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { COMMAND, scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { ToolsService } from '../../services/tools.service';
+import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 
 @Component({
@@ -24,35 +24,38 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
   @ViewChild('layerSelector') layerSelector: LayerSelectorComponent;
 
   readonly activeDrawing = input<Drawing>(undefined);
-  readonly noScaleSet = computed(() => !this.activeDrawing()?.scale?.id);
-
   readonly availableScales = input<Scale[]>(undefined);
   readonly isScaleSelectorDisabled = input(false);
   readonly isMultiPageRunPanelOpen = input(false);
-
   readonly disabled = input(false);
-
-  readonly isDebugToolsEnabled = input(false);
 
   @Output() scaleChanged = new EventEmitter<{
     newScale: Scale;
     previousScale: Scale;
   }>();
-  @Output() toolSelected = new EventEmitter<any>();
-
-  readonly debugTools = this.toolsService.getDebugTools();
 
   readonly takeoffEditingDisabled = this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled;
+
+  readonly enableAreaTool = toSignal(this.stateService.enableAreaTool$);
+  readonly enableAutoCountTool = toSignal(this.stateService.enableAutoCountTool$);
 
   readonly workspacesButtonsDataSource = [
     this.toolbarButtonsConfig.rectangularWorkspace,
     this.toolbarButtonsConfig.polygonWorkspace,
   ];
 
-  readonly takeoffButtonsDataSource = [
-    this.toolbarButtonsConfig.lengthTakeoff,
-    this.toolbarButtonsConfig.manualCountTakeoff,
-  ];
+  readonly takeoffButtonsDataSource = computed(() => {
+    const data: ToolbarButtonData[] = [];
+    if (this.enableAreaTool()) {
+      data.push(this.toolbarButtonsConfig.areaTakeoff);
+    }
+    data.push(this.toolbarButtonsConfig.lengthTakeoff);
+    data.push(this.toolbarButtonsConfig.manualCountTakeoff);
+    if (this.enableAutoCountTool()) {
+      data.push(this.toolbarButtonsConfig.autoCount);
+    }
+    return data;
+  });
 
   readonly nonTakeoffButtonsDataSource = [
     this.toolbarButtonsConfig.polygon,
@@ -82,13 +85,22 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
     this.toolbarButtonsConfig.downloadActiveDrawing,
   ];
 
+  private readonly enableDebugTool = toSignal(this.stateService.enableDebugTool$);
+
+  readonly debugButtonsDataSource = computed(() => {
+    const data: ToolbarButtonData[] = [];
+    if (this.enableDebugTool()) {
+      data.push(this.toolbarButtonsConfig.debug);
+    }
+    return data;
+  });
+
   readonly unsubscribe$ = new Subject<void>();
 
   constructor(
     private toolbarButtonsConfig: ToolbarButtonsConfig,
     protected stateService: StateService,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private toolsService: ToolsService
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
     this.sharedGraphicalTakeoffFacade.openLayerSelector$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.openLayerSelector();
@@ -96,34 +108,10 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
     this.sharedGraphicalTakeoffFacade.openStyleSelector$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.openStyleSelector();
     });
-
-    const enableAreaTool = toSignal(this.stateService.enableAreaTool$)();
-    const enableAutoCountTool = toSignal(this.stateService.enableAutoCountTool$)();
-
-    if (enableAreaTool) {
-      this.takeoffButtonsDataSource.unshift(this.toolbarButtonsConfig.areaTakeoff);
-    }
-
-    if (enableAutoCountTool) {
-      this.takeoffButtonsDataSource.push(this.toolbarButtonsConfig.autoCount);
-    }
-
-    effect(() => {
-      const isDebugToolsEnabled = this.isDebugToolsEnabled();
-      this.debugTools.forEach((tool) => {
-        if (tool.command === COMMAND.toggleDebugTools) {
-          tool.state = isDebugToolsEnabled;
-        }
-      });
-    });
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
-  }
-
-  onToolSelected($event) {
-    this.toolSelected.emit($event);
   }
 
   onScaleChanged($event: { newScale: Scale; previousScale: Scale }) {

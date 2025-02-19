@@ -3,15 +3,6 @@ import { TwineException } from "@hcworkspace/ecui/utils-common";
 import { ChangeMethod } from "./change-method";
 import { ChangeType } from "./change-type";
 
-// These ChangeTypes are internal only to the UndoRedo feature.  
-// At the moment we don't really use these, relying on instanceof rather 
-// than checking the values.  But that may change...
-// export enum UndoRedoBlockType {
-//   Block = 100, 
-//   StartBlock = 101,
-//   EndBlock = 102
-// }
-
 export class UndoRedoEvent  {
   blockOp: boolean; // not really needed, but useful for UTs
   changes: UndoableChange[]; // an change could actually be a block of changes, a normal change just has one entry in the array
@@ -51,16 +42,6 @@ class UndoRedoEndBlockStackEntry extends UndoRedoStackEntry {
         this.level = level;
     }
 }
-
-// export class UndoableChangeBlock implements UndoableChange {
-//     changeType: ChangeType | UndoRedoExtraChangeTypes;
-//     changeMethod: ChangeMethod;
-//     entries: UndoableChange[] = [];
-//     constructor() {
-//       this.changeType = UndoRedoExtraChangeTypes.Block;
-//     }  
-// }
-
 
 // NOTE: the rest of these are interfaces, not classes!
 // TODO: Delete them to avoid more names since TrackableChangeXXX do the same job

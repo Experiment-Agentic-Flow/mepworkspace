@@ -26,7 +26,9 @@ describe('CableLengthUi', () => {
       available: false,
       notAvailableReason: '',
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
+      additionalInfo: ''
     },
     overrideDesignAllowance: {
       minValue: 0,
@@ -36,7 +38,9 @@ describe('CableLengthUi', () => {
       available: false,
       notAvailableReason: '',
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
+      additionalInfo: ''
     },
     overrideDesignAllowanceType: {
       availableOptions: [],

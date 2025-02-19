@@ -234,7 +234,6 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         let spy = spyOn(viewState, "getRowAtIndex").and.returnValue(viewRow);
 
         expect(subject.queryClipboardPaste(new CommandState)).toBeFalsy();
-        expect(subject.executeClipboardPaste()).toBeTruthy();
 
         viewStateSpy.and.returnValue({ isSingleCell: false, ranges: [{ row1: 1, column1: 1 }] } as any);
         expect(subject.executeClipboardPaste()).toBeFalsy();
@@ -259,8 +258,33 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         expect(ei.parentItemId).toBeUndefined();
         expect(subject.clipboard.rowEntries.length).toBe(1);
 
-        row.entity = new EstimateItem('1', '1');
+        row.entity = new EstimateItem("1", "1");
         subject.clipboard.rowEntries = [row];
+        expect(subject.executeClipboardPaste()).toBeTruthy();
+
+        let rowAssyHeader = new SpreadsheetClipboardRow();
+        let rowAssyMember = new SpreadsheetClipboardRow();
+        let rowAssyFooter = new SpreadsheetClipboardRow();
+        let assyHeader = new EstimateItemParentHeader(estimate, "hdr1");
+        assyHeader.isAssemblyHeader = true;
+        assyHeader.assemblyHeaderId = "124";
+        let assyMember = new EstimateItem(estimate, "mem1");  
+        assyMember.assemblyHeaderId = assyHeader.assemblyHeaderId;
+        assyMember.parentItemId = assyHeader.id;
+        assyMember.assemblyMemberId = "abc";
+        assyMember.isAssemblyMember = true;
+        let assyFooter = new EstimateItemParentFooter(estimate, "ftr1");  
+        assyFooter.assemblyHeaderId = assyHeader.assemblyHeaderId;
+
+        rowAssyHeader.entity = assyHeader;
+        rowAssyMember.entity = assyMember;
+        rowAssyFooter.entity = assyFooter;
+
+        subject.clipboard.rowEntries = [rowAssyHeader, rowAssyMember, rowAssyFooter];
+        estimate.estimateItems.add(assyHeader);
+        estimate.estimateItems.add(assyMember);
+        estimate.estimateItems.add(assyFooter);
+
         expect(subject.executeClipboardPaste()).toBeTruthy();
 
         row.entity = new ItemRow(new Item(), null, []);
@@ -409,7 +433,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         const wbsHierarchy = new WbsHierarchy('1', wbsType.id, wbsType.name, wbsType.code);
         wbsHierarchy.wbsTypes = [wbsType];
         wbsType.wbsHierarchy = wbsHierarchy;
-        entity.estimate = new Estimate('1', 'est')
+         entity.estimate = new Estimate('1', 'est')
         entity.estimate.wbsTypes.add(wbsType);
         wbsHierarchy.wbsTypes = [wbsType];
         entity.estimate.wbsHierarchies.add(wbsHierarchy);
@@ -437,26 +461,28 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         expect(subject.allowPasteToCell('1', entity, 'formulaName', DataType.String, estimate, copied)).toBeFalsy();
 
         copied.dataType = DataType.Boolean;
-        expect(subject.allowPasteToCell('formula', entity, 'name', DataType.String, estimate, copied)).toBeFalsy();
+        expect(subject.allowPasteToCell('formulaABC', entity, 'name', DataType.String, estimate, copied)).toBeFalsy();
 
         copied.dataType = DataType.String;
         copied.fieldName = "code";
-        expect(subject.allowPasteToCell('code', entity, 'code', DataType.String, estimate, copied)).toBeTruthy();
+        expect(subject.allowPasteToCell('codeABC', entity, 'code', DataType.String, estimate, copied)).toBeTruthy();
 
         copied.fieldName = EstimateItem.composeCostItemFieldName({code: "labor", costCategory: CostCategory.Labor}, "conversionUnit");
-        expect(subject.allowPasteToCell('code', entity, 'code', DataType.String, estimate, copied)).toBeTruthy();
+        expect(subject.allowPasteToCell('codeABC', entity, 'code', DataType.String, estimate, copied)).toBeTruthy();
 
+        copied.dataType = DataType.String;
         copied.fieldName = "code";
         let costItem = new CostItem('1', '1');
+        costItem.conversion = 1; // required for doing anything with conversionUnit
         costItem.costType = new CostType('1', '1', 'labor', 'labor');
+        costItem.costType.costCategory = CostCategory.Labor;
         entity.costItemsByCode = { "labor": costItem };
-        expect(subject.allowPasteToCell('code', entity, 'costItemsByCode.labor.conversionUnit', DataType.String, estimate, copied)).toBeFalsy();
-
+        expect(subject.allowPasteToCell('codeABC', entity, 'costItemsByCode.labor.conversionUnit', DataType.String, estimate, copied)).toBeFalsy();
         copied.fieldName = "costItemsByCode.labor.conversionUnit";
-        expect(subject.allowPasteToCell('code', entity, 'costItemsByCode.labor.conversionUnit', DataType.String, estimate, copied)).toBeFalsy();
+        expect(subject.allowPasteToCell('codeABC', entity, 'costItemsByCode.labor.conversionUnit', DataType.String, estimate, copied)).toBeTruthy();
 
-        expect(subject.allowPasteToCell('code', costItem, 'costItemsByCode.labor.conversionUnit', DataType.String, estimate, copied)).toBeTruthy();
-
+        copied.fieldName = "costItemsByCode.labor.code";
+        expect(subject.allowPasteToCell('codeABC', entity, 'costItemsByCode.labor.labEqRateTableName', DataType.String, estimate, copied)).toBeFalsy();
     });
 
 
@@ -522,11 +548,17 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         ei.takeoffUnit = 'sqft';
         estimate.estimateItems.add(ei);
 
+        let row1 = new ViewRow();
+        row1.dataItem = ei;
+        const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row1]);
+
+        spyOn(subject.viewState, "getViewInfo").and.returnValue({ key: ViewInfoKeys.Takeoff} as ViewInfo)
+
         let estimateViewRecManager = new EstimateViewRecManager(undefined, EstimateItem.typeId, undefined, undefined, new UndoRedoStack());
         estimateViewRecManager.viewRecParent = estimate;
         estimateViewRecManager.estimate = estimate;
         subject.viewState.viewRecManager = estimateViewRecManager;
-
+        subject.viewState.setSelectionToRow(0);
         subject.clipboard.viewRecParent = estimate;
         expect(subject.executeClipboardPasteInsert()).toBeFalsy();
 
@@ -539,7 +571,42 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         subject.parentItemId = '1';
         expect(subject.executeClipboardPasteInsert()).toBeTruthy();
         expect(subject.clipboard.rowEntries.length).toBe(1);
+    });
 
+    it('should allowableLabEqValue',()=>{
+        let estimate = new Estimate("1", "1");
+        let ci = new CostItem(estimate, "123");
+        let match = false;
+        
+        match = subject.allowableLabEqValue(estimate, ci, CostItem.nameof("labEqDatabaseId"), "");
+        expect(match).toBeFalsy();
 
-    })
+        match = subject.allowableLabEqValue(estimate, ci, CostItem.nameof("labEqDatabaseName"), "");
+        expect(match).toBeFalsy();
+
+        match = subject.allowableLabEqValue(estimate, undefined, "", "");
+        expect(match).toBeFalsy();
+
+        ci.costCategory = CostCategory.Labor;
+        match = subject.allowableLabEqValue(estimate, ci, CostItem.nameof("code"), "");
+        expect(match).toBeFalsy();
+        
+        match = subject.allowableLabEqValue(estimate, ci, CostItem.nameof("labEqRateTableName"), "");
+        expect(match).toBeFalsy();
+
+        match = subject.allowableLabEqValue(estimate, ci, CostItem.nameof("labEqRateTableColumnName"), "");
+        expect(match).toBeFalsy();
+
+        ci.costCategory = CostCategory.Equipment;
+        match = subject.allowableLabEqValue(estimate, ci, CostItem.nameof("code"), "");
+        expect(match).toBeFalsy();
+        
+        match = subject.allowableLabEqValue(estimate, ci, CostItem.nameof("labEqRateTableName"), "");
+        expect(match).toBeFalsy();
+
+        match = subject.allowableLabEqValue(estimate, ci, CostItem.nameof("labEqRateTableColumnName"), "");
+        expect(match).toBeFalsy();
+
+    });
+
 });

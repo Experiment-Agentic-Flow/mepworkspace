@@ -1,37 +1,38 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { VersionDrawingRequest } from '@hcworkspace/shared/estimating/drawings/model';
+import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { StoreModule } from '@ngrx/store';
+import { Action, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { hot } from 'jasmine-marbles';
+import { Guid } from 'guid-typescript';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, of, throwError } from 'rxjs';
-import { ngrxSignalr, VersionDrawingsEffects } from './version-drawings.effects';
+import { ISignalRHub } from 'ngrx-signalr-core';
+import { EMPTY, firstValueFrom, Observable, of, throwError } from 'rxjs';
+import { VersionDrawingsService } from '../../services/version-drawings.service';
+import { createDrawingVersionSuccess } from '../drawings.actions';
 import {
+  versionDrawingsSignalrConnected,
+  versionDrawingsSignalrHubUnstarted,
+  versionDrawingsStopSignalRHub,
+} from '../version-drawings-signalr/version-drawings-signalr.actions';
+import {
+  orchestrateCopyAnnotationsCancelRequested,
+  orchestrateCopyAnnotationsCancelSuccess,
   orchestrateCopyAnnotationsToNewDrawing,
   orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully,
   orchestrateCopyAnnotationsToNewDrawingRequestError,
-  orchestrateCopyAnnotationsToNewDrawingsError,
+  orchestrateCopyAnnotationsToNewDrawingsCompleted,
   orchestrateCopyAnnotationsToNewDrawingsStarted,
-  orchestrateCopyAnnotationsCancelRequested,
-  orchestrateCopyAnnotationsCancelStarted,
-  orchestrateCopyAnnotationsCancelError,
-  orchestrateCopyAnnotationsCancelSuccess,
-  orchestrateCopyAnnotationsToNewDrawingsCompleted
 } from './version-drawings.actions';
-import { VersionDrawingsService } from '../../services/version-drawings.service';
-import { Guid } from 'guid-typescript';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/drawings/tokens';
-import { ISignalRHub } from 'ngrx-signalr-core';
-import { versionDrawingsCreateSignalRHub, versionDrawingsSignalrConnected, versionDrawingsSignalrHubUnstarted, versionDrawingsStopSignalRHub } from '../version-drawings-signalr/version-drawings-signalr.actions';
+import { ngrxSignalr, VersionDrawingsEffects } from './version-drawings.effects';
 import { VersionDrawingsFacade } from './version-drawings.facade';
-import { createDrawingVersionSuccess } from '../drawings.actions';
-import { version } from 'os';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 
 describe('VersionDrawingsEffects', () => {
   let actions$: Observable<any>;
@@ -47,13 +48,15 @@ describe('VersionDrawingsEffects', () => {
     };
 
     versionDrawingsFacade = MockService(VersionDrawingsFacade, {
-      newRequests$: of(<any>[{
-        originalDrawingId: 'drawing1',
-        revisedDrawingId: 'drawing2',
-        transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        correlationId: correlationId,
-        estimateId: 'estimate-id',
-      }]),
+      newRequests$: of(<any>[
+        {
+          originalDrawingId: 'drawing1',
+          revisedDrawingId: 'drawing2',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          correlationId: correlationId,
+          estimateId: 'estimate-id',
+        },
+      ]),
       versionDrawingHubStatuses$: of(),
     });
 
@@ -91,10 +94,17 @@ describe('VersionDrawingsEffects', () => {
     });
   });
 
+  type OrchestrateCopyAnnotationsCancelStarted = {
+    correlationIds?: string[];
+  } & Action<'[Version Drawings] Orchestrate Copy Annotations Cancel Started'>;
+  type OrchestrateCopyAnnotationsToNewDrawingsStarted = {
+    versionDrawingRequests: VersionDrawingRequest[];
+  } & Action<'[Version Drawings] Orchestrate Copy Annotations To New Drawings Started'>;
+
   describe('listenToVersionDrawingEvents$', () => {
     it('should start hub, handle "VersionDrawingSuccess" event and dispatch orchestrateCopyAnnotationsToNewDrawingSuccess action', () => {
       const hub: any = {
-        on: jasmine.createSpy().and.callFake((eventName) => {
+        on: jest.fn((eventName) => {
           if (eventName === 'VersionDrawingSuccess') {
             return of({});
           } else {
@@ -103,12 +113,12 @@ describe('VersionDrawingsEffects', () => {
         }),
       };
 
-      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
         const result = callback({ hub });
         return () => result;
       }) as any);
 
-      spyOn(ngrxSignalr, 'versionDrawingsStartSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+      jest.spyOn(ngrxSignalr, 'versionDrawingsStartSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
         return {
           type: 'fake-startSignalRHub',
           hub: _hub,
@@ -130,36 +140,38 @@ describe('VersionDrawingsEffects', () => {
     });
 
     it('should not check the activity if the hubname is not for versionDrawing ', () => {
-      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callThrough();
-      spyOn(ngrxSignalr, 'versionDrawingsStartSignalRHub').and.callThrough();
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction');
+      jest.spyOn(ngrxSignalr, 'versionDrawingsStartSignalRHub');
 
       actions$ = hot('a|', {
         a: versionDrawingsSignalrHubUnstarted({ hubName: 'NotVersionDrawingsHub', url: 'http://drawings.service' }),
       });
 
       const versionDrawingsEffect = TestBed.inject(VersionDrawingsEffects);
-      const emits = [];
-      versionDrawingsEffect.listenToVersionDrawingEvents$.subscribe((emitted) => emits.push(emitted));
-      expect(emits[0]).toBeUndefined();
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockClear();
+
+      expect(versionDrawingsEffect.listenToVersionDrawingEvents$).toSatisfyOnFlush(() => {
+        expect(ngrxSignalr.switchMapHubToAction).not.toHaveBeenCalled();
+      });
     });
 
     it('should start hub, handle "VersionDrawingError" event and dispatch orchestrateCopyAnnotationsToNewDrawingRequestError action', () => {
       const hub: any = {
-        on: jasmine.createSpy().and.callFake((eventName) => {
+        on: jest.fn((eventName) => {
           if (eventName === 'VersionDrawingError') {
-            return of({correlationId: 'correlationId'});
+            return of({ correlationId: 'correlationId' });
           } else {
             return EMPTY;
           }
         }),
       };
 
-      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
         const result = callback({ hub });
         return () => result;
       }) as any);
 
-      spyOn(ngrxSignalr, 'versionDrawingsStartSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+      jest.spyOn(ngrxSignalr, 'versionDrawingsStartSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
         return {
           type: 'fake-startSignalRHub',
           hub: _hub,
@@ -182,21 +194,21 @@ describe('VersionDrawingsEffects', () => {
 
     it('should start hub, handle "VersionDrawingCancelled" event and dispatch orchestrateCopyAnnotationsCancelSuccess action', () => {
       const hub: any = {
-        on: jasmine.createSpy().and.callFake((eventName) => {
+        on: jest.fn((eventName) => {
           if (eventName === 'VersionDrawingCancelled') {
-            return of({correlationId: 'correlationId'});
+            return of({ correlationId: 'correlationId' });
           } else {
             return EMPTY;
           }
         }),
       };
 
-      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
         const result = callback({ hub });
         return () => result;
       }) as any);
 
-      spyOn(ngrxSignalr, 'versionDrawingsStartSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+      jest.spyOn(ngrxSignalr, 'versionDrawingsStartSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
         return {
           type: 'fake-startSignalRHub',
           hub: _hub,
@@ -221,77 +233,80 @@ describe('VersionDrawingsEffects', () => {
   describe('orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully$', () => {
     it('should dispatch createDrawingVersionSuccess() action when a drawing has been versioned successfully', () => {
       const guid = Guid.create();
-      spyOn(Guid, 'create').and.returnValue(guid);
+      jest.spyOn(Guid, 'create').mockReturnValue(guid);
 
       actions$ = hot('a', {
-        a: orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully({correlationId: "12345"}),
+        a: orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully({ correlationId: '12345' }),
       });
       const versionDrawingsFacade: VersionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
-      versionDrawingsFacade.requestsInProgress$ = of(<any>[{
-        originalDrawingId: 'drawing1',
-        revisedDrawingId: 'drawing2',
-        transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        correlationId: '12345',
-        estimateId: 'estimate-id',
-      }]);
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[
+        {
+          originalDrawingId: 'drawing1',
+          revisedDrawingId: 'drawing2',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          correlationId: '12345',
+          estimateId: 'estimate-id',
+        },
+      ]);
 
       const effects: VersionDrawingsEffects = TestBed.inject(VersionDrawingsEffects);
 
       expect(effects.orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully$).toBeObservable(
-        hot('a', { a: createDrawingVersionSuccess({
-          activeVersionId: 'drawing1',
-          inactiveVersionId: 'drawing2',
-        }) })
+        hot('a', {
+          a: createDrawingVersionSuccess({
+            activeVersionId: 'drawing1',
+            inactiveVersionId: 'drawing2',
+          }),
+        })
       );
     });
   });
 
   describe('orchestrateCopyAnnotationsToNewDrawing$', () => {
-    it('should return return versionDrawingsCreateSignalRHub if no hub exists', () => {
-      spyOn(ngrxSignalr, 'findHub').and.callFake(((callback) => undefined));
+    it('should return return versionDrawingsCreateSignalRHub if no hub exists', async () => {
+      jest.spyOn(ngrxSignalr, 'findHub').mockImplementation((callback) => undefined);
 
-      actions$ = hot('a', {
-        a: orchestrateCopyAnnotationsToNewDrawing({versionDrawingRequests: []}),
-      });
+      actions$ = of(orchestrateCopyAnnotationsToNewDrawing({ versionDrawingRequests: [] }));
 
       const effects: VersionDrawingsEffects = TestBed.inject(VersionDrawingsEffects);
+      const result = await firstValueFrom(effects.orchestrateCopyAnnotationsToNewDrawing$);
 
-      expect(effects.orchestrateCopyAnnotationsToNewDrawing$).toBeObservable(
-        hot('a', { a: versionDrawingsCreateSignalRHub({
-          hubName: 'VersionDrawingsHub',
-          url: 'http://drawings.service?estimateId=estimate-id',
-         })
-        })
-      );
+      expect(result.type).toEqual('[Version Drawings signalR] createHub');
+      expect(result.hubName).toEqual('VersionDrawingsHub');
+      expect(result.url).toEqual('http://drawings.service?estimateId=estimate-id');
       expect(ngrxSignalr.findHub).toHaveBeenCalledTimes(1);
     });
 
     it('should return return versionDrawingsSignalrHubUnstarted if disconnected hub exists', () => {
-      spyOn(ngrxSignalr, 'findHub').and.callFake(((callback) => {
+      jest.spyOn(ngrxSignalr, 'findHub').mockImplementation(((callback) => {
         return {
           hubName: 'VersionDrawingsHub',
           url: 'http://drawings.service?estimateId=estimate-id',
-        }
+        };
       }) as any);
 
       const versionDrawingsFacade: VersionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
-      versionDrawingsFacade.versionDrawingHubStatuses$ = of([{
-        state: 'disconnected',
-        hubName: 'VersionDrawingsHub',
-        url: 'http://drawings.service?estimateId=estimate-id',
-      }]);
+      versionDrawingsFacade.versionDrawingHubStatuses$ = of([
+        {
+          state: 'disconnected',
+          hubName: 'VersionDrawingsHub',
+          url: 'http://drawings.service?estimateId=estimate-id',
+        },
+      ]);
 
       actions$ = hot('a', {
-        a: orchestrateCopyAnnotationsToNewDrawing({versionDrawingRequests: []}),
+        a: orchestrateCopyAnnotationsToNewDrawing({ versionDrawingRequests: [] }),
       });
 
       const effects: VersionDrawingsEffects = TestBed.inject(VersionDrawingsEffects);
 
       expect(effects.orchestrateCopyAnnotationsToNewDrawing$).toBeObservable(
-        hot('a', { a: versionDrawingsSignalrHubUnstarted({
-          hubName: 'VersionDrawingsHub',
-          url: 'http://drawings.service?estimateId=estimate-id',
-        }) })
+        hot('a', {
+          a: versionDrawingsSignalrHubUnstarted({
+            hubName: 'VersionDrawingsHub',
+            url: 'http://drawings.service?estimateId=estimate-id',
+          }),
+        })
       );
       expect(ngrxSignalr.findHub).toHaveBeenCalledTimes(1);
     });
@@ -305,124 +320,184 @@ describe('VersionDrawingsEffects', () => {
       const effects: VersionDrawingsEffects = TestBed.inject(VersionDrawingsEffects);
 
       expect(effects.versionDrawingsCompleted$).toBeObservable(
-        hot('a', { a: versionDrawingsStopSignalRHub({
-          hubName: 'VersionDrawingsHub',
-          url: 'http://drawings.service?estimateId=estimate-id',
-        }) })
+        hot('a', {
+          a: versionDrawingsStopSignalRHub({
+            hubName: 'VersionDrawingsHub',
+            url: 'http://drawings.service?estimateId=estimate-id',
+          }),
+        })
       );
     });
   });
 
   describe('versionDrawingsSignalrConnected$', () => {
-    it('should call orchestrateCopyAnnotationsToNewDrawing and dispatch orchestrateCopyAnnotationsToNewDrawingsStarted() action when service result is valid', () => {
+    it('should call orchestrateCopyAnnotationsToNewDrawing and dispatch orchestrateCopyAnnotationsToNewDrawingsStarted() action when service result is valid', async () => {
       const guid = Guid.create();
-      spyOn(Guid, 'create').and.returnValue(guid);
+      jest.spyOn(Guid, 'create').mockReturnValue(guid);
 
-      actions$ = hot('a', {
-        a: versionDrawingsSignalrConnected({hubName: 'VersionDrawingsHub', url: 'http://drawings.service', connectionId: 'connectionId'}),
-      });
+      actions$ = of(
+        versionDrawingsSignalrConnected({
+          hubName: 'VersionDrawingsHub',
+          url: 'http://drawings.service',
+          connectionId: 'connectionId',
+        })
+      );
       const versionDrawingsService: VersionDrawingsService = TestBed.inject(VersionDrawingsService);
-      const serviceSpy = spyOn(versionDrawingsService, 'orchestrateCopyAnnotationsToNewDrawing').and.returnValue(of('Result'));
+      const serviceSpy = jest
+        .spyOn(versionDrawingsService, 'orchestrateCopyAnnotationsToNewDrawing')
+        .mockReturnValue(of('Result'));
 
       const effects: VersionDrawingsEffects = TestBed.inject(VersionDrawingsEffects);
+      const result = await firstValueFrom(effects.versionDrawingsSignalrConnected$);
 
-      expect(effects.versionDrawingsSignalrConnected$).toBeObservable(
-        hot('a', { a: orchestrateCopyAnnotationsToNewDrawingsStarted({versionDrawingRequests: <any>[{
-          originalDrawingId: 'drawing1',
-          revisedDrawingId: 'drawing2',
-          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-          correlationId: correlationId,
-          estimateId: 'estimate-id',
-        }]}) })
-      );
+      expect(result.type).toEqual('[Version Drawings] Orchestrate Copy Annotations To New Drawings Started');
+      expect((result as OrchestrateCopyAnnotationsToNewDrawingsStarted).versionDrawingRequests[0]).toEqual({
+        originalDrawingId: 'drawing1',
+        revisedDrawingId: 'drawing2',
+        transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        correlationId: correlationId,
+        estimateId: 'estimate-id',
+      });
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should call orchestrateCopyAnnotationsToNewDrawing() method and dispatch orchestrateCopyAnnotationsToNewDrawingError when the service errors', () => {
-      actions$ = hot('a', {
-        a: versionDrawingsSignalrConnected({hubName: 'VersionDrawingsHub', url: 'http://drawings.service', connectionId: 'connectionId'}),
-      });
+    it('should call orchestrateCopyAnnotationsToNewDrawing() method and dispatch orchestrateCopyAnnotationsToNewDrawingError when the service errors', async () => {
+      actions$ = of(
+        versionDrawingsSignalrConnected({
+          hubName: 'VersionDrawingsHub',
+          url: 'http://drawings.service',
+          connectionId: 'connectionId',
+        })
+      );
       const versionDrawingsService: VersionDrawingsService = TestBed.inject(VersionDrawingsService);
-      const serviceSpy = spyOn(versionDrawingsService, 'orchestrateCopyAnnotationsToNewDrawing').and.returnValue(
-        throwError('Error')
-      );
-      const effects: VersionDrawingsEffects = TestBed.inject(VersionDrawingsEffects);
+      const serviceSpy = jest
+        .spyOn(versionDrawingsService, 'orchestrateCopyAnnotationsToNewDrawing')
+        .mockReturnValue(throwError('Error'));
 
-      expect(effects.versionDrawingsSignalrConnected$).toBeObservable(
-        hot('a', { a: orchestrateCopyAnnotationsToNewDrawingsError() })
-      );
+      const effects: VersionDrawingsEffects = TestBed.inject(VersionDrawingsEffects);
+      const result = await firstValueFrom(effects.versionDrawingsSignalrConnected$);
+
+      expect(result.type).toEqual('[Version Drawings] Orchestrate Copy Annotations To New Drawings Error');
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should only dispatch one orchestrateCopyAnnotationsToNewDrawingsStarted() action when service result is valid and two identical actions arrive', () => {
       const guid = Guid.create();
-      spyOn(Guid, 'create').and.returnValue(guid);
+      jest.spyOn(Guid, 'create').mockReturnValue(guid);
 
       actions$ = hot('ab', {
-        a: versionDrawingsSignalrConnected({hubName: 'VersionDrawingsHub', url: 'http://drawings.service', connectionId: 'connectionId'}),
-        b: versionDrawingsSignalrConnected({hubName: 'VersionDrawingsHub', url: 'http://drawings.service', connectionId: 'connectionId'}),
+        a: versionDrawingsSignalrConnected({
+          hubName: 'VersionDrawingsHub',
+          url: 'http://drawings.service',
+          connectionId: 'connectionId',
+        }),
+        b: versionDrawingsSignalrConnected({
+          hubName: 'VersionDrawingsHub',
+          url: 'http://drawings.service',
+          connectionId: 'connectionId',
+        }),
       });
       const versionDrawingsService: VersionDrawingsService = TestBed.inject(VersionDrawingsService);
-      const serviceSpy = spyOn(versionDrawingsService, 'orchestrateCopyAnnotationsToNewDrawing').and.returnValue(of('Result'));
+      jest
+        .spyOn(versionDrawingsService, 'orchestrateCopyAnnotationsToNewDrawing')
+        .mockImplementation(() => of({ id: 'Result' }));
 
       const effects: VersionDrawingsEffects = TestBed.inject(VersionDrawingsEffects);
 
       expect(effects.versionDrawingsSignalrConnected$).toBeObservable(
-        hot('a', { a: orchestrateCopyAnnotationsToNewDrawingsStarted({versionDrawingRequests: <any>[{
-          originalDrawingId: 'drawing1',
-          revisedDrawingId: 'drawing2',
-          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-          correlationId: correlationId,
-          estimateId: 'estimate-id',
-        }]}) })
+        hot('a', {
+          a: orchestrateCopyAnnotationsToNewDrawingsStarted({
+            versionDrawingRequests: <any>[
+              {
+                originalDrawingId: 'drawing1',
+                revisedDrawingId: 'drawing2',
+                transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+                correlationId: correlationId,
+                estimateId: 'estimate-id',
+              },
+            ],
+          }),
+        })
       );
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call orchestrateCopyAnnotationsCancelRequested only once when two identical actions arrive', () => {
+      const guid = Guid.create();
+      jest.spyOn(Guid, 'create').mockReturnValue(guid);
+
+      actions$ = hot('ab', {
+        a: versionDrawingsSignalrConnected({
+          hubName: 'VersionDrawingsHub',
+          url: 'http://drawings.service',
+          connectionId: 'connectionId',
+        }),
+        b: versionDrawingsSignalrConnected({
+          hubName: 'VersionDrawingsHub',
+          url: 'http://drawings.service',
+          connectionId: 'connectionId',
+        }),
+      });
+      const versionDrawingsService: VersionDrawingsService = TestBed.inject(VersionDrawingsService);
+      const serviceSpy = jest
+        .spyOn(versionDrawingsService, 'orchestrateCopyAnnotationsToNewDrawing')
+        .mockImplementation(() => of({ id: 'Result' }));
+
+      const effects: VersionDrawingsEffects = TestBed.inject(VersionDrawingsEffects);
+
+      expect(effects.versionDrawingsSignalrConnected$).toSatisfyOnFlush(() => {
+        expect(serviceSpy).toHaveBeenCalledTimes(1);
+      });
     });
   });
 
   describe('cancelVersionDrawing$', () => {
-    it('should call orchestrateCopyAnnotationsCancelRequested and dispatch orchestrateCopyAnnotationsCancelStarted() action when service result is valid', () => {
+    it('should call orchestrateCopyAnnotationsCancelRequested and dispatch orchestrateCopyAnnotationsCancelStarted() action when service result is valid', async () => {
       const guid = Guid.create();
-      spyOn(Guid, 'create').and.returnValue(guid);
+      jest.spyOn(Guid, 'create').mockReturnValue(guid);
 
-      actions$ = hot('a', {
-        a: orchestrateCopyAnnotationsCancelRequested({
+      actions$ = of(
+        orchestrateCopyAnnotationsCancelRequested({
           correlationIds: [guid.toString(), guid.toString()],
           estimateId: 'estimate-id',
-        }),
-      });
+        })
+      );
       const versionDrawingsService: VersionDrawingsService = TestBed.inject(VersionDrawingsService);
-      const serviceSpy = spyOn(versionDrawingsService, 'orchestrateCopyAnnotationsCancelRequested').and.returnValue(of('Result'));
+      const serviceSpy = jest
+        .spyOn(versionDrawingsService, 'orchestrateCopyAnnotationsCancelRequested')
+        .mockReturnValue(of('Result'));
 
       const effects: VersionDrawingsEffects = TestBed.inject(VersionDrawingsEffects);
+      const cancelVersionDrawing = await firstValueFrom(effects.cancelVersionDrawing$);
 
-      expect(effects.cancelVersionDrawing$).toBeObservable(
-        hot('a', { a: orchestrateCopyAnnotationsCancelStarted({
-          correlationIds: [guid.toString(), guid.toString()],
-        })})
+      expect(cancelVersionDrawing.type).toEqual('[Version Drawings] Orchestrate Copy Annotations Cancel Started');
+      expect((cancelVersionDrawing as OrchestrateCopyAnnotationsCancelStarted).correlationIds[0]).toEqual(
+        guid.toString()
+      );
+      expect((cancelVersionDrawing as OrchestrateCopyAnnotationsCancelStarted).correlationIds[1]).toEqual(
+        guid.toString()
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should call orchestrateCopyAnnotationsCancelRequested() method and dispatch orchestrateCopyAnnotationsCancelError when the service errors', () => {
+    it('should call orchestrateCopyAnnotationsCancelRequested() method and dispatch orchestrateCopyAnnotationsCancelError when the service errors', async () => {
       const guid = Guid.create();
-      spyOn(Guid, 'create').and.returnValue(guid);
+      jest.spyOn(Guid, 'create').mockReturnValue(guid);
 
-      actions$ = hot('a', {
-        a: orchestrateCopyAnnotationsCancelRequested({
+      actions$ = of(
+        orchestrateCopyAnnotationsCancelRequested({
           correlationIds: [guid.toString(), guid.toString()],
           estimateId: 'estimate-id',
-        }),
-      });
+        })
+      );
       const versionDrawingsService: VersionDrawingsService = TestBed.inject(VersionDrawingsService);
-      const serviceSpy = spyOn(versionDrawingsService, 'orchestrateCopyAnnotationsCancelRequested').and.returnValue(
-        throwError('Error')
-      );
-      const effects: VersionDrawingsEffects = TestBed.inject(VersionDrawingsEffects);
+      const serviceSpy = jest
+        .spyOn(versionDrawingsService, 'orchestrateCopyAnnotationsCancelRequested')
+        .mockReturnValue(throwError('Error'));
 
-      expect(effects.cancelVersionDrawing$).toBeObservable(
-        hot('a', { a: orchestrateCopyAnnotationsCancelError() })
-      );
+      const effects: VersionDrawingsEffects = TestBed.inject(VersionDrawingsEffects);
+      const cancelVersionDrawing = await firstValueFrom(effects.cancelVersionDrawing$);
+
+      expect(cancelVersionDrawing.type).toEqual('[Version Drawings] Orchestrate Copy Annotations Cancel Error');
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });

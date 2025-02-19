@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { WjInputModule } from '@mescius/wijmo.angular2.input';
 import { TrimbleButtonComponent } from './components/trimble-button/trimble-button.component';
 import { TrimbleInputFieldComponent } from './components/trimble-input-field/trimble-input-field.component';
 import { UiCommonComponent } from './containers/ui-common/ui-common.component';
@@ -61,6 +62,7 @@ import { RibbonColorPickerComponent } from './components/ribbonbar/ribbon-color/
 import { MoreComponent } from './components/ribbonbar/more/more.Component';
 import { SearchComponent } from './components/search/search.component';
 import { SectionHeaderComponent } from './components/section-header/section-header.component';
+import { ButtonGroupComponent } from './components/button-group/button-group.component';
 import { SidePanelComponent } from './components/side-panel/side-panel.component';
 import { SnackbarComponent } from './components/snackbar/snackbar.component';
 import { SortingColumnHeaderComponent } from './components/sorting-column-header/sorting-column-header.component';
@@ -69,6 +71,7 @@ import { TableComponent } from './components/table/table.component';
 import { TabsComponent, TabComponent } from './components/tabs/tabs.component';
 import { TextInputComponent } from './components/textinput/textinput.component';
 import { TextInputErrorComponent } from './components/textinput/text-input-error/textinput-error.component';
+import { DateTimeInputComponent } from './components/datetime-input/datetime-input.component';
 import { UserAvatarComponent } from './components/user-avatar/user-avatar.component';
 import { ViewPopupComponent } from './components/view-popup/view-popup.component';
 import { ViewManagerComponent } from './components/view-manager/view-manager.component';
@@ -115,6 +118,7 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     ScrollingModule,
     TranslocoModule,
     TranslocoLocaleModule,
+    WjInputModule,    
    // AutosizeModule,
   ],
   declarations: [
@@ -168,6 +172,7 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     MoreComponent,
     SearchComponent,
     SectionHeaderComponent,
+    ButtonGroupComponent,
     SidePanelComponent,
     SnackbarComponent,
     SortingColumnHeaderComponent,
@@ -177,6 +182,7 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     TabComponent,
     TextInputComponent,
     TextInputErrorComponent,
+    DateTimeInputComponent,
     UserAvatarComponent,
     WaitingTextComponent,
     WbsRowComponent,
@@ -208,7 +214,6 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     TrimbleInputFieldComponent,
     TrimbleInfoBoxComponent,
     UiVersionBannerComponent,
-    //ToolBarDropdownComponent,
     TitleBarDropdownComponent,
     //AttributeComponent,
     AttributeListPanelComponent,
@@ -254,6 +259,7 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     MoreComponent,
     SearchComponent,
     SectionHeaderComponent,
+    ButtonGroupComponent,
     SidePanelComponent,
     SnackbarComponent,
     SortingColumnHeaderComponent,
@@ -263,6 +269,7 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     TabComponent,
     TextInputComponent,
     TextInputErrorComponent,
+    DateTimeInputComponent,
     UserAvatarComponent,
     WaitingTextComponent,
     WbsRowComponent,

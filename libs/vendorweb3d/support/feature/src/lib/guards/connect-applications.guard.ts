@@ -20,7 +20,7 @@ export class ConnectApplicationsGuard implements CanActivate {
   canActivate(): Observable<boolean | UrlTree> {
     return combineLatest([this.authenticateFacade.validAuthentication$, this.licenseFacade.licenseCheckedOut$]).pipe(
       switchMap(([isAuthenticated, hasLicense]) => {
-        if (isAuthenticated && hasLicense && this.environmentsService.isNotProduction()) {
+        if (isAuthenticated && hasLicense && this.environmentsService.isNotProduction() && !this.environmentsService.isQA()) {
           this.authenticateFacade.authenticatedLogin();
           return of(true);
         } else {

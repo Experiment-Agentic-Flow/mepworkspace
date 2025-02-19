@@ -54,6 +54,19 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.IsDuplicateItemPanelDisplayed();
     }
 
+    public void MultiDuplicateSelectedItemsInAuditTrail(int noofLineItems)
+    {
+      _auditTrailPage.ClickAuditTrailLink();
+      _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
+      _auditTrailPage.ClickDuplicateButton();
+      _auditTrailPage.WaitForDuplicateButtonToBeClickableAndVisible();
+      _waitHelper.PowerNap("large");
+      _auditTrailPage.ClickMultipleDuplicateButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.IsGreenToastDisplayed();
+    }
+
     public void CommonStepsToVerifyTheScaleChangeInAuditTrailGrid(string contentType, EstimateLineItemData estimateLineItemDataList)
     {
       switch (contentType)
@@ -109,7 +122,8 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.ClickOnLineItem(index);
       _auditTrailPage.WaitForDeleteIconToBeClickableAndVisible();
       _auditTrailPage.ClickOnDeleteIcon();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
       _auditTrailPage.WaitForNoDataTextToBeVisible();
     }
@@ -194,18 +208,12 @@ namespace hcui_e2e.Helpers.AuditTrail
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
-    public void SelectDrawingFromDuplicateAssembly(string drawing)
-    {
-      _auditTrailPage.WaitForDrawingListDropdownOnDuplaicteToBeVisible();
-      _auditTrailPage.ClickDrawingListDropdownOnDuplicate();
-      _auditTrailPage.SelectDrawingFromDuplicatePanelList(drawing, 2);
-    }
-
     public void VerifyMultipleDuplicateRows(List<EstimateLineItemData> auditTrailDataList)
     {
       for (int index = 0; index < auditTrailDataList.Count; index++)
       {
-        _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, auditTrailDataList[index],index);
+        bool shouldScroll = (index == 0);
+        _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, auditTrailDataList[index], index, scrollRequired: shouldScroll);
       }
     }
 
@@ -216,6 +224,17 @@ namespace hcui_e2e.Helpers.AuditTrail
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, estimateLineItemDataList, 0);
       _projectHelper.DeleteAllProjects();
+    }
+    public void DeleteMultipleItemsFromAuditTrail(int noofLineItems)
+    {
+      _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
+      _auditTrailPage.WaitForDeleteIconToBeClickableAndVisible();
+      _auditTrailPage.ClickOnDeleteIcon();
+      _auditTrailPage.ClickOnModalDialogDeleteButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
+      _auditTrailPage.WaitForNoDataTextToBeVisible();
     }
   }
 }

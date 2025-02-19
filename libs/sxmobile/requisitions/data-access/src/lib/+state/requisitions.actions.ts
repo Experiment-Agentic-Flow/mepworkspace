@@ -1,6 +1,13 @@
 import { createAction, props } from '@ngrx/store';
 import { Paginated, RequisitionDetails, RequisitionStatuses } from '@hcworkspace/sxmobile/requisitions/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { SxmobileRequisitionsState } from '@hcworkspace/sxmobile/requisitions/data-access';
+
+export const requisitionStateUpdateInit = createAction('[Requisitions] Requisitions State Update Init');
+export const updateRequisitionsState = createAction(
+  '[Requisitions] Update Requisitions State',
+  props<{ restoredState: SxmobileRequisitionsState }>()
+);
 
 export const loadRequisitions = createAction(
   '[Requisitions] Load Requisitions',
@@ -65,3 +72,5 @@ export const setSelectedRequisitionId = createAction(
 export const resetRequisitionDetails = createAction('[Requisitions] Reset Requisition Details');
 
 export const setActiveTabId = createAction('[Requisitions] Set Active Tab Id', props<{ tabId: number }>());
+
+export const resetState = createAction('[Requisitions] Reset Requisitions State');
