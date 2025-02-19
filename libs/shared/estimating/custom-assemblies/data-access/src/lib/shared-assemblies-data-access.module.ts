@@ -11,7 +11,7 @@ import { ContentListManagerService } from './services/content-list-manager.servi
 import { ItemConverterFactoryService } from './services/item-converter-factory,service';
 import { ItemLibraryConverterService } from './services/item-library-converter.service';
 import { TopazLibraryConverterService } from './services/topaz-library-converter.service';
-import { TopazAssemblyItemConverterService } from './services/topaz-assembly-converter.service';
+import { TopazAssemblyItemConverterService } from './services/topaz-assembly-item-converter.service';
 import { AssembliesContentSearchProviders } from './services/assemblies-content-search-providers';
 
 @NgModule({
