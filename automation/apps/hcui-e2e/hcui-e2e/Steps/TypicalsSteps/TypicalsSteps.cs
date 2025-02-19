@@ -2,6 +2,7 @@ using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.Closeout;
 using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.Summary;
 using hcui_e2e.Helpers.Takeoff.WBS;
 using hcui_e2e.Helpers.Typicals;
 using hcui_e2e.Model;
@@ -9,6 +10,7 @@ using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.NavigationMenu;
+using hcui_e2e.Pages.Summary;
 using hcui_e2e.Pages.Typicals;
 using hcui_e2e.Pages.WBS;
 using hcui_e2e.Steps.CloseoutSteps;
@@ -51,7 +53,12 @@ namespace hcui_e2e.Steps.TypicalsSteps
     string wbsAreaTag,wbsPhaseTag;
     private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/BreakdownFactoring.json"));
     private BreakdownFactoringSteps _breakdownFactoringSteps;
-    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps)
+    private SummaryHelper _summaryHelper;
+    private SummaryPage _summaryPage;
+    private EstimateLineItemData EditNetPrice = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[63];
+    int index = 0;
+
+    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps,SummaryHelper summaryHelper, SummaryPage summaryPage)
     { 
       _auditTrailPage = auditTrailPage;
       _typicalsHelper = typicalsHelper;
@@ -72,6 +79,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
       wbsAreaTag = _commonHelper.GenerateRandomValue();
       wbsPhaseTag = _commonHelper.GenerateRandomValue();
       _breakdownFactoringSteps= breakdownFactoringSteps;
+      _summaryHelper = summaryHelper;
+      _summaryPage = summaryPage;
     }
 
     [When(@"the estimator select items and open create typical dialog")]
@@ -435,5 +444,36 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _breakdownFactoringSteps.WhenTheEstimatorAddsAreaBreakdownInCloseoutBreakdownFactoringPage();
       _breakdownFactoringHelper.VerifyCalculatedTotalValuesForAreaBreakdown(wbsAreaTag, closeoutDataList[6]);
     }
+
+    [Given("the estimator takeoff estimate items, select wbs, add quantity to wbs, creates a typical and navigates to summary page")]
+    public void GivenTheEstimatorTakeoffEstimateItemsSelectWbsAddQuantityToWbsCreatesATypicalAndNavigatesToSummaryPage()
+    {
+      GivenTheEstimatorCreatesAnEstimateWithWbsTagAndItemsInFullScreen();
+      WhenTheEstimatorCreatesATypical();
+      _navigationMenuPage.ClickSummaryLink();
+      _summaryPage.WaitForSummaryGridToBeVisible();
+      _summaryPage.WaitForSummaryToolBarToBeVisible();
+    }
+
+
+    [When("the estimator change Net Price for the typical line item in summary page")]
+    public void WhenTheEstimatorChangeNetPriceForTheTypicalLineItemInSummaryPage()
+    {
+      _summaryHelper.UpdateNetPrice(EditNetPrice.UpdatedNetPrice, index, false);
+    }
+
+    [Then("the price in audit trail should be updated")]
+    public void ThenThePriceInAuditTrailShouldBeUpdated()
+    {
+      
+    }
+
+    [Then("the price in Typical dialog should be updated")]
+    public void ThenThePriceInTypicalDialogShouldBeUpdated()
+    {
+      
+    }
+
+
   }
 }
