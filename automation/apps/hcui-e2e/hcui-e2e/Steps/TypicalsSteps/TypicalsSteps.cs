@@ -104,13 +104,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _waitHelper.PowerNap("large");
       _typicalsHelper.AssertHelper_TypicalItemGrid(_scenarioRegionIndustry, EstimateItemsDataList[0], 0);
       _typicalsHelper.AssertHelper_TypicalItemGrid(_scenarioRegionIndustry, EstimateItemsDataList[1], 1);
-      //_typicalsPage.WaitForEditTypicalNameToBeVisible();
-      //_typicalsPage.WaitFotSaveButtonToBeVisible();
-      //_typicalsPage.WaitForCancelButtonToBeClickable();
       _typicalsPage.ClickCancelButton();
-      //_auditTrailPage.IsAuditTrailLinkDisplayed();
-      //_projectsPage.WaitUntilProjectLinkIsVisible();
-      //_projectsPage.WaitUntilProjectLinkIsClickable();
       _projectHelper.DeleteAllProjects();
     }
 
@@ -250,7 +244,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void ThenEditedTypicalValuesShouldBeDisplayedCorrectInEditTypicalDialog()
     {
       _typicalsHelper.VerifyEditTypicalDialog(typicalsDataList[2], "Area", wbsAreaTag, EstimateItemsDataList[1]);
-      //_typicalsPage.WaitForCancelButtonToBeClickable();
       _typicalsPage.ClickCancelButton();
       _projectHelper.DeleteAllProjects();
     }
@@ -271,7 +264,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void ThenEditedQuantityShouldBeDisplayedCorrectlyInEditTypicalDialog()
     {
       _typicalsHelper.VerifyEditTypicalDialog(typicalsDataList[3], "Area", wbsAreaTag, EstimateItemsDataList[0]);
-      //_typicalsPage.WaitForCancelButtonToBeClickable();
       _typicalsPage.ClickCancelButton();
       _projectHelper.DeleteAllProjects();
     }
@@ -295,8 +287,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
       Assert.True(_typicalsPage.IsNoItemsTextInGridDisplayed());
       _typicalsPage.SelectWBSCategory("Phase");
       _typicalsPage.ClickCancelButton();
-      //.WaitUntilProjectLinkIsVisible();
-      //_projectsPage.WaitUntilProjectLinkIsClickable();
       _projectHelper.DeleteAllProjects();
     }
 
@@ -322,10 +312,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void ThenEditedWbsCategoryAndQuantityShouldBeDisplayedCorrectlyInEditTypicalDialog()
     {
       _typicalsHelper.VerifyEditTypicalDialog(typicalsDataList[2], "Phase", wbsPhaseTag, EstimateItemsDataList[1]);
-      //_typicalsPage.WaitForCancelButtonToBeClickable();
       _typicalsPage.ClickCancelButton();
-      //_projectsPage.WaitUntilProjectLinkIsVisible();
-      //_projectsPage.WaitUntilProjectLinkIsClickable();
       _projectHelper.DeleteAllProjects();
     }
 
