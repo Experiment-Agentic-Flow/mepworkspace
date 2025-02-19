@@ -14,12 +14,14 @@ import {
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { BreadcrumbItem, SortingColumnHeadersLogic } from '@hcworkspace/ecui/ui-common';
 import {
-  DataType,
   FieldPath,
   FieldUtils,
   FormatParse,
   TranslationLanguageChanged,
 } from '@hcworkspace/ecui/utils-common';
+import {
+  DataType,
+} from '@hcworkspace/ecui/utils-common-model';
 import { cloneDeep } from 'lodash';
 import { Guid } from 'guid-typescript';
 

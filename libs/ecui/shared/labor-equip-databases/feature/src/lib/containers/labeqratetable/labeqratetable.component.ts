@@ -16,16 +16,19 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ContextMenu } from '@hcworkspace/ecui/ui-common';
 import { LabEqRateTableStatusBar } from './labeqratetable-statusbar';
 import {
-  DataEntryMode,
-  DataType,
   FieldPath,
   TranslationLanguageChanged,
   TrackableChange,
-  ConditionCriteria,
   FocusHelper,
   FieldUtils,
-  ColumnInfo,
 } from '@hcworkspace/ecui/utils-common';
+import {
+  DataEntryMode,
+  DataType,
+  ConditionCriteria,
+  ColumnInfo,  
+  ChangeMethod,
+} from '@hcworkspace/ecui/utils-common-model';
 import {
   BsSimpleModalComponent,
   DataEntryLogic,
@@ -57,7 +60,6 @@ import {
   TextInputLogicMode,
 } from '@hcworkspace/ecui/ui-common';
 import {
-  ChangeMethod,
   CommandRouter,
   CommandState,
   ContextMenuCommand,

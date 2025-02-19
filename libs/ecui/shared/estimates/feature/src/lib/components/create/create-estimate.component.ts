@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { MEPEstimateDto, CreateMEPEstimateDto, EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { NameAndId } from "@hcworkspace/ecui/utils-common";
+import { NameAndId } from  '@hcworkspace/ecui/utils-common-model';
 import { Subject } from 'rxjs';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import {

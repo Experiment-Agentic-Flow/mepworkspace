@@ -1,6 +1,6 @@
 import { ViewColumnInfo, ViewInfo } from "./view-info";
-import { ColumnInfo } from "@hcworkspace/ecui/utils-common";
-import { FieldInfo } from "@hcworkspace/ecui/utils-common";
+import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
+import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 
 // avoid circular reference by providing just what we need from the real ViewState
 interface ViewState {

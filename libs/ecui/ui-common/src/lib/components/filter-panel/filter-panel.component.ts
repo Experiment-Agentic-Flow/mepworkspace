@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, AfterViewChecked, OnDestroy } from '@angular/core';
-import { ChangeType, ConditionCriteria, DataType, DisplayCategory, FieldUtils, FocusHelper, ValuesProvider } from "@hcworkspace/ecui/utils-common";
+import { DisplayCategory, FieldUtils, FocusHelper, ValuesProvider } from "@hcworkspace/ecui/utils-common";
+import { ConditionCriteria, ChangeType, DataType } from "@hcworkspace/ecui/utils-common-model";
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { Subject, Subscription } from 'rxjs';

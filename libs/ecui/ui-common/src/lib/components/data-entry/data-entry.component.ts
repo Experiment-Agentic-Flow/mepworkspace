@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core";
-import { DataEntryMode } from "@hcworkspace/ecui/utils-common";
+import { DataEntryMode } from '@hcworkspace/ecui/utils-common-model';
 import { DataEntryLogic } from "./data-entry-logic";
 
 @Component({

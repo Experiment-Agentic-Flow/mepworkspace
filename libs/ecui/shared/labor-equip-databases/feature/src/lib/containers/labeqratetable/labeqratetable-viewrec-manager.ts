@@ -1,21 +1,16 @@
 import { Subject, Subscription } from "rxjs";
-import { AddSubtractZero, CssStyleOverride, ViewRecManager, ViewState, ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
-import {
-  ChangeType,
-  TrackableChangeUpdate,
-  UndoRedoStack,
-  TrackableChangeDeleteRecord,
+import { AddSubtractZero, CssStyleOverride, ViewRecManager, ViewState } from "@hcworkspace/ecui/ui-common";
+import { ViewRec, ViewRecParent, ViewGroupRec, ViewRow } from "@hcworkspace/ecui/ui-common";
+import { UndoRedoStack, FormatValue, FieldPath, FieldUtils, TrackableChange, TrackableChangeDeleteRecord, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
+import { 
+  DataType,
+  ChangeType, 
+  ChangeMethod,
   UndoableChangeField,
   UndoableChangeAddRecord,
   UndoableChangeDeleteRecord,
-  TrackableChange,
-  FieldUtils,
   ValueToText
-} from "@hcworkspace/ecui/utils-common";
-import { ViewRec, ViewRecParent, ViewGroupRec, ViewRow } from "@hcworkspace/ecui/ui-common";
-import { DataType, FormatValue } from "@hcworkspace/ecui/utils-common";
-import { FieldPath } from "@hcworkspace/ecui/utils-common";
-import { ChangeMethod } from "@hcworkspace/ecui/ui-common";
+ } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from "@ngneat/transloco";
 import { BaseRateColumn, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, LabEqUserRateColumnType, MemberBaseRate, MemberUserRate, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 

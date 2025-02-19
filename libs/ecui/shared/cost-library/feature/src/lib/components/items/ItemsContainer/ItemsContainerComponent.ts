@@ -4,8 +4,6 @@ import { LibraryData as LibraryDataVM } from '@hcworkspace/ecui/shared/cost-libr
 import {
   Item as CLItem,
   CostLibraryItemService,
-  CostDto,
-  ItemFieldNames,
   Cost as CostItem,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsItem as CostLibraryWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -28,8 +26,8 @@ import {
   RowHelper,
   FocusHelper,
   FieldPath,
-  DataType,
 } from '@hcworkspace/ecui/utils-common';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { ItemFormItemRowComponent } from '@hcworkspace/ecui/shared/components';
 import { Router } from '@angular/router';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';

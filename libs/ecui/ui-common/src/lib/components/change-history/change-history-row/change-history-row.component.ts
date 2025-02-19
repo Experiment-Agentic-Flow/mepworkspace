@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
-import { ChangeType } from "@hcworkspace/ecui/utils-common";
-import { ChangeHistoryRow } from './change-history-row';
+import { ChangeType } from '@hcworkspace/ecui/utils-common-model';
+import { ChangeHistoryRow } from '@hcworkspace/ecui/utils-common-model';
 
 @Component({
     selector: 'twineworkspace-change-history-row',

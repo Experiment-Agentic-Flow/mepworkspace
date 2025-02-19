@@ -1,9 +1,10 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ViewPopupComponent } from './view-popup.component';
-import { DataType, FieldFormatMode, FieldUtils } from "@hcworkspace/ecui/utils-common";
+import { FieldUtils } from "@hcworkspace/ecui/utils-common";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { EventEmitter } from '@angular/core';
 import { of } from 'rxjs';
 import { StateService } from "../../application-services/state.service";

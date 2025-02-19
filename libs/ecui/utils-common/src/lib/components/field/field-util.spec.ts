@@ -1,8 +1,6 @@
-import { DataType } from './datatype';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FieldUtils } from './field-utils';
-import { SortCompareMode } from './sortinfo';
-import { ColumnInfo } from './columninfo';
-import { FieldInfo, ValueToText } from './fieldinfo';
+import { FieldInfo, ValueToText, ColumnInfo, SortCompareMode } from '@hcworkspace/ecui/utils-common-model';
 
 class WithGetter {
   get getter(): boolean { return false};
