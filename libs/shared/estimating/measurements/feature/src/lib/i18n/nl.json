@@ -20,5 +20,8 @@
     "user": "Gebruiker",
     "downloadMeasurementSummary": "Tellijst downloaden"
   },
+  "contextMenu": {
+    "findOnDrawing": "Op tekening vinden"
+  },
   "failedToUpdateMeasurement": "Telling kon niet worden bijgewerkt"
 }
