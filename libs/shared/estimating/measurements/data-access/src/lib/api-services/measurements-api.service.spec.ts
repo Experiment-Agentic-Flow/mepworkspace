@@ -11,6 +11,7 @@ describe('MeasurementsApiService', () => {
     measurementsFacade = MockService(MeasurementsFacade, {
       setIsSummaryOpen: () => {},
       downloadSummary: () => {},
+      findInSummary: () => {},
     });
     spyOnAllFunctions(measurementsFacade);
 
@@ -27,5 +28,10 @@ describe('MeasurementsApiService', () => {
   it('should downloadSummary', () => {
     TestBed.inject(MeasurementsApiService).downloadSummary();
     expect(measurementsFacade.downloadSummary).toHaveBeenCalled();
+  });
+
+  it('should find in summary', () => {
+    TestBed.inject(MeasurementsApiService).findInSummary('id');
+    expect(measurementsFacade.findInSummary).toHaveBeenCalledWith('id');
   });
 });
