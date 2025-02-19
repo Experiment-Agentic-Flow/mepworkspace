@@ -25,14 +25,6 @@ export class CheckboxAccordionComponent {
     );
   }
 
-  get selectedItemsText() {
-    return this.allItemsActive || this.allItemsNotActive
-      ? 'All'
-      : this.activeItems?.length === 1
-        ? this.activeItems[0]?.name
-        : this.activeItems?.length;
-  }
-
   get allItemsActive() {
     return this.config?.items?.every((item) => item.active);
   }
