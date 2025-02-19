@@ -612,4 +612,25 @@ describe('WbsFacade', () => {
       expect(subject.categoryWbsTagId()).toBe('');
     });
   });
+  describe('createNodeSuccess$', () => {
+    it('should emit the createNodeSuccess action on createNodeSuccess$', (done) => {
+      const action = WbsActions.createNodeSuccess({
+        node: {
+          forestId: 'testForestId',
+          treeId: 'testTreeId',
+          nodeName: 'testNodeName',
+          deleted: false,
+          isDefaultNodeCopy: false
+        } as WbsNode
+      });
+
+      actions$ = of(action);
+      const facade = TestBed.inject(WbsFacade);
+
+      facade.createNodeSuccess$.subscribe((result) => {
+        expect(result).toEqual(action);
+        done();
+      });
+    });
+  });
 });
