@@ -102,14 +102,14 @@ export const changeSelectedSortOrder = createAction(
 export const setSearchText = createAction('[Projects] Set search text', props<{ searchText: string }>());
 export const resetSearchText = createAction('[Projects] Reset search text');
 
-export const applyDropdownFilter = createAction(
-  '[Projects] Apply dropdown filter',
-  props<{ items: FacetsItem[]; dropdownId: FilterType }>()
+export const applyFilter = createAction(
+  '[Projects] Apply filter',
+  props<{ items: FacetsItem[]; filterType: FilterType }>()
 );
 
-export const toggleDropdownOptions = createAction(
-  '[Projects] Toggle facets list dropdown options',
-  props<{ active: boolean; dropdownId: FilterType }>()
+export const toggleFilterOptions = createAction(
+  '[Projects] Toggle facets list filter options',
+  props<{ active: boolean; filterType: FilterType }>()
 );
 
 export const loadProducts = createAction(

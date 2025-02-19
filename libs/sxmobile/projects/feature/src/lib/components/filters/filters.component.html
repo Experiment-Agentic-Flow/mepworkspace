@@ -1,0 +1,18 @@
+<div class="filter-buttons">
+  <ng-container *ngFor="let config of filterConfig">
+    <div class="filter-button" *ngIf="config && config.items?.length">
+      <mep-checkbox-accordion [config]="config"
+                             (changeOpen)="changeFilterOpen($event, config.id)"
+                             (selectionChange)="handleFilterBtnClick($event, config.id)"
+                             (toggleSelection)="handleFilterToggle($event, config.id)"></mep-checkbox-accordion>
+    </div>
+  </ng-container>
+  <div class="clear-all-filters-btn" *ngIf="isClearFiltersButtonEnabled">
+    <dx-button
+      stylingMode="text"
+      text="Clear All"
+      type="default"
+      (onClick)="clearAllFilters()">
+    </dx-button>
+  </div>
+</div>

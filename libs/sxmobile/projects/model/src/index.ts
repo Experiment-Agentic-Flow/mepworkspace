@@ -10,6 +10,7 @@ export * from './lib/models/facets-item.model';
 export * from './lib/models/paginated-products.model';
 export * from './lib/models/sort-order.enum';
 export * from './lib/models/checkbox-dropdown-config';
+export * from './lib/models/filter-config';
 export * from './lib/models/property-filter.model';
 export * from './lib/models/filter-item-state.model';
 

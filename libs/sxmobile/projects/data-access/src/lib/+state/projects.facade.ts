@@ -133,12 +133,12 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.resetSearchText());
   }
 
-  applyDropdownFilter(items: FacetsItem[], dropdownId: FilterType) {
-    this.store.dispatch(ProjectsActions.applyDropdownFilter({ items, dropdownId }));
+  applyFilter(items: FacetsItem[], filterType: FilterType) {
+    this.store.dispatch(ProjectsActions.applyFilter({ items, filterType }));
   }
 
-  toggleDropdownOptions(active: boolean, dropdownId: FilterType) {
-    this.store.dispatch(ProjectsActions.toggleDropdownOptions({ active, dropdownId }));
+  toggleFilterOptions(active: boolean, filterType: FilterType) {
+    this.store.dispatch(ProjectsActions.toggleFilterOptions({ active, filterType }));
   }
 
   refreshProducts() {

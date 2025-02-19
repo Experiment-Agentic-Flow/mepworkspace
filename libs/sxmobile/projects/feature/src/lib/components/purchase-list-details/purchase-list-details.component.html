@@ -49,8 +49,14 @@
 <ng-container *ngIf="infoPopupVisible$ | async">
   <mep-default-popup
     [title]="selectedList.name"
+    [fullScreen]="true"
   >
     <div popup-body>
+      <mep-filters
+        [paginationDetails]="paginationDetails"
+        [searchText]="searchText"
+        (loadProducts)="loadProducts()"
+      ></mep-filters>
     </div>
   </mep-default-popup>
 </ng-container>

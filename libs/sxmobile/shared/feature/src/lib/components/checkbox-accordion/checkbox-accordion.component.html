@@ -1,0 +1,34 @@
+<div
+  [id]="config?.id"
+  class="mobile-accordion"
+  (click)="listBtnClick()"
+>
+  <div class="mobile-accordion-content">
+    <span
+      class="mobile-accordion-text">
+      {{ config?.text }}:
+      {{ selectedItemsText }}
+    </span>
+    <span [class]="chevronIcon"></span>
+  </div>
+</div>
+<div class="checkbox-items-wrapper" *ngIf="config.listOpen" [mepSpinner]="config.loading" mepSpinnerSize="small">
+  <div class="checkbox-item"
+       [ngClass]="{'checkbox-item-active': allItemsActive}"
+       (click)="toggleItemsSelection()"
+  >
+    <div class="checkbox-icon-wrapper">
+      <span class="checkbox-icon icon" [ngClass]="{'icon-checkbox-checked': allItemsActive}"></span>
+    </div>
+    <span class="checkbox-item-text">Select all</span>
+  </div>
+  <div class="checkbox-item"
+       *ngFor="let item of config?.items"
+       [ngClass]="{'checkbox-item-active':item.active}"
+       (click)="handleItemClick(item)">
+    <div class="checkbox-icon-wrapper">
+      <span class="checkbox-icon icon" [ngClass]="{'icon-checkbox-checked': item.active}"></span>
+    </div>
+    <span class="checkbox-item-text">{{ item.name }}</span>
+  </div>
+</div>
