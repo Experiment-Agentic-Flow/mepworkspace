@@ -13,10 +13,14 @@ import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { CursorEventsProcessor } from './cursor-events.processor';
+import DataSerializer from '../core/data-serializer';
+import Utilities from '../core/utilities';
 
 describe('CursorEventsProcessor', () => {
   let subject: CursorEventsProcessor;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let dataSerializer: DataSerializer;
+  let utilities: Utilities;
 
   let mouseEvent: MouseEvent;
   let windowEvent: MouseEvent;
@@ -42,10 +46,20 @@ describe('CursorEventsProcessor', () => {
       offsetY: 555,
     } as MouseEvent;
 
+    dataSerializer = MockService(DataSerializer);
+    spyOnAllFunctions(dataSerializer);
+
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
+
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
 
     subject = TestBed.configureTestingModule({
-      providers: [{ provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade }],
+      providers: [
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: Utilities, useValue: utilities },
+      ],
     }).inject(CursorEventsProcessor);
   });
 
@@ -56,7 +70,7 @@ describe('CursorEventsProcessor', () => {
   });
   describe('onMouseUp', () => {
     it_shouldRegisterMostRecentMouseEvent(() => {
-      subject.onMouseUp(mouseEvent);
+      subject.onMouseUp(mouseEvent, target);
     });
   });
 
@@ -146,7 +160,7 @@ describe('CursorEventsProcessor', () => {
 
     it('should return the last canvas pointer after mouse up', () => {
       shouldGetLastCanvasPointer(() => {
-        subject.onMouseUp(mouseEvent);
+        subject.onMouseUp(mouseEvent, target);
       });
     });
 
@@ -171,7 +185,7 @@ describe('CursorEventsProcessor', () => {
       });
 
       shouldGetCenterCanvasPointer(() => {
-        subject.onMouseUp(mouseEvent);
+        subject.onMouseUp(mouseEvent, target);
         subject.onMouseOut();
       });
 
