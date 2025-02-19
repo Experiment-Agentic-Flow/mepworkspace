@@ -18,6 +18,7 @@ export class GeneralPageHeaderComponent implements OnInit, OnDestroy {
   hasExtendedAccess: boolean;
   isAuthenticated: boolean;
   isNotProduction: boolean;
+  isQA: boolean;
   downloadListLength: number;
 
   constructor(
@@ -32,6 +33,7 @@ export class GeneralPageHeaderComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.checkUserAccess();
     this.isNotProduction = this.environmentsService.isNotProduction();
+    this.isQA = this.environmentsService.isQA();
     this.downloadFilesFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((downloadList) => {
       this.downloadListLength = downloadList.items.length;
     });

@@ -1,4 +1,4 @@
-import { createAction, props } from '@ngrx/store';
+import { createAction, createActionGroup, emptyProps, props } from '@ngrx/store';
 import { ApplyResponse, ElectricalConnectionType, MaxDisconnectionTimeMode } from '../../../../../common/data-access/src/lib/common.models';
 import { CableConfig, CableEntity, CableEuroClassification, CableEuroClassificationOptions, CableLength, CableType, ConduitTrunkingMaterial, Cpc, EuroClass, GenericCpcConductor, GroupingArrangement,
     InstallationMethod, ReducedNeutral, SeparateCpcConductor, ViewCable} from './cable.models';
@@ -77,8 +77,6 @@ export const setNoOfSupports = createAction('[Set No of Supports]', props<{noOfS
 export const setOverrideCg = createAction('[Set Override Cg]', props<{overrideCg: number}>());
 export const setShouldOverrideCg = createAction('[Set Should Override Cg]', props<{shouldOverrideCg: boolean}>());
 export const setSpacing = createAction('[Set Spacing]', props<{spacing: number}>());
-
-export const setApplyEnabled = createAction('[Enable Apply button]', props<{isApplyEnabled: boolean}>());
 export const setApplyingStatus = createAction('[Enable Applying]', props<{isApplying: boolean}>());
 
 export const updateConduitTrunkingMaterial = createAction('[Upd. Conduit Trunking Material]', props<{ctMat: ConduitTrunkingMaterial}>());
@@ -91,3 +89,13 @@ export const setSheathedCpc = createAction('[Set Sheathed Cpc]', props<{sheathed
 export const setEarthCpc = createAction('[Set Earth Cpc]', props<{earthCpc: GenericCpcConductor}>());
 export const setMetallicTrunkingCpc = createAction('[Set Metallic Trunking Cpc]', props<{metallicTrunkingCpc: GenericCpcConductor}>());
 export const setMetallicConduitCpc = createAction('[Set Metallic Conduit Cpc]', props<{metallicConduitCpc: GenericCpcConductor}>());
+
+export const validityChecked = createAction(
+    '[Cable Settings] Validity Checked',
+     props<{ isValid: boolean, validationSection:string, validationGroup:string, controlName: string }>()
+);
+
+export const cpcChecked = createAction(
+    '[Cable Logic] Cpc Checked',
+     props<{ isCpcChecked: boolean }>()
+);
