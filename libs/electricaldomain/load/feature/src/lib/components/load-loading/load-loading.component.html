@@ -92,7 +92,7 @@
                 <div>
                     <label class="common-content-area-section-header-text">{{t('load.loading.powerFactor')}}</label>
                 </div>
-                <div class="input-container medium" [ngClass]="{'error' : isValidPowerFactor === false }">
+                <div class="input-container medium" [ngClass]="{'error' : !isValidPowerFactor }">
 
                     <input id="powerFactor" 
                         name="{{powerFactorInputName}}"
@@ -132,7 +132,7 @@
                 <div>
                     <label class="common-content-area-section-header-text">{{t('load.loading.thirdHarmonic')}} (%)</label>
                 </div>
-                <div class="input-container medium" [ngClass]="{'error' : isValidThirdHarmonic === false }">
+                <div class="input-container medium" [ngClass]="{'error' : !isValidThirdHarmonic }">
 
                     <input id="thirdHarmonicPercentage" 
                         name="{{thirdHarmonicInputName}}" 

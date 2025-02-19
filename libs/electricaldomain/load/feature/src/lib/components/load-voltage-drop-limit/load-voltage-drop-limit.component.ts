@@ -37,14 +37,15 @@ export class LoadVoltageDropLimitComponent implements OnInit, OnDestroy {
   static validationGroup = 'VoltageDropLimit';
 
   readonly limitPercentageInputName: string = 'limitPercentage';
+  readonly localMinVoltageInputName: string = 'localMinVoltage';
   
   voltageDrop$: Observable<VoltageDrop | undefined>;
   voltageDropOptions$: Observable<VoltageDropOptions | undefined>;
 
   // The local minimum voltage.
-  supplySecondaryV1Actual!: number | undefined;
-  limitPercentage: number | undefined;
-  localMinVoltage: number | undefined;
+  supplySecondaryV1Actual: number | null = null;
+  limitPercentage: number | null = null;
+  localMinVoltage: number | null = null;
 
   subscriptions: Subscription[] = [];
   notApplicableString: string;
@@ -59,7 +60,20 @@ export class LoadVoltageDropLimitComponent implements OnInit, OnDestroy {
     //console.log('%cnotApplicableString = %s', 'background: black; color: LightBlue', this.notApplicableString);
     }
 
-  ngOnInit(): void { }
+  ngOnInit(): void {
+
+    this.loadFacade.updateVoltageDropValidationErrors(
+      true,
+      LoadVoltageDropLimitComponent.validationGroup,
+      this.limitPercentageInputName
+    );
+
+    this.loadFacade.updateVoltageDropValidationErrors(
+      true,
+      LoadVoltageDropLimitComponent.validationGroup,
+      this.localMinVoltageInputName
+    );
+  }
 
   initialize(): void {
     //console.log('initialize in mep-load-voltage-drop-limit');
@@ -81,19 +95,13 @@ export class LoadVoltageDropLimitComponent implements OnInit, OnDestroy {
 
         this.initializeLocalMinVoltage();
       }
-
-      this.loadFacade.updateVoltageDropValidationErrors(
-        true,
-        LoadVoltageDropLimitComponent.validationGroup,
-        this.limitPercentageInputName
-      );
     });
     
     this.subscriptions.push(subscription2$);
   }
 
   initializeLocalMinVoltage(): void {
-    if (this.localMinVoltage === undefined && this.supplySecondaryV1Actual !== undefined && this.limitPercentage !== undefined) {
+    if (this.localMinVoltage === null && this.supplySecondaryV1Actual !== null && this.limitPercentage !== null) {
       // The Local Min Voltage needs to be initialized with the correct value.
       this.localMinVoltage = this.calculateLocalMinVoltage(this.supplySecondaryV1Actual, this.limitPercentage);
     }
@@ -226,39 +234,46 @@ export class LoadVoltageDropLimitComponent implements OnInit, OnDestroy {
     return uiLocalMinVoltage;
   }
 
-  onUpdateLocalMinVoltage(isFedBySupply: boolean, event: Event, localMinVoltageOpts: NumberOptions, supplySecondaryV1Actual: number): void {
+  onLocalMinVoltageEditing(model: NgModel, localMinVoltageOpts: VoltageDropOptions): void {
+    
+    // if (!localMinVoltageOpts.isFedBySupply) { return; }
+
+    // this.localMinVoltage = localMinVoltage;
+
+    var isValidLocalMinVoltage = this.isValidLocalMinVoltage(model.value, localMinVoltageOpts);
+
+    this.loadFacade.updateVoltageDropValidationErrors(
+      isValidLocalMinVoltage,
+      LoadVoltageDropLimitComponent.validationGroup,
+      model.name
+    );
+  }
+
+  onLocalMinVoltageEditComplete(localMinVoltage: number | null, localMinVoltageOpts: VoltageDropOptions): void {
     //console.log("Entered the \"onUpdateLocalMinVoltage\" function");
 
-    if (!isFedBySupply) {
-      return;
-    }
+    if (!localMinVoltageOpts.isFedBySupply) { return; }
 
-    //console.log("event: " + event);
-    this.localMinVoltage = (event.target as HTMLInputElement).valueAsNumber;
+    this.localMinVoltage = localMinVoltage;
     //console.log("event Local Min Voltage value: " + this.localMinVoltage);
 
-    // We manually set the Local Min Voltage HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
-    // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiLocalMinVoltage" function assigned to the input [value] property,
-    // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
-    (event.target as HTMLInputElement).valueAsNumber = this.uiLocalMinVoltage(isFedBySupply, localMinVoltageOpts.decimalPlaces);
-
-    var isValidLocalMinVoltage = this.isValidLocalMinVoltage(isFedBySupply, localMinVoltageOpts);
+    var isValidLocalMinVoltage = this.isValidLocalMinVoltage(localMinVoltage, localMinVoltageOpts);
 
     if (isValidLocalMinVoltage) {
       // The Limit Percentage needs to be updated.
-      var limitPercentage = (supplySecondaryV1Actual - this.localMinVoltage) / supplySecondaryV1Actual * 100;
-      this.loadFacade.updateLimitPercentage(limitPercentage);
+      var limitPercentage =
+        (localMinVoltageOpts.supplySecondaryV1Actual - localMinVoltage!) / localMinVoltageOpts.supplySecondaryV1Actual * 100;
+
+      this.loadFacade.updateLimitPercentage(limitPercentage); // todo: Is this correct ???????????????????
     }
   }
 
-  isValidLocalMinVoltage(isFedBySupply: boolean, localMinVoltageOpts: NumberOptions): boolean {
+  isValidLocalMinVoltage(localMinVoltage: number | null, localMinVoltageOpts: VoltageDropOptions): boolean {
     //console.log("Entered the \"isValidLocalMinVoltage\" function, localMinVoltage is: " + this.localMinVoltage);
 
-    if (!isFedBySupply) {
-      return true;
-    }
+    if (!localMinVoltageOpts.isFedBySupply) { return true; }
 
-    return isNumberValid(this.localMinVoltage!, localMinVoltageOpts);
+    return isNumberValid(localMinVoltage, localMinVoltageOpts.localMinVoltage);
   }
 
   //
