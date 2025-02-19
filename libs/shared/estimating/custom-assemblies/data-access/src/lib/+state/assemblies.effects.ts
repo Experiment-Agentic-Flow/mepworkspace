@@ -27,6 +27,7 @@ import { ASSEMBLY_CATEGORIES, ROUTE_PATHS } from '../util/constants';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesHelper } from './assemblies.helper';
+import { ItemConverterFactoryService } from '../services/item-converter-factory,service';
 
 @Injectable()
 export class AssembliesEffects {
@@ -40,7 +41,8 @@ export class AssembliesEffects {
     private assembliesFacade: AssembliesFacade,
     private router: Router,
     private customAssembliesService: CustomAssembliesApi,
-    private trimbleContentExplorerApi: TrimbleContentExplorerApi
+    private trimbleContentExplorerApi: TrimbleContentExplorerApi,
+    private itemConverterFactoryService: ItemConverterFactoryService
   ) {}
 
   loadAssemblyItems$ = createEffect(() =>
@@ -400,19 +402,19 @@ export class AssembliesEffects {
     )
   );
 
-  addAssemblyItem$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(AssembliesActions.addAssemblyItem),
-        tap(() => {
-          this.toastService.success(
-            this.translocoService.translate('assemblies.assembliesContentSearch.successAddItem')
-          );
-        })
-      ),
-    { dispatch: false }
-  );
-
+  addSearchItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.addSearchItem),      
+      map((action) => {
+        const assemblyItem = this.itemConverterFactoryService.convertItem(action.item.providerKey, action.item);
+        this.toastService.success(
+          this.translocoService.translate('assemblies.assembliesContentSearch.successAddItem')
+        );
+        return AssembliesActions.addSearchItemSuccess({ assemblyItem });
+      }),
+  ));
+     
+   
   deleteAssemblyItem$ = createEffect(
     () =>
       this.actions$.pipe(

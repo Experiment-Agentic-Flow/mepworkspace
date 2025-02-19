@@ -166,7 +166,7 @@ const assembliesReducer = createReducer(
       searchForItemsFailed: true,
     };
   }),
-  on(AssembliesActions.addAssemblyItem, (state, action) => ({
+  on(AssembliesActions.addSearchItemSuccess, (state, action) => ({
     ...state,
     assemblyItems: [action.assemblyItem, ...state.assemblyItems],
   })),

@@ -77,8 +77,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.searchForItems({ assemblyItems }));
   }
 
-  addAssemblyItem(assemblyItem: AssemblyItemUi) {
-    this.store.dispatch(AssembliesActions.addAssemblyItem({ assemblyItem }));
+  addSearchItem(item: any) {
+    this.store.dispatch(AssembliesActions.addSearchItem({ item }));
   }
 
   updateAssemblyItem(assemblyItemUpdate: AssemblyItemUpdate) {
