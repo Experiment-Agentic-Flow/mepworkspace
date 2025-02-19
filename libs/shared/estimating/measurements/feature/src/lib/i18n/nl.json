@@ -19,5 +19,8 @@
     "drawing": "Tekening",
     "user": "Gebruiker",
     "downloadMeasurementSummary": "Tellijst downloaden"
+  },
+  "contextMenu": {
+    "findOnDrawing": "Op tekening vinden"
   }
 }
