@@ -289,9 +289,7 @@ namespace MEP.automation.project.Pages
     public void WaitUntilSaveButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byButtonSave);
 
     public void WaitUntilTextToBePresentInElementValue(string projectName) => WaitHelper.WaitUntilTextToBePresentInElementValue(_byName, projectName);
-    public void WaitUntilProjectLinkIsClickable() => WaitHelper.WaitUntilElementIsClickable(_byProjectsLink, 90000);
- 
-    public void WaitUntilProjectLinkIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byProjectsLink);
+
 
     #endregion methods
   }
