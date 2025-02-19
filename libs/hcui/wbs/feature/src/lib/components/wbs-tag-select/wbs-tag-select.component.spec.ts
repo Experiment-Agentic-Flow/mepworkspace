@@ -7,6 +7,7 @@ import { MockService } from 'ng-mocks';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
+import { BehaviorSubject, Subject, of } from 'rxjs';
 
 describe('WbsTagSelectComponent', () => {
   let component: WbsTagSelectComponent;
@@ -43,6 +44,8 @@ describe('WbsTagSelectComponent', () => {
     wbsFacade.selectedNodesExtended = signal([]);
     wbsFacade.wbsNodes = signal([]);
     wbsFacade.categoryWbsTagId = signal(''),
+    wbsFacade.createNodeSuccess$ = new BehaviorSubject(null),
+    wbsFacade.lastCreatedNode$ = of({} as WbsNode);
 
     TestBed.configureTestingModule({
       imports: [
@@ -225,6 +228,8 @@ describe('WbsTagSelectComponent', () => {
 
       wbsFacade.wbsNodes = signal(allWbsList);
       wbsFacade.selectedNodesExtended = signal(selectedNodesExtended);
+      wbsFacade.createNodeSuccess$ = new Subject<void>();
+      wbsFacade.lastCreatedNode$ = of(initialSelection as WbsNode);
       createComponent({ wbsTreeId: '1' });
 
       component.onTagChanged(wbsTrimmedSpacesList[0]);
@@ -359,4 +364,44 @@ describe('WbsTagSelectComponent', () => {
       expect(component.ngSelect.close).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('lastCreatedNode$', () => {
+    it('should call onTagChanged with the correct node when lastCreatedNode$ emits a value', () => {
+      const expectedWbsNode: WbsNode = {
+        id: 'mock-guid',
+        forestId: 'forestId',
+        treeId: '1',
+        deleted: false,
+        nodeName: 'newNode'
+      };
+
+      wbsFacade.createNodeSuccess$ = new BehaviorSubject(null);
+      wbsFacade.lastCreatedNode$ = of(expectedWbsNode);
+      wbsFacade.selectedNodesExtended = signal([
+        { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNodeExtended,
+        { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
+      ]);
+      fixture = TestBed.createComponent(WbsTagSelectComponent);
+      component = fixture.componentInstance;
+      jest.spyOn(component, 'onTagChanged');
+      fixture.detectChanges();
+      expect(component.onTagChanged).toHaveBeenCalled();
+    });
+
+    it('should not call onTagChanged when lastCreatedNode$ emits null', () => {
+      wbsFacade.createNodeSuccess$ = new BehaviorSubject(null);
+      wbsFacade.lastCreatedNode$ = of(null);
+      wbsFacade.selectedNodesExtended = signal([
+        { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNodeExtended,
+        { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
+      ]);
+      fixture = TestBed.createComponent(WbsTagSelectComponent);
+      component = fixture.componentInstance;
+      jest.spyOn(component, 'onTagChanged');
+
+      fixture.detectChanges();
+      expect(component.onTagChanged).not.toHaveBeenCalled();
+    });
+  });
+
 });
