@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
+import { Component, computed, inject, input, OnDestroy, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
@@ -23,7 +23,7 @@ import { filter, Subject, takeUntil, withLatestFrom } from 'rxjs';
   templateUrl: './wbs-tag-select.component.html',
   styleUrl: './wbs-tag-select.component.scss',
 })
-export class WbsTagSelectComponent implements OnInit {
+export class WbsTagSelectComponent implements OnInit, OnDestroy {
   @ViewChild('ngSelect') ngSelect: NgSelectComponent;
 
   public readonly MULTIPLE_VALUES = 'Multiple Values';
