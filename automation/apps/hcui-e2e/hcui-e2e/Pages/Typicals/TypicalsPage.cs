@@ -51,7 +51,7 @@ namespace hcui_e2e.Pages.Typicals
     private By _bySaveButton = By.Id("btnCreateTypicals");
     private By _byEditTypicalNameTextbox = By.CssSelector("#manageTypicalsForm #typicalsName");
     private By _bySelectedWbsCategory = By.CssSelector("#workBreakdown .ng-value-label");
-    private By _byNoItemsPlaceholder = By.CssSelector("#mepAccordion #sectionContentsTemplate .noitems-content");
+    private By _byNoItemsPlaceholder = By.CssSelector("#mepAccordion #sectionContentsTemplate .noitems-content > h1");
     #endregion By locators
 
     #region methods
