@@ -85,12 +85,12 @@ describe('CreateWbsTagComponent', () => {
       });
 
       initComponent();
-      jest.spyOn(component.nodeNameInput.nativeElement, 'focus').mockImplementation(() => { });
+      jest.spyOn(component.tagNameInput.nativeElement, 'focus').mockImplementation(() => { });
 
       fixture.detectChanges();
       component.onShown();
 
-      expect(component.nodeNameInput.nativeElement.focus).toHaveBeenCalled();
+      expect(component.tagNameInput.nativeElement.focus).toHaveBeenCalled();
     });
   });
 
@@ -132,10 +132,9 @@ describe('CreateWbsTagComponent', () => {
       jest.spyOn(Guid, 'create').mockReturnValue({ toString: () => 'mock-guid' } as any);
 
       component.customerForestId = 'mock-forest-id';
-      component.newWbsTagForm.setValue({ nodeName: 'newNode' });
+      component.newWbsTagForm.setValue({ tagName: 'newNode' });
       component.currentBreakdown = { id: 'workBreakdown1', name: 'workBreakdown1' };
       const expectedWbsNode: WbsNode = {
-        ...component.newWbsTagForm.value,
         id: 'mock-guid',
         forestId: component.customerForestId,
         treeId: component.currentBreakdown.id,

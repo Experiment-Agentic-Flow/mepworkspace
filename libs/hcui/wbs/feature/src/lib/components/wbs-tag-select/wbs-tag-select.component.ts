@@ -6,7 +6,7 @@ import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { CommonModule } from '@angular/common';
-import { filter, withLatestFrom } from 'rxjs';
+import { filter, Subject, takeUntil, withLatestFrom } from 'rxjs';
 
 @Component({
   selector: 'mep-wbs-tag-select',
@@ -32,15 +32,17 @@ export class WbsTagSelectComponent implements OnInit {
   readonly wbsTreeId = input<string>('');
 
   searchText: WritableSignal<string> = signal('');
+  readonly unsubscribe$ = new Subject<void>();
 
   ngOnInit(): void {
     this.wbsFacade.createNodeSuccess$
       .pipe(
         withLatestFrom(this.wbsFacade.lastCreatedNode$),
-        filter(([_, node]) => !!node)
+        filter(([_, node]) => !!node),
+        takeUntil(this.unsubscribe$)
       )
       .subscribe(([_, node]) => {
-        
+
         this.onTagChanged(node);
       });
   }
@@ -93,6 +95,10 @@ export class WbsTagSelectComponent implements OnInit {
     this.wbsFacade.isCreateWbsTagPopupVisible.set(true);
     this.wbsFacade.categoryWbsTagId.set(this.selectedTag().treeId);
     this.ngSelect.close();
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 
   private trimValues(wbsNodes: WbsNode[]): WbsNode[] {
