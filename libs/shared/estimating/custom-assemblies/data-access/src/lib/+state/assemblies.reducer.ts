@@ -170,6 +170,10 @@ const assembliesReducer = createReducer(
     ...state,
     assemblyItems: [action.assemblyItem, ...state.assemblyItems],
   })),
+  on(AssembliesActions.addSearchedAssemblyItemsSuccess, (state, action) => ({
+    ...state,
+    assemblyItems: [...action.assemblyItems, ...state.assemblyItems],
+  })),
   on(AssembliesActions.addAssemblyItems, (state, action) => ({
     ...state,
     assemblyItems: [...action.assemblyItems],

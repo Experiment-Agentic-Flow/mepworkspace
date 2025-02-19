@@ -4,55 +4,37 @@ import { ItemSourceType, MeasureType } from "@hcworkspace/shared/estimating/cust
 import { Guid } from "guid-typescript";
 
 @Injectable()
-export class TopazAssemblyConverterService {
+export class TopazAssemblyItemConverterService {
   constructor() {}
 
    convert(item: any){
-    return this.convertFromTopazAssemblyToToAssemblyItems(item);
+    return this.convertFromTopazAssemblyToToAssemblyItem(item);
    }
 
-   private convertFromTopazAssemblyToToAssemblyItems(item: any) {
-    let itemData0 = item.data[0];
-
-    let priceUnit = 1;
-    if (itemData0.itemProps.priceQuantity) {
-      priceUnit = itemData0.itemProps.priceQuantity;
-    } else if (itemData0.itemProps.laborQuantity) {
-      priceUnit = itemData0.itemProps.laborQuantity;
-    }
-    let laborUnit = 1;
-    if (itemData0.itemProps.laborQuantity) {
-      laborUnit = itemData0.itemProps.laborQuantity;
-    } else if (itemData0.itemProps.priceQuantity) {
-      laborUnit = itemData0.itemProps.priceQuantity;
-    }
-
-    let assemblyItem = {
+   private convertFromTopazAssemblyToToAssemblyItem(item: any) {
+     let assemblyItem = {
       id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
-      sourceId: itemData0.id,
-      source: ItemSourceType.ContentListManager,
-      calculationBase:
-        itemData0.itemProps.measureType.toLowerCase() === MeasureType.Length.toLowerCase()
-          ? CalculationBaseType.Length
-          : CalculationBaseType.Count, // The measureType from CustomLibrary is always in lowercase
+      sourceId: item.itemId,
+      source: ItemSourceType.Topaz,
+      calculationBase: item.assemblyItemCalculationBase,
+       //Used to display proper icon in the grid
       measureType:
-        itemData0.itemProps.measureType.toLowerCase() === MeasureType.Count.toLowerCase()
-          ? MeasureType.Count
-          : MeasureType.Length, //Used to display proper icon in the grid
-      quantity: 1,
-      frequency: 1,
-      itemDescription: itemData0.description,
-      size: itemData0.itemProps.size,
-      price: itemData0.itemProps.unitPrice ?? 0,
-      labor: itemData0.itemProps.laborHours ?? 0,
-      priceUnit: priceUnit,
-      laborUnit: laborUnit,
-      catalogNumber: itemData0.itemProps.catalogNumber,
-      manufacturerName: itemData0.itemProps.manufacturerName,
-      installationType: null,
-      color: null,
-      material: itemData0.itemProps.material,
-      finish: null,
+        item.measureType.toLowerCase() === MeasureType.Count.toLowerCase() ? MeasureType.Count : MeasureType.Length, 
+
+      quantity: item.quantity,
+      frequency: item.assemblyItemFrequency,
+      itemDescription: item.itemDescription,
+      size: item.size,
+      price: item.netPrice ?? 0,
+      labor: item.laborHours ?? 0,
+      priceUnit: item.unitPrice ?? 0,
+      laborUnit: item.laborQuantity ?? 0,
+      catalogNumber: item.catalogNumber,
+      manufacturerName: item.manufacturerName,
+      installationType: item.installationType,
+      color: item.color,
+      material: item.materialName,
+      finish: item.finish,
     };
 
     return assemblyItem;

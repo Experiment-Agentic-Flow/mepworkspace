@@ -139,7 +139,10 @@ export class AssemblyContentSearchComponent implements OnInit {
               limit: this.Items_Limit,
             })
           );
-        } 
+        } else {          
+          this.assembliesFacade.addSearchedAssemblyItems(item);
+        }
+        
       });
   }
 
