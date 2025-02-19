@@ -1,5 +1,5 @@
 import { initialMeasurementsState, MEASUREMENTS_FEATURE_KEY, MeasurementsState } from './measurements.reducer';
-import { getIsSummaryOpen, getTrackingMeasurements } from './measurements.selectors';
+import { getIsSummaryDownloadInProgress, getIsSummaryOpen, getTrackingMeasurements } from './measurements.selectors';
 
 describe('MeasurementsState selectors', () => {
   let state: { [MEASUREMENTS_FEATURE_KEY]: MeasurementsState };
@@ -21,6 +21,12 @@ describe('MeasurementsState selectors', () => {
   it('getTrackingMeasurements() should return the trackingMeasurements', () => {
     state[MEASUREMENTS_FEATURE_KEY].trackingMeasurements = true;
     const result = getTrackingMeasurements(state);
+    expect(result).toBe(true);
+  });
+
+  it('getIsSummaryDownloadInProgress() should return the isSummaryDownloadInProgress', () => {
+    state[MEASUREMENTS_FEATURE_KEY].isSummaryDownloadInProgress = true;
+    const result = getIsSummaryDownloadInProgress(state);
     expect(result).toBe(true);
   });
 });

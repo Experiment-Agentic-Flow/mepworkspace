@@ -42,6 +42,7 @@ describe('GeneralPageHeaderComponent', () => {
 
     const mockEnvironmentService = {
       isNotProduction: jest.fn(),
+      isQA: jest.fn()
     };
 
     await TestBed.configureTestingModule({

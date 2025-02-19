@@ -8,7 +8,7 @@ import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access
 import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitDto, UnitRepository, UnitTypeDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { SnackbarService, TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { CanvasLink, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
+import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StoreModule } from '@ngrx/store';
@@ -181,11 +181,11 @@ describe('TakeoffCalculatorComponent', () => {
 
   it('should emit onAddResult and onSubtractResult', () => {
     component.calculationResultLogic.value = '12';
-    const onAddSpy = spyOn(component.onAdd, 'emit');
+    const onAddSpy = spyOn(component.addToQuantity, 'emit');
     component.onAddClicked();
     expect(onAddSpy).toHaveBeenCalled();
 
-    const onSubSpy = spyOn(component.onSubtract, 'emit');
+    const onSubSpy = spyOn(component.subtractFromQuantity, 'emit');
     component.onSubtractClicked();
     expect(onSubSpy).toHaveBeenCalled();
   });
@@ -826,99 +826,6 @@ describe('TakeoffCalculatorComponent', () => {
     component.takeoffCalculatorState.autoFormulaLoaded = true;
 
     expect(component.isAutoFormulaLoaded()).toBeTruthy();
-  });
-
-  xit('should set variable list when setting annotation group with same selected and linked annotation id', () => {
-    const annotationLength = 10.34;
-    const selectedAnnotationGroup = { id: 'a-123', drawingId: 'd-123' } as AnnotationGroup;
-    selectedAnnotationGroup.annotations = [{ length: annotationLength } as Annotation] as Annotation[];
-
-    const variable = new Variable();
-    variable.id = 'v-123';
-    variable.name = 'sqft';
-    variable.unit = 'sqft';
-    variable.minimum = 0;
-    variable.maximum = 5;
-    const takeoffVariable = new TakeoffVariable(variable);
-    takeoffVariable.textInputLogic = new TextInputLogic();
-    takeoffVariable.textInputLogic.setInitialValue(2);
-    takeoffVariable.variable = variable;
-    component.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
-    component.takeoffCalculatorState.variablesList = [variable];
-    component.canLinkVariables = true;
-
-    let canvasLink = new CanvasLink();
-    canvasLink.annotationId = 'a-123';
-    canvasLink.drawingId = 'd-123';
-    canvasLink.variableId = 'v-123';
-    canvasLink.variableName = 'sqft';
-    //canvasLink.passNumber = 1;
-    const estimateItem = new EstimateItem('e-1', 'ei-1');
-    //const canvasLinkKey = CanvasLink.composeKey(canvasLink.passNumber, canvasLink.variableName);
-    //estimateItem.canvasLinks = { [canvasLinkKey]: canvasLink };
-
-    const unitWithCode = UnitWithCode.createBasic('sqft', 'Square Feet', 'Length', '');
-    component.allUnits = [unitWithCode];
-
-    //component.annotationLength = undefined;
-    //component.annotationCount = undefined;
-    component.takeoffCalculatorEstimateItem = estimateItem;
-
-    let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(annotationLength);
-
-    component.setSelectedAnnotationGroup(selectedAnnotationGroup);
-
-    expect(component.selectedAnnotationGroup).toBe(selectedAnnotationGroup);
-    expect(component.variablesList[0].linked).toBeTruthy();
-    expect(component.variablesList[0].textInputLogic.value).toBe(annotationLength.toString());
-    expect(doUnitConversionSpy).toHaveBeenCalledWith(annotationLength, 'ft', variable.unit);
-  });
-
-  xit('should set variable list when setting annotation group with different selected and linked annotation id', () => {
-    const annotationLength = 10.34;
-    const selectedAnnotationGroup = { id: 'b-123', drawingId: 'd-123' } as AnnotationGroup;
-    selectedAnnotationGroup.annotations = [{ length: annotationLength } as Annotation] as Annotation[];
-
-    const variable = new Variable();
-    variable.id = 'v-123';
-    variable.name = 'sqft';
-    variable.unit = 'sqft';
-    variable.minimum = 0;
-    variable.maximum = 5;
-    const takeoffVariable = new TakeoffVariable(variable);
-    takeoffVariable.textInputLogic = new TextInputLogic();
-    takeoffVariable.textInputLogic.setInitialValue(2);
-    takeoffVariable.variable = variable;
-    component.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
-    component.takeoffCalculatorState.variablesList = [variable];
-
-    let canvasLink = new CanvasLink();
-    canvasLink.annotationId = 'a-123';
-    canvasLink.drawingId = 'd-123';
-    canvasLink.variableId = 'v-123';
-    canvasLink.variableName = 'sqft';
-
-    const estimateItem = new EstimateItem('e-1', 'ei-1');
-    //const canvasLinkKey = CanvasLink.composeKey(canvasLink.passNumber, canvasLink.variableName);
-    //estimateItem.canvasLinks = { [canvasLinkKey]: canvasLink };
-
-    const unitWithCode = UnitWithCode.createBasic('sqft', 'Square Feet', 'Length', '');
-    component.allUnits = [unitWithCode];
-
-    //component.annotationLength = undefined;
-    //component.annotationCount = undefined;
-    component.takeoffCalculatorEstimateItem = estimateItem;
-    component.canLinkVariables = true;
-
-    const variableValues: VariableValue[] = [{ name: variable.name, unit: variable.unit, value: 21 } as VariableValue];
-
-    component.takeoffCalculatorValues = variableValues;
-
-    component.setSelectedAnnotationGroup(selectedAnnotationGroup);
-
-    expect(component.selectedAnnotationGroup).toBe(selectedAnnotationGroup);
-    expect(component.variablesList[0].linked).toBeFalsy();
-    expect(component.variablesList[0].textInputLogic.value).toBe('');
   });
 
   it('should do pass ops', () => {
