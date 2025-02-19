@@ -12,6 +12,20 @@ export class TopazAssemblyItemConverterService {
    }
 
    private convertFromTopazAssemblyToToAssemblyItem(item: any) {
+
+    let priceUnit = 1;
+    if (item.priceQuantity) {
+      priceUnit = item.priceQuantity;
+    } else if (item.laborQuantity) {
+      priceUnit = item.laborQuantity;
+    }
+    let laborUnit = 1;
+    if (item.laborQuantity) {
+      laborUnit = item.laborQuantity;
+    } else if (item.priceQuantity) {
+      laborUnit = item.priceQuantity;
+    }
+
      let assemblyItem = {
       id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
       sourceId: item.itemId,
@@ -25,10 +39,10 @@ export class TopazAssemblyItemConverterService {
       frequency: item.assemblyItemFrequency,
       itemDescription: item.itemDescription,
       size: item.size,
-      price: item.netPrice ?? 0,
-      labor: item.laborHours ?? 0,
-      priceUnit: item.unitPrice ?? 0,
-      laborUnit: item.laborQuantity ?? 0,
+      price: this.calculateUnitPrice(item.quantity, item.unitPrice, priceUnit),
+      labor: this.calculateLaborHours(item.quantity, item.laborHours, laborUnit),
+      priceUnit: priceUnit,
+      laborUnit: laborUnit,
       catalogNumber: item.catalogNumber,
       manufacturerName: item.manufacturerName,
       installationType: item.installationType,
@@ -38,6 +52,22 @@ export class TopazAssemblyItemConverterService {
     };
 
     return assemblyItem;
+  }
+
+  private calculateUnitPrice(quantity, unitPrice, priceQuantity){
+    if (quantity === 0 || priceQuantity === 0 || unitPrice === 0) {
+      return 0;
+    }
+
+    return (unitPrice / priceQuantity);
+  }
+
+  private calculateLaborHours(quantity, laborHours, laborQuantity){
+    if (quantity === 0 || laborQuantity === 0 || laborHours === 0) {
+      return 0;
+    }
+
+    return  (laborHours / laborQuantity);
   }
 
 }

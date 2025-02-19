@@ -18,6 +18,8 @@ export class ItemConverterFactoryService {
         return this.itemLibraryConverterService.convert(item);
       case Catalog.Assemblies:
         return this.topazAssemblyItemConverterService.convert(item);
+      case Catalog.AssemblyLibrary:
+        return item;
       default:
         return this.topazLibraryConverterService.convert(item);
     }
