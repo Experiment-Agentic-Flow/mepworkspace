@@ -78,5 +78,10 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Download Active Drawing': props<{ annotations: UngroupedAnnotation[] }>(),
     'Rename Current Drawing': emptyProps(),
     'Display Canvas Tooltip': props<CanvasTooltipInfo>(),
+    'Select Annotations By Measurement Ids On Drawing': props<{
+      measurementIds: string[];
+      drawingId: string;
+      isExternal?: boolean;
+    }>(),
   },
 });

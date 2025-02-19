@@ -23,7 +23,6 @@ import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model
 import { CanvasSettings, verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
   CancelRunData,
-  SharedGraphicalTakeoffCommands,
   TakeoffInProgress,
   WorkspaceToCreate,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -386,7 +385,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       subject.selectAnnotationsByMeasurementIdsOnDrawing(['1', '2'], 'drawing-id', true);
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
       expect(dispatchSpy).toHaveBeenCalledWith(
-        SharedGraphicalTakeoffCommands.selectAnnotationsByMeasurementIdsOnDrawing({
+        SharedGraphicalTakeoffActions.selectAnnotationsByMeasurementIdsOnDrawing({
           measurementIds: ['1', '2'],
           drawingId: 'drawing-id',
           isExternal: true,
