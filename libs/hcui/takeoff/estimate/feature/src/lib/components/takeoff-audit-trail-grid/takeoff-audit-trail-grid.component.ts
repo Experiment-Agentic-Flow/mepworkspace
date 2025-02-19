@@ -196,7 +196,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       },
     };
 
-    if (this.isTypicalsEnabled() || this.isMultipleDeleteEnabled() || true) {
+    if (this.isTypicalsEnabled() || this.isMultipleDeleteEnabled() || this.isMultipleDuplicateInAuditTrailEnabled()) {
       this.gridOptions.selection = createSelectionOptions({
         mode: 'multiple',
         selectAllMode: 'page',
@@ -452,7 +452,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           })
         ),
         itemClicked: (action: MEPToolbarItem) => {
-          true ? this.duplicateMultipleItems() : this.duplicateSelectedRow();
+          this.isMultipleDuplicateInAuditTrailEnabled() ? this.duplicateMultipleItems() : this.duplicateSelectedRow();
         },
         visible: this.isDuplicateRowAuditTrail(),
         templateCssClass: 'theme-input-icon ticons ticons-content_copy action-icon',
@@ -503,7 +503,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       return 'InvalidSelectionForDuplicate';
     }
 
-    if (rows.length > 1 && false) {
+    if (rows.length > 1 && !this.isMultipleDuplicateInAuditTrailEnabled()) {
       return 'DissableDuplicateButton';
     }
 
