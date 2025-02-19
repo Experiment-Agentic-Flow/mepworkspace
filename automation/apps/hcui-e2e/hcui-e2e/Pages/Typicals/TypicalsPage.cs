@@ -144,7 +144,6 @@ namespace hcui_e2e.Pages.Typicals
     public void WaitFotSaveButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySaveButton);
     public void WaitForEditTypicalNameToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byEditTypicalNameTextbox);
 
-
     #endregion methods
   }
 }
