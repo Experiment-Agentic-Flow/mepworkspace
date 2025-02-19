@@ -5,7 +5,6 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ExportService, StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -107,7 +106,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
   selectAnnotationsByMeasurementIdsOnDrawing$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SharedGraphicalTakeoffCommands.selectAnnotationsByMeasurementIdsOnDrawing),
+        ofType(SharedGraphicalTakeoffActions.selectAnnotationsByMeasurementIdsOnDrawing),
         map(({ measurementIds, drawingId, isExternal }) => {
           const loadedDrawing = this.sharedGraphicalTakeoffFacade.loadedDrawing();
 

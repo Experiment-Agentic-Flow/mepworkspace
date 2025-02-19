@@ -19,7 +19,6 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
   CancelRunData,
-  SharedGraphicalTakeoffCommands,
   TakeoffInProgress,
   WorkspaceToCreate,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -199,7 +198,7 @@ export class SharedGraphicalTakeoffFacade {
 
   selectAnnotationsByMeasurementIdsOnDrawing(measurementIds: string[], drawingId: string, isExternal: boolean) {
     this.store.dispatch(
-      SharedGraphicalTakeoffCommands.selectAnnotationsByMeasurementIdsOnDrawing({
+      SharedGraphicalTakeoffActions.selectAnnotationsByMeasurementIdsOnDrawing({
         measurementIds,
         drawingId,
         isExternal,
