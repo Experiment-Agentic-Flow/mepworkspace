@@ -1,11 +1,11 @@
 import { ViewInfo, ViewColumnInfo, ViewSortInfo, ViewConditionInfo, ViewInfoKeys, GroupMode, ViewInfoType } from "@hcworkspace/ecui/ui-common"
-import { ConditionCriteria, DataType } from "@hcworkspace/ecui/utils-common";
+import { ConditionCriteria, DataType } from "@hcworkspace/ecui/utils-common-model";
 import { EstimateItem } from '../data/EstimateItem';
 import { CostItem } from '../data/CostItem';
 import { CostType } from '../data/CostType';
 import { WbsItem } from '../data/WbsItem';
 import { WbsType } from '../data/WbsType';
-import { FieldInfo } from "@hcworkspace/ecui/utils-common";
+import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from "@ngneat/transloco";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { TotalsPageRowItem } from "../data/totalspagerowitem";

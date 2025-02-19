@@ -1,6 +1,6 @@
-import { DataType } from './datatype';
-import { FieldInfo } from './fieldinfo';
-import { TemplateFieldInfo } from './template-fieldinfo';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
+import { FieldInfo } from './models.model';
+import { TemplateFieldInfo } from './models.model';
 
 describe('TemplateFieldInfo', () => {
   it('TemplateFieldInfo creation', () => {

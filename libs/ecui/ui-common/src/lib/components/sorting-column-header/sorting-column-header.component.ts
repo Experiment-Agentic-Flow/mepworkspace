@@ -1,8 +1,8 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 //TODO: import should be start with '@hcworkspace/ecui/'
-import { DataType } from "@hcworkspace/ecui/utils-common";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { SortCompareMode, SortInfo } from "@hcworkspace/ecui/utils-common";
+import { SortCompareMode, SortInfo } from "@hcworkspace/ecui/utils-common-model";
 
 // Copied from oldtwine
 @Component({

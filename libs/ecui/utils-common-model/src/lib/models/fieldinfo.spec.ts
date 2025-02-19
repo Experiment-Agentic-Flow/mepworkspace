@@ -1,5 +1,5 @@
-import { FieldInfo, ValueToText } from './fieldinfo';
-import { DataType } from './datatype';
+import { FieldInfo, ValueToText } from './models.model';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 
 describe('FieldInfo', () => {
   beforeEach(() => {});

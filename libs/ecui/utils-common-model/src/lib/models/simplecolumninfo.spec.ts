@@ -1,5 +1,5 @@
-import { DataType } from './datatype';
-import { SimpleColumnInfo } from './simplecolumninfo';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
+import { SimpleColumnInfo } from './models.model';
 
 describe('SimpleColumnInfo', () => {
   it('SimpleColumnInfo - creation', () => {

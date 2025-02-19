@@ -24,11 +24,13 @@ import { Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import {
   AutoCompleteComponent,
-  ChangeMethod,
   NameSearchProvider,
   SuggestionSelection,
   UnitSearchProvider,
 } from '@hcworkspace/ecui/ui-common';
+import {
+  ChangeMethod,
+} from '@hcworkspace/ecui/utils-common-model';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 import { SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import {
@@ -44,7 +46,6 @@ import {
   TextInputComponent,
 } from '@hcworkspace/ecui/ui-common';
 import {
-  ChangeType,
   FieldUtils,
   FocusHelper,
   TrackableChange,

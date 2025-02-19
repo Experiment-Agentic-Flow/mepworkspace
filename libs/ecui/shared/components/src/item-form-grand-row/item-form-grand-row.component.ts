@@ -1,11 +1,10 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges } from "@angular/core";
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { Item as CLItem} from "@hcworkspace/ecui/shared/cost-library/data-access";
-import { throwError, Observable, Subscription } from "rxjs";
-import { catchError } from "rxjs/operators";
+import { Observable, Subscription } from "rxjs";
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { DataEntryMode, DataType, DataTypeUtils, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
-
+import { DataTypeUtils, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+import { DataEntryMode, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from '@ngneat/transloco';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { EstimateItem } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem";

@@ -6,7 +6,7 @@ import { Estimate } from "./Estimate"
 import { EstimateItem } from './EstimateItem';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
-import { ChangeMethod } from '@hcworkspace/ecui/ui-common';
+import { ChangeMethod } from  '@hcworkspace/ecui/utils-common-model';
 import { CostTypeTemplates } from "@hcworkspace/ecui/shared/cost-types/feature";
 import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqType, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto, MockLabEqRateTableMemberDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
