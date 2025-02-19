@@ -35,6 +35,20 @@ export class AnnotationSelectionManager {
     this.selectAnnotationsOnCanvas(allTakeoffs, isExternal);
   }
 
+  selectAnnotationsByMeasurementIds(measurementIds: string[], isExternal: boolean = false) {
+    const distinctMeasurementIds = [...new Set(measurementIds)];
+
+    let allAnnotations: FabricObject[] = [];
+
+    distinctMeasurementIds.forEach((measurementId) => {
+      const group = Selector.getObjectsByMeasurementId(measurementId);
+
+      allAnnotations = allAnnotations.concat(group);
+    });
+
+    this.selectAnnotationsOnCanvas(allAnnotations, isExternal);
+  }
+
   private selectAnnotationsOnCanvas(canvasAnnotations: FabricObject[], isExternal: boolean) {
     ActiveCanvas.canvas.discardActiveObject();
 
