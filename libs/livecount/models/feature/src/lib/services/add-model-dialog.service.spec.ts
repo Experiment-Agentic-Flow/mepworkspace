@@ -130,7 +130,7 @@ describe('AddModelDialogService', () => {
     expect((service as any).selectedItemTypes.getValue()).toEqual(itemTypes);
   });
 
-  it('should set Selected Model Properties and reconcile if not template change', () => {
+  it('should set Selected Model Properties and reconcile', () => {
     // Arrange
     const selectedModelProperties: PropertyInfo[] = [
       { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
@@ -146,27 +146,6 @@ describe('AddModelDialogService', () => {
     expect((service as any).selectedModelProperties.getValue()).toEqual(selectedModelProperties);
     expect(reconcileSelectedQuantityFieldMappingsSpy).toHaveBeenCalledWith(selectedModelProperties);
     expect(reconcileSelectedToiBuilderPropertiesSpy).toHaveBeenCalledWith(selectedModelProperties);
-    expect((service as any).isTemplateChange).toBeFalsy();
-  });
-
-  it('should set Selected Model Properties and not reconcile if template change', () => {
-    // Arrange
-    const selectedModelProperties: PropertyInfo[] = [
-      { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
-    ];
-    (service as any).isTemplateChange = true;
-
-    const reconcileSelectedQuantityFieldMappingsSpy = jest.spyOn(service, 'reconcileSelectedQuantityFieldMappings');
-    const reconcileSelectedToiBuilderPropertiesSpy = jest.spyOn(service, 'reconcileSelectedToiBuilderProperties');
-
-    // Act
-    service.setSelectedProperties(selectedModelProperties);
-
-    // Assert
-    expect((service as any).selectedModelProperties.getValue()).toEqual(selectedModelProperties);
-    expect(reconcileSelectedQuantityFieldMappingsSpy).not.toHaveBeenCalled();
-    expect(reconcileSelectedToiBuilderPropertiesSpy).not.toHaveBeenCalled();
-    expect((service as any).isTemplateChange).toBeFalsy();
   });
 
   it('should set Selected Model Properties', () => {

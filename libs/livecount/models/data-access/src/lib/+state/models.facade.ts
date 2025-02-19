@@ -19,7 +19,7 @@ export class ModelsFacade {
   model3DProperties$ = this.store.select(ModelsQuery.getModel3DProperties);
   templates$ = this.store.select(ModelsQuery.getTemplates);
   templatesLoaded$ = this.store.select(ModelsQuery.getTemplatesLoaded);
-  templateSaveResponse = merge(
+  templateSaveResponse$ = merge(
     this.actions$.pipe(ofType(ModelsActions.saveTemplateSuccess), map((action) => ({ isSuccess: true, template: action.template }))),
     this.actions$.pipe(ofType(ModelsActions.saveTemplateFailure), map((action) => ({ isSuccess: false, template: action.template })))
   );
