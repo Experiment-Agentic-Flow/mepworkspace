@@ -69,6 +69,9 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
                     this.viewState.batchGridOpEnd();
                 }
             }
+
+          const selection = this.viewState.getSelection();
+          this.viewState.gridSelectionChangedHandler(selection);
         }
 
         return true;
@@ -111,6 +114,9 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
                     this.viewState.batchGridOpEnd();
                 }
             }
+
+            const selection = this.viewState.getSelection();
+            this.viewState.gridSelectionChangedHandler(selection);            
         }
     }
 
@@ -139,11 +145,17 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
     executeRefresh(arg?: any): boolean {
         const viewState = this.viewState;
         const selection = viewState.getSelection();
-        if (selection.ranges.length) {
-            const row = selection.ranges[0].row1;
-            const column = selection.ranges[0].column1;
-            viewState.refreshGrid(ViewTableRowsChangedReason.refresh, (rows: ViewRow[]) => viewState.setSelectionToCell(row, column));
-        }        
+        const rowIndex = selection.ranges[0]?.row1 ?? 0;
+        const columnIndex = selection.ranges[0]?.column1 ?? 0;
+
+        if (selection.isRowSelection) {
+            viewState.refreshGrid(ViewTableRowsChangedReason.refresh, (rows: ViewRow[]) => viewState.setSelectionToRow(rowIndex));
+        } else if (selection.isColumnSelection) {
+            viewState.refreshGrid(ViewTableRowsChangedReason.refresh, (rows: ViewRow[]) => viewState.setSelectionToColumn(columnIndex));
+        } else {
+            viewState.refreshGrid(ViewTableRowsChangedReason.refresh, (rows: ViewRow[]) => viewState.setSelectionToCell(rowIndex, columnIndex));
+        }
+              
         return true;
     }
 

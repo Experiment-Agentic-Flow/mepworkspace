@@ -10,7 +10,7 @@ import { FlexGridUpdatableWrapper } from './view/flexgrid-updatable-wrapper';
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view/view-row';
 import { ContextMenuCommand, TwineContextMenu } from './view/twine-context-menu';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
-import { UserAppDataViewModel, UserAppSettingsGridSettings, UserDataModelValue } from 'libs/ecui/shared/components/src/models/user-app-data-model';
+import { UserAppDataViewModel, UserAppSettingsGridSettings, UserDataModelValue, UserAppSettingsApplication } from 'libs/ecui/shared/components/src/models/user-app-data-model';
 import { ColumnInfo, DataEntryMode, TranslationLanguageChanged, FocusHelper, FormatParse, DataType, FieldPath } from '@hcworkspace/ecui/utils-common';
 import { ViewState } from './view/view-state';
 import { SpreadsheetHelper, IPrintExportFunctors } from './spreadsheet-helper';
@@ -89,7 +89,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() customUnitEditor: UnitCustomEditor;
   @Input() customAutoCompleteEditor: AutoCompleteCustomEditor;
   @Input() moreMenuVisible = true;
-  @Input() isEstimateGrid: boolean;
+  @Input() allowColumnReorder = false;
 
   // the spreadsaheet should be notifiing its parent, and not handle much on it's own
   @Output() cellClicked = new EventEmitter<{ event: MouseEvent, rowIndex: number, columnIndex: number}>();
@@ -167,7 +167,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   commandState: CommandState;
   private bannerSub: Subscription;
   private userAppData: UserAppDataViewModel = new UserAppDataViewModel();
-  private static keyContAskClipboardFF = 'dontAskClipboardFF';
 
   constructor(
     private translation: TranslocoService,
@@ -500,8 +499,10 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   handleClipboard() {
+    let appDataValue = (this.userAppData.value ?? {}) as UserDataModelValue;    
     this.bannerSub = this.bannerService.messageRead.subscribe(() => this.showClipboardModal());
-    if (!this.userAppData.value.settings[SpreadsheetComponent.keyContAskClipboardFF])
+    
+    if (!appDataValue.application?.dontAskClipboardFireFox)
       this.bannerService.showMessage('spreadsheet', this.translation.translate('spreadsheet.banner.message'), this.translation.translate('spreadsheet.banner.buttonText'));
   }
 
@@ -1411,6 +1412,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   selectionChanging(event: CellRangeEventArgs) {
     if (this.customEditorIsActive) {
       if (this.customUnitEditor && this.customUnitEditor.showingDropdown) {
+        // Keep dropdown open by canceling the event when scrolling the dropdown
         event.cancel = true;
       } else {
         this.customEditEnded(this._customEditorRow, this._customEditorCol);
@@ -1610,7 +1612,14 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   onClipboardClose(value: boolean) {
     this.clipboardModal.hide();
     if (!value) {
-      this.userAppData.value.settings[SpreadsheetComponent.keyContAskClipboardFF] = true;
+      if ( ! this.userAppData.value)
+        this.userAppData.value = {};
+      
+      let appDataValue = this.userAppData.value as UserDataModelValue;    
+      if ( ! appDataValue.application)
+        appDataValue.application = {} as UserAppSettingsApplication;
+
+      appDataValue.application.dontAskClipboardFireFox = true;
       if (this.stateService)
         this.stateService.saveUserSettings(this.userAppData.toDto());
     }
