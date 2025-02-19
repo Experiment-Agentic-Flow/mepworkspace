@@ -1,5 +1,5 @@
 import { TranslocoService } from '@ngneat/transloco';
-import { ChangeMethod, ChoiceSelected, ChooseBoxAccept, ChooseBoxData, ChooseBoxSelection, GetChooseBoxData } from '@hcworkspace/ecui/ui-common';
+import { ChangeMethod, ChoiceSelected, ChooseBoxAccept, ChooseBoxChooser, ChooseBoxData, ChooseBoxSelection, GetChooseBoxData } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { Estimate } from '../../../data/Estimate';
 import { EstimateItem } from '../../../data/EstimateItem';
@@ -8,7 +8,7 @@ import { WbsItem } from '../../../data/WbsItem';
 import { WbsType } from '../../../data/WbsType';
 
 // Helper to choose WBSes for estimate
-export class WbsChooser {
+export class WbsChooser implements ChooseBoxChooser{
     estimate: Estimate;
     wbsTypeChoosing: WbsType;
     constructor(private translation: TranslocoService, private estimateViewRecManager: EstimateViewRecManager) {}
@@ -21,13 +21,11 @@ export class WbsChooser {
     
         if (wbsFieldNameParts) {
           const wbsTypeCode = wbsFieldNameParts[1];
-          const wbsTypes = this.estimate.wbsTypes.getAll();
-    
-          const wbsType = wbsTypes.find((wt) => wt.code === wbsTypeCode);
+          const wbsType = this.estimate.wbsTypes.find((wt) => wt.code === wbsTypeCode);
           const hierName = wbsType.wbsHierarchy.name;
           const hier = wbsType.wbsHierarchy.wbsTypes;
     
-          const wbses = this.estimate.wbsItems.getAll();
+          const wbsItems = this.estimate.wbsItems.getAll();
     
           this.wbsTypeChoosing = wbsType;
 
@@ -35,7 +33,7 @@ export class WbsChooser {
           const bottomWbsType = hier.last();
           let bottomWbsItem = item.wbsItemsByCode[bottomWbsType.code];
           if (!bottomWbsItem) {
-            bottomWbsItem = wbses.find((w) => w.isUnassignedWbsItem && w.wbsTypeId === bottomWbsType.id);
+            bottomWbsItem = wbsItems.find((w) => w.isUnassignedWbsItem && w.wbsTypeId === bottomWbsType.id);
           }
     
           data.title = `${this.translation.translate('estimates.estimate.chooseBox.choose')} ${hierName}`;
@@ -58,7 +56,7 @@ export class WbsChooser {
     
               if (hierindex > 0 && wbsItem.id && !wbsItem.isUnassignedWbsItem) {
                 //filter list to siblings of the assigned wbs
-                siblings = wbses
+                siblings = wbsItems
                   .filter((w) => w.parentWbsItemId === wbsItem.parentWbsItemId && WbsChooser.wbsHasCompletePath(w, hier))
                   .sort(FieldUtils.compareCodeAndName);
     
@@ -70,7 +68,7 @@ export class WbsChooser {
               } else {
                 //display all the wbs items of this wbs type
                 //this already includes the fake, unassigned wbs item
-                siblings = wbses
+                siblings = wbsItems
                   .filter(
                     (w) => w.wbsTypeId === hier[hierindex].id && (!w.id || w.isUnassignedWbsItem || WbsChooser.wbsHasCompletePath(w, hier))
                   )
@@ -104,7 +102,7 @@ export class WbsChooser {
                 }
                 else {
                   //unassigned wbs items in a hierarchy are not always connected
-                  wbsItem = wbses.find(
+                  wbsItem = wbsItems.find(
                     w => w.wbsTypeId === hier[hierindex].id && (!w.id || w.isUnassignedWbsItem)
                   )
                 }
@@ -112,39 +110,6 @@ export class WbsChooser {
             }
           }
         }
-        // Rich: Do we use choose-box for unit?
-        // TODO: Uncomment if needed
-        // else if (fieldName.toLowerCase().endsWith('unit')) {
-        //   data.title = 'Choose Unit';
-        //   data.placeholders = ['Select or search for a unit'];
-        //   data.listNames = ['Unit'];
-        //   let list = [];
-        //   this.unitByCodeRepository.forEach(u => {
-        //     list.push(u.unit);
-        //     // if (u.abbreviations) {
-        //     //   let abbrevs = u.abbreviations.split(',');
-        //     //   abbrevs.forEach(a => list.push(a.trim()));
-        //     // }
-        //   });
-    
-        //   list.sort((a, b) => {
-        //     // if (a.toLowerCase() > b.toLowerCase()) return 1;
-        //     // if (a.toLowerCase() < b.toLowerCase()) return -1;
-        //     // return 0;
-        //     return FieldUtils.compareStrings(a, b);
-        //   });
-        //   data.lists = [list];
-        //   data.data = [list.slice()];
-    
-        //   //index of the selected item in the unfiltered list
-        //   data.selections = [];
-        //   let index = list.findIndex(u => u == value);
-        //   if (index >= 0)
-        //     data.selections[0] = index;
-        //   else
-        //     data.selections[0] = undefined;
-        // }
-    
         return data;
     };
     
@@ -152,21 +117,16 @@ export class WbsChooser {
         const wbsFieldNameParts = EstimateItem.getAndSplitWbsItemFieldName(data.fieldName);
         //do one or more lists need to be updated?
         if (wbsFieldNameParts) {
-          //if no change (can't detect change here since selections has already been updated)
-          //if (data.selections[choice.list] == choice.index)
-          //  return;
-    
           const wbsTypeCode = wbsFieldNameParts[1];
-          const wbsTypes = this.estimate.wbsTypes.getAll();
+          const wbsType = this.estimate.wbsTypes.find((wt) => wt.code === wbsTypeCode);;
     
-          const wbsType = wbsTypes.find((wt) => wt.code === wbsTypeCode);
           //let hierName = wbsType.wbsHierarchy.name;
           const hier = wbsType.wbsHierarchy.wbsTypes;
     
-          const wbses = this.estimate.wbsItems.getAll();
+          const wbsItems = this.estimate.wbsItems.getAll();
     
           //Get the selected wbs item
-          let wbs = data.data[choice.list][choice.index];
+          let wbs = data.data[choice.list][choice.index] as WbsItem;
     
           //Go up from selected wbs item and select its parents.
           let hierindex = choice.list;
@@ -174,11 +134,11 @@ export class WbsChooser {
             let siblings: WbsItem[];
     
             if (wbs.isUnassignedWbsItem || hierindex === 0) {
-              siblings = wbses
+              siblings = wbsItems
                 .filter((w) => w.wbsTypeId === wbs.wbsTypeId && WbsChooser.wbsHasCompletePath(w, hier))
                 .sort(FieldUtils.compareCodeAndName);
             } else {
-              siblings = wbses
+              siblings = wbsItems
                 .filter((w) => w.parentWbsItemId === wbs.parentWbsItemId && WbsChooser.wbsHasCompletePath(w, hier))
                 .sort(FieldUtils.compareCodeAndName);
     
@@ -222,11 +182,11 @@ export class WbsChooser {
               let children: WbsItem[];
     
               if (wbs.isUnassignedWbsItem) {
-                children = wbses
+                children = wbsItems
                   .filter((w) => w.wbsTypeId === hier[hierindex].id && WbsChooser.wbsHasCompletePath(w, hier))
                   .sort(FieldUtils.compareCodeAndName);
               } else {
-                children = wbses
+                children = wbsItems
                   .filter((w) => w.parentWbsItemId === wbs.id && WbsChooser.wbsHasCompletePath(w, hier))
                   .sort(FieldUtils.compareCodeAndName);
     
@@ -262,11 +222,6 @@ export class WbsChooser {
             }
           }
         }
-        /* Units are handled by unit-editor
-        else if (data.fieldName.toLowerCase().endsWith('unit')) {
-          data.selections = [];
-          data.selections[0] = choice.index;
-        }*/
      };
     
     chooseBoxAccept: ChooseBoxAccept = (data: ChooseBoxData) => {
@@ -277,12 +232,10 @@ export class WbsChooser {
         //TODO: update the item with the field(s) value(s)
         if (wbsFieldNameParts) {
           const wbsTypeCode = wbsFieldNameParts[1];
-          const wbsTypes = this.estimate.wbsTypes.getAll();
-    
-          const wbsType = wbsTypes.find((wt) => wt.code === wbsTypeCode);
+          const wbsType = this.estimate.wbsTypes.find((wt) => wt.code === wbsTypeCode);
           const hier = wbsType.wbsHierarchy.wbsTypes;
     
-          const wbses = this.estimate.wbsItems.getAll();
+          const wbsItems = this.estimate.wbsItems.getAll();
     
           //get the item's current bottom level wbs assignment before the change
           const last = hier.length - 1;
@@ -290,7 +243,7 @@ export class WbsChooser {
           let bottomWbsItem = item.wbsItemsByCode[bottomWbsType.code];
           if (!bottomWbsItem) {
             const bottomWbsType = hier[last];
-            bottomWbsItem = wbses.find((w) => w.isUnassignedWbsItem && w.wbsTypeId === bottomWbsType.id);
+            bottomWbsItem = wbsItems.find((w) => w.isUnassignedWbsItem && w.wbsTypeId === bottomWbsType.id);
           }
     
           //get the bottom wbsitem to be assigned
@@ -313,17 +266,7 @@ export class WbsChooser {
             // });
           }
         }
-        /* Units are handled by unit-editor
-        else if (data.fieldName.toLowerCase().endsWith('unit')) {
-          if (item[data.fieldName] != data.data[0][data.selections[0]]) {
-            changed = true;
-            item[data.fieldName] = data.data[0][data.selections[0]];
-          }
-        }*/
-    
-        // if (changed && this.estimateDataAccess) {
-        //   this.estimateDataAccess.updateItem(item.typeId, item, '', {}, ChangeMethod.selectFromList);
-        // }
+
     };
 
     // There're 2 more versions of this in attribute.component.ts and wbs-row.ts, which operate on similar but different data types.
@@ -351,16 +294,17 @@ export class WbsChooser {
           return true;
         }
     
-        const wbses = types[index + 1].wbsItems
+        const wbsItems = types[index + 1].wbsItems
           .getAll()
           .filter((w) => w.parentWbsItemId === wbs.id)
           .sort(FieldUtils.compareCodeAndName);
-        if (wbses.length === 0) {
+
+        if (wbsItems.length === 0) {
           return false;
         }
     
-        for (let ix = 0; ix < wbses.length; ++ix) {
-          const found = this.findFirstLower(wbses[ix], types, results);
+        for (let ix = 0; ix < wbsItems.length; ++ix) {
+          const found = this.findFirstLower(wbsItems[ix], types, results);
           if (found) {
             results.push(wbs);
             return true;

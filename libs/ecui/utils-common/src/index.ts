@@ -4,14 +4,14 @@ export * from './lib/services/dateUtils/dateutils.service';
 export * from './lib/config/models/utils-config';
 export * from './lib/config/services/utils-config.service';
 export * from './lib/directives/busy.directive';
-// export * from './lib/services/grid-row-manager/grid-row-manager.service';
+
 export * from './lib/models/currency.model';
 export * from './lib/services/grid-row-manager/new-row.config';
 export * from './lib/services/grid-row-manager/new-row.model';
 export * from './lib/components/sandbox/sandbox.module'
 export * from './lib/services/modal-url/modal-url-service';
 export * from './lib/components/common/nameof';
-//export * from './lib/components/common/twinecommon';
+
 export * from './lib/components/common/twineexception';
 export * from './lib/components/data-sources/twine-data-sources.module';
 export * from './lib/components/data-sources/get-suggestions-data-source/get-suggestions-data-source';
@@ -38,9 +38,9 @@ export * from './lib/components/errormessages/error-string-from-template';
 export * from './lib/components/extensions/extensions.module';
 export * from './lib/components/change/change-type';
 export * from './lib/components/change/change-method';
+export * from './lib/components/change/change-history';
 export * from './lib/components/change/trackable-change';
 export * from './lib/components/change/undo-redo';
-export * from './lib/components/change/change-history';
 
 export * from './lib/components/field/fieldpath';
 export * from './lib/components/field/datatype';
@@ -58,8 +58,9 @@ export * from './lib/components/field/field-utils';
 export * from './lib/components/field/undefined';
 export * from './lib/components/field/flagfield';
 export * from './lib/components/field/fieldformat';
+export * from './lib/components/field/enumerable';
 export * from './lib/components/file-helper/file-helper';
-//export * from './lib/components/extensions/string-utils';
+
 export * from './lib/components/repositorybyid/repositorybyid';
 export * from './lib/components/focus-helper/focus-helper';
 export * from './lib/components/localization/translation-utils';
@@ -69,13 +70,14 @@ export * from './lib/components/localization/formatvalue';
 export * from './lib/components/localization/LocalizationManager';
 export * from './lib/components/localization/strings.de-DE';
 export * from './lib/components/pipes/pipe';
+export * from './lib/components/pipes/search.pipe';
 export * from './lib/components/row-helper/row-helper';
 export * from './lib/components/sandbox/sandbox.component';
 export * from './lib/components/sandbox/sandbox.module';
 export * from './lib/components/stopwatch/StopWatch';
 export * from './lib/components/textinputrules/textinputrules';
 export * from './lib/services/dateUtils/dateutils.service';
-// export * from './lib/services/grid-row-manager/grid-row-manager.service';
+
 export * from './lib/services/grid-row-manager/new-row.config';
 export * from './lib/services/grid-row-manager/new-row.model';
 export * from './lib/services/modal-url/modal-url-service';
@@ -83,6 +85,5 @@ export * from './lib/services/stringUtils/string-utils.service';
 export * from './lib/services/toast/toast.service';
 export * from './lib/services/userappdata-resolve/userappdata-resolve.service';
 export * from './lib/application-services/state.service';
-export * from './lib/models/canvas/canvas-link';
 export * from './lib/services/crud-service/CrudService';
 export * from './lib/services/crud-service/mock.crud.service';

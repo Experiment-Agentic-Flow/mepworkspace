@@ -2,7 +2,6 @@ import { ViewGroupRec, ViewRecGroupType, ViewSortInfo } from "@hcworkspace/ecui/
 import { ChangeMethod, FieldInfo } from "@hcworkspace/ecui/utils-common";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
-//import { environment } from "apps/ecui/src/environments/environment";
 import { Estimate } from "./Estimate";
 import { MarkupCalcType, TotalsPageItem, TotalsPageItemCalculatedValue, TotalsPageItemType } from "./totalspageitem";
 import { EstimatingEntity, EstimatingGroupEntity } from "./TwineRec";
@@ -43,12 +42,6 @@ export class TotalsPageRowItem extends EstimatingEntity {
     static typeId = TypeId.TotalsPageRowItem;
     static nameof = (name: keyof TotalsPageRowItem) => name;
     static typeDisplayName = "Totals Page Item"; // nomenclature
-
-    //public id: string;
-    //public name: string;
-    //public percent: number;
-    //public value: number;
-    //public tag: string;
 
     private _name: string;
     get name(): string {
@@ -127,9 +120,9 @@ export class TotalsPageRowItem extends EstimatingEntity {
         const displayCategories: DisplayCategory[] = [];
         let category: DisplayCategory;
         let members: FieldInfo[];
-        // remove any any id fields.
-
-       // if (environment.env !== "dev")
+        
+        // remove any id fields (user should not see them), unless you want to do some testing in dev
+        // if (environment.env !== "dev")
           members = fields.filter(f => !(f.fieldName === "id" || f.fieldName.endsWith("Id")));
         // else  
         //   members = fields;
@@ -259,58 +252,7 @@ export class TotalsPageRowItem extends EstimatingEntity {
         const allCostTypes = [... estimate.costTypes.getAll()];
         
         allCostTypes.sort((a,b) => a.order-b.order);
-
-        /* NOTE: removing this code because we already deleted unused cost types from estimate.costTypes when we loaded the estimate
-
-        get all the cost type codes that are used in this estimate
-        const usedCostTypeCodes: string[] = [];
-        const usedCostTypes: CostType[] = [];
-        estimate.estimateItems.forEach(item => {
-            if (item.costItemsByCode) {
-                Object.keys(item.costItemsByCode).forEach (costTypeCode => {
-                    let code = usedCostTypeCodes.find(c => c === costTypeCode && item.costItemsByCode[c]);
-                    if (! code) {
-                        usedCostTypeCodes.push(costTypeCode);
-                    }
-                });
-            }
-        });
-
-        usedCostTypeCodes.sort((c1, c2) => c1.toUpperCase().compareAlphaNumeric(c2.toUpperCase()));
-        
-        // non-deleted cost types
-        // estimate.costTypes.forEach(ct => {
-        //     if ( ! ct.isDeleted)
-        //     if (usedCostTypeCodes.includes(ct.code))
-        //         netCosts[ct.code] = { total: 0, quantity: 0};
-        // });
-        
-        // used cost types
-        usedCostTypeCodes.forEach(code => {
-            netCosts[code] = { total: 0, quantity: 0};
-        });
-      */
-
-        // allCostTypes.forEach(ct => {
-        //      netCosts[ct.code] = { total: 0, quantity: 0};
-        // });
-
-        // gather net cost totals
         estimate.loadNetCostsFromItems();
-
-        // estimate.estimateItems.forEach(ei => {
-        //     // only include normal items, estimate.estimateItems includes assembly headers!
-        //     if (ei.isNormalItem) {
-        //         Object.keys(ei.costItemsByCode).forEach(code => {
-        //             const cost = ei.costItemsByCode[code];
-        //             if (cost /*&& ! cost.costType.isDeleted*/) { //we could have costs in an estimate associated with a deleted cost type
-        //                 netCosts[code].total += cost.totalAdjusted;
-        //                 if (cost.costType.hasHours)
-        //                     netCosts[code].quantity += cost.quantityAdjusted;
-        //             }
-        //         });
-        //     }
-        // });
 
         if ( ! horizontal) {
             let totalsPageRowItem: TotalsPageRowItem;
@@ -325,24 +267,7 @@ export class TotalsPageRowItem extends EstimatingEntity {
                   netCostsSum += totalsPageRowItem.calculatedTotals.total;
                   totalsPageRowItems.push(totalsPageRowItem);
             });
-
-            /* we clean up estimate.costTypes to be sane when loading the estimate, no need to do it here
-            // create used CostType rows and copy net costs into 
-            usedCostTypeCodes.forEach(code => {
-                let costType = allCostTypes.find(ct => ct.code === code && !ct.isDeleted)
-                if (!costType)
-                    costType = allCostTypes.find(ct => ct.code === code)
-                if (costType) {
-                    totalsPageRowItem = new TotalsPageRowItem(estimate, costType.id, costType.name);
-                    totalsPageRowItem.calculatedTotals.total = netCosts[costType.code].total;
-                    totalsPageRowItem.calculatedTotals.quantity = netCosts[costType.code].quantity;
-                    totalsPageRowItem.order = order++;
-                    totalsPageRowItem.type = TotalsPageRowItemType.CostType;
-                    netCostsSum += totalsPageRowItem.calculatedTotals.total;
-                    totalsPageRowItems.push(totalsPageRowItem);
-                }
-            });
-            */
+          
             // add a blank row after categories
             totalsPageRowItem = new TotalsPageRowItem(estimate, "", "");
             totalsPageRowItem.type = TotalsPageRowItemType.Spacer;
@@ -364,15 +289,6 @@ export class TotalsPageRowItem extends EstimatingEntity {
                     totalsPageRowItem.type = TotalsPageRowItemType.NetCosts;
                     totalsPageRowItem.calculatedTotals = totalsPageItem.calculatedTotals;
                     totalsPageRowItem.calculatedTotalsByCostTypeCode = totalsPageItem.calculatedTotalsByCostTypeCode;
-
-                    // totalsPageRowItem.calculatedTotals = { total: 0, quantity: 0};
-                    // estimate.costTypes.forEach(ct => {
-                    //     if ( ! ct.isDeleted) {
-                    //         totalsPageRowItem.calculatedTotals.total += netCosts[ct.code].total;
-                    //         totalsPageRowItem.calculatedTotals.quantity += netCosts[ct.code].quantity;
-                    //         totalsPageRowItem.calculatedTotalsByCostTypeCode[ct.code] = netCosts[ct.code];
-                    //     }
-                    // });
                 } 
                 else if (totalsPageItem.type === TotalsPageItemType.Subtotal) {
                     totalsPageRowItem.type = TotalsPageRowItemType.Subtotal;
@@ -414,83 +330,6 @@ export class TotalsPageRowItem extends EstimatingEntity {
 
         return totalsPageRowItems;
     }
-/*
-    public static generateFromEstimate(estimate:Estimate): TotalsPageRowItem[] {
-        let totalsPageRowItems: TotalsPageRowItem[] = [];
-        let order = 1;
-        let netCostsSum = 0;
-        let netCosts: { [costTypeCode: string]: { total: number; hours: number} } = {};
-        
-        // TODO: replace with real data from totals page engine 
-        // This is just quick and dirty dummy netCosts calc 
-        estimate.costTypes.forEach(ct => {
-            if ( ! ct.isDeleted)
-                netCosts[ct.code] = { total: 0, hours: 0};
-        });
-
-        // TODO: replace with real data from totals page engine 
-        // This is just quick and dirty dummy netCosts calc 
-        estimate.estimateItems.forEach(ei => {
-            Object.keys(ei.costItemsByCode).forEach(code => {
-                let cost = ei.costItemsByCode[code];
-                if (cost && ! cost.costType.isDeleted) {
-                    netCosts[code].total += cost.totalAdjusted;
-                    if (cost.costType.hasHours)
-                        netCosts[code].hours += cost.quantity;
-                }
-            });
-        });
-
-        // TODO: replace with real data from totals page engine 
-        // This is just quick and dirty dummy netCosts calc 
-        estimate.costTypes.forEach(ct => {
-            if ( ! ct.isDeleted) {
-                let totalsPageRowItem = new TotalsPageRowItem(estimate, ct.id, ct.name, 0, 100*ct.name.length);
-                totalsPageRowItem.amount = netCosts[ct.code].total;
-                totalsPageRowItem.hours = netCosts[ct.code].hours;
-                totalsPageRowItem.order = order++;
-                totalsPageRowItem.type = TotalsPageRowItemType.CostType;
-                netCostsSum += totalsPageRowItem.amount;
-                totalsPageRowItems.push(totalsPageRowItem);
-            }
-        });
-
-        let total = netCostsSum;
-        let items = estimate.totalsPageItems.getAll().sort((tpi1, tpi2) => tpi1.order - tpi2.order);
-
-        items.forEach(totalsPageItem => {
-            let id = Guid.createAsString();
-            let totalsPageRowItem =  new TotalsPageRowItem(estimate, id, totalsPageItem.name, 0); 
-            
-            // TODO: replace with real data from totals page engine 
-            // This is just quick and dirty dummy netCosts calc 
-            totalsPageRowItem.idOfTotalsPageItem = totalsPageItem.id;
-            if (totalsPageItem.type == TotalsPageItemType.Subtotal) {
-                totalsPageRowItem.type = TotalsPageRowItemType.SubTotal;
-                totalsPageRowItem.amount = total;
-            } else if (totalsPageItem.type == TotalsPageItemType.Markup) {
-                totalsPageRowItem.type = TotalsPageRowItemType.Markup;
-                totalsPageRowItem.calcType = totalsPageItem.calcType;
-                if (totalsPageRowItem.calcType == MarkupCalcType.Percent) {
-                    totalsPageRowItem.percent = totalsPageItem.value;
-                    totalsPageRowItem.amount = netCostsSum*(totalsPageRowItem.percent/100);
-                } else if (totalsPageRowItem.calcType == MarkupCalcType.LumpSum) {
-                    totalsPageRowItem.value = totalsPageItem.value;
-                    totalsPageRowItem.amount = totalsPageRowItem.value;
-                }
-
-                total += totalsPageRowItem.amount;
-            } else {
-                totalsPageRowItem.type = TotalsPageRowItemType.Spacer;
-            }
-
-            totalsPageRowItem.order = order++;
-            totalsPageRowItems.push(totalsPageRowItem);
-        });
-
-        return totalsPageRowItems;
-    }
-*/
 }
 
 export class TotalsPageRowItemGroupRow extends TotalsPageRowItem implements EstimatingGroupEntity {

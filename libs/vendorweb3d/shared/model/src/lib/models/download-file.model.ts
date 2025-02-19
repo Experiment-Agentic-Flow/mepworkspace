@@ -36,8 +36,14 @@ export interface DownloadFilesData {
   ids: string[];
 }
 
+export interface DownloadFilesInitState {
+  screenType: string;
+  initDownload: boolean;
+}
+
 export interface ScreenDownloads {
   items: ProductDetailsFile[];
   screenType: string;
   addedItemsCount: number;
+  testField?: string;
 }

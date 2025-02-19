@@ -8,6 +8,7 @@ export interface RequisitionItemDetails {
   comment?: string;
   thumbnail?: string;
   image?: string;
+  costCode?: string;
 }
 
 export interface RequisitionDetails {

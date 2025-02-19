@@ -27,11 +27,24 @@
   padding-left: 8px;
 }
 
-:host ::ng-deep #mepGrid .dx-datagrid-borders>.dx-datagrid-rowsview.dx-last-row-border tbody:last-child>.dx-data-row:nth-last-child(2) {
+:host
+  ::ng-deep
+  #mepGrid
+  .dx-datagrid-borders
+  > .dx-datagrid-rowsview.dx-last-row-border
+  tbody:last-child
+  > .dx-data-row:nth-last-child(2) {
   border-bottom-width: 1px;
 }
 
-:host ::ng-deep #mepGrid .dx-datagrid-borders>.dx-datagrid-rowsview.dx-last-row-border tbody:last-child>.dx-data-row:nth-last-child(2)>td {
+:host
+  ::ng-deep
+  #mepGrid
+  .dx-datagrid-borders
+  > .dx-datagrid-rowsview.dx-last-row-border
+  tbody:last-child
+  > .dx-data-row:nth-last-child(2)
+  > td {
   border-bottom-width: 1px;
 }
 
@@ -39,8 +52,23 @@
   height: 38px;
 }
 
+:host ::ng-deep #mepGrid .dx-datagrid-drag-icon {
+  &::before {
+    content: url('/assets/shared/images/row-dragger.svg');
+    display: block;
+  }
+}
+
 :host ::ng-deep #noDataInfographic {
   position: absolute;
   top: 53%;
   left: 45%;
+}
+
+:host ::ng-deep .dx-item.dx-toolbar-item {
+  #reorderItems {
+    &.reorder-items-active {
+      background-color: $col_blue_pale;
+    }
+  }
 }

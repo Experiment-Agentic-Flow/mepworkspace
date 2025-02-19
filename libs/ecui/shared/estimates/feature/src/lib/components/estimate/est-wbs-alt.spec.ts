@@ -1,6 +1,6 @@
 // Helper file to make estimate.component.spec.ts shorter
-import { CellType } from '@mescius/wijmo.grid';
-import { Menu } from '@mescius/wijmo.input';
+import { GridCellType } from "@hcworkspace/ecui/ui-common";
+import { ContextMenu } from "@hcworkspace/ecui/ui-common";
 import { ContextMenuCommand, CommandRouter, ViewConditionInfo, ViewSortInfo, ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
 import { DataType, ChangeType } from '@hcworkspace/ecui/utils-common';
 import { EstimateComponent } from "../../..";
@@ -37,11 +37,11 @@ function onAlternateItemCheckedTest(component: EstimateComponent) {
     expect(estimate.alternateWbsTypeCodes.length).toBeGreaterThan(0);
 
     // Coverage
-    const menu = {selectedItem: new ContextMenuCommand('spreadsheetRowCell.ClipboardCopy', 'Copy', new CommandRouter(), CellType.ColumnHeader)} as Menu;
-    component.menuItemClicked(menu);
+    const menu = {selectedItem: new ContextMenuCommand('spreadsheetRowCell.ClipboardCopy', 'Copy', new CommandRouter(), GridCellType.ColumnHeader)} as ContextMenu;
+    component.contextMenuItemClicked(menu);
     menu.selectedItem.name = 'spreadsheetRowCell.ClipboardCut';
     menu.selectedItem.caption = 'Cut';
-    component.menuItemClicked(menu);
+    component.contextMenuItemClicked(menu);
 }
 
 function applyRequiredUpdatesTest(component: EstimateComponent) {
@@ -91,11 +91,11 @@ function wbsItemAddedUpdatedDeletedTest(component: EstimateComponent) {
 
   const spy = spyOn(component, 'gridNeedsRefreshForWbsChange');
   spy.and.returnValue({needsRefresh: true, reason: ViewTableRowsChangedReason.conditions} as any);
-  component.wbsItemAddedUpdatedDeleted(wbsType.id, ChangeType.Delete);
+  component.wbsItemAddedUpdatedDeleted(wbsType.id, undefined, ChangeType.Delete);
   expect(spy).toHaveBeenCalled();
 
   spy.and.returnValue({needsRefresh: true, reason: ViewTableRowsChangedReason.sorts} as any);
-  component.wbsItemAddedUpdatedDeleted(wbsType.id, ChangeType.Delete);
+  component.wbsItemAddedUpdatedDeleted(wbsType.id, undefined, ChangeType.Delete);
 }
 
 // Test run for WBS and alternate of EstimateComponent

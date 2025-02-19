@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { DrawingViewport } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { DrawingViewport, LeftNavigationType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
@@ -27,6 +27,9 @@ describe('SharedGraphicalTakeoffApiService', () => {
       canvasTool: signal(undefined),
       loadedDrawingId$: of('drawing-id'),
       annotationsLoaded$: EMPTY,
+      verticalLengthEnabled: signal(false),
+      adderOrElevationValue: signal(0),
+      isElevationEnabled: signal(false),
       isMigratingCompanyStylesInProgress$: EMPTY,
       takeoffEditingDisabled: signal(undefined),
       isInitializedCanvasManager$: EMPTY,
@@ -46,6 +49,9 @@ describe('SharedGraphicalTakeoffApiService', () => {
       },
       get splitMode() {
         return signal(undefined);
+      },
+      get leftNavigationContext() {
+        return signal({ type: LeftNavigationType.None });
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -152,6 +158,21 @@ describe('SharedGraphicalTakeoffApiService', () => {
       expect(annotationsLoaded).toEqual(undefined);
       done();
     });
+  });
+
+  it('verticalLengthEnabled should be sharedGraphicalTakeoffFacade.verticalLengthEnabled', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.verticalLengthEnabled).toBe(sharedGraphicalTakeoffFacade.verticalLengthEnabled);
+  });
+
+  it('adderOrElevationValue should be sharedGraphicalTakeoffFacade.adderOrElevationValue', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.adderOrElevationValue).toBe(sharedGraphicalTakeoffFacade.adderOrElevationValue);
+  });
+
+  it('isElevationEnabled should be sharedGraphicalTakeoffFacade.isElevationEnabled', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.isElevationEnabled).toBe(sharedGraphicalTakeoffFacade.isElevationEnabled);
   });
 
   it('mergeMode should get sharedGraphicalTakeoffFacade.mergeMode', () => {
@@ -292,6 +313,17 @@ describe('SharedGraphicalTakeoffApiService', () => {
       api.resetWorkspaceToCreate();
 
       expect(sharedGraphicalTakeoffFacade.resetWorkspaceToCreate).toHaveBeenCalled();
+    });
+  });
+
+  describe('toggleLeftNavigation()', () => {
+    it('should call toggleLeftNavigation from facade', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      const leftNavigationContext = { type: LeftNavigationType.None };
+
+      api.toggleLeftNavigation(leftNavigationContext);
+
+      expect(sharedGraphicalTakeoffFacade.toggleLeftNavigation).toHaveBeenCalledWith(leftNavigationContext);
     });
   });
 });

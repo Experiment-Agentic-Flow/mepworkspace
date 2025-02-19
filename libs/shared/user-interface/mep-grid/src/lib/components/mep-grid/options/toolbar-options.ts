@@ -1,12 +1,14 @@
 import { Properties } from 'devextreme/ui/toolbar';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { cloneDeep } from 'lodash';
+import { cloneDeep, merge } from 'lodash';
+import { createMEPReorderOptions, MEPReorderOptions } from './reorder-options';
 
 export interface MEPToolbarOptions extends Omit<Properties, 'items'> {
   toolbarItemClicked?: (e: string) => any;
   items: MEPToolbarItem[];
   showColumnPicker: boolean;
   showColumnGrouping: boolean;
+  reorderItems?: MEPReorderOptions;
 }
 
 export const defaultToolbarOptions: MEPToolbarOptions = {
@@ -14,9 +16,12 @@ export const defaultToolbarOptions: MEPToolbarOptions = {
   items: [],
   showColumnPicker: false,
   showColumnGrouping: false,
+  reorderItems: createMEPReorderOptions(),
 };
 
 export const createToolbarOptions = (options?: Partial<MEPToolbarOptions>): MEPToolbarOptions => {
   const newDefaultToolbarOptions = cloneDeep(defaultToolbarOptions);
-  return { ...newDefaultToolbarOptions, ...options };
+  const toolbarOptions = merge(newDefaultToolbarOptions, options);
+  return toolbarOptions;
 };
+

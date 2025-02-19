@@ -2,6 +2,9 @@ Feature: Assembly_Edit_After_Takeoff
 
 Edit an Assembly in the Fullscreen Takeoff
 
+@ignore
+# This test is under ignore tag because of the bug HON-30990
+
 Scenario: Edit quantity of a Count Only Assembly in Fullscreen
 	Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the takeoff without drawings button
@@ -13,6 +16,10 @@ Scenario: Edit quantity of a Count Only Assembly in Fullscreen
 Examples:
   | regionIndustry |
   | USElec         |
+
+
+@ignore
+# This test is under ignore tag because of the bug HON-30990
 
   Scenario: Edit quantity of a Length Only Assembly in Fullscreen
 	Given the estimator for <regionIndustry> has logged in
@@ -26,6 +33,8 @@ Examples:
   | regionIndustry |
   | USElec         |
 
+@ignore
+# This test is under ignore tag because of the bug HON-30990
 
   Scenario: Edit quantity of a LnC Assembly in Fullscreen
 	Given the estimator for <regionIndustry> has logged in

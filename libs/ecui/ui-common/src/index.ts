@@ -16,6 +16,7 @@ export * from './lib/components/buttons/primary-button/primary-button.component'
 export * from './lib/components/buttons/secondary-button/secondary-button.component';
 export * from './lib/components/buttons/text-button/text-button';
 export * from './lib/components/custom-checkbox/custom-checkbox.component';
+export * from './lib/components/change-history/change-history-row/change-history-row';
 export * from './lib/components/change-history/change-history.component';
 export * from './lib/components/change-history/change-history-row/change-history-row.component';
 export * from './lib/components/change-history/change-filter/change-filter.component';
@@ -50,6 +51,7 @@ export * from './lib/components/filter-panel/filter-model';
 export * from './lib/components/filter-panel/filter-row.component';
 export * from './lib/components/filter-panel/filter-panel.component';
 export * from './lib/components/find/find-state';
+export * from './lib/components/search/search-state';
 export * from './lib/components/find/find-commandnames';
 export * from './lib/components/group-sort/group-sort-model';
 export * from './lib/components/group-sort/group-sort-row/group-sort-row.component';

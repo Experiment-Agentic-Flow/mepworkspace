@@ -145,6 +145,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
     expect(columnConfigurations.caption).toEqual('Family Name');
     expect(columnConfigurations.allowEditing).toBeFalsy();
     expect(columnConfigurations.allowFiltering).toBeTrue();
+    expect(columnConfigurations.allowSorting).toBeTrue();
     expect(columnConfigurations.allowSearch).toBeTrue();
     expect(columnConfigurations.customCellTemplate.templateName).toEqual('customCellTemplate');
     expect(columnConfigurations.customCellTemplate.component).toEqual(CustomCellTemplateComponent);
@@ -174,5 +175,53 @@ describe('TakeoffItemGridColumnDefinition', () => {
         expect(result).toEqual(testData.expected);
       });
     });
+  });
+
+  describe('documentNameFilterExpression', () => {
+    const document1 = { id: '1', name: 'aBcD' };
+    const document2 = { id: '2', name: 'dEfG' };
+    const document3 = { id: '3', name: 'bGhI' };
+
+    beforeEach(() => {
+      stateService.getAllDocumentNames = () => [document1, document2, document3];
+    });
+    
+    // null, undefined and blank cases
+    [ null, undefined, ' ', '' ].forEach(x => {
+      it(`should return empty array when filter is ${x}`, () => {
+        const result = TestBed.inject(TakeoffItemGridColumnDefinition).documentNameFilterExpression(x);
+
+        expect(result).toEqual([]);
+      });
+    });
+
+    // no match
+    it('should return the expected filter expression when there are NO matching text', () => {
+      const result = TestBed.inject(TakeoffItemGridColumnDefinition).documentNameFilterExpression('TextNotMatchingAnyDocumentName');
+
+      expect(result).toEqual(['jobModelId', '=', '']);
+    });
+
+    // match tests
+    [
+      // same case
+      { request: 'a', expectedFilter: [['jobModelId', '=', '1']] },
+      // lower case
+      { request: 'e', expectedFilter: [['jobModelId', '=', '2']] },
+      // upper case
+      { request: 'H', expectedFilter: [['jobModelId', '=', '3']] },
+      // matching 1 and 2
+      { request: 'd', expectedFilter: [['jobModelId', '=', '1'], "or", ['jobModelId', '=', '2']] },
+      // matching 1 and 3
+      { request: 'B', expectedFilter: [['jobModelId', '=', '1'], "or", ['jobModelId', '=', '3']] },
+      // matching 2 and 3
+      { request: 'g', expectedFilter: [['jobModelId', '=', '2'], "or", ['jobModelId', '=', '3']] },
+    ].forEach(x => {
+      it(`should return the expected filter expression when the filter text is ${x.request}`, () => {
+        const result = TestBed.inject(TakeoffItemGridColumnDefinition).documentNameFilterExpression(x.request);
+
+        expect(result).toEqual(x.expectedFilter);
+      });
+    })
   });
 });

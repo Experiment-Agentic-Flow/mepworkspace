@@ -1,4 +1,4 @@
-import { ChangeMethod, ViewRow } from '@hcworkspace/ecui/ui-common';
+import { ChangeMethod } from '@hcworkspace/ecui/ui-common';
 import { Estimate } from './Estimate';
 import { EstimateDataSource } from './EstimateDataSource';
 import { EstimatingEntity, EstimatingGroupEntity, TwineRec } from './TwineRec';
@@ -19,22 +19,12 @@ describe('TwineRec', () => {
 
     subject = new EstimatingGroupEntity(estimate, 'type-id', 'id');
 
-    const defaultObjectKeys = subject.defaultObjectKeys();
-    const rowCreated = subject.rowCreated(new ViewRow());
-    const totalingFields = subject.totalingFields;
-    const getChildItems = subject.getChildItems();
     subject.isUnassignedField('name');
     subject.fieldChangeRequiresRecalc('name');
     subject.fieldChangeRequiresRetotal('name');
 
     expect(subject.orderFieldName).toBeUndefined();
     expect(subject.hasChildItems).toBeFalsy();
-    // expect(subject.recalcOnFieldChange('code', '', '')).toBeFalsy();
-    // expect(subject.recalcOnFieldChange('code', '', undefined)).toBeFalsy();
-    // expect(subject.recalcOnFieldChange('estimateId', undefined, '1')).toBeFalsy();
-
-    const typeName = subject.getUserFriendlyTypeName();
-    //let typeFieldInfo = subject.getTypeFieldInfos();
     const entity = new EstimatingGroupEntity(estimate, 'type-id', 'id');
 
     subject.copyFieldValue(undefined, 'code');
@@ -62,27 +52,4 @@ describe('TwineRec', () => {
     const entity = new EstimatingEntity(estimate, 'type-id', 'id');
     expect(entity.isPending).toBeFalsy();
   });
-/*
-  it('change first Char To UpperCase', () => {
-    const estimate = new Estimate('@test', 'test estimate');
-    EstimateDataSource.buildMockEstimate(estimate);
-
-    subject = new EstimatingGroupEntity(estimate, 'type-id', 'id');
-    let text = TwineRec.firstCharToUpperCase('Name');
-
-    text = TwineRec.firstCharToUpperCase('name');
-    expect(text).toBe('Name');
-  });
-
-  it('change first Char To LowerCase', () => {
-    const estimate = new Estimate('@test', 'test estimate');
-    EstimateDataSource.buildMockEstimate(estimate);
-
-    subject = new EstimatingGroupEntity(estimate, 'type-id', 'id');
-    let text = TwineRec.firstCharToLowerCase('name');
-
-    text = TwineRec.firstCharToLowerCase('Name');
-    expect(text).toBe('name');
-  });
-*/  
 });

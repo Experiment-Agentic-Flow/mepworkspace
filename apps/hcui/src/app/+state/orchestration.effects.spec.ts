@@ -144,16 +144,16 @@ describe('Orchestration effects', () => {
         emits.push(e);
         expect(emits[0]).toEqual([apiError, true]);
 
-      jest.spyOn(subject, 'navigateApiError');
-      subject.navigateApiError({ test: 'test' });
-      expect(subject.navigateApiError).toHaveBeenCalled();
+        jest.spyOn(subject, 'navigateApiError');
+        subject.navigateApiError({ test: 'test' });
+        expect(subject.navigateApiError).toHaveBeenCalled();
 
-      expect(router.navigate).toHaveBeenCalledWith(
-        ['apiError'],
-        Object({
-          queryParams: Object({ errorMessage: '{"error":"estimate-id","type":"[Estimates] API Error Estimates"}' }),
-        })
-      );
+        expect(router.navigate).toHaveBeenCalledWith(
+          ['apiError'],
+          Object({
+            queryParams: Object({ errorMessage: '{"error":"estimate-id","type":"[Estimates] API Error Estimates"}' }),
+          })
+        );
       });
     });
 
@@ -241,10 +241,10 @@ describe('Orchestration effects', () => {
   it(`should dispatch ${LayersActions.initializeEstimateTree},
         ${AnnotationsActions.updateCurrentAdderOrElevationValue},
         and ${ProjectsActions.selectProject}
-        actions on ${HcuiEstimateActions.createEstimateSagaSuccess}`, () => {
+        actions on ${HcuiEstimateActions.createEstimateByOrchestratorSuccess}`, () => {
     const projectId = 'proj1';
     actions$ = hot('a', {
-      a: HcuiEstimateActions.createEstimateSagaSuccess({
+      a: HcuiEstimateActions.createEstimateByOrchestratorSuccess({
         createEstimateInformation: <any>{ estimate: <any>{ projectId: projectId } },
       }),
     });
@@ -259,12 +259,12 @@ describe('Orchestration effects', () => {
     );
   });
 
-  it('should redirect to takeoff-options when the createEstimateSagaSuccess action is dispatched', () => {
+  it('should redirect to takeoff-options when the createEstimateByOrchestratorSuccess action is dispatched', () => {
     const router = TestBed.inject(Router);
     jest.spyOn(router, 'navigate');
 
     actions$ = hot('--a', {
-      a: HcuiEstimateActions.createEstimateSagaSuccess({
+      a: HcuiEstimateActions.createEstimateByOrchestratorSuccess({
         createEstimateInformation: <any>{ estimate: <any>{ projectId: '12' } },
       }),
     });

@@ -5,6 +5,7 @@ import { Vendorweb3dProductEffects } from './product.effects';
 import { ProductDetailsService } from '../../services/product/product-details.service';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import * as ProductActions from './product.actions';
+import { Store } from '@ngrx/store';
 
 describe('Product Effects', () => {
   let actions$: ReplaySubject<any>;
@@ -20,12 +21,17 @@ describe('Product Effects', () => {
       },
     };
 
+    const storeStub = {
+      select() {},
+    };
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         Vendorweb3dProductEffects,
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
         { provide: ProductDetailsService, useFactory: () => productDetailsServiceStub },
+        { provide: Store, useFactory: () => storeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -37,6 +43,13 @@ describe('Product Effects', () => {
   it('should be created', () => {
     const effects = TestBed.inject(Vendorweb3dProductEffects);
     expect(effects).toBeTruthy();
+  });
+
+  describe('ngrxOnInitEffects', () => {
+    it('should dispatch productEffectsInit action', () => {
+      const action = effects.ngrxOnInitEffects();
+      expect(action).toEqual({ type: ProductActions.productEffectsInit.type });
+    });
   });
 
   describe('loadProductDetails$', () => {

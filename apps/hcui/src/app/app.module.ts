@@ -3,7 +3,6 @@ import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
-import { HcuiApplicationSettingsDataAccessModule } from '@hcworkspace/hcui/application-settings/data-access';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 import {
   CloseoutStateService as CloseoutStateServiceInterface,
@@ -41,7 +40,6 @@ import { TakeoffAssembliesFeatureStateServiceInterface } from '@hcworkspace/hcui
 import { StateService as AutomaticFittingsDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { StateService as TakeoffCustomItemsDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { StateService as TakeoffCustomItemsStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/feature';
-import { StateService as TakeoffEstimateAssembliesDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
 import { StateService as TakeoffEstimateAssembliesStateServiceInterface } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 import { TakeoffFavoritesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/favorites/feature';
 import { HvacTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/hvac/data-access';
@@ -65,9 +63,7 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
-import {
-  SharedApplicationSettingsDataAccessModule,
-} from '@hcworkspace/shared/application-settings/data-access';
+import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { StateService as LicenseStateServiceInterface } from '@hcworkspace/shared/application/guard/data-access';
 import {
@@ -283,7 +279,6 @@ import { SharedStylesFeatureStateService } from './module-services/shared-styles
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
 import { TakeoffCustomItemsDataAccessStateService } from './module-services/takeoff-custom-items-data-access-state.service';
 import { TakeoffCustomItemsStateService } from './module-services/takeoff-custom-items-state.service';
-import { TakeoffEstimateAssembliesDataAccessStateService } from './module-services/takeoff-estimate-assemblies-data-access-state.service';
 import { TakeoffEstimateAssembliesStateService } from './module-services/takeoff-estimate-assemblies-state.service';
 import { TakeoffFavoritesFeatureStateService } from './module-services/takeoff-favorites-state.service';
 import { TakeoffHvacFeatureStateService } from './module-services/takeoff-hvac-feature-state.service';
@@ -443,10 +438,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       provide: TakeoffCustomItemsDataAccessStateServiceInterface,
       useExisting: TakeoffCustomItemsDataAccessStateService,
     },
-    {
-      provide: TakeoffEstimateAssembliesDataAccessStateServiceInterface,
-      useExisting: TakeoffEstimateAssembliesDataAccessStateService,
-    },
     { provide: TakeoffRecommendedFeatureStateServiceInterface, useExisting: TakeoffRecommendedFeatureStateService },
     { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
     { provide: BreadcrumbsStateServiceInterface, useExisting: BreadcrumbsApiStateService },
@@ -511,7 +502,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     DragDropModule,
     SharedContactsFeatureModule,
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
-    HcuiApplicationSettingsDataAccessModule,
     HcuiTakeoffEstimateFeatureModule,
     SharedTermsOfServiceDataAccessModule,
     FeatureToggleModule,

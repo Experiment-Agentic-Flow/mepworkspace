@@ -1,10 +1,10 @@
+import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationPropertiesToUpdate,
   DescriptionByTakeoffIds,
-  MeasurementReportRequest,
   OrderDirection,
   TakeOffIdsByDrawingId,
   TakeOffIdsByDrawingIdAndMultiPageId,
@@ -12,7 +12,6 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createAction, props, union } from '@ngrx/store';
 
 export const ANNOTATIONS_ACTIONS_SOURCE = 'Annotations';
@@ -116,13 +115,6 @@ export const updateAnnotationGroupSuccess = createAction(
   '[Annotations] Update Annotation Group Success',
   (payload: AnnotationGroup) => ({ payload })
 );
-
-export const setActiveCanvasCommand = createAction(
-  '[Annotations] Set Active Canvas Command',
-  (payload: CanvasCommand) => ({ payload })
-);
-
-export const clearActiveCanvasCommand = createAction('[Annotations] Clear Active Canvas Command');
 
 export const updateAnnotationScale = createAction(
   '[Annotations] Update Annotations Scale',
@@ -398,29 +390,14 @@ export const manuallyAlignDrawingsSuccess = createAction(
 
 export const manuallyAlignDrawingsError = createAction('[Annotations] Manual Align Drawings Error');
 
-export const getMeasurementReportData = createAction(
-  '[Annotations] Get Measurement Report Data',
-  (measurementReportRequestObject: MeasurementReportRequest, estimateName: string) => ({
-    measurementReportRequestObject,
-    estimateName,
-  })
-);
-
-export const getMeasurementReportDataSuccess = createAction(
-  '[Annotations] Get Measurement Report Data Success',
-  (filename: string) => ({ filename })
-);
-
 export const updateCurrentAdderOrElevationValue = createAction(
   '[Annotations] Update Current Adder and Elevation Value',
   (currentAdderOrElevationValue?: number) => ({ currentAdderOrElevationValue })
 );
 
-export const getMeasurementReportDataError = createAction('[Annotations] Measurement Report Data Error');
-
 export const deleteTakeoffSuccess = createAction(
   '[Annotations] Delete Takeoff Success',
-  (deletedAnnotationGroupId: string) => ({ deletedAnnotationGroupId })
+  (deletedAnnotationGroupIds: string[]) => ({ deletedAnnotationGroupIds })
 );
 
 export const unlinkAnnotationSuccess = createAction(
@@ -440,6 +417,20 @@ export const deleteAnnotationGroupsByItemIdsSuccess = createAction(
 
 export const deleteAnnotationGroupsByItemIdsError = createAction(
   '[Annotations] Delete Annotation Groups By Item ids Error'
+);
+
+export const deleteAnnotationGroupsByItemIdsFromTypical = createAction(
+  '[Annotations] Delete Annotation Groups By Item ids from typical',
+  (payload: string[]) => ({ payload })
+);
+
+export const deleteAnnotationGroupsByItemIdsFromTypicalSuccess = createAction(
+  '[Annotations] Delete Annotation Groups By Item ids from typical Success',
+  (payload: string[]) => ({ payload })
+);
+
+export const deleteAnnotationGroupsByItemIdsFromTypicalError = createAction(
+  '[Annotations] Delete Annotation Groups By Item ids from typical Error'
 );
 
 export const setOrderAndSaveAnnotationGroups = createAction(
@@ -462,6 +453,13 @@ export const deleteLinkedGroupConfirmed = createAction(
   (annotationGroup: AnnotationGroup) => ({ annotationGroup })
 );
 
+export const linkedAnnotationGroupsPersistenceRequiresHandling = createAction(
+  '[Annotations] Linked Annotation Groups Persistence Requires Handling',
+  (data: AnnotationGroupPersistenceData) => ({
+    data,
+  })
+);
+
 const allAnnotationActions = union({
   setCurrentAnnotationGroup,
   resetCurrentAnnotationGroup,
@@ -481,8 +479,6 @@ const allAnnotationActions = union({
   saveNonTakeoffAnnotations,
   saveNonTakeoffAnnotationsSuccess,
   saveNonTakeoffAnnotationsError,
-  setActiveCanvasCommand,
-  clearActiveCanvasCommand,
   updateAnnotationScale,
   updateAnnotationScaleSuccess,
   updateAnnotationScaleFailure,
@@ -546,15 +542,15 @@ const allAnnotationActions = union({
   updateAnnotationFilterCategories,
   updateFilterTakeoffIds,
   updateAnnotationBaseFilters,
-  getMeasurementReportData,
-  getMeasurementReportDataSuccess,
-  getMeasurementReportDataError,
   updateCurrentAdderOrElevationValue,
   deleteTakeoffSuccess,
   unlinkAnnotationSuccess,
   deleteAnnotationGroupsByItemIds,
   deleteAnnotationGroupsByItemIdsSuccess,
   deleteAnnotationGroupsByItemIdsError,
+  deleteAnnotationGroupsByItemIdsFromTypical,
+  deleteAnnotationGroupsByItemIdsFromTypicalSuccess,
+  deleteAnnotationGroupsByItemIdsFromTypicalError,
   promptDeleteLinkedGroupId,
   deleteLinkedGroupCancelled,
   deleteLinkedGroupConfirmed,

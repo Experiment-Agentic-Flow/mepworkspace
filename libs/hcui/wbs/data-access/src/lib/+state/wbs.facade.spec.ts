@@ -24,6 +24,7 @@ describe('WbsFacade', () => {
     lastCreatedNode: <any>{ treeName: 'treeName' },
     nodesLoaded: false,
     selectedNodesExtended: [],
+    selectedTagsForMultipleDuplicate: [],
     additionalTreesToCreate: [],
     isWbsUpdateInProgress: false,
     defaultNodeCopies: [],
@@ -306,6 +307,16 @@ describe('WbsFacade', () => {
     subject.setSelectedNodesExtended([]);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setSelectedNodesExtended({ wbsNodesExtended: [] }));
+  });
+
+  it('setSelectedTagsForMultipleDuplicate() should dispatch an setSelectedTagsForMultipleDuplicate() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jest.fn(() => 'dispatch');
+    const subject = TestBed.inject(WbsFacade);
+
+    subject.setSelectedTagsForMultipleDuplicate([]);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setSelectedTagsForMultipleDuplicate({ wbsNodesExtended: [] }));
   });
 
   it('setSelectedCategory() should dispatch the categorySelected() action', () => {
@@ -596,5 +607,20 @@ describe('WbsFacade', () => {
     subject.allWbsNodes$.subscribe((data) => emits.push(data));
 
     expect(emits[0]).toEqual(expectedNodes);
+  });
+
+  describe('isCreateWbsTagPopupVisible', () => {
+    it('should provide initial false value for isCreateWbsTagPopupVisible', () => {
+      const subject = TestBed.inject(WbsFacade);
+
+      expect(subject.isCreateWbsTagPopupVisible()).toBe(false);
+    });
+  });
+  describe('categoryWbsTagId', () => {
+    it('should provide initial value for categoryWbsTagId', () => {
+      const subject = TestBed.inject(WbsFacade);
+
+      expect(subject.categoryWbsTagId()).toBe('');
+    });
   });
 });

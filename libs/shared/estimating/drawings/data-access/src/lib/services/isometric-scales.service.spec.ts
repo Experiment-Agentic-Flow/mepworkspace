@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-//import { Scale, SCALE_TYPE } from '../models/scale-model';
 import { IsometricScalesService } from './isometric-scales.service';
 
 describe('IsometricScalesService', () => {
@@ -20,8 +19,8 @@ describe('IsometricScalesService', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [{ provide: TranslocoService, useFactory: () => translocoServiceStub }],

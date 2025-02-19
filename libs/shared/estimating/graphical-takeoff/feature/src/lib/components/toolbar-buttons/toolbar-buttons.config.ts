@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { computed, Injectable } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
@@ -10,8 +11,12 @@ import {
   LinkedViewService,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { LeftNavigationType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, map, of } from 'rxjs';
+import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData } from './toolbar-buttons.component';
 
@@ -21,13 +26,15 @@ import { ToolbarButtonData } from './toolbar-buttons.component';
 export class ToolbarButtonsConfig {
   constructor(
     private autocountApi: AutocountApi,
+    private detachedWindowService: DetachedWindowService,
     private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
+    private featureFlagsApi: FeatureFlagsApi,
     private linkedViewService: LinkedViewService,
+    private measurementsApi: MeasurementsApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
-    private translocoService: TranslocoService,
-    private detachedWindowService: DetachedWindowService
+    private translocoService: TranslocoService
   ) {}
 
   private readonly canDrawAnnotations$ = combineLatest([
@@ -35,10 +42,10 @@ export class ToolbarButtonsConfig {
     this.autocountApi.activeContext$,
     this.drawingsApi.activeDrawingScale$,
   ]).pipe(
-    map(([isDigitalDrawingLoaded, autocountContext, loadedDrawingScale]) => {
+    map(([isDigitalDrawingLoaded, autocountContext, activeDrawingScale]) => {
       return (
         isDigitalDrawingLoaded &&
-        loadedDrawingScale?.id &&
+        activeDrawingScale?.id &&
         autocountContext.type !== AutocountContextType.ReviewingOnDrawing &&
         autocountContext.type !== AutocountContextType.AddingMissedSymbols
       );
@@ -446,11 +453,24 @@ export class ToolbarButtonsConfig {
     },
   };
 
+  private readonly enableInAppMeasurementSummary = computed(
+    () =>
+      this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_InAppMeasurementSummary)() &&
+      !this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_3dQuantityTakeoff)()
+  );
+
+  private readonly isMeasurementSummaryOpen$ = toObservable(this.measurementsApi.isSummaryOpen);
+
   readonly measurementSummary: ToolbarButtonData = {
     onClick: () => {
-      this.sharedGraphicalTakeoffFacade.measurementSummary();
+      const isOpen = this.measurementsApi.isSummaryOpen();
+      if (this.enableInAppMeasurementSummary()) {
+        this.measurementsApi.setIsSummaryOpen(!isOpen);
+      } else {
+        this.measurementsApi.downloadSummary();
+      }
     },
-    isActive$: of(false),
+    isActive$: this.isMeasurementSummaryOpen$,
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
     tooltipText$: of(this.translocoService.translate('canvas.measurementSummary')),
     icon$: of({ svgSrc: this.assetPath('measurement-summary.svg') }),
@@ -466,6 +486,19 @@ export class ToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('canvas.downloadActiveDrawing')),
     icon$: of({ svgSrc: this.assetPath('download-drawing.svg') }),
     dataTestId: 'canvasDownloadActiveDrawing',
+  };
+
+  readonly debug: ToolbarButtonData = {
+    onClick: () => {
+      this.sharedGraphicalTakeoffFacade.toggleLeftNavigation({ type: LeftNavigationType.Debug });
+    },
+    isActive$: toObservable(
+      computed(() => this.sharedGraphicalTakeoffFacade.leftNavigationContext().type === LeftNavigationType.Debug)
+    ),
+    isDisabled$: of(false),
+    tooltipText$: of('Debug'),
+    icon$: of({ svgSrc: this.assetPath('build.svg') }),
+    dataTestId: 'canvasDebugTool',
   };
 
   private assetPath(fileName: string) {

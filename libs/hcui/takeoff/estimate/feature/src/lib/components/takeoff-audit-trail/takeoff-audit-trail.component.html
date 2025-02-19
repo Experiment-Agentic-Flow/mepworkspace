@@ -1,6 +1,6 @@
 <div class="takeoff-audit-trail-container h-100">
   <mep-takeoff-audit-trail-grid
-    [dataSource]="auditTrail"    
+    [dataSource]="auditTrail"
     [hasGraphicalTakeoff]="hasGraphicalTakeoff"
     (selectedItemId)="onSelectItemId($event)"
     (duplicateSelectedRowClicked)="onAuditTrailGridDuplicateRowClicked($event)"
@@ -23,8 +23,10 @@
   <mep-takeoff-duplicate-multiple-items
     [visible]="isMultipleDuplicateItemsPopUpVisible"
     (isPopUpOpen)="onMultipleDuplicateItemsPopUpVisible($event)"
-    (duplicationSuccess)="onDuplicationSuccess()"    
+    (duplicationSuccess)="onDuplicationSuccess()"
   ></mep-takeoff-duplicate-multiple-items>
+
+  <mep-create-wbs-tag></mep-create-wbs-tag>
 
   <mep-takeoff-duplicate-assembly-item
     *ngIf="isDuplicateTakeoffPanelOpen && !showDuplicateItemPanel()"

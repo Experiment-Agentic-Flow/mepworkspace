@@ -5,6 +5,7 @@ import {
   CanvasTool,
   DrawingViewport,
   FabricWorkspaceAnnotation,
+  LeftNavigationContext,
   MultiPageRunInfo,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Observable } from 'rxjs';
@@ -51,6 +52,21 @@ export abstract class SharedGraphicalTakeoffApi {
    * Emits when annotations are loaded on the canvas.
    */
   abstract readonly annotationsLoaded$: Observable<void>;
+
+  /**
+   * The value indicating if the vertical length is enabled.
+   */
+  abstract readonly verticalLengthEnabled: Signal<boolean>;
+
+  /**
+   * The value indicating if the vertical length is elevation.
+   */
+  abstract readonly isElevationEnabled: Signal<boolean>;
+
+  /**
+   * The value of the vertical length.
+   */
+  abstract readonly adderOrElevationValue: Signal<number>;
 
   abstract readonly mergeMode: Signal<boolean>;
 
@@ -115,6 +131,11 @@ export abstract class SharedGraphicalTakeoffApi {
    * The workspace to be created.
    */
   abstract readonly workspaceToCreate: Signal<WorkspaceToCreate>;
+
+  /**
+   * Emits the current value of the left navigation context.
+   */
+  abstract readonly leftNavigationContext: Signal<LeftNavigationContext>;
 
   /**
    * Sets the active canvas tool.
@@ -201,6 +222,8 @@ export abstract class SharedGraphicalTakeoffApi {
    * Resets the workspace to create.
    */
   abstract resetWorkspaceToCreate(): void;
+
+  abstract toggleLeftNavigation(leftNavigationContext: LeftNavigationContext): void;
 }
 
 /**

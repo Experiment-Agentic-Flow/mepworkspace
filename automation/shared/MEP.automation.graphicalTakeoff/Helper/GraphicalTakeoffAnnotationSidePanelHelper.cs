@@ -42,6 +42,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAnnotationSidePanelPage.ClickSaveStyleChangesButton();
       Assert.Equal("Please enter a unique style name", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextDuplicateStyleNameWarning());
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysJobStyleNameField("_CanvasStyle");
+      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickSaveStyleChangesButton();
     }
 
@@ -130,7 +131,9 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void SetLinePattern(string linePattern)
     {
       _graphicalTakeoffAnnotationSidePanelPage.ClickLinePatternDropdown();
+      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificLinePatternInDropdown(linePattern);
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       Thread.Sleep(2000);
     }
 
@@ -160,7 +163,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     {
       _graphicalTakeoffAnnotationSidePanelPage.ClickPointTextField();
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysToPointTextField(pointText);
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _waitHelper.PowerNap("large");
     }
@@ -183,6 +186,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
     {
       _graphicalTakeoffAnnotationSidePanelPage.MoveSidePanelTransparencySlider(transparencySliderValue);
       _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+      _waitHelper.PowerNap("large");
     }
 
     public void SetStrokeWidth(string strokeWidth)
@@ -204,30 +209,52 @@ namespace MEP.automation.graphicalTakeoff.Helper
       SetStrokeWidth(strokeWidth);
     }
 
+    //PowerNap code lines are added temporarily until task HON-30325 is resolved.
     public void UpdateLengthStyleAnnotationProperties()
     {
       SetFillColorPink();
+      _waitHelper.PowerNap("large");
       SetOutlineColorPurple();
+      _waitHelper.PowerNap("large");
       SetLineColorGray();
+      _waitHelper.PowerNap("large");
       SetPointStyleAnnotationProperties("GFI");
+      _waitHelper.PowerNap("large");
       SetLinePattern("Dashed");
+      _waitHelper.PowerNap("large");
       SetPointSize("15");
+      _waitHelper.PowerNap("large");
       SetStrokeWidth("15w");
+      _waitHelper.PowerNap("large");
       SetPointTransparency(50);
+      _waitHelper.PowerNap("large");
       SetPointText("LCN_Test");
+      _waitHelper.PowerNap("large");
     }
 
+    // PowerNap code lines are added temporarily until task HON-30325 is resolved.
     public void UpdatePointStyleAnnotationProperties()
     {
       SetFillColorPink();
+      _waitHelper.PowerNap("large");
       SetOutlineColorPurple();
+      _waitHelper.PowerNap("large");
       SetPointStyleAnnotationProperties("GFI");
+      _waitHelper.PowerNap("large");
       SetPointSize("15");
+      _waitHelper.PowerNap("large");
       SetPointText("LCN_Test");
+      _waitHelper.PowerNap("large");
       SetPointTransparency(50);
+      _waitHelper.PowerNap("large");
       MoveAnnotationPropertiesPanelToBottom();
+      _waitHelper.PowerNap("large");
       SetPointTextColorYellow();
+      SetPointTextColorYellow();
+      _waitHelper.PowerNap("large");
       SetPointTextBackgroundColorGreen();
+      SetPointTextColorYellow();
+      _waitHelper.PowerNap("large");
     }
 
     public void UpdateWorkspaceScaleAnnotationSidePanel(string unitOfMeasure)

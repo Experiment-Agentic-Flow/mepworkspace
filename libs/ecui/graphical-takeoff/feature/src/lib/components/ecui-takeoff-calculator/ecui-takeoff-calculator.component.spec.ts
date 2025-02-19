@@ -241,7 +241,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     createComponent();
     //let expected = { value: '{"resultValue":3,"subtract":false}' };
     let expected = new TakeoffCalculatorResult();
-    component.onAdd(expected);
+    component.onAddToQuantity(expected);
 
     expect(takeoffCalculatorService.store).toHaveBeenCalledWith(TakeoffCalculatorMessageKey.Add, expected);
   });
@@ -250,7 +250,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     createComponent();
     //let expected = { value: '{"resultValue":3,"subtract":true}' };
     let expected = new TakeoffCalculatorResult();
-    component.onSubtract(expected);
+    component.onSubtractFromQuantity(expected);
 
     expect(takeoffCalculatorService.store).toHaveBeenCalledWith(TakeoffCalculatorMessageKey.Subtract, expected);
   });
@@ -499,17 +499,17 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     changeValue.estimateItemId = component.selectedEstimateItem.id;
 
     component.processTakeoffCalculatorServiceChange(TakeoffCalculatorMessageKey.PassesChanged, changeValue);
-    expect(component.passes).toBeTruthy();
+    expect(component.passesByNumber).toBeTruthy();
 
     component.processTakeoffCalculatorServiceChange(
       TakeoffCalculatorMessageKey.PassesChanged,
       JSON.stringify(changeValue)
     );
-    expect(component.passes).toBeTruthy();
+    expect(component.passesByNumber).toBeTruthy();
 
-    component.onReviewPass(undefined);
+    component.onShowPassReview(undefined);
     expect(component.itemCalculatorHeaderPrefix).toBeFalsy();
-    component.onReviewPass(new Pass());
+    component.onShowPassReview(new Pass());
     expect(component.itemCalculatorHeaderPrefix).toBeTruthy();
   });
 });

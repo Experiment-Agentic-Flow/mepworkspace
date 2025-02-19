@@ -17,7 +17,9 @@ describe('DistributionboardDemandthresholdComponent', () => {
     minValueInclusive: true,
     maxValueInclusive: true,
     decimalPlaces: 2,
-    additionalInfo: null
+    selectAlternativeStep: 1,
+    preferredAlternativeValue: 1,
+    additionalInfo: ''
   }
   
   beforeEach(async () => {

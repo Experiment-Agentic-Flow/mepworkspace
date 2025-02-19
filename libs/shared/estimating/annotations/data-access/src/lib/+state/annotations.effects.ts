@@ -1,5 +1,6 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   AnnotationGroup,
@@ -17,14 +18,12 @@ import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { format } from 'date-fns';
 import { cloneDeep } from 'lodash';
 import { EMPTY, Subject, of } from 'rxjs';
-import { catchError, concatMap, map, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, map, mergeMap, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
-import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsPartialState } from './annotations.reducer';
@@ -41,7 +40,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     private stateService: StateService,
     private stylesFacade: StylesFacade,
     private drawingCompareService: DrawingCompareService,
-    private measurementReportService: MeasurementReportService,
     private drawingsFacade: DrawingsFacade,
     private store: Store<AnnotationsPartialState>,
     private toastService: MepToastService
@@ -629,31 +627,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     )
   );
 
-  getMeasurementReportData$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.getMeasurementReportData),
-      concatMap((action) => {
-        return this.measurementReportService.getMeasurementReportData(action.measurementReportRequestObject).pipe(
-          map((data: Blob) => {
-            var filename = this.buildExcelFileName(action.estimateName);
-            this.downloadExcelBlob(data, filename);
-            this.toastService.success(
-              this.translocoService.translate('sharedAnnotations.measurementSummary.toast.completeMsg'),
-              'success'
-            );
-            return AnnotationActions.getMeasurementReportDataSuccess(filename);
-          }),
-          catchError((_) => {
-            this.toastService.error(
-              this.translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
-            );
-            return of(AnnotationActions.getMeasurementReportDataError());
-          })
-        );
-      })
-    )
-  );
-
   deleteAnnotationGroupsByItemIds$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.deleteAnnotationGroupsByItemIds),
@@ -664,6 +637,26 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           }),
           catchError((_) => {
             return of(AnnotationActions.deleteAnnotationGroupsByItemIdsError());
+          })
+        );
+      })
+    )
+  );
+
+  deleteAnnotationGroupsByItemIdsFromTypical$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypical),
+      concatMap((action) => {
+        return this.annotationsService.deleteAnnotationGroupsByItemIds(action.payload).pipe(
+          mergeMap(() => [
+            AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.payload),
+            AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(),
+          ]),
+          catchError((_) => {
+            return of(
+              AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalError(),
+              AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError()
+            );
           })
         );
       })
@@ -761,20 +754,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
       .subscribe((annotationGroups) => {
         this.store.dispatch(AnnotationActions.updateAnnotationFilterCategories(annotationGroups));
       });
-  }
-
-  private buildExcelFileName(estimateName: string) {
-    var currentDate = format(new Date(), 'yyyyMMdd');
-    var fileName = estimateName + '_' + currentDate + '.xlsx';
-    return fileName;
-  }
-
-  private downloadExcelBlob(response, fileName) {
-    // Doing it this way allows you to name the file
-    var link = document.createElement('a');
-    link.href = window.URL.createObjectURL(response);
-    link.download = fileName;
-    link.click();
   }
 
   ngOnDestroy(): void {

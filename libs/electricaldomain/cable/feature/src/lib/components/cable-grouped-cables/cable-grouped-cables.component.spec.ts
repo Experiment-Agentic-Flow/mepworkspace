@@ -18,7 +18,9 @@ describe('CableGroupedCablesComponent', () => {
     available: true,
     notAvailableReason: '',
     decimalPlaces: 0,
-    additionalInfo: null
+    selectAlternativeStep: 1,
+    preferredAlternativeValue: 1,
+    additionalInfo: ''
   }
   let grpSimOverloadOpts : BooleanOptions = {
     available: true,

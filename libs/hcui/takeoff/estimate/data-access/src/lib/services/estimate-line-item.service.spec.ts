@@ -557,6 +557,7 @@ describe('EstimateLineItemService', () => {
       wbsMetadata: {},
       isAssembly: false,
       laborValues: {},
+      workBreakdown1: 'workBreakdown1',
       workBreakdown2: 'workBreakdown2',
       workBreakdown3: 'workBreakdown3',
       workBreakdown4: 'workBreakdown4',
@@ -578,6 +579,7 @@ describe('EstimateLineItemService', () => {
           id: estimateLineItem.id,
           drawingId: estimateLineItem.drawingId,
           wbsMetadata: estimateLineItem.wbsMetadata,
+          workBreakdown1: estimateLineItem.workBreakdown1,
           workBreakdown2: estimateLineItem.workBreakdown2,
           workBreakdown3: estimateLineItem.workBreakdown3,
           workBreakdown4: estimateLineItem.workBreakdown4,
@@ -936,4 +938,21 @@ describe('EstimateLineItemService', () => {
       expect(emittedResult).toBeTruthy();
     })
   );
+
+  describe('getAnnotationsByEstimateIdAndGroupTypes', () => {
+    it('should call the annotations service to get the items by annotationGroupIds', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      const annotationGroupIds = ['1', '2'];
+
+      subject.getItemsByAnnotationGroupIds(annotationGroupIds).subscribe();
+
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+      const req = httpTestingController.expectOne(
+        `${estimateLineItemURI}/v2/estimatelineitem/records/annotationGroupIds?AnnotationGroupIds=${annotationGroupIds[0]}&AnnotationGroupIds=${annotationGroupIds[1]}`
+      );
+      expect(req.request.method).toEqual('GET');
+    });
+  });
 });

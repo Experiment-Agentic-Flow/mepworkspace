@@ -5,7 +5,9 @@ globalThis.ngJest = {
     errorOnUnknownProperties: true,
   },
 };
-import 'jest-preset-angular/setup-jest';
+import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
+
+setupZoneTestEnv();
 import { NumberOptions, VoltageDropSupplyType, VoltageDropMode, FaultLevelOptions, VoltageDropSettingsOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of, EMPTY } from 'rxjs';
 import { SupplyFacade } from '../../data-access/src/lib/+state/supply.facade';
@@ -19,6 +21,8 @@ export const dummyNumberOpts: NumberOptions = {
   maxValueInclusive: true,
   minValue: 230,
   minValueInclusive: true,
+  selectAlternativeStep: 1,
+  preferredAlternativeValue: 230,
   notAvailableReason: ''
 }
 
@@ -29,27 +33,27 @@ let supply: ViewSupply = {
 }
 
 let faultLevelOpts: FaultLevelOptions = {
-  faultCurrent: { additionalInfo: '', available: true, decimalPlaces: 2, maxValue: 1, maxValueInclusive: true, minValue: 0.02, minValueInclusive: true, notAvailableReason: '' },
-  powerFactor: { additionalInfo: '', available: true, decimalPlaces: 2, maxValue: 1, maxValueInclusive: true, minValue: 0.02, minValueInclusive: true, notAvailableReason: '' },
-  re: { additionalInfo: '', available: true, decimalPlaces: 2, maxValue: 1, maxValueInclusive: true, minValue: 0.02, minValueInclusive: true, notAvailableReason: '' },
-  xe: { additionalInfo: '', available: true, decimalPlaces: 2, maxValue: 1, maxValueInclusive: true, minValue: 0.02, minValueInclusive: true, notAvailableReason: '' },
-  ze: { additionalInfo: '', available: true, decimalPlaces: 2, maxValue: 1, maxValueInclusive: true, minValue: 0.02, minValueInclusive: true, notAvailableReason: '' },
+  faultCurrent: { additionalInfo: '', available: true, decimalPlaces: 2, maxValue: 1, maxValueInclusive: true, minValue: 0.02, minValueInclusive: true, selectAlternativeStep: 0.1, preferredAlternativeValue: 0.02, notAvailableReason: '' },
+  powerFactor: { additionalInfo: '', available: true, decimalPlaces: 2, maxValue: 1, maxValueInclusive: true, minValue: 0.02, minValueInclusive: true, selectAlternativeStep: 0.1, preferredAlternativeValue: 0.02, notAvailableReason: '' },
+  re: { additionalInfo: '', available: true, decimalPlaces: 2, maxValue: 1, maxValueInclusive: true, minValue: 0.02, minValueInclusive: true, selectAlternativeStep: 0.1, preferredAlternativeValue: 0.02, notAvailableReason: '' },
+  xe: { additionalInfo: '', available: true, decimalPlaces: 2, maxValue: 1, maxValueInclusive: true, minValue: 0.02, minValueInclusive: true, selectAlternativeStep: 0.1, preferredAlternativeValue: 0.02, notAvailableReason: '' },
+  ze: { additionalInfo: '', available: true, decimalPlaces: 2, maxValue: 1, maxValueInclusive: true, minValue: 0.02, minValueInclusive: true, selectAlternativeStep: 0.1, preferredAlternativeValue: 0.02, notAvailableReason: '' },
 }
 
 let voltageDropSettingsOpts: VoltageDropSettingsOptions = {
   addAdditionalDropAllowance: { available: true, notAvailableReason: '' },
-  limitsPercent: { additionalInfo: '', available: true, decimalPlaces: 2, maxValue: 100, maxValueInclusive: true, minValue: 1, minValueInclusive: true, notAvailableReason: '' },
-  minVoltageDropLimits: { additionalInfo: '', available: true, decimalPlaces: 2, maxValue: 400, maxValueInclusive: true, minValue: 10, minValueInclusive: true, notAvailableReason: '' },
+  limitsPercent: { additionalInfo: '', available: true, decimalPlaces: 2, maxValue: 100, maxValueInclusive: true, minValue: 1, minValueInclusive: true, selectAlternativeStep: 1, preferredAlternativeValue: 1, notAvailableReason: '' },
+  minVoltageDropLimits: { additionalInfo: '', available: true, decimalPlaces: 2, maxValue: 400, maxValueInclusive: true, minValue: 10, minValueInclusive: true, selectAlternativeStep: 1, preferredAlternativeValue: 10,  notAvailableReason: '' },
   supplyType: { available: true, availableOptions: [], notAvailableReason: '' },
-  voltageDropLimits: { additionalInfo: '', available: true, decimalPlaces: 2, maxValue: 400, maxValueInclusive: true, minValue: 10, minValueInclusive: true, notAvailableReason: '' },
+  voltageDropLimits: { additionalInfo: '', available: true, decimalPlaces: 2, maxValue: 400, maxValueInclusive: true, minValue: 10, minValueInclusive: true, selectAlternativeStep: 1, preferredAlternativeValue: 10,  notAvailableReason: '' },
   voltageDropMode: { available: true, availableOptions: [], notAvailableReason: '' }
 }
 
 export const supplyFacade: Partial<SupplyFacade> = {}
 supplyFacade.fetchedSupply$ = of(supply);
-supplyFacade.fetchedPhaseFaultLevelsOptions$ = of(faultLevelOpts);
-supplyFacade.fetchedEarthFaultLevelsOptions$ = of(faultLevelOpts);;
 supplyFacade.fetchedSystemEarthingOptions$ = EMPTY;
 supplyFacade.fetchedVoltageDropSettingOptions$ = EMPTY;
 supplyFacade.fetchedVoltageDropSettingOptions$ = of(voltageDropSettingsOpts);
 supplyFacade.nominalSinglePhaseVoltage$ = of(230);
+supplyFacade.phaseFaultLevelsOptions$ = of(faultLevelOpts);
+supplyFacade.earthFaultLevelsOptions$ = of(faultLevelOpts);;

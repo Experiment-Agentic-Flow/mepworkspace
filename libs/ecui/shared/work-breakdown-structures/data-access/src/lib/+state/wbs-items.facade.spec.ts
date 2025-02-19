@@ -8,6 +8,7 @@ import { StoreModule, Store } from '@ngrx/store';
 
 import { WbsItemsEffects } from './wbs-items.effects';
 import { WbsItemsFacade } from './wbs-items.facade';
+import { WbsItemDto} from '../models/dto/wbs';
 
 import { wbsItemsQuery } from './wbs-items.selectors';
 import {
@@ -19,7 +20,7 @@ import {
   WbsItemEdit,
   WbsItemDelete,
 } from './wbs-items.actions';
-import { WbsItemsState, WbsItem, initialStateWbsItems, wbsItemsReducer } from './wbs-items.reducer';
+import { WbsItemsState, initialStateWbsItems, wbsItemsReducer } from './wbs-items.reducer';
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
 import { RouterTestingModule } from '@angular/router/testing';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
@@ -46,7 +47,7 @@ describe('WbsItemsFacade', () => {
       lastModified: Date,
       lastModifiedBy: string,
       rootWorkBreakDownTypeId: string
-    ): WbsItem => ({
+    ): WbsItemDto => ({
       id,
       code: null,
       libraryId: null,

@@ -15,6 +15,7 @@ import { SummaryNotification } from '../models/summary-notification-model';
 import { EstimateLineItemSummaryService } from './estimate-line-item-summary.service';
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { GroupItem } from 'devextreme/common/data/custom-store';
 
 describe('Estimate Line Item Summary Service', () => {
   const getStore = (options: any) => {
@@ -34,6 +35,7 @@ describe('Estimate Line Item Summary Service', () => {
     key: 'id',
     onBeforeSend: (method: any, options: any) => {},
     loadUrl: `summaryURI`,
+    onLoaded: (result) => {},
     errorHandler: (error) => {},
   };
 
@@ -125,9 +127,7 @@ describe('Estimate Line Item Summary Service', () => {
       estimateLineItemSummaryService.getDataSourceConfiguration({ estimateId: '1', authorizationToken: 'token' });
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      expect(createStoreSpy.mock.calls[0][0].updateUrl).toEqual(
-        `${estimateLineItemURI}/v2/estimatelineitem/records`
-      );
+      expect(createStoreSpy.mock.calls[0][0].updateUrl).toEqual(`${estimateLineItemURI}/v2/estimatelineitem/records`);
     });
 
     it('should be configured to dispatch an action to flag that the summary grid has loaded', async () => {
@@ -145,6 +145,107 @@ describe('Estimate Line Item Summary Service', () => {
       await config.dataSource.load();
 
       expect(store.dispatch).toHaveBeenCalledWith(new SummaryGridLoadSuccess());
+    });
+
+    it('should sort the result by group keys if group keys are specified', () => {
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+
+      const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+
+      const groupKeys = ['workbreakdown4', 'workbreakdown3'];
+      const data = [
+        {
+          id: '1',
+          workbreakdown4: 'test',
+          workbreakdown3: 'test 30',
+        },
+        {
+          id: '2',
+          workbreakdown4: 'test 1',
+          workbreakdown3: 'test 23',
+        },
+        {
+          id: '3',
+          workbreakdown4: 'test 2',
+          workbreakdown3: 'test',
+        },
+        {
+          id: '4',
+          workbreakdown4: 'test 2',
+          workbreakdown3: 'test 1',
+        },
+        {
+          id: '5',
+          workbreakdown4: 'test',
+          workbreakdown3: 'test 23',
+        },
+      ];
+
+      estimateLineItemSummaryService.getDataSourceConfiguration({
+        estimateId: '1',
+        authorizationToken: 'token',
+        groupKeys,
+      });
+
+      createStoreSpy.mock.calls[0][0].onLoaded(data);
+
+      expect(data).toEqual([
+        {
+          id: '5',
+          workbreakdown4: 'test',
+          workbreakdown3: 'test 23',
+        },
+        {
+          id: '1',
+          workbreakdown4: 'test',
+          workbreakdown3: 'test 30',
+        },
+        {
+          id: '2',
+          workbreakdown4: 'test 1',
+          workbreakdown3: 'test 23',
+        },
+        {
+          id: '3',
+          workbreakdown4: 'test 2',
+          workbreakdown3: 'test',
+        },
+        {
+          id: '4',
+          workbreakdown4: 'test 2',
+          workbreakdown3: 'test 1',
+        },
+      ]);
+    });
+
+    it('should handle when the result is group type', () => {
+      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+
+      const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+
+      const groupKeys = ['workbreakdown4', 'workbreakdown3'];
+      const data = [
+        {
+          key: '1',
+          items: [{ id: '1' }, { id: '2' }],
+        },
+        {
+          key: '2',
+          items: [{ id: '1' }, { id: '2' }],
+        },
+      ] as GroupItem[];
+
+      const unmodifiedData = [...data];
+
+      estimateLineItemSummaryService.getDataSourceConfiguration({
+        estimateId: '1',
+        authorizationToken: 'token',
+        groupKeys,
+      });
+
+      createStoreSpy.mock.calls[0][0].onLoaded(data);
+
+      expect(data).toEqual(unmodifiedData);
     });
   });
 

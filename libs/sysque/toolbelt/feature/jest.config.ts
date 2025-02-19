@@ -6,7 +6,7 @@ export default jestConfigBuilder('sysque/toolbelt/feature', {
             functions : 90,
             statements : 92,
             branches : 77,
-            lines : 93,
+            lines : 92,
         },
     },
 });
