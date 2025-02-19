@@ -30,7 +30,7 @@
           {{ t('selectList') }}
         </div>
         <div id="noSelectedListDescription">
-          {{ t('selectListDescription') }}
+          {{ assemblyCategory === 'designation' ? t('selectDesignationListDescription') : t('selectListDescription') }}
         </div>
       </div>
     </div>
