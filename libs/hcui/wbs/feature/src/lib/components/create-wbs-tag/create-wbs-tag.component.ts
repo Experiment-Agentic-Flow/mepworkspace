@@ -9,6 +9,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { Guid } from 'guid-typescript';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-create-wbs-tag',
@@ -33,15 +34,15 @@ export class CreateWbsTagComponent implements OnDestroy {
   visible = computed(() => this.wbsFacade.isCreateWbsTagPopupVisible());
 
   newWbsTagForm: FormGroup<{
-    nodeName: FormControl<string>;
+    tagName: FormControl<string>;
   }>;
   currentBreakdown: { id: string; name: string };
   availableBreakdowns: { id: string; name: string }[] = [];
-  @ViewChild('nodeName') nodeNameInput: ElementRef;
+  @ViewChild('tagName') tagNameInput: ElementRef;
   customerForestId: string;
 
   constructor(private translocoService: TranslocoService) {
-    this.wbsFacade.customerForestId$.subscribe((customerForestId) => {
+    this.wbsFacade.customerForestId$.pipe(takeUntilDestroyed()).subscribe((customerForestId) => {
       this.customerForestId = customerForestId;
     });
 
@@ -54,7 +55,7 @@ export class CreateWbsTagComponent implements OnDestroy {
       .sort((a, b) => a.name.localeCompare(b.name));
 
     this.newWbsTagForm = new FormGroup({
-      nodeName: new FormControl(''),
+      tagName: new FormControl(''),
     });
 
     effect(() => {
@@ -75,15 +76,15 @@ export class CreateWbsTagComponent implements OnDestroy {
   }
 
   onShown() {
-    this.nodeNameInput.nativeElement.focus();
+    this.tagNameInput.nativeElement.focus();
   }
 
   onSubmitWbsForm() {
-   
+
     if (this.newWbsTagForm.valid) {
       const wbsNode: WbsNode = {
         id: Guid.create().toString(),
-        nodeName: this.newWbsTagForm.value.nodeName.trim(),
+        nodeName: this.newWbsTagForm.value.tagName.trim(),
         forestId: this.customerForestId,
         treeId: this.currentBreakdown.id,
         deleted: false,

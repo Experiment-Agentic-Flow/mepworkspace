@@ -43,26 +43,26 @@ describe('WbsTagSelectComponent', () => {
     wbsFacade.isCreateWbsTagPopupVisible = signal(false);
     wbsFacade.selectedTagsForMultipleDuplicate = signal([]);
     wbsFacade.wbsNodes = signal([]);
-    wbsFacade.categoryWbsTagId = signal(''),
-    wbsFacade.createNodeSuccess$ = new BehaviorSubject(null),
-    wbsFacade.lastCreatedNode$ = of({} as WbsNode);
+    (wbsFacade.categoryWbsTagId = signal('')),
+    (wbsFacade.createNodeSuccess$ = new BehaviorSubject(null)),
+    (wbsFacade.lastCreatedNode$ = of({} as WbsNode));
 
-      TestBed.configureTestingModule({
-        imports: [
-          WbsTagSelectComponent,
-          TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en'],
-              defaultLang: 'en',
-            },
-          }),
-        ],
-        providers: [
-          { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
-          { provide: WbsFacade, useValue: wbsFacade },
-        ],
-      }).compileComponents();
+    TestBed.configureTestingModule({
+      imports: [
+        WbsTagSelectComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
+      providers: [
+        { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
+        { provide: WbsFacade, useValue: wbsFacade },
+      ],
+    }).compileComponents();
   });
 
   function createComponent(inputs: { wbsTreeId?: string } = {}) {
@@ -204,7 +204,6 @@ describe('WbsTagSelectComponent', () => {
       expect(tagElement.classes['italic-text']).toBeFalsy();
     });
   });
-
 
   describe('onTagChanged', () => {
     it('should add selected tag with the tree name of initial selection and emit setSelectedNodesExtended', () => {
@@ -372,7 +371,7 @@ describe('WbsTagSelectComponent', () => {
         forestId: 'forestId',
         treeId: '1',
         deleted: false,
-        nodeName: 'newNode'
+        nodeName: 'newNode',
       };
 
       wbsFacade.createNodeSuccess$ = new BehaviorSubject(null);
@@ -383,8 +382,10 @@ describe('WbsTagSelectComponent', () => {
       ]);
       fixture = TestBed.createComponent(WbsTagSelectComponent);
       component = fixture.componentInstance;
+      fixture.componentRef.setInput('wbsTreeId','1');
       jest.spyOn(component, 'onTagChanged');
       fixture.detectChanges();
+
       expect(component.onTagChanged).toHaveBeenCalled();
     });
 
@@ -403,5 +404,14 @@ describe('WbsTagSelectComponent', () => {
       expect(component.onTagChanged).not.toHaveBeenCalled();
     });
   });
+  describe('ngOnDestroy', () => {
+    it('should unsubscribe observables', () => {
+      createComponent({ wbsTreeId: '1' });
+      jest.spyOn(component.unsubscribe$, 'next').mockImplementation();
 
+      component.ngOnDestroy();
+
+      expect(component.unsubscribe$.next).toHaveBeenCalled();
+    });
+  });
 });
