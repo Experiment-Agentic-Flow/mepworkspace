@@ -83,6 +83,7 @@
       "saveAs":"Enregistrer comme nouveau modèle"
     },
     "saveAs": {
+      "copy": "Copie",
       "label": "Entrez un nom pour votre nouveau modèle",
       "placeholder": "Entrez le nom du modèle",
       "saveButton": "Enregistrer",

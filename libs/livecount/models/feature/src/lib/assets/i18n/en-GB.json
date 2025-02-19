@@ -83,6 +83,7 @@
     "saveAs":"Save as new template"
   },
   "saveAs": {
+    "copy": "Copy",
     "label": "Enter a name for your new template",
     "placeholder": "Enter template name",
     "saveButton": "Save",

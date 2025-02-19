@@ -83,23 +83,26 @@
   }
 
   .template-container {
+    padding: 20px 20px 0 20px;
+  }
+
+  .template-selection {
     display: flex;
     gap: 1rem;
     align-items: end;
     .add-model-template-dropdown {
       width: 443px;
-      padding-left: 20px;
-      padding-top: 18px;
     }
   }
 
-  .template-dropdown-label{
+  .template-label{
     font-family: $sans-serif;
     font-weight: $font-weight-bold;
     font-size: $font-size-small;
     line-height: 18px;
     letter-spacing: 0.15px;
     color:  $col_gray_8;
+    margin: 0;
   }
 
   .template-dropdown-header {
@@ -170,12 +173,20 @@
 .save-as-new-template {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1rem;
-  padding: 20px;
+  gap: 10px;
+
+  .input-label {
+    margin-bottom: 0;
+    font-size: $font-size-12;
+  }
   
   .buttons-container {
     display: flex;
     justify-content: end;
     gap: 1rem;
   }
+}
+
+.form-group {
+  margin: 0;
 }
