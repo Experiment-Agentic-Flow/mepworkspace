@@ -9,7 +9,7 @@ import { KeyboardEventKey } from '../common/keyboard';
   styleUrls: ['./creation-wizard.component.css'],
   host: {
     '(document:keyup)': 'onKeyUp($event)'
-  ,
+  },
   standalone: false
 })
 // Simple wrapper for various creation wizards

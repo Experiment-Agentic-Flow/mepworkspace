@@ -51,7 +51,7 @@ export class BaseComboComponent {
         // Need these for positioning
         "(document:wheel)": "onWheel($event)",
         "(body:scroll)": "onScroll($event)"
-    ,
+    },
   standalone: false
 })
 export class ComboBoxComponent extends BaseComboComponent implements AfterViewInit, OnChanges, AfterContentChecked {
