@@ -120,9 +120,12 @@ export class TotalsPageRowItem extends EstimatingEntity {
         const displayCategories: DisplayCategory[] = [];
         let category: DisplayCategory;
         let members: FieldInfo[];
-        // remove any any id fields.
-
+        
+        // remove any id fields (user should not see them), unless you want to do some testing in dev
+        // if (environment.env !== "dev")
           members = fields.filter(f => !(f.fieldName === "id" || f.fieldName.endsWith("Id")));
+        // else  
+        //   members = fields;
 
         category = new DisplayCategory("", "", members);
         displayCategories.push(category);
@@ -308,6 +311,14 @@ export class TotalsPageRowItem extends EstimatingEntity {
                     if (totalsPageRowItem.calcType === MarkupCalcType.Percent) {
                         totalsPageRowItem.percent = totalsPageItem.value;
                     } 
+                    /* TODO: Uncomment if needed
+                    else if (totalsPageRowItem.calcType === MarkupCalcType.LumpSum) {
+                        // maybe calculate an effective percent?
+                    } else if (totalsPageRowItem.calcType === MarkupCalcType.PerHour) {
+                        // maybe calculate an effective percent?
+                    } else if (totalsPageRowItem.calcType === MarkupCalcType.MarginPercent) {
+                        // maybe calculate an effective percent?
+                    }*/
                 } else {
                     totalsPageRowItem.type = TotalsPageRowItemType.Spacer;
                 }

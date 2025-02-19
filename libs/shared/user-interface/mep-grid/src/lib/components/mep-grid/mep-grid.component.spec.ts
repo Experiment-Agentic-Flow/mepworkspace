@@ -78,20 +78,12 @@ describe('MEPGridComponent', () => {
     jest.clearAllMocks();
 
     const rowEditingService = MockService(MepGridRowEditingService, {
-      get isNewRowActive() {
-        return null;
-      },
-      get isRowValid() {
-        return null;
-      },
-      get isRowDirty() {
-        return null;
-      },
-      get isRowEditing() {
-        return null;
-      },
+      isNewRowActive: signal(false),
+      isRowValid: signal(false),
+      isRowDirty: signal(false),
+      isRowEditing: signal(false),
     });
-
+    
     const customCellTemplateLoaderService = MockService(CustomCellTemplateLoaderService, {
       loadCustomCellTemplates: jest.fn().mockReturnValue([]),
     });
@@ -1203,7 +1195,7 @@ describe('MEPGridComponent', () => {
     });
   });
 
-  describe('Grid item reordering', () => {
+  describe('Grid row reordering', () => {
     const setupReOrderingFixture = () => {
       fixture = TestBed.createComponent(MEPGridComponent);
       component = fixture.componentInstance;
@@ -1286,77 +1278,102 @@ describe('MEPGridComponent', () => {
         expect(reorderItems.isDisabled()).toBeTruthy();
       });
 
-      it('should display default disabled tooltip text when reordering was disabled by the consumer and no disabled text was provided', () => {
-        setupReOrderingFixture();
-        component.gridOptions.toolbarOptions.reorderItems = {
-          isVisible: signal(true),
-          isDisabled: signal(true),
-          disabledText: null,
-        };
-        fixture.detectChanges();
+      describe('Tooltip', () => {
+        it('should display default disabled text when reordering was disabled by the consumer and no disabled text was provided', () => {
+          setupReOrderingFixture();
+          component.gridOptions.toolbarOptions.reorderItems = {
+            isVisible: signal(true),
+            isDisabled: signal(true),
+            disabledText: null,
+          };
+          fixture.detectChanges();
 
-        jest.spyOn(component.dxGrid.instance, 'option');
-        component.ngAfterViewInit();
+          jest.spyOn(component.dxGrid.instance, 'option');
+          component.ngAfterViewInit();
 
-        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
-        const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+          const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+          const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
 
-        expect(reorderItems.tooltip()).toEqual('mepGrid.toolbar.reorderItemsDisabled');
-      });
-
-      it('should display the provided disabled tooltip text when reordering was disabled by the consumer', () => {
-        setupReOrderingFixture();
-        component.gridOptions.toolbarOptions.reorderItems = {
-          isVisible: signal(true),
-          isDisabled: signal(true),
-          disabledText: signal('disabledText'),
-        };
-        fixture.detectChanges();
-
-        jest.spyOn(component.dxGrid.instance, 'option');
-        component.ngAfterViewInit();
-
-        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
-        const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
-
-        expect(reorderItems.tooltip()).toEqual('disabledText');
-      });
-
-      it('should display reordering items disabled tooltip text when grid is empty', () => {
-        setupReOrderingFixture();
-        component.gridOptions.noDataInfoGraphic = {
-          imageSrc: 'noData.svg',
-          message: 'no data',
-          title: 'no data title',
-          showOnlyOnInitialLoad: true,
-        };
-        fixture.detectChanges();
-
-        jest.spyOn(component.dxGrid.instance, 'option');
-        component.ngAfterViewInit();
-
-        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
-        const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
-
-        component.dxGrid.onOptionChanged.emit(<any>{
-          fullName: 'dataSource',
-          value: [],
+          expect(reorderItems.tooltip()).toEqual('mepGrid.toolbar.reorderItemsDisabled');
         });
 
-        expect(reorderItems.tooltip()).toEqual('mepGrid.toolbar.reorderItemsDisabledEmptyGrid');
-      });
+        it('should display the provided disabled text when reordering was disabled by the consumer', () => {
+          setupReOrderingFixture();
+          component.gridOptions.toolbarOptions.reorderItems = {
+            isVisible: signal(true),
+            isDisabled: signal(true),
+            disabledText: signal('disabledText'),
+          };
+          fixture.detectChanges();
 
-      it('should show a tooltip when the item is enabled', () => {
-        setupReOrderingFixture();
-        fixture.detectChanges();
+          jest.spyOn(component.dxGrid.instance, 'option');
+          component.ngAfterViewInit();
 
-        jest.spyOn(component.dxGrid.instance, 'option');
-        component.ngAfterViewInit();
+          const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+          const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
 
-        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
-        const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+          expect(reorderItems.tooltip()).toEqual('disabledText');
+        });
 
-        expect(reorderItems.tooltip()).toEqual('mepGrid.toolbar.reorderItems');
+        it('should display disabled text when grid is empty', () => {
+          setupReOrderingFixture();
+          component.gridOptions.noDataInfoGraphic = {
+            imageSrc: 'noData.svg',
+            message: 'no data',
+            title: 'no data title',
+            showOnlyOnInitialLoad: true,
+          };
+          fixture.detectChanges();
+
+          jest.spyOn(component.dxGrid.instance, 'option');
+          component.ngAfterViewInit();
+
+          const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+          const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+          component.dxGrid.onOptionChanged.emit(<any>{
+            fullName: 'dataSource',
+            value: [],
+          });
+
+          expect(reorderItems.tooltip()).toEqual('mepGrid.toolbar.reorderItemsDisabledEmptyGrid');
+        });
+
+        it('should display disabled text when a new row is being added', () => {
+          setupReOrderingFixture();
+          const rowEditingService = TestBed.inject(MepGridRowEditingService);
+          Object.defineProperty(rowEditingService, 'isNewRowActive', {
+            get: jest.fn().mockReturnValue(signal(true)),
+          });
+          component.gridOptions.noDataInfoGraphic = {
+            imageSrc: 'noData.svg',
+            message: 'no data',
+            title: 'no data title',
+            showOnlyOnInitialLoad: true,
+          };
+          fixture.detectChanges();
+
+          jest.spyOn(component.dxGrid.instance, 'option');
+          component.ngAfterViewInit();
+
+          const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+          const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+          expect(reorderItems.tooltip()).toEqual('mepGrid.toolbar.reorderItemsDisabledAddingRow');
+        });
+
+        it('should show default text when the toolbar item is active', () => {
+          setupReOrderingFixture();
+          fixture.detectChanges();
+
+          jest.spyOn(component.dxGrid.instance, 'option');
+          component.ngAfterViewInit();
+
+          const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+          const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+          expect(reorderItems.tooltip()).toEqual('mepGrid.toolbar.reorderItems');
+        });
       });
     });
 
@@ -1476,6 +1493,33 @@ describe('MEPGridComponent', () => {
 
         // Assert
         expect(component.showRowDragAndDropIcons()).toBeTrue();
+      });
+
+      it('should cancel row ordering when a new row is being inserted', () => {
+        setupReOrderingFixture();
+        const newRowActiveSignal = signal(false);
+        const rowEditingService = TestBed.inject(MepGridRowEditingService);
+        Object.defineProperty(rowEditingService, 'isNewRowActive', {
+          get: jest.fn().mockReturnValue(newRowActiveSignal),
+        });
+        fixture.detectChanges();
+        const optionChangedEvent = new EventEmitter<OptionChangedEvent>();
+        component.dxGrid.onOptionChanged = optionChangedEvent;
+        jest.spyOn(component.dxGrid.instance, 'option');
+
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItemOption = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+        reorderItemOption.itemClicked(); // Show
+
+        // Act
+        newRowActiveSignal.set(true);
+        component.onNewRowInitialized({} as any);
+
+        // Assert
+        expect(component.showRowDragAndDropIcons()).toBeFalse();
+        expect(component.isRowOrderingDisabled()).toBeTrue();
       });
     });
 

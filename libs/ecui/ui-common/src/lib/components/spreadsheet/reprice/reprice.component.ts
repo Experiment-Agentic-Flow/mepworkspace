@@ -17,6 +17,7 @@ import { TextInputLogic } from '../../textinput/logic/text-input-logic';
 import { RepriceMode } from './helpers/reprice-mode';
 import { RepriceDetails } from './helpers/RepriceEstimateItem';
 import { TranslocoService } from "@ngneat/transloco";
+import { ModalAdapterComponent } from '../../modals/modal-adapter';
 
 @Component({
 	selector: 'twineworkspace-reprice',
@@ -24,7 +25,7 @@ import { TranslocoService } from "@ngneat/transloco";
   styleUrls: ['./reprice.component.scss'],
   standalone: false
 })
-export class RepriceComponent implements OnInit, AfterViewChecked, OnChanges, OnDestroy {
+export class RepriceComponent implements OnInit, AfterViewChecked, OnChanges, OnDestroy, ModalAdapterComponent {
   @ViewChild('repriceContainer') repriceContainer: ElementRef;
   @Input() costLibraries: CostLibraryDto[] = [];
   @Output() close = new EventEmitter<{

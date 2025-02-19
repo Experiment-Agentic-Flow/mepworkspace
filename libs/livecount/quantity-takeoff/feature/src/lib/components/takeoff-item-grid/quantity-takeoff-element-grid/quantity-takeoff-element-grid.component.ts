@@ -115,6 +115,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions = createGridOptions({
       columns: gridColumns,
     });
+    this.gridOptions.showColumnHeaders = false;
     this.gridOptions.scrolling = {
       showScrollbar: 'onHover',
       rowRenderingMode: 'virtual',

@@ -421,8 +421,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.formula.formulaMetaData.formulasUsed = result.supportFormulasReferenced ?? [];
   }
 
-
-  addNewVariable() {
+  addNewVariable(/*variableType: AssemblyVariableType*/) {
     this.selectedVariableIsNew = true;
     this.selectedVariable = new Variable();
     this.selectedVariable.id = Guid.create().toString();

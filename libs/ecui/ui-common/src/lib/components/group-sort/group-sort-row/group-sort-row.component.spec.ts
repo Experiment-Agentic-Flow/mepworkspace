@@ -9,9 +9,9 @@ import { DataType } from "@hcworkspace/ecui/utils-common";
 import { UiCommonModule } from 'libs/ecui/ui-common/src/lib/ui-common.module';
 import { FieldChooserFieldInfo } from 'libs/ecui/ui-common/src/lib/components/field-list/field-list.model';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
-import { ViewSettingsDto, ViewSortInfo } from '@hcworkspace/ecui/ui-common';
 import { ViewSortOrGroup } from '../../spreadsheet/view/view-sortorgroup';
 import { StateService } from '../../../application-services/state.service';
+import { ViewSortInfo } from '../../spreadsheet/view/view-info';
 describe('GroupSortRowComponent', () => {
   let component: GroupSortRowComponent;
   let fixture: ComponentFixture<GroupSortRowComponent>;
@@ -19,7 +19,7 @@ describe('GroupSortRowComponent', () => {
   beforeEach(async() => {
     const stateServiceStub = <any>{
       get userSettings$() {
-        return of({ value: { settings: { Views: new ViewSettingsDto() } } });
+        return of({ value: { views: { pinnedViews: [], userViews: [], defaultViewId: "" }}});
       },
       saveUserSettings: () => {}
     };

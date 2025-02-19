@@ -209,7 +209,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     else
       this.passTable.currentPassIndex = this.initialPassIndex;
 
-    this.reviewPass.emit(this.passTable.currentPass.type === PassType.New ? undefined: this.passTable.currentPass);
+    this.showPassReview.emit(this.passTable.currentPass.type === PassType.New ? undefined: this.passTable.currentPass);
 
     this.setupCalcControlsFromPass(this.passTable.currentPass);
     this.setupPassControls();
@@ -253,12 +253,12 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   @Input() isAnEmptyRow = false;
   @Input() enableTakeoff2D: boolean;
   @Input() itemTitleVisible = false;
-  @Output() onAdd = new EventEmitter<TakeoffCalculatorResult>();
-  @Output() onSubtract = new EventEmitter<TakeoffCalculatorResult>();
-  @Output() onReplacePass = new EventEmitter<TakeoffCalculatorResult>();
-  @Output() onRemovePass = new EventEmitter<TakeoffCalculatorResult>();
-  @Output() updatePass = new EventEmitter<Pass>();
-  @Output() reviewPass = new EventEmitter<Pass>();
+  @Output() addToQuantity = new EventEmitter<TakeoffCalculatorResult>();
+  @Output() subtractFromQuantity = new EventEmitter<TakeoffCalculatorResult>();
+  @Output() replacePass = new EventEmitter<TakeoffCalculatorResult>();
+  @Output() removePass = new EventEmitter<TakeoffCalculatorResult>();
+  @Output() updatePass = new EventEmitter<TakeoffCalculatorResult>();
+  @Output() showPassReview = new EventEmitter<Pass>();
   @Output() onValueChanged = new EventEmitter();
   @Output() takeoff2DButtonClicked = new EventEmitter();
   @Output() isInvalidLink = new EventEmitter<boolean>();
@@ -673,9 +673,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       this.initialPassIndex = -1;
 
       if (subtract) {
-        this.onSubtract.emit(valuesAndResults);
+        this.subtractFromQuantity.emit(valuesAndResults);
       } else {
-        this.onAdd.emit(valuesAndResults);
+        this.addToQuantity.emit(valuesAndResults);
       }
 
       this.showSuccessSnackBar(snackBarMessageKey, snackBarMessageArg);
@@ -716,7 +716,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
       this.initialPassIndex = this.passTable.currentPassIndex;
 
-      this.onReplacePass.emit(valuesAndResults);
+      this.replacePass.emit(valuesAndResults);
 
       this.showSuccessSnackBar("passes.replacePassSnackbar", passNumber.toString());
     }
@@ -731,7 +731,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
       this.initialPassIndex = this.passTable.currentPassIndex;
 
-      this.onRemovePass.emit(valuesAndResults);
+      this.removePass.emit(valuesAndResults);
 
       this.showSuccessSnackBar("passes.removePassSnackbar", passNumber.toString());
     }
@@ -1108,11 +1108,11 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   changedCurrentPass() {
     const pass = this.passTable.currentPass;
-    this.reviewPass.emit(pass.type === PassType.New ? undefined: pass);
+    this.showPassReview.emit(pass.type === PassType.New ? undefined: pass);
     // if (pass.type === PassType.New)
-    //   this.reviewPass.emit(new ReviewPass(this.takeoffCalculatorEstimateItem.id, 0));
+    //   this.showPassReview.emit(new ReviewPass(this.takeoffCalculatorEstimateItem.id, 0));
     // else
-    //   this.reviewPass.emit(new ReviewPass(this.takeoffCalculatorEstimateItem.id, pass.passNumber));
+    //   this.showPassReview.emit(new ReviewPass(this.takeoffCalculatorEstimateItem.id, pass.passNumber));
 
     this.setupCalcControlsFromPass(pass);
     this.setupPassControls();
@@ -1252,19 +1252,19 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
  
   get numberOfPassesTitle(): string {
-    return this.translation.translate("passes.numberOfPassesTitle").replace("[[value]]", this.numberOfPasses.toString());
+    return this.translation.translate("passes.numberOfPassesTitle", { value: this.numberOfPasses.toString()});
   }
 
   get numberOfOutOfSyncPassesTitle(): string {
-    return this.translation.translate("passes.numberOfOutofSyncPassesTitle").replace("[[value]]", this.numberOfOutOfSyncPasses.toString());
+    return this.translation.translate("passes.numberOfOutofSyncPassesTitle", { value: this.numberOfOutOfSyncPasses.toString()});
   } 
 
   get currentPassTitle(): string {
-    return this.translation.translate("passes.currentPassTitle").replace("[[value]]", this.passNumberLabel);
+    return this.translation.translate("passes.currentPassTitle", { value: this.passNumberLabel});
   } 
 
   get passesHeaderTitle(): string {
-    return this.translation.translate("passes.header").replace("[[value]]", this.passNumberLabel);
+    return this.translation.translate("passes.header", { value: this.passNumberLabel});
   } 
 
 
