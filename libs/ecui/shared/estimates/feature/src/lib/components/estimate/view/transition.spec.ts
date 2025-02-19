@@ -37,7 +37,7 @@ describe('transition', () => {
 
       const stateServiceStub = <any>{
         get userSettings$() {
-          return of({ value: { settings: { Views: <any>{} } } });
+          return of({ value: { views: { pinnedViews: [], userViews: [], defaultViewId: "" }}});
         },
         saveUserSettings: () => {}
       };

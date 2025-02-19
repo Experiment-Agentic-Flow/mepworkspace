@@ -38,6 +38,7 @@ export class DxDataGridTestDoubleComponent {
   @Input() remoteOperations;
   @Input() wordWrapEnabled;
   @Input() columnResizingMode;
+  @Input() scrolling;
   @Output() onSelectionChanged = new EventEmitter<any>();
   @Output() onContentReady = new EventEmitter<any>();
   @Output() onToolbarPreparing = new EventEmitter<any>();

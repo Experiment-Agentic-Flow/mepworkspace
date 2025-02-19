@@ -41,7 +41,7 @@ describe('MeasurementsFacade', () => {
     });
     spyOnAllFunctions(measurementsMapper);
 
-    initialState = { isSummaryOpen: false, trackingMeasurements: false };
+    initialState = { isSummaryOpen: false, trackingMeasurements: false, isSummaryDownloadInProgress: false };
 
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
@@ -66,6 +66,18 @@ describe('MeasurementsFacade', () => {
       measurementsFacade.setIsSummaryOpen(true);
 
       expect(dispatch).toHaveBeenCalledWith(MeasurementsActions.setIsSummaryOpen({ isOpen: true }));
+    });
+  });
+
+  describe('downloadSummary', () => {
+    it('should dispatch downloadSummary', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatch = jest.spyOn(storeStub, 'dispatch');
+
+      const measurementsFacade = TestBed.inject(MeasurementsFacade);
+      measurementsFacade.downloadSummary();
+
+      expect(dispatch).toHaveBeenCalledWith(MeasurementsActions.downloadSummary());
     });
   });
 
@@ -233,6 +245,23 @@ describe('MeasurementsFacade', () => {
           { id: 'mid120', drawingIds: ['did1', 'did2'], count: 1200 }, // updated count
         ] as Measurement[]);
       });
+    });
+  });
+
+  describe('findInSummary', () => {
+    it('should dispatch measurementIdToSelect', (done) => {
+      const storeStub = TestBed.inject(Store);
+      const dispatch = jest.spyOn(storeStub, 'dispatch');
+
+      const measurementsFacade = TestBed.inject(MeasurementsFacade);
+
+      measurementsFacade.measurementIdToSelect$.subscribe((id) => {
+        expect(id).toEqual('test-id');
+        done();
+      });
+      measurementsFacade.findInSummary('test-id');
+
+      expect(dispatch).not.toHaveBeenCalled();
     });
   });
 });

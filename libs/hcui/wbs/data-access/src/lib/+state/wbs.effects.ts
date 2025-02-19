@@ -31,7 +31,7 @@ export class WbsEffects {
     private translocoService: TranslocoService,
     private toastService: ToastService,
     @Inject(ENVIRONMENT_TYPE) private environmentType: string
-  ) { }
+  ) {}
 
   checkForCustomerWbsForest$ = createEffect(() =>
     this.actions$.pipe(
@@ -41,22 +41,22 @@ export class WbsEffects {
         const customerForestId = `${this.WBS_CUSTOMER_KEY}_${companySettings.tenant}_${this.environmentType}`;
         return this.wbsService.listTrees(customerForestId).pipe(
           map((result) => {
-            if(result == null || result.data.items.length === 0) {
+            if (result == null || result.data.items.length === 0) {
               return WbsActions.checkAndCreateCustomerWbsForest({
                 customerId: companySettings.tenant,
-                referenceTreeIdNameList: action.referenceTreeIdNameList
+                referenceTreeIdNameList: action.referenceTreeIdNameList,
               });
-            }
-            else {
+            } else {
               return WbsActions.setCustomerForest({
                 forestId: customerForestId,
-                referenceTreeIdNameList: action.referenceTreeIdNameList
+                referenceTreeIdNameList: action.referenceTreeIdNameList,
               });
             }
           })
-        )
+        );
       })
-    ));
+    )
+  );
 
   checkAndCreateCustomerWbsForest$ = createEffect(() =>
     this.actions$.pipe(
@@ -67,9 +67,7 @@ export class WbsEffects {
         const loadCategoriesRequests: Observable<WbsTreeResponse>[] = [];
 
         action.referenceTreeIdNameList.forEach((treeInformation) => {
-          let getCategoryRequest = this.wbsService.getCategory(
-            treeInformation.treeId,
-            customerForestId);
+          let getCategoryRequest = this.wbsService.getCategory(treeInformation.treeId, customerForestId);
 
           //we don't need to create the workBreakdown base category
           if (treeInformation.treeName !== this.WORK_BREAKDOWN) {
@@ -77,26 +75,27 @@ export class WbsEffects {
           }
 
           loadCategoriesRequests.push(getCategoryRequest);
-        }
-      );
+        });
 
         return zip(...loadCategoriesRequests).pipe(
           map((result) => {
             let existingCategories = result.filter((category) => category != null);
 
             if (existingCategories != null && existingCategories.length > 0) {
-              categoriesToCreate = action.referenceTreeIdNameList.filter(referenceTree =>
-                referenceTree.treeName !== this.WORK_BREAKDOWN &&
-                existingCategories.find((category) => category.id === referenceTree.treeId) == null);
+              categoriesToCreate = action.referenceTreeIdNameList.filter(
+                (referenceTree) =>
+                  referenceTree.treeName !== this.WORK_BREAKDOWN &&
+                  existingCategories.find((category) => category.id === referenceTree.treeId) == null
+              );
             }
 
-            existingCategories = existingCategories.map(tree => ({
+            existingCategories = existingCategories.map((tree) => ({
               ...tree,
-              forestId: customerForestId
+              forestId: customerForestId,
             }));
 
             if (categoriesToCreate.length > 0) {
-              return WbsActions.updateWbsForestAndTrees({
+              return WbsActions.checkAdditionalTreesForForest({
                 forestId: customerForestId,
                 additionalTreeIdNameList: categoriesToCreate,
                 existingTrees: existingCategories,
@@ -223,9 +222,9 @@ export class WbsEffects {
             }
           })
         );
-    })
-  )
-);
+      })
+    )
+  );
 
   //On the first login, an user is not authorized to list nodes for a specific tree which has policy claim set with accountId (customerId)
   //The retry mechanism after refreshing the user activations and claims in Connect Organizer (refresh done in wbsService)
@@ -237,10 +236,9 @@ export class WbsEffects {
         const loadTagsRequests: Observable<WbsNode[]>[] = [];
 
         action.treesInformation.forEach((treeInformation) => {
-          loadTagsRequests.push(this.wbsService.loadTags(
-            treeInformation.forestId,
-            treeInformation.treeId,
-            treeInformation.deletedNodes));
+          loadTagsRequests.push(
+            this.wbsService.loadTags(treeInformation.forestId, treeInformation.treeId, treeInformation.deletedNodes)
+          );
         });
 
         return zip(...loadTagsRequests).pipe(
@@ -270,7 +268,7 @@ export class WbsEffects {
             this.logsFacade.saveLog(`${error.message}`, 'error');
             return of(WbsActions.loadNodesError());
           })
-        )
+        );
       })
     )
   );
@@ -335,9 +333,7 @@ export class WbsEffects {
         const loadCategoriesRequests: Observable<WbsTreeResponse>[] = [];
 
         action.referenceTreeIdNameList.forEach((treeInformation) => {
-          let getCategoryRequest = this.wbsService.getCategory(
-            treeInformation.treeId,
-            action.forestId);
+          let getCategoryRequest = this.wbsService.getCategory(treeInformation.treeId, action.forestId);
 
           //we don't need to create the workBreakdown base category
           if (treeInformation.treeName !== this.WORK_BREAKDOWN) {
@@ -352,9 +348,11 @@ export class WbsEffects {
             let existingCategories = result.filter((category) => category != null);
 
             if (existingCategories != null && existingCategories.length > 0) {
-              categoriesToCreate = action.referenceTreeIdNameList.filter(referenceTree =>
-                referenceTree.treeName !== this.WORK_BREAKDOWN &&
-                existingCategories.find((category) => category.id === referenceTree.treeId) == null);
+              categoriesToCreate = action.referenceTreeIdNameList.filter(
+                (referenceTree) =>
+                  referenceTree.treeName !== this.WORK_BREAKDOWN &&
+                  existingCategories.find((category) => category.id === referenceTree.treeId) == null
+              );
             }
 
             if (categoriesToCreate.length > 0) {
@@ -362,7 +360,7 @@ export class WbsEffects {
                 forestId: action.forestId,
                 referenceTreeIdNameList: categoriesToCreate,
                 customerId: companySettings.tenant,
-                existingTrees: existingCategories
+                existingTrees: existingCategories,
               });
             }
 
@@ -380,7 +378,7 @@ export class WbsEffects {
               })
             )
           )
-        )
+        );
       })
     )
   );
@@ -400,7 +398,7 @@ export class WbsEffects {
             forestId: action.forestId,
             id: referenceTree.treeId,
             name: referenceTree.treeName,
-            accountPolicyClaim: action.customerId
+            accountPolicyClaim: action.customerId,
           };
           treesToCreate.push(treeToCreate);
         });
@@ -426,7 +424,7 @@ export class WbsEffects {
               })
             );
           })
-        )
+        );
       })
     )
   );
@@ -474,7 +472,7 @@ export class WbsEffects {
                 treeId: node.treeId,
                 nodeName: node.nodeName,
                 isDefaultNodeCopy: node.isDefaultNodeCopy != null ? node.isDefaultNodeCopy : false,
-                deleted: node.deleted != null ? node.deleted : false
+                deleted: node.deleted != null ? node.deleted : false,
               };
 
               if (defaultNodesToCreate.some((defaultNode) => nodeResult.id === defaultNode.id)) {
@@ -532,10 +530,7 @@ export class WbsEffects {
                 forestId: node.forestId,
                 treeId: node.treeId,
                 nodeName: node.nodeName,
-                isDefaultNodeCopy:
-                  node.isDefaultNodeCopy != null
-                    ? node.isDefaultNodeCopy
-                    : false,
+                isDefaultNodeCopy: node.isDefaultNodeCopy != null ? node.isDefaultNodeCopy : false,
               };
               nodeResult.deleted = node.deleted != null ? node.deleted : false;
 
@@ -550,7 +545,7 @@ export class WbsEffects {
             const resultStatusText = error.statusText;
             this.translocoService.translate('workBreakdownStructure.workBreakdownData.bulkUpdateNodesFailed', {
               resultStatus: resultStatus,
-              resultStatusText: resultStatusText
+              resultStatusText: resultStatusText,
             });
 
             this.logsFacade.saveLog(`${error.message}`, 'error');
