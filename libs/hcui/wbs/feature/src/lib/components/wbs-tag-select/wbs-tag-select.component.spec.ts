@@ -359,14 +359,14 @@ describe('WbsTagSelectComponent', () => {
     });
   });
 
-  describe('onOpenDrawingSelect()', () => {
-    it('should set focus when ng-select is opened', () => {
+  describe('onOpenWbsSelect()', () => {
+    it('should set focus on the text search input when wbs dropdown is opened', () => {
       wbsFacade.wbsNodes = signal([]);
       createComponent();
       fixture.detectChanges();
 
       const ngSelect = fixture.debugElement.query(By.css('ng-select')).nativeElement;
-      const setFocusSpy = jest.spyOn(component, 'onOpenDrawingSelect');
+      const setFocusSpy = jest.spyOn(component, 'onOpenWbsSelect');
 
       ngSelect.dispatchEvent(new Event('open'));
 
