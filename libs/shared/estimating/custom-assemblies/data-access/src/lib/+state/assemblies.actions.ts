@@ -57,7 +57,13 @@ export const saveAssemblyEditAssemblySucces = createAction('[Assemblies] Save As
 export const saveAssemblyItemsSuccessEditAssemblyFailure = createAction('[Assemblies] Save Assembly Items Success Edit Assembly Failure', props<{ itemsResponse: ItemsResponse }>());
 export const saveAssemblyEditAssemblySuccessItemsFailure = createAction('[Assemblies] Save Assembly Edit Assembly Success Items Failure', props<{ assembly: Assembly }>());
 
-export const addAssemblyItem = createAction('[Assemblies] Add Assembly Item', props<{ assemblyItem: AssemblyItemUi }>());
+export const addSearchItem = createAction('[Assemblies] Add Assembly Item', 
+  props<{ item: any }>()
+);
+
+export const addSearchItemSuccess = createAction('[Assemblies] Add Assembly Item Success', 
+  props<{ assemblyItem: AssemblyItemUi }>()
+);
 
 export const addAssemblyItems = createAction('[Assemblies] Add Assembly Items', props<{ assemblyItems: AssemblyItemUi[] }>());
 
