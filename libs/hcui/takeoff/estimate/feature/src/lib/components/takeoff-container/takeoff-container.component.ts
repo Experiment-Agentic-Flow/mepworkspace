@@ -3,7 +3,7 @@ import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { Observable, combineLatest, filter, map, of, withLatestFrom } from 'rxjs';
+import { Observable, combineLatest, filter, map, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { FeatureFlags } from '../../../../../takeoff-flags';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
