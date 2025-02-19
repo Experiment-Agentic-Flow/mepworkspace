@@ -7,7 +7,7 @@
           <img *ngIf="mainRoutes[0].img" [src]="mainRoutes[0].img">
           <span class="node-title">{{ mainRoutes[0].title }}</span>
           <img *ngIf="allUserProjectsItems?.length && mainRoutes[0].id === mainRoutes[0].id"
-               [src]="'./assets/icons/chevron-down-black.svg'" class="icon-chevron"
+               [src]="'./assets/icons/icon-chevron-down-black.svg'" class="icon-chevron"
                [ngClass]="{'icon-expanded': isActiveMainRoute(mainRoutes[0].id) && projectsExpanded}">
         </div>
         <div class="node-accordion-body" *ngIf="isActiveMainRoute(mainRoutes[0].id) && projectsExpanded">
@@ -17,7 +17,7 @@
                 <div class="node-accordion-header d-flex"
                      [ngClass]="{'active-route': isActiveProject(project.id), 'active-route-border-left': isActiveProject(project.id)}"
                      (click)="changeActiveProject(project)">
-                  <img [src]="'./assets/icons/chevron-down-black.svg'" class="icon-chevron icon-chevron-top-level"
+                  <img [src]="'./assets/icons/icon-chevron-down-black.svg'" class="icon-chevron icon-chevron-top-level"
                        [ngClass]="{'icon-expanded-right': !isActiveProject(project.id)}">
                   <span class="node-title">{{ project.projectName }}</span>
                 </div>
@@ -28,7 +28,7 @@
                         <div class="node-accordion-header d-flex"
                              [ngClass]="{'active-route': isActiveQuickList(project.id)}"
                              (click)="changeActiveQuickList(project.id)">
-                          <img src="./assets/images/quick-list-black.svg">
+                          <img src="./assets/icons/icon-quick-list-black.svg">
                           <span class="node-title">Quick List</span>
                         </div>
                       </div>

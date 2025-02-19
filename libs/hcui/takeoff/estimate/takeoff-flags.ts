@@ -7,5 +7,6 @@ export const FeatureFlags = {
   TruEst_DuplicateRowAuditTrail: 'TruEst_DuplicateRowAuditTrail',
   TruEst_DEV_RecommendedProducts: 'TruEst_DEV_RecommendedProducts',
   TruEst_DEV_Typicals: 'TruEst_DEV_Typicals',
-  TruEst_ExpandAssemblies: 'TruEst_ExpandAssemblies'
+  TruEst_ExpandAssemblies: 'TruEst_ExpandAssemblies',  
+  TruEst_DEV_FaultToleranceUpdate: 'TruEst_DEV_FaultToleranceUpdate'
 };

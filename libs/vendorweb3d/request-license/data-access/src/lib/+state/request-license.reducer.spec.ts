@@ -44,4 +44,14 @@ describe('Request License Reducer', () => {
       });
     });
   });
+
+  describe('resetState', () => {
+    it('should reset current state to initial', () => {
+      const expectedResult = { ...initialState };
+      const action = RequestLicenseActions.resetState();
+      const result = requestLicenseReducer(initialState, action);
+
+      expect(result).toEqual(expectedResult);
+    });
+  });
 });

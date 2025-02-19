@@ -59,7 +59,7 @@ import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-
 
 @Component({
   // tslint:disable-next-line: component-selector
-  selector: 'wbs-item-row',
+  selector: "wbs-item-row",
   templateUrl: './wbs-item-row.component.html',
   styleUrls: ['./wbs-item-row.component.scss'],
 })
@@ -97,22 +97,23 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   @Input() allWbsRows: EditingWbsRow[];
   @Input() parentWbsRows: EditingWbsRow[];
 
-  @Input('showKeyQuantityType') set setShowKeyQuantityType(value: boolean) {
+  @Input("showKeyQuantityType") set setShowKeyQuantityType(value: boolean) {
     this.showKeyQuantityType = value ?? false;
   }
 
-  @Input('showUnit') set setShowUnit(value: boolean) {
+  @Input("showUnit") set setShowUnit(value: boolean) {
     this.showUnit = value ?? false;
   }
 
-  @Input('keyQuantityTypes') set setkeyQuantityTypes(value: KeyQuantityType[]) {
+  @Input("keyQuantityTypes") set setkeyQuantityTypes(value: KeyQuantityType[]) {
     this.keyQuantityTypes = value ?? [];
     this.keyQuantityTypeSearchProvider.setItems(this.keyQuantityTypes);
   }
 
-  @Input('units') set setUnits(value: { code: string; name: string }[]) {
+  @Input("units") set setUnits(value: {code: string, name: string}[]) {
     this.unitSearchProvider.setItems(value);
   }
+
 
   @Output() wbsDelete = new EventEmitter<{ showLoader: boolean }>();
 
@@ -184,19 +185,19 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   languageChanged() {
     this.loadMoreMenu();
     this.changeHelper.languageChanged();
-    this.addWbsItemButtonLabel = this.translation.translate('wbs.addChildWbsItemButtonToolTip');
+    this.addWbsItemButtonLabel = this.translation.translate("wbs.addChildWbsItemButtonToolTip");
   }
 
   static generateCodeElementId(wbsRow: EditingWbsRow) {
-    return 'wbs-code-' + wbsRow?.wbs?.id;
+    return "wbs-code-" + wbsRow?.wbs?.id;
   }
 
   static generateNameElementId(wbsRow: EditingWbsRow) {
-    return 'wbs-name-' + wbsRow?.wbs?.id;
+    return "wbs-name-" + wbsRow?.wbs?.id;
   }
 
   static generateUnitElementId(wbsRow: EditingWbsRow) {
-    return 'wbs-unit-' + wbsRow?.wbs?.id;
+    return "wbs-unit-" + wbsRow?.wbs?.id;
   }
 
   generateCodeElementId(wbsRow: EditingWbsRow) {
@@ -212,13 +213,16 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   get nameCssColClass(): string {
-    if (this.showUnit && this.showKeyQuantityType) return 'col-4';
+    if (this.showUnit && this.showKeyQuantityType)
+      return "col-4";
 
-    if (this.showUnit && !this.showKeyQuantityType) return 'col-6';
+    if (this.showUnit && ! this.showKeyQuantityType)
+      return "col-6";
 
-    if (!this.showUnit && this.showKeyQuantityType) return 'col-5';
+    if ( ! this.showUnit && this.showKeyQuantityType)
+      return "col-5";
 
-    return 'col-7';
+    return "col-7";
   }
 
   ngOnInit() {
@@ -414,17 +418,17 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   validateCodeKey(): boolean {
     this.wbsRow.dirty = true;
-    this.wbsRow.codeLogic.errorCode = '';
+    this.wbsRow.codeLogic.errorCode = "";
 
     if (
-      this.wbsRow.nameLogic.errorCode === 'eitherWbsItemCodeOrItemNameIsRequried' ||
-      this.wbsRow.nameLogic.errorCode === 'wbsItemNameAlreadyExists'
+      this.wbsRow.nameLogic.errorCode === "eitherWbsItemCodeOrItemNameIsRequried" ||
+      this.wbsRow.nameLogic.errorCode === "wbsItemNameAlreadyExists"
     ) {
-      this.wbsRow.nameLogic.errorCode = '';
+      this.wbsRow.nameLogic.errorCode = "";
     }
 
     if (this.wbsRow.codeLogic.value != null && this.wbsRow.codeLogic.value.length > this.wbsCodeMaxLength) {
-      this.wbsRow.codeLogic.errorCode = 'fieldMustBeFewerChars';
+      this.wbsRow.codeLogic.errorCode = "fieldMustBeFewerChars";
       this.wbsRow.codeLogic.errorArgs = { maxLength: this.wbsCodeMaxLength };
       this.setErrorId();
       return false;
@@ -436,10 +440,10 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   validateNameKey(): boolean {
     this.wbsRow.dirty = true;
-    this.wbsRow.nameLogic.errorCode = '';
+    this.wbsRow.nameLogic.errorCode = "";
 
     if (this.wbsRow.nameLogic.value != null && this.wbsRow.nameLogic.value.length > this.wbsNameMaxLength) {
-      this.wbsRow.nameLogic.errorCode = 'fieldMustBeFewerChars';
+      this.wbsRow.nameLogic.errorCode = "fieldMustBeFewerChars";
       this.wbsRow.nameLogic.errorArgs = { maxLength: this.wbsNameMaxLength };
       this.setErrorId();
       return false;
@@ -449,6 +453,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     return true;
   }
 
+
   onUnitSelected(selected: SuggestionSelection) {
     const newValue = this.unitSearchProvider.getSelectedValue(selected);
     this.wbsRow.unitLogic.value = newValue;
@@ -457,14 +462,15 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   onUnitEntered() {
-    this.wbsRow.unitLogic.errorCode = '';
+    this.wbsRow.unitLogic.errorCode = "";
     if (this.wbsRow.unitLogic.hasValue) {
       const value = this.unitSearchProvider.getEnteredValue(this.wbsRow.unitLogic.value);
       if (!value) {
-        this.wbsRow.unitLogic.errorCode = 'noMatchesFound';
+        this.wbsRow.unitLogic.errorCode = "noMatchesFound";
       }
     } else {
-      if (this.wbsRow.wbs.unit) this.wbsRow.unitLogic.dirty = true;
+      if (this.wbsRow.wbs.unit)
+        this.wbsRow.unitLogic.dirty = true;
     }
 
     if (!this.wbsRow.unitLogic.errorCode) {
@@ -481,15 +487,16 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   onKeyQuantityTypeEntered() {
-    this.wbsRow.keyQuantityTypeLogic.errorCode = '';
+    this.wbsRow.keyQuantityTypeLogic.errorCode = "";
 
     if (this.wbsRow.keyQuantityTypeLogic.hasValue) {
       const value = this.keyQuantityTypeSearchProvider.getEnteredValue(this.wbsRow.keyQuantityTypeLogic.value);
       if (!value) {
-        this.wbsRow.keyQuantityTypeLogic.errorCode = 'noMatchesFound';
+        this.wbsRow.keyQuantityTypeLogic.errorCode = "noMatchesFound";
       }
     } else {
-      if (this.wbsRow.wbs.keyQuantityType) this.wbsRow.keyQuantityTypeLogic.dirty = true;
+      if (this.wbsRow.wbs.keyQuantityType)
+        this.wbsRow.keyQuantityTypeLogic.dirty = true;
     }
 
     if (!this.wbsRow.keyQuantityTypeLogic.errorCode) {
@@ -499,7 +506,8 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   codeEditComplete(event: boolean): boolean {
-    if (!event) return false;
+    if ( ! event)
+      return false;
 
     const valid = this.validateCodeBlur();
     if (valid) {
@@ -523,7 +531,8 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   nameEditComplete(event: boolean): boolean {
-    if (!event) return false;
+    if ( ! event)
+      return false;
 
     const valid = this.validateNameBlur();
     if (valid) {
@@ -556,12 +565,12 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   checkDuplication(wbs: EditingWbsRow): boolean {
     if (this.wbsRow.codeLogic.value === wbs.codeLogic.value) {
-      if (this.wbsRow.codeLogic.value && this.wbsRow.codeLogic.value !== '') {
-        this.wbsRow.codeLogic.errorCode = 'wbsItemCodeAlreadyExists';
+      if (this.wbsRow.codeLogic.value && this.wbsRow.codeLogic.value !== "") {
+        this.wbsRow.codeLogic.errorCode = "wbsItemCodeAlreadyExists";
         return true;
       } else {
         if (this.wbsRow.nameLogic.value && this.wbsRow.nameLogic.value === wbs.nameLogic.value) {
-          this.wbsRow.nameLogic.errorCode = 'wbsItemNameAlreadyExists';
+          this.wbsRow.nameLogic.errorCode = "wbsItemNameAlreadyExists";
           return true;
         }
       }
@@ -571,8 +580,8 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   getAddRowButtonTooltip(wbsRow: EditingWbsRow) {
-    let parentLevelName = '';
-    let childLevelName = '';
+    let parentLevelName = "";
+    let childLevelName = "";
     if (wbsRow && wbsRow.levelNumber < this.wbsTypes.length) {
       parentLevelName = this.wbsTypes[wbsRow.levelNumber - 1].name;
       childLevelName = this.wbsTypes[wbsRow.levelNumber].name;
@@ -601,7 +610,8 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   addChildLevels() {
-    if (this.wbsRow.isNewWbsRow || this.wbsRow.wbsHasError || this.isDisabled) return;
+    if (this.wbsRow.isNewWbsRow || this.wbsRow.wbsHasError || this.isDisabled) 
+      return;
 
     this.wbsRow.children.forEach((wbs) => {
       wbs.isExpanded = false;
@@ -783,11 +793,9 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
       data.title = this.translation.translate('wbs.modalPopup.deleteConfirmationTitle');
       data.paragraphs = [this.translation.translate('wbs.modalPopup.deleteConfirmationDescription')];
 
-      const keywordToType = this.translation.translate('libraries.systemLevelTables.modalPopup.keywordToType');
+      const keywordToType = this.translation.translate("libraries.systemLevelTables.modalPopup.keywordToType");
       data.confirmText = keywordToType;
-      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {
-        keywordToType: keywordToType,
-      });
+      data.inputLabel = this.translation.translate("libraries.systemLevelTables.modalPopup.deleteText", { keywordToType: keywordToType });
 
       data.cancelText = this.translation.translate('cancel');
       data.okText = this.translation.translate('delete');
@@ -967,8 +975,8 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   getAllChildren(wbsItem: EstWbsItem, allChildren: EstWbsItem[]) {
     const children = wbsItem.getChildItems();
 
-    children.forEach((wi) => allChildren.push(wi));
-    children.forEach((wi) => this.getAllChildren(wi, allChildren));
+    children.forEach(wi => allChildren.push(wi));
+    children.forEach(wi => this.getAllChildren(wi, allChildren));
   }
 
   deletedWbItemFromEstimate(estimate: Estimate, wbsItemId: string) {
@@ -981,15 +989,16 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
         lowestLevelWbsItems.push(wbsItemToDelete);
       } else {
         this.getAllChildren(wbsItemToDelete, allChildren);
-        lowestLevelWbsItems = allChildren.filter((wi) => wi.isLowestLevel && !wi.isUnassignedWbsItem);
+          lowestLevelWbsItems = allChildren.filter(wi => wi.isLowestLevel && !wi.isUnassignedWbsItem);
       }
 
-      if (this.estimateDataAccess) this.estimateDataAccess.batchUpdateBegin();
+      if (this.estimateDataAccess)
+          this.estimateDataAccess.batchUpdateBegin();
 
       try {
         if (this.estimateDataAccess) {
           estimate.estimateItems.forEach((ei) => {
-            lowestLevelWbsItems.forEach((wbsItem) => {
+                lowestLevelWbsItems.forEach(wbsItem => {
               if (ei.wbsItemsByCode[wbsItem.wbsType.code] === wbsItem) {
                 let trackableChangeUpdate = ei.assignWbsItemByWbsTypeCode(wbsItem.wbsType.code, undefined);
                 trackableChangeUpdate.changeMethod = ChangeMethod.ReferencedItemDeleted;
@@ -1006,14 +1015,13 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
           });
         }
       } catch {
-        this.showSnackbar(
-          this.translation.translate('wbs.itemRowHeader.wbsItemDeleteEstimateItemUpdateFailed'),
-          SnackbarEntryMessageType.Error
-        );
+        this.showSnackbar(this.translation.translate("wbs.itemRowHeader.wbsItemDeleteEstimateItemUpdateFailed"), SnackbarEntryMessageType.Error);
       } finally {
-        if (this.estimateDataAccess) this.estimateDataAccess.batchUpdateEnd();
 
-        allChildren.forEach((wi) => {
+          if (this.estimateDataAccess)
+            this.estimateDataAccess.batchUpdateEnd();
+
+          allChildren.forEach(wi => {
           estimate.wbsItems.removeById(wi.id);
           wi.wbsType.wbsItems.removeById(wi.id);
         });

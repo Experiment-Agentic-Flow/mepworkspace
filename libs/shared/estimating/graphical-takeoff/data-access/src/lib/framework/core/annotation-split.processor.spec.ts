@@ -321,6 +321,7 @@ describe('AnnotationSplitProcessor', () => {
             context: null,
             actionType: ActionType.split,
           });
+          expect(sharedGraphicalTakeoffFacade.setSplitMode).toHaveBeenCalledWith(false);
         });
 
         it('should save two groups of annotations split at the point selected and keep the "left side" of the annotation group as linked', () => {
@@ -378,6 +379,7 @@ describe('AnnotationSplitProcessor', () => {
             context: null,
             actionType: ActionType.split,
           });
+          expect(sharedGraphicalTakeoffFacade.setSplitMode).toHaveBeenCalledWith(false);
         });
       });
     });

@@ -8,7 +8,12 @@ import * as StyleActions from '@hcworkspace/shared/estimating/annotation-styles/
 import { IndustryType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { Annotation, AnnotationGroup, LinkedView, MeasurementReportRequest } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  Annotation,
+  AnnotationGroup,
+  LinkedView,
+  MeasurementReportRequest,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -804,44 +809,6 @@ describe('SharedGraphicalTakeoffEffects', () => {
             adderOrElevation: change.adderOrElevation,
           });
         });
-      });
-    });
-  });
-  describe('measurementSummary$', () => {
-    it('should dispatch an action to build a measurement report', () => {
-      const estimate = {
-        id: 'estId1',
-        name: 'Floor 1 estimate',
-      } as Estimate;
-      estimatesFacade.selectedEstimate$ = of(estimate);
-      estimatesFacade.selectedEstimateId$ = of(estimate.id);
-      drawingsFacade.allActiveDrawings$ = of([
-        { name: 'drawing 1', id: 'drId1', scale: { drawingUoM: { name: 'Meter' } } },
-        { name: 'drawing 2', id: 'drId2', scale: { drawingUoM: { name: 'Feet' } } },
-      ] as Drawing[]);
-      layersFacade.layers$ = of([
-        { id: 'layerId1', nodeName: 'Layer1' },
-        { id: 'layerId2', nodeName: 'Layer2' },
-      ] as LayerNode[]);
-      const expectedMeasurementReportRequestObject: MeasurementReportRequest = {
-        estimateId: 'estId1',
-        drawings: {
-          ['drId1']: { name: 'drawing 1', unitOfMeasure: 'Meter' },
-          ['drId2']: { name: 'drawing 2', unitOfMeasure: 'Feet' },
-        },
-        layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
-      };
-      actions = hot('-a-|', {
-        a: SharedGraphicalTakeoffActions.measurementSummary(),
-      });
-
-      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-
-      expect(effects.measurementSummary$).toSatisfyOnFlush(() => {
-        expect(annotationsFacade.getMeasurementReportData).toHaveBeenCalledExactlyOnceWith(
-          expectedMeasurementReportRequestObject,
-          estimate.name
-        );
       });
     });
   });

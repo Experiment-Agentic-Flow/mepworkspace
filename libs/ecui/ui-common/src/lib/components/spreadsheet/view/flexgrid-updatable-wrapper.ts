@@ -34,7 +34,7 @@ export class FlexGridUpdatableWrapper {
 
   constructor(
     private _flexGrid: FlexGrid,
-    private _viewState: /*Spreadsheet*/ ViewState
+    private _viewState: ViewState
   ) {
     // allowing a undefined _flexGrid so we can run certain tests that don't need the _flexGrid to exist
     if (_flexGrid) {
@@ -85,7 +85,8 @@ export class FlexGridUpdatableWrapper {
       _flexGrid.hostElement.addEventListener('contextmenu', (e) => {
         const hitMeta = _flexGrid.hitTest(e);
         if (hitMeta.cellType == CellType.RowHeader) {
-          if (!this.getSelectedRowIndexes().includes(hitMeta.row)) this.setSelectionToRow(hitMeta.row);
+          if (!this.getSelectedRowIndexes().includes(hitMeta.row))
+            this.setSelectionToRow(hitMeta.row);
         } else if (hitMeta.cellType == CellType.ColumnHeader) {
           if (this.grid.selectedRanges.length) {
             const rowIndex = this.grid.selectedRanges[0].row;
@@ -120,6 +121,117 @@ export class FlexGridUpdatableWrapper {
         //don't edit dummy rows
         e.cancel = true;
         return;
+                    //}
+
+                    /* Commented out for above
+                    const column = this._columns[e.col];
+                    const viewRec = s.rows[e.row].dataItem as ViewRec;
+
+                    //for some reason e.data is now undefined, where it used to be a reference to the dom event object
+                    // tslint:disable-next-line: deprecation
+                    const evt = (e.data || window.event) as KeyboardEvent;
+
+                    //weed out some keys that wijmo does not handle correctly
+                    //shift and ctrl still do the correct thing
+                    if (evt && evt.code && evt.code !== "F2" &&
+                                (
+                                //     evt.code == "Enter" || 
+                                //     evt.code == "Escape" ||
+                                //     (evt.code.startsWith("F") && evt.code != "F2") ||
+                                //     evt.code.startsWith("Page") ||
+                                //     evt.code == "Insert" ||
+                                //     evt.code == "Home" ||
+                                //     evt.code == "End" ||
+                                //     evt.code == "NumLock" ||
+                                //     evt.code == "Backspace" ||
+                                //     evt.code == "CapsLock" ||
+                                //     evt.code.startsWith("Numpad") ||
+                                //     evt.code == "ScrollLock" ||
+                                //     evt.code == "Pause" ||
+                                //     evt.code.startsWith("Meta") //the "windows" key
+                                evt.key.length !== 1 //this weeds out all of the above and more
+                                )) {
+                        e.cancel = true;
+                        return;
+                    }
+
+                    const textValue = this._viewState.getViewStateCellEdit().getGridEditText(viewRec, column, true);
+
+                    e.cancel = this._viewState.getViewStateCellEdit().cellBeginningEdit(viewRec, column);
+
+                    if (!e.cancel) {
+                        setTimeout(()=>{
+                            if (_flexGrid.activeEditor) {
+
+                                //if mouse dblclick or F2
+                                if (evt && (!evt.code || evt.code === "Space" || evt.code === "F2")) {
+                                    _flexGrid.activeEditor.value = textValue;
+                                }
+
+                                _flexGrid.activeEditor.style.textAlign = column.align;
+                            }
+                        }, 1);
+                    }*/
+                    /*
+                    //for some reason e.data is now undefined, where it used to be a reference to the dom event object
+                    if (!e.data)
+                        e.data = window.event; //window.event is deprecated. Is there some other way?
+
+                    const column = this._columns[e.col];
+                    const viewRec = s.rows[e.row].dataItem as ViewRec;
+                     
+                    // editing allowed?
+                    e.cancel = this._viewState.getViewStateCellEdit().cellBeginningEdit(viewRec, column);
+ 
+                    if (!e.cancel) {
+                        const evt = e.data;
+                        // it turns out that Key.Delete is not being sent here, but I am leaving this here in case rework on 
+                        // keyboard interactions leads to Key.Delete getting here
+                        if (evt && evt.keyCode == Key.Delete) {
+                            // TODO: special handling of delete
+                            // send empty data (0, "", false) to SetFieldValue
+                            let emptyValue = undefined;
+                            if (column.dataType == DataType.Number)
+                                emptyValue = 0;
+                            else if (column.dataType == DataType.Boolean)
+                                emptyValue = false;
+                            else if (column.dataType == DataType.String)
+                                emptyValue = "";
+                            
+                            this._viewState.setFieldValue(viewRec, column.fieldName, emptyValue);
+                            // and don't open editor
+                            e.cancel = true;
+
+                        } else {
+                            let invokedByKey = evt && evt.keyCode;
+                            let invokedByF2OrEnter = invokedByKey && (evt.keyCode == Key.F2 || evt.keyCode == Key.Enter);
+                            let textValue = "";
+                            let maxWaitMilli = 3000;
+                            let intervalMilli = 25;
+                            if (invokedByKey && !invokedByF2OrEnter)
+                                textValue = String.fromCharCode(evt.keyCode);
+                            else
+                                textValue = this._viewState.getViewStateCellEdit().getGridEditText(viewRec, column, true);
+                            
+                            // pain in the butt wijmo editor mode, we have to wait for the active edito and load our own data into it.
+                            // We keep checking every 25 ms for up to 3 seconds, and if the editor has not come up, so be it  
+                            let intervalId = setInterval(() => {
+                                if (_flexGrid.activeEditor) {
+                                    //getting focus to active editor cell without this so commented it
+                                    //_flexGrid.activeEditor.focus();
+                                    _flexGrid.activeEditor.style.textAlign = column.align;
+                                    _flexGrid.activeEditor.value = textValue;
+                                    _flexGrid.activeEditor.selectionEnd = _flexGrid.activeEditor.selectionStart = -1;
+                                    clearInterval(intervalId);
+                                } else if (maxWaitMilli < 0) {
+                                    clearInterval(intervalId);
+                                } else {
+                                    maxWaitMilli -= intervalMilli;
+                                }
+                            }, intervalMilli);
+                        }
+                    }
+                    */
       });
     }
   }
@@ -134,8 +246,10 @@ export class FlexGridUpdatableWrapper {
     col.align = infoFrom.align;
     col.format = infoFrom.format;
     col.visible = true;
-    if (infoFrom.hidden === true) col.visible = false;
-    if (infoFrom.visible === false) col.visible = false;
+    if (infoFrom.hidden === true)
+        col.visible = false;
+    if (infoFrom.visible === false)
+        col.visible = false;
 
     col.allowSorting = false;
     col.isReadOnly = infoFrom.readOnly || infoFrom.nonEditable;
@@ -154,7 +268,8 @@ export class FlexGridUpdatableWrapper {
   }
 
   invalidate(fullUpdate?: boolean): void {
-    if (this._flexGrid) this._flexGrid.invalidate(fullUpdate);
+    if (this._flexGrid)
+        this._flexGrid.invalidate(fullUpdate);
   }
 
   isGroupRow(row: ViewRow) {
@@ -164,8 +279,9 @@ export class FlexGridUpdatableWrapper {
   // this does not include dummy rows
   get rowCount(): number {
     let count = 0;
-    this._flexGrid.rows.forEach((row) => {
-      if (ViewRow.isDataItemRow(row)) ++count;
+        this._flexGrid.rows.forEach(row => {
+            if (ViewRow.isDataItemRow(row))
+                ++count;
     });
 
     return count;
@@ -175,7 +291,8 @@ export class FlexGridUpdatableWrapper {
   // our control (for example, when user uses grids native UI to reorder or resize columns)
   private reloadColumnsFromGrid() {
     const wijmoColumns = new Array<WijmoColumn>();
-    if (this._flexGrid) this._flexGrid.columns.forEach((c) => wijmoColumns.push(c));
+    if (this._flexGrid)
+        this._flexGrid.columns.forEach((c) => wijmoColumns.push(c));
     this._wijmoColumns = wijmoColumns;
     const columns = new Array<ColumnInfo>();
     wijmoColumns.forEach((wjColumn) => {
@@ -335,7 +452,8 @@ export class FlexGridUpdatableWrapper {
   }
 
   setFrozenColumns(count: number) {
-    if (this._flexGrid) this._flexGrid.frozenColumns = count;
+    if (this._flexGrid)
+        this._flexGrid.frozenColumns = count;
   }
 
   getFrozenColumns(): number {
@@ -361,12 +479,14 @@ export class FlexGridUpdatableWrapper {
 
   // collectionView is null for UT
   set currentItem(value: ViewRec) {
-    if (this._flexGrid) this._flexGrid.collectionView.currentItem = value;
+    if (this._flexGrid)
+        this._flexGrid.collectionView.currentItem = value;
   }
 
   getSelectedRows(): ViewRow[] {
     const rows: ViewRow[] = [];
-    if (!this._flexGrid) return rows;
+    if (!this._flexGrid)
+        return rows;
 
     this.grid.selectedRanges.forEach((range) => {
       if (range.topRow !== range.bottomRow) {
@@ -383,12 +503,14 @@ export class FlexGridUpdatableWrapper {
 
   getSelectedCellRows(): ViewRow[] {
     const rows: ViewRow[] = [];
-    if (!this._flexGrid) return rows;
+    if (!this._flexGrid)
+        return rows;
 
     this.grid.selectedRanges.forEach((range) => {
       for (let ix = range.topRow; ix <= range.bottomRow; ix++) {
         const row = this.grid.rows[ix] as ViewRow;
-        if (rows.indexOf(row) < 0) rows.push(this.grid.rows[ix] as ViewRow);
+          if (rows.indexOf(row) < 0)
+            rows.push(this.grid.rows[ix] as ViewRow);  
       }
     });
 
@@ -401,7 +523,8 @@ export class FlexGridUpdatableWrapper {
 
   getSelectedColumns(): ViewColumn[] {
     const columns: WijmoColumn[] = [];
-    if (!this._flexGrid) return columns;
+    if (!this._flexGrid)
+        return columns;
 
     this.grid.selectedRanges.forEach((range) => {
       if (range.leftCol !== range.rightCol) {
@@ -451,7 +574,8 @@ export class FlexGridUpdatableWrapper {
 
         for (c = c1; c <= c2; c++) {
           const column = this.columns[c];
-          if (!this.columns.length || (column && !column.hidden)) cells.push({ rowIndex: r, colIndex: c });
+          if (!this.columns.length || (column && !column.hidden))
+              cells.push({ rowIndex: r, colIndex: c });
         }
       }
     });
@@ -470,7 +594,8 @@ export class FlexGridUpdatableWrapper {
     this.selectionChanging(range);
     if (this._flexGrid) {
       this._flexGrid.selectedRanges = [range];
-      if (scrollIntoView) this._flexGrid.scrollIntoView(rowIndex, colIndex);
+    if (scrollIntoView)
+      this._flexGrid.scrollIntoView(rowIndex, colIndex);
     }
   }
 
@@ -482,8 +607,9 @@ export class FlexGridUpdatableWrapper {
 
     if (this._flexGrid) {
       this._flexGrid.selectedRanges = [range];
-      //this._flexGrid.selection = range;
-      if (scrollIntoView) this._flexGrid.scrollIntoView(rowIndex, 0);
+
+    if (scrollIntoView)
+      this._flexGrid.scrollIntoView(rowIndex, 0);
 
       this._flexGrid.scrollIntoView(-1, 0);
     }
@@ -495,7 +621,8 @@ export class FlexGridUpdatableWrapper {
     this.selectionChanging(range);
 
     this._flexGrid.selectedRanges = [range];
-    if (scrollIntoView) this._flexGrid.scrollIntoView(rowIndex, 0);
+    if (scrollIntoView)
+      this._flexGrid.scrollIntoView(rowIndex, 0);
 
     this._flexGrid.scrollIntoView(-1, 0);
   }
@@ -507,7 +634,8 @@ export class FlexGridUpdatableWrapper {
     this.selectionChanging(range);
 
     this._flexGrid.selectedRanges = [range];
-    if (scrollIntoView) this._flexGrid.scrollIntoView(0, colIndex);
+    if (scrollIntoView)
+      this._flexGrid.scrollIntoView(0, colIndex);
 
     this._flexGrid.scrollIntoView(0, -1);
   }
@@ -518,7 +646,8 @@ export class FlexGridUpdatableWrapper {
 
   autoSizeColumnHeaders() {
     // Don't use flexGrid.autoSizeColumn(pos) since column will be quite wide; use below, or better yet, wider width (> 40px)
-    if (this._flexGrid) this._flexGrid.autoSizeRow(0, true);
+    if (this._flexGrid)
+        this._flexGrid.autoSizeRow(0, true);
   }
 
   // only use this to set styles and indents etc.  Don't format the text here
@@ -551,7 +680,8 @@ export class FlexGridUpdatableWrapper {
             level = groupRow.level + 1;
           }
         } else if (viewState.itemsHaveLevels) {
-          if (typeof row.dataItem.level == 'number') level = row.dataItem.level;
+          if (typeof row.dataItem.level == "number")
+            level = row.dataItem.level;
         }
 
         const isGroupRow = row instanceof ViewGroupRow || row instanceof ViewGroupEndRow;
@@ -563,12 +693,12 @@ export class FlexGridUpdatableWrapper {
           level = groupRow.level;
         }
 
-        let color = 'black';
-        let weight = 'normal';
-        let textIndent = '0px';
+        let color = "black";
+        let weight = "normal";
+        let textIndent = "0px"
 
         if (column.fieldName === viewState.getDescriptionOrNameFieldName()) {
-          textIndent = '' + level * 20 + 'px';
+          textIndent = "" + (level * 20) + "px";
         }
 
         // TODO:
@@ -576,14 +706,13 @@ export class FlexGridUpdatableWrapper {
         // but you rapidly run out of lightness.  Find numbers that
         // work well for a three or four level grouping  does not work so well for a 6 or 7 one.
         if (isGroupRow || isGrandTotal) {
-          //groupType) {
           const starting = 50;
           //let increment = 10;
           const increment = 30 / viewState.getDetailItemLevel();
 
-          const lightness = starting + level * increment;
+                    const lightness = starting + (level * increment);
           color = `hsl(240, 75%, ${lightness}%)`;
-          weight = 'bold';
+                    weight = "bold";
         }
 
         cell.style.color = color;
@@ -592,10 +721,11 @@ export class FlexGridUpdatableWrapper {
 
         if (overrideStyle) {
           Object.keys(overrideStyle).forEach((key) => {
-            if (overrideStyle[key] != undefined) cell.style[key] = overrideStyle[key];
+            if (overrideStyle[key] != undefined)
+              cell.style[key] = overrideStyle[key];
           });
 
-          if (overrideStyle.fontStyle === 'italic' && column.align === 'right') {
+                    if (overrideStyle.fontStyle === "italic" && column.align === "right") {
             if (cell.textContent && cell.textContent.trim()) {
               // TODO: someone who is good at CSS need sto figure out a way to fix clipping of right-justified italic text
               // https://stackoverflow.com/questions/26146549/chrome-cuts-off-parts-of-type-on-the-left-firefox-and-ie-display-fine-chrome-b/26147290#26147290

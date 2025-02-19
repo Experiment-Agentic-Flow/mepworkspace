@@ -29,18 +29,15 @@ import {
   deleteAnnotationGroupByIdSuccess,
   deleteAnnotationGroupsByItemIds,
   deleteAnnotationGroupsByItemIdsError,
-  deleteAnnotationGroupsByItemIdsSuccess,
   deleteAnnotationGroupsByItemIdsFromTypical,
-  deleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   deleteAnnotationGroupsByItemIdsFromTypicalError,
+  deleteAnnotationGroupsByItemIdsFromTypicalSuccess,
+  deleteAnnotationGroupsByItemIdsSuccess,
   deleteLinkedGroupCancelled,
   deleteLinkedGroupConfirmed,
   deleteLinkedViewAnnotationsSuccess,
   deleteTakeoffSuccess,
   discardPendingAnnotationGroup,
-  getMeasurementReportData,
-  getMeasurementReportDataError,
-  getMeasurementReportDataSuccess,
   linkAnnotationSuccess,
   loadDrawingAnnotations,
   loadDrawingAnnotationsSuccess,
@@ -120,7 +117,6 @@ export interface AnnotationsState {
   isEstimatingFilteringEnabled: boolean;
   filterTakeoffIds: string[];
   baseFilters: AnnotationFilterState;
-  isMeasurementReportInProgress: boolean;
   currentAdderOrElevationValue?: number;
   isAutoAlignComplete: boolean;
   isDrawingAlignError: boolean;
@@ -154,7 +150,6 @@ export const initialState: AnnotationsState = {
   isEstimatingFilteringEnabled: true,
   filterTakeoffIds: [],
   baseFilters: new AnnotationFilterState(),
-  isMeasurementReportInProgress: false,
   currentAdderOrElevationValue: null,
   isAutoAlignComplete: false,
   isDrawingAlignError: false,
@@ -372,6 +367,7 @@ export function annotationsReducer(
         annotationGroups,
         annotationsSaved,
         annotationsDeleted,
+        currentAnnotation: null,
         filterTakeoffIds,
       };
       break;
@@ -921,21 +917,6 @@ export function annotationsReducer(
       state = {
         ...state,
         isEstimatingFilteringEnabled: action.isEstimatingFilteringEnabled,
-      };
-      break;
-    }
-    case getMeasurementReportData.type: {
-      state = {
-        ...state,
-        isMeasurementReportInProgress: true,
-      };
-      break;
-    }
-    case getMeasurementReportDataError.type:
-    case getMeasurementReportDataSuccess.type: {
-      state = {
-        ...state,
-        isMeasurementReportInProgress: false,
       };
       break;
     }

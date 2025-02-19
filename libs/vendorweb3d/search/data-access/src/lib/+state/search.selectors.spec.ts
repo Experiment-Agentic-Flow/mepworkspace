@@ -2,7 +2,6 @@ import { SEARCH_FEATURE_KEY, Vendorweb3dSearchState } from './search.reducer';
 import { getSearchState, searchQuery } from './search.selectors';
 import { MOCK_PRODUCTS, PRODUCTS_EMPTY_STATE, PRODUCTS_PAGINATED_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
 import {
-  GRID_COLUMN_COUNT_THREE,
   FILTER_INITIAL_STATE,
   FILTERS_DATA_MOCK,
   MOCK_TREE_DATA_RESPONSE,

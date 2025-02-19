@@ -1,4 +1,4 @@
-import 'jest-preset-angular/setup-jest';
+import '@hcworkspace/shared/testing/utilities/jest-extensions';
 
 jest.mock('lodash/cloneDeep', () => {
   return {
@@ -7,4 +7,4 @@ jest.mock('lodash/cloneDeep', () => {
     cloneDeep: jest.fn((options) => options),
   };
 });
-HTMLCanvasElement.prototype.getContext = jest.fn()
+HTMLCanvasElement.prototype.getContext = jest.fn();

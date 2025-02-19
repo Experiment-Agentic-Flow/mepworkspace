@@ -6,6 +6,7 @@ import {
   AnnotationGroupType,
   AnnotationType,
   CountTakeoffAnnotation,
+  LengthTakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -371,6 +372,24 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
       expect(dispatchSpy).toHaveBeenCalledWith(
         SharedGraphicalTakeoffActions.selectAnnotationsByGroupIds({ groupIds: ['1', '2'], isExternal: false })
+      );
+    });
+  });
+
+  describe('selectAnnotationsByMeasurementIdsOnDrawing', () => {
+    it('should dispatch action to select annotations by measurement ids on drawing', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.selectAnnotationsByMeasurementIdsOnDrawing(['1', '2'], 'drawing-id', true);
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.selectAnnotationsByMeasurementIdsOnDrawing({
+          measurementIds: ['1', '2'],
+          drawingId: 'drawing-id',
+          isExternal: true,
+        })
       );
     });
   });
@@ -1256,6 +1275,26 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('requestIsoInput', () => {
+    it('should dispatch action request Iso length Input', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const annotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup<LengthTakeoffAnnotation>;
+
+      subject.requestIsoInput(annotationGroup);
+
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.requestIsoInput({ group: annotationGroup })
+      );
+    });
+  });
+
   describe('disconnect', () => {
     it('should dispatch action to disconnect', () => {
       const store = TestBed.inject(Store);
@@ -1682,19 +1721,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.downloadActiveDrawing(undefined));
-    });
-  });
-
-  describe('measurementSummary()', () => {
-    it('should dispatch action measurementSummary', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      facade.measurementSummary();
-
-      expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.measurementSummary());
     });
   });
 

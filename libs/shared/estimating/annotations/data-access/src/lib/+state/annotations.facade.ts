@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
   ActionType,
@@ -7,6 +8,7 @@ import {
   AnnotationGroupSaveObject,
   AnnotationGroupType,
   AnnotationPropertiesToUpdate,
+  CrudOperation,
   DescriptionByTakeoffIds,
   MeasurementReportRequest,
   OrderDirection,
@@ -182,7 +184,6 @@ export class AnnotationsFacade {
   isAnnotationDetailsPanelPinned$ = this.store.select(this.annotationsSelectors.getIsAnnotationDetailsPanelPinned);
   isAnnotationDetailsPanelOpen$ = this.store.select(this.annotationsSelectors.getShowAnnotationDetailsPanel);
   isEstimatingFilteringEnabled$ = this.store.select(this.annotationsSelectors.getIsEstimatingFilteringEnabled);
-  isMeasurementReportInProgress$ = this.store.select(this.annotationsSelectors.getIsMeasurementReportInProgress);
   isAutoAlignComplete$ = this.store.select(this.annotationsSelectors.getIsAutoAlignComplete);
   isDrawingAlignError$ = this.store.select(this.annotationsSelectors.getIsDrawingAlignError);
   filterTakeoffIds$ = this.store.select(this.annotationsSelectors.getFilterTakeoffIds);
@@ -402,18 +403,20 @@ export class AnnotationsFacade {
   }
 
   saveAnnotationGroupsByAction(annotationGroups: AnnotationGroupSaveObject[]) {
+    if (annotationGroups.length < 1) {
+      return;
+    }
+
     const actionType = annotationGroups[0].actionType;
     if (actionType === ActionType.split) {
       this.splitSaveAnnotationGroups(annotationGroups);
     } else if (actionType === ActionType.merge) {
       this.mergeSaveAnnotationGroups(annotationGroups);
+    } else if (actionType === ActionType.linkedViewDelete) {
+      this.deleteLinkedViewAnnotations(annotationGroups);
     } else {
       this.saveAnnotationGroups(annotationGroups);
     }
-  }
-
-  getMeasurementReportData(measurementReportRequestObject: MeasurementReportRequest, estimateName: string) {
-    this.store.dispatch(AnnotationActions.getMeasurementReportData(measurementReportRequestObject, estimateName));
   }
 
   updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number) {
@@ -442,6 +445,43 @@ export class AnnotationsFacade {
 
   cancelDeleteLinkedGroup() {
     this.store.dispatch(AnnotationActions.deleteLinkedGroupCancelled());
+  }
+
+  handleGroupPersistence(data: AnnotationGroupPersistenceData) {
+    if (
+      data.groupsToCreate.some((group) => group.estimateLineItemId) ||
+      data.groupsToUpdate.some((group) => group.estimateLineItemId)
+    ) {
+      this.store.dispatch(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling(data));
+    } else {
+      this.persistGroups(data);
+    }
+  }
+
+  persistGroups(data: AnnotationGroupPersistenceData) {
+    const payload: AnnotationGroupSaveObject[] = [];
+    data.groupsToCreate.forEach((group) => {
+      payload.push({
+        annotationGroup: group,
+        actionType: data.actionType,
+        crudOperation: CrudOperation.save,
+      });
+    });
+    data.groupsToUpdate.forEach((group) => {
+      payload.push({
+        annotationGroup: group,
+        actionType: data.actionType,
+        crudOperation: CrudOperation.save,
+      });
+    });
+    data.groupIdsToDelete.forEach((groupIdToDelete) => {
+      payload.push({
+        annotationGroup: { id: groupIdToDelete, annotations: [] } as AnnotationGroup,
+        actionType: data.actionType,
+        crudOperation: CrudOperation.delete,
+      });
+    });
+    this.saveAnnotationGroupsByAction(payload);
   }
 
   async confirmDeleteLinkedGroup() {

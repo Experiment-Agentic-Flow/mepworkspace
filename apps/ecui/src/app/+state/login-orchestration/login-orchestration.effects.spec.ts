@@ -22,8 +22,8 @@ import {
 import { Customer, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
@@ -31,7 +31,6 @@ import { getBrowserCultureLang } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import * as OrchestrationActions from '../orchestration.actions';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
-import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -154,12 +153,11 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: new SessionAcquired() });
 
     expect(subject.loadFeatureFlags$).toBeObservable(
-      hot('(abcde)', {
+      hot('(abcd)', {
         a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null } as any),
         b: loadScales(),
         c: LayersActions.initializeLayersForest(),
         d: LayersActions.initializeLayerTemplatesForest(),
-        e: loadCompanyStyles(),
       })
     );
   });

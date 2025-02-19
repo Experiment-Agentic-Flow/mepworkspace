@@ -1,5 +1,5 @@
 import { Component, Inject, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, ASSEMBLY_CATEGORIES } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
@@ -60,6 +60,8 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() dragAndDropGroup = 'none';
+  @Input() assemblyCategory: string;
+
   constructor(
     private gridConfig: AssembliesGridConfig,
     private translocoService: TranslocoService,
@@ -93,9 +95,17 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         this.selectedListId = list?.id;
         if (list) {
           this.assembliesFacade.loadAssemblies(this.selectedListId);
-          this.listNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewAssemblyInList', {
-            list: list.description,
-          });
+          if (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION)
+          {
+            this.listNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewDesignationInList', {
+              list: list.description,
+            });
+          }
+          else{
+            this.listNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewAssemblyInList', {
+              list: list.description,
+            });
+          }
         }
       });
 
@@ -135,7 +145,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   deleteSelectedAssembly(assemblyId: string) {
     const dialogOptions = createDialogOptions({
-      message: this.translocoService.translate('assemblies.assembliesGrid.permanentlyDeleteAssembly'),
+      message: (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) ?
+        this.translocoService.translate('assemblies.assembliesGrid.permanentlyDeleteDesignation')
+        : this.translocoService.translate('assemblies.assembliesGrid.permanentlyDeleteAssembly'),
       primaryButtonText: this.translocoService.translate('assemblies.deleteConfirmButtonText'),
       secondaryButtonText: this.translocoService.translate('assemblies.deleteCancelButtonText'),
     });
@@ -143,7 +155,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
-        this.assembliesFacade.deleteAssembly(assemblyId);
+        this.assembliesFacade.deleteAssembly(assemblyId, this.assemblyCategory);
       }
     });
   }
@@ -158,7 +170,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   setupGridOptions(): void {
-    this.gridOptions = this.gridConfig.getGridOptions();
+    this.gridOptions = this.gridConfig.getGridOptions(this.assemblyCategory);
     this.gridOptions.columnAutoWidth = false;
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.toolbarOptions.visible = true;
@@ -176,17 +188,24 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         id: 'duplicateAssemblyButton',
         disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
         tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
-          map((row) =>
-            row
-              ? this.translocoService.translate('assemblies.assembliesGrid.duplicateButtonTooltip')
-              : this.translocoService.translate('assemblies.assembliesGrid.duplicateButtonDisabledTooltip')
-          )
+          map((row) => {
+            if (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) {
+              return row
+                ? this.translocoService.translate('assemblies.assembliesGrid.duplicateDesignationButtonTooltip')
+                : this.translocoService.translate('assemblies.assembliesGrid.duplicateDesignationButtonDisabledTooltip')
+            } else {
+              return row
+                ? this.translocoService.translate('assemblies.assembliesGrid.duplicateButtonTooltip')
+                : this.translocoService.translate('assemblies.assembliesGrid.duplicateButtonDisabledTooltip')
+            }
+          })
         ),
         itemClicked: (action: MEPToolbarItem) => {
           const createAssemblyRequest : CreateAssemblyRequest = {
             listId: this.selectedListId,
             assemblyId: this.selectedAssembly.id,
-            description: this.selectedAssembly.description
+            description: this.selectedAssembly.description,
+            assemblyCategory: this.assemblyCategory
           };
           this.assembliesFacade.duplicateAssembly(createAssemblyRequest);
         },
@@ -197,11 +216,17 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         id: 'deleteAssemblyButton',
         disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
         tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
-          map((row) =>
-            row
-              ? this.translocoService.translate('assemblies.assembliesGrid.deleteButtonTooltip')
-              : this.translocoService.translate('assemblies.assembliesGrid.deleteButtonDisabledTooltip')
-          )
+          map((row) => {
+            if (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) {
+              return row
+                ? this.translocoService.translate('assemblies.assembliesGrid.deleteDesignationButtonTooltip')
+                : this.translocoService.translate('assemblies.assembliesGrid.deleteDesignationButtonDisabledTooltip')
+            } else {
+              return row
+                ? this.translocoService.translate('assemblies.assembliesGrid.deleteButtonTooltip')
+                : this.translocoService.translate('assemblies.assembliesGrid.deleteButtonDisabledTooltip')
+            }
+          })
         ),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteSelectedAssembly(this.selectedAssembly.id);
@@ -212,11 +237,17 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         id: 'editAssemblyButton',
         disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
         tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
-          map((row) =>
-            row
-              ? this.translocoService.translate('assemblies.assembliesGrid.editButtonTooltip')
-              : this.translocoService.translate('assemblies.assembliesGrid.editButtonDisabledTooltip')
-          )
+          map((row) => {
+            if (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) {
+              return row
+                ? this.translocoService.translate('assemblies.assembliesGrid.editDesignationButtonTooltip')
+                : this.translocoService.translate('assemblies.assembliesGrid.editDesignationButtonDisabledTooltip')
+            } else {
+              return row
+                ? this.translocoService.translate('assemblies.assembliesGrid.editButtonTooltip')
+                : this.translocoService.translate('assemblies.assembliesGrid.editButtonDisabledTooltip')
+            }
+          })
         ),
         itemClicked: (action: MEPToolbarItem) => {
           this.editAssembly();
@@ -246,7 +277,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   };
 
   onRowDblClick = (e) => {
-    this.assembliesFacade.loadAssemblyItems(this.selectedAssembly.id);
+    this.assembliesFacade.loadAssemblyItems(this.selectedAssembly.id, this.assemblyCategory);
   };
 
   onSelectionChanged(e) {
@@ -266,19 +297,32 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   createAssembly() {
-    this.assembliesFacade.createAssembly();
+    this.assembliesFacade.createAssembly(this.assemblyCategory);
   }
 
   createAssemblyButton() {
-    return createToolbarItem({
-      ...defaultCreateToolbarItem,
-      disableItem$: of(false),
-      id: 'createAssemblyButton',
-      text: this.translocoService.translate('assemblies.assembliesGrid.createAssemblyButton'),
-      itemClicked: (action: MEPToolbarItem) => {
-        this.createAssembly();
-      },
-    });
+    if (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) {
+      return createToolbarItem({
+        ...defaultCreateToolbarItem,
+        disableItem$: of(false),
+        id: 'createDesignationButton',
+        text: this.translocoService.translate('assemblies.assembliesGrid.createDesignationButton'),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.createAssembly();
+        },
+      });
+    }
+    else{
+      return createToolbarItem({
+        ...defaultCreateToolbarItem,
+        disableItem$: of(false),
+        id: 'createAssemblyButton',
+        text: this.translocoService.translate('assemblies.assembliesGrid.createAssemblyButton'),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.createAssembly();
+        },
+      });
+    }
   }
 
   displayListName() {
@@ -288,6 +332,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   private editAssembly() {
-    this.assembliesFacade.loadAssemblyItems(this.selectedAssembly.id);
+    this.assembliesFacade.loadAssemblyItems(this.selectedAssembly.id, this.assemblyCategory);
   }
 }

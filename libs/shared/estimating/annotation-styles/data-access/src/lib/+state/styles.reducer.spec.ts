@@ -446,7 +446,7 @@ describe('styles Reducer', () => {
 
   describe('loadCompanyStyles', () => {
     it('should unset stylesLoaded flag indicating progress', () => {
-      const action = stylesActions.loadCompanyStyles();
+      const action = stylesActions.loadCompanyStyles({ region: 'US' });
 
       const stateWithStylesAlreadyLoaded = { ...initialState, stylesLoaded: true };
       const stateIndicatingProgress = { ...initialState, stylesLoaded: false };
