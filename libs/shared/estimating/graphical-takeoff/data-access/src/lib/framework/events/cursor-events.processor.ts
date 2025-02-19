@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CanvasTooltipInfo,
   DecorationSpecialTypes,
@@ -20,20 +21,20 @@ export class CursorEventsProcessor {
   private lastCanvasMouseEvent: MouseEvent;
 
   constructor(
+    private annotatonObjectInfo: AnnotationObjectInfo,
+    private dataSerializer: DataSerializer,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-
-    private utilities: Utilities,
-    private dataSerializer: DataSerializer
+    private utilities: Utilities
   ) {}
 
   onMouseDown(e: MouseEvent, target: FabricObject) {
     this.registerMostRecentMouseEvent(e);
   }
 
-  onMouseUp(e: MouseEvent, target: any) {
+  onMouseUp(e: MouseEvent, target: FabricObject) {
     this.registerMostRecentMouseEvent(e);
 
-    if (UncountUtils.isUncountActive()) {
+    if (UncountUtils.isUncountActive() && this.annotatonObjectInfo.isTakeoffType(target)) {
       target.counted = !target.counted;
       this.utilities.setObjectSpecialStyle(target);
       this.dataSerializer.saveGroupByObject(target, {
