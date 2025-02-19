@@ -86,6 +86,7 @@
   },
   "assembliesContentSearch": {
     "library": "Bibliothek",
+    "assemblies": "[Assemblies]",
     "addButtonText": "Hinzufügen",
     "addButtonTooltip": "Element zur Baugruppe hinzufügen",
     "addButtonDisabledTooltip": "Wählen Sie einen Artile zum Hinzufügen zur Baugruppe aus",
