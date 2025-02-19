@@ -1,13 +1,13 @@
 @import 'trimbleThemes/theme.scss';
 @import 'apps/sxmobile/src/styles/variables.scss';
 
-.mobile-accordion {
+.checkbox-accordion {
   text-transform: capitalize;
   height: 40px;
   padding: 8px;
   border-top: 1px solid $col_neutral_gray_0;
 
-  .mobile-accordion-content {
+  &-title-section {
     font-size: $font-size-12;
     font-style: normal;
     color: $black;
@@ -23,7 +23,7 @@
   background-repeat: no-repeat;
 }
 
-.checkbox-items-wrapper {
+.checkbox-accordion-items-wrapper {
   background-color: $col_neutral_white;
   margin-top: 8px;
   max-height: 40vh;
@@ -31,7 +31,7 @@
   text-overflow: ellipsis;
   z-index: 9999;
 
-  .checkbox-item {
+  .checkbox-accordion-item {
     padding: 6px 12px;
     font-size: $font-size-12;
     font-style: normal;
@@ -41,7 +41,7 @@
     color: $col_trimble_brand_blue;
 
     &-active {
-      .checkbox-item-text {
+      .checkbox-accordion-item-text {
         font-weight: $font-weight-bold;
         color: $black;
         letter-spacing: 0.15px;
@@ -55,7 +55,7 @@
       margin-left: 8px;
     }
 
-    .checkbox-icon-wrapper {
+    &-icon-wrapper {
       display: inline-flex;
       vertical-align: text-bottom;
     }
