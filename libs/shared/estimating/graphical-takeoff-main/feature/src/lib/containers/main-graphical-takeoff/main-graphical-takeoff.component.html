@@ -19,7 +19,7 @@
       [disabled]="graphicalTakeoffToolsDisabled$ | async"
       (scaleChanged)="onScaleChanged($event)"
       [isMultiPageRunPanelOpen]="isMultiPageRunInProgress()"
-      [mepSpinner]="(isMeasurementReportInProgress$ | async) || (isMigratingCompanyStylesInProgress$ | async)"
+      [mepSpinner]="isMeasurementSummaryDownloadInProgress() || (isMigratingCompanyStylesInProgress$ | async)"
       mepSpinnerSize="large"
     >
     </mep-main-graphical-takeoff-toolbar>
@@ -88,7 +88,6 @@
       [userSettings]="this.defaultUserSettings"
       [activeAnnotations]="activeAnnotations$ | async"
       (notificationEvent)="onNotifyUser($event)"
-      (dataChangedEvent)="onDataChanged($event)"
     >
     </mep-canvas>
 
@@ -175,13 +174,7 @@
     [config]="snackbarService.annotationSplitConfig"
   ></mep-snackbar>
 
-  <mep-quantity-popup
-    [showQuantityPopup]="!isIsoQuantityHandled"
-    [previousQuantity]="previousAnnotationQuantity"
-    (quantitySubmitted)="onQuantitySubmitted($event)"
-    (quantityCanceled)="onQuantityCanceled()"
-  >
-  </mep-quantity-popup>
+  <mep-iso-quantity-popup></mep-iso-quantity-popup>
 
   <mep-snackbar
     *ngIf="snackbarService.linkExistingTakeoffConfig"

@@ -25,15 +25,3 @@ body {
     padding: 10px;
   }
 }
-
-.custom-checkbox {
-  width: 16px;
-  height: 16px;
-  border: 2px solid $buildable-content-primary !important;
-  border-radius: 2px !important;
-  cursor: pointer;
-}
-
-input[type='checkbox']:checked {
-  accent-color: $buildable-content-primary;
-}

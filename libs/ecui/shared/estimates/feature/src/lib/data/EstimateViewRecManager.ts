@@ -72,8 +72,8 @@ export class EstimateViewRecManager implements ViewRecManager {
   public uiContextActiveComponent: { component: object; data: any };
   public estimateDataAccess: EstimateDataAccess;
   public viewGroupRecFactoryParams: any;
-  public totalingFieldNames: string[];
-  public totalsBarAdditionalFieldNames: string[];
+  public totalingFieldNames: string[] = [];
+  public totalsBarAdditionalFieldNames: string[] = [];
   public descriptionOrNameFieldName: string;
   public estimate: Estimate;
   public viewRecParent: ViewRecParent | undefined;

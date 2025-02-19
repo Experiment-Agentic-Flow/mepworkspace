@@ -18,8 +18,6 @@ import {
   ChangeType,
   ValueToText,
   ChangeMethod,
-  TranslationLanguageChanged,
-  CanvasLink,
 } from '@hcworkspace/ecui/utils-common';
 import { EstimateItem } from '../../../data/EstimateItem';
 import { Estimate } from '../../../data/Estimate';
@@ -511,11 +509,6 @@ export class EstimateChangeHelper extends ChangeHelper {
         if (values && Array.isArray(values))
           values.forEach((value) => {
             Object.setPrototypeOf(value, PassValue.prototype);
-            // if (estimateItem) {
-            //   const key = CanvasLink.composeKey(pass.passNumber, value.name);
-            //   if (estimateItem.canvasLinks[key])
-            //     value.linkedToCanvas = true;
-            // }
           });
       }
 

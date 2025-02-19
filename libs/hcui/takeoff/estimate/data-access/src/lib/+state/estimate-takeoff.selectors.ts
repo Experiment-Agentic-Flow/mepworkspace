@@ -53,9 +53,9 @@ export const getIsAuditTrailLoaded = createSelector(
   (state: EstimateTakeoffState) => state.isAuditTrailLoaded
 );
 
-export const getExpandedAssemblyLineItems = createSelector(
+export const getAuditTrailExpandedRowDetails = createSelector(
   getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.expandedAssemblyLineItems
+  (state: EstimateTakeoffState) => state.auditTrailExpandedRowDetails
 );
 
 export const getIsLineItemReplaced = createSelector(
@@ -75,5 +75,5 @@ export const estimateTakeoffQuery = {
   getIsLineItemDescriptionUniqueError,
   getIsAuditTrailLoaded,
   getIsLineItemReplaced,
-  getExpandedAssemblyLineItems,
+  getAuditTrailExpandedRowDetails,
 };

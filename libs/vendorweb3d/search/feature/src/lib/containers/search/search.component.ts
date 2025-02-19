@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { Observable, skip, Subject, takeUntil, take, combineLatest, filter, tap } from 'rxjs';
+import { Observable, skip, Subject, takeUntil, take, combineLatest, filter } from 'rxjs';
 import { SearchService } from '../../services/search.service';
 import { ProductsViewTypes, Filters, Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import {
@@ -60,7 +60,6 @@ export class SearchComponent implements OnInit, AfterViewInit {
   filtersData: Filters;
   selectedProducts: Product[];
   allProductsPerPageSelectionState: boolean | null; // false - unchecked, true - checked, null - indeterminate
-  hasSelectedSchedule: boolean;
   hasExtendedAccess: boolean;
   productDetails$: Observable<any>;
   areProductDetailsLoading$: Observable<boolean>;
@@ -198,9 +197,6 @@ export class SearchComponent implements OnInit, AfterViewInit {
     this.searchFacade.selectSchedule$
       .pipe(
         takeUntil(this.unsubscribe),
-        tap((selectedSchedule: Schedule) => {
-          this.hasSelectedSchedule = !!selectedSchedule?.schedulePath;
-        }),
         filter((selectedSchedule: Schedule) => !!selectedSchedule?.schedulePath)
       )
       .subscribe((selectedSchedule: Schedule) => {
@@ -214,6 +210,10 @@ export class SearchComponent implements OnInit, AfterViewInit {
     this.searchFacade.selectProductsWithFiles$.pipe(takeUntil(this.unsubscribe)).subscribe((products) => {
       this.selectedProducts = products;
       this.selectedProductsMap = this.generateSelectedProductsMap();
+
+      if (!products.length && Object.entries(this.selectedProductsPerPage).length) {
+        this.clearSelectedProductsPerPage();
+      }
 
       this.setAllProductsPerPageSelectionState();
     });

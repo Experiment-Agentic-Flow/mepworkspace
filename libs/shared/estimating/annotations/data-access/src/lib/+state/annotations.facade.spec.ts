@@ -7,8 +7,8 @@ import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationGroupType,
+  CrudOperation,
   DescriptionByTakeoffIds,
-  MeasurementReportRequest,
   TakeOffIdsByDrawingId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
@@ -21,6 +21,7 @@ import { take } from 'rxjs/operators';
 import * as annotationsActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsSelectors } from './annotations.selectors';
+import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 
 describe('AnnotationsFacade', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -299,6 +300,16 @@ describe('AnnotationsFacade', () => {
   });
 
   describe('saveAnnotationGroupsByAction', () => {
+    it('should not dispatch an action if annotation group is empty', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      const annotationGroups = [] as AnnotationGroupSaveObject[];
+
+      subject.saveAnnotationGroupsByAction(annotationGroups);
+
+      expect(dispatchSpy).not.toHaveBeenCalled();
+    });
     it('should dispatch an action to save a split annotation group if action type is split', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
@@ -325,11 +336,20 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.mergeSaveAnnotationGroups(annotationGroups));
     });
 
-    [
-      { actionType: ActionType.addPoint },
-      { actionType: ActionType.linkedViewDelete },
-      { actionType: ActionType.linkedViewUpdate },
-    ].forEach((testCase) => {
+    it('should dispatch an action to delete linked views if action type is delete linkedViewDelete', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      const annotationGroups = [
+        { annotationGroup: { id: 'test' } as AnnotationGroup, actionType: ActionType.linkedViewDelete },
+      ] as AnnotationGroupSaveObject[];
+
+      subject.saveAnnotationGroupsByAction(annotationGroups);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.deleteLinkedViewAnnotations(annotationGroups));
+    });
+
+    [{ actionType: ActionType.addPoint }, { actionType: ActionType.linkedViewUpdate }].forEach((testCase) => {
       it(`should dispatch an action to save annotation group if action type is ${testCase.actionType}`, () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
@@ -1258,30 +1278,6 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('getMeasurementReportData', () => {
-    it('should dispatch action to get measurement report data', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      const measurementReportRequestObject: MeasurementReportRequest = {
-        estimateId: '1234',
-        drawings: {
-          ['drawingId1']: { name: 'Drawing1', unitOfMeasure: 'Feet' },
-          ['drawingId2']: { name: 'Drawing2', unitOfMeasure: 'Metric' },
-        },
-        layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
-      };
-      const estimateName = 'estimateName';
-
-      subject.getMeasurementReportData(measurementReportRequestObject, estimateName);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        annotationsActions.getMeasurementReportData(measurementReportRequestObject, estimateName)
-      );
-    });
-  });
-
   describe('updateCurrentAdderOrElevationValue', () => {
     it('should dispatch action to update current adder or elevation value', () => {
       const storeStub = TestBed.inject(Store);
@@ -1356,6 +1352,151 @@ describe('AnnotationsFacade', () => {
       subject.cancelDeleteLinkedGroup();
 
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.deleteLinkedGroupCancelled());
+    });
+  });
+
+  describe('handleGroupPersistence', () => {
+    it('should dispatch an action to handle linked groups to create persistence', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      const annotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+      const annotationGroupPersistenceData = {
+        groupsToCreate: [annotationGroup],
+        groupsToUpdate: [],
+      } as AnnotationGroupPersistenceData;
+
+      subject.handleGroupPersistence(annotationGroupPersistenceData);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        annotationsActions.linkedAnnotationGroupsPersistenceRequiresHandling(annotationGroupPersistenceData)
+      );
+    });
+
+    it('should dispatch an action to handle linked groups to create persistence', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      const annotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+      const annotationGroupPersistenceData = {
+        groupsToCreate: [],
+        groupsToUpdate: [annotationGroup],
+      } as AnnotationGroupPersistenceData;
+
+      subject.handleGroupPersistence(annotationGroupPersistenceData);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        annotationsActions.linkedAnnotationGroupsPersistenceRequiresHandling(annotationGroupPersistenceData)
+      );
+    });
+
+    it('should persist groups to create directly', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      const annotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+      } as AnnotationGroup;
+      const annotationGroupPersistenceData = {
+        groupsToCreate: [annotationGroup],
+        groupsToUpdate: [],
+      } as AnnotationGroupPersistenceData;
+
+      spyOn(subject, 'persistGroups');
+
+      subject.handleGroupPersistence(annotationGroupPersistenceData);
+
+      expect(dispatchSpy).not.toHaveBeenCalled();
+      expect(subject.persistGroups).toHaveBeenCalled();
+    });
+  });
+
+  describe('persistGroups', () => {
+    it('should call saveAnnotationGroupsByAction for groups to create', () => {
+      const subject = TestBed.inject(AnnotationsFacade);
+      const annotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+      const annotationGroupPersistenceData = {
+        groupsToCreate: [annotationGroup],
+        groupsToUpdate: [],
+        groupIdsToDelete: [],
+        actionType: ActionType.split,
+      } as AnnotationGroupPersistenceData;
+
+      spyOn(subject, 'saveAnnotationGroupsByAction');
+
+      subject.persistGroups(annotationGroupPersistenceData);
+
+      expect(subject.saveAnnotationGroupsByAction).toHaveBeenCalledWith([
+        {
+          annotationGroup: annotationGroup,
+          actionType: annotationGroupPersistenceData.actionType,
+          crudOperation: CrudOperation.save,
+        },
+      ] as AnnotationGroupSaveObject[]);
+    });
+
+    it('should call saveAnnotationGroupsByAction for groups to update', () => {
+      const subject = TestBed.inject(AnnotationsFacade);
+      const annotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+      const annotationGroupPersistenceData = {
+        groupsToCreate: [],
+        groupsToUpdate: [annotationGroup],
+        groupIdsToDelete: [],
+        actionType: ActionType.split,
+      } as AnnotationGroupPersistenceData;
+
+      spyOn(subject, 'saveAnnotationGroupsByAction');
+
+      subject.persistGroups(annotationGroupPersistenceData);
+
+      expect(subject.saveAnnotationGroupsByAction).toHaveBeenCalledWith([
+        {
+          annotationGroup: annotationGroup,
+          actionType: annotationGroupPersistenceData.actionType,
+          crudOperation: CrudOperation.save,
+        },
+      ] as AnnotationGroupSaveObject[]);
+    });
+
+    it('should call saveAnnotationGroupsByAction for group ids to delete', () => {
+      const subject = TestBed.inject(AnnotationsFacade);
+      const idsToDelete = ['id'];
+      const groupsToDelete = { id: idsToDelete[0], annotations: [] } as AnnotationGroup;
+      const annotationGroupPersistenceData = {
+        groupsToCreate: [],
+        groupsToUpdate: [],
+        groupIdsToDelete: idsToDelete,
+        actionType: ActionType.split,
+      } as AnnotationGroupPersistenceData;
+
+      spyOn(subject, 'saveAnnotationGroupsByAction');
+
+      subject.persistGroups(annotationGroupPersistenceData);
+
+      expect(subject.saveAnnotationGroupsByAction).toHaveBeenCalledWith([
+        {
+          annotationGroup: groupsToDelete,
+          actionType: annotationGroupPersistenceData.actionType,
+          crudOperation: CrudOperation.delete,
+        },
+      ] as AnnotationGroupSaveObject[]);
     });
   });
 

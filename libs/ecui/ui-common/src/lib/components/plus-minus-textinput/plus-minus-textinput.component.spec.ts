@@ -86,11 +86,17 @@ describe(PlusMinusTextInputComponent.name, () => {
     component.index = new EventEmitter();
     const spy = spyOn(component.index, 'emit')
     component.textInput.validatorBlur = () => true;
-    component.onKeyUp(({ key: KeyboardEventKey.Space } || { key: KeyboardEventKey.Enter }) as KeyboardEvent);
+    component.onKeyUp(({ key: KeyboardEventKey.Space }) as KeyboardEvent);
+    expect(spy).toHaveBeenCalled();
+
+    component.onKeyUp(({ key: KeyboardEventKey.Enter }) as KeyboardEvent);
     expect(spy).toHaveBeenCalled();
 
     component.textInput.validatorBlur = () => false;
-    component.onKeyUp(({ key: KeyboardEventKey.Space } || { key: KeyboardEventKey.Enter }) as KeyboardEvent);
+    component.onKeyUp(({ key: KeyboardEventKey.Space }) as KeyboardEvent);    
+    expect(spy).toHaveBeenCalled();
+
+    component.onKeyUp(({ key: KeyboardEventKey.Enter }) as KeyboardEvent);    
     expect(spy).toHaveBeenCalled();
   });
 

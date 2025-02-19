@@ -1,7 +1,12 @@
 <div class="assembly-details-container fx-layout-column" *transloco="let t; read: 'assemblies.assemblyDetails'">
   <div class="assembly-title-container">
     <form class="form-group" [formGroup]="assemblyNameForm">
-      <label class="theme-input-label theme-input-required-asterisk">{{ t('nameLabel') }}</label>
+      @if (assemblyCategory === 'designation') {
+        <label class="theme-input-label theme-input-required-asterisk">{{ t('designationNameLabel') }}</label>
+      } 
+      @else {
+        <label class="theme-input-label theme-input-required-asterisk">{{ t('assemblyNameLabel') }}</label>
+      }
       <input
         #assemblyName
         id="assemblyName"
@@ -21,5 +26,4 @@
       (validateAssembly)="onValidateAssembly($event)"
     ></mep-assembly-details-grid>
   </div>
-  <mep-assembly-price-labor></mep-assembly-price-labor>
 </div>

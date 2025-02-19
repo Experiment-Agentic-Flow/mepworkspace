@@ -629,8 +629,7 @@ export class DefaultTwineViews {
     const view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
     view.name = this.translation.translate('estimates.views.twineViews.takeoff');
-    view.id = viewName;
-
+    view.id = ViewInfoKeys.Takeoff;
     view.key = ViewInfoKeys.Takeoff;
     view.sortsNotUserChangeable = true;
     //console.log(JSON.stringify(view.jsonAble()));
@@ -758,6 +757,69 @@ export class DefaultTwineViews {
 
     return view;
   }
+
+  // create the Incomplete Items view
+  // TODO: Uncomment when needed
+  /*public createTotalsByHierachyView(): ViewInfo {
+    const viewName = "Totals By Hierarchy"
+    const laborCostTypeCode: string = this.laborCostType ? this.laborCostType.code : "";
+    const equipmentCostTypeCode: string = this.equipCostType ? this.equipCostType.code : "";
+    const materialCostTypeCode: string = this.matCostType ? this.matCostType.code : "";
+    const subcontractorCostTypeCode: string = this.subsCostType ? this.subsCostType.code : "";
+    const otherCostTypeCode: string = this.otherCostType ? this.otherCostType.code : "";
+    const keyWbsTypeCode: string = this.keyWbsType ? this.keyWbsType.code : "";
+
+    const columnFieldNames = [
+      this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
+      FieldPath.nameof<EstimateItem>("code"),
+      FieldPath.nameof<EstimateItem>("description"),
+      FieldPath.nameof<EstimateItem>("takeoffQuantity"),
+      FieldPath.nameof<EstimateItem>("takeoffUnit"),
+      
+      this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("total")),
+      this.makeCostFieldName(subcontractorCostTypeCode, FieldPath.nameof<CostItem>("total")),
+      this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("total")),
+      this.makeCostFieldName(equipmentCostTypeCode, FieldPath.nameof<CostItem>("total")),
+      this.makeCostFieldName(otherCostTypeCode, FieldPath.nameof<CostItem>("total")),
+      FieldPath.nameof<EstimateItem>("totalUnitCost"),
+      FieldPath.nameof<EstimateItem>("total")
+    ];
+
+    const sortFieldNames = [
+      // this is the final sort, after we generat the hierachical sort
+      FieldPath.nameof<EstimateItem>("code")
+    ];
+
+    //let conditionNonZeroFieldNames = [
+    //    FieldPath.nameof<EstimateItem>("takeoffQuantity")
+    //];
+
+    const columns = this.createColumns(columnFieldNames, viewName);
+
+    const groupSorts = [];
+    const extraSorts = this.createSorts(sortFieldNames);
+    const conditions = [];
+
+    let keyWbsType = this.keyWbsType;
+    while (keyWbsType) {
+      const fieldNameCode = this.makeWbsFieldName(keyWbsType.code, FieldPath.nameof<WbsItem>("code"));
+      const fieldInfo = this.findField(fieldNameCode);
+      groupSorts.push(this.createWbsSortWithHeadingTotals(fieldInfo));
+      keyWbsType = keyWbsType.parentWbsType;
+    }
+
+    groupSorts.reverse();
+
+    const sorts = [...groupSorts, ...extraSorts];
+
+    const view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
+    view.type = ViewInfoType.TrimbleSupplied;
+    view.name = this.translation.translate('estimates.views.twineViews.labor');
+    view.id = viewName;
+
+    console.log(JSON.stringify(view));
+    return view;
+  }*/
 
   public createTotalsPageView(): ViewInfo {
     const viewName = "Totals Page"

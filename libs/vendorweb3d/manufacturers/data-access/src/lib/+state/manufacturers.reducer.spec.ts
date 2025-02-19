@@ -97,4 +97,14 @@ describe('Manufacturers Reducer', () => {
       expect(result.errorMessage).toEqual(errorMessage);
     });
   });
+
+  describe('resetState', () => {
+    it('should reset current state to initial', () => {
+      const expectedResult = { ...initialState };
+      const action = ManufacturersActions.resetState();
+      const result = manufacturersReducer(initialState, action);
+
+      expect(result).toEqual(expectedResult);
+    });
+  });
 });
