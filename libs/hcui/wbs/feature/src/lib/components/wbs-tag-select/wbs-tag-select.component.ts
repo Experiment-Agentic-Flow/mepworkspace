@@ -87,7 +87,7 @@ export class WbsTagSelectComponent implements OnInit {
     }
     const updatedTags = this.wbsFacade
       .selectedTagsForMultipleDuplicate()
-      .map((tag) => (tag.treeId === newSelection.treeId ? newSelection : tag));
+      .map((tag) => (tag.treeId === newSelection?.treeId ? newSelection : tag));
     this.wbsFacade.setSelectedTagsForMultipleDuplicate(updatedTags);
   }
 
