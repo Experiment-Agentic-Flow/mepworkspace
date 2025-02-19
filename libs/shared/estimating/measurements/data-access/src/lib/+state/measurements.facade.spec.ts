@@ -1,26 +1,29 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { MeasurementsEvents } from '@hcworkspace/shared/estimating/measurements/api';
+import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
+import { MeasurementService } from '../services/measurement.service';
 import { MeasurementsMapper } from '../util/measurements-mapper';
 import { MeasurementsActions } from './measurements.actions';
 import { MeasurementsFacade } from './measurements.facade';
 import { MEASUREMENTS_FEATURE_KEY, MeasurementsState } from './measurements.reducer';
-import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
-import { MeasurementService } from '../services/measurement.service';
 
 describe('MeasurementsFacade', () => {
   let annotationsApi: AnnotationsApi;
   let estimatesApi: EstimatesApi;
   let measurementService: MeasurementService;
   let measurementsMapper: MeasurementsMapper;
+  let mepToastService: MepToastService;
 
   let initialState: MeasurementsState;
 
@@ -43,15 +46,28 @@ describe('MeasurementsFacade', () => {
     });
     spyOnAllFunctions(measurementsMapper);
 
+    mepToastService = MockService(MepToastService, {});
+    spyOnAllFunctions(mepToastService);
+
     initialState = { isSummaryOpen: false, trackingMeasurements: false, isSummaryDownloadInProgress: false };
 
     TestBed.configureTestingModule({
-      imports: [StoreModule.forRoot({})],
+      imports: [
+        StoreModule.forRoot({}),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
       providers: [
         { provide: AnnotationsApi, useValue: annotationsApi },
-        { provide: AnnotationsService, useValue: measurementService },
+        { provide: MeasurementService, useValue: measurementService },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: MeasurementsMapper, useValue: measurementsMapper },
+        { provide: MepToastService, useValue: mepToastService },
         provideMockStore({
           initialState: { [MEASUREMENTS_FEATURE_KEY]: initialState },
         }),
@@ -266,4 +282,75 @@ describe('MeasurementsFacade', () => {
       expect(dispatch).not.toHaveBeenCalled();
     });
   });
+
+  describe('patchMeasurementById', () => {
+    it('happy', async () => {
+      const dispatch = jest.spyOn(TestBed.inject(Store), 'dispatch');
+
+      const measurementsFacade = await setupInitialMeasurements([
+        { id: 'mid0', layerId: 'lid0', annotationDescription: 'ad0' },
+        { id: 'mid1', layerId: 'lid1', annotationDescription: 'ad1' },
+        { id: 'mid2', layerId: 'lid2', annotationDescription: 'ad2' },
+      ] as Measurement[]);
+
+      jest.spyOn(measurementService, 'patchMeasurementById').mockImplementation((id, patch) => {
+        if (id === 'mid1' && patch.layerId === 'new-lid') {
+          return of({ id: 'mid1', layerId: 'new-lid', annotationDescription: 'ad1' } as Measurement);
+        } else {
+          return throwError(() => '😢');
+        }
+      });
+
+      await measurementsFacade.patchMeasurementById('mid1', { layerId: 'new-lid' });
+
+      expect(mepToastService.error).not.toHaveBeenCalled();
+      expect(measurementsFacade.selectedEstimateMeasurements()).toEqual([
+        { id: 'mid0', layerId: 'lid0', annotationDescription: 'ad0' },
+        { id: 'mid1', layerId: 'new-lid', annotationDescription: 'ad1' },
+        { id: 'mid2', layerId: 'lid2', annotationDescription: 'ad2' },
+      ] as Measurement[]);
+      expect(dispatch).toHaveBeenCalledWith(
+        MeasurementsEvents.measurementPatched({
+          measurementId: 'mid1',
+          patch: { layerId: 'new-lid' },
+        })
+      );
+    });
+
+    it('should show error toast on failure', async () => {
+      const dispatch = jest.spyOn(TestBed.inject(Store), 'dispatch');
+
+      const measurementsFacade = await setupInitialMeasurements([
+        { id: 'mid0', layerId: 'lid0', annotationDescription: 'ad0' },
+        { id: 'mid1', layerId: 'lid1', annotationDescription: 'ad1' },
+        { id: 'mid2', layerId: 'lid2', annotationDescription: 'ad2' },
+      ] as Measurement[]);
+
+      jest.spyOn(measurementService, 'patchMeasurementById').mockImplementation(() => throwError(() => '😢'));
+
+      await measurementsFacade.patchMeasurementById('mid1', { layerId: 'new-lid' });
+
+      expect(mepToastService.error).toHaveBeenCalled();
+      expect(measurementsFacade.selectedEstimateMeasurements()).toEqual([
+        { id: 'mid0', layerId: 'lid0', annotationDescription: 'ad0' },
+        { id: 'mid1', layerId: 'lid1', annotationDescription: 'ad1' },
+        { id: 'mid2', layerId: 'lid2', annotationDescription: 'ad2' },
+      ] as Measurement[]);
+      expect(dispatch).not.toHaveBeenCalled();
+    });
+  });
+
+  async function setupInitialMeasurements(measurements: Measurement[]) {
+    initialState.trackingMeasurements = true;
+
+    jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal('test-estimate-id'));
+    jest.spyOn(measurementService, 'getMeasurementsByEstimateId').mockReturnValue(of(measurements));
+
+    const measurementsFacade = TestBed.inject(MeasurementsFacade);
+
+    await Promise.resolve(); // run effect fetchMeasurementsOnEstimateChange
+    await Promise.resolve(); // resolve promise getMeasurementsByEstimateId
+
+    return measurementsFacade;
+  }
 });
