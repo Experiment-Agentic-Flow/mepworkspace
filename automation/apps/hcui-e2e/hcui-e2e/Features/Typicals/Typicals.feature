@@ -218,3 +218,14 @@ Scenario:Create Typical without assigning wbs quantity and verify Typical in Sum
 Examples:
   | regionIndustry |
   | USPro          |
+
+Scenario: Edit net price of line item in a typical
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator takeoff estimate items, select wbs, add quantity to wbs, creates a typical and navigates to summary page
+  When the estimator change Net Price for the typical line item in summary page
+  Then the price in audit trail should be updated
+  Then the price in Typical dialog should be updated
+
+  Examples:
+  | regionIndustry |
+  | USPro          |
