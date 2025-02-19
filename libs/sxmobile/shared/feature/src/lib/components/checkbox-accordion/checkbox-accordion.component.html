@@ -5,29 +5,28 @@
 >
   <div class="checkbox-accordion-title-section">
     <span class="checkbox-accordion-title-text">
-      {{ config?.text }}:
-      {{ selectedItemsText }}
+      {{ config?.text }}
     </span>
     <span [class]="chevronIcon"></span>
   </div>
 </div>
 <div class="checkbox-accordion-items-wrapper" *ngIf="config.listOpen" [mepSpinner]="config.loading" mepSpinnerSize="small">
-  <div class="checkbox-accordion-item"
+  <div class="checkbox-accordion-item d-flex fx-layout-align-space-between-center"
        [ngClass]="{'checkbox-accordion-item-active': allItemsActive}"
        (click)="toggleItemsSelection()"
   >
+    <span class="checkbox-accordion-item-text">Select all</span>
     <div class="checkbox-accordion-item-icon-wrapper">
       <span class="checkbox-icon icon" [ngClass]="{'icon-checkbox-checked': allItemsActive}"></span>
     </div>
-    <span class="checkbox-accordion-item-text">Select all</span>
   </div>
-  <div class="checkbox-accordion-item"
+  <div class="checkbox-accordion-item d-flex fx-layout-align-space-between-center"
        *ngFor="let item of config?.items"
        [ngClass]="{'checkbox-accordion-item-active':item.active}"
        (click)="handleItemClick(item)">
+    <span class="checkbox-accordion-item-text">{{ item.name }}</span>
     <div class="checkbox-accordion-item-icon-wrapper">
       <span class="checkbox-icon icon" [ngClass]="{'icon-checkbox-checked': item.active}"></span>
     </div>
-    <span class="checkbox-accordion-item-text">{{ item.name }}</span>
   </div>
 </div>
