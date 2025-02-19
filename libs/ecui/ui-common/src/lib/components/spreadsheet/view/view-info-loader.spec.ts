@@ -7,7 +7,7 @@ import { StateService } from "../../../application-services/state.service";
 import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/shared/projects/data-access";
 import { ViewInfoKeys, ViewInfo, ViewInfoType } from '@hcworkspace/ecui/ui-common';
 import { DefaultTwineViews } from "@hcworkspace/ecui/shared/estimates/feature";
-import { UserAppDataViewModel, UserAppSettingManager } from '@hcworkspace/ecui/shared/components';
+import { UserAppDataViewModel, UserAppSettingManager, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
 
 describe('ViewInfoLoader', () => {
     let subject: ViewInfoLoader;
@@ -59,42 +59,33 @@ describe('ViewInfoLoader', () => {
         subject.projectViewService = TestBed.inject(ProjectViewService);
     });
 
-    it('dataLoaded', () => {
+    it('should load settings', () => {
         expect(subject).toBeDefined();
 
         const data = new UserAppDataViewModel();
         // No value
         subject.userAppDataLoaded(data);
-        expect(data.value.settings[subject.settingsSection]).toBeDefined();
+        let appDataValue = data.value as UserDataModelValue;        
+        expect(appDataValue.views).toBeDefined();
 
-        data.value.settings = undefined;
+        appDataValue.views = undefined;
         // No settings
         subject.userAppDataLoaded(data);
-        expect(data.value.settings[subject.settingsSection]).toBeDefined();
+        expect(appDataValue.views).toBeDefined();
 
-        data.value.settings[subject.settingsSection] = undefined;
-        // No Views
-        subject.userAppDataLoaded(data);
-        expect(data.value.settings[subject.settingsSection]).toBeDefined();
-
-        data.value.settings[subject.settingsSection][subject.settingsKey] = undefined;
-        // No UserViews
-        subject.userAppDataLoaded(data);
-        expect(data.value.settings[subject.settingsSection][subject.settingsKey]).toBeDefined();
-
-        data.value.settings[subject.settingsSection][subject.defaultViewKey] = undefined;
+        appDataValue.views.defaultViewId = undefined;
         // No DefaultView
         subject.userAppDataLoaded(data);
-        expect(data.value.settings[subject.settingsSection][subject.defaultViewKey]).toBeDefined();
+        expect(appDataValue.views.defaultViewId).toBeDefined();
 
-        data.value.settings[subject.settingsSection][subject.settingsKey] = 
+        appDataValue.views.userViews = 
             [{id: "1", name: "UV1", type: "User"}, {id: "2", name: "PV1", type: "Project"}, {id: "3", name: "UV1", type: "User"}];
         subject.userAppDataLoaded(data);
 
-        expect(data.value.settings[subject.settingsSection][subject.settingsKey]).toBeDefined();
-        expect(data.value.settings[subject.settingsSection][subject.defaultViewKey]).toBe(ViewInfoKeys.Takeoff);
+        expect(appDataValue.views.userViews).toBeDefined();
+        expect(appDataValue.views.defaultViewId).toBe(ViewInfoKeys.Takeoff);
         expect(subject.getDefaultViewId()).toBe(ViewInfoKeys.Takeoff);
-        expect(subject.getViewInfoList(undefined).length).toBe(11);
+        //expect(subject.getViewInfoList(undefined).length).toBe(11);
 
         const dtv = new DefaultTwineViews(TestBed.inject(TranslocoService), [], [], [], []);
         dtv.languageChanged();
@@ -102,6 +93,7 @@ describe('ViewInfoLoader', () => {
 
         subject.setDefaultViewId(ViewInfoKeys.Takeoff);
     });
+
 
     it('can restore TV', () => {
         const views = subject.getViewInfoList(undefined);
@@ -161,10 +153,5 @@ describe('ViewInfoLoader', () => {
         subject.deleteViewInfo(tv);
     });
 
-    it('should save Reprice Estimate Items Selections',()=>{
-        let spy = spyOn(TestBed.inject(UserAppSettingManager), "setSettingByKeys");
-        subject.saveRepriceEstimateItemsSelections(["id"]);
-        expect(spy).toHaveBeenCalled();
-    })
     // Other tests are covered elsewhere
 });

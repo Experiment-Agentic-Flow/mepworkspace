@@ -85,6 +85,5 @@ export * from './lib/services/stringUtils/string-utils.service';
 export * from './lib/services/toast/toast.service';
 export * from './lib/services/userappdata-resolve/userappdata-resolve.service';
 export * from './lib/application-services/state.service';
-export * from './lib/models/canvas/canvas-link';
 export * from './lib/services/crud-service/CrudService';
 export * from './lib/services/crud-service/mock.crud.service';

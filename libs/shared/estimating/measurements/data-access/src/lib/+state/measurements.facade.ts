@@ -7,7 +7,7 @@ import { Store } from '@ngrx/store';
 import { firstValueFrom, Subject, takeUntil } from 'rxjs';
 import { MeasurementsMapper } from '../util/measurements-mapper';
 import { MeasurementsActions } from './measurements.actions';
-import { getIsSummaryOpen, getTrackingMeasurements } from './measurements.selectors';
+import { getIsSummaryDownloadInProgress, getIsSummaryOpen, getTrackingMeasurements } from './measurements.selectors';
 
 @Injectable({ providedIn: 'root' })
 export class MeasurementsFacade {
@@ -23,6 +23,11 @@ export class MeasurementsFacade {
 
   readonly isSummaryOpen = this.store.selectSignal(getIsSummaryOpen);
 
+  readonly isSummaryDownloadInProgress = this.store.selectSignal(getIsSummaryDownloadInProgress);
+
+  private readonly measurementIdToSelectSubject = new Subject<string>();
+  measurementIdToSelect$ = this.measurementIdToSelectSubject.asObservable();
+
   private readonly trackingMeasurements = this.store.selectSignal(getTrackingMeasurements);
 
   private readonly _selectedEstimateMeasurements = signal<Measurement[]>([]);
@@ -30,6 +35,14 @@ export class MeasurementsFacade {
 
   setIsSummaryOpen(isOpen: boolean) {
     this.store.dispatch(MeasurementsActions.setIsSummaryOpen({ isOpen }));
+  }
+
+  downloadSummary() {
+    this.store.dispatch(MeasurementsActions.downloadSummary());
+  }
+
+  findInSummary(id: string) {
+    this.measurementIdToSelectSubject.next(id);
   }
 
   private trackMeasurements() {

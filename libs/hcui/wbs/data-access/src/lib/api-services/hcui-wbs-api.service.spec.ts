@@ -69,8 +69,8 @@ describe('HcuiWbsApiService', () => {
     });
   });
 
-  describe('setSelectedNodesExtended', () => {
-    it('should set the selected nodes extended', () => {
+  describe('setSelectedTagsForMultipleDuplicate', () => {
+    it('should set the selected tags for duplicate multiple items', () => {
       const subject = TestBed.inject(HcuiWbsApiService);
       const wbsNodesExtended = [
         {
@@ -82,9 +82,9 @@ describe('HcuiWbsApiService', () => {
         },
       ] as WbsNodeExtended[];
 
-      subject.setSelectedNodesExtended(wbsNodesExtended);
+      subject.setSelectedTagsForMultipleDuplicate(wbsNodesExtended);
 
-      expect(wbsFacade.setSelectedNodesExtended).toHaveBeenCalledWith(wbsNodesExtended);
+      expect(wbsFacade.setSelectedTagsForMultipleDuplicate).toHaveBeenCalledWith(wbsNodesExtended);
     });
   });
 });

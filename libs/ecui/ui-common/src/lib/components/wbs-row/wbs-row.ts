@@ -328,7 +328,8 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     input.value =
       this._wbsItems[level].id === '' ? this.unassignText : this._wbsItems[level].code + ' ' + this._wbsItems[level].name;
 
-    if (this.collapseLists) this.collapseLists.emit(1);
+    if (this.collapseLists) 
+      this.collapseLists.emit(1);
   }
 
   // create a placeholder wbs that has the given wbsType
@@ -657,14 +658,6 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
   private getWbsItems(): WbsItem[] {
     if (!this._wbsItems && this.wbsHierarchy) {
       //get wbstype hierarchy
-      /*
-            this._wbstypes = [];
-            let wbsType = this.wbsType;  //start with the one we were given, which is the top level of the hierarchy, such as "CSI"
-            while (wbsType) {
-                this._wbstypes.push(wbsType);
-                wbsType = this.findWbsTypeChild(wbsType.code);
-            }
-            */
       this.setUpWbsTypes();
 
       //get item wbsItems
