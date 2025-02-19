@@ -290,7 +290,6 @@ namespace MEP.automation.project.Pages
 
     public void WaitUntilTextToBePresentInElementValue(string projectName) => WaitHelper.WaitUntilTextToBePresentInElementValue(_byName, projectName);
 
-
     #endregion methods
   }
 }
