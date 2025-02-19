@@ -1,6 +1,6 @@
 import { 
     ViewInfo, ViewSortInfo, ViewConditionInfo, ViewColumnInfo, GroupOverrideUtils, GroupOverride, GroupMode, GrandTotalRowInfo, 
-    ViewSettingsDto, ViewOperationData
+    ViewOperationData
 } from "./view-info";
 import { DataType, SortCompareMode, ConditionCriteria } from "@hcworkspace/ecui/utils-common";
 import { ViewSortOrGroup } from "./view-sortorgroup";
@@ -171,8 +171,7 @@ describe('ViewInfo', () => {
         src.removeConditionInfo(0);
         expect(src.conditions.length).toBe(2);
 
-        new ViewSettingsDto();
-        new ViewOperationData('delete');
+         new ViewOperationData('delete');
     });
 
     it('findInfosForWbsTypes', () => {

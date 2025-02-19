@@ -6,4 +6,6 @@ export abstract class MeasurementsApi {
 
   abstract setIsSummaryOpen(isOpen: boolean): void;
   abstract downloadSummary(): void;
+
+  abstract findInSummary(id: string): void;
 }

@@ -269,6 +269,66 @@ export class FieldFormat {
         if(this.currencyCodeOverride)
             formatString += ":$" + this.currencyCodeOverride;
 
+
+        if (this.transformOperator) {
+            // formatString += ":T";
+            // formatString += this.transformOperator;
+            // if (this.transformOperand)
+            //     formatString += this.transformOperand;
+        }
+
         return formatString;
     }
+
+    // TODO: Future -  this ia a replacement idea of the way WinEst has a variety of fields to show the same data in a differnet way, like inverted, or divided by the the mix quantity
+    // static transformValue(value: any, transformOperator: string, transformOperand: string | null, reverse: boolean = false, valueRec?: object, valueGetter?: FieldValueGetter): any {
+    //     let operand: any;
+    //     if (transformOperand && valueRec) {
+    //         if (valueGetter && valueGetter.getFieldValue)
+    //             operand = valueGetter.getFieldValue(valueRec, transformOperand);
+    //         else
+    //             operand = FieldPath.getValueFromPropertyPath(valueRec, transformOperand);
+    //     }
+
+    //     if (typeof value === "number") {
+    //         let newValue = 0;
+    //         if (operand == undefined)
+    //             operand = 0;
+
+    //         if (transformOperator === (reverse ? "/" : "*")) {
+    //             newValue = value * operand;
+    //             return newValue;
+    //         } else if (transformOperator === (reverse ? "*" : "/")) {
+    //             newValue = value / (operand ? operand : 1);
+    //             return newValue;
+    //         } else if (transformOperator === (reverse ? "-" : "+")) {
+    //             newValue = value + operand;
+    //             return newValue;
+    //         } else if (transformOperator === (reverse ? "+" : "-")) {
+    //             newValue = value - operand;
+    //             return newValue;
+    //         } else if (transformOperator === "!") {
+    //             if (value != 0)
+    //                 newValue = 1 / value;
+    //             return newValue;
+    //         }
+    //     } else if (typeof value === "boolean") {
+    //         let newValue = false;
+    //         if (operand == undefined)
+    //             operand = false;
+
+    //         if (transformOperator == "!") {
+    //             newValue = !value;
+    //             return newValue;
+    //         } else if (transformOperator === (reverse ? "||" : "&&")) {
+    //             newValue = value && operand;
+    //             return newValue;
+    //         } else if (transformOperator === (reverse ? "&&" : "||")) {
+    //             newValue = value || operand;
+    //             return newValue;
+    //         }
+    //     }
+
+    //     return value;
+    // }
 }
