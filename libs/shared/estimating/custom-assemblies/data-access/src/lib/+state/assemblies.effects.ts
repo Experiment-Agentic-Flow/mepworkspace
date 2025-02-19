@@ -28,6 +28,7 @@ import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesHelper } from './assemblies.helper';
 import { ItemConverterFactoryService } from '../services/item-converter-factory,service';
+import { AssembliesContentSearchProviders } from '../services/assemblies-content-search-providers';
 
 @Injectable()
 export class AssembliesEffects {
@@ -42,7 +43,9 @@ export class AssembliesEffects {
     private router: Router,
     private customAssembliesService: CustomAssembliesApi,
     private trimbleContentExplorerApi: TrimbleContentExplorerApi,
-    private itemConverterFactoryService: ItemConverterFactoryService
+    private itemConverterFactoryService: ItemConverterFactoryService,
+    private assembliesContentSearchProviders: AssembliesContentSearchProviders
+
   ) {}
 
   loadAssemblyItems$ = createEffect(() =>
@@ -413,6 +416,30 @@ export class AssembliesEffects {
         return AssembliesActions.addSearchItemSuccess({ assemblyItem });
       }),
   ));
+
+  addSearchedAssemblyItems$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.addSearchedAssemblyItems),      
+      withLatestFrom(this.assembliesContentSearchProviders.assembliesContentProviders$),
+      switchMap(([action, providers]) =>
+        providers
+          .find((p) => p.providerKey === action.item.providerKey)
+          .getContentDetails(action.item.data[0].id)
+          .pipe(
+            map((assemblyContent) => {
+              const mappedAssemblyItems = assemblyContent.children.map((child) => {
+                const assemblyItem = this.itemConverterFactoryService.convertItem(action.item.providerKey, child);
+                return assemblyItem;
+              });
+              return AssembliesActions.addSearchedAssemblyItemsSuccess({ assemblyItems: mappedAssemblyItems });
+            }),
+            catchError((error) => {
+              return of(AssembliesActions.searchForItemsFailure({ error }));
+            })
+          )
+      )
+    )
+  );
      
    
   deleteAssemblyItem$ = createEffect(
