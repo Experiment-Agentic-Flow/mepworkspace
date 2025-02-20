@@ -56,6 +56,7 @@ import {
   ValuesProvider,
   TrackableChange,
   FieldUtils,
+  UndoRedoStack,
 } from '@hcworkspace/ecui/utils-common';
 import {
   ConditionCriteria,
@@ -111,7 +112,6 @@ import {
   ViewRow,
   ViewState,
   ViewTableRowsChangedReason,
-  UndoRedoStack,
   ViewPopupComponent,
   TextInputComponent,
 } from '@hcworkspace/ecui/ui-common';
