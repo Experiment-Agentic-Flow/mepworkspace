@@ -3,7 +3,7 @@ import { PopupControlService } from '../../services/popup/popup-control.service'
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
-	selector: 'mep-route-folder-popup',
+  selector: 'mep-route-folder-popup',
   templateUrl: './route-folder-popup.component.html',
   styleUrl: './route-folder-popup.component.scss',
   standalone: false

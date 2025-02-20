@@ -7,7 +7,7 @@ import {
 } from '../../models/applied-result-filter-component-config';
 
 @Component({
-	selector: 'mep-applied-result-filter',
+  selector: 'mep-applied-result-filter',
   templateUrl: './applied-result-filter.component.html',
   styleUrls: ['./applied-result-filter.component.scss'],
   standalone: false

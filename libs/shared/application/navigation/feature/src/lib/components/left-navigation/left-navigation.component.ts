@@ -5,7 +5,7 @@ import { Observable, of, Subject } from 'rxjs';
 import { map, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-services/state.service';
 @Component({
-	selector: 'mep-left-navigation',
+  selector: 'mep-left-navigation',
   templateUrl: './left-navigation.component.html',
   styleUrls: ['./left-navigation.component.scss'],
   standalone: false

@@ -14,7 +14,7 @@ import { SearchResultOptions } from './results-panel.options';
 import { ContentSearchEventKeys } from '../../../models/events/content-search-event-keys';
 
 @Component({
-	selector: 'mep-content-search-results-panel',
+  selector: 'mep-content-search-results-panel',
   templateUrl: './results-panel.component.html',
   styleUrls: ['./results-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

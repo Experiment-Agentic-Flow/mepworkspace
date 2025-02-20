@@ -10,7 +10,7 @@ import { LinkedDrawingsCellTemplateComponent } from './linked-drawings-cell-temp
 validateDevExtremeLicense();
 
 @Component({
-	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
+  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-link-drawings-cell-template></mep-link-drawings-cell-template>
   </dx-data-grid>`,
   standalone: false

@@ -27,7 +27,7 @@ import { take } from 'rxjs/operators';
 import { CustomerRole } from '../../../models/customer-role';
 
 @Component({
-	selector: 'app-authenticated-header',
+  selector: 'app-authenticated-header',
   templateUrl: './authenticated-header.component.html',
   styleUrls: ['./authenticated-header.component.scss'],
   standalone: false

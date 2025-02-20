@@ -16,7 +16,7 @@ import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { DataEntryInfo, DataEntryLogic, TrackableChangeUpdate } from "@hcworkspace/ecui/ui-common";
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "item-form-grand-row", // [] is required in selector for the component to be used as table row
     templateUrl: "./item-form-grand-row.component.html",
     styleUrls: [

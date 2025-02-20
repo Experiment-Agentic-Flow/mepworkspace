@@ -8,7 +8,7 @@ import { BsDropdownComponent } from "../bs-dropdown/bs-dropdown.component";
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "more-menu",
     templateUrl: "./../bs-dropdown/bs-dropdown.component.html",
     styleUrls: [

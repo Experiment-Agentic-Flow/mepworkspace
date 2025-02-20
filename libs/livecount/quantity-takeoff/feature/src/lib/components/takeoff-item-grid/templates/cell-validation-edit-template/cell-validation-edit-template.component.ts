@@ -3,7 +3,7 @@ import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/me
 import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
 
 @Component({
-	selector: 'mep-cell-validation-edit-template',
+  selector: 'mep-cell-validation-edit-template',
   templateUrl: './cell-validation-edit-template.component.html',
   styleUrls: ['./cell-validation-edit-template.component.scss'],
   standalone: false

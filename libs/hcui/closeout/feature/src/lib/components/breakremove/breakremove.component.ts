@@ -3,7 +3,7 @@ import { BreakdownType, CloseoutFacade } from '@hcworkspace/hcui/closeout/data-a
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-	selector: 'mep-breakremove',
+  selector: 'mep-breakremove',
   templateUrl: './breakremove.component.html',
   styleUrls: ['./breakremove.component.scss'],
   standalone: false

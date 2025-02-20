@@ -7,7 +7,7 @@ import { DrawingsSelectionGridConfig } from './configuration/drawings-selection-
 import { DrawingsSelectionGridColumnDefinition } from './configuration/drawings-selection-grid-column-definition';
 
 @Component({
-	selector: 'mep-drawings-selection-grid',
+  selector: 'mep-drawings-selection-grid',
   templateUrl: './drawings-selection-grid.component.html',
   styleUrls: ['./drawings-selection-grid.component.scss'],
   providers: [DrawingsSelectionGridColumnDefinition, DrawingsSelectionGridConfig],

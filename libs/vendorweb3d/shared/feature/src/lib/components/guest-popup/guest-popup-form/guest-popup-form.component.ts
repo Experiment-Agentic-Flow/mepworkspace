@@ -7,7 +7,7 @@ import { Vendorweb3dGuestTermsFacade } from '@hcworkspace/vendorweb3d/shared/dat
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 
 @Component({
-	selector: 'mep-guest-popup-form',
+  selector: 'mep-guest-popup-form',
   templateUrl: './guest-popup-form.component.html',
   styleUrl: './guest-popup-form.component.scss',
   standalone: false

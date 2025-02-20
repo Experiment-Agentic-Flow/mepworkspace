@@ -8,7 +8,7 @@ import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import dxDataGrid from 'devextreme/ui/data_grid';
 
 @Component({
-	selector: 'mep-applied-result-filter',
+  selector: 'mep-applied-result-filter',
   templateUrl: './mep-applied-result-filter.component.html',
   styleUrls: ['./mep-applied-result-filter.component.scss'],
   standalone: false

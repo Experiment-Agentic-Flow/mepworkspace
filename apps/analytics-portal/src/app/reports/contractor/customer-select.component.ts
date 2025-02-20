@@ -7,7 +7,7 @@ import { StateService } from '../../services/state.service';
 import { CustomerModel } from '../../models/customer-model';
 
 @Component({
-	selector: 'app-customer-select',
+  selector: 'app-customer-select',
   templateUrl: './customer-select.component.html',
   encapsulation: ViewEncapsulation.None,
   standalone: false

@@ -12,7 +12,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 
 @Component({
-	selector: 'mep-search',
+  selector: 'mep-search',
   templateUrl: './search.component.html',
   styleUrls: ['./search.component.scss'],
   standalone: false

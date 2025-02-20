@@ -3,7 +3,7 @@ import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 
 @Component({
-	selector: 'twineworkspace-estimate-cl-item-row',
+  selector: 'twineworkspace-estimate-cl-item-row',
   templateUrl: './estimate-cl-item-row.component.html',
   styleUrls: ['./estimate-cl-item-row.component.scss'],
   standalone: false

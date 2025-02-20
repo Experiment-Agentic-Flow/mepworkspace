@@ -38,7 +38,7 @@ import { SelectionChangedEvent } from 'devextreme/ui/tree_list';
 import { OperationToastService } from '../../services/operation-toast.service';
 
 @Component({
-	selector: 'mep-content-list-tree',
+  selector: 'mep-content-list-tree',
   templateUrl: './content-list-tree.component.html',
   styleUrls: ['./content-list-tree.component.scss'],
   standalone: false

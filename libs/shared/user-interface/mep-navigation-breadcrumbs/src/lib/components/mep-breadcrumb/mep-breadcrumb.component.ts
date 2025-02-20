@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Breadcrumb } from './breadcrumb.model';
 import { Router } from '@angular/router';
 @Component({
-	selector: 'mep-breadcrumb',
+  selector: 'mep-breadcrumb',
   templateUrl: './mep-breadcrumb.component.html',
   styleUrls: ['./mep-breadcrumb.component.scss'],
   standalone: false

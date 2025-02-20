@@ -6,7 +6,7 @@ import { Component, EventEmitter, Input, Output, forwardRef } from '@angular/cor
 import { DxDataGridComponent } from 'devextreme-angular';
 
 @Component({
-	selector: 'dx-data-grid',
+  selector: 'dx-data-grid',
   template: '<ng-content></ng-content>',
   providers: [
     {

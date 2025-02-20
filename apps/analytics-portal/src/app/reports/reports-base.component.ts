@@ -13,7 +13,7 @@ import { EmbedReportViewModel } from '../models/embed-report-view-model';
 import { EmbedTokenViewModel } from '../models/embed-token-view-model';
 
 @Component({
-	selector: 'app-reports',
+  selector: 'app-reports',
   templateUrl: './tabbed-reports.component.html',
   styleUrls: [ './reports.component.scss'],
   standalone: false

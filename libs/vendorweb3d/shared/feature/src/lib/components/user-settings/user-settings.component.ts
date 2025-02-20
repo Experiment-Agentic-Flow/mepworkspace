@@ -3,7 +3,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { Observable, take } from 'rxjs';
 
 @Component({
-	selector: 'mep-user-settings',
+  selector: 'mep-user-settings',
   templateUrl: './user-settings.component.html',
   styleUrl: './user-settings.component.scss',
   standalone: false

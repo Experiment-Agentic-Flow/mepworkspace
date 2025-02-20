@@ -9,7 +9,7 @@ import { StateService } from '../../application-services/state.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
-	selector: 'mep-view-options',
+  selector: 'mep-view-options',
   templateUrl: './view-options.component.html',
   styleUrls: ['./view-options.component.scss'],
   standalone: false

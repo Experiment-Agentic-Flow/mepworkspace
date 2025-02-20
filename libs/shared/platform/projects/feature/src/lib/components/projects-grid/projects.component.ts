@@ -16,7 +16,7 @@ import { StateService } from '../../application-services/state.service';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
 
 @Component({
-	selector: 'mep-projects',
+  selector: 'mep-projects',
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
   standalone: false

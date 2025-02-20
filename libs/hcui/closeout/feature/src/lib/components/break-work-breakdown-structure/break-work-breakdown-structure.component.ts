@@ -16,7 +16,7 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 @Component({
-	selector: 'mep-break-work-breakdown-structure',
+  selector: 'mep-break-work-breakdown-structure',
   templateUrl: './break-work-breakdown-structure.component.html',
   styleUrls: ['./break-work-breakdown-structure.component.scss'],
   standalone: false

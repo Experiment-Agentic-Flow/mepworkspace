@@ -10,7 +10,7 @@ import { ShowHidePreviousVersionsCellTemplateComponent } from './show-hide-previ
 validateDevExtremeLicense();
 
 @Component({
-	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
+  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-show-hide-previous-versions-cell-template></mep-show-hide-previous-versions-cell-template>
   </dx-data-grid>`,
   standalone: false

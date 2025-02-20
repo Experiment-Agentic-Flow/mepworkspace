@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-	selector: 'mep-distributor-price-alt-cell-template',
+  selector: 'mep-distributor-price-alt-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'distributorPriceAltTemplate'"

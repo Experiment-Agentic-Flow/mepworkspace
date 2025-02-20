@@ -6,7 +6,7 @@ import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@
 import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
-	selector: 'sysque-gauge-take-off-service',
+  selector: 'sysque-gauge-take-off-service',
   templateUrl: './sysque-gauge-take-off-service.component.html',
   styleUrls: ['./sysque-gauge-take-off-service.component.scss'],
   standalone: false

@@ -5,7 +5,7 @@
 import { Component, Input } from '@angular/core';
 import { DefaultValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 @Component({
-	selector: 'dx-tag-box',
+  selector: 'dx-tag-box',
   template: '',
   providers: [{ provide: NG_VALUE_ACCESSOR, useClass: DefaultValueAccessor, multi: true }],
   standalone: false

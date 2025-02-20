@@ -4,7 +4,7 @@ import { ConnectApplicationService } from '../../../services/connect-application
 import { Subject, takeUntil } from 'rxjs';
 
 @Component({
-	selector: 'mep-connect-applications-item',
+  selector: 'mep-connect-applications-item',
   templateUrl: './connect-applications-item.component.html',
   styleUrl: './connect-applications-item.component.scss',
   standalone: false

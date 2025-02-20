@@ -10,7 +10,7 @@ import { CloseoutFacade, UpdatablePropertyNamesBreakdown } from '@hcworkspace/hc
 import { Breakdown, BreakdownPayloadModel, NewSystemBreakdownViewModel } from '@hcworkspace/hcui/closeout/data-access';
 
 @Component({
-	selector: 'mep-breaksystem',
+  selector: 'mep-breaksystem',
   templateUrl: './breaksystem.component.html',
   styleUrls: ['./breaksystem.component.scss'],
   standalone: false

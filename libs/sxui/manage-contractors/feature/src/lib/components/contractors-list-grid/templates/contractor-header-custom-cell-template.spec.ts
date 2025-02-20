@@ -5,7 +5,7 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { ContractorHeaderCustomCellTemplateComponent } from './contractor-header-custom-cell-template';
 
 @Component({
-	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column [dataField]="dataField" [caption]="caption" headerCellTemplate="headerCustomCellTemplate"></dxi-column>
     <mep-contractor-header-custom-cell-template></mep-contractor-header-custom-cell-template>
   </dx-data-grid>`,

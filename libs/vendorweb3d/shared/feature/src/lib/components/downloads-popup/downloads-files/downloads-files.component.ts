@@ -9,7 +9,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
 import { OptionChangedEvent } from 'devextreme/ui/data_grid';
 
 @Component({
-	selector: 'mep-downloads-files',
+  selector: 'mep-downloads-files',
   templateUrl: './downloads-files.component.html',
   styleUrl: './downloads-files.component.scss',
   standalone: false

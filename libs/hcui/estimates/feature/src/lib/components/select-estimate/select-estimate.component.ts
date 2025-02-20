@@ -9,7 +9,7 @@ import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-	selector: 'mep-select-estimate',
+  selector: 'mep-select-estimate',
   templateUrl: './select-estimate.component.html',
   styleUrls: ['./select-estimate.component.scss'],
   standalone: false

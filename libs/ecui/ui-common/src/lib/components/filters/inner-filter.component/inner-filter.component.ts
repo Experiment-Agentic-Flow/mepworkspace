@@ -7,7 +7,7 @@ import { FilterConditionTypes, FilterConditionTypeUtils, NoneCondition } from '.
 import { KeyboardEventKey } from '../../common/keyboard';
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
   selector: 'inner-filter',
   templateUrl: './inner-filter.component.html',
   styleUrls: ['../filter-combobox-component/filter-combobox-component.css'],
