@@ -9,7 +9,7 @@ import { getBrowserCultureLang, TranslocoService } from '@ngneat/transloco';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Component({
-	selector: 'mep-getab',
+  selector: 'mep-getab',
   templateUrl: './getab.component.html',
   styleUrls: ['./getab.component.scss'],
   providers: [GridRowManagerService],

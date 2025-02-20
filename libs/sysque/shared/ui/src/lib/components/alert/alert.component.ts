@@ -6,7 +6,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { AlertStatus, IAlert } from './alert-types';
 
 @Component({
-	selector: 'alert',
+  selector: 'alert',
   templateUrl: './alert.component.html',
   styleUrl: './alert.component.scss',
   standalone: false

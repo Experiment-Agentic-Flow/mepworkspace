@@ -8,7 +8,7 @@ import { IBreadcrumbPanelComponent } from '@hcworkspace/shared/content/unified-s
 import { Subject } from 'rxjs';
 
 @Component({
-	selector: 'mep-content-search-breadcrumb-panel',
+  selector: 'mep-content-search-breadcrumb-panel',
   templateUrl: './breadcrumb-panel.component.html',
   styleUrls: ['./breadcrumb-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -9,7 +9,7 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-lc-graphical-takeoff',
+  selector: 'mep-lc-graphical-takeoff',
   templateUrl: './livecount-graphical-takeoff.component.html',
   styleUrls: ['./livecount-graphical-takeoff.component.scss'],
   standalone: false

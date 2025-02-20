@@ -6,7 +6,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ColorVm } from './color-vm';
 
 @Component({
-	selector: 'sysque-select-color',
+  selector: 'sysque-select-color',
   templateUrl: './sysque-select-color.component.html',
   styleUrls: ['./sysque-select-color.component.scss'],
   standalone: false

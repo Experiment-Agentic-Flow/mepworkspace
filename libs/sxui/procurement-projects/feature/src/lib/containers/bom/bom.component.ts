@@ -12,7 +12,7 @@ import { PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({
-	templateUrl: './bom.component.html',
+  templateUrl: './bom.component.html',
   styleUrls: ['./bom.component.scss'],
   standalone: false
 })

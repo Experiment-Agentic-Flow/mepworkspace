@@ -5,7 +5,7 @@ import { TranslocoService } from "@ngneat/transloco";
 import { Breadcrumb } from "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs";
 
 @Component({
-	selector: 'mep-response-actions-cell-template',
+  selector: 'mep-response-actions-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'responseActionsCellTemplate'"

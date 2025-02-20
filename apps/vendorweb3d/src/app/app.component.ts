@@ -10,7 +10,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 validateDevExtremeLicense();
 
 @Component({
-	selector: 'mep-root',
+  selector: 'mep-root',
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
   standalone: false

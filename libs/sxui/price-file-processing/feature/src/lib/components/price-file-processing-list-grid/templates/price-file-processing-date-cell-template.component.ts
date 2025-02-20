@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-	selector: 'mep-price-file-processing-date-cell-template',
+  selector: 'mep-price-file-processing-date-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'dateTemplate'"

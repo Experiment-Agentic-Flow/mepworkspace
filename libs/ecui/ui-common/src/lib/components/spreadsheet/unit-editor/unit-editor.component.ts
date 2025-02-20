@@ -12,7 +12,7 @@ export class UnitCustomEditor {
 }
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: 'unit-editor',
     templateUrl: './unit-editor.component.html',
   standalone: false

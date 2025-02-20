@@ -8,7 +8,7 @@ import { map } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-	selector: 'mep-add-bom-popup',
+  selector: 'mep-add-bom-popup',
   templateUrl: './add-bom-popup.component.html',
   styleUrls: ['./add-bom-popup.component.scss'],
   standalone: false

@@ -29,7 +29,7 @@ class SystemTable {
 }; 
 
 @Component({
-	selector: 'twineworkspace-systemlevel-tables',
+  selector: 'twineworkspace-systemlevel-tables',
   templateUrl: './systemlevel-tables.component.html',
   styleUrls: ['./systemlevel-tables.component.scss', '../cost-libraries/viewcostlibraries/viewcostlibraries.component.scss'],
   standalone: false

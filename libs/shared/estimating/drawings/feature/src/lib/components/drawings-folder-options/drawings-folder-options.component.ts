@@ -6,7 +6,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Component({
-	selector: 'mep-drawings-folder-options',
+  selector: 'mep-drawings-folder-options',
   templateUrl: './drawings-folder-options.component.html',
   styleUrls: ['./drawings-folder-options.component.scss'],
   standalone: false

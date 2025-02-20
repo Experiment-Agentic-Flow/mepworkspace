@@ -3,7 +3,7 @@ import { ChangeType } from "@hcworkspace/ecui/utils-common";
 import { ChangeHistoryRow } from './change-history-row';
 
 @Component({
-	selector: 'twineworkspace-change-history-row',
+  selector: 'twineworkspace-change-history-row',
     templateUrl: './change-history-row.component.html',
     styleUrls: ['./change-history-row.component.css'],
   standalone: false

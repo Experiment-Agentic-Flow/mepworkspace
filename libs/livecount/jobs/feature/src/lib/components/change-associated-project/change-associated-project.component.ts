@@ -8,7 +8,7 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 @Component({
-	selector: 'change-associated-project',
+  selector: 'change-associated-project',
   templateUrl: './change-associated-project.component.html',
   styleUrls: ['./change-associated-project.component.scss'],
   standalone: false

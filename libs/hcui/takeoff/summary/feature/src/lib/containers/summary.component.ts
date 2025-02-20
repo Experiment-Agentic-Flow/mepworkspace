@@ -32,7 +32,7 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { FeatureFlags } from '../../../../summary-flags';
 
 @Component({
-	selector: 'mep-summary',
+  selector: 'mep-summary',
   templateUrl: './summary.component.html',
   styleUrls: ['./summary.component.scss'],
   standalone: false

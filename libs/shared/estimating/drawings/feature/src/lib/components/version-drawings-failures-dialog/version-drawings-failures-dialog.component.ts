@@ -2,7 +2,7 @@ import { Component, EventEmitter, input, Input, Output } from '@angular/core';
 import { DrawingVersioningFailure, DrawingVersioningResults } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Component({
-	selector: 'mep-version-drawings-failures-dialog',
+  selector: 'mep-version-drawings-failures-dialog',
   templateUrl: './version-drawings-failures-dialog.component.html',
   styleUrls: ['./version-drawings-failures-dialog.component.scss'],
   standalone: false

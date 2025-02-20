@@ -16,7 +16,7 @@ import { ActivatedRoute } from '@angular/router';
 import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
-	selector: 'mep-tree-view',
+  selector: 'mep-tree-view',
   templateUrl: './tree-view.component.html',
   styleUrl: './tree-view.component.scss',
   standalone: false

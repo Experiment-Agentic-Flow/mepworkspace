@@ -9,7 +9,7 @@ import { ExtendedDrawing } from '../../models/extended-drawing';
 import { CellHoverChangedEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
 
 @Component({
-	selector: 'mep-new-version-drawings-grid',
+  selector: 'mep-new-version-drawings-grid',
   templateUrl: './new-version-drawings-grid.component.html',
   styleUrls: ['./new-version-drawings-grid.component.scss'],
   standalone: false

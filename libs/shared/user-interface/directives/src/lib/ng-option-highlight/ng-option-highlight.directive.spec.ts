@@ -4,7 +4,7 @@ import { NgOptionHighlightDirective } from './ng-option-highlight.directive';
 import { By } from '@angular/platform-browser';
 
 @Component({
-	template: `
+  template: `
         <span id="test1" [mepNgOptionHighlight]="term">My text is highlighted</span>
         <span id="test2" [mepNgOptionHighlight]="term">My text is not highlighted</span>
         <span id="test3" [mepNgOptionHighlight]="term">My text is highlighted</span>

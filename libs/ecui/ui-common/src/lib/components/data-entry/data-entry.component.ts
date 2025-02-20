@@ -3,7 +3,7 @@ import { DataEntryMode } from "@hcworkspace/ecui/utils-common";
 import { DataEntryLogic } from "./data-entry-logic";
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "data-entry",
     templateUrl: "./data-entry.component.html",
     styleUrls: [

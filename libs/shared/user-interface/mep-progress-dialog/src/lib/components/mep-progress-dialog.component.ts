@@ -3,7 +3,7 @@ import { DialogRef } from '@ngneat/dialog';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
-	selector: 'mep-progress-dialog',
+  selector: 'mep-progress-dialog',
   templateUrl: './mep-progress-dialog.component.html',
   styleUrls: ['./mep-progress-dialog.component.scss'],
   standalone: false

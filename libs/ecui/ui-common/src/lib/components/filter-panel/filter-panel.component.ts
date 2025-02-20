@@ -9,7 +9,7 @@ import { ViewConditionInfo } from 'libs/ecui/ui-common/src/lib/components/spread
 import { FilterModel } from './filter-model';
 
 @Component({
-	selector: 'twineworkspace-filter-panel',
+  selector: 'twineworkspace-filter-panel',
   templateUrl: './filter-panel.component.html',
   styleUrls: ['./filter-panel.component.scss', '../group-sort/group-sort-panel/group-sort-panel.component.scss'],
   standalone: false

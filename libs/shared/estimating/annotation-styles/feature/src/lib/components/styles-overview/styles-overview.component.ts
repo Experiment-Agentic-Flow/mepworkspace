@@ -12,7 +12,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
 
 @Component({
-	selector: 'mep-styles-overview',
+  selector: 'mep-styles-overview',
   templateUrl: './styles-overview.component.html',
   styleUrls: ['./styles-overview.component.scss'],
   standalone: false

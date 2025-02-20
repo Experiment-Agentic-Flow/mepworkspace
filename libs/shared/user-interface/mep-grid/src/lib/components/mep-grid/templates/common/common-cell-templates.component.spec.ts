@@ -12,7 +12,7 @@ import { amberCellNotificationOption, MEPCellNotificationOptions } from '../../o
 validateDevExtremeLicense();
 
 @Component({
-	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
+  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-common-cell-templates
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"

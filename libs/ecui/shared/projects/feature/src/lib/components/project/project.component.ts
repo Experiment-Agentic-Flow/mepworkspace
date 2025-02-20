@@ -24,7 +24,7 @@ import * as WorkspaceAPI from 'trimble-connect-workspace-api';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
-	selector: 'twineworkspace-project',
+  selector: 'twineworkspace-project',
   templateUrl: './project.component.html',
   styleUrls: ['./project.component.scss'],
   standalone: false

@@ -8,7 +8,7 @@ export class GroupItemChange {
 }
 
 @Component({
-	selector: 'mep-group-item-selector',
+  selector: 'mep-group-item-selector',
   templateUrl: './group-item-selector.component.html',
   styleUrls: ['./group-item-selector.component.scss'],
   standalone: false

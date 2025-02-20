@@ -50,7 +50,7 @@ enum ModalOps {
  * Settings panel for Cost Libraries.
  */
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
   selector: "cost-library-settings",
   templateUrl: "./cost-library-settings.component.html",
   styleUrls: ["./cost-library-settings.component.css"],

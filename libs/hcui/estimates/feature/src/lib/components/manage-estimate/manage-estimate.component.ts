@@ -35,7 +35,7 @@ import { Guid } from 'guid-typescript';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 @Component({
-	selector: 'mep-manage-estimate',
+  selector: 'mep-manage-estimate',
   templateUrl: './manage-estimate.component.html',
   styleUrls: ['./manage-estimate.component.scss'],
   standalone: false

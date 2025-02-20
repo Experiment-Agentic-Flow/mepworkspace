@@ -5,7 +5,7 @@
 import { Component, Input } from '@angular/core';
 
 @Component({
-	selector: 'dx-validator', template: '',
+  selector: 'dx-validator', template: '',
   standalone: false
 })
 export class DxValidatorTestDoubleComponent {

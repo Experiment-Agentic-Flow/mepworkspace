@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter } from "@angular/core"
 import { PersonToInvite, InvitePersonsLogic } from "./InvitePersonsLogic"
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "invite-persons",
     templateUrl: "./InvitePersonsComponent.html",
     styleUrls: [

@@ -61,7 +61,7 @@ export interface AutoCompleteCustomEditor {
 
 // = Old TWINE's SpreadsheetComponent
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
   selector: 'twine-spreadsheet',
   templateUrl: './spreadsheet.component.html',
   // TODO: Merge needed EC to SP

@@ -11,7 +11,7 @@ import { takeUntil } from 'rxjs/operators';
 import { TakeoffLaborGridColumnDefinition } from './configuration/takeoff-labor-grid-column-definition';
 
 @Component({
-	selector: 'mep-takeoff-labor',
+  selector: 'mep-takeoff-labor',
   templateUrl: './takeoff-labor.component.html',
   styleUrls: ['./takeoff-labor.component.scss'],
   providers: [

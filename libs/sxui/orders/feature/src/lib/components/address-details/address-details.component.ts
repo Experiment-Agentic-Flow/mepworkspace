@@ -11,7 +11,7 @@ import { Observable, Subject, of } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-address-details',
+  selector: 'mep-address-details',
   templateUrl: './address-details.component.html',
   styleUrls: ['./address-details.component.scss'],
   standalone: false

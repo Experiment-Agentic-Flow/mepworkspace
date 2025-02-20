@@ -30,7 +30,7 @@ export class TableGetRowInfo {
 }  
 
 @Component({
-	selector: 'twineworkspace-table',
+  selector: 'twineworkspace-table',
   templateUrl: './table.component.html',
   styleUrls: ['./table.component.scss'],
   standalone: false

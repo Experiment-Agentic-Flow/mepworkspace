@@ -20,7 +20,7 @@ import { DxLoadMessages } from '../../services/dx-load-message.model';
 import { LocalizationFnsType } from '@hcworkspace/shared/legacy/util';
 
 @Component({
-	selector: 'mep-layout',
+  selector: 'mep-layout',
   templateUrl: './layout.component.html',
   styleUrls: ['./layout.component.scss'],
   standalone: false

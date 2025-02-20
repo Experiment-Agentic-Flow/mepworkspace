@@ -28,7 +28,7 @@ import {
 import { FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
 @Component({
-	selector: 'twineworkspace-wbssettings',
+  selector: 'twineworkspace-wbssettings',
   templateUrl: './wbs-settings.component.html',
   styleUrls: ['./wbs-settings.component.scss'],
   standalone: false

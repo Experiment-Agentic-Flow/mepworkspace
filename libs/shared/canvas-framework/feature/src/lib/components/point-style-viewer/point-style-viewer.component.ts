@@ -15,7 +15,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 @Component({
-	selector: 'mep-point-style-viewer',
+  selector: 'mep-point-style-viewer',
   templateUrl: './point-style-viewer.component.html',
   styleUrls: ['./point-style-viewer.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
