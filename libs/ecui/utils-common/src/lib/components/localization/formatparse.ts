@@ -1,7 +1,5 @@
 import { FieldFormat, FieldFormatShow, FieldFormatMode, FieldFormatBooleanMode, FieldFormatDateMode } from "../field/fieldformat"
 import { FieldValueGetter } from "../field/fieldinfo"
-
-// TODO: use intl
 import { TranslocoService } from "@ngneat/transloco";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 

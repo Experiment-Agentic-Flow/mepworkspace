@@ -14,11 +14,11 @@ describe('SelectedItemDataSourceComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [
-        GetSuggestionsDataSourceComponent,
-        SelectedItemDataSourceComponent,
         KeysDownDirective
       ],
       imports: [FormsModule, 
+        GetSuggestionsDataSourceComponent,
+        SelectedItemDataSourceComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -43,7 +43,7 @@ describe('SelectedItemDataSourceComponent', () => {
   });
 
   it('should select the item', () => {
-    const spy = jest.spyOn(component.itemSelected, 'emit');
+    const spy = spyOn(component.itemSelected, 'emit');
 
     const items: any[] = ["test1", "test2", "test3"];
     component.items = items;
@@ -62,8 +62,8 @@ describe('SelectedItemDataSourceComponent', () => {
   });
 
   it('should blur', () => {
-    const spy1 = jest.spyOn(component.itemSelected, 'emit');
-    const spy2 = jest.spyOn(component["_cdr"], 'markForCheck');
+    const spy1 = spyOn(component.itemSelected, 'emit');
+    const spy2 = spyOn(component["_cdr"], 'markForCheck');
 
     component.onBlur();
 

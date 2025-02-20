@@ -82,3 +82,12 @@ export function createKeyboardEvent(key: string, ctrlKey: boolean = false, shift
     stopPropagation: () => {}
   } as KeyboardEvent;
 }
+
+export class CurdServiceStub {
+  get() { return of([]) }
+  getById (id: string) { return of(undefined) }
+  add(dto: any): Observable<any> { return of(dto) }
+  update(id: string, patch: JsonPatch) { return of(undefined) }
+  delete(id: string) { return of(true) }
+  deleteSpecial(request: any) { return of(true) }
+}
