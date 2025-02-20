@@ -28,6 +28,7 @@ export class LoadFacade {
   voltageDropOptions$ = this.store.pipe(select(LoadSelectors.voltageDropOptions));
   truePowerOptions$ = this.store.pipe(select(LoadSelectors.truePowerOptions));
   voltageDrop$ = this.store.pipe(select(LoadSelectors.voltageDrop));
+  voltageDropLocalMinVoltageDecimalPlacesSignal = this.store.selectSignal(LoadSelectors.voltageDropLocalMinVoltageDecimalPlaces);
   supplySecondaryV1Actual$ = this.store.pipe(select(LoadSelectors.supplySecondaryV1Actual));
   voltageDropLimitPercentage$ = this.store.pipe(select(LoadSelectors.voltageDropLimitPercentage));
   connectionType$ = this.store.pipe(select(LoadSelectors.connectionType));

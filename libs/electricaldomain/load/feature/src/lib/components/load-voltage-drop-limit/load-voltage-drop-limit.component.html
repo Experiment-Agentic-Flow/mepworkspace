@@ -120,7 +120,7 @@
                                         #limitPercentageModel="ngModel"
                                         [(ngModel)]="limitPercentage" 
                                         (input)="onLimitPercentageEditing(limitPercentageModel, voltageDrop.opts)"
-                                        (change)="onLimitPercentageEditComplete(limitPercentageModel.value, voltageDrop.opts)" 
+                                        (change)="onLimitPercentageEditComplete(limitPercentageModel, voltageDrop.opts)" 
                                         />
                                 </div>
                                 <label
@@ -146,7 +146,7 @@
                                         #localMinVoltageModel="ngModel"
                                         [(ngModel)]="localMinVoltage"
                                         (input)="onLocalMinVoltageEditing(localMinVoltageModel, voltageDrop.opts)"
-                                        (change)="onLocalMinVoltageEditComplete(localMinVoltageModel.value, voltageDrop.opts)" 
+                                        (change)="onLocalMinVoltageEditComplete(localMinVoltageModel, voltageDrop.opts)" 
                                         />
                                 </div>
                                 <label
