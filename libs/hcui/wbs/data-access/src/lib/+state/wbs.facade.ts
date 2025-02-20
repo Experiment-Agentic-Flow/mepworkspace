@@ -34,6 +34,7 @@ export class WbsFacade {
   isCreateWbsTagPopupVisible: WritableSignal<boolean> = signal(false);
   categoryWbsTagId: WritableSignal<string> = signal('');
   createNodeSuccess$: Observable<void>;
+  customerForestId =  this.store.selectSignal(wbsQuery.getForestId);
 
   tagCreatedSuccess$ = this.actions$.pipe(
     ofType(WbsActions.bulkUpdateNodesSuccess),

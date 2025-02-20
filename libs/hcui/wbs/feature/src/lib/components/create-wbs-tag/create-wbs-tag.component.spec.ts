@@ -20,8 +20,8 @@ describe('CreateWbsTagComponent', () => {
     wbsFacade = MockService(WbsFacade, {
       isCreateWbsTagPopupVisible: signal(true),
       categoryWbsTagId: signal(''),
+      customerForestId: signal('customerForestId'),
     }) as WbsFacade;
-    wbsFacade.customerForestId$ = of('customerForestId');
 
     hcuiEstimatesApi = MockService(HcuiEstimatesApi, {
       estimateWbsTreeList: signal([]),
@@ -56,11 +56,11 @@ describe('CreateWbsTagComponent', () => {
     initComponent();
     expect(component).toBeTruthy();
   });
-  it('should set customerForestId when customerForestId$ emits a value', () => {
+  it('should set customerForestId when customerForestId emits a value', () => {
     initComponent();
     const wbsFacade = TestBed.inject(WbsFacade);
     const expectedCustomerForest = 'customerForest1';
-    wbsFacade.customerForestId$ = of(expectedCustomerForest);
+    wbsFacade.customerForestId = signal(expectedCustomerForest);
     initComponent();
     fixture.detectChanges();
 
@@ -85,7 +85,7 @@ describe('CreateWbsTagComponent', () => {
       });
 
       initComponent();
-      jest.spyOn(component.tagNameInput.nativeElement, 'focus').mockImplementation(() => { });
+      jest.spyOn(component.tagNameInput.nativeElement, 'focus').mockImplementation(() => {});
 
       fixture.detectChanges();
       component.onShown();
@@ -112,7 +112,6 @@ describe('CreateWbsTagComponent', () => {
         { id: 'workBreakdown4', name: 'workBreakdownStructure.treeNames.workBreakdown4' },
       ]);
     });
-
   });
 
   describe('ngOnDestroy', () => {
@@ -139,7 +138,7 @@ describe('CreateWbsTagComponent', () => {
         forestId: component.customerForestId,
         treeId: component.currentBreakdown.id,
         deleted: false,
-        nodeName: 'newNode'
+        nodeName: 'newNode',
       };
       const createNodeSpy = jest.spyOn(wbsFacade, 'createNode');
       const closePopUpSpy = jest.spyOn(component, 'closePopUp');
