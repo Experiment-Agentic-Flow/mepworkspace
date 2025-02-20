@@ -1,58 +1,48 @@
-import { TestBed, inject } from '@angular/core/testing';
-import { take } from 'rxjs/operators';
-import { hot } from 'jasmine-marbles';
-import { RouterTestingModule } from '@angular/router/testing';
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { MockService } from 'ng-mocks';
+import { EMPTY, firstValueFrom, of } from 'rxjs';
 import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
-import { MepAuthenticateGuard } from '../guards/mep-authenticate.guard';
+import { mepAuthenticateGuard } from './mep-authenticate.guard';
 
-describe('MepAuthGuard', () => {
-  let gguard: MepAuthenticateGuard;
-
-  const mepAuthenticateFacadeStub = <any>{
-    get validAuthentication$() {
-      return;
-    },
-    authenticatedLogin() {},
-  };
+describe('mepAuthenticateGuard', () => {
+  let mepAuthenticateFacade: MepAuthenticateFacade;
+  let router: Router;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
-      providers: [
-        MepAuthenticateGuard,
-        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
-      ],
+    mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
+      validAuthentication$: EMPTY,
     });
 
-    gguard = TestBed.inject(MepAuthenticateGuard);
+    router = MockService(Router);
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
+        { provide: Router, useValue: router },
+      ],
+    });
   });
 
-  it('should ...', inject([MepAuthenticateGuard], (guard: MepAuthenticateGuard) => {
-    expect(guard).toBeTruthy();
-  }));
+  describe('mepAuthenticateGuard', () => {
+    it('should return true if the authentication is valid', async () => {
+      mepAuthenticateFacade.validAuthentication$ = of(true);
+      jest.spyOn(mepAuthenticateFacade, 'authenticatedLogin').mockImplementation();
 
-  it('should build a tree', async () => {
-    const tree = await gguard.buildTree().pipe(take(1)).toPromise();
-    expect(tree).toBeTruthy();
-  });
+      const result = await TestBed.runInInjectionContext(() => firstValueFrom(mepAuthenticateGuard()));
 
-  it('should activate', async () => {
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const validAuthMarbles = hot('a', { a: true });
-    const expected$ = hot('d', { d: true });
+      expect(result).toEqual(true);
+      expect(mepAuthenticateFacade.authenticatedLogin).toHaveBeenCalled();
+    });
 
-    jest.spyOn(mepAuthenticateFacade, 'validAuthentication$', 'get').mockReturnValue(validAuthMarbles);
-    const authenticatedLoginSpy = jest.spyOn(mepAuthenticateFacade, 'authenticatedLogin');
+    it('should parse the "login" url to an url tree if the authentication is not valid', async () => {
+      mepAuthenticateFacade.validAuthentication$ = of(false);
+      jest.spyOn(mepAuthenticateFacade, 'authenticatedLogin').mockImplementation();
+      jest.spyOn(router, 'parseUrl').mockImplementation();
 
-    expect(gguard.canActivate()).toBeObservable(expected$);
-    expect(authenticatedLoginSpy).toHaveBeenCalled();
-  });
+      await TestBed.runInInjectionContext(() => firstValueFrom(mepAuthenticateGuard()));
 
-  it('should not activate', async () => {
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const validAuthMarbles = hot('a', { a: false });
-
-    jest.spyOn(mepAuthenticateFacade, 'validAuthentication$', 'get').mockReturnValue(validAuthMarbles);
-    expect(gguard.canActivate().pipe(take(1)).toPromise()).toBeTruthy();
+      expect(router.parseUrl).toHaveBeenCalledWith('login');
+    });
   });
 });

@@ -3,7 +3,11 @@ import { RouterModule, Routes } from '@angular/router';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { librariesRoutes } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { estimatingRoutes } from '@hcworkspace/ecui/shared/estimates/feature';
-import { WbsCreateComponent, WbsComponent, WbsHierarchyTableComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
+import {
+  WbsCreateComponent,
+  WbsComponent,
+  WbsHierarchyTableComponent,
+} from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 // For development experimentation.
 import { SandBoxModule } from '@hcworkspace/ecui/utils-common';
 import { UnitComponent, UnitsResolver } from '@hcworkspace/ecui/shared/units/feature';
@@ -13,16 +17,13 @@ import { AccessForbiddenComponent } from './components/access-forbidden/access-f
 import { projectsRoutes } from '@hcworkspace/ecui/shared/projects/feature';
 import { CostTypeTableComponent } from '@hcworkspace/ecui/shared/cost-types/feature';
 import {
-  MepAuthenticateGuard,
+  mepAuthenticateGuard,
   MepLoginAuthenticateGuard,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AccessGuard } from './services/guards/access.guard';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
-import {
-  drawingRoutes,
-  DrawingsResolver,
-} from '@hcworkspace/shared/estimating/drawings/feature';
+import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/estimating/drawings/feature';
 import { ROUTE_PATHS } from './app.constants';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import {
@@ -32,11 +33,11 @@ import {
   DatabaseTablesResolver,
   LabEqDatabaseTablesContainer,
   RateTableMemberResolverService,
-  LabEqCrewContainerComponent
+  LabEqCrewContainerComponent,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { KeyQuantityTypeTableComponent } from '@hcworkspace/ecui/shared/keyquantitytypes/feature';
 
-const authGuards: any[] = [MepAuthenticateGuard, AccessGuard];
+const authGuards: any[] = [mepAuthenticateGuard, AccessGuard];
 
 const appRoutes: Routes = [
   { path: ROUTE_PATHS.EXTERNAL_REDIRECT, component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -83,9 +84,24 @@ const appRoutes: Routes = [
   { path: ROUTE_PATHS.PROJECTS, children: [...projectsRoutes], canActivate: [...authGuards] },
   { path: 'projects/estimates', children: [...estimatingRoutes], canActivate: [...authGuards] },
   { path: 'libraries/cost-types/list', component: CostTypeTableComponent, canActivate: [...authGuards] },
-  { path: 'labor/databases/list', component: LabEqDatabasesContainer, canActivate: [...authGuards], resolve: [DatabaseResolver], },
-  { path: 'labor/tables/:databaseId', component: LabEqDatabaseTablesContainer, canActivate: [...authGuards], resolve:[DatabaseTablesResolver] },
-  { path: 'labor/ratetables/:rateTableId', component: LabEqRateTableComponent, canActivate: [...authGuards], resolve:[RateTableMemberResolverService] },
+  {
+    path: 'labor/databases/list',
+    component: LabEqDatabasesContainer,
+    canActivate: [...authGuards],
+    resolve: [DatabaseResolver],
+  },
+  {
+    path: 'labor/tables/:databaseId',
+    component: LabEqDatabaseTablesContainer,
+    canActivate: [...authGuards],
+    resolve: [DatabaseTablesResolver],
+  },
+  {
+    path: 'labor/ratetables/:rateTableId',
+    component: LabEqRateTableComponent,
+    canActivate: [...authGuards],
+    resolve: [RateTableMemberResolverService],
+  },
   {
     path: 'labor/crews/:crewId',
     component: LabEqCrewContainerComponent,
@@ -142,7 +158,7 @@ const appRoutes: Routes = [
   },
   {
     path: ROUTE_PATHS.CUSTOMERS,
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [mepAuthenticateGuard],
     component: MepCustomerComponent,
     data: {
       topBarElements: {

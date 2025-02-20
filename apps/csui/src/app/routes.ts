@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import {
-  MepAuthenticateGuard,
+  mepAuthenticateGuard,
   MepLoginAuthenticateGuard,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
@@ -29,7 +29,7 @@ export const routes: Routes = [
   {
     path: 'home',
     component: ShellComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -37,7 +37,11 @@ export const routes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: false,
       } as TopBarElements,
-      featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
+      featureFlagGuard: {
+        name: 'CSUI_ShowSiteUnderConstruction',
+        redirectTo: 'underconstruction',
+        useDefaultRedirect: false,
+      },
       menuType: menuType.home,
       //menuItemIds: ['menuCompanyHVAC'], The menu item ids is disabled since the user cannot navigate from the menu to the home page (since parent items cannot be navigated to)
     },
@@ -45,7 +49,7 @@ export const routes: Routes = [
   {
     path: 'materials',
     component: MaterialsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -53,7 +57,11 @@ export const routes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: false,
       } as TopBarElements,
-      featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
+      featureFlagGuard: {
+        name: 'CSUI_ShowSiteUnderConstruction',
+        redirectTo: 'underconstruction',
+        useDefaultRedirect: false,
+      },
       menuType: menuType.home,
       menuItemIds: ['menuMaterials'],
     },
@@ -61,7 +69,7 @@ export const routes: Routes = [
   {
     path: 'standards',
     component: StandardsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -69,7 +77,11 @@ export const routes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: false,
       } as TopBarElements,
-      featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
+      featureFlagGuard: {
+        name: 'CSUI_ShowSiteUnderConstruction',
+        redirectTo: 'underconstruction',
+        useDefaultRedirect: false,
+      },
       menuType: menuType.home,
       menuItemIds: ['menuStandards'],
     },
@@ -77,7 +89,7 @@ export const routes: Routes = [
   {
     path: 'projects',
     component: HvacProjectsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard],
     resolve: { data: ProjectsResolverService },
     data: {
       topBarElements: {
@@ -86,7 +98,11 @@ export const routes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: false,
       } as TopBarElements,
-      featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
+      featureFlagGuard: {
+        name: 'CSUI_ShowSiteUnderConstruction',
+        redirectTo: 'underconstruction',
+        useDefaultRedirect: false,
+      },
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
     },
@@ -94,7 +110,7 @@ export const routes: Routes = [
   {
     path: 'projects/:projectId/standards',
     component: StandardsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard, ProjectIdGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard, ProjectIdGuard],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -102,7 +118,11 @@ export const routes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: false,
       } as TopBarElements,
-      featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
+      featureFlagGuard: {
+        name: 'CSUI_ShowSiteUnderConstruction',
+        redirectTo: 'underconstruction',
+        useDefaultRedirect: false,
+      },
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
     },
@@ -148,7 +168,7 @@ export const routes: Routes = [
   },
   {
     path: 'customers',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [mepAuthenticateGuard],
     component: MepCustomerComponent,
     data: {
       topBarElements: {
@@ -163,7 +183,7 @@ export const routes: Routes = [
   },
   {
     path: 'region',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [mepAuthenticateGuard],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
@@ -178,7 +198,7 @@ export const routes: Routes = [
   },
   {
     path: 'usersettings',
-    canActivate: [MepAuthenticateGuard, FeatureFlagGuard],
+    canActivate: [mepAuthenticateGuard, FeatureFlagGuard],
     component: UserSettingsComponent,
     data: {
       topBarElements: {
@@ -188,7 +208,11 @@ export const routes: Routes = [
         isUserSettingsHidden: true,
       } as TopBarElements,
       isSidebarShown: false,
-      featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
+      featureFlagGuard: {
+        name: 'CSUI_ShowSiteUnderConstruction',
+        redirectTo: 'underconstruction',
+        useDefaultRedirect: false,
+      },
     },
   },
   {
@@ -203,7 +227,6 @@ export const routes: Routes = [
         isUserSettingsHidden: false,
       } as TopBarElements,
       isSidebarShown: false,
-    }
+    },
   },
 ];
-

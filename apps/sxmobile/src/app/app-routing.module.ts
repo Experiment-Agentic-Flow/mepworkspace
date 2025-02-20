@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
 import {
-  MepAuthenticateGuard,
+  mepAuthenticateGuard,
   MepLoginAuthenticateGuard,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
@@ -66,7 +66,7 @@ const routes: Routes = [
   },
   {
     path: 'customers',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [mepAuthenticateGuard],
     component: MepCustomerComponent,
     data: {
       topBarElements: {
@@ -81,7 +81,7 @@ const routes: Routes = [
   },
   {
     path: 'region',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [mepAuthenticateGuard],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
@@ -96,7 +96,7 @@ const routes: Routes = [
   },
   {
     path: 'companysettings',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [mepAuthenticateGuard],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
@@ -126,7 +126,7 @@ const routes: Routes = [
   {
     path: 'projects',
     children: [...projectRoutes],
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [mepAuthenticateGuard],
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
@@ -135,7 +135,7 @@ const routes: Routes = [
   {
     path: 'quick-list',
     children: [...quickListRoutes],
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [mepAuthenticateGuard],
     data: {
       headerDropdown: true,
       quickList: true,
@@ -144,7 +144,7 @@ const routes: Routes = [
   {
     path: 'requisitions',
     children: [...requisitionsRoutes],
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [mepAuthenticateGuard],
     pathMatch: 'full',
   },
 ];

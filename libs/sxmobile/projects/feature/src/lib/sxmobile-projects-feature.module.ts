@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
 import {
-  MepAuthenticateGuard,
+  mepAuthenticateGuard,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -39,7 +39,7 @@ import { SxmobileSharedDataAccessModule } from '@hcworkspace/sxmobile/shared/dat
 export const projectRoutes: Route[] = [
   {
     path: '',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [mepAuthenticateGuard],
     component: ProjectsComponent,
     resolve: { data: ProjectsResolverService },
   },

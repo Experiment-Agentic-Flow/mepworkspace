@@ -11,11 +11,15 @@ import {
 } from '@hcworkspace/hcui/estimates/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
-import { MainPageBreadcrumbResolver, QuotationBreadcrumbResolver, DesignationsBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
+import {
+  MainPageBreadcrumbResolver,
+  QuotationBreadcrumbResolver,
+  DesignationsBreadcrumbResolver,
+} from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { ReportsComponent, ReportsGuard } from '@hcworkspace/hcui/shared/reports/feature';
 import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
 import {
-  MepAuthenticateGuard,
+  mepAuthenticateGuard,
   MepLoginAuthenticateGuard,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
@@ -78,7 +82,7 @@ const appRoutes: Routes = [
   {
     path: 'customers',
     component: MepCustomerComponent,
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [mepAuthenticateGuard],
     resolve: { CustomerResolverService },
     data: {
       breadcrumb: { skip: true },
@@ -109,7 +113,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'region',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [mepAuthenticateGuard],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
@@ -125,7 +129,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'companysettings',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [mepAuthenticateGuard],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
@@ -142,7 +146,7 @@ const appRoutes: Routes = [
   {
     path: 'mcaaauthentication',
     component: McaaAuthenticationComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard],
     data: {
       breadcrumb: { skip: true },
       menuType: menuType.home,
@@ -151,7 +155,7 @@ const appRoutes: Routes = [
   {
     path: 'mcaareload',
     component: McaaAuthenticationComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard],
     data: {
       breadcrumb: { skip: true },
     },
@@ -195,7 +199,7 @@ const appRoutes: Routes = [
   },
   {
     path: ':projectId/estimates',
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesProjectGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, EstimatesProjectGuard],
     canDeactivate: [CanDeactivateGuard],
     data: {
       breadcrumb: {
@@ -215,7 +219,7 @@ const appRoutes: Routes = [
   },
   {
     path: ':projectId/estimates/create-estimate',
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesProjectGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, EstimatesProjectGuard],
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {
@@ -239,7 +243,7 @@ const appRoutes: Routes = [
     path: 'projects',
     component: ProjectsComponent,
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard],
     resolve: {
       ProjectsResolverService,
       user: UserResolverService,
@@ -255,7 +259,7 @@ const appRoutes: Routes = [
     path: 'mycontent/favorite-lists',
     component: FavoriteListsContainerComponent,
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard],
     data: {
       breadcrumb: { skip: true },
       menuType: menuType.home,
@@ -269,7 +273,7 @@ const appRoutes: Routes = [
       import('@hcworkspace/shared/estimating/item-library/feature').then(
         (m) => m.SharedEstimatingItemLibraryFeatureModule
       ),
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard],
     resolve: { TrimbleContentExplorerResolver },
     data: {
       breadcrumb: { skip: true },
@@ -280,7 +284,7 @@ const appRoutes: Routes = [
   {
     path: 'mydistributors',
     children: [...distributorsFeatureRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard],
     data: {
       breadcrumb: { skip: true },
       distributorGuard: {
@@ -302,7 +306,7 @@ const appRoutes: Routes = [
   },
   {
     path: ROUTE_PATHS.DESIGNATIONS,
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, FeatureFlagGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, EstimatesGuard, FeatureFlagGuard],
     component: AssembliesComponent,
     data: {
       breadcrumb: {
@@ -310,7 +314,7 @@ const appRoutes: Routes = [
           return activatedRouteSnapshot.data.breadcrumbData;
         },
       },
-      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE},
+      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
       menuType: menuType.estimates,
       menuItemIds: ['menuDesignations'],
       assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION,
@@ -321,18 +325,19 @@ const appRoutes: Routes = [
       },
     },
     resolve: {
-      breadcrumbData: DesignationsBreadcrumbResolver,TrimbleContentExplorerResolver 
+      breadcrumbData: DesignationsBreadcrumbResolver,
+      TrimbleContentExplorerResolver,
     },
   },
   {
     path: ROUTE_PATHS.DESIGNATION_BUILDER,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssemblyBuilderGuard, FeatureFlagGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, AssemblyBuilderGuard, FeatureFlagGuard],
     canDeactivate: [CanDeactivateGuard],
     component: AssemblyBuilderComponent,
     data: {
       breadcrumb: { skip: true },
-      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE},
-      menuType:  menuType.estimates,
+      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
+      menuType: menuType.estimates,
       menuItemIds: ['menuDesignations'],
       assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.DESIGNATIONS },
       featureFlagGuard: {
@@ -345,7 +350,7 @@ const appRoutes: Routes = [
   },
   {
     path: ROUTE_PATHS.ASSEMBLIES,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, FeatureGuard],
     component: AssembliesComponent,
     data: {
       breadcrumb: { skip: true },
@@ -358,7 +363,7 @@ const appRoutes: Routes = [
   },
   {
     path: ROUTE_PATHS.ASSEMBLY_BUILDER,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssemblyBuilderGuard, FeatureGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, AssemblyBuilderGuard, FeatureGuard],
     canDeactivate: [CanDeactivateGuard],
     component: AssemblyBuilderComponent,
     data: {
@@ -378,7 +383,7 @@ const appRoutes: Routes = [
   {
     path: 'estimate-takeoff',
     component: EstimateTakeoffComponent,
-    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
+    canActivate: [EstimatesGuard, EstimateV2Guard, mepAuthenticateGuard, AccessGuard],
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {
@@ -404,7 +409,7 @@ const appRoutes: Routes = [
     path: 'graphical-takeoff',
     loadChildren: () =>
       import('@hcworkspace/takeoff/graphical/feature').then((m) => m.HcuiTakeoffGraphicalFeatureModule),
-    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
+    canActivate: [EstimatesGuard, EstimateV2Guard, mepAuthenticateGuard, AccessGuard],
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {
@@ -431,7 +436,7 @@ const appRoutes: Routes = [
     path: 'split-window-takeoff',
     loadChildren: () =>
       import('@hcworkspace/hcui/takeoff/split-window/feature').then((m) => m.HcuiTakeoffSplitWindowFeatureModule),
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard],
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {
@@ -457,7 +462,7 @@ const appRoutes: Routes = [
     path: 'primary-drawing',
     loadChildren: () =>
       import('@hcworkspace/hcui/takeoff/split-window/feature').then((m) => m.HcuiTakeoffSplitDrawingFeatureModule),
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard],
     data: {
       breadcrumb: { skip: true },
       topBarElements: {
@@ -473,11 +478,11 @@ const appRoutes: Routes = [
     path: 'summary',
     loadChildren: () =>
       import('@hcworkspace/hcui/takeoff/summary/feature').then((m) => m.HcuiTakeoffSummaryFeatureModule),
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: {
       //the breadcrumbs are added on the child routes
       breadcrumb: { skip: true },
-      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE},
+      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
       menuType: menuType.estimates,
       menuItemIds: ['menuSummary'],
     },
@@ -488,7 +493,7 @@ const appRoutes: Routes = [
   {
     path: 'drawings',
     children: [...drawingRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, EstimatesGuard],
     resolve: [DrawingsResolver],
     data: {
       breadcrumb: { skip: true },
@@ -500,7 +505,7 @@ const appRoutes: Routes = [
   {
     path: 'takeoff-options',
     component: TakeoffOptionsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: {
       breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
@@ -510,7 +515,7 @@ const appRoutes: Routes = [
   {
     path: 'estimate-closeout',
     children: estimateCloseoutRoutes(menuType),
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: {
       breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
@@ -534,7 +539,7 @@ const appRoutes: Routes = [
   {
     path: 'contacts',
     children: [...contactsFeatureRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard],
     data: {
       breadcrumb: { skip: true },
       menuType: menuType.home,
@@ -557,13 +562,13 @@ const appRoutes: Routes = [
       } as TopBarElements,
       isSidebarShown: false,
     },
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard],
   },
   {
     path: 'attachments',
     children: [...attachmentsFeatureRoutes],
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesProjectGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, EstimatesProjectGuard],
     data: {
       breadcrumb: { skip: true },
       menuType: menuType.projects,
@@ -578,7 +583,7 @@ const appRoutes: Routes = [
   {
     path: 'all-estimates',
     component: AllEstimatesComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard],
     canDeactivate: [CanDeactivateGuard],
     resolve: { ProjectsResolverService, AllEstimatesResolverService, user: UserResolverService },
     data: {
@@ -604,7 +609,7 @@ const appRoutes: Routes = [
   {
     path: 'quotation',
     component: ReportsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ReportsGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ReportsGuard],
     data: {
       featureFlagGuard: {
         name: 'TruEst_DEV_QuotationbyAreaReport',
@@ -626,10 +631,12 @@ const appRoutes: Routes = [
 @NgModule({
   providers: [RedirectGuard, EstimatesGuard],
   declarations: [RedirectGuard],
-  imports: [RouterModule.forRoot(appRoutes, {
-    scrollPositionRestoration: 'enabled',
-    bindToComponentInputs: true,
-  })],
+  imports: [
+    RouterModule.forRoot(appRoutes, {
+      scrollPositionRestoration: 'enabled',
+      bindToComponentInputs: true,
+    }),
+  ],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

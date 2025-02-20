@@ -9,7 +9,7 @@ import { NetworkSummaryComponent } from './components/networksummary/networksumm
 export const controlPanelRoutes: Route[] = [
   {
     path: '',
-    // canActivate: [MepAuthenticateGuard],
+    // canActivate: [mepAuthenticateGuard],
     // canDeactivate: [CanDeactivateGuard],
     component: CreateProjectComponent,
     // resolve: {
@@ -18,16 +18,12 @@ export const controlPanelRoutes: Route[] = [
   },
   {
     path: ':projectId',
-    component: ProjectSummaryComponent
-  }
+    component: ProjectSummaryComponent,
+  },
 ];
 @NgModule({
-  imports: [
-    CommonModule,
-    RouterModule.forChild(controlPanelRoutes),
-    FormsModule
-  ],
+  imports: [CommonModule, RouterModule.forChild(controlPanelRoutes), FormsModule],
   declarations: [ProjectSummaryComponent, CreateProjectComponent, NetworkSummaryComponent],
-  exports: [ProjectSummaryComponent, CreateProjectComponent]
+  exports: [ProjectSummaryComponent, CreateProjectComponent],
 })
 export class ElectricaldomainControlpanelFeatureModule {}

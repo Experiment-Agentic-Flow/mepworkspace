@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
 import {
-  MepAuthenticateGuard,
+  mepAuthenticateGuard,
   MepLoginAuthenticateGuard,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
@@ -50,7 +50,7 @@ const routes: Routes = [
 
   {
     path: 'customers',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [mepAuthenticateGuard],
     component: MepCustomerComponent,
     data: {
       topBarElements: {
@@ -66,7 +66,7 @@ const routes: Routes = [
   {
     path: 'projects',
     children: [...projectRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard],
     resolve: { ProjectsResolverService },
     data: {
       menuType: menuType.home,
@@ -75,16 +75,16 @@ const routes: Routes = [
   },
   {
     path: 'orders',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard],
     children: [...ordersFeatureRoutes],
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuMyQuotesAndOrders'],
     },
   },
-   {
+  {
     path: 'search',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard],
     children: [...searchFeatureRoutes],
     data: {
       menuType: menuType.home,
@@ -105,7 +105,7 @@ const routes: Routes = [
   {
     path: 'mydistributors',
     children: [...distributorsFeatureRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard],
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuMyDistributors'],
@@ -113,7 +113,7 @@ const routes: Routes = [
   },
   {
     path: 'region',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [mepAuthenticateGuard],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
@@ -128,7 +128,7 @@ const routes: Routes = [
   },
   {
     path: 'companysettings',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [mepAuthenticateGuard],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
@@ -143,8 +143,9 @@ const routes: Routes = [
   },
   {
     path: 'managecontractors',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
-    loadChildren: () => import('@hcworkspace/sxui/manage-contractors/feature').then((m) => m.SxuiManageContractorsFeatureModule),
+    canActivate: [mepAuthenticateGuard, AccessGuard],
+    loadChildren: () =>
+      import('@hcworkspace/sxui/manage-contractors/feature').then((m) => m.SxuiManageContractorsFeatureModule),
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuContractorManagement'],
@@ -152,7 +153,7 @@ const routes: Routes = [
   },
   {
     path: 'jobAnalysis',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard],
     loadChildren: () => import('@hcworkspace/sxui/job-analysis/feature').then((m) => m.SxuiJobAnalysisFeatureModule),
     data: {
       menuType: menuType.home,
@@ -161,8 +162,9 @@ const routes: Routes = [
   },
   {
     path: 'quotesAndOrders',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
-    loadChildren: () => import('@hcworkspace/sxui/quotes-and-orders/feature').then((m) => m.SxuiQuotesAndOrdersFeatureModule),
+    canActivate: [mepAuthenticateGuard, AccessGuard],
+    loadChildren: () =>
+      import('@hcworkspace/sxui/quotes-and-orders/feature').then((m) => m.SxuiQuotesAndOrdersFeatureModule),
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuQuotesAndOrders'],
@@ -170,8 +172,9 @@ const routes: Routes = [
   },
   {
     path: 'priceFileProcessing',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
-    loadChildren: () => import('@hcworkspace/sxui/price-file-processing/feature').then((m) => m.SxuiPriceFileProcessingFeatureModule),
+    canActivate: [mepAuthenticateGuard, AccessGuard],
+    loadChildren: () =>
+      import('@hcworkspace/sxui/price-file-processing/feature').then((m) => m.SxuiPriceFileProcessingFeatureModule),
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuPriceFileProcessing'],
@@ -179,7 +182,7 @@ const routes: Routes = [
   },
   {
     path: 'settings',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard],
     loadChildren: () => import('@hcworkspace/sxui/settings/feature').then((m) => m.SxuiSettingsFeatureModule),
     data: {
       menuType: menuType.home,
