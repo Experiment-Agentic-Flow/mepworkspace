@@ -5,10 +5,11 @@ import { RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 
 @Component({
-  selector: 'mep-cell-validation',
+	selector: 'mep-cell-validation',
   templateUrl: './cell-validation.component.html',
   styleUrls: ['./cell-validation.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class CellValidationComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: QuantityTakeoffGridExtensionMethods;

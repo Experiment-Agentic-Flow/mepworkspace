@@ -8,9 +8,10 @@ import { IComponentView } from '../../positioner/IComponentView';
 import { ComponentPositioner } from '../../positioner/componentpositioner';
 
 @Component({
-  selector: 'hcworkspace-singlelinediagram',
+	selector: 'hcworkspace-singlelinediagram',
   templateUrl: './singlelinediagram.component.html',
   styleUrls: ['./singlelinediagram.component.scss'],
+  standalone: false
 })
 export class SingleLineDiagramComponent  implements OnInit {
   constructor(private projectFacade: ProjectFacade,private readonly store: Store<Project>,

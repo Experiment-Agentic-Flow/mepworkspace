@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'mep-email-addresses-template',
+	selector: 'mep-email-addresses-template',
   template: `
     <div
       *dxTemplate="let cell of 'emailAddressesTemplate'"
@@ -51,7 +51,8 @@ import { Component } from '@angular/core';
       margin: 0px;
     }
   `
-  ]
+  ],
+  standalone: false
 })
 export class EmailAddressesCellTemplateComponent {
   dispalyEmails(contacts) {

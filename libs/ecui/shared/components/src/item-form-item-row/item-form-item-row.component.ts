@@ -41,12 +41,13 @@ import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 @Component({
-  // Below [] is required as attribute directive for the component to be used as table row, and isn"t in other cases.
+	// Below [] is required as attribute directive for the component to be used as table row, and isn"t in other cases.
   // See https://angular.io/guide/attribute-directives
   // tslint:disable-next-line: component-selector
   selector: 'item-form-item-row',
   templateUrl: './item-form-item-row.component.html',
-  styleUrls: ['./item-form-item-row.component.css']
+  styleUrls: ['./item-form-item-row.component.css'],
+  standalone: false
 })
 export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   @Input() itemRow: ItemRow;

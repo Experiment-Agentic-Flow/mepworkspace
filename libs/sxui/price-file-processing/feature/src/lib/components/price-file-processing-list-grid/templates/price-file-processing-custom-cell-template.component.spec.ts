@@ -5,10 +5,11 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { PriceFileProcessingCustomCellTemplateComponent } from './price-file-processing-custom-cell-template.component';
 
 @Component({
-  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column [dataField]="dataField" [caption]="caption" cellTemplate="customCellTemplate"></dxi-column>
     <mep-price-file-processing-custom-cell-template></mep-price-file-processing-custom-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

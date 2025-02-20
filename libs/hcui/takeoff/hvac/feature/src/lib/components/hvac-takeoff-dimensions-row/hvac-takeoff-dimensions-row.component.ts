@@ -3,7 +3,7 @@ import { AbstractControl, ControlValueAccessor, NG_VALIDATORS, NG_VALUE_ACCESSOR
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-hvac-dimensions-row',
+	selector: 'mep-hvac-dimensions-row',
   templateUrl: './hvac-takeoff-dimensions-row.component.html',
   styleUrls: ['./hvac-takeoff-dimensions-row.component.scss'],
   providers: [
@@ -17,7 +17,8 @@ import { TranslocoService } from '@ngneat/transloco';
       multi: true,
       useExisting: HvacTakeoffDimensionsRowComponent
     }
-  ]
+  ],
+  standalone: false
 })
 export class HvacTakeoffDimensionsRowComponent implements ControlValueAccessor, Validator {
   @Input() label1: string;

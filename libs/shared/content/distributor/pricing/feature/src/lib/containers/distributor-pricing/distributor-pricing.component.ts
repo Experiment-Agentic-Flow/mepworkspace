@@ -8,9 +8,10 @@ import { StateService } from '../../application-services/state.service';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 
 @Component({
-  selector: 'mep-distributor-pricing',
+	selector: 'mep-distributor-pricing',
   templateUrl: './distributor-pricing.component.html',
   styleUrls: ['./distributor-pricing.component.scss'],
+  standalone: false
 })
 export class DistributorPricingComponent implements OnInit, OnDestroy {
   private urlChange = new BehaviorSubject<string>('');

@@ -43,10 +43,11 @@ import { GENERAL_CONSTANTS, Url } from '../../assets/constants/create-bom-consta
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({
-  selector: 'mep-sxui-bom-item-grid',
+	selector: 'mep-sxui-bom-item-grid',
   templateUrl: './bom-item-grid.component.html',
   styleUrls: ['./bom-item-grid.component.scss'],
   providers: [BomItemGridConfig, BomGridColumnDefinition],
+  standalone: false
 })
 export class BomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

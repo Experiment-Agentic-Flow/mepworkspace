@@ -50,9 +50,10 @@ import { IFamilyInformationItem } from '../add-family-information/add-family-inf
 import { SystemOperationsService } from '../system-operations/system-operations.service';
 
 @Component({
-  selector: 'sysque-system-panel-frame',
+	selector: 'sysque-system-panel-frame',
   templateUrl: './system-panel-frame.component.html',
   styleUrls: ['./system-panel-frame.component.scss'],
+  standalone: false
 })
 export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() addFittingMode: boolean;

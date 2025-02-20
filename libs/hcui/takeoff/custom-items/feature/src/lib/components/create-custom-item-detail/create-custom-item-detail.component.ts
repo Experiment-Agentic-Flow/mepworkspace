@@ -10,10 +10,11 @@ import { map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'mep-create-custom-item-detail',
+	selector: 'mep-create-custom-item-detail',
   templateUrl: './create-custom-item-detail.component.html',
   styleUrls: ['./create-custom-item-detail.component.scss'],
-  providers: [CreateCustomItemDetailFacade]
+  providers: [CreateCustomItemDetailFacade],
+  standalone: false
 })
 export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;

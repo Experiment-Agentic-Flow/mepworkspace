@@ -220,6 +220,7 @@ export enum PtbItemNames {
   selector: "twine-estimate",
   templateUrl: "./estimate.component.html",
   styleUrls: ["./estimate.component.css"],
+  standalone: false
 })
 export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, AfterViewChecked {
   estimate: Estimate;

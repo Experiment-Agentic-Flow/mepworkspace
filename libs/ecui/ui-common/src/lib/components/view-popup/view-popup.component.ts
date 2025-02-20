@@ -9,12 +9,13 @@ import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/
 import { FieldFormat, FieldUtils } from '@hcworkspace/ecui/utils-common';
 
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: "view-popup",
   templateUrl: "./view-popup.component.html",
   styleUrls: [
     "../modals/bs-modal.css"
-  ]
+  ],
+  standalone: false
 })
 export class ViewPopupComponent {
   consts = {

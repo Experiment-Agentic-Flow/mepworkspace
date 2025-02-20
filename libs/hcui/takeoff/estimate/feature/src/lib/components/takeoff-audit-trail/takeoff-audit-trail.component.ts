@@ -28,10 +28,11 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../takeoff-flags';
 
 @Component({
-  selector: 'mep-takeoff-audit-trail',
+	selector: 'mep-takeoff-audit-trail',
   templateUrl: './takeoff-audit-trail.component.html',
   styleUrls: ['./takeoff-audit-trail.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;

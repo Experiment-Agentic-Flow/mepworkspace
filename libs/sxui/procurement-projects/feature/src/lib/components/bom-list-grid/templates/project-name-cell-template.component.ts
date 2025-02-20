@@ -3,7 +3,7 @@ import { BomModel } from "@hcworkspace/sxui/procurement-projects/model";
 import { SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-access";
 
 @Component({
-  selector: 'mep-project-name-cell-template',
+	selector: 'mep-project-name-cell-template',
   template: `
     <div
       #projectNameElement
@@ -43,6 +43,7 @@ import { SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-
       }
     `,
   ],
+  standalone: false
 })
 export class ProjectNameCellTemplateComponent {
   constructor(private projectsFacade: SxuiProjectsFacade) {}

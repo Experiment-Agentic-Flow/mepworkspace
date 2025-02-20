@@ -10,9 +10,10 @@ import { SearchResultService } from '../../application-services/search-result.se
 import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
 
 @Component({
-  selector: 'mep-autocount-review-in-grid',
+	selector: 'mep-autocount-review-in-grid',
   templateUrl: './autocount-review-in-grid.component.html',
   styleUrls: ['./autocount-review-in-grid.component.scss'],
+  standalone: false
 })
 export class AutoCountReviewInGridComponent implements OnDestroy {
   @Output() close = new EventEmitter();

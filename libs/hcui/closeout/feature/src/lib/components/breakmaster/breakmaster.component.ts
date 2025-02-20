@@ -6,9 +6,10 @@ import { TranslocoService } from '@ngneat/transloco';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({
-  selector: 'mep-breakmaster',
+	selector: 'mep-breakmaster',
   templateUrl: './breakmaster.component.html',
   styleUrls: ['./breakmaster.component.scss'],
+  standalone: false
 })
 export class BreakmasterComponent implements OnInit, OnDestroy {
   @Input() isV2Estimate: boolean;

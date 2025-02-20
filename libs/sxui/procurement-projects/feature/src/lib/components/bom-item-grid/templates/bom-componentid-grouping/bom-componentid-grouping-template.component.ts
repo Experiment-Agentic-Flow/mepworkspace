@@ -3,9 +3,10 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-bom-componentid-grouping-template',
+	selector: 'mep-bom-componentid-grouping-template',
   templateUrl: './bom-componentid-grouping-template.component.html',
   styleUrls: ['./bom-componentid-grouping-template.component.scss'],
+  standalone: false
 })
 export class BomComponentIdGroupingTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

@@ -13,12 +13,13 @@ import { CellValidationComponent } from './cell-validation.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 @Component({
-  template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
+	template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-cell-validation
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
     ></mep-cell-validation>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [];

@@ -3,9 +3,10 @@ import { ResultFilterCategory } from '../../../models/result-filter-category';
 import { ResultFilterCategoryItem } from '../../../models/result-filter-category-item';
 
 @Component({
-  selector: 'mep-result-filter-item',
+	selector: 'mep-result-filter-item',
   templateUrl: './result-filter-item.component.html',
   styleUrls: ['./result-filter-item.component.scss'],
+  standalone: false
 })
 export class ResultFilterItemComponent implements OnChanges {
   private MAX_INITIAL_ITEMS = 4;

@@ -14,9 +14,10 @@ import { ErrorService } from '../../../services/error.service';
 import { PortalPageName } from '../../../models/portal-page-name';
 
 @Component({
-  selector: 'app-home-manufacturer',
+	selector: 'app-home-manufacturer',
   templateUrl: './home-manufacturer.component.html',
-  styleUrls: ['./home-manufacturer.component.scss']
+  styleUrls: ['./home-manufacturer.component.scss'],
+  standalone: false
 })
 export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewInit {
   @HostBinding('class') class = 'modus-content-rows';

@@ -15,10 +15,11 @@ import { StorageService } from '../../../services/storage.service';
 import { IdentityService } from '../../../services/identity.service';
 
 @Component({
-  selector: 'app-choose-company',
+	selector: 'app-choose-company',
   templateUrl: './choose-company.component.html',
   styleUrls: ['./choose-company.component.scss'],
-  encapsulation: ViewEncapsulation.None
+  encapsulation: ViewEncapsulation.None,
+  standalone: false
 })
 export class ChooseCompanyComponent implements OnInit, OnDestroy {
   @Output() closeEvent: EventEmitter<any> = new EventEmitter<any>();

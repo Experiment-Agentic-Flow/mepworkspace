@@ -2,9 +2,10 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { HvacTakeoffToolbarOptions } from '../../models/HvacTakeoffToolbarOptions';
 
 @Component({
-  selector: 'mep-hvac-takeoff-toolbar',
+	selector: 'mep-hvac-takeoff-toolbar',
   templateUrl: './hvac-takeoff-toolbar.component.html',
-  styleUrls: ['./hvac-takeoff-toolbar.component.scss']
+  styleUrls: ['./hvac-takeoff-toolbar.component.scss'],
+  standalone: false
 })
 export class HvacTakeoffToolbarComponent implements OnInit {
 

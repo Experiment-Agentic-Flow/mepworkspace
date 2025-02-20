@@ -7,9 +7,10 @@ import { AcrylicSurfaceService } from './acrylic-surface.service';
 import { GlobalConstants } from '../constants/global-constants';
 
 @Component({
-  selector: 'sysque-acrylic-surface',
+	selector: 'sysque-acrylic-surface',
   templateUrl: './acrylic-surface.component.html',
-  styleUrl: './acrylic-surface.component.scss'
+  styleUrl: './acrylic-surface.component.scss',
+  standalone: false
 })
 export class AcrylicSurfaceComponent {
 

@@ -25,9 +25,10 @@ import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common
 import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
-  selector: 'sysque-kick-hand-and-machine-bend-family-information',
+	selector: 'sysque-kick-hand-and-machine-bend-family-information',
   templateUrl: './kick-hand-and-machine-bend-family-information.component.html',
   styleUrl: './kick-hand-and-machine-bend-family-information.component.scss',
+  standalone: false
 })
 export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
   public alertStatus = AlertStatus.Warning;

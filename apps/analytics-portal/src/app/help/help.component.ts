@@ -33,9 +33,10 @@ import { ContactInformationComponent } from './components/contact-information/co
 import { ReleaseNotesComponent } from './components/release-notes/release-notes.component';
 
 @Component({
-  selector: 'app-help',
+	selector: 'app-help',
   templateUrl: './help.component.html',
-  styleUrls: ['./help.component.scss']
+  styleUrls: ['./help.component.scss'],
+  standalone: false
 })
 export class HelpComponent implements OnInit, OnDestroy{
 

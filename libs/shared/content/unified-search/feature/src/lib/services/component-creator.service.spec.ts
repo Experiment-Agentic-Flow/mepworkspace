@@ -3,7 +3,10 @@ import { ComponentCreatorService } from './component-creator.service';
 import { ComponentRegistrationService } from './component-registration.service';
 import { Component } from '@angular/core';
 
-@Component({ selector: 'mep-mock-component', template: '' })
+@Component({
+	selector: 'mep-mock-component', template: '',
+  standalone: false
+})
 export class MockComponent {}
 
 describe('ComponentCreatorService', () => {

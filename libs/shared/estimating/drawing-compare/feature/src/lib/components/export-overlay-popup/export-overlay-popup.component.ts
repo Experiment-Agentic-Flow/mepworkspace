@@ -5,9 +5,10 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-export-overlay-popup',
+	selector: 'mep-export-overlay-popup',
   templateUrl: './export-overlay-popup.component.html',
   styleUrls: ['./export-overlay-popup.component.scss'],
+  standalone: false
 })
 export class ExportOverlayPopupComponent {
   @Input() overlays: DrawingOverlay[] = [];

@@ -7,9 +7,10 @@ import { HangersState } from '../../+state/hangers.reducer';
 import { from } from 'rxjs';
 
 @Component({
-  selector: 'mep-hangers-selection',
+	selector: 'mep-hangers-selection',
   templateUrl: './selection.component.html',
-  styleUrls: ['./selection.component.scss']
+  styleUrls: ['./selection.component.scss'],
+  standalone: false
 })
 export class SelectionComponent implements OnInit {
   numberOfSelectedElements: number;

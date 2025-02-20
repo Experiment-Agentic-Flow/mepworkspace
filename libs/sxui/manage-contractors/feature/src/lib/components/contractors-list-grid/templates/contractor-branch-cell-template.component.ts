@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'mep-contractor-branch-cell-template',
+	selector: 'mep-contractor-branch-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'branchTemplate'"
@@ -11,6 +11,7 @@ import { Component } from '@angular/core';
       <b title="{{ cell.data.branch }}">{{ cell.data.branch }}</b>
     </div>
   `,
+  standalone: false
 })
 export class ContractorBranchCellTemplateComponent {
   constructor() {}

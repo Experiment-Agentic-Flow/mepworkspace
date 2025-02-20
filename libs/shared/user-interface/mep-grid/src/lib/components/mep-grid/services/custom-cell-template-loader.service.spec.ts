@@ -8,7 +8,8 @@ import { BaseCellTemplateComponent } from '../templates/common/base-cell-templat
 import { Type } from 'ng-mocks';
 
 @Component({
-  template: `<ng-template contentHost></ng-template>`,
+	template: `<ng-template contentHost></ng-template>`,
+  standalone: false
 })
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {

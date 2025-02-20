@@ -6,9 +6,10 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 import { cloneDeep } from 'lodash';
 
 @Component({
-  selector: 'mep-select-project',
+	selector: 'mep-select-project',
   templateUrl: './select-project.component.html',
   styleUrls: ['./select-project.component.scss'],
+  standalone: false
 })
 export class SelectProjectComponent {
   @ViewChild('projectSelector') projectSelector: NgSelectComponent;
