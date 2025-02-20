@@ -4,9 +4,10 @@ import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'mep-add-drawings-without-connect',
+	selector: 'mep-add-drawings-without-connect',
   templateUrl: './add-drawings-without-connect.component.html',
   styleUrls: ['./add-drawings-without-connect.component.scss'],
+  standalone: false
 })
 export class AddDrawingsWithoutConnectComponent {
   @Output() close = new EventEmitter();

@@ -13,10 +13,11 @@ import { DialogService } from '@ngneat/dialog';
 import { SaveTemplateComponent } from '../save-template/save-template.component';
 
 @Component({
-  selector: 'mep-add-models',
+	selector: 'mep-add-models',
   templateUrl: './add-models.component.html',
   styleUrls: ['./add-models.component.scss'],
   providers: [AddModelDialogService],
+  standalone: false
 })
 export class AddModelsComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
@@ -36,12 +37,15 @@ export class AddModelsComponent implements OnInit, OnDestroy {
   selectedToiBuilderProperties: string[] = [];
   mappedQuantities: QuantityMappingDetail[] = [];
   selectedTemplate?: Template;
-  templates$ = this.modelsFacade.templates$;
+  templates$ = this.modelsFacade.templates$.pipe(
+    map(templates => [...templates].sort((a, b) => a.name.localeCompare(b.name)))
+  );
   public currentStep: AddModelSteps = AddModelSteps.ModelSelection;
   public addModelSteps = AddModelSteps;
   public readonly isTemplateFlagEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.LC_AddModelTemplate
   );
+  public isInitialStateChanged$ = this.addModelDialogService.isInitialStateChanged$;
   private unsubscribe$ = new Subject<void>();
 
   constructor(

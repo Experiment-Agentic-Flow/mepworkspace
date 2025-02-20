@@ -5,6 +5,7 @@ import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assembli
 import {
   AssemblyItemUi,
   CalculationBaseType,
+  ContentSearchType,
   ItemSourceType,
   MeasureType,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
@@ -23,6 +24,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Guid } from 'guid-typescript';
 import { AssemblyContentSearchComponent } from './assembly-content-search.component';
 import { AssembliesSearchConfigFactoryService } from '../../services/assemblies-search-config-factory.service';
+import { AssembliesContentSearchConfigFactoryService } from '../../services/assemblies-content-search-config-factory.service';
 
 describe('AssemblyContentSearchComponent', () => {
   let component: AssemblyContentSearchComponent;
@@ -34,6 +36,10 @@ describe('AssemblyContentSearchComponent', () => {
 
   const assembliesSearchConfigFactoryService = MockService(AssembliesSearchConfigFactoryService, {
     contentSearchProvidersConfig$: EMPTY,
+  });
+
+  const assembliesContentSearchConfigFactoryService = MockService(AssembliesContentSearchConfigFactoryService, {
+    searchProviderConfigs$: EMPTY,
   });
 
   const toastServiceStub = MockService(MepToastService, {
@@ -86,6 +92,7 @@ describe('AssemblyContentSearchComponent', () => {
             },
           },
         },
+        { provide: AssembliesContentSearchConfigFactoryService, useFactory: () => assembliesContentSearchConfigFactoryService },
       ],
     }).compileComponents();
 
@@ -109,6 +116,14 @@ describe('AssemblyContentSearchComponent', () => {
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
+  });
+
+  it('should provide the contentSearchType as a variable so can be used by the html file', () => {
+    fixture = TestBed.createComponent(AssemblyContentSearchComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.contentSearchType).toEqual(ContentSearchType);
   });
 
   it('should add the content search configuration for each configuration', () => {
@@ -143,14 +158,45 @@ describe('AssemblyContentSearchComponent', () => {
     const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.contentSearchOptions.providers).toEqual([
+    expect(fixture.componentInstance.libraryContentSearchOptions.providers).toEqual([
       { providerName: 'first' },
       { providerName: 'TrimbleLibrary' },
       { providerName: 'ItemLibrary' },
     ]);
   });
 
-  it('onContentSearchReady- toast error', () => {
+  it('should add the assemblies content search configuration for each configuration', () => {
+    const assembliesContentSearchConfigFactoryService = TestBed.inject(AssembliesContentSearchConfigFactoryService);
+    const assemblyItems = [
+      {
+        id: '1',
+        quantity: 2,
+        source: ItemSourceType.Topaz,
+        sourceId: '23',
+        labor: 1,
+        price: 3,
+        size: '1/2',
+        itemDescription: 'description',
+        calculationBase: CalculationBaseType.Count,
+      } as AssemblyItemUi,
+    ];
+
+    const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
+    assembliesFacade.assemblyItems$ = of(assemblyItems);
+    assembliesContentSearchConfigFactoryService.searchProviderConfigs$ = of(<ContentSearchProviderConfig[]>[
+      { providerName: 'first' } as ContentSearchProviderConfig,
+      { providerName: 'TrimbleAssemblies' } as ContentSearchProviderConfig,
+    ]);
+    const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.assembliesContentSearchOptions.providers).toEqual([
+      { providerName: 'first' },
+      { providerName: 'TrimbleAssemblies' },
+    ]);
+  });
+
+  it('onLibraryContentSearchReady- toast error', () => {
     const assemblyItem = {
       id: '1',
       quantity: 2,
@@ -189,7 +235,7 @@ describe('AssemblyContentSearchComponent', () => {
         },
       },
     };
-    fixture.componentInstance.onContentSearchReady(searchOptions);
+    fixture.componentInstance.onLibraryContentSearchReady(searchOptions);
 
     addItemSubject.next({ data: [item], providerKey: Catalog.ItemLibrary });
 
@@ -197,7 +243,74 @@ describe('AssemblyContentSearchComponent', () => {
     expect(toastService.error).toBeCalledTimes(1);
   });
 
-  describe('onContentSearchReady- Topaz item', () => {
+  describe('onAssembliesContentSearchReady', () => {
+    it('toast error items equal to or above 100', () => {
+      const assemblyItem = {
+        id: '1',
+        quantity: 2,
+        source: ItemSourceType.Topaz,
+        sourceId: '23',
+        labor: 1,
+        price: 3,
+        size: '1/2',
+        itemDescription: 'description',
+        calculationBase: CalculationBaseType.Count,
+      } as AssemblyItemUi;
+      const item = {
+        id: 'component ID',
+        itemDescription: 'description',
+        size: '1/2',
+        unitPrice: 2,
+        laborHours: 3,
+        priceQuantity: 7,
+        laborQuantity: 0,
+        measureType: MeasureType.Count,
+        modelSources: ['buildingData'],
+      };
+
+      const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
+      const assemblyItems = new Array(100).fill({}).map(() => ({ ...assemblyItem }));
+      assembliesFacade.assemblyItems$ = of(assemblyItems);
+
+      const addItemSubject = new Subject<any>();
+      const toastService = TestBed.inject(MepToastService);
+      jest.spyOn(toastService, 'error').mockImplementation();
+      const spyAddItem = jest.spyOn(assembliesFacade, 'addAssemblyItem');
+      const searchOptions = <any>{
+        api: {
+          events: {
+            searchItemsAdded$: addItemSubject.asObservable(),
+          },
+        },
+      };
+      const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
+      fixture.detectChanges();
+  
+      fixture.componentInstance.onAssembliesContentSearchReady(searchOptions);
+
+      addItemSubject.next({ data: [item], providerKey: Catalog.ItemLibrary });
+
+      expect(spyAddItem).toBeCalledTimes(0);
+      expect(toastService.error).toHaveBeenCalledWith('assemblies.assembliesContentSearch.addItemFailMessage');
+    });
+  });
+
+  describe('onToolbarItemClick', () => {
+    it('should set the active search bar tab', () => {
+      const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.activeSearchTab = ContentSearchType.Library;
+
+      component.onToolbarItemClick(ContentSearchType.Assemblies);
+
+      expect(component.activeSearchTab).toBe(ContentSearchType.Assemblies);
+    });
+
+  });
+
+
+  describe('onLibraryContentSearchReady- Topaz item', () => {
     const expectedAssemblyItemUndefinedValues: AssemblyItemUi = {
       id: fakeGuid,
       source: ItemSourceType.Topaz,
@@ -408,7 +521,7 @@ describe('AssemblyContentSearchComponent', () => {
           },
         };
 
-        fixture.componentInstance.onContentSearchReady(searchOptions);
+        fixture.componentInstance.onLibraryContentSearchReady(searchOptions);
         addItemSubject.next({ data: [testCase.item] });
 
         expect(addAssemblyItemSpy).toHaveBeenCalledWith(testCase.expected);
@@ -416,7 +529,7 @@ describe('AssemblyContentSearchComponent', () => {
     );
   });
 
-  describe('onContentSearchReady- Custom item', () => {
+  describe('onLibraryContentSearchReady- Custom item', () => {
     const expectedAssemblyCustomItemUndefinedValues: AssemblyItemUi = {
       id: fakeGuid,
       source: ItemSourceType.ContentListManager,
@@ -687,7 +800,7 @@ describe('AssemblyContentSearchComponent', () => {
             },
           },
         };
-        fixture.componentInstance.onContentSearchReady(searchOptions);
+        fixture.componentInstance.onLibraryContentSearchReady(searchOptions);
 
         addItemSubject.next({ data: [testCase.item], providerKey: Catalog.ItemLibrary });
 

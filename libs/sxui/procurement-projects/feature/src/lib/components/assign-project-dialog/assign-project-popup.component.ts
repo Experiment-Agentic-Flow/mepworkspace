@@ -6,9 +6,10 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 @Component({
-  selector: 'mep-assign-project-popup',
+	selector: 'mep-assign-project-popup',
   templateUrl: './assign-project-popup.component.html',
   styleUrls: ['./assign-project-popup.component.scss'],
+  standalone: false
 })
 export class AssignProjectPopupComponent implements OnDestroy {
   @Input() popupVisible: boolean;

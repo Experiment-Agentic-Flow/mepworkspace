@@ -9,12 +9,13 @@ import { MockComponent } from 'ng-mocks';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 @Component({
-  template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
+	template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-cell-validation-edit-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
     ></mep-cell-validation-edit-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [];

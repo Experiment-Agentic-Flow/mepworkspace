@@ -3,9 +3,10 @@ import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component'
 import { NavigationToolbarButtonsConfig } from './navigation-toolbar-buttons.config';
 
 @Component({
-  selector: 'mep-canvas-navigation-toolbar',
+	selector: 'mep-canvas-navigation-toolbar',
   templateUrl: './canvas-navigation-toolbar.component.html',
   styleUrls: ['./canvas-navigation-toolbar.component.scss'],
+  standalone: false
 })
 export class CanvasNavigationToolbarComponent {
   readonly isInDrawingCompareMode = input(false);

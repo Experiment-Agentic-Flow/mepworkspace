@@ -80,8 +80,11 @@
       "@hcworkspace/ecui/shared/work-breakdown-structures/feature": [
         "libs/ecui/shared/work-breakdown-structures/feature/src/index.ts"
       ],
+      "@hcworkspace/ecui/shared/spreadsheet": ["libs/ecui/shared/spreadsheet/src/index.ts"],
       "@hcworkspace/ecui/ui-common": ["libs/ecui/ui-common/src/index.ts"],
+      "@hcworkspace/ecui/ui-common-model": ["libs/ecui/ui-common-model/src/index.ts"],
       "@hcworkspace/ecui/utils-common": ["libs/ecui/utils-common/src/index.ts"],
+      "@hcworkspace/ecui/utils-common-model": ["libs/ecui/utils-common-model/src/index.ts"],
       "@hcworkspace/electricaldomain/cable/data-access": ["libs/electricaldomain/cable/data-access/src/index.ts"],
       "@hcworkspace/electricaldomain/cable/feature": ["libs/electricaldomain/cable/feature/src/index.ts"],
       "@hcworkspace/electricaldomain/cable/model": ["libs/electricaldomain/cable/model/src/index.ts"],
@@ -390,6 +393,9 @@
       "@hcworkspace/shared/estimating/content-provider/item-library/model": [
         "libs/shared/estimating/content-provider/item-library/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/content-provider/topaz-assemblies/api": [
+        "libs/shared/estimating/content-provider/topaz-assemblies/api/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature": [
         "libs/shared/estimating/content-provider/topaz-assemblies/feature/src/index.ts"
       ],
@@ -410,6 +416,9 @@
       ],
      "@hcworkspace/shared/estimating/content-provider/trimble-library/api": [
          "libs/shared/estimating/content-provider/trimble-library/api/src/index.ts"
+       ],
+      "@hcworkspace/shared/estimating/content-provider/workbench-assemblies/api": [
+        "libs/shared/estimating/content-provider/workbench-assemblies/api/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature": [
         "libs/shared/estimating/content-provider/workbench-assemblies/feature/src/index.ts"
@@ -519,6 +528,7 @@
       "@hcworkspace/shared/estimating/measurements/feature": [
         "libs/shared/estimating/measurements/feature/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/measurements/model": ["libs/shared/estimating/measurements/model/src/index.ts"],
       "@hcworkspace/shared/estimating/symbol-points/api": ["libs/shared/estimating/symbol-points/api/src/index.ts"],
       "@hcworkspace/shared/estimating/symbol-points/data-access": [
         "libs/shared/estimating/symbol-points/data-access/src/index.ts"

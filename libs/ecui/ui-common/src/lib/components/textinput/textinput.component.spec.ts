@@ -104,9 +104,11 @@ describe(TextInputComponent.name, () => {
     comp.onKeyUp({ key: KeyboardEventKey.Escape, stopImmediatePropagation: () => { } } as KeyboardEvent);
     expect(spy).toHaveBeenCalled();
 
-    comp.onKeyUp(({ key: KeyboardEventKey.Shift } || { key: KeyboardEventKey.Control } || {
-        key: KeyboardEventKey.Alt
-      } || { key: KeyboardEventKey.Tab }) as KeyboardEvent);
+    // If we don't check anything afterwards this is doing nothing
+    comp.onKeyUp(({ key: KeyboardEventKey.Shift }) as KeyboardEvent);
+    comp.onKeyUp(({ key: KeyboardEventKey.Control }) as KeyboardEvent);
+    comp.onKeyUp(({ key: KeyboardEventKey.Alt }) as KeyboardEvent);
+    comp.onKeyUp(({ key: KeyboardEventKey.Tab }) as KeyboardEvent);
 
     comp.textInput.completeEditAfterMillisecondDelay = 2;
     comp.onKeyUp({ key: KeyboardEventKey.F1 } as KeyboardEvent);

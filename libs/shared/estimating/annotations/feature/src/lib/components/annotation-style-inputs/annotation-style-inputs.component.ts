@@ -4,23 +4,27 @@ import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-style
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
-  AnnotationGroup,
   AnnotationGroupType,
   AnnotationPropertiesToUpdate,
   AnnotationType,
   DEFAULT_POINT_TEXT_BACKGROUND,
   DEFAULT_POINT_TEXT_COLOR,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { LinePattern, LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  LinePattern,
+  LinePatternProvider,
+  SelectedAnnotationsHelper,
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject, combineLatest } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-annotation-style-inputs',
+	selector: 'mep-annotation-style-inputs',
   templateUrl: './annotation-style-inputs.component.html',
   styleUrls: ['./annotation-style-inputs.component.scss'],
+  standalone: false
 })
 export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit {
   @ViewChild('angleInput') angleInputCtrl: ElementRef<HTMLInputElement>;
@@ -81,7 +85,7 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
     this.annotationsFacade.selectedAnnotationIds$,
   ]).pipe(
     map(([selectedAnnotationGroup, initialSelectedAnnotationIds]) => {
-      const { selectedAnnotations, selectedAnnotationIds } = this.getSelectedAnnotations(
+      const { selectedAnnotations, selectedAnnotationIds } = this.selectedAnnotationsHelper.getSelectedAnnotations(
         selectedAnnotationGroup,
         initialSelectedAnnotationIds
       );
@@ -262,6 +266,7 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
+    private selectedAnnotationsHelper: SelectedAnnotationsHelper,
     private transLoco: TranslocoService,
     private linePatternsOptions: LinePatternProvider
   ) {
@@ -415,38 +420,6 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
       .subscribe((props) => {
         this.annotationsFacade.updateAnnotationProperties(props);
       });
-  }
-
-  private getSelectedAnnotations(
-    selectedAnnotationGroup: AnnotationGroup,
-    selectedAnnotationIds: string[]
-  ): {
-    selectedAnnotations: Annotation[];
-    selectedAnnotationIds: string[];
-  } {
-    let selectedAnnotations = selectedAnnotationGroup?.annotations.filter((a) => selectedAnnotationIds.includes(a.id));
-    let newSelectedAnnotationIds = [...selectedAnnotationIds];
-
-    if (selectedAnnotationGroup && selectedAnnotations.length > 0) {
-      if (
-        selectedAnnotations[0]?.type === AnnotationType.circle &&
-        selectedAnnotations[0]?.groupType === AnnotationGroupType.lineHighlighter
-      ) {
-        const lineIds = selectedAnnotations
-          .map((x) => 'connectionIds' in x && x.connectionIds.find((connection) => connection.attach === 'start'))
-          .map((connection) => connection?.lineId)
-          .filter((lineId) => lineId);
-
-        if (lineIds) {
-          newSelectedAnnotationIds = lineIds;
-          selectedAnnotations = selectedAnnotationGroup.annotations.filter((annotation) =>
-            lineIds.includes(annotation.id)
-          );
-        }
-      }
-    }
-
-    return { selectedAnnotations, selectedAnnotationIds: newSelectedAnnotationIds };
   }
 
   private getDifferentValues(selectedAnnotations: Annotation[]): {

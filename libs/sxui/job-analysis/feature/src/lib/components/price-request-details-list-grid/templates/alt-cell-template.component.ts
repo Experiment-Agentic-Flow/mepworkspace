@@ -2,7 +2,7 @@ import { Component, Input } from '@angular/core';
 import { DxTreeListComponent } from 'devextreme-angular/ui/tree-list';
 
 @Component({
-  selector: 'mep-alt-cell-template',
+	selector: 'mep-alt-cell-template',
   template: `
     <div *dxTemplate="let cell of 'altTemplate'">
       <dx-button
@@ -18,6 +18,7 @@ import { DxTreeListComponent } from 'devextreme-angular/ui/tree-list';
       </span>
     </div>
   `,
+  standalone: false
 })
 export class AltCellTemplateComponent {
   @Input() dataGrid: DxTreeListComponent;

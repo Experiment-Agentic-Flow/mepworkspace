@@ -13,7 +13,7 @@ import { OrderItemsCellTemplateComponent } from './order-items-cell-template.com
 let notificationOptions: MEPCellNotificationOptions;
 
 @Component({
-  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column
       dataField="orderItemQty"
       caption="Quantity"
@@ -24,6 +24,7 @@ let notificationOptions: MEPCellNotificationOptions;
       [isGroupingApplied]="isGroupingApplied"
     ></mep-sxui-order-items-notification-cell-template>
   </dx-data-grid> `,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

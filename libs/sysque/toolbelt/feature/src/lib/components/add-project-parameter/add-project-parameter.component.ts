@@ -19,9 +19,10 @@ import { ProjectDataReturnCodes } from '../../models/project-data-return-codes';
 import { AlertStatus, IAlert } from "../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
-  selector: 'sysque-add-project-parameter',
+	selector: 'sysque-add-project-parameter',
   templateUrl: './add-project-parameter.component.html',
   styleUrls: ['./add-project-parameter.component.scss'],
+  standalone: false
 })
 export class AddProjectParameterComponent implements OnInit {
   public categories: string[] = [];

@@ -23,9 +23,10 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import dxTreeView from 'devextreme/ui/tree_view';
 
 @Component({
-  selector: 'sysque-fitting-tree-view',
+	selector: 'sysque-fitting-tree-view',
   templateUrl: './fitting-tree-view.component.html',
   styleUrls: ['./fitting-tree-view.component.scss'],
+  standalone: false
 })
 export class FittingTreeViewComponent implements OnInit {
   @ViewChild(DxTreeViewComponent) treeView: DxTreeViewComponent;

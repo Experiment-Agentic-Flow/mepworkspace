@@ -32,10 +32,11 @@ import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
 import { Location } from '@angular/common';
 
 @Component({
-  selector: 'mep-sxui-order-items',
+	selector: 'mep-sxui-order-items',
   templateUrl: './order-items.component.html',
   styleUrls: ['./order-items.component.scss'],
   providers: [OrderItemsGridConfig, OrderItemsGridColumnDefinitions],
+  standalone: false
 })
 export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild(MEPGridComponent) set setGridInitialization(mepGrid: MEPGridComponent) {

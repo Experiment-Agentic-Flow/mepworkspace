@@ -44,4 +44,14 @@ describe('Guest Terms Reducer', () => {
       });
     });
   });
+
+  describe('resetState', () => {
+    it('should reset current state to initial', () => {
+      const expectedResult = { ...initialGuestTermsState };
+      const action = GuestTermsActions.resetState();
+      const result = guestTermsReducer(initialGuestTermsState, action);
+
+      expect(result).toEqual(expectedResult);
+    });
+  });
 });

@@ -12,7 +12,6 @@ import {
   MOCK_TREE_DATA_RESPONSE,
   TreeNode,
   FILTER_INITIAL_STATE,
-  GRID_COLUMN_COUNT_THREE,
   SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
 
@@ -367,6 +366,16 @@ describe('Search Reducer', () => {
       const result = searchReducer(initialState, action);
 
       expect(result.selectedProductsWithFiles).toEqual([]);
+    });
+  });
+
+  describe('resetState', () => {
+    it('should reset current state to initial', () => {
+      const expectedResult = { ...initialState };
+      const action = SearchActions.resetState();
+      const result = searchReducer(initialState, action);
+
+      expect(result).toEqual(expectedResult);
     });
   });
 });

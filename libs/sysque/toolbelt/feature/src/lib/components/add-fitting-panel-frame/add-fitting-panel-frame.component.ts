@@ -41,9 +41,10 @@ import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 
 @Component({
-  selector: 'sysque-add-fitting-panel-frame',
+	selector: 'sysque-add-fitting-panel-frame',
   templateUrl: './add-fitting-panel-frame.component.html',
   styleUrls: ['./add-fitting-panel-frame.component.scss'],
+  standalone: false
 })
 export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   @Input() categoryList$: Observable<TabDescription[]>;

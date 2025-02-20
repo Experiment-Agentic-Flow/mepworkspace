@@ -9,15 +9,17 @@ import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/
 import { EnvironmentsService } from '../../services/environments/environments.service';
 
 @Component({
-  selector: 'mep-general-page-header',
+	selector: 'mep-general-page-header',
   templateUrl: './general-page-header.component.html',
   styleUrl: './general-page-header.component.scss',
+  standalone: false
 })
 export class GeneralPageHeaderComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
   hasExtendedAccess: boolean;
   isAuthenticated: boolean;
   isNotProduction: boolean;
+  isQA: boolean;
   downloadListLength: number;
 
   constructor(
@@ -32,6 +34,7 @@ export class GeneralPageHeaderComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.checkUserAccess();
     this.isNotProduction = this.environmentsService.isNotProduction();
+    this.isQA = this.environmentsService.isQA();
     this.downloadFilesFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((downloadList) => {
       this.downloadListLength = downloadList.items.length;
     });

@@ -4,9 +4,10 @@ import { PopupDescription, PopupResponse, PopupType } from '@hcworkspace/vendorw
 import { Subject, takeUntil } from 'rxjs';
 
 @Component({
-  selector: 'mep-file-replacement-popup',
+	selector: 'mep-file-replacement-popup',
   templateUrl: './file-replacement-popup.component.html',
   styleUrl: './file-replacement-popup.component.scss',
+  standalone: false
 })
 export class FileReplacementPopupComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();

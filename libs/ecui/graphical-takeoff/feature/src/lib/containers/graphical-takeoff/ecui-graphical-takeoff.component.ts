@@ -15,9 +15,10 @@ import { filter, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'mep-ecui-graphical-takeoff',
+	selector: 'mep-ecui-graphical-takeoff',
   templateUrl: './ecui-graphical-takeoff.component.html',
   styleUrls: ['./ecui-graphical-takeoff.component.scss'],
+  standalone: false
 })
 export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject<void>();
@@ -55,6 +56,12 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
         let unlinkItemId = `${annotationGroupToDelete.id}_${randomGuid}`;
         this.unlinkDetails = { itemId: unlinkItemId, annotationGroupId: this.selectedAnnotationGroup.id };
         this.stateService.deleteAnnotationGroupById(this.selectedAnnotationGroup.id);
+      });
+
+    this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((data) => {
+        this.annotationsApi.persistGroups(data);
       });
   }
 
@@ -113,29 +120,6 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     return estimateItem;
-  }
-
-  onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
-    switch (e.name) {
-      case CANVAS_CALLBACK_NAME.endRunCallBack: {
-        this.saveAnnotationGroup(e.data);
-        break;
-      }
-      case CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack: {
-        if (e.data.length > 0) {
-          this.stateService.saveAnnotationGroupsByAction(e.data);
-        }
-        break;
-      }
-    }
-  }
-
-  onCanvasLineItemAnnotationsUpdated({ annotationGroup }) {
-    this.saveAnnotationGroup(annotationGroup);
-  }
-
-  saveAnnotationGroup(annotationGroup: AnnotationGroup) {
-    this.stateService.saveNonTakeoffAnnotations(annotationGroup);
   }
 
   onToggleSpinner(value: boolean) {

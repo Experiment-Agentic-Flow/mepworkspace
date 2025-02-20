@@ -11,10 +11,11 @@ import { takeUntil } from 'rxjs/operators';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @Component({
-  selector: 'mep-sxui-contractors-list-grid',
+	selector: 'mep-sxui-contractors-list-grid',
   templateUrl: './contractors-list-grid.component.html',
   styleUrls: ['./contractors-list-grid.component.scss'],
-  providers: [ContractorsListGridConfig, ContractorsListGridColumnDefinition]
+  providers: [ContractorsListGridConfig, ContractorsListGridColumnDefinition],
+  standalone: false
 })
 export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterContentChecked {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

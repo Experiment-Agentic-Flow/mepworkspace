@@ -37,13 +37,14 @@ export class DuplicateEstimateData {
 }
 
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: 'duplicate-estimate',
   templateUrl: './duplicate-estimate.component.html',
   styleUrls: [
     './duplicate-estimate.component.css',
     '../../../../../../../ui-common/src/lib/components/modals/bs-modal.css'
-  ]
+  ],
+  standalone: false
 })
 export class DuplicateEstimateComponent {
   @Output() close = new EventEmitter<boolean>();

@@ -60,7 +60,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
-  selector: 'mep-takeoff-audit-trail-grid',
+	selector: 'mep-takeoff-audit-trail-grid',
   templateUrl: './takeoff-audit-trail-grid.component.html',
   styleUrls: ['./takeoff-audit-trail-grid.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -73,6 +73,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
     TakeoffAuditTrailGridUkConfig,
     TakeoffAuditTrailGridColumnDefinition,
   ],
+  standalone: false
 })
 export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterViewInit {
   isAlive = true;
@@ -145,6 +146,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private authenticateApi: AuthenticateApi,
     private estimatesApi: EstimatesApi
   ) {
+    this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
       this.sourceFilterValues = this.gridConfigFactory.getSourceFilterValues(viewType);
@@ -176,12 +178,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         template: 'expandedRowTemplate',
       };
     }
-    
+
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = true;
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
-    this.gridOptions.scrolling.mode = 'virtual';
+    this.gridOptions.scrolling.mode = 'infinite';
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.allowColumnReordering = true;
     this.gridOptions.onKeyDown = () => this.onCtrlAShortcut();
@@ -227,6 +229,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.onRowPrepared = (event) => this.onRowPrepared(event);
+    this.gridOptions.onRowUpdated = (event) => this.onRowUpdated(event);
 
     this.gridOptions.columns.find((col) => col.dataField === 'catalog').lookup = {
       dataSource: (options) => {
@@ -255,15 +258,19 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.toolbarOptions.showColumnPicker = true;
   }
 
-  onRowPrepared(e) {  
+  onRowPrepared(e) {
     if (this.isExpandAssembliesEnabled()){
       //To remove the expand/collapse icon for non assembly rows
       if (e.rowType === "data" && !e.data.isAssembly) {  
         e.rowElement.querySelector(".dx-command-expand")?.firstChild?.classList.remove("dx-datagrid-group-closed");  
         e.rowElement.querySelector(".dx-command-expand")?.classList?.remove("dx-datagrid-expand");  
-      }  
+      }
     }
-}  
+  }   
+
+  onRowUpdated(e) {  
+    this.estimateTakeoffFacade.auditTrailRowUpdated(e.key);
+  }  
 
   private prepareGridToolBar() {
     this.gridOptions.toolbarOptions.items = [
@@ -583,7 +590,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         )
       )
       .subscribe(() => {
-        this.refreshGrid();
+        this.reloadGrid();
         this.onToggleSpinner(false);
       });
 
@@ -831,6 +838,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   refreshGrid() {
     this.mepGrid?.dxGrid?.instance.refresh();
+  }
+
+  /**
+   *  Use this method when you want to reload/refresh the grid after you delete a greater number of items/rows.
+   */
+  reloadGrid() {
+    // you need to clear selection state since dxGrid maintains it separately from dataSource
+    this.mepGrid?.dxGrid?.instance.clearSelection();
+    this.mepGrid?.dxGrid?.instance.pageIndex(0);
+    this.mepGrid?.dxGrid?.instance.getDataSource().reload();
+    this.mepGrid?.dxGrid?.instance.repaint();
   }
 
   getWbsTreeNameFromDatafield(dataField: string) {

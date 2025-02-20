@@ -11,13 +11,14 @@ import { TakeoffAuditTrailAssemblyDetailGridColumnDefinition } from './configura
 import { TakeoffAuditTrailAssemblyDetailGridConfig } from './configuration/takeoff-audit-trail-assembly-detail-grid.config';
 
 @Component({
-  selector: 'mep-takeoff-audit-trail-assembly-detail-grid', 
+	selector: 'mep-takeoff-audit-trail-assembly-detail-grid', 
   templateUrl: './takeoff-audit-trail-assembly-detail-grid.component.html',
   styleUrl: './takeoff-audit-trail-assembly-detail-grid.component.scss', 
    providers: [
       TakeoffAuditTrailAssemblyDetailGridColumnDefinition,  
       TakeoffAuditTrailAssemblyDetailGridConfig,
     ],
+  standalone: false
 })
 export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) assemblyDetailGrid: MEPGridComponent;
@@ -39,18 +40,28 @@ export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnD
     this.gridOptions =  cloneDeep(options);
     this.createGridOptions();
 
-    this.estimateTakeoffFacade.getAssemblyLineItemsDetails(this.estimateId, this.assemblyLineItemId);
+   
 
-    this.estimateTakeoffFacade.expandedAssemblyLineItems$.pipe(takeUntil(this.unsubscribe$))
-    .subscribe((expandedAssemblyLineItems) => {
-      if (!this.dataLoaded && expandedAssemblyLineItems) {
-        const lineItem = expandedAssemblyLineItems.find((item) => item.id === this.assemblyLineItemId);
-        if (lineItem && this.gridOptions) {
-          this.gridOptions.dataSource = lineItem.children;
-          //Stop the grids from keep refreshing when scrolling the main audit trail grid
-          this.dataLoaded = true;          
-         this.refreshGrid();
+    this.estimateTakeoffFacade.auditTrailExpandedRowDetails$.pipe(takeUntil(this.unsubscribe$))
+    .subscribe((assemblyDetails) => {
+      if (assemblyDetails) {
+        const lineItem = assemblyDetails.find((item) => item.lineItemId === this.assemblyLineItemId);
+        if (lineItem?.rowUpdated === false) {
+          if (this.dataLoaded === false) {
+            this.gridOptions.dataSource = lineItem.lineItems;
+            //Stop all the rows from refreshing when a new row is expanded
+            this.dataLoaded = true;          
+            this.refreshGrid();
+          }
         }
+        else{
+          this.estimateTakeoffFacade.getAssemblyLineItemsDetails(this.estimateId, this.assemblyLineItemId);
+          this.dataLoaded = false; 
+        }
+      }
+      else{
+        this.estimateTakeoffFacade.getAssemblyLineItemsDetails(this.estimateId, this.assemblyLineItemId);
+        this.dataLoaded = false; 
       }
     });
   }
@@ -61,7 +72,6 @@ export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnD
   
 
   private createGridOptions() {  
-    this.gridOptions.width = '70%';  
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = false;

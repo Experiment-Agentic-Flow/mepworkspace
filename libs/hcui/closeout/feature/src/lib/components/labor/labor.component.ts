@@ -7,9 +7,10 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
 import { Router } from '@angular/router';
 
 @Component({
-  selector: 'mep-labor',
+	selector: 'mep-labor',
   templateUrl: './labor.component.html',
   styleUrls: ['./labor.component.scss'],
+  standalone: false
 })
 export class LaborComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;

@@ -13,9 +13,10 @@ import { TranslocoService } from '@ngneat/transloco';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 @Component({
-  selector: 'mep-takeoff-replace-item',
+	selector: 'mep-takeoff-replace-item',
   templateUrl: './takeoff-audit-trail-item-replace.component.html',
   styleUrls: ['./takeoff-audit-trail-item-replace.component.scss'],
+  standalone: false
 })
 export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   @Input() isOpen = false;

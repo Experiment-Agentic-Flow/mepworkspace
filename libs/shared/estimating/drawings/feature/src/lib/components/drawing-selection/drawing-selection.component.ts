@@ -1,17 +1,19 @@
-import { Component, Input, EventEmitter, Output, input, computed, inject, WritableSignal, signal } from '@angular/core';
+import { Component, Input, EventEmitter, Output, input, computed, inject, WritableSignal, signal, ViewChild, ElementRef } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-drawing-selection',
+	selector: 'mep-drawing-selection',
   templateUrl: './drawing-selection.component.html',
   styleUrls: ['./drawing-selection.component.scss'],
+  standalone: false
 })
 export class DrawingSelectionComponent {
   readonly selectedDrawingId = input<string>('');
   @Input() isDisabled;
   @Output() drawingSelectionChanged = new EventEmitter<Drawing>();
+  @ViewChild('txtSearch') txtSearch!: ElementRef;
 
   private drawingsFacade = inject(DrawingsFacade);
   private translocoService = inject(TranslocoService);
@@ -34,10 +36,20 @@ export class DrawingSelectionComponent {
     const allDrawings = this.drawingsFacade.allActiveDrawings();
     const searchText = this.drawingSearchText()?.toLowerCase();
 
-    const filteredDrawings = allDrawings.filter((drawing) => drawing.name.toLowerCase().includes(searchText.toLowerCase()));
+    const filteredDrawings = allDrawings.filter((drawing) =>
+      drawing.name.toLowerCase().includes(searchText.toLowerCase())
+    );
 
     return filteredDrawings.sort((a, b) => (a.order > b.order ? 1 : a.order < b.order ? -1 : 0));
   });
+
+  onOpenDrawingSelect() {
+    setTimeout(() => {
+      if (this.txtSearch) {
+        this.txtSearch.nativeElement.focus();
+      }
+    }, 100);
+  }
 
   onSelectedDrawingChanged(newSelection) {
     this.drawingSelectionChanged.emit(newSelection);

@@ -22,7 +22,8 @@ import {
   TitleBarService,
   TitleBarMode
 } from '@hcworkspace/ecui/ui-common';
-import { ChangeType, DataType, FieldInfoBase, FieldPath, FieldUtils, FileHelper, FocusHelper, JsonPatch, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, FieldUtils, FileHelper, FocusHelper, JsonPatch, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { ChangeType, DataType, FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateDataAccess } from "@hcworkspace/ecui/shared/estimates/feature";
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import { KeyQuantityType, KeyQuantityTypeDto, KeyQuantityTypeService } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
@@ -33,9 +34,10 @@ import { WbsHierarchy, WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-br
 import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
-  selector: 'twineworkspace-wbs',
+	selector: 'twineworkspace-wbs',
   templateUrl: './wbs.component.html',
-  styleUrls: ['./wbs.component.scss']
+  styleUrls: ['./wbs.component.scss'],
+  standalone: false
 })
 export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   accept = FileHelper.acceptCtsvExts; // Alias
@@ -214,6 +216,12 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
         }
     });
 
+    this.wbsLoadSave.wbsHierarchiesLoadFailed$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
+      if (error) {
+        this.loadFailed(error);
+      }
+    });
+
     /*
     this.unitRepository.getUnits().subscribe(units => this.units = units);  
     */
@@ -272,6 +280,13 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.showSnackbar(errorMessage, SnackbarEntryMessageType.Error);
     console.log(errorMessage + "  Error status code: " + error.error.status);
     this.wbsLoadSave.clearImportItemsFailed();    
+  }
+
+  loadFailed(error: HttpErrorResponse) {
+    const errorMessage = this.translation.translate("wbs.itemsContainer.loadFailed");
+    this.showSnackbar(errorMessage, SnackbarEntryMessageType.Error);
+    console.log(errorMessage + "  Error status code: " + error.error.status);
+    this.wbsLoadSave.clearLoadHierarchyFailed();    
   }
 
   wbsHierarchyWasUpdated(update: {wbsHierarchy: WbsHierarchy, patch: JsonPatch}) {

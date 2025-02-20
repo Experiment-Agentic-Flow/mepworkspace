@@ -4,10 +4,11 @@ import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ChangeDetect
  * Represents a data source that maintains a current selected item.
  */
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: "selected-item-data-source",
   template: "",
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class SelectedItemDataSourceComponent {
 

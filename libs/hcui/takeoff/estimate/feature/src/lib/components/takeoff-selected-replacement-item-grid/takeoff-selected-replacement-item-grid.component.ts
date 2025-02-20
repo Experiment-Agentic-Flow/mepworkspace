@@ -12,10 +12,11 @@ import { TakeoffSelectedReplacementItemGridColumnDefinition } from './configurat
 import { Subject } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 @Component({
-  selector: 'mep-takeoff-selected-replacement-item-grid',
+	selector: 'mep-takeoff-selected-replacement-item-grid',
   templateUrl: './takeoff-selected-replacement-item-grid.component.html',
   styleUrls: ['./takeoff-selected-replacement-item-grid.component.scss'],
   providers: [TakeoffSelectedReplacementItemGridConfig, TakeoffSelectedReplacementItemGridColumnDefinition],
+  standalone: false
 })
 export class TakeoffSelectedReplacementItemGridComponent implements OnInit, OnChanges, OnDestroy {
   @Input() selectedReplacementItem: EstimateLineItem = <EstimateLineItem>{ id: null };

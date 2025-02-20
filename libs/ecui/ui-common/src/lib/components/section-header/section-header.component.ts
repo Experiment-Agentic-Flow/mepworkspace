@@ -13,12 +13,13 @@ import { Component } from "@angular/core";
  * Action buttons: .section-actions
  */
 @Component({
-    // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
     selector: "section-header",
     templateUrl: "./section-header.component.html",
     styleUrls: [
         "./section-header.component.css"
-    ]
+    ],
+  standalone: false
 })
 export class SectionHeaderComponent {
 }

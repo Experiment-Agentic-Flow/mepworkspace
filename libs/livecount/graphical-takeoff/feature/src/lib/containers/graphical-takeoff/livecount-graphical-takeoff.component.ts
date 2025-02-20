@@ -1,19 +1,18 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-lc-graphical-takeoff',
+	selector: 'mep-lc-graphical-takeoff',
   templateUrl: './livecount-graphical-takeoff.component.html',
   styleUrls: ['./livecount-graphical-takeoff.component.scss'],
+  standalone: false
 })
 export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly unsubscribe = new Subject<void>();
@@ -21,13 +20,19 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isSpinnerVisible: boolean;
 
   constructor(
-    private annotationsFacade: AnnotationsFacade,
+    private annotationsApi: AnnotationsApi,
     private drawingCompareApi: DrawingCompareApi,
     private graphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private navigationFacade: NavigationFacade,
     private snackbarService: DrawingCanvasSnackbarService,
     private toastService: ToastService
-  ) {}
+  ) {
+    this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((data) => {
+        this.annotationsApi.persistGroups(data);
+      });
+  }
 
   ngOnInit(): void {
     this.graphicalTakeoffApi.takeoffInProgress$.pipe(takeUntil(this.unsubscribe)).subscribe((takeoffInProgress) => {
@@ -42,29 +47,6 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.snackbarService.toggleLinkToEstimating(false);
       }
     });
-  }
-
-  onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data?: any }) {
-    switch (e.name) {
-      case CANVAS_CALLBACK_NAME.endRunCallBack: {
-        this.saveAnnotationGroup(e.data);
-        break;
-      }
-      case CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack: {
-        if (e.data.length > 0) {
-          this.annotationsFacade.saveAnnotationGroupsByAction(e.data);
-        }
-        break;
-      }
-    }
-  }
-
-  onCanvasLineItemAnnotationsUpdated({ annotationGroup }) {
-    this.saveAnnotationGroup(annotationGroup);
-  }
-
-  saveAnnotationGroup(annotationGroup: AnnotationGroup) {
-    this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
   }
 
   onActivateDrawingCompareMode(): void {

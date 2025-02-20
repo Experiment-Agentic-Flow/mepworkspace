@@ -16,9 +16,10 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 
 @Component({
-  selector: 'mep-subgrouplist',
+	selector: 'mep-subgrouplist',
   templateUrl: './subgrouplist.component.html',
   styleUrls: ['./subgrouplist.component.scss'],
+  standalone: false
 })
 export class SubgrouplistComponent implements OnInit {
   @Input() currencySymbol$: Observable<string>;

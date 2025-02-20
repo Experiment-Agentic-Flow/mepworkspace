@@ -63,7 +63,9 @@
       "all": "Alle"
     },
     "addModelTemplate": {
-      "templateDropdownLabel":"Template"
+      "templateDropdownLabel":"Template",
+      "savedTemplates":"Opgeslagen templates",
+      "selectTemplate":"Selecteer template..."
     },
     "addModelTakeoffItemsCompleted": "3D Hoeveelheden bepalen voltooid",
     "addModelTakeoffItemsFailed": "3D Hoeveelheden bepalen mislukt"
@@ -74,6 +76,10 @@
     "textInputLabel": "Template naam",
     "continueWithoutSavingBtn": "Doorgaan zonder op te slaan",
     "saveTemplateBtn": "Template opslaan"
+  },
+  "templateOptions": {
+    "title": "Template opties",
+    "saveAs":"Opslaan als nieuwe templates"
   },
   "validations": {
     "modelNameRequiredMessage": "Modelnaam is vereist"

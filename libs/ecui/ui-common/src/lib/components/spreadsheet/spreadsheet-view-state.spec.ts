@@ -1,7 +1,7 @@
 // this is TEMP
 import { GroupRow as WjGroupRow, Row as WjRow } from '@mescius/wijmo.grid'
-import { ViewState, ViewInfo, ViewStateCellEdit, ViewStateColumns, ViewTable, FlexGridUpdatableWrapper, ViewRow, ViewGroupRow, ViewRec, ChangeMethod } from '@hcworkspace/ecui/ui-common';
-import { ColumnInfo } from "@hcworkspace/ecui/utils-common";
+import { ViewState, ViewInfo, ViewStateCellEdit, ViewStateColumns, ViewTable, FlexGridUpdatableWrapper, ViewRow, ViewGroupRow, ViewRec } from '@hcworkspace/ecui/ui-common';
+import { ColumnInfo, ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { InsertColumnManager } from "./insert-column/insert-column.component";
 import { ViewSelection } from './view/view-selection';
 

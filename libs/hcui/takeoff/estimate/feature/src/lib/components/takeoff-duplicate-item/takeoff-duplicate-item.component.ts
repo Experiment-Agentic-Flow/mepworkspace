@@ -12,9 +12,10 @@ import { distinctUntilChanged, filter, map, takeUntil, tap } from 'rxjs/operator
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'mep-takeoff-duplicate-item',
+	selector: 'mep-takeoff-duplicate-item',
   templateUrl: './takeoff-duplicate-item.component.html',
   styleUrls: ['./takeoff-duplicate-item.component.scss'],
+  standalone: false
 })
 export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestroy {
   @Input() isOpen = false;

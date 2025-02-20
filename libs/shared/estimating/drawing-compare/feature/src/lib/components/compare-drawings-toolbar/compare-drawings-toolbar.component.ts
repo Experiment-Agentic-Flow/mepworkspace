@@ -4,9 +4,10 @@ import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-com
 import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 
 @Component({
-  selector: 'mep-compare-drawings-toolbar',
+	selector: 'mep-compare-drawings-toolbar',
   templateUrl: './compare-drawings-toolbar.component.html',
   styleUrls: ['./compare-drawings-toolbar.component.scss'],
+  standalone: false
 })
 export class CompareDrawingsToolbarComponent {
   @Input() isInManualAlignMode: boolean;

@@ -3,9 +3,10 @@ import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/estimates/data-acce
 import { KeyboardEventKey } from '../../../../../../ui-common/src/lib/components/common/keyboard';
 
 @Component({
-  selector: 'twineworkspace-estimate-wbs-item-row',
+	selector: 'twineworkspace-estimate-wbs-item-row',
   templateUrl: './estimate-wbs-item-row.component.html',
-  styleUrls: ['./estimate-wbs-item-row.component.scss']
+  styleUrls: ['./estimate-wbs-item-row.component.scss'],
+  standalone: false
 })
 export class EstimateWbsItemRowComponent implements OnInit {
 

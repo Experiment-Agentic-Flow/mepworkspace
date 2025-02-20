@@ -6,9 +6,10 @@ import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-
 import { take } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-alternate-list-grid',
+	selector: 'mep-alternate-list-grid',
   templateUrl: './alternate-list-grid.component.html',
   styleUrls: ['./alternate-list-grid.component.scss'],
+  standalone: false
 })
 export class AlternateListGridComponent implements OnInit {
   readonly translationBaseSelector = 'jobAnalysis.jobAnalysisListGrid';

@@ -4,7 +4,10 @@
 
 import { Component, Input } from '@angular/core';
 
-@Component({ selector: 'dx-form', template: '<ng-content></ng-content>' })
+@Component({
+	selector: 'dx-form', template: '<ng-content></ng-content>',
+  standalone: false
+})
 export class DxFormTestDoubleComponent {
   @Input() formData;
   @Input() showColonAfterLabel;

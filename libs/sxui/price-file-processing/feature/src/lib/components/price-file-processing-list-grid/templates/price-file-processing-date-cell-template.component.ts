@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'mep-price-file-processing-date-cell-template',
+	selector: 'mep-price-file-processing-date-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'dateTemplate'"
@@ -11,6 +11,7 @@ import { Component } from '@angular/core';
       {{ cell.data[cell.column.dataField] | translocoDate }}
     </div>
   `,
+  standalone: false
 })
 export class PriceFileProcessingDateCellTemplateComponent {
   constructor() {}

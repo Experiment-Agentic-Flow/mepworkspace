@@ -25,14 +25,15 @@ export class WindowBannerLocationProvider extends BannerLocationProvider {
 }
 
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: 'ui-version-banner',
   templateUrl: './ui-version-banner.component.html',
   styleUrls: ['./ui-version-banner.component.scss'],
   // Is this the right way to do this?  Relies on window which may not be available if pre-compiled.
   providers: [
     { provide: BannerLocationProvider, useClass: WindowBannerLocationProvider }
-  ]
+  ],
+  standalone: false
 })
 export class UiVersionBannerComponent implements OnInit {
 

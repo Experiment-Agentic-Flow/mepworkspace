@@ -9,9 +9,10 @@ import { filter } from 'rxjs/operators';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
 @Component({
-  selector: 'mep-product-tile',
+	selector: 'mep-product-tile',
   templateUrl: './product-tile.component.html',
   styleUrl: './product-tile.component.scss',
+  standalone: false
 })
 export class ProductTileComponent implements OnInit, OnDestroy {
   @Input() item: ProductItem;

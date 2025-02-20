@@ -27,6 +27,19 @@ export const initialState: ManufacturersState = {
   errorMessage: null,
 };
 
+const emptyStateCopy: ManufacturersState = {
+  manufacturersData: {
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    items: [],
+    pageNumber: null,
+    pageSize: null,
+  },
+  loading: false,
+  errorMessage: null,
+};
+
 export const manufacturersReducer = createReducer(
   initialState,
   on(manufacturersActions.updateManufecturersState, (state, { restoredState }) => ({
@@ -54,5 +67,8 @@ export const manufacturersReducer = createReducer(
       loading: false,
       errorMessage,
     };
+  }),
+  on(manufacturersActions.resetState, () => {
+    return emptyStateCopy;
   })
 );

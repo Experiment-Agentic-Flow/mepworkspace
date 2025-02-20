@@ -8,13 +8,10 @@ import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff
 import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   AnnotationGroup,
-  AnnotationGroupSaveObject,
   AnnotationGroupType,
-  CrudOperation,
   DescriptionByTakeoffIds,
   SnackbarNames,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -25,6 +22,7 @@ import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compar
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import {
   CancelRunData,
@@ -33,7 +31,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager, LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SnackbarComponent, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -57,11 +54,11 @@ describe('GraphicalTakeoffComponent', () => {
   let takeoffAutomaticFittingService: TakeoffAutomaticFittingService;
 
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
-  let annotationsFacade: AnnotationsFacade;
   let autocountFacade: AutocountFacade;
   let linkedViewService: LinkedViewService;
   let canvasManager: CanvasManager;
   let drawingCompareApi: DrawingCompareApi;
+  let estimatesApi: EstimatesApi;
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
   let coreTakeoffFacade: CoreTakeoffFacade;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
@@ -153,8 +150,10 @@ describe('GraphicalTakeoffComponent', () => {
     });
     spyOnAllFunctions(drawingCompareApi);
 
-    annotationsFacade = MockService(AnnotationsFacade);
-    spyOnAllFunctions(annotationsFacade);
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimateId: signal(null),
+    });
+    spyOnAllFunctions(estimatesApi);
 
     autocountFacade = MockService(AutocountFacade, {
       activeContextRequiresCanvas$: of(false),
@@ -199,7 +198,9 @@ describe('GraphicalTakeoffComponent', () => {
     spyOnAllFunctions(takeoffOrchestratorApi);
 
     annotationsApi = MockService(AnnotationsApi, {
+      persistGroups: jest.fn(),
       deleteLinkedGroupConfirmed$: new BehaviorSubject(null as AnnotationGroup),
+      linkedAnnotationGroupsPersistenceRequiresHandling$: new Subject<AnnotationGroupPersistenceData>(),
     });
 
     await TestBed.configureTestingModule({
@@ -224,8 +225,8 @@ describe('GraphicalTakeoffComponent', () => {
         MockComponent(TakeoffReplaceItemComponent),
       ],
       providers: [
+        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
-        { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AutocountFacade, useValue: autocountFacade },
         { provide: LinkedViewService, useValue: linkedViewService },
         { provide: AutoRenameApi, useValue: autoRenameApi },
@@ -234,6 +235,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
+        { provide: EstimatesApi, useValue: estimatesApi },
         { provide: GraphicalTakeoffFacade, useValue: graphicalTakeoffFacade },
         { provide: LocalStorageService, useValue: localStorageService },
         { provide: MepToastService, useValue: toastService },
@@ -243,7 +245,6 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
-        { provide: AnnotationsApi, useValue: annotationsApi },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
@@ -829,135 +830,6 @@ describe('GraphicalTakeoffComponent', () => {
     expect(component.estimateLineItem).toEqual(selectedLineItem);
   });
 
-  describe('onCanvasCallback', () => {
-    describe('on saveLinkedAnnotationGroupsCallBack', () => {
-      it('happy', () => {
-        // ARRANGE
-        const linkedGroupToSave1 = {
-          id: 'linked-group-to-save-id-1',
-          estimateLineItemId: 'takeoff-to-save-id-1',
-          estimateId: 'estimate-id',
-        } as AnnotationGroup;
-        const linkedGroupToDelete1 = {
-          id: 'linked-group-to-delete-id-1',
-          estimateLineItemId: 'takeoff-to-delete-id-1',
-          estimateId: 'estimate-id',
-        } as AnnotationGroup;
-        const linkedGroupToSave2 = {
-          id: 'linked-group-to-save-id-2',
-          estimateLineItemId: 'takeoff-to-save-id-2',
-          estimateId: 'estimate-id',
-        } as AnnotationGroup;
-        const linkedGroupToDelete2 = {
-          id: 'linked-group-to-delete-id-2',
-          estimateLineItemId: 'takeoff-to-delete-id-2',
-          estimateId: 'estimate-id',
-        } as AnnotationGroup;
-        const unlinkedGroupToSave = {
-          id: 'unlinked-group-to-save-id-1',
-          estimateLineItemId: undefined,
-          estimateId: 'estimate-id',
-        } as AnnotationGroup;
-        const unlinkedGroupToDelete = {
-          id: 'unlinked-group-to-delete-id-1',
-          estimateLineItemId: undefined,
-          estimateId: 'estimate-id',
-        } as AnnotationGroup;
-
-        jest
-          .spyOn(annotationQuantityProcessor, 'getGroupQuantities')
-          .mockImplementation((group: AnnotationGroup): Quantities => {
-            switch (group) {
-              case linkedGroupToSave1: {
-                return {
-                  countedCount: 1001,
-                  countedLength: 1002,
-                } as Quantities;
-              }
-              case linkedGroupToSave2: {
-                return {
-                  countedCount: 2001,
-                  countedLength: 2002,
-                } as Quantities;
-              }
-            }
-          });
-        jest.spyOn(stateService, 'startDeleteTakeoff');
-
-        const data = [
-          {
-            annotationGroup: linkedGroupToSave1,
-            crudOperation: CrudOperation.save,
-          },
-          {
-            annotationGroup: unlinkedGroupToSave,
-            crudOperation: CrudOperation.save,
-          },
-          {
-            annotationGroup: linkedGroupToDelete1,
-            crudOperation: CrudOperation.delete,
-          },
-          {
-            annotationGroup: unlinkedGroupToDelete,
-            crudOperation: CrudOperation.delete,
-          },
-          {
-            annotationGroup: linkedGroupToSave2,
-            crudOperation: CrudOperation.save,
-          },
-          {
-            annotationGroup: linkedGroupToDelete2,
-            crudOperation: CrudOperation.delete,
-          },
-        ] as AnnotationGroupSaveObject[];
-
-        // ACT
-        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        const component = fixture.componentInstance;
-        component.onCanvasCallback({
-          name: CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack,
-          data,
-        });
-
-        // ASSERT
-        expect(graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledTimes(2);
-        expect(graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledWith([], {
-          annotationGroup: linkedGroupToSave1,
-          countedCount: 1001,
-          countedLength: 1002,
-        });
-        expect(graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledWith([], {
-          annotationGroup: linkedGroupToSave2,
-          countedCount: 2001,
-          countedLength: 2002,
-        });
-
-        expect(stateService.startDeleteTakeoff).toHaveBeenCalledTimes(2);
-        expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({
-          estimateLineItemIdList: ['takeoff-to-delete-id-1'],
-          annotationGroupIdList: ['linked-group-to-delete-id-1'],
-          estimateId: 'estimate-id',
-        });
-        expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({
-          estimateLineItemIdList: ['takeoff-to-delete-id-2'],
-          annotationGroupIdList: ['linked-group-to-delete-id-2'],
-          estimateId: 'estimate-id',
-        });
-
-        expect(annotationsFacade.saveAnnotationGroups).toHaveBeenCalledWith([
-          {
-            annotationGroup: unlinkedGroupToSave,
-            crudOperation: CrudOperation.save,
-          },
-          {
-            annotationGroup: unlinkedGroupToDelete,
-            crudOperation: CrudOperation.delete,
-          },
-        ] as AnnotationGroupSaveObject[]);
-      });
-    });
-  });
-
   describe('closeAndDisableBottomPanel', () => {
     let splitComponent: SplitComponent;
     beforeEach(() => {
@@ -1403,27 +1275,6 @@ describe('GraphicalTakeoffComponent', () => {
     fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-
-    const annotationDetails = {
-      annotationGroup: {} as AnnotationGroup,
-      countedCount: 3,
-      countedLength: 5,
-    };
-    const mockEventData = {
-      annotationGroup: annotationDetails.annotationGroup,
-      countedCount: annotationDetails.countedCount,
-      countedLength: annotationDetails.countedLength,
-      idsToDelete: ['id1'],
-    };
-    const mepDrawingsCanvasBase = fixture.debugElement
-      .query(By.directive(MainGraphicalTakeoffComponent))
-      .injector.get(MainGraphicalTakeoffComponent);
-    mepDrawingsCanvasBase.canvasLineItemAnnotationsUpdated.emit(mockEventData);
-
-    expect(graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledWith(
-      mockEventData.idsToDelete,
-      annotationDetails
-    );
   });
 
   it('should set annotationGroups from StateService', () => {
@@ -1477,7 +1328,10 @@ describe('GraphicalTakeoffComponent', () => {
       const deleteLinkedGroupConfirmed$ =
         annotationsApi.deleteLinkedGroupConfirmed$ as BehaviorSubject<AnnotationGroup>;
 
+      const selectedEstimateId = signal('selectedEstimateId');
+
       jest.spyOn(stateService, 'startDeleteTakeoff');
+      jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(selectedEstimateId);
 
       createComponent();
 
@@ -1487,7 +1341,113 @@ describe('GraphicalTakeoffComponent', () => {
       expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({
         estimateLineItemIdList: [annotationGroupToDelete.estimateLineItemId],
         annotationGroupIdList: [annotationGroupToDelete.id],
-        estimateId: annotationGroupToDelete.estimateId,
+        estimateId: 'selectedEstimateId',
+      });
+    });
+  });
+
+  describe('linkedAnnotationGroupsPersistenceRequiresHandling$', () => {
+    it('should call commitTakeoff on coreTakeoffFacade there is only 1 group to create', () => {
+      const annotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+      const annotationGroupPersistenceData = {
+        groupsToCreate: [annotationGroup],
+        groupsToUpdate: [],
+        groupIdsToDelete: [],
+      };
+
+      const linkedAnnotationGroupsPersistenceRequiresHandling$ =
+        annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+
+      jest.spyOn(coreTakeoffFacade, 'commitTakeoff');
+
+      createComponent();
+
+      linkedAnnotationGroupsPersistenceRequiresHandling$.next(
+        annotationGroupPersistenceData as AnnotationGroupPersistenceData
+      );
+
+      expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalledTimes(1);
+    });
+
+    describe('when there is more than 1 group to create', () => {
+      it('should update line items for linked annotations groups and should persist any unlinked annotations', () => {
+        const linkedAnnotationGroupToCreate = {
+          id: 'annotationGroup1Id',
+          estimateId: 'estimate1Id',
+          estimateLineItemId: 'estimateLineItemId',
+        } as AnnotationGroup;
+
+        const unlinkedAnnotationGroupToCreate = {
+          id: 'annotationGroup1Id',
+          estimateId: 'estimate1Id',
+        } as AnnotationGroup;
+
+        const linkedAnnotationGroupToUpdate = {
+          id: 'annotationGroup1Id',
+          estimateId: 'estimate1Id',
+          estimateLineItemId: 'estimateLineItemId',
+        } as AnnotationGroup;
+
+        const unlinkedAnnotationGroupToUpdate = {
+          id: 'annotationGroup1Id',
+          estimateId: 'estimate1Id',
+        } as AnnotationGroup;
+
+        const annotationGroupPersistenceData = {
+          groupsToCreate: [linkedAnnotationGroupToCreate, unlinkedAnnotationGroupToCreate],
+          groupsToUpdate: [linkedAnnotationGroupToUpdate, unlinkedAnnotationGroupToUpdate],
+          groupIdsToDelete: [],
+          takeoffIdsToDelete: [],
+        } as AnnotationGroupPersistenceData;
+
+        const quantities1 = { countedCount: 1, countedLength: 2 } as Quantities;
+        const quantities2 = { countedCount: 3, countedLength: 4 } as Quantities;
+
+        jest
+          .spyOn(annotationQuantityProcessor, 'getGroupQuantities')
+          .mockReturnValueOnce(quantities1)
+          .mockReturnValueOnce(quantities2);
+        jest.spyOn(graphicalTakeoffFacade, 'updateLineItemByChangingAnnotationGroup').mockImplementation();
+
+        const linkedAnnotationGroupsPersistenceRequiresHandling$ =
+          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+
+        createComponent();
+
+        linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
+
+        const calls = (graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup as jest.Mock).mock.calls;
+
+        expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledTimes(2);
+
+        expect(graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledTimes(2);
+        expect(calls[0]).toEqual([
+          [],
+          {
+            annotationGroup: linkedAnnotationGroupToCreate,
+            countedCount: quantities1.countedCount,
+            countedLength: quantities1.countedLength,
+          },
+        ]);
+        expect(calls[1]).toEqual([
+          [],
+          {
+            annotationGroup: linkedAnnotationGroupToUpdate,
+            countedCount: quantities2.countedCount,
+            countedLength: quantities2.countedLength,
+          },
+        ]);
+        expect(annotationsApi.persistGroups).toHaveBeenCalledTimes(1);
+        expect(annotationsApi.persistGroups).toHaveBeenCalledWith({
+          groupsToCreate: [unlinkedAnnotationGroupToCreate],
+          groupsToUpdate: [unlinkedAnnotationGroupToUpdate],
+          groupIdsToDelete: [],
+          takeoffIdsToDelete: [],
+        });
       });
     });
   });

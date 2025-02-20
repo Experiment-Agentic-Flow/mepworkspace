@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { ItemDetails } from "@hcworkspace/shared/user-interface/mep-alternate-dialog";
 
 @Component({
-  selector: 'mep-component-name-cell-template',
+	selector: 'mep-component-name-cell-template',
   template: `
   <div
     *dxTemplate="let cell of 'componentNameCellTemplate'"
@@ -39,6 +39,7 @@ import { ItemDetails } from "@hcworkspace/shared/user-interface/mep-alternate-di
     }
  `],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class ComponentNameCellTemplateComponent {
   onMouseEnter(cell: any): void {

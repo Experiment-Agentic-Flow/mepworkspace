@@ -14,14 +14,15 @@ export interface TitleBarItem {
 // This is a more general version of that component, with a more appropriate name.
 
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: "titlebar-dropdown",
   templateUrl: "./titlebar-dropdown.component.html",
   styleUrls: [
     "./titlebar-dropdown.component.scss",
     "./../bs-dropdown/base-dropdown/base-dropdown.css",
     "./../bs-combobox/bs-combobox.component.css"
-  ]
+  ],
+  standalone: false
 })
 export class TitleBarDropdownComponent extends BaseDropdown implements OnInit, OnDestroy {
   public selectedItem: TitleBarItem;

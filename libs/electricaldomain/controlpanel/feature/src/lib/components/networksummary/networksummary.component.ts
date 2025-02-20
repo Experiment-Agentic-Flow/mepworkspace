@@ -6,9 +6,10 @@ import { Store } from '@ngrx/store';
 // import { ProjectNetwork } from 'libs/electricaldomain/controlpanel/data-access/src/lib/models/project.models';
 
 @Component({
-  selector: 'mep-networksummary',
+	selector: 'mep-networksummary',
   templateUrl: './networksummary.component.html',
   styleUrls: ['./networksummary.component.scss'],
+  standalone: false
 })
 export class NetworkSummaryComponent implements OnInit {
   @Input()

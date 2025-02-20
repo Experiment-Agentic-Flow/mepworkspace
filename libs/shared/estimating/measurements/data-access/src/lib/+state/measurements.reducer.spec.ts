@@ -1,5 +1,5 @@
-import { initialMeasurementsState, measurementsReducer } from './measurements.reducer';
 import { MeasurementsActions } from './measurements.actions';
+import { initialMeasurementsState, measurementsReducer } from './measurements.reducer';
 
 describe('measurementsReducer', () => {
   describe('setIsSummaryOpen', () => {
@@ -18,6 +18,45 @@ describe('measurementsReducer', () => {
 
       expect(state.isSummaryOpen).toBe(false);
       expect(state.trackingMeasurements).toBe(true);
+    });
+  });
+
+  describe('downloadSummary', () => {
+    it('should set summary download in progress with true', () => {
+      let state = measurementsReducer(
+        {
+          ...initialMeasurementsState,
+        },
+        MeasurementsActions.downloadSummary()
+      );
+
+      expect(state.isSummaryDownloadInProgress).toBe(true);
+    });
+  });
+
+  describe('downloadSummarySuccess', () => {
+    it('should set summary download in progress with false', () => {
+      let state = measurementsReducer(
+        {
+          ...initialMeasurementsState,
+        },
+        MeasurementsActions.downloadSummarySuccess()
+      );
+
+      expect(state.isSummaryDownloadInProgress).toBe(false);
+    });
+  });
+
+  describe('downloadSummaryError', () => {
+    it('should set summary download in progress with false', () => {
+      let state = measurementsReducer(
+        {
+          ...initialMeasurementsState,
+        },
+        MeasurementsActions.downloadSummaryError()
+      );
+
+      expect(state.isSummaryDownloadInProgress).toBe(false);
     });
   });
 });

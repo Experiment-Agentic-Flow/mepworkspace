@@ -6,9 +6,10 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-distributor-management',
+	selector: 'mep-distributor-management',
   templateUrl: './distributor-management.component.html',
   styleUrls: ['./distributor-management.component.scss'],
+  standalone: false
 })
 export class DistributorManagementComponent implements OnInit, OnDestroy {
   private urlChange = new BehaviorSubject<string>('');

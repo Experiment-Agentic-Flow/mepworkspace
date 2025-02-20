@@ -2,7 +2,7 @@ import { Component, Input, ViewChild, Output, EventEmitter } from '@angular/core
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { EditingViewSortInfo, SortData } from '../group-sort-model';
-import { FieldInfo } from "@hcworkspace/ecui/utils-common";
+import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
 import { FieldListDropdownComponent } from 'libs/ecui/ui-common/src/lib/components/field-list-dropdown/field-list-dropdown.component';
 import { FieldInfoSelectionMode, FieldInfoHeaderMode } from 'libs/ecui/ui-common/src/lib/components/field-list/field-list.model';
@@ -13,9 +13,10 @@ import { GroupMode, ViewSortInfo } from 'libs/ecui/ui-common/src/lib/components/
 //import { ViewSortOrGroup } from '../../../../views/ViewSortOrGroup';
 
 @Component({
-  selector: 'twineworkspace-group-sort-row',
+	selector: 'twineworkspace-group-sort-row',
   templateUrl: './group-sort-row.component.html',
-  styleUrls: ['./group-sort-row.component.scss']
+  styleUrls: ['./group-sort-row.component.scss'],
+  standalone: false
 })
 export class GroupSortRowComponent {
   @ViewChild('fieldListDropdownPanel')

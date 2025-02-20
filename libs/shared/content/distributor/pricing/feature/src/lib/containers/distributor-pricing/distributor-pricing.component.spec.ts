@@ -12,7 +12,10 @@ import { StateService } from '../../application-services/state.service';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 
-@Component({ template: '' })
+@Component({
+	template: '',
+  standalone: false
+})
 class StubComponent {}
 
 describe('DistributorPricingComponent', () => {

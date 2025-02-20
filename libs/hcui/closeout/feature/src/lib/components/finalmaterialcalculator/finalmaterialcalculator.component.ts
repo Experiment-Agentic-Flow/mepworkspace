@@ -4,9 +4,10 @@ import { MaterialPricingModel } from '@hcworkspace/hcui/closeout/data-access';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Component({
-  selector: 'mep-finalmaterialcalculator',
+	selector: 'mep-finalmaterialcalculator',
   templateUrl: './finalmaterialcalculator.component.html',
-  styleUrls: ['./finalmaterialcalculator.component.scss', '../finalmaster/finalmaster.component.scss']
+  styleUrls: ['./finalmaterialcalculator.component.scss', '../finalmaster/finalmaster.component.scss'],
+  standalone: false
 })
 export class FinalmaterialcalculatorComponent implements OnInit {
   _materialPricingModel: MaterialPricingModel;
