@@ -1,4 +1,4 @@
-import { DataType } from '@hcworkspace/ecui/utils-common-model';
+import { DataType } from './models.model';
 import { FieldInfo } from './models.model';
 import { TemplateFieldInfo } from './models.model';
 
