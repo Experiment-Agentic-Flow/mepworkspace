@@ -2,10 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { SubquoteComponent } from './subquote.component';
 import { SubContractor } from '@hcworkspace/hcui/closeout/data-access';
-import { DxNumberBoxComponent } from 'devextreme-angular';
+import { DxNumberBoxModule  } from 'devextreme-angular';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { MockComponent } from 'ng-mocks';
+import { MockModule } from 'ng-mocks';
 
 describe('SubquoteComponent', () => {
   let component: SubquoteComponent;
@@ -23,7 +23,7 @@ describe('SubquoteComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         FormsModule,
-        MockComponent(DxNumberBoxComponent),
+        MockModule(DxNumberBoxModule),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
