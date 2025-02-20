@@ -77,7 +77,6 @@ export * from './lib/components/ribbonbar/ribbon-color/ribbon-color.component';
 export * from './lib/components/ribbonbar/ribbon-dropdown/ribbon-dropdown.component';
 export * from './lib/components/ribbonbar/ribbon-item/ribbon-item.component';
 export * from './lib/components/ribbonbar/tool-group/tool-group.component';
-export * from './lib/components/sandbox/sandbox.component';
 export * from './lib/components/search/search.component';
 export * from './lib/components/section-header/section-header.component';
 export * from './lib/components/side-panel/side-panel.component';
@@ -141,15 +140,10 @@ export * from './lib/components/spreadsheet/table-popup/table-popup.component';
 export * from './lib/components/spreadsheet/select-dialog/select-dialog.component';
 export * from './lib/components/spreadsheet/view/view-selection';
 
-export * from '../../utils-common/src/lib/components/change/change-method';
-export * from '../../utils-common/src/lib/components/change/undo-redo';
-export * from '../../utils-common/src/lib/components/change/trackable-change';
 export * from './lib/components/spreadsheet/view/flexgrid-updatable-wrapper';
 export * from './lib/components/spreadsheet/view/view-state';
 export * from './lib/components/spreadsheet/view/view-rec';
 export * from './lib/components/spreadsheet/view/view-info';
-// Circular dep
-//export * from './lib/components/spreadsheet/view/ViewInfoLoader';
 export * from './lib/components/spreadsheet/view/view-state-cell-edit';
 export * from './lib/components/spreadsheet/view/view-state-columns';
 export * from './lib/components/spreadsheet/view/view-state-rows';

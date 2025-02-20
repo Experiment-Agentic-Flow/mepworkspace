@@ -32,10 +32,10 @@ import { CostItem as EstimateCostItem } from 'libs/ecui/shared/estimates/feature
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { nameof } from '@hcworkspace/ecui/utils-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
-import { TextInputRules } from '@hcworkspace/ecui/utils-common';
+import { TextInputRules, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { DataEntryMode } from  '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from '@ngneat/transloco';
-import { DataEntryInfo, DataEntryLogic, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogicMode, TrackableChangeUpdate } from '@hcworkspace/ecui/ui-common';
+import { DataEntryInfo, DataEntryLogic, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 import { Router } from '@angular/router';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';

@@ -3,7 +3,7 @@ import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, S
 import { Item as CLItem} from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { Observable, Subscription } from "rxjs";
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { DataTypeUtils, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+import { DataTypeUtils, TranslationLanguageChanged, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
 import { DataEntryMode, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from '@ngneat/transloco';
 // tslint:disable-next-line: nx-enforce-module-boundaries
@@ -13,7 +13,7 @@ import { EstimateItem } from "libs/ecui/shared/estimates/feature/src/lib/data/Es
 import { GrandCostItem, ItemRow, ItemUpdate } from "libs/ecui/shared/cost-library/feature/src/lib/item-row";
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { DataEntryInfo, DataEntryLogic, TrackableChangeUpdate } from "@hcworkspace/ecui/ui-common";
+import { DataEntryInfo, DataEntryLogic } from "@hcworkspace/ecui/ui-common";
 
 @Component({
     // tslint:disable-next-line: component-selector
