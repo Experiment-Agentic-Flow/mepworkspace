@@ -6,7 +6,7 @@ import { DxDataGridModule } from 'devextreme-angular';
 import { BomSupplierGroupingTemplateComponent } from './bom-supplier-grouping-template.component';
 
 @Component({
-	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
+  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-bom-supplier-grouping-template [extensionMethods]="extensionMethods" [isGroupingApplied]="isGroupingApplied">
     </mep-bom-supplier-grouping-template>
   </dx-data-grid>`,

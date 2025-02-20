@@ -9,7 +9,7 @@ import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
-	selector: 'mep-directlabor',
+  selector: 'mep-directlabor',
   templateUrl: './directlabor.component.html',
   styleUrls: ['./directlabor.component.scss'],
   standalone: false

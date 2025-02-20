@@ -12,7 +12,7 @@ import { AbstractControl, FormGroup, FormControl } from '@angular/forms';
 import { combineLatest, BehaviorSubject, Subject } from 'rxjs';
 
 @Component({
-	selector: 'mep-wbs-extended-selection',
+  selector: 'mep-wbs-extended-selection',
   templateUrl: './wbs-extended-selection.component.html',
   styleUrls: ['./wbs-extended-selection.component.scss'],
   providers: [WbsSelectionGridColumnDefinition],

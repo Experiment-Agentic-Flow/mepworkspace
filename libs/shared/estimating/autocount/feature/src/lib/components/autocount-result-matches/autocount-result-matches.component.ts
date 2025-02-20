@@ -11,7 +11,7 @@ import { take } from 'rxjs/operators';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 
 @Component({
-	selector: 'mep-autocount-result-matches',
+  selector: 'mep-autocount-result-matches',
   templateUrl: './autocount-result-matches.component.html',
   styleUrls: ['./autocount-result-matches.component.scss'],
   standalone: false

@@ -17,7 +17,7 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
 import { OrderStatusService } from '../../services/order-status.service';
 
 @Component({
-	selector: 'mep-sxui-order-details',
+  selector: 'mep-sxui-order-details',
   templateUrl: './order-details.component.html',
   styleUrls: ['./order-details.component.scss'],
   standalone: false

@@ -17,7 +17,7 @@ import { distinctUntilChanged, filter, map, take } from 'rxjs/operators';
 import { SearchResultService } from '../../application-services/search-result.service';
 
 @Component({
-	selector: 'mep-autocount-draw',
+  selector: 'mep-autocount-draw',
   templateUrl: './autocount-draw.component.html',
   styleUrls: ['./autocount-draw.component.scss'],
   standalone: false

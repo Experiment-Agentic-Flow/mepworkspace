@@ -7,7 +7,7 @@ import { cloneDeep } from 'lodash';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 
 @Component({
-	selector: 'mep-contact-select',
+  selector: 'mep-contact-select',
   templateUrl: './contact-select.component.html',
   styleUrls: ['./contact-select.component.scss'],
   standalone: false

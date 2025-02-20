@@ -5,7 +5,7 @@ import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { SourcePriceCellTemplateComponent } from './source-price-cell-template.component';
 
 @Component({
-	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column
       dataField="sourcePrice"
       caption="Source Price"

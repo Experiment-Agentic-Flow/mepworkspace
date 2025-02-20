@@ -22,7 +22,7 @@ import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.servic
 import { ElectricalCategoryNames } from '../../../../../shared/ui/src/lib/enums/electrical-category-names';
 
 @Component({
-	selector: 'sysque-electrical-toolbelt',
+  selector: 'sysque-electrical-toolbelt',
   templateUrl: './electrical-toolbelt.component.html',
   styleUrls: ['./electrical-toolbelt.component.scss'],
   standalone: false

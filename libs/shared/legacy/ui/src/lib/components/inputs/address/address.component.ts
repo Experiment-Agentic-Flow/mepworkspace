@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 
 @Component({
-	selector: 'mep-address-inputs',
+  selector: 'mep-address-inputs',
   templateUrl: './address.component.html',
   styleUrls: ['./address.component.scss'],
   standalone: false

@@ -11,7 +11,7 @@ import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-
 import { filter, take } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-quotes-and-orders-details',
+  selector: 'mep-quotes-and-orders-details',
   templateUrl: './quotes-and-orders-details.component.html',
   styleUrls: ['./quotes-and-orders-details.component.scss'],
   standalone: false

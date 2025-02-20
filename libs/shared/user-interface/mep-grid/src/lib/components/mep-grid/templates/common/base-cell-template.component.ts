@@ -3,7 +3,7 @@ import dxDataGrid, { Column } from 'devextreme/ui/data_grid';
 import { MEPExtensionMethods } from '../../extensions/extension-methods';
 
 @Component({
-	template: '',
+  template: '',
   standalone: false
 })
 export abstract class BaseCellTemplateComponent {

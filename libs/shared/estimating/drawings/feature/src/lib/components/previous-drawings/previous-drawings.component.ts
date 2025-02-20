@@ -11,7 +11,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-	selector: 'mep-previous-drawings',
+  selector: 'mep-previous-drawings',
   templateUrl: './previous-drawings.component.html',
   styleUrls: ['./previous-drawings.component.scss'],
   standalone: false

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
-	selector: 'mep-summary-notification-cell-template',
+  selector: 'mep-summary-notification-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'summaryNotificationTemplate'"

@@ -16,7 +16,7 @@ import { cloneDeep } from 'lodash';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Component({
-	selector: 'mep-drawings-rename-review-grid',
+  selector: 'mep-drawings-rename-review-grid',
   templateUrl: './drawings-rename-review-grid.component.html',
   styleUrls: ['./drawings-rename-review-grid.component.scss'],
   providers: [DrawingsRenameReviewGridConfig, DrawingsRenameReviewGridColumnDefinition],

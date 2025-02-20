@@ -11,7 +11,7 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 validateDevExtremeLicense();
 
 @Component({
-	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
+  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-count-length-cell-template [extensionMethods]="extensionMethods" [isGroupingApplied]="isGroupingApplied">
     </mep-count-length-cell-template>
   </dx-data-grid>`,

@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 @Component({
-	selector: 'mep-add-image',
+  selector: 'mep-add-image',
   templateUrl: './add-image.component.html',
   standalone: false
 })

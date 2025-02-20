@@ -3,7 +3,7 @@ import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/me
 import { VersionDrawingsLinkedGridExtensionMethods } from '../../configuration/version-drawings-linked-grid-extension-methods';
 
 @Component({
-	selector: 'mep-unlink-drawings-cell-template',
+  selector: 'mep-unlink-drawings-cell-template',
   templateUrl: './unlink-drawings-cell-template.component.html',
   styleUrls: ['./unlink-drawings-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

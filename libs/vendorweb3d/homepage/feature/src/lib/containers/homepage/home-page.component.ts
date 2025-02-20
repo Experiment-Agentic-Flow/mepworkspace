@@ -10,7 +10,7 @@ import { Category } from '@hcworkspace/vendorweb3d/homepage/model';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 
 @Component({
-	selector: 'mep-homepage',
+  selector: 'mep-homepage',
   templateUrl: './home-page.component.html',
   styleUrls: ['./home-page.component.scss'],
   standalone: false

@@ -31,7 +31,7 @@ export class TradePieceListCheckBoxChange {
 }
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "tradepiecelist-sidepanel",
     templateUrl: "./tradepiecelist-sidepanel.component.html",
     styleUrls: ["./tradepiecelist-sidepanel.component.css"],

@@ -4,7 +4,7 @@ import { DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { EditingWbsRow } from '../../../../../data-access/src/lib/models/wbs-model';
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
   selector: 'wbs-items-container',
   templateUrl: './wbs-items-container.component.html',
   styleUrls: ['./wbs-items-container.component.scss'],

@@ -49,7 +49,7 @@ export interface ChooseBoxAccept {
 }
 
 @Component({
-	selector: 'twineworkspace-choose-box',
+  selector: 'twineworkspace-choose-box',
   templateUrl: './choosebox.component.html',
   styleUrls: ['./choosebox.component.scss'],
   standalone: false

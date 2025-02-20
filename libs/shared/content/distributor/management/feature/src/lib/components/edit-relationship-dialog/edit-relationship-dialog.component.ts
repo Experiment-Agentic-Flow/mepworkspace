@@ -10,7 +10,7 @@ import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { ContactSelectComponent } from "@hcworkspace/shared-platform-mep-contacts-ui";
 
 @Component({
-	selector: 'mep-edit-relationship-dialog',
+  selector: 'mep-edit-relationship-dialog',
   templateUrl: './edit-relationship-dialog.component.html',
   styleUrls: ['./edit-relationship-dialog.component.scss'],
   standalone: false

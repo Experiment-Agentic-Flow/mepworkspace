@@ -13,7 +13,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { cloneDeep } from 'lodash';
 
 @Component({
-	selector: 'mep-takeoff-auto-fittings-preview',
+  selector: 'mep-takeoff-auto-fittings-preview',
   templateUrl: './takeoff-auto-fittings-preview.component.html',
   styleUrls: ['./takeoff-auto-fittings-preview.component.scss'],
   providers: [TakeoffAutoFittingsGridColumnDefinition],

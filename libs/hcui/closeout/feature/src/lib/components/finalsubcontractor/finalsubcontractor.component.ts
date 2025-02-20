@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { SubContractorsPricingModel } from '@hcworkspace/hcui/closeout/data-access';
 
 @Component({
-	selector: 'mep-finalsubcontractor',
+  selector: 'mep-finalsubcontractor',
   templateUrl: './finalsubcontractor.component.html',
   styleUrls: ['./finalsubcontractor.component.scss', '../finalmaster/finalmaster.component.scss'],
   standalone: false

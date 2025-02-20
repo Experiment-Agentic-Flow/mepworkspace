@@ -8,7 +8,7 @@ import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-edit-bom-line-dialog',
+  selector: 'mep-edit-bom-line-dialog',
   templateUrl: './edit-bom-line-dialog.component.html',
   styleUrls: ['./edit-bom-line-dialog.component.scss'],
   standalone: false

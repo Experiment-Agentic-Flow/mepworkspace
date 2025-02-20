@@ -4,7 +4,7 @@ import { FieldUtils } from "@hcworkspace/ecui/utils-common";
  * A simple text input control that provides a list of suggestioned options.
  */
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
   selector: "simple-text-input-with-auto-suggest-options",
   templateUrl: "./simple-text-input-with-auto-suggest-options.component.html",
   styleUrls: ["./simple-text-input-with-auto-suggest-options.component.css", "../../textinput/text-input-error/textinput-error.component.css"],

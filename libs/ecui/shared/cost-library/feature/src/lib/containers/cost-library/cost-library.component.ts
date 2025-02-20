@@ -89,7 +89,7 @@ import { LabEqAllData, LabEqDataLoader } from "@hcworkspace/ecui/shared/labor-eq
 
 
 @Component({
-	selector: 'twineworkspace-cost-library',
+  selector: 'twineworkspace-cost-library',
   templateUrl: './cost-library.component.html',
   styleUrls: ['./cost-library.component.scss'],
   host: { class: 'h-100' },
