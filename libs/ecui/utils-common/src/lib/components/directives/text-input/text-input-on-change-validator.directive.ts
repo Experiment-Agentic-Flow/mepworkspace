@@ -13,7 +13,6 @@ import { TextInputValidatorBase } from "./text-input-validator-base";
  * Adds a validator to an input control of type text that validates on change.
  */
 @Directive({
-  // tslint:disable-next-line: directive-selector
   selector: "[text-input-on-change-validator]",
   exportAs: "text-input-on-change-validator"
 })

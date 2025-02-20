@@ -77,6 +77,7 @@ export * from './lib/components/ribbonbar/ribbon-color/ribbon-color.component';
 export * from './lib/components/ribbonbar/ribbon-dropdown/ribbon-dropdown.component';
 export * from './lib/components/ribbonbar/ribbon-item/ribbon-item.component';
 export * from './lib/components/ribbonbar/tool-group/tool-group.component';
+export * from './lib/components/sandbox/sandbox.component';
 export * from './lib/components/search/search.component';
 export * from './lib/components/section-header/section-header.component';
 export * from './lib/components/side-panel/side-panel.component';

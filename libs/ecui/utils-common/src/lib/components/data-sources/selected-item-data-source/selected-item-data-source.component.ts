@@ -3,8 +3,7 @@ import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ChangeDetect
 /**
  * Represents a data source that maintains a current selected item.
  */
-@Component({
-  // tslint:disable-next-line: component-selector
+@Component({ // TODOSS - why is this a component
   selector: "selected-item-data-source",
   template: "",
   changeDetection: ChangeDetectionStrategy.OnPush
