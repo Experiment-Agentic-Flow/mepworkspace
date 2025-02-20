@@ -1,7 +1,6 @@
 import { Directive, ElementRef, HostListener } from "@angular/core";
 
 @Directive({
-  // tslint:disable-next-line: directive-selector
   selector: "[keep-focus-on-error]"
 })
 export class KeepFocusOnErrorDirective {

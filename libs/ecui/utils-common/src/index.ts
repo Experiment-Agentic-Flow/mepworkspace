@@ -8,7 +8,6 @@ export * from './lib/directives/busy.directive';
 export * from './lib/models/currency.model';
 export * from './lib/services/grid-row-manager/new-row.config';
 export * from './lib/services/grid-row-manager/new-row.model';
-export * from './lib/components/sandbox/sandbox.module'
 export * from './lib/services/modal-url/modal-url-service';
 export * from './lib/components/common/nameof';
 
@@ -72,8 +71,6 @@ export * from './lib/components/localization/strings.de-DE';
 export * from './lib/components/pipes/pipe';
 export * from './lib/components/pipes/search.pipe';
 export * from './lib/components/row-helper/row-helper';
-export * from './lib/components/sandbox/sandbox.component';
-export * from './lib/components/sandbox/sandbox.module';
 export * from './lib/components/stopwatch/StopWatch';
 export * from './lib/components/textinputrules/textinputrules';
 export * from './lib/services/dateUtils/dateutils.service';
