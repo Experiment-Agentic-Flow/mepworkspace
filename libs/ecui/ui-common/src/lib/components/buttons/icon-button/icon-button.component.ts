@@ -23,10 +23,11 @@ class RenderState {
 
 // Icon button based on https://sites.google.com/trimble.com/twine-styleguide/components/buttons
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: "icon-button",
   templateUrl: "./icon-button.component.html",
-  styleUrls: ["./icon-button.component.css"]
+  styleUrls: ["./icon-button.component.css"],
+  standalone: false
 })
 export class IconButtonComponent extends BaseButton implements OnChanges { //}, OnInit{
   // Required inputs

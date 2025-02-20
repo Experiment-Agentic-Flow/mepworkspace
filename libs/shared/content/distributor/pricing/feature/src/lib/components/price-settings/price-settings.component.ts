@@ -9,9 +9,10 @@ import { Router } from '@angular/router';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Component({
-  selector: 'mep-price-settings',
+	selector: 'mep-price-settings',
   templateUrl: './price-settings.component.html',
   styleUrls: ['./price-settings.component.scss'],
+  standalone: false
 })
 export class PriceSettingsComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;

@@ -13,9 +13,10 @@ import { StateService } from '../../application-services/state.service';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 
 @Component({
-  selector: 'mep-hcui-estimate-grid',
+	selector: 'mep-hcui-estimate-grid',
   templateUrl: './estimate-grid.component.html',
   styleUrls: ['./estimate-grid.component.scss'],
+  standalone: false
 })
 export class HcuiEstimateGridComponent implements OnInit {
   private readonly createEstimateUrlFragmentPath = 'create-estimate';

@@ -26,10 +26,11 @@ import { StateService } from '../../application-services/state.service';
 import { DistributorService } from '@hcworkspace/shared/content/distributor/management/data-access';
 
 @Component({
-  selector: 'mep-add-distributor',
+	selector: 'mep-add-distributor',
   templateUrl: './add-distributor.component.html',
   styleUrls: ['./add-distributor.component.scss'],
   providers: [AddDistributorGridConfig, AddDistributorGridColumnDefinition],
+  standalone: false
 })
 export class AddDistributorComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

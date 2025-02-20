@@ -2,7 +2,7 @@ import { Component, forwardRef, Input } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 @Component({
-  selector: 'mep-item-catalog-number',
+	selector: 'mep-item-catalog-number',
   templateUrl: './item-catalog-number.component.html',
   styleUrls: ['./item-catalog-number.component.scss'],
   providers: [
@@ -12,6 +12,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
       multi: true,
     },
   ],
+  standalone: false
 })
 export class ItemCatalogNumberComponent implements ControlValueAccessor {
   @Input() catalogNumber: string;

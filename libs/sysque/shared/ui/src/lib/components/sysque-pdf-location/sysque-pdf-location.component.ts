@@ -5,9 +5,10 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
-  selector: 'sysque-pdf-location',
+	selector: 'sysque-pdf-location',
   templateUrl: './sysque-pdf-location.component.html',
   styleUrl: './sysque-pdf-location.component.scss',
+  standalone: false
 })
 
 export class SysquePdfLocationComponent {

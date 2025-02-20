@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
-  selector: 'mep-assembly-quantity-cell-template',
+	selector: 'mep-assembly-quantity-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'itemQuantityCellTemplate'"
@@ -17,6 +17,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class AssemblyItemQuantityCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

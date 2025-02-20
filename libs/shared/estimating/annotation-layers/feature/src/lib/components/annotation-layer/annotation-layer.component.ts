@@ -5,9 +5,10 @@ import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'mep-annotation-layer',
+	selector: 'mep-annotation-layer',
   templateUrl: './annotation-layer.component.html',
   styleUrls: ['./annotation-layer.component.scss'],
+  standalone: false
 })
 export class AnnotationLayerComponent implements OnInit {
   isManageLayerVisible$: Observable<boolean>;

@@ -3,10 +3,11 @@ import { Subject } from "rxjs";
 import { OverlaySettingsService } from '../../services/overlay-settings.service';
 
 @Component({
-  selector: 'mep-overlay-settings',
+	selector: 'mep-overlay-settings',
   templateUrl: './overlay-settings.component.html',
   styleUrls: ['./overlay-settings.component.scss'],
-  providers: [OverlaySettingsService]
+  providers: [OverlaySettingsService],
+  standalone: false
 })
 export class OverlaySettingsComponent implements OnChanges, OnDestroy {
   readonly activeTransparencyDefault = 0;

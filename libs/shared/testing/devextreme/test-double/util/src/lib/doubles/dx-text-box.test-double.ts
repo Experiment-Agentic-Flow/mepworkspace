@@ -6,9 +6,10 @@ import { Component, Input, Directive } from '@angular/core';
 import { NG_VALUE_ACCESSOR, DefaultValueAccessor } from '@angular/forms';
 
 @Component({
-  selector: 'dx-text-box',
+	selector: 'dx-text-box',
   template: '',
-  providers: [{ provide: NG_VALUE_ACCESSOR, useClass: DefaultValueAccessor, multi: true }]
+  providers: [{ provide: NG_VALUE_ACCESSOR, useClass: DefaultValueAccessor, multi: true }],
+  standalone: false
 })
 export class DxTextBoxTestDoubleComponent {
   @Input() visible;

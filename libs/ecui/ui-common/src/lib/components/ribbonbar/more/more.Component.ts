@@ -3,12 +3,13 @@ import * as $ from "jquery";
 import { MenuGroup, RibbonDropDownCommand } from "../ribbon-commands";
 
 @Component({
-    // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
     selector: "more",
     templateUrl: "./more.Component.html",
     styleUrls: [
         "./../ribbon.css"
-    ]
+    ],
+  standalone: false
 })
 export class MoreComponent {
 

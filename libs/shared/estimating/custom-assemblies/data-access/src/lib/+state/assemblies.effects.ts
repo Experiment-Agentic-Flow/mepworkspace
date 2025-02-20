@@ -393,11 +393,15 @@ export class AssembliesEffects {
         const deleteAssemblyId = action.assemblyId;
         return this.assembliesService.deleteAssembly(deleteAssemblyId).pipe(
           map(() => {
-            this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.successDelete'));
+            (action.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) ?
+              this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.successDeleteDesignation'))
+              : this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.successDelete'))
             return AssembliesActions.deleteAssemblySuccess({ assemblyId: deleteAssemblyId });
           }),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDelete'));
+            (action.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) ?
+              this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDeleteDesignation'))
+              : this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDelete'))
             return of(AssembliesActions.deleteAssemblyFailure());
           })
         );

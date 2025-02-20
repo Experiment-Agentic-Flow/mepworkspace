@@ -24,12 +24,12 @@ import { WbsAttribute } from './attributes/models/wbs-attribute';
 import { BrowserListItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { AddEstimateTakeoffItem, BrowserListWbsItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import {
-  ChangeType,
   FieldPath,
   FieldUtils,
   FileHelper,
   TranslationLanguageChanged,
 } from '@hcworkspace/ecui/utils-common';
+import { ChangeType } from '@hcworkspace/ecui/utils-common-model';
 import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostTypeDto, CosttypeService, CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import {
@@ -52,9 +52,10 @@ import { WbsHierarchy, WbsType, WbsItem } from '@hcworkspace/ecui/shared/work-br
 
 
 @Component({
-  selector: 'twineworkspace-add-estimate-item',
+	selector: 'twineworkspace-add-estimate-item',
   templateUrl: './add-estimate-item.component.html',
   styleUrls: ['./add-estimate-item.component.scss'],
+  standalone: false
 })
 export class AddEstimateItemComponent implements OnInit, OnDestroy {
   @ViewChild('divTakeoffList') divTakeoffList: ElementRef;

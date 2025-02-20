@@ -16,16 +16,19 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ContextMenu } from '@hcworkspace/ecui/ui-common';
 import { LabEqRateTableStatusBar } from './labeqratetable-statusbar';
 import {
-  DataEntryMode,
-  DataType,
   FieldPath,
   TranslationLanguageChanged,
   TrackableChange,
-  ConditionCriteria,
   FocusHelper,
   FieldUtils,
-  ColumnInfo,
 } from '@hcworkspace/ecui/utils-common';
+import {
+  DataEntryMode,
+  DataType,
+  ConditionCriteria,
+  ColumnInfo,  
+  ChangeMethod,
+} from '@hcworkspace/ecui/utils-common-model';
 import {
   BsSimpleModalComponent,
   DataEntryLogic,
@@ -57,7 +60,6 @@ import {
   TextInputLogicMode,
 } from '@hcworkspace/ecui/ui-common';
 import {
-  ChangeMethod,
   CommandRouter,
   CommandState,
   ContextMenuCommand,
@@ -117,10 +119,11 @@ export enum PtbItemNames {
 }
 
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: "twineworkspace-labeq-rate-table",
   templateUrl: "./labeqratetable.component.html",
   styleUrls: ["./labeqratetable.component.scss"],
+  standalone: false
 })
 export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit, AfterViewChecked {
   public labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);

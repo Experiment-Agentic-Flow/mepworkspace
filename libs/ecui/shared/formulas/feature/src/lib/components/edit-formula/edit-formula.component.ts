@@ -3,7 +3,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
-import { ColumnInfo, DataType, FieldUtils, RepositoryByKey, TranslationLanguageChanged, ValueToText } from "@hcworkspace/ecui/utils-common";
+import { RepositoryByKey, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+import { ColumnInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
 import { Guid } from 'guid-typescript';
 import { VariableUtilities } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
@@ -18,7 +19,7 @@ import { BreadcrumbItem, BsConfirmModalComponent, ConfirmModalData, FormulaDefin
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CompiledFormulaResult } from '@hcworkspace/ecui/shared/formula-engine/data-access';
-import { SimpleColumnInfo } from "@hcworkspace/ecui/utils-common";
+import { SimpleColumnInfo } from "@hcworkspace/ecui/utils-common-model";
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
@@ -26,9 +27,10 @@ import { Formula, FormulaDto, FormulaMetaData, Variable, VariableChoice, Formula
 import { TakeoffCalculatorComponent } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
 
 @Component({
-  selector: 'twineworkspace-edit-formula',
+	selector: 'twineworkspace-edit-formula',
   templateUrl: './edit-formula.component.html',
-  styleUrls: ['./edit-formula.component.scss']
+  styleUrls: ['./edit-formula.component.scss'],
+  standalone: false
 })
 export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {
   @ViewChild("nameInput") nameInput: TextInputComponent;

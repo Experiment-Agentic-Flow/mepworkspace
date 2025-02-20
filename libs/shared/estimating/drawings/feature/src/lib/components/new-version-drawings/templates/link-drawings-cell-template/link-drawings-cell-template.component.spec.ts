@@ -11,9 +11,10 @@ import { LinkDrawingsCellTemplateComponent } from './link-drawings-cell-template
 validateDevExtremeLicense();
 
 @Component({
-  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
+	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-link-drawings-cell-template></mep-link-drawings-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [];

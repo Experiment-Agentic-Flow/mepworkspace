@@ -14,19 +14,22 @@ import {
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { BreadcrumbItem, SortingColumnHeadersLogic } from '@hcworkspace/ecui/ui-common';
 import {
-  DataType,
   FieldPath,
   FieldUtils,
   FormatParse,
   TranslationLanguageChanged,
 } from '@hcworkspace/ecui/utils-common';
+import {
+  DataType,
+} from '@hcworkspace/ecui/utils-common-model';
 import { cloneDeep } from 'lodash';
 import { Guid } from 'guid-typescript';
 
 @Component({
-  selector: 'twineworkspace-formulas',
+	selector: 'twineworkspace-formulas',
   templateUrl: './formulas.component.html',
   styleUrls: ['./formulas.component.scss'],
+  standalone: false
 })
 export class FormulasComponent implements OnInit, OnDestroy {
   @ViewChild('formulaCantDeleteModal') formulaCantDeleteModal: BsSimpleModalComponent;

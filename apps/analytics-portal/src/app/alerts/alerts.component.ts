@@ -20,9 +20,10 @@ import { FiltersService } from '../services/filters.service';
 import { RegionalFiltersViewModel } from '../models/regional-filters-view-model';
 
 @Component({
-  selector: 'app-alerts',
+	selector: 'app-alerts',
   templateUrl: './alerts.component.html',
-  styleUrls: ['./alerts.component.scss']
+  styleUrls: ['./alerts.component.scss'],
+  standalone: false
 })
 export class AlertsComponent implements OnInit, OnDestroy {
 

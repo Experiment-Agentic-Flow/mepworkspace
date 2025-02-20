@@ -6,11 +6,12 @@ import { Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-sxui-order-resolution-cell-template',
+	selector: 'mep-sxui-order-resolution-cell-template',
   templateUrl: 'order-items-resolution-cell-template.component.html',
   styleUrls: ['./order-items-resolution-cell-template.component.scss'],
 
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class OrderItemsResolutionCellTemplateComponent extends BaseCellTemplateComponent implements OnInit, OnDestroy {
   @Input() extensionMethods: MEPExtensionMethods;

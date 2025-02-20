@@ -271,40 +271,8 @@ describe('Drawings Reducer', () => {
     });
 
     describe('convertDrawingSuccess', () => {
-      it(`if convertId is null, should remove the first drawing from the conversion list and
-        add it to the drawings converted list and set completedSuccessfully to true`, () => {
-        const state = {
-          convertingList: [
-            <Drawing>{ id: 'drawing-id-5', name: 'drawing-5', estimateId: 'estimate-id', isConverting: true },
-            <Drawing>{ id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true },
-          ],
-          drawingsConverted: [
-            {
-              name: 'drawing-1',
-              completedSuccessfully: false,
-            },
-          ],
-        };
-
-        const result = drawingsReducer(<any>state, convertDrawingSuccess({ convertId: null }));
-
-        expect(result.drawingsConverted).toEqual([
-          {
-            name: 'drawing-1',
-            completedSuccessfully: false,
-          },
-          {
-            name: 'drawing-5',
-            completedSuccessfully: true,
-          },
-        ]);
-        expect(result.convertingList).toEqual([
-          <Drawing>{ id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true },
-        ]);
-      });
-
-      it(`if convertId is not null, should remove that drawing from the conversion list and
-        add it to the drawings converted list and set completedSuccessfully to true`, () => {
+      it(`should remove that drawing from the conversion list and add it to the drawings converted 
+        list and set completedSuccessfully to true`, () => {
         const state = {
           convertingList: [
             <Drawing>{ id: 'drawing-id-5', name: 'drawing-5', estimateId: 'estimate-id', isConverting: true },
@@ -342,7 +310,7 @@ describe('Drawings Reducer', () => {
           totalDrawingsToConvert: 0,
         };
 
-        const result = drawingsReducer(<any>state, convertDrawingSuccess({ convertId: null }));
+        const result = drawingsReducer(<any>state, convertDrawingSuccess({ convertId: 'convert-id' }));
 
         expect(result.drawingsConverted).toEqual([]);
         expect(result.convertingList).toEqual([]);

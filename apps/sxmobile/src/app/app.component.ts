@@ -26,9 +26,10 @@ import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 validateDevExtremeLicense();
 
 @Component({
-  selector: 'mep-root',
+	selector: 'mep-root',
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
+  standalone: false
 })
 export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();

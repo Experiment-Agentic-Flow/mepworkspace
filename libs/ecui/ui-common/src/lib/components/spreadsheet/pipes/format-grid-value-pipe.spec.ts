@@ -1,7 +1,7 @@
 import { FormatGridValuePipe } from './format-grid-value-pipe';
 import { ViewColumn } from '../view/view-column';
 import { ViewRow } from '../view/view-row'
-import { DataType } from "@hcworkspace/ecui/utils-common";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 
 describe('FormatGridValuePipe', () => {
     it('transform', () => {

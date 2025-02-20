@@ -14,9 +14,10 @@ import { fromEvent} from 'rxjs';
 import { debounceTime, pluck, takeWhile } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-item-catalog-description',
+	selector: 'mep-item-catalog-description',
   templateUrl: './item-catalog-description.component.html',
   styleUrls: ['./item-catalog-description.component.scss'],
+  standalone: false
 })
 export class ItemCatalogDescriptionComponent implements OnInit, AfterViewInit, OnDestroy {
   alive;

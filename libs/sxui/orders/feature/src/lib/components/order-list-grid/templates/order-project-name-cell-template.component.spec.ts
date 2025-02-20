@@ -5,7 +5,7 @@ import { DxDataGridModule, DxTemplateModule, DxTooltipComponent } from 'devextre
 import { RouterTestingModule } from "@angular/router/testing";
 
 @Component({
-  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column
       dataField="projectName"
       caption="Project Name"
@@ -13,6 +13,7 @@ import { RouterTestingModule } from "@angular/router/testing";
     ></dxi-column>
     <mep-order-project-name-cell-template></mep-order-project-name-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 
 class WrapperComponent {

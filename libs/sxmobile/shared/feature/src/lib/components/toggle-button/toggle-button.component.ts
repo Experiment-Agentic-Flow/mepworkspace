@@ -2,9 +2,10 @@ import { Component, EventEmitter, Input, Output } from "@angular/core";
 import { ToggleConfigItem } from "./toggle-config-item";
 
 @Component({
-  selector: 'mep-toggle-button',
+	selector: 'mep-toggle-button',
   templateUrl: './toggle-button.component.html',
   styleUrl: './toggle-button.component.scss',
+  standalone: false
 })
 export class ToggleButtonComponent {
 

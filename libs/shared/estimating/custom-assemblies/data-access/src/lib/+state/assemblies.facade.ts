@@ -97,8 +97,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.loadAssemblies({ listId }));
   }
 
-  deleteAssembly(assemblyId: string) {
-    this.store.dispatch(AssembliesActions.deleteAssembly({ assemblyId }));
+  deleteAssembly(assemblyId: string, assemblyCategory: string) {
+    this.store.dispatch(AssembliesActions.deleteAssembly({ assemblyId, assemblyCategory }));
   }
 
   duplicateAssembly(createAssemblyRequest: CreateAssemblyRequest) {

@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'mep-size-cell-template',
+	selector: 'mep-size-cell-template',
   template: `<div
     id="sizeCellTemplate"
     *dxTemplate="let cell of 'sizeCellTemplate'"
@@ -12,6 +12,7 @@ import { Component } from '@angular/core';
   >
     {{ cell.data.sizeString }}
   </div>`,
+  standalone: false
 })
 export class SizeCellTemplateComponent {
   constructor() {}
