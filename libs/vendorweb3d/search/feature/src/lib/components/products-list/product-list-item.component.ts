@@ -3,9 +3,10 @@ import { DEFAULT_IMAGE, Product } from '@hcworkspace/vendorweb3d/shared/model';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
 
 @Component({
-  selector: 'mep-product-list-item',
+	selector: 'mep-product-list-item',
   templateUrl: './product-list-item.component.html',
   styleUrl: './product-list-item.component.scss',
+  standalone: false
 })
 export class ProductListItemComponent {
   @Input() item: Product;

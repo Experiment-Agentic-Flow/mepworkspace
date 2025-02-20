@@ -1,6 +1,7 @@
 import { Estimate } from './Estimate';
 import { ViewRec, ViewGroupRec, ViewRecGroupType, ViewSortInfo, ViewRow } from '@hcworkspace/ecui/ui-common';
-import { FieldPath, ChangeMethod, TrackableChangeUpdate, FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { TrackableChangeUpdate, FieldPath } from '@hcworkspace/ecui/utils-common';
+import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 
 export abstract class TwineRec implements ViewRec {
   private static defaultTwineRec: TwineRec;

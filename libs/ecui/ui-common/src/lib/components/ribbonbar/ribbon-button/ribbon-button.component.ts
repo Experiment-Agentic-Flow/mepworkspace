@@ -5,12 +5,13 @@ import { RibbonButtonCommand, BaseRibbonCommand } from "../ribbon-commands";
 
 // TODO: Tab support?
 @Component({
-    // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
     selector: "ribbon-button",
     templateUrl: "./ribbon-button.component.html",
     styleUrls: [
         "./../ribbon.css"
-    ]
+    ],
+  standalone: false
 })
 export class RibbonButtonComponent
 {

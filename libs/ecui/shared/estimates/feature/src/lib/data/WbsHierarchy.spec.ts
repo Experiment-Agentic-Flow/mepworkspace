@@ -1,5 +1,5 @@
 import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
-import { ChangeMethod } from '@hcworkspace/ecui/ui-common';
+import { ChangeMethod } from  '@hcworkspace/ecui/utils-common-model';
 import { WbsHierarchy } from './WbsHierarchy';
 
 describe('WbsHierarchy', () => {

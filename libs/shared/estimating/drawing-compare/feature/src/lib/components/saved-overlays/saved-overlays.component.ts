@@ -9,10 +9,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 
 @Component({
-  selector: 'mep-saved-overlays',
+	selector: 'mep-saved-overlays',
   templateUrl: './saved-overlays.component.html',
   styleUrls: ['./saved-overlays.component.scss'],
-  providers: [SavedOverlaysService]
+  providers: [SavedOverlaysService],
+  standalone: false
 })
 export class SavedOverlaysComponent implements OnChanges, OnDestroy {
   @Input() overlaysForDrawing: DrawingOverlay[];

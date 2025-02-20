@@ -7,9 +7,10 @@ import { Subject } from 'rxjs';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 
 @Component({
-  selector: 'mep-create-view',
+	selector: 'mep-create-view',
   templateUrl: './create-view.component.html',
   styleUrls: ['./create-view.component.scss'],
+  standalone: false
 })
 export class CreateViewComponent implements OnInit {
   @Input() gridState: any;

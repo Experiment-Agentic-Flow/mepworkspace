@@ -3,10 +3,11 @@ import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/me
 import { VersionDrawingsLinkedGridExtensionMethods } from '../../configuration/version-drawings-linked-grid-extension-methods';
 
 @Component({
-  selector: 'mep-link-drawings-cell-template',
+	selector: 'mep-link-drawings-cell-template',
   templateUrl: './linked-drawings-cell-template.component.html',
   styleUrls: ['./linked-drawings-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class LinkedDrawingsCellTemplateComponent extends BaseCellTemplateComponent{
   isGroupingApplied = false;

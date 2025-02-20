@@ -23,10 +23,11 @@ import { ManageExtendedWbsGridColumnDefinition } from '../../components/configur
 import { WBSGridExtensionMethods } from '../../components/configuration/wbs-grid-extension-methods';
 
 @Component({
-  selector: 'mep-manage-extended-wbs',
+	selector: 'mep-manage-extended-wbs',
   templateUrl: './manage-extended-wbs.component.html',
   styleUrls: ['./manage-extended-wbs.component.scss'],
   providers: [ManageExtendedWbsGridColumnDefinition],
+  standalone: false
 })
 export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges {
   @Input() isSliderOpened: boolean;

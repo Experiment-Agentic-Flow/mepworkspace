@@ -28,9 +28,10 @@ import { StateService } from '../../../services/state.service';
 import { ConfirmDeleteComponent } from './confirm-delete/confirm-delete.component';
 
 @Component({
-  selector: 'app-alerts-report',
+	selector: 'app-alerts-report',
   templateUrl: './alerts-report.component.html',
-  styleUrls: ['./alerts-report.component.scss']
+  styleUrls: ['./alerts-report.component.scss'],
+  standalone: false
 })
 export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, OnChanges {
   @Input() alert: AlertViewModel = null;

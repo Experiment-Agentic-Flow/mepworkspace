@@ -5,9 +5,10 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
-  selector: 'sysque-location-options-line',
+	selector: 'sysque-location-options-line',
   templateUrl: './sysque-location-options-line.component.html',
   styleUrls: ['./sysque-location-options-line.component.scss'],
+  standalone: false
 })
 export class SysqueLocationOptionsLineComponent {
   @Input() label: string;

@@ -16,9 +16,10 @@ import { featureScopeName } from '../../transloco.scope';
 import { LayerTemplatesGridConfig } from './configuration/layer-templates.grid.config';
 
 @Component({
-  selector: 'mep-layer-templates',
+	selector: 'mep-layer-templates',
   templateUrl: './layer-templates.component.html',
   styleUrls: ['./layer-templates.component.scss'],
+  standalone: false
 })
 export class LayerTemplatesComponent implements OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

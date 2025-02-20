@@ -6,13 +6,14 @@ import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { AssemblyItemQuantityCellTemplateComponent } from './assembly-item-quantity-cell-template.component';
 
 @Component({
-  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column dataField="quantity" caption="Quantity" cellTemplate="itemQuantityCellTemplate"> </dxi-column>
     <mep-assembly-quantity-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
     ></mep-assembly-quantity-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

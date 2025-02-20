@@ -8,10 +8,11 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../hvac-flags';
 
 @Component({
-  selector: 'mep-hvac-dimensions-tab',
+	selector: 'mep-hvac-dimensions-tab',
   templateUrl: './hvac-dimensions-tab.component.html',
   styleUrls: ['./hvac-dimensions-tab.component.scss'],
-  providers: [FieldsService]
+  providers: [FieldsService],
+  standalone: false
 })
 export class HvacDimensionsTabComponent implements OnInit{
   @Input() isRequired = false;

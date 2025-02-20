@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'mep-correspondence-type-template',
+	selector: 'mep-correspondence-type-template',
   template: `
     <div
       *dxTemplate="let cell of 'correspondenceTypeTemplate'"
@@ -18,6 +18,7 @@ import { Component } from '@angular/core';
       </div>
     </div>
   `,
+  standalone: false
 })
 
 export class CorrespondenceTypeTemplateComponent {

@@ -1,9 +1,10 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
-  selector: 'mep-auto-rename-selection-preview',
+	selector: 'mep-auto-rename-selection-preview',
   templateUrl: './auto-rename-selection-preview.component.html',
   styleUrls: ['./auto-rename-selection-preview.component.scss'],
+  standalone: false
 })
 export class AutoRenameSelectionPreviewComponent {
   @Input() title: string;

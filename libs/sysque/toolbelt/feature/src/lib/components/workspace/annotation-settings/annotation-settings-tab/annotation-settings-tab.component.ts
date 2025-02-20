@@ -12,9 +12,10 @@ import { Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { AnnotationSettingsTabType, CurrentSelectionResult } from '../../../../models/annotation-settings';
 
 @Component({
-  selector: 'sysque-annotation-settings-tab',
+	selector: 'sysque-annotation-settings-tab',
   templateUrl: './annotation-settings-tab.component.html',
   styleUrls: ['./annotation-settings-tab.component.scss'],
+  standalone: false
 })
 export class AnnotationSettingsTabComponent implements OnInit, OnDestroy,  IAnnotationSettingsInterface {
   @Input() dataLoaded: Observable<void>;  // Receive event from parent

@@ -19,10 +19,11 @@ import { SpreadsheetClipboard } from '../spreadsheet/spreadsheet-clipboard/sprea
 import { TextInputLogic } from './logic/text-input-logic';
 
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: 'text-input',
   templateUrl: './textinput.component.html',
-  styleUrls: ['./textinput.component.css']
+  styleUrls: ['./textinput.component.css'],
+  standalone: false
 })
 export class TextInputComponent implements OnInit, AfterViewInit, AfterViewChecked{
   @ViewChild('input', /* TODO: add static flag */ { read: ElementRef, static: true }) input: ElementRef;

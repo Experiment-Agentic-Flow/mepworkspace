@@ -12,9 +12,10 @@ import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { SelectedPanelDataItem } from '../../../models/selected-panel-data-item';
 
 @Component({
-  selector: 'sysque-cable-tray-system',
+	selector: 'sysque-cable-tray-system',
   templateUrl: './cable-tray-system.component.html',
   styleUrls: ['./cable-tray-system.component.scss'],
+  standalone: false
 })
 
 export class CableTraySystemComponent implements OnInit {

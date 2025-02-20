@@ -7,7 +7,7 @@ export const updateManufecturersState = createAction(
   '[Manufacturers] Update State',
   props<{ restoredState: ManufacturersState }>()
 );
-
+export const resetState = createAction('[Manufacturers] Reset Manufacturers State');
 
 export const loadManufacturers = createAction(
   '[Manufacturers] Load Manufacturers',
@@ -22,6 +22,6 @@ export const loadManufacturersSuccess = createAction(
 export const loadManufacturersFailure = createAction(
   '[Manufacturers] Load Manufacturers Failure',
   props<{
-    errorMessage: any
+    errorMessage: any;
   }>()
 );

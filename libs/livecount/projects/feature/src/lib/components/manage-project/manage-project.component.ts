@@ -3,9 +3,10 @@ import { Router } from '@angular/router';
 import { AUX_OUTLET_NAME } from '@hcworkspace/shared/application/navigation/model';
 
 @Component({
-  selector: 'mep-estimation-manage-project',
+	selector: 'mep-estimation-manage-project',
   templateUrl: './manage-project.component.html',
   styleUrls: ['./manage-project.component.scss'],
+  standalone: false
 })
 export class ManageProjectComponent {
   constructor(private router: Router) {}

@@ -20,9 +20,10 @@ import { AnnotationSettingsReturnCodes } from '../../../models/annotation-settin
 import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
-  selector: 'sysque-annotation-settings',
+	selector: 'sysque-annotation-settings',
   templateUrl: './annotation-settings.component.html',
   styleUrls: ['./annotation-settings.component.scss'],
+  standalone: false
 })
 export class AnnotationSettingsComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
@@ -72,6 +73,11 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
       .pipe(
         switchMap((data) => {
           this.annotationSettingsFacade.updateStorage(GlobalConstants.ANNOTATION_SETTINGS_DATA_FROM_XML_NAME, data);
+           let revitVersion = '';
+              this.annotationSettingsFacade.getRevitInformationFromStore().subscribe((data) => {
+                revitVersion = data.revitVersion;
+              });
+              this.annotationSettingsFacade.updateStorage(GlobalConstants.REVIT_VERSION, revitVersion);
           return this.annotationSettingsFacade.isCurrentSelectionValid();
         }),
         takeUntil(this.closed$)

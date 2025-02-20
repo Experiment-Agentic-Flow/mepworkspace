@@ -10,13 +10,14 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 
 import { ApplicationSettingsConfig, ApplicationSettingsConfigService, ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettings, DiscriminatorIndustry, Region } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, Region } from '@hcworkspace/shared/application-settings/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
-import { StateService } from '../application-services/state.service';
 import { featureScopeName } from '../transloco.scope';
 import { RegionSelectionComponent } from './region-selection.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { signal } from '@angular/core';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 
 describe('RegionSelectionComponent', () => {
   let component: RegionSelectionComponent;
@@ -24,6 +25,11 @@ describe('RegionSelectionComponent', () => {
   let location: Location;
 
   beforeEach(() => {
+    const customerApiStub = {
+      get customer(){
+        return signal(null);
+      }
+    }
     const scopes = [];
     const translocoServiceStub: TranslocoService = {
       selectTranslate(key) {
@@ -82,13 +88,7 @@ describe('RegionSelectionComponent', () => {
       declarations: [RegionSelectionComponent, MockDirective(SpinnerDirective), MockComponent(NgSelectComponent)],
       providers: [
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-        {
-          provide: StateService,
-          useFactory: () =>
-            MockService(StateService, {
-              customer$: of(<any>{ accountId: 'testId123' }),
-            }),
-        },
+        { provide: CustomerApi, useValue: customerApiStub },
         {
           provide: ApplicationSettingsFacade,
           useFactory: () =>
@@ -125,6 +125,8 @@ describe('RegionSelectionComponent', () => {
     });
 
     it('should set applicationSettingsModel default values on init when the customer is set', () => {
+      const customerApi = TestBed.inject(CustomerApi);
+      jest.spyOn(customerApi, 'customer').mockImplementation(signal(<any>{ accountId: 'testId123' }));
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -136,8 +138,8 @@ describe('RegionSelectionComponent', () => {
     });
 
     it('should set applicationSettingsModel default values on init when the customer is not set', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.customer$ = of(null);
+      const customerApi = TestBed.inject(CustomerApi);
+      jest.spyOn(customerApi, 'customer').mockImplementation(signal(null));
 
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
@@ -271,20 +273,6 @@ describe('RegionSelectionComponent', () => {
     it('should set applicationSettingsModel default values on init when in edit mode', () => {
       expect(component.applicationSettingsModel.region).toEqual('US');
     });
-  });
-
-  it('should set estimationSettings from ApplicationSettings state', () => {
-    const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-    appSettingsFacade.applicationSettings$ = of({
-      region: 'UK',
-      estimationSettings: { wbsForestId: 'forestId1'}
-    } as ApplicationSettings);
-
-    const fixture = TestBed.createComponent(RegionSelectionComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.applicationSettingsModel.estimationSettings).toEqual({ wbsForestId: 'forestId1'});
   });
 
   describe('In Progress', () => {

@@ -7,7 +7,7 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { take } from 'rxjs';
 
 @Component({
-  template: `
+	template: `
     <div
       *dxTemplate="let cell of 'sourceTemplate'"
       [attr.data-test-row]="cell.rowIndex"
@@ -18,6 +18,7 @@ import { take } from 'rxjs';
       </div>
     </div>
   `,
+  standalone: false
 })
 export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

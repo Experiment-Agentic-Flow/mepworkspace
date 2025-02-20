@@ -21,6 +21,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byArrowAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolArrow']");
     private By _byAutoCountAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolAutoCount']");
     private By _byAutoDrawingRenameMenuItem = By.Id("autoRenameMenuItem");
+    private By _byCanvasDrawingLegendButton = By.CssSelector("[data-test-id=\"canvasToolLegend\"]");
     private By _byCanvasToolManualCount = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolManualCount']");
     private By _byCircleAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolCircle']");
     private By _byContinueAutoRenameModalButton = By.CssSelector(".theme-button-primary.th-button");
@@ -152,6 +153,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickAutoDrawingRenameMenuItem() => ActionsHelper.Click(_byAutoDrawingRenameMenuItem);
 
+    public void ClickCanvasDrawingLegendButton() => ActionsHelper.Click(_byCanvasDrawingLegendButton);
+
     public void ClickContinueAutoRenameModalButton() => ActionsHelper.Click(_byContinueAutoRenameModalButton);
 
     public void ClickContinueAutoRenameSidePanelButton() => ActionsHelper.Click(_byContinueAutoRenameSidePanelButton, 4);
@@ -199,6 +202,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public bool IsDrawingLegendClicked() => ActionsHelper.IsElementDisplayed(_byDrawingLegendClicked, Times.THREE_SECONDS);
 
     public string ReturnTextLinkedViewLinkText() => ActionsHelper.ReturnText(_byLinkedViewLinkText);
+
+    public string ReturnToolTipTextCanvasDrawingLegendButton() => ActionsHelper.ReturnAttributeValue(_byCanvasDrawingLegendButton, "title");
 
     public string ReturnToolTipTextCrosshairButton() => ActionsHelper.ReturnAttributeValue(_byShowHideCrossHairButton, "title");
 

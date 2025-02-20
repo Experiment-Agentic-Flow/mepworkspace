@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'mep-contractor-status-date-cell-template',
+	selector: 'mep-contractor-status-date-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'statusDateTemplate'"
@@ -14,6 +14,7 @@ import { Component } from '@angular/core';
       }}</span>
     </div>
   `,
+  standalone: false
 })
 export class ContractorStatusDateCellTemplateComponent {
   constructor() {}

@@ -1,10 +1,8 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as StylesActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { MeasurementReportRequest } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
@@ -267,28 +265,6 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     { dispatch: false }
   );
 
-  measurementSummary$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(SharedGraphicalTakeoffActions.measurementSummary),
-        withLatestFrom(
-          this.layersFacade.layers$,
-          this.drawingsFacade.allActiveDrawings$,
-          this.estimatesFacade.selectedEstimateId$,
-          this.estimatesFacade.selectedEstimate$
-        ),
-        map(([action, layers, allActiveDrawings, selectedEstimateId, selectedEstimate]) => {
-          const measurementReportRequestObject: MeasurementReportRequest = this.buildMeasurementReportRequestObject(
-            layers,
-            allActiveDrawings,
-            selectedEstimateId
-          );
-          this.annotationsFacade.getMeasurementReportData(measurementReportRequestObject, selectedEstimate.name);
-        })
-      ),
-    { dispatch: false }
-  );
-
   renameCurrentDrawing$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -310,7 +286,6 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     private readonly canvasManager: CanvasManager,
     private readonly drawingsFacade: DrawingsFacade,
     private readonly estimatesFacade: EstimatesFacade,
-    private readonly layersFacade: LayersFacade,
     private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private readonly toastService: MepToastService,
     private readonly translocoService: TranslocoService,
@@ -414,21 +389,6 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
         this.store.dispatch(getDrawingsWithAnnotations({ estimateId }));
       }
     });
-  }
-
-  private buildMeasurementReportRequestObject(layers, allActiveDrawings, selectedEstimateId) {
-    let layersIdsNames = Object.assign({}, ...layers.map((x) => ({ [x.id]: x.nodeName })));
-    let drawingsInfo = Object.assign(
-      {},
-      ...allActiveDrawings.map((x) => ({ [x.id]: { name: x.name, unitOfMeasure: x.scale?.drawingUoM?.name } }))
-    );
-
-    const measurementReportRequestObject: MeasurementReportRequest = {
-      estimateId: selectedEstimateId,
-      drawings: drawingsInfo,
-      layers: layersIdsNames,
-    };
-    return measurementReportRequestObject;
   }
 
   ngOnDestroy(): void {

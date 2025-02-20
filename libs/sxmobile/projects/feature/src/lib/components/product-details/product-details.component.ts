@@ -11,9 +11,10 @@ import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-acces
 import { EMPTY_DETAILS_DASH } from '../../assets/constants/product-info.contstans';
 
 @Component({
-  selector: 'mep-product-details',
+	selector: 'mep-product-details',
   templateUrl: './product-details.component.html',
   styleUrl: './product-details.component.scss',
+  standalone: false
 })
 export class ProductDetailsComponent implements OnInit, OnDestroy {
   showSpinner = true;

@@ -3,6 +3,7 @@
   id="mepGrid"
   [mepGridOptions]="gridOptions"
   [dataSource]="gridOptions?.dataSource"
+  [scrolling]="gridOptions?.scrolling"
   (onSelectionChanged)="onSelectionChanged($event)"
   (onContentReady)="onGridContentReady($event)"
   (onCellPrepared)="onCellPrepared($event)"
@@ -13,6 +14,7 @@
   (onEditCanceled)="onEditCanceled($event)"
   (onFocusedCellChanging)="onFocusedCellChanging($event)"
   (onRowValidating)="onRowValidating($event)"
+  (onContextMenuPreparing)="onGridContextMenuPreparing($event)"
 >
   <dxo-load-panel
     indicatorSrc="assets/shared/images/blueSpinner.gif"

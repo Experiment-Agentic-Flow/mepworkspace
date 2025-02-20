@@ -6,9 +6,10 @@ import { map, take } from 'rxjs/operators';
 import { TakeoffHvacFeatureStateServiceInterface } from '../../application-services/state.service';
 
 @Component({
-  selector: 'mep-hvac-takeoff',
+	selector: 'mep-hvac-takeoff',
   templateUrl: './hvac-takeoff.component.html',
   styleUrls: ['./hvac-takeoff.component.scss'],
+  standalone: false
 })
 export class HvacTakeoffComponent implements OnInit {
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;

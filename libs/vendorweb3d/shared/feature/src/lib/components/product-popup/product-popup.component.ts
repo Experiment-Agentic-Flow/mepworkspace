@@ -22,9 +22,10 @@ import {
 import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
 
 @Component({
-  selector: 'mep-product-popup',
+	selector: 'mep-product-popup',
   templateUrl: './product-popup.component.html',
   styleUrl: './product-popup.component.scss',
+  standalone: false
 })
 export class ProductPopupComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();

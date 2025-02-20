@@ -5,10 +5,11 @@ import { LaborDataSource } from '../../models/labor-data-source';
 import { PriceLaborQuantity } from './../../models/price-labor-quantity';
 
 @Component({
-  selector: 'mep-pricing-labor',
+	selector: 'mep-pricing-labor',
   templateUrl: './pricing-labor.component.html',
   styleUrls: ['./pricing-labor.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class PricingLaborComponent implements OnInit {
   @Input() currencySymbol: string;

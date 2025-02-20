@@ -28,8 +28,8 @@ import { Router } from '@angular/router';
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    }
-  ]
+    },
+  ],
 })
 export class EstimateWbsComponent {
   gridOptions: MEPGridOptions;
@@ -50,12 +50,13 @@ export class EstimateWbsComponent {
     this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
 
     combineLatest([
-      this.wbsStateService.companySettings$,
       this.wbsStateService.estimateWbsTreeList$,
       this.wbsStateService.estimateIndustry$,
-      this.translocoService.selectTranslate('grid.name', {}, this.translationScope)])
+      this.wbsFacade.customerForestId$,
+      this.translocoService.selectTranslate('grid.name', {}, this.translationScope),
+    ])
       .pipe(takeUntilDestroyed())
-      .subscribe(([companySettings, estimateWbsTreeList, estimateIndustry]) => {
+      .subscribe(([estimateWbsTreeList, estimateIndustry, customerForestId]) => {
         this.isTranslationLoaded$ = of(true);
         this.gridOptions = this.estimateCategoryGridConfig.getGridOptions();
 
@@ -63,8 +64,8 @@ export class EstimateWbsComponent {
           id: category.id,
           name: this.translocoService.translate('workBreakdownStructure.treeNames.' + category.name),
           treeName: category.name,
-          forestId: companySettings.estimationSettings.wbsForestId,
-          industry: estimateIndustry
+          forestId: customerForestId,
+          industry: estimateIndustry,
         }));
 
         this.sortWbsByNameAndIndustry(this.wbsList);
@@ -72,18 +73,24 @@ export class EstimateWbsComponent {
         this.gridOptions.dataSource = new DataSource({
           store: new ArrayStore({
             key: 'id',
-            data: this.wbsList
+            data: this.wbsList,
           }),
         });
       });
   }
 
-  openSelectedCategory(wbsCategory: { id: string; name: string; treeName: string; forestId: string, industry: DiscriminatorIndustry }) {
+  openSelectedCategory(wbsCategory: {
+    id: string;
+    name: string;
+    treeName: string;
+    forestId: string;
+    industry: DiscriminatorIndustry;
+  }) {
     this.wbsFacade.setSelectedCategory(wbsCategory);
     this.router.navigate(['/estimatewbs/', wbsCategory.name]);
   }
 
-   sortWbsByNameAndIndustry(list: { id: string; name: string; treeName: string; industry: DiscriminatorIndustry }[]) {
+  sortWbsByNameAndIndustry(list: { id: string; name: string; treeName: string; industry: DiscriminatorIndustry }[]) {
     list.sort((a, b) => {
       if (a.name === b.name) {
         return a.industry.localeCompare(b.industry);

@@ -5,9 +5,10 @@ import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 
 @Component({
-  selector: 'mep-detached-graphical-takeoff-toolbar',
+	selector: 'mep-detached-graphical-takeoff-toolbar',
   templateUrl: './detached-graphical-takeoff-toolbar.component.html',
   styleUrls: ['./detached-graphical-takeoff-toolbar.component.scss'],
+  standalone: false
 })
 export class DetachedGraphicalTakeoffToolbarComponent implements OnDestroy {
   readonly modeButtonsDataSource = [

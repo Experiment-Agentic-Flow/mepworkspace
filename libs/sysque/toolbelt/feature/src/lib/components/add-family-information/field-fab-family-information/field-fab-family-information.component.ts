@@ -22,7 +22,7 @@ import {
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { FieldFabConduitSizeRangeVM, IFamilyInformationItem } from '../add-family-information-types';
-import { Subscription } from 'rxjs';
+import { filter, Subscription } from 'rxjs';
 import { LineGraphicsDialogConfig } from '../line-graphics';
 import { CreateServiceTypeDialogConfig } from '../create-service-type';
 import { DeleteServiceTypeDialogConfig } from '../delete-service-type';
@@ -30,9 +30,10 @@ import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common
 import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
-  selector: 'field-fab-family-information',
+	selector: 'field-fab-family-information',
   templateUrl: './field-fab-family-information.component.html',
   styleUrls: ['./field-fab-family-information.component.scss'],
+  standalone: false
 })
 export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   //#region Public members
@@ -666,21 +667,23 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
    */
   public openLineGraphicsDialog(): void {
     // Get patterns from facade
-    let patterns;
-    this.addFamilyInformationFacade.getPatterns().subscribe((data) => (patterns = data));
-
-    // Set dialog config
-    this.lineGraphicsDialogConfig = {
-      color: this.item.serviceTypeColor ? this.item.serviceTypeColor : '#000000',
-      patterns: patterns,
-      currentPattern: this.item.linePattern ? this.item.linePattern : patterns[0],
-      lineWeight: this.item.lineWeight ? Number(this.item.lineWeight) : 1,
-      apply: () => this.applyChanges(),
-      close: () => this.closeLineGraphicsDialog(),
-    };
-
-    // Open dialog
-    this.isLineGraphicsDialogOpen = true;
+        let patterns;
+        this.addFamilyInformationFacade.getPatterns().pipe(filter(data => data !== undefined))
+        .subscribe((data) => {
+          patterns = data;
+          // Set dialog config here
+          this.lineGraphicsDialogConfig = {
+            color: this.item.serviceTypeColor ? this.item.serviceTypeColor : '#000000',
+            patterns: patterns,
+            currentPattern: this.item.linePattern ? this.item.linePattern : patterns[0],
+            lineWeight: this.item.lineWeight ? Number(this.item.lineWeight) : 1,
+            apply: () => this.applyChanges(),
+            close: () => this.closeLineGraphicsDialog(),
+          };
+          
+          // Open dialog
+          this.isLineGraphicsDialogOpen = true;
+        });
   }
 
   /**
