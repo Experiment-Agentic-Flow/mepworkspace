@@ -27,7 +27,7 @@ describe('MeasurementsMapper', () => {
 
   beforeEach(() => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
-    spyOn(annotationObjectInfo, 'isTakeoffType').and.callFake(
+    jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockImplementation(
       (annotation: Annotation | FabricObject): annotation is TakeoffAnnotation | FabricTakeoffAnnotation => {
         if (!(annotation && 'groupType' in annotation)) {
           return false;
