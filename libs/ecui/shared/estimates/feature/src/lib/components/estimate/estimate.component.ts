@@ -10,8 +10,8 @@ import {
   AfterViewChecked,
   AfterViewInit,
 } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { FormulaResult, VariableValue, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
+import { Router } from '@angular/router';
+import { VariableValue, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
 import { CosttypeService, CostTypeDto, CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import {
   EstimateItemService,
@@ -46,9 +46,6 @@ import { WbsHierarchy as WbsHierarchyVM } from '@hcworkspace/ecui/shared/work-br
 import { UnitCustomEditor } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/unit-editor/unit-editor.component';
 
 import {
-  ConditionCriteria,
-  ConditionInfo,
-  DataType,
   DisplayCategory,
   FieldPath,
   RepositoryByKey,
@@ -58,11 +55,16 @@ import {
   TrackableChangeUpdate,
   ValuesProvider,
   TrackableChange,
-  ChangeType,
   FieldUtils,
-  TwineException,
-  FieldInfoBase,
 } from '@hcworkspace/ecui/utils-common';
+import {
+  ConditionCriteria,
+  ConditionInfo,
+  DataType,
+  ChangeType,
+  ChangeMethod,
+  FieldInfoBase,
+} from '@hcworkspace/ecui/utils-common-model';
 import {
   BsSimpleModalComponent,
   ChooseBoxComponent,
@@ -94,9 +96,7 @@ import { BsComponentModalComponent } from 'libs/ecui/ui-common/src/lib/component
 import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
 import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import {
-  ChangeMethod,
   CommandRouter,
-  CommandState,
   ContextMenuCommand,
   KeyboardEventKey,
   PanelToolbarHelper,
@@ -220,6 +220,7 @@ export enum PtbItemNames {
   selector: "twine-estimate",
   templateUrl: "./estimate.component.html",
   styleUrls: ["./estimate.component.css"],
+  standalone: false
 })
 export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, AfterViewChecked {
   estimate: Estimate;

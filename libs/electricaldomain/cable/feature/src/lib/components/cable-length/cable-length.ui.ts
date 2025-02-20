@@ -19,7 +19,7 @@ defineCustomElements();
   templateUrl: './cable-length.ui.html',
   styleUrls: ['./cable-length.ui.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
-  })
+})
 export class CableLengthUi implements OnInit {
   static validationGroup = 'CableLength';
 

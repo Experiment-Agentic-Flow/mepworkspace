@@ -22,7 +22,8 @@ import { CustomerViewModel } from '../models/customer-view-model';
 @Component({
   selector: 'app-contractor-reports',
   templateUrl: './contractor-reports.component.html',
-  styleUrls: [ './contractor-reports.component.scss']
+  styleUrls: [ './contractor-reports.component.scss'],
+  standalone: false
 })
 
 export class ContractorReportsComponent extends ReportsBaseComponent {

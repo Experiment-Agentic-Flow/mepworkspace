@@ -9,6 +9,7 @@ import { AddModelDialogService } from '../../../services/add-model-dialog.servic
   selector: 'mep-select-toi-builder-properties',
   templateUrl: './select-toi-builder-properties.component.html',
   styleUrl: './select-toi-builder-properties.component.scss',
+  standalone: false
 })
 export class SelectToiBuilderPropertiesComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();

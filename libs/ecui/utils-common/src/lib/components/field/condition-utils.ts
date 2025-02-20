@@ -1,7 +1,7 @@
 import { FieldPath } from "./fieldpath";
-import { ConditionInfo } from "./conditioninfo";
-import { ConditionCriteria } from "./conditioninfo";
-import { DataType } from './datatype';
+import { ConditionInfo } from '@hcworkspace/ecui/utils-common-model';
+import { ConditionCriteria } from '@hcworkspace/ecui/utils-common-model';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FieldUtils } from "./field-utils";
 
 export class ConditionUtils {

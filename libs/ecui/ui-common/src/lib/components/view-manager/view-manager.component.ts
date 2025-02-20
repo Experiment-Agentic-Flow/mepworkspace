@@ -53,7 +53,8 @@ export class ViewItem extends BsBaseItem {
     './view-manager.component.scss',
     '../bs-dropdown/base-dropdown/base-dropdown.css',
     '../bs-combobox/bs-combobox.component.css'
-  ]
+  ],
+  standalone: false
 })
 export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDestroy, OnChanges {
   consts = { name: { maxLength: ViewInfo.constraints.name.maxLength } };

@@ -13,6 +13,7 @@ import { MockComponent, MockModule } from 'ng-mocks';
       <mep-status-cell-template [cell]="cell"></mep-status-cell-template>
     </dx-data-grid>
   `,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [];

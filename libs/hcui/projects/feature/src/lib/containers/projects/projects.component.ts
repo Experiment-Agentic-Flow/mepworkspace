@@ -15,6 +15,7 @@ import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/share
   selector: 'mep-estimation-projects',
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
+  standalone: false
 })
 export class ProjectsComponent implements OnInit, OnDestroy {
   @ViewChild('projectsGrid', { static: true }) projectsGrid: SharedProjectsComponent;

@@ -3,8 +3,6 @@ import { CommonModule } from '@angular/common';
 import { BusyDirective } from './directives/busy.directive';
 
 import { ToastService } from './services/toast/toast.service';
-import { UtilsConfig } from './config/models/utils-config';
-import { UtilsConfigService } from './config/services/utils-config.service';
 import './components/extensions/extensions.module';
 import { CookieService } from 'ngx-cookie-service';
 import { TranslocoModule } from '@ngneat/transloco';
@@ -39,15 +37,10 @@ import { SafeHtmlPipe } from './components/pipes/safehtml.pipe';
   providers: [ToastService, CookieService]
 })
 export class UtilsCommonModule {
-  public static forRoot(config: UtilsConfig): ModuleWithProviders<UtilsCommonModule> {
+  public static forRoot(): ModuleWithProviders<UtilsCommonModule> {
     return {
       ngModule: UtilsCommonModule,
-      providers: [
-        {
-          provide: UtilsConfigService,
-          useValue: config
-        }
-      ]
+      providers: []
     };
   }
 }

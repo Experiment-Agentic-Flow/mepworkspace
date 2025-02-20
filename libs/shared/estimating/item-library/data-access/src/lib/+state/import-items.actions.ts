@@ -8,10 +8,8 @@ export const fileExtractionInProgress = createAction('[ImportItems] File Extract
 
 export const collectionExtractionInProgress = createAction(
   '[ImportItems] Collection Extraction In Progress',
-  props<{ estimatedTimeRemaining: number }>()
+  props<{ estimatedTimeRemaining: number, progressValue: number }>()
 );
-
-export const collectionExtracted = createAction('[ImportItems] Collection Extracted');
 
 export const fileExtractionCompleted = createAction('[ImportItems] File Extraction Completed');
 
@@ -19,7 +17,7 @@ export const fileExtractionFailed = createAction('[ImportItems] File Extraction 
 
 export const dataStagingInProgress = createAction(
   '[ImportItems] Data Staging In Progress',
-  props<{ estimatedTimeRemaining: number }>()
+  props<{ estimatedTimeRemaining: number, progressValue: number }>()
 );
 
 export const dataStagingFailed = createAction('[ImportItems] Data Staging Failed');

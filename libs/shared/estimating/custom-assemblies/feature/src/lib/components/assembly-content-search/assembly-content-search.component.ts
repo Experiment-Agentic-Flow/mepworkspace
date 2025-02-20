@@ -20,9 +20,9 @@ import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/t
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
+import { AssembliesSearchConfigFactoryService } from '../../services/assemblies-search-config-factory.service';
 import { combineLatest, Observable } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import { featureScopeFactory } from '../../transloco.scope';
 import { AssembliesContentSearchConfigFactoryService } from '../../services/assemblies-content-search-config-factory.service';
 
@@ -64,12 +64,12 @@ export class AssemblyContentSearchComponent implements OnInit {
     activeSearchTab = ContentSearchType.Library
 
   constructor(
-    private stateService: StateService,
     private translocoService: TranslocoService,
     private assembliesFacade: AssembliesFacade,
     private toastService: MepToastService,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
     private applicationSettingsApi: ApplicationSettingsApi,
+    private assembliesSearchConfigFactoryService: AssembliesSearchConfigFactoryService,
     private assembliesContentSearchConfigFactoryService: AssembliesContentSearchConfigFactoryService
   ) {
     this.libraryContentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
@@ -106,7 +106,7 @@ export class AssemblyContentSearchComponent implements OnInit {
       .getSearchConfig(this.applicationSettingsApi.region())
       .pipe(map((searchConfig) => [searchConfig]));
 
-    return combineLatest([this.stateService.contentSearchProvidersConfig$, itemLibrarySearchConfig])
+    return combineLatest([this.assembliesSearchConfigFactoryService.contentSearchProvidersConfig$, itemLibrarySearchConfig])
       .pipe(map(([config1, config2]) => [...config1, ...config2]))
       .subscribe((providers) => {
         this.libraryContentSearchOptions.providers.push(...providers);

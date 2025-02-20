@@ -10,6 +10,7 @@ import { NotificationService } from '../../services/notification.service';
   selector: 'mep-summary-notifications',
   templateUrl: './summary-notifications.component.html',
   styleUrls: ['./summary-notifications.component.scss'],
+  standalone: false
 })
 export class SummaryNotificationsComponent implements OnDestroy {
   isAlive = true;

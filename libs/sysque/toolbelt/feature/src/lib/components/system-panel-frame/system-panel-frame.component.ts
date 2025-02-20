@@ -53,6 +53,7 @@ import { SystemOperationsService } from '../system-operations/system-operations.
   selector: 'sysque-system-panel-frame',
   templateUrl: './system-panel-frame.component.html',
   styleUrls: ['./system-panel-frame.component.scss'],
+  standalone: false
 })
 export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() addFittingMode: boolean;

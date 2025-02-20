@@ -10,8 +10,8 @@ import { CostType } from './CostType'
 import { CostCenter } from './CostCenter'
 import { WbsLink } from './WbsLink'
 import { ViewRecParent } from '@hcworkspace/ecui/ui-common'
-import { Enumerable, FieldInfo, RepositoryByCode, RepositoryByName, TwineException } from '@hcworkspace/ecui/utils-common';
-import { RepositoryById, RepositoryByKey, RepositoryByKeys } from  "@hcworkspace/ecui/utils-common";
+import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
+import { RepositoryById, RepositoryByKey, RepositoryByKeys, Enumerable, TwineException } from  "@hcworkspace/ecui/utils-common";
 
 import { TypeId } from './TypeId';
 import { Guid } from 'guid-typescript';

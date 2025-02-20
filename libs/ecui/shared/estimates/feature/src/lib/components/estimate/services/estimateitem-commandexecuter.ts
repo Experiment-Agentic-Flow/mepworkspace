@@ -10,14 +10,14 @@ import {
   CommandState,
   SpreadsheetRowCellCommandNames,
   ViewInfoKeys,
-  ChooseBoxChooser,
 } from '@hcworkspace/ecui/ui-common';
+import {
+  FieldPath,
+} from '@hcworkspace/ecui/utils-common';
 import {
   ChangeMethod,
   ChangeType,
-  FieldPath,
-  FieldUtils,
-} from '@hcworkspace/ecui/utils-common';
+} from '@hcworkspace/ecui/utils-common-model';
 
 import { ViewRow } from '@hcworkspace/ecui/ui-common';
 import {

@@ -1,4 +1,4 @@
-import { ConditionInfo } from  "@hcworkspace/ecui/utils-common";
+import { ConditionInfo, ChangeMethod } from  "@hcworkspace/ecui/utils-common-model";
 import { Estimate } from "./Estimate";
 import { EstimatingEntity } from "./TwineRec";
 import { TypeId } from "./TypeId";
@@ -6,7 +6,6 @@ import { TotalsPageItemDto } from '../data/totalspageitemdto';
 import { TranslocoService } from "@ngneat/transloco";
 import { Guid } from 'guid-typescript';
 import { EstimateDataAccess } from "../services/EstimateDataAccess";
-import { ChangeMethod } from "libs/ecui/utils-common/src/lib/components/change/change-method";
 import { ViewConditionInfo } from "@hcworkspace/ecui/ui-common";
 
 export enum TotalsPageItemType {

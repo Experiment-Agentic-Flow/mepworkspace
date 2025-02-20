@@ -20,6 +20,7 @@ validateDevExtremeLicense();
       [isGroupingApplied]="isGroupingApplied"
     ></mep-auto-rename-result-cell-template>
   </dx-data-grid> `,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

@@ -35,6 +35,7 @@ import { IOutputData } from 'angular-split';
     ResultFilterFacade,
     ResultFilterEffects,
   ],
+  standalone: false
 })
 export class ContentSearchComponent implements OnInit {
   @Input() options: ContentSearchOptions = new ContentSearchOptions();

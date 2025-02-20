@@ -14,7 +14,8 @@ import { Router } from '@angular/router';
   // tslint:disable-next-line: component-selector
   selector: 'edit-assemblies-header',
   templateUrl: './edit-assemblies-header.component.html',
-  styleUrls: ['./edit-assemblies-header.component.scss']
+  styleUrls: ['./edit-assemblies-header.component.scss'],
+  standalone: false
 })
 export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   @Input() library: LibraryData;

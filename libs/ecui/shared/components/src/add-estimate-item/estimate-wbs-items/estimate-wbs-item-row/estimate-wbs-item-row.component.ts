@@ -5,7 +5,8 @@ import { KeyboardEventKey } from '../../../../../../ui-common/src/lib/components
 @Component({
   selector: 'twineworkspace-estimate-wbs-item-row',
   templateUrl: './estimate-wbs-item-row.component.html',
-  styleUrls: ['./estimate-wbs-item-row.component.scss']
+  styleUrls: ['./estimate-wbs-item-row.component.scss'],
+  standalone: false
 })
 export class EstimateWbsItemRowComponent implements OnInit {
 

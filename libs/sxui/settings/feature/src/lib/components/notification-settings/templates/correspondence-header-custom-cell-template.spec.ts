@@ -9,6 +9,7 @@ import { CorrespondenceHeaderCustomCellTemplateComponent } from './correspondenc
     <dxi-column [dataField]="dataField" [caption]="caption" headerCellTemplate="headerCustomCellTemplate"></dxi-column>
     <mep-correspondence-header-custom-cell-template></mep-correspondence-header-custom-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

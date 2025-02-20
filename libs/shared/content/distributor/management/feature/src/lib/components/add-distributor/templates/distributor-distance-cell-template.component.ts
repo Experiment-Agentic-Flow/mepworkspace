@@ -15,6 +15,7 @@ import { Component } from '@angular/core';
       </div>
     </div>
   `,
+  standalone: false
 })
 export class DistributorDistanceCellTemplateComponent {
   public convertMetresToMiles(metres: number) {

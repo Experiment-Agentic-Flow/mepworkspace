@@ -13,6 +13,7 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class SummaryPricePerUnitCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

@@ -46,6 +46,7 @@ import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.ser
   selector: 'sysque-category-scope',
   templateUrl: './category-scope.component.html',
   styleUrls: ['./category-scope.component.scss'],
+  standalone: false
 })
 export class CategoryScopeComponent implements OnInit, OnDestroy {
   @Input() addFittingMode: boolean;

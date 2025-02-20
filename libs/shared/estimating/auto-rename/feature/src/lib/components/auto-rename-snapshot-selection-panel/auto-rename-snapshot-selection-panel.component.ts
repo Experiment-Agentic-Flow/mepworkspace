@@ -8,6 +8,7 @@ import { map } from 'rxjs/operators';
   templateUrl: './auto-rename-snapshot-selection-panel.component.html',
   styleUrls: ['./auto-rename-snapshot-selection-panel.component.scss'],
   providers: [AutoRenameSnapshotSelectionPanelFacade],
+  standalone: false
 })
 export class AutoRenameSnapshotSelectionPanelComponent {
   drawingNameSnapshotImageUrl$: Observable<string>;
