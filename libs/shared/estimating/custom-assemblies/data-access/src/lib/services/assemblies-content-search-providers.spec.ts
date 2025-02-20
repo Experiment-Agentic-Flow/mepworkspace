@@ -1,199 +1,47 @@
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { Catalog, ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { AssembliesContentSearchProviders } from './assemblies-content-search-providers';
-import { DiscoveryHvacRectangularProvider, DiscoveryHvacRoundProvider, RecommendedItemsContentProvider, TrimbleLibraryAssembliesContentProvider, TrimbleLibraryContentProvider, TrimbleLibraryWorkbenchAssembliesContentProvider } from '@hcworkspace/hcui/content-providers/feature';
-import { signal } from '@angular/core';
-import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
+import { TrimbleLibraryAssembliesContentProvider, TrimbleLibraryWorkbenchAssembliesContentProvider } from '@hcworkspace/hcui/content-providers/feature';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
-import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('AssembliesContentSearchProviders', () => {
   let trimbleLibraryAssembliesContentProvider: TrimbleLibraryAssembliesContentProvider;
   let trimbleLibraryWorkbenchAssembliesContentProvider: TrimbleLibraryWorkbenchAssembliesContentProvider;
-  const featureFlagsApiStub = MockService(FeatureFlagsApi,{
-    getFlagStatus: () => signal(false),
-  });
 
   beforeEach(() => {
-    const itemLibraryContentProvider = {};
-    const hvacRectangularProvider = {};
-    const hvacRoundProvider = {};
-    const estimateFacade = {
-      selectedEstimate$: of(<any>{}),
-    };
-    const recommendedItemsContentProvider = {};
-
     trimbleLibraryAssembliesContentProvider = MockService(TrimbleLibraryAssembliesContentProvider);
     trimbleLibraryWorkbenchAssembliesContentProvider = MockService(TrimbleLibraryWorkbenchAssembliesContentProvider);
 
     TestBed.configureTestingModule({
       providers: [
         AssembliesContentSearchProviders,
-        { provide: RecommendedItemsContentProvider, useFactory: () => recommendedItemsContentProvider },
-        { provide: TrimbleLibraryContentProvider, useValue: trimbleLibraryContentProvider },
-        { provide: DiscoveryHvacRectangularProvider, useFactory: () => hvacRectangularProvider },
-        { provide: DiscoveryHvacRoundProvider, useFactory: () => hvacRoundProvider },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: TrimbleLibraryAssembliesContentProvider, useValue: trimbleLibraryAssembliesContentProvider },
         {
           provide: TrimbleLibraryWorkbenchAssembliesContentProvider,
           useValue: trimbleLibraryWorkbenchAssembliesContentProvider,
         },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
       ],
     });
-
-    mockItemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
-    mockItemLibraryContentProvider.providerName = 'Item Library';
   });
 
   it('should be created', () => {
-    const subject = TestBed.inject(ContentProviderFactory);
+    const subject = TestBed.inject(AssembliesContentSearchProviders);
     expect(subject).toBeTruthy();
   });
 
-  describe('recommendedItemsContentProviders$', () => {
-    it('should return the Recommended Items content provider', () => {
-      const recommenedItemsContentProvider = TestBed.inject(RecommendedItemsContentProvider);
-      recommenedItemsContentProvider.providerKey = 'recommendedItems';
-
-      const subject = TestBed.inject(ContentProviderFactory);
-
-      let recommendedItemsProviders;
-      subject.recommendedItemsContentProviders$.subscribe((providers) => (recommendedItemsProviders = providers));
-
-      expect(recommendedItemsProviders).toEqual([recommenedItemsContentProvider]);
-    });
-  });
-
   describe('assembliesContentProviders$', () => {
-    it(`should return single assemblies provider for any region: TrimbleLibraryAssembliesContentProvider type`, () => {
+    it(`should return the assembly providers for trimble library assemblies and workbench assemblies`, () => {
       trimbleLibraryAssembliesContentProvider.providerKey = TOPAZ_ASSEMBLIES_PROVIDER_KEY;
       trimbleLibraryWorkbenchAssembliesContentProvider.providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
+    
 
-      const subject = TestBed.inject(ContentProviderFactory);
+      const subject = TestBed.inject(AssembliesContentSearchProviders);
       let assembliesProviders;
       subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
 
       expect(assembliesProviders[0]).toEqual(trimbleLibraryAssembliesContentProvider);
       expect(assembliesProviders[1]).toEqual(trimbleLibraryWorkbenchAssembliesContentProvider);
-    });
-  });
-
-  it(`should return single workbench assemblies provider for supported region: TrimbleLibraryWorkbenchAssembliesContentProvider type`, () => {
-    trimbleLibraryWorkbenchAssembliesContentProvider.providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
-
-    const subject = TestBed.inject(ContentProviderFactory);
-    let assembliesProviders;
-    subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
-
-    expect(assembliesProviders).toEqual([
-      trimbleLibraryAssembliesContentProvider,
-      trimbleLibraryWorkbenchAssembliesContentProvider,
-    ]);
-  });
-
-  describe('hvacContentProviders$', () => {
-    it('should return both HVAC content providers if the HVAC Industry feature is enabled', () => {
-      const hvacRectangularProvider = TestBed.inject(DiscoveryHvacRectangularProvider);
-      hvacRectangularProvider.providerKey = 'rectangular';
-      const hvacRoundProvider = TestBed.inject(DiscoveryHvacRoundProvider);
-      hvacRoundProvider.providerKey = 'round';
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-
-      const subject = TestBed.inject(ContentProviderFactory);
-
-      let hvacProviders;
-      subject.hvacContentProviders$.subscribe((providers) => (hvacProviders = providers));
-
-      expect(hvacProviders).toEqual([hvacRectangularProvider, hvacRoundProvider]);
-    });
-
-    it('should return no HVAC content providers if the HVAC Industry feature is NOT enabled', () => {
-      const hvacRectangularProvider = TestBed.inject(DiscoveryHvacRectangularProvider);
-      hvacRectangularProvider.providerKey = 'rectangular';
-      const hvacRoundProvider = TestBed.inject(DiscoveryHvacRoundProvider);
-      hvacRoundProvider.providerKey = 'round';
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
-
-      const subject = TestBed.inject(ContentProviderFactory);
-
-      let hvacProviders;
-      subject.hvacContentProviders$.subscribe((providers) => (hvacProviders = providers));
-
-      expect(hvacProviders).toEqual([]);
-    });
-  });
-
-  describe('libraryTakeoffProviders', () => {
-    it('should return TrimbleLibraryContentProvider and Item Library Provider', (done) => {
-      const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
-
-      const subject = TestBed.inject(ContentProviderFactory);
-
-      subject.libraryTakeoffProviders$.subscribe((configs) => {
-        expect(configs).toEqual([trimbleLibraryContentProvider, mockItemLibraryContentProvider]);
-        done();
-      });
-    });
-  });
-
-  describe('contentProviders$', () => {
-    it('should return the trimbleLibraryContentProvider and  itemLibraryProvider as Providers', () => {
-      const trimbleLibraryContentProvider = TestBed.inject(TrimbleLibraryContentProvider);
-      trimbleLibraryContentProvider.providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
-
-      const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
-      itemLibraryContentProvider.providerKey = Catalog.ItemLibrary;
-
-      const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
-
-      const subject = TestBed.inject(ContentProviderFactory);
-
-      // Act
-      let allProviders;
-      subject.contentProviders$.subscribe((providers) => (allProviders = providers));
-
-      // Assert
-      expect(allProviders).toEqual([trimbleLibraryContentProvider, itemLibraryContentProvider]);
-    });
-  });
-
-  describe('libraryContentProviders$', () => {
-    it('should return TrimbleLibraryContentProvider and ItemLibraryProvider', (done) => {
-      const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
-
-      const subject = TestBed.inject(ContentProviderFactory);
-
-      subject.libraryContentProviders$.subscribe((configs) => {
-        expect(configs).toEqual([trimbleLibraryContentProvider, mockItemLibraryContentProvider]);
-        done();
-      });
-    });
-  });
-
-  describe('favoritesContentProviders$', () => {
-    it('should unsubscribe', () => {
-      const subject = TestBed.inject(ContentProviderFactory);
-      const unsubscribeSpy = jest.spyOn(subject.unsubscribe$, 'next');
-
-      subject.ngOnDestroy();
-
-      expect(unsubscribeSpy).toHaveBeenCalled();
     });
   });
 });
