@@ -22,5 +22,6 @@
   },
   "contextMenu": {
     "findOnDrawing": "Trouver sur dessin"
-  }
+  },
+  "failedToUpdateMeasurement": "Impossible de mettre à jour la mesure"
 }
