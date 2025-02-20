@@ -5,6 +5,7 @@ export const MANUFACTURER_PRICE_UPDATE_KEY = 'manufacturerPriceUpdate';
 
 export interface ManufacturerPriceUpdateState {
   pricingUpdateStatus: { progress: number; progressText: string };
+  signalRConnected: boolean;
 }
 
 export interface ManufacturerPriceUpdatePartialState {
@@ -13,10 +14,15 @@ export interface ManufacturerPriceUpdatePartialState {
 
 export const initialState: ManufacturerPriceUpdateState = {
   pricingUpdateStatus: undefined,
+  signalRConnected: false,
 };
 
 const manufacturerPriceUpdateReducer = createReducer(
   initialState,
+  on(ManufacturerPriceUpdateActions.manufacturerPricingUpdateConnected, (state) => ({
+    ...state,
+    signalRConnected: true,
+  })),
   on(
     ManufacturerPriceUpdateActions.createManufacturerPriceUpdateConnection,
     ManufacturerPriceUpdateActions.manufacturerPricingUpdate,

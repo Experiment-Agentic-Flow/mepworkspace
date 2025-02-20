@@ -69,6 +69,13 @@ describe('Manufacturer Price Update Reducer', () => {
 
         expect(result.pricingUpdateStatus).toEqual(input.newPricingUpdateStatus);
       });
+
+      it('should set the signalRConnected to true when signalR connection is made', () => {
+        const state = <any>{ signalrConnected: false };
+        const result = fromManufacurerPriceUpdateReducer.reducer(state, ManufacturerPriceUpdateActions.manufacturerPricingUpdateConnected());
+
+        expect(result.signalRConnected).toBeTrue();
+      });
     });
   });
 });
