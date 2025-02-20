@@ -8,4 +8,3 @@ import '../src/lib/components/extensions/keyboard-event-extensions';
 import '../src/lib/components/extensions/mouse-event-extensions';
 import '../src/lib/components/extensions/object-extensions';
 import '../src/lib/components/extensions/string-extensions';
-import '../src/lib/components/extensions/string-utils';

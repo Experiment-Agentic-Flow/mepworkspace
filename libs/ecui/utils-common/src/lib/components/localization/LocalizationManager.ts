@@ -33,6 +33,18 @@ export class LocaleId {
   }
 }
 
+export const GermanTranslation = {
+  targetLang: "de-DE",
+  transUnits: [
+      // Generic
+      {
+          id: "Generic_Project",
+          source: "Project",
+          target: "(de-DE)Project"
+      },
+  ]
+}
+
 @Injectable({ providedIn: 'root' })
 export class LocalizationManager {
   constructor() {
@@ -42,10 +54,10 @@ export class LocalizationManager {
 
   // Supported cultures; must match w/ server's
   // https://en.wikipedia.org/wiki/Date_and_time_notation_in_the_Netherlands
-  private static readonly supportedCultures = ['en-US', 'nl'];
+  private static readonly supportedCultures = ['en-US', 'de-DE', 'nl'];
 
   private language: string;
-  private translations: Translation[] = [];
+  private translations: Translation[] = [GermanTranslation as Translation];
   // Index to above
   private langIndex = 0;
 
