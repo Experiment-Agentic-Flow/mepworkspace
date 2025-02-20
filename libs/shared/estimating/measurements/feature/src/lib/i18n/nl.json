@@ -22,5 +22,6 @@
   },
   "contextMenu": {
     "findOnDrawing": "Op tekening vinden"
-  }
+  },
+  "failedToUpdateMeasurement": "Telling kon niet worden bijgewerkt"
 }
