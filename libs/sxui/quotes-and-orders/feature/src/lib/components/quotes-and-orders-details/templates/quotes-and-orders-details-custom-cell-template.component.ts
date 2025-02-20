@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'mep-quotes-and-orders-details-custom-cell-template',
+	selector: 'mep-quotes-and-orders-details-custom-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'customCellTemplate'"
@@ -14,6 +14,7 @@ import { Component } from '@angular/core';
       <ng-template #elseBlock>{{ cell.data[cell.column.dataField] }}</ng-template>
     </div>
   `,
+  standalone: false
 })
 export class QuotesAndOrdersDetailsCustomCellTemplateComponent {
   constructor() {}

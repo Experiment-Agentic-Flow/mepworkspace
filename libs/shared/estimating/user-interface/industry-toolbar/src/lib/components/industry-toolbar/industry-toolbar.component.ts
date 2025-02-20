@@ -3,9 +3,10 @@ import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/
 import { Subject } from 'rxjs';
 
 @Component({
-  selector: 'mep-industry-toolbar',
+	selector: 'mep-industry-toolbar',
   templateUrl: './industry-toolbar.component.html',
   styleUrls: ['./industry-toolbar.component.scss'],
+  standalone: false
 })
 export class IndustryToolbarComponent implements OnInit, OnDestroy {
   @Input() industries;

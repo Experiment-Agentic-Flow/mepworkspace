@@ -7,9 +7,10 @@ import { TranslocoService } from '@ngneat/transloco';
 import { map } from 'rxjs';
 
 @Component({
-  selector: 'mep-symbol-point-selector',
+	selector: 'mep-symbol-point-selector',
   templateUrl: './symbol-point-selector.component.html',
   styleUrls: ['./symbol-point-selector.component.scss'],
+  standalone: false
 })
 export class SymbolPointSelectorComponent implements OnChanges {
   @Input() selectedAnnotations: Annotation[];

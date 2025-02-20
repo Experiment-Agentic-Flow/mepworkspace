@@ -7,9 +7,10 @@ import { PricingStatuses } from '@hcworkspace/shared/content/distributor/pricing
 import { PricingStatusService } from '../../services/pricing-status.service';
 
 @Component({
-  selector: 'mep-pricing-status',
+	selector: 'mep-pricing-status',
   templateUrl: './pricing-status.component.html',
   styleUrls: ['./pricing-status.component.scss'],
+  standalone: false
 })
 export class PricingStatusComponent implements OnInit, OnDestroy {
   statusHeading = '';

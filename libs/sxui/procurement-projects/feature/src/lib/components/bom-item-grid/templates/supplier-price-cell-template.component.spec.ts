@@ -5,7 +5,7 @@ import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { SupplierPriceCellTemplateComponent } from './supplier-price-cell-template.component';
 
 @Component({
-  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column
       dataField="supplierPrice"
       caption="Supplier Price"
@@ -16,6 +16,7 @@ import { SupplierPriceCellTemplateComponent } from './supplier-price-cell-templa
       [isGroupingApplied]="isGroupingApplied"
     ></mep-supplier-price-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

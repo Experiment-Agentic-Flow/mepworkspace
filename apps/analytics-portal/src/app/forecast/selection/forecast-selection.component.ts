@@ -27,9 +27,10 @@ import { BehaviorSubject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged, map, switchMap, takeWhile } from 'rxjs/operators';
 
 @Component({
-    selector: 'app-forecast-selection',
+	selector: 'app-forecast-selection',
     templateUrl: './forecast-selection.component.html',
-    styleUrls: ['./forecast-selection.component.scss']
+    styleUrls: ['./forecast-selection.component.scss'],
+  standalone: false
 })
 
 export class ForecastSelectionComponent implements OnInit, OnDestroy {

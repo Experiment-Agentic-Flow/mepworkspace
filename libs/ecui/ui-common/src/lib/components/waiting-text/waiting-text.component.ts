@@ -2,12 +2,13 @@ import { Component, OnInit, Input } from "@angular/core"
 import { WaitingTextLogic } from '@hcworkspace/ecui/utils-common';
 
 @Component({
-    // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
     selector: "waiting-text",
     templateUrl: "./waiting-text.component.html",
     styleUrls: [
         "./waiting-text.component.css"
-    ]
+    ],
+  standalone: false
 })
 export class WaitingTextComponent implements OnInit {
     @Input() waitingTextLogic: WaitingTextLogic;

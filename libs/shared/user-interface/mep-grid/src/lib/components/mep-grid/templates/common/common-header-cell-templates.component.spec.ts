@@ -7,9 +7,10 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 validateDevExtremeLicense();
 
 @Component({
-  template: `<dx-data-grid id="gridContainer" [dataSource]="[]" [columns]="columns">
+	template: `<dx-data-grid id="gridContainer" [dataSource]="[]" [columns]="columns">
     <mep-common-header-cell-templates [currencySymbol]="currencySymbol"></mep-common-header-cell-templates>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   currencySymbol: string;

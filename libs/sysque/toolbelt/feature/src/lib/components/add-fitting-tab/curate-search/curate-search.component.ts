@@ -11,9 +11,10 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 
 @Component({
-  selector: 'sysque-curate-search',
+	selector: 'sysque-curate-search',
   templateUrl: './curate-search.component.html',
   styleUrls: ['./curate-search.component.scss'],
+  standalone: false
 })
 export class CurateSearchComponent implements OnInit {
   curateSearchVm: CurateSearchVm = new CurateSearchVm();;

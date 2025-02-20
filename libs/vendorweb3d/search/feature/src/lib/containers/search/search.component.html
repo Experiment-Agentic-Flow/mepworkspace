@@ -37,7 +37,7 @@
               <ng-container *ngIf="hasExtendedAccess">
                 <mep-multi-select-checkbox
                   class="check-box-container"
-                  [selectionState]="allProductsPerPageSelectionState"
+                  [selectionState]="productsPageSelectionState"
                   (checkboxChanged)="toggleProductsSelectionPerPage($event)"
                 ></mep-multi-select-checkbox>
               </ng-container>
@@ -81,7 +81,7 @@
                   <mep-product-tile
                     [item]="item"
                     [hasExtendedAccess]="hasExtendedAccess"
-                    [selected]="!!selectedProductsMap[item.id]"
+                    [selected]="selectionService.selectedProductsPerPage[pageNumber]?.has(item.id) || false"
                     (productClicked)="fetchAndShowProductDetails($event)"
                     (selectProducts)="productSelected($event)"
                     (removeSelectedProduct)="productSelectRemoved($event)">
@@ -100,7 +100,7 @@
                   <mep-product-list-item
                     [item]="item"
                     [hasExtendedAccess]="hasExtendedAccess"
-                    [selected]="!!selectedProductsMap[item.id]"
+                    [selected]="selectionService.selectedProductsPerPage[pageNumber]?.has(item.id) || false"
                     (productClicked)="fetchAndShowProductDetails($event)"
                     (selectProducts)="productSelected($event)"
                     (removeSelectedProduct)="productSelectRemoved($event)"

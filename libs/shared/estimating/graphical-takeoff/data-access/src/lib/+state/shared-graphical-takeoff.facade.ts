@@ -196,6 +196,16 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.selectAnnotationsByGroupIds({ groupIds, isExternal }));
   }
 
+  selectAnnotationsByMeasurementIdsOnDrawing(measurementIds: string[], drawingId: string, isExternal: boolean) {
+    this.store.dispatch(
+      SharedGraphicalTakeoffActions.selectAnnotationsByMeasurementIdsOnDrawing({
+        measurementIds,
+        drawingId,
+        isExternal,
+      })
+    );
+  }
+
   drawSearchResults(resultsToDraw: ResultsToDraw) {
     this.store.dispatch(SharedGraphicalTakeoffActions.drawSearchResults({ resultsToDraw }));
   }

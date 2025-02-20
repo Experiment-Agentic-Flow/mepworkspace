@@ -11,13 +11,14 @@ import { TakeoffAuditTrailAssemblyDetailGridColumnDefinition } from './configura
 import { TakeoffAuditTrailAssemblyDetailGridConfig } from './configuration/takeoff-audit-trail-assembly-detail-grid.config';
 
 @Component({
-  selector: 'mep-takeoff-audit-trail-assembly-detail-grid', 
+	selector: 'mep-takeoff-audit-trail-assembly-detail-grid', 
   templateUrl: './takeoff-audit-trail-assembly-detail-grid.component.html',
   styleUrl: './takeoff-audit-trail-assembly-detail-grid.component.scss', 
    providers: [
       TakeoffAuditTrailAssemblyDetailGridColumnDefinition,  
       TakeoffAuditTrailAssemblyDetailGridConfig,
     ],
+  standalone: false
 })
 export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) assemblyDetailGrid: MEPGridComponent;

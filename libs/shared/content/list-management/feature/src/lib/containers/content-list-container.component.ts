@@ -9,9 +9,10 @@ import { ContentListOptions } from '@hcworkspace/shared/content/list-management/
 import { Subject, takeUntil } from 'rxjs';
 
 @Component({
-  selector: 'mep-content-list-container',
+	selector: 'mep-content-list-container',
   templateUrl: './content-list-container.component.html',
   styleUrls: ['./content-list-container.component.scss'],
+  standalone: false
 })
 export class ContentListContainerComponent implements OnInit, OnDestroy {
   @Input() options: ContentListOptions;

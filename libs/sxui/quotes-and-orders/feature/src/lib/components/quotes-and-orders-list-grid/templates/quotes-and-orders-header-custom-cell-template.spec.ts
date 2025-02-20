@@ -5,10 +5,11 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { QuotesAndOrdersHeaderCustomCellTemplateComponent } from './quotes-and-orders-header-custom-cell-template';
 
 @Component({
-  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column [dataField]="dataField" [caption]="caption" headerCellTemplate="headerCustomCellTemplate"></dxi-column>
     <mep-quotes-and-orders-header-custom-cell-template></mep-quotes-and-orders-header-custom-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

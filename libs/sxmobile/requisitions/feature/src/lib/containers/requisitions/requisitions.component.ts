@@ -7,9 +7,10 @@ import { Router } from '@angular/router';
 import { requisitionTabsConst } from '@hcworkspace/sxmobile/shared/model';
 
 @Component({
-  selector: 'mep-requisitions',
+	selector: 'mep-requisitions',
   templateUrl: './requisitions.component.html',
   styleUrl: './requisitions.component.scss',
+  standalone: false
 })
 export class RequisitionsComponent implements OnDestroy, OnInit {
   private unsubscribe$ = new Subject<void>();

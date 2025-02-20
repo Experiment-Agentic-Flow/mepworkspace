@@ -6,12 +6,13 @@ import { FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
 
 
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: "list-manager",
   templateUrl: "./list-manager.component.html",
   styleUrls: [
     "./list-manager.component.scss"
-  ]
+  ],
+  standalone: false
 })
 export class ListManagerComponent implements OnDestroy, OnInit {
   @Input() id: string = "list-manager";

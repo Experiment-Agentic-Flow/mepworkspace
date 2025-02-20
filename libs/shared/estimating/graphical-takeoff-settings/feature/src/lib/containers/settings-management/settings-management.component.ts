@@ -12,9 +12,10 @@ import { map, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'mep-settings-management',
+	selector: 'mep-settings-management',
   templateUrl: './settings-management.component.html',
   styleUrls: ['./settings-management.component.scss'],
+  standalone: false
 })
 export class SettingsManagementComponent implements OnInit, OnDestroy {
   alive = true;

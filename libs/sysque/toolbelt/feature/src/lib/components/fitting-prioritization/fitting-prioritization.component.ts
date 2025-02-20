@@ -19,9 +19,10 @@ import { DropdownItem } from '../../../../../../shared/ui/src/lib/models/dropdow
 import { AlertStatus, IAlert } from "../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
-  selector: 'fitting-prioritization',
+	selector: 'fitting-prioritization',
   templateUrl: './fitting-prioritization.component.html',
   styleUrls: ['./fitting-prioritization.component.scss'],
+  standalone: false
 })
 export class FittingPrioritizationComponent implements OnInit {
   @Output() close = new EventEmitter();

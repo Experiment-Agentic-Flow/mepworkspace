@@ -3,7 +3,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-summary-drawing-grouping-template',
+	selector: 'mep-summary-drawing-grouping-template',
   template: `
     <div
       *dxTemplate="let cell of 'customGroupCellTemplate'"
@@ -15,6 +15,7 @@ import { TranslocoService } from '@ngneat/transloco';
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class SummaryDrawingGroupingTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

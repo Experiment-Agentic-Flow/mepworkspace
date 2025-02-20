@@ -16,9 +16,10 @@ import { WbsHierarchy } from '../../../../data/WbsHierarchy';
 import { EstimateChangeHelper } from '../../helpers/EstimateChangeHelper';
 
 @Component({
-  selector: 'twineworkspace-estimate-wbs',
+	selector: 'twineworkspace-estimate-wbs',
   templateUrl: './estimate-wbs.component.html',
-  styleUrls: ['./estimate-wbs.component.scss']
+  styleUrls: ['./estimate-wbs.component.scss'],
+  standalone: false
 })
 export class EstimateWbsComponent implements OnInit, OnDestroy {
   moreItems: DropdownItem[] = [];

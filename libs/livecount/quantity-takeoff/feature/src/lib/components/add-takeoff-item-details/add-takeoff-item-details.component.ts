@@ -12,9 +12,10 @@ import { takeUntil } from 'rxjs/operators';
 import { ItemType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
-  selector: 'mep-add-takeoff-item-details',
+	selector: 'mep-add-takeoff-item-details',
   templateUrl: './add-takeoff-item-details.component.html',
   styleUrls: ['./add-takeoff-item-details.component.scss'],
+  standalone: false
 })
 export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
   @ViewChild('itemDetails') itemDetails;

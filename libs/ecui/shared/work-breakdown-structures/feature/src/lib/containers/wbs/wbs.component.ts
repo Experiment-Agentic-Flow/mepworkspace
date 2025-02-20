@@ -34,9 +34,10 @@ import { WbsHierarchy, WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-br
 import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
-  selector: 'twineworkspace-wbs',
+	selector: 'twineworkspace-wbs',
   templateUrl: './wbs.component.html',
-  styleUrls: ['./wbs.component.scss']
+  styleUrls: ['./wbs.component.scss'],
+  standalone: false
 })
 export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   accept = FileHelper.acceptCtsvExts; // Alias

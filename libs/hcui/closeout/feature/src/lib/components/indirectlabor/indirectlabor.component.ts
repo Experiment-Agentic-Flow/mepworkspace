@@ -8,10 +8,11 @@ import { take } from 'rxjs/operators';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Component({
-  selector: 'mep-indirectlabor',
+	selector: 'mep-indirectlabor',
   templateUrl: './indirectlabor.component.html',
   styleUrls: ['./indirectlabor.component.scss'],
   providers: [GridRowManagerService],
+  standalone: false
 })
 export class IndirectlaborComponent implements AfterViewInit {
   @ViewChild('indirectLaborGrid') dataGrid: DxDataGridComponent;

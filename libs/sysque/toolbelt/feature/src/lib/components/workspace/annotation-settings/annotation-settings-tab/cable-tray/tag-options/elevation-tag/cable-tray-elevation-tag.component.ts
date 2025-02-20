@@ -12,9 +12,10 @@ import { GlobalConstants } from "../../../../../../../constants/global-constants
 import { Subscription } from 'rxjs';
 
 @Component({
-  selector: 'cable-tray-sysque-elevation-tag',
+	selector: 'cable-tray-sysque-elevation-tag',
   templateUrl: './cable-tray-elevation-tag.component.html',
   styleUrls: ['./cable-tray-elevation-tag.component.scss'],
+  standalone: false
 })
 export class CableTrayElevationTagComponent implements OnInit, OnDestroy {
   constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) { }

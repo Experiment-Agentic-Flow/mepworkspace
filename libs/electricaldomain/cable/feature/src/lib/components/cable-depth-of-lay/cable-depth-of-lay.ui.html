@@ -8,11 +8,18 @@
                         <label class="label-text-normal" style="line-height: 32px;">{{t('cable.details.depthOfLay')}} (m)</label>
                     </div>
                     <div class="input-container medium"
-                        [ngClass]="{'error' : checkIfDepthOfLayValid(inGroudProperties.settings.depthOfLay, inGroudProperties.opts.depthOfLay) === false }">
-                        <input inputmode="numeric" maxlength="10" type="number" name="dol" id="dol"
+                        [ngClass]="{'error' : !checkIfDepthOfLayValid(dolModel.value, inGroudProperties.opts.depthOfLay) }">
+
+                        <input id="dol"
+                            name="{{depthOfLayInputName}}"
+                            type="number" 
+                            maxlength="10" 
+                            #dolModel="ngModel"
                             [(ngModel)]="inGroudProperties.settings.depthOfLay"
-                            (change)="onUpdateDepthOfLay(inGroudProperties.settings.depthOfLay)"
-                            (keyup)="checkApplyBtnStatus()" />
+                            (input)="onDepthOfLayEditing(dolModel, inGroudProperties.opts.depthOfLay)"
+                            (change)="onDepthOfLayEditComplete(dolModel.value, inGroudProperties.opts.depthOfLay)"
+                            />
+
                     </div>
                     <label *ngIf="!checkIfDepthOfLayValid(inGroudProperties.settings.depthOfLay, inGroudProperties.opts.depthOfLay)"
                         class="sub-text error">{{t('cable.details.errors.depthOfLay', {min: inGroudProperties.opts.depthOfLay.minValue, max: inGroudProperties.opts.depthOfLay.maxValue})}}</label>
@@ -32,12 +39,20 @@
 
                         @if (inGroudProperties.settings.shouldOverrideCd) {
                             <div class="input-container medium correction-factor-input-text"
-                                [ngClass]="{'error' : checkIfCdValid(cd.value, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd) === false }">
-                                <input inputmode="numeric" maxlength="10" type="number" name="cd" id="cd" #cd
-                                    [ngModel]="inGroudProperties.settings.overrideCd" (ngModelChange)="inGroudProperties.settings.shouldOverrideCd === true ? inGroudProperties.settings.overrideCd : inGroudProperties.calcValue = $event"
-                                    (change)="onUpdateOverrideCd(cd.value)" (keyup)="checkApplyBtnStatus()" />
+                                [ngClass]="{
+                                    'error' : !checkIfCdValid(cdModel.value, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd) 
+                                }">
+                                <input id="cd"
+                                    name="{{cdInputName}}"
+                                    type="number" 
+                                    maxlength="10" 
+                                    #cdModel="ngModel"
+                                    [(ngModel)]="overrideCd"
+                                    (input)="onOverrideCdEditing(cdModel, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd)" 
+                                    (change)="onOverrideCdEditComplete(cdModel.value, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd)" 
+                                    />
                             </div>
-                            <label *ngIf="!checkIfCdValid(cd.value, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd)"
+                            <label *ngIf="!checkIfCdValid(cdModel.value, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd)"
                                 class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor', {deratingFactor:'Cd', min: inGroudProperties.opts.overrideCd.minValue,
                                 max: inGroudProperties.opts.overrideCd.maxValue})}}</label>
                         }

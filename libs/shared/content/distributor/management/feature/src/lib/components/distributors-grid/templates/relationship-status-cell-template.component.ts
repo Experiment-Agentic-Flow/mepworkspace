@@ -18,7 +18,7 @@ enum TextColor {
 }
 
 @Component({
-  template: `
+	template: `
     <div
       *dxTemplate="let cell of 'statusTemplate'"
       [attr.data-test-row]="cell.rowIndex"
@@ -35,6 +35,7 @@ enum TextColor {
       </mep-chip>
     </div>
   `,
+  standalone: false
 })
 export class RelationshipStatusCellTemplateComponent {
   public getTranslation = (cellValue: string) => {

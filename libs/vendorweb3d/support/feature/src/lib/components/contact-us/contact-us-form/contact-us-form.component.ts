@@ -7,9 +7,10 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Location } from '@angular/common';
 
 @Component({
-  selector: 'mep-contact-us-form',
+	selector: 'mep-contact-us-form',
   templateUrl: './contact-us-form.component.html',
   styleUrl: './contact-us-form.component.scss',
+  standalone: false
 })
 export class ContactUsFormComponent implements OnInit {
   contactUsForm: FormGroup;

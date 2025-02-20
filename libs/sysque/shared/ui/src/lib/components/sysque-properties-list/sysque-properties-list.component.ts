@@ -6,9 +6,10 @@ import { Component, EventEmitter, Input, OnChanges, SimpleChanges, Output } from
 import { PropertiesListItemsVM } from '../../models/sysque-properties-list-vm';
 
 @Component({
-  selector: 'sysque-properties-list',
+	selector: 'sysque-properties-list',
   templateUrl: './sysque-properties-list.component.html',
   styleUrls: ['./sysque-properties-list.component.scss'],
+  standalone: false
 })
 export class SysquePropertiesListComponent implements OnChanges {
   @Input() propertiesListItems: PropertiesListItemsVM[];

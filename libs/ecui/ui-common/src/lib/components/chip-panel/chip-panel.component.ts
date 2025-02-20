@@ -15,12 +15,13 @@ import { ExpandoRowComponent } from "../expando-row/expando-row.component";
  * Used in cost lib pages like https://projects.invisionapp.com/d/main#/console/16365116/339908939/preview
  */
 @Component({
-    // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
     selector: 'chip-panel',
     templateUrl: './chip-panel.component.html',
     styleUrls: [
         "./chip-panel.component.css"
-    ]
+    ],
+  standalone: false
 })
 export class ChipPanelComponent implements OnChanges{
 

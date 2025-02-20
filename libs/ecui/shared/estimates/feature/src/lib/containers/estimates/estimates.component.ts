@@ -58,9 +58,10 @@ class DuplicatingEstimate {
 }
 
 @Component({
-  selector: 'twineworkspace-estimates',
+	selector: 'twineworkspace-estimates',
   templateUrl: './estimates.component.html',
   styleUrls: ['./estimates.component.css'],
+  standalone: false
 })
 export class EstimatesComponent implements OnInit, OnDestroy {
   @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;

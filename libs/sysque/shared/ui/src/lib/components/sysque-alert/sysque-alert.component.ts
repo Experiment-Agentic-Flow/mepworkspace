@@ -6,9 +6,10 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { AlertType } from '../../enums/alert-types';
 
 @Component({
-  selector: 'sysque-alert',
+	selector: 'sysque-alert',
   templateUrl: './sysque-alert.component.html',
   styleUrls: ['./sysque-alert.component.scss'],
+  standalone: false
 })
 export class SysqueAlertComponent {
   @Input() message: string;
