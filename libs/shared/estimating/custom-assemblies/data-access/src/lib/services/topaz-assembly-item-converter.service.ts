@@ -1,7 +1,8 @@
 import { Injectable } from "@angular/core";
 import { CalculationBaseType } from "@hcworkspace/data-models/estimate-models";
-import { ItemSourceType, MeasureType } from "@hcworkspace/shared/estimating/custom-assemblies/model";
+import { AssemblyItemUi, ItemSourceType, MeasureType } from "@hcworkspace/shared/estimating/custom-assemblies/model";
 import { Guid } from "guid-typescript";
+import { calculateUnitPrice, calculateLaborHours } from "./calculation-helper";
 
 @Injectable()
 export class TopazAssemblyItemConverterService {
@@ -39,8 +40,8 @@ export class TopazAssemblyItemConverterService {
       frequency: item.assemblyItemFrequency,
       itemDescription: item.itemDescription,
       size: item.size,
-      price: this.calculateUnitPrice(item.quantity, item.unitPrice, priceUnit),
-      labor: this.calculateLaborHours(item.quantity, item.laborHours, laborUnit),
+      price: calculateUnitPrice(item.quantity, item.unitPrice, priceUnit),
+      labor: calculateLaborHours(item.quantity, item.laborHours, laborUnit),
       priceUnit: priceUnit,
       laborUnit: laborUnit,
       catalogNumber: item.catalogNumber,
@@ -49,25 +50,10 @@ export class TopazAssemblyItemConverterService {
       color: item.color,
       material: item.materialName,
       finish: item.finish,
-    };
+    } as AssemblyItemUi;
 
     return assemblyItem;
   }
 
-  private calculateUnitPrice(quantity, unitPrice, priceQuantity){
-    if (quantity === 0 || priceQuantity === 0 || unitPrice === 0) {
-      return 0;
-    }
-
-    return (unitPrice / priceQuantity);
-  }
-
-  private calculateLaborHours(quantity, laborHours, laborQuantity){
-    if (quantity === 0 || laborQuantity === 0 || laborHours === 0) {
-      return 0;
-    }
-
-    return  (laborHours / laborQuantity);
-  }
-
+ 
 }

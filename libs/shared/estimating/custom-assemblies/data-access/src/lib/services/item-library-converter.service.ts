@@ -53,7 +53,7 @@ export class ItemLibraryConverterService {
       color: null,
       material: itemData0.itemProps.material,
       finish: null,
-    };
+    } as AssemblyItemUi;
 
     return assemblyItem;
   }

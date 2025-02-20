@@ -13,6 +13,7 @@ import { ItemLibraryConverterService } from './services/item-library-converter.s
 import { TopazLibraryConverterService } from './services/topaz-library-converter.service';
 import { TopazAssemblyItemConverterService } from './services/topaz-assembly-item-converter.service';
 import { AssembliesContentSearchProviders } from './services/assemblies-content-search-providers';
+import { WorkbenchAssemblyItemConverterService } from './services/workbbench-assembly-item-converter.service';
 
 @NgModule({
   imports: [
@@ -30,6 +31,7 @@ import { AssembliesContentSearchProviders } from './services/assemblies-content-
     ItemLibraryConverterService,
     TopazLibraryConverterService,
     TopazAssemblyItemConverterService,
+    WorkbenchAssemblyItemConverterService,
     AssembliesContentSearchProviders
   ],
 })
