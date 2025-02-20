@@ -66,7 +66,13 @@ export class LayersFacade {
             .getDefaultLayerTemplatesByRegion(region)
             .filter((template) => !layerTemplates.some((layerTemplate) => layerTemplate.name === template.name));
 
-          if (defaultLayerTemplatesByRegion.length === 0) {
+          const customerHasLayerTemplatesCreated =
+            layerTemplates.length > 0 &&
+            !layerTemplates.every((layerTemplate) =>
+              defaultLayerTemplatesByRegion.some((template) => template.name === layerTemplate.name)
+            );
+
+          if (defaultLayerTemplatesByRegion.length === 0 || customerHasLayerTemplatesCreated) {
             return;
           }
 
@@ -79,27 +85,6 @@ export class LayersFacade {
       },
       { allowSignalWrites: true }
     );
-  }
-
-  private mapStyleIdsToLayers(
-    companyStyles: Style[],
-    defaultLayerTemplatesByRegion: LayerTemplateToCreate[]
-  ): LayerTemplateToCreate[] {
-    return defaultLayerTemplatesByRegion.map((template) => ({
-      ...template,
-      layers: template.layers.map((layerNode) => {
-        const style = companyStyles.find((style) => style.name === layerNode.nodeName);
-        return style
-          ? {
-              ...layerNode,
-              metadata: {
-                ...layerNode.metadata,
-                styleReferenceId: style.id,
-              },
-            }
-          : layerNode;
-      }),
-    }));
   }
 
   createLayer(layerName: string, styleId: string) {
@@ -167,5 +152,26 @@ export class LayersFacade {
 
   importLayersFromLayerTemplate(layersToImport: LayerToImport[]) {
     this.store.dispatch(LayersActions.importLayersFromLayerTemplate({ layersToImport }));
+  }
+
+  private mapStyleIdsToLayers(
+    companyStyles: Style[],
+    defaultLayerTemplatesByRegion: LayerTemplateToCreate[]
+  ): LayerTemplateToCreate[] {
+    return defaultLayerTemplatesByRegion.map((template) => ({
+      ...template,
+      layers: template.layers.map((layerNode) => {
+        const style = companyStyles.find((style) => style.name === layerNode.nodeName);
+        return style
+          ? {
+              ...layerNode,
+              metadata: {
+                ...layerNode.metadata,
+                styleReferenceId: style.id,
+              },
+            }
+          : layerNode;
+      }),
+    }));
   }
 }
