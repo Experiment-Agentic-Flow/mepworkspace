@@ -1,4 +1,14 @@
-import { Component, computed, inject, input, OnDestroy, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  OnDestroy,
+  OnInit,
+  signal,
+  ViewChild,
+  WritableSignal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
@@ -6,7 +16,8 @@ import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { CommonModule } from '@angular/common';
-import { filter, Subject, takeUntil, withLatestFrom } from 'rxjs';
+import { distinctUntilChanged, filter, Subject, takeUntil, withLatestFrom } from 'rxjs';
+import { ta } from 'date-fns/locale';
 
 @Component({
   selector: 'mep-wbs-tag-select',
@@ -38,11 +49,10 @@ export class WbsTagSelectComponent implements OnInit, OnDestroy {
     this.wbsFacade.createNodeSuccess$
       .pipe(
         withLatestFrom(this.wbsFacade.lastCreatedNode$),
-        filter(([_, node]) => !!node),
+        filter(([_, node]) => !!node && node.treeId === this.wbsTreeId()),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([_, node]) => {
-
         this.onTagChanged(node);
       });
   }
@@ -87,7 +97,7 @@ export class WbsTagSelectComponent implements OnInit, OnDestroy {
     }
     const updatedTags = this.wbsFacade
       .selectedTagsForMultipleDuplicate()
-      .map((tag) => (tag.treeId === newSelection?.treeId ? newSelection : tag));
+      .map((tag) => (tag.treeId === newSelection.treeId ? newSelection : tag));
     this.wbsFacade.setSelectedTagsForMultipleDuplicate(updatedTags);
   }
 

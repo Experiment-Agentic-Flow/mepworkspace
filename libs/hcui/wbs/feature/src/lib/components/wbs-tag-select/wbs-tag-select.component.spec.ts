@@ -44,8 +44,8 @@ describe('WbsTagSelectComponent', () => {
     wbsFacade.selectedTagsForMultipleDuplicate = signal([]);
     wbsFacade.wbsNodes = signal([]);
     (wbsFacade.categoryWbsTagId = signal('')),
-    (wbsFacade.createNodeSuccess$ = new BehaviorSubject(null)),
-    (wbsFacade.lastCreatedNode$ = of({} as WbsNode));
+      (wbsFacade.createNodeSuccess$ = new BehaviorSubject(null)),
+      (wbsFacade.lastCreatedNode$ = of({} as WbsNode));
 
     TestBed.configureTestingModule({
       imports: [
@@ -365,7 +365,7 @@ describe('WbsTagSelectComponent', () => {
   });
 
   describe('lastCreatedNode$', () => {
-    it('should call onTagChanged with the correct node when lastCreatedNode$ emits a value', () => {
+    it('should call onTagChanged with the correct node when lastCreatedNode$ emits a value and lastCreatedNode.treeId is the same with wbsTreeId ', () => {
       const expectedWbsNode: WbsNode = {
         id: 'mock-guid',
         forestId: 'forestId',
@@ -382,7 +382,7 @@ describe('WbsTagSelectComponent', () => {
       ]);
       fixture = TestBed.createComponent(WbsTagSelectComponent);
       component = fixture.componentInstance;
-      fixture.componentRef.setInput('wbsTreeId','1');
+      fixture.componentRef.setInput('wbsTreeId', '1');
       jest.spyOn(component, 'onTagChanged');
       fixture.detectChanges();
 
@@ -401,6 +401,30 @@ describe('WbsTagSelectComponent', () => {
       jest.spyOn(component, 'onTagChanged');
 
       fixture.detectChanges();
+      expect(component.onTagChanged).not.toHaveBeenCalled();
+    });
+
+    it('should not call onTagChanged when lastCreatedNode$ emits a value and lastCreatedNode.treeId is not the wbsTreeId ', () => {
+      const expectedWbsNode: WbsNode = {
+        id: 'mock-guid',
+        forestId: 'forestId',
+        treeId: '2',
+        deleted: false,
+        nodeName: 'newNode',
+      };
+
+      wbsFacade.createNodeSuccess$ = new BehaviorSubject(null);
+      wbsFacade.lastCreatedNode$ = of(expectedWbsNode);
+      wbsFacade.selectedTagsForMultipleDuplicate = signal([
+        { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNodeExtended,
+        { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
+      ]);
+      fixture = TestBed.createComponent(WbsTagSelectComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('wbsTreeId', '1');
+      jest.spyOn(component, 'onTagChanged');
+      fixture.detectChanges();
+
       expect(component.onTagChanged).not.toHaveBeenCalled();
     });
   });

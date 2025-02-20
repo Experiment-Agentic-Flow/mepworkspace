@@ -9,7 +9,6 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { Guid } from 'guid-typescript';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-create-wbs-tag',
@@ -42,8 +41,9 @@ export class CreateWbsTagComponent implements OnDestroy {
   customerForestId: string;
 
   constructor(private translocoService: TranslocoService) {
-    this.wbsFacade.customerForestId$.pipe(takeUntilDestroyed()).subscribe((customerForestId) => {
-      this.customerForestId = customerForestId;
+
+    effect(() => {
+      this.customerForestId = this.wbsFacade.customerForestId();
     });
 
     this.availableBreakdowns = this.hcuiEstimatesApi
