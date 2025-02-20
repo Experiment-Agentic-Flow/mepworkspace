@@ -18,7 +18,7 @@ defineCustomElements();
     provideTranslocoScope({
       scope: 'common',
       loader: loader,
-    }),
+}),
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 

@@ -2,7 +2,7 @@ import {
     ViewInfo, ViewSortInfo, ViewConditionInfo, ViewColumnInfo, GroupOverrideUtils, GroupOverride, GroupMode, GrandTotalRowInfo, 
     ViewOperationData
 } from "./view-info";
-import { DataType, SortCompareMode, ConditionCriteria } from "@hcworkspace/ecui/utils-common";
+import { DataType, SortCompareMode, ConditionCriteria } from "@hcworkspace/ecui/utils-common-model";
 import { ViewSortOrGroup } from "./view-sortorgroup";
 import { ViewGroupRec, ViewRecGroupType } from './view-rec'
 

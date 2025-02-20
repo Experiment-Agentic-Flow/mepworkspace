@@ -1,9 +1,9 @@
 import { GroupMode, ViewSortInfo, ViewConditionInfo, GrandTotalRowInfo, GroupOverrideDescripOrName } from './view-info'
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view-row';
 import { ViewRec, ViewRecGroupType, ViewGroupRec } from './view-rec'
-import { SortInfo, SortCompare } from "@hcworkspace/ecui/utils-common";
+import { SortCompare } from "@hcworkspace/ecui/utils-common-model";
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { DataType } from "@hcworkspace/ecui/utils-common";
+import { DataType, SortInfo } from '@hcworkspace/ecui/utils-common-model';
 import { TwineException } from "@hcworkspace/ecui/utils-common";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { ConditionUtils } from "@hcworkspace/ecui/utils-common";

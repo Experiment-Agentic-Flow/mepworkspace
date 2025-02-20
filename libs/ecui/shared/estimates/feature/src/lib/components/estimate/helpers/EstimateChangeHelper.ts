@@ -1,24 +1,26 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import {
-  ChangeModel,
-  ChangeHelper,
-  ChangeHistoryGroup,
-  DataType,
   FieldPath,
-  FieldInfo,
   FieldUtils,
   FormatParse,
-  HistoryFieldChange,
   TrackableChangeUpdate,
   TrackableChangeAddRecord,
-  TrackableChangeDeleteRecord,
+  TrackableChangeDeleteRecord,  
+  ChangeModel,
+  ChangeHelper,
+  HistoryFieldChange,
   TrackableChange,
   TwineException,
+} from '@hcworkspace/ecui/utils-common';
+import {
+  ChangeHistoryGroup,
+  DataType,
+  FieldInfo,
   ChangeType,
   ValueToText,
   ChangeMethod,
-} from '@hcworkspace/ecui/utils-common';
+} from '@hcworkspace/ecui/utils-common-model';
 import { EstimateItem } from '../../../data/EstimateItem';
 import { Estimate } from '../../../data/Estimate';
 import { TotalsPageItem } from '../../../data/totalspageitem';
@@ -29,7 +31,7 @@ import {
   ChangeHistoryRow,
   ChangeHistoryRowEntry,
   ChangeHistoryRowSection,
-} from 'libs/ecui/ui-common/src/lib/components/change-history/change-history-row/change-history-row';
+} from '@hcworkspace/ecui/utils-common-model';
 import { TrackableChangeDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { ViewConditionInfo } from '@hcworkspace/ecui/ui-common';
 import { EstimatingEntity, TwineRec } from '../../../data/TwineRec';

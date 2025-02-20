@@ -12,7 +12,10 @@ import { AcceptedTerms, TermsOfServiceFacade } from '@hcworkspace/shared/platfor
 import { MockComponent } from 'ng-mocks';
 import { PdfViewerConfig } from '@hcworkspace/shared/platform/terms-of-service/ui';
 
-@Component({ selector: 'mep-terms-view', template: '' })
+@Component({
+  selector: 'mep-terms-view', template: '',
+  standalone: false
+})
 class TermsViewComponent {
   @Input() pdfUrl;
   @Input() pdfConfig: PdfViewerConfig;

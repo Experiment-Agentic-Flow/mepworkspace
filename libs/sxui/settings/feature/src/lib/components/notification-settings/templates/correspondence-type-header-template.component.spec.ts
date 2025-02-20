@@ -14,6 +14,7 @@ import { CorrespondenceTypeTemplateComponent } from './correspondence-type-templ
     <dxi-column [dataField]="dataField" [caption]="caption" cellTemplate="correspondenceTypeHeaderTemplate"></dxi-column>
     <mep-correspondence-type-template></mep-correspondence-type-template>
   </dx-data-grid>`,
+  standalone: false
 })
 
 class WrapperComponent {

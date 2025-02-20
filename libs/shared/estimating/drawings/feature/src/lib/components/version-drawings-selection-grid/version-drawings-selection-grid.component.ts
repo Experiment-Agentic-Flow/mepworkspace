@@ -20,6 +20,7 @@ import { VersionDrawingsSelectionGridConfig } from './configuration/version-draw
   templateUrl: './version-drawings-selection-grid.component.html',
   styleUrls: ['./version-drawings-selection-grid.component.scss'],
   providers: [VersionDrawingsSelectionGridColumnDefinition, VersionDrawingsSelectionGridConfig],
+  standalone: false
 })
 export class VersionDrawingsSelectionGridComponent implements OnInit, OnChanges {
   @Input() drawings: Drawing[];

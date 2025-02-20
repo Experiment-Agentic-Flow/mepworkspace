@@ -11,7 +11,7 @@ import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view/view-row';
 import { ContextMenuCommand, TwineContextMenu } from './view/twine-context-menu';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { UserAppDataViewModel, UserAppSettingsGridSettings, UserDataModelValue, UserAppSettingsApplication } from 'libs/ecui/shared/components/src/models/user-app-data-model';
-import { ColumnInfo, DataEntryMode, TranslationLanguageChanged, FocusHelper, FormatParse, DataType, FieldPath } from '@hcworkspace/ecui/utils-common';
+import { TranslationLanguageChanged, FocusHelper, FormatParse, FieldPath } from '@hcworkspace/ecui/utils-common';
 import { ViewState } from './view/view-state';
 import { SpreadsheetHelper, IPrintExportFunctors } from './spreadsheet-helper';
 import { PrintOptionComponent } from './print-option/print-option.component';
@@ -19,7 +19,7 @@ import { PrintOptions } from './print-option/print-options';
 import { BsComponentModalComponent } from '../modals/bs-component-modal.component/bs-component-modal.component';
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
 import { SearchProvider, SuggestionSelection } from '../autoComplete/search-providers';
-import { ChangeMethod } from '../../../../../utils-common/src/lib/components/change/change-method';
+import { ChangeMethod, ColumnInfo, DataEntryMode, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { CommandRouter, CommandState } from '../ui-commands/services/command-router';
 import { CommandInfo } from '../ui-commands/services/command-info';
 import { KeyboardEventKey } from '../common/keyboard';
@@ -66,6 +66,7 @@ export interface AutoCompleteCustomEditor {
   templateUrl: './spreadsheet.component.html',
   // TODO: Merge needed EC to SP
   styleUrls: ['./spreadsheet.component.css', '../../../../../shared/estimates/feature/src/lib/components/estimate/estimate.component.css'],
+  standalone: false
 })
 export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   // Public for UT

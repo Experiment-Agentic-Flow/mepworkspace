@@ -4,7 +4,8 @@ import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/estimates/data-acce
 @Component({
   selector: 'twineworkspace-estimate-wbs-item-container',
   templateUrl: './estimate-wbs-item-container.component.html',
-  styleUrls: ['./estimate-wbs-item-container.component.scss']
+  styleUrls: ['./estimate-wbs-item-container.component.scss'],
+  standalone: false
 })
 export class EstimateWbsItemContainerComponent implements OnInit {
 

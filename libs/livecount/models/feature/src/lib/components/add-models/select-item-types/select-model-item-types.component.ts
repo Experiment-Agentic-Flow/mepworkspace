@@ -9,6 +9,7 @@ import { AddModelDialogService } from '../../../services/add-model-dialog.servic
   selector: 'mep-select-model-item-types',
   templateUrl: './select-model-item-types.component.html',
   styleUrls: ['./select-model-item-types.component.scss'],
+  standalone: false
 })
 export class SelectModelItemTypesComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();

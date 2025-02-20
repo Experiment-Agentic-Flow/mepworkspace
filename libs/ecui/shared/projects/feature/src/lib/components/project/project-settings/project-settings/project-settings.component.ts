@@ -17,7 +17,8 @@ import { FileHelper } from '@hcworkspace/ecui/utils-common';
 @Component({
   selector: 'twineworkspace-project-settings',
   templateUrl: './project-settings.component.html',
-  styleUrls: ['./project-settings.component.scss']
+  styleUrls: ['./project-settings.component.scss'],
+  standalone: false
 })
 export class ProjectSettingsComponent {
   @ViewChild('projectNameInput') projectNameInput: TextInputComponent;

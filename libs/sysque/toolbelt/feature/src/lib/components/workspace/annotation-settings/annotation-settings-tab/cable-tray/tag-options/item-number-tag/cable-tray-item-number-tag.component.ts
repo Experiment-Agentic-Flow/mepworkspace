@@ -13,6 +13,7 @@ import { Subscription } from 'rxjs';
   selector: 'cable-tray-sysque-item-number-tag',
   templateUrl: './cable-tray-item-number-tag.component.html',
   styleUrls: ['./cable-tray-item-number-tag.component.scss'],
+  standalone: false
 })
 export class CableTrayItemNumberTagComponent implements OnInit, OnDestroy {
   constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) { }

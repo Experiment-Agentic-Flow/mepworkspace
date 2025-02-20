@@ -10,6 +10,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-view-selector',
   templateUrl: './view-selector.component.html',
   styleUrls: ['./view-selector.component.scss'],
+  standalone: false
 })
 export class ViewSelectorComponent implements OnInit, OnDestroy {
   viewGroups: ViewGroup[] = [];

@@ -6,7 +6,8 @@ import {
   LabEqTradeDto,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { TextInputLogic, TextInputValidator } from '@hcworkspace/ecui/ui-common';
-import { DataType, FieldPath, FieldUtils, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { TableType } from './tables';
 import { cloneDeep } from 'lodash';
 

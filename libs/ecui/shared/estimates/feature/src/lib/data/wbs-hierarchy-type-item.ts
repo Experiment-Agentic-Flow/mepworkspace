@@ -1,13 +1,14 @@
 import { EstimatingEntity } from './TwineRec';
 import { Estimate } from './Estimate';
 import {
-  ChangeMethod,
   DisplayCategory,
-  FieldInfo,
   FieldValueRec,
   FlagField,
-  Undefined,
 } from '@hcworkspace/ecui/utils-common';
+import {
+  ChangeMethod,
+  FieldInfo
+} from '@hcworkspace/ecui/utils-common-model';
 import { TrackableChangeUpdate, ViewRecParent } from '@hcworkspace/ecui/ui-common';
 import { TypeId } from './TypeId';
 import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';

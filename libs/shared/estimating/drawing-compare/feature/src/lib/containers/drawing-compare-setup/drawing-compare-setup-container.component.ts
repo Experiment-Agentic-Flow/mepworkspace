@@ -13,6 +13,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   selector: 'mep-drawing-compare-setup-container',
   templateUrl: './drawing-compare-setup-container.component.html',
   styleUrls: ['./drawing-compare-setup-container.component.scss'],
+  standalone: false
 })
 export class DrawingCompareSetupContainerComponent {
   @Output() activateDrawingCompareMode = new EventEmitter<any>();
