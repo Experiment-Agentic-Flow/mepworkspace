@@ -117,8 +117,8 @@ describe('TopazAssemblyItemConverterService  ', () => {
         size: '1 * 3 * 4',
         price: 10,
         labor: 2,
-        priceUnit: 5,
-        laborUnit: 5,
+        priceUnit: 1,
+        laborUnit: 1,
         catalogNumber: 'cat_5678',
         manufacturerName: 'Test Manufacturer',
         installationType: 'test type',
@@ -149,7 +149,76 @@ describe('TopazAssemblyItemConverterService  ', () => {
         itemDescription: 'Test Item',
         size: '1 * 3 * 4',
         price: 2.000,
-        labor: 2.000,
+        labor: 0.4,
+        priceUnit: 5,
+        laborUnit: 5,
+        catalogNumber: 'cat_5678',
+        manufacturerName: 'Test Manufacturer',
+        installationType: 'test type',
+        color: 'blue',
+        material: 'Test Material',
+        finish: 'polished',
+      }
+
+      const subject = TestBed.inject(TopazAssemblyItemConverterService );
+
+      const result = subject.convert(updatedItem);
+
+      expect(result).toEqual(expect.objectContaining(expectedResult));
+    });
+
+    it(`should set laborUnit to 1 if both laborQuanitiy and priceQuantity are null`, () => {
+      const updatedItem = {
+        ...itemLibraryItem,
+        priceQuantity: null,
+        laborQuantity: null,
+      };
+      const expectedResult = {
+        sourceId: '1234',
+        source: ItemSourceType.Topaz,
+        calculationBase: CalculationBaseType.Count, 
+        measureType: MeasureType.Count,
+        quantity: 7,
+        frequency: 3,
+        itemDescription: 'Test Item',
+        size: '1 * 3 * 4',
+        price: 10,
+        labor: 2,
+        priceUnit: 1,
+        laborUnit: 1,
+        catalogNumber: 'cat_5678',
+        manufacturerName: 'Test Manufacturer',
+        installationType: 'test type',
+        color: 'blue',
+        material: 'Test Material',
+        finish: 'polished',
+      }
+  
+      const subject = TestBed.inject(TopazAssemblyItemConverterService );
+
+      const result = subject.convert(updatedItem);
+
+      expect(result).toEqual(expect.objectContaining(expectedResult));
+    });
+
+    it(`should set the measuretype to to length if the measuretype is length`, () => {
+      const updatedItem = {
+        ...itemLibraryItem,
+        priceQuantity: null,
+        laborQuantity: null,
+        measureType: 'Length',
+      };
+      const expectedResult = {
+        sourceId: '1234',
+        source: ItemSourceType.Topaz,
+        calculationBase: CalculationBaseType.Count, 
+        measureType: MeasureType.Length,
+        quantity: 7,
+        frequency: 3,
+        itemDescription: 'Test Item',
+        size: '1 * 3 * 4',
+        price: 10,
+        labor: 2,
         priceUnit: 1,
         laborUnit: 1,
         catalogNumber: 'cat_5678',
@@ -167,136 +236,78 @@ describe('TopazAssemblyItemConverterService  ', () => {
       expect(result).toEqual(expect.objectContaining(expectedResult));
     });
 
-    // it(`should set laborUnit to 1 if both laborQuanitiy and priceQuantity are null`, () => {
-    //   const updatedItem = {
-    //     ...itemLibraryItem,
-    //     laborQuantity: null,
-    //   };
-    //   const expectedResult = {
-    //     sourceId: '1234',
-    //     source: ItemSourceType.Topaz,
-    //     calculationBase: CalculationBaseType.Count, 
-    //     measureType: MeasureType.Count,
-    //     quantity: 7,
-    //     frequency: 3,
-    //     itemDescription: 'Test Item',
-    //     size: '1 * 3 * 4',
-    //     price: 1,
-    //     labor: 1,
-    //     priceUnit: 5,
-    //     laborUnit: 5,
-    //     catalogNumber: 'cat_5678',
-    //     manufacturerName: 'Test Manufacturer',
-    //     installationType: 'test type',
-    //     color: 'blue',
-    //     material: 'Test Material',
-    //     finish: 'polished',
-    //   }
+    it(`should set the price to 0 if there is no unit price`, () => {
+      const updatedItem = {
+        ...itemLibraryItem,
+        priceQuantity: null,
+        laborQuantity: null,
+        measureType: 'Length',
+        unitPrice: null,
+      };
+      const expectedResult = {
+        sourceId: '1234',
+        source: ItemSourceType.Topaz,
+        calculationBase: CalculationBaseType.Count, 
+        measureType: MeasureType.Length,
+        quantity: 7,
+        frequency: 3,
+        itemDescription: 'Test Item',
+        size: '1 * 3 * 4',
+        price: 0,
+        labor: 2,
+        priceUnit: 1,
+        laborUnit: 1,
+        catalogNumber: 'cat_5678',
+        manufacturerName: 'Test Manufacturer',
+        installationType: 'test type',
+        color: 'blue',
+        material: 'Test Material',
+        finish: 'polished',
+      }
+
+      const subject = TestBed.inject(TopazAssemblyItemConverterService );
+
+      const result = subject.convert(updatedItem);
+
+      expect(result).toEqual(expect.objectContaining(expectedResult));
+    });
+
+    it(`should set the labor to 0 if there is no labor hours set`, () => {
+      const updatedItem = {
+        ...itemLibraryItem,
+        priceQuantity: null,
+        laborQuantity: null,
+        measureType: 'Length',
+        unitPrice: null,
+        laborHours: null,
+      };
+      const expectedResult = {
+        sourceId: '1234',
+        source: ItemSourceType.Topaz,
+        calculationBase: CalculationBaseType.Count, 
+        measureType: MeasureType.Length,
+        quantity: 7,
+        frequency: 3,
+        itemDescription: 'Test Item',
+        size: '1 * 3 * 4',
+        price: 0,
+        labor: 0,
+        priceUnit: 1,
+        laborUnit: 1,
+        catalogNumber: 'cat_5678',
+        manufacturerName: 'Test Manufacturer',
+        installationType: 'test type',
+        color: 'blue',
+        material: 'Test Material',
+        finish: 'polished',
+      }
+
   
-    //   const subject = TestBed.inject(TopazAssemblyItemConverterService );
+      const subject = TestBed.inject(TopazAssemblyItemConverterService );
 
-    //   const result = subject.convert(updatedItem);
+      const result = subject.convert(updatedItem);
 
-    //   expect(result).toEqual(expect.objectContaining(expectedResult));
-    // });
-
-    // it(`should set calculation base type and measuretype to to length if the measuretype is length`, () => {
-    //   const updatedItem = {
-    //     ...itemLibraryItem,
-    //     laborQuantity: null,
-    //   };
-    //   const expectedResult = {
-    //     sourceId: '1234',
-    //     source: ItemSourceType.Topaz,
-    //     calculationBase: CalculationBaseType.Count, 
-    //     measureType: MeasureType.Count,
-    //     quantity: 7,
-    //     frequency: 3,
-    //     itemDescription: 'Test Item',
-    //     size: '1 * 3 * 4',
-    //     price: 1,
-    //     labor: 1,
-    //     priceUnit: 5,
-    //     laborUnit: 5,
-    //     catalogNumber: 'cat_5678',
-    //     manufacturerName: 'Test Manufacturer',
-    //     installationType: 'test type',
-    //     color: 'blue',
-    //     material: 'Test Material',
-    //     finish: 'polished',
-    //   }
-  
-    //   const subject = TestBed.inject(TopazAssemblyItemConverterService );
-
-    //   const result = subject.convert(updatedItem);
-
-    //   expect(result).toEqual(expect.objectContaining(expectedResult));
-    // });
-
-    // it(`should set the price to 0 if there is no unit price`, () => {
-    //   const updatedItem = {
-    //     ...itemLibraryItem,
-    //     laborQuantity: null,
-    //   };
-    //   const expectedResult = {
-    //     sourceId: '1234',
-    //     source: ItemSourceType.Topaz,
-    //     calculationBase: CalculationBaseType.Count, 
-    //     measureType: MeasureType.Count,
-    //     quantity: 7,
-    //     frequency: 3,
-    //     itemDescription: 'Test Item',
-    //     size: '1 * 3 * 4',
-    //     price: 1,
-    //     labor: 1,
-    //     priceUnit: 5,
-    //     laborUnit: 5,
-    //     catalogNumber: 'cat_5678',
-    //     manufacturerName: 'Test Manufacturer',
-    //     installationType: 'test type',
-    //     color: 'blue',
-    //     material: 'Test Material',
-    //     finish: 'polished',
-    //   }
-  
-    //   const subject = TestBed.inject(TopazAssemblyItemConverterService );
-
-    //   const result = subject.convert(updatedItem);
-
-    //   expect(result).toEqual(expect.objectContaining(expectedResult));
-    // });
-
-    // it(`should set the labor to 0 if there is no labor hours set`, () => {
-    //   const updatedItem = {
-    //     ...itemLibraryItem,
-    //     laborQuantity: null,
-    //   };
-    //   const expectedResult = {
-    //     sourceId: '1234',
-    //     source: ItemSourceType.Topaz,
-    //     calculationBase: CalculationBaseType.Count, 
-    //     measureType: MeasureType.Count,
-    //     quantity: 7,
-    //     frequency: 3,
-    //     itemDescription: 'Test Item',
-    //     size: '1 * 3 * 4',
-    //     price: 1,
-    //     labor: 1,
-    //     priceUnit: 5,
-    //     laborUnit: 5,
-    //     catalogNumber: 'cat_5678',
-    //     manufacturerName: 'Test Manufacturer',
-    //     installationType: 'test type',
-    //     color: 'blue',
-    //     material: 'Test Material',
-    //     finish: 'polished',
-    //   }
-  
-    //   const subject = TestBed.inject(TopazAssemblyItemConverterService );
-
-    //   const result = subject.convert(updatedItem);
-
-    //   expect(result).toEqual(expect.objectContaining(expectedResult));
-    // });
+      expect(result).toEqual(expect.objectContaining(expectedResult));
+    });
   });
 });
