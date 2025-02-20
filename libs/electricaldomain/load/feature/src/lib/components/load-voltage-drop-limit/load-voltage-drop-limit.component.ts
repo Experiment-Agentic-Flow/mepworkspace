@@ -5,7 +5,7 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatInputModule } from '@angular/material/input';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { decimalPlaceFormatter, isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { MAX_DECIMAL_PLACES_FOR_DISPLAY, NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { LoadFacade } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.facade';
 import { VoltageDrop, VoltageDropOptions } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.models';
 import { Observable } from 'rxjs/internal/Observable';
@@ -103,7 +103,11 @@ export class LoadVoltageDropLimitComponent implements OnInit, OnDestroy {
   initializeLocalMinVoltage(): void {
     if (this.localMinVoltage === null && this.supplySecondaryV1Actual !== null && this.limitPercentage !== null) {
       // The Local Min Voltage needs to be initialized with the correct value.
-      this.localMinVoltage = this.calculateLocalMinVoltage(this.supplySecondaryV1Actual, this.limitPercentage);
+      this.localMinVoltage = this.calculateLocalMinVoltage(
+        this.supplySecondaryV1Actual, 
+        this.limitPercentage, 
+        this.loadFacade.voltageDropLocalMinVoltageDecimalPlacesSignal()
+      );
     }
   }
 
@@ -195,24 +199,36 @@ export class LoadVoltageDropLimitComponent implements OnInit, OnDestroy {
     );
   }
 
-  onLimitPercentageEditComplete(limitPercentage: number | null, voltageDropOpts: VoltageDropOptions): void {
+  onLimitPercentageEditComplete(model: NgModel, voltageDropOpts: VoltageDropOptions): void {
 
-    if (!voltageDropOpts?.limitPercentage) { return; }
+    // console.log("%climitPercentage: %o", "background:rgb(235, 248, 248); color: green;", limitPercentage);
 
-    //console.log("event Limit Percentage value: " + limitPercentage);
+    if ((model.value === null) || !voltageDropOpts?.limitPercentage) { return; }
 
-    var isValidLimitPercentage = this.isValidLimitPercentage(limitPercentage, voltageDropOpts.limitPercentage);
+    this.limitPercentage = parseFloat(Number(model.value).toFixed(voltageDropOpts.limitPercentage.decimalPlaces));
+
+    var isValidLimitPercentage = this.isValidLimitPercentage(this.limitPercentage, voltageDropOpts.limitPercentage);
+
+    this.loadFacade.updateVoltageDropValidationErrors(
+      isValidLimitPercentage,
+      LoadVoltageDropLimitComponent.validationGroup,
+      model.name
+    );
 
     if (isValidLimitPercentage) {
-      this.loadFacade.updateLimitPercentage(limitPercentage!);
+      this.loadFacade.updateLimitPercentage(this.limitPercentage);
 
       // The Local Min Voltage needs to be updated.
-      this.localMinVoltage = this.calculateLocalMinVoltage(voltageDropOpts.supplySecondaryV1Actual, limitPercentage!);
+      this.localMinVoltage =
+        this.calculateLocalMinVoltage(
+          voltageDropOpts.supplySecondaryV1Actual, this.limitPercentage, voltageDropOpts.localMinVoltage.decimalPlaces);
     }
   }
 
-  calculateLocalMinVoltage(supplySecondaryV1Actual: number, limitPercentage: number): number {
-    return supplySecondaryV1Actual - supplySecondaryV1Actual * limitPercentage / 100;
+  calculateLocalMinVoltage(supplySecondaryV1Actual: number, limitPercentage: number, decimalPlaces: number): number {
+    return parseFloat(
+      (supplySecondaryV1Actual - supplySecondaryV1Actual * limitPercentage / 100).toFixed(decimalPlaces)
+    );
   }
 
   isValidLimitPercentage(limitPercentage: number | null, limitPercentageOpts: NumberOptions): boolean {
@@ -234,13 +250,13 @@ export class LoadVoltageDropLimitComponent implements OnInit, OnDestroy {
     return uiLocalMinVoltage;
   }
 
-  onLocalMinVoltageEditing(model: NgModel, localMinVoltageOpts: VoltageDropOptions): void {
+  onLocalMinVoltageEditing(model: NgModel, voltageDropOpts: VoltageDropOptions): void {
     
     // if (!localMinVoltageOpts.isFedBySupply) { return; }
 
     // this.localMinVoltage = localMinVoltage;
 
-    var isValidLocalMinVoltage = this.isValidLocalMinVoltage(model.value, localMinVoltageOpts);
+    var isValidLocalMinVoltage = this.isValidLocalMinVoltage(model.value, voltageDropOpts);
 
     this.loadFacade.updateVoltageDropValidationErrors(
       isValidLocalMinVoltage,
@@ -249,22 +265,31 @@ export class LoadVoltageDropLimitComponent implements OnInit, OnDestroy {
     );
   }
 
-  onLocalMinVoltageEditComplete(localMinVoltage: number | null, localMinVoltageOpts: VoltageDropOptions): void {
+  onLocalMinVoltageEditComplete(model: NgModel, voltageDropOpts: VoltageDropOptions): void {
     //console.log("Entered the \"onUpdateLocalMinVoltage\" function");
 
-    if (!localMinVoltageOpts.isFedBySupply) { return; }
+    if ((model.value === null) || !voltageDropOpts.isFedBySupply) { return; }
 
-    this.localMinVoltage = localMinVoltage;
+    this.localMinVoltage = parseFloat(Number(model.value).toFixed(voltageDropOpts.localMinVoltage.decimalPlaces));
     //console.log("event Local Min Voltage value: " + this.localMinVoltage);
 
-    var isValidLocalMinVoltage = this.isValidLocalMinVoltage(localMinVoltage, localMinVoltageOpts);
+    var isValidLocalMinVoltage = this.isValidLocalMinVoltage(this.localMinVoltage, voltageDropOpts);
+
+    this.loadFacade.updateVoltageDropValidationErrors(
+      isValidLocalMinVoltage,
+      LoadVoltageDropLimitComponent.validationGroup,
+      model.name
+    );
 
     if (isValidLocalMinVoltage) {
       // The Limit Percentage needs to be updated.
-      var limitPercentage =
-        (localMinVoltageOpts.supplySecondaryV1Actual - localMinVoltage!) / localMinVoltageOpts.supplySecondaryV1Actual * 100;
+      const limitPercentage =
+        (voltageDropOpts.supplySecondaryV1Actual - this.localMinVoltage) / voltageDropOpts.supplySecondaryV1Actual * 100;
+        
+      this.limitPercentage =
+        parseFloat(limitPercentage.toFixed(voltageDropOpts.limitPercentage.decimalPlaces));
 
-      this.loadFacade.updateLimitPercentage(limitPercentage); // todo: Is this correct ???????????????????
+      this.loadFacade.updateLimitPercentage(this.limitPercentage);
     }
   }
 

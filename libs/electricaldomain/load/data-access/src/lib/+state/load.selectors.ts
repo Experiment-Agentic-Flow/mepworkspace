@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { LOAD_FEATURE_KEY, LoadState, loadAdapter } from './load.reducer';
-import { Dictionary, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Dictionary, MAX_DECIMAL_PLACES_FOR_DISPLAY, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 // Lookup the 'Load' feature state managed by NgRx
 export const getLoadState = createFeatureSelector<LoadState>(LOAD_FEATURE_KEY);
@@ -18,6 +18,10 @@ export const earthFaultDisconnectionTimeOptions = createSelector(getLoadState, (
 export const diversityOptions  = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.diversity);
 export const cableSizingOptions  = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.cableSizing);
 export const voltageDropOptions  = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.voltageDrop);
+export const voltageDropLocalMinVoltageDecimalPlaces  = createSelector(
+    getLoadState,
+    (state: LoadState) => state.loadEntity?.options?.voltageDrop?.localMinVoltage.decimalPlaces ?? MAX_DECIMAL_PLACES_FOR_DISPLAY
+);
 export const voltageDrop  = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.currentState?.voltageDrop);
 export const truePowerOptions = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.truePowerOptions);
 export const supplySecondaryV1Actual = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.voltageDrop?.supplySecondaryV1Actual);
