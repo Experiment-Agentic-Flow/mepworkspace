@@ -22,6 +22,7 @@ import { ItemClickEvent } from 'devextreme/ui/tabs';
   selector: 'mep-downloads-popup',
   templateUrl: './downloads-popup.component.html',
   styleUrls: ['./downloads-popup.component.scss'],
+  standalone: false
 })
 export class DownloadsPopupComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();

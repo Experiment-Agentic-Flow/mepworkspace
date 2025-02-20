@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { ViewState, ViewConditionInfo, ViewSortInfo, FilterModel, EditingViewSortInfo, ViewInfo } from '@hcworkspace/ecui/ui-common';
-import { DataType } from '@hcworkspace/ecui/utils-common';
+import { DataType } from  '@hcworkspace/ecui/utils-common-model';
 
 import { EstimateItem } from '../../../..';
 import { ChipHelper } from './ChipHelper';

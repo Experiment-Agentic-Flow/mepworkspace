@@ -11,6 +11,7 @@ import { EMAIL_PATTERN, FormValidTypes } from '@hcworkspace/vendorweb3d/shared/m
   selector: 'mep-request-license-form',
   templateUrl: './request-license-form.component.html',
   styleUrl: './request-license-form.component.scss',
+  standalone: false
 })
 export class RequestLicenseFormComponent implements OnInit, OnDestroy {
   @Output() formSubmitted = new EventEmitter<boolean>();

@@ -14,6 +14,7 @@ import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/mod
   selector: 'mep-quantity-takeoff-manager-overview',
   templateUrl: './quantity-takeoff-manager-overview.component.html',
   styleUrls: ['./quantity-takeoff-manager-overview.component.scss'],
+  standalone: false
 })
 export class TakeoffManagerOverviewComponent implements OnInit {
   @ViewChild(TakeoffItemGridComponent, { static: false }) takeoffItemGrid: TakeoffItemGridComponent;

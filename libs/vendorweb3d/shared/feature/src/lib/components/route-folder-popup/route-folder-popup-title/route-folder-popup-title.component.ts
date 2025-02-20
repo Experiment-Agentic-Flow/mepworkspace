@@ -6,6 +6,7 @@ import { DownloadFilesService } from '../../../services/download-files/download-
   selector: 'mep-route-folder-popup-title',
   templateUrl: './route-folder-popup-title.component.html',
   styleUrl: './route-folder-popup-title.component.scss',
+  standalone: false
 })
 export class RouteFolderPopupTitleComponent {
   @Input() screenType: string;

@@ -20,6 +20,7 @@ import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-
   selector: 'mep-add-takeoff-item-quantities',
   templateUrl: './add-takeoff-item-quantities.component.html',
   styleUrls: ['./add-takeoff-item-quantities.component.scss'],
+  standalone: false
 })
 export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
 

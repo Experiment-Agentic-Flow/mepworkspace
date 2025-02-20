@@ -13,6 +13,7 @@ import { AssemblyItemQuantityCellTemplateComponent } from './assembly-item-quant
       [isGroupingApplied]="isGroupingApplied"
     ></mep-assembly-quantity-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

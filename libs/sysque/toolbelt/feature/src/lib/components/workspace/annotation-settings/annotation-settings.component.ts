@@ -23,6 +23,7 @@ import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-annotation-settings',
   templateUrl: './annotation-settings.component.html',
   styleUrls: ['./annotation-settings.component.scss'],
+  standalone: false
 })
 export class AnnotationSettingsComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();

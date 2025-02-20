@@ -5,6 +5,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
   selector: 'mep-apiError',
   templateUrl: './apiError.component.html',
   styleUrls: ['./apiError.component.scss'],
+  standalone: false
 })
 export class ApiErrorComponent {
   constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {}

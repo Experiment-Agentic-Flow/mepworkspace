@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, OnDestroy } from '@angular/core'; 
+import { Component, OnInit, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { TitleBarMode, TitleBarService } from "@hcworkspace/ecui/ui-common";
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { TranslocoService } from "@ngneat/transloco";
@@ -7,7 +7,8 @@ import { TranslocoService } from "@ngneat/transloco";
   selector: 'twineworkspace-libraries',
   templateUrl: './libraries.component.html',
   styleUrls: ['./libraries.component.scss'],
-  host: { class: "h-100" }
+  host: { class: "h-100" },
+  standalone: false
 })
 export class LibrariesComponent implements OnInit, OnDestroy {
   showLoader: boolean = false;
@@ -17,7 +18,7 @@ export class LibrariesComponent implements OnInit, OnDestroy {
   constructor(private cdr: ChangeDetectorRef,
     private titleBarService: TitleBarService,
     private translation: TranslocoService
-    ) { 
+    ) {
     this.setupTitleBarItem();
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
   }

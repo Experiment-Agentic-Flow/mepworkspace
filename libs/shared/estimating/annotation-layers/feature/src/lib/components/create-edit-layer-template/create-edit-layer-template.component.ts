@@ -19,6 +19,7 @@ import { featureScopeName } from '../../transloco.scope';
   selector: 'mep-create-edit-layer-template',
   templateUrl: './create-edit-layer-template.component.html',
   styleUrls: ['./create-edit-layer-template.component.scss'],
+  standalone: false
 })
 export class CreateEditLayerTemplateComponent implements OnInit {
   @Input() layerTemplate: LayerTemplate;

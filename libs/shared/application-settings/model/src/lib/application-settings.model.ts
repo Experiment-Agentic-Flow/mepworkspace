@@ -3,7 +3,6 @@ export class ApplicationSettings {
   tenant: string;
   regionSettings: RegionalSettings;
   isEditMode = false;
-  estimationSettings?: EstimationSettings;
 }
 
 export type Region = 'UK' | 'US' | 'CA' | 'NL' | 'BE';
@@ -11,9 +10,6 @@ export type RegionRecord = Record<Region, string>;
 export type MeasurementUnits = 'UsScale' | 'MetricScale';
 
 export class RegionalSettings {}
-export class EstimationSettings {
-  wbsForestId: string;
-}
 
 export class USSettings extends RegionalSettings {}
 

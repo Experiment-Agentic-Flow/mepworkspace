@@ -43,6 +43,7 @@ export class UnitDto {
   dimensionWeight: number;
   dimensionMoney: number;
 
+
   static transitionRepair(
     unitDto: UnitDto,
     allUnits: { code: string; id: string }[],
@@ -55,15 +56,17 @@ export class UnitDto {
       dimensionMoney: number;
     }[]
   ) {
-    if (unitDto.code == undefined) unitDto.code = unitDto['unit'] ?? '';
+    if (unitDto.code == undefined)
+      unitDto.code = unitDto["unit"] ?? "";
 
-    if (unitDto.aliasCodes == undefined && unitDto['abbreviations'])
-      unitDto.aliasCodes = unitDto['abbreviations'] ?? '';
+    if (unitDto.aliasCodes == undefined && unitDto["abbreviations"])
+      unitDto.aliasCodes = unitDto["abbreviations"] ?? "";
 
-    if (!unitDto.aliasCodes && unitDto['abbreviations']) unitDto.aliasCodes = unitDto['abbreviations'] ?? '';
+    if ( ! unitDto.aliasCodes && unitDto["abbreviations"])
+      unitDto.aliasCodes = unitDto["abbreviations"] ?? "";
 
     if (allUnitTypes) {
-      const unitType = allUnitTypes.find((ut) => ut.id == unitDto.unitTypeId);
+      const unitType = allUnitTypes.find(ut => ut.id == unitDto.unitTypeId);
 
       if (unitType) {
         unitDto.dimensionLength = unitType.dimensionLength;
@@ -73,9 +76,11 @@ export class UnitDto {
       }
     }
 
-    if (!unitDto.defaultConversionUnitCode && unitDto['defaultConversionUnitID'] && allUnits) {
-      let finddef = allUnits.find((elem2) => elem2.id == unitDto['defaultConversionUnitID']);
-      if (finddef) unitDto.defaultConversionUnitCode = finddef.code ?? finddef['unit'];
+    if ( ! unitDto.defaultConversionUnitCode && unitDto["defaultConversionUnitID"] && allUnits) {
+      let finddef = allUnits.find(elem2 => elem2.id == unitDto["defaultConversionUnitID"]);
+      if (finddef)
+        unitDto.defaultConversionUnitCode = finddef.code ?? finddef["unit"];
     }
   }
+  
 }

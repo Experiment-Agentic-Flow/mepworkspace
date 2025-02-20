@@ -6,6 +6,7 @@ import { ValueChangedEvent } from 'devextreme/ui/check_box';
   selector: 'mep-product-list-item',
   templateUrl: './product-list-item.component.html',
   styleUrl: './product-list-item.component.scss',
+  standalone: false
 })
 export class ProductListItemComponent {
   @Input() item: Product;

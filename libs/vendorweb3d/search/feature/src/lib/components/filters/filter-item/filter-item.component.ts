@@ -9,6 +9,7 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'mep-filter-item',
   templateUrl: './filter-item.component.html',
   styleUrl: './filter-item.component.scss',
+  standalone: false
 })
 export class FilterItemComponent implements OnInit, OnDestroy {
   @Input() filters: FilterItem[];

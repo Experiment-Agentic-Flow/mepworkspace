@@ -17,6 +17,7 @@ export const workspaceAPI = {
   selector: 'mep-attachments',
   templateUrl: './attachments.component.html',
   styleUrls: ['./attachments.component.scss'],
+  standalone: false
 })
 export class AttachmentsComponent implements AfterViewInit, OnDestroy {
   @ViewChild('explorerIframe') explorerIframe: ElementRef;

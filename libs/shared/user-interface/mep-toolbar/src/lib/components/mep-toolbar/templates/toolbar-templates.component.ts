@@ -7,6 +7,7 @@ import { getBrowserCultureLang } from '@ngneat/transloco';
   templateUrl: './toolbar-templates.component.html',
   styleUrls: ['./toolbar-templates.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class ToolbarTemplatesComponent {
   @Input() itemSelected = false;

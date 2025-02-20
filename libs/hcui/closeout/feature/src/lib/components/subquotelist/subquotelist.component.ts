@@ -9,6 +9,7 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
   selector: 'mep-subquotelist',
   templateUrl: './subquotelist.component.html',
   styleUrls: ['./subquotelist.component.scss'],
+  standalone: false
 })
 export class SubquotelistComponent implements OnInit {
   @Input() subContractors: SubContractor[];

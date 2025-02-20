@@ -31,6 +31,7 @@ import { Url } from '../../assets/constants/create-bom-constants';
   templateUrl: './bom-list-grid.component.html',
   styleUrls: ['./bom-list-grid.component.scss'],
   providers: [BomListGridConfig, BomListGridColumnDefinition],
+  standalone: false
 })
 export class BomListGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

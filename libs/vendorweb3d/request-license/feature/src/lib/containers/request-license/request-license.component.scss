@@ -1,8 +1,13 @@
 @import 'trimbleThemes/theme.scss';
 
 .request-license-container {
+  min-height: 832px;
   height: 100vh;
   background-color: $col_neutral_white;
+
+  &.request-license-success {
+    min-height: 460px;
+  }
 }
 
 .header-wrapper {
@@ -15,5 +20,5 @@
 }
 
 .content-wrapper {
-  margin-top: 57px; //height of header
+  padding-top: 57px; //height of header
 }

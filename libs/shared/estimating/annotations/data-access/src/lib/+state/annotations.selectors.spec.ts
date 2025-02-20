@@ -55,7 +55,6 @@ describe('AnnotationsSelectors', () => {
         isDetailsPanelPinned: true,
         showAnnotationDetailsPanel: true,
         isEstimatingFilteringEnabled: false,
-        isMeasurementReportInProgress: false,
         currentAdderOrElevationValue: 37.25,
         isAutoAlignComplete: false,
         isDrawingAlignError: false,
@@ -367,13 +366,6 @@ describe('AnnotationsSelectors', () => {
   describe('getIsEstimatingFilteringEnabled', () => {
     it('should return isEstimationFilteringToggled value', () => {
       const result = annotationsSelectors.getIsEstimatingFilteringEnabled(state);
-      expect(result).toBe(false);
-    });
-  });
-
-  describe('getIsMeasurementReportInProgress', () => {
-    it('should return isMeasurementReportInProgress value', () => {
-      const result = annotationsSelectors.getIsMeasurementReportInProgress(state);
       expect(result).toBe(false);
     });
   });

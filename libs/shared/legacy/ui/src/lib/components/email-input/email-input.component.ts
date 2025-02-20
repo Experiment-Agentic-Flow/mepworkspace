@@ -29,6 +29,7 @@ import { emailChipsValidator, hasValidEmail } from '../../validators/email-valid
       multi: true,
     },
   ],
+  standalone: false
 })
 export class EmailInputComponent implements OnInit, ControlValueAccessor, Validator {
   @ViewChild(NgSelectComponent) emailSelect: NgSelectComponent;

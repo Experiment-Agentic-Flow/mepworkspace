@@ -16,6 +16,7 @@ import { filter, Subject, takeUntil } from 'rxjs';
   selector: 'mep-multi-download-toolbar',
   templateUrl: './multi-download-toolbar.component.html',
   styleUrl: './multi-download-toolbar.component.scss',
+  standalone: false
 })
 export class MultiDownloadToolbarComponent implements OnInit, OnDestroy {
   @Input() selectedProducts: Product[];

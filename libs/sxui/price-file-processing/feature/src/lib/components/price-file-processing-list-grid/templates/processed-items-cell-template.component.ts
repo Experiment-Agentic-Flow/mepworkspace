@@ -14,6 +14,7 @@ import { DxTreeListComponent } from 'devextreme-angular/ui/tree-list';
 
     </div>
   `,
+  standalone: false
 })
 export class ProcessedItemsTemplateComponent {
   @Input() dataGrid: DxTreeListComponent;
