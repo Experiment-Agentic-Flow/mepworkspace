@@ -9,9 +9,10 @@ import { DxSelectBoxComponent } from 'devextreme-angular';
 import { getMaxContentWidth } from '../../../../../../../shared/ui/src/lib/utils/common.utils';
 
 @Component({
-  selector: 'sysque-panel-system',
+	selector: 'sysque-panel-system',
   templateUrl: './panel-system.component.html',
   styleUrls: ['./panel-system.component.scss'],
+  standalone: false
 })
 export class PanelSystemComponent {
   @Input() checkBoxConfigs: CheckBoxConfig[];

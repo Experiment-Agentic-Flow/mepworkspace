@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'mep-line-preview-template',
+	selector: 'mep-line-preview-template',
   template: `
     <div
       *dxTemplate="let cell of 'linePreviewTemplate'"
@@ -18,6 +18,7 @@ import { Component } from '@angular/core';
     </div>
   `,
   styleUrls: ['line-preview-template.component.scss'],
+  standalone: false
 })
 export class LinePreviewTemplateComponent {
   constructor() {}

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal, ViewChild, WritableSignal } from '@angular/core';
+import { Component, computed, ElementRef, inject, input, signal, ViewChild, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
@@ -24,6 +24,7 @@ import { CommonModule } from '@angular/common';
 })
 export class WbsTagSelectComponent {
   @ViewChild('ngSelect') ngSelect: NgSelectComponent;
+  @ViewChild('txtSearch') txtSearch!: ElementRef;
 
   public readonly MULTIPLE_VALUES = 'Multiple Values';
   private wbsFacade = inject(WbsFacade);
@@ -85,5 +86,13 @@ export class WbsTagSelectComponent {
       ...tag,
       nodeName: tag.nodeName.trim(),
     }));
+  }
+
+  onOpenWbsSelect() {
+    setTimeout(() => {
+      if (this.txtSearch) {
+        this.txtSearch.nativeElement.focus();
+      }
+    }, 100);
   }
 }

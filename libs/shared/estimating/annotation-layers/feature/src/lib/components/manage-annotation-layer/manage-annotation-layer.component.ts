@@ -14,10 +14,11 @@ import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotat
 import { ManageAnnotationLayersGridColumnDefinition } from './configuration/manage-annotation-layer.column.definition';
 
 @Component({
-  selector: 'mep-manage-annotation-layer',
+	selector: 'mep-manage-annotation-layer',
   templateUrl: './manage-annotation-layer.component.html',
   styleUrls: ['./manage-annotation-layer.component.scss'],
   providers: [ManageAnnotationLayersGridConfig, ManageAnnotationLayersGridColumnDefinition],
+  standalone: false
 })
 export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

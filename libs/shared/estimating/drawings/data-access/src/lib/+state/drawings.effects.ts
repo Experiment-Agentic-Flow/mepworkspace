@@ -250,7 +250,7 @@ export class DrawingsEffects implements OnInitEffects {
           result.push(lowPriorityRefreshDrawings({ estimateId: action.estimateId }));
         }
         if (action.isFileConverted) {
-          result.push(convertDrawingSuccess({ convertId: null }));
+          result.push(convertDrawingSuccess({ convertId: action.documentId }));
         }
         return result;
       })
@@ -742,6 +742,7 @@ export class DrawingsEffects implements OnInitEffects {
       this.notificationsDotnetCoreService.drawingCreated$.subscribe((args) => {
         this.store.dispatch(
           drawingCreated({
+            documentId: args.documentId,
             drawingId: args.drawingId,
             estimateId: args.estimateId,
             isFileConverted: args.isFileConverted,

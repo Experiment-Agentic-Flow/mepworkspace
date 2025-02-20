@@ -12,9 +12,10 @@ import { StateService } from '../../application-services/state.service';
 import { RequestDistributor } from '../../models/request-distributor';
 
 @Component({
-  selector: 'mep-request-distributor',
+	selector: 'mep-request-distributor',
   templateUrl: './request-distributor.component.html',
   styleUrls: ['./request-distributor.component.scss'],
+  standalone: false
 })
 export class RequestDistributorComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();

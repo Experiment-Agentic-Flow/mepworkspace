@@ -16,10 +16,11 @@ import { VersionDrawingsSelectionGridColumnDefinition } from './configuration/ve
 import { VersionDrawingsSelectionGridConfig } from './configuration/version-drawings-selection-grid.config';
 
 @Component({
-  selector: 'mep-version-drawings-selection-grid',
+	selector: 'mep-version-drawings-selection-grid',
   templateUrl: './version-drawings-selection-grid.component.html',
   styleUrls: ['./version-drawings-selection-grid.component.scss'],
   providers: [VersionDrawingsSelectionGridColumnDefinition, VersionDrawingsSelectionGridConfig],
+  standalone: false
 })
 export class VersionDrawingsSelectionGridComponent implements OnInit, OnChanges {
   @Input() drawings: Drawing[];

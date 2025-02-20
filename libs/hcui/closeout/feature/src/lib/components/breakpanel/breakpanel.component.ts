@@ -13,9 +13,10 @@ export class LocalizedBreakdownType {
   value: string;
 }
 @Component({
-  selector: 'mep-breakpanel',
+	selector: 'mep-breakpanel',
   templateUrl: './breakpanel.component.html',
   styleUrls: ['./breakpanel.component.scss'],
+  standalone: false
 })
 export class BreakpanelComponent implements OnInit, OnDestroy {
   @Output() showBreakdownType: EventEmitter<string> = new EventEmitter();

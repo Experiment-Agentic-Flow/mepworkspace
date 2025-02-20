@@ -12,9 +12,10 @@ import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Component({
-  selector: 'mep-split-window-takeoff',
+	selector: 'mep-split-window-takeoff',
   templateUrl: './split-window-takeoff.component.html',
   styleUrls: ['./split-window-takeoff.component.scss'],
+  standalone: false
 })
 export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private readonly destroy: DestroyRef = inject(DestroyRef);

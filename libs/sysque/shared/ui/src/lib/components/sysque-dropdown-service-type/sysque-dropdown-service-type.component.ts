@@ -6,9 +6,10 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { getMaxContentWidth } from '../../utils/common.utils';
 
 @Component({
-  selector: 'sysque-dropdown-service-type',
+	selector: 'sysque-dropdown-service-type',
   templateUrl: './sysque-dropdown-service-type.component.html',
   styleUrls: ['./sysque-dropdown-service-type.component.scss'],
+  standalone: false
 })
 export class SysqueDropdownServiceTypeComponent {
   @Input() data: string[];

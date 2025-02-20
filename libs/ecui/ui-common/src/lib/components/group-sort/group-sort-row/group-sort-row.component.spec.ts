@@ -5,7 +5,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StoreModule, Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { EditingViewSortInfo, SortData } from '../group-sort-model';
-import { DataType } from "@hcworkspace/ecui/utils-common";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { UiCommonModule } from 'libs/ecui/ui-common/src/lib/ui-common.module';
 import { FieldChooserFieldInfo } from 'libs/ecui/ui-common/src/lib/components/field-list/field-list.model';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';

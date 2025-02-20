@@ -6,9 +6,10 @@ import { RenameMenuOptions } from '@hcworkspace/shared/estimating/graphical-take
 import { firstValueFrom } from 'rxjs';
 
 @Component({
-  selector: 'mep-rename-drawing-popup',
+	selector: 'mep-rename-drawing-popup',
   templateUrl: './rename-drawing-popup.component.html',
   styleUrls: ['./rename-drawing-popup.component.scss'],
+  standalone: false
 })
 export class RenameDrawingPopupComponent {
   /**

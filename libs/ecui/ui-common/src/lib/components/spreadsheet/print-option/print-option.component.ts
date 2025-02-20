@@ -3,11 +3,12 @@ import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/
 import { PrintOptions } from "./print-options";
 
 @Component({
-    selector: 'twineworkspace-print-option',
+	selector: 'twineworkspace-print-option',
     templateUrl: './print-option.component.html',
     styleUrls: [
         '../../modals/bs-modal.css'
-      ]
+      ],
+  standalone: false
 })
 export class PrintOptionComponent {
     @Output() close = new EventEmitter<PrintOptions>();

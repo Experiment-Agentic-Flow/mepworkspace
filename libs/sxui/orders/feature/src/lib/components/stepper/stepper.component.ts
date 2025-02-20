@@ -2,9 +2,10 @@ import { Component, EventEmitter, Input, Output } from "@angular/core";
 import { Step } from "./step.model";
 
 @Component({
-  selector: 'mep-stepper',
+	selector: 'mep-stepper',
   templateUrl: './stepper.component.html',
   styleUrls: ['./stepper.component.scss'],
+  standalone: false
 })
 export class StepperComponent {
 

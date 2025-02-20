@@ -9,9 +9,10 @@ import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-all-estimates',
+	selector: 'mep-all-estimates',
   templateUrl: './all-estimates.component.html',
   styleUrls: ['./all-estimates.component.scss'],
+  standalone: false
 })
 export class AllEstimatesComponent implements OnInit, CanComponentDeactivate {
   isAuthenticated$: Observable<boolean>;

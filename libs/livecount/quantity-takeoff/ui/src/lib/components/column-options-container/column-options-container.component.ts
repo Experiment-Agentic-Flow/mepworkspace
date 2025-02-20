@@ -1,9 +1,10 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 
 @Component({
-  selector: 'mep-column-options-container',
+	selector: 'mep-column-options-container',
   templateUrl: './column-options-container.component.html',
   styleUrls: ['./column-options-container.component.scss'],
+  standalone: false
 })
 export class ColumnOptionsContainerComponent implements OnInit {
   @Input() visibleColumnsList: { id: string; text: string }[] = [];

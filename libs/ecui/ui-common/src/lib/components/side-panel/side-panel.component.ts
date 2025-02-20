@@ -5,14 +5,15 @@ export const sidePanelConsts = {
 };
 
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: 'side-panel',
   host: {
     "[class.pinUp]": "pinUp",
     "[class.pinDown]": "!pinUp"
   },
   templateUrl: './side-panel.component.html',
-  styleUrls: ['./side-panel.component.css']
+  styleUrls: ['./side-panel.component.css'],
+  standalone: false
 })
 export class SidePanelComponent {
   @ViewChild('panel') panel: ElementRef;

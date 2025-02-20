@@ -20,9 +20,10 @@ import { StateService } from '../../application-services/state.service';
 import { featureScopeName } from '../../transloco.scope';
 
 @Component({
-  selector: 'mep-add-drawings',
+	selector: 'mep-add-drawings',
   templateUrl: './add-drawings.component.html',
   styleUrls: ['./add-drawings.component.scss'],
+  standalone: false
 })
 export class AddDrawingsComponent implements OnDestroy {
   @Output() close = new EventEmitter();

@@ -12,13 +12,14 @@ import { SummaryNotficationCellTemplateComponent } from './summary-notification-
 validateDevExtremeLicense();
 
 @Component({
-  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column dataField="unitPrice" caption="Unit Price" cellTemplate="summaryNotificationTemplate"></dxi-column>
     <mep-summary-notification-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
     ></mep-summary-notification-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

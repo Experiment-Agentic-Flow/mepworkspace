@@ -3,9 +3,10 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
-  selector: 'mep-replace-size-header-cell-template',
+	selector: 'mep-replace-size-header-cell-template',
   templateUrl: './replace-size-header-cell-template.component.html',
   styleUrls: ['./replace-size-header-cell-template.component.scss'],
+  standalone: false
 })
 export class ReplaceSizeHeaderCellTemplateComponent extends BaseCellTemplateComponent implements OnInit {
   extensionMethods: MEPExtensionMethods;

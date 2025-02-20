@@ -15,7 +15,7 @@ import { ViewState } from './view-state';
 import { ViewRec } from './view-rec';
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view-row';
 import { ViewColumn } from './view-column';
-import { ColumnInfo } from '@hcworkspace/ecui/utils-common';
+import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { ViewSelection } from './view-selection';
 import { CssStyleOverride } from '@hcworkspace/ecui/ui-common';
 

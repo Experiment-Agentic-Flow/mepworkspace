@@ -3,9 +3,10 @@ import { Observable } from 'rxjs';
 import { SubContractor } from '@hcworkspace/hcui/closeout/data-access';
 
 @Component({
-  selector: 'mep-subquote',
+	selector: 'mep-subquote',
   templateUrl: './subquote.component.html',
-  styleUrls: ['./subquote.component.scss']
+  styleUrls: ['./subquote.component.scss'],
+  standalone: false
 })
 export class SubquoteComponent implements OnInit {
   @Input() subContractor: SubContractor;

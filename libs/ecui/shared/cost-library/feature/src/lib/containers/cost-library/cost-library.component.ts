@@ -32,7 +32,7 @@ import {
   WbsType,
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { FieldInfoBase, JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { ItemsContainerComponent } from '../../components/items/ItemsContainer/ItemsContainerComponent';
 import { forkJoin, Subject, throwError } from 'rxjs';
 import { catchError, take, takeUntil } from 'rxjs/operators';
@@ -40,7 +40,8 @@ import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { DataType, DisplayCategory, FieldInfo, FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, FieldUtils, DisplayCategory } from '@hcworkspace/ecui/utils-common';
+import { DataType, FieldInfo, FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
 //import { FormulaService } from 'libs/formulas/src/lib/services/formula.service';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FilterSource } from 'libs/ecui/ui-common/src/lib/components/filters/filter-conditions/filter-source';
@@ -88,10 +89,11 @@ import { LabEqAllData, LabEqDataLoader } from "@hcworkspace/ecui/shared/labor-eq
 
 
 @Component({
-  selector: 'twineworkspace-cost-library',
+	selector: 'twineworkspace-cost-library',
   templateUrl: './cost-library.component.html',
   styleUrls: ['./cost-library.component.scss'],
   host: { class: 'h-100' },
+  standalone: false
 })
 export class CostLibraryComponent implements OnInit, OnDestroy {
   accept = FileHelper.acceptCtsvExts; // Alias

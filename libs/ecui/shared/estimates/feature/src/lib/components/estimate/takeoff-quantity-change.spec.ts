@@ -12,7 +12,8 @@ import {
   MEPEstimateDto,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { StateService } from '../../application-services/state.service';
-import { DataType, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateDataAccess } from '@hcworkspace/ecui/shared/estimates/feature';
 import {
   Estimate,

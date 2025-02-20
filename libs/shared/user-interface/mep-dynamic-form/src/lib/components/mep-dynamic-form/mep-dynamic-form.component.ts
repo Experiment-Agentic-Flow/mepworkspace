@@ -3,9 +3,10 @@ import { FormGroup } from '@angular/forms';
 import { FormlyFieldConfig, FormlyFormOptions } from '@ngx-formly/core';
 
 @Component({
-  selector: 'mep-dynamic-form',
+	selector: 'mep-dynamic-form',
   templateUrl: './mep-dynamic-form.component.html',
   styleUrls: ['./mep-dynamic-form.component.scss'],
+  standalone: false
 })
 export class MepDynamicFormComponent {
   @Input() form : FormGroup;

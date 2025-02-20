@@ -3,9 +3,10 @@ import { SelectedQuantityFieldMapping } from '@hcworkspace/livecount/models/mode
 import { getQuantityFields } from '../../../../services/add-model-dialog.service';
 
 @Component({
-  selector: 'mep-add-takeoff-quantity',
+	selector: 'mep-add-takeoff-quantity',
   templateUrl: './add-takeoff-quantity.component.html',
   styleUrl: './add-takeoff-quantity.component.scss',
+  standalone: false
 })
 export class AddTakeoffQuantityComponent implements OnChanges {
   @Output() applyFields = new EventEmitter<SelectedQuantityFieldMapping[]>();

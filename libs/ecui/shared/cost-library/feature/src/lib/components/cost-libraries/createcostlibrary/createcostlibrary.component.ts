@@ -48,12 +48,13 @@ export class CostLibraryNameValidator {
 
 // TODO: Rename to CreateLibraryComponent, avoiding collision w/ other creators
 @Component({
-  selector: 'twineworkspace-create',
+	selector: 'twineworkspace-create',
   templateUrl: './createcostlibrary.component.html',
   styleUrls: ['./createcostlibrary.component.scss'],
   host: {
     '(document:keyup)': 'onKeyUp($event)'
-  }
+  },
+  standalone: false
 })
 export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
   public name: TextInputLogic;
@@ -73,7 +74,7 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
   private Id: number;
   placeholder: string;
   private unsubscribe = new Subject<void>();
-  
+
   nomenclature = {
     wizard1Title: 'CREATE NEW COST LIBRARY',
     wizard2Title: 'WORKING WITH ADDING COST LIBRARY ITEMS',
@@ -113,7 +114,7 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
         .filter(ow => ow.isOnline === true && ow.wbsTypeClient === WbsTypeClients.system)
         .sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
     });
-    
+
     this.costLibraryFacade.allCostlibraries$.subscribe(result => {
       this.costLibraries = result;
       //this.createCostLibraryName();
@@ -401,9 +402,9 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
   }
 
   selectedWbsChip(chipItem: ChipItem) {
-    if (chipItem.isSelected) 
+    if (chipItem.isSelected)
         this.selectedWbsIds.push(chipItem.id);
-    else 
+    else
         this.selectedWbsIds.remove(chipItem.id);
   }
 

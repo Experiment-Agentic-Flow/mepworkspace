@@ -42,10 +42,12 @@
 // }
 
 // @Component({
-//   selector: 'twineworkspace-choose-box',
+	//   selector: 'twineworkspace-choose-box',
 //   templateUrl: './choose-box.component.html',
 //   styleUrls: ['./choose-box.component.scss']
-// })
+//,
+  standalone: false
+})
 // export class ChooseBoxComponent implements AfterViewInit {
 //   constructor() {
 //     this.focusHelper = new FocusHelper();

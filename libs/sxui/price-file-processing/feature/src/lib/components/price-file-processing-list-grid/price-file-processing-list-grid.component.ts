@@ -10,10 +10,11 @@ import { takeUntil } from "rxjs/operators";
 import { MetricsResponseModel } from "@hcworkspace/sxui/price-file-processing/model";
 
 @Component({
-  selector: 'mep-price-file-processing-list-grid',
+	selector: 'mep-price-file-processing-list-grid',
   templateUrl: './price-file-processing-list-grid.component.html',
   styleUrls: ['./price-file-processing-list-grid.component.scss'],
   providers: [PriceFileProcessingListGridConfig, PriceFileProcessingListGridColumnDefinition],
+  standalone: false
 })
 export class PriceFileProcessingListGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

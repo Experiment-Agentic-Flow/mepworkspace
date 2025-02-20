@@ -5,9 +5,10 @@ import { Observable, Subject } from 'rxjs';
 import mockData from './../../assets/json/mockdata.json';
 import { takeUntil } from 'rxjs/operators';
 @Component({
-  selector: 'mep-sxui-upload-price-file',
+	selector: 'mep-sxui-upload-price-file',
   templateUrl: './upload-price-file.component.html',
   styleUrls: ['./upload-price-file.component.scss'],
+  standalone: false
 })
 export class UploadPriceFileComponent implements OnInit, OnDestroy {
   isUploadPopupVisible$: Observable<boolean>;

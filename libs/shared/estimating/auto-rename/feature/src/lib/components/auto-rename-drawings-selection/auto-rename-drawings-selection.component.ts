@@ -6,10 +6,11 @@ import { AutoRenameDrawingsSelectionFacade } from '@hcworkspace/shared/estimatin
 import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 @Component({
-  selector: 'mep-auto-rename-drawings-selection',
+	selector: 'mep-auto-rename-drawings-selection',
   templateUrl: './auto-rename-drawings-selection.component.html',
   styleUrls: ['./auto-rename-drawings-selection.component.scss'],
   providers: [AutoRenameDrawingsSelectionFacade],
+  standalone: false
 })
 export class AutoRenameDrawingsSelectionComponent {
   drawingImages$: Observable<DrawingImage[]>;

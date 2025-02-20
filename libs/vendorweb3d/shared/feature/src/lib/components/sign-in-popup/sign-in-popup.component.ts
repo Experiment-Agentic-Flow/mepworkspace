@@ -10,9 +10,10 @@ import { combineLatest, Subject, takeUntil } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
-  selector: 'mep-sign-in-popup',
+	selector: 'mep-sign-in-popup',
   templateUrl: './sign-in-popup.component.html',
   styleUrl: './sign-in-popup.component.scss',
+  standalone: false
 })
 export class SignInPopupComponent implements OnInit {
   private readonly unsubscribe$ = new Subject<void>();
