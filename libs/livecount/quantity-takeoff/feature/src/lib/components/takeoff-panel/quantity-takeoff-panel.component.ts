@@ -13,7 +13,7 @@ import { AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/es
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-	selector: 'mep-quantity-takeoff-panel',
+  selector: 'mep-quantity-takeoff-panel',
   templateUrl: './quantity-takeoff-panel.component.html',
   styleUrls: ['./quantity-takeoff-panel.component.scss'],
   standalone: false

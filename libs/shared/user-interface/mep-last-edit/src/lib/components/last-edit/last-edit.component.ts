@@ -3,7 +3,7 @@ import { differenceInDays, differenceInMinutes, format, isWithinInterval, subDay
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-	selector: 'mep-grid-last-edit',
+  selector: 'mep-grid-last-edit',
   templateUrl: './last-edit.component.html',
   styleUrls: ['./last-edit.component.scss'],
   standalone: false

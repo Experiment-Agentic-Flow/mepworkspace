@@ -12,7 +12,7 @@ import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-
 import { Subscription } from 'rxjs';
 
 @Component({
-	selector: 'conduit-settings-sysque-spool-tag',
+  selector: 'conduit-settings-sysque-spool-tag',
   templateUrl: './conduit-settings-spool-tag.component.html',
   styleUrls: ['./conduit-settings-spool-tag.component.scss'],
   standalone: false

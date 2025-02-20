@@ -33,7 +33,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
-	selector: 'twineworkspace-create-project',
+  selector: 'twineworkspace-create-project',
   templateUrl: './create-project.component.html',
   styleUrls: ['./create-project.component.scss'],
   standalone: false

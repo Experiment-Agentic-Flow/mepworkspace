@@ -1,7 +1,7 @@
 import { Component } from "@angular/core"
 
 @Component({
-	selector: "twine-loc",
+  selector: "twine-loc",
     templateUrl: "./TwineLocComponent.html",
   standalone: false
 })

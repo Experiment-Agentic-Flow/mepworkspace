@@ -26,7 +26,7 @@ import { UserService } from '../../../../src/app/services/user.service';
 import { environment } from '../../../../src/environments/environment';
 
 @Component({
-	selector: 'app-terms-of-service',
+  selector: 'app-terms-of-service',
   templateUrl: './terms-of-service.component.html',
   styleUrls: ['./terms-of-service.component.scss'],
   standalone: false

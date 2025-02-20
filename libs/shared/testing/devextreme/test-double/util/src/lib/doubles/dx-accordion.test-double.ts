@@ -5,7 +5,7 @@
 import { Component, Input } from '@angular/core';
 
 @Component({
-	selector: 'dx-accordion', template: '',
+  selector: 'dx-accordion', template: '',
   standalone: false
 })
 export class DxAccordionTestDoubleComponent {

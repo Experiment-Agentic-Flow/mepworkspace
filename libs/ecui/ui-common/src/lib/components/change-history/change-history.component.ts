@@ -4,7 +4,7 @@ import { ChangeHelper } from '@hcworkspace/ecui/utils-common';
 import { TabsComponent } from '../tabs/tabs.component';
 
 @Component({
-	selector: 'twineworkspace-change-history',
+  selector: 'twineworkspace-change-history',
     templateUrl: './change-history.component.html',
     styleUrls: ['./change-history.component.css'],
   standalone: false

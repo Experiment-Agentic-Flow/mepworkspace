@@ -9,7 +9,7 @@ import { SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-
 import { EMPTY } from "rxjs";
 
 @Component({
-	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column dataField="name" caption="Bom Name" cellTemplate="bomTemplate"></dxi-column>
     <mep-bom-cell-template></mep-bom-cell-template>
   </dx-data-grid>`,

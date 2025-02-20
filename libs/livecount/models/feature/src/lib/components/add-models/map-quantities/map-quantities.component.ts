@@ -6,7 +6,7 @@ import { combineLatest, Subject, takeUntil } from 'rxjs';
 import { AddModelDialogService, getQuantityFields } from '../../../services/add-model-dialog.service';
 import { MappingQuantities } from '../../../assets/default-data/mapping-quantities';
 @Component({
-	selector: 'mep-map-quantities',
+  selector: 'mep-map-quantities',
   templateUrl: './map-quantities.component.html',
   styleUrl: './map-quantities.component.scss',
   standalone: false

@@ -5,7 +5,7 @@ import { Subject, take, takeUntil } from 'rxjs';
 import { Router } from '@angular/router';
 
 @Component({
-	selector: 'mep-request-license',
+  selector: 'mep-request-license',
   templateUrl: './request-license.component.html',
   styleUrls: ['./request-license.component.scss'],
   standalone: false

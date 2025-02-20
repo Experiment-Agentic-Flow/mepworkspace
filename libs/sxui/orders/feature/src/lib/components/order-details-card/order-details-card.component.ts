@@ -11,7 +11,7 @@ import { cloneDeep } from 'lodash';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({
-	selector: 'mep-sxui-order-details-card',
+  selector: 'mep-sxui-order-details-card',
   templateUrl: './order-details-card.component.html',
   styleUrls: ['./order-details-card.component.scss'],
   providers: [DatePipe, SlicePipe],

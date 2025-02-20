@@ -46,7 +46,7 @@ export class ViewItem extends BsBaseItem {
 }
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
   selector: 'view-manager',
   templateUrl: './view-manager.component.html',
   styleUrls: [

@@ -12,7 +12,7 @@ import { ContentPanelBase } from '../content-panel-base.component';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
 
 @Component({
-	selector: 'mep-content-search-applied-result-filter-panel',
+  selector: 'mep-content-search-applied-result-filter-panel',
   templateUrl: './applied-result-filter-panel.component.html',
   styleUrls: ['./applied-result-filter-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

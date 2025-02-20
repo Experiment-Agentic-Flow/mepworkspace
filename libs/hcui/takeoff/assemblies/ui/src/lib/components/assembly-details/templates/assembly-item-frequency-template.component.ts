@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
-	selector: 'mep-assembly-item-frequency-cell-template',
+  selector: 'mep-assembly-item-frequency-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'itemFrequencyCellTemplate'"

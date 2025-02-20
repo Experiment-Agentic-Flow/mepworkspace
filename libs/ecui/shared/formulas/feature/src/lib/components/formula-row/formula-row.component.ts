@@ -9,7 +9,7 @@ import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 
 @Component({
-	selector: 'twineworkspace-formula-row',
+  selector: 'twineworkspace-formula-row',
   templateUrl: './formula-row.component.html',
   styleUrls: ['./formula-row.component.scss'],
   standalone: false

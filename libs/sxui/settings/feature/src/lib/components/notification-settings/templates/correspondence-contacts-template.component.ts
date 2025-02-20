@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { AbstractControl, Validators } from '@angular/forms';
 @Component({
-	selector: 'mep-correspondence-contacts-template',
+  selector: 'mep-correspondence-contacts-template',
   template: `
     <div
       *dxTemplate="let cell of 'correspondenceContactsTemplate'"

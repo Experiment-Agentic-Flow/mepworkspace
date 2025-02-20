@@ -5,7 +5,7 @@
 import { Component, Input } from '@angular/core';
 
 @Component({
-	selector: 'dxo-animation', template: '',
+  selector: 'dxo-animation', template: '',
   standalone: false
 })
 export class DxoAnimationTestDoubleComponent {

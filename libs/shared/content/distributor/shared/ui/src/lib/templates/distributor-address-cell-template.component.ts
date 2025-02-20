@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
 
 @Component({
-	template: `
+  template: `
     <div
       *dxTemplate="let cell of 'addressTemplate'"
       [attr.data-test-row]="cell.rowIndex"

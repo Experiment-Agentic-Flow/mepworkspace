@@ -6,7 +6,7 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-hvac-takeoff-tab',
+  selector: 'mep-hvac-takeoff-tab',
   templateUrl: './hvac-takeoff-tab.component.html',
   styleUrls: ['./hvac-takeoff-tab.component.scss'],
   standalone: false

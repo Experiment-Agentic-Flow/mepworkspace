@@ -38,7 +38,7 @@ import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPTemplateDirective } from './templates/mep-template.directive';
 
 @Component({
-	selector: 'mock-cell-template',
+  selector: 'mock-cell-template',
   standalone: false
 })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {

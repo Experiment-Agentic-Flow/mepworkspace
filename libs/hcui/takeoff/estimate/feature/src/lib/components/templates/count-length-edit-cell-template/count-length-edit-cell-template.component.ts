@@ -3,7 +3,7 @@ import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/me
 import { TakeoffAuditTrailGridExtensionMethods } from '../../takeoff-audit-trail-grid/configuration/takeoff-audit-trail-grid-extension-methods';
 
 @Component({
-	selector: 'mep-count-length-edit-cell-template',
+  selector: 'mep-count-length-edit-cell-template',
   templateUrl: './count-length-edit-cell-template.component.html',
   styleUrls: ['./count-length-edit-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

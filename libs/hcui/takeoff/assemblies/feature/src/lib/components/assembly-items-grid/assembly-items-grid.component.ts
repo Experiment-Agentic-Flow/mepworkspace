@@ -30,7 +30,7 @@ enum AssemblyItemDeleteDisableReason {
 };
 
 @Component({
-	selector: 'mep-assembly-items',
+  selector: 'mep-assembly-items',
   templateUrl: './assembly-items-grid.component.html',
   styleUrls: ['./assembly-items-grid.component.scss'],
   providers: [AssemblyItemsFacade, AssemblyFacade],

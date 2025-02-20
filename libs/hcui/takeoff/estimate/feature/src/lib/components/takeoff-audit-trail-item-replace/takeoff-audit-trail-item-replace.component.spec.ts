@@ -27,7 +27,7 @@ import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.
 
 describe('TakeoffReplaceItemComponent', () => {
   @Component({
-	template: '', selector: 'mep-content-search',
+  template: '', selector: 'mep-content-search',
   standalone: false
 })
   class mockContentSearchComponent {

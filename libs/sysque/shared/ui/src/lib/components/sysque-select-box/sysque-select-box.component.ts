@@ -8,7 +8,7 @@ import { DropDownOptions } from '../../models/sysque-dropdown-vm';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 
 @Component({
-	selector: 'sysque-select-box',
+  selector: 'sysque-select-box',
   templateUrl: './sysque-select-box.component.html',
   styleUrls: ['./sysque-select-box.component.scss'],
   standalone: false

@@ -3,7 +3,7 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
-	template: `
+  template: `
     <div
       *dxTemplate="let cell of 'discountMultiplierTemplate'"
       [attr.data-test-row]="cell.rowIndex"

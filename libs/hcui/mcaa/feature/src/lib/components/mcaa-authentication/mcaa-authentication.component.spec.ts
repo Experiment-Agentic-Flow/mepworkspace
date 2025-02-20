@@ -10,7 +10,7 @@ import { StateService } from '../../application-services/state.service';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 
 @Component({
-	// eslint-disable-next-line @angular-eslint/component-selector
+  // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'dx-button',
   template: '',
   standalone: false

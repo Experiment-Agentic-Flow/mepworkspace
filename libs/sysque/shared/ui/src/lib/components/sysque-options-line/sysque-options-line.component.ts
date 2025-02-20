@@ -6,7 +6,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { SysqueOptionLineVM } from '../../models/sysque-option-line-vm';
 
 @Component({
-	selector: 'sysque-options-line',
+  selector: 'sysque-options-line',
   templateUrl: './sysque-options-line.component.html',
   styleUrls: ['./sysque-options-line.component.scss'],
   standalone: false

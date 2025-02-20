@@ -11,7 +11,7 @@ import { takeUntil } from 'rxjs/operators';
 import { TakeoffPricingGridColumnDefinition } from './configuration/takeoff-pricing-grid-column-definition';
 
 @Component({
-	selector: 'mep-takeoff-pricing',
+  selector: 'mep-takeoff-pricing',
   templateUrl: './takeoff-pricing.component.html',
   styleUrls: ['./takeoff-pricing.component.scss'],
   providers: [

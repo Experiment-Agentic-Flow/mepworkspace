@@ -6,7 +6,7 @@ import { DateTimeFormats } from '@hcworkspace/ecui/utils-common';
 
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "datetime-input",
     templateUrl: "./datetime-input.component.html",
     styleUrls: [

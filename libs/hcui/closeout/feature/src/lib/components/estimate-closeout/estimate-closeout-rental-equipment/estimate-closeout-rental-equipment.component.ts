@@ -11,7 +11,7 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { aptrinsicEvents } from '../../../aptrinsic/aptrinsic-events';
 
 @Component({
-	selector: 'mep-estimate-closeout-rental-equipment',
+  selector: 'mep-estimate-closeout-rental-equipment',
   templateUrl: './estimate-closeout-rental-equipment.component.html',
   styleUrls: ['./estimate-closeout-rental-equipment.component.scss'],
   standalone: false

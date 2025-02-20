@@ -12,7 +12,7 @@ import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/sh
 import { DxTreeViewComponent } from 'devextreme-angular';
 
 @Component({
-	selector: 'mep-tree-view-folders',
+  selector: 'mep-tree-view-folders',
   templateUrl: './folders-tree-view.component.html',
   styleUrls: ['./folders-tree-view.component.scss'],
   standalone: false

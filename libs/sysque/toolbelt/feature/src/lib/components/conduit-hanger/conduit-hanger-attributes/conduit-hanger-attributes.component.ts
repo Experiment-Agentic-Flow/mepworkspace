@@ -6,7 +6,7 @@ import { Component } from '@angular/core';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 
 @Component({
-	selector: 'sysque-conduit-hanger-attributes',
+  selector: 'sysque-conduit-hanger-attributes',
   templateUrl: './conduit-hanger-attributes.component.html',
   styleUrls: ['./conduit-hanger-attributes.component.scss'],
   standalone: false
