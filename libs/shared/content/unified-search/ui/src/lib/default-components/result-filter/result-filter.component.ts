@@ -3,9 +3,10 @@ import { ResultFilterCategory } from '../../models/result-filter-category';
 import { IResultFilterPanelComponent } from '../../models/result-filter-panel-component';
 
 @Component({
-  selector: 'mep-result-filter',
+	selector: 'mep-result-filter',
   templateUrl: './result-filter.component.html',
   styleUrls: ['./result-filter.component.scss'],
+  standalone: false
 })
 export class ResultFilterComponent implements IResultFilterPanelComponent {
   @Input() filterCategories: Array<ResultFilterCategory> = [];

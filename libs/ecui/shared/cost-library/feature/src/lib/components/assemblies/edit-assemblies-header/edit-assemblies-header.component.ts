@@ -11,10 +11,11 @@ import { AssemblyDto, CostLibraryAssemblyService } from '@hcworkspace/ecui/share
 import { Router } from '@angular/router';
 
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: 'edit-assemblies-header',
   templateUrl: './edit-assemblies-header.component.html',
-  styleUrls: ['./edit-assemblies-header.component.scss']
+  styleUrls: ['./edit-assemblies-header.component.scss'],
+  standalone: false
 })
 export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   @Input() library: LibraryData;

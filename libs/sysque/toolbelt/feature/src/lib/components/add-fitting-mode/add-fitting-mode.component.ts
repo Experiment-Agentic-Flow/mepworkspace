@@ -30,9 +30,10 @@ import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy
 import { AlertStatus, IAlert } from '../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
-  selector: 'sysque-add-fitting-mode',
+	selector: 'sysque-add-fitting-mode',
   templateUrl: './add-fitting-mode.component.html',
   styleUrls: ['./add-fitting-mode.component.scss'],
+  standalone: false
 })
 export class AddFittingModeComponent implements OnInit, OnDestroy {
   public warningMessage: string = '';

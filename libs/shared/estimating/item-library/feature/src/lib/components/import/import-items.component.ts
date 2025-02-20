@@ -17,9 +17,10 @@ import {
 import { IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/item-library/tokens';
 
 @Component({
-  selector: 'mep-import-items',
+	selector: 'mep-import-items',
   templateUrl: './import-items.component.html',
   styleUrls: ['./import-items.component.scss'],
+  standalone: false
 })
 export class ImportItemsComponent implements OnChanges {
   @Input() isPopupVisible: boolean;

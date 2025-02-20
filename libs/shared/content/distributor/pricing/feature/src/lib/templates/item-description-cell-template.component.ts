@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, ViewChild } from '@angular/core';
 
 @Component({
-  selector: 'mep-item-description-cell-template',
+	selector: 'mep-item-description-cell-template',
   styleUrls: ['./item-description-cell-template.component.scss'],
   template: `
     <div
@@ -43,5 +43,6 @@ import { ChangeDetectionStrategy, Component, ElementRef, ViewChild } from '@angu
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class ItemDescriptionCellTemplateComponent {}

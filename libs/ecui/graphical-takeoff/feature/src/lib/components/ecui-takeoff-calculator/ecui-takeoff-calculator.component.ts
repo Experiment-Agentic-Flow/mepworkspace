@@ -25,9 +25,10 @@ import { Pass } from 'libs/ecui/shared/estimates/feature/src/lib/data/pass';
 
 //Note: This component used as template child of existing annotation properties
 @Component({
-  selector: 'ecui-takeoff-calculator',
+	selector: 'ecui-takeoff-calculator',
   templateUrl: './ecui-takeoff-calculator.component.html',
   styleUrls: ['./ecui-takeoff-calculator.component.scss'],
+  standalone: false
 })
 export class EcuiTakeoffCalculatorComponent implements OnInit {
   @ViewChild('estimateAddItemPopup') estimateAddItemPopup: BsComponentModalComponent;

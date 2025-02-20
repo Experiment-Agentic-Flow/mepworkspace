@@ -7,9 +7,10 @@ import { CloseoutStateService } from '../../../application-services/closeout-sta
 import { cloneDeep } from 'lodash';
 
 @Component({
-  selector: 'mep-estimate-closeout-sub-contractors',
+	selector: 'mep-estimate-closeout-sub-contractors',
   templateUrl: './estimate-closeout-sub-contractors.component.html',
   styleUrls: ['./estimate-closeout-sub-contractors.component.scss'],
+  standalone: false
 })
 export class EstimateCloseoutSubContractorsComponent implements OnInit, OnDestroy {
   currency$ = this.stateService.currency$;

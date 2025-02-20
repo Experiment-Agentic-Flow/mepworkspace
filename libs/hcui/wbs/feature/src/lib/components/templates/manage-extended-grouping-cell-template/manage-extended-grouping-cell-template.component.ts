@@ -7,9 +7,10 @@ import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-manage-extended-grouping-cell-template',
+	selector: 'mep-manage-extended-grouping-cell-template',
   templateUrl: './manage-extended-grouping-cell-template.component.html',
   styleUrls: ['./manage-extended-grouping-cell-template.component.scss'],
+  standalone: false
 })
 export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: WBSGridExtensionMethods;

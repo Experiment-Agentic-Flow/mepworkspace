@@ -7,9 +7,10 @@ import { filter, takeUntil } from 'rxjs/operators';
 import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'mep-top-navigation',
+	selector: 'mep-top-navigation',
   templateUrl: './top-navigation.component.html',
   styleUrls: ['./top-navigation.component.scss'],
+  standalone: false
 })
 export class TopNavigationComponent implements OnInit, OnDestroy {
   unsubscribe$ = new Subject<void>();

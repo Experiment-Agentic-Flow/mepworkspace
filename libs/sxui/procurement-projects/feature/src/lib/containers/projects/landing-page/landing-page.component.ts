@@ -11,9 +11,10 @@ import { TranslocoService } from '@ngneat/transloco';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({
-  selector: 'mep-landing-page',
+	selector: 'mep-landing-page',
   templateUrl: './landing-page.component.html',
   styleUrls: ['./landing-page.component.scss'],
+  standalone: false
 })
 export class LandingPageComponent implements OnInit, OnDestroy, AfterViewInit {
   loadErpProjectsEvent: EventEmitter<boolean> = new EventEmitter<boolean>();

@@ -19,9 +19,10 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'app-authenticated-footer',
+	selector: 'app-authenticated-footer',
   templateUrl: './authenticated-footer.component.html',
-  styleUrls: ['./authenticated-footer.component.css']
+  styleUrls: ['./authenticated-footer.component.css'],
+  standalone: false
 })
 export class AuthenticatedFooterComponent implements OnInit {
 

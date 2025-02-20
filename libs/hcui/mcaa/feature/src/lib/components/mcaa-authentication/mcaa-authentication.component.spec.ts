@@ -10,9 +10,10 @@ import { StateService } from '../../application-services/state.service';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 
 @Component({
-  // eslint-disable-next-line @angular-eslint/component-selector
+	// eslint-disable-next-line @angular-eslint/component-selector
   selector: 'dx-button',
-  template: ''
+  template: '',
+  standalone: false
 })
 class DxButtonStubComponent {
   @Input() disabled: boolean;

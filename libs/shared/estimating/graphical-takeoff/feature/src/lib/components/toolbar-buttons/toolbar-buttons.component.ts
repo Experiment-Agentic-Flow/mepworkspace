@@ -36,9 +36,10 @@ export interface ToolbarButtonData {
 }
 
 @Component({
-  selector: 'mep-toolbar-buttons',
+	selector: 'mep-toolbar-buttons',
   templateUrl: './toolbar-buttons.component.html',
   styleUrl: './toolbar-buttons.component.scss',
+  standalone: false
 })
 export class ToolbarButtonsComponent {
   readonly dataSource = input<ToolbarButtonData[]>([]);

@@ -28,13 +28,14 @@ export class ImportOptions {
 }
 
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: "import-popup",
   templateUrl: "./import-popup.component.html",
   styleUrls: [
     "./import-popup.component.scss",
     "../modals/bs-modal.css"
-  ]
+  ],
+  standalone: false
 })
 export class ImportPopupComponent implements OnDestroy {
   @Input() importOptions = new ImportOptions();

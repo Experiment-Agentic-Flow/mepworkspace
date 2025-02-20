@@ -10,9 +10,10 @@ import { SearchResultService } from '../../application-services/search-result.se
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'mep-autocount-repeat-search',
+	selector: 'mep-autocount-repeat-search',
   templateUrl: './autocount-repeat-search.component.html',
   styleUrls: ['./autocount-repeat-search.component.scss'],
+  standalone: false
 })
 export class AutocountRepeatSearchComponent {
   @Output() repeatSearch = new EventEmitter();

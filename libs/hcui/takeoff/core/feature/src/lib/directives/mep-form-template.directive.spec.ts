@@ -5,7 +5,8 @@ import { By } from '@angular/platform-browser';
 import { MEPFormTemplateDirective } from './mep-form-template.directive';
 
 @Component({
-  template: ` <div *mepFormTemplate="let data of 'test'"></div> `,
+	template: ` <div *mepFormTemplate="let data of 'test'"></div> `,
+  standalone: false
 })
 class WrapperComponent {}
 describe('MEPFormTemplateDirective', () => {

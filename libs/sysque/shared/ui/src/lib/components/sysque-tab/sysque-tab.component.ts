@@ -7,9 +7,10 @@ import { SysqueTabModel } from '../../models/sysque-tab-model';
 import { DxTabPanelComponent } from 'devextreme-angular';
 
 @Component({
-  selector: 'sysque-tab',
+	selector: 'sysque-tab',
   templateUrl: './sysque-tab.component.html',
   styleUrls: ['./sysque-tab.component.scss'],
+  standalone: false
 })
 export class SysqueTabComponent {
   @Input() content: SysqueTabModel[] = [];

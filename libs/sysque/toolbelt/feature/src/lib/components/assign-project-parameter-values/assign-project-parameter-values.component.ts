@@ -16,9 +16,10 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
 import { AlertStatus, IAlert } from '../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
-  selector: 'sysque-assign-project-parameter-values',
+	selector: 'sysque-assign-project-parameter-values',
   templateUrl: './assign-project-parameter-values.component.html',
   styleUrls: ['./assign-project-parameter-values.component.scss'],
+  standalone: false
 })
 export class AssignProjectParameterValuesComponent implements OnInit {
   public componentTitle = '';

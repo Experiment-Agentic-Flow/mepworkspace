@@ -14,9 +14,10 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
-  selector: 'sysque-project-data',
+	selector: 'sysque-project-data',
   templateUrl: './project-data-component.html',
   styleUrls: ['./project-data-component.scss'],
+  standalone: false
 })
 
 /**

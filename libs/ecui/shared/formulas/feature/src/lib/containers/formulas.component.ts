@@ -24,9 +24,10 @@ import { cloneDeep } from 'lodash';
 import { Guid } from 'guid-typescript';
 
 @Component({
-  selector: 'twineworkspace-formulas',
+	selector: 'twineworkspace-formulas',
   templateUrl: './formulas.component.html',
   styleUrls: ['./formulas.component.scss'],
+  standalone: false
 })
 export class FormulasComponent implements OnInit, OnDestroy {
   @ViewChild('formulaCantDeleteModal') formulaCantDeleteModal: BsSimpleModalComponent;

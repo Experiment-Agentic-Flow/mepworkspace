@@ -3,10 +3,11 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-status-cell-template',
+	selector: 'mep-status-cell-template',
   templateUrl: './status-cell-template.component.html',
   styleUrls: ['./status-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class StatusCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

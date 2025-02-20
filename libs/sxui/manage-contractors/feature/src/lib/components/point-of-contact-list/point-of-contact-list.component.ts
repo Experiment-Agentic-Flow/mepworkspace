@@ -2,9 +2,10 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DistributorUserModel } from '@hcworkspace/sxui/manage-contractors/model';
 
 @Component({
-  selector: 'mep-sxui-point-of-contact-list',
+	selector: 'mep-sxui-point-of-contact-list',
   templateUrl: './point-of-contact-list.component.html',
-  styleUrls: ['./point-of-contact-list.component.scss']
+  styleUrls: ['./point-of-contact-list.component.scss'],
+  standalone: false
 })
 export class PointOfContactListComponent {
   basePath: string = '/assets/images/';

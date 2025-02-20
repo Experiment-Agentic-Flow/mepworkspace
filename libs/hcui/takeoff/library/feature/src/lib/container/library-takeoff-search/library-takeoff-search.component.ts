@@ -6,10 +6,11 @@ import { takeUntil } from 'rxjs/operators';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'mep-library-takeoff',
+	selector: 'mep-library-takeoff',
   templateUrl: './library-takeoff-search.component.html',
   styleUrls: ['./library-takeoff-search.component.scss'],
   providers: [LibraryTakeoffSearchFacade],
+  standalone: false
 })
 export class LibraryTakeoffSearchComponent implements OnInit, OnDestroy {
   @Input() isAutoFittingsEnabled = false;

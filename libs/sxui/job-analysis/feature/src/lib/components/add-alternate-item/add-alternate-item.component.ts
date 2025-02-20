@@ -6,9 +6,10 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { AltItemsSearchConfigFactory } from '../../search-config/alt-items-search-config.factory';
 @Component({
-  selector: 'mep-add-alternate-item',
+	selector: 'mep-add-alternate-item',
   templateUrl: './add-alternate-item.component.html',
   styleUrls: ['./add-alternate-item.component.scss'],
+  standalone: false
 })
 export class AddAlternateItemComponent implements OnInit {
   breadcrumbList: Breadcrumb[];

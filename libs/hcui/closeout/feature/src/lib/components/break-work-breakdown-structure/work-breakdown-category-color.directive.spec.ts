@@ -6,7 +6,7 @@ import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WorkBreakdownCategoryColorDirective } from './work-breakdown-category-color.directive';
 
 @Component({
-  template: `
+	template: `
     <div
       class="left-border"
       mepWorkBreakdownCategoryColor
@@ -14,6 +14,7 @@ import { WorkBreakdownCategoryColorDirective } from './work-breakdown-category-c
       [selectedBreakdown]="selectedBreakdown"
     ></div>
   `,
+  standalone: false
 })
 class WrapperComponent {
   workBreakdownTrees = [

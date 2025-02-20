@@ -9,10 +9,11 @@ import { MoreComponent } from "./more/more.Component";
 
 // = Old twine-menu
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: "ribbonbar",
   templateUrl: "./ribbonbar.component.html",
-  styleUrls: ["ribbonbar.component.css"]
+  styleUrls: ["ribbonbar.component.css"],
+  standalone: false
 })
 export class RibbonBarComponent implements AfterViewInit{
   @ViewChild(MoreComponent, { static: true }) moreComponent: MoreComponent;

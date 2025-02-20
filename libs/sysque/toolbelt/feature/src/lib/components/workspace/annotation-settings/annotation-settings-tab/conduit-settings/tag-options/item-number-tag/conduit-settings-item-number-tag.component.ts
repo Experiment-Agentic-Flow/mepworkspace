@@ -10,9 +10,10 @@ import { Annotation } from 'libs/sysque/toolbelt/feature/src/lib/models/annotati
 import { Subscription } from 'rxjs';
 
 @Component({
-  selector: 'conduit-settings-sysque-item-number-tag',
+	selector: 'conduit-settings-sysque-item-number-tag',
   templateUrl: './conduit-settings-item-number-tag.component.html',
   styleUrls: ['./conduit-settings-item-number-tag.component.scss'],
+  standalone: false
 })
 export class ConduitSettingsItemNumberTagComponent implements OnInit, OnDestroy {
   constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) { }

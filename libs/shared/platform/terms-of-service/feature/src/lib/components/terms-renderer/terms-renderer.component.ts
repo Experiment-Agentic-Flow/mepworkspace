@@ -4,9 +4,10 @@ import { TermsOfServiceFacade } from '@hcworkspace/shared/platform/terms-of-serv
 import { defaultPdfViewerConfig, PdfViewerConfig } from '@hcworkspace/shared/platform/terms-of-service/ui';
 
 @Component({
-  selector: 'mep-terms-renderer',
+	selector: 'mep-terms-renderer',
   templateUrl: './terms-renderer.component.html',
-  styleUrls: ['./terms-renderer.component.scss']
+  styleUrls: ['./terms-renderer.component.scss'],
+  standalone: false
 })
 export class TermsRendererComponent implements OnInit {
   pdfUrl$: Observable<string>;
