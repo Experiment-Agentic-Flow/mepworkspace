@@ -232,6 +232,7 @@ describe('NotificationsDotnetCoreService', () => {
 
     it('should emit drawingCreated notifications for converted file', (done) => {
       notificationsDotnetCoreService.drawingCreated$.pipe(take(1)).subscribe((args) => {
+        expect(args.documentId).toBe('test-document-id');
         expect(args.drawingId).toBe('test-drawing-id');
         expect(args.estimateId).toBe('test-estimate-id');
         expect(args.isFileConverted).toBe(true);
@@ -247,6 +248,7 @@ describe('NotificationsDotnetCoreService', () => {
         command: 'drawing.created',
         group: 'current-user-id',
         parameters: {
+          documentId: 'test-document-id',
           drawingId: 'test-drawing-id',
           estimateId: 'test-estimate-id',
           isFileConverted: 'True',
@@ -257,6 +259,7 @@ describe('NotificationsDotnetCoreService', () => {
 
     it('should emit drawingCreated notifications for not-converted file', (done) => {
       notificationsDotnetCoreService.drawingCreated$.pipe(take(1)).subscribe((args) => {
+        expect(args.documentId).toBe('test-document-id');
         expect(args.drawingId).toBe('test-drawing-id');
         expect(args.estimateId).toBe('test-estimate-id');
         expect(args.isFileConverted).toBe(false);
@@ -272,6 +275,7 @@ describe('NotificationsDotnetCoreService', () => {
         command: 'drawing.created',
         group: 'current-user-id',
         parameters: {
+          documentId: 'test-document-id',
           drawingId: 'test-drawing-id',
           estimateId: 'test-estimate-id',
           isFileConverted: 'False',
