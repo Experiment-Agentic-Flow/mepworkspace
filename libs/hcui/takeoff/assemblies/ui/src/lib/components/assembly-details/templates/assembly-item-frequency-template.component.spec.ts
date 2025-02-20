@@ -16,6 +16,7 @@ validateDevExtremeLicense();
       [isGroupingApplied]="isGroupingApplied"
     ></mep-assembly-item-frequency-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

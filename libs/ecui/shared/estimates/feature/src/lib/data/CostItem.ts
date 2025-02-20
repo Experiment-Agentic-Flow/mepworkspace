@@ -5,10 +5,11 @@ import { WbsItem } from './WbsItem';
 import { CostType } from './CostType';
 import { CostCenter } from './CostCenter';
 import { TypeId } from './TypeId';
-import { Enumerable, FieldPath, FlagField, RepositoryById, RepositoryByKeys, Undefined, ValueToText } from "@hcworkspace/ecui/utils-common";;
+import { Enumerable, FieldPath, FlagField, RepositoryById, RepositoryByKeys, Undefined } from "@hcworkspace/ecui/utils-common";;
 import { Guid } from 'guid-typescript';
 import { CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { ChangeMethod, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
+import { TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
+import { ChangeMethod, ValueToText } from '@hcworkspace/ecui/utils-common-model';
 import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 // tslint:disable:member-ordering
@@ -616,6 +617,18 @@ export class CostItem extends CostItemBase {
 
                 break;
             }            
+            /* TODO: Uncomment if needed
+            case CostItem.nameof("quantityAdjusted"):
+            case CostItem.nameof("quantity"):
+            case CostItem.nameof("total"):
+            case CostItem.nameof("totalAdjusted"):
+            {
+                // TODO: we will allow this and set takeoffQuantityAdjusted to 1 where appropriate
+                //if (this.estimateItem && this.estimateItem.takeoffQuantityAdjusted == 0)
+                //    return false;
+
+                break;
+            }*/
         }
 
         return true;

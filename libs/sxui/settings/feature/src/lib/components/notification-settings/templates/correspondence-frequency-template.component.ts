@@ -18,6 +18,7 @@ import mockData from './../../../assets/json/mockdata.json';
       ></dx-select-box>
     </div>
   </div>`,
+  standalone: false
 })
 
 export class CorrespondenceFrequencyTemplateComponent {

@@ -1,7 +1,7 @@
-import { DataType, ValueToText } from  "@hcworkspace/ecui/utils-common";
-import { FieldInfo, FieldValueRec, FieldValueGetter } from  "@hcworkspace/ecui/utils-common";
+import { DataType, ValueToText } from  "@hcworkspace/ecui/utils-common-model";
+import { FieldValueRec, FieldValueGetter } from  "@hcworkspace/ecui/utils-common";
 import { FieldUtils } from  "@hcworkspace/ecui/utils-common";
-import { TemplateFieldInfo } from  "@hcworkspace/ecui/utils-common";
+import { FieldInfo, TemplateFieldInfo } from  '@hcworkspace/ecui/utils-common-model';
 import { EstimateFieldInfoTemplates } from './EstimateFieldInfoTemplates';
 import { TypeId } from './TypeId'
 import { TranslocoService } from '@ngneat/transloco';

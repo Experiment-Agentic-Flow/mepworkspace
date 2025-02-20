@@ -19,6 +19,7 @@ import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
   selector: 'mep-tree-view',
   templateUrl: './tree-view.component.html',
   styleUrl: './tree-view.component.scss',
+  standalone: false
 })
 export class TreeViewComponent implements OnInit, OnDestroy {
   @ViewChild(DxTreeViewComponent, { static: false }) treeView: DxTreeViewComponent;

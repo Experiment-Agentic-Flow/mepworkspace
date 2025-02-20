@@ -20,6 +20,7 @@ import { IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/it
   selector: 'mep-import-items',
   templateUrl: './import-items.component.html',
   styleUrls: ['./import-items.component.scss'],
+  standalone: false
 })
 export class ImportItemsComponent implements OnChanges {
   @Input() isPopupVisible: boolean;

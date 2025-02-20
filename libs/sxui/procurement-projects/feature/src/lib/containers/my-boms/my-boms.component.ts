@@ -4,6 +4,7 @@ import { ProjectsFacade } from "@hcworkspace/shared/platform/projects/data-acces
 @Component({
   templateUrl: './my-boms.component.html',
   styleUrls: ['./my-boms.component.scss'],
+  standalone: false
 })
 export class MyBomsComponent implements OnInit {
 

@@ -10,6 +10,7 @@ import { requisitionTabsConst } from '@hcworkspace/sxmobile/shared/model';
   selector: 'mep-requisitions',
   templateUrl: './requisitions.component.html',
   styleUrl: './requisitions.component.scss',
+  standalone: false
 })
 export class RequisitionsComponent implements OnDestroy, OnInit {
   private unsubscribe$ = new Subject<void>();

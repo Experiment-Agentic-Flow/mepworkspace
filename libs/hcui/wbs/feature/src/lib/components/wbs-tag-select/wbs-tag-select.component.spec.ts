@@ -202,7 +202,6 @@ describe('WbsTagSelectComponent', () => {
     });
   });
 
-
   describe('onTagChanged', () => {
     it('should add selected tag with the tree name of initial selection and emit setSelectedNodesExtended', () => {
       const initialSelection = {
@@ -357,6 +356,21 @@ describe('WbsTagSelectComponent', () => {
       component.onCreateNewTagClick();
 
       expect(component.ngSelect.close).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('onOpenWbsSelect()', () => {
+    it('should set focus on the text search input when wbs dropdown is opened', () => {
+      wbsFacade.wbsNodes = signal([]);
+      createComponent();
+      fixture.detectChanges();
+
+      const ngSelect = fixture.debugElement.query(By.css('ng-select')).nativeElement;
+      const setFocusSpy = jest.spyOn(component, 'onOpenWbsSelect');
+
+      ngSelect.dispatchEvent(new Event('open'));
+
+      expect(setFocusSpy).toHaveBeenCalled();
     });
   });
 });

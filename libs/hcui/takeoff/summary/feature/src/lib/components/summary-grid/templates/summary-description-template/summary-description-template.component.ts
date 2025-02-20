@@ -15,6 +15,7 @@ import { Observable, Subject } from 'rxjs';
   templateUrl: './summary-description-template.component.html',
   styleUrls: ['./summary-description-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class SummaryDescriptionCellTemplateComponent implements OnDestroy {
   activeReplacedId;
