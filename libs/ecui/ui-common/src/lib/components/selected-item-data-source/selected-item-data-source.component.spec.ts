@@ -3,9 +3,9 @@ import { FormsModule } from '@angular/forms';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
-import { GetSuggestionsDataSourceComponent } from '../../data-sources/get-suggestions-data-source/get-suggestions-data-source';
-import { SelectedItemDataSourceComponent } from '../../data-sources/selected-item-data-source/selected-item-data-source.component';
-import { KeysDownDirective } from '../../directives/on-keys/keysdown.directive';
+import { GetSuggestionsDataSourceComponent } from '../get-suggestions-data-source/get-suggestions-data-source';
+import { SelectedItemDataSourceComponent } from './selected-item-data-source.component';
+import { KeysDownDirective } from '@hcworkspace/ecui/utils-common';
 
 describe('SelectedItemDataSourceComponent', () => {
   let component: SelectedItemDataSourceComponent;
