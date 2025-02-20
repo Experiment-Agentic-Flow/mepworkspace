@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { BsComponentModalComponent, ChooseBoxComponent, CommandRouter, CommandState, ModalAdapter, SnackbarService, ViewColumnInfo, ViewInfo, ViewInfoKeys, ViewRow, ViewState } from '@hcworkspace/ecui/ui-common';
-import { DataType, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { SelectDialogComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/select-dialog.component';
 import { EstimateItemCommandExecuter } from './estimateitem-commandexecuter';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';

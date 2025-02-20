@@ -21,7 +21,6 @@ import {
   FilterChangeTypes,
 } from '@hcworkspace/ecui/ui-common';
 import {
-  ConditionInfo,
   DataTypeUtils,
   DisplayCategory,
   FieldPath,
@@ -30,6 +29,9 @@ import {
   UndoRedoStack,
   ValuesProvider,
 } from '@hcworkspace/ecui/utils-common';
+import {
+  ConditionInfo
+} from '@hcworkspace/ecui/utils-common-model';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { MarkupCalcType, TotalsPageItem } from '../../../../data/totalspageitem';
 import { EstimateValidator } from '../../../create/create-estimate.component';

@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
-import { ColumnInfo } from '@hcworkspace/ecui/utils-common';
+import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { SortingColumnHeadersLogic } from '../../sorting-column-header/sorting-column-header.component';
 
 @Component({

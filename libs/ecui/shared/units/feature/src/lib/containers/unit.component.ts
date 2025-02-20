@@ -18,7 +18,8 @@ import {
   TitleBarMode,
   SearchState
 } from '@hcworkspace/ecui/ui-common';
-import { FieldUtils, FieldPath, TranslationLanguageChanged, DataType } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitTypeTypeName } from '../../../../data-access/src/lib/models/dto/unittype';
 import { UnitSystemName } from '../../../../data-access/src/lib/models/dto/unitsystem';

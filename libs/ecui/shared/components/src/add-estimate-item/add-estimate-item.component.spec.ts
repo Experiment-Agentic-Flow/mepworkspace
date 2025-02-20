@@ -42,7 +42,7 @@ import { CostTypeDto, CosttypeService } from '@hcworkspace/ecui/shared/cost-type
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { UserAppSettingsAddItemsToEstimateBrowser, UserDataModelValue } from '../models/user-app-data-model';
-import { ChangeType } from '@hcworkspace/ecui/utils-common';
+import { ChangeType } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateComponent } from '@hcworkspace/ecui/shared/estimates/feature';
 import { Guid } from 'guid-typescript';
 import { StateService } from '../application-services/state.service';

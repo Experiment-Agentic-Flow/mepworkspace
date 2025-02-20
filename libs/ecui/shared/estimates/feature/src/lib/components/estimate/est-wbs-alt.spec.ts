@@ -2,7 +2,7 @@
 import { GridCellType } from "@hcworkspace/ecui/ui-common";
 import { ContextMenu } from "@hcworkspace/ecui/ui-common";
 import { ContextMenuCommand, CommandRouter, ViewConditionInfo, ViewSortInfo, ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
-import { DataType, ChangeType } from '@hcworkspace/ecui/utils-common';
+import { DataType, ChangeType } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateComponent } from "../../..";
 import { EstimateItem } from '../../..';
 import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
