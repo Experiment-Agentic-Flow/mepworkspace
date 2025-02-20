@@ -21,6 +21,7 @@ import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/qua
 import { TakeoffPanelComponent } from '../../components/takeoff-panel/quantity-takeoff-panel.component';
 import { TakeoffManagerOverviewComponent } from './quantity-takeoff-manager-overview.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { SimpleChange } from '@angular/core';
 
 describe('TakeoffManagerOverviewComponent', () => {
   let component: TakeoffManagerOverviewComponent;
@@ -66,7 +67,7 @@ describe('TakeoffManagerOverviewComponent', () => {
       viewSelector: EMPTY,
       mepGrid: <any>{
         dxGrid: {
-          instance: { option() {} },
+          instance: { updateDimensions: jest.fn()},
         },
       },
     };
@@ -103,6 +104,7 @@ describe('TakeoffManagerOverviewComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffManagerOverviewComponent);
     component = fixture.componentInstance;
+    fixture.detectChanges();
     component.takeoffItemGrid = takeoffItemGridStub;
 
     fixture.detectChanges();
@@ -110,6 +112,30 @@ describe('TakeoffManagerOverviewComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('onChanges', () => {
+    it('should call updateDimensions when resizedGridHeight changes', () => {
+      const updateDimensionsSpy = jest.spyOn(component.takeoffItemGrid.mepGrid.dxGrid.instance, 'updateDimensions');
+
+      component.resizedGridHeight = 100;
+      component.ngOnChanges({
+        resizedGridHeight: new SimpleChange(50, 100, false)
+      });
+
+      expect(updateDimensionsSpy).toHaveBeenCalled();
+    });
+
+    it('should not call updateDimensions when resizedGridHeight does not change', () => {
+      const updateDimensionsSpy = jest.spyOn(component.takeoffItemGrid.mepGrid.dxGrid.instance, 'updateDimensions');
+
+      component.resizedGridHeight = 100;
+      component.ngOnChanges({
+        resizedGridHeight: new SimpleChange(100, 100, false)
+      });
+
+      expect(updateDimensionsSpy).not.toHaveBeenCalled();
+    });
   });
 
   it('should open slider panel on AddTakeoff Button Click', () => {

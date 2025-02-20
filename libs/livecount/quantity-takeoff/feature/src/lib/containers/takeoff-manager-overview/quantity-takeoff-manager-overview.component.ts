@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import {
   FilterOptions,
   QuantityTakeoffFacade,
@@ -18,7 +18,7 @@ import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/mod
 })
 export class TakeoffManagerOverviewComponent implements OnInit {
   @ViewChild(TakeoffItemGridComponent, { static: false }) takeoffItemGrid: TakeoffItemGridComponent;
-
+  @Input() resizedGridHeight: number;
   filter: FilterOptions;
   isAddTakeoffItemSliderOpened = false;
   isTakeoffElementButtonClick = false;
@@ -49,6 +49,12 @@ export class TakeoffManagerOverviewComponent implements OnInit {
   ngOnInit(): void {
     this.stateService.showCreateViewDialog(false);
     this.currentGridState$ = this.quantityTakeoffManagerFacade.getCurrentGridState$;
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.resizedGridHeight.currentValue !== changes.resizedGridHeight.previousValue) {
+       this.takeoffItemGrid.mepGrid.dxGrid.instance.updateDimensions();
+    }
   }
 
   onAddTakeoffButtonClick(event: { isTakeoffElementButtonClick?: boolean }) {
