@@ -24,7 +24,7 @@ import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access
 import { UnitTypeTypeName } from '../../../../data-access/src/lib/models/dto/unittype';
 import { UnitSystemName } from '../../../../data-access/src/lib/models/dto/unitsystem';
 @Component({
-	selector: 'twineworkspace-units',
+  selector: 'twineworkspace-units',
   templateUrl: './unit.component.html',
   styleUrls: ['./unit.component.scss'],
   standalone: false

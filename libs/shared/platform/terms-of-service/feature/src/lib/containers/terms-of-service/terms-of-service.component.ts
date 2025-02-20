@@ -4,7 +4,7 @@ import { filter, takeUntil } from 'rxjs/operators';
 import { combineLatest, Subject } from 'rxjs';
 
 @Component({
-	selector: 'mep-terms-of-service',
+  selector: 'mep-terms-of-service',
   templateUrl: './terms-of-service.component.html',
   styleUrls: ['./terms-of-service.component.scss'],
   standalone: false

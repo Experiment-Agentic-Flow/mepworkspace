@@ -20,7 +20,7 @@ import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/
 import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
 @Component({
-	selector: 'sysque-result-container',
+  selector: 'sysque-result-container',
   templateUrl: './result-container.component.html',
   styleUrls: ['./result-container.component.scss'],
   standalone: false

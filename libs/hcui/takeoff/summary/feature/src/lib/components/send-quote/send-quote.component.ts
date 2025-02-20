@@ -8,7 +8,7 @@ import { MantaEmailRequest, SummaryFacade, StateService } from '@hcworkspace/hcu
 import { takeWhile } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-send-quote',
+  selector: 'mep-send-quote',
   templateUrl: './send-quote.component.html',
   styleUrls: ['./send-quote.component.scss'],
   standalone: false

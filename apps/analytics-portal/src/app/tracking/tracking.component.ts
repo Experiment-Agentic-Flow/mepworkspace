@@ -21,7 +21,7 @@ import { environment } from '../../../src/environments/environment';
 import { StateService } from '../services/state.service';
 
 @Component({
-	selector: 'app-tracking',
+  selector: 'app-tracking',
   templateUrl: './tracking.component.html',
   styleUrls: ['./tracking.component.css'],
   standalone: false

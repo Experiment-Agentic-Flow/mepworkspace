@@ -18,7 +18,7 @@ import { SelectionChangedEvent } from 'devextreme/ui/tag_box';
 import { isEqual } from 'lodash';
 
 @Component({
-	selector: 'mep-sxui-assign-point-of-contact',
+  selector: 'mep-sxui-assign-point-of-contact',
   templateUrl: './assign-point-of-contact.component.html',
   styleUrls: ['./assign-point-of-contact.component.scss'],
   standalone: false

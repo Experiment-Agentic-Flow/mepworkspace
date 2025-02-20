@@ -12,7 +12,7 @@ import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-opt
 import { featureScopeName } from '../../transloco.scope';
 
 @Component({
-	selector: 'mep-item-library-container',
+  selector: 'mep-item-library-container',
   templateUrl: './item-library-container.component.html',
   styleUrls: ['./item-library-container.component.scss'],
   providers: [ItemLibraryGridColumnDefinition],

@@ -13,7 +13,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../drawings-flags';
 
 @Component({
-	selector: 'mep-version-drawings-link',
+  selector: 'mep-version-drawings-link',
   templateUrl: './version-drawings-link.component.html',
   styleUrls: ['./version-drawings-link.component.scss'],
   standalone: false

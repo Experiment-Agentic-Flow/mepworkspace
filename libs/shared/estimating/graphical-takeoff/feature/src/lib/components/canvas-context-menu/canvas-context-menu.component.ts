@@ -29,7 +29,7 @@ import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-	selector: 'mep-canvas-context-menu',
+  selector: 'mep-canvas-context-menu',
   templateUrl: './canvas-context-menu.component.html',
   styleUrls: ['./canvas-context-menu.component.scss'],
   standalone: false

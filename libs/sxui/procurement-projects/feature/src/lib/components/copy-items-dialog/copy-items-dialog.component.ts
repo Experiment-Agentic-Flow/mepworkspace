@@ -9,7 +9,7 @@ import { AddNewBomComponent } from "../add-new-bom/add-new-bom.component";
 import { Router } from "@angular/router";
 
 @Component({
-	selector: 'mep-copy-items-dialog',
+  selector: 'mep-copy-items-dialog',
   templateUrl: './copy-items-dialog.component.html',
   styleUrls: ['./copy-items-dialog.component.scss'],
   standalone: false

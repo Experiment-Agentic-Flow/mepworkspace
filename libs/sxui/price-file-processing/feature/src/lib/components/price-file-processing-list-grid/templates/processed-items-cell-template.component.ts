@@ -2,7 +2,7 @@ import { Component, Input } from '@angular/core';
 import { DxTreeListComponent } from 'devextreme-angular/ui/tree-list';
 
 @Component({
-	selector: 'mep-processed-items-cell-template',
+  selector: 'mep-processed-items-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'ProcessedItemsTemplate'"

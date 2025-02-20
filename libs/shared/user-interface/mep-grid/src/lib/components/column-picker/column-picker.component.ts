@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ColumnPickerItem } from './column-picker-item.model';
 
 @Component({
-	selector: 'mep-grid-column-picker',
+  selector: 'mep-grid-column-picker',
   templateUrl: './column-picker.component.html',
   styleUrls: ['./column-picker.component.scss'],
   standalone: false

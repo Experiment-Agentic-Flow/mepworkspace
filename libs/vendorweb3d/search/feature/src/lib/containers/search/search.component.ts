@@ -33,7 +33,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { DownloadNotificationsService } from '../../services/download-notifications.service';
 
 @Component({
-	selector: 'mep-search',
+  selector: 'mep-search',
   templateUrl: './search.component.html',
   styleUrls: ['./search.component.scss'],
   standalone: false

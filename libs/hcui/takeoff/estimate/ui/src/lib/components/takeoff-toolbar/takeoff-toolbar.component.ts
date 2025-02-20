@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from 
 import { ToolbarOptions } from '../models/toolbar-options';
 
 @Component({
-	selector: 'mep-takeoff-toolbar',
+  selector: 'mep-takeoff-toolbar',
   templateUrl: './takeoff-toolbar.component.html',
   styleUrls: ['./takeoff-toolbar.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

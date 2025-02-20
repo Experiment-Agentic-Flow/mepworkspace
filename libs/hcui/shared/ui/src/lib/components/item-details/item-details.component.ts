@@ -4,7 +4,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { sizeType } from '../../models/size-type';
 
 @Component({
-	selector: 'mep-item-details',
+  selector: 'mep-item-details',
   templateUrl: './item-details.component.html',
   styleUrls: ['./item-details.component.scss'],
   standalone: false

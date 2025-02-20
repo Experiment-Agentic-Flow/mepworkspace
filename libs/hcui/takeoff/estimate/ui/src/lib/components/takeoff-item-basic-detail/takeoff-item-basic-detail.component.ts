@@ -2,7 +2,7 @@ import { Component, Input, OnInit } from '@angular/core';
 import { TakeoffItemBasicDetail } from './takeoff-item-basic-detail.model';
 
 @Component({
-	selector: 'mep-takeoff-item-basic-detail',
+  selector: 'mep-takeoff-item-basic-detail',
   templateUrl: './takeoff-item-basic-detail.component.html',
   styleUrls: ['./takeoff-item-basic-detail.component.scss'],
   standalone: false

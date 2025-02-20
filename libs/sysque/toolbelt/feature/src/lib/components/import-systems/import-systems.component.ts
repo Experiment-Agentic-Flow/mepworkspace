@@ -13,7 +13,7 @@ import { Subject, switchMap, take, takeUntil } from 'rxjs';
 import { AlertStatus, IAlert } from "../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
-	selector: 'import-systems',
+  selector: 'import-systems',
   templateUrl: './import-systems.component.html',
   styleUrls: ['./import-systems.component.scss'],
   standalone: false

@@ -7,7 +7,7 @@ import { EMPTY, of } from 'rxjs';
 import { TermsRendererComponent } from './terms-renderer.component';
 
 @Component({
-	selector: 'mep-terms-view', template: '',
+  selector: 'mep-terms-view', template: '',
   standalone: false
 })
 class TermsViewComponent {

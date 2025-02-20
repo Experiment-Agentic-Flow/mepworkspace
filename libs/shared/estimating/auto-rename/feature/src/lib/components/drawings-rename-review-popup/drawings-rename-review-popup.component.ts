@@ -10,7 +10,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { featureScopeName } from '../../transloco.scope';
 
 @Component({
-	selector: 'mep-drawings-rename-review-popup',
+  selector: 'mep-drawings-rename-review-popup',
   templateUrl: './drawings-rename-review-popup.component.html',
   styleUrls: ['./drawings-rename-review-popup.component.scss'],
   providers: [DrawingsRenameReviewPopupFacade],

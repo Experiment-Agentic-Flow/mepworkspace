@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 @Component({
-	selector: 'mep-delete-takeoff-popup',
+  selector: 'mep-delete-takeoff-popup',
   templateUrl: './delete-takeoff-popup.component.html',
   styleUrls: ['./delete-takeoff-popup.component.scss'],
   standalone: false

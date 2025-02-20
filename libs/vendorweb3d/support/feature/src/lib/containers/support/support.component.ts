@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 
 @Component({
-	selector: 'mep-support',
+  selector: 'mep-support',
   templateUrl: './support.component.html',
   styleUrls: ['./support.component.scss'],
   standalone: false

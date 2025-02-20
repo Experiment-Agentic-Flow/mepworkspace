@@ -12,7 +12,7 @@ import {
 import { DeviceWidth } from '@hcworkspace/sxmobile/shared/model';
 
 @Component({
-	selector: 'mep-switcher',
+  selector: 'mep-switcher',
   templateUrl: './switcher.component.html',
   styleUrl: './switcher.component.scss',
   standalone: false

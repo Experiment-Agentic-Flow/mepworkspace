@@ -25,7 +25,7 @@ export class WindowBannerLocationProvider extends BannerLocationProvider {
 }
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
   selector: 'ui-version-banner',
   templateUrl: './ui-version-banner.component.html',
   styleUrls: ['./ui-version-banner.component.scss'],

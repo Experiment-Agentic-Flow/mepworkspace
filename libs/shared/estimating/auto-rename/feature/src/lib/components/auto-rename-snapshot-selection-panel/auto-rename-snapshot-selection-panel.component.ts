@@ -4,7 +4,7 @@ import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-auto-rename-snapshot-selection-panel',
+  selector: 'mep-auto-rename-snapshot-selection-panel',
   templateUrl: './auto-rename-snapshot-selection-panel.component.html',
   styleUrls: ['./auto-rename-snapshot-selection-panel.component.scss'],
   providers: [AutoRenameSnapshotSelectionPanelFacade],

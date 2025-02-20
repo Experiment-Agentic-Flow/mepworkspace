@@ -31,7 +31,7 @@ import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/comp
 import { filter } from 'rxjs';
 
 @Component({
-	selector: 'cable-tray-family-information',
+  selector: 'cable-tray-family-information',
   templateUrl: './cable-tray-family-information.component.html',
   styleUrls: ['./cable-tray-family-information.component.scss'],
   standalone: false

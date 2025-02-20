@@ -12,7 +12,7 @@ import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-
 import { Subscription } from 'rxjs';
 
 @Component({
-	selector: 'conduit-settings-sysque-size-tag',
+  selector: 'conduit-settings-sysque-size-tag',
   templateUrl: './conduit-settings-size-tag.component.html',
   styleUrls: ['./conduit-settings-size-tag.component.scss'],
   standalone: false

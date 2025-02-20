@@ -27,7 +27,7 @@ export type SymbolPointData = {
 };
 
 @Component({
-	selector: 'mep-symbol-points-overview',
+  selector: 'mep-symbol-points-overview',
   templateUrl: './symbol-points-overview.component.html',
   styleUrls: ['./symbol-points-overview.component.scss'],
   standalone: false
