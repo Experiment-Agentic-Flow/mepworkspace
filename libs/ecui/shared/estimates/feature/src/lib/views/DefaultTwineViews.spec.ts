@@ -1,9 +1,9 @@
 import { DefaultTwineViews } from './DefaultTwineViews';
-import { FieldInfo } from "@hcworkspace/ecui/utils-common";
+import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateFieldsLoader } from '../data/EstimateFieldsLoader';
 import { EstimateFieldInfoTemplates } from '../data/EstimateFieldInfoTemplates';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { DataType } from "@hcworkspace/ecui/utils-common";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TestBed } from '@angular/core/testing';
 import { Estimate } from "../data/Estimate";
 import { WbsType } from '../data/WbsType';

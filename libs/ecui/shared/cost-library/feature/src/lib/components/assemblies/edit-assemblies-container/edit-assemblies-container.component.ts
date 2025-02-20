@@ -10,15 +10,13 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { Guid } from 'guid-typescript';
-import { DataType, FieldUtils, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
+import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { VariableUtilities } from '../../variables/variable-utilities';
 import {
-  ColumnInfo,
   FieldPath,
-  ValueToText,
-  TranslationLanguageChanged,
-  SimpleColumnInfo
+  TranslationLanguageChanged,  
 } from '@hcworkspace/ecui/utils-common';
+import { DataType, ColumnInfo, SimpleColumnInfo, ValueToText } from '@hcworkspace/ecui/utils-common-model';
 import { BsConfirmModalComponent, ConfirmModalData, EmptyStateData, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { MoreKeys } from '@hcworkspace/ecui/ui-common';

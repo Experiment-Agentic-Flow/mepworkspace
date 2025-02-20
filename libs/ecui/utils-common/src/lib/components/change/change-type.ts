@@ -1,5 +1,1 @@
-export enum ChangeType {
-  Update = "Update",
-  Add = "Add",
-  Delete = "Delete"
-}
+export function nothingSS_changetype() {};

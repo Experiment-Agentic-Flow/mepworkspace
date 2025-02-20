@@ -9,10 +9,7 @@ import {
   TableComponent,
   SnackbarEntryMessageType,
   SnackbarEntryActionType,
-  MoreKeys,
   TextInputLogicMode,
-  UnitSearchProvider,
-  CodeAndNameSearchProvider,
   NameSearchProvider,
   ViewColumnInfo,
   BreadcrumbItem,
@@ -20,8 +17,8 @@ import {
 } from "@hcworkspace/ecui/ui-common";
 import { FieldPath, FieldUtils, FocusHelper, FormatParse, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { CrewMember } from "../../../../../data-access/src";
-import { DataType, SimpleColumnInfo } from "../../../../../../../utils-common/src";
-import { DropdownItem, EmptyStateData, FindState, SearchProvider } from "../../../../../../../ui-common/src";
+import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
+import { DropdownItem, EmptyStateData, FindState, SearchProvider } from '@hcworkspace/ecui/ui-common';
 import { TradePieceListCheckBox, TradePieceListCheckBoxChange } from "../../containers/tradepiecelist-sidepanel/tradepiecelist-sidepanel.component";
 
 @Component({

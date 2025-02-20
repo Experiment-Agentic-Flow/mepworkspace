@@ -1,6 +1,7 @@
 import { Component, Input } from "@angular/core";
 import { ViewColumnInfo } from "@hcworkspace/ecui/ui-common";
-import { DataType, FieldPath, FormatParse } from "@hcworkspace/ecui/utils-common";
+import { FieldPath, FormatParse } from "@hcworkspace/ecui/utils-common";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 
 @Component({
 	// tslint:disable-next-line: component-selector

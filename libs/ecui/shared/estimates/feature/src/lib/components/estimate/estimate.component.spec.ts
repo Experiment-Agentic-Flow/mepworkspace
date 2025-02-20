@@ -40,7 +40,8 @@ import { StateService } from '../../application-services/state.service';
 import { EstimateInfoComponent } from './estimate-info/estimate-info.component';
 import { WbsCreateComponent } from 'libs/ecui/shared/work-breakdown-structures/feature/src/lib/containers/wbs-create/wbs-create.component';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
-import { ChangeMethod, DataType, RepositoryById } from '@hcworkspace/ecui/utils-common';
+import { RepositoryById } from '@hcworkspace/ecui/utils-common';
+import { ChangeMethod, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { ProjectViewService } from '@hcworkspace/ecui/shared/projects/data-access';
 import {
   WbsHierarchy as WbsHierarchyVM,

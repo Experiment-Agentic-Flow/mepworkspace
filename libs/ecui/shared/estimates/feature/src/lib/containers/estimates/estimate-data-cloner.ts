@@ -2,8 +2,6 @@ import { Guid } from 'guid-typescript';
 import { EstimateItem } from '../../data/EstimateItem';
 import { 
     EstimateItemService, MEPEstimateDto, MEPEstimateCustomPayload,
-    MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto,
-    TakeoffServiceEstimateItem,
     EstimateTotalsService
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { 
@@ -11,7 +9,7 @@ import {
     WbsTypeDto, WbsTypeClients, WbsEstimateIntersectDto
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { EstimateItemHelper } from '../../components/estimate/helpers/EstimateItemHelper';
-import { ChangeMethod, TrackableChange } from "@hcworkspace/ecui/utils-common";
+import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateDataAccess } from "../../services/EstimateDataAccess";
 import { TotalsPageItem } from "../../data/totalspageitem";
 import { TotalsPageItemDto } from "../../data/totalspageitemdto";

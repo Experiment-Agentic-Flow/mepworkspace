@@ -17,7 +17,8 @@ import {
   KeyboardEventKey,
   SortingColumnHeadersLogic,
 } from '@hcworkspace/ecui/ui-common';
-import { TranslationLanguageChanged, FieldPath, DataType, FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { TranslationLanguageChanged, FieldPath } from '@hcworkspace/ecui/utils-common';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 

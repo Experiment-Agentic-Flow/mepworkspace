@@ -8,10 +8,9 @@ import {
   GroupMode,
   GrandTotalRowInfo
 } from './view-info';
-import { ConditionCriteria, RepositoryByCode } from '@hcworkspace/ecui/utils-common';
-import { DataType } from '@hcworkspace/ecui/utils-common';
+import { DataType, SortCompare, ConditionCriteria } from '@hcworkspace/ecui/utils-common-model';
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view-row';
-import { ConditionUtils, SortCompare } from '@hcworkspace/ecui/utils-common';
+import { ConditionUtils,  } from '@hcworkspace/ecui/utils-common';
 import { TestBed } from '@angular/core/testing';
 import { combineAll } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';

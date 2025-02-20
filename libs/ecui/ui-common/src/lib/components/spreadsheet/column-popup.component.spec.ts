@@ -1,9 +1,10 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ColumnPopupComponent } from './column-popup.component';
-import { AlignText, DataType, FieldFormat, FieldFormatMode } from "@hcworkspace/ecui/utils-common";
+import { FieldFormat, FieldFormatMode } from "@hcworkspace/ecui/utils-common";
+import { AlignText, DataType } from "@hcworkspace/ecui/utils-common-model";
 import { HttpClientModule } from '@angular/common/http';
 import { UiCommonModule, ViewColumnInfo, ViewInfoKeys, ColumnInfoOperations, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';

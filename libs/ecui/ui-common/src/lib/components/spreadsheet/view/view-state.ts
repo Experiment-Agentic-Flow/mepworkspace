@@ -1,11 +1,11 @@
 import { Injectable } from "@angular/core";
-import { FieldInfo, FormatParse, TrackableChangeUpdate, ValueToText } from "@hcworkspace/ecui/utils-common";
+import { FormatParse, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
 import { FindState } from "@hcworkspace/ecui/ui-common";
 import { ViewTable } from "./view-table";
-import { DataType } from "@hcworkspace/ecui/utils-common";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FormatValue } from "@hcworkspace/ecui/utils-common";
 import { GroupMode, ViewConditionInfo, ViewInfo, ViewSortInfo, GrandTotalRowInfo } from "./view-info";
-import { ColumnInfo } from "@hcworkspace/ecui/utils-common";
+import { ColumnInfo, ChangeMethod, ChangeType, ValueToText, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { ViewRec, ViewGroupRec, ViewRecGroupType,  } from './view-rec'
 import { CssStyleOverride, ViewRecManager } from "./view-rec-manager";
 import { FlexGridUpdatableWrapper } from "./flexgrid-updatable-wrapper";
@@ -17,7 +17,7 @@ import { ViewStateCellEdit } from './view-state-cell-edit';
 import { ViewStateColumns } from './view-state-columns';
 import { ViewStateRows } from './view-state-rows';
 import { InsertColumnManager } from "../../spreadsheet/insert-column/insert-column.component";
-import { FieldPath, ChangeMethod, ChangeType } from "@hcworkspace/ecui/utils-common";
+import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { DefaultViewRecManager } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/default-view-rec-manager";
 import { ViewInfoLoader } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader"
 import { FilterChangeTypes } from "../../filters/filter-conditions/filter-source";
