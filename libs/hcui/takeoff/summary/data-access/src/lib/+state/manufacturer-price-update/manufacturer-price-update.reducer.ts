@@ -23,6 +23,10 @@ const manufacturerPriceUpdateReducer = createReducer(
     ...state,
     signalRConnected: true,
   })),
+  on(ManufacturerPriceUpdateActions.manufacturerPricingUpdateDisconnected, (state) => ({
+    ...state,
+    signalRConnected: false,
+  })),
   on(
     ManufacturerPriceUpdateActions.createManufacturerPriceUpdateConnection,
     ManufacturerPriceUpdateActions.manufacturerPricingUpdate,
