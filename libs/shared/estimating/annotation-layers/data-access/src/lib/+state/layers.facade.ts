@@ -1,16 +1,22 @@
-import { Injectable } from '@angular/core';
+import { effect, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import {
   LayerTemplateToCreate,
   LayerTemplateToUpdate,
   LayerToImport,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
-import { Store, select } from '@ngrx/store';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { select, Store } from '@ngrx/store';
+import { firstValueFrom } from 'rxjs';
+import { DefaultLayersProvider } from '../config/default-layers-provider';
 import * as LayersActions from './layers.actions';
 import * as fromLayers from './layers.reducer';
 import { layersQuery } from './layers.selectors';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class LayersFacade {
   activeForestId$ = this.store.pipe(select(layersQuery.getCurrentForestId));
   activeTreeId$ = this.store.pipe(select(layersQuery.getCurrentTreeId));
@@ -28,11 +34,73 @@ export class LayersFacade {
   activeLayerId = toSignal(this.activeLayerId$);
 
   layerTemplates$ = this.store.select(layersQuery.getLayerTemplates);
+  isLayerTemplateSaveInProgress$ = this.store.select(layersQuery.getIsLayerTemplateSaveInProgress);
   isSaveTemplateDialogOpen$ = this.store.select(layersQuery.getIsSaveTemplateDialogOpen);
   layerTemplatesForestId$ = this.store.select(layersQuery.getLayerTemplatesForestId);
   isImportLayerTemplatePopupVisible$ = this.store.select(layersQuery.isImportLayerTemplatePopupVisible);
 
-  constructor(private store: Store<fromLayers.LayersPartialState>) {}
+  constructor(
+    private store: Store<fromLayers.LayersPartialState>,
+    private licenseApi: LicenseApi,
+    private applicationSettingsApi: ApplicationSettingsApi,
+    private defaultLayersProvider: DefaultLayersProvider,
+    private annotationStylesApi: AnnotationStylesApi
+  ) {
+    effect(
+      async () => {
+        const licenseAccountId = this.licenseApi.licenseAccountId();
+        const region = this.applicationSettingsApi.region();
+        const companyStyles = this.annotationStylesApi.companyStyles();
+
+        // check for licenseAccountId updates when the user is switching companies on the same region
+        if (licenseAccountId && region && companyStyles.length > 0) {
+          const layerTemplates = (await firstValueFrom(this.layerTemplates$)) || [];
+          const isLayerTemplateSaveInProgress = await firstValueFrom(this.isLayerTemplateSaveInProgress$);
+
+          // on page refresh, companyStyles are loaded from the server again (from stylesFacade), so createLayerTemplate would emit again before layerTemplates are created
+          if (isLayerTemplateSaveInProgress) {
+            return;
+          }
+
+          const defaultLayerTemplatesByRegion = this.defaultLayersProvider
+            .getDefaultLayerTemplatesByRegion(region)
+            .filter((template) => !layerTemplates.some((layerTemplate) => layerTemplate.name === template.name));
+
+          if (defaultLayerTemplatesByRegion.length === 0) {
+            return;
+          }
+
+          const layerTemplatesWithMappedStyles = this.mapStyleIdsToLayers(companyStyles, defaultLayerTemplatesByRegion);
+
+          layerTemplatesWithMappedStyles.forEach((layerTemplate) => {
+            this.store.dispatch(LayersActions.createLayerTemplate({ layerTemplateToCreate: layerTemplate }));
+          });
+        }
+      },
+      { allowSignalWrites: true }
+    );
+  }
+
+  private mapStyleIdsToLayers(
+    companyStyles: Style[],
+    defaultLayerTemplatesByRegion: LayerTemplateToCreate[]
+  ): LayerTemplateToCreate[] {
+    return defaultLayerTemplatesByRegion.map((template) => ({
+      ...template,
+      layers: template.layers.map((layerNode) => {
+        const style = companyStyles.find((style) => style.name === layerNode.nodeName);
+        return style
+          ? {
+              ...layerNode,
+              metadata: {
+                ...layerNode.metadata,
+                styleReferenceId: style.id,
+              },
+            }
+          : layerNode;
+      }),
+    }));
+  }
 
   createLayer(layerName: string, styleId: string) {
     this.store.dispatch(LayersActions.addLayerNode({ layerName, styleId }));
