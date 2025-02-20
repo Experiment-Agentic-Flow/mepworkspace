@@ -5,7 +5,7 @@ import { ChangeAssociatedProjectComponent, JobsComponent, jobsRoutes } from '@hc
 import { ModelsResolver } from '@hcworkspace/livecount/models/feature';
 import { ManageProjectComponent, projectRoutes } from '@hcworkspace/livecount/projects/feature';
 import {
-  MepAuthenticateGuard,
+  mepAuthenticateGuard,
   MepLoginAuthenticateGuard,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
@@ -54,7 +54,7 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.CUSTOMERS,
     component: MepCustomerComponent,
-    canActivate: [MepAuthenticateGuard, CustomerSelectionGuard],
+    canActivate: [mepAuthenticateGuard, CustomerSelectionGuard],
     resolve: { CustomerResolverService },
     data: {
       topBarElements: <TopBarElements>{
@@ -69,7 +69,7 @@ const routes: Routes = [
   {
     path: `${ROUTE_PATHS.SET_JOB}/:id`,
     component: SetJobComponent,
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [mepAuthenticateGuard],
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
@@ -96,7 +96,7 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.PROJECTS,
     children: [...projectRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard],
     resolve: { ProjectsResolverService },
     data: {
       menuType: menuType.home,
@@ -106,7 +106,7 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.JOBS,
     children: [...jobsRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, ProjectGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, ProjectGuard],
     data: {
       projectGuard: { redirectTo: ROUTE_PATHS.PROJECTS },
       menuType: menuType.projects,
@@ -117,7 +117,7 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.ALL_JOBS,
     component: JobsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, StandaloneBrowserAppGuard, ConnectLicenseGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, StandaloneBrowserAppGuard, ConnectLicenseGuard],
     canDeactivate: [CanDeactivateGuard],
     resolve: { ProjectsResolverService, AllEstimatesResolverService },
     data: {
@@ -131,13 +131,13 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.CHANGE_ASSOCIATED_PROJECT,
     component: ChangeAssociatedProjectComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard],
     outlet: AUX_OUTLET_NAME,
   },
   {
     path: ROUTE_PATHS.DRAWINGS,
     children: [...drawingRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, JobsGuard],
     resolve: [DrawingsResolver],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
@@ -148,7 +148,7 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.MODELS,
     loadChildren: () => import('@hcworkspace/livecount/models/feature').then((m) => m.LivecountModelsFeatureModule),
-    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard, FeatureFlagGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, JobsGuard, FeatureFlagGuard],
     resolve: [ModelsResolver],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
@@ -161,7 +161,7 @@ const routes: Routes = [
     path: ROUTE_PATHS.GRAPHICAL_TAKEOFF,
     loadChildren: () =>
       import('@hcworkspace/livecount/graphical-takeoff/feature').then((m) => m.LivecountGraphicalTakeoffFeatureModule),
-    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard, RedirectFeatureFlagGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, JobsGuard, RedirectFeatureFlagGuard],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
@@ -177,7 +177,7 @@ const routes: Routes = [
     path: ROUTE_PATHS.QUANTITY_TAKEOFF,
     loadChildren: () =>
       import('@hcworkspace/livecount/quantity-takeoff/feature').then((m) => m.QuantityTakeoffFeatureModule),
-    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard, FeatureFlagGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, JobsGuard, FeatureFlagGuard],
     resolve: [ModelsResolver],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
@@ -189,7 +189,7 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.MANAGE_PROJECT,
     component: ManageProjectComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard],
     outlet: AUX_OUTLET_NAME,
   },
   {
@@ -198,7 +198,7 @@ const routes: Routes = [
       import('@hcworkspace/shared/estimating/graphical-takeoff-settings-feature').then(
         (m) => m.SharedGraphicalTakeoffSettingsFeatureModule
       ),
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard],
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
@@ -226,7 +226,7 @@ const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.REGION,
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [mepAuthenticateGuard],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
@@ -241,7 +241,7 @@ const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.COMPANY_SETTINGS,
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [mepAuthenticateGuard],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
@@ -310,7 +310,7 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.ATTACHMENTS,
     children: [...attachmentsFeatureRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, ProjectGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, ProjectGuard],
     data: {
       projectGuard: { redirectTo: ROUTE_PATHS.PROJECTS },
       menuType: menuType.jobs,

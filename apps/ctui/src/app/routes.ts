@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import {
-  MepAuthenticateGuard,
+  mepAuthenticateGuard,
   MepLoginAuthenticateGuard,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
@@ -37,7 +37,7 @@ export const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.ASSEMBLIES,
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard],
     component: AssembliesComponent,
     data: {
       topBarElements: {
@@ -52,7 +52,7 @@ export const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.ASSEMBLY_BUILDER,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssemblyBuilderGuard],
+    canActivate: [mepAuthenticateGuard, AccessGuard, AssemblyBuilderGuard],
     canDeactivate: [CanDeactivateGuard],
     component: AssemblyBuilderComponent,
     data: {
@@ -64,13 +64,13 @@ export const routes: Routes = [
       } as TopBarElements,
       isSidebarShown: false,
       assembliesGuard: { redirectTo: 'accessDenied/unableAccess' },
-      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },      
+      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
     },
     resolve: { TrimbleContentExplorerResolver },
   },
   {
     path: 'customers',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [mepAuthenticateGuard],
     component: MepCustomerComponent,
     data: {
       topBarElements: {
@@ -85,7 +85,7 @@ export const routes: Routes = [
   },
   {
     path: 'region',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [mepAuthenticateGuard],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
@@ -100,7 +100,7 @@ export const routes: Routes = [
   },
   {
     path: 'companysettings',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [mepAuthenticateGuard],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
@@ -154,5 +154,4 @@ export const routes: Routes = [
       isSidebarShown: false,
     },
   },
-
 ];

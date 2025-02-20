@@ -94,15 +94,15 @@ import { ChangeFilterComponent } from './components/change-history/change-filter
 import { BannerComponent } from './components/banner/banner.component';
 import { SelectDialogComponent } from './components/spreadsheet/select-dialog/select-dialog.component';
 import { EmptyStateComponent } from './components/empty-state/empty-state.component';
-import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 export const uiCommonRoutes: Route[] = [
-  { path: '', component: UiCommonComponent, canActivate: [MepAuthenticateGuard] },
+  { path: '', component: UiCommonComponent, canActivate: [mepAuthenticateGuard] },
 ];
 //import { AutosizeModule } from 'ngx-autosize'; // Angular 16 compatible issue
 import { TablePopupComponent } from './components/spreadsheet/table-popup/table-popup.component';
 import { AngularSvgIconModule } from 'angular-svg-icon';
-import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
+import { ChooseBoxComponent } from './components/choosebox/choosebox.component';
 
 @NgModule({
   imports: [
@@ -118,8 +118,8 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     ScrollingModule,
     TranslocoModule,
     TranslocoLocaleModule,
-    WjInputModule,    
-   // AutosizeModule,
+    WjInputModule,
+    // AutosizeModule,
   ],
   declarations: [
     TrimbleButtonComponent,
@@ -206,8 +206,7 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     EmptyStateComponent,
     ImportPopupComponent,
     ListManagerComponent,
-    TablePopupComponent
-
+    TablePopupComponent,
   ],
   exports: [
     TrimbleButtonComponent,
@@ -293,7 +292,7 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     EmptyStateComponent,
     ImportPopupComponent,
     ListManagerComponent,
-    TablePopupComponent
+    TablePopupComponent,
   ],
 })
 export class UiCommonModule {}

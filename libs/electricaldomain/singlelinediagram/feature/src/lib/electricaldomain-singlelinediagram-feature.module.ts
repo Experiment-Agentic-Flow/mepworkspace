@@ -7,7 +7,7 @@ import { SingleLineDiagramComponent } from './components/singlelinediagram/singl
 export const singleLineDiagramRoutes: Route[] = [
   {
     path: '',
-    // canActivate: [MepAuthenticateGuard],
+    // canActivate: [mepAuthenticateGuard],
     // canDeactivate: [CanDeactivateGuard],
     component: SingleLineDiagramComponent,
     // resolve: {
@@ -16,12 +16,8 @@ export const singleLineDiagramRoutes: Route[] = [
   },
 ];
 @NgModule({
-  imports: [
-    CommonModule,
-    RouterModule.forChild(singleLineDiagramRoutes),
-    FormsModule
-  ],
+  imports: [CommonModule, RouterModule.forChild(singleLineDiagramRoutes), FormsModule],
   declarations: [SingleLineDiagramComponent],
-  exports: [SingleLineDiagramComponent]
+  exports: [SingleLineDiagramComponent],
 })
 export class ElectricaldomainSinglelinediagramFeatureModule {}

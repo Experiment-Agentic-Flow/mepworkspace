@@ -8,11 +8,7 @@ import { TwineSpreadsheetModule } from '@hcworkspace/ecui/ui-common';
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { EstimateComponent } from './components/estimate/estimate.component';
 import { CreateEstimateComponent } from './components/create/create-estimate.component';
-import {
-  TranslocoModule,
-  TRANSLOCO_MISSING_HANDLER,
-  TranslocoMissingHandler,
-} from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_MISSING_HANDLER, TranslocoMissingHandler } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 import { WjGridModule } from '@mescius/wijmo.angular2.grid';
@@ -39,11 +35,11 @@ import { ItemExplorerComponent } from './components/item-explorer/item-explorer.
 import { RepriceComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/reprice.component';
 import { AlternateComponent } from './components/estimate/alternate/alternate.component';
 import { ChangeTableComponent } from './components/estimate/alternate/change-table.component';
-import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { SharedLabEqDbFeatureModule } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
+import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 
-const authGuards: any[] = [MepAuthenticateGuard];
+const authGuards: any[] = [mepAuthenticateGuard];
 
 export const estimatingRoutes: Route[] = [
   { path: '', component: EstimatesComponent, canActivate: [...authGuards] },
@@ -94,7 +90,7 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     SharedApplicationNavigationFeatureModule,
     EcuiSharedTakeoffCalculatorFeatureModule,
     SharedLabEqDbDataAccessModule,
-    SharedLabEqDbFeatureModule
+    SharedLabEqDbFeatureModule,
   ],
   declarations: [
     EstimatesComponent,
@@ -111,7 +107,7 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     ItemExplorerComponent,
     RepriceComponent,
     AlternateComponent,
-    ChangeTableComponent
+    ChangeTableComponent,
   ],
   // Commented out to fix errors of ng b Shared -c prod
   // SharedProjectsFeatureModule references estimatingRoutes directly, hence the latter doesn't need export

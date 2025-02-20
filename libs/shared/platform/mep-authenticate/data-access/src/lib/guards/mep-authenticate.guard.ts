@@ -1,31 +1,27 @@
-import { Injectable } from '@angular/core';
+import { inject } from '@angular/core';
 import { Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
 
-@Injectable({
-  providedIn: 'root',
-})
-export class MepAuthenticateGuard  {
-  constructor(private mepAuthenticateFacade: MepAuthenticateFacade, private router: Router) {}
+export const mepAuthenticateGuard = () => {
+  const mepAuthenticateFacade = inject(MepAuthenticateFacade);
+  const router = inject(Router);
 
-  buildTree(): Observable<UrlTree> {
-    const url = 'login';
-    const tree: UrlTree = this.router.parseUrl(url);
-    return of(tree);
-  }
+  return mepAuthenticateFacade.validAuthentication$.pipe(
+    switchMap((valid) => {
+      if (valid) {
+        mepAuthenticateFacade.authenticatedLogin();
+        return of(true);
+      } else {
+        return buildTree(router);
+      }
+    })
+  );
+};
 
-  canActivate(): Observable<boolean | UrlTree> {
-    return this.mepAuthenticateFacade.validAuthentication$.pipe(
-      switchMap((valid) => {
-        if (valid) {
-          this.mepAuthenticateFacade.authenticatedLogin();
-          return of(true);
-        } else {
-          return this.buildTree();
-        }
-      })
-    );
-  }
+function buildTree(router: Router): Observable<UrlTree> {
+  const url = 'login';
+  const tree: UrlTree = router.parseUrl(url);
+  return of(tree);
 }
