@@ -82,8 +82,6 @@ import {
 import {
   SharedApplicationSettingsDataAccessModule,
 } from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettingsStateService } from './app/module-services/application-settings-state.service';
-import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -175,7 +173,6 @@ bootstrapApplication(AppComponent, {
       useClass: HttpInterceptService,
       multi: true,
     },
-    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
