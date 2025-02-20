@@ -1,22 +1,9 @@
-import { LocalizationManager, TransUnit, Translation, LocaleId } from './LocalizationManager';
-// Note: Must match supported language
-import { GermanTranslation } from './strings.de-DE';
+import { LocalizationManager, Translation, LocaleId } from './LocalizationManager';
 
 describe(LocalizationManager.name, () => {
   it('Should find Generic_Project', () => {
     const subject = new LocalizationManager();
     expect(subject.getString('Generic_Project')).toBe('Project');
-  });
-
-  it('Should find Generic_Project for de-DE', () => {
-    let key = 'Generic_Project';
-    const subject = new LocalizationManager();
-    subject.setLanguage('de-DE');
-    const expected = (GermanTranslation as Translation).transUnits.mustFind(tu => tu.id === key).target;
-    expect(subject.getString(key) === expected).toBeTruthy();
-
-    key = 'test';
-    expect(subject.getString(key) === expected).toBeFalsy();
   });
 
   it('Should find Generic_Project for en-US', () => {
@@ -42,9 +29,6 @@ describe(LocalizationManager.name, () => {
   it('should assign scripts and region based on the LocaleId ', () => {
     const localeId = new LocaleId('nl');
     expect(localeId.region).toBeUndefined();
-
-    const localeId1 = new LocaleId('de-DE-test');
-    expect(localeId1.region).toBe('TEST');
 
     const localeId2 = new LocaleId('de-sample-test-1');
     expect(localeId2.script).toBe('');

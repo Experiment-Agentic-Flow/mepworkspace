@@ -36,11 +36,9 @@ import { forkJoin, Subject, throwError } from 'rxjs';
 import { catchError, take, takeUntil } from 'rxjs/operators';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-//TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FieldPath, FieldUtils, DisplayCategory } from '@hcworkspace/ecui/utils-common';
 import { DataType, FieldInfo, FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
-//import { FormulaService } from 'libs/formulas/src/lib/services/formula.service';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FilterSource } from 'libs/ecui/ui-common/src/lib/components/filters/filter-conditions/filter-source';
 import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
@@ -80,6 +78,7 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { EstimateFieldInfoTemplates, EstimateFieldsLoader } from "@hcworkspace/ecui/shared/estimates/feature";
 import { KeyQuantityTypeService, KeyQuantityType} from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
 import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqTradeService, LabEqType, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { AssembliesContainerComponent } from '../assemblies-container/assemblies-container.component';
 import { LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { LabEqAllData, LabEqDataLoader } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
 

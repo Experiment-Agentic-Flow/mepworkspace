@@ -1,6 +1,4 @@
-import { Injectable, EventEmitter } from '@angular/core';
-import { FieldUtils } from '../field/field-utils';
-import { GermanTranslation } from './strings.de-DE';
+import { Injectable } from '@angular/core';
 
 // TODO: Share it w/ other apps? Move it out of common folder which is for common controls?
 // Simple class to manage localized TypeScript strings that are hard to (or can't) move to template.
@@ -44,10 +42,10 @@ export class LocalizationManager {
 
   // Supported cultures; must match w/ server's
   // https://en.wikipedia.org/wiki/Date_and_time_notation_in_the_Netherlands
-  private static readonly supportedCultures = ['en-US', 'de-DE', 'nl'];
+  private static readonly supportedCultures = ['en-US', 'nl'];
 
   private language: string;
-  private translations: Translation[] = [GermanTranslation as Translation];
+  private translations: Translation[] = [];
   // Index to above
   private langIndex = 0;
 
