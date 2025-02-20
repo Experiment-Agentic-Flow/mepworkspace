@@ -13,10 +13,11 @@ import { KeyboardEventKey } from '../common/keyboard';
 import { ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: 'wbs-row',
   templateUrl: './wbs-row.html',
-  styleUrls: ['./wbs-row.css']
+  styleUrls: ['./wbs-row.css'],
+  standalone: false
 })
 export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
   @Input() updateToService = true; // set to false on input if this is estmate data
@@ -328,7 +329,8 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     input.value =
       this._wbsItems[level].id === '' ? this.unassignText : this._wbsItems[level].code + ' ' + this._wbsItems[level].name;
 
-    if (this.collapseLists) this.collapseLists.emit(1);
+    if (this.collapseLists) 
+      this.collapseLists.emit(1);
   }
 
   // create a placeholder wbs that has the given wbsType
@@ -657,14 +659,6 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
   private getWbsItems(): WbsItem[] {
     if (!this._wbsItems && this.wbsHierarchy) {
       //get wbstype hierarchy
-      /*
-            this._wbstypes = [];
-            let wbsType = this.wbsType;  //start with the one we were given, which is the top level of the hierarchy, such as "CSI"
-            while (wbsType) {
-                this._wbstypes.push(wbsType);
-                wbsType = this.findWbsTypeChild(wbsType.code);
-            }
-            */
       this.setUpWbsTypes();
 
       //get item wbsItems

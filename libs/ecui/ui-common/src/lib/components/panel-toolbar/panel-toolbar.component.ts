@@ -14,12 +14,13 @@ export class PanelToolbarItem {
 }
 
 @Component({
-    // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
     selector: "panel-toolbar",
     templateUrl: "./panel-toolbar.component.html",
     styleUrls: [
         "./panel-toolbar.component.css"
-    ]
+    ],
+  standalone: false
 })
 export class PanelToolbarComponent {
     @Input() items: PanelToolbarItem[] = [];

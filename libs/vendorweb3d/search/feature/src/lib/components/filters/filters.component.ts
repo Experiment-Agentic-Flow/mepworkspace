@@ -14,9 +14,10 @@ import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
-  selector: 'mep-filters',
+	selector: 'mep-filters',
   templateUrl: './filters.component.html',
   styleUrls: ['./filters.component.scss'],
+  standalone: false
 })
 export class FiltersComponent implements OnInit {
   filtersData: FilterData[];

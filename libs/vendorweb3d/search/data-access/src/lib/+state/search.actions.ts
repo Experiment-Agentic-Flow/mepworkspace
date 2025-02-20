@@ -20,6 +20,7 @@ export const updateSearchState = createAction(
   '[Search] Update State',
   props<{ restoredState: Vendorweb3dSearchState }>()
 );
+export const resetState = createAction('[Search] Reset Search State');
 
 export const loadProducts = createAction(
   '[Search] Load Products',

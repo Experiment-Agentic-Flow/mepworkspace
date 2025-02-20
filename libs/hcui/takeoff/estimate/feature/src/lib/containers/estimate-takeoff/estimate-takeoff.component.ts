@@ -9,10 +9,11 @@ import { filter, takeUntil } from 'rxjs/operators';
 import { TakeoffContainerComponent } from '../../components/takeoff-container/takeoff-container.component';
 
 @Component({
-  selector: 'mep-estimate-takeoff',
+	selector: 'mep-estimate-takeoff',
   templateUrl: './estimate-takeoff.component.html',
   styleUrls: ['./estimate-takeoff.component.scss'],
   providers: [TakeoffPanelFacade],
+  standalone: false
 })
 export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(TakeoffContainerComponent) takeoffContainer: TakeoffContainerComponent;

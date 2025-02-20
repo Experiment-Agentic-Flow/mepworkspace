@@ -16,10 +16,11 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 validateDevExtremeLicense();
 
 @Component({
-  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column dataField="purchaseOrderNo" caption="PO" cellTemplate="purchaseOrderTemplate"></dxi-column>
     <mep-purchase-order-cell-template></mep-purchase-order-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

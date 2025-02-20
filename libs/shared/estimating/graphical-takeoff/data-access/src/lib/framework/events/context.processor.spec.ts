@@ -1343,4 +1343,73 @@ describe('ContextProcessor', () => {
       expect(result).toBe(false);
     });
   });
+
+  describe('canFindInMeasurementSummary', () => {
+    it('should return true if selected object is takeoff and is not in active run and not multiple groups are selected', () => {
+      const selectedObject = { id: 'test-selected-object-id' };
+      const contextInfo = {
+        activeRun: false,
+        selectedObject,
+        groups: [[selectedObject]],
+      } as ContextInfo;
+
+      (annotationObjectInfo.isTakeoffType as any).mockReturnValue(true);
+
+      const result = contextProcessor.canFindInMeasurementSummary(contextInfo);
+
+      expect(result).toBe(true);
+    });
+
+    it('should return false if selected object is not takeoff', () => {
+      const selectedObject = { id: 'test-selected-object-id' };
+      const contextInfo = {
+        activeRun: false,
+        selectedObject,
+        groups: [[selectedObject]],
+      } as ContextInfo;
+
+      (annotationObjectInfo.isTakeoffType as any).mockReturnValue(false);
+
+      const result = contextProcessor.canFindInMeasurementSummary(contextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if selected object is not defined', () => {
+      const contextInfo = {
+        activeRun: false,
+        groups: [],
+      } as ContextInfo;
+
+      const result = contextProcessor.canFindInMeasurementSummary(contextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if selected object is in active run', () => {
+      const selectedObject = { id: 'test-selected-object-id' };
+      const contextInfo = {
+        activeRun: true,
+        selectedObject,
+        groups: [[selectedObject]],
+      } as ContextInfo;
+
+      const result = contextProcessor.canFindInMeasurementSummary(contextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if multiple groups are selected', () => {
+      const selectedObject = { id: 'test-selected-object-id' };
+      const contextInfo = {
+        activeRun: false,
+        selectedObject,
+        groups: [[selectedObject], [{}]],
+      } as ContextInfo;
+
+      const result = contextProcessor.canFindInMeasurementSummary(contextInfo);
+
+      expect(result).toBe(false);
+    });
+  });
 });

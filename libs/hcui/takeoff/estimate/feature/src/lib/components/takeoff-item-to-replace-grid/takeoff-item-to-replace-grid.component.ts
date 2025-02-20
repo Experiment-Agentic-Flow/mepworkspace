@@ -7,10 +7,11 @@ import ArrayStore from 'devextreme/data/array_store';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
-  selector: 'mep-takeoff-item-to-replace-grid',
+	selector: 'mep-takeoff-item-to-replace-grid',
   templateUrl: './takeoff-item-to-replace-grid.component.html',
   styleUrls: ['./takeoff-item-to-replace-grid.component.scss'],
   providers: [TakeoffItemToReplaceGridConfig, TakeoffItemToReplaceGridColumnDefinition],
+  standalone: false
 })
 export class TakeoffItemToReplaceGridComponent implements OnInit {
   gridOptions: MEPGridOptions;

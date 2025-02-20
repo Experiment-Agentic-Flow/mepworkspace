@@ -8,3 +8,4 @@ export const updateGuestTermsState = createAction(
   '[Guest Terms] Update State',
   props<{ restoredState: GuestTermsState }>()
 );
+export const resetState = createAction('[Guest Terms] Reset Guest Terms State');

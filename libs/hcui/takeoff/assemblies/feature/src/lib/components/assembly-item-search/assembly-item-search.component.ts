@@ -11,10 +11,11 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 
 @Component({
-  selector: 'mep-assembly-item-search',
+	selector: 'mep-assembly-item-search',
   templateUrl: './assembly-item-search.component.html',
   styleUrls: ['./assembly-item-search.component.scss'],
   providers: [AssemblyItemsFacade],
+  standalone: false
 })
 export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   selectedCustomItems: EstimateLineItem[] = [];

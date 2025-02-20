@@ -8,9 +8,10 @@ import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 
 @Component({
-  selector: 'mep-estimates',
+	selector: 'mep-estimates',
   templateUrl: './estimates.component.html',
   styleUrls: ['./estimates.component.scss'],
+  standalone: false
 })
 export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeactivate {
   readonly createEstimateUrlFragmentPath = 'create-estimate';

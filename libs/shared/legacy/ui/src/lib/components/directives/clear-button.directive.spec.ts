@@ -4,7 +4,7 @@ import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angul
 import { ClearButtonDirective } from './clear-button.directive';
 
 @Component({
-  template: `<div [formGroup]="testGroup">
+	template: `<div [formGroup]="testGroup">
     <input
       id="inputId"
       name="material"
@@ -15,6 +15,7 @@ import { ClearButtonDirective } from './clear-button.directive';
       [alwaysShowClearButton]="alwaysShowClearButton"
     />
   </div>`,
+  standalone: false
 })
 class TestClearButtonComponent {
   alwaysShowClearButton = false;

@@ -2,9 +2,10 @@ import { Component } from '@angular/core';
 import { take } from 'rxjs/operators';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 @Component({
-  selector: 'mep-settings',
+	selector: 'mep-settings',
   templateUrl: './settings.component.html',
   styleUrls: ['./settings.component.scss'],
+  standalone: false
 })
 export class SettingsComponent {
   readonly translationBaseSelector = 'settings.settings';

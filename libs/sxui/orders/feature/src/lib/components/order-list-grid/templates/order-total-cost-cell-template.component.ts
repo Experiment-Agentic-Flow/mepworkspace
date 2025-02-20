@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'order-total-cost-cell-template',
+	selector: 'order-total-cost-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'orderTotalCostCellTemplate'"
@@ -11,6 +11,7 @@ import { Component } from '@angular/core';
       {{ cell.data[cell.column.dataField] | number }}
     </div>
   `,
+  standalone: false
 })
 export class OrderTotalCostCellTemplateComponent {
   constructor() {}

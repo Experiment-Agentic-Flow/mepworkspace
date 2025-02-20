@@ -2,9 +2,10 @@ import { Component, Input } from "@angular/core";
 import { ItemDetails } from "../../model/item-details.model";
 
 @Component({
-  selector: 'mep-alternate-dialog',
+	selector: 'mep-alternate-dialog',
   templateUrl: './alternate-dialog.component.html',
   styleUrls: ['./alternate-dialog.component.scss'],
+  standalone: false
 })
 export class AlternateDialogComponent {
   @Input() title: string;

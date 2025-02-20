@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'mep-request-manufacturer-cell-template',
+	selector: 'mep-request-manufacturer-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'reqManufacturerCellTemplate'"
@@ -11,6 +11,7 @@ import { Component } from '@angular/core';
       {{ cell.data.reqManufacturer }}
     </div>
   `,
+  standalone: false
 })
 export class RequestManufacturerCellTemplateComponent {
   constructor() {}

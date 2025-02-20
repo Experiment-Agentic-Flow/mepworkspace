@@ -2,7 +2,7 @@ import { Component, forwardRef, Input } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 @Component({
-  selector: 'mep-item-type',
+	selector: 'mep-item-type',
   templateUrl: './item-type.component.html',
   styleUrls: ['./item-type.component.scss'],
   providers: [
@@ -12,6 +12,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
       multi: true,
     },
   ],
+  standalone: false
 })
 export class ItemTypeComponent implements ControlValueAccessor {
   @Input() itemType: string;

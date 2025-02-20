@@ -27,11 +27,13 @@ import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common
 import { CreateServiceTypeDialogConfig } from '../create-service-type';
 import { DeleteServiceTypeDialogConfig } from '../delete-service-type';
 import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
+import { filter } from 'rxjs';
 
 @Component({
-  selector: 'sysque-conduit-family-information',
+	selector: 'sysque-conduit-family-information',
   templateUrl: './conduit-family-information.component.html',
   styleUrls: ['./conduit-family-information.component.scss'],
+  standalone: false
 })
 export class ConduitFamilyInformation implements OnInit {
   //#region Public members
@@ -648,20 +650,22 @@ export class ConduitFamilyInformation implements OnInit {
   public openLineGraphicsDialog(): void {
     // Get patterns from facade
     let patterns;
-    this.addFamilyInformationFacade.getPatterns().subscribe((data) => (patterns = data));
+    this.addFamilyInformationFacade.getPatterns().pipe(filter(data => data !== undefined))
+    .subscribe((data) => {
+      patterns = data;
+      // Set dialog config here
+      this.lineGraphicsDialogConfig = {
+        color: this.item.serviceTypeColor ? this.item.serviceTypeColor : '#000000',
+        patterns: patterns,
+        currentPattern: this.item.linePattern ? this.item.linePattern : patterns[0],
+        lineWeight: this.item.lineWeight ? Number(this.item.lineWeight) : 1,
+        apply: () => this.applyChanges(),
+        close: () => this.closeLineGraphicsDialog(),
+      };
 
-    // Set dialog config
-    this.lineGraphicsDialogConfig = {
-      color: this.item.serviceTypeColor ? this.item.serviceTypeColor : '#000000',
-      patterns: patterns,
-      currentPattern: this.item.linePattern ? this.item.linePattern : patterns[0],
-      lineWeight: this.item.lineWeight ? Number(this.item.lineWeight) : 1,
-      apply: () => this.applyChanges(),
-      close: () => this.closeLineGraphicsDialog(),
-    };
-
-    // Open dialog
-    this.isLineGraphicsDialogOpen = true;
+      // Open dialog
+      this.isLineGraphicsDialogOpen = true;
+    });
   }
 
   /**

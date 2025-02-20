@@ -7,9 +7,10 @@ import { Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-annotation-filters-panel',
+	selector: 'mep-annotation-filters-panel',
   templateUrl: './annotation-filters-panel.component.html',
   styleUrls: ['./annotation-filters-panel.component.scss'],
+  standalone: false
 })
 export class AnnotationFiltersPanelComponent implements OnInit, OnDestroy {
   baseFilters: AnnotationFilterState;

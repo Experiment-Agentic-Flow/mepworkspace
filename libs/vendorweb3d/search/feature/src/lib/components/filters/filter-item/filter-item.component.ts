@@ -6,9 +6,10 @@ import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb
 import { Subject, takeUntil } from 'rxjs';
 
 @Component({
-  selector: 'mep-filter-item',
+	selector: 'mep-filter-item',
   templateUrl: './filter-item.component.html',
   styleUrl: './filter-item.component.scss',
+  standalone: false
 })
 export class FilterItemComponent implements OnInit {
   @Input() filters: FilterItem[];

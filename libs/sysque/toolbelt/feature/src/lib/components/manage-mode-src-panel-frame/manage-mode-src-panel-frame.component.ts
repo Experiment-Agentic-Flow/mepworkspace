@@ -37,9 +37,10 @@ import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 
 @Component({
-  selector: 'sysque-manage-src-mode-panel-frame',
+	selector: 'sysque-manage-src-mode-panel-frame',
   templateUrl: './manage-mode-src-panel-frame.component.html',
   styleUrls: ['./manage-mode-src-panel-frame.component.scss'],
+  standalone: false
 })
 export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   @Input() showAddFittingBtn: boolean;

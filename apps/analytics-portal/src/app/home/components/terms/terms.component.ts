@@ -23,9 +23,10 @@ import { TermsOfServiceComponent } from '../../../../../src/app/shared/terms-of-
 import { StorageService } from '../../../services/storage.service';
 
 @Component({
-  selector: 'app-terms',
+	selector: 'app-terms',
   templateUrl: './terms.component.html',
-  styleUrls: ['./terms.component.scss']
+  styleUrls: ['./terms.component.scss'],
+  standalone: false
 })
 
 export class TermsComponent implements OnInit, OnDestroy, AfterViewInit {

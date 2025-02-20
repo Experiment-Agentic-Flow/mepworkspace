@@ -40,26 +40,26 @@ describe('WbsTagSelectComponent', () => {
     wbsFacade = MockService(WbsFacade);
     spyOnAllFunctions(wbsFacade);
     wbsFacade.isCreateWbsTagPopupVisible = signal(false);
-    wbsFacade.selectedNodesExtended = signal([]);
+    wbsFacade.selectedTagsForMultipleDuplicate = signal([]);
     wbsFacade.wbsNodes = signal([]);
     wbsFacade.categoryWbsTagId = signal(''),
 
-    TestBed.configureTestingModule({
-      imports: [
-        WbsTagSelectComponent,
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          },
-        }),
-      ],
-      providers: [
-        { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
-        { provide: WbsFacade, useValue: wbsFacade },
-      ],
-    }).compileComponents();
+      TestBed.configureTestingModule({
+        imports: [
+          WbsTagSelectComponent,
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+              defaultLang: 'en',
+            },
+          }),
+        ],
+        providers: [
+          { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
+          { provide: WbsFacade, useValue: wbsFacade },
+        ],
+      }).compileComponents();
   });
 
   function createComponent(inputs: { wbsTreeId?: string } = {}) {
@@ -156,7 +156,7 @@ describe('WbsTagSelectComponent', () => {
 
   describe('selectedTag()', () => {
     it('should provide the selected tag based on the input wbs tree id', () => {
-      wbsFacade.selectedNodesExtended = signal([
+      wbsFacade.selectedTagsForMultipleDuplicate = signal([
         { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNodeExtended,
         { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
       ]);
@@ -172,7 +172,7 @@ describe('WbsTagSelectComponent', () => {
     });
 
     it('should apply italic-text when selectedTag id is MULTIPLE_VALUES', () => {
-      wbsFacade.selectedNodesExtended = signal([
+      wbsFacade.selectedTagsForMultipleDuplicate = signal([
         { id: 'Multiple Values', treeId: '1', nodeName: 'Multiple Values', forestId: 'Forest 1' } as WbsNodeExtended,
         { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
       ]);
@@ -187,7 +187,7 @@ describe('WbsTagSelectComponent', () => {
     });
 
     it('should not apply italic-text when selectedTag id is not MULTIPLE_VALUES', () => {
-      wbsFacade.selectedNodesExtended = signal([
+      wbsFacade.selectedTagsForMultipleDuplicate = signal([
         { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNodeExtended,
         { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
       ]);
@@ -201,7 +201,6 @@ describe('WbsTagSelectComponent', () => {
       expect(tagElement.classes['italic-text']).toBeFalsy();
     });
   });
-
 
   describe('onTagChanged', () => {
     it('should add selected tag with the tree name of initial selection and emit setSelectedNodesExtended', () => {
@@ -224,7 +223,7 @@ describe('WbsTagSelectComponent', () => {
       ] as WbsNodeExtended[];
 
       wbsFacade.wbsNodes = signal(allWbsList);
-      wbsFacade.selectedNodesExtended = signal(selectedNodesExtended);
+      wbsFacade.selectedTagsForMultipleDuplicate = signal(selectedNodesExtended);
       createComponent({ wbsTreeId: '1' });
 
       component.onTagChanged(wbsTrimmedSpacesList[0]);
@@ -246,7 +245,7 @@ describe('WbsTagSelectComponent', () => {
         },
       ] as WbsNodeExtended[];
 
-      expect(wbsFacade.setSelectedNodesExtended).toHaveBeenCalledWith(expectedSelectedNodesExtended);
+      expect(wbsFacade.setSelectedTagsForMultipleDuplicate).toHaveBeenCalledWith(expectedSelectedNodesExtended);
     });
 
     [null, undefined].forEach((selectedTag) => {
@@ -271,7 +270,7 @@ describe('WbsTagSelectComponent', () => {
         ] as WbsNodeExtended[];
 
         wbsFacade.wbsNodes = signal(allWbsList);
-        wbsFacade.selectedNodesExtended = signal(selectedNodesExtended);
+        wbsFacade.selectedTagsForMultipleDuplicate = signal(selectedNodesExtended);
         createComponent({ wbsTreeId: '1' });
 
         component.onTagChanged(selectedTag);
@@ -290,7 +289,7 @@ describe('WbsTagSelectComponent', () => {
           },
         ] as WbsNodeExtended[];
 
-        expect(wbsFacade.setSelectedNodesExtended).toHaveBeenCalledWith(expectedSelectedNodesExtended);
+        expect(wbsFacade.setSelectedTagsForMultipleDuplicate).toHaveBeenCalledWith(expectedSelectedNodesExtended);
       });
     });
   });
@@ -317,7 +316,7 @@ describe('WbsTagSelectComponent', () => {
         },
       ] as WbsNodeExtended[];
 
-      wbsFacade.selectedNodesExtended = signal(selectedNodesExtended);
+      wbsFacade.selectedTagsForMultipleDuplicate = signal(selectedNodesExtended);
 
       createComponent({ wbsTreeId: '1' });
       const isCreateWbsTagPopupVisibleSpy = jest.spyOn(wbsFacade.isCreateWbsTagPopupVisible, 'set');
@@ -350,13 +349,28 @@ describe('WbsTagSelectComponent', () => {
       ] as WbsNodeExtended[];
 
       wbsFacade.wbsNodes = signal(allWbsList);
-      wbsFacade.selectedNodesExtended = signal(selectedNodesExtended);
+      wbsFacade.selectedTagsForMultipleDuplicate = signal(selectedNodesExtended);
       jest.spyOn(component.ngSelect, 'close');
 
       fixture.detectChanges();
       component.onCreateNewTagClick();
 
       expect(component.ngSelect.close).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('onOpenWbsSelect()', () => {
+    it('should set focus on the text search input when wbs dropdown is opened', () => {
+      wbsFacade.wbsNodes = signal([]);
+      createComponent();
+      fixture.detectChanges();
+
+      const ngSelect = fixture.debugElement.query(By.css('ng-select')).nativeElement;
+      const setFocusSpy = jest.spyOn(component, 'onOpenWbsSelect');
+
+      ngSelect.dispatchEvent(new Event('open'));
+
+      expect(setFocusSpy).toHaveBeenCalled();
     });
   });
 });

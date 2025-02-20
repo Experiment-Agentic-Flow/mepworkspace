@@ -15,10 +15,11 @@ interface DialogType {
   custom: Function;
 }
 @Component({
-  selector: 'mep-sxui-project-distributors-grid',
+	selector: 'mep-sxui-project-distributors-grid',
   templateUrl: './project-distributors-grid.component.html',
   styleUrls: ['./project-distributors-grid.component.scss'],
   providers: [ProjectDistributorsGridConfig, ProjectDistributorsGridColumnDefinition],
+  standalone: false
 })
 export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();

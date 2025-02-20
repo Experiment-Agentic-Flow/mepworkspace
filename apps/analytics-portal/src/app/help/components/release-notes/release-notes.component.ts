@@ -4,9 +4,10 @@ import { ReleaseNotesService } from '../../../../../src/app/services/release-not
 import { StateService } from '../../../../../src/app/services/state.service';
 
 @Component({
-  selector: 'app-release-notes',
+	selector: 'app-release-notes',
   templateUrl: './release-notes.component.html',
-  styleUrls: ['./release-notes.component.scss']
+  styleUrls: ['./release-notes.component.scss'],
+  standalone: false
 })
 export class ReleaseNotesComponent implements OnInit {
 

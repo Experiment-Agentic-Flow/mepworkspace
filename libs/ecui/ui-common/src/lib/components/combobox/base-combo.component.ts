@@ -2,11 +2,12 @@ import { Component, Input, AfterContentChecked, HostListener } from "@angular/co
 
 // Base class for combo box like components
 @Component({
-  template: '',
+	template: '',
   host: {
     // Needed for positioning
     '(document:wheel)': 'onWheel($event)'
-  }
+  },
+  standalone: false
 })
 export class BaseComboComponent<TItem> implements AfterContentChecked {
   @Input() id: string;

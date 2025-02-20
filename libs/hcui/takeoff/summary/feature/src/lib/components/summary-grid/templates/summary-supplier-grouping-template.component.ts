@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
-  selector: 'mep-summary-supplier-grouping-template',
+	selector: 'mep-summary-supplier-grouping-template',
   template: `
     <div
       id="customSupplierGroupCellTemplate"
@@ -15,6 +15,7 @@ import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class SummarySupplierGroupingTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

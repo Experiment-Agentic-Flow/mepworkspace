@@ -18,14 +18,16 @@ import {
   TitleBarMode,
   SearchState
 } from '@hcworkspace/ecui/ui-common';
-import { FieldUtils, FieldPath, TranslationLanguageChanged, DataType } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitTypeTypeName } from '../../../../data-access/src/lib/models/dto/unittype';
 import { UnitSystemName } from '../../../../data-access/src/lib/models/dto/unitsystem';
 @Component({
-  selector: 'twineworkspace-units',
+	selector: 'twineworkspace-units',
   templateUrl: './unit.component.html',
-  styleUrls: ['./unit.component.scss']
+  styleUrls: ['./unit.component.scss'],
+  standalone: false
 })
 export class UnitComponent implements OnInit, OnDestroy {
   @ViewChild('unitCantDeleteModal') unitCantDeleteModal: BsSimpleModalComponent;

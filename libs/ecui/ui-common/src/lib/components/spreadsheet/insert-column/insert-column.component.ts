@@ -5,9 +5,10 @@ import { FieldInfoSelectionMode, FieldInfoHeaderMode } from 'libs/ecui/ui-common
 import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
 
 @Component({
-  selector: 'twineworkspace-insert-column',
+	selector: 'twineworkspace-insert-column',
   templateUrl: './insert-column.component.html',
-  styleUrls: ['./insert-column.component.scss']
+  styleUrls: ['./insert-column.component.scss'],
+  standalone: false
 })
 export class InsertColumnComponent implements AfterViewChecked{
 

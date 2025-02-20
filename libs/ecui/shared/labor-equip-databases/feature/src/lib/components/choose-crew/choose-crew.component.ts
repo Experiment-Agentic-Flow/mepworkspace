@@ -1,15 +1,16 @@
 import { Component, OnInit, Output, EventEmitter, Input, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { BaseRateColumn, LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { AutoCompleteComponent, SearchProvider, SuggestionSelection, TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
+import { AutoCompleteComponent, ModalAdapterComponent, SearchProvider, SuggestionSelection, TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 import { ChooseCrewState } from './choose-crew-state';
 
 @Component({
-  selector: 'twineworkspace-choose-crew',
+	selector: 'twineworkspace-choose-crew',
   templateUrl: './choose-crew.component.html',
-  styleUrls: ['./choose-crew.component.scss']
+  styleUrls: ['./choose-crew.component.scss'],
+  standalone: false
 })
-export class ChooseCrewComponent implements OnInit {
+export class ChooseCrewComponent implements OnInit, ModalAdapterComponent {
 
   @Input() id: string; // this is the HTML id of the containing twineworkspace-bs-component-modal
 
@@ -67,6 +68,10 @@ export class ChooseCrewComponent implements OnInit {
   }
 
   ngOnInit() {
+  }
+
+  init(costItem: { code: string, labEqDatabaseId: string, labEqRateTableName: string, labEqRateTableColumnName: string}) {
+    this.select(costItem?.code, costItem?.labEqDatabaseId, costItem?.labEqRateTableName, costItem?.labEqRateTableColumnName);
   }
 
   set isCostLibraryAssignment(value: boolean) {

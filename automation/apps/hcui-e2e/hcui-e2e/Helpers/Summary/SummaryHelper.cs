@@ -377,5 +377,15 @@ namespace hcui_e2e.Helpers.Summary
       }
       _projectHelper.DeleteAllProjects();
     }
+    public void VerifyMultipleTypicalItemsInTheSummaryGrid(List<EstimateLineItemData> summaryGridDataList)
+    {
+      _waitHelper.PowerNap("large");
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible(Times.FIVE_SECONDS);
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      for (int index = 0; index < summaryGridDataList.Count; index++)
+      {
+        _assertHelper.AssertHelper_TypicalItems_SummaryGrid(summaryGridDataList[index], index,true);
+      }
+    }
   }
 }

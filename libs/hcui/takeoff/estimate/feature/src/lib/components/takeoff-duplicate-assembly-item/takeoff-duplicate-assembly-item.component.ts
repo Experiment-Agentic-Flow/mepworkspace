@@ -27,9 +27,10 @@ import { StateService } from '../../application-services/state.service';
 import { AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 
 @Component({
-  selector: 'mep-takeoff-duplicate-assembly-item',
+	selector: 'mep-takeoff-duplicate-assembly-item',
   templateUrl: './takeoff-duplicate-assembly-item.component.html',
   styleUrls: ['./takeoff-duplicate-assembly-item.component.scss'],
+  standalone: false
 })
 export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges, OnDestroy, AfterViewInit {
   @ViewChild(LengthCountAssemblyComponent) lengthCountAssemblyComponent: LengthCountAssemblyComponent;
