@@ -2,12 +2,13 @@ import { Estimate } from './Estimate';
 import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter } from './EstimateItem';
 import { EstimateViewRecManager } from "./EstimateViewRecManager"
 import { EstimateDataSource } from './EstimateDataSource';
-import { ChangeMethod, ChangeType, TrackableChangeUpdate, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { TrackableChangeUpdate, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { ChangeMethod, ChangeType } from '@hcworkspace/ecui/utils-common-model';
 import { EstimatingEntity } from './TwineRec';
-import { TotalsPageRowItem, TotalsPageRowItemType } from './totalspagerowitem';
+import { TotalsPageRowItem } from './totalspagerowitem';
 import { TotalsPageItem } from './totalspageitem';
-import { DataType } from '@hcworkspace/ecui/utils-common';
-import { ConversionUnitKey, CostCategory, CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { DataType } from  '@hcworkspace/ecui/utils-common-model';
+import { ConversionUnitKey, CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ViewSortInfo } from '@hcworkspace/ecui/ui-common';
 import { TypeId } from './TypeId';
 import { CostItem } from './CostItem';

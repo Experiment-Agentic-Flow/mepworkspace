@@ -22,9 +22,10 @@ import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/comp
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 
 @Component({
-  selector: 'sysque-hanger-specification-family-information',
+	selector: 'sysque-hanger-specification-family-information',
   templateUrl: './hanger-specification-family-information.component.html',
   styleUrl: './hanger-specification-family-information.component.scss',
+  standalone: false
 })
 export class HangerSpecificationFamilyInformation {
   public alertStatus = AlertStatus.Warning;

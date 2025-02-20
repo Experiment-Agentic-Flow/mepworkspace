@@ -6,9 +6,10 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
-  selector: 'sysque-dropdown-options-line',
+	selector: 'sysque-dropdown-options-line',
   templateUrl: './sysque-dropdown-options-line.component.html',
   styleUrls: ['./sysque-dropdown-options-line.component.scss'],
+  standalone: false
 })
 export class SysqueDropdownOptionsLineComponent {
   @Input() label: string;

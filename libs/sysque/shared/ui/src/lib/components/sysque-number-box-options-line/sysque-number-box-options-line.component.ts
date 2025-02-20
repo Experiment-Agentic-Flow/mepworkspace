@@ -6,9 +6,10 @@ import { Component, EventEmitter, Input, OnChanges, SimpleChanges, Output } from
 import { SysqueNumberBoxVM } from '../../models/sysque-number-box-vm';
 
 @Component({
-  selector: 'sysque-number-box-options-line',
+	selector: 'sysque-number-box-options-line',
   templateUrl: './sysque-number-box-options-line.component.html',
-  styleUrls: ['./sysque-number-box-options-line.component.scss']
+  styleUrls: ['./sysque-number-box-options-line.component.scss'],
+  standalone: false
 })
 export class SysqueNumberBoxOptionsLineComponent implements OnChanges {
   @Input() label: string;

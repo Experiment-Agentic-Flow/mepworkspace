@@ -4,9 +4,10 @@ import { GroupItemChange } from './group-item-selector/group-item-selector.compo
 import { DxSelectBoxComponent } from 'devextreme-angular';
 
 @Component({
-  selector: 'mep-grouping-selection',
+	selector: 'mep-grouping-selection',
   templateUrl: './grouping-selection.component.html',
   styleUrls: ['./grouping-selection.component.scss'],
+  standalone: false
 })
 export class GroupingSelectionComponent implements OnInit {
   @Input() title = 'Items Grouping';

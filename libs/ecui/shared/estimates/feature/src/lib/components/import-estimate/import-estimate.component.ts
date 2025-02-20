@@ -51,13 +51,14 @@ export class ImportEstimateData {
 }
 
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: 'import-estimate',
   templateUrl: './import-estimate.component.html',
   styleUrls: [
     './import-estimate.component.css',
     '../../../../../../../ui-common/src/lib/components/modals/bs-modal.css'
-  ]
+  ],
+  standalone: false
 })
 export class ImportEstimateComponent {
   @ViewChild('combo1') combo1: BsComboBoxComponent;

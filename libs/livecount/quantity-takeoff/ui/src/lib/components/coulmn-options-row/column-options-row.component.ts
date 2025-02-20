@@ -4,9 +4,10 @@ import { DxSortableTypes } from 'devextreme-angular/ui/sortable';
 type DxoItemDraggingProperties = DxSortableTypes.Properties;
 
 @Component({
-  selector: 'mep-column-options-row',
+	selector: 'mep-column-options-row',
   templateUrl: './column-options-row.component.html',
   styleUrls: ['./column-options-row.component.scss'],
+  standalone: false
 })
 export class ColumnOptionsRowComponent implements OnInit {
   @Input() id: string;

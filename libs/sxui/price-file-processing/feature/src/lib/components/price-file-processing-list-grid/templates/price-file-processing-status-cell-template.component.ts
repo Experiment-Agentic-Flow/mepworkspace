@@ -13,7 +13,7 @@ enum BackgroundColor {
 }
 
 @Component({
-  selector: 'mep-price-file-processing-status-cell-template',
+	selector: 'mep-price-file-processing-status-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'statusCellTemplate'"
@@ -36,6 +36,7 @@ enum BackgroundColor {
       }
     `,
   ],
+  standalone: false
 })
 export class PriceFileProcessingStatusCellTemplateComponent {
   public getTextColor = (cellValue: string, processedPercentage: number) => {

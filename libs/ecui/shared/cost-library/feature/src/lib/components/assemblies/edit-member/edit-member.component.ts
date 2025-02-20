@@ -13,10 +13,11 @@ import { TakeoffCalculatorComponent } from "@hcworkspace/ecui/shared/takeoff-cal
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
 
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: 'edit-assembly-member',
   templateUrl: './edit-member.component.html',
-  styleUrls: ['./edit-member.component.scss']
+  styleUrls: ['./edit-member.component.scss'],
+  standalone: false
 })
 export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
   @ViewChild("estimateAddItemPopup") estimateAddItemPopup: BsComponentModalComponent;

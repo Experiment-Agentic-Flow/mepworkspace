@@ -6,9 +6,10 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-sub-job-selector',
+	selector: 'mep-sub-job-selector',
   templateUrl: './sub-job-selector.component.html',
   styleUrls: ['./sub-job-selector.component.scss'],
+  standalone: false
 })
 export class SubJobSelectorComponent implements OnInit, OnDestroy {
   subJobSelected = false;

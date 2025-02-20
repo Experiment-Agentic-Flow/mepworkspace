@@ -3,9 +3,10 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import { IBreadcrumbPanelComponent } from '../../models/breadcrumb-panel-component';
 
 @Component({
-  selector: 'mep-content-search-breadcrumb',
+	selector: 'mep-content-search-breadcrumb',
   templateUrl: './search-breadcrumb.component.html',
   styleUrls: ['./search-breadcrumb.component.scss'],
+  standalone: false
 })
 export class SearchBreadcrumbComponent implements IBreadcrumbPanelComponent {
   @Input() breadcrumbList: Breadcrumb[] = [];

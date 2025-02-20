@@ -5,7 +5,8 @@ import { WbsType } from "./WbsType";
 import { WbsItem } from "./WbsItem";
 import { CostItem, CostItemBase } from "./CostItem";
 import { CostType } from "./CostType";
-import { DataType, FieldChange, nameof } from "@hcworkspace/ecui/utils-common";
+import { nameof } from "@hcworkspace/ecui/utils-common";
+import { DataType, FieldChange } from "@hcworkspace/ecui/utils-common-model";
 import { ViewSortInfo, GroupOverrideUtils } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
 import {
   ViewGroupRow,
@@ -17,8 +18,8 @@ import {
   ViewGroupRec,
   ViewRecGroupType,
 } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-rec';
-import { ChangeMethod } from 'libs/ecui/utils-common/src/lib/components/change/change-method';
-import { FieldInfo, FieldValueRec } from '@hcworkspace/ecui/utils-common';
+import { ChangeMethod, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
+import { FieldValueRec } from '@hcworkspace/ecui/utils-common';
 import { TypeId } from './TypeId';
 import { Undefined } from '@hcworkspace/ecui/utils-common';
 import { DisplayCategory } from '@hcworkspace/ecui/utils-common';

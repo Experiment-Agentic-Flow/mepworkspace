@@ -1,6 +1,7 @@
 import { TranslocoService } from '@ngneat/transloco';
-import { ChangeMethod, ChoiceSelected, ChooseBoxAccept, ChooseBoxChooser, ChooseBoxData, ChooseBoxSelection, GetChooseBoxData } from '@hcworkspace/ecui/ui-common';
+import { ChoiceSelected, ChooseBoxAccept, ChooseBoxChooser, ChooseBoxData, ChooseBoxSelection, GetChooseBoxData } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { Estimate } from '../../../data/Estimate';
 import { EstimateItem } from '../../../data/EstimateItem';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';

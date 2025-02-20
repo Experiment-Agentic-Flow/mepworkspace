@@ -10,7 +10,7 @@ import {
 } from '@angular/forms';
 
 @Component({
-  selector: 'mep-item-size',
+	selector: 'mep-item-size',
   templateUrl: './item-size.component.html',
   styleUrls: ['./item-size.component.scss'],
   providers: [
@@ -25,6 +25,7 @@ import {
       multi: true,
     },
   ],
+  standalone: false
 })
 export class ItemSizeComponent implements ControlValueAccessor, Validator {
   @Input() availableSizes: string[] = [];

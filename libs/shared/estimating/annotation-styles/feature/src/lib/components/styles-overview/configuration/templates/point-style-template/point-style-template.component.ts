@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'mep-point-style-template',
+	selector: 'mep-point-style-template',
   template: `
     <div
       *dxTemplate="let cell of 'pointStyleTemplate'"
@@ -23,5 +23,6 @@ import { Component } from '@angular/core';
       ></mep-point-style-viewer>
     </div>
   `,
+  standalone: false
 })
 export class PointStyleTemplateComponent {}

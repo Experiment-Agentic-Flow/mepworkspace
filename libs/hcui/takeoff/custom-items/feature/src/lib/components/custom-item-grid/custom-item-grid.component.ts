@@ -17,10 +17,11 @@ import { StateService } from '../../application-services/state.service';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
 
 @Component({
-  selector: 'mep-custom-item-takeoff-grid',
+	selector: 'mep-custom-item-takeoff-grid',
   templateUrl: './custom-item-grid.component.html',
   styleUrls: ['./custom-item-grid.component.scss'],
-  providers: [CustomItemGridFacade]
+  providers: [CustomItemGridFacade],
+  standalone: false
 })
 export class CustomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;

@@ -14,9 +14,10 @@ import { CurateSearchComponent } from './curate-search';
 import { SysqueTabComponent } from '../../../../../../shared/ui/src/lib/components/sysque-tab/sysque-tab.component';
 
 @Component({
-  selector: 'sysque-add-fitting-tab',
+	selector: 'sysque-add-fitting-tab',
   templateUrl: './add-fitting-tab.component.html',
   styleUrls: ['./add-fitting-tab.component.scss'],
+  standalone: false
 })
 export class AddFittingTabComponent implements OnInit {
   @ViewChild('tabPanel') addFittingtabPanel: SysqueTabComponent;

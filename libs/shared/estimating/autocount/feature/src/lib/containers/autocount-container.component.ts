@@ -27,9 +27,10 @@ import { AutocountReviewOnDrawingBottomPanelComponent } from '../components/auto
 import { AutoCountSearchPopupComponent } from '../components/autocount-search-popup/autocount-search-popup.component';
 
 @Component({
-  selector: 'mep-autocount-container',
+	selector: 'mep-autocount-container',
   templateUrl: './autocount-container.component.html',
   styleUrls: ['./autocount-container.component.scss'],
+  standalone: false
 })
 export class AutoCountContainerComponent implements OnDestroy {
   @ViewChild(AutocountReviewOnDrawingBottomPanelComponent)

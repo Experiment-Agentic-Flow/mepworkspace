@@ -14,10 +14,11 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { filter, skip, takeUntil } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-sxui-order-list-grid',
+	selector: 'mep-sxui-order-list-grid',
   templateUrl: './order-list-grid.component.html',
   styleUrls: ['./order-list-grid.component.scss'],
   providers: [OrderListGridConfig, OrderListGridColumnDefinition],
+  standalone: false
 })
 export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

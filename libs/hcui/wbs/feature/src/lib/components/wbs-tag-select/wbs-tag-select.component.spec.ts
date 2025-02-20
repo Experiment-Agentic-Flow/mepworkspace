@@ -44,8 +44,8 @@ describe('WbsTagSelectComponent', () => {
     wbsFacade.selectedTagsForMultipleDuplicate = signal([]);
     wbsFacade.wbsNodes = signal([]);
     (wbsFacade.categoryWbsTagId = signal('')),
-      (wbsFacade.createNodeSuccess$ = new BehaviorSubject(null)),
-      (wbsFacade.lastCreatedNode$ = of({} as WbsNode));
+    (wbsFacade.createNodeSuccess$ = new BehaviorSubject(null)),
+    (wbsFacade.lastCreatedNode$ = of({} as WbsNode));
 
     TestBed.configureTestingModule({
       imports: [
@@ -428,6 +428,20 @@ describe('WbsTagSelectComponent', () => {
       fixture.detectChanges();
 
       expect(component.onTagChanged).not.toHaveBeenCalled();
+    });
+  });
+      describe('onOpenWbsSelect()', () => {
+    it('should set focus on the text search input when wbs dropdown is opened', () => {
+      wbsFacade.wbsNodes = signal([]);
+      createComponent();
+      fixture.detectChanges();
+
+      const ngSelect = fixture.debugElement.query(By.css('ng-select')).nativeElement;
+      const setFocusSpy = jest.spyOn(component, 'onOpenWbsSelect');
+
+      ngSelect.dispatchEvent(new Event('open'));
+
+      expect(setFocusSpy).toHaveBeenCalled();
     });
   });
 });

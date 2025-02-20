@@ -6,9 +6,10 @@ import { MEPTreeItem } from './models/tree-item';
 import { ExpandEvent } from './models/expand-event.enum';
 
 @Component({
-  selector: 'mep-tree',
+	selector: 'mep-tree',
   templateUrl: './mep-tree.component.html',
   styleUrls: ['./mep-tree.component.scss'],
+  standalone: false
 })
 export class MepTreeComponent{
   @ViewChild('treeView') treeView: DxTreeViewComponent;

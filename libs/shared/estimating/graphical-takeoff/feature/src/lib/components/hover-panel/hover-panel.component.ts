@@ -2,9 +2,10 @@ import { Component, OnInit, Input, Output, EventEmitter, OnChanges } from '@angu
 import { LinkType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Component({
-  selector: 'mep-hover-panel',
+	selector: 'mep-hover-panel',
   templateUrl: './hover-panel.component.html',
-  styleUrls: ['./hover-panel.component.css']
+  styleUrls: ['./hover-panel.component.css'],
+  standalone: false
 })
 export class HoverPanelComponent implements OnInit, OnChanges {
   @Input() position: any;

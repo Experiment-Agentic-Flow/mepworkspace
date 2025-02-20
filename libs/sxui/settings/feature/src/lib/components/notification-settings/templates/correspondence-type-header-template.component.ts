@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 
 @Component({
-  selector: 'mep-correspondence-type-header-template',
+	selector: 'mep-correspondence-type-header-template',
   template: `
   <div
       id="typeHeaderCellContainer"
@@ -18,6 +18,7 @@ import { Component, EventEmitter, Output } from '@angular/core';
       </div>
     </div>
   `,
+  standalone: false
 })
 export class CorrespondenceTypeHeaderTemplateComponent {
 

@@ -11,9 +11,10 @@ export const TakeoffItemsComponentConsts = {
 };
 
 @Component({
-  selector: 'twineworkspace-takeoff-items',
+	selector: 'twineworkspace-takeoff-items',
   templateUrl: './takeoff-items.component.html',
-  styleUrls: ['./takeoff-items.component.scss']
+  styleUrls: ['./takeoff-items.component.scss'],
+  standalone: false
 })
 export class TakeoffItemsComponent implements OnInit {
   @ViewChild('descriptionInput') descriptionInput: TextInputComponent;

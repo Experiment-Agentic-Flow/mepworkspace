@@ -5,10 +5,11 @@ import { Observable, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 @Component({
-  selector: 'mep-assembly-takeoff',
+	selector: 'mep-assembly-takeoff',
   templateUrl: './assembly-takeoff-search.component.html',
   styleUrls: ['./assembly-takeoff-search.component.scss'],
   providers: [AssemblyFacade],
+  standalone: false
 })
 export class AssemblyTakeoffSearchComponent implements OnInit, OnDestroy {
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;

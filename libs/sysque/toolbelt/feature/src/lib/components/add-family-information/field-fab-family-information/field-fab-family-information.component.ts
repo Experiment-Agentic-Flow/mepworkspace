@@ -30,9 +30,10 @@ import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common
 import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
-  selector: 'field-fab-family-information',
+	selector: 'field-fab-family-information',
   templateUrl: './field-fab-family-information.component.html',
   styleUrls: ['./field-fab-family-information.component.scss'],
+  standalone: false
 })
 export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   //#region Public members

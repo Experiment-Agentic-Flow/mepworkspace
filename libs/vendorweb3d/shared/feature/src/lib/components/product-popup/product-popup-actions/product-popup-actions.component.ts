@@ -1,9 +1,10 @@
 import { Component, Output, EventEmitter, OnInit, Input } from '@angular/core';
 
 @Component({
-  selector: 'mep-product-popup-actions',
+	selector: 'mep-product-popup-actions',
   templateUrl: './product-popup-actions.component.html',
   styleUrl: './product-popup-actions.component.scss',
+  standalone: false
 })
 export class ProductPopupActionsComponent implements OnInit {
   @Input() hasExtendedAccess: boolean;

@@ -42,9 +42,10 @@ export enum TakeoffCalculatorStatus {
 }
 
 @Component({
-  selector: "twineworkspace-takeoff-calculator",
+	selector: "twineworkspace-takeoff-calculator",
   templateUrl: "./takeoff-calculator.component.html",
   styleUrls: ["./takeoff-calculator.component.scss"],
+  standalone: false
 })
 export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, OnInit {
   readonly linkedValueDifferentErrorCode = "linkedValueDifferent";

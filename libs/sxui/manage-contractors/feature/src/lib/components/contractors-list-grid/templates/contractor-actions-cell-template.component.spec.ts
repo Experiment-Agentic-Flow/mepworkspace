@@ -8,10 +8,11 @@ import { MockService } from 'ng-mocks';
 import { ContractorActionsCellTemplateComponent } from './contractor-actions-cell-template.component';
 
 @Component({
-  template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource">
+	template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column dataField="actions" caption="actions" cellTemplate="actionsTemplate"></dxi-column>
     <mep-contractor-actions-cell-template></mep-contractor-actions-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [
