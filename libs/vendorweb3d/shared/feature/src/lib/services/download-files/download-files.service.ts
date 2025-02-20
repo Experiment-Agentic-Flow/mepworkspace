@@ -261,28 +261,20 @@ export class DownloadFilesService {
   }
 
   private async downloadBlobFile(blobUrl: string): Promise<Blob> {
-    try {
-      const response = await fetch(blobUrl);
-      return await response.blob();
-    } catch (error) {
-      throw error;
-    }
+    const response = await fetch(blobUrl);
+    return await response.blob();
   }
 
   private async createFolders(path: string, dirHandle: FileSystemDirectoryHandle): Promise<FileSystemDirectoryHandle> {
-    try {
-      const folders = path.split('\\').filter((folder) => folder && folder !== '.' && folder !== '..');
-      let currentDir = dirHandle;
+    const folders = path.split('\\').filter((folder) => folder && folder !== '.' && folder !== '..');
+    let currentDir = dirHandle;
 
-      for (const folder of folders) {
-        if (folder) {
-          currentDir = await currentDir.getDirectoryHandle(folder, { create: true });
-        }
+    for (const folder of folders) {
+      if (folder) {
+        currentDir = await currentDir.getDirectoryHandle(folder, { create: true });
       }
-      return currentDir;
-    } catch (error) {
-      throw error;
     }
+    return currentDir;
   }
 
   private async fileExists(

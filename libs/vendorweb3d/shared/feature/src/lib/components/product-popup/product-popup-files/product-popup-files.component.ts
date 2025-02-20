@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { DEFAULT_IMAGE, ProductDetailsFile, ProductFileTypeEnum } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { Subject, takeUntil } from 'rxjs';
@@ -9,7 +9,7 @@ import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/
   templateUrl: './product-popup-files.component.html',
   styleUrl: './product-popup-files.component.scss',
 })
-export class ProductPopupFilesComponent implements OnDestroy {
+export class ProductPopupFilesComponent implements OnInit, OnDestroy {
   @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
   @Input()
   set files(value: ProductDetailsFile[]) {

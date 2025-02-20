@@ -13,7 +13,6 @@ describe('HistoryFilesComponent', () => {
   let component: HistoryFilesComponent;
   let fixture: ComponentFixture<HistoryFilesComponent>;
   let downloadFilesService: DownloadFilesService;
-  let downloadFilesFacadeMock: Partial<Vendorweb3dDownloadFilesFacade>;
 
   const mockDataGrid = {
     instance: {
@@ -27,7 +26,7 @@ describe('HistoryFilesComponent', () => {
     clearFilesSelection: new Subject<boolean>(),
   };
 
-  downloadFilesFacadeMock = {
+ const  downloadFilesFacadeMock = {
     downloadHistoryList$: of(DOWNLOAD_HISTORY_EMPTY_STATE),
   };
 

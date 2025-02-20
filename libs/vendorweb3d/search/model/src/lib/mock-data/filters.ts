@@ -1,13 +1,5 @@
 import { FilterData, Filters } from '../models/filter.model';
 
-export const FILTERS_DATA_MOCK: Filters = {
-  categories: ['Category1', 'Category2'],
-  manufacturers: ['Manufacturer1'],
-  materials: ['Material1', 'Material2', 'Material3'],
-  installTypes: ['Type1'],
-  productTypes: ['ProductType1'],
-};
-
 export const FILTERS_DATA_EMPTY_MOCK = {
   categories: [],
   manufacturers: [],

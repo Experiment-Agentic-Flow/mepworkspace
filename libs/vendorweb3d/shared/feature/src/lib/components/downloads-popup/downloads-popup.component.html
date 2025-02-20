@@ -42,7 +42,7 @@
 
       <ng-container *ngIf="selectedTabIndex === 1">
         <div *ngIf="historyLoading$ | async" [mepSpinner]="historyLoading$ | async" mepSpinnerSize="large"></div>
-        <div class="tab-content" *ngIf="!(historyLoading$ | async) && historyFiles.length; else emptyDownloadHistory">
+        <div class="tab-content" *ngIf="(historyLoading$ | async) === false && historyFiles.length; else emptyDownloadHistory">
           <div class="download-csv-container" (click)="downloadCSV()">
             Get product information 
             <div class="download-csv"> Download .CSV <img [src]="'/assets/images/icons/download-indigo.svg'" alt="Download Icon" /></div>

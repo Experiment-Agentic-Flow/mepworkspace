@@ -34,7 +34,7 @@ describe('ConnectApplicationService', () => {
   });
 
   it('should get connect applications', () => {
-    const mockResponse = new HttpResponse<any>({ status: 200, statusText: 'Ok', body: CONNECT_APPLICATION_MOCK });
+    const mockResponse = new HttpResponse({ status: 200, statusText: 'Ok', body: CONNECT_APPLICATION_MOCK });
 
     service.getConnectApplications().subscribe((response) => {
       expect(response).toBe(CONNECT_APPLICATION_MOCK);
@@ -46,7 +46,7 @@ describe('ConnectApplicationService', () => {
   });
 
   it('should handle error when get connect applications', () => {
-    const mockErrorResponse = new HttpResponse<any>({ status: 400, statusText: 'Bad Request' });
+    const mockErrorResponse = new HttpResponse<{ status: number }>({ status: 400, statusText: 'Bad Request' });
 
     service.getConnectApplications().subscribe(
       () => fail('expected an error, not a response'),
@@ -61,7 +61,7 @@ describe('ConnectApplicationService', () => {
   });
 
   it('should get connect application by id', () => {
-    const mockResponse = new HttpResponse<any>({ status: 200, statusText: 'Ok', body: CONNECT_APPLICATION_FILE_MOCK });
+    const mockResponse = new HttpResponse<string>({ status: 200, statusText: 'Ok', body: CONNECT_APPLICATION_FILE_MOCK });
 
     service
       .getConnectApplicationById(CONNECT_APPLICATION_TYPE_MOCK, CONNECT_APPLICATION_FILE_MOCK)
@@ -77,7 +77,7 @@ describe('ConnectApplicationService', () => {
   });
 
   it('should handle error when get connect application by id', () => {
-    const mockErrorResponse = new HttpResponse<any>({ status: 400, statusText: 'Bad Request' });
+    const mockErrorResponse = new HttpResponse<{ status: number }>({ status: 400, statusText: 'Bad Request' });
 
     service.getConnectApplicationById(CONNECT_APPLICATION_TYPE_MOCK, CONNECT_APPLICATION_FILE_MOCK).subscribe(
       () => fail('expected an error, not a response'),

@@ -127,7 +127,10 @@ describe('MultiDownloadToolbarComponent', () => {
   describe('download', () => {
     it('should show route folder popup if hideRoutePopup is false', () => {
       popupService.hideRoutePopup = new BehaviorSubject<boolean>(false);
-      const showRouteFolderPopupSpy = jest.spyOn(component as any, 'showRouteFolderPopup');
+      const showRouteFolderPopupSpy = jest.spyOn(
+        component as unknown as { showRouteFolderPopup: () => void },
+        'showRouteFolderPopup'
+      );
       component.download(MultiDownloadOptions.ALL);
       expect(component.isDownloadExpanded).toBe(false);
       expect(component.downloadOption).toBe(MultiDownloadOptions.ALL);

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 import { DEFAULT_FILTER_VALUE, FilterItem, MIN_OPTIONS_TO_ENABLE_FILTER } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
@@ -10,7 +10,7 @@ import { Subject, takeUntil } from 'rxjs';
   templateUrl: './filter-item.component.html',
   styleUrl: './filter-item.component.scss',
 })
-export class FilterItemComponent implements OnInit {
+export class FilterItemComponent implements OnInit, OnDestroy {
   @Input() filters: FilterItem[];
   @Input() filterType: string;
   @Input() showCategories: boolean;
