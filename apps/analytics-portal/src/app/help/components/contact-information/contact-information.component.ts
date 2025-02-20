@@ -19,9 +19,10 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 
 @Component({
-  selector: 'app-contact-information',
+	selector: 'app-contact-information',
   templateUrl: './contact-information.component.html',
-  styleUrls: ['./contact-information.component.scss']
+  styleUrls: ['./contact-information.component.scss'],
+  standalone: false
 })
 export class ContactInformationComponent implements OnInit {
   @Output() closeEvent: EventEmitter<any> = new EventEmitter<any>();

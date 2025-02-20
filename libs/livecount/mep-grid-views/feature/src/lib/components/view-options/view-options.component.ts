@@ -9,9 +9,10 @@ import { StateService } from '../../application-services/state.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
-  selector: 'mep-view-options',
+	selector: 'mep-view-options',
   templateUrl: './view-options.component.html',
   styleUrls: ['./view-options.component.scss'],
+  standalone: false
 })
 export class ViewOptionsComponent implements OnInit, OnDestroy {
   optionsIds = { viewOptions: 'view-options', saveChanges: 'save-changes',saveAs: 'save-as', discardChanges: "discard-changes",deleteView: 'delete-view' };

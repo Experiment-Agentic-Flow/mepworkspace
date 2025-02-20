@@ -1,4 +1,4 @@
-import { DataType } from "./datatype";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 
 export class ValuesProvider {
   getValues: (fieldName: string, dataType: DataType) => ProvidedValue[];

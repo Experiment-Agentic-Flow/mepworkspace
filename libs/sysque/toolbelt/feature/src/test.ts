@@ -4,4 +4,6 @@
 
 // This file is required by karma.conf.js and loads recursively all the .spec and framework files
 
-import 'jest-preset-angular/setup-jest';
+import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
+
+setupZoneTestEnv();

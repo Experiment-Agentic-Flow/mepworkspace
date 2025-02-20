@@ -4,10 +4,11 @@ import { Observable, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'mep-create-custom-item-panel',
+	selector: 'mep-create-custom-item-panel',
   templateUrl: './create-custom-item-panel.component.html',
   styleUrls: ['./create-custom-item-panel.component.scss'],
   providers: [CreateCustomItemPanelFacade],
+  standalone: false
 })
 export class CreateCustomItemPanelComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();

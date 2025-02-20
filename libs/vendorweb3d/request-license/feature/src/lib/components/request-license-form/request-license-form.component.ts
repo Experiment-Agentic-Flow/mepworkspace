@@ -8,9 +8,10 @@ import { Vendorweb3dRequestLicenseFacade } from '@hcworkspace/vendorweb3d/reques
 import { EMAIL_PATTERN, FormValidTypes } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
-  selector: 'mep-request-license-form',
+	selector: 'mep-request-license-form',
   templateUrl: './request-license-form.component.html',
   styleUrl: './request-license-form.component.scss',
+  standalone: false
 })
 export class RequestLicenseFormComponent {
   @Output() formSubmitted = new EventEmitter<boolean>();

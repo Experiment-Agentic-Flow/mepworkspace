@@ -6,9 +6,10 @@ import { combineLatest, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-app-menu',
+	selector: 'mep-app-menu',
   templateUrl: './app-menu.component.html',
   styleUrls: ['./app-menu.component.scss'],
+  standalone: false
 })
 export class AppMenuComponent implements OnInit, AfterContentChecked, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();

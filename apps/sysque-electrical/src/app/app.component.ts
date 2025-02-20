@@ -4,8 +4,9 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 validateDevExtremeLicense();
 
 @Component({
-  selector: 'mep-root',
-  templateUrl: './app.component.html'
+	selector: 'mep-root',
+  templateUrl: './app.component.html',
+  standalone: false
 })
 export class AppComponent {
   title = 'sysque-electrical';

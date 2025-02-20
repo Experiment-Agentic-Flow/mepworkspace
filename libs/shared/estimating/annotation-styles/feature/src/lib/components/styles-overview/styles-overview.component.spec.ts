@@ -16,7 +16,10 @@ import { StateService } from '../../application-services/state.service';
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
 import { StylesOverviewComponent } from './styles-overview.component';
 
-@Component({ selector: 'modus-tabs', template: '' })
+@Component({
+	selector: 'modus-tabs', template: '',
+  standalone: false
+})
 export class ModusTabsComponentStub {
   @Input() tabs: any[];
 }

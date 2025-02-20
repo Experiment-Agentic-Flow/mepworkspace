@@ -9,9 +9,10 @@ import { skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'mep-import-layers-from-layer-template',
+	selector: 'mep-import-layers-from-layer-template',
   templateUrl: './import-layers-from-layer-template.component.html',
   styleUrls: ['./import-layers-from-layer-template.component.scss'],
+  standalone: false
 })
 export class ImportLayersFromLayerTemplateComponent implements OnDestroy {
   layersTemplates: LayerTemplate[];

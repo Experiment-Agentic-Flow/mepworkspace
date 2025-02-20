@@ -9,10 +9,11 @@ import { Navigation, NavigationExtras, Router } from '@angular/router';
 import { StateService } from '../../../application-services/state.service';
 
 @Component({
-  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column dataField="bomName" caption="Bom Name" cellTemplate="bomTemplate"></dxi-column>
     <mep-bom-cell-template></mep-bom-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

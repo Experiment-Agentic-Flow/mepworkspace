@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'mep-response-manufacturer-cell-template',
+	selector: 'mep-response-manufacturer-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'resManufacturerCellTemplate'"
@@ -12,6 +12,7 @@ import { Component } from '@angular/core';
     <span *ngIf="cell.column.dataField==='parentResponseManufacturer'">{{ cell.data.resManufacturer }}</span>
     </div>
   `,
+  standalone: false
 })
 export class ResponseManufacturerCellTemplateComponent {
   constructor() {}

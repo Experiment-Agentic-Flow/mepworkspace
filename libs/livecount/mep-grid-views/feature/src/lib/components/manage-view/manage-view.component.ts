@@ -3,9 +3,10 @@ import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-a
 import { Observable } from 'rxjs';
 
 @Component({
-  selector: 'mep-manage-view',
+	selector: 'mep-manage-view',
   templateUrl: './manage-view.component.html',
   styleUrls: ['./manage-view.component.scss'],
+  standalone: false
 })
 export class ManageViewComponent implements OnInit {
   @Input() gridState: any;

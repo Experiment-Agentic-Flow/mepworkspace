@@ -37,23 +37,54 @@ describe('Selector', () => {
       ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     });
 
-    it('should return the annotations list which constains workspaceId', () => {
-      ActiveCanvas.canvas.getObjects = jest.fn().mockReturnValue([
-        { workspaceId: 'workspaceId:1' },
-        { workspaceId: 'workspaceId:2' },
-      ] as FabricAnnotation[]);
+    it('should return the annotations list which contains workspaceId', () => {
+      ActiveCanvas.canvas.getObjects = jest
+        .fn()
+        .mockReturnValue([{ workspaceId: 'workspaceId:1' }, { workspaceId: 'workspaceId:2' }] as FabricAnnotation[]);
 
       const result = Selector.getAnnotationsByWorkspaceId('workspaceId:1');
       expect(result).toEqual([{ workspaceId: 'workspaceId:1' }] as FabricAnnotation[]);
     });
 
     it('should return an empty annotations list', () => {
-      ActiveCanvas.canvas.getObjects = jest.fn().mockReturnValue([
-        { workspaceId: 'workspaceId:1' },
-        { workspaceId: 'workspaceId:2' },
-      ] as any[]);
+      ActiveCanvas.canvas.getObjects = jest
+        .fn()
+        .mockReturnValue([{ workspaceId: 'workspaceId:1' }, { workspaceId: 'workspaceId:2' }] as any[]);
 
       const result = Selector.getAnnotationsByWorkspaceId('workspaceId:3');
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('getObjectsByMeasurementId()', () => {
+    beforeEach(() => {
+      ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    });
+
+    it('should return the annotations list which contains multiPageId', () => {
+      ActiveCanvas.canvas.getObjects = jest
+        .fn()
+        .mockReturnValue([{ multiPageId: 'multiPageId:1' }, { multiPageId: 'multiPageId:2' }] as FabricAnnotation[]);
+
+      const result = Selector.getObjectsByMeasurementId('multiPageId:1');
+      expect(result).toEqual([{ multiPageId: 'multiPageId:1' }] as FabricAnnotation[]);
+    });
+
+    it('should return the annotations list which contains groupId', () => {
+      ActiveCanvas.canvas.getObjects = jest
+        .fn()
+        .mockReturnValue([{ groupId: 'groupId:1' }, { groupId: 'groupId:2' }] as FabricAnnotation[]);
+
+      const result = Selector.getObjectsByMeasurementId('groupId:1');
+      expect(result).toEqual([{ groupId: 'groupId:1' }] as FabricAnnotation[]);
+    });
+
+    it('should return an empty annotations list', () => {
+      ActiveCanvas.canvas.getObjects = jest
+        .fn()
+        .mockReturnValue([{ multiPageId: 'multiPageId:1' }, { multiPageId: 'multiPageId:2' }] as any[]);
+
+      const result = Selector.getObjectsByMeasurementId('multiPageId:3');
       expect(result).toEqual([]);
     });
   });

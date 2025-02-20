@@ -1,6 +1,7 @@
-import { Component, Input } from '@angular/core';
+import { Component, computed, Input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -16,16 +17,22 @@ import {
   KeyboardEventsHandler,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { FabricLengthTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  FabricLengthTakeoffAnnotation,
+  FabricTakeoffAnnotation,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
+import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { StateService } from '../../application-services/state.service';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 
 @Component({
-  selector: 'mep-canvas-context-menu',
+	selector: 'mep-canvas-context-menu',
   templateUrl: './canvas-context-menu.component.html',
   styleUrls: ['./canvas-context-menu.component.scss'],
+  standalone: false
 })
 export class CanvasContextMenuComponent {
   /** HTML selector for the target element where context menu event should be handled. */
@@ -38,21 +45,29 @@ export class CanvasContextMenuComponent {
   private canvasSettings: CanvasSettings;
   isIsometric = false;
 
+  private readonly enableInAppMeasurementSummary = computed(
+    () =>
+      this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_InAppMeasurementSummary)() &&
+      !this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_3dQuantityTakeoff)()
+  );
+
   constructor(
     private annotationAddPointProcessor: AnnotationAddPointProcessor,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
+    private annotationMergeProcessor: AnnotationMergeProcessor,
     private annotationsApi: AnnotationsApi,
     private annotationSplitProcessor: AnnotationSplitProcessor,
-    private annotationMergeProcessor: AnnotationMergeProcessor,
     private canvasManager: CanvasManager,
-    private contextProcessor: ContextProcessor,
     private contextEventsProcessor: ContextEventsProcessor,
+    private contextProcessor: ContextProcessor,
+    private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
+    private featureFlagsApi: FeatureFlagsApi,
     private keyboardEventsHandler: KeyboardEventsHandler,
+    private measurementsApi: MeasurementsApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
-    private translocoService: TranslocoService,
-    private drawingCompareApi: DrawingCompareApi
+    private translocoService: TranslocoService
   ) {
     combineLatest([
       this.stateService.enableMergeSplitAnnotations$,
@@ -100,6 +115,9 @@ export class CanvasContextMenuComponent {
       this.addItem_delete(contextInfo);
     });
     this.addItemsSection(() => {
+      this.addItems_findInMeasurementSummary(contextInfo);
+    });
+    this.addItemsSection(() => {
       this.addItems_annotationOrder(contextInfo);
     });
     this.addItemsSection(() => {
@@ -135,7 +153,7 @@ export class CanvasContextMenuComponent {
     if (this.contextProcessor.canAddToRun(contextInfo)) {
       this.items.push({
         id: 'addToRunMenuItem',
-        text: this.translocoService.translate('canvas.contextMenu.addToRun'),
+        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.addToRun'),
         callback: () => {
           this.sharedGraphicalTakeoffFacade.activateAddToRunTool();
         },
@@ -148,8 +166,8 @@ export class CanvasContextMenuComponent {
       this.items.push({
         id: 'includeInCountMenuItem',
         text: contextInfo.selectedObject.counted
-          ? this.translocoService.translate('canvas.contextMenu.excludeFromCount')
-          : this.translocoService.translate('canvas.contextMenu.includeInCount'),
+          ? this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.excludeFromCount')
+          : this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.includeInCount'),
         callback: () => {
           const objectProperties = {
             groupId: contextInfo.selectedObject.groupId,
@@ -166,7 +184,7 @@ export class CanvasContextMenuComponent {
     if (this.contextProcessor.canAddPointToLine(contextInfo)) {
       this.items.push({
         id: 'addPointMenuItem',
-        text: this.translocoService.translate('canvas.contextMenu.addPoint'),
+        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.addPoint'),
         callback: () => {
           const group = contextInfo.groups[0] as FabricLengthTakeoffAnnotation[];
           this.annotationAddPointProcessor.addPointToLineAndSave(
@@ -183,7 +201,7 @@ export class CanvasContextMenuComponent {
     if (this.useMergeSplitAnnotationsFeature && this.contextProcessor.canSplit(contextInfo)) {
       this.items.push({
         id: 'splitMenuItem',
-        text: this.translocoService.translate('canvas.contextMenu.split'),
+        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.split'),
         callback: () => {
           this.annotationSplitProcessor.splitAnnotationGroup(contextInfo);
         },
@@ -195,7 +213,7 @@ export class CanvasContextMenuComponent {
     if (this.useMergeSplitAnnotationsFeature && this.contextProcessor.canMerge(contextInfo)) {
       this.items.push({
         id: 'mergeMenuItem',
-        text: this.translocoService.translate('canvas.contextMenu.merge'),
+        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.merge'),
         callback: () => {
           this.annotationMergeProcessor.startMerge(contextInfo.selectedObject);
         },
@@ -208,7 +226,7 @@ export class CanvasContextMenuComponent {
     if (visible) {
       const copyMenuItem = {
         id: 'copyMenuItem',
-        text: this.translocoService.translate('canvas.contextMenu.copy'),
+        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.copy'),
         disabled,
         callback: () => {
           this.sharedGraphicalTakeoffFacade.copy();
@@ -223,7 +241,7 @@ export class CanvasContextMenuComponent {
     if (this.contextProcessor.canPaste(contextInfo)) {
       this.items.push({
         id: 'pasteMenuItem',
-        text: this.translocoService.translate('canvas.contextMenu.paste'),
+        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.paste'),
         callback: () => {
           this.sharedGraphicalTakeoffFacade.paste();
         },
@@ -235,7 +253,7 @@ export class CanvasContextMenuComponent {
     if (this.contextProcessor.canDelete(contextInfo)) {
       this.items.push({
         id: 'deleteAnnotationMenuItem',
-        text: this.translocoService.translate('canvas.contextMenu.deleteAnnotation'),
+        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.deleteAnnotation'),
         callback: () => {
           this.annotationDeleteProcessor.deleteActiveObjects();
         },
@@ -247,7 +265,7 @@ export class CanvasContextMenuComponent {
     if (this.contextProcessor.canLinkToEstimating(contextInfo)) {
       this.items.push({
         id: 'contextLinkToEstimating',
-        text: this.translocoService.translate('canvas.contextMenu.linkToEstimating'),
+        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.linkToEstimating'),
         callback: () => {
           this.canvasManager.clearSelection();
           this.stateService.linkAnnotationGroup(
@@ -263,7 +281,7 @@ export class CanvasContextMenuComponent {
     if (this.contextProcessor.canCancelLinkToEstimating(contextInfo)) {
       this.items.push({
         id: 'cancelLinkToEstimating',
-        text: this.translocoService.translate('canvas.contextMenu.cancel'),
+        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.cancel'),
         callback: () => {
           this.canvasManager.cancelLinkToEstimatingStep();
         },
@@ -275,7 +293,7 @@ export class CanvasContextMenuComponent {
     if (this.contextProcessor.canEndRun(contextInfo)) {
       this.items.push({
         id: 'commitRunMenuItem',
-        text: this.translocoService.translate('canvas.contextMenu.commit'),
+        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.commit'),
         callback: () => this.canvasManager.endRun(false),
       });
     }
@@ -285,7 +303,7 @@ export class CanvasContextMenuComponent {
     if (this.isMultiPageRunsEnabled && this.contextProcessor.canMultiPageRun(contextInfo)) {
       this.items.push({
         id: 'multiPageRunMenuItem',
-        text: this.translocoService.translate('canvas.contextMenu.multiPageRun'),
+        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.multiPageRun'),
         disabled: this.isIsometric,
         callback: () => this.canvasManager.endRun(true),
       });
@@ -316,7 +334,7 @@ export class CanvasContextMenuComponent {
     if (this.contextProcessor.canNextInDrawingCompare(contextInfo)) {
       this.items.push({
         id: 'nextInDrawingCompareMenuItem',
-        text: this.translocoService.translate('canvas.contextMenu.next'),
+        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.next'),
         disabled: this.contextProcessor.nextDisabledInDrawingCompare(contextInfo),
         callback: () => this.drawingCompareApi.setNextManualAlignStep(),
       });
@@ -327,7 +345,7 @@ export class CanvasContextMenuComponent {
     if (this.contextProcessor.canUndoInRun(contextInfo)) {
       this.items.push({
         id: 'undoInRunMenuItem',
-        text: this.translocoService.translate('canvas.contextMenu.undoInRun'),
+        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.undoInRun'),
         disabled: this.contextProcessor.undoDisabled(contextInfo),
         callback: () => this.sharedGraphicalTakeoffFacade.undoInRun(),
       });
@@ -338,7 +356,7 @@ export class CanvasContextMenuComponent {
     if (this.contextProcessor.canCancelRun(contextInfo)) {
       this.items.push({
         id: 'cancelRunMenuItem',
-        text: this.translocoService.translate('canvas.contextMenu.cancel'),
+        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.cancel'),
         callback: () => this.canvasManager.cancelRun(false),
       });
     }
@@ -346,16 +364,37 @@ export class CanvasContextMenuComponent {
 
   private getAdderMenuItemText() {
     if (!this.sharedGraphicalTakeoffFacade.verticalLengthEnabled()) {
-      return this.translocoService.translate('canvas.contextMenu.adder.enable');
+      return this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.adder.enable');
     }
-    return this.translocoService.translate('canvas.contextMenu.adder.disable');
+    return this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.adder.disable');
   }
 
   private getElevationMenuItemText() {
     if (!this.sharedGraphicalTakeoffFacade.verticalLengthEnabled()) {
-      return this.translocoService.translate('canvas.contextMenu.elevation.enable');
+      return this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.elevation.enable');
     }
-    return this.translocoService.translate('canvas.contextMenu.elevation.disable');
+    return this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.elevation.disable');
+  }
+
+  private addItems_findInMeasurementSummary(contextInfo: ContextInfo) {
+    if (!this.enableInAppMeasurementSummary()) {
+      return;
+    }
+
+    if (!this.contextProcessor.canFindInMeasurementSummary(contextInfo)) {
+      return;
+    }
+
+    const selectedObject: FabricTakeoffAnnotation = contextInfo.selectedObject;
+
+    this.items.push({
+      id: 'findInMeasurementSummaryMenuItem',
+      text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.findInMeasurementSummary'),
+      disabled: !this.measurementsApi.isSummaryOpen(),
+      callback: () => {
+        this.measurementsApi.findInSummary(selectedObject.multiPageId || selectedObject.groupId);
+      },
+    });
   }
 
   private addItems_annotationOrder(contextInfo: ContextInfo) {
@@ -367,7 +406,7 @@ export class CanvasContextMenuComponent {
     this.items.push(
       {
         id: 'annotationBringToFront',
-        text: this.translocoService.translate('canvas.contextMenu.bringToFront'),
+        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.bringToFront'),
         callback: () => {
           this.annotationsApi.setOrderAndSaveAnnotationGroups([selectedObject.groupId], 'front');
           this.canvasManager.changeAnnotationZOrder(selectedObject, 'front');
@@ -375,7 +414,7 @@ export class CanvasContextMenuComponent {
       },
       {
         id: 'annotationBringForward',
-        text: this.translocoService.translate('canvas.contextMenu.bringForward'),
+        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.bringForward'),
         callback: () => {
           this.annotationsApi.setOrderAndSaveAnnotationGroups([selectedObject.groupId], 'forward');
           this.canvasManager.changeAnnotationZOrder(selectedObject, 'forward');
@@ -383,7 +422,7 @@ export class CanvasContextMenuComponent {
       },
       {
         id: 'annotationSendBackward',
-        text: this.translocoService.translate('canvas.contextMenu.sendBackward'),
+        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.sendBackward'),
         callback: () => {
           this.annotationsApi.setOrderAndSaveAnnotationGroups([selectedObject.groupId], 'backward');
           this.canvasManager.changeAnnotationZOrder(selectedObject, 'backward');
@@ -391,7 +430,7 @@ export class CanvasContextMenuComponent {
       },
       {
         id: 'annotationSendToBack',
-        text: this.translocoService.translate('canvas.contextMenu.sendToBack'),
+        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.sendToBack'),
         callback: () => {
           this.annotationsApi.setOrderAndSaveAnnotationGroups([selectedObject.groupId], 'back');
           this.canvasManager.changeAnnotationZOrder(selectedObject, 'back');
@@ -410,7 +449,7 @@ export class CanvasContextMenuComponent {
     if (selectedObject.locked) {
       this.items.push({
         id: 'annotationWorkspaceUnlock',
-        text: this.translocoService.translate('canvas.contextMenu.unlock'),
+        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.unlock'),
         callback: () => {
           this.canvasManager.updateLockAndSaveGroups(groups, false);
         },
@@ -418,7 +457,7 @@ export class CanvasContextMenuComponent {
     } else {
       this.items.push({
         id: 'annotationWorkspaceLock',
-        text: this.translocoService.translate('canvas.contextMenu.lock'),
+        text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.lock'),
         callback: () => {
           this.canvasManager.updateLockAndSaveGroups(groups, true);
         },

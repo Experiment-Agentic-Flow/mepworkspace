@@ -17,6 +17,11 @@
     "yes": "Yes",
     "no": "No",
     "drawing": "Drawing",
-    "user": "User"
-  }
+    "user": "User",
+    "downloadMeasurementSummary": "Download Measurement Summary"
+  },
+  "contextMenu": {
+    "findOnDrawing": "Find on drawing"
+  },
+  "failedToUpdateMeasurement": "Failed to update measurement"
 }

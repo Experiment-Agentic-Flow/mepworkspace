@@ -1,1 +1,0 @@
-export const LIST_COLUMN_COUNT = 1;

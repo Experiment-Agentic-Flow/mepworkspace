@@ -5,16 +5,9 @@
         "applyingState": "Aan het toepassen"
     },
     "navigation": {
-        "overview": "Overzicht",
         "connectionAndVoltage": "Voedingsfrequentie & Spanning",
         "faultConditions": "Foutstroomvoorwaarden",
         "protection": "Beveiliging"
-    },
-    "overview": {
-        "name": "Naam",
-        "description": "Omschrijving",
-        "enterSupplyName": "Naam voeding invoeren",
-        "enterSupplyDescription": "Omschrijving voeding invoeren"
     },
     "connectionVoltage": {
         "supplyFrequency": "Frequentie",

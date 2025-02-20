@@ -3,13 +3,14 @@ import { TextButton } from "../text-button/text-button";
 
 // Secondary button based on https://sites.google.com/trimble.com/twine-styleguide/components/buttons
 @Component({
-    // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
     selector: "secondary-button",
     templateUrl: "./secondary-button.component.html",
     styleUrls: [
         "./../text-button/text-button.css",
         "./secondary-button.component.css"
-    ]
+    ],
+  standalone: false
 })
 export class SecondaryButtonComponent extends TextButton {
     @Input() darkGreyBgColor = false;

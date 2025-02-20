@@ -7,9 +7,10 @@ import { KeyboardEventKey } from '../common/keyboard';
 import { SearchPipe } from 'libs/ecui/utils-common/src/lib/components/pipes/search.pipe';
 
 @Component({
-  selector: 'twineworkspace-field-list',
+	selector: 'twineworkspace-field-list',
   templateUrl: './field-list.component.html',
-  styleUrls: ['./field-list.component.scss']
+  styleUrls: ['./field-list.component.scss'],
+  standalone: false
 })
 export class FieldListComponent implements OnChanges {
   @ViewChild('fieldContainer') fieldContainer: ElementRef;

@@ -4,9 +4,10 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-access-denied',
+	selector: 'mep-access-denied',
   templateUrl: './access-denied.component.html',
   styleUrls: ['./access-denied.component.scss'],
+  standalone: false
 })
 export class AccessDeniedComponent implements OnInit, OnDestroy {
   translocoScopeName = 'sharedError.accessDenied';

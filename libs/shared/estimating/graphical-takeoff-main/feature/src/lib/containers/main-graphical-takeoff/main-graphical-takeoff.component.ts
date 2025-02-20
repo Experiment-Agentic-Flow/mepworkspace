@@ -22,7 +22,6 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { ScalesService } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
-  AnnotationGroup,
   AnnotationGroupType,
   DetachedMessage,
   defaultKnownLength,
@@ -48,12 +47,10 @@ import {
   CanvasCallbackHandler,
   CanvasComponent,
   CanvasNavigationToolbarComponent,
-  DataHandlerOptions,
   DrawingCanvasSnackbarService,
   GraphicalTakeoffKeyboardShortcutConfig,
   KeyboardShortcutData,
   MainGraphicalTakeoffToolbarComponent,
-  QuantityEventData,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
   CANVAS_CALLBACK_NAME,
@@ -76,9 +73,10 @@ import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operato
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'mep-main-graphical-takeoff',
+	selector: 'mep-main-graphical-takeoff',
   templateUrl: './main-graphical-takeoff.component.html',
   styleUrls: ['./main-graphical-takeoff.component.scss'],
+  standalone: false
 })
 export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
@@ -94,13 +92,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
 
   @Output() activateDrawingCompareMode = new EventEmitter<void>();
-  @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data?: any }>();
-  @Output() canvasLineItemAnnotationsUpdated = new EventEmitter<{
-    annotationGroup: AnnotationGroup;
-    countedCount: number;
-    countedLength: number;
-    idsToDelete: string[];
-  }>();
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
 
   readonly unsubscribe = new Subject<void>();
@@ -219,9 +210,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   adderElevationMode: '' | 'Elevation' | 'Adder' = '';
 
   isIsometric = false;
-  isIsoQuantityHandled = true;
-  previousAnnotationQuantity = 0;
-  quantityEventData: QuantityEventData;
 
   readonly takeoffEditingDisabled = this.sharedGraphicalTakeoffApi.takeoffEditingDisabled;
   readonly showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(
@@ -272,7 +260,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     overflow: 'visible',
   };
 
-  readonly isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
+  readonly isMeasurementSummaryDownloadInProgress = this.measurementsApi.isSummaryDownloadInProgress;
 
   readonly isMeasurementSummaryOpen = this.measurementsApi.isSummaryOpen;
 
@@ -691,9 +679,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onNotifyUser(event: CanvasCallback) {
     switch (event?.name) {
-      case CANVAS_CALLBACK_NAME.endRunCallBack:
-        this.canvasCallback.emit(event);
-        break;
       default: {
         this.canvasCallbackHandler.handleNotifyCallback(event, {
           cannotDeleteMultiDrawingLinkCallback: () => {
@@ -716,85 +701,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  private toggleQuantityPopup(state: boolean): void {
-    this.isIsoQuantityHandled = !state;
-  }
-
   private showToastMultiRunDeleteWarning() {
     this.toastService.warning(this.translocoService.translate('sharedAnnotations.multiPageRun.toast.deleteWarning'));
-  }
-
-  onDataChanged(event: any) {
-    this.canvasCallbackHandler.handleDataCallback(event, this.dataHandlerOptions, this.activeDrawing.id);
-  }
-
-  private dataHandlerOptions: DataHandlerOptions = {
-    saveNewIsometricCallback: (data) => {
-      this.quantityEventData = data;
-      if (this.quantityEventData.options.isNew) {
-        this.previousAnnotationQuantity = 0;
-      } else {
-        this.previousAnnotationQuantity = data.objects[1].totalIsoLength;
-      }
-      this.toggleQuantityPopup(true);
-    },
-    saveLinkedAnnotationGroupsCallBack: (data) => {
-      this.canvasCallback.emit({
-        name: CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack,
-        data,
-      });
-    },
-    updateLinkedAnnotationsCallback: (args) => {
-      const { annotationGroup, countedCount, countedLength, takeoffIdsToDelete } = args;
-      if (takeoffIdsToDelete && takeoffIdsToDelete.length > 0) {
-        const idsToDelete = takeoffIdsToDelete.filter((takeoffId) => takeoffId !== annotationGroup.estimateLineItemId);
-        this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength, idsToDelete });
-      } else {
-        this.canvasLineItemAnnotationsUpdated.emit({ annotationGroup, countedCount, countedLength, idsToDelete: [] });
-      }
-    },
-    endRunCallBack: (annotationGroup) => {
-      this.canvasCallback.emit({
-        name: CANVAS_CALLBACK_NAME.endRunCallBack,
-        data: annotationGroup,
-      });
-    },
-  };
-
-  onQuantityCanceled() {
-    if (!this.isIsoQuantityHandled) {
-      this.annotationsFacade.loadAnnotationsForDrawing(this.activeDrawing.id);
-      this.toggleQuantityPopup(false);
-    }
-  }
-
-  onQuantitySubmitted(quantity) {
-    //updating isoLength and isIsometric to first segment of rawShape here
-    const line = this.quantityEventData.objects[1];
-    const shape = JSON.parse(line.rawShape);
-    shape.totalIsoLength = quantity;
-    shape.isIsometric = true;
-    line.rawShape = JSON.stringify(shape);
-
-    const group = this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
-      this.quantityEventData.objects,
-      this.activeDrawing.id,
-      this.selectedEstimateId,
-      this.selectedSubJob?.id
-    );
-    this.quantityEventData.groupCount.countedLength = quantity;
-    this.annotationsFacade.setCurrentAnnotationGroup(group);
-    setTimeout(() => {
-      // Delay to allow to update current annotation group.
-      this.canvasCallbackHandler.saveAnnotationObjects(
-        this.quantityEventData.objects,
-        this.quantityEventData.groupCount,
-        this.quantityEventData.options,
-        this.dataHandlerOptions,
-        this.activeDrawing.id
-      );
-    });
-    this.toggleQuantityPopup(false);
   }
 
   private getDefaultUserSettings() {

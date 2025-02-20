@@ -12,9 +12,10 @@ import { takeUntil } from 'rxjs/operators';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 @Component({
-  selector: 'mep-edit-project-address-popup',
+	selector: 'mep-edit-project-address-popup',
   templateUrl: './edit-project-address-popup.component.html',
   styleUrls: ['./edit-project-address-popup.component.scss'],
+  standalone: false
 })
 export class EditProjectAddressPopupComponent implements OnChanges, OnInit {
   @Output() closePopup = new EventEmitter();

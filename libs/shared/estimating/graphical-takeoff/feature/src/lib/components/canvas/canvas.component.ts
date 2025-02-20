@@ -38,9 +38,10 @@ import { StateService } from '../../application-services/state.service';
 import { IntervalUtils } from './interval-utils';
 
 @Component({
-  selector: 'mep-canvas',
+	selector: 'mep-canvas',
   templateUrl: './canvas.component.html',
   styleUrls: ['./canvas.component.css'],
+  standalone: false
 })
 export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   @Input() userSettings: {
@@ -52,7 +53,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Input() activeDrawing: Drawing;
   @Input() detachedMode = false;
 
-  @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
   @Output() notificationEvent = new EventEmitter<CanvasCallback>();
 
   @ViewChild('canvasContainer') canvasContainerElementRef: ElementRef;
@@ -260,12 +260,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   public callbackDelegate = (callbackEvent: CanvasCallback): any => {
     if (callbackEvent !== null && callbackEvent.type !== null) {
       switch (callbackEvent.type) {
-        case CANVAS_CALLBACK_TYPE.data:
-          this.dataChangedEvent.emit(callbackEvent);
-          break;
         case CANVAS_CALLBACK_TYPE.notify:
           this.notificationEvent.emit(callbackEvent);
-
           break;
         default:
           console.log('Invalid callback event type');

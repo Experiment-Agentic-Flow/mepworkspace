@@ -3,7 +3,7 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SpinnerDirective } from './spinner.directive';
 @Component({
-  template: `
+	template: `
     <input
       type="text"
       [mepSpinner]="busy"
@@ -12,6 +12,7 @@ import { SpinnerDirective } from './spinner.directive';
       [mepSpinnerText]="spinnerText"
     />
   `,
+  standalone: false
 })
 class TestSpinnerComponent {
   busy = false;
