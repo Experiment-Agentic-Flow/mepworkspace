@@ -23,7 +23,7 @@ import { KeyQuantityTypeRow } from "../../editing-keyquantitytype-row";
 import { Subject, takeUntil } from "rxjs";
 
 @Component({
-	selector: "twineworkspace-keyquantitytypetable",
+  selector: "twineworkspace-keyquantitytypetable",
   templateUrl: "./keyquantitytype-table.component.html",
   styleUrls: ["./keyquantitytype-table.component.scss"],
   standalone: false

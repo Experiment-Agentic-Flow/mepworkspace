@@ -5,7 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-subaddquote',
+  selector: 'mep-subaddquote',
   templateUrl: './subaddquote.component.html',
   styleUrls: ['./subaddquote.component.scss'],
   standalone: false

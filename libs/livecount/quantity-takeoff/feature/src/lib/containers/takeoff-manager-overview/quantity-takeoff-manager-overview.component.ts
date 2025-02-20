@@ -11,7 +11,7 @@ import config from 'devextreme/core/config';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
-	selector: 'mep-quantity-takeoff-manager-overview',
+  selector: 'mep-quantity-takeoff-manager-overview',
   templateUrl: './quantity-takeoff-manager-overview.component.html',
   styleUrls: ['./quantity-takeoff-manager-overview.component.scss'],
   standalone: false

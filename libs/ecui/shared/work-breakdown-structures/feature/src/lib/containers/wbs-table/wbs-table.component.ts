@@ -34,7 +34,7 @@ export enum WbsMoreKeys {
 }
 
 @Component({
-	selector: "twineworkspace-wbshierarchiestable",
+  selector: "twineworkspace-wbshierarchiestable",
   templateUrl: "./wbs-table.component.html",
   styleUrls: ["./wbs-table.component.scss"],
   standalone: false

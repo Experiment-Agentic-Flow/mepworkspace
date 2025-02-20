@@ -3,7 +3,7 @@ import { NgModule, Component, Input, Output, EventEmitter } from '@angular/core'
 import { CommonModule } from '@angular/common';
 
 @Component({
-	// tslint:disable-next-line:component-selector
+  // tslint:disable-next-line:component-selector
   selector: 'trimble-button',
   template: '',
   standalone: false

@@ -5,7 +5,7 @@
 import { Component, Input } from '@angular/core';
 
 @Component({
-	selector: 'dx-tree-view', template: '',
+  selector: 'dx-tree-view', template: '',
   standalone: false
 })
 export class DxTreeViewTestDoubleComponent {

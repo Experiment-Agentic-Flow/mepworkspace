@@ -13,7 +13,7 @@ export class LocalizedBreakdownType {
   value: string;
 }
 @Component({
-	selector: 'mep-breakpanel',
+  selector: 'mep-breakpanel',
   templateUrl: './breakpanel.component.html',
   styleUrls: ['./breakpanel.component.scss'],
   standalone: false

@@ -6,7 +6,7 @@ import { Component, Input } from '@angular/core';
 import { DeleteServiceTypeDialogConfig } from './types';
 
 @Component({
-	selector: 'sysque-delete-service-type',
+  selector: 'sysque-delete-service-type',
   templateUrl: './delete-service-type.component.html',
   styleUrl: './delete-service-type.component.scss',
   standalone: false

@@ -38,7 +38,7 @@ import {
 } from '@hcworkspace/shared/hvac/standards/model';
 
 @Component({
-	template: '',
+  template: '',
   standalone: false
 })
 class FakeComponent { }

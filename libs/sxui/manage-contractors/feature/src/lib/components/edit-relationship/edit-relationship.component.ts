@@ -15,7 +15,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
-	selector: 'mep-sxui-edit-relationship',
+  selector: 'mep-sxui-edit-relationship',
   templateUrl: './edit-relationship.component.html',
   styleUrls: ['./edit-relationship.component.scss'],
   standalone: false

@@ -6,7 +6,7 @@ import { DataType, DisplayCategory, FocusHelper, FieldInfo } from '@hcworkspace/
 import { GroupMode, ViewSortInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
 
 @Component({
-	selector: 'twineworkspace-group-sort-panel',
+  selector: 'twineworkspace-group-sort-panel',
   templateUrl: './group-sort-panel.component.html',
   styleUrls: ['./group-sort-panel.component.scss'],
   standalone: false

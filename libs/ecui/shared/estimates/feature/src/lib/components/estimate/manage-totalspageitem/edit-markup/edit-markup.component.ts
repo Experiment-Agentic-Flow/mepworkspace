@@ -36,7 +36,7 @@ import { EstimateValidator } from '../../../create/create-estimate.component';
 import { cloneDeep } from 'lodash';
 
 @Component({
-	selector: 'twineworkspace-edit-markup',
+  selector: 'twineworkspace-edit-markup',
   templateUrl: './edit-markup.component.html',
   styleUrls: ['./edit-markup.component.scss'],
   standalone: false

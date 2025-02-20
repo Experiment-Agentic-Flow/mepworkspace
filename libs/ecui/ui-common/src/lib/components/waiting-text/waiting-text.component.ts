@@ -2,7 +2,7 @@ import { Component, OnInit, Input } from "@angular/core"
 import { WaitingTextLogic } from "./waiting-text-logic"
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "waiting-text",
     templateUrl: "./waiting-text.component.html",
     styleUrls: [

@@ -24,7 +24,7 @@ class NgModelStubDirective {
 }
 
 @Component({
-	selector: '[ng-option]', template: '',
+  selector: '[ng-option]', template: '',
   standalone: false
 })
 class NgOptionStubComponent{

@@ -12,7 +12,7 @@ import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { SystemOperationsService } from './system-operations.service';
 
 @Component({
-	selector: 'sysque-system-operations',
+  selector: 'sysque-system-operations',
   templateUrl: './system-operations.component.html',
   styleUrl: './system-operations.component.scss',
   standalone: false

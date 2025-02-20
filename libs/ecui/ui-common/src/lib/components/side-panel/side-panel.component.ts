@@ -5,7 +5,7 @@ export const sidePanelConsts = {
 };
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
   selector: 'side-panel',
   host: {
     "[class.pinUp]": "pinUp",

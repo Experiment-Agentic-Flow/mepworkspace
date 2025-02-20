@@ -7,7 +7,7 @@ import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/com
 import * as ProjectActions from 'libs/electricaldomain/controlpanel/data-access/src/lib/+state/project.actions';
 
 @Component({
-	selector: 'mep-projectsummary',
+  selector: 'mep-projectsummary',
   templateUrl: './projectsummary.component.html',
   styleUrls: ['./projectsummary.component.scss'],
   standalone: false

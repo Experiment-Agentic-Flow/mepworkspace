@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-	selector: 'mep-cross-reference-list-grid',
+  selector: 'mep-cross-reference-list-grid',
   templateUrl: './cross-reference-list-grid.component.html',
   styleUrls: ['./cross-reference-list-grid.component.scss'],
   standalone: false

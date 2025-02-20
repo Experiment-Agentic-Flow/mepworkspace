@@ -1,7 +1,7 @@
 import { Component, ContentChild, Input, TemplateRef } from '@angular/core';
 
 @Component({
-	selector: 'mep-notification-card',
+  selector: 'mep-notification-card',
   templateUrl: './notification-card.component.html',
   styleUrls: ['./notification-card.component.scss'],
   standalone: false

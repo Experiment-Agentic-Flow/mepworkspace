@@ -50,7 +50,7 @@ class MenuItem {
 }
 
 @Component({
-	selector: 'twine-root',
+  selector: 'twine-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss', './app.component.css'],
   standalone: false

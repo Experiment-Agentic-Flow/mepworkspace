@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, Output } from "@angular/core";
 import { WbsHierarchy } from "../../../data/WbsHierarchy";
 
 @Component({
-	selector: "twineworkspace-change-table",
+  selector: "twineworkspace-change-table",
     templateUrl: "./change-table.component.html",
     styleUrls: [
         "./change-table.component.css"

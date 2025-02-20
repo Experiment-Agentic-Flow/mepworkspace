@@ -5,7 +5,7 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { QuotesAndOrdersCustomCellTemplateComponent } from './quotes-and-orders-custom-cell-template.component';
 
 @Component({
-	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column [dataField]="dataField" [caption]="caption" cellTemplate="customCellTemplate"></dxi-column>
     <mep-quotes-and-orders-custom-cell-template></mep-quotes-and-orders-custom-cell-template>
   </dx-data-grid>`,

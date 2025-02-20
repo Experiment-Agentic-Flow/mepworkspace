@@ -51,7 +51,7 @@ describe('CanvasComponent', () => {
   let intervalUtils: IntervalUtils;
 
   @Component({
-	selector: 'mep-canvas-context-menu', template: '',
+  selector: 'mep-canvas-context-menu', template: '',
   standalone: false
 })
   class ContextMenuComponentStubComponent {

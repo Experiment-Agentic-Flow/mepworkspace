@@ -29,7 +29,7 @@ import { CustomerRole } from '../../../models/customer-role';
 import { CustomerService } from '../../../services/customer.service';
 
 @Component({
-	selector: 'app-home-default',
+  selector: 'app-home-default',
   templateUrl: './home-default.component.html',
   styleUrls: ['./home-default.component.scss'],
   standalone: false

@@ -22,7 +22,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 
 @Component({
-	selector: 'twineworkspace-projects',
+  selector: 'twineworkspace-projects',
   templateUrl: './projects.component.html',
   styleUrls: [
     './projects.component.scss',

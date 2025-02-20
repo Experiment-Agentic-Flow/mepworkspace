@@ -35,7 +35,7 @@ import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { WbsHierarchy } from '../../../item-row';
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
   selector: 'edit-assemblies-container',
   templateUrl: './edit-assemblies-container.component.html',
   styleUrls: ['./edit-assemblies-container.component.scss'],

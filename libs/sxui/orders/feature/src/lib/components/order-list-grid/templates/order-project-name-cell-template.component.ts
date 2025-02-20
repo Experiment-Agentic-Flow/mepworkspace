@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-	selector: 'mep-order-project-name-cell-template',
+  selector: 'mep-order-project-name-cell-template',
   template: `
     <div
       #projectNameElement

@@ -6,7 +6,7 @@ import { Subject, combineLatest } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-annotation-color',
+  selector: 'mep-annotation-color',
   templateUrl: './annotation-color.component.html',
   styleUrls: ['./annotation-color.component.scss'],
   standalone: false

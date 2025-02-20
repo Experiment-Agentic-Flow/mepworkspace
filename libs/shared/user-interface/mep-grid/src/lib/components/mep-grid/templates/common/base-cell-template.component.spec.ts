@@ -4,7 +4,7 @@ import { MEPExtensionMethods } from '../../extensions/extension-methods';
 import { BaseCellTemplateComponent } from './base-cell-template.component';
 
 @Component({
-	selector: 'mock-cell-template',
+  selector: 'mock-cell-template',
   standalone: false
 })
 class MockCellTemplate extends BaseCellTemplateComponent {

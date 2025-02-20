@@ -3,7 +3,7 @@ import { DEFAULT_IMAGE, Product } from '@hcworkspace/vendorweb3d/shared/model';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
 
 @Component({
-	selector: 'mep-product-tile',
+  selector: 'mep-product-tile',
   templateUrl: './product-tile.component.html',
   styleUrl: './product-tile.component.scss',
   standalone: false

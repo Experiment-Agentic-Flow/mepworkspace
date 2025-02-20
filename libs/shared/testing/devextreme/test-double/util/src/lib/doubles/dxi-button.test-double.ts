@@ -5,7 +5,7 @@
 import { Component, Input, EventEmitter, Output } from '@angular/core';
 
 @Component({
-	selector: 'dxi-button',
+  selector: 'dxi-button',
   template: '',
   host: { '(click)': 'clicked()' },
   standalone: false

@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 
 @Component({
-	selector: 'mep-file-replacement-popup-actions',
+  selector: 'mep-file-replacement-popup-actions',
   templateUrl: './file-replacement-popup-actions.component.html',
   styleUrl: './file-replacement-popup-actions.component.scss',
   standalone: false

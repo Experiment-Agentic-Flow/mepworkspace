@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { VersionService } from '../../config/services/version.service';
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
   selector: 'mep-version',
   templateUrl: './version.component.html',
   styleUrls: ['./version.component.css'],

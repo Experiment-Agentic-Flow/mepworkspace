@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter } from "@angular/core";
 import { FilterItem, FilterSource } from "../filter-conditions/filter-source";
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "filter-combobox",
     templateUrl: "./filter-combobox-component.html",
     styleUrls: [

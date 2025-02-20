@@ -4,7 +4,7 @@ import { ContentSearchOptions, ContentSearchProviderConfig } from '@hcworkspace/
 import { OperationToastService } from '../../services/operation-toast.service';
 
 @Component({
-	selector: 'mep-add-list-item',
+  selector: 'mep-add-list-item',
   templateUrl: './add-list-item.component.html',
   styleUrls: ['./add-list-item.component.scss'],
   standalone: false

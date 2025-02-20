@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
-	selector: 'mep-canvas-alert',
+  selector: 'mep-canvas-alert',
   templateUrl: './canvas-alert.component.html',
   styleUrls: ['./canvas-alert.component.scss'],
   standalone: false

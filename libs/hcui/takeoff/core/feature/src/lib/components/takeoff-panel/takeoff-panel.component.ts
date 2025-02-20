@@ -19,7 +19,7 @@ import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { MEPFormTemplateDirective } from '../../directives/mep-form-template.directive';
 
 @Component({
-	selector: 'mep-takeoff-panel',
+  selector: 'mep-takeoff-panel',
   templateUrl: './takeoff-panel.component.html',
   styleUrls: ['./takeoff-panel.component.scss'],
   providers: [TakeoffPanelFacade],
