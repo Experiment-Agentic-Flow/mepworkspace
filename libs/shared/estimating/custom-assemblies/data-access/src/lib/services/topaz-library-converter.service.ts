@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import { CalculationBaseType } from "@hcworkspace/data-models/estimate-models";
-import { ItemSourceType, MeasureType } from "@hcworkspace/shared/estimating/custom-assemblies/model";
+import { AssemblyItemUi, ItemSourceType, MeasureType } from "@hcworkspace/shared/estimating/custom-assemblies/model";
 import { Guid } from "guid-typescript";
 
 @Injectable()
@@ -48,7 +48,7 @@ export class TopazLibraryConverterService {
       color: itemData0.color,
       material: itemData0.material,
       finish: itemData0.finish,
-    };
+    } as AssemblyItemUi;
 
     return assemblyItem;
   }
