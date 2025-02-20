@@ -4,10 +4,11 @@ import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'mep-custom-items-takeoff-panel',
+	selector: 'mep-custom-items-takeoff-panel',
   templateUrl: './custom-items-takeoff-panel.component.html',
   styleUrls: ['./custom-items-takeoff-panel.component.scss'],
-  providers: [CustomItemsTakeoffPanelFacade]
+  providers: [CustomItemsTakeoffPanelFacade],
+  standalone: false
 })
 export class CustomItemsTakeoffPanelComponent implements OnInit {
   @Input() isAutoFittingsEnabled = false;

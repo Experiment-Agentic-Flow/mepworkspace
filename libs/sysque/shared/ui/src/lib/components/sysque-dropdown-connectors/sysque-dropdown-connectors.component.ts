@@ -8,9 +8,10 @@ import { DropDownOptions } from '../../models/sysque-dropdown-vm';
 import { getMaxContentWidth } from '../../utils/common.utils';
 
 @Component({
-  selector: 'sysque-dropdown-connectors',
+	selector: 'sysque-dropdown-connectors',
   templateUrl: './sysque-dropdown-connectors.component.html',
   styleUrls: ['./sysque-dropdown-connectors.component.scss'],
+  standalone: false
 })
 export class SysqueDropdownConnectorsComponent implements OnChanges {
   @Input() title: string;

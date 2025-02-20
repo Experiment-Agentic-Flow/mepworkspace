@@ -6,9 +6,10 @@ import { IdentityService } from '../../../../src/app/services/identity.service';
 import { PublicService } from '../../../../src/app/services/public.service';
 
 @Component({
-  selector: 'app-unauthenticated-header',
+	selector: 'app-unauthenticated-header',
   templateUrl: './unauthenticated-header.component.html',
-  styleUrls: ['./unauthenticated-header.component.scss']
+  styleUrls: ['./unauthenticated-header.component.scss'],
+  standalone: false
 })
 export class UnauthenticatedHeaderComponent implements OnInit {
 

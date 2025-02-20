@@ -5,9 +5,10 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { Subject } from 'rxjs';
 
 @Component({
-  selector: 'mep-mcaa-user-setting',
+	selector: 'mep-mcaa-user-setting',
   templateUrl: './mcaa-user-setting.component.html',
   styleUrls: ['./mcaa-user-setting.component.scss'],
+  standalone: false
 })
 export class McaaUserSettingComponent implements OnDestroy {
   mcaaDetails$ = this.mcaaFacade.mcaaAuthDetails$;

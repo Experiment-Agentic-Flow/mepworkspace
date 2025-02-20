@@ -10,10 +10,11 @@ import { createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 @Component({
-  selector: 'mep-distributors-select',
+	selector: 'mep-distributors-select',
   templateUrl: './distributors-select.component.html',
   styleUrls: ['./distributors-select.component.scss'],
   providers: [DistributorsSelectGridConfig, DistributorsSelectGridColumnDefinition],
+  standalone: false
 })
 export class DistributorsSelectComponent implements OnInit, OnDestroy {
   @Output() selectionChanged = new EventEmitter<Distributor[]>();

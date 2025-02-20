@@ -6,8 +6,9 @@ import { map } from 'rxjs/operators';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({
-  templateUrl: './quote-and-order-list.component.html',
-  styleUrls: ['./quote-and-order-list.component.scss']
+	templateUrl: './quote-and-order-list.component.html',
+  styleUrls: ['./quote-and-order-list.component.scss'],
+  standalone: false
 })
 export class QuoteAndOrderListComponent implements OnInit, OnDestroy {
 

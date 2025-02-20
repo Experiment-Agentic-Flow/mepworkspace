@@ -38,9 +38,10 @@ import { StateService } from '../../application-services/state.service';
 import { IntervalUtils } from './interval-utils';
 
 @Component({
-  selector: 'mep-canvas',
+	selector: 'mep-canvas',
   templateUrl: './canvas.component.html',
   styleUrls: ['./canvas.component.css'],
+  standalone: false
 })
 export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   @Input() userSettings: {

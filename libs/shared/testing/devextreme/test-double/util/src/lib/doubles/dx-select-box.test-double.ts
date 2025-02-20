@@ -6,9 +6,10 @@ import { Component, Input } from '@angular/core';
 import { DefaultValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 @Component({
-  selector: 'dx-select-box',
+	selector: 'dx-select-box',
   template: '',
   providers: [{ provide: NG_VALUE_ACCESSOR, useClass: DefaultValueAccessor, multi: true }],
+  standalone: false
 })
 export class DxSelectBoxTestDoubleComponent {
   @Input() value;

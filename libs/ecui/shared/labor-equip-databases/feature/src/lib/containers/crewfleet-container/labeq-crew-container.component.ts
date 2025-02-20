@@ -9,9 +9,10 @@ import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
 
 @Component({
-  selector: "twineworkspace-labeqdb-crew-container",
+	selector: "twineworkspace-labeqdb-crew-container",
   templateUrl: "./labeq-crew-container.component.html",
-  styleUrls: ["./labeq-crew-container.component.scss"]
+  styleUrls: ["./labeq-crew-container.component.scss"],
+  standalone: false
 })
 export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
   unsubscribe = new Subject<void>();

@@ -9,7 +9,7 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 validateDevExtremeLicense();
 
 @Component({
-  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column
       dataField="extractedDrawingName"
       caption="Name Based On Search"
@@ -20,6 +20,7 @@ validateDevExtremeLicense();
       [isGroupingApplied]="isGroupingApplied"
     ></mep-auto-rename-result-cell-template>
   </dx-data-grid> `,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

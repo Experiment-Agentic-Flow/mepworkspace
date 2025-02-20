@@ -117,10 +117,11 @@ export enum PtbItemNames {
 }
 
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: "twineworkspace-labeq-rate-table",
   templateUrl: "./labeqratetable.component.html",
   styleUrls: ["./labeqratetable.component.scss"],
+  standalone: false
 })
 export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit, AfterViewChecked {
   public labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);

@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'mep-contractor-group-header-custom-cell-template',
+	selector: 'mep-contractor-group-header-custom-cell-template',
   template: `
     <div
       class="custom-column-header"
@@ -11,6 +11,7 @@ import { Component } from '@angular/core';
       {{ cell.column.caption }}
     </div>
   `,
+  standalone: false
 })
 export class ContractorGroupHeaderCustomCellTemplateComponent {
   constructor() {}

@@ -2,9 +2,10 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ConnectFileOrFolderItem } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Component({
-  selector: 'mep-file-list',
+	selector: 'mep-file-list',
   templateUrl: './file-list.component.html',
   styleUrls: ['./file-list.component.scss'],
+  standalone: false
 })
 export class FileListComponent {
   @Input() fileName: string;

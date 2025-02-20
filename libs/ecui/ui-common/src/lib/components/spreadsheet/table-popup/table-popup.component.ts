@@ -3,9 +3,10 @@ import { ColumnInfo } from '@hcworkspace/ecui/utils-common';
 import { SortingColumnHeadersLogic } from '../../sorting-column-header/sorting-column-header.component';
 
 @Component({
-  selector: 'table-popup',
+	selector: 'table-popup',
   templateUrl: './table-popup.component.html',
   styleUrls: ['./table-popup.component.scss'],
+  standalone: false
 })
 export class TablePopupComponent implements OnInit {
   columnHeadersLogic = new SortingColumnHeadersLogic<object>();

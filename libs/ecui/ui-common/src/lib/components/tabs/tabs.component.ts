@@ -5,12 +5,13 @@ import { KeyboardEventKey } from "../common/keyboard";
 // It's based on https://blog.thoughtram.io/angular/2015/04/09/developing-a-tabs-component-in-angular-2.html
 // Styled from http://demos.wijmo.com/5/Angular2/TabPanelIntro/TabPanelIntro/
 @Component({
-    // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
     selector: 'twn-tabs, tabs',
     templateUrl: './tabs.component.html',
     styleUrls: [
         "./tabs.component.css"
-    ]
+    ],
+  standalone: false
 })
 export class TabsComponent {
     @Input() tabWidth: string;

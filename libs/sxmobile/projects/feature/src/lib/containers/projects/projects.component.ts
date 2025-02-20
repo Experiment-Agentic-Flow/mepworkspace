@@ -6,9 +6,10 @@ import { Observable, Subject } from 'rxjs';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
 @Component({
-  selector: 'mep-projects',
+	selector: 'mep-projects',
   styleUrl: './projects.component.scss',
   templateUrl: './projects.component.html',
+  standalone: false
 })
 export class ProjectsComponent implements OnDestroy {
   projects: ProcurementProject[] = [];

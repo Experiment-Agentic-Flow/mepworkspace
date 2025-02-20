@@ -16,9 +16,10 @@ import { DxSelectBoxComponent } from 'devextreme-angular';
 import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
-  selector: 'sysque-apply-panel-data',
+	selector: 'sysque-apply-panel-data',
   templateUrl: './apply-panel-data.component.html',
   styleUrls: ['./apply-panel-data.component.scss'],
+  standalone: false
 })
 export class ApplyPanelDataComponent implements OnInit {
   @Output() close = new EventEmitter();

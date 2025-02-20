@@ -30,9 +30,10 @@ export class TableGetRowInfo {
 }  
 
 @Component({
-  selector: 'twineworkspace-table',
+	selector: 'twineworkspace-table',
   templateUrl: './table.component.html',
-  styleUrls: ['./table.component.scss']
+  styleUrls: ['./table.component.scss'],
+  standalone: false
 })
 export class TableComponent implements OnInit {
   public focusOnTextInput = false;

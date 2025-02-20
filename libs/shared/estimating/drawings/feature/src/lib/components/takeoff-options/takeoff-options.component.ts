@@ -4,9 +4,10 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-takeoff-options',
+	selector: 'mep-takeoff-options',
   templateUrl: './takeoff-options.component.html',
   styleUrls: ['./takeoff-options.component.scss'],
+  standalone: false
 })
 export class TakeoffOptionsComponent {
   get showSelectSystems$(): Observable<boolean> {

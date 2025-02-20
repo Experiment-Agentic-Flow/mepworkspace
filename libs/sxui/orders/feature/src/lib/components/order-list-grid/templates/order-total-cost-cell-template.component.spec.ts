@@ -5,10 +5,11 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { OrderTotalCostCellTemplateComponent } from './order-total-cost-cell-template.component';
 
 @Component({
-  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column [dataField]="dataField" [caption]="caption" cellTemplate="orderTotalCostCellTemplate"></dxi-column>
     <order-total-cost-cell-template></order-total-cost-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

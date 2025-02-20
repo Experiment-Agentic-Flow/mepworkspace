@@ -7,8 +7,9 @@ import { Observable, Subscription, of } from 'rxjs';
 import { ISelectCategoryFacade, SELECT_CATEGORY_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/select-category-facade-interface';
 
 @Component({
-  selector: 'sysque-select-category',
-  templateUrl: './select-category.component.html'
+	selector: 'sysque-select-category',
+  templateUrl: './select-category.component.html',
+  standalone: false
 })
 export class SelectCategoryComponent implements OnInit, OnDestroy {
   @Input() selectedCategory: string ;

@@ -30,9 +30,10 @@ import { map, takeUntil } from 'rxjs/operators';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../estimate-flags';
 @Component({
-  selector: 'mep-estimate-grid',
+	selector: 'mep-estimate-grid',
   templateUrl: './estimate-grid.component.html',
   styleUrls: ['./estimate-grid.component.scss'],
+  standalone: false
 })
 export class EstimateGridComponent implements OnChanges, OnDestroy {
   @Input() gridOptions: MEPGridOptions;

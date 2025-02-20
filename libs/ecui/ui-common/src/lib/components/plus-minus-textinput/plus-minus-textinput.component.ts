@@ -4,13 +4,14 @@ import { KeyboardEventKey } from '../common/keyboard';
 import { SpreadsheetClipboard } from "../spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard";
 
 @Component({
-    // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
     selector: "plusminus-text-input",
     templateUrl: "./plus-minus-textinput.component.html",
     styleUrls: [
         "./../textinput/textinput.component.css",
         "./plus-minus-textinput.component.scss"
-    ]
+    ],
+  standalone: false
 })
 export class PlusMinusTextInputComponent extends TextInputComponent implements AfterViewInit {
     @Input() unitTextForNumber: string;

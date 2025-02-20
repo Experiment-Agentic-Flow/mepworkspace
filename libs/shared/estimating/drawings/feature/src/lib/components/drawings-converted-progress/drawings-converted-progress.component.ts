@@ -1,9 +1,10 @@
 import { Component, computed, input } from '@angular/core';
 
 @Component({
-  selector: 'mep-drawings-converted-progress',
+	selector: 'mep-drawings-converted-progress',
   templateUrl: './drawings-converted-progress.component.html',
   styleUrls: ['./drawings-converted-progress.component.scss'],
+  standalone: false
 })
 export class DrawingsConvertedProgressComponent {
   readonly drawingsToUpload = input(0);

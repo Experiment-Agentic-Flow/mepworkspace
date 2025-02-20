@@ -18,12 +18,13 @@ export class ConfirmModalData extends BaseModalData
 }
 
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: "bs-confirm-modal",
   templateUrl: "./bs-confirm-modal.component.html",
   styleUrls: [
       "./../bs-modal.css"
-  ]
+  ],
+  standalone: false
 })
 export class BsConfirmModalComponent extends BsBaseModal {
   validatorKey: (logic: any) => boolean;

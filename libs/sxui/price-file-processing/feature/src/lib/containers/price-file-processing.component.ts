@@ -3,9 +3,10 @@ import { PriceFileProcessingFacade } from '@hcworkspace/sxui/price-file-processi
 import { PriceFileUploadPopupRequest } from '@hcworkspace/sxui/price-file-processing/model';
 
 @Component({
-  selector: 'mep-price-file-processing',
+	selector: 'mep-price-file-processing',
   templateUrl: './price-file-processing.component.html',
   styleUrls: ['./price-file-processing.component.scss'],
+  standalone: false
 })
 export class PriceFileProcessingComponent {
   constructor(private priceFileProcessingFacade: PriceFileProcessingFacade) { }

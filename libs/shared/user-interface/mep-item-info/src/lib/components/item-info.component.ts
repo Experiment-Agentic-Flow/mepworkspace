@@ -2,10 +2,11 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from 
 import { ItemInfo } from '../models/item-info.model';
 
 @Component({
-  selector: 'mep-item-info',
+	selector: 'mep-item-info',
   templateUrl: './item-info.component.html',
   styleUrls: ['./item-info.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class ItemInfoComponent {
   @Input() title: string;

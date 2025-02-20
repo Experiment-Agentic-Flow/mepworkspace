@@ -8,9 +8,10 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SysQueContextMenuComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
 
 @Component({
-  selector: 'system-manager-row-template',
+	selector: 'system-manager-row-template',
   templateUrl: './system-manager-row-template.component.html',
   styleUrls: ['./system-manager-row-template.component.scss'],
+  standalone: false
 })
 export class SystemManagerRowTemplateComponent {
   @Input() rowVm: SystemManagerRowVm;

@@ -9,9 +9,10 @@ import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/
 import { EnvironmentsService } from '../../services/environments/environments.service';
 
 @Component({
-  selector: 'mep-general-page-header',
+	selector: 'mep-general-page-header',
   templateUrl: './general-page-header.component.html',
   styleUrl: './general-page-header.component.scss',
+  standalone: false
 })
 export class GeneralPageHeaderComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();

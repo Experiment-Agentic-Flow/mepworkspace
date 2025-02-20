@@ -28,9 +28,10 @@ import { StateService } from "../../services/state.service";
 import { ToastService } from "../../services/toast.service";
 
 @Component({
-    selector: 'app-forecast-report',
+	selector: 'app-forecast-report',
     templateUrl: './forecast-report.component.html',
-    styleUrls: ['./forecast-report.component.scss']
+    styleUrls: ['./forecast-report.component.scss'],
+  standalone: false
 })
 
 export class ForecastReportComponent implements OnInit, OnDestroy {

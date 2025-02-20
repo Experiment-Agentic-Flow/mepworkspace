@@ -17,9 +17,10 @@ import { StateService } from '../application-services/state.service';
 import { featureScopeName } from '../transloco.scope';
 
 @Component({
-  selector: 'mep-region-selection',
+	selector: 'mep-region-selection',
   templateUrl: './region-selection.component.html',
   styleUrls: ['./region-selection.component.scss'],
+  standalone: false
 })
 export class RegionSelectionComponent implements OnInit {
   applicationSettingsModel: ApplicationSettings = {

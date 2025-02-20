@@ -8,10 +8,11 @@ import { TextInputLogic, TextInputLogicMode, UnitSearchProvider, SuggestionSelec
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
 @Component({
-    // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
     selector: 'edit-variable',
     templateUrl: './edit-variable.component.html',
-    styleUrls: ['./edit-variable.component.scss']
+    styleUrls: ['./edit-variable.component.scss'],
+  standalone: false
 })
 export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, AfterViewChecked {
     @Input() id: string;

@@ -8,10 +8,11 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DrawingGridColumnDefinition } from '@hcworkspace/shared/estimating/drawings/feature';
 
 @Component({
-  selector: 'mep-compare-drawings-list',
+	selector: 'mep-compare-drawings-list',
   templateUrl: './compare-drawings-list.component.html',
   styleUrls: ['./compare-drawings-list.component.scss'],
   providers: [CompareDrawingsListGridConfig, DrawingGridColumnDefinition],
+  standalone: false
 })
 export class CompareDrawingsListComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
