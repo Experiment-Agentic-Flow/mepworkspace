@@ -15,9 +15,10 @@ import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { AssembliesSearchConfigFactory } from './assemblies-search-config.factory';
+import { AssembliesSearchConfigFactoryService } from './assemblies-search-config-factory.service';
+import { TrimbleLibraryApi } from '@hcworkspace/shared/estimating/content-provider/trimble-library/api';
 
-describe('AssembliesSearchConfigFactory', () => {
+describe('AssembliesSearchConfigFactoryService', () => {
   let featureFlagsApi;
   let applicationSettingsApi: ApplicationSettingsApi;
   const trimbleLibrarySearchConfig = {
@@ -38,17 +39,17 @@ describe('AssembliesSearchConfigFactory', () => {
     });
     TestBed.configureTestingModule({
       providers: [
-        AssembliesSearchConfigFactory,
+        AssembliesSearchConfigFactoryService,
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
         { provide: ComponentSearchConfigFactory, useValue: topazComponentSearchConfigFactory },
-        { provide: TrimbleLibrarySearchConfigFactory, useValue: trimbleLibraryComponentSearchConfigFactory },
+        { provide: TrimbleLibraryApi, useValue: trimbleLibraryComponentSearchConfigFactory },
       ],
     });
   });
 
   it('should be created', () => {
-    const subject = TestBed.inject(AssembliesSearchConfigFactory);
+    const subject = TestBed.inject(AssembliesSearchConfigFactoryService);
     expect(subject).toBeTruthy();
   });
 
@@ -57,7 +58,7 @@ describe('AssembliesSearchConfigFactory', () => {
     jest.spyOn(applicationSettingsApi, 'region').mockReturnValue('UK' as Region);
     jest.spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
       .mockReturnValue(of(trimbleLibrarySearchConfig));
-    const subject = TestBed.inject(AssembliesSearchConfigFactory);
+    const subject = TestBed.inject(AssembliesSearchConfigFactoryService);
 
     let config;
     subject.getSearchConfigs().subscribe((result) => {
@@ -78,7 +79,7 @@ describe('AssembliesSearchConfigFactory', () => {
     jest.spyOn(applicationSettingsApi, 'region').mockReturnValue('US' as Region);
     jest.spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
       .mockReturnValue(of(trimbleLibrarySearchConfig));
-    const subject = TestBed.inject(AssembliesSearchConfigFactory);
+    const subject = TestBed.inject(AssembliesSearchConfigFactoryService);
 
     let config;
     subject.getSearchConfigs().subscribe((result) => {
