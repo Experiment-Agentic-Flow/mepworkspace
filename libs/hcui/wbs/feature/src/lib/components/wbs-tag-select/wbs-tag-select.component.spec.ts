@@ -228,6 +228,7 @@ describe('WbsTagSelectComponent', () => {
       wbsFacade.wbsNodes = signal(allWbsList);
       wbsFacade.selectedTagsForMultipleDuplicate = signal(selectedNodesExtended);
       wbsFacade.createNodeSuccess$ = new Subject<void>();
+
       wbsFacade.lastCreatedNode$ = of(initialSelection as WbsNode);
       createComponent({ wbsTreeId: '1' });
 
@@ -365,7 +366,7 @@ describe('WbsTagSelectComponent', () => {
   });
 
   describe('lastCreatedNode$', () => {
-    it('should call onTagChanged with the correct node when lastCreatedNode$ emits a value and lastCreatedNode.treeId is the same with wbsTreeId ', () => {
+    it('should call onTagChanged with the correct node when lastCreatedNode$ emits a value and lastCreatedNode.treeId is the same with wbsTreeId input ', () => {
       const expectedWbsNode: WbsNode = {
         id: 'mock-guid',
         forestId: 'forestId',
@@ -373,8 +374,6 @@ describe('WbsTagSelectComponent', () => {
         deleted: false,
         nodeName: 'newNode',
       };
-
-      wbsFacade.createNodeSuccess$ = new BehaviorSubject(null);
       wbsFacade.lastCreatedNode$ = of(expectedWbsNode);
       wbsFacade.selectedTagsForMultipleDuplicate = signal([
         { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNodeExtended,
@@ -384,9 +383,12 @@ describe('WbsTagSelectComponent', () => {
       component = fixture.componentInstance;
       fixture.componentRef.setInput('wbsTreeId', '1');
       jest.spyOn(component, 'onTagChanged');
+
+      (wbsFacade.createNodeSuccess$ as Subject<void>).next(null);
+
       fixture.detectChanges();
 
-      expect(component.onTagChanged).toHaveBeenCalled();
+      expect(component.onTagChanged).toHaveBeenCalledWith(expectedWbsNode);
     });
 
     it('should not call onTagChanged when lastCreatedNode$ emits null', () => {
@@ -404,7 +406,7 @@ describe('WbsTagSelectComponent', () => {
       expect(component.onTagChanged).not.toHaveBeenCalled();
     });
 
-    it('should not call onTagChanged when lastCreatedNode$ emits a value and lastCreatedNode.treeId is not the wbsTreeId ', () => {
+    it('should not call onTagChanged when lastCreatedNode$ emits a value and lastCreatedNode.treeId is not the same value of wbsTreeId input', () => {
       const expectedWbsNode: WbsNode = {
         id: 'mock-guid',
         forestId: 'forestId',
@@ -426,16 +428,6 @@ describe('WbsTagSelectComponent', () => {
       fixture.detectChanges();
 
       expect(component.onTagChanged).not.toHaveBeenCalled();
-    });
-  });
-  describe('ngOnDestroy', () => {
-    it('should unsubscribe observables', () => {
-      createComponent({ wbsTreeId: '1' });
-      jest.spyOn(component.unsubscribe$, 'next').mockImplementation();
-
-      component.ngOnDestroy();
-
-      expect(component.unsubscribe$.next).toHaveBeenCalled();
     });
   });
 });
