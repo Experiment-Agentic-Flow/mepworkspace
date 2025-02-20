@@ -6,7 +6,8 @@ import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ChangeDetect
 @Component({ // TODOSS - why is this a component
   selector: "selected-item-data-source",
   template: "",
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: true
 })
 export class SelectedItemDataSourceComponent {
 

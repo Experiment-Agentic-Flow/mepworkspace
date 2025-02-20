@@ -1,18 +1,9 @@
 export * from './lib/utils-common.module';
-export * from './lib/services/toast/toast.service';
-export * from './lib/services/dateUtils/dateutils.service';
 export * from './lib/directives/busy.directive';
-
-export * from './lib/models/currency.model';
-export * from './lib/services/grid-row-manager/new-row.config';
-export * from './lib/services/grid-row-manager/new-row.model';
 export * from './lib/services/modal-url/modal-url-service';
 export * from './lib/components/common/nameof';
 
 export * from './lib/components/common/twineexception';
-export * from './lib/components/data-sources/twine-data-sources.module';
-export * from './lib/components/data-sources/get-suggestions-data-source/get-suggestions-data-source';
-export * from './lib/components/data-sources/selected-item-data-source/selected-item-data-source.component';
 export * from './lib/components/directives/on-keys/KeyCombination';
 export * from './lib/components/directives/on-keys/click-on-enter-or-space.directive';
 export * from './lib/components/directives/on-keys/click-on-enter.directive';
@@ -25,9 +16,7 @@ export * from './lib/components/directives/text-input/text-input-on-input-valida
 export * from './lib/components/directives/text-input/text-input-selected-item.directive';
 export * from './lib/components/directives/text-input/text-input-validator-base';
 export * from './lib/components/directives/blur-branch.directive';
-export * from './lib/components/directives/init.directive';
 export * from './lib/components/directives/jquery-event-to-dom-event.directive';
-export * from './lib/components/directives/keep-focus-on-error.directive';
 export * from './lib/components/directives/size-to-parent.directive';
 export * from './lib/components/directives/twine-common-directives.module';
 export * from './lib/components/errormessages/error-messages.component';
@@ -65,19 +54,12 @@ export * from './lib/components/localization/datetimeformats';
 export * from './lib/components/localization/formatparse';
 export * from './lib/components/localization/formatvalue';
 export * from './lib/components/localization/LocalizationManager';
-export * from './lib/components/localization/strings.de-DE';
 export * from './lib/components/pipes/pipe';
 export * from './lib/components/pipes/search.pipe';
 export * from './lib/components/row-helper/row-helper';
 export * from './lib/components/stopwatch/StopWatch';
 export * from './lib/components/textinputrules/textinputrules';
-export * from './lib/services/dateUtils/dateutils.service';
-
-export * from './lib/services/grid-row-manager/new-row.config';
-export * from './lib/services/grid-row-manager/new-row.model';
 export * from './lib/services/modal-url/modal-url-service';
-export * from './lib/services/stringUtils/string-utils.service';
-export * from './lib/services/toast/toast.service';
 export * from './lib/services/userappdata-resolve/userappdata-resolve.service';
 export * from './lib/application-services/state.service';
 export * from './lib/services/crud-service/CrudService';

@@ -12,7 +12,8 @@ import {
 @Component({ // TODOSS - not sure what the purpose of this component
     selector: "get-suggestions-data-source",
     template: "",
-    changeDetection: ChangeDetectionStrategy.OnPush
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    standalone: true,
 })
 export class GetSuggestionsDataSourceComponent /*implements OnChanges */ {
 
