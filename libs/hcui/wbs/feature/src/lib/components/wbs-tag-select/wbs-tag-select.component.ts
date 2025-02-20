@@ -3,8 +3,6 @@ import {
   computed,
   inject,
   input,
-  OnDestroy,
-  OnInit,
   signal,
   ViewChild,
   WritableSignal,
@@ -16,8 +14,9 @@ import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { CommonModule } from '@angular/common';
-import { distinctUntilChanged, filter, Subject, takeUntil, withLatestFrom } from 'rxjs';
-import { ta } from 'date-fns/locale';
+import { filter, Subject, takeUntil, withLatestFrom } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
 
 @Component({
   selector: 'mep-wbs-tag-select',
@@ -34,7 +33,7 @@ import { ta } from 'date-fns/locale';
   templateUrl: './wbs-tag-select.component.html',
   styleUrl: './wbs-tag-select.component.scss',
 })
-export class WbsTagSelectComponent implements OnInit, OnDestroy {
+export class WbsTagSelectComponent {
   @ViewChild('ngSelect') ngSelect: NgSelectComponent;
 
   public readonly MULTIPLE_VALUES = 'Multiple Values';
@@ -45,12 +44,12 @@ export class WbsTagSelectComponent implements OnInit, OnDestroy {
   searchText: WritableSignal<string> = signal('');
   readonly unsubscribe$ = new Subject<void>();
 
-  ngOnInit(): void {
+  constructor() {
     this.wbsFacade.createNodeSuccess$
       .pipe(
         withLatestFrom(this.wbsFacade.lastCreatedNode$),
         filter(([_, node]) => !!node && node.treeId === this.wbsTreeId()),
-        takeUntil(this.unsubscribe$)
+        takeUntilDestroyed()
       )
       .subscribe(([_, node]) => {
         this.onTagChanged(node);
@@ -105,10 +104,6 @@ export class WbsTagSelectComponent implements OnInit, OnDestroy {
     this.wbsFacade.isCreateWbsTagPopupVisible.set(true);
     this.wbsFacade.categoryWbsTagId.set(this.selectedTag().treeId);
     this.ngSelect.close();
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
   }
 
   private trimValues(wbsNodes: WbsNode[]): WbsNode[] {

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, ViewChild, ElementRef, OnInit, effect, OnDestroy } from '@angular/core';
+import { Component, computed, inject, ViewChild, ElementRef, effect, OnDestroy } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, FormControl, FormGroup } from '@angular/forms';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
@@ -38,13 +38,8 @@ export class CreateWbsTagComponent implements OnDestroy {
   currentBreakdown: { id: string; name: string };
   availableBreakdowns: { id: string; name: string }[] = [];
   @ViewChild('tagName') tagNameInput: ElementRef;
-  customerForestId: string;
 
   constructor(private translocoService: TranslocoService) {
-
-    effect(() => {
-      this.customerForestId = this.wbsFacade.customerForestId();
-    });
 
     this.availableBreakdowns = this.hcuiEstimatesApi
       .estimateWbsTreeList()
@@ -85,7 +80,7 @@ export class CreateWbsTagComponent implements OnDestroy {
       const wbsNode: WbsNode = {
         id: Guid.create().toString(),
         nodeName: this.newWbsTagForm.value.tagName.trim(),
-        forestId: this.customerForestId,
+        forestId: this.wbsFacade.customerForestId(),
         treeId: this.currentBreakdown.id,
         deleted: false,
       };

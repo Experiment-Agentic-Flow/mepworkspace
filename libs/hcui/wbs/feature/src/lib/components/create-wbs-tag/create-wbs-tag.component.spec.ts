@@ -7,7 +7,6 @@ import { CreateWbsTagComponent } from './create-wbs-tag.component';
 import { MockService } from 'ng-mocks';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { of } from 'rxjs';
 import { Guid } from 'guid-typescript';
 
 describe('CreateWbsTagComponent', () => {
@@ -55,16 +54,6 @@ describe('CreateWbsTagComponent', () => {
   it('should create', () => {
     initComponent();
     expect(component).toBeTruthy();
-  });
-  it('should set customerForestId when customerForestId emits a value', () => {
-    initComponent();
-    const wbsFacade = TestBed.inject(WbsFacade);
-    const expectedCustomerForest = 'customerForest1';
-    wbsFacade.customerForestId = signal(expectedCustomerForest);
-    initComponent();
-    fixture.detectChanges();
-
-    expect(component.customerForestId).toBe(expectedCustomerForest);
   });
 
   describe('closePopUp', () => {
@@ -129,13 +118,12 @@ describe('CreateWbsTagComponent', () => {
     it('should create a new wbs node when form is valid and close the popup', () => {
       initComponent();
       jest.spyOn(Guid, 'create').mockReturnValue({ toString: () => 'mock-guid' } as any);
-
-      component.customerForestId = 'mock-forest-id';
+      (wbsFacade.customerForestId as WritableSignal<string>).set('customerForestId');
       component.newWbsTagForm.setValue({ tagName: 'newNode' });
       component.currentBreakdown = { id: 'workBreakdown1', name: 'workBreakdown1' };
       const expectedWbsNode: WbsNode = {
         id: 'mock-guid',
-        forestId: component.customerForestId,
+        forestId: wbsFacade.customerForestId(),
         treeId: component.currentBreakdown.id,
         deleted: false,
         nodeName: 'newNode',
