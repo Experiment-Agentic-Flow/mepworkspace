@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
-  selector: 'mep-bom-supplier-grouping-template',
+	selector: 'mep-bom-supplier-grouping-template',
   template: `
     <div
       id="customBomGroupCellTemplate"
@@ -15,6 +15,7 @@ import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class BomSupplierGroupingTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

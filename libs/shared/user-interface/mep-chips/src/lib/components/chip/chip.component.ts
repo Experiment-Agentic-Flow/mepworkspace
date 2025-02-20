@@ -1,9 +1,10 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
-  selector: 'mep-chip',
+	selector: 'mep-chip',
   templateUrl: './chip.component.html',
   styleUrls: ['./chip.component.scss'],
+  standalone: false
 })
 export class ChipComponent {
   @Input() id = 'coloredChip';

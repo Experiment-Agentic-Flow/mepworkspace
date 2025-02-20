@@ -27,9 +27,10 @@ import { TakeoffDuplicateAssemblyItemComponent } from './takeoff-duplicate-assem
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Component({
-  selector: 'mep-length-count-assembly',
+	selector: 'mep-length-count-assembly',
   template: ``,
   providers: [{ provide: LengthCountAssemblyComponent, useExisting: forwardRef(() => MockLengthCountComponent) }],
+  standalone: false
 })
 export class MockLengthCountComponent extends MockComponent(LengthCountAssemblyComponent) {
   get lengthCountForm() {

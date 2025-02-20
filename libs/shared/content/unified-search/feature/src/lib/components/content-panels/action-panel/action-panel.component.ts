@@ -9,9 +9,10 @@ import { map, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { ActionsOptions } from './action-panel.options';
 
 @Component({
-  selector: 'mep-content-search-action-panel',
+	selector: 'mep-content-search-action-panel',
   templateUrl: './action-panel.component.html',
   styleUrls: ['./action-panel.component.scss'],
+  standalone: false
 })
 export class ActionPanelComponent implements OnInit, OnDestroy {
   @Input() options: ActionsOptions = new ActionsOptions();

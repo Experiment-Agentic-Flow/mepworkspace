@@ -5,9 +5,10 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
 @Component({
-  selector: 'mep-quick-list-item',
+	selector: 'mep-quick-list-item',
   templateUrl: './quick-list-item.component.html',
   styleUrl: './quick-list-item.component.scss',
+  standalone: false
 })
 export class QuickListItemComponent implements OnInit, AfterViewChecked, OnDestroy {
   @ViewChild('editIconEl') editIconEl!: ElementRef;

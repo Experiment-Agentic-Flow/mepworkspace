@@ -14,7 +14,10 @@ import { Component } from '@angular/core';
 import { AcceptedTerms } from '../models/accepted-terms.model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
-@Component({ template: '' })
+@Component({
+	template: '',
+  standalone: false
+})
 class FakeComponent {}
 
 describe('TermsOfServiceEffects', () => {

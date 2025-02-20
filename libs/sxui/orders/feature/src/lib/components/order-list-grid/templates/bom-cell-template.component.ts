@@ -5,7 +5,7 @@ import { OrderSummaryResponse, ProjectInfo } from '@hcworkspace/sxui/orders/mode
 import { StateService } from '../../../application-services/state.service';
 
 @Component({
-  selector: 'mep-bom-cell-template',
+	selector: 'mep-bom-cell-template',
   template: `
     <div
       #bomNameElement
@@ -47,6 +47,7 @@ import { StateService } from '../../../application-services/state.service';
       }
     `,
   ],
+  standalone: false
 })
 export class BomCellTemplateComponent {
   constructor(private stateService: StateService, private router: Router) {}

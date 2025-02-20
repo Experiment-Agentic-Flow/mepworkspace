@@ -7,9 +7,10 @@ import { ImageService, ImageToSvgConverter } from '@hcworkspace/shared/utilities
 import { PdfLoader, PdfRenderer } from '@hcworkspace/shared/utilities/pdf';
 
 @Component({
-  selector: 'mep-symbol-point-create',
+	selector: 'mep-symbol-point-create',
   templateUrl: './symbol-point-create.component.html',
   styleUrls: ['./symbol-point-create.component.scss'],
+  standalone: false
 })
 export class SymbolPointCreateComponent {
   svgSymbolContent: string;

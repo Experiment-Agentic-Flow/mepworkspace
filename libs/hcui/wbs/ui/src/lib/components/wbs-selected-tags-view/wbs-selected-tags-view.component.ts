@@ -2,9 +2,10 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 
 @Component({
-  selector: 'mep-wbs-selected-tags-view',
+	selector: 'mep-wbs-selected-tags-view',
   templateUrl: './wbs-selected-tags-view.component.html',
   styleUrls: ['./wbs-selected-tags-view.component.scss'],
+  standalone: false
 })
 export class WbsSelectedTagsViewComponent implements OnInit {
   @Input() items: WbsNodeExtended[];

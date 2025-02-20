@@ -3,9 +3,10 @@ import { Observable } from 'rxjs';
 import { MaterialPricingModel } from '@hcworkspace/hcui/closeout/data-access';
 
 @Component({
-  selector: 'mep-finalmaterial',
+	selector: 'mep-finalmaterial',
   templateUrl: './finalmaterial.component.html',
-  styleUrls: ['./finalmaterial.component.scss', '../finalmaster/finalmaster.component.scss']
+  styleUrls: ['./finalmaterial.component.scss', '../finalmaster/finalmaster.component.scss'],
+  standalone: false
 })
 export class FinalmaterialComponent implements OnInit {
   @Input() materialPricingModel: MaterialPricingModel;

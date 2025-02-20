@@ -2,9 +2,10 @@ import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core
 import { PopupConfig } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
-  selector: 'mep-base-popup',
+	selector: 'mep-base-popup',
   templateUrl: './base-popup.component.html',
   styleUrl: './base-popup.component.scss',
+  standalone: false
 })
 export class BasePopupComponent implements OnDestroy {
   @Input() visible: boolean = false;

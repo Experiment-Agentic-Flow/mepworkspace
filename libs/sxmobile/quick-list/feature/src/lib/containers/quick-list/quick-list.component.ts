@@ -17,9 +17,10 @@ import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
 @Component({
-  selector: 'mep-quick-list',
+	selector: 'mep-quick-list',
   templateUrl: './quick-list.component.html',
   styleUrl: './quick-list.component.scss',
+  standalone: false
 })
 export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('editNameInput') editNameInput!: ElementRef;

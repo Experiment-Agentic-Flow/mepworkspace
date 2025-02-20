@@ -11,9 +11,10 @@ import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items
 
 
 @Component({
-  selector: 'mep-recommended-takeoff',
+	selector: 'mep-recommended-takeoff',
   templateUrl: './recommended-takeoff-search.component.html',
   styleUrls: ['./recommended-takeoff-search.component.scss'],
+  standalone: false
 })
 export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;

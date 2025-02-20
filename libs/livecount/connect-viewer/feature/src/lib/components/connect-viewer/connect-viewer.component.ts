@@ -11,9 +11,10 @@ export const workspaceAPI = {
   getConnectEmbedUrl: getConnectEmbedUrl,
 };
 @Component({
-  selector: 'connect-viewer',
+	selector: 'connect-viewer',
   templateUrl: './connect-viewer.component.html',
   styleUrls: ['./connect-viewer.component.scss'],
+  standalone: false
 })
 export class ConnectViewerComponent implements OnInit {
   public connectToken: string;

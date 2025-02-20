@@ -5,9 +5,10 @@
 import { Component, Input, EventEmitter, Output } from '@angular/core';
 
 @Component({
-  selector: 'dx-button',
+	selector: 'dx-button',
   template: '',
-  host: { '(click)': 'clicked()' }
+  host: { '(click)': 'clicked()' },
+  standalone: false,
 })
 export class DxButtonTestDoubleComponent {
   @Input() useSubmitBehavior;

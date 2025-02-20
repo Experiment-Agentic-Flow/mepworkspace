@@ -13,9 +13,10 @@ import { SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 
 @Component({
-  selector: 'mep-manufacturers',
+	selector: 'mep-manufacturers',
   templateUrl: './manufacturers.component.html',
   styleUrls: ['./manufacturers.component.scss'],
+  standalone: false
 })
 export class ManufacturersComponent implements OnInit {
   defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;

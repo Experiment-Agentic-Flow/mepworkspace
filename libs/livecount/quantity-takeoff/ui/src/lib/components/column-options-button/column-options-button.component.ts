@@ -1,9 +1,10 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
-  selector: 'mep-column-options-button',
+	selector: 'mep-column-options-button',
   templateUrl: './column-options-button.component.html',
   styleUrls: ['./column-options-button.component.scss'],
+  standalone: false
 })
 export class ColumnOptionsButtonComponent {
   @Input() visibleColumnsList: string[];

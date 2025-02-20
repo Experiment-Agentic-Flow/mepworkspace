@@ -15,9 +15,10 @@ import { filter, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'mep-ecui-graphical-takeoff',
+	selector: 'mep-ecui-graphical-takeoff',
   templateUrl: './ecui-graphical-takeoff.component.html',
   styleUrls: ['./ecui-graphical-takeoff.component.scss'],
+  standalone: false
 })
 export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject<void>();

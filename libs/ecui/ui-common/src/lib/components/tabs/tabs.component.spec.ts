@@ -113,7 +113,7 @@ describe(TabsComponent.name, () => {
 });
 
 @Component({
-  selector: 'test-tabs',
+	selector: 'test-tabs',
   template: `
     <twn-tabs tabWidth="250px" linePadding="2px">
       <twn-tab id="tab1" tabTitle="Tab1" icon="common-cost-types.svg">
@@ -121,7 +121,8 @@ describe(TabsComponent.name, () => {
         <input type="text" id="input2"/>
       </twn-tab>
     </twn-tabs>
-  `
+  `,
+  standalone: false
 })
 class TestTabsComponent {
   @ViewChild(TabsComponent) tabsComp: TabsComponent;

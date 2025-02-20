@@ -13,9 +13,10 @@ import {
 } from '../../models/sysque-size-range-vm';
 
 @Component({
-  selector: 'sysque-datagrid-size-range',
+	selector: 'sysque-datagrid-size-range',
   templateUrl: './sysque-datagrid-size-range.component.html',
   styleUrls: ['./sysque-datagrid-size-range.component.scss'],
+  standalone: false
 })
 export class SysqueDatagridSizeRangeComponent implements OnInit {
   @Input() dataGrid: SysqueSizeRangeVM = new SysqueSizeRangeVM();

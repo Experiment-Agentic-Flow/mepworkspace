@@ -50,7 +50,10 @@ describe('CanvasComponent', () => {
 
   let intervalUtils: IntervalUtils;
 
-  @Component({ selector: 'mep-canvas-context-menu', template: '' })
+  @Component({
+	selector: 'mep-canvas-context-menu', template: '',
+  standalone: false
+})
   class ContextMenuComponentStubComponent {
     @Input() target;
     @Input() isInAdderMode;

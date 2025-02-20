@@ -9,7 +9,7 @@ import {
 } from '@angular/forms';
 
 @Component({
-  selector: 'mep-item-description',
+	selector: 'mep-item-description',
   templateUrl: './item-description.component.html',
   styleUrls: ['./item-description.component.scss'],
   providers: [
@@ -24,6 +24,7 @@ import {
       multi: true,
     },
   ],
+  standalone: false
 })
 export class ItemDescriptionComponent implements ControlValueAccessor, Validator, AfterViewInit {
   @Input() description: string;

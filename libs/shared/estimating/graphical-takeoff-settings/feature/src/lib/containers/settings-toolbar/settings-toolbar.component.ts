@@ -2,9 +2,10 @@ import { Component, OnInit, Output, Input, EventEmitter } from '@angular/core';
 import { SettingsSection } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 
 @Component({
-  selector: 'mep-settings-toolbar',
+	selector: 'mep-settings-toolbar',
   templateUrl: './settings-toolbar.component.html',
   styleUrls: ['./settings-toolbar.component.scss'],
+  standalone: false
 })
 export class SettingsToolbarComponent implements OnInit {
   @Input() sections: SettingsSection[];

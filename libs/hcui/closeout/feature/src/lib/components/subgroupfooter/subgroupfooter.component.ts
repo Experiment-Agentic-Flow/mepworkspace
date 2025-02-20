@@ -4,9 +4,10 @@ import { SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Component({
-  selector: 'mep-subgroupfooter',
+	selector: 'mep-subgroupfooter',
   templateUrl: './subgroupfooter.component.html',
-  styleUrls: ['./subgroupfooter.component.scss']
+  styleUrls: ['./subgroupfooter.component.scss'],
+  standalone: false
 })
 
 export class SubgroupfooterComponent implements OnInit {

@@ -7,13 +7,14 @@ import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 // Clicking input may result in: zone.js:192 Uncaught TypeError: Cannot read property 'setAttribute' of null
 // So switch to use error div instead of dropdown since we can't search large number of users
 @Component({
-  // tslint:disable-next-line: component-selector
+	// tslint:disable-next-line: component-selector
   selector: 'search-person',
   templateUrl: './SearchPersonComponent.html',
   styleUrls: [
     '../../../../../../../ui-common/src/lib/components/bs-dropdown/base-dropdown/base-dropdown.css',
     '../../../../../../../ui-common/src/lib/components/textinput/textinput.component.css'
-  ]
+  ],
+  standalone: false
 })
 export class SearchPersonComponent {
   @Input() id: string;

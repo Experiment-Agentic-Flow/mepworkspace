@@ -68,7 +68,7 @@ type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
 
 @Component({
-  selector: 'mep-summary-grid',
+	selector: 'mep-summary-grid',
   templateUrl: './summary-grid.component.html',
   styleUrls: ['./summary-grid.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -81,6 +81,7 @@ type excelExporterType = { exportDataGrid };
     SummaryGridUkConfig,
     SummaryGridColumnDefinition,
   ],
+  standalone: false
 })
 export class SummaryGridComponent implements OnDestroy, OnInit {
   @Output() emptyValueChanged = new EventEmitter<keyof EstimateLineItem>();

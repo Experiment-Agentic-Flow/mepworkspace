@@ -2,7 +2,10 @@ import { Component } from '@angular/core';
 import dxDataGrid, { Column } from 'devextreme/ui/data_grid';
 import { MEPExtensionMethods } from '../../extensions/extension-methods';
 
-@Component({ template: '' })
+@Component({
+	template: '',
+  standalone: false
+})
 export abstract class BaseCellTemplateComponent {
   abstract extensionMethods: MEPExtensionMethods;
   abstract isGroupingApplied: boolean;
