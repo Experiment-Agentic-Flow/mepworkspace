@@ -249,6 +249,66 @@ describe('LayersFacade', () => {
       jest.useRealTimers();
     });
 
+    it('should not dispatch createLayerTemplate action when customer already has templates created', async () => {
+      jest.useFakeTimers();
+      licenseAccountIdSignal.set('test');
+      regionSignal.set('NL');
+      companyStylesSignal.set([{ name: 'Electrical 1', id: 'style-id-1' } as Style]);
+
+      const customerCreatedLayerTemplates: LayerTemplateToCreate[] = [
+        {
+          name: 'Custom Layer template',
+          metadata: {
+            description: 'Custom electrical layers',
+            industries: ['Electrical', 'ICT'],
+          },
+          layers: [{ nodeName: 'Electrical 1', metadata: { styleReferenceId: 'style-id-1' } }],
+        },
+        {
+          name: 'Custom Layer template 2',
+          metadata: {
+            description: 'Custom mechanical layers',
+            industries: ['Mechanical'],
+          },
+          layers: [{ nodeName: 'Mechanical 1', metadata: { styleReferenceId: 'style-id-2' } }],
+        },
+      ];
+
+      const existingLayerTemplate: LayerTemplateToCreate = {
+        name: 'Layer template',
+        metadata: {
+          description: 'Electrical layers',
+          industries: ['Electrical', 'ICT'],
+        },
+        layers: [{ nodeName: 'Electrical 1', metadata: { styleReferenceId: 'style-id-1' } }],
+      };
+
+      jest.spyOn(defaultLayersProvider, 'getDefaultLayerTemplatesByRegion').mockReturnValue([existingLayerTemplate]);
+
+      const mockStore = TestBed.inject(Store);
+
+      jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
+        if (selector === layersQuery.getLayerTemplates) {
+          return of(customerCreatedLayerTemplates);
+        }
+        if (selector === layersQuery.getIsLayerTemplateSaveInProgress) {
+          return of(false);
+        }
+        return EMPTY;
+      });
+
+      jest.spyOn(mockStore, 'dispatch').mockImplementation();
+
+      TestBed.inject(LayersFacade);
+
+      jest.advanceTimersByTime(50);
+      await jest.runAllTimersAsync();
+
+      expect(mockStore.dispatch).not.toHaveBeenCalled();
+
+      jest.useRealTimers();
+    });
+
     it('should not dispatch createLayerTemplate action when layerTemplates are already loaded', async () => {
       jest.useFakeTimers();
       licenseAccountIdSignal.set('test');
