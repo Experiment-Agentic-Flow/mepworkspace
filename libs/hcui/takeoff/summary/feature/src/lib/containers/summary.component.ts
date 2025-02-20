@@ -176,7 +176,7 @@ export class SummaryComponent implements CanComponentDeactivate {
         text: this.translocoService.translate('summaryFeature.updatePricesText'),
         templateClass: signal('theme-button-secondary btn-sm ticons ticons-autorenew'),
         isVisible: computed(() => !this.updatePricesHidden()),
-        isDisabled: this.isGridEmpty,
+        isDisabled: computed(() => !this.manufacturerPriceUpdateFacade.signalRConnected() || this.isGridEmpty()),
         tooltip: computed(() => {
           return this.translocoService.translate(
             this.isGridEmpty() === true ? 'summaryFeature.updatePricesTooltip' : 'summaryFeature.updatePricesText'
