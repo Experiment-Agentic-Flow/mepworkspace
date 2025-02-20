@@ -2,12 +2,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FiltersComponent } from './filters.component';
 import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import {
   FERGUSON_FEATURED_LABEL,
   FILTER_DATA_ADAPTED_MOCK,
-  FILTERS_DATA_MOCK,
+  Filters,
   FILTERS_TEST_DATA_MOCK,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { ActivatedRoute } from '@angular/router';
@@ -22,9 +22,9 @@ describe('FiltersComponent', () => {
 
   beforeEach(async () => {
     mockSearchFacade = {
-      filtersData$: of(FILTERS_TEST_DATA_MOCK) as any,
+      filtersData$: of<Filters>(FILTERS_TEST_DATA_MOCK),
     };
-
+    
     mockActivatedRoute = {
       queryParams: of({ showCategories: true }),
     };
@@ -87,7 +87,7 @@ describe('FiltersComponent', () => {
   });
 
   it('should subscribe to filters data on init when there are saved invalid filters in query params', () => {
-    mockSearchFacade.filtersData$ = of(null) as any;
+    mockSearchFacade.filtersData$ = of(null) as Observable<Filters>;
     mockActivatedRoute['snapshot'] = { queryParams: { manufacturers: 'testInvalidFilterValue' } };
 
     const spy = jest.spyOn(component, 'clearFilters');

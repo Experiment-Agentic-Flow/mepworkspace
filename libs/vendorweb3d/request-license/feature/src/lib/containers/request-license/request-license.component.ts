@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { PAGE_MODE_FORM, PAGE_MODE_SUCCESS, PageMode } from '@hcworkspace/vendorweb3d/request-license/model';
 import { Vendorweb3dRequestLicenseFacade } from '@hcworkspace/vendorweb3d/request-license/data-access';
 import { Subject, take, takeUntil } from 'rxjs';
@@ -9,7 +9,7 @@ import { Router } from '@angular/router';
   templateUrl: './request-license.component.html',
   styleUrls: ['./request-license.component.scss'],
 })
-export class RequestLicenseComponent implements OnInit {
+export class RequestLicenseComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   pageMode: PageMode = PAGE_MODE_FORM;
   constructor(

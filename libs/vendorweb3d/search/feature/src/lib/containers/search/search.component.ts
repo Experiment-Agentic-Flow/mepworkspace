@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Observable, skip, Subject, takeUntil, take, combineLatest, filter, tap } from 'rxjs';
 import { SearchService } from '../../services/search.service';
@@ -41,7 +41,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
   templateUrl: './search.component.html',
   styleUrls: ['./search.component.scss'],
 })
-export class SearchComponent implements OnInit, AfterViewInit {
+export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('treeContainer') treeContainer!: ElementRef;
 
   toggleTreeView: boolean;
@@ -62,9 +62,8 @@ export class SearchComponent implements OnInit, AfterViewInit {
   allProductsPerPageSelectionState: boolean | null; // false - unchecked, true - checked, null - indeterminate
   hasSelectedSchedule: boolean;
   hasExtendedAccess: boolean;
-  productDetails$: Observable<any>;
+  productDetails$: Observable<ProductDetails>;
   areProductDetailsLoading$: Observable<boolean>;
-  productDetailsLoadingError$: Observable<any>;
 
   isProductPopupVisible$: Observable<boolean>;
   isDownloadsPopupVisible$: Observable<boolean>;
@@ -126,7 +125,6 @@ export class SearchComponent implements OnInit, AfterViewInit {
 
     this.productDetails$ = this.productFacade.productDetails$;
     this.areProductDetailsLoading$ = this.productFacade.areProductDetailsLoading$;
-    this.productDetailsLoadingError$ = this.productFacade.productDetailsLoadingError$;
     this.isProductPopupVisible$ = this.popupControlService.showProductPopup;
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
@@ -301,11 +299,11 @@ export class SearchComponent implements OnInit, AfterViewInit {
   }
 
   applyFiltersByQuery(params: Params): void {
-    const manufacturers = this.getFilterData('manufacturers', params['manufacturers']);
-    const categories = this.getFilterData('categories', params['categories']);
-    const materials = this.getFilterData('materials', params['materials']);
-    const installTypes = this.getFilterData('installTypes', params['installTypes']);
-    const productTypes = this.getFilterData('productTypes', params['productTypes']);
+    const manufacturers = this.getFilterData(params['manufacturers']);
+    const categories = this.getFilterData(params['categories']);
+    const materials = this.getFilterData(params['materials']);
+    const installTypes = this.getFilterData(params['installTypes']);
+    const productTypes = this.getFilterData(params['productTypes']);
     const fergusonFeatured = params['fergusonFeatured'] || false;
 
     this.filtersState = {
@@ -325,7 +323,7 @@ export class SearchComponent implements OnInit, AfterViewInit {
     this.searchFacade.setFiltersState(this.filtersState);
   }
 
-  getFilterData(type: string, param: string): string {
+  getFilterData(param: string): string {
     return param || DEFAULT_FILTER_VALUE;
   }
 
@@ -483,7 +481,7 @@ export class SearchComponent implements OnInit, AfterViewInit {
       });
   }
 
-  trackProducts(index: number, product: Product): number {
+  trackProducts(product: Product): number {
     return product.id;
   }
 

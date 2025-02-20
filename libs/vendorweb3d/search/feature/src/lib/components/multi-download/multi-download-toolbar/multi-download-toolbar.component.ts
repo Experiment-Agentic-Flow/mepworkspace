@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MultiDownloadOptions } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
@@ -17,7 +17,7 @@ import { filter, Subject, takeUntil } from 'rxjs';
   templateUrl: './multi-download-toolbar.component.html',
   styleUrl: './multi-download-toolbar.component.scss',
 })
-export class MultiDownloadToolbarComponent implements OnInit {
+export class MultiDownloadToolbarComponent implements OnInit, OnDestroy {
   @Input() selectedProducts: Product[];
   @Input() totalResultCount: number;
   @Output() addedToDownloads = new EventEmitter<void>();
@@ -80,7 +80,7 @@ export class MultiDownloadToolbarComponent implements OnInit {
   private populateSelectedFilesList(product: Product[], downloadOption: string): ProductDetailsFile[] {
     const selectedFileTypes = this.getSelectedFileTypes(downloadOption);
 
-    let result: ProductDetailsFile[] = [];
+    const result: ProductDetailsFile[] = [];
 
     product.forEach((file) => {
       if (downloadOption === MultiDownloadOptions.ALL) {
@@ -98,6 +98,7 @@ export class MultiDownloadToolbarComponent implements OnInit {
         });
       }
     });
+    
     return result;
   }
 

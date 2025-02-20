@@ -5,7 +5,4 @@ import { Component } from '@angular/core';
   templateUrl: './home-page-banner.component.html',
   styleUrl: './home-page-banner.component.scss',
 })
-export class HomePageBannerComponent {
-
-  constructor() {}
-}
+export class HomePageBannerComponent {}

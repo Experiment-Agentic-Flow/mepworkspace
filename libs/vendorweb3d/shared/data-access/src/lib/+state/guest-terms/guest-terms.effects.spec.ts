@@ -7,7 +7,7 @@ import * as GuestTermsActions from './guest-terms.actions';
 import { Store } from '@ngrx/store';
 
 describe('Product Effects', () => {
-  let actions$: ReplaySubject<any>;
+  let actions$: ReplaySubject<number>;
   let effects: Vendorweb3dGuestTermsEffects;
 
   beforeEach(() => {

@@ -1,16 +1,13 @@
+import { PRODUCT_DETAILS_MOCK } from '@hcworkspace/vendorweb3d/shared/model';
 import { PRODUCT_FEATURE_KEY, ProductState } from './product.reducer';
 import { selectProductState, productQuery } from './product.selectors';
 
 describe('Product Selectors', () => {
   it('selectProductState should select the feature state', () => {
     const mockProductState: ProductState = {
-      productDetails: {
-        id: null,
-        files: [],
-      },
+      productDetails: PRODUCT_DETAILS_MOCK,
       loading: false,
-      errorMessage: null,
-    } as any;
+    };
 
     const state = {
       [PRODUCT_FEATURE_KEY]: mockProductState,
@@ -23,13 +20,9 @@ describe('Product Selectors', () => {
 
   it('selectProductDetails should select product details data', () => {
     const mockProductState: ProductState = {
-      productDetails: {
-        id: 125,
-        files: [],
-      },
-      loading: false,
-      errorMessage: null,
-    } as any;
+      productDetails: PRODUCT_DETAILS_MOCK,
+      loading: false
+    };
 
     const state = {
       [PRODUCT_FEATURE_KEY]: mockProductState,
@@ -42,9 +35,8 @@ describe('Product Selectors', () => {
 
   it('selectProductDetailsLoading should select product details loading state', () => {
     const mockProductState: ProductState = {
-      productDetails: {} as any,
+      productDetails: PRODUCT_DETAILS_MOCK,
       loading: true,
-      errorMessage: null,
     };
 
     const state = {
@@ -54,21 +46,5 @@ describe('Product Selectors', () => {
     const result = productQuery.selectProductDetailsLoading(state);
 
     expect(result).toBe(mockProductState.loading);
-  });
-
-  it('selectManufacturersError should select product details error', () => {
-    const mockProductState: ProductState = {
-      productDetails: {} as any,
-      loading: false,
-      errorMessage: 'Test',
-    };
-
-    const state = {
-      [PRODUCT_FEATURE_KEY]: mockProductState,
-    };
-
-    const result = productQuery.selectProductDetailsError(state);
-
-    expect(result).toBe(mockProductState.errorMessage);
   });
 });
