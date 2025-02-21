@@ -6,6 +6,9 @@ import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { CommonModule } from '@angular/common';
+import { filter, Subject, withLatestFrom } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
 
 @Component({
   selector: 'mep-wbs-tag-select',
@@ -32,6 +35,19 @@ export class WbsTagSelectComponent {
   readonly wbsTreeId = input<string>('');
 
   searchText: WritableSignal<string> = signal('');
+  readonly unsubscribe$ = new Subject<void>();
+
+  constructor() {
+    this.wbsFacade.createNodeSuccess$
+      .pipe(
+        withLatestFrom(this.wbsFacade.lastCreatedNode$),
+        filter(([_, node]) => !!node && node.treeId === this.wbsTreeId()),
+        takeUntilDestroyed()
+      )
+      .subscribe(([_, node]) => {
+        this.onTagChanged(node);
+      });
+  }
 
   private readonly wbsTags = computed<WbsNode[]>(() => {
     const tags = this.wbsFacade.wbsNodes().filter((tag) => tag.treeId === this.wbsTreeId());
@@ -64,10 +80,12 @@ export class WbsTagSelectComponent {
     if (!selectedWbsTag) {
       newSelection = { treeId: this.selectedTag().treeId, treeName: this.selectedTag().treeName } as WbsNodeExtended;
     } else {
-      newSelection = {
-        ...selectedWbsTag,
-        treeName: this.selectedTag().treeName,
-      } as WbsNodeExtended;
+      if (selectedWbsTag.treeId === this.selectedTag().treeId) {
+        newSelection = {
+          ...selectedWbsTag,
+          treeName: this.selectedTag().treeName,
+        } as WbsNodeExtended;
+      }
     }
     const updatedTags = this.wbsFacade
       .selectedTagsForMultipleDuplicate()

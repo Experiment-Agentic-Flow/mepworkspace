@@ -8,6 +8,7 @@ describe('Manufacturer Price Update Selectors', () => {
     storeState = {
       manufacturerPriceUpdate: {
         pricingUpdateStatus: { progress: 0, progressText: '' },
+        signalRConnected: false,
       },
     };
   });
@@ -17,6 +18,14 @@ describe('Manufacturer Price Update Selectors', () => {
       const result = manufacturerPriceUpdateQuery.getPricingUpdateStatus(storeState);
 
       expect(result).toEqual({ progress: 0, progressText: '' });
+    });
+  });
+
+  describe('getSignalRConnected ', () => {
+    it('should return signalRConnected value', () => {
+      const result = manufacturerPriceUpdateQuery.getSignalRConnected(storeState);
+
+      expect(result).toBeFalse();
     });
   });
 });
