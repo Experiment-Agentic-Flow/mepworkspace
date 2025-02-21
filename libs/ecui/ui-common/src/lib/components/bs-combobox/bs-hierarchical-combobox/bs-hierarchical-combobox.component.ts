@@ -23,7 +23,7 @@ import { KeyboardEventKey } from '../../common/keyboard';
 // Note: Callers must set icon since BaseDropdown no longer does it
 // See comment in filter-combobox-component.html for limitation. Would be great if we can solve it!
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
   selector: 'bs-hierarchical-combo-box',
   templateUrl: './bs-hierarchical-combobox.component.html',
   styleUrls: ['./../../bs-dropdown/base-dropdown/base-dropdown.css', './bs-hierarchical-combobox.component.css'],

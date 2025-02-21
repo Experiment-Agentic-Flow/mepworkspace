@@ -7,7 +7,7 @@ import { SummaryFacade } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { NotificationService } from '../../services/notification.service';
 
 @Component({
-	selector: 'mep-summary-notifications',
+  selector: 'mep-summary-notifications',
   templateUrl: './summary-notifications.component.html',
   styleUrls: ['./summary-notifications.component.scss'],
   standalone: false

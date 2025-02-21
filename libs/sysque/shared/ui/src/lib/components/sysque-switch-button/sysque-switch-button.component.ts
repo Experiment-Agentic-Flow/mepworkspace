@@ -6,7 +6,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { SysqueSwitchButtonVM } from '../../models/sysque-switch-button-vm';
 
 @Component({
-	selector: 'sysque-switch-button',
+  selector: 'sysque-switch-button',
   templateUrl: './sysque-switch-button.component.html',
   styleUrls: ['./sysque-switch-button.component.scss'],
   standalone: false

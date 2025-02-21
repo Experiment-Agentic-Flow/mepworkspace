@@ -11,7 +11,7 @@ import {
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 
 @Component({
-	selector: 'sysque-add-fitting-popup',
+  selector: 'sysque-add-fitting-popup',
   templateUrl: './add-fitting-popup.component.html',
   standalone: false
 })

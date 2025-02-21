@@ -21,7 +21,7 @@ import { Subject, combineLatest } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-annotation-style-inputs',
+  selector: 'mep-annotation-style-inputs',
   templateUrl: './annotation-style-inputs.component.html',
   styleUrls: ['./annotation-style-inputs.component.scss'],
   standalone: false

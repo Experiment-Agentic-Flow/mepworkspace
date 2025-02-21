@@ -5,7 +5,7 @@
 import { Component, Input } from '@angular/core';
 
 @Component({
-	selector: 'dx-number-box',
+  selector: 'dx-number-box',
   template: '',
   standalone: false
 })

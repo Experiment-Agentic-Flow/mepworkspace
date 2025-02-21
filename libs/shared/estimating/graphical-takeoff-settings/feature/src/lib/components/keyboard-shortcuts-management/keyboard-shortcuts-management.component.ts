@@ -6,7 +6,7 @@ import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-	selector: 'mep-keyboard-shortcuts-management',
+  selector: 'mep-keyboard-shortcuts-management',
   templateUrl: './keyboard-shortcuts-management.component.html',
   styleUrls: ['./keyboard-shortcuts-management.component.scss'],
   standalone: false

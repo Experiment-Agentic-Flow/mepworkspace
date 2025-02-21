@@ -4,7 +4,7 @@ import { FieldPath, FormatParse } from "@hcworkspace/ecui/utils-common";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
   selector: "statusbar",
   templateUrl: "./statusbar.component.html",
   styleUrls: ["statusbar.component.css"],

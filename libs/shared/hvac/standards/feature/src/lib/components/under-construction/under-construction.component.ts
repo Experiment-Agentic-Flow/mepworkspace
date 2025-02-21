@@ -3,7 +3,7 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
-    selector: 'mep-hvac-standards-under-construction',
+  selector: 'mep-hvac-standards-under-construction',
     templateUrl: './under-construction.component.html',
     styleUrls: ['./under-construction.component.scss'],
     standalone: true,

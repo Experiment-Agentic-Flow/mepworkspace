@@ -122,7 +122,6 @@ import {
   AssembliesComponent,
   AssemblyBuilderComponent,
   AssemblyBuilderGuard,
-  StateService as SharedAssembliesStateServiceInterface,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
@@ -232,7 +231,6 @@ import { scalesConfig } from './module-configs/scales.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
-import { AssembliesStateService } from './module-services/assemblies-state.service';
 import { AssemblyTakeoffDataAccessStateService } from './module-services/assembly-takeoff-data-access-state.service';
 import { TakeoffAssembliesFeatureStateService } from './module-services/assembly-takeoff-feature-state.service';
 import { AttachmentsStateService } from './module-services/attachments-state.service';
@@ -417,7 +415,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     { provide: AutomaticFittingsDataAccessStateServiceInterface, useExisting: AutomaticFittingsDataAccessStateService },
     OrchestrationFacade,
     MenuConfigFactory,
-    { provide: SharedAssembliesStateServiceInterface, useExisting: AssembliesStateService },
     { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
     {
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,

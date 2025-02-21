@@ -1,7 +1,7 @@
 import { Component, EventEmitter, input, Output } from '@angular/core';
 
 @Component({
-	selector: 'mep-sanitized-items-notification',
+  selector: 'mep-sanitized-items-notification',
   templateUrl: './sanitized-items-notification.component.html',
   styleUrls: ['./sanitized-items-notification.component.scss'],
   standalone: false

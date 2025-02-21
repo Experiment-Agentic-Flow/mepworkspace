@@ -6,7 +6,7 @@ import { BehaviorSubject } from 'rxjs';
 import { isDetectedInUseNotVerified } from '../../services/scale-detection.utils';
 
 @Component({
-	selector: 'mep-found-scale-ai-notification',
+  selector: 'mep-found-scale-ai-notification',
   templateUrl: './found-scale-ai-notification.component.html',
   styleUrl: './found-scale-ai-notification.component.scss',
   standalone: false

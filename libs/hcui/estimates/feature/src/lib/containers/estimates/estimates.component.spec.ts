@@ -21,7 +21,7 @@ class MockRouter {
 }
 
 @Component({
-	selector: 'mep-hcui-estimate-grid', template: 'content',
+  selector: 'mep-hcui-estimate-grid', template: 'content',
   standalone: false
 })
 class ViewEstimatesStubComponent {

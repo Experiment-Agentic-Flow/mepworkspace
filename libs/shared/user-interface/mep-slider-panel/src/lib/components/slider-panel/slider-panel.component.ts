@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 
 @Component({
-	selector: 'mep-slider-panel',
+  selector: 'mep-slider-panel',
   templateUrl: './slider-panel.component.html',
   styleUrls: ['./slider-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -7,7 +7,7 @@ import { SysqueTabModel } from 'libs/sysque/shared/ui/src/lib/models/sysque-tab-
 import { ConduitHangerAttributesComponent } from './conduit-hanger-attributes/conduit-hanger-attributes.component';
 
 @Component({
-	selector: 'sysque-conduit-hanger-tab',
+  selector: 'sysque-conduit-hanger-tab',
   templateUrl: './conduit-hanger-tab.component.html',
   styleUrls: ['./conduit-hanger-tab.component.scss'],
   standalone: false

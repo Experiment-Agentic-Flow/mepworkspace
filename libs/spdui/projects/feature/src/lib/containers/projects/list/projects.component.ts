@@ -13,7 +13,7 @@ import { BehaviorSubject } from 'rxjs';
 import { combineLatest } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-spdui-projects',
+  selector: 'mep-spdui-projects',
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
   standalone: false

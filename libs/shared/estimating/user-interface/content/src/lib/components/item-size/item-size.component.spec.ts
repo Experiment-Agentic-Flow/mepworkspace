@@ -8,7 +8,7 @@ import { MockComponent } from 'ng-mocks';
 import { ItemSizeComponent } from './item-size.component';
 
 @Component({
-	selector: 'ng-option', template: '',
+  selector: 'ng-option', template: '',
   standalone: false
 })
 class NgOptionStubComponent {

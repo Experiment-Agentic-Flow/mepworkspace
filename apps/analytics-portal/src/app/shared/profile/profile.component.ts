@@ -35,7 +35,7 @@ import { Router } from '@angular/router';
 import { ModalService } from '../../services/modal.service';
 
 @Component({
-	selector: 'app-profile',
+  selector: 'app-profile',
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
   encapsulation: ViewEncapsulation.None,

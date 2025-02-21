@@ -6,7 +6,7 @@ import { takeWhile } from 'rxjs/operators';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({
-	selector: 'mep-subquotelist',
+  selector: 'mep-subquotelist',
   templateUrl: './subquotelist.component.html',
   styleUrls: ['./subquotelist.component.scss'],
   standalone: false

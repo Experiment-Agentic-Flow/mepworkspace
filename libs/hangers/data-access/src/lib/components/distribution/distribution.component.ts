@@ -13,7 +13,7 @@ import { BehaviorSubject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-	selector: 'mep-hangers-distribution',
+  selector: 'mep-hangers-distribution',
   templateUrl: './distribution.component.html',
   styleUrls: ['./distribution.component.scss'],
   standalone: false

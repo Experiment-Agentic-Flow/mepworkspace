@@ -8,7 +8,7 @@ import { distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-	selector: 'mep-annotation-properties',
+  selector: 'mep-annotation-properties',
   templateUrl: './annotation-properties.component.html',
   styleUrls: ['./annotation-properties.component.scss'],
   standalone: false

@@ -7,7 +7,7 @@ import { Observable, Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-library-takeoff-detail',
+  selector: 'mep-library-takeoff-detail',
   templateUrl: './library-takeoff-detail.component.html',
   styleUrls: ['./library-takeoff-detail.component.scss'],
   providers: [LibraryTakeoffDetailFacade],

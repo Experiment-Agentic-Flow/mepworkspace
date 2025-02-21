@@ -5,7 +5,7 @@ import { By } from '@angular/platform-browser';
 import { MEPTemplateDirective } from './mep-template.directive';
 
 @Component({
-	template: `
+  template: `
       <div *mepTemplate="let data of 'customTemplate'"></div>
     `,
   standalone: false

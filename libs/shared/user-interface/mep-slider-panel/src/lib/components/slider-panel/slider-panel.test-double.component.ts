@@ -1,7 +1,7 @@
 import { Component, ContentChild, EventEmitter, forwardRef, Input, Output, TemplateRef } from '@angular/core';
 import { SliderPanelComponent } from './slider-panel.component';
 @Component({
-	selector: 'mep-slider-panel',
+  selector: 'mep-slider-panel',
   template: ` <ng-container>
     <ng-template [ngTemplateOutlet]="additionalButtonTemplate"></ng-template>
     <ng-template [ngTemplateOutlet]="headerTitleTemplate"></ng-template>

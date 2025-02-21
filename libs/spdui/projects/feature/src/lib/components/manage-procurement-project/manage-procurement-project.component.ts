@@ -3,7 +3,7 @@ import { FormGroup } from '@angular/forms';
 import { ManageProcurementProjectService } from '../../services/manage-procurement-project.service';
 
 @Component({
-	selector: 'mep-manage-procurement-project',
+  selector: 'mep-manage-procurement-project',
   templateUrl: './manage-procurement-project.component.html',
   styleUrls: ['./manage-procurement-project.component.scss'],
   standalone: false

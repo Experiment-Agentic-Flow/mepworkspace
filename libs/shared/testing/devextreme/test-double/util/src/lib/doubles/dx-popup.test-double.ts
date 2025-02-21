@@ -15,7 +15,7 @@ import {
 import { DxPopupComponent } from 'devextreme-angular';
 
 @Component({
-	selector: 'dx-popup',
+  selector: 'dx-popup',
   template: `
     <ng-container *ngIf="visible">
       <ng-template

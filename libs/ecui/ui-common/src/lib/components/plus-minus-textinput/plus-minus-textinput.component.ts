@@ -4,7 +4,7 @@ import { KeyboardEventKey } from '../common/keyboard';
 import { SpreadsheetClipboard } from "../spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard";
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "plusminus-text-input",
     templateUrl: "./plus-minus-textinput.component.html",
     styleUrls: [

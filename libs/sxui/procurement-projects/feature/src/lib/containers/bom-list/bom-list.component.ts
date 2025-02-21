@@ -4,7 +4,7 @@ import { Observable, Subject } from 'rxjs';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({
-	templateUrl: './bom-list.component.html',
+  templateUrl: './bom-list.component.html',
   styleUrls: ['./bom-list.component.scss'],
   standalone: false
 })

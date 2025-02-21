@@ -4,7 +4,7 @@ import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 
 @Component({
-	selector: 'mep-bom-cell-template',
+  selector: 'mep-bom-cell-template',
   template: `
     <div
       #bomNameElement

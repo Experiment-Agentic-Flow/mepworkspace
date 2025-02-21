@@ -15,7 +15,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { FileHelper } from '@hcworkspace/ecui/utils-common';
 
 @Component({
-	selector: 'twineworkspace-project-settings',
+  selector: 'twineworkspace-project-settings',
   templateUrl: './project-settings.component.html',
   styleUrls: ['./project-settings.component.scss'],
   standalone: false

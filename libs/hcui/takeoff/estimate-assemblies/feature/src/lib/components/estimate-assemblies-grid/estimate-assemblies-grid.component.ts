@@ -14,7 +14,7 @@ import { StateService } from '../../application-services/state.service';
 import { EstimateAssembliesGridColumnDefinition } from './configuration/estimate-assemblies-grid-column-definition';
 
 @Component({
-	selector: 'mep-estimate-assemblies-takeoff-grid',
+  selector: 'mep-estimate-assemblies-takeoff-grid',
   templateUrl: './estimate-assemblies-grid.component.html',
   styleUrls: ['./estimate-assemblies-grid.component.scss'],
   providers: [EstimateAssembliesGridFacade],

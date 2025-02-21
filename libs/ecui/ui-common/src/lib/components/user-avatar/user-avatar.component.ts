@@ -1,7 +1,7 @@
 import { Component, Input } from "@angular/core"
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "user-avatar",
     templateUrl: "./user-avatar.component.html",
     styleUrls: [

@@ -5,7 +5,7 @@
 import { Component, Input } from '@angular/core';
 
 @Component({
-	selector: 'dx-list', template: '',
+  selector: 'dx-list', template: '',
   standalone: false
 })
 export class DxListTestDoubleComponent {
