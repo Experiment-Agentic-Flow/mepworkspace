@@ -1,7 +1,17 @@
 <div *transloco="let t; read: 'hcuiWbsFeature'">
-  <dx-popup *transloco="let tm" [height]="300" [width]="300" [hideOnOutsideClick]="false" [dragEnabled]="false"
-    [visible]="visible()" title="{{ t('newWbsTag.createTagTitle') }}" id="createWbsTagPopup" [showCloseButton]="false"
-    [wrapperAttr]="{ class: 'create-wbs-tag-configuration' }" (onShown)="onShown()">
+  <dx-popup
+    *transloco="let tm"
+    [height]="300"
+    [width]="300"
+    [hideOnOutsideClick]="false"
+    [dragEnabled]="false"
+    [visible]="visible()"
+    title="{{ t('newWbsTag.createTagTitle') }}"
+    id="createWbsTagPopup"
+    [showCloseButton]="false"
+    [wrapperAttr]="{ class: 'create-wbs-tag-configuration' }"
+    (onShown)="onShown()"
+  >
     <dxi-toolbar-item toolbar="top" location="after">
       <button id="closeCreateWbsTagPopup" type="button" class="btn close-icon-holder" (click)="closePopUp()">
         <i class="ticons ticons-content_close"></i>
@@ -9,20 +19,44 @@
     </dxi-toolbar-item>
 
     <div *dxTemplate="let data of 'content'">
-      <form [formGroup]="newWbsTagForm" id="newWbsTagForm" (ngSubmit)="onSubmitWbsForm()" (keydown.enter)="onSubmitWbsForm()">
+      <form
+        [formGroup]="newWbsTagForm"
+        id="newWbsTagForm"
+        (ngSubmit)="onSubmitWbsForm()"
+        (keydown.enter)="onSubmitWbsForm()"
+      >
         <div class="form-group">
           <label class="theme-input-label"> {{ t('newWbsTag.tagName') }}</label>
-          <input  #tagName class="theme-input input-with-clear" formControlName="tagName" mepClearButton
-           />
+          <input #tagName class="theme-input input-with-clear" formControlName="tagName" mepClearButton (ngModelChange)="onTextChanged()" />
+          <label
+            class="theme-input-error-message"
+            *ngIf="(this.onSubmit$ | async) && this.newWbsTagForm.controls.tagName.errors?.required"
+          >
+            {{ t('newWbsTag.validations.required') }}
+          </label>
+          <label
+            class="theme-input-error-message"
+            *ngIf="(this.onSubmit$ | async) && this.newWbsTagForm.controls.tagName.errors?.existingWbs"
+          >
+            {{ t('newWbsTag.validations.alreadyExists') }}
+          </label>
         </div>
         <div class="form-group">
-
-        <label class="theme-input-label"> {{ t('newWbsTag.breakdown') }}</label>
-        <ng-select id="breakdown" class="breakdown-select" [items]="availableBreakdowns"
-          [(ngModel)]="currentBreakdown" [ngModelOptions]="{ standalone: true }" bindLabel="name" [multiple]="false"
-          [clearable]="false" [searchable]="false" ngDefaultControl>
-        </ng-select>
-      </div>
+          <label class="theme-input-label"> {{ t('newWbsTag.breakdown') }}</label>
+          <ng-select
+            id="breakdown"
+            class="breakdown-select"
+            [items]="availableBreakdowns"
+            [(ngModel)]="currentBreakdown"
+            [ngModelOptions]="{ standalone: true }"
+            bindLabel="name"
+            [multiple]="false"
+            [clearable]="false"
+            [searchable]="false"
+            ngDefaultControl
+          >
+          </ng-select>
+        </div>
       </form>
     </div>
 
