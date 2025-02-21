@@ -1,6 +1,6 @@
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { BasePopupConfig } from '@hcworkspace/sxmobile/shared/model';
-import { Observable } from 'rxjs';
+import { combineLatest, map, Observable } from 'rxjs';
 import { PopupControlService } from '../../../services/popup-control.service';
 import { PopupTypes } from '../../../enums/popup-types.enum';
 import { DefaultPopupTitleComponent } from './default-popup-title/default-popup-title.component';
@@ -10,9 +10,13 @@ import { DefaultPopupTitleComponent } from './default-popup-title/default-popup-
   templateUrl: './default-popup.component.html',
   styleUrl: './default-popup.component.scss',
 })
-export class DefaultPopupComponent implements OnInit {
+export class DefaultPopupComponent implements OnInit, OnChanges {
+  @Input() type: PopupTypes;
   @Input() title: string;
+  @Input() titleImage: string;
   @Input() showFooter: boolean = false;
+  @Input() showTitleImage: boolean = false;
+  @Input() extendFooter: boolean = false;
   @Input() hideResizeIcon: boolean = false;
   @Input() fullScreen: boolean = false;
   popupVisible$: Observable<boolean>;
@@ -23,14 +27,24 @@ export class DefaultPopupComponent implements OnInit {
   constructor(private popupControlService: PopupControlService) {}
 
   ngOnInit(): void {
-    this.popupVisible$ = this.popupControlService.showProjectPopup;
+    this.popupVisible$ = combineLatest([
+      this.popupControlService.showProjectPopup,
+      this.popupControlService.showProductPopup,
+    ]).pipe(map(([popupVisible, productPopupVisible]) => popupVisible || productPopupVisible));
     this.setTitleHeight();
     this.setPopupConfig();
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.extendFooter) {
+      this.setPopupConfig();
+    }
+  }
+
   setPopupConfig() {
+    const popupClass = `default-popup${this.showFooter ? ' with-footer' : ''}${this.extendFooter ? ' extend-footer' : ''}`;
     this.popupConfig = {
-      class: this.showFooter ? 'default-popup with-footer' : 'default-popup',
+      class: popupClass,
       width: 'auto',
       height: 'auto',
       popupPosition: {
@@ -51,6 +65,6 @@ export class DefaultPopupComponent implements OnInit {
   }
 
   closePopup(): void {
-    this.popupControlService.switchPopup(false, PopupTypes.Default);
+    this.popupControlService.switchPopup(false, this.type);
   }
 }

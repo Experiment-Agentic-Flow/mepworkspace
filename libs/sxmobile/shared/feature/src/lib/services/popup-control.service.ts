@@ -7,11 +7,15 @@ import { PopupTypes } from '../enums/popup-types.enum';
 })
 export class PopupControlService {
   showProjectPopup = new BehaviorSubject<boolean>(false);
+  showProductPopup = new BehaviorSubject<boolean>(false);
 
   switchPopup(value: boolean, popupType: string) {
     switch (popupType) {
-      case PopupTypes.Default:
+      case PopupTypes.Project:
         this.showProjectPopup.next(value);
+        break;
+      case PopupTypes.Product:
+        this.showProductPopup.next(value);
         break;
     }
   }
