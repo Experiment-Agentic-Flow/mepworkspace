@@ -34,6 +34,7 @@ import { filter } from 'rxjs';
   selector: 'cable-tray-family-information',
   templateUrl: './cable-tray-family-information.component.html',
   styleUrls: ['./cable-tray-family-information.component.scss'],
+  standalone: false
 })
 export class CableTrayFamilyInformation implements OnInit {
   //#region Public members

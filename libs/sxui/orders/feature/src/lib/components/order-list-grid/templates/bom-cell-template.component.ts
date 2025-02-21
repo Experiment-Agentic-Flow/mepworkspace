@@ -47,6 +47,7 @@ import { StateService } from '../../../application-services/state.service';
       }
     `,
   ],
+  standalone: false
 })
 export class BomCellTemplateComponent {
   constructor(private stateService: StateService, private router: Router) {}

@@ -4,6 +4,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
   selector: 'mep-search-bar',
   templateUrl: './search-bar.component.html',
   styleUrl: './search-bar.component.scss',
+  standalone: false
 })
 export class SearchBarComponent {
   @Input() showBigSearchBar?: boolean = false;

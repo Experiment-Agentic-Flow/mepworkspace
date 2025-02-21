@@ -4,7 +4,8 @@ import { SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 @Component({
   selector: 'mep-subgroup',
   templateUrl: './subgroup.component.html',
-  styleUrls: ['./subgroup.component.scss']
+  styleUrls: ['./subgroup.component.scss'],
+  standalone: false
 })
 export class SubgroupComponent implements OnInit {
   @Input() subGroup: SubContractorGroup;

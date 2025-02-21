@@ -15,6 +15,7 @@ import { SelectedPanelDataItem } from '../../../models/selected-panel-data-item'
   selector: 'sysque-cable-tray-system',
   templateUrl: './cable-tray-system.component.html',
   styleUrls: ['./cable-tray-system.component.scss'],
+  standalone: false
 })
 
 export class CableTraySystemComponent implements OnInit {

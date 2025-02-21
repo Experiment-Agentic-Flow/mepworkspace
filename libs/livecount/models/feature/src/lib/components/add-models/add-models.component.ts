@@ -17,6 +17,7 @@ import { SaveTemplateComponent } from '../save-template/save-template.component'
   templateUrl: './add-models.component.html',
   styleUrls: ['./add-models.component.scss'],
   providers: [AddModelDialogService],
+  standalone: false
 })
 export class AddModelsComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();

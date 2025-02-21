@@ -5,6 +5,7 @@ import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
   selector: 'mep-manufacturer-grid',
   templateUrl: './manufacturer-grid.component.html',
   styleUrl: './manufacturer-grid.component.scss',
+  standalone: false
 })
 
 export class ManufacturerGridComponent {

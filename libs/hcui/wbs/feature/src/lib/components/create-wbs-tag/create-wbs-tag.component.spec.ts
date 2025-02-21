@@ -6,7 +6,8 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CreateWbsTagComponent } from './create-wbs-tag.component';
 import { MockService } from 'ng-mocks';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { Guid } from 'guid-typescript';
 
 describe('CreateWbsTagComponent', () => {
   let component: CreateWbsTagComponent;
@@ -18,6 +19,7 @@ describe('CreateWbsTagComponent', () => {
     wbsFacade = MockService(WbsFacade, {
       isCreateWbsTagPopupVisible: signal(true),
       categoryWbsTagId: signal(''),
+      customerForestId: signal('customerForestId'),
     }) as WbsFacade;
 
     hcuiEstimatesApi = MockService(HcuiEstimatesApi, {
@@ -99,7 +101,6 @@ describe('CreateWbsTagComponent', () => {
         { id: 'workBreakdown4', name: 'workBreakdownStructure.treeNames.workBreakdown4' },
       ]);
     });
-
   });
 
   describe('ngOnDestroy', () => {
@@ -110,6 +111,30 @@ describe('CreateWbsTagComponent', () => {
 
       expect(newWbsTagFormResetSpy).toHaveBeenCalled();
       expect(component.currentBreakdown).toBeNull();
+    });
+  });
+
+  describe('onSubmitWbsForm', () => {
+    it('should create a new wbs node when form is valid and close the popup', () => {
+      initComponent();
+      jest.spyOn(Guid, 'create').mockReturnValue({ toString: () => 'mock-guid' } as any);
+      (wbsFacade.customerForestId as WritableSignal<string>).set('customerForestId');
+      component.newWbsTagForm.setValue({ tagName: 'newNode' });
+      component.currentBreakdown = { id: 'workBreakdown1', name: 'workBreakdown1' };
+      const expectedWbsNode: WbsNode = {
+        id: 'mock-guid',
+        forestId: wbsFacade.customerForestId(),
+        treeId: component.currentBreakdown.id,
+        deleted: false,
+        nodeName: 'newNode',
+      };
+      const createNodeSpy = jest.spyOn(wbsFacade, 'createNode');
+      const closePopUpSpy = jest.spyOn(component, 'closePopUp');
+
+      component.onSubmitWbsForm();
+
+      expect(createNodeSpy).toHaveBeenCalledWith(expectedWbsNode);
+      expect(closePopUpSpy).toHaveBeenCalled();
     });
   });
 });

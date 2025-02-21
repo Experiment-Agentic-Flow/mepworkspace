@@ -14,6 +14,7 @@ import { aptrinsicEvents } from '../../../aptrinsic/aptrinsic-events';
   selector: 'mep-estimate-closeout-labor',
   templateUrl: './estimate-closeout-labor.component.html',
   styleUrls: ['./estimate-closeout-labor.component.scss'],
+  standalone: false
 })
 export class EstimateCloseoutLaborComponent implements OnInit, OnDestroy {
   currency$: Observable<string>;

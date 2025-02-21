@@ -34,7 +34,8 @@ import { DistributorManagementFacade } from "@hcworkspace/shared/content/distrib
         background-color: #DCEDF9;
       }
     }
-  `]
+  `],
+  standalone: false
 })
 export class DistributorActionsCellTemplateComponent {
   constructor(

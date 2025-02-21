@@ -16,9 +16,9 @@ import { IndustryType } from '@hcworkspace/shared/estimating/annotation-styles/m
 
 describe('EstimateWbsComponent', () => {
   @Component({
-    selector: 'mep-estimate-category-grid',
+  selector: 'mep-estimate-category-grid',
     standalone: true,
-  })
+})
   class WbsCategoryGridComponentStub {}
 
   beforeEach(() => {

@@ -29,6 +29,7 @@ import { EstimationStatusTypes } from '../../containers/jobs/configuration/proje
   selector: 'mep-manage-job',
   templateUrl: './manage-job.component.html',
   styleUrls: ['./manage-job.component.scss'],
+  standalone: false
 })
 export class ManageJobComponent implements OnInit, OnDestroy {
   @Input() isPopUpVisible: boolean;

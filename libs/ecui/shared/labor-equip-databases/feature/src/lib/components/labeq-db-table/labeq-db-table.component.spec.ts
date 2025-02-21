@@ -604,6 +604,7 @@ describe('LabEqDbTableComponent', () => {
     });
   */
 
+    // TODO: This needs to ne revisited
     it('should validateName', () => {
         let table = component.table;
         table.hasCodeField = true;

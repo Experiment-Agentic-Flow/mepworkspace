@@ -19,6 +19,7 @@ import { LayerTemplatesGridConfig } from './configuration/layer-templates.grid.c
   selector: 'mep-layer-templates',
   templateUrl: './layer-templates.component.html',
   styleUrls: ['./layer-templates.component.scss'],
+  standalone: false
 })
 export class LayerTemplatesComponent implements OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

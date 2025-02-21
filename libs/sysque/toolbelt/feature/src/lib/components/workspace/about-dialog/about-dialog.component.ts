@@ -15,6 +15,7 @@ import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.
   selector: 'sysque-about-dialog',
   templateUrl: './about-dialog.component.html',
   styleUrls: ['./about-dialog.component.scss'],
+  standalone: false
 })
 
 /**

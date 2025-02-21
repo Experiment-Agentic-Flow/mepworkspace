@@ -17,6 +17,7 @@ import { featureScopeName } from '../../../transloco.scope';
   selector: 'mep-select-model',
   templateUrl: './select-model.component.html',
   styleUrls: ['./select-model.component.scss'],
+  standalone: false
 })
 export class SelectModelComponent {
   @Output() close = new EventEmitter();

@@ -1,12 +1,21 @@
 import { Component, Input, Output, EventEmitter, ViewChildren, QueryList, AfterViewInit } from '@angular/core';
 import { FieldUtils, FocusHelper } from '@hcworkspace/ecui/utils-common';
 import { BsComboBoxComponent } from "../bs-combobox/bs-combobox.component";
+import { ModalAdapterComponent } from '../modals/modal-adapter';
+
 
 //callback interfaces
 export interface IsChoosable {
   // tslint:disable-next-line: callable-types
   (item: object, fieldName: string): { isChoosableColumn: boolean, canOpenChooser: boolean; isReadOnly: boolean };
 }
+
+export interface ChooseBoxChooser {
+  getChooseBoxData: GetChooseBoxData;
+  chooseBoxSelection: ChooseBoxSelection;
+  chooseBoxAccept: ChooseBoxAccept;
+}
+
 
 export class ChooseBoxData {
   item: object; //the parent object
@@ -42,9 +51,10 @@ export interface ChooseBoxAccept {
 @Component({
   selector: 'twineworkspace-choose-box',
   templateUrl: './choosebox.component.html',
-  styleUrls: ['./choosebox.component.scss']
+  styleUrls: ['./choosebox.component.scss'],
+  standalone: false
 })
-export class ChooseBoxComponent implements AfterViewInit {
+export class ChooseBoxComponent implements AfterViewInit, ModalAdapterComponent {
   constructor() {
     this.focusHelper = new FocusHelper();
   }
@@ -63,8 +73,8 @@ export class ChooseBoxComponent implements AfterViewInit {
   selectedValue: string[];
   focusHelper: FocusHelper;
 
-  @Input() chooseBoxSelection: ChooseBoxSelection;
-  @Input() chooseBoxAccept: ChooseBoxAccept;
+  chooseBoxSelection: ChooseBoxSelection;
+  chooseBoxAccept: ChooseBoxAccept;
 
   @Input() dontFilterFirstChoice = true; //allow keep (unassigned) choice when filter a list
 
@@ -72,6 +82,12 @@ export class ChooseBoxComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     this.focusHelper.requestFocusAndSelectOnId('chooseBoxCancel');
+  }
+
+  init (initialization: {chooseBoxData: ChooseBoxData, chooseBoxSelection: ChooseBoxSelection, chooseBoxAccept: ChooseBoxAccept}) {
+    this.chooseBoxSelection = initialization.chooseBoxSelection;
+    this.chooseBoxAccept = initialization.chooseBoxAccept;
+    this.initialize(initialization.chooseBoxData, true);
   }
 
   initialize(data: ChooseBoxData, newLists: boolean) {

@@ -55,6 +55,7 @@ import { Column } from 'devextreme/ui/data_grid';
   templateUrl: './content-list-items-grid.component.html',
   styleUrls: ['./content-list-items-grid.component.scss'],
   providers: [CustomStoreProviderService],
+  standalone: false
 })
 export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private environmentInjector = inject(EnvironmentInjector);

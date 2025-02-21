@@ -14,6 +14,7 @@ import { WorkBreakdownCategoryColorDirective } from './work-breakdown-category-c
       [selectedBreakdown]="selectedBreakdown"
     ></div>
   `,
+  standalone: false
 })
 class WrapperComponent {
   workBreakdownTrees = [

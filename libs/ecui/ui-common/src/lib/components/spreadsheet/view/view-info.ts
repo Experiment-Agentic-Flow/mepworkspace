@@ -1,17 +1,19 @@
 import {
+  FieldUtils,
+  FieldValueGetter,
+  FormatParse,
+} from '@hcworkspace/ecui/utils-common';
+import {
   ColumnInfo,
   ConditionCriteria,
   ConditionInfo,
   DataEntryMode,
   DataType,
   AlignText,
-  FieldUtils,
-  FieldValueGetter,
-  FormatParse,
-  SortCompareMode,
   SortInfo,
   ValueToText,
-} from '@hcworkspace/ecui/utils-common';
+  SortCompareMode,
+} from '@hcworkspace/ecui/utils-common-model';
 import { cloneDeep } from 'lodash';
 import { ViewGroupRec, ViewRec, ViewRecGroupType } from './view-rec';
 
@@ -863,7 +865,3 @@ export class ViewInfo {
   }
 }
 
-export class ViewSettingsDto {
-  DefaultView = ViewInfoKeys.Takeoff;
-  UserViews: ViewInfo[] = [];
-}

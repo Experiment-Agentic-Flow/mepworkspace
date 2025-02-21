@@ -8,6 +8,7 @@ import { StateService } from '../../application-services/state.service';
   templateUrl: './create-custom-item-panel.component.html',
   styleUrls: ['./create-custom-item-panel.component.scss'],
   providers: [CreateCustomItemPanelFacade],
+  standalone: false
 })
 export class CreateCustomItemPanelComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();

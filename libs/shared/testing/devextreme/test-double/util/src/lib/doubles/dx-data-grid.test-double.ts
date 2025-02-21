@@ -14,6 +14,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
       useExisting: forwardRef(() => DxDataGridTestDoubleComponent),
     },
   ],
+  standalone: false
 })
 export class DxDataGridTestDoubleComponent {
   @Input() dataSource;

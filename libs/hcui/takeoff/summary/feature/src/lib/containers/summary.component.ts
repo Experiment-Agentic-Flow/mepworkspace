@@ -35,6 +35,7 @@ import { FeatureFlags } from '../../../../summary-flags';
   selector: 'mep-summary',
   templateUrl: './summary.component.html',
   styleUrls: ['./summary.component.scss'],
+  standalone: false
 })
 export class SummaryComponent implements CanComponentDeactivate {
   sendBomHidden = signal(false);

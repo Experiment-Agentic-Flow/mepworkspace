@@ -11,6 +11,7 @@ import { Component, Directive, Input } from '@angular/core';
     <dxi-column dataField="contacts" caption="contacts" cellTemplate="correspondenceContactsTemplate"></dxi-column>
     <mep-correspondence-contacts-template></mep-correspondence-contacts-template>
   </dx-data-grid>`,
+  standalone: false
 })
 
 class WrapperComponent {

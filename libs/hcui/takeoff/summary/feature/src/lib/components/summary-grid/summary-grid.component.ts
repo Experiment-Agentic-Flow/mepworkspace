@@ -81,6 +81,7 @@ type excelExporterType = { exportDataGrid };
     SummaryGridUkConfig,
     SummaryGridColumnDefinition,
   ],
+  standalone: false
 })
 export class SummaryGridComponent implements OnDestroy, OnInit {
   @Output() emptyValueChanged = new EventEmitter<keyof EstimateLineItem>();
