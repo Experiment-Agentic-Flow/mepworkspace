@@ -11,6 +11,7 @@ import {
 } from '@hcworkspace/sxmobile/projects/model';
 import { filter } from 'rxjs/operators';
 import { PopupControlService, PopupTypes } from "@hcworkspace/sxmobile/shared/feature";
+import { FiltersComponent } from "../filters/filters.component";
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -20,6 +21,7 @@ import { PopupControlService, PopupTypes } from "@hcworkspace/sxmobile/shared/fe
 export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @ViewChild('productsContainer', { static: true }) productsContainer: ElementRef;
+  @ViewChild(FiltersComponent) filters: FiltersComponent;
   private readonly unsubscribe$ = new Subject<void>();
   selectedProject: ProcurementProject;
   private selectedSortOrder: SortOrder;
@@ -65,6 +67,10 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     const offset = this.displaySearchInput ? 280 : 175;
 
     return `calc(100dvh - ${offset}px)`;
+  }
+
+  get isClearFiltersButtonEnabled() {
+    return this.filters?.filterConfig?.some((config) => config.items.some((item) => item.active));
   }
 
   constructor(private projectsFacade: SxmobileProjectsFacade,
@@ -234,5 +240,9 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   handleFiltersBtnClick() {
     this.popupControlService.switchPopup(true, PopupTypes.Default);
+  }
+
+  showResults() {
+    this.popupControlService.switchPopup(false, PopupTypes.Default);
   }
 }

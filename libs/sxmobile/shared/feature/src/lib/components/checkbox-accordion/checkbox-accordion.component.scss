@@ -5,7 +5,6 @@
   text-transform: capitalize;
   height: 40px;
   padding: 8px;
-  border-top: 1px solid $col_neutral_gray_0;
 
   &-title-section {
     font-size: $font-size-12;
@@ -20,6 +19,7 @@
 .chevron-icon {
   width: 24px;
   height: 24px;
+  display: inline-block;
   background-repeat: no-repeat;
 }
 

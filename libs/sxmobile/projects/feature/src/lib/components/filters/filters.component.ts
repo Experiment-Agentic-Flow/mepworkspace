@@ -49,21 +49,12 @@ export class FiltersComponent {
       loading: false,
     },
   ];
-  showSpinner: boolean = false;
   private filterState: FilterItemState[];
   private readonly unsubscribe$ = new Subject<void>();
-
-  get isClearFiltersButtonEnabled() {
-    return this.filterConfig.some((config) => config.items.some((item) => item.active));
-  }
 
   constructor(private projectsFacade: SxmobileProjectsFacade) {}
 
   ngOnInit() {
-    this.projectsFacade.isLoadProductsSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.showSpinner = false;
-      this.updateChildFilters();
-    });
     this.projectsFacade.isUpdateChildFiltersFailure$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(() => this.handleChildFiltersUpdateFailure());
@@ -115,9 +106,6 @@ export class FiltersComponent {
 
   updateChildFilters() {
     const filters = this.filterState?.filter((item) => item.shouldUpdate && item.type);
-    if (!filters?.length) {
-      this.showSpinner = false;
-    }
     filters?.forEach((filter) => {
       let parentFilters;
       const targetIndex = [...this.filterState].map((item) => item.type).indexOf(filter.type);
@@ -136,13 +124,13 @@ export class FiltersComponent {
   }
 
   handleChildFiltersUpdateFailure() {
-    this.showSpinner = false;
     this.filterConfig.forEach((item) => (item.loading = false));
   }
 
   handleFilterBtnClick(item: FacetsItem[], configId: FilterType) {
     this.projectsFacade.applyFilter(item, configId);
     this.loadProducts.emit(true);
+    this.updateChildFilters();
   }
 
   handleFilterToggle(isActive: boolean, configId: FilterType) {
@@ -159,5 +147,6 @@ export class FiltersComponent {
   clearAllFilters() {
     this.projectsFacade.clearAllFilters();
     this.loadProducts.emit(true);
+    this.updateChildFilters();
   }
 }

@@ -10,7 +10,7 @@
     <span [class]="chevronIcon"></span>
   </div>
 </div>
-<div class="checkbox-accordion-items-wrapper" *ngIf="config.listOpen" [mepSpinner]="config.loading" mepSpinnerSize="small">
+<div class="checkbox-accordion-items-wrapper" *ngIf="config.listOpen">
   <div class="checkbox-accordion-item d-flex fx-layout-align-space-between-center"
        [ngClass]="{'checkbox-accordion-item-active': allItemsActive}"
        (click)="toggleItemsSelection()"

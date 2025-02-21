@@ -19,8 +19,7 @@ export class CheckboxAccordionComponent {
     return (
       this.config?.id +
       ' chevron-icon ' +
-      'icon-chevron-down-' +
-      (this.config.listOpen ? 'white' : 'black') +
+      'icon-chevron-down-black' +
       (this.config.listOpen ? ' chevron-icon-up' : '')
     );
   }
@@ -41,6 +40,7 @@ export class CheckboxAccordionComponent {
     this.config.items = this.config.items.map((listItem) => {
       return listItem.id === item.id ? { ...listItem, active: !listItem.active } : listItem;
     });
+    this.selectionChange.emit(this.config.items);
   }
 
   toggleItemsSelection(): void {
@@ -53,13 +53,6 @@ export class CheckboxAccordionComponent {
   }
 
   listBtnClick() {
-    const listOpen = !this.config.listOpen;
-    this.changeOpen.emit(listOpen);
-    if (!listOpen && this.hasChanges()) {
-      this.selectionChange.emit(this.config.items);
-    }
-    this.initialConfig = { ...this.config };
-
-    // this.selectionChange.emit(this.config.items);
+    this.changeOpen.emit(!this.config.listOpen);
   }
 }
