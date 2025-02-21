@@ -1,4 +1,4 @@
-import { Inject, Injectable, Signal } from '@angular/core';
+import { effect, Inject, Injectable, Signal } from '@angular/core';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { EstimateDataService, EstimatesEffects } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -72,14 +72,16 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       toastService,
       translocoService
     );
-    
-    this.sagaHubUrl = this.isTruEst_DEV_EstimateOrchestration()
+
+    effect(() => {
+      this.sagaHubUrl = this.isTruEst_DEV_EstimateOrchestration()
       ? this.estimateDataSagaHub.url
       : this.copyJobSagaHub.url;
 
-    this.hubName = this.isTruEst_DEV_EstimateOrchestration()
-      ? this.estimateDataSagaHub.hubName
-      : this.copyJobSagaHub.hubName;
+      this.hubName = this.isTruEst_DEV_EstimateOrchestration()
+        ? this.estimateDataSagaHub.hubName
+        : this.copyJobSagaHub.hubName;
+    });
   }
 
   createEstimateHub$ = createEffect(() =>
