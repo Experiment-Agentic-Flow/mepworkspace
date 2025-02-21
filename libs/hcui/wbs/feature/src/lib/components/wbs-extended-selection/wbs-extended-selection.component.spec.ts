@@ -12,13 +12,15 @@ import { BehaviorSubject, of } from 'rxjs';
 import { ManageExtendedWbsComponent } from '../../containers/manage-extended-wbs/manage-extended-wbs.component';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { WbsExtendedSelectionComponent } from './wbs-extended-selection.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('WbsExtendedSelectionComponent', () => {
   let component: WbsExtendedSelectionComponent;
   let fixture: ComponentFixture<WbsExtendedSelectionComponent>;
+  let wbsFacade: WbsFacade;
 
   beforeEach(async () => {
-    const wbsFacade = MockService(WbsFacade, {
+    wbsFacade = MockService(WbsFacade, {
       wbsNodes$: of([
         <WbsNodeExtended>{
           id: '9999',
@@ -32,6 +34,7 @@ describe('WbsExtendedSelectionComponent', () => {
       deletedWbsNodes$: of(),
       setSelectedNodesExtended: jest.fn(),
     });
+    spyOnAllFunctions(wbsFacade);
 
     const wbsStateService = MockService(WbsStateService, {
       estimateWbsTreeList$: of([
@@ -65,7 +68,7 @@ describe('WbsExtendedSelectionComponent', () => {
         WbsSelectionGridColumnDefinition,
         {
           provide: WbsFacade,
-          useFactory: () => wbsFacade,
+          useValue: wbsFacade,
         },
         { provide: WbsStateService, useFactory: () => wbsStateService },
       ],
@@ -235,8 +238,8 @@ describe('WbsExtendedSelectionComponent', () => {
   it('onDropDownBoxOpened() should open the dropdown', () => {
     component.dxDropdownBox = <any>{
       instance: {
-        close() {},
-        open() {},
+        close() { },
+        open() { },
       },
     };
 
@@ -291,8 +294,8 @@ describe('WbsExtendedSelectionComponent', () => {
     it('onDropDownBoxOpened() should set width based on the provided list of items mane', () => {
       component.dxDropdownBox = <any>{
         instance: {
-          close() {},
-          open() {},
+          close() { },
+          open() { },
         },
       };
 
@@ -1007,6 +1010,22 @@ describe('WbsExtendedSelectionComponent', () => {
 
       const selectedTagsViewDebugElement = fixture.debugElement.query(By.directive(WbsSelectedTagsViewComponent));
       expect(selectedTagsViewDebugElement).toBeNull();
+    });
+
+    it('should set selectedNodesExtended in state', () => {
+      component.selectedNodesExtended = [{
+        id: '1',
+        nodeName: 'node1',
+        isSelected: true,
+        treeId: "treeId1",
+        treeName: "nameTree1",
+        forestId: 'forestId',
+        color: "colorTree1",
+      },];
+
+      fixture.detectChanges();
+
+      expect(wbsFacade.setSelectedNodesExtended).toHaveBeenCalledWith(component.selectedNodesExtended);
     });
 
     it('should be loaded if simpleMode is false and selectedNodesExtended list is populated', () => {

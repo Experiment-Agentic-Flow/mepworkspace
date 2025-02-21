@@ -4,12 +4,10 @@ import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import {
-  IndustryType,
-  PurchaseList,
-  SearchLoadTypes,
-  SortOrder,
-} from '@hcworkspace/sxmobile/projects/model';
+import { IndustryType, PurchaseList, SearchLoadTypes, SortOrder } from '@hcworkspace/sxmobile/projects/model';
+import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
+
+const mockProduct = { id: '1', name: 'Product A', quantity: 3, thumbnail: 'thumbnail1' };
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -45,6 +43,7 @@ describe('PurchaseListDetailsComponent', () => {
     selectedSortOrder$: EMPTY,
     allProducts$: EMPTY,
     allProductsTotalPages$: EMPTY,
+    selectedProduct$: EMPTY,
     setProjectBreadcrumbs: jest.fn(),
     projectBreadcrumbsChanged: jest.fn(),
   });
@@ -90,6 +89,13 @@ describe('PurchaseListDetailsComponent', () => {
   it('should return industrySecondBtn', () => {
     component.selectedIndustry = IndustryType.E;
     expect(component.industrySecondBtn).toEqual(IndustryType.P);
+  });
+
+  it('should set selected product', () => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    projectsFacade.selectedProduct$ = of(mockProduct);
+    component.ngOnInit();
+    expect(component.selectedProduct).toEqual(mockProduct);
   });
 
   describe('setIndustry', () => {
@@ -349,6 +355,25 @@ describe('PurchaseListDetailsComponent', () => {
       selectedList$.next(mockPurchaseLists);
 
       expect(component.selectedList).toBe(mockPurchaseLists);
+    });
+  });
+
+  describe('Popup Management', () => {
+    it('Should call switchPopup', () => {
+      const popupControlService = TestBed.inject(PopupControlService);
+      const popupControlServiceSpy = jest.spyOn(popupControlService, 'switchPopup');
+      component.openPopup();
+      expect(popupControlServiceSpy).toHaveBeenCalledWith(true, PopupTypes.Project);
+    });
+
+    it('Should change extendFooter as true', () => {
+      component.onExtendFooter(true);
+      expect(component.extendFooter).toBeTruthy();
+    });
+
+    it('Should change extendFooter as false', () => {
+      component.onExtendFooter(false);
+      expect(component.extendFooter).toBeFalsy();
     });
   });
 });

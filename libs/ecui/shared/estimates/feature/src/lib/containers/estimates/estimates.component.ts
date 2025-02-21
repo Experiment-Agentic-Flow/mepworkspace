@@ -15,7 +15,8 @@ import {
   EstimateItemService,
   EstimateTotalsService,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { DataType, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { ProjectDetails, ProjectItemTypes, ProjectService, ProjectDto } from '@hcworkspace/ecui/shared/projects/data-access';
 import {
   WbsTypeDto,
@@ -60,6 +61,7 @@ class DuplicatingEstimate {
   selector: 'twineworkspace-estimates',
   templateUrl: './estimates.component.html',
   styleUrls: ['./estimates.component.css'],
+  standalone: false
 })
 export class EstimatesComponent implements OnInit, OnDestroy {
   @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;

@@ -8,6 +8,7 @@ import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application
   templateUrl: './assembly-takeoff-panel.component.html',
   styleUrls: ['./assembly-takeoff-panel.component.scss'],
   providers: [AssemblyFacade],
+  standalone: false
 })
 export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
   isDestroyed$ = new Subject<void>();

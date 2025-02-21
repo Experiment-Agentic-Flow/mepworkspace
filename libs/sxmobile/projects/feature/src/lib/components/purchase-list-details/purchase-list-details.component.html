@@ -48,6 +48,7 @@
 
 <ng-container *ngIf="infoPopupVisible$ | async">
   <mep-default-popup
+    [type]="PopupTypes.Project"
     [title]="selectedList.name"
     [fullScreen]="true"
     [showFooter]="true"
@@ -71,6 +72,23 @@
           (onClick)="clearAllFilters()">
         </dx-button>
       </div>
+    </div>
+  </mep-default-popup>
+</ng-container>
+
+<ng-container *ngIf="productPopupVisible$ | async">
+  <mep-default-popup
+    [type]="PopupTypes.Product"
+    [titleImage]="selectedProduct.image"
+    [showTitleImage]="true"
+    [showFooter]="true"
+    [extendFooter]="extendFooter"
+  >
+    <div popup-body>
+      <mep-product-details-popup-content [product]="selectedProduct"></mep-product-details-popup-content>
+    </div>
+    <div popup-footer>
+      <mep-product-details-popup-footer [product]="selectedProduct" (extendFooterEvent)="onExtendFooter($event)"></mep-product-details-popup-footer>
     </div>
   </mep-default-popup>
 </ng-container>

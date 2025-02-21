@@ -6,6 +6,7 @@ import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid
   templateUrl: './summary-wbs-grouping-template.component.html',
   styleUrls: ['./summary-wbs-grouping-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class SummaryWbsGroupingTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

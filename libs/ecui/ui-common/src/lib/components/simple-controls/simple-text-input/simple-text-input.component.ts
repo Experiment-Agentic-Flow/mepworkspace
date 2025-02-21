@@ -10,7 +10,8 @@ import { Component, Input, ViewChild, AfterViewInit } from "@angular/core";
   // tslint:disable-next-line: component-selector
   selector: "simple-text-input",
   templateUrl: "./simple-text-input.component.html",
-  styleUrls: ["./simple-text-input.component.css"]
+  styleUrls: ["./simple-text-input.component.css"],
+  standalone: false
 })
 export class SimpleTextInputComponent {
     @Input() id: string;

@@ -47,12 +47,6 @@ export const PRODUCT_DETAILS_MOCK = {
   productLine: 'Test product line',
 };
 
-export const VIRTUAL_PRODUCT_MOCK = {
-  data: PRODUCT_MOCK,
-  offsetTop: 0,
-  offsetLeft: 0,
-};
-
 export const PRODUCTS_OBJECT = {
   items: MOCK_PRODUCTS,
   searchWords: 'mock-search-key',

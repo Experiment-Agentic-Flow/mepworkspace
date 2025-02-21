@@ -22,6 +22,7 @@ export interface PointStyle {
   selector: 'mep-new-style',
   templateUrl: './new-style.component.html',
   styleUrls: ['./new-style.component.scss'],
+  standalone: false
 })
 export class NewStyleComponent implements OnInit {
   @Input() style: Style;

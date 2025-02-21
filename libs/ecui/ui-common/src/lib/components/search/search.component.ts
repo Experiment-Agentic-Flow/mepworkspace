@@ -5,7 +5,8 @@ import { FocusHelper } from '@hcworkspace/ecui/utils-common';
   // tslint:disable-next-line: component-selector
   selector: 'search',
   templateUrl: './search.component.html',
-  styleUrls: [ './search.component.css' ]
+  styleUrls: [ './search.component.css' ],
+  standalone: false
 })
 export class SearchComponent {
   @Input() id: string;

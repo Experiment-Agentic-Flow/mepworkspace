@@ -6,7 +6,10 @@
 >
   <div popup-title>
     <mep-default-popup-title
+      [type]="type"
       [title]="title"
+      [image]="titleImage"
+      [showTitleImage]="showTitleImage"
       [fullScreen]="fullScreen"
       [hideResizeIcon]="hideResizeIcon"
       (expandChange)="onExpandChange($event)"
@@ -17,13 +20,15 @@
   <div popup-body>
     <div class="default-popup-content"
          [style.--titleHeight.px]="titleHeight"
-         [ngClass]="{'fullScreen': fullScreen, 'showFooter': showFooter}"
+         [ngClass]="{'full-screen': fullScreen, 'show-footer': showFooter, 'extend-footer': extendFooter}"
     >
       <ng-content select="[popup-body]"></ng-content>
     </div>
     <ng-container *ngIf="showFooter">
-      <div class="default-popup-footer">
-        <ng-content select="[popup-footer]"></ng-content>
+      <div class="default-popup-footer-container" [ngClass]="{'extend-footer': extendFooter}">
+        <div class="default-popup-footer">
+          <ng-content select="[popup-footer]"></ng-content>
+        </div>
       </div>
     </ng-container>
   </div>

@@ -15,6 +15,7 @@ import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.
   selector: 'sysque-about-dialog',
   templateUrl: './about-dialog.component.html',
   styleUrls: ['./about-dialog.component.scss'],
+  standalone: false
 })
 
 /**
@@ -45,13 +46,13 @@ export class AboutDialogComponent implements OnInit, OnDestroy {
   /**
    * Initializes the component.
    * - Sets the company name to 'Trimble Inc.'
-   * - Sets the copyrights to '© Copyright 2024, Trimble Inc.'
+   * - Sets the copyrights to '© Copyright 2025, Trimble Inc.'
    * - Sets the product name to 'SysQue Electrical'
    * - Calls the 'getInitialData' method
    */
   public ngOnInit(): void {
     this.data.companyName = 'Trimble Inc.';
-    this.data.copyrights = '© Copyright 2024, Trimble Inc.';
+    this.data.copyrights = '© Copyright 2025, Trimble Inc.';
     this.data.productName = 'SysQue Electrical';
     this.getInitialData();
   }

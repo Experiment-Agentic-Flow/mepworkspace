@@ -5,11 +5,12 @@ import { CableConfig, CableFacade } from '@hcworkspace/electricaldomain/cable/da
 import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { FormsModule } from '@angular/forms';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
+import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-cable-configuration-ui',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatSelectModule],
+  imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective],
   templateUrl: './cable-configuration.ui.html',
   styleUrls: ['./cable-configuration.ui.scss'],
 })

@@ -13,10 +13,11 @@ import { TextInputComponent } from "../textinput/textinput.component";
 // Or use bootstrap stuff like this: https://stackoverflow.com/questions/11979771/twitter-bootstrap-inline-input-with-dropdown
 // Or Wijmo's: http://demos.wijmo.com/5/angular2/inputintro/inputintro/
 @Component({
-    // tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "auto-complete",
     templateUrl: "./auto-complete.component.html",
-    styleUrls: ['../bs-dropdown/base-dropdown/base-dropdown.css', '../bs-combobox/bs-combobox.component.css', '../textinput/textinput.component.css']
+    styleUrls: ['../bs-dropdown/base-dropdown/base-dropdown.css', '../bs-combobox/bs-combobox.component.css', '../textinput/textinput.component.css'],
+  standalone: false
 })
 export class AutoCompleteComponent extends BaseComboComponent<ISearchType> implements AfterViewInit {
     @Input() searchProvider: SearchProvider;

@@ -14,6 +14,7 @@ import { map } from 'rxjs/operators';
   templateUrl: './auto-rename-drawings-container.component.html',
   styleUrls: ['./auto-rename-drawings-container.component.scss'],
   providers: [AutoRenameDrawingsContainerFacade],
+  standalone: false
 })
 export class AutoRenameDrawingsContainerComponent implements OnDestroy {
   readonly isDrawingsSelectionPopupOpen$ = this.autoRenameDrawingsContainerFacade.isDrawingsSelectionPopupOpen$;

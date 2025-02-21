@@ -39,7 +39,8 @@ describe('DefaultPopupTitleComponent', () => {
   });
 
   it('should call closePopup', () => {
+    component.type = PopupTypes.Project;
     component.closePopup();
-    expect(popupService.switchPopup).toHaveBeenCalledWith(false, PopupTypes.Default);
+    expect(popupService.switchPopup).toHaveBeenCalledWith(false, PopupTypes.Project);
   });
 });

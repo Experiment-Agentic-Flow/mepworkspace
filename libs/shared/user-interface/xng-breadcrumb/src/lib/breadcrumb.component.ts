@@ -17,6 +17,7 @@ import { BreadcrumbDefinition, BreadcrumbService } from './breadcrumb.service';
   templateUrl: './breadcrumb.component.html',
   styleUrls: ['./breadcrumb.component.css'],
   encapsulation: ViewEncapsulation.None,
+  standalone: false
 })
 export class BreadcrumbComponent implements OnInit {
   breadcrumbs$: Observable<BreadcrumbDefinition[]>;
