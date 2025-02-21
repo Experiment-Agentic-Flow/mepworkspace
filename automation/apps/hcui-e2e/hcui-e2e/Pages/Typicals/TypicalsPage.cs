@@ -143,6 +143,7 @@ namespace hcui_e2e.Pages.Typicals
     public void WaitForCancelButtonToBeClickable(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsClickable(_byCancelButton, maxWaitMs);
     public void WaitFotSaveButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySaveButton);
     public void WaitForEditTypicalNameToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byEditTypicalNameTextbox);
+    public void WaitUntilEditTypicalIconIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byEditTypicalIcon);
 
 
     #endregion methods
