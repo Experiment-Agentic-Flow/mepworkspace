@@ -10,7 +10,7 @@ import {
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { filter } from 'rxjs/operators';
-import { PopupControlService, PopupTypes } from "@hcworkspace/sxmobile/shared/feature";
+import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -19,7 +19,6 @@ import { PopupControlService, PopupTypes } from "@hcworkspace/sxmobile/shared/fe
   standalone: false
 })
 export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
-
   @ViewChild('productsContainer', { static: true }) productsContainer: ElementRef;
   private readonly unsubscribe$ = new Subject<void>();
   selectedProject: ProcurementProject;
@@ -30,9 +29,11 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   selectedList: PurchaseList | PresetList;
   industrySwitcherVisible = false;
   selectedIndustry: IndustryType;
+  selectedProduct: ProductItem;
   productsLength: number;
   totalPages: number;
   searchText = '';
+  extendFooter: boolean = false;
   items: ProductItem[];
   paginationDetails = {
     totalPages: 0,
@@ -40,7 +41,9 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     pageNumber: 1,
     pageSize: 25,
   };
+  protected readonly PopupTypes = PopupTypes;
   popupVisible$: Observable<boolean>;
+  productPopupVisible$: Observable<boolean>;
 
   get industryFirstBtn() {
     return this.selectedIndustry === IndustryType.E ? IndustryType.E : IndustryType.P;
@@ -68,11 +71,14 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     return `calc(100dvh - ${offset}px)`;
   }
 
-  constructor(private projectsFacade: SxmobileProjectsFacade,
-              private popupControlService: PopupControlService) {}
+  constructor(
+    private projectsFacade: SxmobileProjectsFacade,
+    private popupControlService: PopupControlService
+  ) {}
 
   ngOnInit() {
     this.popupVisible$ = this.popupControlService.showProjectPopup;
+    this.productPopupVisible$ = this.popupControlService.showProductPopup;
     this.projectsFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedList) => {
       this.selectedList = selectedList;
     });
@@ -107,6 +113,10 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
     this.projectsFacade.isLoadProductsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
+    });
+
+    this.projectsFacade.selectedProduct$.subscribe((product) => {
+      this.selectedProduct = product;
     });
 
     this.projectsFacade.isRefreshProductsTriggered$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -230,6 +240,10 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   openPopup(): void {
-    this.popupControlService.switchPopup(true, PopupTypes.Default);
+    this.popupControlService.switchPopup(true, PopupTypes.Project);
+  }
+
+  onExtendFooter(value: boolean): void {
+    this.extendFooter = value;
   }
 }
