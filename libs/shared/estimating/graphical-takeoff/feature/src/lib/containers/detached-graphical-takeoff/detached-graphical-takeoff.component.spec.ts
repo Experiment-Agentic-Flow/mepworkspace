@@ -16,8 +16,6 @@ import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/fea
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
-  CANVAS_CALLBACK_NAME,
-  CanvasCallback,
   CanvasTool,
   LeftNavigationContext,
   LeftNavigationType,
@@ -41,7 +39,6 @@ import {
   KeyboardShortcutData,
   KeyboardShortcutsComponent,
 } from '../../components/keyboard-shortcuts/keyboard-shortcuts.component';
-import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
 import { DetachedGraphicalTakeoffComponent } from './detached-graphical-takeoff.component';
 
 describe('DetachedGraphicalTakeoffComponent', () => {
@@ -51,7 +48,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
   let annotationSerializer: AnnotationSerializer;
   let annotationsFacade: AnnotationsFacade;
   let stateService: StateService;
-  let canvasCallbackHandler: CanvasCallbackHandler;
   let activatedRoute: ActivatedRoute;
   let drawingsApi: DrawingsApi;
   let toastService: ToastService;
@@ -75,9 +71,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     stateService.selectedSubJob$ = EMPTY;
     stateService.allActiveDrawings$ = EMPTY;
     stateService.drawingsListFilterText$ = EMPTY;
-
-    canvasCallbackHandler = MockService(CanvasCallbackHandler);
-    spyOnAllFunctions(canvasCallbackHandler);
 
     annotationsFacade = MockService(AnnotationsFacade);
     annotationsFacade.annotationGroups$ = EMPTY;
@@ -143,7 +136,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       ],
       providers: [
         { provide: StateService, useValue: stateService },
-        { provide: CanvasCallbackHandler, useValue: canvasCallbackHandler },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationSerializer, useValue: annotationSerializer },
         { provide: DrawingsApi, useValue: drawingsApi },
@@ -291,38 +283,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
 
       expect(component.activeAnnotations).toEqual(mockCanvasObjects);
       expect(component.drawingChanged).toBe(false);
-    });
-  });
-
-  describe('onNotifyUser', () => {
-    [CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, CANVAS_CALLBACK_NAME.deletePreventedCallBack].forEach(
-      (callbackName) => {
-        it(`should use canvasCallbackHandler if callback name is ${callbackName}`, () => {
-          const event = { name: callbackName, data: { foo: 'bar' } } as CanvasCallback;
-
-          createComponent();
-          component.onNotifyUser(event);
-
-          expect(canvasCallbackHandler.handleNotifyCallback).toHaveBeenCalledWith(event, expect.any(Object));
-          const options = (canvasCallbackHandler.handleNotifyCallback as jest.Mock).mock.calls[
-            (canvasCallbackHandler.handleNotifyCallback as jest.Mock).mock.calls.length - 1
-          ][1] as NotifyHandlerOptions;
-          expect(options).toBeDefined();
-        });
-      }
-    );
-
-    describe('cannotDeleteMultiDrawingLinkCallback', () => {
-      it('should show warning toast', () => {
-        createComponent();
-        component.onNotifyUser({} as CanvasCallback);
-        const options = (canvasCallbackHandler.handleNotifyCallback as jest.Mock).mock.calls[
-          (canvasCallbackHandler.handleNotifyCallback as jest.Mock).mock.calls.length - 1
-        ][1] as NotifyHandlerOptions;
-        options.cannotDeleteMultiDrawingLinkCallback();
-
-        expect(toastService.warning).toHaveBeenCalledWith('sharedAnnotations.multiPageRun.toast.deleteWarning');
-      });
     });
   });
 
