@@ -1,8 +1,8 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { StoreModule, Store } from '@ngrx/store';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { ChangeMethod, ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common';
+import { ChangeMethod, ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { CellRange, SelectionMode, CellRangeEventArgs, CellEditEndingEventArgs, GroupRow } from '@mescius/wijmo.grid';
 import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@mescius/wijmo.angular2.grid';
@@ -12,7 +12,7 @@ import { SpreadsheetComponent } from './spreadsheet.component';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { UnitCustomEditor, UnitEditorComponent } from './unit-editor/unit-editor.component';
 import { ViewState } from './view/view-state';
-import { DataEntryMode } from '@hcworkspace/ecui/utils-common';
+import { DataEntryMode } from  '@hcworkspace/ecui/utils-common-model';
 import { FormulaDto, Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { HttpClientModule } from '@angular/common/http';
 import {
@@ -30,7 +30,6 @@ import {
   ViewGroupRow,
   ViewInfo,
   ViewRow,
-  ViewSettingsDto,
   ColumnOperationData, ColumnInfoOperations, GridOptions, RowHeight, FlexGridUpdatableWrapper
 } from '@hcworkspace/ecui/ui-common';
 import { FormulaService, FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
@@ -115,7 +114,7 @@ describe(SpreadsheetComponent.name, () => {
   beforeEach(async() => {
     const stateServiceStub = <any>{
       get userSettings$() {
-        return of({  settings: { Views: new ViewSettingsDto(), dontAskClipboardFF:false } });
+        return of({ value: { views: { pinnedViews: [], userViews: [], defaultViewId: "" }}});
       },
       saveUserSettings: () => {}
     };

@@ -105,11 +105,7 @@ describe('ImportItemsEffects', () => {
       },
       {
         importStatus: ImportItemsStatus.collectionExtractionInProgress,
-        action: ImportItemsActions.collectionExtractionInProgress({ estimatedTimeRemaining: 100 }),
-      },
-      {
-        importStatus: ImportItemsStatus.collectionExtracted,
-        action: ImportItemsActions.collectionExtracted(),
+        action: ImportItemsActions.collectionExtractionInProgress({ estimatedTimeRemaining: 100, progressValue: 10 }),
       },
       {
         importStatus: ImportItemsStatus.fileExtractionCompleted,
@@ -121,7 +117,7 @@ describe('ImportItemsEffects', () => {
       },
       {
         importStatus: ImportItemsStatus.dataStagingInProgress,
-        action: ImportItemsActions.dataStagingInProgress({ estimatedTimeRemaining: 100 }),
+        action: ImportItemsActions.dataStagingInProgress({ estimatedTimeRemaining: 100, progressValue: 10 }),
       },
       {
         importStatus: ImportItemsStatus.dataStagingFailed,
@@ -158,7 +154,7 @@ describe('ImportItemsEffects', () => {
         };
         signalRHub.on.mockImplementation((eventName) => {
           if (eventName === 'statusUpdated') {
-            return of({ status: input.importStatus, estimatedTimeRemaining: 100 });
+            return of({ status: input.importStatus, estimatedTimeRemaining: 100, progressValue: 10 });
           }
           return EMPTY;
         });

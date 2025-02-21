@@ -21,7 +21,8 @@ validateDevExtremeLicense();
       <dxi-column dataField='status' caption='status' cellTemplate='statusTemplate'></dxi-column>
       <mep-contractor-status-cell-template></mep-contractor-status-cell-template>
     </dx-data-grid>
-  `
+  `,
+  standalone: false
 })
 
 class WrapperComponent {

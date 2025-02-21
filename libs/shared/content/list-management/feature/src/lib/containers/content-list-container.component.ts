@@ -12,6 +12,7 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'mep-content-list-container',
   templateUrl: './content-list-container.component.html',
   styleUrls: ['./content-list-container.component.scss'],
+  standalone: false
 })
 export class ContentListContainerComponent implements OnInit, OnDestroy {
   @Input() options: ContentListOptions;

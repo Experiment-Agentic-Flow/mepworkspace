@@ -75,7 +75,7 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byViewOptionList = By.CssSelector(".ng-dropdown-panel.ng-select-bottom");
     private By _byModelPropertiesColumnHeader = By.XPath("//td[@role='columnheader']//div[@class='dx-datagrid-text-content dx-text-content-alignment-right']/div");
     private By _byLiveCountPropertiesElementCellValue = By.XPath("//tr[@class='dx-row dx-column-lines dx-master-detail-row']//td//div[@class='custom-cell-template dx-template-wrapper']//span");
-    private By _byElementCellConvertedValue = By.XPath("//tr[@class='dx-row dx-data-row dx-column-lines']//td//div[@class='takeoff-quantity-cell-validation-template dx-template-wrapper']//span");
+    private By _byElementCellConvertedValue = By.XPath("//div[contains(@class, 'takeoff-quantity-cell-validation-template')]");
 
     #endregion By Elements
 

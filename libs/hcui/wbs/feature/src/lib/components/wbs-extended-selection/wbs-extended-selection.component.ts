@@ -16,6 +16,7 @@ import { combineLatest, BehaviorSubject, Subject } from 'rxjs';
   templateUrl: './wbs-extended-selection.component.html',
   styleUrls: ['./wbs-extended-selection.component.scss'],
   providers: [WbsSelectionGridColumnDefinition],
+  standalone: false
 })
 export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   @Input() items: WbsNode[]; //used to display a specific list of items
@@ -43,7 +44,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     private wbsFacade: WbsFacade,
     private columnDefinitions: WbsSelectionGridColumnDefinition,
     private wbsStateService: WbsStateService
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.gridOptions = createGridOptions({
@@ -187,8 +188,8 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   onValueChanged($event: any) {
     if (this.isSimpleMode) {
       this.itemSelected.emit($event);
-    } else{
-       this.wbsFacade.setSelectedNodesExtended(this.selectedNodesExtended);
+    } else {
+      this.wbsFacade.setSelectedNodesExtended(this.selectedNodesExtended);
     }
   }
 
@@ -250,9 +251,13 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     this.selectedNodesExtended = this.sortSelectedNodesExtended();
     this.selectedNodesKeys = this.getSelectedNodeKeys();
 
-    //set wbs form controls for each selected nodes, when isSimpleMode is false
-    if (!this.isSimpleMode && this.selectedNodesExtended.length > 0) {
-      this.selectedNodesExtended.forEach((selectItem) => this.setWbsFormControls(selectItem));
+    if (!this.isSimpleMode) {
+      this.wbsFacade.setSelectedNodesExtended(this.selectedNodesExtended);
+
+      //set wbs form controls for each selected nodes, when isSimpleMode is false
+      if (this.selectedNodesExtended.length > 0) {
+        this.selectedNodesExtended.forEach((selectItem) => this.setWbsFormControls(selectItem));
+      }
     }
   }
 

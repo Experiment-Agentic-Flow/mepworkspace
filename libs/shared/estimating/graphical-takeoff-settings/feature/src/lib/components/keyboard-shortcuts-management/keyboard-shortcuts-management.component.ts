@@ -9,6 +9,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-keyboard-shortcuts-management',
   templateUrl: './keyboard-shortcuts-management.component.html',
   styleUrls: ['./keyboard-shortcuts-management.component.scss'],
+  standalone: false
 })
 export class KeyboardShortcutsManagementComponent {
   invalidKeys = new Map();

@@ -9,6 +9,7 @@ import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-
   templateUrl: './wbs-extended-edit-cell-template.component.html',
   styleUrls: ['./wbs-extended-edit-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateComponent implements OnInit, OnDestroy {
   extensionMethods: WBSGridExtensionMethods;

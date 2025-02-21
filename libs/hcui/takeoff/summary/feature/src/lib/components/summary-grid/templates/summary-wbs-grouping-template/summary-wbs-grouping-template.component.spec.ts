@@ -13,6 +13,7 @@ validateDevExtremeLicense();
     <mep-summary-wbs-grouping-template [extensionMethods]="extensionMethods" [isGroupingApplied]="isGroupingApplied">
     </mep-summary-wbs-grouping-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [];

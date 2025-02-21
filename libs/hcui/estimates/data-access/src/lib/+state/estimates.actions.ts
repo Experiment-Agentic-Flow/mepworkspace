@@ -39,12 +39,12 @@ export const failedProjectCreationFromManageEstimate = createAction(
   '[Estimates] Failed Project Creation From Manage Estimate'
 );
 
-export const createEstimateSagaSuccess = createAction(
-  '[Estimates] Create Estimate Saga Success',
+export const createEstimateByOrchestratorSuccess = createAction(
+  '[Estimates] Create Estimate By Orchestrator Success',
   props<{ createEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
 );
-export const createEstimateSagaFailed = createAction(
-  '[Estimates] Create Estimate Saga Failed',
+export const createEstimateByOrchestratorFailed = createAction(
+  '[Estimates] Create Estimate By Orchestrator Failed',
   props<{ createEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
 );
 export const openEstimateOnCreateSuccess = createAction('[Estimates] Open Estimate On Create Success');

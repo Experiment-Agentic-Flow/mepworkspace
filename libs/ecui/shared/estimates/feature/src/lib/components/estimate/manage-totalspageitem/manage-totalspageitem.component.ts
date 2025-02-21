@@ -26,19 +26,21 @@ import {
 import {
   DisplayCategory,
   FieldPath,
-  SimpleColumnInfo,
-  DataType,
   TranslationLanguageChanged,
-  ValueToText,
-  ConditionInfo,
   ValuesProvider,
   FormatParse,
   FocusHelper,
   UndoRedoStack,
-  ChangeMethod,
-  ChangeType,
   FieldUtils,
 } from '@hcworkspace/ecui/utils-common';
+import {
+  SimpleColumnInfo,
+  DataType,
+  ValueToText,
+  ConditionInfo,
+  ChangeMethod,
+  ChangeType,
+} from '@hcworkspace/ecui/utils-common-model';
 import { Subscription } from 'rxjs';
 import { Guid } from 'guid-typescript';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
@@ -139,6 +141,7 @@ export class TotalsPageEditItem {
   selector: 'twineworkspace-manage-totalspageitem',
   templateUrl: './manage-totalspageitem.component.html',
   styleUrls: ['./manage-totalspageitem.component.scss'],
+  standalone: false
 })
 export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, OnChanges, AfterViewChecked {
   breadcrumbItems: BreadcrumbItem[] = [];

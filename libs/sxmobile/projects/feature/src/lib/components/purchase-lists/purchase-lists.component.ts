@@ -11,6 +11,7 @@ import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/fe
   selector: 'mep-purchase-lists',
   templateUrl: './purchase-lists.component.html',
   styleUrl: './purchase-lists.component.scss',
+  standalone: false
 })
 export class PurchaseListsComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
@@ -21,6 +22,7 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
   displaySearchInput: boolean = true;
   @ViewChild('purchaseListContainer', { static: true }) purchaseListContainer: ElementRef;
   protected readonly PurchaseListItemType = PurchaseListItemType;
+  protected readonly PopupTypes = PopupTypes;
   popupVisible$: Observable<boolean>;
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
@@ -114,7 +116,7 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
   }
 
   openPopup(): void {
-    this.popupControlService.switchPopup(true, PopupTypes.Default);
+    this.popupControlService.switchPopup(true, PopupTypes.Project);
   }
 
   ngOnDestroy(): void {

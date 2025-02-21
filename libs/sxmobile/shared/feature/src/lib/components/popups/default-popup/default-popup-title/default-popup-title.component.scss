@@ -12,6 +12,22 @@
     line-height: 24px;
     letter-spacing: 0.15px;
     color: black;
+
+    &.image-center {
+      flex-grow: 1;
+      display: flex;
+      justify-content: center;
+      margin-left: 88px;
+
+      @media only screen and (orientation: landscape) {
+        margin-left: 40px;
+      }
+    }
+
+    img {
+      height: 88px;
+      width: 88px;
+    }
   }
 
   .default-title-actions {

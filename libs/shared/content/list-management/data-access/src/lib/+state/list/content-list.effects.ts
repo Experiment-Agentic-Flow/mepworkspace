@@ -2,13 +2,11 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ContentListActions from './content-list.actions';
 import * as ContentListSelectors from './content-list.selectors';
-import * as ContextActions from '../context/context.actions';
-import * as ContextSelectors from '../context/context.selectors';
-import { catchError, filter, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { Observable, forkJoin, of, race } from 'rxjs';
 import { ContentListManagementService } from '../../services/content-list-management.service';
 import { Store } from '@ngrx/store';
-import { ErrorMessage, UpdateResponse } from '@hcworkspace/shared/content/list-management/model';
+import { ErrorMessage } from '@hcworkspace/shared/content/list-management/model';
 
 @Injectable()
 export class ContentListEffects {
@@ -51,7 +49,7 @@ export class ContentListEffects {
       })
     )
   );
-  
+
   existingCategoryEffectsCancelled$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListActions.loadLists),
@@ -139,8 +137,7 @@ export class ContentListEffects {
               });
             }),
             catchError((serviceError) => {
-              const errorResponse = serviceError.error as UpdateResponse;
-              if (errorResponse?.error === ErrorMessage.ListWithSameDescriptionAlreadyExists) {
+              if (serviceError.error === ErrorMessage.ListWithSameDescriptionAlreadyExists) {
                 return of(ContentListActions.listMovedDuplicateNameFailure());
               }
               return of(ContentListActions.listMovedFailure());
@@ -165,8 +162,7 @@ export class ContentListEffects {
               });
             }),
             catchError((serviceError) => {
-              const errorResponse = serviceError.error as UpdateResponse;
-              if (errorResponse?.error === ErrorMessage.ListWithSameDescriptionAlreadyExists) {
+              if (serviceError.error === ErrorMessage.ListWithSameDescriptionAlreadyExists) {
                 return of(ContentListActions.listRenamedDuplicateNameFailure());
               }
               return of(ContentListActions.listRenamedFailure());

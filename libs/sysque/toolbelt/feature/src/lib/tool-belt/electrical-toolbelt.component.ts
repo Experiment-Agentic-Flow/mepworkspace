@@ -25,6 +25,7 @@ import { ElectricalCategoryNames } from '../../../../../shared/ui/src/lib/enums/
   selector: 'sysque-electrical-toolbelt',
   templateUrl: './electrical-toolbelt.component.html',
   styleUrls: ['./electrical-toolbelt.component.scss'],
+  standalone: false
 })
 export class ElectricalToolbeltComponent implements OnInit {
   @Input() toolItems: ToolGroup[];

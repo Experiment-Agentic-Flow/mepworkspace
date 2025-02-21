@@ -27,7 +27,7 @@ import { loader } from '../../transloco.scope';
     provideTranslocoScope({
       scope: 'pd',
       loader: loader,
-    }),
+}),
   ]
 })
 export class ProtectivedeviceCombinationComponent implements OnInit {

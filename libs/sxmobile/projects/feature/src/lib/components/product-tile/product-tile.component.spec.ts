@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductTileComponent } from './product-tile.component';
-import { ProductTileType, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import {
   MOCK_PURCHASE_LIST_ITEMS,
   ProcurementProject,
@@ -9,17 +9,15 @@ import {
 } from '@hcworkspace/sxmobile/shared/model';
 import { EMPTY, of } from 'rxjs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { Router } from '@angular/router';
 import { MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
+import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
 
 const MOCK_ITEM: ProductItem = {
   id: '1',
   thumbnail: 'thumbnail1',
 };
-
-const MOCKED_TYPE = ProductTileType.Search;
 
 describe('ProductTileComponent', () => {
   let component: ProductTileComponent;
@@ -112,17 +110,16 @@ describe('ProductTileComponent', () => {
     expect(component.selectedList).toBe(mockPurchaseLists[0]);
   });
 
-  describe('navigateToDetails', () => {
-    it('should navigate to the correct product details URL', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = jest.spyOn(router, 'navigate').mockImplementation(() => of(true).toPromise());
-      const expectedUrl = ['projects/1/purchaselist/100/1'];
-      component.selectedProject = mockSelectProject;
-      component.selectedList = { id: '100', name: 'Test Purchase List' } as PurchaseList;
+  describe('openProductPopup', () => {
+    it('should open product popup', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      const popupControlService = TestBed.inject(PopupControlService);
+      const projectsFacadeSpy = jest.spyOn(projectsFacade, 'setSelectedProduct');
+      const popupControlServiceSpy = jest.spyOn(popupControlService, 'switchPopup');
 
-      component.navigateToDetails(mockProduct);
-
-      expect(routerSpy).toHaveBeenCalledWith(expectedUrl);
+      component.openProductPopup(mockProduct);
+      expect(projectsFacadeSpy).toHaveBeenCalledWith(mockProduct);
+      expect(popupControlServiceSpy).toHaveBeenCalledWith(true, PopupTypes.Product);
     });
   });
 

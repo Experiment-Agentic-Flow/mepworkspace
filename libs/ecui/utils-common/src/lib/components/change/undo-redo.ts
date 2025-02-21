@@ -1,71 +1,7 @@
 import { EventEmitter } from "@angular/core";
 import { TwineException } from "@hcworkspace/ecui/utils-common";
-import { ChangeMethod } from "./change-method";
-import { ChangeType } from "./change-type";
-
-export class UndoRedoEvent  {
-  blockOp: boolean; // not really needed, but useful for UTs
-  changes: UndoableChange[]; // an change could actually be a block of changes, a normal change just has one entry in the array
-  uiContext: any;
-  constructor(changes?: UndoableChange[], uiContext?: any) {
-    this.blockOp = false;
-    this.changes = changes ?? [];
-    this.uiContext = uiContext;
-  }  
-}
-
-export class UndoRedoStackEntry  {
-  //blockType: UndoRedoBlockType;
-  change: UndoableChange;
-  uiContext: any;
-  constructor(change: UndoableChange, uiContext?: any) {
-    this.change = change;
-    this.uiContext = uiContext;
-  }  
-}
-
-// this is not exported, it internal to the UndoRedoStack
-class UndoRedoStartBlockStackEntry extends UndoRedoStackEntry {
-  level: number;
-  constructor (level: number, uiContext: any, changeType: ChangeType, changeMethod: ChangeMethod) {
-      super({typeIdOfRecord: "", idOfRow:"", idOfRecord:"", changeType: changeType, changeMethod: changeMethod}, uiContext);
-      this.level = level;
-      //this.blockType = UndoRedoBlockType.StartBlock;
-  }
-}
-
-// this is not exported, it internal to the UndoRedoStack
-class UndoRedoEndBlockStackEntry extends UndoRedoStackEntry {
-    level: number;
-    constructor (level: number) {
-      super(undefined, undefined);
-        this.level = level;
-    }
-}
-
-// NOTE: the rest of these are interfaces, not classes!
-// TODO: Delete them to avoid more names since TrackableChangeXXX do the same job
-export interface UndoableChange {
-    idOfRow: string;
-    idOfRecord: string;
-    typeIdOfRecord: string;
-    changeType: ChangeType;
-    changeMethod: ChangeMethod;
-}
-
-export interface UndoableChangeField extends UndoableChange {
-    baseChangeFieldName: string;
-    fromValues: {[fieldName: string]: any};
-    toValues: {[fieldName: string]: any};
-}
-
-export interface UndoableChangeAddRecord extends UndoableChange {
-    addedRecord: {id: string};
-}
-
-export interface UndoableChangeDeleteRecord extends UndoableChange {
-    deletedRecord: {id: string};
-}
+import { ChangeMethod, UndoableChange , UndoRedoStartBlockStackEntry} from '@hcworkspace/ecui/utils-common-model';
+import { ChangeType, UndoRedoStackEntry, UndoRedoEvent, UndoRedoEndBlockStackEntry } from '@hcworkspace/ecui/utils-common-model';
 
 // This is a basic undo/redo.
 // It also supports blocks of changes, so that a group of changes can be undone with a single Undo command.   For example, a user fillsdown
@@ -112,11 +48,31 @@ export class UndoRedoStack {
         return this.index < this.stack.length;
     }
 
+    // TODO: LOC
     get nextUndoActionToolTip(): string {
+      /*
+      if (this.canUndo) {
+        let urse = this.stack[this.index-1];
+        if (urse instanceof UndoRedoEndBlockStackEntry)
+            return urse.change && urse.change.changeMethod ? urse.change.changeMethod.toString() : "";  
+        if (urse instanceof UndoRedoStackEntry)
+            return urse.change && urse.change.changeMethod ? urse.change.changeMethod.toString() : "";  
+      }
+      */
       return "";
     }
 
+    // TODO: LOC
     get nextRedoActionToolTip(): string {
+      /*
+      if (this.canRedo) {
+        let urse = this.stack[this.index];
+        if (urse instanceof UndoRedoStartBlockStackEntry)
+            return urse.change && urse.change.changeMethod ? urse.change.changeMethod.toString() : "";  
+        if (urse instanceof UndoRedoStackEntry)
+          return urse.change && urse.change.changeMethod ? urse.change.changeMethod.toString() : "";
+      }
+      */
       return "";
     }
 

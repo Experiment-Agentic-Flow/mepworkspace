@@ -60,7 +60,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() dragAndDropGroup = 'none';
-  @Input() assemblyCategory: string;  
+  @Input() assemblyCategory: string;
 
   constructor(
     private gridConfig: AssembliesGridConfig,
@@ -145,7 +145,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   deleteSelectedAssembly(assemblyId: string) {
     const dialogOptions = createDialogOptions({
-      message: this.translocoService.translate('assemblies.assembliesGrid.permanentlyDeleteAssembly'),
+      message: (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) ?
+        this.translocoService.translate('assemblies.assembliesGrid.permanentlyDeleteDesignation')
+        : this.translocoService.translate('assemblies.assembliesGrid.permanentlyDeleteAssembly'),
       primaryButtonText: this.translocoService.translate('assemblies.deleteConfirmButtonText'),
       secondaryButtonText: this.translocoService.translate('assemblies.deleteCancelButtonText'),
     });
@@ -153,7 +155,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
-        this.assembliesFacade.deleteAssembly(assemblyId);
+        this.assembliesFacade.deleteAssembly(assemblyId, this.assemblyCategory);
       }
     });
   }
@@ -186,11 +188,17 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         id: 'duplicateAssemblyButton',
         disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
         tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
-          map((row) =>
-            row
-              ? this.translocoService.translate('assemblies.assembliesGrid.duplicateButtonTooltip')
-              : this.translocoService.translate('assemblies.assembliesGrid.duplicateButtonDisabledTooltip')
-          )
+          map((row) => {
+            if (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) {
+              return row
+                ? this.translocoService.translate('assemblies.assembliesGrid.duplicateDesignationButtonTooltip')
+                : this.translocoService.translate('assemblies.assembliesGrid.duplicateDesignationButtonDisabledTooltip')
+            } else {
+              return row
+                ? this.translocoService.translate('assemblies.assembliesGrid.duplicateButtonTooltip')
+                : this.translocoService.translate('assemblies.assembliesGrid.duplicateButtonDisabledTooltip')
+            }
+          })
         ),
         itemClicked: (action: MEPToolbarItem) => {
           const createAssemblyRequest : CreateAssemblyRequest = {
@@ -208,11 +216,17 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         id: 'deleteAssemblyButton',
         disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
         tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
-          map((row) =>
-            row
-              ? this.translocoService.translate('assemblies.assembliesGrid.deleteButtonTooltip')
-              : this.translocoService.translate('assemblies.assembliesGrid.deleteButtonDisabledTooltip')
-          )
+          map((row) => {
+            if (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) {
+              return row
+                ? this.translocoService.translate('assemblies.assembliesGrid.deleteDesignationButtonTooltip')
+                : this.translocoService.translate('assemblies.assembliesGrid.deleteDesignationButtonDisabledTooltip')
+            } else {
+              return row
+                ? this.translocoService.translate('assemblies.assembliesGrid.deleteButtonTooltip')
+                : this.translocoService.translate('assemblies.assembliesGrid.deleteButtonDisabledTooltip')
+            }
+          })
         ),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteSelectedAssembly(this.selectedAssembly.id);
@@ -223,11 +237,17 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         id: 'editAssemblyButton',
         disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
         tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
-          map((row) =>
-            row
-              ? this.translocoService.translate('assemblies.assembliesGrid.editButtonTooltip')
-              : this.translocoService.translate('assemblies.assembliesGrid.editButtonDisabledTooltip')
-          )
+          map((row) => {
+            if (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) {
+              return row
+                ? this.translocoService.translate('assemblies.assembliesGrid.editDesignationButtonTooltip')
+                : this.translocoService.translate('assemblies.assembliesGrid.editDesignationButtonDisabledTooltip')
+            } else {
+              return row
+                ? this.translocoService.translate('assemblies.assembliesGrid.editButtonTooltip')
+                : this.translocoService.translate('assemblies.assembliesGrid.editButtonDisabledTooltip')
+            }
+          })
         ),
         itemClicked: (action: MEPToolbarItem) => {
           this.editAssembly();

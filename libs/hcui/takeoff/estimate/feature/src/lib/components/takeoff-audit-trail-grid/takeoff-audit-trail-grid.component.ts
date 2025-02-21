@@ -73,6 +73,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
     TakeoffAuditTrailGridUkConfig,
     TakeoffAuditTrailGridColumnDefinition,
   ],
+  standalone: false
 })
 export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterViewInit {
   isAlive = true;
@@ -843,6 +844,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
    *  Use this method when you want to reload/refresh the grid after you delete a greater number of items/rows.
    */
   reloadGrid() {
+    // you need to clear selection state since dxGrid maintains it separately from dataSource
+    this.mepGrid?.dxGrid?.instance.clearSelection();
     this.mepGrid?.dxGrid?.instance.pageIndex(0);
     this.mepGrid?.dxGrid?.instance.getDataSource().reload();
     this.mepGrid?.dxGrid?.instance.repaint();

@@ -23,6 +23,7 @@ import { LocalizationFnsType } from '@hcworkspace/shared/legacy/util';
   selector: 'mep-layout',
   templateUrl: './layout.component.html',
   styleUrls: ['./layout.component.scss'],
+  standalone: false
 })
 export class LayoutComponent implements OnInit, OnDestroy {
   @Input() isActiveDevBreadcrumbs = false;
