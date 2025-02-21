@@ -9,7 +9,7 @@ import { ProjectsFacade } from "@hcworkspace/shared/platform/projects/data-acces
 import { EMPTY } from "rxjs";
 
 @Component({
-	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column
       dataField="projectName"
       caption="Project Name"

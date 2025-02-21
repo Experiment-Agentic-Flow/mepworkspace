@@ -19,7 +19,7 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 
 @Component({
-	selector: 'app-success-message',
+  selector: 'app-success-message',
   templateUrl: './success-message.component.html',
   styleUrls: ['./success-message.component.scss'],
   standalone: false

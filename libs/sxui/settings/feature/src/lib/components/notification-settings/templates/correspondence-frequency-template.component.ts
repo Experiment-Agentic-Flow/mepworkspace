@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import mockData from './../../../assets/json/mockdata.json';
 @Component({
-	selector: 'mep-correspondence-frequency-template',
+  selector: 'mep-correspondence-frequency-template',
   template: `<div
     *dxTemplate="let cell of 'correspondenceFrequencyTemplate'"
     [attr.data-test-row]="cell.rowIndex"

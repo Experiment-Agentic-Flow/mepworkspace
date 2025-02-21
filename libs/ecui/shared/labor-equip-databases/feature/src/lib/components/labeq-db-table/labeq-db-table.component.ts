@@ -22,7 +22,7 @@ import { UserAppSettingManager } from 'libs/ecui/shared/components/src/user-apps
 import { UserAppSettingsLabEqDb, UserDataModelValue } from 'libs/ecui/shared/components/src/models/user-app-data-model';
 
 @Component({
-	selector: 'twineworkspace-labor-equipment-dbs-table',
+  selector: 'twineworkspace-labor-equipment-dbs-table',
   templateUrl: './labeq-db-table.component.html',
   styleUrls: ['./labeq-db-table.component.scss'],
   standalone: false

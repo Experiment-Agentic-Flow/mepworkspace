@@ -15,7 +15,7 @@ import { StorageService } from '../../../services/storage.service';
 import { IdentityService } from '../../../services/identity.service';
 
 @Component({
-	selector: 'app-choose-company',
+  selector: 'app-choose-company',
   templateUrl: './choose-company.component.html',
   styleUrls: ['./choose-company.component.scss'],
   encapsulation: ViewEncapsulation.None,

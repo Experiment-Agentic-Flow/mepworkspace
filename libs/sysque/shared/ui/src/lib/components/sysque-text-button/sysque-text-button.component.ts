@@ -7,7 +7,7 @@ import { ButtonResult, IButtonResult, ITextButton, isDisabled } from './sysque-t
 import { finalize, isObservable } from 'rxjs';
 
 @Component({
-	selector: 'sysque-text-button',
+  selector: 'sysque-text-button',
   templateUrl: './sysque-text-button.component.html',
   styleUrls: ['./sysque-text-button.component.scss'],
   standalone: false

@@ -10,7 +10,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { FeatureFlags } from '../../../../../drawings-flags';
 
 @Component({
-	selector: 'mep-automate-search-category',
+  selector: 'mep-automate-search-category',
   templateUrl: './automate-search-category.component.html',
   styleUrl: './automate-search-category.component.scss',
   standalone: false

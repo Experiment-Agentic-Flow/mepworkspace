@@ -5,7 +5,7 @@
 import { Component, Input } from '@angular/core';
 
 @Component({
-	selector: 'sysque-progress-bar',
+  selector: 'sysque-progress-bar',
   templateUrl: './sysque-progress-bar.component.html',
   styleUrls: ['./sysque-progress-bar.component.scss'],
   standalone: false

@@ -5,7 +5,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Component({
-	selector: 'mep-product-popup-files',
+  selector: 'mep-product-popup-files',
   templateUrl: './product-popup-files.component.html',
   styleUrl: './product-popup-files.component.scss',
   standalone: false

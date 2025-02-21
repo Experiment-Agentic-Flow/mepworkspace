@@ -3,7 +3,7 @@ import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/fo
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
-	selector: 'mep-length-count-assembly',
+  selector: 'mep-length-count-assembly',
   templateUrl: './length-count-assembly.component.html',
   styleUrls: ['./length-count-assembly.component.scss'],
   standalone: false

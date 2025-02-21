@@ -8,7 +8,7 @@ import { FavoriteItemsGridColumnDefinition } from '../grid-config/favorite-list-
 import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
 
 @Component({
-	selector: 'mep-favorite-lists-container',
+  selector: 'mep-favorite-lists-container',
   templateUrl: './favorite-lists-container.component.html',
   styleUrls: ['./favorite-lists-container.component.scss'],
   standalone: false

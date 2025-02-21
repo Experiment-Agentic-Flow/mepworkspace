@@ -18,7 +18,7 @@ import { FieldListComponent } from '../field-list/field-list.component';
 import * as $ from "jquery";
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
   selector: 'field-list-dropdown',
   templateUrl: './field-list-dropdown.component.html',
   styleUrls: ['./../bs-dropdown/base-dropdown/base-dropdown.css', './field-list-dropdown.component.scss'],

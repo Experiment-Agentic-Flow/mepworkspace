@@ -21,7 +21,7 @@ import { ToggleConfigItem } from '@hcworkspace/sxmobile/shared/feature';
 import { filter } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-purchase-list-details',
+  selector: 'mep-purchase-list-details',
   templateUrl: './purchase-list-details.component.html',
   styleUrl: './purchase-list-details.component.scss',
   standalone: false

@@ -5,7 +5,7 @@ import { DataSharingConfig } from '../../config/data-sharing-config';
 import { ProfilesService } from '../../services/profiles.service';
 
 @Component({
-	selector: 'mep-data-sharing',
+  selector: 'mep-data-sharing',
   templateUrl: './data-sharing.component.html',
   styleUrls: ['./data-sharing.component.scss'],
   standalone: false

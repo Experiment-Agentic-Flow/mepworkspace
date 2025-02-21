@@ -5,7 +5,7 @@ import { RibbonDropDownComponent } from "../ribbon-dropdown/ribbon-dropdown.comp
 import { RibbonColorPickerComponent } from "../ribbon-color/ribbon-color.component";
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "ribbon-item",
     template: "",
     styleUrls: [],

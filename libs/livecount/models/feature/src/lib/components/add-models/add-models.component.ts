@@ -13,7 +13,7 @@ import { DialogService } from '@ngneat/dialog';
 import { SaveTemplateComponent } from '../save-template/save-template.component';
 
 @Component({
-	selector: 'mep-add-models',
+  selector: 'mep-add-models',
   templateUrl: './add-models.component.html',
   styleUrls: ['./add-models.component.scss'],
   providers: [AddModelDialogService],

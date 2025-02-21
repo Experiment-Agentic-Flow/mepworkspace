@@ -23,7 +23,7 @@ import {
 import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
-	selector: 'sysque-device-equipment-family-information',
+  selector: 'sysque-device-equipment-family-information',
   templateUrl: './device-equipment-family-information.component.html',
   styleUrl: './device-equipment-family-information.component.scss',
   standalone: false

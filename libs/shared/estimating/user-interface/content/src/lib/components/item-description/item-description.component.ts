@@ -9,7 +9,7 @@ import {
 } from '@angular/forms';
 
 @Component({
-	selector: 'mep-item-description',
+  selector: 'mep-item-description',
   templateUrl: './item-description.component.html',
   styleUrls: ['./item-description.component.scss'],
   providers: [

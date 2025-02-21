@@ -13,7 +13,7 @@ import {
 import { ProjectEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 
 @Component({
-	selector: 'projects-admin',
+  selector: 'projects-admin',
     templateUrl: './projects-admin.component.html',
     styleUrls: ['./projects-admin.component.css'],
   standalone: false

@@ -9,7 +9,7 @@ import { Subject } from "rxjs";
 import { LabEqRateTable } from "../../containers/labeqratetable/labeqratetable-viewrec-manager";
 
 @Component({
-	selector: "twineworkspace-labeq-user-rate-column-row",
+  selector: "twineworkspace-labeq-user-rate-column-row",
   templateUrl: "./user-rate-column-row.component.html",
   styleUrls: ["./user-rate-column-row.component.scss"],
   standalone: false

@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-	selector: 'mep-size-edit-cell-template',
+  selector: 'mep-size-edit-cell-template',
   templateUrl: './size-edit-cell-template.component.html',
   styleUrls: ['./size-edit-cell-template.component.scss'],
   standalone: false

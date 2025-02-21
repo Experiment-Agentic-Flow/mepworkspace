@@ -20,7 +20,7 @@ import { TranslocoService } from "@ngneat/transloco";
 import { ModalAdapterComponent } from '../../modals/modal-adapter';
 
 @Component({
-	selector: 'twineworkspace-reprice',
+  selector: 'twineworkspace-reprice',
   templateUrl: './reprice.component.html',
   styleUrls: ['./reprice.component.scss'],
   standalone: false

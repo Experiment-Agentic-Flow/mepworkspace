@@ -3,7 +3,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-	selector: 'mep-distributor-stock-cell-template',
+  selector: 'mep-distributor-stock-cell-template',
   template: `
     <div
       #distributorStockElement

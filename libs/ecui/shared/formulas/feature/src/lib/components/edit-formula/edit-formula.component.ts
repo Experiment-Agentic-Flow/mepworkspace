@@ -27,7 +27,7 @@ import { Formula, FormulaDto, FormulaMetaData, Variable, VariableChoice, Formula
 import { TakeoffCalculatorComponent } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
 
 @Component({
-	selector: 'twineworkspace-edit-formula',
+  selector: 'twineworkspace-edit-formula',
   templateUrl: './edit-formula.component.html',
   styleUrls: ['./edit-formula.component.scss'],
   standalone: false

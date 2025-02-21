@@ -36,7 +36,7 @@ class CostTypeQueueElement {
 }
 
 @Component({
-	selector: 'twineworkspace-costtypetable',
+  selector: 'twineworkspace-costtypetable',
   templateUrl: './cost-type.component.html',
   styleUrls: ['./cost-type.component.scss'],
   standalone: false

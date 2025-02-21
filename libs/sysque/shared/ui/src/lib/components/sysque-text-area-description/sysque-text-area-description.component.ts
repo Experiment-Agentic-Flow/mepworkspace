@@ -5,7 +5,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
-	selector: 'sysque-text-area-description',
+  selector: 'sysque-text-area-description',
   templateUrl: './sysque-text-area-description.component.html',
   styleUrls: ['./sysque-text-area-description.component.scss'],
   standalone: false

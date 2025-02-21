@@ -16,7 +16,7 @@ import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.
 import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
-	selector: 'sysque-apply-id',
+  selector: 'sysque-apply-id',
   templateUrl: './apply-id.component.html',
   styleUrls: ['./apply-id.component.scss'],
   standalone: false

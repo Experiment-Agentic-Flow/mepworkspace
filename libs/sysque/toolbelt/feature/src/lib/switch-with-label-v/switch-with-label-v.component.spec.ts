@@ -8,7 +8,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
-	selector: 'modus-switch', template: '',
+  selector: 'modus-switch', template: '',
   standalone: false
 })
 export class ModusTabsComponentStub {
