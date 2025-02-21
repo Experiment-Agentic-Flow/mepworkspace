@@ -12,6 +12,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
   selector: 'mep-takeoff-container',
   templateUrl: './takeoff-container.component.html',
   styleUrls: ['./takeoff-container.component.scss'],
+  standalone: false
 })
 export class TakeoffContainerComponent implements OnInit {
   @Input() activePanel: TakeoffBottomPanelType;

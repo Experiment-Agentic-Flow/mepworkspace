@@ -7,6 +7,7 @@ import { map, take, takeUntil } from 'rxjs/operators';
   selector: 'mep-project-files-selector',
   templateUrl: './project-files-selector.component.html',
   styleUrls: ['./project-files-selector.component.scss'],
+  standalone: false
 })
 export class ProjectFilesSelectorComponent implements OnInit, OnChanges, OnDestroy {
   @Input() filesOrFolders: ConnectFileOrFolderItem[];

@@ -30,12 +30,13 @@ import { PurchaseListItemComponent } from './components/purchase-list-item/purch
 import { ProjectsResolverService } from './services/projects-resolver.service';
 import { ProjectListsResolverService } from './services/project-lists-resolver.service';
 import { PurchaseListDetailsComponent } from './components/purchase-list-details/purchase-list-details.component';
-import { ProductDetailsComponent } from './components/product-details/product-details.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { ProductTileComponent } from './components/product-tile/product-tile.component';
 import { SxmobileSharedFeatureModule } from '@hcworkspace/sxmobile/shared/feature';
 import { SxmobileSharedDataAccessModule } from '@hcworkspace/sxmobile/shared/data-access';
-import { ProjectDetailsPopupContentComponent } from './components/project-details-popup-content/project-details-popup-content.component';
+import { ProjectDetailsPopupContentComponent } from './components/project-popup/project-details-popup-content/project-details-popup-content.component';
+import { ProductDetailsPopupContentComponent } from './components/product-popup/product-details-popup-content/product-details-popup-content.component';
+import { ProductDetailsPopupFooterComponent } from './components/product-popup/product-details-popup-footer/product-details-popup-footer.component';
 
 export const projectRoutes: Route[] = [
   {
@@ -60,16 +61,6 @@ export const projectRoutes: Route[] = [
     data: {
       headerDropdown: true,
       search: true,
-      keepSearchValue: true,
-      navigationBar: true,
-    },
-  },
-  {
-    path: ':projectId/purchaselist/:listId/:productId',
-    pathMatch: 'full',
-    component: ProductDetailsComponent,
-    data: {
-      headerDropdown: true,
       keepSearchValue: true,
       navigationBar: true,
     },
@@ -108,9 +99,10 @@ export const projectRoutes: Route[] = [
     PurchaseListsComponent,
     PurchaseListItemComponent,
     PurchaseListDetailsComponent,
-    ProductDetailsComponent,
     ProductTileComponent,
     ProjectDetailsPopupContentComponent,
+    ProductDetailsPopupContentComponent,
+    ProductDetailsPopupFooterComponent,
   ],
   exports: [ProjectsComponent, PurchaseListsComponent],
   providers: [

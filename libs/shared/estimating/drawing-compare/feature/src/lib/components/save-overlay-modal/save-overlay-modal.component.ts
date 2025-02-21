@@ -5,6 +5,7 @@ import { of } from 'rxjs';
   selector: 'mep-save-overlay-modal',
   templateUrl: './save-overlay-modal.component.html',
   styleUrls: ['./save-overlay-modal.component.scss'],
+  standalone: false
 })
 export class SaveOverlayModalComponent {
   @Input() data = { 

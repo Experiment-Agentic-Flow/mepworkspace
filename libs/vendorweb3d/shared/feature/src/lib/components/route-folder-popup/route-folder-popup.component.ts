@@ -6,6 +6,7 @@ import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
   selector: 'mep-route-folder-popup',
   templateUrl: './route-folder-popup.component.html',
   styleUrl: './route-folder-popup.component.scss',
+  standalone: false
 })
 export class RouteFolderPopupComponent {
   @Input() screenType: string;

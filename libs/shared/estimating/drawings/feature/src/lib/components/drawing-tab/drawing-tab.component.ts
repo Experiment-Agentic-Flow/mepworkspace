@@ -16,6 +16,7 @@ import { DropdownUtilitiesService } from './dropdown-utilities.service';
   selector: 'mep-drawing-tab',
   templateUrl: './drawing-tab.component.html',
   styleUrls: ['./drawing-tab.component.scss'],
+  standalone: false
 })
 export class DrawingTabComponent {
   @ViewChild('toggleButton') toggleButton: ElementRef;

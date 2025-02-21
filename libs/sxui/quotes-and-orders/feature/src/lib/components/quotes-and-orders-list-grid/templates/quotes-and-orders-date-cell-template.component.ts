@@ -11,6 +11,7 @@ import { Component } from '@angular/core';
       {{ cell.data[cell.column.dataField] | translocoDate }}
     </div>
   `,
+  standalone: false
 })
 export class QuotesAndOrdersDateCellTemplateComponent {
   constructor() {}

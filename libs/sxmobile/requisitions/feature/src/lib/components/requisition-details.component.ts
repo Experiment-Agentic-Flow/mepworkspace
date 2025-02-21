@@ -10,6 +10,7 @@ import { ActivatedRoute } from '@angular/router';
   selector: 'mep-requisition-details',
   templateUrl: './requisition-details.component.html',
   styleUrl: './requisition-details.component.scss',
+  standalone: false
 })
 export class RequisitionDetailsComponent implements OnInit, OnDestroy {
   breadCrumbs$: Observable<Breadcrumb[]>;

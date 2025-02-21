@@ -37,6 +37,7 @@ import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy
   selector: 'sysque-manage-mode-dest-panel-frame',
   templateUrl: './manage-mode-dest-panel-frame.component.html',
   styleUrls: ['./manage-mode-dest-panel-frame.component.scss'],
+  standalone: false
 })
 export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
   @Input() showAddFittingBtn: boolean;

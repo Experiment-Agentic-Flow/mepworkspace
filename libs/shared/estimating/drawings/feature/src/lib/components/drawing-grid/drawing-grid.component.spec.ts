@@ -46,7 +46,10 @@ import {
 
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
-@Component({ selector: 'dx-file-uploader', template: '' })
+@Component({
+  selector: 'dx-file-uploader', template: '',
+  standalone: false
+})
 class DevExtremeFileUploaderStubComponent {
   @Input() maxFileSize: string;
   @Input() uploadUrl: string;

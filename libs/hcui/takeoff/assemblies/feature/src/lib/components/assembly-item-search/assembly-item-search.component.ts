@@ -15,6 +15,7 @@ import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util
   templateUrl: './assembly-item-search.component.html',
   styleUrls: ['./assembly-item-search.component.scss'],
   providers: [AssemblyItemsFacade],
+  standalone: false
 })
 export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   selectedCustomItems: EstimateLineItem[] = [];

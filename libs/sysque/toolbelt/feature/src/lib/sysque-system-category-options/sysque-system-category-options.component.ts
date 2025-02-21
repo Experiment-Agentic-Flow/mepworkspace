@@ -23,6 +23,7 @@ import { AlertStatus, IAlert } from "../../../../../shared/ui/src/lib/components
   selector: 'sysque-system-category-options',
   templateUrl: './sysque-system-category-options.component.html',
   styleUrls: ['./sysque-system-category-options.component.scss'],
+  standalone: false
 })
 export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();

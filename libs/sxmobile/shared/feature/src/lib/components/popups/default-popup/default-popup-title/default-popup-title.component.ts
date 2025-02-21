@@ -8,7 +8,10 @@ import { PopupTypes } from '../../../../enums/popup-types.enum';
   styleUrl: './default-popup-title.component.scss',
 })
 export class DefaultPopupTitleComponent {
+  @Input() type: PopupTypes;
   @Input() title: string;
+  @Input() image: string;
+  @Input() showTitleImage: boolean;
   @Input() fullScreen: boolean;
   @Input() hideResizeIcon?: boolean = false;
   @Output() expandChange = new EventEmitter<boolean>();
@@ -21,6 +24,6 @@ export class DefaultPopupTitleComponent {
   }
 
   closePopup(): void {
-    this.popupControlService.switchPopup(false, PopupTypes.Default);
+    this.popupControlService.switchPopup(false, this.type);
   }
 }

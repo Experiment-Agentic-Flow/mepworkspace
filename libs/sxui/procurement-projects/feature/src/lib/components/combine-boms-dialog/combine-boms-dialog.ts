@@ -12,6 +12,7 @@ import { AddNewBomModel, BomLineInterface, BomModel, CrossReference, SourceEnum 
   selector: 'mep-combine-boms-dialog',
   templateUrl: './combine-boms-dialog.html',
   styleUrls: ['./combine-boms-dialog.scss'],
+  standalone: false
 })
 export class CombineBomsDialogComponent implements OnInit, OnDestroy {
   @Input() isPopUpVisible: boolean;

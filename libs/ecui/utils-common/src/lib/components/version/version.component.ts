@@ -5,7 +5,8 @@ import { VersionService } from '../../config/services/version.service';
   // tslint:disable-next-line: component-selector
   selector: 'mep-version',
   templateUrl: './version.component.html',
-  styleUrls: ['./version.component.css']
+  styleUrls: ['./version.component.css'],
+  standalone: false
 })
 export class VersionComponent implements OnInit {
 
