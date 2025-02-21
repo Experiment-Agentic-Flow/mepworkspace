@@ -42,7 +42,7 @@ import { CostTypeDto, CosttypeService } from '@hcworkspace/ecui/shared/cost-type
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { UserAppSettingsAddItemsToEstimateBrowser, UserDataModelValue } from '../models/user-app-data-model';
-import { ChangeType } from '@hcworkspace/ecui/utils-common';
+import { ChangeType } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateComponent } from '@hcworkspace/ecui/shared/estimates/feature';
 import { Guid } from 'guid-typescript';
 import { StateService } from '../application-services/state.service';
@@ -1213,14 +1213,20 @@ describe('AddEstimateItemComponent', () => {
     setupAttributes();
     component.attributes[0].included = true;
     component.onKeyDownAttribute(
-      ({ key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } || {
+      ({ key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } }) as KeyboardEvent,
+      0
+    );
+    expect(component.attributes[0].included).toBeFalsy();
+
+    component.onKeyDownAttribute(
+      ({
         key: KeyboardEventKey.Space,
         preventDefault: () => { },
         stopPropagation: () => { },
       }) as KeyboardEvent,
       0
     );
-    expect(component.attributes[0].included).toBeFalsy();
+    expect(component.attributes[0].included).toBeTruthy();
   });
 
   it('onKeyDownAttribute1', () => {
@@ -1665,7 +1671,8 @@ describe('AddEstimateItemComponent', () => {
 
     const userData = {
       addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-      settings: { dontAskClipboardFF: false, Views: {} },
+      application: { dontAskClipboardFireFox: false},
+      views: { pinnedViews: [], userViews: [], defaultViewId: "" },
       itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
     } as UserDataModelValue;
     component.loadAppDataSettings(userData);

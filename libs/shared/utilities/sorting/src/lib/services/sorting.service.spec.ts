@@ -222,5 +222,25 @@ describe('SortingService', () => {
       expect(sortedData).toEqual(undefined);
       expect(data).toEqual(unmodifiedExpectedData);
     });
+
+    [null, undefined, []].forEach((value) => {
+      it('should handle null, undefined or empty sort properties', () => {
+        const data = [
+          { id: 1, name: 'test 1', type: 'a' },
+          { id: 3, name: 'test 23', type: 'c' },
+          { id: 2, name: 'test 2', type: 'b' },
+        ];
+
+        const unmodifiedExpectedData = [
+          { id: 1, name: 'test 1', type: 'a' },
+          { id: 3, name: 'test 23', type: 'c' },
+          { id: 2, name: 'test 2', type: 'b' },
+        ];
+
+        const sortedData = SortingService.sortDataByMultipleProperties(data, value);
+        expect(sortedData).toEqual(undefined);
+        expect(data).toEqual(unmodifiedExpectedData);
+      });
+    });
   });
 });

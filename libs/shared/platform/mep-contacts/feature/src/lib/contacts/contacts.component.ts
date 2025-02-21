@@ -22,6 +22,7 @@ import { ContactsConfig } from './configuration/contacts-config';
   selector: 'mep-contacts',
   templateUrl: './contacts.component.html',
   styleUrls: ['./contacts.component.scss'],
+  standalone: false
 })
 export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();

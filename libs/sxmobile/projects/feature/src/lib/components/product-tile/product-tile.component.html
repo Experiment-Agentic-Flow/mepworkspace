@@ -16,7 +16,7 @@
         }">
       <div class="card-image-wrapper" [style.height.px]="cardImageWrapperHeight ? cardImageWrapperHeight : null"
            [ngClass]="{ 'd-flex':!cardView }" (click)="navigateToDetails(item)">
-        <img [src]="item.thumbnail || '/assets/images/placeholders/placeholder-image.svg'"
+        <img [src]="item.thumbnail || '/assets/images/placeholder-image.svg'"
              [ngClass]="{ 'cover-image': !item.thumbnail }"
              class="card-image">
       </div>
@@ -41,7 +41,7 @@
           *ngIf="!isInQuickList(item)"
           (touchend)="addToQuickList(item)"
         >
-          <img src="/assets/images/quick-list-add-white.svg" class="chevron-icon" />
+          <img src="/assets/icons/icon-quick-list-add-white.svg" class="chevron-icon" />
         </dx-button>
         <ng-container *ngIf="isInQuickList(item)">
           <mep-counter-button [config]="getCounterConfig(item)"
@@ -53,7 +53,7 @@
             type="default"
             (touchend)="removeFromQuickList(item)"
           >
-            <img src="/assets/images/bin-white.svg" class="chevron-icon" />
+            <img src="/assets/icons/icon-bin-white.svg" class="chevron-icon" />
           </dx-button>
         </ng-container>
       </div>
@@ -69,7 +69,7 @@
             (pointerdown)="addToQuickList(item)"
             (touchend)="addToQuickList(item)"
           >
-            <img src="/assets/images/quick-list-add-white.svg" class="chevron-icon" />
+            <img src="/assets/icons/icon-quick-list-add-white.svg" class="chevron-icon" />
           </dx-button>
           <ng-container *ngIf="isInQuickList(item)">
             <mep-counter-button [config]="getCounterConfig(item)"
@@ -82,7 +82,7 @@
               (pointerdown)="removeFromQuickList(item)"
               (touchend)="removeFromQuickList(item)"
             >
-              <img src="/assets/images/bin-white.svg" class="chevron-icon" />
+              <img src="/assets/icons/icon-bin-white.svg" class="chevron-icon" />
             </dx-button>
           </ng-container>
         </div>

@@ -3,7 +3,8 @@ import { TranslocoService } from '@ngneat/transloco';
 //import { ViewColumnInfo } from "@hcworkspace/ecui/ui-common";
 import { TextInputLogic, TextInputValidator } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
-import { ColumnInfo, DataType, AlignText, FieldFormat, FieldFormatBooleanMode, FieldFormatDateMode, FieldFormatMode, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { FieldFormat, FieldFormatBooleanMode, FieldFormatDateMode, FieldFormatMode, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { ColumnInfo, DataType, AlignText } from '@hcworkspace/ecui/utils-common-model';
 import { ViewColumnInfo } from './view/view-info';
 
 @Component({
@@ -12,7 +13,8 @@ import { ViewColumnInfo } from './view/view-info';
   templateUrl: './column-popup.component.html',
   styleUrls: [
     '../modals/bs-modal.css'
-  ]
+  ],
+  standalone: false
 })
 export class ColumnPopupComponent implements OnDestroy {
   static DateFormatTypePrefix = "Date.";

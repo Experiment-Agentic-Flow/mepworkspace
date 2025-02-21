@@ -5,6 +5,7 @@ import { DownloadsPopupContentType } from '@hcworkspace/vendorweb3d/shared/model
   selector: 'mep-downloads-popup-actions',
   templateUrl: './downloads-popup-actions.component.html',
   styleUrl: './downloads-popup-actions.component.scss',
+  standalone: false
 })
 export class DownloadsPopupActionsComponent {
   @Input() downloadsPopupContentType: DownloadsPopupContentType;

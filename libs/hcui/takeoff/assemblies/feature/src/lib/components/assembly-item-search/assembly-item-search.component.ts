@@ -16,6 +16,7 @@ import { FavoriteListsSearchConfigFactoryService } from '../../services/favorite
   templateUrl: './assembly-item-search.component.html',
   styleUrls: ['./assembly-item-search.component.scss'],
   providers: [AssemblyItemsFacade],
+  standalone: false
 })
 export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   selectedCustomItems: EstimateLineItem[] = [];

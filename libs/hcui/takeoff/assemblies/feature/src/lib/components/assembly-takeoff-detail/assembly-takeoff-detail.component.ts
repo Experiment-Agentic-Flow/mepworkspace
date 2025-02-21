@@ -13,6 +13,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   templateUrl: './assembly-takeoff-detail.component.html',
   styleUrls: ['./assembly-takeoff-detail.component.scss'],
   providers: [AssemblyFacade],
+  standalone: false
 })
 export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;

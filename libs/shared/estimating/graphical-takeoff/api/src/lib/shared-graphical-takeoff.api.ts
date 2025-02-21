@@ -178,6 +178,20 @@ export abstract class SharedGraphicalTakeoffApi {
    */
   abstract selectAnnotationsByGroupIds(groupIds: string[], isExternal?: boolean): void;
 
+  /**
+   * Selects annotations by measurement id
+   * @param measurementIds The ids of the measurements to be selected
+   * @param drawingId The id of the drawing on which the measurements are to be selected
+   * @param isExternal  If true, will emit that annotation selection is external. This can be used to check
+   * if the selection was made by an external system (e.g. desktop application), so that applications do not notify each other
+   * in a loop for what is selected.
+   */
+  abstract selectAnnotationsByMeasurementIdsOnDrawing(
+    measurementIds: string[],
+    drawingId: string,
+    isExternal?: boolean
+  ): void;
+
   abstract setMergeMode(mergeMode: boolean): void;
 
   abstract setSplitMode(splitMode: boolean): void;

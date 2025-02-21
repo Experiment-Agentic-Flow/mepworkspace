@@ -1,6 +1,6 @@
 import { ViewColumnInfo, ViewInfo } from "./view-info";
-import { ColumnInfo } from "@hcworkspace/ecui/utils-common";
-import { FieldInfo } from "@hcworkspace/ecui/utils-common";
+import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
+import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 
 // avoid circular reference by providing just what we need from the real ViewState
 interface ViewState {
@@ -30,6 +30,23 @@ export class ViewStateColumns {
 
         return selectedIndexes;
     }
+
+    // TODO: Uncomment when ready to work
+    // columnIndex of -1 means just use current grid selection
+    /*public sortColumnAscending(columnIndex: number): void {
+        // TODO
+    }
+    
+    // columnIndex of -1 means just use current grid selection
+    public sortColumnDescending(columnIndex: number): void {
+        // TODO
+    }
+
+    // columnIndex of -1 means just use current grid selection
+    public sortColumnToggle(columnIndex: number): void {
+        // TODO
+        // this is toggle style sort.  Sort ascending unless already sorting ascending, in which case sord descending
+    }*/
 
     public insertedColumns(fieldInfos: FieldInfo[], insertedAtIndex: number) {
         let index = insertedAtIndex;
@@ -104,6 +121,17 @@ export class ViewStateColumns {
 
         return newSelectedColumnIndex;
     }
+    /* TODO: Uncomment if needed
+    public unhideColumnsInSelection(): number {
+        const columnIndexes = this.getColumnIndexes(-1);
+        const unhideIndexes = new Array<number>();
+
+        columnIndexes.forEach(index => {
+            if (index >= 0 && index < this.columns.length)
+                unhideIndexes.push(index)
+        });
+        return this.unhideColumns(unhideIndexes);
+    }*/
 
     // columnIndex of -1 means just use current grid selection
     public unhideColumnToTheRight(columnIndex: number): number {

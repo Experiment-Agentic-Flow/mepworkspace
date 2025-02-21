@@ -24,6 +24,7 @@ import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs
   selector: 'mep-annotation-style-inputs',
   templateUrl: './annotation-style-inputs.component.html',
   styleUrls: ['./annotation-style-inputs.component.scss'],
+  standalone: false
 })
 export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit {
   @ViewChild('angleInput') angleInputCtrl: ElementRef<HTMLInputElement>;

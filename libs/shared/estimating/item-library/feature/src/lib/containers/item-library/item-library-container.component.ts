@@ -16,6 +16,7 @@ import { featureScopeName } from '../../transloco.scope';
   templateUrl: './item-library-container.component.html',
   styleUrls: ['./item-library-container.component.scss'],
   providers: [ItemLibraryGridColumnDefinition],
+  standalone: false
 })
 export class ItemLibraryContainerComponent {
   contentListOptions: ContentListOptions;

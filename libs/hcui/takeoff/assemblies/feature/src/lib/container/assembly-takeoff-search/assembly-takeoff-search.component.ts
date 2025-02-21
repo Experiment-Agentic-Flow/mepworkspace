@@ -9,6 +9,7 @@ import { AssembliesTakeoffSearchConfigFactoryService } from '../../services/asse
   templateUrl: './assembly-takeoff-search.component.html',
   styleUrls: ['./assembly-takeoff-search.component.scss'],
   providers: [AssemblyFacade],
+  standalone: false
 })
 export class AssemblyTakeoffSearchComponent implements OnInit, OnDestroy {
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;

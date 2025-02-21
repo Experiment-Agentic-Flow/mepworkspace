@@ -1,14 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { EstimationSettings } from '@hcworkspace/data-models/estimate-models';
-import {
-  updateApplicationForWbs,
-  updateApplicationForWbsSuccess,
-} from '@hcworkspace/hcui/application-settings/data-access';
 import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
-import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 import {
   AuthorizationClaims,
   GetSession,
@@ -461,67 +455,6 @@ describe('LoginOrchestrationEffects', () => {
     );
   });
 
-  describe('updateSettingsWithCustomerWbsForest$', () => {
-    it('should dispatch UpdateCompanyWbsForest', () => {
-      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of(<any>{ estimationSettings: null });
-
-      const treeResponse: WbsTreeResponse = <any>{
-        id: '1234',
-        forestId: 'testForestId',
-      };
-      const estimationSettings: EstimationSettings = {
-        wbsForestId: 'testForestId',
-      };
-      const expectedApplicationSettings: ApplicationSettings = <any>{ estimationSettings: estimationSettings };
-
-      actions$ = hot('a', {
-        a: WbsActions.createCustomerForestWbsSuccess({ wbsTreeResponse: treeResponse, additionalTreesToCreate: [] }),
-      });
-
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.updateSettingsWithCustomerWbsForest$).toBeObservable(
-        hot('a', {
-          a: updateApplicationForWbs({ applicationSettings: expectedApplicationSettings }),
-        })
-      );
-    });
-  });
-
-  describe('updateWbsForestAndAdditionalTrees$', () => {
-    it('should dispatch UpdateCompanyWbsForest', () => {
-      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of(<any>{ estimationSettings: null });
-
-      const forestId = 'testForestId';
-      const existingTree: WbsTreeResponse = <any>{
-        id: '1234',
-        forestId: forestId,
-      };
-      const estimationSettings: EstimationSettings = {
-        wbsForestId: forestId,
-      };
-      const expectedApplicationSettings: ApplicationSettings = <any>{ estimationSettings: estimationSettings };
-
-      actions$ = hot('a', {
-        a: WbsActions.updateWbsForestAndTrees({
-          forestId: forestId,
-          additionalTreeIdNameList: [{ treeId: '1', treeName: 'test' }],
-          existingTrees: [existingTree],
-        }),
-      });
-
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.updateWbsForestAndAdditionalTrees$).toBeObservable(
-        hot('a', {
-          a: updateApplicationForWbs({ applicationSettings: expectedApplicationSettings }),
-        })
-      );
-    });
-  });
-
   describe('setCustomerTrees$', () => {
     it('should dispatch doWorkBehindFeatureFlag action on WbsActions.createAdditionalTreesForForestSuccess', () => {
       actions$ = hot('a', { a: WbsActions.createAdditionalTreesForForestSuccess({ customerTrees: [] }) });
@@ -703,22 +636,6 @@ describe('LoginOrchestrationEffects', () => {
       actions$ = hot('a', { a: new LoginIsValid() });
       const subject = TestBed.inject(LoginOrchestrationEffects);
       expect(subject.loginIsValid$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToHome() }));
-    });
-  });
-
-  describe('updateApplicationForWbsSuccess$', () => {
-    it('should dispatch checkAdditionalTreesForForest on UpdateCompanyWbsForestSuccess action', () => {
-      actions$ = hot('a', {
-        a: updateApplicationForWbsSuccess(<any>{}),
-      });
-
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.saveCompanyWbsForestSuccess$).toBeObservable(
-        hot('a', {
-          a: WbsActions.checkAdditionalTreesForForest(),
-        })
-      );
     });
   });
 

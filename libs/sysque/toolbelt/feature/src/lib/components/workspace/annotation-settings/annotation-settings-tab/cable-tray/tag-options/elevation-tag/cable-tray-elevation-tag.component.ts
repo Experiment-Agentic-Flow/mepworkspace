@@ -15,6 +15,7 @@ import { Subscription } from 'rxjs';
   selector: 'cable-tray-sysque-elevation-tag',
   templateUrl: './cable-tray-elevation-tag.component.html',
   styleUrls: ['./cable-tray-elevation-tag.component.scss'],
+  standalone: false
 })
 export class CableTrayElevationTagComponent implements OnInit, OnDestroy {
   constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) { }

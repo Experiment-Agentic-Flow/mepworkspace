@@ -36,6 +36,7 @@ import { TranslocoService } from '@ngneat/transloco';
       </dx-drop-down-button>
     </div>
   `,
+  standalone: false
 })
 export class QuotesAndOrdersActionsCellTemplateComponent {
   private readonly translationBaseSelector = 'quotesAndOrders.quotesAndOrdersListGrid';

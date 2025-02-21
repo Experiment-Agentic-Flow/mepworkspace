@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
 import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { StateService } from '../application-services/state.service';
 import { AddModelDialogService, getQuantityFields } from './add-model-dialog.service';
@@ -269,6 +269,46 @@ describe('AddModelDialogService', () => {
 
       // Assert
       expect(actualQuantities).toEqual(expectedQuantityFields);
+    });
+  });
+
+  describe('isInitialStateChanged$', () => {
+    it('should return false initially', async () => {
+      const value = await firstValueFrom(service.isInitialStateChanged$);
+
+      expect(value).toBeFalse();
+    });
+
+    it('should return true when itemTypes have changed', async () => {
+      service[`selectedItemTypes`].next([]);
+
+      const value = await firstValueFrom(service.isInitialStateChanged$);
+
+      expect(value).toBeTrue();
+    });
+
+    it('should return true when there are properties selected', async () => {
+      service[`selectedModelProperties`].next([ { id: 'id1', name: 'name', setName: 'setName', type: 'string' } as PropertyInfo ]);
+
+      const value = await firstValueFrom(service.isInitialStateChanged$);
+
+      expect(value).toBeTrue();
+    });
+
+    it('should return true when there are quantity mappings selected', async () => {
+      service[`selectedQuantityFieldMappings`].next([ { id: 'bottomSurfaceArea', mappingFields: [], name: MappingQuantities.bottomSurfaceArea } ]);
+
+      const value = await firstValueFrom(service.isInitialStateChanged$);
+
+      expect(value).toBeTrue();
+    });
+
+    it('should return true when there are toi builder properties selected', async () => {
+      service[`selectedToiBuilderProperties`].next([ 'Length' ]);
+
+      const value = await firstValueFrom(service.isInitialStateChanged$);
+
+      expect(value).toBeTrue();
     });
   });
 });

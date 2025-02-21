@@ -24,6 +24,7 @@ import { filter } from 'rxjs/operators';
   selector: 'mep-purchase-list-details',
   templateUrl: './purchase-list-details.component.html',
   styleUrl: './purchase-list-details.component.scss',
+  standalone: false
 })
 export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
@@ -87,8 +88,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       type: 'default',
       height: '48px',
       width: '48px',
-      imgWhite: '/assets/images/card-view-white.svg',
-      imgBlack: '/assets/images/card-view-black.svg',
+      imgWhite: '/assets/icons/icon-card-view-white.svg',
+      imgBlack: '/assets/icons/icon-card-view-black.svg',
     },
     {
       active: false,
@@ -98,8 +99,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       type: 'default',
       height: '48px',
       width: '48px',
-      imgWhite: '/assets/images/list-view-white.svg',
-      imgBlack: '/assets/images/list-view-black.svg',
+      imgWhite: '/assets/icons/icon-list-view-white.svg',
+      imgBlack: '/assets/icons/icon-list-view-black.svg',
     },
   ];
   toggleVisible = false;

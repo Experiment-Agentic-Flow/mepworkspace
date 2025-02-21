@@ -25,6 +25,7 @@ import {
       multi: true,
     },
   ],
+  standalone: false
 })
 export class ItemSizeComponent implements ControlValueAccessor, Validator {
   @Input() availableSizes: string[] = [];

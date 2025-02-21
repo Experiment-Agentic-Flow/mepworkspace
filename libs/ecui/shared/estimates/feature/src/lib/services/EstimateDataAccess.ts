@@ -11,14 +11,15 @@ import { WbsItem } from '../data/WbsItem';
 import { MEPEstimateDto, EstimateService, EstimateTotalsService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '../data/Estimate';
 import {
-  ChangeMethod,
-  ChangeType,
-  RepositoryById,
   TrackableChange,
   TrackableChangeAddRecord,
   TrackableChangeDeleteRecord,
   TrackableChangeUpdate,
 } from '@hcworkspace/ecui/utils-common';
+import {
+  ChangeMethod,
+  ChangeType,
+} from '@hcworkspace/ecui/utils-common-model';
 import { TotalsPageItem } from '../data/totalspageitem';
 //import { EstimateItemNotifier, WbsItemNotifier, WbsTypeNotifier } from '@hcworkspace/ecui/ui-common';
 import { TotalsPageRowItem } from '../data/totalspagerowitem';
@@ -27,7 +28,6 @@ import { cloneDeep } from 'lodash';
 import { WbsLoadSaveService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsEstimateIntersectDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { TotalsPageItemDto } from '../data/totalspageitemdto';
-import { WbsType } from '../data/WbsType';
 import { EstimateItemNotifier } from '../data/EstimateViewRecManager';
 
 class PendingAdd {
