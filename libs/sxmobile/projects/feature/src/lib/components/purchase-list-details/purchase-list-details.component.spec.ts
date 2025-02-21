@@ -2,14 +2,11 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { PurchaseListDetailsComponent } from './purchase-list-details.component';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, fromEvent, of, Subject } from 'rxjs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import {
-  IndustryType,
-  PurchaseList,
-  SearchLoadTypes,
-  SortOrder,
-} from '@hcworkspace/sxmobile/projects/model';
+import { IndustryType, PurchaseList, SearchLoadTypes, SortOrder } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
+import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -63,6 +60,26 @@ describe('PurchaseListDetailsComponent', () => {
 
   it('should create the component', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should return ASC when selectedSortOrder is ASC', () => {
+    component['selectedSortOrder'] = SortOrder.ASC;
+    expect(component.sortFirstBtn).toBe(SortOrder.ASC);
+  });
+
+  it('should return DESC when selectedSortOrder is not ASC', () => {
+    component['selectedSortOrder'] = SortOrder.DESC;
+    expect(component.sortFirstBtn).toBe(SortOrder.DESC);
+  });
+
+  it('should return correct height when displaySearchInput is true', () => {
+    component.displaySearchInput = true;
+    expect(component.getMaxHeight).toBe('calc(100dvh - 280px)');
+  });
+
+  it('should return correct height when displaySearchInput is false', () => {
+    component.displaySearchInput = false;
+    expect(component.getMaxHeight).toBe('calc(100dvh - 175px)');
   });
 
   it('should handleIndustryChange', () => {
@@ -127,6 +144,64 @@ describe('PurchaseListDetailsComponent', () => {
     });
   });
 
+  it('should update selectedProject when selectedProject$ emits a new value', fakeAsync(() => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const mockProject: ProcurementProject = {
+      createdAt: '',
+      formattedAddress: '',
+      projectName: '',
+      startDate: '',
+      id: '123',
+    };
+    projectsFacade.selectedProject$ = of(mockProject);
+
+    component.ngOnInit();
+    tick();
+
+    expect(component.selectedProject).toEqual(mockProject);
+  }));
+
+  it('should set showSpinner to true when isLoadProductsLoadStarted$ emits', fakeAsync(() => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    projectsFacade.isLoadProductsLoadStarted$ = of(true) as any;
+
+    component.ngOnInit();
+    tick();
+
+    expect(component.showSpinner).toBe(true);
+  }));
+
+  it('should set showSpinner to false when isLoadProductsSuccess$ emits', fakeAsync(() => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    projectsFacade.isLoadProductsSuccess$ = of(false) as any;
+
+    component.ngOnInit();
+    tick();
+
+    expect(component.showSpinner).toBeFalsy();
+  }));
+
+  it('should call projectBreadcrumbsChanged with the selected item ID when onItemSelected is called', () => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const projectBreadcrumbsChangedSpy = jest.spyOn(projectsFacade, 'projectBreadcrumbsChanged');
+    const selectedItemId = 5;
+
+    component.onItemSelected(selectedItemId);
+
+    expect(projectBreadcrumbsChangedSpy).toHaveBeenCalledWith(selectedItemId);
+  });
+
+  it('should call clearAllFilters and loadProducts when clearAllFilters is called', () => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const clearAllFiltersSpy = jest.spyOn(projectsFacade, 'clearAllFilters');
+    const loadProductsSpy = jest.spyOn(component, 'loadProducts');
+
+    component.clearAllFilters();
+
+    expect(clearAllFiltersSpy).toHaveBeenCalled();
+    expect(loadProductsSpy).toHaveBeenCalled();
+  });
+
   it('should update productsLength when getProductsItemsLength$ emits a value', fakeAsync(() => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     const length = 5;
@@ -156,16 +231,6 @@ describe('PurchaseListDetailsComponent', () => {
     tick();
 
     expect(component.showSpinner).toBeFalsy();
-  }));
-
-  it('should update searchText when searchText$ emits a value', fakeAsync(() => {
-    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-    const searchText = 'test';
-    projectsFacade.searchText$ = of(searchText) as any;
-    component.ngOnInit();
-    tick();
-
-    expect((component as any).searchText).toEqual(searchText);
   }));
 
   it('should update selectedSortOrder when selectedSortOrder$ emits a value', fakeAsync(() => {
@@ -226,6 +291,15 @@ describe('PurchaseListDetailsComponent', () => {
         { id: 1, name: 'Product 1' },
         { id: 2, name: 'Product 2' },
       ]);
+    });
+
+    it('should set items to an empty array when subscribeToProducts is called and products are not available', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.allProducts$ = of(null);
+
+      component.subscribeToProducts();
+
+      expect(component.items).toEqual([]);
     });
   });
 
@@ -321,6 +395,50 @@ describe('PurchaseListDetailsComponent', () => {
       mockProjectsFacade.allProductsTotalPages$ = of(null);
       expect(component.totalPages).toBeUndefined();
     });
+  });
+
+  it('should update displaySearchInput based on scroll position in onContainerScroll', fakeAsync(() => {
+    const nativeElement = document.createElement('div');
+    Object.defineProperty(component.productsContainer, 'nativeElement', { get: () => nativeElement });
+
+    const fromEventSpy = jest.spyOn(fromEvent(nativeElement, 'scroll'), 'subscribe');
+
+    component.onContainerScroll();
+
+    const scrollEvent = new Event('scroll');
+    nativeElement.scrollTop = 0;
+    nativeElement.dispatchEvent(scrollEvent);
+    tick(20);
+
+    expect(component.displaySearchInput).toBe(true);
+
+    nativeElement.scrollTop = 100;
+    nativeElement.dispatchEvent(scrollEvent);
+    tick(20);
+
+    expect(component.displaySearchInput).toBe(false);
+
+    fromEventSpy.mockRestore();
+  }));
+
+  it('should call switchPopup with true and PopupTypes.Default when openPopup is called', () => {
+    const popupControlService = TestBed.inject(PopupControlService);
+    const switchPopupSpy = jest.spyOn(popupControlService, 'switchPopup');
+
+    component.openPopup();
+
+    expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupTypes.Default);
+  });
+
+  it('should set showSpinner to true, update searchText, and call loadProducts when onSearchChange is called', () => {
+    const loadProductsSpy = jest.spyOn(component, 'loadProducts');
+    const searchText = 'test search';
+
+    component.onSearchChange(searchText);
+
+    expect(component.showSpinner).toBe(true);
+    expect(component.searchText).toBe(searchText);
+    expect(loadProductsSpy).toHaveBeenCalled();
   });
 
   describe('selectedList$', () => {
