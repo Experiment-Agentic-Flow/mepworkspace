@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, Inject, Input, LOCALE_ID } from '@a
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
-	selector: 'mep-total-cost-cell-template',
+  selector: 'mep-total-cost-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'totalCostCellTemplate'"

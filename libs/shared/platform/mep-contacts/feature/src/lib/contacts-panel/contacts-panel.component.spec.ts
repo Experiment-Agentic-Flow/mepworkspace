@@ -46,7 +46,7 @@ describe('ContactsPanelComponent', () => {
   };
 
   @Component({
-	selector: 'mep-slider-panel', template: '',
+  selector: 'mep-slider-panel', template: '',
   standalone: false
 })
   class SliderPanelStub {

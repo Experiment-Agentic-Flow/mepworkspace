@@ -31,7 +31,7 @@ describe('SettingsManagementComponent', () => {
   let fixture: ComponentFixture<SettingsManagementComponent>;
   let location;
   @Component({
-	selector: 'mep-user-settings', template: '',
+  selector: 'mep-user-settings', template: '',
   standalone: false
 })
   class MockUserSettingsManagementComponent {

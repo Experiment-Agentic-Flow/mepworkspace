@@ -25,7 +25,7 @@ import { KeyboardShortcutData } from '../../components/keyboard-shortcuts/keyboa
 import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
 
 @Component({
-	selector: 'mep-drawing-viewer',
+  selector: 'mep-drawing-viewer',
   templateUrl: './detached-graphical-takeoff.component.html',
   styleUrls: ['./detached-graphical-takeoff.component.scss'],
   standalone: false

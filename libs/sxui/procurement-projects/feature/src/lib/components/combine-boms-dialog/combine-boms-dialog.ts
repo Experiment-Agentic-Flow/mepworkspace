@@ -9,7 +9,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { AddNewBomModel, BomLineInterface, BomModel, CrossReference, SourceEnum } from '@hcworkspace/sxui/procurement-projects/model';
 
 @Component({
-	selector: 'mep-combine-boms-dialog',
+  selector: 'mep-combine-boms-dialog',
   templateUrl: './combine-boms-dialog.html',
   styleUrls: ['./combine-boms-dialog.scss'],
   standalone: false

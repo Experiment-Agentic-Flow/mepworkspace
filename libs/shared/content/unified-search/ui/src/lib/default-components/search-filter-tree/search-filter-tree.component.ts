@@ -8,7 +8,7 @@ import { Node } from 'devextreme/ui/tree_list';
 import { FilterComponentConfig } from '../../models/filter-component-config';
 
 @Component({
-	selector: 'mep-content-search-filter-tree',
+  selector: 'mep-content-search-filter-tree',
   templateUrl: './search-filter-tree.component.html',
   styleUrls: ['./search-filter-tree.component.scss'],
   standalone: false

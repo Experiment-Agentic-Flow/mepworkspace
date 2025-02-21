@@ -9,7 +9,7 @@ import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-acces
 import { filter } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-sidebar',
+  selector: 'mep-sidebar',
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.scss',
   standalone: false

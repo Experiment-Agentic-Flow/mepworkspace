@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { RentalEquipmentPricingModel } from '@hcworkspace/hcui/closeout/data-access';
 
 @Component({
-	selector: 'mep-finalrentalequipment',
+  selector: 'mep-finalrentalequipment',
   templateUrl: './finalrentalequipment.component.html',
   styleUrls: ['./finalrentalequipment.component.scss', '../finalmaster/finalmaster.component.scss'],
   standalone: false

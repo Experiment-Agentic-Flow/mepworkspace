@@ -7,7 +7,7 @@ import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-	selector: 'mep-annotation-flyout',
+  selector: 'mep-annotation-flyout',
   templateUrl: './annotation-flyout.component.html',
   styleUrls: ['./annotation-flyout.component.scss'],
   standalone: false

@@ -12,7 +12,7 @@ import {
  *
  */
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "get-suggestions-data-source",
     template: "",
     changeDetection: ChangeDetectionStrategy.OnPush,

@@ -6,7 +6,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../../../transloco.scope';
 
 @Component({
-	selector: 'mep-item-type-cell-template',
+  selector: 'mep-item-type-cell-template',
   templateUrl: './item-type-cell-template.component.html',
   styleUrls: ['./item-type-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

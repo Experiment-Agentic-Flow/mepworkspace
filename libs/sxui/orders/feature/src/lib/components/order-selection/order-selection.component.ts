@@ -6,7 +6,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
 
 @Component({
-	selector: 'mep-sxui-order-selection',
+  selector: 'mep-sxui-order-selection',
   templateUrl: './order-selection.component.html',
   styleUrls: ['./order-selection.component.scss'],
   standalone: false

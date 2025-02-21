@@ -13,7 +13,7 @@ import {
 import { filter, Subject, takeUntil } from 'rxjs';
 
 @Component({
-	selector: 'mep-multi-download-toolbar',
+  selector: 'mep-multi-download-toolbar',
   templateUrl: './multi-download-toolbar.component.html',
   styleUrl: './multi-download-toolbar.component.scss',
   standalone: false

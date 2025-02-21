@@ -11,6 +11,7 @@ describe('CustomerApiService ', () => {
   beforeEach(() => {
     customerFacade = MockService(CustomerFacade, {
       customer$: of(<any>{accountId: '1234'}),
+      selectedCustomerId$: of('5678')
     });
     TestBed.configureTestingModule({
       providers: [
@@ -25,6 +26,14 @@ describe('CustomerApiService ', () => {
       const service = TestBed.inject(CustomerApiService);
       
       expect(service.customer()).toEqual({accountId: '1234'});
+    });
+  });
+
+  describe('selectedCustomerId', () => {
+    it('should convert customerFacade.selectedCustomerId$ to a signal', () => {
+      const service = TestBed.inject(CustomerApiService);
+      
+      expect(service.selectedCustomerId()).toEqual('5678');
     });
   });
 });

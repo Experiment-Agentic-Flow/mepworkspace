@@ -47,7 +47,7 @@ import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPTemplateDirective } from './templates/mep-template.directive';
 
 @Component({
-	selector: 'mep-grid',
+  selector: 'mep-grid',
   templateUrl: './mep-grid.component.html',
   styleUrls: ['./mep-grid.component.scss'],
   providers: [MepGridRowEditingService, CustomCellTemplateLoaderService, FilterRowConfigurationService],

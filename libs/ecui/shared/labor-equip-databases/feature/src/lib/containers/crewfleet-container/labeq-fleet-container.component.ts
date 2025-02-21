@@ -6,7 +6,7 @@ import { LabEqCrewDto, LabEqDbsFacade, LabEqTradeDto, LabEqType } from "../../..
 import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
 
 @Component({
-	selector: "twineworkspace-labeqdb-fleet-container",
+  selector: "twineworkspace-labeqdb-fleet-container",
   templateUrl: "./labeq-fleet-container.component.html",
   styleUrls: ["./labeq-fleet-container.component.scss"],
   standalone: false

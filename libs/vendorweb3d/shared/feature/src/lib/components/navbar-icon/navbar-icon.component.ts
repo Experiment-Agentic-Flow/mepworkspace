@@ -3,7 +3,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 
 @Component({
-	selector: 'mep-navbar-icon',
+  selector: 'mep-navbar-icon',
   templateUrl: './navbar-icon.component.html',
   styleUrls: ['./navbar-icon.component.scss'],
   standalone: false

@@ -12,7 +12,7 @@ import { ProfilesService } from '@hcworkspace/analytics-portal/data-sharing';
 
 
 @Component({
-	selector: 'app-login',
+  selector: 'app-login',
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
   standalone: false

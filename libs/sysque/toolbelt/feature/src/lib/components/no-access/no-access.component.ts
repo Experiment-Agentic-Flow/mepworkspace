@@ -5,7 +5,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-	selector: 'sysque-no-access',
+  selector: 'sysque-no-access',
   templateUrl: './no-access.html',
   styleUrls: ['./no-access.scss'],
   standalone: false

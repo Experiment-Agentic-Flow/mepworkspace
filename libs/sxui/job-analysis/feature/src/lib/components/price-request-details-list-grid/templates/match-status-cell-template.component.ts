@@ -15,7 +15,7 @@ enum BackgroundColor {
 }
 
 @Component({
-	selector: 'mep-match-status-cell-template',
+  selector: 'mep-match-status-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'matchStatusCellTemplate'"

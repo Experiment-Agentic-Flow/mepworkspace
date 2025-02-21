@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-	selector: 'mep-link-estimate-without-project',
+  selector: 'mep-link-estimate-without-project',
   templateUrl: './link-estimate-without-project.component.html',
   styleUrls: ['./link-estimate-without-project.component.scss'],
   standalone: false

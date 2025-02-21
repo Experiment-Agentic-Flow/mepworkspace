@@ -4,7 +4,7 @@ import { AutomaticFittingsToggleFacade } from '@hcworkspace/hcui/takeoff/automat
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Component({
-	selector: 'mep-takeoff-auto-fittings-toggle',
+  selector: 'mep-takeoff-auto-fittings-toggle',
   templateUrl: './auto-fittings-toggle.component.html',
   styleUrls: ['./auto-fittings-toggle.component.scss'],
   standalone: false

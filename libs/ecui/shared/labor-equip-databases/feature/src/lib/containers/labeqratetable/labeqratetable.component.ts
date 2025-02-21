@@ -119,7 +119,7 @@ export enum PtbItemNames {
 }
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
   selector: "twineworkspace-labeq-rate-table",
   templateUrl: "./labeqratetable.component.html",
   styleUrls: ["./labeqratetable.component.scss"],

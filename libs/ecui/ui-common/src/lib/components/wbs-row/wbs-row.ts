@@ -13,7 +13,7 @@ import { KeyboardEventKey } from '../common/keyboard';
 import { ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
   selector: 'wbs-row',
   templateUrl: './wbs-row.html',
   styleUrls: ['./wbs-row.css'],

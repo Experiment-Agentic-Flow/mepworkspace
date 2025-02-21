@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-	selector: 'mep-quotes-and-orders-details-date-cell-template',
+  selector: 'mep-quotes-and-orders-details-date-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'dateTemplate'"

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
-	selector: 'mep-has-annotations-cell-template',
+  selector: 'mep-has-annotations-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'hasAnnotationsCelltemplate'"

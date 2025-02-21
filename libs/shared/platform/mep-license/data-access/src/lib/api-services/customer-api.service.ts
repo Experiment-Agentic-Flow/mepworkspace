@@ -1,6 +1,5 @@
 import { Injectable, Signal } from '@angular/core';
-import { CustomerApi, LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { LicenseFacade } from '../+state/license/license.facade';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { CustomerFacade } from '../+state/customer/customer.facade';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -17,9 +16,10 @@ import { toSignal } from '@angular/core/rxjs-interop';
 })
 export class CustomerApiService implements CustomerApi {
   readonly customer: Signal<Customer>;
+  readonly selectedCustomerId: Signal<string>;
 
-  constructor(
-    private customerFacade: CustomerFacade) {
-      this.customer = toSignal(this.customerFacade.customer$);
-    }
+  constructor(private customerFacade: CustomerFacade) {
+    this.customer = toSignal(this.customerFacade.customer$);
+    this.selectedCustomerId = toSignal(this.customerFacade.selectedCustomerId$);
+  }
 }

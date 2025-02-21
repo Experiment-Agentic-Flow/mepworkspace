@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-	selector: 'mep-project-name-cell-template',
+  selector: 'mep-project-name-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'projectNameCellTemplate'"

@@ -7,7 +7,7 @@ import { ProjectService } from '@hcworkspace/ecui/shared/projects/data-access';
 import { TextInputLogic, TextInputValidator, DropdownItem, BsConfirmModalComponent, ConfirmModalData, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 
 @Component({
-	selector: 'twineworkspace-project-member',
+  selector: 'twineworkspace-project-member',
     templateUrl: './project-member.component.html',
     styleUrls: ['./project-member.component.css'],
   standalone: false
