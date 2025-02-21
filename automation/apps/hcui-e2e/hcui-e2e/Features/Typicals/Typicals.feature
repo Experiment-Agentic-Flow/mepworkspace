@@ -226,7 +226,6 @@ Scenario: Edit Typicals - Change net price of a line item
   Then the price in audit trail should be updated
   And the price in Typical dialog should be updated
  
-
   Examples:
   | regionIndustry |
   | USPro          |
