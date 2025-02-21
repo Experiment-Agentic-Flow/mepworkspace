@@ -1853,6 +1853,7 @@
   },
   "view": {
     "viewManager": {
+      "searchPlaceholder": "nl - Search",      
       "numberOfViews": "nl - Number of Views",
       "edited": "nl - EDITED",
       "manageCurrentView": "nl - Manage Current View",

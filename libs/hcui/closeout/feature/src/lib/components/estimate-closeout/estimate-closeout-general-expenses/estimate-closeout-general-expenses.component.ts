@@ -16,6 +16,7 @@ import { aptrinsicEvents } from '../../../aptrinsic/aptrinsic-events';
   selector: 'mep-estimate-closeout-general-expenses',
   templateUrl: './estimate-closeout-general-expenses.component.html',
   styleUrls: ['./estimate-closeout-general-expenses.component.scss'],
+  standalone: false
 })
 export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestroy {
   currency$ = this.stateService.currency$;

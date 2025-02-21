@@ -48,6 +48,10 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
             });
           }
 
+          // we've had cases where canvasSettings is undefined...
+          if (!userSettings.canvasSettings)
+            userSettings.canvasSettings = {};
+
           settings = {
             ...userSettings,
             canvasSettings: {

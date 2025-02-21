@@ -1,5 +1,5 @@
-import { DataTypeUtils, DataTypeMask } from './datatype';
-import { DataType } from './datatype';
+import { DataTypeUtils } from './datatype';
+import { DataType, DataTypeMask } from '@hcworkspace/ecui/utils-common-model';
 
 describe('DataType', () => {
 

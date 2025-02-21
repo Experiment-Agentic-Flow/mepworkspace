@@ -35,7 +35,6 @@ import {
 import {
   SharedApplicationSettingsDataAccessModule,
 } from '@hcworkspace/shared/application-settings/data-access';
-import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { SharedApplicationGuardDataAccessModule } from '@hcworkspace/shared/application/guard/data-access';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
@@ -142,7 +141,6 @@ import { scalesConfig } from './module-configs/scales.config';
 import { getTranslocoConfig, translocoLoader } from './module-configs/transloco.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
-import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { AttachmentsStateService } from './module-services/attachments-state.service';
 import { ConnectViewerFeatureStateService } from './module-services/connect-viewer-feature-state.service';
 import { LayersStateApiService } from './module-services/layers-state.service';
@@ -309,7 +307,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: SharedStylesFeatureStateServiceInterface, useExisting: SharedStylesFeatureStateService },
     { provide: layersStateServiceInterface, useExisting: LayersStateApiService },
-    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     { provide: NAVIGATION_STATE_SERVICE, useExisting: NavigationStateService },
     { provide: EstimatesConfig, useValue: estimatesConfig },

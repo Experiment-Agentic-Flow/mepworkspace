@@ -3,7 +3,7 @@ import { FieldValueGetter } from "../field/fieldinfo"
 
 // TODO: use intl
 import { Translation, TranslocoService } from "@ngneat/transloco";
-import { DataType } from "../field/datatype";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { LocaleId } from "./LocalizationManager";
 import { FieldUtils } from "../field/field-utils";
 //import { LocaleId } from "@hcworkspace/ecui/utils-common";

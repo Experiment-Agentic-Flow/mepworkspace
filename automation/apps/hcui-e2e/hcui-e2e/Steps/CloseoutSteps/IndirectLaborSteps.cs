@@ -26,7 +26,8 @@ namespace hcui_e2e.Steps.CloseoutSteps
     private LaborPage _laborPage;
     private EstimateHelper _estimateHelper;
     private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/IndirectLabor.json"));
-    public IndirectLaborSteps(IndirectLaborHelper indirectLaborHelper, IndirectLaborPage indirectLaborPage, FinalPricingPage finalPricingPage,ProjectHelper projectHelper,WaitHelper waitHelper, NavigationMenuPage navigationMenuPage, LaborPage laborPage, EstimateHelper estimateHelper)
+
+    public IndirectLaborSteps(IndirectLaborHelper indirectLaborHelper, IndirectLaborPage indirectLaborPage, FinalPricingPage finalPricingPage, ProjectHelper projectHelper, WaitHelper waitHelper, NavigationMenuPage navigationMenuPage, LaborPage laborPage, EstimateHelper estimateHelper)
     {
       _indirectLaborHelper = indirectLaborHelper;
       _indirectLaborPage = indirectLaborPage;
@@ -41,7 +42,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
     [When(@"the estimator adds indirect labor")]
     public void WhenTheEstimatorAddsIndirectLabor()
     {
-      _indirectLaborHelper.AddIndirectLabor(closeoutDataList[0],0);
+      _indirectLaborHelper.AddIndirectLabor(closeoutDataList[0], 0);
     }
 
     [Then(@"indirect labor should be calculated based on added value")]
@@ -49,6 +50,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
     {
       _indirectLaborHelper.VerifyCalculatedTotalValues(closeoutDataList[0]);
     }
+
     [Given(@"the estimator adds indirect labor")]
     public void GivenTheEstimatorAddsIndirectLabor()
     {
@@ -58,7 +60,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
     [When(@"the estimator edits indirect labor")]
     public void WhenTheEstimatorEditsIndirectLabor()
     {
-      _indirectLaborHelper.EditIndirectLabor(closeoutDataList[1], 3);
+      _indirectLaborHelper.EditIndirectLabor(closeoutDataList[1], 0);
     }
 
     [Then(@"indirect labor should be calculated based on edited value")]
@@ -66,23 +68,27 @@ namespace hcui_e2e.Steps.CloseoutSteps
     {
       _indirectLaborHelper.VerifyCalculatedTotalValues(closeoutDataList[1]);
     }
+
     [When(@"the estimator deletes indirect labor")]
     public void WhenTheEstimatorDeletesIndirectLabor()
     {
       _indirectLaborHelper.DeleteIndirectLabor(3);
     }
+
     [Then(@"indirect labor should be deleted from the grid")]
     public void ThenIndirectLaborShouldBeDeletedFromTheGrid()
     {
       Assert.Equal(3, _indirectLaborPage.ReturnNoOfRowsInGrid());
       _projectHelper.DeleteAllProjects();
     }
+
     [When(@"the estimator clicks on Back to Labor link from indirect labor page")]
     public void WhenTheEstimatorClicksOnBackToLaborLinkFromIndirectLaborPage()
     {
       _indirectLaborPage.ClickBackToLaborLink();
       _waitHelper.PowerNap("large");
     }
+
     [When(@"the estimator clicks on View link in Indirect Labor section")]
     public void WhenTheEstimatorClicksOnViewLinkInIndirectLaborSection()
     {

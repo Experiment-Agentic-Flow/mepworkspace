@@ -14,6 +14,7 @@ import { AutocountImageService } from '../../application-services/autocount-imag
   selector: 'mep-autocount-result-matches',
   templateUrl: './autocount-result-matches.component.html',
   styleUrls: ['./autocount-result-matches.component.scss'],
+  standalone: false
 })
 export class AutocountResultMatchesComponent implements OnChanges {
   @Input() searchId: string;

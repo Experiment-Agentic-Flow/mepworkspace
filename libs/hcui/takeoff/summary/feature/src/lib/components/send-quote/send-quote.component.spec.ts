@@ -49,7 +49,10 @@ describe('SendQuoteComponent', () => {
     loadContacts() {},
   };
 
-  @Component({ selector: 'mep-contact-select', template: '' })
+  @Component({
+  selector: 'mep-contact-select', template: '',
+  standalone: false
+})
   class ContactSelectStubComponent {
     @Input() contacts$;
   }

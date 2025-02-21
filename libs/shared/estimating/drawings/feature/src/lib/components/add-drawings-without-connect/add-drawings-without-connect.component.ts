@@ -7,6 +7,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-add-drawings-without-connect',
   templateUrl: './add-drawings-without-connect.component.html',
   styleUrls: ['./add-drawings-without-connect.component.scss'],
+  standalone: false
 })
 export class AddDrawingsWithoutConnectComponent {
   @Output() close = new EventEmitter();

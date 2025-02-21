@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, ViewChild, ElementRef, OnInit, effect, OnDestroy } from '@angular/core';
+import { Component, computed, inject, ViewChild, ElementRef, effect, OnDestroy } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, FormControl, FormGroup } from '@angular/forms';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
@@ -33,17 +33,13 @@ export class CreateWbsTagComponent implements OnDestroy {
   visible = computed(() => this.wbsFacade.isCreateWbsTagPopupVisible());
 
   newWbsTagForm: FormGroup<{
-    nodeName: FormControl<string>;
+    tagName: FormControl<string>;
   }>;
   currentBreakdown: { id: string; name: string };
   availableBreakdowns: { id: string; name: string }[] = [];
-  @ViewChild('nodeName') nodeNameInput: ElementRef;
-  customerForestId: string;
+  @ViewChild('tagName') tagNameInput: ElementRef;
 
   constructor(private translocoService: TranslocoService) {
-    this.wbsFacade.customerForestId$.subscribe((customerForestId) => {
-      this.customerForestId = customerForestId;
-    });
 
     this.availableBreakdowns = this.hcuiEstimatesApi
       .estimateWbsTreeList()
@@ -54,7 +50,7 @@ export class CreateWbsTagComponent implements OnDestroy {
       .sort((a, b) => a.name.localeCompare(b.name));
 
     this.newWbsTagForm = new FormGroup({
-      nodeName: new FormControl(''),
+      tagName: new FormControl(''),
     });
 
     effect(() => {
@@ -75,16 +71,16 @@ export class CreateWbsTagComponent implements OnDestroy {
   }
 
   onShown() {
-    this.nodeNameInput.nativeElement.focus();
+    this.tagNameInput.nativeElement.focus();
   }
 
   onSubmitWbsForm() {
-   
+
     if (this.newWbsTagForm.valid) {
       const wbsNode: WbsNode = {
         id: Guid.create().toString(),
-        nodeName: this.newWbsTagForm.value.nodeName.trim(),
-        forestId: this.customerForestId,
+        nodeName: this.newWbsTagForm.value.tagName.trim(),
+        forestId: this.wbsFacade.customerForestId(),
         treeId: this.currentBreakdown.id,
         deleted: false,
       };

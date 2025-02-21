@@ -4,7 +4,8 @@ import { ItemDetails } from "@hcworkspace/shared/user-interface/mep-alternate-di
 @Component({
   selector: 'mep-comparison-item',
   templateUrl: './comparison-item-component.html',
-  styleUrls: ['./comparison-item-component.scss']
+  styleUrls: ['./comparison-item-component.scss'],
+  standalone: false
 })
 export class ComparisonItemComponent {
   readonly translationBaseSelector = 'orders.comparisonItem';

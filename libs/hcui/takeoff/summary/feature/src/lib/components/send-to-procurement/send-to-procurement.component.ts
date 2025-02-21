@@ -9,6 +9,7 @@ import { take } from 'rxjs/operators';
   selector: 'mep-send-to-procurement',
   templateUrl: './send-to-procurement.component.html',
   styleUrls: ['./send-to-procurement.component.scss'],
+  standalone: false
 })
 export class SendToProcurementComponent implements OnInit {
   selectProjectForm: FormGroup;

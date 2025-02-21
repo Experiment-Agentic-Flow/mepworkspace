@@ -12,7 +12,7 @@
       <form [formGroup]="newWbsTagForm" id="newWbsTagForm" (ngSubmit)="onSubmitWbsForm()" (keydown.enter)="onSubmitWbsForm()">
         <div class="form-group">
           <label class="theme-input-label"> {{ t('newWbsTag.tagName') }}</label>
-          <input  #nodeName class="theme-input input-with-clear" formControlName="nodeName" mepClearButton
+          <input  #tagName class="theme-input input-with-clear" formControlName="tagName" mepClearButton
            />
         </div>
         <div class="form-group">

@@ -6,6 +6,7 @@ import { ValueChangedEvent } from 'devextreme/ui/check_box';
   selector: 'mep-product-tile',
   templateUrl: './product-tile.component.html',
   styleUrl: './product-tile.component.scss',
+  standalone: false
 })
 export class ProductTileComponent {
   @Input() item: Product;

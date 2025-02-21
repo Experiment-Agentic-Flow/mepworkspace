@@ -14,7 +14,8 @@ import { FieldFormat, FieldUtils } from '@hcworkspace/ecui/utils-common';
   templateUrl: "./view-popup.component.html",
   styleUrls: [
     "../modals/bs-modal.css"
-  ]
+  ],
+  standalone: false
 })
 export class ViewPopupComponent {
   consts = {

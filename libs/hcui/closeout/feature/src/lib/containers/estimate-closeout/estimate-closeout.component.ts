@@ -18,6 +18,7 @@ import { FeatureFlags } from '../../../../../closeout-flags';
   selector: 'mep-estimate-closeout',
   templateUrl: './estimate-closeout.component.html',
   styleUrls: ['./estimate-closeout.component.scss'],
+  standalone: false
 })
 export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   isBusy$: Observable<boolean>;

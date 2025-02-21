@@ -6,6 +6,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
   styleUrls: ['./show-hide-previous-versions-cell-template.component.scss'],
   templateUrl: './show-hide-previous-versions-cell-template.component.html',
   //changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class ShowHidePreviousVersionsCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

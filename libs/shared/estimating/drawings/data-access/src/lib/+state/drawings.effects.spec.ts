@@ -248,6 +248,7 @@ describe('DrawingsEffects', () => {
     describe('drawingCreated$', () => {
       it('should dispatch drawingCreated', () => {
         const drawingCreatedSubject = new Subject<{
+          documentId: string;
           drawingId: string;
           estimateId: string;
           isFileConverted: boolean;
@@ -261,14 +262,14 @@ describe('DrawingsEffects', () => {
 
         expect(mockStore.dispatch).not.toHaveBeenCalled();
 
-        drawingCreatedSubject.next({ drawingId: 'did1', estimateId: 'eid1', isFileConverted: false });
+        drawingCreatedSubject.next({ documentId: 'docId1', drawingId: 'did1', estimateId: 'eid1', isFileConverted: false });
         expect(mockStore.dispatch).toHaveBeenCalledWith(
-          drawingCreated({ drawingId: 'did1', estimateId: 'eid1', isFileConverted: false })
+          drawingCreated({ documentId: 'docId1', drawingId: 'did1', estimateId: 'eid1', isFileConverted: false })
         );
 
-        drawingCreatedSubject.next({ drawingId: 'did2', estimateId: 'eid2', isFileConverted: true });
+        drawingCreatedSubject.next({ documentId: 'docId2', drawingId: 'did2', estimateId: 'eid2', isFileConverted: true });
         expect(mockStore.dispatch).toHaveBeenCalledWith(
-          drawingCreated({ drawingId: 'did2', estimateId: 'eid2', isFileConverted: true })
+          drawingCreated({ documentId: 'docId2', drawingId: 'did2', estimateId: 'eid2', isFileConverted: true })
         );
       });
     });
@@ -706,7 +707,7 @@ describe('DrawingsEffects', () => {
     it('should dispatch nothing if estimate is different and file is not converted', () => {
       (trimbleConversionService.begin as jest.Mock).mockReturnValue(of({}));
       actions$ = hot('-a-|', {
-        a: drawingCreated({ drawingId: 'drawing-id', estimateId: 'not-estimate-id', isFileConverted: false }),
+        a: drawingCreated({ documentId: 'document-id', drawingId: 'drawing-id', estimateId: 'not-estimate-id', isFileConverted: false }),
       });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
@@ -717,7 +718,7 @@ describe('DrawingsEffects', () => {
     it('should only dispatch lowPriorityRefreshDrawings if estimate is the same and file is not converted', () => {
       (trimbleConversionService.begin as jest.Mock).mockReturnValue(of({}));
       actions$ = hot('-a-|', {
-        a: drawingCreated({ drawingId: 'drawing-id', estimateId: 'estimate-id', isFileConverted: false }),
+        a: drawingCreated({ documentId: 'document-id', drawingId: 'drawing-id', estimateId: 'estimate-id', isFileConverted: false }),
       });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
@@ -732,14 +733,14 @@ describe('DrawingsEffects', () => {
     it('should only dispatch convertDrawingSuccess if estimate is different and file is converted', () => {
       (trimbleConversionService.begin as jest.Mock).mockReturnValue(of({}));
       actions$ = hot('-a-|', {
-        a: drawingCreated({ drawingId: 'drawing-id', estimateId: 'not-estimate-id', isFileConverted: true }),
+        a: drawingCreated({ documentId: 'document-id', drawingId: 'drawing-id', estimateId: 'not-estimate-id', isFileConverted: true }),
       });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(drawingsEffects.drawingCreated$).toBeObservable(
         hot('-a-|', {
-          a: convertDrawingSuccess({ convertId: null }),
+          a: convertDrawingSuccess({ convertId: 'document-id' }),
         })
       );
     });
@@ -747,7 +748,7 @@ describe('DrawingsEffects', () => {
     it('should dispatch both lowPriorityRefreshDrawings and convertDrawingSuccess if estimate is the same and file is converted', () => {
       (trimbleConversionService.begin as jest.Mock).mockReturnValue(of({}));
       actions$ = hot('-a---|', {
-        a: drawingCreated({ drawingId: 'drawing-id', estimateId: 'estimate-id', isFileConverted: true }),
+        a: drawingCreated({ documentId: 'document-id', drawingId: 'drawing-id', estimateId: 'estimate-id', isFileConverted: true }),
       });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
@@ -755,7 +756,7 @@ describe('DrawingsEffects', () => {
       expect(drawingsEffects.drawingCreated$).toBeObservable(
         hot('-(ab)|', {
           a: lowPriorityRefreshDrawings({ estimateId: 'estimate-id' }),
-          b: convertDrawingSuccess({ convertId: null }),
+          b: convertDrawingSuccess({ convertId: 'document-id' }),
         })
       );
     });

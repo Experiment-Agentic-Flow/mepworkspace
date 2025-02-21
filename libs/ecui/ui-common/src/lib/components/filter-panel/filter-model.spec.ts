@@ -1,5 +1,5 @@
-import { ConditionCriteria } from "@hcworkspace/ecui/utils-common";
-import { DataType } from "@hcworkspace/ecui/utils-common";
+import { ConditionCriteria } from "@hcworkspace/ecui/utils-common-model";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FilterModel } from './filter-model';
 import { 
     FilterConditionTypes, NoneCondition, EmptyCondition, ContainCondition, StartWithCondition, EndWithCondition,/*ExactCondition, */GreaterCondition, GreaterEqualCondition, 
