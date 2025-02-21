@@ -1,10 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { NumberOptions, SpacingOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from 'rxjs';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgModel } from '@angular/forms';
 import { TranslocoDirective } from '@ngneat/transloco';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 
@@ -15,7 +15,11 @@ import { MatSelectChange, MatSelectModule } from '@angular/material/select';
   templateUrl: './cable-grouped-spacing.component.html',
   styleUrls: ['./cable-grouped-spacing.component.scss'],
 })
-export class CableGroupedSpacingComponent {
+export class CableGroupedSpacingComponent implements OnInit {
+  static validationGroup = 'GroupedSpacing';
+
+  readonly spacingInputName: string = 'spacing';
+
   spacing$: Observable<number | undefined>;
   spacingOpts$: Observable<SpacingOptions | undefined>;
   isSpacingValid: boolean;
@@ -26,25 +30,51 @@ export class CableGroupedSpacingComponent {
     this.isSpacingValid = true;
   }
 
-  checkIfSpacingValid(spacing: number, opts: NumberOptions): boolean {
-    this.isSpacingValid = isNumberValid(spacing, opts);
+  ngOnInit() {
+      const spacingWithRangeOptions = this.cableFacade.spacingWithRangeOptionsSignal();
 
+      if(spacingWithRangeOptions.options){
+
+        const isValid = this.checkIfSpacingValid(spacingWithRangeOptions.value, spacingWithRangeOptions.options);
+ 
+        this.cableFacade.updateGroupingValidationErrors(
+          isValid,
+          CableGroupedSpacingComponent.validationGroup,
+          this.spacingInputName
+        );
+      }
+  }
+
+  checkIfSpacingValid(spacing: number | null, opts: NumberOptions): boolean {
+
+    this.isSpacingValid = isNumberValid(spacing, opts);
     return this.isSpacingValid;
   }
 
-  onUpdateSpacing(spacing: number, opts: NumberOptions): void {
-    if(this.checkIfSpacingValid(spacing, opts)){
+  onSpacingEditing(model: NgModel, opts: NumberOptions): void {
+ 
+    const isValid = this.checkIfSpacingValid(model.value, opts);
+ 
+    this.cableFacade.updateGroupingValidationErrors(
+      isValid,
+      CableGroupedSpacingComponent.validationGroup,
+      model.name
+    );
+  }
+
+  onSpacingEditComplete(spacing: number | null, opts: NumberOptions): void {
+ 
+    const isValid = this.checkIfSpacingValid(spacing, opts);
+ 
+    if ((spacing !== null) && isValid) {
       this.cableFacade.updateSpacing(spacing);
     }
-    
   }
+
+
+
 
   onUpdateSpacingDropDown(event: MatSelectChange){
     this.cableFacade.updateSpacing(event.value)
   }
-
-  checkApplyBtnStatus() : void {
-    this.cableFacade.updateApplyEnable( this.isSpacingValid );
-  }
-
 }

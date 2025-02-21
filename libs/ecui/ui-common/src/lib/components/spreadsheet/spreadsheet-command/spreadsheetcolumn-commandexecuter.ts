@@ -1,4 +1,4 @@
-import { ColumnInfo } from "@hcworkspace/ecui/utils-common";
+import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { SpreadsheetColumnCommandNames } from './spreadsheetcolumn-commandnames';
 import { TranslocoService } from "@ngneat/transloco";
 import { CommandExecuter } from "../../ui-commands/services/command-executer";

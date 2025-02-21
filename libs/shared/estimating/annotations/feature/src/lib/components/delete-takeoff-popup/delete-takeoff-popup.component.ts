@@ -5,6 +5,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
   selector: 'mep-delete-takeoff-popup',
   templateUrl: './delete-takeoff-popup.component.html',
   styleUrls: ['./delete-takeoff-popup.component.scss'],
+  standalone: false
 })
 export class DeleteTakeOffPopupComponent {
   promptDeleteLinkedGroupId$ = this.annotationsFacade.promptDeleteLinkedGroupId$;

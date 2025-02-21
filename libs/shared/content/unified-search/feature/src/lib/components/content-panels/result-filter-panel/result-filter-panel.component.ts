@@ -16,6 +16,7 @@ import { combineLatest, Subject } from 'rxjs';
   templateUrl: './result-filter-panel.component.html',
   styleUrls: ['./result-filter-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class ResultFilterPanelComponent
   extends ContentPanelBase<IResultFilterPanelComponent>

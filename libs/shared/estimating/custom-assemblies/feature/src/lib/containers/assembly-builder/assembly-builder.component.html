@@ -52,11 +52,14 @@
           (validateAssembly)="onValidateAssembly($event)"
           (changeAssemblyName)="onChangeAssemblyName($event)"
           [assemblyName]="assemblyName"
+          [assemblyCategory]="assemblyCategory"
         ></mep-assembly-details>
       </as-split-area>
 
       <as-split-area [size]="config.columns[1].size" [minSize]="config.columns[1].minSize">
-        <mep-assembly-content-search></mep-assembly-content-search>
+        <mep-assembly-content-search
+          [assemblyCategory]="assemblyCategory"
+        ></mep-assembly-content-search>
       </as-split-area>
     </as-split>
   </div>

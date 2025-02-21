@@ -6,6 +6,7 @@ import { PopupControlService } from '../../../services/popup/popup-control.servi
   selector: 'mep-route-folder-popup-footer',
   templateUrl: './route-folder-popup-footer.component.html',
   styleUrl: './route-folder-popup-footer.component.scss',
+  standalone: false
 })
 export class RouteFolderPopupFooterComponent {
   @Input() screenType: string;

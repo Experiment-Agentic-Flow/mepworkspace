@@ -14,6 +14,7 @@ import { featureScopeName } from '../../transloco.scope';
   templateUrl: './drawings-rename-review-popup.component.html',
   styleUrls: ['./drawings-rename-review-popup.component.scss'],
   providers: [DrawingsRenameReviewPopupFacade],
+  standalone: false
 })
 export class DrawingsRenameReviewPopupComponent implements OnInit, OnDestroy {
   isOpen$: Observable<boolean>;

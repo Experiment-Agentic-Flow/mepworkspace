@@ -54,6 +54,7 @@ enum ModalOps {
   selector: "cost-library-settings",
   templateUrl: "./cost-library-settings.component.html",
   styleUrls: ["./cost-library-settings.component.css"],
+  standalone: false
 })
 export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges, OnInit {
   @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;

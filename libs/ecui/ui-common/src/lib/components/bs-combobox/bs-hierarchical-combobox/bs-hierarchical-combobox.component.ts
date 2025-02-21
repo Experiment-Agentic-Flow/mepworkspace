@@ -26,7 +26,8 @@ import { KeyboardEventKey } from '../../common/keyboard';
   // tslint:disable-next-line: component-selector
   selector: 'bs-hierarchical-combo-box',
   templateUrl: './bs-hierarchical-combobox.component.html',
-  styleUrls: ['./../../bs-dropdown/base-dropdown/base-dropdown.css', './bs-hierarchical-combobox.component.css']
+  styleUrls: ['./../../bs-dropdown/base-dropdown/base-dropdown.css', './bs-hierarchical-combobox.component.css'],
+  standalone: false
 })
 export class BsHierarchicalComboBoxComponent extends BaseDropdown implements OnInit, OnChanges, AfterContentChecked{
 

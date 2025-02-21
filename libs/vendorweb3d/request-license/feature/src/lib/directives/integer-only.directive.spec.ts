@@ -6,6 +6,7 @@ import { FormsModule, ReactiveFormsModule, FormControl } from '@angular/forms';
 
 @Component({
   template: `<input type="text" integerOnly [(ngModel)]="value" />`,
+  standalone: false
 })
 class TestComponent {
   value: any;

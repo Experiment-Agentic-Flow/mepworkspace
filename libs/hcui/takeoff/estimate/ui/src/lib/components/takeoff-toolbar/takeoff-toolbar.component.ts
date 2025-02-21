@@ -6,6 +6,7 @@ import { ToolbarOptions } from '../models/toolbar-options';
   templateUrl: './takeoff-toolbar.component.html',
   styleUrls: ['./takeoff-toolbar.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class TakeoffToolbarComponent {
   @Output() favoritesTakeoffClicked = new EventEmitter<ToolbarOptions>();

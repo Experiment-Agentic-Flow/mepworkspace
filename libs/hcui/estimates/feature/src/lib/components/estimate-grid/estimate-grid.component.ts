@@ -16,6 +16,7 @@ import { EstimateGridConfig } from './configuration/estimate-grid-config';
   selector: 'mep-hcui-estimate-grid',
   templateUrl: './estimate-grid.component.html',
   styleUrls: ['./estimate-grid.component.scss'],
+  standalone: false
 })
 export class HcuiEstimateGridComponent implements OnInit {
   private readonly createEstimateUrlFragmentPath = 'create-estimate';

@@ -4,7 +4,10 @@
 
 import { Component, Input } from '@angular/core';
 
-@Component({ selector: 'dx-accordion', template: '' })
+@Component({
+  selector: 'dx-accordion', template: '',
+  standalone: false
+})
 export class DxAccordionTestDoubleComponent {
   @Input() dataSource;
   @Input() selectedItems: any[];

@@ -90,6 +90,7 @@ export interface DrawingsState {
   previousSelectedIds: string[];
   nextSelectedIds: string[];
 
+  estimateId: string;
   selectedId?: string; // which Drawings record has been selected
   currentDrawingsSelection: DrawingsSelection;
 
@@ -119,6 +120,7 @@ export const initialState: DrawingsState = {
 
   currentDrawingsSelection: { type: DrawingsSelectionOptions.all },
 
+  estimateId: null,
   selectedDrawingIds: [],
   busy: false,
 
@@ -164,17 +166,18 @@ const reducer = createReducer(
     ],
   })),
   on(convertDrawingSuccess, (state, action) => {
+    if (state.totalDrawingsToConvert === 0) {
+      return {
+        ...state,
+      };
+    }
+
     let updatedConvertingList = [...state.convertingList];
     let updatedDrawingsConverted = [...state.drawingsConverted];
     let convertedDrawing;
 
-    if (action.convertId === null) {
-      // don't know which file was converted so just remove the first one
-      convertedDrawing = updatedConvertingList.shift();
-    } else {
-      convertedDrawing = updatedConvertingList.find((drawing) => drawing.id === action.convertId);
-      updatedConvertingList = updatedConvertingList.filter((drawing) => drawing.id !== action.convertId);
-    }
+    convertedDrawing = updatedConvertingList.find((drawing) => drawing.id === action.convertId);
+    updatedConvertingList = updatedConvertingList.filter((drawing) => drawing.id !== action.convertId);
 
     updatedDrawingsConverted.push({ name: convertedDrawing?.name, completedSuccessfully: true });
 
@@ -185,6 +188,12 @@ const reducer = createReducer(
     };
   }),
   on(saveDocumentToConvertError, beginConversionError, (state, action) => {
+    if (state.totalDrawingsToConvert === 0) {
+      return {
+        ...state,
+      };
+    }
+
     let updatedConvertingList = [...state.convertingList];
     let updatedDrawingsConverted = [...state.drawingsConverted];
     let convertedDrawing;
@@ -201,6 +210,12 @@ const reducer = createReducer(
     };
   }),
   on(convertDrawingError, (state, action) => {
+    if (state.totalDrawingsToConvert === 0) {
+      return {
+        ...state,
+      };
+    }
+
     let updatedConvertingList = [...state.convertingList];
     let updatedDrawingsConverted = [...state.drawingsConverted];
 
@@ -247,11 +262,24 @@ const reducer = createReducer(
     totalDrawingsToConvert: 0,
     drawingsConverted: [],
   })),
-  on(loadDrawings, (state) => ({
-    ...state,
-    drawingsList: [],
-    selectedDrawingIds: [],
-  })),
+  on(loadDrawings, (state, action) => {
+    if (action.estimateId !== state.estimateId) {
+      return {
+        ...state,
+        estimateId: action.estimateId,
+        drawingsList: [],
+        selectedDrawingIds: [],
+        totalDrawingsToConvert: 0,
+        convertingList: [],
+        drawingsConverted: [],
+      }
+    }
+    return {
+      ...state,
+      drawingsList: [],
+      selectedDrawingIds: [],
+    }
+  }),
   on(refreshDrawingsSuccess, (state, action) => {
     const changes = state.idsOfDrawingsWithAnnotations.map((drawingId) => {
       return {

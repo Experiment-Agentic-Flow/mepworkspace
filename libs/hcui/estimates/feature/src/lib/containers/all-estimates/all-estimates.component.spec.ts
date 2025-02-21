@@ -12,7 +12,10 @@ import { EMPTY, Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AllEstimatesComponent } from './all-estimates.component';
 
-@Component({ selector: 'mep-hcui-all-estimate-grid', template: 'content' })
+@Component({
+  selector: 'mep-hcui-all-estimate-grid', template: 'content',
+  standalone: false
+})
 class HcuiAllEstimateGridStubComponent {
   @Input() allEstimates: HcuiEstimate[];
 }

@@ -25,6 +25,7 @@ import { GuestTermsService } from '../../services/guest-terms/guest-terms.servic
   selector: 'mep-product-popup',
   templateUrl: './product-popup.component.html',
   styleUrl: './product-popup.component.scss',
+  standalone: false
 })
 export class ProductPopupComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();

@@ -10,6 +10,7 @@ import { IHTMLContent, ITooltip } from './sysque-tooltip-types';
   selector: 'sysque-tooltip',
   templateUrl: './sysque-tooltip.component.html',
   styleUrls: ['./sysque-tooltip.component.scss'],
+  standalone: false
 })
 export class SysqueTooltipComponent {
   @Input() tooltipData: ITooltip;

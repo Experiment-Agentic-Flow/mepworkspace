@@ -11,6 +11,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   templateUrl: './edit-assembly-panel.component.html',
   styleUrls: ['./edit-assembly-panel.component.scss'],
   providers: [AssemblyFacade],
+  standalone: false
 })
 export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
   @ViewChild(AssemblyTakeoffDetailComponent) detailComponent: AssemblyTakeoffDetailComponent;

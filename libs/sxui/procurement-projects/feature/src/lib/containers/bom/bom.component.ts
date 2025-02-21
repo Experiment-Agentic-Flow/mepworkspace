@@ -14,6 +14,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 @Component({
   templateUrl: './bom.component.html',
   styleUrls: ['./bom.component.scss'],
+  standalone: false
 })
 export class BomComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();

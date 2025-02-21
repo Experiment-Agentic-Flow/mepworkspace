@@ -314,6 +314,18 @@ export class ContextProcessor {
     );
   }
 
+  canFindInMeasurementSummary(contextInfo: ContextInfo) {
+    const { activeRun, isLinkToEstimatingStep, selectedObject, groups } = contextInfo;
+
+    return (
+      !activeRun &&
+      !isLinkToEstimatingStep &&
+      groups.length === 1 &&
+      Boolean(selectedObject) &&
+      this.annotationObjectInfo.isTakeoffType(selectedObject)
+    );
+  }
+
   private findSelectionObj(pointer: { x: number; y: number }, canvas: MepCanvas) {
     let object: any;
 

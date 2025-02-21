@@ -30,7 +30,7 @@ export class EstimateExportService {
     private translocoLocaleService: TranslocoLocaleService,
     private stateService: StateService,
   ) { }
- 
+
   getExcelTemplate(): Observable<Blob> {
     return this.httpClient.get('/assets/excel_templates/EstimateExportTemplateNew.xlsx', { responseType: 'blob' });
   }
@@ -59,7 +59,7 @@ export class EstimateExportService {
             new FinalPricingWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, closeoutStateReloaded, estimate);
             new DrawingsWorksheet(this.translocoService).export(workbook, allDrawings, estimate);
             new BomWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, bomList, closeoutStateReloaded, estimate);
-            
+
             return workbook.xlsx.writeBuffer();
           })
       );
@@ -74,6 +74,10 @@ export class EstimateExportService {
         catalogNumber: estimateLineItem.catalogNumber,
         itemDescription: estimateLineItem.itemDescription,
         size: estimateLineItem.sizeString,
+        installType: estimateLineItem.componentProperties.installationType,
+        material: estimateLineItem.componentProperties.material,
+        color: estimateLineItem.componentProperties.color,
+        finish: estimateLineItem.componentProperties.finish,
         manufacturer: estimateLineItem.manufacturer,
         supplier: estimateLineItem.supplier,
         quantity: estimateLineItem.quantity,
@@ -96,7 +100,7 @@ export class EstimateExportService {
     var fileName;
     fileName = projectName + ' - ' + estimateName;
     fileName = fileName.replace(/([^a-z0-9\- _.])/gi, '_'); // Only allow characters valid across operating systems, replace illegal chars with _
-  
+
     this.fileSaver.saveAs(blob, fileName);
   }
 

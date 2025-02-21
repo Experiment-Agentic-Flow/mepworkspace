@@ -12,6 +12,7 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
   selector: 'mep-blendedrate',
   templateUrl: './blendedrate.component.html',
   styleUrls: ['./blendedrate.component.scss'],
+  standalone: false
 })
 export class BlendedrateComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;

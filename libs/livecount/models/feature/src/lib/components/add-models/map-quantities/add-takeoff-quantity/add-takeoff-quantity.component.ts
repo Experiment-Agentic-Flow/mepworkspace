@@ -6,6 +6,7 @@ import { getQuantityFields } from '../../../../services/add-model-dialog.service
   selector: 'mep-add-takeoff-quantity',
   templateUrl: './add-takeoff-quantity.component.html',
   styleUrl: './add-takeoff-quantity.component.scss',
+  standalone: false
 })
 export class AddTakeoffQuantityComponent implements OnChanges {
   @Output() applyFields = new EventEmitter<SelectedQuantityFieldMapping[]>();

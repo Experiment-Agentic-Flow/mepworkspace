@@ -1,5 +1,6 @@
 import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
-import { Currency, FormatParse } from '@hcworkspace/ecui/utils-common';
+import { FormatParse } from '@hcworkspace/ecui/utils-common';
+import { Currency } from '@hcworkspace/ecui/utils-common-model';
 import {
   EstimateStatus,
   LaborUnits,

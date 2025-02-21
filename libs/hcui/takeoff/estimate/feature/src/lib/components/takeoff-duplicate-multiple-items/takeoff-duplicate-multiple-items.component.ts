@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, computed, effect, EventEmitter, inject, input, Output } from '@angular/core';
+import { Component, computed, effect, EventEmitter, inject, input, Output } from '@angular/core';
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -41,6 +41,7 @@ export class TakeoffDuplicateMultipleItemsComponent {
   private readonly MULTIPLE_VALUES = 'Multiple Values';
 
   isBusy = false;
+  isLineItemError = computed<boolean>(() => this.estimateTakeoffFacade.isLineItemError());
 
   readonly selectedDrawingId = computed<string>(() => {
     if (this.visible()) {
@@ -52,26 +53,24 @@ export class TakeoffDuplicateMultipleItemsComponent {
     return this.hcuiEstimatesApi.estimateWbsTreeList();
   });
 
-  constructor(private cd: ChangeDetectorRef) {
+  constructor() {
     effect(() => {
       if (this.estimateTakeoffFacade.isDuplicatedSuccessfully()) {
         this.isBusy = false;
         this.closePopUp();
         this.duplicationSuccess.emit();
       }
-      if (this.estimateTakeoffFacade.isLineItemError()) {
-        this.isBusy = false;
-        this.cd.markForCheck();
-      }
     });
 
     effect(
       () => {
-        const selectedWbsTags = this.takeoffWbsService.getWbsTagsForLineItems(
-          this.selectedItemsSignalService.getSelectedItems(),
-          this.wbsTreeList()
-        );
-        this.hcuiWbsApi.setSelectedNodesExtended(selectedWbsTags);
+        if (this.visible()) {
+          const selectedWbsTags = this.takeoffWbsService.getWbsTagsForLineItems(
+            this.selectedItemsSignalService.getSelectedItems(),
+            this.wbsTreeList()
+          );
+          this.hcuiWbsApi.setSelectedTagsForMultipleDuplicate(selectedWbsTags);
+        }
       },
       { allowSignalWrites: true }
     );
@@ -89,7 +88,7 @@ export class TakeoffDuplicateMultipleItemsComponent {
   onSubmit(): void {
     this.isBusy = true;
 
-    const selectedNodesExtended = this.hcuiWbsApi.selectedNodesExtended();
+    const selectedNodesExtended = this.hcuiWbsApi.selectedTagsForMultipleDuplicate();
     const selectEstimateLineItems = this.selectedItemsSignalService.getSelectedItems();
 
     selectEstimateLineItems.forEach((item) => {

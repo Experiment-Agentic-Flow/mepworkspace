@@ -25,7 +25,8 @@ import { Breadcrumb } from "@hcworkspace/shared/user-interface/mep-navigation-br
       </div>
     </div>
     </div>
-    `
+    `,
+  standalone: false
 })
 export class ResponseActionsCellTemplateComponent {
 

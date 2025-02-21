@@ -5,6 +5,7 @@ import { RenameMenuOptions } from '@hcworkspace/shared/estimating/graphical-take
   selector: 'mep-rename-drawing-menu',
   templateUrl: './rename-drawing-menu.component.html',
   styleUrls: ['./rename-drawing-menu.component.scss'],
+  standalone: false
 })
 export class RenameDrawingMenuComponent {
 

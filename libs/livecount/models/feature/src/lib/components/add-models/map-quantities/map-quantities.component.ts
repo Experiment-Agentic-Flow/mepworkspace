@@ -9,6 +9,7 @@ import { MappingQuantities } from '../../../assets/default-data/mapping-quantiti
   selector: 'mep-map-quantities',
   templateUrl: './map-quantities.component.html',
   styleUrl: './map-quantities.component.scss',
+  standalone: false
 })
 export class MapQuantitiesComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();

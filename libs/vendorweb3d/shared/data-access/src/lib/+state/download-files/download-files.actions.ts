@@ -17,6 +17,7 @@ export const updateDownloadsState = createAction(
   '[Downloads] Update State',
   props<{ restoredState: Vendorweb3dDownloadFilesState }>()
 );
+export const resetState = createAction('[Downloads] Reset Downloads State');
 
 export const loadDownloadHistory = createAction(
   '[DownloadHistory] Load Download History',

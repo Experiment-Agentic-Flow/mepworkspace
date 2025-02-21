@@ -12,7 +12,8 @@ export const sidePanelConsts = {
     "[class.pinDown]": "!pinUp"
   },
   templateUrl: './side-panel.component.html',
-  styleUrls: ['./side-panel.component.css']
+  styleUrls: ['./side-panel.component.css'],
+  standalone: false
 })
 export class SidePanelComponent {
   @ViewChild('panel') panel: ElementRef;

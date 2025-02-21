@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { NameAndId } from "@hcworkspace/ecui/utils-common";
+import { NameAndId } from '@hcworkspace/ecui/utils-common-model';
 import { BehaviorSubject, Subject } from 'rxjs';
 
 export enum TitleBarMode {
