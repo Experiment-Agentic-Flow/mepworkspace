@@ -49,14 +49,14 @@ describe('Typicals Reducer', () => {
 
   describe('editTypicalSuccess', () => {
     it('should set isTypicalSuccessfullyUpdated to true', () => {
-      const action = TypicalsActions.editTypicalSuccess({ response: true });
+      const action = TypicalsActions.editTypicalSuccess({ typicalHeaderId: '123456' });
       const state = typicalsReducer(initialState, action);
 
       expect(state.isTypicalSuccessfullyUpdated).toBe(true);
     });
 
     it('should set isExistingTypical to undefined', () => {
-      const action = TypicalsActions.editTypicalSuccess({ response: true });
+      const action = TypicalsActions.editTypicalSuccess({ typicalHeaderId: '123456' });
       const state = typicalsReducer(initialState, action);
 
       expect(state.isExistingTypical).toBe(undefined);

@@ -23,6 +23,7 @@ describe('Typicals Facade', () => {
   };
 
   beforeEach(() => {
+    actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [TypicalsFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
     });
@@ -129,6 +130,18 @@ describe('Typicals Facade', () => {
     subject.isTypicalSuccessfullyUpdated$.subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual(expected);
   });
+
+  it('editTypicalSuccess$ should return if action editTypicalSuccess is triggered', () => {
+    const subject = TestBed.inject(TypicalsFacade);
+    const emits = [];
+
+    subject.editTypicalSuccess$.subscribe((action) => emits.push(action));
+
+    actions$.next(TypicalsActions.editTypicalSuccess({ typicalHeaderId: '111' }));
+
+    expect(emits[0]).toEqual(TypicalsActions.editTypicalSuccess({ typicalHeaderId: '111' }));
+  });
+
 
   it('isErrorOnTypical$ should return if typical creation failed based on selector from store', () => {
     const expected = true;

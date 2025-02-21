@@ -536,6 +536,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   ngOnInit() {
+    this.typicalsApi.editTypicalSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+      this.estimateTakeoffFacade.auditTrailRowUpdated(result.typicalHeaderId);
+    });
+
     this.gridOptions.dataSource = this.dataSource;
 
     combineLatest([this.stateService.wbsNodes$, this.stateService.estimateWbsTrees$])
