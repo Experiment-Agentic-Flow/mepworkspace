@@ -64,7 +64,6 @@ import {
 import {
   AddImageComponent,
   CalibrateScalePaneComponent,
-  CanvasCallbackHandler,
   CanvasComponent,
   CanvasLayoutComponent,
   CanvasNavigationToolbarComponent,
@@ -75,12 +74,9 @@ import {
   KeyboardShortcutData,
   KeyboardShortcutsComponent,
   MainGraphicalTakeoffToolbarComponent,
-  NotifyHandlerOptions,
   IsoQuantityPopupComponent,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
-  CANVAS_CALLBACK_NAME,
-  CanvasCallback,
   CanvasTool,
   CanvasToolSource,
   CanvasTooltipInfo,
@@ -130,7 +126,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   let authenticateApi: AuthenticateApi;
   let autocountApi: AutocountApi;
   let autocountFacade: AutocountFacade;
-  let canvasCallbackHandler: CanvasCallbackHandler;
   let canvasManager: CanvasManager;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let drawingsApi: DrawingsApi;
@@ -271,7 +266,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     } as Drawing;
 
     stateService = MockService(StateService, {
-      canDeleteLinkedAnnotations() {},
       enableAddersElevation$: of(true),
     });
 
@@ -310,9 +304,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       isSummaryOpen: signal(false),
       isSummaryDownloadInProgress: signal(false),
     });
-
-    canvasCallbackHandler = MockService(CanvasCallbackHandler);
-    spyOnAllFunctions(canvasCallbackHandler);
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
@@ -484,7 +475,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: AutocountApi, useValue: autocountApi },
         { provide: AutocountFacade, useValue: autocountFacade },
-        { provide: CanvasCallbackHandler, useValue: canvasCallbackHandler },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
         { provide: DrawingsApi, useValue: drawingsApi },
@@ -1055,69 +1045,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.onCalibrateScaleChangeCancelled();
 
         expect(component.mainToolbar.openScaleSelector).toHaveBeenCalledTimes(1);
-      });
-    });
-
-    describe('onNotifyUser()', () => {
-      describe('other callbacks', () => {
-        [CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, CANVAS_CALLBACK_NAME.deletePreventedCallBack].forEach(
-          (callbackName) => {
-            it(`should use canvasCallbackHandler if callback name is ${callbackName}`, () => {
-              const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
-              const event = { name: callbackName, data: { foo: 'bar' } } as CanvasCallback;
-
-              createComponent().onNotifyUser(event);
-
-              expect(canvasCallbackHandler.handleNotifyCallback).toHaveBeenCalledWith(event, expect.any(Object));
-              const options = handleNotifyCallbackSpy.mock.lastCall[1];
-
-              expect(options).toBeDefined();
-            });
-          }
-        );
-
-        describe('cannotDeleteMultiDrawingLinkCallback', () => {
-          it('should show warning toast', () => {
-            const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
-            createComponent().onNotifyUser({} as CanvasCallback);
-            const options = handleNotifyCallbackSpy.mock.lastCall[1] as NotifyHandlerOptions;
-
-            options.cannotDeleteMultiDrawingLinkCallback();
-
-            expect(toastService.warning).toHaveBeenCalledWith('sharedAnnotations.multiPageRun.toast.deleteWarning');
-          });
-        });
-
-        describe('deleteLinkedAnnotationGroupCallback', () => {
-          it('should call promptDeleteLinkedGroup if linked annotations can be deleted', () => {
-            const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
-            createComponent();
-            jest.spyOn(stateService, 'canDeleteLinkedAnnotations').mockReturnValue(true as any);
-            jest.spyOn(annotationsApi, 'promptDeleteLinkedGroup');
-
-            component.onNotifyUser({} as CanvasCallback);
-            const options = handleNotifyCallbackSpy.mock.lastCall[1] as NotifyHandlerOptions;
-
-            options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123456', groupId: 'test-groupId' });
-
-            expect(annotationsApi.promptDeleteLinkedGroup).toHaveBeenCalledWith('test-groupId');
-          });
-
-          it('should show warning toast when linked annotations cannot be deleted ', () => {
-            const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
-            createComponent();
-            jest.spyOn(stateService, 'canDeleteLinkedAnnotations').mockReturnValue(false as any);
-            jest.spyOn(annotationsApi, 'promptDeleteLinkedGroup');
-
-            component.onNotifyUser({} as CanvasCallback);
-            const options = handleNotifyCallbackSpy.mock.lastCall[1] as NotifyHandlerOptions;
-
-            options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123456', groupId: 'test-groupId' });
-
-            expect(toastService.warning).toHaveBeenCalledWith('cannotDeleteTakeoffToast');
-            expect(annotationsApi.promptDeleteLinkedGroup).not.toHaveBeenCalled();
-          });
-        });
       });
     });
   });

@@ -1,6 +1,7 @@
 import { Signal } from '@angular/core';
 import {
   ActionType,
+  Annotation,
   AnnotationFilterState,
   AnnotationGroup,
   OrderDirection,
@@ -39,11 +40,6 @@ export abstract class AnnotationsApi {
    */
   readonly filterableAnnotationGroups$: Observable<AnnotationGroup[]>;
 
-  /**
-   * Emits a value when the user confirms the deletion of a linked group from the delete linked annotation popup
-   */
-  readonly deleteLinkedGroupConfirmed$: Observable<AnnotationGroup>;
-
   /** Emits the annotations groups filtered:
    * - by Users, Layers and Annotation Type from the UI;
    * - or alternatively, by takeoffIds set via the `updateFilterTakeoffIds` method.
@@ -67,6 +63,8 @@ export abstract class AnnotationsApi {
    * know when to notify Accubid/CM via SignalR.
    */
   readonly linkedAnnotationGroupsPersistenceRequiresHandling$: Observable<AnnotationGroupPersistenceData>;
+
+  readonly linkedAnnotationGroupsDeletionRequiresHandling$: Observable<AnnotationGroup>;
 
   /**
    * Emits the current adder or elevation value shown in the adder or elevation pane.
@@ -102,6 +100,19 @@ export abstract class AnnotationsApi {
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number): void;
 
   /**
+   * Send an annotation group to delete by its id.
+   *
+   * If the groups is linked, the group needs to handled by the applications by subscribing to
+   * `linkedAnnotationGroupsDeletionRequiresHandling$`. Otherwise, the Annotation service will handle the deletion the group.
+   *
+   * Additionally, if the reason
+   *
+   * Use `deleteAnnotationGroupById` to delete the group regardless of whether it is linked or not.
+   */
+  abstract handleGroupDeletion(groupId: string): void;
+
+  abstract cannotDeleteMultiDrawingLink(): void;
+  /**
    * Updates the takeoffIds to filter the annotations groups.
    * Send an empty array to clear the filter.
    */
@@ -118,13 +129,6 @@ export abstract class AnnotationsApi {
   abstract deleteAnnotationGroupById(groupId: string): void;
 
   abstract setOrderAndSaveAnnotationGroups(groupIds: string[], orderDirection: OrderDirection): void;
-
-  /**
-   * Called when the user requests a linked annotation deletion, to prompt to confirm or cancel the deletion.
-   *
-   * deleteLinkedGroupConfirmed$ emits on confirmation.
-   */
-  abstract promptDeleteLinkedGroup(annotationGroupId: string): void;
 
   /**
    * Resets the current annotation group.

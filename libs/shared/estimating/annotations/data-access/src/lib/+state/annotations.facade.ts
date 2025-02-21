@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   AnnotationFilterState,
@@ -10,7 +10,6 @@ import {
   AnnotationPropertiesToUpdate,
   CrudOperation,
   DescriptionByTakeoffIds,
-  MeasurementReportRequest,
   OrderDirection,
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
@@ -20,7 +19,7 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
-import { Observable, firstValueFrom, of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsPartialState } from './annotations.reducer';
@@ -423,6 +422,19 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue));
   }
 
+  handleGroupDeletion(groupToDeleteId: string) {
+    const annotationGroupToDelete = this.annotationGroups().find((group) => group.id === groupToDeleteId);
+    if ('takeoffId' in annotationGroupToDelete.annotations[0] && annotationGroupToDelete.annotations[0].takeoffId) {
+      this.store.dispatch(AnnotationActions.linkedAnnotationGroupsDeletionRequiresHandling(annotationGroupToDelete));
+    } else {
+      this.deleteAnnotationGroupById(groupToDeleteId);
+    }
+  }
+
+  cannotDeleteMultiDrawingLink() {
+    this.store.dispatch(AnnotationActions.cannotDeleteMultiDrawingLink());
+  }
+
   deleteAnnotationGroupsByItemIds(itemIds: string[]) {
     this.store.dispatch(AnnotationActions.deleteAnnotationGroupsByItemIds(itemIds));
   }
@@ -437,14 +449,6 @@ export class AnnotationsFacade {
 
   setOrderAndSaveAnnotationGroups(groupIds: string[], orderDirection: OrderDirection) {
     this.store.dispatch(AnnotationActions.setOrderAndSaveAnnotationGroups(groupIds, orderDirection));
-  }
-
-  promptDeleteLinkedGroup(annotationGroupId: string) {
-    this.store.dispatch(AnnotationActions.promptDeleteLinkedGroupId(annotationGroupId));
-  }
-
-  cancelDeleteLinkedGroup() {
-    this.store.dispatch(AnnotationActions.deleteLinkedGroupCancelled());
   }
 
   handleGroupPersistence(data: AnnotationGroupPersistenceData) {
@@ -482,14 +486,5 @@ export class AnnotationsFacade {
       });
     });
     this.saveAnnotationGroupsByAction(payload);
-  }
-
-  async confirmDeleteLinkedGroup() {
-    const annotationGroups = await firstValueFrom(this.annotationGroups$);
-    const annotationGroupIdToDelete = await firstValueFrom(this.promptDeleteLinkedGroupId$);
-
-    const annotationGroupToDelete = annotationGroups.find((group) => group.id === annotationGroupIdToDelete);
-
-    this.store.dispatch(AnnotationActions.deleteLinkedGroupConfirmed(annotationGroupToDelete));
   }
 }

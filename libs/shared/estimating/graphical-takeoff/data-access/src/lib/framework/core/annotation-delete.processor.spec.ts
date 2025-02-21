@@ -17,7 +17,6 @@ import { AnnotationDeleteProcessor } from './annotation-delete.processor';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import { AnnotationReverter } from './annotation.reverter';
 import Calculate from './calculate';
-import CallbackInvoker from './callback-invoker';
 import Connection from './connection';
 import DataSerializer from './data-serializer';
 import Selector from './selector';
@@ -42,6 +41,7 @@ describe('AnnotationDeleteProcessor', () => {
   beforeEach(() => {
     annotationsApi = MockService(AnnotationsApi, {
       persistGroups: jest.fn(),
+      handleDeletion: jest.fn(),
     });
 
     annotationObjectStyler = MockService(AnnotationObjectStyler);
@@ -80,10 +80,6 @@ describe('AnnotationDeleteProcessor', () => {
         getObjectGroup: [],
       },
     };
-
-    jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
-    jest.spyOn(CallbackInvoker, 'invokeDeleteAnnotationCallBack').mockImplementation();
-    jest.spyOn(CallbackInvoker, 'invokeDeletePrevented').mockImplementation();
 
     jest.spyOn(Connection, 'disconnect');
 
@@ -343,10 +339,10 @@ describe('AnnotationDeleteProcessor', () => {
         expect(annotationReverter.registerObjectToRevert).toHaveBeenCalled();
         expect(Object.getOwnPropertyNames(expectedToBeReverted).length).toBe(0);
         expect(annotationReverter.revert).toHaveBeenCalled();
-        expect(CallbackInvoker.invokeDeletePrevented).toHaveBeenCalledWith({
-          object: expect.objectContaining({ groupId: 'test-gid' }),
-          reason: 'cannotDeleteAnyMoreIndividualPoints',
-        });
+        expect(annotationsApi.handleDeletion).toHaveBeenCalledWith(
+          expect.objectContaining({ groupId: 'test-gid' }),
+          'cannotDeleteAnyMoreIndividualPoints'
+        );
       });
 
       it('should revert deletes if action is cannotDeleteMultiDrawingLink', () => {
@@ -356,10 +352,10 @@ describe('AnnotationDeleteProcessor', () => {
 
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
-        expect(CallbackInvoker.invokeDeletePrevented).toHaveBeenCalledWith({
-          object: expect.objectContaining({ groupId: 'test-gid' }),
-          reason: 'cannotDeleteMultiDrawingLink',
-        });
+        expect(annotationsApi.handleDeletion).toHaveBeenCalledWith(
+          expect.objectContaining({ groupId: 'test-gid' }),
+          'cannotDeleteMultiDrawingLink'
+        );
       });
       it('should revert deletes if action is cannotDeleteMultiDrawingLink & connectedObjects less than 3', () => {
         const connectedLine = [{ multiPageId: 'test', groupId: 'test-gid' }];
@@ -368,10 +364,10 @@ describe('AnnotationDeleteProcessor', () => {
 
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
-        expect(CallbackInvoker.invokeDeletePrevented).toHaveBeenCalledWith({
-          object: expect.objectContaining({ groupId: 'test-gid' }),
-          reason: 'cannotDeleteMultiDrawingLink',
-        });
+        expect(annotationsApi.handleDeletion).toHaveBeenCalledWith(
+          expect.objectContaining({ groupId: 'test-gid' }),
+          'cannotDeleteMultiDrawingLink'
+        );
       });
 
       it('should revert deletes if action is cannotDeleteLastLinkedPoint', () => {
@@ -384,10 +380,10 @@ describe('AnnotationDeleteProcessor', () => {
 
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
-        expect(CallbackInvoker.invokeDeletePrevented).toHaveBeenCalledWith({
-          object: expect.objectContaining({ groupId: 'test-gid' }),
-          reason: 'cannotDeleteLastLinkedPoint',
-        });
+        expect(annotationsApi.handleDeletion).toHaveBeenCalledWith(
+          expect.objectContaining({ groupId: 'test-gid' }),
+          'cannotDeleteLastLinkedPoint'
+        );
       });
 
       it('should revert saves/deletes if action is prevented (cannot delete a disconnected segment)', () => {
@@ -432,10 +428,10 @@ describe('AnnotationDeleteProcessor', () => {
         expect(annotationReverter.registerObjectToRevert).toHaveBeenCalled();
         expect(Object.getOwnPropertyNames(expectedToBeReverted)).toEqual([]);
         expect(annotationReverter.revert).toHaveBeenCalled();
-        expect(CallbackInvoker.invokeDeletePrevented).toHaveBeenCalledWith({
-          object: expect.objectContaining({ groupId: 'test-gid' }),
-          reason: 'cannotDeleteAnyMoreIndividualPoints',
-        });
+        expect(annotationsApi.handleDeletion).toHaveBeenCalledWith(
+          expect.objectContaining({ groupId: 'test-gid' }),
+          'cannotDeleteAnyMoreIndividualPoints'
+        );
       });
 
       it('should remove group if removing every circle', () => {
@@ -456,7 +452,7 @@ describe('AnnotationDeleteProcessor', () => {
 
         // ASSERT
         expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
-        expect(CallbackInvoker.invokeDeleteAnnotationCallBack).toHaveBeenCalled();
+        expect(annotationsApi.handleDeletion).toHaveBeenCalled();
         expect(annotationReverter.revert).not.toHaveBeenCalled();
         expect(annotationReverter.clearObjectsToRevert).toHaveBeenCalled();
       });
@@ -881,7 +877,7 @@ describe('AnnotationDeleteProcessor', () => {
 
         annotationDeleteProcessor.deleteObjects([objectToDelete]);
 
-        expect(CallbackInvoker.invokeDeleteAnnotationCallBack).toHaveBeenCalled();
+        expect(annotationsApi.handleDeletion).toHaveBeenCalled();
         expect(dataSerializer.updateAndSaveCollidingObjects).toHaveBeenCalled();
       });
 
@@ -891,7 +887,7 @@ describe('AnnotationDeleteProcessor', () => {
 
         annotationDeleteProcessor.deleteObjects([objectToDelete]);
 
-        expect(CallbackInvoker.invokeDeleteAnnotationCallBack).toHaveBeenCalled();
+        expect(annotationsApi.handleDeletion).toHaveBeenCalled();
         expect(dataSerializer.updateAndSaveCollidingObjects).not.toHaveBeenCalled();
       });
     });
