@@ -122,6 +122,10 @@ namespace liveCount_e2e.Steps.DrawingLegend
     [Then(@"the estimator validates the item and annotation descriptions in the drawing legend")]
     public void ThenTheEstimatorValidatesTheItemAndAnnotationDescriptionsInTheDrawingLegend()
     {
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _waitHelper.PowerNap("large");
+      Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare("baselineDrawingLegendDescriptions.webp", "actualDrawingLegendDescriptions.webp", "croppedDrawingLegendDescriptions.webp"));
     }
 
     [When(@"the estimator draws a linked count with item description")]
@@ -155,6 +159,7 @@ namespace liveCount_e2e.Steps.DrawingLegend
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       _graphicalTakeoffAnnotationSidePanelHelper.SetAnnotationDescription("AnnotationDescription");
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
     }
 
