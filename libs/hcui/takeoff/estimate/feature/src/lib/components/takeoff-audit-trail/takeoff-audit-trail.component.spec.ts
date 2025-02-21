@@ -40,6 +40,7 @@ describe('TakeoffAuditTrailComponent', () => {
   };
 
   const typicalsApiStub: TypicalsApi = {
+    editTypicalSuccess$:EMPTY,
     get isTypicalSuccessfullyCreated$() {
       return of(false);
     },
