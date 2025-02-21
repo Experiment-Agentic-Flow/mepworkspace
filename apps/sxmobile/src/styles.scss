@@ -40,6 +40,11 @@ body {
     width: 16px !important;
     height: 16px !important;
   }
+
+  &-medium {
+    width: 29px !important;
+    height: 29px !important;
+  }
 }
 
 .icon-collapse {
@@ -180,6 +185,10 @@ body {
 
 .icon-chevron-down-black {
   background-image: url('assets/icons/icon-chevron-down-black.svg');
+}
+
+.icon-search {
+  background-image: url('assets/icons/icon-search.svg');
 }
 
 .icon-filter-black {
@@ -329,7 +338,7 @@ button#userSettings {
 
 @media screen and (max-width: 1024px) {
   #mainContent mep-terms-renderer .col-8 {
-        max-width: 100%;
-        flex: none;
-    }
- }
+    max-width: 100%;
+    flex: none;
+  }
+}

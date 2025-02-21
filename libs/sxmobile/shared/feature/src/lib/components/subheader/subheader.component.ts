@@ -1,21 +1,32 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { Router } from '@angular/router';
-import { PresetList, PurchaseList } from "@hcworkspace/sxmobile/projects/model";
+import { PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { FormControl } from '@angular/forms';
+import { debounceTime, distinctUntilChanged, map } from 'rxjs';
 
 @Component({
   selector: 'mep-subheader',
   templateUrl: './subheader.component.html',
   styleUrl: './subheader.component.scss',
 })
-export class SubheaderComponent {
+export class SubheaderComponent implements OnInit {
   @Input() data: ProcurementProject | PurchaseList | PresetList;
   @Input() displaySearchInput: boolean;
+  @Input() displaySearchCancelButton: boolean;
   @Input() nameProperty: string;
   @Input() navigateDestination: string = '..';
   @Output() infoBtnClick = new EventEmitter<boolean>();
+  @Output() searchValueChanged: EventEmitter<string> = new EventEmitter<string>();
+
+  searchControl = new FormControl('');
+  showCancelBtn: boolean;
 
   constructor(private router: Router) {}
+
+  ngOnInit() {
+    this.searchInputChangeHandler();
+  }
 
   navigateBack(): void {
     this.router.navigate([this.navigateDestination]);
@@ -23,5 +34,30 @@ export class SubheaderComponent {
 
   handleInfoBtnClick(): void {
     this.infoBtnClick.emit(true);
+  }
+
+  searchInputChangeHandler(): void {
+    this.searchControl.valueChanges
+      .pipe(
+        debounceTime(500),
+        map((value) => value.trim()),
+        distinctUntilChanged()
+      )
+      .subscribe((value) => {
+        this.searchValueChanged.emit(value);
+
+        if (value.length > 0) {
+          this.showCancelBtn = true;
+        }
+      });
+  }
+
+  clearSearch() {
+    this.searchControl.setValue('');
+  }
+
+  onCancelClick(): void {
+    this.showCancelBtn = false;
+    this.searchControl.setValue('');
   }
 }
