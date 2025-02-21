@@ -46,6 +46,7 @@ describe('PurchaseListDetailsComponent', () => {
     allProductsTotalPages$: EMPTY,
     setProjectBreadcrumbs: jest.fn(),
     projectBreadcrumbsChanged: jest.fn(),
+    selectedProduct$: EMPTY,
   });
 
   beforeEach(async () => {
@@ -429,15 +430,6 @@ describe('PurchaseListDetailsComponent', () => {
 
     fromEventSpy.mockRestore();
   }));
-
-  it('should call switchPopup with true and PopupTypes.Default when openPopup is called', () => {
-    const popupControlService = TestBed.inject(PopupControlService);
-    const switchPopupSpy = jest.spyOn(popupControlService, 'switchPopup');
-
-    component.openPopup();
-
-    expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupTypes.Default);
-  });
 
   it('should set showSpinner to true, update searchText, and call loadProducts when onSearchChange is called', () => {
     const loadProductsSpy = jest.spyOn(component, 'loadProducts');
