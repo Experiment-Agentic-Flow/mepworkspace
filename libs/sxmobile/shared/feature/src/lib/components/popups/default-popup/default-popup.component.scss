@@ -1,16 +1,22 @@
+@import 'trimbleThemes/theme.scss';
+
 $contentPortraitPaddings: 104px;
 $contentLandscapePadding: 64px;
 $contentLandscapeTabletPadding: 72px;
-$contentWithFooterHeight: 184px;
+$contentWithFooterHeight: 144px;
+$contentWithFooterHeightTwoRow: 198px;
+$contentLandscapeWithFooterHeight: 128px;
+$contentLandscapeWithFooterHeightTwoRow: 182px;
 $maxMobileLandscapeHeight: 500px;
+$maxMobileWidthResolution: 767px;
 
 @mixin landscape-padding {
   @media only screen and (orientation: landscape) {
-    padding: 32px 24px 24px;
+    padding: 32px 24px;
   }
 
-  @media only screen and (orientation: landscape) and (max-height: 500px) {
-    padding: 24px;
+  @media only screen and (orientation: landscape) and (max-height: $maxMobileLandscapeHeight) {
+    padding: 24px 24px 32px;
   }
 }
 
@@ -24,32 +30,61 @@ $maxMobileLandscapeHeight: 500px;
   }
 }
 
+@mixin landscape-small {
+  @media only screen and (orientation: landscape), only screen and (max-width: $maxMobileWidthResolution) {
+    @content;
+  }
+}
+
 .default-popup-content {
   padding-right: 8px;
   max-height: calc(70dvh - var(--titleHeight) - $contentPortraitPaddings);
   @include landscape-content-padding;
 
-  &.fullScreen {
+  &.full-screen {
     max-height: calc(100dvh - var(--titleHeight) - $contentPortraitPaddings);
     @include landscape-content-padding;
   }
 
-  &.showFooter {
+  &.show-footer {
     max-height: calc(70dvh - var(--titleHeight) - $contentWithFooterHeight);
-    @include landscape-content-padding;
+    @media only screen and (orientation: landscape) {
+      max-height: calc(100dvh - var(--titleHeight) - $contentLandscapeWithFooterHeight);
+    }
+  }
+
+  &.extend-footer {
+    @include landscape-small {
+      max-height: calc(70dvh - var(--titleHeight) - $contentWithFooterHeightTwoRow);
+    }
+
+    @media only screen and (orientation: landscape) and (max-height: $maxMobileLandscapeHeight) {
+      max-height: calc(100dvh - var(--titleHeight) - $contentLandscapeWithFooterHeightTwoRow);
+    }
+
+    @media only screen and (orientation: landscape) {
+      max-height: calc(100dvh - var(--titleHeight) - $contentLandscapeWithFooterHeightTwoRow - 8px);
+    }
   }
 }
 
-.default-popup-footer {
-  height: 120px;
-  width: calc(100% - (24px * 2));
-  padding-top: 16px;
+.default-popup-footer-container {
+  border-top: 1px solid $col_neutral_gray_1;
+  height: 104px;
+  width: 100%;
+  margin-left: -24px;
   background: white;
   position: absolute;
-  bottom: 24px;
+  bottom: 0;
 
-  @media only screen and (orientation: landscape) {
-    height: 72px;
+  &.extend-footer {
+    @include landscape-small {
+      height: 160px;
+    }
+  }
+
+  .default-popup-footer {
+    padding: 24px 24px 32px 24px;
   }
 }
 
@@ -62,13 +97,21 @@ $maxMobileLandscapeHeight: 500px;
 
     &.with-footer {
       .dx-overlay-content {
-        padding: 24px 24px 144px;
-        @include landscape-padding;
+        padding: 24px 24px 104px;
       }
 
       .dx-popup-fullscreen .dx-popup-content {
         @media only screen and (orientation: landscape) {
           height: auto !important;
+        }
+      }
+    }
+
+    &.extend-footer {
+      .dx-overlay-content {
+        @include landscape-small {
+          padding: 24px 24px 160px;
+          @include landscape-padding;
         }
       }
     }

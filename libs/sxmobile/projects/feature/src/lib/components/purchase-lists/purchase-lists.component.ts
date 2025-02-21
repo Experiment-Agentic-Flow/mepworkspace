@@ -22,6 +22,7 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
   displaySearchInput: boolean = true;
   @ViewChild('purchaseListContainer', { static: true }) purchaseListContainer: ElementRef;
   protected readonly PurchaseListItemType = PurchaseListItemType;
+  protected readonly PopupTypes = PopupTypes;
   popupVisible$: Observable<boolean>;
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
@@ -115,7 +116,7 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
   }
 
   openPopup(): void {
-    this.popupControlService.switchPopup(true, PopupTypes.Default);
+    this.popupControlService.switchPopup(true, PopupTypes.Project);
   }
 
   ngOnDestroy(): void {

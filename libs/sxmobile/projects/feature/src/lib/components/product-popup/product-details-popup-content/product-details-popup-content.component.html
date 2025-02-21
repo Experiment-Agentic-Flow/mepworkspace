@@ -1,0 +1,40 @@
+<div class="product-details">
+  <h3>{{product.description}}</h3>
+  <div class="badge badge-gray-light">
+    UPC: {{ product.upc }}
+  </div>
+  <div class="product-details-table">
+    <div class="product-details-row">
+      <div class="product-details-property">Manufacturer:</div>
+      <div class="product-details-value">{{ product.manufacturerName ?? EMPTY_DETAILS_DASH }}</div>
+    </div>
+    <div class="product-details-row">
+      <div class="product-details-property">Material:</div>
+      <div class="product-details-value">{{ product.material ?? EMPTY_DETAILS_DASH }}</div>
+    </div>
+    <div class="product-details-row">
+      <div class="product-details-property">Size:</div>
+      <div class="product-details-value">{{ product.size ?? EMPTY_DETAILS_DASH }}</div>
+    </div>
+    <div class="product-details-row">
+      <div class="product-details-property">Catalog Code:</div>
+      <div class="product-details-value">{{ product.manufacturerCatalogCode ?? EMPTY_DETAILS_DASH }}</div>
+    </div>
+    <div class="product-details-row">
+      <div class="product-details-property">Cost Code:</div>
+      <div class="product-details-value">{{ product.costCode ?? EMPTY_DETAILS_DASH }}</div>
+    </div>
+    <div class="product-details-row">
+      <div class="product-details-property">Commodity:</div>
+      <div class="product-details-value">{{ product.commodityName ?? EMPTY_DETAILS_DASH }}</div>
+    </div>
+    <div class="product-details-row">
+      <div class="product-details-property">Product Name:</div>
+      <div class="product-details-value">{{ product.productName ?? EMPTY_DETAILS_DASH }}</div>
+    </div>
+    <div class="product-details-row">
+      <div class="product-details-property">Country of Origin:</div>
+      <div class="product-details-value">{{ product.countryOfOriginName ?? EMPTY_DETAILS_DASH }}</div>
+    </div>
+  </div>
+</div>

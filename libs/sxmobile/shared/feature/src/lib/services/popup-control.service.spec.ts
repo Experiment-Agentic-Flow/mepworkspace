@@ -15,13 +15,25 @@ describe('PopupControlService', () => {
   });
 
   it('should update showProjectPopup when switchPopup is called with PopupTypes.Project', () => {
-    service.switchPopup(true, PopupTypes.Default);
+    service.switchPopup(true, PopupTypes.Project);
     service.showProjectPopup.subscribe((value) => {
       expect(value).toBe(true);
     });
 
-    service.switchPopup(false, PopupTypes.Default);
+    service.switchPopup(false, PopupTypes.Project);
     service.showProjectPopup.subscribe((value) => {
+      expect(value).toBe(false);
+    });
+  });
+
+  it('should update showProjectPopup when switchPopup is called with PopupTypes.Product', () => {
+    service.switchPopup(true, PopupTypes.Product);
+    service.showProductPopup.subscribe((value) => {
+      expect(value).toBe(true);
+    });
+
+    service.switchPopup(false, PopupTypes.Product);
+    service.showProductPopup.subscribe((value) => {
       expect(value).toBe(false);
     });
   });
