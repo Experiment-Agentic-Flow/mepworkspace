@@ -135,6 +135,8 @@ export class FiltersComponent {
 
   handleFilterToggle(isActive: boolean, configId: FilterType) {
     this.projectsFacade.toggleFilterOptions(isActive, configId);
+    this.loadProducts.emit(true);
+    this.updateChildFilters();
   }
 
   changeFilterOpen(listOpen: boolean, configId: FilterType) {

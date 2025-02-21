@@ -4,15 +4,17 @@
 .checkbox-accordion {
   text-transform: capitalize;
   height: 40px;
-  padding: 8px;
+  padding: 8px 0 8px 8px;
 
-  &-title-section {
-    font-size: $font-size-12;
-    font-style: normal;
-    color: $black;
-    font-weight: $font-weight-bold;
-    line-height: 18px;
-    letter-spacing: 0.15px;
+  &-title {
+    &-section {
+      font-size: $font-size-12;
+      font-style: normal;
+      color: $black;
+      font-weight: $font-weight-bold;
+      line-height: 18px;
+      letter-spacing: 0.15px;
+    }
   }
 }
 
@@ -58,6 +60,7 @@
     &-icon-wrapper {
       display: inline-flex;
       vertical-align: text-bottom;
+      padding-right: 5px;
     }
 
     .checkbox-icon {
