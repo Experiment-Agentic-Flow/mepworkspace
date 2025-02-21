@@ -76,13 +76,13 @@ export class AppComponent implements OnInit, OnDestroy {
     if (this.swUpdate.isEnabled) {
       this.handleVersionUpdates();
       this.schedulePeriodicUpdateChecks();
-    }
 
-    this.router.events.subscribe((event) => {
-      if (event instanceof NavigationStart) {
-        this.swUpdate.checkForUpdate();
-      }
-    });
+      this.router.events.subscribe((event) => {
+        if (event instanceof NavigationStart) {
+          this.swUpdate.checkForUpdate();
+        }
+      });
+    }
   }
 
   private subscribeOnProjectId() {
