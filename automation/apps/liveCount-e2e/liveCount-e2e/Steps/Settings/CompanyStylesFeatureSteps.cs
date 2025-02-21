@@ -106,8 +106,8 @@ namespace liveCount_e2e.Steps.Settings
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
     }
 
-    [Then(@"the estimator deletes the edit styles")]
-    public void ThenTheEstimatorDeletesTheEditStyles()
+    [Then(@"the estimator deletes the edit style")]
+    public void ThenTheEstimatorDeletesTheEditStyle()
     {
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _waitHelper.WaitUntilUrlContains("settings");
@@ -124,15 +124,15 @@ namespace liveCount_e2e.Steps.Settings
 
     #region Scenario: Create and delete duplicate Company Style
 
-    [When(@"the estimator duplicates a company styles")]
-    public void WhenTheEstimatorDuplicatesACompanyStyles()
+    [When(@"the estimator duplicates a company style")]
+    public void WhenTheEstimatorDuplicatesACompanyStyle()
     {
       CreateNewJobWithCustomStyle();
       _settingsStyleHelper.DuplicateStyle();
     }
 
-    [Then(@"the estimator deletes the duplicated company style")]
-    public void ThenTheEstimatorDeletesTheDuplicatedCompanyStyle()
+    [Then(@"the estimator deletes the duplicated style")]
+    public void ThenTheEstimatorDeletesTheDuplicatedStyle()
     {
       _settingsStyleHelper.DeleteDuplicatedStyle();
     }

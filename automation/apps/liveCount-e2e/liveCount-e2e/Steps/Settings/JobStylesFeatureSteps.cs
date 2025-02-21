@@ -17,7 +17,8 @@ using Xunit;
 
 namespace liveCount_e2e.Steps.Settings
 {
-  internal class JobStylesFeatureSteps
+  [Binding]
+  public class JobStylesFeatureSteps
   {
     #region Common Annotation Data
 
@@ -84,7 +85,7 @@ namespace liveCount_e2e.Steps.Settings
 
     #endregion Constructor
 
-    #region Scenario: Create, edit, imports and delete edit company style for a new job
+    #region Scenario: Create, edit and delete edit job style for a new job
 
     [When(@"the estimator creates a new job style")]
     public void WhenTheEstimatorCreatesANewJobStyle()
@@ -93,8 +94,8 @@ namespace liveCount_e2e.Steps.Settings
       Assert.Equal(customStyleProperties.styleName, _settingsStylesPage.ReturnTextFirstRowInStylesList());
     }
 
-    [When(@"the estimator edit the job styles and draw an arrow")]
-    public void WhenTheEstimatorEditTheJobStylesAndDrawAnArrow()
+    [When(@"the estimator edit the job style and draw an arrow")]
+    public void WhenTheEstimatorEditTheJobStyleAndDrawAnArrow()
     {
       PointCoords[] selectArrowCoords = { new(85, 200) };
 
@@ -107,23 +108,18 @@ namespace liveCount_e2e.Steps.Settings
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
     }
 
+    #endregion Scenario: Create, edit and delete edit job style for a new job
 
-    [When(@"the estimator edit the company style, imports a company style into the job styles and draw an arrow")]
-    public void WhenTheEstimatorEditTheCompanyStyleImportsACompanyStyleIntoTheJobStylesAndDrawAnArrow()
+    #region Scenario: Create and delete duplicate Job Style
+
+    [When(@"the estimator duplicates a job style")]
+    public void WhenTheEstimatorDuplicatesAJobStyle()
     {
-      PointCoords[] selectArrowCoords = { new(85, 200) };
-
-      _settingsStyleHelper.EditSettingStyles();
-      _settingsStyleHelper.ImportCompanyStyleToJobStyles();
-      _headerPage.ClickGoBackLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-      _graphicalTakeoffAnnotationDrawHelper.SelectEditStyleByNameFromDropdown();
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _arrowHelper.DrawBasicArrowAnnotation();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
+      _companyStylesFeatureSteps.CreateNewJobWithCustomStyle(); 
+      _settingsStyleHelper.DuplicateStyle();
     }
 
-    #endregion Scenario: Create, edit, imports and delete edit company style for a new job
+    #endregion Scenario: Create and delete duplicate Job Style
   }
 }
 

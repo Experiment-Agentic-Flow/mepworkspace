@@ -167,6 +167,8 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.ClickConfirmDeleteStyleButton();
       _settingsStylePage.WaitUntilCustomStyleElementRemoved();
       _waitHelper.PowerNap("large");
+      if (_scenarioContext.ScenarioInfo.Tags.Contains("companyStyles"))
+      {
       _settingsStylePage.ClickCompanyStylesLink();
       _settingsStylePage.ClickEditLcnStyle();
       _settingsStylePage.ClickEditStyleButton();
@@ -176,6 +178,7 @@ namespace MEP.automation.settings.Helper
       _waitHelper.PowerNap("large");
       DeleteCustomStyleIfOneExists();
       _waitHelper.PowerNap("large");
+      }
     }
 
     public void DuplicateStyle()
