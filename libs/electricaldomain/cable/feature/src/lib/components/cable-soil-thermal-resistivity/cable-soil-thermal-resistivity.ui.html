@@ -3,12 +3,12 @@
     <div
         *ngIf="inGroudProperties.settings !== undefined && inGroudProperties.opts !== undefined && (inGroudProperties.opts.soilThermalResistivity.available || inGroudProperties.opts.showSoilResistivityDropDown)">
         <div class="correction-factor-container" *transloco="let t">
-            <div class="correction-factor-sub-container">
+            <div class="correction-factor-sub-container" style="align-items: flex-end;">
                 <div class="modus-text-input correction-factor-label-inputtext-container"
                     *ngIf="!inGroudProperties.opts.showSoilResistivityDropDown"
-                    style="width: 240px; line-height: 32px; padding: 0px;">
+                    style="width: 240px; padding: 0px; gap: 8px;">
                     <div class="label-container">
-                        <label class="label-text-normal">{{t('cable.details.soilThermalRes')}} (K.m/W)</label>
+                        <label class="label-text-normal" style="white-space: pre-wrap;">{{t('cable.details.soilThermalRes')}}</label>
                     </div>
                     <div class="input-container medium"
                         [ngClass]="{
