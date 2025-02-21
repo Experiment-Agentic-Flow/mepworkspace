@@ -10,7 +10,7 @@ import {
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { filter } from 'rxjs/operators';
-import { PopupControlService, PopupTypes } from "@hcworkspace/sxmobile/shared/feature";
+import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -18,7 +18,6 @@ import { PopupControlService, PopupTypes } from "@hcworkspace/sxmobile/shared/fe
   styleUrl: './purchase-list-details.component.scss',
 })
 export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
-
   @ViewChild('productsContainer', { static: true }) productsContainer: ElementRef;
   private readonly unsubscribe$ = new Subject<void>();
   selectedProject: ProcurementProject;
@@ -67,8 +66,10 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     return `calc(100dvh - ${offset}px)`;
   }
 
-  constructor(private projectsFacade: SxmobileProjectsFacade,
-              private popupControlService: PopupControlService) {}
+  constructor(
+    private projectsFacade: SxmobileProjectsFacade,
+    private popupControlService: PopupControlService
+  ) {}
 
   ngOnInit() {
     this.popupVisible$ = this.popupControlService.showProjectPopup;
@@ -112,16 +113,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       this.showSpinner = false;
       this.productsLength = 0;
     });
-
-    this.projectsFacade.searchText$
-      .pipe(
-        filter((searchText) => searchText !== undefined && searchText !== null),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((searchText) => {
-        this.searchText = searchText;
-        this.loadProducts();
-      });
 
     this.projectsFacade.selectedSortOrder$.pipe(takeUntil(this.unsubscribe$)).subscribe((sortOrder: SortOrder) => {
       this.selectedSortOrder = sortOrder;
@@ -230,5 +221,12 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   openPopup(): void {
     this.popupControlService.switchPopup(true, PopupTypes.Default);
+  }
+
+  onSearchChange(searchText: string) {
+    this.showSpinner = true;
+    this.searchText = searchText;
+
+    this.loadProducts();
   }
 }
