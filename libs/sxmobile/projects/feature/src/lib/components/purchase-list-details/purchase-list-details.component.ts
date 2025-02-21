@@ -139,16 +139,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       this.productsLength = 0;
     });
 
-    this.projectsFacade.searchText$
-      .pipe(
-        filter((searchText) => searchText !== undefined && searchText !== null),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((searchText) => {
-        this.searchText = searchText;
-        this.loadProducts();
-      });
-
     this.projectsFacade.selectedSortOrder$.pipe(takeUntil(this.unsubscribe$)).subscribe((sortOrder: SortOrder) => {
       this.selectedSortOrder = sortOrder;
     });
@@ -260,6 +250,13 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   onExtendFooter(value: boolean): void {
     this.extendFooter = value;
+  }
+
+  onSearchChange(searchText: string) {
+    this.showSpinner = true;
+    this.searchText = searchText;
+
+    this.loadProducts();
   }
 
   handleFiltersBtnClick() {
