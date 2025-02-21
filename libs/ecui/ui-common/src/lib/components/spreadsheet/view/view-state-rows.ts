@@ -21,5 +21,33 @@ export class ViewStateRows {
         
         return count;
     } 
+
+    // Uncomment if used
+    // selectRows(focus: number, sel: number): void {
+    //     this.viewState.setSelectionToRow(focus, sel);    
+    // } 
+    
+    /* Uncomment if used
+    get quickConditions(): ViewConditionInfo[] {
+        return [];
+    }
+
+    get viewInfo(): ViewInfo { return this.viewState.getViewInfo(); }
+
+    // would this item be displayed on the view (based on the viewInfo Conditions?
+    public itemMatchesView(viewRec: ViewRec, typeId: string): boolean {
+        let matchesView = false;
+        //let typeId = viewRec.getRecType();
+
+        if (typeId === this.viewState.viewRecTypeId) {
+            let conditions = this.viewInfo.conditions;
+            if (this.quickConditions)
+                conditions = conditions.concat(this.quickConditions);
+            
+            matchesView = this.viewState.viewTable.recordMatchesConditions(viewRec, conditions);
+        }
+
+        return matchesView;
+    }*/
 }
 

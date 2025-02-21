@@ -8,6 +8,7 @@ import { DxDataGridModule } from 'devextreme-angular';
   template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-custom-cell-template [extensionMethods]="extensionMethods"></mep-custom-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [];

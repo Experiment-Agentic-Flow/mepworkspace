@@ -6,6 +6,7 @@ import { isEqual } from 'lodash';
   selector: 'mep-checkbox-dropdown',
   templateUrl: './checkbox-dropdown.component.html',
   styleUrl: './checkbox-dropdown.component.scss',
+  standalone: false
 })
 export class CheckboxDropdownComponent {
   allSelected: boolean = true;

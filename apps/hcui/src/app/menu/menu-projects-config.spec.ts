@@ -8,7 +8,6 @@ import { Menu } from '@hcworkspace/shared/application/navigation/model';
 import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { StoreModule } from '@ngrx/store';
-import { using } from 'jasmine-test-cases';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { MyContentMenuService } from '../services/my-content-menu.service';

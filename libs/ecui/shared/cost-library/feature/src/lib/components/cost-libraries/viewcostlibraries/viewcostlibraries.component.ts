@@ -28,6 +28,7 @@ enum VclMoreKeys {
   selector: 'twineworkspace-viewcostlibraries',
   templateUrl: './viewcostlibraries.component.html',
   styleUrls: ['./viewcostlibraries.component.scss'],
+  standalone: false
 })
 export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   // Also used as snackbar id

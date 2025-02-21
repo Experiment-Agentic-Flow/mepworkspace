@@ -17,7 +17,8 @@ import { Subscription } from 'rxjs';
 @Component({
   selector: 'cable-tray-sysque-size-tag',
   templateUrl: './cable-tray-size-tag.component.html',
-  styleUrls: ['./cable-tray-size-tag.component.scss']
+  styleUrls: ['./cable-tray-size-tag.component.scss'],
+  standalone: false
 })
 export class CableTraySizeTagComponent implements OnInit, OnDestroy {
   sizeDataFromXml: Annotation;

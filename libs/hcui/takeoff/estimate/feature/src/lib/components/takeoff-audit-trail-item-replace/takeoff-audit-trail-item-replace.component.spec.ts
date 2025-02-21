@@ -26,7 +26,10 @@ import { TakeoffSelectedReplacementItemGridComponent } from './../takeoff-select
 import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
 
 describe('TakeoffReplaceItemComponent', () => {
-  @Component({ template: '', selector: 'mep-content-search' })
+  @Component({
+  template: '', selector: 'mep-content-search',
+  standalone: false
+})
   class mockContentSearchComponent {
     @Input() options: ContentSearchOptions = new ContentSearchOptions();
     @Output() searchReady = new EventEmitter<any>();

@@ -29,6 +29,7 @@ import { QuantityNames } from '../../assets/default-data/quantity-names';
   selector: 'mep-quantity-takeoff-container',
   templateUrl: './quantity-takeoff-container.component.html',
   styleUrls: ['./quantity-takeoff-container.component.scss'],
+  standalone: false
 })
 export class TakeoffContainerComponent implements OnInit {
   @ViewChildren(SplitAreaDirective) splitArea: QueryList<SplitAreaDirective>;

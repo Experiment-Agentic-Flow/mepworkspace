@@ -24,7 +24,8 @@ import { CostTypeTemplate, CostTypeTemplates } from '../../cost-type-templates';
 @Component({
   selector: 'twineworkspace-cost-type-row',
   templateUrl: './cost-type-row.component.html',
-  styleUrls: ['./cost-type-row.component.scss']
+  styleUrls: ['./cost-type-row.component.scss'],
+  standalone: false
 })
 export class CostTypeRowComponent implements OnInit, OnDestroy {
   @Input('costType') set setCostType(value: EditingCostTypeRow) {

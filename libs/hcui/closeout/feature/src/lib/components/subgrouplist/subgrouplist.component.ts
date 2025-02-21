@@ -19,6 +19,7 @@ import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
   selector: 'mep-subgrouplist',
   templateUrl: './subgrouplist.component.html',
   styleUrls: ['./subgrouplist.component.scss'],
+  standalone: false
 })
 export class SubgrouplistComponent implements OnInit {
   @Input() currencySymbol$: Observable<string>;

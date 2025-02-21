@@ -2,13 +2,15 @@ import { Component, Input, Output, EventEmitter, AfterViewChecked } from '@angul
 import { TranslocoService } from '@ngneat/transloco';
 import { EditingViewSortInfo } from '../group-sort-model';
 import { Guid } from 'guid-typescript';
-import { DataType, DisplayCategory, FocusHelper, FieldInfo } from '@hcworkspace/ecui/utils-common';
+import { DisplayCategory, FocusHelper } from '@hcworkspace/ecui/utils-common';
+import { DataType, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { GroupMode, ViewSortInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
 
 @Component({
   selector: 'twineworkspace-group-sort-panel',
   templateUrl: './group-sort-panel.component.html',
-  styleUrls: ['./group-sort-panel.component.scss']
+  styleUrls: ['./group-sort-panel.component.scss'],
+  standalone: false
 })
 export class GroupSortPanelComponent implements AfterViewChecked {
 

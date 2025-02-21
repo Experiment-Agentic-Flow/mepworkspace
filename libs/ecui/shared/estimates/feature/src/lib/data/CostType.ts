@@ -48,7 +48,6 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
     static typeId = TypeId.CostType;
     static nameof = (name: keyof CostType) => name; // safe way of referencing field names as strings - Intellisense and compiler will complain if name not valid
     static typeDisplayName = "Cost Type"; // TODO: nomenclature // only for debugging, at this point.
-    //static serverRoute = "estimating/estimatecosttypes";
 
     // this is the list of all costItems in the estimate, excluding those that are part of assembly headers or totalling group rows.
     // So any value in these cost items is contributing to the total for the estimate.
@@ -291,10 +290,6 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
     get typeDisplayName(): string {
         return CostType.typeDisplayName;
     }
-
-    // get serverRoute(): string {
-    //     return CostType.serverRoute;
-    // }
 
     get isDefaultType(): boolean {
         return FlagField.testFlag(this.costTypeFlags, CostTypeFlags.IsDefaultCostType);

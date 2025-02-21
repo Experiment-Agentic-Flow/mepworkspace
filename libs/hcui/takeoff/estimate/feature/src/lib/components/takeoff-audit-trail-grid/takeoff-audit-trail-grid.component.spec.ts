@@ -3238,6 +3238,38 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(component.reloadGrid).toHaveBeenCalledTimes(1);
     });
+    
+    it('should clear selection, reset page index, reload data source and repaint grid when isDeleteTakeoffSuccessfully$ is true', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const stateService = TestBed.inject(StateService);
+      jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(true));
+      jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
+      
+      const mockGridInstance = {
+        clearSelection: jest.fn(),
+        pageIndex: jest.fn(),
+        getDataSource: jest.fn().mockReturnValue({
+          reload: jest.fn()
+        }),
+        repaint: jest.fn()
+      };
+      
+      component.mepGrid = {
+        dxGrid: {
+          instance: mockGridInstance
+        }
+      } as any;
+  
+      fixture.detectChanges();
+  
+      expect(mockGridInstance.clearSelection).toHaveBeenCalledTimes(1);
+      expect(mockGridInstance.pageIndex).toHaveBeenCalledWith(0);
+      expect(mockGridInstance.pageIndex).toHaveBeenCalledTimes(1);
+      expect(mockGridInstance.getDataSource).toHaveBeenCalledTimes(1);
+      expect(mockGridInstance.getDataSource().reload).toHaveBeenCalledTimes(1);
+      expect(mockGridInstance.repaint).toHaveBeenCalledTimes(1);;
+    });
 
     it('should stop the spinner when isDeleteTakeoffSuccessfully$ is true', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);

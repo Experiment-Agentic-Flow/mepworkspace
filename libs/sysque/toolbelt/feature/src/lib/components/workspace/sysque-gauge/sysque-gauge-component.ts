@@ -17,6 +17,7 @@ import { take } from 'rxjs';
   selector: 'sysque-gauge-component',
   templateUrl: './sysque-gauge-component.html',
   styleUrl: './sysque-gauge-component.scss',
+  standalone: false
 })
 
 /**

@@ -12,6 +12,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-import-layers-from-layer-template',
   templateUrl: './import-layers-from-layer-template.component.html',
   styleUrls: ['./import-layers-from-layer-template.component.scss'],
+  standalone: false
 })
 export class ImportLayersFromLayerTemplateComponent implements OnDestroy {
   layersTemplates: LayerTemplate[];
