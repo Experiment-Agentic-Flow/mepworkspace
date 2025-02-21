@@ -13,6 +13,7 @@ import {
   selector: 'sysque-root-path-selector',
   templateUrl: './root-path-selector.component.html',
   styleUrls: ['./root-path-selector.component.scss'],
+  standalone: false
 })
 export class RootPathSelectorComponent implements OnInit, OnDestroy {
   @Input() manageMode: boolean;

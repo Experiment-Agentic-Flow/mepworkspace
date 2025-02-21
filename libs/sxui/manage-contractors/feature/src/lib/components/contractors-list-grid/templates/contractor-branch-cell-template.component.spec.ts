@@ -8,6 +8,7 @@ import { ContractorBranchCellTemplateComponent } from "./contractor-branch-cell-
   <dxi-column dataField="branch" caption="branch" cellTemplate="branchTemplate"></dxi-column>
   <mep-contractor-branch-cell-template></mep-contractor-branch-cell-template>
 </dx-data-grid>`,
+  standalone: false
 })
 
 class WrapperComponent {

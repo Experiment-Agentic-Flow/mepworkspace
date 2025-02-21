@@ -28,6 +28,7 @@ import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
   selector: 'mep-drawing-viewer',
   templateUrl: './detached-graphical-takeoff.component.html',
   styleUrls: ['./detached-graphical-takeoff.component.scss'],
+  standalone: false
 })
 export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;

@@ -338,11 +338,6 @@ export class AnnotationsSelectors {
     (state) => state.isEstimatingFilteringEnabled
   );
 
-  readonly getIsMeasurementReportInProgress = createSelector(
-    this.getAnnotationsState,
-    (state) => state.isMeasurementReportInProgress
-  );
-
   readonly getCurrentAdderOrElevationValue = createSelector(
     this.getAnnotationsState,
     (state) => state.currentAdderOrElevationValue

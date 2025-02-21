@@ -6,10 +6,11 @@ import { ErrorStringFromTemplate } from './error-string-from-template';
 @Component({
   // tslint:disable-next-line: component-selector
   selector: 'error-messages',
-  templateUrl: './error-messages.component.html'
+  templateUrl: './error-messages.component.html',
   //styleUrls: [
   //    './EstimatesHeaderComponent.css'
-  //]
+  //],
+  standalone: false
 })
 export class ErrorMessagesComponent {
   @Input() errorId: string;

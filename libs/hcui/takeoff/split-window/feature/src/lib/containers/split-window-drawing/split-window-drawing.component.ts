@@ -22,6 +22,7 @@ import { PrimaryDrawingStateService } from '../../application-services/primary-d
   templateUrl: './split-window-drawing.component.html',
   styleUrls: ['./split-window-drawing.component.scss'],
   providers: [TakeoffAutomaticFittingService],
+  standalone: false
 })
 export class SplitWindowDrawingComponent implements AfterViewInit {
   selectedEstimateLineItemId$: BehaviorSubject<string> = new BehaviorSubject<string>(null);

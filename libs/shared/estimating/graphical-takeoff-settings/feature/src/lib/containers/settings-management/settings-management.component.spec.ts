@@ -30,7 +30,10 @@ describe('SettingsManagementComponent', () => {
   let component: SettingsManagementComponent;
   let fixture: ComponentFixture<SettingsManagementComponent>;
   let location;
-  @Component({ selector: 'mep-user-settings', template: '' })
+  @Component({
+  selector: 'mep-user-settings', template: '',
+  standalone: false
+})
   class MockUserSettingsManagementComponent {
     @Input() userSettingsViewModel;
     @Output() userSettingSavedEvent: EventEmitter<any> = new EventEmitter<any>();

@@ -1,14 +1,15 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ViewPopupComponent } from './view-popup.component';
-import { DataType, FieldFormatMode, FieldUtils } from "@hcworkspace/ecui/utils-common";
+import { FieldUtils } from "@hcworkspace/ecui/utils-common";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { EventEmitter } from '@angular/core';
 import { of } from 'rxjs';
 import { StateService } from "../../application-services/state.service";
 import { HttpClientModule } from '@angular/common/http';
-import { UiCommonModule, MoreKeys, KeyboardEventKey, ViewSettingsDto, ViewColumnInfo, ViewInfo, ViewInfoKeys, ViewInfoOperations, ViewInfoType } from '@hcworkspace/ecui/ui-common';
+import { UiCommonModule, MoreKeys, KeyboardEventKey, ViewColumnInfo, ViewInfo, ViewInfoKeys, ViewInfoOperations, ViewInfoType } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 describe(ViewPopupComponent.name, () => {
@@ -18,7 +19,7 @@ describe(ViewPopupComponent.name, () => {
   beforeEach(async() => {
     const stateServiceStub = <any>{
       get userSettings$() {
-        return of({ value: { settings: { Views: new ViewSettingsDto() } } });
+        return of({ value: { views: { pinnedViews: [], userViews: [], defaultViewId: "" }}});
       },
       saveUserSettings: () => {}
     };

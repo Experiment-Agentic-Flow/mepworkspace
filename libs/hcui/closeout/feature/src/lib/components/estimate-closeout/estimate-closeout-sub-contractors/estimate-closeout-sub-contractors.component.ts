@@ -10,6 +10,7 @@ import { cloneDeep } from 'lodash';
   selector: 'mep-estimate-closeout-sub-contractors',
   templateUrl: './estimate-closeout-sub-contractors.component.html',
   styleUrls: ['./estimate-closeout-sub-contractors.component.scss'],
+  standalone: false
 })
 export class EstimateCloseoutSubContractorsComponent implements OnInit, OnDestroy {
   currency$ = this.stateService.currency$;

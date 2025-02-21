@@ -14,6 +14,7 @@ import { Component } from '@angular/core';
       }}</span>
     </div>
   `,
+  standalone: false
 })
 export class ContractorStatusDateCellTemplateComponent {
   constructor() {}

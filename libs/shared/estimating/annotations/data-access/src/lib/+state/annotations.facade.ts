@@ -184,7 +184,6 @@ export class AnnotationsFacade {
   isAnnotationDetailsPanelPinned$ = this.store.select(this.annotationsSelectors.getIsAnnotationDetailsPanelPinned);
   isAnnotationDetailsPanelOpen$ = this.store.select(this.annotationsSelectors.getShowAnnotationDetailsPanel);
   isEstimatingFilteringEnabled$ = this.store.select(this.annotationsSelectors.getIsEstimatingFilteringEnabled);
-  isMeasurementReportInProgress$ = this.store.select(this.annotationsSelectors.getIsMeasurementReportInProgress);
   isAutoAlignComplete$ = this.store.select(this.annotationsSelectors.getIsAutoAlignComplete);
   isDrawingAlignError$ = this.store.select(this.annotationsSelectors.getIsDrawingAlignError);
   filterTakeoffIds$ = this.store.select(this.annotationsSelectors.getFilterTakeoffIds);
@@ -418,10 +417,6 @@ export class AnnotationsFacade {
     } else {
       this.saveAnnotationGroups(annotationGroups);
     }
-  }
-
-  getMeasurementReportData(measurementReportRequestObject: MeasurementReportRequest, estimateName: string) {
-    this.store.dispatch(AnnotationActions.getMeasurementReportData(measurementReportRequestObject, estimateName));
   }
 
   updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number) {

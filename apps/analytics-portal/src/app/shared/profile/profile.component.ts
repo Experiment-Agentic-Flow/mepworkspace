@@ -38,7 +38,8 @@ import { ModalService } from '../../services/modal.service';
   selector: 'app-profile',
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
-  encapsulation: ViewEncapsulation.None
+  encapsulation: ViewEncapsulation.None,
+  standalone: false
 })
 
 export class ProfileComponent implements OnInit {

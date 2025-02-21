@@ -11,6 +11,7 @@ import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/fe
   selector: 'mep-purchase-lists',
   templateUrl: './purchase-lists.component.html',
   styleUrl: './purchase-lists.component.scss',
+  standalone: false
 })
 export class PurchaseListsComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();

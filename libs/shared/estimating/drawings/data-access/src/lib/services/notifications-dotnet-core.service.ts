@@ -35,7 +35,7 @@ export class NotificationsDotnetCoreService {
   private conversionNewPageToReviewSubject = new Subject<void>();
   conversionNewPageToReview$ = this.conversionNewPageToReviewSubject.asObservable();
 
-  private drawingCreatedSubject = new Subject<{ drawingId: string; estimateId: string; isFileConverted: boolean }>();
+  private drawingCreatedSubject = new Subject<{ documentId: string; drawingId: string; estimateId: string; isFileConverted: boolean }>();
   drawingCreated$ = this.drawingCreatedSubject.asObservable();
 
   private drawingDetectedScaleSetSubject = new Subject<{ drawingId: string; estimateId: string }>();
@@ -135,6 +135,7 @@ export class NotificationsDotnetCoreService {
     switch (message.command) {
       case SIGNALR_COMMANDS.drawingCreated:
         this.drawingCreatedSubject.next({
+          documentId: message.parameters['documentId'],
           drawingId: message.parameters['drawingId'],
           estimateId: message.parameters['estimateId'],
           isFileConverted: message.parameters['isFileConverted'].toLowerCase() === 'true',

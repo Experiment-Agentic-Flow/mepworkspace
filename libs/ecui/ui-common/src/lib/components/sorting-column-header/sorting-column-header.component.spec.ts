@@ -7,7 +7,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SortingColumnHeaderComponent } from './sorting-column-header.component';
 
-import { DataType } from "@hcworkspace/ecui/utils-common";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { UiCommonModule } from '../../ui-common.module';
 import { SortingColumnHeadersLogic } from './sorting-column-header.component';
 

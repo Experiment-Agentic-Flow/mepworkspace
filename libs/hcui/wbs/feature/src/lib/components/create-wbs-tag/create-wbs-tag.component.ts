@@ -1,16 +1,5 @@
 import { CommonModule } from '@angular/common';
-import {
-  Component,
-  computed,
-  inject,
-  ViewChild,
-  ElementRef,
-  OnInit,
-  effect,
-  OnDestroy,
-  Signal,
-  signal,
-} from '@angular/core';
+import { Component, computed, inject, ViewChild, ElementRef, effect, OnDestroy } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, FormControl, FormGroup } from '@angular/forms';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
@@ -18,7 +7,8 @@ import { DxPopupModule, DxTemplateModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-create-wbs-tag',
@@ -82,6 +72,22 @@ export class CreateWbsTagComponent implements OnDestroy {
 
   onShown() {
     this.tagNameInput.nativeElement.focus();
+  }
+
+  onSubmitWbsForm() {
+
+    if (this.newWbsTagForm.valid) {
+      const wbsNode: WbsNode = {
+        id: Guid.create().toString(),
+        nodeName: this.newWbsTagForm.value.tagName.trim(),
+        forestId: this.wbsFacade.customerForestId(),
+        treeId: this.currentBreakdown.id,
+        deleted: false,
+      };
+
+      this.wbsFacade.createNode(wbsNode);
+      this.closePopUp();
+    }
   }
 
   private getTranslatedWbsTreeName(wbsTreeName: string): string {

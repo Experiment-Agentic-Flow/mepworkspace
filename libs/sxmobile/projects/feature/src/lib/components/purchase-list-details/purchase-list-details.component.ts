@@ -16,6 +16,7 @@ import { PopupControlService, PopupTypes } from "@hcworkspace/sxmobile/shared/fe
   selector: 'mep-purchase-list-details',
   templateUrl: './purchase-list-details.component.html',
   styleUrl: './purchase-list-details.component.scss',
+  standalone: false
 })
 export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
 

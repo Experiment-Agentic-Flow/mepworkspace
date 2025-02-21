@@ -93,7 +93,8 @@ export class BaseGridWrapper {
 @Component({
   // tslint:disable-next-line: component-selector
   selector: 'test-grid',
-  templateUrl: './test-grid.component.html'
+  templateUrl: './test-grid.component.html',
+  standalone: false
 })
 export class TestGridComponent implements AfterViewInit {
   @ViewChild('flex') flexGrid: FlexGrid;

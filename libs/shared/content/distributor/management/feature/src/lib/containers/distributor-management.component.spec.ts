@@ -9,7 +9,10 @@ import { MockComponent } from 'ng-mocks';
 import { DistributorsGridComponent } from '../components/distributors-grid/distributors-grid.component';
 import { DistributorManagementComponent } from './distributor-management.component';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-@Component({ template: '' })
+@Component({
+  template: '',
+  standalone: false
+})
 class StubComponent {}
 
 describe('DistributorManagementComponent', () => {
