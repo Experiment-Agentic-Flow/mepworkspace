@@ -12,10 +12,14 @@ export class ButtonComponent {
   @Output() click: EventEmitter<boolean> = new EventEmitter();
 
   onClick() {
+    this.changeActive();
+    this.click.emit(this.active);
+  }
+
+  changeActive() {
     this.active = !this.active;
-    Object.keys(this.iconClass).forEach(key => {
+    this.iconClass && Object.keys(this.iconClass).forEach(key => {
       this.iconClass[key] = !this.iconClass[key];
     });
-    this.click.emit(this.active);
   }
 }

@@ -12,6 +12,7 @@ import {
 import { filter } from 'rxjs/operators';
 import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
 import { FiltersComponent } from "../filters/filters.component";
+import { ButtonComponent } from "../../../../../../shared/feature/src/lib/components/button/button.component";
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -21,6 +22,7 @@ import { FiltersComponent } from "../filters/filters.component";
 })
 export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('productsContainer', { static: true }) productsContainer: ElementRef;
+  @ViewChild('filtersBtn', { static: true }) filtersBtn: ButtonComponent;
   @ViewChild(FiltersComponent) filters: FiltersComponent;
   private readonly unsubscribe$ = new Subject<void>();
   selectedProject: ProcurementProject;
@@ -87,6 +89,11 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.infoPopupVisible$ = this.popupControlService.showInfoPopup;
     this.filtersPopupVisible$ = this.popupControlService.showFiltersPopup;
     this.productPopupVisible$ = this.popupControlService.showProductPopup;
+    this.popupControlService.showFiltersPopup.pipe(takeUntil(this.unsubscribe$)).subscribe((active: boolean) => {
+      if (!active && this.filtersBtn.active) {
+        this.filtersBtn.changeActive();
+      }
+    });
     this.projectsFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedList) => {
       this.selectedList = selectedList;
     });

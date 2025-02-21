@@ -29,8 +29,10 @@ export class DefaultPopupComponent implements OnInit, OnChanges {
   ngOnInit(): void {
     this.popupVisible$ = combineLatest([
       this.popupControlService.showProjectPopup,
+      this.popupControlService.showInfoPopup,
+      this.popupControlService.showFiltersPopup,
       this.popupControlService.showProductPopup,
-    ]).pipe(map(([popupVisible, productPopupVisible]) => popupVisible || productPopupVisible));
+    ]).pipe(map(([showProjectPopup, showInfoPopup, showFiltersPopup, showProductPopup]) => showProjectPopup || showInfoPopup || showFiltersPopup || showProductPopup));
     this.setTitleHeight();
     this.setPopupConfig();
   }
