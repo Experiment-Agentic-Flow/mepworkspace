@@ -51,4 +51,51 @@ describe('SubheaderComponent', () => {
     component.handleInfoBtnClick();
     expect(component.infoBtnClick.emit).toHaveBeenCalledWith(true);
   });
+
+  describe('Search Input Handlers', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('should emit trimmed search value after debounce time', () => {
+      jest.spyOn(component.searchValueChanged, 'emit');
+
+      component.searchInputChangeHandler();
+      component.searchControl.setValue('  test  ');
+
+      jest.advanceTimersByTime(500);
+
+      expect(component.searchValueChanged.emit).toHaveBeenCalledWith('test');
+    });
+
+    it('should show cancel button when search input is not empty', () => {
+      component.searchInputChangeHandler();
+      component.searchControl.setValue('hello');
+
+      jest.advanceTimersByTime(500);
+
+      expect(component.showCancelBtn).toBe(true);
+    });
+
+    it('should clear search input when clearSearch is called', () => {
+      component.searchControl.setValue('hello');
+      component.clearSearch();
+
+      expect(component.searchControl.value).toBe('');
+    });
+
+    it('should hide cancel button and clear input on cancel click', () => {
+      component.showCancelBtn = true;
+      component.searchControl.setValue('hello');
+
+      component.onCancelClick();
+
+      expect(component.showCancelBtn).toBe(false);
+      expect(component.searchControl.value).toBe('');
+    });
+  });
 });
