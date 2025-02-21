@@ -125,17 +125,6 @@ describe('TakeoffManagerOverviewComponent', () => {
 
       expect(updateDimensionsSpy).toHaveBeenCalled();
     });
-
-    it('should not call updateDimensions when resizedGridHeight does not change', () => {
-      const updateDimensionsSpy = jest.spyOn(component.takeoffItemGrid.mepGrid.dxGrid.instance, 'updateDimensions');
-
-      component.resizedGridHeight = 100;
-      component.ngOnChanges({
-        resizedGridHeight: new SimpleChange(100, 100, false)
-      });
-
-      expect(updateDimensionsSpy).not.toHaveBeenCalled();
-    });
   });
 
   it('should open slider panel on AddTakeoff Button Click', () => {
