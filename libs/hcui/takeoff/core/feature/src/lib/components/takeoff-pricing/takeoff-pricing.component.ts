@@ -23,6 +23,7 @@ import { TakeoffPricingGridColumnDefinition } from './configuration/takeoff-pric
       multi: true,
     },
   ],
+  standalone: false
 })
 export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
   gridOptions: MEPGridOptions;

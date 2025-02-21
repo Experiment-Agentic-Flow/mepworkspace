@@ -10,7 +10,8 @@ type WizardState = 'Initial' | 'Authenticating' | 'AuthPassed' | 'AuthFailed';
 @Component({
   selector: 'mep-mcaa-authentication',
   templateUrl: './mcaa-authentication.component.html',
-  styleUrls: ['./mcaa-authentication.component.scss']
+  styleUrls: ['./mcaa-authentication.component.scss'],
+  standalone: false
 })
 export class McaaAuthenticationComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild("authenticationCodeTextBoxRef") authenticationCodeTextBox: DxTextBoxComponent;

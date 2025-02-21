@@ -18,6 +18,7 @@ import { take } from 'rxjs';
       </div>
     </div>
   `,
+  standalone: false
 })
 export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

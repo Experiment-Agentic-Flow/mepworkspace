@@ -22,6 +22,7 @@ import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-configuration-location',
   templateUrl: './configuration-location.component.html',
   styleUrls: ['./configuration-location.component.scss'],
+  standalone: false
 })
 export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();

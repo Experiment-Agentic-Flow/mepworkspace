@@ -1,3 +1,4 @@
 export enum PopupTypes {
-  Default = 'default',
+  Project = 'project',
+  Product = 'product',
 }

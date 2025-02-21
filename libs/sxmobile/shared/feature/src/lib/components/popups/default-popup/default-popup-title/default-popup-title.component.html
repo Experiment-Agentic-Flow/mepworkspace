@@ -1,5 +1,10 @@
-<div class="default-title">
-  <div class="default-title-text" #titleText>{{ title }}</div>
+<div class="default-title" #titleText>
+  <div class="default-title-text" [ngClass]="{'image-center': showTitleImage}">
+    <ng-container *ngIf="title">{{ title }}</ng-container>
+    <ng-container *ngIf="showTitleImage">
+      <img [src]="image || '/assets/images/placeholder-image.svg'" alt="Title image" />
+    </ng-container>
+  </div>
   <div class="default-title-actions">
     <div class="default-title-actions-size" [ngClass]="{'hidden': hideResizeIcon}">
       <ng-container *ngIf="fullScreen; else collapsed">

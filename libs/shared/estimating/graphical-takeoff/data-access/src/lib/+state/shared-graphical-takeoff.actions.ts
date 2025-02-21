@@ -76,8 +76,12 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Calculate Canvas View Port': emptyProps(),
     nextDrawingViewport: props<{ nextDrawingViewport: DrawingViewport }>(),
     'Download Active Drawing': props<{ annotations: UngroupedAnnotation[] }>(),
-    'Measurement Summary': emptyProps(),
     'Rename Current Drawing': emptyProps(),
     'Display Canvas Tooltip': props<CanvasTooltipInfo>(),
+    'Select Annotations By Measurement Ids On Drawing': props<{
+      measurementIds: string[];
+      drawingId: string;
+      isExternal?: boolean;
+    }>(),
   },
 });

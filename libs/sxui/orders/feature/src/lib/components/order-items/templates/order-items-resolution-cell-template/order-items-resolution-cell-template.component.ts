@@ -11,6 +11,7 @@ import { map, takeUntil } from 'rxjs/operators';
   styleUrls: ['./order-items-resolution-cell-template.component.scss'],
 
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class OrderItemsResolutionCellTemplateComponent extends BaseCellTemplateComponent implements OnInit, OnDestroy {
   @Input() extensionMethods: MEPExtensionMethods;

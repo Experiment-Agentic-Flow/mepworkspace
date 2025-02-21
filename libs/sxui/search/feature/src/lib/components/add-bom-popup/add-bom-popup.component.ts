@@ -11,6 +11,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-add-bom-popup',
   templateUrl: './add-bom-popup.component.html',
   styleUrls: ['./add-bom-popup.component.scss'],
+  standalone: false
 })
 export class AddBomPopupComponent implements OnInit {
   @Input() popupVisible: boolean;

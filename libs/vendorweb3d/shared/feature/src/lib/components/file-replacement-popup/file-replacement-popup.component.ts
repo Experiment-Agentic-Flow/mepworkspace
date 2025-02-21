@@ -7,6 +7,7 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'mep-file-replacement-popup',
   templateUrl: './file-replacement-popup.component.html',
   styleUrl: './file-replacement-popup.component.scss',
+  standalone: false
 })
 export class FileReplacementPopupComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();

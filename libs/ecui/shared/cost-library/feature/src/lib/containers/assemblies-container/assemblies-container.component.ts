@@ -4,7 +4,8 @@ import {
   Assembly,
   LibraryData as LibraryDataVM
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { DataType, FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
@@ -25,7 +26,8 @@ import { Router } from '@angular/router';
 @Component({
   selector: 'twineworkspace-assemblies-container',
   templateUrl: './assemblies-container.component.html',
-  styleUrls: ['./assemblies-container.component.scss']
+  styleUrls: ['./assemblies-container.component.scss'],
+  standalone: false
 })
 export class AssembliesContainerComponent implements OnInit, OnDestroy {
   // Also used as snackbar id

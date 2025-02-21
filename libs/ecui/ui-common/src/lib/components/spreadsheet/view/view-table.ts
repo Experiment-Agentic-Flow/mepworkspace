@@ -1,9 +1,9 @@
 import { GroupMode, ViewSortInfo, ViewConditionInfo, GrandTotalRowInfo, GroupOverrideDescripOrName } from './view-info'
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view-row';
 import { ViewRec, ViewRecGroupType, ViewGroupRec } from './view-rec'
-import { SortInfo, SortCompare } from "@hcworkspace/ecui/utils-common";
+import { SortCompare } from "@hcworkspace/ecui/utils-common-model";
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { DataType } from "@hcworkspace/ecui/utils-common";
+import { DataType, SortInfo } from '@hcworkspace/ecui/utils-common-model';
 import { TwineException } from "@hcworkspace/ecui/utils-common";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { ConditionUtils } from "@hcworkspace/ecui/utils-common";
@@ -734,6 +734,60 @@ export class ViewTable {
       
       return rows;
   }
+
+    // TODO: Future - this is just some speculative code for handling something like assembly members
+    /*
+    public insertChildItems(rows: ViewRow[], sorts: ViewSortInfo[], descriptionOrNameFieldName: string): ViewRow[] {
+        let newRows: ViewRow[] = [];
+        let changed = false;
+
+        let parentLevel = this.getNumberOfGroupLevels(sorts);
+
+        for (let ix = 0; ix < rows.length; ++ix) {
+            let row = rows[ix];
+            let viewRec: ViewRec = row.dataItem;
+            if (viewRec) {
+                if (!viewTableOps.hasChildItems(viewRec))
+                    newRows.push(row);
+                else {
+                    let groupRow = new ViewGroupRow();
+                    groupRow.level = parentLevel;
+                    groupRow.dataItem = row.dataItem;
+
+                    newRows.push(groupRow);
+
+                    let children = viewTableOps.getChildItems(viewRec);
+                    if (children && children.length > 0) {
+                        changed = true;
+                        children.forEach((childRec) => {
+                            const childRow = new ViewRow();
+                            childRow.parentRow = groupRow;
+                            childRow.dataItem = childRec;
+                            viewTableOps.rowCreated(viewRec, childRow);
+                            newRows.push(childRow);
+                        });
+
+                        let viewRecGroup = groupRow.dataItem as ViewRec;
+                        let endGroupRow = new ViewGroupRow();
+                        endGroupRow.parentRow = groupRow.parentRow;
+                        endGroupRow.level = groupRow.level;
+                        endGroupRow.dataItem = this._groupRowFactory(this._groupRowFactoryParams, viewRecGroup);
+
+                        // TODO: fix this hack
+                        let estimate = viewRec["estimate"] as Estimate;
+                        let visible = estimate != undefined ? estimate.testAssemblyShowEnd : false;
+                        let description = viewRec[descriptionOrNameFieldName"];
+                        endGroupRow.dataItem[descriptionOrNameFieldName] = "End " + description;
+                        endGroupRow.visible = visible;
+                        newRows.push(endGroupRow);
+                    }
+                }
+            }
+        }
+        return changed ? newRows : rows;
+    }
+    */
+
     // check for two values being different, but resolve undefined into appropriate default value
     static valuesAreDifferent(value1: number | boolean | string, value2:number | boolean | string): boolean {
         let diff = value1 !== value2;

@@ -1,11 +1,7 @@
 import { Injectable } from '@angular/core';
-import {
-  AnnotationGroup,
-  AnnotationWith,
-  Measurement,
-  TakeoffAnnotation,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationWith, TakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 
 @Injectable({ providedIn: 'root' })
 export class MeasurementsMapper {

@@ -13,7 +13,8 @@ import { Router } from '@angular/router';
 @Component({
   selector: 'mep-app-create-bom',
   templateUrl: './create-bom.component.html',
-  styleUrls: ['./create-bom.component.scss']
+  styleUrls: ['./create-bom.component.scss'],
+  standalone: false
 })
 export class CreateBomComponent implements OnInit, OnDestroy {
 

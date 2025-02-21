@@ -84,22 +84,20 @@ export const checkExistingCustomerTrees = createAction(
 
 export const setCustomerTrees = createAction('[Wbs] Set Customer Trees', props<{ customerTrees: TreeResponse[] }>());
 
-export const checkAdditionalTreesForForest = createAction('[Wbs] Check Additional Trees For Forest');
+export const checkAdditionalTreesForForest = createAction(
+  '[Wbs] Check Additional Trees For Forest',
+  props<{
+    forestId: string;
+    additionalTreeIdNameList: { treeId: string; treeName: string }[];
+    existingTrees: WbsTreeResponse[];
+  }>()
+);
 
 export const additionalTreesForForestChecked = createAction('[Wbs] Additional Trees For Forest Checked');
 
 export const checkAndCreateCustomerWbsForest = createAction(
   '[Wbs] Check And Create Customer Wbs Forest',
   props<{ customerId: string; referenceTreeIdNameList: { treeId: string; treeName: string }[] }>()
-);
-
-export const updateWbsForestAndTrees = createAction(
-  '[Wbs] Update Wbs Forest And Trees',
-  props<{
-    forestId: string;
-    additionalTreeIdNameList: { treeId: string; treeName: string }[];
-    existingTrees: WbsTreeResponse[];
-  }>()
 );
 
 export const bulkUpdateDefaultNodes = createAction(
@@ -155,7 +153,6 @@ const wbsActions = union({
   checkAdditionalTreesForForest,
   additionalTreesForForestChecked,
   checkAndCreateCustomerWbsForest,
-  updateWbsForestAndTrees,
   bulkUpdateDefaultNodes,
   bulkUpdateDefaultNodesSuccess,
   noDefaultNodeToUpdate,

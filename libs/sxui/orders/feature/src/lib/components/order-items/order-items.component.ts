@@ -36,6 +36,7 @@ import { Location } from '@angular/common';
   templateUrl: './order-items.component.html',
   styleUrls: ['./order-items.component.scss'],
   providers: [OrderItemsGridConfig, OrderItemsGridColumnDefinitions],
+  standalone: false
 })
 export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild(MEPGridComponent) set setGridInitialization(mepGrid: MEPGridComponent) {

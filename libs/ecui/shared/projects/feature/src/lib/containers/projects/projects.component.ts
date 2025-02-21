@@ -17,7 +17,8 @@ import {
   KeyboardEventKey,
   SortingColumnHeadersLogic,
 } from '@hcworkspace/ecui/ui-common';
-import { TranslationLanguageChanged, FieldPath, DataType, FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { TranslationLanguageChanged, FieldPath } from '@hcworkspace/ecui/utils-common';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 
@@ -28,6 +29,7 @@ import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
     './projects.component.scss',
     '../../../../../../estimates/feature/src/lib/containers/estimates/estimates.component.css',
   ],
+  standalone: false
 })
 export class ProjectsComponent implements OnInit, OnDestroy {
   @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;

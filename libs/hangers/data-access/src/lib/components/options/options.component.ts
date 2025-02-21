@@ -11,7 +11,8 @@ import { getDistributionPreferences } from '../../+state/hangers.selectors';
 @Component({
   selector: 'mep-hangers-options',
   templateUrl: './options.component.html',
-  styleUrls: ['./options.component.scss']
+  styleUrls: ['./options.component.scss'],
+  standalone: false
 })
 export class OptionsComponent implements OnInit {
   equalDistance: boolean;

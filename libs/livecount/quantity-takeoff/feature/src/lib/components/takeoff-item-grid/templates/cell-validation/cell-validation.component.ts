@@ -9,6 +9,7 @@ import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-ta
   templateUrl: './cell-validation.component.html',
   styleUrls: ['./cell-validation.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class CellValidationComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: QuantityTakeoffGridExtensionMethods;

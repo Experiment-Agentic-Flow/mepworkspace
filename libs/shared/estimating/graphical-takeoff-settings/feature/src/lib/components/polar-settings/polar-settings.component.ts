@@ -7,6 +7,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
   selector: 'mep-polar-settings',
   templateUrl: './polar-settings.component.html',
   styleUrls: ['./polar-settings.component.scss'],
+  standalone: false
 })
 export class PolarSettingsComponent implements OnChanges {
   isPolarCountEnabled: boolean;
