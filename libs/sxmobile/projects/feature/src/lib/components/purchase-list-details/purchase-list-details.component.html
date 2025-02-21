@@ -1,13 +1,17 @@
-<div class="list-details-container position-relative w-100 d-block" [ngClass]="{'list-details-container-collapsed':!displaySearchInput}">
+<div class="list-details-container position-relative w-100 d-block"
+     [ngClass]="{'list-details-container-collapsed':!displaySearchInput}">
   <mep-subheader
     (infoBtnClick)="openPopup()"
     [data]="selectedList"
     [nameProperty]="'name'"
     [navigateDestination]="'/projects/'+selectedProject?.id"
-    [displaySearchInput]="displaySearchInput">
+    [displaySearchInput]="displaySearchInput"
+    (searchValueChanged)="onSearchChange($event)"
+    [displaySearchCancelButton]="true">
   </mep-subheader>
 </div>
-<div class="products-container d-flex flex-column {{ productsLength ? '' : 'products-container-empty' }}" [mepSpinner]="showSpinner" mepSpinnerSize="large"
+<div class="products-container d-flex flex-column {{ productsLength ? '' : 'products-container-empty' }}"
+     [mepSpinner]="showSpinner" mepSpinnerSize="large"
      #productsContainer [ngClass]="displaySearchInput ? 'regular' : 'narrower'"
      [ngStyle]="{ 'max-height': getMaxHeight }">
   <div class="results-wrapper d-flex w-100" *ngIf="productsLength">
@@ -38,8 +42,18 @@
 </div>
 <div class="no-data-wrapper d-flex text-center align-items-center flex-column"
      *ngIf="!productsLength && !showSpinner">
-  <i class="icon icon-large icon-folder-outline d-flex no-data-icon"></i>
-  <span class="no-data-text">There are no products in this list yet.</span>
+  <i class="icon icon-medium icon-search d-flex no-data-icon"></i>
+  <p class="pt-3 no-data-title">No results matched criteria.</p>
+  <span class="px-3 no-data-helper-text">Try modifying your criteria or add your product to <br />Quick List as custom item</span>
+
+  <div class="add-custom-item-container d-flex justify-content-start">
+    <button id='addCustomItemFromQuickList'
+            class='theme-button-outline align-items-center d-flex'
+            role="button"
+            type='submit'>
+      <span class="dx-icon-plus mr-2"></span> Add custom item
+    </button>
+  </div>
 </div>
 
 
