@@ -31,14 +31,11 @@ namespace liveCount_e2e.Steps.Settings
     #region Private Variables
 
     private ArrowHelper _arrowHelper;
-    private LC_AssertHelper _assertHelper;
-    private CanvasSetupHelper _canvasSetupHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CompanyStylesFeatureSteps _companyStylesFeatureSteps;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private HeaderPage _headerPage;
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private SettingsStyleHelper _settingsStyleHelper;
     private SettingsStylesPage _settingsStylesPage;
     private WaitHelper _waitHelper;
@@ -64,14 +61,11 @@ namespace liveCount_e2e.Steps.Settings
      )
     {
       _arrowHelper = arrowHelper;
-      _assertHelper = assertHelper;
-      _canvasSetupHelper = canvasSetupHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _companyStylesFeatureSteps = companyStylesFeatureSteps;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _headerPage = headerPage;
-      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _settingsStylesPage = settingsStylesPage;
       _settingsStyleHelper = settingsStyleHelper;
       _waitHelper = waitHelper;
