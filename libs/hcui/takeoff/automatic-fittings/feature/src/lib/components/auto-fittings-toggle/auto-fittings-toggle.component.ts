@@ -7,6 +7,7 @@ import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
   selector: 'mep-takeoff-auto-fittings-toggle',
   templateUrl: './auto-fittings-toggle.component.html',
   styleUrls: ['./auto-fittings-toggle.component.scss'],
+  standalone: false
 })
 export class TakeoffAutoFittingsToggleComponent implements OnInit {
   isFittingGenerationEnabled$: Observable<boolean>;

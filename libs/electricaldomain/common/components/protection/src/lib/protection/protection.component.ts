@@ -18,7 +18,7 @@ import { loader } from '../transloco.scope';
     provideTranslocoScope({
       scope: 'common',
       loader: loader,
-    }),
+}),
   ]
 })
 export class ProtectionComponent {

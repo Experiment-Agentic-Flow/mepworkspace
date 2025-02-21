@@ -17,6 +17,7 @@ import { ActivatedRoute } from '@angular/router';
   selector: 'mep-filters',
   templateUrl: './filters.component.html',
   styleUrls: ['./filters.component.scss'],
+  standalone: false
 })
 export class FiltersComponent implements OnInit {
   filtersData: FilterData[];

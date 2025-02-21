@@ -19,6 +19,7 @@ import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-apply-panel-data',
   templateUrl: './apply-panel-data.component.html',
   styleUrls: ['./apply-panel-data.component.scss'],
+  standalone: false
 })
 export class ApplyPanelDataComponent implements OnInit {
   @Output() close = new EventEmitter();

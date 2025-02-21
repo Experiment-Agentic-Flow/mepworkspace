@@ -10,7 +10,8 @@ import { ComparisonItemComponent } from "../../comparison-item-component/compari
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column dataField="componentName" caption="Component Name" cellTemplate="componentNameCellTemplate"></dxi-column>
     <mep-component-name-cell-template></mep-component-name-cell-template>
-  </dx-data-grid>`
+  </dx-data-grid>`,
+  standalone: false
 }) class WrapperComponent {
   dataSource = [
     {

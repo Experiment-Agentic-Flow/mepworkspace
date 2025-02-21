@@ -1,3 +1,1 @@
-export interface UtilsConfig {
-    production: boolean;
-}
+export function nothingSS_utilsconfig() {};

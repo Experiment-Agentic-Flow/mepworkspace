@@ -15,7 +15,8 @@ import { LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-a
 @Component({
   selector: 'twineworkspace-labeqdb-table',
   templateUrl: './labeqdb.container.html',
-  styleUrls: ['./labeqdb.container.scss']
+  styleUrls: ['./labeqdb.container.scss'],
+  standalone: false
 })
 export class LabEqDatabasesContainer implements OnDestroy, OnInit {
   //databases$ = this.labEqDbsFacade.databases$;

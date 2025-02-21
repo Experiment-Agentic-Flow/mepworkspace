@@ -12,7 +12,8 @@ import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-com
   selector: 'mep-saved-overlays',
   templateUrl: './saved-overlays.component.html',
   styleUrls: ['./saved-overlays.component.scss'],
-  providers: [SavedOverlaysService]
+  providers: [SavedOverlaysService],
+  standalone: false
 })
 export class SavedOverlaysComponent implements OnChanges, OnDestroy {
   @Input() overlaysForDrawing: DrawingOverlay[];

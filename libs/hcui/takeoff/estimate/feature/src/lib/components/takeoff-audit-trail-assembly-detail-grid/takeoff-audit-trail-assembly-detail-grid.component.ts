@@ -18,6 +18,7 @@ import { TakeoffAuditTrailAssemblyDetailGridConfig } from './configuration/takeo
       TakeoffAuditTrailAssemblyDetailGridColumnDefinition,  
       TakeoffAuditTrailAssemblyDetailGridConfig,
     ],
+  standalone: false
 })
 export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) assemblyDetailGrid: MEPGridComponent;

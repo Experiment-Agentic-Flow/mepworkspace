@@ -14,6 +14,7 @@ import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
   selector: 'sysque-curate-search',
   templateUrl: './curate-search.component.html',
   styleUrls: ['./curate-search.component.scss'],
+  standalone: false
 })
 export class CurateSearchComponent implements OnInit {
   curateSearchVm: CurateSearchVm = new CurateSearchVm();;

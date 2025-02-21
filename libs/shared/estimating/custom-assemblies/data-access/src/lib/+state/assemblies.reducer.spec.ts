@@ -835,7 +835,7 @@ describe('Assemblies Reducer', () => {
       initialState.isSpinnerVisible = false;
       const state = Object.freeze({ ...initialState });
 
-      const deleteAssemblyAction = AssembliesActions.deleteAssembly({ assemblyId: '123' });
+      const deleteAssemblyAction = AssembliesActions.deleteAssembly({ assemblyId: '123', assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY });
 
       const newState = reducer(state, deleteAssemblyAction);
       expect(newState).toEqual({

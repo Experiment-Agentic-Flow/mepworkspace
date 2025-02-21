@@ -32,6 +32,7 @@ import { FeatureFlags } from '../../../../../takeoff-flags';
   templateUrl: './takeoff-audit-trail.component.html',
   styleUrls: ['./takeoff-audit-trail.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;

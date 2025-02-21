@@ -6,6 +6,7 @@ import { NavigationToolbarButtonsConfig } from './navigation-toolbar-buttons.con
   selector: 'mep-canvas-navigation-toolbar',
   templateUrl: './canvas-navigation-toolbar.component.html',
   styleUrls: ['./canvas-navigation-toolbar.component.scss'],
+  standalone: false
 })
 export class CanvasNavigationToolbarComponent {
   readonly isInDrawingCompareMode = input(false);

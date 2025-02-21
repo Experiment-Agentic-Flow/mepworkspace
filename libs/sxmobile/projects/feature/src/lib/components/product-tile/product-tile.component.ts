@@ -12,6 +12,7 @@ import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-acces
   selector: 'mep-product-tile',
   templateUrl: './product-tile.component.html',
   styleUrl: './product-tile.component.scss',
+  standalone: false
 })
 export class ProductTileComponent implements OnInit, OnDestroy {
   @Input() item: ProductItem;

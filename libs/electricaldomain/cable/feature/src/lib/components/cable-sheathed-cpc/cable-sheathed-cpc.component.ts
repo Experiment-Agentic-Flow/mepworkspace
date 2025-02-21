@@ -14,7 +14,6 @@ defineCustomElements();
   templateUrl: './cable-sheathed-cpc.component.html',
   styleUrls: ['./cable-sheathed-cpc.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
-
 })
 export class CableSheathedCpcComponent {
 

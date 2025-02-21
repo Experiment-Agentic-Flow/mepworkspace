@@ -73,6 +73,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
     TakeoffAuditTrailGridUkConfig,
     TakeoffAuditTrailGridColumnDefinition,
   ],
+  standalone: false
 })
 export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterViewInit {
   isAlive = true;

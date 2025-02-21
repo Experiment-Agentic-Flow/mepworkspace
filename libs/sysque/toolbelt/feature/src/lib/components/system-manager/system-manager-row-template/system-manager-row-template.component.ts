@@ -11,6 +11,7 @@ import { SysQueContextMenuComponent } from '../../../../../../../shared/ui/src/l
   selector: 'system-manager-row-template',
   templateUrl: './system-manager-row-template.component.html',
   styleUrls: ['./system-manager-row-template.component.scss'],
+  standalone: false
 })
 export class SystemManagerRowTemplateComponent {
   @Input() rowVm: SystemManagerRowVm;

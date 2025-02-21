@@ -76,6 +76,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-main-graphical-takeoff',
   templateUrl: './main-graphical-takeoff.component.html',
   styleUrls: ['./main-graphical-takeoff.component.scss'],
+  standalone: false
 })
 export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
@@ -259,7 +260,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     overflow: 'visible',
   };
 
-  readonly isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
+  readonly isMeasurementSummaryDownloadInProgress = this.measurementsApi.isSummaryDownloadInProgress;
 
   readonly isMeasurementSummaryOpen = this.measurementsApi.isSummaryOpen;
 

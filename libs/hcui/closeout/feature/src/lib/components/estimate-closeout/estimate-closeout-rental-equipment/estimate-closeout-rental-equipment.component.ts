@@ -14,6 +14,7 @@ import { aptrinsicEvents } from '../../../aptrinsic/aptrinsic-events';
   selector: 'mep-estimate-closeout-rental-equipment',
   templateUrl: './estimate-closeout-rental-equipment.component.html',
   styleUrls: ['./estimate-closeout-rental-equipment.component.scss'],
+  standalone: false
 })
 export class EstimateCloseoutRentalEquipmentComponent implements OnInit, OnDestroy {
   currency$ = this.stateService.currency$;

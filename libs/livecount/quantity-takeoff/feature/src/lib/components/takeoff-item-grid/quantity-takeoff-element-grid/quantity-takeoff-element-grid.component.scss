@@ -3,14 +3,12 @@
 
 :host #takeoff-item-element-container {
   height: 100%;
-
-  ::ng-deep .dx-datagrid-headers {
-    display: none;
-  }
+  margin-left: 28.5px;
 
   ::ng-deep .dx-datagrid-rowsview {
     margin-top: -2px;
     border: none;
+    width: 100%;
   }
 
   ::ng-deep .row-selector.read-only-cell {

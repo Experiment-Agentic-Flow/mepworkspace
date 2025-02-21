@@ -12,6 +12,7 @@ import { Component } from '@angular/core';
   >
     {{ cell.data.sizeString }}
   </div>`,
+  standalone: false
 })
 export class SizeCellTemplateComponent {
   constructor() {}
