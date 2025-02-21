@@ -7,7 +7,8 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-custom-items-takeoff-panel',
   templateUrl: './custom-items-takeoff-panel.component.html',
   styleUrls: ['./custom-items-takeoff-panel.component.scss'],
-  providers: [CustomItemsTakeoffPanelFacade]
+  providers: [CustomItemsTakeoffPanelFacade],
+  standalone: false
 })
 export class CustomItemsTakeoffPanelComponent implements OnInit {
   @Input() isAutoFittingsEnabled = false;

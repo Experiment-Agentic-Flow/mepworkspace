@@ -20,6 +20,7 @@ validateDevExtremeLicense();
     <dxi-column dataField="purchaseOrderNo" caption="PO" cellTemplate="purchaseOrderTemplate"></dxi-column>
     <mep-purchase-order-cell-template></mep-purchase-order-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

@@ -21,6 +21,7 @@ import { takeUntil } from 'rxjs/operators';
   selector: 'mep-style-selector',
   templateUrl: './style-selector.component.html',
   styleUrls: ['./style-selector.component.scss'],
+  standalone: false
 })
 export class StyleSelectorComponent implements OnChanges, OnInit, OnDestroy {
   @ViewChild('styleComponent') styleComponent: NgSelectComponent;

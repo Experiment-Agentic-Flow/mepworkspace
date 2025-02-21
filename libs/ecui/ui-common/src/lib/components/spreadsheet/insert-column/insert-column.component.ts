@@ -7,7 +7,8 @@ import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput
 @Component({
   selector: 'twineworkspace-insert-column',
   templateUrl: './insert-column.component.html',
-  styleUrls: ['./insert-column.component.scss']
+  styleUrls: ['./insert-column.component.scss'],
+  standalone: false
 })
 export class InsertColumnComponent implements AfterViewChecked{
 

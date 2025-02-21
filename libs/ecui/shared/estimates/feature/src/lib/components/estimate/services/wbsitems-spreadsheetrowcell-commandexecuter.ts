@@ -1,7 +1,8 @@
 
 import { ConfirmModalData, SnackbarService, SpreadsheetRowCellCommandNames, TrackableChangeAddRecord, UndoRedoStack, ViewState } from "@hcworkspace/ecui/ui-common";
 //import { ViewTableRowsChangedReason } from "@hcworkspace/ui-common";
-import { ChangeMethod, ChangeType, ColumnInfo, DataType, FieldPath, FormatParse, RepositoryById } from "@hcworkspace/ecui/utils-common";
+import { FieldPath, FormatParse, RepositoryById } from "@hcworkspace/ecui/utils-common";
+import { ChangeMethod, ChangeType, ColumnInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from "@hcworkspace/ecui/ui-common";
 import { CommandState, ViewRec } from "@hcworkspace/ecui/ui-common";
 import { SpreadsheetClipboard, SpreadsheetClipboardCell } from "libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard";

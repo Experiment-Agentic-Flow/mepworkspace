@@ -31,7 +31,8 @@ import { CustomerService } from '../../../services/customer.service';
 @Component({
   selector: 'app-home-default',
   templateUrl: './home-default.component.html',
-  styleUrls: ['./home-default.component.scss']
+  styleUrls: ['./home-default.component.scss'],
+  standalone: false
 })
 export class HomeDefaultComponent implements OnInit, OnDestroy {
   public bsModalRef: BsModalRef;

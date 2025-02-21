@@ -1,14 +1,15 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core";
-import { DataEntryMode } from "@hcworkspace/ecui/utils-common";
+import { DataEntryMode } from '@hcworkspace/ecui/utils-common-model';
 import { DataEntryLogic } from "./data-entry-logic";
 
 @Component({
-    // tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "data-entry",
     templateUrl: "./data-entry.component.html",
     styleUrls: [
         ".//data-entry.component.css"
-    ]
+    ],
+  standalone: false
 })
 export class DataEntryComponent {
     @Input() id: string;

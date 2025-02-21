@@ -37,7 +37,10 @@ import {
   CreateShopResponse,
 } from '@hcworkspace/shared/hvac/standards/model';
 
-@Component({ template: '' })
+@Component({
+  template: '',
+  standalone: false
+})
 class FakeComponent { }
 
 describe('HvacStandardsEffects', () => {

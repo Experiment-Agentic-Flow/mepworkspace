@@ -1,8 +1,8 @@
 import { ViewState } from './view-state';
 
 import { ViewInfo, ViewSortInfo, ViewConditionInfo, GroupMode, ViewColumnInfo } from './view-info';
-import { ConditionCriteria } from "@hcworkspace/ecui/utils-common";
-import { DataType } from "@hcworkspace/ecui/utils-common";
+import { ConditionCriteria } from "@hcworkspace/ecui/utils-common-model";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 
 describe('ViewStateColumns', () => {
     let viewState: ViewState;

@@ -33,6 +33,7 @@ import { LabEqCrewDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-da
   selector: 'item-row-container',
   templateUrl: './ItemRowContainerComponent.html',
   styleUrls: ['./ItemRowContainerComponent.scss'],
+  standalone: false
 })
 export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   //private itemUpdateSub: any;

@@ -9,6 +9,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-canvas-settings',
   templateUrl: './canvas-settings.component.html',
   styleUrls: ['./canvas-settings.component.scss'],
+  standalone: false
 })
 export class CanvasSettingsComponent implements OnChanges {
   @Input() canvasSettingsViewModel: CanvasSettings;

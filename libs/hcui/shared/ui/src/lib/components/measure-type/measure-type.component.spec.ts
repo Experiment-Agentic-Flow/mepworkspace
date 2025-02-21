@@ -23,7 +23,10 @@ class NgModelStubDirective {
   @Input() ngModel;
 }
 
-@Component({selector: '[ng-option]', template: ''})
+@Component({
+  selector: '[ng-option]', template: '',
+  standalone: false
+})
 class NgOptionStubComponent{
   @Input() value;
 }

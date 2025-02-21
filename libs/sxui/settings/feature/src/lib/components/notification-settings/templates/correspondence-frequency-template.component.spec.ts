@@ -13,6 +13,7 @@ validateDevExtremeLicense();
     <dxi-column [dataField]="dataField" [caption]="caption" cellTemplate="correspondenceFrequencyTemplate"></dxi-column>
     <mep-correspondence-frequency-template></mep-correspondence-frequency-template>
   </dx-data-grid>`,
+  standalone: false
 })
 
 class WrapperComponent {

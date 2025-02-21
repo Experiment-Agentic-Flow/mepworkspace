@@ -48,11 +48,12 @@ import {
   ViewColumnInfo,
   ViewTableRowsChangedReason
 } from "@hcworkspace/ecui/ui-common";
-import { ChangeMethod, ColumnInfo, DataType, TrackableChange, TrackableChangeUpdate, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
+import { TrackableChange, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
+import { ChangeMethod, ColumnInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   TradePieceListCheckBox,
-  TradePieceListCheckBoxChange, TradePieceListSidePanelComponent,
+  TradePieceListSidePanelComponent,
 } from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
 import { WjContextMenu, WjMenu } from '@mescius/wijmo.angular2.input';
 import { WjFlexGrid, WjFlexGridCellTemplate, WjFlexGridColumn } from '@mescius/wijmo.angular2.grid';

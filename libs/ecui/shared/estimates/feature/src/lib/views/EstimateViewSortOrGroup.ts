@@ -1,7 +1,7 @@
 import { TranslocoService } from '@ngneat/transloco';
 import { ViewSortInfo, GroupOverrideDescripOrName, GroupMode } from "@hcworkspace/ecui/ui-common";
-import { DataType } from "@hcworkspace/ecui/utils-common";
-import { FieldInfo } from "@hcworkspace/ecui/utils-common";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
+import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { EstimateItem } from "@hcworkspace/ecui/shared/estimates/feature";
 import { WbsItem } from "@hcworkspace/ecui/shared/estimates/feature";

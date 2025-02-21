@@ -9,6 +9,7 @@ import { PriceFileProcessingCustomCellTemplateComponent } from './price-file-pro
     <dxi-column [dataField]="dataField" [caption]="caption" cellTemplate="customCellTemplate"></dxi-column>
     <mep-price-file-processing-custom-cell-template></mep-price-file-processing-custom-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

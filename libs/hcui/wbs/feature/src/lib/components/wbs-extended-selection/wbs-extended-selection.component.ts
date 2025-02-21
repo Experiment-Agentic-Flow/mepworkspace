@@ -16,6 +16,7 @@ import { combineLatest, BehaviorSubject, Subject } from 'rxjs';
   templateUrl: './wbs-extended-selection.component.html',
   styleUrls: ['./wbs-extended-selection.component.scss'],
   providers: [WbsSelectionGridColumnDefinition],
+  standalone: false
 })
 export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   @Input() items: WbsNode[]; //used to display a specific list of items

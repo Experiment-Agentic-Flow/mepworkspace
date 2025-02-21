@@ -4,7 +4,10 @@
 
 import { Component, Input } from '@angular/core';
 
-@Component({ selector: 'dx-scroll-view', template: '<ng-content></ng-content>' })
+@Component({
+  selector: 'dx-scroll-view', template: '<ng-content></ng-content>',
+  standalone: false
+})
 export class DxScrollViewTestDoubleComponent {
   @Input() useNative;
   @Input() height;

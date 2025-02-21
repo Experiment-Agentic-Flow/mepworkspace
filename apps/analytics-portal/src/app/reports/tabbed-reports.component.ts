@@ -36,6 +36,7 @@ import { ReportsBaseComponent } from './reports-base.component';
   selector: 'app-report-tabs',
   templateUrl: './tabbed-reports.component.html',
   styleUrls: ['./reports.component.scss'],
+  standalone: false
 })
 export class TabbedReportsComponent extends ReportsBaseComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChildren('reportViews', { read: ElementRef }) reportViews: QueryList<ElementRef>;

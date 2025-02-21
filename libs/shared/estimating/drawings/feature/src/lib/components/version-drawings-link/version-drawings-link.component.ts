@@ -16,6 +16,7 @@ import { FeatureFlags } from '../../../../../drawings-flags';
   selector: 'mep-version-drawings-link',
   templateUrl: './version-drawings-link.component.html',
   styleUrls: ['./version-drawings-link.component.scss'],
+  standalone: false
 })
 export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();

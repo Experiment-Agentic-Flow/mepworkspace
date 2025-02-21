@@ -25,6 +25,7 @@ import { AbstractControl, Validators } from '@angular/forms';
       </ng-container>
     </div>
   `,
+  standalone: false
 })
 export class CorrespondenceContactsTemplateComponent {
 
