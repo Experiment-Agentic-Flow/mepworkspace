@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CheckboxDropdownComponent } from './components/checkbox-dropdown/checkbox-dropdown.component';
 import { CounterButtonComponent } from './components/counter-button/counter-button.component';
 import { SwitcherComponent } from './components/switcher/switcher.component';
@@ -12,10 +12,17 @@ import { DefaultPopupComponent } from './components/popups/default-popup/default
 import { DefaultPopupTitleComponent } from './components/popups/default-popup/default-popup-title/default-popup-title.component';
 import { DefaultPopupFooterComponent } from './components/popups/default-popup/default-popup-footer/default-popup-footer.component';
 import { SortButtonComponent } from './components/sort-button/sort-button.component';
-import { SubheaderComponent } from "./components/subheader/subheader.component";
+import { SubheaderComponent } from './components/subheader/subheader.component';
 
 @NgModule({
-  imports: [CommonModule, DxButtonModule, FormsModule, SharedUserInterfaceMepSpinnerModule, DxPopupModule],
+  imports: [
+    CommonModule,
+    DxButtonModule,
+    FormsModule,
+    SharedUserInterfaceMepSpinnerModule,
+    DxPopupModule,
+    ReactiveFormsModule,
+  ],
   declarations: [
     CheckboxDropdownComponent,
     CounterButtonComponent,
