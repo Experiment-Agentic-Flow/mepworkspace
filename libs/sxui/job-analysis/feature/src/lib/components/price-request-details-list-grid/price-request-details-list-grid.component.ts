@@ -11,7 +11,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 
 @Component({
-	selector: 'mep-price-request-details-list-grid',
+  selector: 'mep-price-request-details-list-grid',
   templateUrl: './price-request-details-list-grid.component.html',
   styleUrls: ['./price-request-details-list-grid.component.scss'],
   standalone: false

@@ -1,7 +1,7 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 
 @Component({
-	selector: 'app-confirm-delete',
+  selector: 'app-confirm-delete',
   templateUrl: './confirm-delete.component.html',
   styleUrls: ['../alerts-report.component.scss'],
   standalone: false

@@ -25,7 +25,7 @@ import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common
 import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
-	selector: 'sysque-hand-and-machine-bend-family-information',
+  selector: 'sysque-hand-and-machine-bend-family-information',
   templateUrl: './hand-and-machine-bend-family-information.component.html',
   styleUrl: './hand-and-machine-bend-family-information.component.scss',
   standalone: false

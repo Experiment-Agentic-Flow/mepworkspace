@@ -8,7 +8,7 @@ import { Store } from '@ngrx/store';
 import { ApierrorComponent } from './apierror.component';
 
 @Component({
-	template: '',
+  template: '',
   standalone: false
 })
 class FakeComponent {}

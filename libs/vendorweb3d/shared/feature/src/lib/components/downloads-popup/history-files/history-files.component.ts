@@ -6,7 +6,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { OptionChangedEvent } from 'devextreme/ui/data_grid';
 
 @Component({
-	selector: 'mep-history-files',
+  selector: 'mep-history-files',
   templateUrl: './history-files.component.html',
   styleUrl: './history-files.component.scss',
   standalone: false

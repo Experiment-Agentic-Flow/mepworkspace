@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-	selector: 'twineworkspace-costlibraries',
+  selector: 'twineworkspace-costlibraries',
   templateUrl: './costlibraries.component.html',
   styleUrls: ['./costlibraries.component.scss'],
   standalone: false

@@ -2,7 +2,7 @@ import { Component, EventEmitter, Output } from '@angular/core';
 import { RenameMenuOptions } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Component({
-	selector: 'mep-rename-drawing-menu',
+  selector: 'mep-rename-drawing-menu',
   templateUrl: './rename-drawing-menu.component.html',
   styleUrls: ['./rename-drawing-menu.component.scss'],
   standalone: false

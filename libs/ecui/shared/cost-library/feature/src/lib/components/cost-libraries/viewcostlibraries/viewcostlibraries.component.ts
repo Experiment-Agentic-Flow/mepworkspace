@@ -25,7 +25,7 @@ enum VclMoreKeys {
 }
 
 @Component({
-	selector: 'twineworkspace-viewcostlibraries',
+  selector: 'twineworkspace-viewcostlibraries',
   templateUrl: './viewcostlibraries.component.html',
   styleUrls: ['./viewcostlibraries.component.scss'],
   standalone: false

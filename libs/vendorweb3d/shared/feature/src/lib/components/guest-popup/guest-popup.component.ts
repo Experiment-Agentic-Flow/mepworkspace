@@ -4,7 +4,7 @@ import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 
 @Component({
-	selector: 'mep-guest-popup',
+  selector: 'mep-guest-popup',
   templateUrl: './guest-popup.component.html',
   styleUrl: './guest-popup.component.scss',
   standalone: false

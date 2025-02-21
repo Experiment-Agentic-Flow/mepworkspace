@@ -14,7 +14,6 @@ import { provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { TranslocoHttpLoader, getTranslocoConfig } from './app/transloco-root.module';
 import { NavigationStateService } from './app/module-services/navigation-state.service';
 import { TermsStateService } from './app/module-services/terms-state.service';
-import { CtuiAssembliesStateService } from './app/module-services/ctui-assemblies-state.service';
 import { LoginOrchestrationStateService } from './app/module-services/login-ochestration-state.service';
 import {
   HttpInterceptService,
@@ -56,7 +55,6 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   AssemblyItemsUpdateMonitor,
-  StateService as SharedAssembliesStateServiceInterface,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
@@ -167,7 +165,6 @@ bootstrapApplication(AppComponent, {
       useExisting: NavigationStateService,
     },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
-    { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },

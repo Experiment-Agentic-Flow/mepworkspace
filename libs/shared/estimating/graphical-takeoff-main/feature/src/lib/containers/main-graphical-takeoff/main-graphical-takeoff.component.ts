@@ -73,7 +73,7 @@ import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operato
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-	selector: 'mep-main-graphical-takeoff',
+  selector: 'mep-main-graphical-takeoff',
   templateUrl: './main-graphical-takeoff.component.html',
   styleUrls: ['./main-graphical-takeoff.component.scss'],
   standalone: false

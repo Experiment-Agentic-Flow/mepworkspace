@@ -7,7 +7,7 @@ import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-	selector: 'mep-view-selector',
+  selector: 'mep-view-selector',
   templateUrl: './view-selector.component.html',
   styleUrls: ['./view-selector.component.scss'],
   standalone: false

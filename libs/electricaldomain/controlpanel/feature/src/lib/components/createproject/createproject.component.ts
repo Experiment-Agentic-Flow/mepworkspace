@@ -5,7 +5,7 @@ import { Observable, of, Subject, BehaviorSubject, Subscription } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 @Component({
-	selector: 'mep-createproject',
+  selector: 'mep-createproject',
   templateUrl: './createproject.component.html',
   styleUrls: ['./createproject.component.scss'],
   standalone: false

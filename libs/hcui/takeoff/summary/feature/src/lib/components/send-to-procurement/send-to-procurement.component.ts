@@ -6,7 +6,7 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { take } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-send-to-procurement',
+  selector: 'mep-send-to-procurement',
   templateUrl: './send-to-procurement.component.html',
   styleUrls: ['./send-to-procurement.component.scss'],
   standalone: false

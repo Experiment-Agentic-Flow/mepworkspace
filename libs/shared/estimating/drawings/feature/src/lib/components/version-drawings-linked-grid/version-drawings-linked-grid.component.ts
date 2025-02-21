@@ -19,7 +19,7 @@ import { VersionDrawingsLinkedGridConfig } from './configuration/version-drawing
 import { LinkedDrawingsCellTemplateComponent } from './templates/linked-drawings-cell-template/linked-drawings-cell-template.component';
 
 @Component({
-	selector: 'mep-version-drawings-linked-grid',
+  selector: 'mep-version-drawings-linked-grid',
   templateUrl: './version-drawings-linked-grid.component.html',
   styleUrls: ['./version-drawings-linked-grid.component.scss'],
   providers: [

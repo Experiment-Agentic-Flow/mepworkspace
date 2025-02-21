@@ -8,7 +8,7 @@ enum BackgroundColor {
 }
 
 @Component({
-	selector: 'mep-quotes-and-orders-status-cell-template',
+  selector: 'mep-quotes-and-orders-status-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'statusCellTemplate'"

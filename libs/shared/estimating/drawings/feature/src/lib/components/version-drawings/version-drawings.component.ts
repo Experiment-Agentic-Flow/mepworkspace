@@ -5,7 +5,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-	selector: 'mep-version-drawings',
+  selector: 'mep-version-drawings',
   templateUrl: './version-drawings.component.html',
   styleUrls: ['./version-drawings.component.scss'],
   standalone: false

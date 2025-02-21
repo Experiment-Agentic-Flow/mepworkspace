@@ -40,7 +40,7 @@ export class BaseComboComponent {
 }
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "combo-box",
     templateUrl: "./combobox.component.html",
     styleUrls: [

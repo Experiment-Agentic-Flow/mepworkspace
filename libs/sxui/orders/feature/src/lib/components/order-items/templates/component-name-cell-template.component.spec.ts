@@ -7,7 +7,7 @@ import { MockComponent } from "ng-mocks";
 import { ComparisonItemComponent } from "../../comparison-item-component/comparison-item-component";
 
 @Component({
-	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column dataField="componentName" caption="Component Name" cellTemplate="componentNameCellTemplate"></dxi-column>
     <mep-component-name-cell-template></mep-component-name-cell-template>
   </dx-data-grid>`,

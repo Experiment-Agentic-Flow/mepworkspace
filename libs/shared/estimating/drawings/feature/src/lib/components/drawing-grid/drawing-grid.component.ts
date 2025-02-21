@@ -36,7 +36,7 @@ import { Guid } from 'guid-typescript';
 export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
 
 @Component({
-	selector: 'mep-drawing-grid',
+  selector: 'mep-drawing-grid',
   templateUrl: './drawing-grid.component.html',
   styleUrls: ['./drawing-grid.component.scss'],
   providers: [DrawingGridConfig, DrawingGridColumnDefinition],

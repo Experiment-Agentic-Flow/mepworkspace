@@ -8,7 +8,7 @@ import { StateService } from 'apps/analytics-portal/src/app/services/state.servi
 
 
 @Component({
-	selector: 'app-data-sharing-wrapper',
+  selector: 'app-data-sharing-wrapper',
   templateUrl: './data-sharing-wrapper.component.html',
   styleUrls: ['./data-sharing-wrapper.component.scss'],
   standalone: false

@@ -7,6 +7,7 @@ import { MockService } from 'ng-mocks';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
+import { BehaviorSubject, Subject, of } from 'rxjs';
 
 describe('WbsTagSelectComponent', () => {
   let component: WbsTagSelectComponent;
@@ -42,24 +43,26 @@ describe('WbsTagSelectComponent', () => {
     wbsFacade.isCreateWbsTagPopupVisible = signal(false);
     wbsFacade.selectedTagsForMultipleDuplicate = signal([]);
     wbsFacade.wbsNodes = signal([]);
-    wbsFacade.categoryWbsTagId = signal(''),
+    (wbsFacade.categoryWbsTagId = signal('')),
+    (wbsFacade.createNodeSuccess$ = new BehaviorSubject(null)),
+    (wbsFacade.lastCreatedNode$ = of({} as WbsNode));
 
-      TestBed.configureTestingModule({
-        imports: [
-          WbsTagSelectComponent,
-          TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en'],
-              defaultLang: 'en',
-            },
-          }),
-        ],
-        providers: [
-          { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
-          { provide: WbsFacade, useValue: wbsFacade },
-        ],
-      }).compileComponents();
+    TestBed.configureTestingModule({
+      imports: [
+        WbsTagSelectComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
+      providers: [
+        { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
+        { provide: WbsFacade, useValue: wbsFacade },
+      ],
+    }).compileComponents();
   });
 
   function createComponent(inputs: { wbsTreeId?: string } = {}) {
@@ -224,6 +227,9 @@ describe('WbsTagSelectComponent', () => {
 
       wbsFacade.wbsNodes = signal(allWbsList);
       wbsFacade.selectedTagsForMultipleDuplicate = signal(selectedNodesExtended);
+      wbsFacade.createNodeSuccess$ = new Subject<void>();
+
+      wbsFacade.lastCreatedNode$ = of(initialSelection as WbsNode);
       createComponent({ wbsTreeId: '1' });
 
       component.onTagChanged(wbsTrimmedSpacesList[0]);
@@ -359,7 +365,72 @@ describe('WbsTagSelectComponent', () => {
     });
   });
 
-  describe('onOpenWbsSelect()', () => {
+  describe('lastCreatedNode$', () => {
+    it('should call onTagChanged with the correct node when lastCreatedNode$ emits a value and lastCreatedNode.treeId is the same with wbsTreeId input ', () => {
+      const expectedWbsNode: WbsNode = {
+        id: 'mock-guid',
+        forestId: 'forestId',
+        treeId: '1',
+        deleted: false,
+        nodeName: 'newNode',
+      };
+      wbsFacade.lastCreatedNode$ = of(expectedWbsNode);
+      wbsFacade.selectedTagsForMultipleDuplicate = signal([
+        { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNodeExtended,
+        { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
+      ]);
+      fixture = TestBed.createComponent(WbsTagSelectComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('wbsTreeId', '1');
+      jest.spyOn(component, 'onTagChanged');
+
+      (wbsFacade.createNodeSuccess$ as Subject<void>).next(null);
+
+      fixture.detectChanges();
+
+      expect(component.onTagChanged).toHaveBeenCalledWith(expectedWbsNode);
+    });
+
+    it('should not call onTagChanged when lastCreatedNode$ emits null', () => {
+      wbsFacade.createNodeSuccess$ = new BehaviorSubject(null);
+      wbsFacade.lastCreatedNode$ = of(null);
+      wbsFacade.selectedTagsForMultipleDuplicate = signal([
+        { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNodeExtended,
+        { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
+      ]);
+      fixture = TestBed.createComponent(WbsTagSelectComponent);
+      component = fixture.componentInstance;
+      jest.spyOn(component, 'onTagChanged');
+
+      fixture.detectChanges();
+      expect(component.onTagChanged).not.toHaveBeenCalled();
+    });
+
+    it('should not call onTagChanged when lastCreatedNode$ emits a value and lastCreatedNode.treeId is not the same value of wbsTreeId input', () => {
+      const expectedWbsNode: WbsNode = {
+        id: 'mock-guid',
+        forestId: 'forestId',
+        treeId: '2',
+        deleted: false,
+        nodeName: 'newNode',
+      };
+
+      wbsFacade.createNodeSuccess$ = new BehaviorSubject(null);
+      wbsFacade.lastCreatedNode$ = of(expectedWbsNode);
+      wbsFacade.selectedTagsForMultipleDuplicate = signal([
+        { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNodeExtended,
+        { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
+      ]);
+      fixture = TestBed.createComponent(WbsTagSelectComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('wbsTreeId', '1');
+      jest.spyOn(component, 'onTagChanged');
+      fixture.detectChanges();
+
+      expect(component.onTagChanged).not.toHaveBeenCalled();
+    });
+  });
+      describe('onOpenWbsSelect()', () => {
     it('should set focus on the text search input when wbs dropdown is opened', () => {
       wbsFacade.wbsNodes = signal([]);
       createComponent();

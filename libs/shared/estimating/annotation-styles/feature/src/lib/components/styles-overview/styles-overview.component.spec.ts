@@ -17,7 +17,7 @@ import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.c
 import { StylesOverviewComponent } from './styles-overview.component';
 
 @Component({
-	selector: 'modus-tabs', template: '',
+  selector: 'modus-tabs', template: '',
   standalone: false
 })
 export class ModusTabsComponentStub {

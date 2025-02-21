@@ -6,7 +6,7 @@ import { MockModule } from 'ng-mocks';
 import { ThumbnailCellTemplateComponent } from './thumbnail-cell-template.component';
 
 @Component({
-	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
+  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-thumbnail-cell-template> </mep-thumbnail-cell-template>
   </dx-data-grid>`,
   standalone: false

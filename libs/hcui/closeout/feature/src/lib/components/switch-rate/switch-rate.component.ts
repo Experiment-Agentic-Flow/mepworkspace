@@ -1,7 +1,7 @@
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 
 @Component({
-	selector: 'mep-switch-rate',
+  selector: 'mep-switch-rate',
   templateUrl: './switch-rate.component.html',
   styleUrls: ['./switch-rate.component.scss'],
   standalone: false

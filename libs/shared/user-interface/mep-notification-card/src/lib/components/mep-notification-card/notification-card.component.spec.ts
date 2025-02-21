@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { NotificationCardComponent } from './notification-card.component';
 
 @Component({
-	template: `<mep-notification-card>
+  template: `<mep-notification-card>
     <ng-template #notificationActions> <div class="notification-actions"></div> </ng-template>
   </mep-notification-card>`,
   standalone: false
