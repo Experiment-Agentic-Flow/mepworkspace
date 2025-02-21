@@ -1,6 +1,6 @@
 <div class="list-details-container position-relative w-100 d-block" [ngClass]="{'list-details-container-collapsed':!displaySearchInput}">
   <mep-subheader
-    (infoBtnClick)="openPopup()"
+    (infoBtnClick)="openInfoPopup()"
     [data]="selectedList"
     [nameProperty]="'name'"
     [navigateDestination]="'/projects/'+selectedProject?.id"
@@ -45,11 +45,22 @@
   <span class="no-data-text">There are no products in this list yet.</span>
 </div>
 
-
 <ng-container *ngIf="infoPopupVisible$ | async">
   <mep-default-popup
-    [type]="PopupTypes.Project"
+    [type]="PopupTypes.Info"
     [title]="selectedList.name"
+  >
+    <div popup-body>
+    </div>
+    <div popup-footer>
+    </div>
+  </mep-default-popup>
+</ng-container>
+
+<ng-container *ngIf="filtersPopupVisible$ | async">
+  <mep-default-popup
+    [type]="PopupTypes.Filters"
+    [title]="'Filters'"
     [fullScreen]="true"
     [showFooter]="true"
   >

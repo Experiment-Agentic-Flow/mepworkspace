@@ -44,9 +44,9 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     pageSize: 25,
   };
   protected readonly PopupTypes = PopupTypes;
-  popupVisible$: Observable<boolean>;
-  productPopupVisible$: Observable<boolean>;
   infoPopupVisible$: Observable<boolean>;
+  filtersPopupVisible$: Observable<boolean>;
+  productPopupVisible$: Observable<boolean>;
 
   get industryFirstBtn() {
     return this.selectedIndustry === IndustryType.E ? IndustryType.E : IndustryType.P;
@@ -84,9 +84,9 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   ) {}
 
   ngOnInit() {
-    this.popupVisible$ = this.popupControlService.showProjectPopup;
+    this.infoPopupVisible$ = this.popupControlService.showInfoPopup;
+    this.filtersPopupVisible$ = this.popupControlService.showFiltersPopup;
     this.productPopupVisible$ = this.popupControlService.showProductPopup;
-    this.infoPopupVisible$ = this.popupControlService.showProjectPopup;
     this.projectsFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedList) => {
       this.selectedList = selectedList;
     });
@@ -247,8 +247,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       .subscribe();
   }
 
-  openPopup(): void {
-    this.popupControlService.switchPopup(true, PopupTypes.Project);
+  openInfoPopup(): void {
+    this.popupControlService.switchPopup(true, PopupTypes.Info);
   }
 
   onExtendFooter(value: boolean): void {
@@ -256,10 +256,10 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   handleFiltersBtnClick() {
-    this.popupControlService.switchPopup(true, PopupTypes.Default);
+    this.popupControlService.switchPopup(true, PopupTypes.Filters);
   }
 
   showResults() {
-    this.popupControlService.switchPopup(false, PopupTypes.Default);
+    this.popupControlService.switchPopup(false, PopupTypes.Filters);
   }
 }
