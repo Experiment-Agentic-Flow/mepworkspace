@@ -126,7 +126,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     const assemblyTakeoffFacadeStub = MockService(AssemblyTakeoffFacade);
     const assemblyTakeoffService = MockService(AssemblyTakeoffService);
-    const typicalsApiStub: TypicalsApi = {
+    const typicalsApiStub = {
+      get editTypicalSuccess$(){
+        return of({typicalHeaderId: '12345'});
+      },
       get isTypicalSuccessfullyCreated$() {
         return of(false);
       },
@@ -136,6 +139,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get isTypicalSuccessfullyUpdated$() {
         return of(false);
       },
+      
       getTypicalDefinition() {},
       resetTypical() {},
       getTypicalRowDetails() {return EMPTY},
@@ -329,6 +333,17 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const component = fixture.componentInstance;
 
     expect(component.isTypicalsGraphicalTakeoffEnabled()).toBeFalsy();
+  });
+
+  it('should call auditTrailRowUpdated when a typical is edited successfully', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+
+    component.ngOnInit();
+
+    expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('12345');
   });
 
   it('should set isDuplicateRowAuditTrailEnabled to true when DuplicateRowAuditTrail feature enabled', () => {

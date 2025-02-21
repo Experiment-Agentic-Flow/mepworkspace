@@ -72,7 +72,7 @@ export class TypicalsEffects {
                   action.deletedLineItemIdsWithLinkedAnnotations
                 );
               } else {
-                return TypicalsActions.editTypicalSuccess({ response: result });
+                return TypicalsActions.editTypicalSuccess({ typicalHeaderId: action.typicalData.typicalHeaderId });
               }
             } else {
               return TypicalsActions.typicalError();
@@ -91,7 +91,7 @@ export class TypicalsEffects {
     this.actions$.pipe(
       ofType(AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess),
       map(() => {
-        return TypicalsActions.editTypicalSuccess({ response: true });
+        return TypicalsActions.editTypicalSuccess({ typicalHeaderId: ''});
       })
     )
   );

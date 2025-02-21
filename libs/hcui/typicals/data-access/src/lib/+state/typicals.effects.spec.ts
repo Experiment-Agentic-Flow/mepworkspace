@@ -175,7 +175,7 @@ describe('TypicalsEffects', () => {
       effects.editTypical$.subscribe((result) => resultData.push(result));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(resultData[0]).toEqual(TypicalsActions.editTypicalSuccess({ response: true }));
+      expect(resultData[0]).toEqual(TypicalsActions.editTypicalSuccess({ typicalHeaderId: '111' }));
     });
 
     it('should call editTypical() method and dispatch deleteAnnotationGroupsByItemIdsFromTypical action when service result is Ok and deletedLineItemIdsWithLinkedAnnotations is valid', () => {
@@ -238,7 +238,7 @@ describe('TypicalsEffects', () => {
       });
 
       const expected = cold('-b-', {
-        b: TypicalsActions.editTypicalSuccess({ response: true }),
+        b: TypicalsActions.editTypicalSuccess({ typicalHeaderId: '' }),
       });
 
       effects = TestBed.inject(TypicalsEffects);

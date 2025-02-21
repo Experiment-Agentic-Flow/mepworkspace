@@ -68,10 +68,10 @@ describe('Typicals Actions', () => {
 
   it('should create an action to signal successful editing of a typical', () => {
     const response = true;
-    const action = TypicalsActions.editTypicalSuccess({ response });
+    const action = TypicalsActions.editTypicalSuccess({ typicalHeaderId: '111' });
 
     expect(action.type).toBe('[Typicals] Edit Typical Success');
-    expect(action.response).toBe(true);
+    expect(action.typicalHeaderId).toBe('111');
   });
 
   it('should create an action to typical Error', () => {
