@@ -489,5 +489,32 @@
     "LaborUnit": "1",
     "TotalPrice": "1,018.80",
     "TotalLabor": "20.000"
+  },
+  //[22] After editing typical - changes net price of a line item
+  {
+    "TypicalName": "Typical1",
+    "ItemDescription": "Typical1",
+    "CatalogNumber": "",
+    "Size": "",
+    "Manufacturer": "",
+    "Area": "",
+    "Phase": "",
+    "System": "",
+    "Drawing": "No drawing",
+    "MeasureType": "Count Based",
+    "Measure": "Count Based",
+    "Quantity": "4",
+    "Length": "",
+    "Count": "4.00",
+    "Price": "477.27",
+    "DiscountMultiplier": "",
+    "NetPrice": "483.96",
+    "PriceUnit": "",
+    "Labor": "1,007.393",
+    "LaborUnit": "",
+    "TotalPrice": "1,935.84",
+    "TotalLabor": "4,029.570",
+    "Origin": "Manual",
+    "Source": "Typical"
   }
 ]

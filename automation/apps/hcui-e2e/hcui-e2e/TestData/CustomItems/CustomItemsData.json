@@ -378,5 +378,33 @@
     "Count": "2.00",
     "Supplier": "",
     "QuoteRequest": ""
+  },
+  //13 Edit net price of a typical line item
+  {
+    "ItemDescription": "CustomItem1",
+    "CatalogNumber": "Cat123",
+    "MeasureType": "Length Based",
+    "Quantity": "3.33",
+    "Area": "Area 1",
+    "SizeOne": "1",
+    "SizeTwo": "2",
+    "SizeThree": "3",
+    "Size": "1x2x3",
+    "ItemType": "Cable",
+    "Manufacturer": "Manufacturer1",
+    "Price": "9.99",
+    "PriceUnit": "1",
+    "Labor": "2.250",
+    "LaborUnit": "1",
+    "DiscountMultiplier": "1.201",
+    "NetPrice": "12.00",
+    "TotalPrice": "39.96",
+    "TotalLabor": "7.492",
+    "Origin": "Manual",
+    "Source": "Estimate Items",
+    "Measure": "L",
+    "Drawing": "No drawing",
+    "Length": "3.33",
+    "Count": ""
   }
 ]
