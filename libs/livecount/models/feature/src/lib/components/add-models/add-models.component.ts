@@ -15,13 +15,6 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../transloco.scope';
 
-interface ModelData {
-  selectedItemTypes: string[];
-  selectedProperties: string[];
-  selectedToiBuilderProperties: string[];
-  mappedQuantities: QuantityMappingDetail[];
-}
-
 @Component({
   selector: 'mep-add-models',
   templateUrl: './add-models.component.html',
@@ -228,7 +221,12 @@ export class AddModelsComponent implements OnInit, OnDestroy {
     this.saveAsTemplateName = '';
   }
 
-  private async getCurrentSelectedData(): Promise<ModelData> {
+  private async getCurrentSelectedData(): Promise<{
+    selectedItemTypes: string[];
+    selectedProperties: string[];
+    selectedToiBuilderProperties: string[];
+    mappedQuantities: QuantityMappingDetail[];
+  }> {
     return firstValueFrom(
       combineLatest([
         this.addModelDialogService.selectedItemTypes$,

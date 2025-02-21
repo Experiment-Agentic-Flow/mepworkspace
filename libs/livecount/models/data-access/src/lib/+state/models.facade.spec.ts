@@ -1,12 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { ReplaySubject, Subject, tap } from 'rxjs';
+import { Subject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ModelsFacade } from './models.facade';
 import * as ModelsSelector from './models.selectors';
 import * as ModelsAction from './models.actions';
 import { AddModelDetails, Model3D, Template, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
-import { template } from 'devextreme/core/templates/template';
 
 describe('ModelsFacade', () => {
   let actions$ = new Subject<any>();
