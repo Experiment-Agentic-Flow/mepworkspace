@@ -3,7 +3,7 @@
 
     <div class="d-flex product-item-body">
       <div class="card-text-wrapper"
-           (click)="navigateToDetails(item)">
+           (click)="openProductPopup(item)">
         <div class="card-manufacturer">
           {{ (item.manufacturerName?.length > 30) ? (item.manufacturerName | slice:0:30) + '...' : (item.manufacturerName) }}
         </div>
@@ -23,7 +23,7 @@
           <img [src]="item.thumbnail || '/assets/images/placeholder-image.svg'"
                [ngClass]="{ 'cover-image': !item.thumbnail }"
                class="card-image"
-               (click)="navigateToDetails(item)">
+               (click)="openProductPopup(item)">
         </div>
       </div>
     </div>

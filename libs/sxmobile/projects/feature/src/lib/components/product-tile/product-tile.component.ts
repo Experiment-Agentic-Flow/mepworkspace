@@ -2,11 +2,11 @@ import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { PresetList, ProductTileType, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { combineLatest, map, Subject, takeUntil } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
+import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
 
 @Component({
   selector: 'mep-product-tile',
@@ -25,8 +25,8 @@ export class ProductTileComponent implements OnInit, OnDestroy {
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
     private quickListFacade: SxmobileQuickListFacade,
-    private router: Router,
-    private toastService: MepToastService
+    private toastService: MepToastService,
+    private popupControlService: PopupControlService
   ) {}
 
   ngOnInit() {
@@ -39,9 +39,9 @@ export class ProductTileComponent implements OnInit, OnDestroy {
     this.handleProductsAddedToQuickList();
   }
 
-  navigateToDetails(item: ProductItem): void {
+  openProductPopup(item: ProductItem): void {
     this.projectsFacade.setSelectedProduct(item);
-    this.router.navigate([`projects/${this.selectedProject.id}/purchaselist/${this.selectedList.id}/${item.id}`]);
+    this.popupControlService.switchPopup(true, PopupTypes.Product);
   }
 
   isInQuickList(product) {

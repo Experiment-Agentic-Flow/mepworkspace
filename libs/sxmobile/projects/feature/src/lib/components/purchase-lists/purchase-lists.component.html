@@ -36,6 +36,7 @@
 
 <ng-container *ngIf="popupVisible$ | async">
   <mep-default-popup
+    [type]="PopupTypes.Project"
     [title]="selectedProject.projectName"
   >
     <div popup-body>
