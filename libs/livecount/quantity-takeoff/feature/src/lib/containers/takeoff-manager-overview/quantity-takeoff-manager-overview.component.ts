@@ -52,7 +52,7 @@ export class TakeoffManagerOverviewComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.resizedGridHeight.currentValue !== changes.resizedGridHeight.previousValue) {
+    if (changes.resizedGridHeight) {
        this.takeoffItemGrid.mepGrid.dxGrid.instance.updateDimensions();
     }
   }
