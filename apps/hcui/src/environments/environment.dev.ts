@@ -52,7 +52,6 @@ export const environment: IEnvironment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
-  extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects/project',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   ipServiceURI: 'https://api.ipify.org?format=json',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
