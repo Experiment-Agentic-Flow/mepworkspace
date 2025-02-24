@@ -1,4 +1,4 @@
-import { effect, Inject, Injectable, Signal } from '@angular/core';
+import { computed, Inject, Injectable, Signal } from '@angular/core';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { EstimateDataService, EstimatesEffects } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -44,8 +44,13 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     FeatureFlags.TruEst_DEV_EstimateOrchestration
   );
 
-  sagaHubUrl: string;
-  hubName: string;
+  private readonly sagaHubUrl: Signal<string> = computed(() => {
+    return this.isTruEst_DEV_EstimateOrchestration() ? this.estimateDataSagaHub.url : this.copyJobSagaHub.url;
+  });
+
+  private readonly hubName: Signal<string> = computed(() => {
+    return this.isTruEst_DEV_EstimateOrchestration() ? this.estimateDataSagaHub.hubName : this.copyJobSagaHub.hubName;
+  });
 
   constructor(
     protected actions$: Actions,
@@ -72,16 +77,6 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       toastService,
       translocoService
     );
-
-    effect(() => {
-      this.sagaHubUrl = this.isTruEst_DEV_EstimateOrchestration()
-      ? this.estimateDataSagaHub.url
-      : this.copyJobSagaHub.url;
-
-      this.hubName = this.isTruEst_DEV_EstimateOrchestration()
-        ? this.estimateDataSagaHub.hubName
-        : this.copyJobSagaHub.hubName;
-    });
   }
 
   createEstimateHub$ = createEffect(() =>
@@ -90,8 +85,8 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$),
       map(([_, userId, estimateToCreate]) => {
         const hub = {
-          url: `${this.sagaHubUrl}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
-          hubName: this.hubName,
+          url: `${this.sagaHubUrl()}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
+          hubName: this.hubName(),
           automaticReconnect: true,
         };
 
@@ -128,7 +123,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   createEstimateByOrchestrator$ = createEffect(() =>
     this.actions$.pipe(
       ofType(signalrConnected),
-      filter((action) => action.hubName == this.hubName),
+      filter((action) => action.hubName == this.hubName()),
       withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$),
       switchMap(([_, userId, estimateToCreate]) => {
 
@@ -173,8 +168,8 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$),
       mergeMap(([_, userId, estimateToCreate]) => {
         const hub = {
-          url: `${this.sagaHubUrl}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
-          hubName: this.hubName,
+          url: `${this.sagaHubUrl()}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
+          hubName: this.hubName(),
           automaticReconnect: true,
         };
 
@@ -195,8 +190,8 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
         this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
 
         const hub = {
-          url: `${this.sagaHubUrl}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
-          hubName: this.hubName,
+          url: `${this.sagaHubUrl()}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
+          hubName: this.hubName(),
           automaticReconnect: true,
         };
 
@@ -211,7 +206,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   hubError$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrError),
-      filter((action) => action.hubName == this.hubName),
+      filter((action) => action.hubName == this.hubName()),
       map((status) => {
         return HcuiEstimateActions.createEstimateByOrchestratorFailed({
           createEstimateInformation: { success: false, errorMessage: status.error },
