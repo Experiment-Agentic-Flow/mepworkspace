@@ -95,6 +95,7 @@ namespace liveCount_e2e.Helper
         if (index == 0)
         {
           _drawingsPage.ClickShowPreviousVersionsButton();
+          _waitHelper.PowerNap("large");
         }
       }
     }
