@@ -7,7 +7,8 @@ import { EditingWbsRow } from '../../../../../data-access/src/lib/models/wbs-mod
   // tslint:disable-next-line: component-selector
   selector: 'wbs-items-container',
   templateUrl: './wbs-items-container.component.html',
-  styleUrls: ['./wbs-items-container.component.scss']
+  styleUrls: ['./wbs-items-container.component.scss'],
+  standalone: false
 })
 export class WbsItemsContainerComponent {
   // wbs type table data

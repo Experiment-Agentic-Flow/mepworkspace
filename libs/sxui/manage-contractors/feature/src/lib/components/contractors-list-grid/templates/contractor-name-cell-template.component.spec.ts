@@ -8,6 +8,7 @@ import { ContractorNameCellTemplateComponent } from './contractor-name-cell-temp
     <dxi-column dataField="contractorName" caption="Name" cellTemplate="contractorNameTemplate"></dxi-column>
     <mep-contractor-name-cell-template></mep-contractor-name-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

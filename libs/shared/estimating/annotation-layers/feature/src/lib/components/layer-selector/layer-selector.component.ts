@@ -9,6 +9,7 @@ import { map } from 'rxjs/operators';
   selector: 'mep-layer-selector',
   templateUrl: './layer-selector.component.html',
   styleUrls: ['./layer-selector.component.scss'],
+  standalone: false
 })
 export class LayerSelectorComponent implements OnInit {
   @ViewChild('selectComponent') selectComponent: NgSelectComponent;

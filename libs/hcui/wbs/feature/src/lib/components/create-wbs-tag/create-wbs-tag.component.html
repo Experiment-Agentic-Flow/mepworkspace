@@ -9,7 +9,7 @@
     </dxi-toolbar-item>
 
     <div *dxTemplate="let data of 'content'">
-      <form [formGroup]="newWbsTagForm" id="newWbsTagForm">
+      <form [formGroup]="newWbsTagForm" id="newWbsTagForm" (ngSubmit)="onSubmitWbsForm()" (keydown.enter)="onSubmitWbsForm()">
         <div class="form-group">
           <label class="theme-input-label"> {{ t('newWbsTag.tagName') }}</label>
           <input  #tagName class="theme-input input-with-clear" formControlName="tagName" mepClearButton
@@ -33,7 +33,7 @@
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-primary" id="btnCreateWbsTag">
+      <button class="theme-button-primary" id="btnCreateWbsTag" form="newWbsTagForm" type="submit">
         {{ tm('create') }}
       </button>
     </dxi-toolbar-item>

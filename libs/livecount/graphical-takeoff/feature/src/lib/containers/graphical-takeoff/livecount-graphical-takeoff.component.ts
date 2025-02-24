@@ -12,6 +12,7 @@ import { takeUntil } from 'rxjs/operators';
   selector: 'mep-lc-graphical-takeoff',
   templateUrl: './livecount-graphical-takeoff.component.html',
   styleUrls: ['./livecount-graphical-takeoff.component.scss'],
+  standalone: false
 })
 export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly unsubscribe = new Subject<void>();

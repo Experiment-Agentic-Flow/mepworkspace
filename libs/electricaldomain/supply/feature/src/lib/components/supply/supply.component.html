@@ -10,10 +10,6 @@
     <mat-sidenav-container class="common-side-nav">
       <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav">
         <mat-nav-list>
-          <mat-list-item id="supplyOverviewTab" routerLink="overview" class="common-nav-list-item"
-            [routerLinkActive]="['is-active']">
-            {{t('supply.navigation.overview')}}
-          </mat-list-item>
           <mat-list-item id="supplyConnectionAndVoltageTab" routerLink="connectionvoltage" class="common-nav-list-item"
             [routerLinkActive]="['is-active']">
             {{t('supply.navigation.connectionAndVoltage')}}

@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { ContentList, ErrorMessage, UpdateResponse } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ErrorMessage } from '@hcworkspace/shared/content/list-management/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
@@ -478,9 +478,7 @@ describe('ContentListEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListEffects);
       const errorResponse = new HttpErrorResponse({
-        error: {
-          error: 'ListWithSameDescriptionAlreadyExists',
-        } as UpdateResponse,
+        error: ErrorMessage.ListWithSameDescriptionAlreadyExists,
         status: 400,
         statusText: 'Bad Request',
       });
@@ -570,9 +568,7 @@ describe('ContentListEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListEffects);
       const errorResponse = new HttpErrorResponse({
-        error: {
-          error: ErrorMessage.ListWithSameDescriptionAlreadyExists,
-        } as UpdateResponse,
+        error: ErrorMessage.ListWithSameDescriptionAlreadyExists,
         status: 404,
         statusText: 'Not Found',
       });

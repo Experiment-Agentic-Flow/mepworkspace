@@ -88,7 +88,7 @@ export const loadAssembliesSuccess = createAction(
 );
 export const loadAssembliesFailure = createAction('[Assemblies] Load Assemblies Failure', props<{ error: any }>());
 
-export const deleteAssembly = createAction('[Assemblies] Delete Assembly', props<{ assemblyId: string }>());
+export const deleteAssembly = createAction('[Assemblies] Delete Assembly', props<{ assemblyId: string, assemblyCategory: string}>());
 export const deleteAssemblySuccess = createAction(
   '[Assemblies] Delete Assembly Success',
   props<{ assemblyId: string }>()

@@ -10,6 +10,7 @@ import { filter, takeUntil } from 'rxjs/operators';
   selector: 'mep-fms-component',
   templateUrl: './fms-shell.component.html',
   styleUrls: ['./fms-shell.component.scss'],
+  standalone: false
 })
 
 export class FmsComponent implements OnInit, OnDestroy {

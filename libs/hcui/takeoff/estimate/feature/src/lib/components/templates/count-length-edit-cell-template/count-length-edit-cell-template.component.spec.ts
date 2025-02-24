@@ -16,6 +16,7 @@ validateDevExtremeLicense();
     <mep-count-length-edit-cell-template [extensionMethods]="extensionMethods" [isGroupingApplied]="isGroupingApplied">
     </mep-count-length-edit-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [];

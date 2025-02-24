@@ -4,6 +4,7 @@ import { Component } from '@angular/core';
   selector: 'mep-model-sources-cell-template',
   templateUrl: './model-sources-template.component.html',
   styleUrls: ['./model-sources-template.component.scss'],
+  standalone: false
 })
 export class ModelSourcesTemplateComponent {  
 }

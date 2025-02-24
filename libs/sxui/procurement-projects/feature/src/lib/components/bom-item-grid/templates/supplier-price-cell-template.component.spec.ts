@@ -16,6 +16,7 @@ import { SupplierPriceCellTemplateComponent } from './supplier-price-cell-templa
       [isGroupingApplied]="isGroupingApplied"
     ></mep-supplier-price-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

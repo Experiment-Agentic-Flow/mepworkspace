@@ -5,9 +5,7 @@ import { TextInputBase } from './text-input-base';
  * Allows the association of an object to a text input, representing a selected item.
  */
 @Directive({
-  // tslint:disable-next-line: directive-selector
-  selector: '[text-input-selected-item]',
-  exportAs: 'text-input-selected-item'
+  selector: 'text-input-selected-item',
 })
 export class TextInputSelectedItemDirective extends TextInputBase implements OnChanges {
   private _selectedItem: any;

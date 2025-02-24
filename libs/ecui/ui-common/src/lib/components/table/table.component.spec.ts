@@ -1,5 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TableComponent, ButtonTypes, TableGetRowInfo } from './table.component';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -10,7 +9,7 @@ import { TotalsPageEditItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MoreKeys } from '../more-menu/more-menu.component';
 import { KeyboardEventKey } from '../common/keyboard';
-import { ColumnInfo, DataType, ValueToText } from '@hcworkspace/ecui/utils-common';
+import { ColumnInfo, DataType, ValueToText } from '@hcworkspace/ecui/utils-common-model';
 import { FindState, TableValidateInputField, TextInputLogic, ViewColumnInfo } from '@hcworkspace/ecui/ui-common';
 import { PrimaryButtonComponent } from '../buttons/primary-button/primary-button.component';
 

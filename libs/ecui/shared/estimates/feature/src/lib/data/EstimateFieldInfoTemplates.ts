@@ -1,6 +1,6 @@
-import { DataType } from  "@hcworkspace/ecui/utils-common";
-import { TemplateFieldInfo } from  "@hcworkspace/ecui/utils-common";
-import { DataEntryMode } from  "@hcworkspace/ecui/utils-common";
+import { DataType } from  "@hcworkspace/ecui/utils-common-model";
+import { TemplateFieldInfo } from  '@hcworkspace/ecui/utils-common-model';
+import { DataEntryMode } from  "@hcworkspace/ecui/utils-common-model";
 import { TypeId } from './TypeId';
 import { EstimateItem } from './EstimateItem';
 import { WbsItem } from './WbsItem';

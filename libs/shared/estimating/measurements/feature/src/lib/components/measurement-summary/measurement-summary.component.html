@@ -4,9 +4,22 @@
       <label class="header-title">{{ t('summary.title') }}</label>
     </div>
     <div class="header-right-side">
-      <i class="modus-icons" aria-hidden="true" (click)="close()">close</i>
+      <i
+        class="modus-icons"
+        title="{{ t('summary.downloadMeasurementSummary') }}"
+        [ngClass]="{ disabled: isDownloadDisabled() }"
+        (click)="download()"
+        >download_xls</i
+      >
+      <div class="right-separator">|</div>
+      <i class="modus-icons" (click)="close()">close</i>
     </div>
   </div>
 
-  <mep-grid class="mep-grid-compact" [gridOptions]="gridOptions()" [isLoadPanelDisabled]="true"></mep-grid>
+  <mep-grid
+    class="mep-grid-compact"
+    [gridOptions]="gridOptions()"
+    [isLoadPanelDisabled]="true"
+    (onContextMenuPreparing)="onContextMenuPreparing($event)"
+  ></mep-grid>
 </ng-container>

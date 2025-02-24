@@ -4,7 +4,7 @@ import { GroupSortPanelComponent } from './group-sort-panel.component';
 import { GroupSortRowComponent } from '../group-sort-row/group-sort-row.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EditingViewSortInfo } from '../group-sort-model';
-import { DataType } from "@hcworkspace/ecui/utils-common";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { UiCommonModule, FieldListDropdownComponent, TextInputComponent, ViewSortInfo, GroupMode } from '@hcworkspace/ecui/ui-common';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 

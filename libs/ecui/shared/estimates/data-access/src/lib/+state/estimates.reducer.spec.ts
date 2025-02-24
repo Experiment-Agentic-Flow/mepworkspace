@@ -25,7 +25,7 @@ import {
   LaborUnits,
   PhysicalDrawing,
 } from '@hcworkspace/shared/estimating/estimates/model';
-import { Currency } from '@hcworkspace/ecui/utils-common';
+import { Currency } from  '@hcworkspace/ecui/utils-common-model';
 
 describe('Estimates Reducer', () => {
   const createEstimate = (

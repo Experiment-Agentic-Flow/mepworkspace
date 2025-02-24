@@ -201,12 +201,10 @@ describe('ContentListItemsGridComponent', () => {
 
       const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
       let capturedListIdResolver: () => string;
-      let capturedOrderKeyResolver: () => string;
       jest
         .spyOn(customStoreProviderService, 'createCustomStore')
-        .mockImplementation((listIdResolver: () => string, orderKeyResolver: () => string) => {
+        .mockImplementation((listIdResolver: () => string, orderBy: string) => {
           capturedListIdResolver = listIdResolver;
-          capturedOrderKeyResolver = orderKeyResolver;
           return new CustomStore();
         });
 
@@ -214,8 +212,7 @@ describe('ContentListItemsGridComponent', () => {
         isReorderingEnabled: signal(true),
       });
 
-      expect(customStoreProviderService.createCustomStore).toHaveBeenCalled();
-      expect(capturedOrderKeyResolver()).toEqual('orderKey');
+      expect(customStoreProviderService.createCustomStore).toHaveBeenCalledWith(expect.any(Function), 'orderKey');
       expect(component.gridOptions.dataSource).toBeInstanceOf(CustomStore);
     });
 
@@ -228,12 +225,10 @@ describe('ContentListItemsGridComponent', () => {
 
       const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
       let capturedListIdResolver: () => string;
-      let capturedOrderKeyResolver: () => string;
       jest
         .spyOn(customStoreProviderService, 'createCustomStore')
-        .mockImplementation((listIdResolver: () => string, orderKeyResolver: () => string) => {
+        .mockImplementation((listIdResolver: () => string, orderBy?: string) => {
           capturedListIdResolver = listIdResolver;
-          capturedOrderKeyResolver = orderKeyResolver;
           return new CustomStore();
         });
 
@@ -241,8 +236,7 @@ describe('ContentListItemsGridComponent', () => {
         isReorderingEnabled: signal(false),
       });
 
-      expect(customStoreProviderService.createCustomStore).toHaveBeenCalled();
-      expect(capturedOrderKeyResolver()).toBeNull();
+      expect(customStoreProviderService.createCustomStore).toHaveBeenCalledWith(expect.any(Function));
       expect(component.gridOptions.dataSource).toBeInstanceOf(CustomStore);
     });
 

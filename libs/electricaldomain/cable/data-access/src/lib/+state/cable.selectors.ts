@@ -1,5 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { CABLE_FEATURE_KEY, CableState } from './cable.reducer';
+import { Dictionary, NumberWithOptions, ElectableNumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 // Lookup the 'Cable' feature state managed by NgRx
 export const getCableState = createFeatureSelector<CableState>(CABLE_FEATURE_KEY);
@@ -41,9 +42,193 @@ export const complianceRules = createSelector(getCableState, (state: CableState)
 export const inGroundProperties = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.inGroundProperties);
 export const thermalInsulation = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.thermalInsulation);
 export const parallelCables = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.parallelCablesSettings);
-
-export const isApplyEnabled = createSelector(getCableState, (state: CableState) => state.isApplyEnabled);
 export const isApplying = createSelector(getCableState, (state: CableState) => state.isApplying);
+export const selectError = createSelector(
+    getCableState,
+    (state: CableState) => state.error ?? null
+);
+
+export const selectValidationErrors = createSelector(
+    getCableState,
+    (state: CableState) => state.validationErrors
+);
+
+export const selectDetailsValidationErrors = createSelector(
+    selectValidationErrors,
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Details'] ?? {}
+);
+export const selectHasDetailsValidationErrors = createSelector(
+    isLoaded,
+    selectDetailsValidationErrors,
+    (isLoaded: boolean, validationErrors: Dictionary<string, boolean>) => isLoaded && (Object.keys(validationErrors).length !== 0)
+);
+
+export const selectConnectionValidationErrors = createSelector(
+    selectValidationErrors,
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Connection'] ?? {}
+);
+export const selectHasConnectionValidationErrors = createSelector(
+    isLoaded,
+    selectConnectionValidationErrors,
+    (isLoaded: boolean, validationErrors: Dictionary<string, boolean>) => isLoaded && (Object.keys(validationErrors).length !== 0)
+);
+
+export const selectGroupingValidationErrors = createSelector(
+    selectValidationErrors,
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Grouping'] ?? {}
+);
+export const selectHasGroupingValidationErrors = createSelector(
+    isLoaded,
+    selectGroupingValidationErrors,
+    (isLoaded: boolean, validationErrors: Dictionary<string, boolean>) => isLoaded && (Object.keys(validationErrors).length !== 0)
+);
+
+export const selectIsCpcChecked = createSelector(
+    getCableState,
+    (state: CableState) => state.isCpcChecked
+);
+
+export const isApplyEnabled = createSelector(
+    isLoaded,
+    isApplying,
+    selectError,
+    selectValidationErrors,
+    selectIsCpcChecked,
+    (isLoaded, isApplying, error, validationErrors, isCpcChecked) =>
+        !isApplying && (error === null) && isLoaded && 
+        Object.values(validationErrors).every(subDictionary => Object.keys(subDictionary).length === 0) && 
+        isCpcChecked
+);
+
+export const selectNoInGroupWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.groupedCablesSettings?.noInGroup ?? null,
+            options: state.cableEntity?.options?.groupedCablesSettings?.noInGroup ?? null
+        } as NumberWithOptions;
+    }
+);
+export const selectNoInParallelWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.parallelCablesSettings?.noInParallel ?? null,
+            options: state.cableEntity?.options?.parallelCablesSettings?.noInParallel ?? null
+        } as NumberWithOptions;
+    }
+);
+export const selectDepthOfLayWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.inGroundProperties?.depthOfLay ?? null,
+            options: state.cableEntity?.options?.inGroundProperties?.depthOfLay ?? null
+        } as NumberWithOptions;
+    }
+);
+export const selectOverrideCdWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.inGroundProperties?.overrideCd ?? null,
+            options: state.cableEntity?.options?.inGroundProperties?.overrideCd ?? null,
+            elected: state.cableEntity?.currentState?.inGroundProperties?.shouldOverrideCd ?? null
+        } as ElectableNumberWithOptions;
+    }
+);
+export const selectDistanceWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.thermalInsulation?.distance ?? null,
+            options: state.cableEntity?.options?.thermalInsulation?.distance ?? null
+        } as NumberWithOptions;
+    }
+);
+export const selectOverrideCiWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.thermalInsulation?.overrideCi ?? null,
+            options: state.cableEntity?.options?.thermalInsulation?.overrideCi ?? null
+        } as NumberWithOptions;
+    }
+);
+export const selectOverrideCgWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.groupedCablesSettings?.overrideCg ?? null,
+            options: state.cableEntity?.options?.groupedCablesSettings?.overrideCg ?? null
+        } as NumberWithOptions;
+    }
+);
+export const selectSpacingWithRangeOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.groupedCablesSettings?.spacing ?? null,
+            options: state.cableEntity?.options?.groupedCablesSettings?.spacing.rangeOptions ?? null
+        } as NumberWithOptions;
+    }
+);
+export const selectCableLengthWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.cableLength?.length ?? null,
+            options: state.cableEntity?.options?.cableLength?.length ?? null
+        } as NumberWithOptions;
+    }
+);
+export const selectOverrideDesignAllowanceWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.cableLength?.overrideDesignAllowance ?? null,
+            options: state.cableEntity?.options?.cableLength?.overrideDesignAllowance ?? null
+        } as NumberWithOptions;
+    }
+);
+export const selectSoilThermalResistivityWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.inGroundProperties?.soilThermalResistivity ?? null,
+            options: state.cableEntity?.options?.inGroundProperties?.soilThermalResistivity ?? null
+        } as NumberWithOptions;
+    }
+);
+export const selectOverrideCsWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.inGroundProperties?.overrideCs ?? null,
+            options: state.cableEntity?.options?.inGroundProperties?.overrideCs ?? null,
+            elected: state.cableEntity?.currentState?.inGroundProperties?.shouldOverrideCs ?? null
+        } as ElectableNumberWithOptions;
+    }
+);
+export const selectTemperatureWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.cableThermalSettings?.temperature ?? null,
+            options: state.cableEntity?.options?.cableThermalSettings?.temperature ?? null
+        } as NumberWithOptions;
+    }
+);
+export const selectOverrideCaWithOptions = createSelector(
+    getCableState,
+    (state: CableState) => {
+        return {
+            value: state.cableEntity?.currentState?.cableThermalSettings?.overrideCa ?? null,
+            options: state.cableEntity?.options?.cableThermalSettings?.overrideCa ?? null,
+            elected: state.cableEntity?.currentState?.cableThermalSettings?.shouldOverrideCa ?? null
+        } as ElectableNumberWithOptions;
+    }
+);
 
 export const groupedNoInGroup = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings?.noInGroup);
 export const groupedNoInGroupOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.noInGroup);

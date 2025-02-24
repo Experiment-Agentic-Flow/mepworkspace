@@ -46,9 +46,7 @@ String.undefinedOrEmpty = function(value: string): boolean {
 
 String.prototype.isInt = function(): boolean {
   const me = <string>this;
-   // tslint:disable-next-line: radix
    const valAsNumber = parseInt(me); // TODO: FormatParse.parseIntegerFromFormat(me, 'N');
-  // tslint:disable-next-line: triple-equals
   return !isNaN(valAsNumber) && me == valAsNumber.toString(); // TODO: FormatParse.getFormattedNumberText(valAsNumber, '')
 };
 
