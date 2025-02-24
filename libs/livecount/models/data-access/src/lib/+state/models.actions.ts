@@ -20,6 +20,7 @@ export enum ModelsActionTypes {
   ModelPropertiesLoaded = '[Models] Model Properties Loaded',
   saveTemplate = '[Models] Save Template',
   saveTemplateSuccess = '[Models] Save Template Success',
+  saveTemplateFailure = '[Models] Save Template Failure',
   getAllTemplates = '[Models] Get All Templates',
   getAllTemplatesSuccess = '[Models] Get All Templates Success',
 }
@@ -57,6 +58,10 @@ export const saveTemplate = createAction(
 );
 export const saveTemplateSuccess = createAction(
   ModelsActionTypes.saveTemplateSuccess,
+  props<{template: Template }>()
+);
+export const saveTemplateFailure = createAction(
+  ModelsActionTypes.saveTemplateFailure,
   props<{template: Template }>()
 );
 export const getAllTemplates = createAction(ModelsActionTypes.getAllTemplates);

@@ -420,10 +420,11 @@ describe('AssembliesFacade', () => {
   it('deleteAssembly should dispatch deleteAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const expectedId = '123456';
+    const assemblyCategory = ASSEMBLY_CATEGORIES.DESIGNATION;
 
-    subject.deleteAssembly(expectedId);
+    subject.deleteAssembly(expectedId, assemblyCategory);
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssembly({ assemblyId: '123456' }));
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssembly({ assemblyId: '123456', assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION }));
   });
 
   it('duplicateAssembly should dispatch duplicateAssembly action', () => {

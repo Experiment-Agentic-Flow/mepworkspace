@@ -13,6 +13,7 @@ import { MockModule } from 'ng-mocks';
   template: `<dx-toolbar [hoverStateEnabled]="true" [items]="toolbarItems" [ngStyle]="{ height: '55px' }">
     <mep-toolbar-templates id="templates" (toolbarItemClicked)="onToolbarItemClicked($event)"></mep-toolbar-templates>
   </dx-toolbar>`,
+  standalone: false
 })
 class WrapperComponent {
   @ViewChild(ToolbarTemplatesComponent) targetComponent: ToolbarTemplatesComponent;

@@ -40,6 +40,7 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
   selector: 'sysque-manage-src-mode-panel-frame',
   templateUrl: './manage-mode-src-panel-frame.component.html',
   styleUrls: ['./manage-mode-src-panel-frame.component.scss'],
+  standalone: false
 })
 export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   @Input() showAddFittingBtn: boolean;

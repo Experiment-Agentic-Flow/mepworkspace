@@ -5,6 +5,7 @@ import { ValueChangedEvent } from 'devextreme/ui/check_box';
   selector: 'mep-multi-select-checkbox',
   templateUrl: './multi-select-checkbox.component.html',
   styleUrl: './multi-select-checkbox.component.scss',
+  standalone: false
 })
 export class MultiSelectCheckboxComponent {
   @Input() selectionState: boolean | null; // false - unchecked, true - checked, null - indeterminate

@@ -16,6 +16,7 @@ import { GlobalConstants } from '../../../../../constants/global-constants';
   selector: 'sysque-cable-tray',
   templateUrl: './cable-tray.component.html',
   styleUrls: ['./cable-tray.component.scss'],
+  standalone: false
 })
 export class CableTrayComponent implements OnInit {
   options: SysqueOptionLineVM[] = [];

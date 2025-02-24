@@ -26,6 +26,7 @@ import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-device-equipment-family-information',
   templateUrl: './device-equipment-family-information.component.html',
   styleUrl: './device-equipment-family-information.component.scss',
+  standalone: false
 })
 export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
   public alertStatus = AlertStatus.Warning;

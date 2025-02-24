@@ -47,10 +47,8 @@ import {
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
 import { NavigationStateService } from './module-services/navigation-state.service';
-import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-orchestration-state.service';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
-import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d/request-license/feature';
 import { Vendorweb3dRequestLicenseDataAccessModule } from '@hcworkspace/vendorweb3d/request-license/data-access';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
@@ -126,7 +124,6 @@ import { DxToastModule } from 'devextreme-angular';
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     provideTransloco({
       config: getTranslocoConfig(),

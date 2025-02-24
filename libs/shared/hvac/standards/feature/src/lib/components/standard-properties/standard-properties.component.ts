@@ -15,7 +15,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
-    selector: 'hvac-standards-standard-properties',
+  selector: 'hvac-standards-standard-properties',
     templateUrl: './standard-properties.component.html',
     styleUrls: ['./standard-properties.component.scss'],
     standalone: true,

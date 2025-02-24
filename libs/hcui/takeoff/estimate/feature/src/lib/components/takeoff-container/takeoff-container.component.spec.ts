@@ -437,6 +437,7 @@ describe('TakeoffContainerComponent', () => {
       { toolbar: ToolbarOptions.EstimateAssemblies, bottomPanelType: TakeoffBottomPanelType.EstimateAssemblies },
       { toolbar: ToolbarOptions.HVAC, bottomPanelType: TakeoffBottomPanelType.HVAC },
       { toolbar: ToolbarOptions.Recommended, bottomPanelType: TakeoffBottomPanelType.Recommended },
+      { toolbar: ToolbarOptions.Designations, bottomPanelType: TakeoffBottomPanelType.Designations },
     ].forEach((testCase) => {
       it('should emit onTakeoffToolbarMenuClicked with corresponding TakeoffBottomPanelType', () => {
         createComponent();

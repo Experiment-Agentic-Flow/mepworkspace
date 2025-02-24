@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
   selector: 'mep-labor',
   templateUrl: './labor.component.html',
   styleUrls: ['./labor.component.scss'],
+  standalone: false
 })
 export class LaborComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;

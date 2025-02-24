@@ -21,7 +21,8 @@ export interface TitleBarItem {
     "./titlebar-dropdown.component.scss",
     "./../bs-dropdown/base-dropdown/base-dropdown.css",
     "./../bs-combobox/bs-combobox.component.css"
-  ]
+  ],
+  standalone: false
 })
 export class TitleBarDropdownComponent extends BaseDropdown implements OnInit, OnDestroy {
   public selectedItem: TitleBarItem;
