@@ -54,6 +54,10 @@ export class FavoritesListItemResolver implements ContentListItemResolver {
                 sourceIdentifier: item.itemId,
                 source: provider.providerKey,
                 itemProps: {
+                  installationType: item.installationType,
+                  material: item.material,
+                  color: item.color,
+                  finish: item.finish,
                   catalogNumber,
                   size,
                   itemType,
