@@ -109,5 +109,38 @@ namespace liveCount_e2e.Steps.DrawingLegend
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       _graphicalTakeoffAnnotationSidePanelHelper.SetAnnotationDescription("LCN_QA");
     }
+
+    [When(@"the estimator draws multiple length runs of varying types")]
+    public void WhenTheEstimatorDrawsMultipleLengthRunsOfVaryingTypes()
+    {
+      PointCoords[] basicLengthPointCoords = { new(85, 85), new(100, 85), new(200, 85), new(250, 85) };
+      PointCoords[] DrawCoords1 = { new(85, 85), new(150, 85), new(250, 85) };
+      PointCoords[] DrawCoords2 = { new(350, 85), new(450, 85), new(600, 85) };
+
+      _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
+      //basic length
+      _lengthHelper.DrawUnlinkedLengthOnLayerStyle("default", basicLengthPointCoords);
+      //adders
+      _lengthHelper.DrawUnlinkedLengthWithAdders();
+      //disconnected length
+      _lengthHelper.DrawDisconnectedLength(DrawCoords1, DrawCoords2);
+      // merge
+      // maybe merge exissting so its less expensive
+      _lengthHelper.DrawUnlinkedLengthOnLayerStyle("default", DrawCoords1);
+      _lengthHelper.DrawUnlinkedLengthOnLayerStyle("default", DrawCoords2);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "merge");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(mergeSelectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(mergeSelectCoords);
+      //split
+      // split existing
+      //add to run
+      // add to run existing
+      // move
+      // move existing
+      //copy paste
+      // copy paste existing
+    }
   }
 }
