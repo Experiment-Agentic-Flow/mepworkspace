@@ -18,6 +18,7 @@ import { ContentSearchEventKeys } from '../../../models/events/content-search-ev
   templateUrl: './results-panel.component.html',
   styleUrls: ['./results-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelComponent> implements OnInit, OnDestroy {
   @Input() options: SearchResultOptions = new SearchResultOptions();

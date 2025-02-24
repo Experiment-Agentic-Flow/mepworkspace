@@ -6,6 +6,7 @@ import { AUX_OUTLET_NAME } from '@hcworkspace/shared/application/navigation/mode
   selector: 'mep-estimation-manage-project',
   templateUrl: './manage-project.component.html',
   styleUrls: ['./manage-project.component.scss'],
+  standalone: false
 })
 export class ManageProjectComponent {
   constructor(private router: Router) {}

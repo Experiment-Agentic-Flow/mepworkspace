@@ -1,6 +1,7 @@
-import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { Observable, skip, Subject, takeUntil, take, combineLatest, filter, tap } from 'rxjs';
+import { Observable, skip, Subject, takeUntil, take, combineLatest, filter } from 'rxjs';
+import { ProductSelectionService } from '../../services/product-selection.service';
 import { SearchService } from '../../services/search.service';
 import { ProductsViewTypes, Filters, Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import {
@@ -11,8 +12,6 @@ import {
   SearchViewModes,
   DEFAULT_RECORD_COUNT,
   PopupState,
-  DownloadScreenType,
-  DownloadFilesData,
   ActionType,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
@@ -25,23 +24,21 @@ import {
   FiltersState,
   SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
-import {
-  DownloadFilesService,
-  PopupControlService,
-  ToastControlService,
-} from '@hcworkspace/vendorweb3d/shared/feature';
-import { Vendorweb3dDownloadFilesFacade, Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ActivatedRoute, Params } from '@angular/router';
 import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { DownloadNotificationsService } from '../../services/download-notifications.service';
 
 @Component({
   selector: 'mep-search',
   templateUrl: './search.component.html',
   styleUrls: ['./search.component.scss'],
+  standalone: false,
 })
-export class SearchComponent implements OnInit, AfterViewInit {
+export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('treeContainer') treeContainer!: ElementRef;
 
   toggleTreeView: boolean;
@@ -59,32 +56,27 @@ export class SearchComponent implements OnInit, AfterViewInit {
   items: Product[] = [];
   filtersData: Filters;
   selectedProducts: Product[];
-  allProductsPerPageSelectionState: boolean | null; // false - unchecked, true - checked, null - indeterminate
-  hasSelectedSchedule: boolean;
+  productsPageSelectionState: boolean | null; // false - unchecked, true - checked, null - indeterminate
   hasExtendedAccess: boolean;
   productDetails$: Observable<any>;
   areProductDetailsLoading$: Observable<boolean>;
   productDetailsLoadingError$: Observable<any>;
-
   isProductPopupVisible$: Observable<boolean>;
   isDownloadsPopupVisible$: Observable<boolean>;
   isSignInPopupVisible$: Observable<boolean>;
-  isRoutePopupVisible$: Observable<boolean>;
   isGuestPopupVisible$: Observable<boolean>;
   isFileReplacePopupVisible$: Observable<boolean>;
-
   routePopupData: PopupState;
   treeContainerWidth: number = 0;
   resizeObserver: ResizeObserver;
   showToastNotification: boolean;
   toastConfig: ToastConfig;
-  selectedProductsMap: Record<number, boolean> = {};
   Math = Math;
-  selectedProductsPerPage: Record<number, Set<number>> = {};
 
   private unsubscribe = new Subject<void>();
 
   constructor(
+    public selectionService: ProductSelectionService,
     private productFacade: Vendorweb3dProductFacade,
     private searchFacade: Vendorweb3dSearchFacade,
     private searchService: SearchService,
@@ -94,15 +86,9 @@ export class SearchComponent implements OnInit, AfterViewInit {
     private popupControlService: PopupControlService,
     private licenseFacade: LicenseFacade,
     private authenticateFacade: MepAuthenticateFacade,
-    private toastControlService: ToastControlService,
     private fileDownloadService: DownloadFilesService,
-    private downloadFilesFacade: Vendorweb3dDownloadFilesFacade
+    private downloadNotificationsService: DownloadNotificationsService
   ) {}
-
-  /* istanbul ignore next */
-  ngAfterViewInit() {
-    this.resizeObserver.observe(this.treeContainer.nativeElement);
-  }
 
   ngOnInit() {
     this.subscribeToElementsResize();
@@ -119,10 +105,7 @@ export class SearchComponent implements OnInit, AfterViewInit {
     this.subscribeToProductSelection();
     this.subscribeToRouteFolderPopup();
     this.checkUserAccess();
-    this.subscribeToDownloadsList();
-    this.handleDownloadSuccess();
-    this.handleDownloadFailure();
-    this.handleBrowserNotSupportedError();
+    this.initDownloadNotifications();
 
     this.productDetails$ = this.productFacade.productDetails$;
     this.areProductDetailsLoading$ = this.productFacade.areProductDetailsLoading$;
@@ -132,6 +115,11 @@ export class SearchComponent implements OnInit, AfterViewInit {
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
     this.isGuestPopupVisible$ = this.popupControlService.showGuestPopup;
     this.isFileReplacePopupVisible$ = this.popupControlService.showFileReplacePopup;
+  }
+
+  /* istanbul ignore next */
+  ngAfterViewInit() {
+    this.resizeObserver.observe(this.treeContainer.nativeElement);
   }
 
   subscribeToFiltersData(): void {
@@ -146,8 +134,10 @@ export class SearchComponent implements OnInit, AfterViewInit {
       this.totalResultCount = products.totalItems;
       this.areProductsLoading = products.loading;
       this.totalPages = products.totalPages;
-
-      this.setAllProductsPerPageSelectionState();
+      this.productsPageSelectionState = this.selectionService.getProductsPageSelectionState(
+        this.items,
+        this.pageNumber
+      );
     });
   }
 
@@ -155,20 +145,11 @@ export class SearchComponent implements OnInit, AfterViewInit {
     this.searchFacade.filtersState$.pipe(takeUntil(this.unsubscribe)).subscribe((filtersState) => {
       this.transformedFilters = this.transformToFilters(filtersState);
       this.searchFacade.clearSelectedProductsWithFiles();
-
-      this.clearSelectedProductsPerPage();
-
+      this.selectionService.clearSelectedProductsPerPage();
       this.filtersState = filtersState;
 
       if (filtersState.touched) {
-        this.pageNumber = 1;
-        this.searchFacade.loadProducts(
-          SearchLoadTypes.New,
-          this.searchKey,
-          DEFAULT_RECORD_COUNT,
-          this.pageNumber,
-          this.transformedFilters
-        );
+        this.loadProducts(this.searchKey);
       }
     });
   }
@@ -198,9 +179,6 @@ export class SearchComponent implements OnInit, AfterViewInit {
     this.searchFacade.selectSchedule$
       .pipe(
         takeUntil(this.unsubscribe),
-        tap((selectedSchedule: Schedule) => {
-          this.hasSelectedSchedule = !!selectedSchedule?.schedulePath;
-        }),
         filter((selectedSchedule: Schedule) => !!selectedSchedule?.schedulePath)
       )
       .subscribe((selectedSchedule: Schedule) => {
@@ -213,13 +191,15 @@ export class SearchComponent implements OnInit, AfterViewInit {
   subscribeToProductSelection(): void {
     this.searchFacade.selectProductsWithFiles$.pipe(takeUntil(this.unsubscribe)).subscribe((products) => {
       this.selectedProducts = products;
-      this.selectedProductsMap = this.generateSelectedProductsMap();
 
-      if (!products.length && Object.entries(this.selectedProductsPerPage).length) {
-        this.clearSelectedProductsPerPage();
+      if (!products.length && Object.entries(this.selectionService.selectedProductsPerPage).length) {
+        this.selectionService.clearSelectedProductsPerPage();
       }
 
-      this.setAllProductsPerPageSelectionState();
+      this.productsPageSelectionState = this.selectionService.getProductsPageSelectionState(
+        this.items,
+        this.pageNumber
+      );
     });
   }
 
@@ -233,13 +213,13 @@ export class SearchComponent implements OnInit, AfterViewInit {
     const itemIds = this.items.map((item) => item.id);
 
     if (
-      (event && !this.allProductsPerPageSelectionState) ||
-      (event === null && !this.selectedProductsPerPage[this.pageNumber]?.size)
+      (event && !this.productsPageSelectionState) ||
+      (event === null && !this.selectionService.selectedProductsPerPage[this.pageNumber]?.size)
     ) {
-      this.selectAllProductsOnPage(itemIds);
+      this.selectionService.selectAllProductsOnPage(itemIds, this.pageNumber);
       this.searchFacade.selectProductsWithFiles(this.items);
-    } else if (event === false && this.allProductsPerPageSelectionState) {
-      this.deselectAllProductsOnPage();
+    } else if (event === false && this.productsPageSelectionState) {
+      this.selectionService.deselectAllProductsOnPage(this.pageNumber);
       this.searchFacade.removeSelectedProductsWithFiles(itemIds);
     }
   }
@@ -260,8 +240,8 @@ export class SearchComponent implements OnInit, AfterViewInit {
     });
   }
 
-  loadProducts(searchKey: string): void {
-    this.pageNumber = 1;
+  loadProducts(searchKey = '', pageNumber = 1): void {
+    this.pageNumber = pageNumber;
     this.areProductsLoading = true;
     this.searchFacade.loadProducts(
       SearchLoadTypes.New,
@@ -301,11 +281,11 @@ export class SearchComponent implements OnInit, AfterViewInit {
   }
 
   applyFiltersByQuery(params: Params): void {
-    const manufacturers = this.getFilterData('manufacturers', params['manufacturers']);
-    const categories = this.getFilterData('categories', params['categories']);
-    const materials = this.getFilterData('materials', params['materials']);
-    const installTypes = this.getFilterData('installTypes', params['installTypes']);
-    const productTypes = this.getFilterData('productTypes', params['productTypes']);
+    const manufacturers = params['manufacturers'] || DEFAULT_FILTER_VALUE;
+    const categories = params['categories'] || DEFAULT_FILTER_VALUE;
+    const materials = params['materials'] || DEFAULT_FILTER_VALUE;
+    const installTypes = params['installTypes'] || DEFAULT_FILTER_VALUE;
+    const productTypes = params['productTypes'] || DEFAULT_FILTER_VALUE;
     const fergusonFeatured = params['fergusonFeatured'] || false;
 
     this.filtersState = {
@@ -325,15 +305,12 @@ export class SearchComponent implements OnInit, AfterViewInit {
     this.searchFacade.setFiltersState(this.filtersState);
   }
 
-  getFilterData(type: string, param: string): string {
-    return param || DEFAULT_FILTER_VALUE;
-  }
-
   ngOnDestroy(): void {
     this.searchFacade.clearSelectedSchedule();
     this.searchFacade.clearSelectedProductsWithFiles();
     this.unsubscribe.next();
     this.resizeObserver?.disconnect();
+    this.downloadNotificationsService.destroy();
   }
 
   fetchAndShowProductDetails(product: Product): void {
@@ -354,27 +331,8 @@ export class SearchComponent implements OnInit, AfterViewInit {
     this.productsViewType = viewType;
   }
 
-  private checkUserAccess(): void {
-    combineLatest([this.authenticateFacade.validAuthentication$, this.licenseFacade.licenseCheckedOut$])
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([isAuthenticated, hasLicense]: [boolean, boolean]) => {
-        this.hasExtendedAccess = isAuthenticated && hasLicense;
-      });
-  }
-
-  onPageChange(event: CustomEvent) {
-    if (!this.areProductsLoading) {
-      this.pageNumber = event.detail;
-      this.areProductsLoading = true;
-
-      this.searchFacade.loadProducts(
-        SearchLoadTypes.New,
-        this.searchKey,
-        DEFAULT_RECORD_COUNT,
-        this.pageNumber,
-        this.transformedFilters
-      );
-    }
+  onPageChange(event: CustomEvent): void {
+    !this.areProductsLoading && this.loadProducts(this.searchKey, event.detail);
   }
 
   subscribeToElementsResize(): void {
@@ -389,17 +347,13 @@ export class SearchComponent implements OnInit, AfterViewInit {
   }
 
   productSelected(product: Product): void {
-    this.addToSelectedProductsPerPage(product.id);
+    this.selectionService.addToSelectedProductsPerPage(product.id, this.pageNumber);
     this.searchFacade.selectProductsWithFiles([product]);
   }
 
   productSelectRemoved(productId: number): void {
-    this.removeFromSelectedProductsPerPage(productId);
+    this.selectionService.removeFromSelectedProductsPerPage(productId, this.pageNumber);
     this.searchFacade.removeSelectedProductsWithFiles([productId]);
-  }
-
-  showToastNotificationChange(showToastNotification: boolean): void {
-    this.showToastNotification = showToastNotification;
   }
 
   openDownloadList(): void {
@@ -411,119 +365,39 @@ export class SearchComponent implements OnInit, AfterViewInit {
     this.fileDownloadService.openHistoryTab.next(true);
   }
 
-  handleBrowserNotSupportedError(): void {
-    this.fileDownloadService.browserNotSupportError
-      .pipe(
-        filter((screen) => screen === DownloadScreenType.ProductView),
-        takeUntil(this.unsubscribe)
-      )
-      .subscribe(() => {
-        this.toastConfig = this.toastControlService.getBrowserNotSupportToastConfig('650px');
-        this.displayToastNotification();
-      });
-  }
-
-  handleDownloadSuccess(): void {
-    this.fileDownloadService.downloadFilesSuccess
-      .pipe(
-        filter((status) => status.screenType === DownloadScreenType.ProductView),
-        takeUntil(this.unsubscribe)
-      )
-      .subscribe((downloadFilesData: DownloadFilesData) => {
-        if (downloadFilesData.ids.length) {
-          this.toastConfig = this.toastControlService.getSuccessToastConfig(
-            ActionType.Download,
-            downloadFilesData.ids.length,
-            '560px',
-            this.hasExtendedAccess
-          );
-          this.searchFacade.clearSelectedProductsWithFiles();
-          this.clearSelectedProductsPerPage();
-          this.displayToastNotification();
-        }
-      });
-  }
-
-  handleDownloadFailure(): void {
-    this.fileDownloadService.downloadFilesFailed
-      .pipe(
-        filter((status) => status.screenType === DownloadScreenType.ProductView),
-        takeUntil(this.unsubscribe)
-      )
-      .subscribe((downloadFilesData: DownloadFilesData) => {
-        if (downloadFilesData.ids.length) {
-          this.toastConfig = this.toastControlService.getFailedToastConfig(downloadFilesData.ids.length, '560px');
-          this.displayToastNotification();
-        }
-      });
-  }
-
-  displayToastNotification(): void {
-    this.showToastNotification = true;
-  }
-
-  subscribeToDownloadsList(): void {
-    this.downloadFilesFacade.downloadsList$
-      .pipe(
-        skip(1),
-        filter(
-          (downloadsList) =>
-            downloadsList.screenType === DownloadScreenType.ProductView && !!downloadsList.addedItemsCount
-        ),
-        takeUntil(this.unsubscribe)
-      )
-      .subscribe((files) => {
-        this.toastConfig = this.toastControlService.getSuccessToastConfig(
-          ActionType.AddToDownload,
-          files.addedItemsCount,
-          '560px',
-          this.hasExtendedAccess
-        );
-        this.displayToastNotification();
-      });
+  showToastNotificationChange(showToastNotification: boolean): void {
+    this.showToastNotification = showToastNotification;
   }
 
   trackProducts(index: number, product: Product): number {
     return product.id;
   }
 
-  generateSelectedProductsMap(): Record<number, boolean> {
-    return this.selectedProducts.reduce(
-      (acc, item) => {
-        acc[item.id] = true;
-        return acc;
-      },
-      {} as Record<number, boolean>
-    );
+  initDownloadNotifications(): void {
+    this.downloadNotificationsService.initDownloadNotifications(this.hasExtendedAccess);
+    this.downloadNotificationsService.toastConfig$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((config: ToastConfig): void => {
+        if (config) {
+          this.toastConfig = config;
+          this.showToastNotification = true;
+        }
+      });
+    this.downloadNotificationsService.actionType$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((actionType: string): void => {
+        if (actionType === ActionType.Download) {
+          this.searchFacade.clearSelectedProductsWithFiles();
+          this.selectionService.clearSelectedProductsPerPage();
+        }
+      });
   }
 
-  addToSelectedProductsPerPage(productId: number): void {
-    if (!this.selectedProductsPerPage[this.pageNumber]) {
-      this.selectedProductsPerPage[this.pageNumber] = new Set();
-    }
-
-    this.selectedProductsPerPage[this.pageNumber].add(productId);
-  }
-
-  removeFromSelectedProductsPerPage(productId: number): void {
-    this.selectedProductsPerPage[this.pageNumber]?.delete(productId);
-  }
-
-  selectAllProductsOnPage(productIds: number[]) {
-    this.selectedProductsPerPage[this.pageNumber] = new Set(productIds);
-  }
-
-  deselectAllProductsOnPage() {
-    this.selectedProductsPerPage[this.pageNumber]?.clear();
-  }
-
-  clearSelectedProductsPerPage() {
-    this.selectedProductsPerPage = {};
-  }
-
-  setAllProductsPerPageSelectionState() {
-    const size = this.selectedProductsPerPage[this.pageNumber]?.size;
-
-    this.allProductsPerPageSelectionState = !size ? false : size < this.items.length ? null : true;
+  private checkUserAccess(): void {
+    combineLatest([this.authenticateFacade.validAuthentication$, this.licenseFacade.licenseCheckedOut$])
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(([isAuthenticated, hasLicense]: [boolean, boolean]) => {
+        this.hasExtendedAccess = isAuthenticated && hasLicense;
+      });
   }
 }

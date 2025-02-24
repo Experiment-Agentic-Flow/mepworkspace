@@ -9,6 +9,7 @@ import {
 @Component({
   selector: 'mep-add-image',
   templateUrl: './add-image.component.html',
+  standalone: false
 })
 export class AddImageComponent implements OnChanges {
   @ViewChild('fileInput') fileInput: ElementRef<HTMLInputElement>;

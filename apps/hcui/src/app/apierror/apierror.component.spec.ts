@@ -7,7 +7,10 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { ApierrorComponent } from './apierror.component';
 
-@Component({ template: '' })
+@Component({
+  template: '',
+  standalone: false
+})
 class FakeComponent {}
 
 describe('ApierrorComponent', () => {

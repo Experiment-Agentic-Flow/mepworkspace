@@ -184,7 +184,6 @@ export class AnnotationsFacade {
   isAnnotationDetailsPanelPinned$ = this.store.select(this.annotationsSelectors.getIsAnnotationDetailsPanelPinned);
   isAnnotationDetailsPanelOpen$ = this.store.select(this.annotationsSelectors.getShowAnnotationDetailsPanel);
   isEstimatingFilteringEnabled$ = this.store.select(this.annotationsSelectors.getIsEstimatingFilteringEnabled);
-  isMeasurementReportInProgress$ = this.store.select(this.annotationsSelectors.getIsMeasurementReportInProgress);
   isAutoAlignComplete$ = this.store.select(this.annotationsSelectors.getIsAutoAlignComplete);
   isDrawingAlignError$ = this.store.select(this.annotationsSelectors.getIsDrawingAlignError);
   filterTakeoffIds$ = this.store.select(this.annotationsSelectors.getFilterTakeoffIds);
@@ -413,13 +412,11 @@ export class AnnotationsFacade {
       this.splitSaveAnnotationGroups(annotationGroups);
     } else if (actionType === ActionType.merge) {
       this.mergeSaveAnnotationGroups(annotationGroups);
+    } else if (actionType === ActionType.linkedViewDelete) {
+      this.deleteLinkedViewAnnotations(annotationGroups);
     } else {
       this.saveAnnotationGroups(annotationGroups);
     }
-  }
-
-  getMeasurementReportData(measurementReportRequestObject: MeasurementReportRequest, estimateName: string) {
-    this.store.dispatch(AnnotationActions.getMeasurementReportData(measurementReportRequestObject, estimateName));
   }
 
   updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number) {
@@ -481,7 +478,7 @@ export class AnnotationsFacade {
       payload.push({
         annotationGroup: { id: groupIdToDelete, annotations: [] } as AnnotationGroup,
         actionType: data.actionType,
-        crudOperation: CrudOperation.save,
+        crudOperation: CrudOperation.delete,
       });
     });
     this.saveAnnotationGroupsByAction(payload);

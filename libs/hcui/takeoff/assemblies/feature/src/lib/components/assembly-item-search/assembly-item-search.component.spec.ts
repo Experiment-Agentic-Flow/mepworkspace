@@ -12,26 +12,24 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
-import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
+import { EMPTY, of } from 'rxjs';
 import { AssemblyItemSearchComponent } from './assembly-item-search.component';
+import { LibraryTakeoffSearchConfigFactoryService } from '../../services/library-takeoff-search-config-factory.service';
+import { FavoriteListsSearchConfigFactoryService } from '../../services/favorite-lists-search-config-factory.service';
 
 describe('AssemblyTakeoffItemSearchComponent', () => {
+  let libraryTakeoffSearchConfigFactoryServiceStub = MockService(LibraryTakeoffSearchConfigFactoryService);
+  let favoriteListsSearchConfigFactoryServiceStub = MockService(FavoriteListsSearchConfigFactoryService);
   beforeEach(async () => {
     const toastServiceStub = MockService(MepToastService);
     const itemsFacadeStub = MockService(AssemblyItemsFacade);
 
-    const takeoffAssembliesFeatureStateServiceInterfaceStub = MockService(
-      TakeoffAssembliesFeatureStateServiceInterface
-    );
-    takeoffAssembliesFeatureStateServiceInterfaceStub.favoritesSearchProviderConfigs$ = of(<any>[
-      { provideName: 'library' },
-      { provideName: 'topaz' },
-    ]);
-
-    takeoffAssembliesFeatureStateServiceInterfaceStub.librarySearchProviderConfigs$ = of(<any>[
-      { provideName: 'library' },
-    ]);
+   libraryTakeoffSearchConfigFactoryServiceStub.librarySearchProviderConfigs$ = of(
+    <any>[{ provideName: 'library' }]
+  );
+   favoriteListsSearchConfigFactoryServiceStub.favoritesSearchProviderConfigs$ = of(
+    <any>[{ provideName: 'library' }, { provideName: 'topaz' }]
+  );
 
     await TestBed.configureTestingModule({
       imports: [
@@ -51,10 +49,8 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
         MockComponent(CustomItemGridComponent),
       ],
       providers: [
-        {
-          provide: TakeoffAssembliesFeatureStateServiceInterface,
-          useFactory: () => takeoffAssembliesFeatureStateServiceInterfaceStub,
-        },
+        {provide: LibraryTakeoffSearchConfigFactoryService, useFactory: () => libraryTakeoffSearchConfigFactoryServiceStub },
+        {provide: FavoriteListsSearchConfigFactoryService, useFactory: () => favoriteListsSearchConfigFactoryServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
         { provide: AssemblyItemsFacade, useFactory: () => itemsFacadeStub },
       ],
@@ -147,21 +143,21 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     });
 
     it('should set library search as active tab when library search tab clicked', () => {
-      takeoffToolbarComponent.searchClicked.emit(ToolbarOptions.Search);
+      takeoffToolbarComponent.activeToolbarItemChange.emit(ToolbarOptions.Search);
       fixture.detectChanges();
 
       expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.Search);
     });
 
     it('should set custom item as active tab when custom item tab clicked', () => {
-      takeoffToolbarComponent.addCustomItemClicked.emit(ToolbarOptions.CustomItem);
+      takeoffToolbarComponent.activeToolbarItemChange.emit(ToolbarOptions.CustomItem);
       fixture.detectChanges();
 
       expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.CustomItem);
     });
 
     it('should set favorites as active tab when favorites tab clicked', () => {
-      takeoffToolbarComponent.favoritesTakeoffClicked.emit(ToolbarOptions.Favorites);
+      takeoffToolbarComponent.activeToolbarItemChange.emit(ToolbarOptions.Favorites);
       fixture.detectChanges();
 
       expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.Favorites);

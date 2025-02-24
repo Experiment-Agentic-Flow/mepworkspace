@@ -18,6 +18,7 @@ import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-import-schedule',
   templateUrl: './import-schedule.component.html',
   styleUrls: ['./import-schedule.component.scss'],
+  standalone: false
 })
 export class ImportScheduleComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();

@@ -1,6 +1,6 @@
 // This is the primary spec file for alternate.component. to demonstrate breaking apart long spec files (like estimate.component's).
 // It doesn't mean this component is long.
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -15,7 +15,6 @@ import { WbsType } from "../../../data/WbsType";
 import { WbsHierarchy } from "../../../data/WbsHierarchy";
 import { WbsItem } from "../../../data/WbsItem";
 import { WbsItemFlags } from "../../../data/WbsItemFlags"
-import { ChangeType } from '@hcworkspace/ecui/utils-common';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { HttpClientModule } from '@angular/common/http';

@@ -5,7 +5,6 @@ import {
   AnnotationGroupSaveObject,
   AnnotationPropertiesToUpdate,
   DescriptionByTakeoffIds,
-  MeasurementReportRequest,
   OrderDirection,
   TakeOffIdsByDrawingId,
   TakeOffIdsByDrawingIdAndMultiPageId,
@@ -391,25 +390,10 @@ export const manuallyAlignDrawingsSuccess = createAction(
 
 export const manuallyAlignDrawingsError = createAction('[Annotations] Manual Align Drawings Error');
 
-export const getMeasurementReportData = createAction(
-  '[Annotations] Get Measurement Report Data',
-  (measurementReportRequestObject: MeasurementReportRequest, estimateName: string) => ({
-    measurementReportRequestObject,
-    estimateName,
-  })
-);
-
-export const getMeasurementReportDataSuccess = createAction(
-  '[Annotations] Get Measurement Report Data Success',
-  (filename: string) => ({ filename })
-);
-
 export const updateCurrentAdderOrElevationValue = createAction(
   '[Annotations] Update Current Adder and Elevation Value',
   (currentAdderOrElevationValue?: number) => ({ currentAdderOrElevationValue })
 );
-
-export const getMeasurementReportDataError = createAction('[Annotations] Measurement Report Data Error');
 
 export const deleteTakeoffSuccess = createAction(
   '[Annotations] Delete Takeoff Success',
@@ -558,9 +542,6 @@ const allAnnotationActions = union({
   updateAnnotationFilterCategories,
   updateFilterTakeoffIds,
   updateAnnotationBaseFilters,
-  getMeasurementReportData,
-  getMeasurementReportDataSuccess,
-  getMeasurementReportDataError,
   updateCurrentAdderOrElevationValue,
   deleteTakeoffSuccess,
   unlinkAnnotationSuccess,

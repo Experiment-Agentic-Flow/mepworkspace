@@ -7,6 +7,7 @@ export const updateProductState = createAction(
   '[ProductDetails] Update State',
   props<{ restoredState: ProductState }>()
 );
+export const resetState = createAction('[ProductDetails] Reset Product Details State');
 
 export const loadProductDetails = createAction(
   '[ProductDetails] Load Product Details',

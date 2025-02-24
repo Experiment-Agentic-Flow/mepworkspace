@@ -21,7 +21,8 @@ import * as $ from "jquery";
   // tslint:disable-next-line: component-selector
   selector: 'field-list-dropdown',
   templateUrl: './field-list-dropdown.component.html',
-  styleUrls: ['./../bs-dropdown/base-dropdown/base-dropdown.css', './field-list-dropdown.component.scss']
+  styleUrls: ['./../bs-dropdown/base-dropdown/base-dropdown.css', './field-list-dropdown.component.scss'],
+  standalone: false
 })
 export class FieldListDropdownComponent implements OnInit {
   // Need true for valid itemTemplate

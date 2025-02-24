@@ -4,6 +4,7 @@
   "sourceRoot": "libs/ecui/ui-common/src",
   "projectType": "library",
   "prefix": "twineworkspace",
+  "tags": ["scope:ecui-common", "type:ui"],
   "targets": {
     "test": {
       "executor": "@angular-devkit/build-angular:karma",

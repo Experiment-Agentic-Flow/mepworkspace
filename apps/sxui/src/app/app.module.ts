@@ -28,7 +28,6 @@ import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import {
   SharedApplicationSettingsDataAccessModule,
 } from '@hcworkspace/shared/application-settings/data-access';
-import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import {
   SharedContentDistributorManagementFeatureModule,
   StateService as SharedContentDistributorManagementStateServiceInterface,
@@ -84,7 +83,6 @@ import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authentica
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
-import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { ProcurementProjectsStateService } from './module-services/procurement-projects-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
@@ -133,7 +131,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
       loader: TranslocoHttpLoader
     }),
     provideTranslocoLocale(),
-    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
     { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },
     {
       provide: SharedContentDistributorManagementStateServiceInterface,

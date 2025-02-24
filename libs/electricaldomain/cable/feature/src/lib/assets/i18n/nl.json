@@ -13,7 +13,6 @@
     },
     "details": {
         "cableType": "Kabel type",
-        "change": "Wijzigen",
         "euroClass": "Euroklasse",
         "euroClassToolTip": "Klasse Aca = Een product dat in aanmerking moet komen voor klasse Aca moet worden getest volgens EN ISO 1716.\n\nKlasse B1ca = Een product dat in aanmerking moet komen voor klasse B1ca moet worden getest volgens EN 60332-1-2. Producten die voldoen aan de criteria van EN 60332-1-2 moeten aanvullend worden getest volgens EN 50399 (ontstekingsbron van 30 kW).\n\nKlassen B2ca, Cca, Dca = Een product dat in aanmerking moet komen voor klasse Dca, Cca of B2ca moet worden getest volgens EN 60332-1-2. Producten die voldoen aan de criteria van EN 60332-1-2 moeten aanvullend worden getest volgens EN 50399 (ontstekingsbron van 20,5 kW).\n\nKlasse Eca = Een product dat in aanmerking moet komen voor klasse Eca moet worden getest volgens EN 60332-1-2.\n\nKlasse Fca = Is niet opgenomen in Electricaldomain omdat dit geen geldige optie voor kabels is volgens Electricaldomain.",
         "smokeProduction": "Rook ontwikkeling",
@@ -36,8 +35,8 @@
         "calcDesignAllowance": "Berekende ontwerptolerantie (m)",
         "totalLength": "Totale lengte (m)",
         "sizeRating": "Doorsnede & nominale waarde",
-        "depthOfLay": "Diepte van ligging",
-        "soilThermalRes": "Thermisch weerstandsvermogen bodem",
+        "depthOfLay": "Diepte van ligging (m)",
+        "soilThermalRes": "Thermisch weerstandsvermogen bodem\n(K.m/W)",
         "complies2Reg": "Conformt met regulatie {{reg1}} and/or {{reg2}}",
         "complies1Reg": "Conformt met regulatie {{reg1}}",
         "concealCables": "Kabels geinstalleerde in ",
@@ -48,6 +47,8 @@
         "distance": "Afstand",
         "conduit": "Buis",
         "trunking": "Kabelgoot",
+        "30mARCD": "30 mA aardlekschakelaar is vereist",
+        "configuration": "Configuratie",
         "errors": {
             "cableLength": "Lengte van kabel moet tussen {{min}} m en {{max}} m zijn.",
             "overriddenDesignAllowance": "Ontwerptolerantie moet tussen {{min}} m en {{max}} m zijn.",

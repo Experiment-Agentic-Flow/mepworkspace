@@ -1,4 +1,4 @@
-import { DataType } from "@hcworkspace/ecui/utils-common";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { GridPanel, Column } from '@mescius/wijmo.grid';
 import { SpreadsheetHelper } from "./spreadsheet-helper";
 import { ViewColumnInfo } from "./view/view-info";

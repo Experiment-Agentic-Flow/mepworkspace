@@ -9,6 +9,7 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
   selector: 'mep-breakmaster',
   templateUrl: './breakmaster.component.html',
   styleUrls: ['./breakmaster.component.scss'],
+  standalone: false
 })
 export class BreakmasterComponent implements OnInit, OnDestroy {
   @Input() isV2Estimate: boolean;

@@ -116,11 +116,7 @@
           <p class="percent-complete">{{ t('percentComplete', { percent: selectedFile().progressValue }) }}</p>
           <p class="estimated-time" *ngIf="isEstimatedTimeRemainingVisible()">
             |
-            {{
-              selectedFile().estimatedTimeRemaining > 0
-                ? t('estimatedTimeRemaining', { estimatedTime: selectedFile().estimatedTimeRemaining })
-                : t('lessThanAMinute')
-            }}
+            {{ estimateTimeRemainingText() }}
           </p>
         </div>
       </ng-template>

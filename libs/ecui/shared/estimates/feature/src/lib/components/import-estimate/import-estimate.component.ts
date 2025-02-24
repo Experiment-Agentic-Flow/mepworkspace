@@ -57,7 +57,8 @@ export class ImportEstimateData {
   styleUrls: [
     './import-estimate.component.css',
     '../../../../../../../ui-common/src/lib/components/modals/bs-modal.css'
-  ]
+  ],
+  standalone: false
 })
 export class ImportEstimateComponent {
   @ViewChild('combo1') combo1: BsComboBoxComponent;

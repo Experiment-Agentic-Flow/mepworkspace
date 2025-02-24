@@ -103,6 +103,26 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     { dispatch: false }
   );
 
+  selectAnnotationsByMeasurementIdsOnDrawing$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.selectAnnotationsByMeasurementIdsOnDrawing),
+        map(({ measurementIds, drawingId, isExternal }) => {
+          const loadedDrawing = this.sharedGraphicalTakeoffFacade.loadedDrawing();
+
+          if (loadedDrawing.id === drawingId) {
+            this.annotationSelectionManager.selectAnnotationsByMeasurementIds(measurementIds, isExternal);
+          } else {
+            this.drawingsApi.selectDrawing(drawingId);
+            this.sharedGraphicalTakeoffFacade.annotationsLoaded$.pipe(take(2)).subscribe(() => {
+              this.annotationSelectionManager.selectAnnotationsByMeasurementIds(measurementIds, isExternal);
+            });
+          }
+        })
+      ),
+    { dispatch: false }
+  );
+
   drawSearchResults$ = createEffect(
     () =>
       this.actions$.pipe(

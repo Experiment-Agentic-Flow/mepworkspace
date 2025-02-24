@@ -11,12 +11,14 @@ import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/
   selector: 'mep-home-page-header',
   templateUrl: './home-page-header.component.html',
   styleUrl: './home-page-header.component.scss',
+  standalone: false
 })
 export class HomePageHeaderComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
   hasExtendedAccess: boolean;
   isAuthenticated: boolean;
   isNotProduction: boolean;
+  isQA: boolean;
   downloadListLength: number;
 
   constructor(
@@ -31,6 +33,7 @@ export class HomePageHeaderComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.checkUserAccess();
     this.isNotProduction = this.environmentsService.isNotProduction();
+    this.isQA = this.environmentsService.isQA();
     this.downloadFilesFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((downloadList) => {
       this.downloadListLength = downloadList.items.length;
     });

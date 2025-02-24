@@ -8,6 +8,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-annotation-layer',
   templateUrl: './annotation-layer.component.html',
   styleUrls: ['./annotation-layer.component.scss'],
+  standalone: false
 })
 export class AnnotationLayerComponent implements OnInit {
   isManageLayerVisible$: Observable<boolean>;

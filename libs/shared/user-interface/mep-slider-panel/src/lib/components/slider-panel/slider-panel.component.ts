@@ -18,6 +18,7 @@ import {
   templateUrl: './slider-panel.component.html',
   styleUrls: ['./slider-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class SliderPanelComponent implements AfterViewInit, OnChanges {
   @ViewChild('panel') public panel: ElementRef<any>;
