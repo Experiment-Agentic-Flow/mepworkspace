@@ -1,10 +1,14 @@
+import { EventEmitter } from '@angular/core';
+import { FormControl, FormsModule, NgModel } from '@angular/forms';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { LoadVoltageDropLimitComponent } from './load-voltage-drop-limit.component';
-import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facade';
+import { of, EMPTY } from 'rxjs';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { EMPTY } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+
+import { LoadVoltageDropLimitComponent } from './load-voltage-drop-limit.component';
+import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facade';
+import { VoltageDropOptions } from '../../../../../data-access/src';
 
 describe('LoadVoltageDropLimitComponent', () => {
   let component: LoadVoltageDropLimitComponent;
@@ -21,6 +25,7 @@ describe('LoadVoltageDropLimitComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
+        FormsModule,
         LoadVoltageDropLimitComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -339,39 +344,213 @@ describe('LoadVoltageDropLimitComponent', () => {
 
   it('should update limit percentage', ()=>{
     createComponent();
-    const mockEvent = { target: { valueAsNumber: 1 } } as unknown as Event;
-    let supplySecondaryV1Actual = 65;
-    let limitPercentageOpts = {
-      minValue: 0,
-      minValueInclusive: true,
-      maxValue: 100,
-      maxValueInclusive: true,
-      available: true,
-      notAvailableReason: '',
-      decimalPlaces: 2,
-      additionalInfo: ''
-     };
 
-     component.onUpdateLimitPercentage(mockEvent, limitPercentageOpts, supplySecondaryV1Actual);
+    const model: Partial<NgModel> = {
+      control: new FormControl(),
+      name: 'mockName',
+      valueAccessor: null,
+      viewModel: null,
+      update: new EventEmitter(),
+      reset: () => {},
+      path: ['mockPath'],
+      valid: true,
+      invalid: false,
+      pending: false,
+      disabled: false,
+      enabled: true,
+      pristine: true,
+      dirty: false,
+      touched: false,
+      untouched: true,
+      statusChanges: of('VALID'),
+      valueChanges: of(null),
+      status: 'VALID',
+      errors: null,
+      hasError: () => false,
+      getError: () => null,
+      get value(): any {
+        return 1;
+      }
+    };
+
+    let limitPercentageOpts: VoltageDropOptions = {
+      useGlobalLimit: { available: true, notAvailableReason: '' },
+      limitPercentage: {
+        minValue: 0,
+        minValueInclusive: true,
+        maxValue: 100,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 2,
+        additionalInfo: ''
+      },
+      isFedBySupply: true,
+      localMinVoltage: {
+        minValue: 0,
+        minValueInclusive: true,
+        maxValue: 100,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 2,
+        additionalInfo: ''
+      },
+      supplySecondaryV1Actual: 0,
+      limitVoltDropApplied: {
+        minValue: -1.7976931348623157E+308,
+        minValueInclusive: true,
+        maxValue: 1.7976931348623157E+308,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 2,
+        additionalInfo: ''
+      },
+      wiringSystemLength: {
+        minValue: -1.7976931348623157E+308,
+        minValueInclusive: true,
+        maxValue: 1.7976931348623157E+308,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 3,
+        additionalInfo: ''
+      },
+      extraAllowance: {
+        minValue: -1.7976931348623157E+308,
+        minValueInclusive: true,
+        maxValue: 1.7976931348623157E+308,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 3,
+        additionalInfo: ''
+      },
+      totalAllowance: {
+        minValue: -1.7976931348623157E+308,
+        minValueInclusive: true,
+        maxValue: 1.7976931348623157E+308,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 3,
+        additionalInfo: ''
+      },
+      supplyId: null,
+      limitVoltDropAppliedValue: null,
+      wiringSystemLengthValue: 10,
+      extraAllowanceValue: null,
+      totalAllowanceValue: null
+    };
+
+     component.onLimitPercentageEditComplete(model as NgModel, limitPercentageOpts);
      expect(loadFacadeStub.updateLimitPercentage).toHaveBeenCalled();
   });
 
   it('should update local min voltage', ()=>{
     createComponent();
-    const mockEvent = { target: { valueAsNumber: 1 } } as unknown as Event;
-    let supplySecondaryV1Actual = 65;
-    let localMinVoltageOpts = {
-      minValue: 0,
-      minValueInclusive: true,
-      maxValue: 100,
-      maxValueInclusive: true,
-      available: true,
-      notAvailableReason: '',
-      decimalPlaces: 2,
-      additionalInfo: ''
-     };
 
-     component.onUpdateLocalMinVoltage(true, mockEvent, localMinVoltageOpts, supplySecondaryV1Actual);
+    const model: Partial<NgModel> = {
+      control: new FormControl(),
+      name: 'mockName',
+      valueAccessor: null,
+      viewModel: null,
+      update: new EventEmitter(),
+      reset: () => {},
+      path: ['mockPath'],
+      valid: true,
+      invalid: false,
+      pending: false,
+      disabled: false,
+      enabled: true,
+      pristine: true,
+      dirty: false,
+      touched: false,
+      untouched: true,
+      statusChanges: of('VALID'),
+      valueChanges: of(null),
+      status: 'VALID',
+      errors: null,
+      hasError: () => false,
+      getError: () => null,
+      get value(): any {
+        return 1;
+      }
+    };
+
+    let localMinVoltageOpts: VoltageDropOptions = {
+      useGlobalLimit: { available: true, notAvailableReason: '' },
+      limitPercentage: {
+        minValue: 0,
+        minValueInclusive: true,
+        maxValue: 100,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 2,
+        additionalInfo: ''
+      },
+      isFedBySupply: true,
+      localMinVoltage: {
+        minValue: 0,
+        minValueInclusive: true,
+        maxValue: 100,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 2,
+        additionalInfo: ''
+      },
+      supplySecondaryV1Actual: 1,
+      limitVoltDropApplied: {
+        minValue: -1.7976931348623157E+308,
+        minValueInclusive: true,
+        maxValue: 1.7976931348623157E+308,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 2,
+        additionalInfo: ''
+      },
+      wiringSystemLength: {
+        minValue: -1.7976931348623157E+308,
+        minValueInclusive: true,
+        maxValue: 1.7976931348623157E+308,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 3,
+        additionalInfo: ''
+      },
+      extraAllowance: {
+        minValue: -1.7976931348623157E+308,
+        minValueInclusive: true,
+        maxValue: 1.7976931348623157E+308,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 3,
+        additionalInfo: ''
+      },
+      totalAllowance: {
+        minValue: -1.7976931348623157E+308,
+        minValueInclusive: true,
+        maxValue: 1.7976931348623157E+308,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 3,
+        additionalInfo: ''
+      },
+      supplyId: null,
+      limitVoltDropAppliedValue: null,
+      wiringSystemLengthValue: 10,
+      extraAllowanceValue: null,
+      totalAllowanceValue: null
+    };
+
+     component.onLocalMinVoltageEditComplete(model as NgModel, localMinVoltageOpts);
      expect(loadFacadeStub.updateLimitPercentage).toHaveBeenCalled();
   });
 
@@ -398,7 +577,9 @@ describe('LoadVoltageDropLimitComponent', () => {
   it('should return valid local min voltage', ()=>{
     createComponent();
     component.localMinVoltage = 5;
-    let localMinVoltageOpts = {
+    let localMinVoltageOpts: Partial<VoltageDropOptions> = {
+      isFedBySupply: true,
+      localMinVoltage:{
       minValue: 0,
       minValueInclusive: true,
       maxValue: 100,
@@ -407,8 +588,10 @@ describe('LoadVoltageDropLimitComponent', () => {
       notAvailableReason: '',
       decimalPlaces: 2,
       additionalInfo: ''
-     };
-    expect(component.isValidLocalMinVoltage(true, localMinVoltageOpts)).toBeTrue();
+     }
+    };
+
+    expect(component.isValidLocalMinVoltage(0, localMinVoltageOpts as VoltageDropOptions)).toBeTrue();
   });
 
   it('should return value for ui limit volt drop applied', ()=>{
