@@ -17,12 +17,32 @@
                 "onlyDependOnLibsWithTags": ["*"]
               },
               {
+                "sourceTag": "scope:ecui",
+                "onlyDependOnLibsWithTags": ["scope:ecui", "scope:ecui-shared", "scope:ecui-common", "scope:shared", "scope:legacy"]
+              },
+              {
+                "sourceTag": "scope:ecui-shared",
+                "onlyDependOnLibsWithTags": ["scope:ecui-shared", "scope:ecui-common", "scope:shared", "scope:legacy"]
+              },
+              {
+                "sourceTag": "scope:ecui-common",
+                "onlyDependOnLibsWithTags": ["scope:ecui-common", "scope:shared", "scope:legacy"]
+              },
+              {
+                "sourceTag": "scope:estimating",
+                "onlyDependOnLibsWithTags": ["scope:estimating", "scope:shared"]
+              },
+              {
                 "sourceTag": "scope:hcui",
                 "onlyDependOnLibsWithTags": ["scope:hcui", "scope:shared", "scope:estimating", "scope:legacy"]
               },
               {
                 "sourceTag": "scope:shared",
                 "onlyDependOnLibsWithTags": ["scope:shared", "scope:legacy", "type:api"]
+              },
+              {
+                "sourceTag": "type:api",
+                "onlyDependOnLibsWithTags": ["type:model"]
               },
               {
                 "sourceTag": "type:ui",
@@ -35,14 +55,6 @@
               {
                 "sourceTag": "type:util",
                 "onlyDependOnLibsWithTags": ["type:util", "type:model"]
-              },
-              {
-                "sourceTag": "scope:estimating",
-                "onlyDependOnLibsWithTags": ["scope:estimating", "scope:shared"]
-              },
-              {
-                "sourceTag":"type:api",
-                "onlyDependOnLibsWithTags": ["type:model"]
               }
             ]
           }

@@ -15,6 +15,7 @@ import { SystemOperationsService } from './system-operations.service';
   selector: 'sysque-system-operations',
   templateUrl: './system-operations.component.html',
   styleUrl: './system-operations.component.scss',
+  standalone: false
 })
 export class SystemOperationsComponent {
   public selectedSystem: string = '';

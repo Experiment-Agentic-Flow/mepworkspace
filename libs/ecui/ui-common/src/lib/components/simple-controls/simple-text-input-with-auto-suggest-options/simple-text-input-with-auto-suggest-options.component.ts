@@ -7,7 +7,8 @@ import { FieldUtils } from "@hcworkspace/ecui/utils-common";
   // tslint:disable-next-line: component-selector
   selector: "simple-text-input-with-auto-suggest-options",
   templateUrl: "./simple-text-input-with-auto-suggest-options.component.html",
-  styleUrls: ["./simple-text-input-with-auto-suggest-options.component.css", "../../textinput/text-input-error/textinput-error.component.css"]
+  styleUrls: ["./simple-text-input-with-auto-suggest-options.component.css", "../../textinput/text-input-error/textinput-error.component.css"],
+  standalone: false
 })
 export class SimpleTextInputWithAutoSuggestOptionsComponent {
 

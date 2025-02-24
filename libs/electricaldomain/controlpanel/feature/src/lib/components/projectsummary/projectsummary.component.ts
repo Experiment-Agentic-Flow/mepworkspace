@@ -10,6 +10,7 @@ import * as ProjectActions from 'libs/electricaldomain/controlpanel/data-access/
   selector: 'mep-projectsummary',
   templateUrl: './projectsummary.component.html',
   styleUrls: ['./projectsummary.component.scss'],
+  standalone: false
 })
 export class ProjectSummaryComponent implements OnInit, OnDestroy {
 

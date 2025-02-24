@@ -21,7 +21,8 @@ import { KeyboardEventKey } from '../common/keyboard';
   // tslint:disable-next-line: component-selector
   selector: 'bs-combo-box',
   templateUrl: './bs-combobox.component.html',
-  styleUrls: ['./../bs-dropdown/base-dropdown/base-dropdown.css', './bs-combobox.component.css']
+  styleUrls: ['./../bs-dropdown/base-dropdown/base-dropdown.css', './bs-combobox.component.css'],
+  standalone: false
 })
 export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChanges, AfterContentChecked {
   // Need true for valid itemTemplate

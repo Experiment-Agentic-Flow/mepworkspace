@@ -53,7 +53,7 @@ export const convertDrawingSuccess = createAction('[Drawings] Convert Drawing Su
 
 export const drawingCreated = createAction(
   '[Drawings] Convert Page Success',
-  props<{ drawingId: string; estimateId: string; isFileConverted: boolean }>()
+  props<{ documentId: string; drawingId: string; estimateId: string; isFileConverted: boolean }>()
 );
 
 export const drawingsLoadError = createAction('[Drawings] Drawings Load Error', props<{ error: any }>());

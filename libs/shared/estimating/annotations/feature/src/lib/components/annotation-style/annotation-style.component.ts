@@ -6,6 +6,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
   templateUrl: './annotation-style.component.html',
   styleUrls: ['./annotation-style.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
+  standalone: false
 })
 export class AnnotationStyleComponent implements OnInit {
   constructor(public annotationsFacade: AnnotationsFacade) {}

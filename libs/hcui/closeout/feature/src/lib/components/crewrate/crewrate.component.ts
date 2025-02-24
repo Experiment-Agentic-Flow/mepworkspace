@@ -13,6 +13,7 @@ import { Guid } from 'guid-typescript';
   selector: 'mep-crewrate',
   templateUrl: './crewrate.component.html',
   styleUrls: ['./crewrate.component.scss'],
+  standalone: false
 })
 export class CrewrateComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;

@@ -557,6 +557,7 @@
     "auditTrail": "Stückliste",
     "favoritesTakeoff": "Favoriten",
     "assembliesTakeoff": "Baugruppe",
+    "designationsTakeoff": "[Designations]",
     "estimateAssembliesTakeoff": "[Estimate Assemblies]",
     "library": "Bibliothek",
     "customItemText": "Benutzerdefinierte Artikel",

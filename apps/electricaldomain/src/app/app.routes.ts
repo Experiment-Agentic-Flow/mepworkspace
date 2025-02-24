@@ -18,7 +18,6 @@ import { LoadVoltageDropComponent } from 'libs/electricaldomain/load/feature/src
 import { LoadComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load/load.component';
 import { SupplyConnectionVoltageComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-connection-voltage/supply-connection-voltage.component';
 import { SupplyFaultLevelsComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels.component';
-import { SupplyOverviewComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-overview/supply-overview.component';
 
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { PageNotFoundComponent } from 'electricaldomain/common/components/page-not-found';
@@ -38,15 +37,14 @@ export const appRoutes: Route[] = [
     component: SupplyComponent,
     //loadChildren: () => import('@hcworkspace/electricaldomain/supply/feature').then((m) => m.ElectricaldomainSupplyFeatureModule),
     children: [
-      { path: "overview", component: SupplyOverviewComponent },
       { path: "faultconditions", component: SupplyFaultLevelsComponent },
       { path: "faultconditions/", redirectTo: "faultconditions", pathMatch: 'prefix' },
       { path: "connectionvoltage", component: SupplyConnectionVoltageComponent },
       { path: "connectionvoltage/", redirectTo: "connectionvoltage", pathMatch: 'prefix' },
       { path: "protection", component: SupplyProtectionComponent },
       { path: "protection/", redirectTo: "protection", pathMatch: 'prefix' },
-      { path: "", redirectTo: "overview", pathMatch: 'full' },
-      { path: "**", redirectTo: "overview", pathMatch: 'full' },
+      { path: "", redirectTo: "connectionvoltage", pathMatch: 'full' },
+      { path: "**", redirectTo: "connectionvoltage", pathMatch: 'full' },
     ],
     canActivate: [DesktopAccessTokenGuard]
   },

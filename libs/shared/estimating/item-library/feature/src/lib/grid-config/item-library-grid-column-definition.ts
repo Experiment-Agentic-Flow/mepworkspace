@@ -124,7 +124,7 @@ export class ItemLibraryGridColumnDefinition {
       validationRules: [
         createRangeRule({
           min: 0.0,
-          max: 99999.0,
+          max: 999999999999.0,
           message: `${this.translocoService.translate(`${featureScopeName}.columns.price.maxRangeError`)}`,
         }),
       ],
@@ -150,7 +150,7 @@ export class ItemLibraryGridColumnDefinition {
         createRangeRule({
           min: 0.0,
           max: 99999.0,
-          message: `${this.translocoService.translate(`${featureScopeName}.columns.discountMultiplier.minRangeError`)}`,
+          message: `${this.translocoService.translate(`${featureScopeName}.columns.discountMultiplier.maxRangeError`)}`,
         }),
       ],
       setCellValue: (newData, value, currentRowData) => {
@@ -175,7 +175,7 @@ export class ItemLibraryGridColumnDefinition {
       validationRules: [
         createRangeRule({
           min: 0.0,
-          message: `${this.translocoService.translate(`${featureScopeName}.columns.netPrice.maxRangeError`)}`,
+          message: `${this.translocoService.translate(`${featureScopeName}.columns.netPrice.minRangeError`)}`,
         }),
       ],
       setCellValue: (newData, value, currentRowData) => {

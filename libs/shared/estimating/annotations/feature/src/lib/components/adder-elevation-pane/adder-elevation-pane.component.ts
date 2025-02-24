@@ -18,6 +18,7 @@ import { StateService } from '../../application-services/state.service';
       multi: true,
     },
   ],
+  standalone: false
 })
 export class AdderElevationPaneComponent {
   @ViewChild(DxNumberBoxComponent) adderElevationNumberInput: DxNumberBoxComponent;

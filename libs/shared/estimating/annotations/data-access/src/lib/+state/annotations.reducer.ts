@@ -11,6 +11,9 @@ import {
   UNKNOWN_USER,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { MeasurementsEvents } from '@hcworkspace/shared/estimating/measurements/api';
+import { MeasurementPatch } from '@hcworkspace/shared/estimating/measurements/model';
+import { union } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
 import { cloneDeep } from 'lodash';
 import {
@@ -38,9 +41,6 @@ import {
   deleteLinkedViewAnnotationsSuccess,
   deleteTakeoffSuccess,
   discardPendingAnnotationGroup,
-  getMeasurementReportData,
-  getMeasurementReportDataError,
-  getMeasurementReportDataSuccess,
   linkAnnotationSuccess,
   loadDrawingAnnotations,
   loadDrawingAnnotationsSuccess,
@@ -120,7 +120,6 @@ export interface AnnotationsState {
   isEstimatingFilteringEnabled: boolean;
   filterTakeoffIds: string[];
   baseFilters: AnnotationFilterState;
-  isMeasurementReportInProgress: boolean;
   currentAdderOrElevationValue?: number;
   isAutoAlignComplete: boolean;
   isDrawingAlignError: boolean;
@@ -154,7 +153,6 @@ export const initialState: AnnotationsState = {
   isEstimatingFilteringEnabled: true,
   filterTakeoffIds: [],
   baseFilters: new AnnotationFilterState(),
-  isMeasurementReportInProgress: false,
   currentAdderOrElevationValue: null,
   isAutoAlignComplete: false,
   isDrawingAlignError: false,
@@ -164,9 +162,14 @@ export interface AnnotationsPartialState {
   readonly [ANNOTATIONS_FEATURE_KEY]: AnnotationsState;
 }
 
+const measurementEvents = union({
+  measurementPatched: MeasurementsEvents.measurementPatched,
+});
+type MeasurementEventsUnion = typeof measurementEvents;
+
 export function annotationsReducer(
   state: AnnotationsState = initialState,
-  action: AnnotationActionsUnion | AnnotationCommandsUnion
+  action: AnnotationActionsUnion | AnnotationCommandsUnion | MeasurementEventsUnion
 ): AnnotationsState {
   switch (action.type) {
     case AnnotationCommands.setCurrentAnnotationGroup.type:
@@ -925,21 +928,6 @@ export function annotationsReducer(
       };
       break;
     }
-    case getMeasurementReportData.type: {
-      state = {
-        ...state,
-        isMeasurementReportInProgress: true,
-      };
-      break;
-    }
-    case getMeasurementReportDataError.type:
-    case getMeasurementReportDataSuccess.type: {
-      state = {
-        ...state,
-        isMeasurementReportInProgress: false,
-      };
-      break;
-    }
     case updateCurrentAdderOrElevationValue.type: {
       state = {
         ...state,
@@ -981,6 +969,28 @@ export function annotationsReducer(
         isAnnotationGroupDeleted: true,
         annotationsDeleted,
       };
+      break;
+    }
+    case MeasurementsEvents.measurementPatched.type: {
+      const { measurementId, patch } = action;
+
+      let anyChange = false;
+
+      const annotationGroups = state.annotationGroups.map((group) => {
+        if (group.multiPageId === measurementId || group.id === measurementId) {
+          anyChange = true;
+          return applyMeasurementPatchToAnnotationGroup(patch, cloneDeep(group));
+        } else {
+          return group;
+        }
+      });
+
+      if (anyChange) {
+        state = {
+          ...state,
+          annotationGroups,
+        };
+      }
       break;
     }
   }
@@ -1040,4 +1050,20 @@ function updateMultiPageGroups(annotationGroups: AnnotationGroup[], currentAnnot
       annotationGroups[index] = annotationGroup;
     });
   }
+}
+
+/**
+ * Applies patch (updates properties) in place.
+ * @returns the given group
+ */
+function applyMeasurementPatchToAnnotationGroup(patch: MeasurementPatch, group: AnnotationGroup) {
+  if ('annotationDescription' in patch) {
+    group.customDescription = patch.annotationDescription;
+  }
+  if ('layerId' in patch) {
+    group.annotations.forEach((annotation) => {
+      annotation.layerId = patch.layerId;
+    });
+  }
+  return group;
 }

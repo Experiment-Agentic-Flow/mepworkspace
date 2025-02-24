@@ -8,6 +8,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
   selector: 'mep-content-search-search-bar',
   templateUrl: './search-bar.component.html',
   styleUrls: ['./search-bar.component.scss'],
+  standalone: false
 })
 export class SearchBarComponent implements ISearchPanelComponent {
   @Input() config: SearchComponentConfig;

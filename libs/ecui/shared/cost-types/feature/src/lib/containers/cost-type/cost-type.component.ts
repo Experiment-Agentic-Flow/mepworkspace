@@ -39,6 +39,7 @@ class CostTypeQueueElement {
   selector: 'twineworkspace-costtypetable',
   templateUrl: './cost-type.component.html',
   styleUrls: ['./cost-type.component.scss'],
+  standalone: false
 })
 export class CostTypeTableComponent implements OnInit, OnDestroy {
   private translationLanguageChanged: TranslationLanguageChanged;
