@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { DataType, DataTypeUtils } from "@hcworkspace/ecui/utils-common";
-import { ColumnInfo } from "@hcworkspace/ecui/utils-common";
+import { DataTypeUtils } from "@hcworkspace/ecui/utils-common";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
+import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { ViewRecParent } from "../view/view-rec";
 
 // tslint:disable: no-use-before-declare

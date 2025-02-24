@@ -10,6 +10,7 @@ import { BomSupplierGroupingTemplateComponent } from './bom-supplier-grouping-te
     <mep-bom-supplier-grouping-template [extensionMethods]="extensionMethods" [isGroupingApplied]="isGroupingApplied">
     </mep-bom-supplier-grouping-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [];

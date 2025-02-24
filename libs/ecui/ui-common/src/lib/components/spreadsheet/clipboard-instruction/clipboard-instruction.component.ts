@@ -1,9 +1,10 @@
 import { Component, Output, EventEmitter } from '@angular/core';
 
 @Component({
-    selector: 'twineworkspace-clipboard-instruction',
+  selector: 'twineworkspace-clipboard-instruction',
     templateUrl: './clipboard-instruction.component.html',
-    styleUrls: [ '../../modals/bs-modal.css' ]
+    styleUrls: [ '../../modals/bs-modal.css' ],
+  standalone: false
 })
 export class ClipboardInstructionComponent {
     @Output() close = new EventEmitter<boolean>();

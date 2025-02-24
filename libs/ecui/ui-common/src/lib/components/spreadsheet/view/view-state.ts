@@ -1,11 +1,11 @@
 import { Injectable } from "@angular/core";
-import { FieldInfo, FormatParse, TrackableChangeUpdate, ValueToText } from "@hcworkspace/ecui/utils-common";
+import { FormatParse, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
 import { FindState } from "@hcworkspace/ecui/ui-common";
 import { ViewTable } from "./view-table";
-import { DataType } from "@hcworkspace/ecui/utils-common";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FormatValue } from "@hcworkspace/ecui/utils-common";
 import { GroupMode, ViewConditionInfo, ViewInfo, ViewSortInfo, GrandTotalRowInfo } from "./view-info";
-import { ColumnInfo } from "@hcworkspace/ecui/utils-common";
+import { ColumnInfo, ChangeMethod, ChangeType, ValueToText, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { ViewRec, ViewGroupRec, ViewRecGroupType,  } from './view-rec'
 import { CssStyleOverride, ViewRecManager } from "./view-rec-manager";
 import { FlexGridUpdatableWrapper } from "./flexgrid-updatable-wrapper";
@@ -17,7 +17,7 @@ import { ViewStateCellEdit } from './view-state-cell-edit';
 import { ViewStateColumns } from './view-state-columns';
 import { ViewStateRows } from './view-state-rows';
 import { InsertColumnManager } from "../../spreadsheet/insert-column/insert-column.component";
-import { FieldPath, ChangeMethod, ChangeType } from "@hcworkspace/ecui/utils-common";
+import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { DefaultViewRecManager } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/default-view-rec-manager";
 import { ViewInfoLoader } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader"
 import { FilterChangeTypes } from "../../filters/filter-conditions/filter-source";
@@ -197,20 +197,22 @@ export class ViewState {//extends SpreadsheetViewState {
         this._grid.grid.focus();
     }
 
-    public setSelectionToCell(rowIndex: number, colIndex: number)
-    {
+    public setSelectionToCell(rowIndex: number, colIndex: number) {
         if (this._grid)
-          this._grid.setSelectionToCell(rowIndex, colIndex);
+            this._grid.setSelectionToCell(rowIndex, colIndex);
     }
 
-    public setSelectionToRow(rowIndex: number)
-    {
+    public setSelectionToColumn(colIndex: number) {
+        if (this._grid)
+            this._grid.setSelectionToColumn(colIndex);
+    }
+
+    public setSelectionToRow(rowIndex: number) {
       if (this._grid)
         this._grid.setSelectionToRow(rowIndex);
     }
 
-    public setSelectionToRows(rowIndex: number, rowIndex2: number)
-    {
+    public setSelectionToRows(rowIndex: number, rowIndex2: number) {
       if (this._grid)
         this._grid.setSelectionToRows(rowIndex, rowIndex2);
     }
@@ -845,6 +847,52 @@ export class ViewState {//extends SpreadsheetViewState {
             this._viewTable.totalingFieldNames = save;
     }
 
+
+    /* TODO: Uncomment if needed
+    private dumpRowStatsToConsole(rows: ViewRow[]) {
+        return;
+
+        const testAccessSpeed = rows.length < 1000; // just curious
+        if (testAccessSpeed && this.columns) {
+            const timeStart = Date.now();
+            let cellCount = 0;
+            let charCount = 0;
+            let rowIndex = 0;
+            rows.forEach(row => {
+                let rowOfText = "";
+                ++rowIndex;
+                this.columns.forEach(column => {
+
+                    const value = this.getFieldValue(row.dataItem, column.fieldName);
+                    const viewRec = row.dataItem as ViewRec;
+                    let valueString = "";
+                    if (value === null)
+                        valueString = "<null>";
+                    //else if (value === undefined)
+                    //    valueString = "<undefined>";
+                    else
+                        valueString = FormatValue.format(viewRec, value, column.fieldName, column.dataType, column.format);
+
+                    rowOfText += valueString + "\t";
+
+                    ++cellCount;
+                    if (typeof valueString === "string")
+                        charCount += valueString.length;
+                });
+
+                console.log("Row #" + rowIndex + ":" + rowOfText);
+
+            });
+
+            const timeEnd = Date.now();
+            console.log("Time to GetFieldValue/formatDataForDisplay on " +
+                cellCount +
+                " cells was " +
+                ((timeEnd - timeStart) / 1000) +
+                " seconds");
+        }
+    }*/
+
     // this is a default way of querying for deleting the selection.  If you have specific needs for selection deletion, write you own
     // deletion code.  DO NOT add code specific to certain record types here!
     // the 'onlyIfAll' paremter determines whether the query return true is *any* of the cells/rows can be deleted or if *all* can be deleted
@@ -949,6 +997,9 @@ export class ViewState {//extends SpreadsheetViewState {
                             value = 0;
                         else if (dataType === DataType.Boolean)
                             value = false;
+                        /* TODO: Uncomment when needed
+                        else if (dataType === DataType.Date)
+                            value = new Date(0);*/
 
                         if (ViewRow.isDataItemRow(row)) {
                             const viewRec = row.dataItem;
@@ -1459,6 +1510,80 @@ export class ViewState {//extends SpreadsheetViewState {
       }
     }
 
+    // Modify the passed-in CSS style if the column to the left or right of the indexed column is hidden.
+    // The modifications to make are stored in CSS as ".grid-colheader-hidden"
+    /*
+    public loadColumnHeaderHiddenColumnStyle(columnIndex: number, style: CSSStyleDeclaration) {
+        let columnLeft: ColumnInfo | undefined;
+        let columnRight: ColumnInfo | undefined;
+
+        // find the column to the left of this one
+        if (columnIndex > 0 && columnIndex - 1 < this.columns.length)
+            columnLeft = this.columns[columnIndex - 1];
+
+        // find the column to the right of this one
+        if (columnIndex + 1 < this.columns.length)
+            columnRight = this.columns[columnIndex + 1];
+
+        // if we found a hidden column
+        if (columnLeft != undefined && columnLeft.hidden || columnRight != undefined && columnRight.hidden) {
+            let leftWidth = "1px";
+            let rightWidth = "2px";
+            let leftColor = "#005F9E";
+            let rightColor = leftColor;
+            let leftStyle = "solid";
+            let rightStyle = leftStyle;
+
+            // try to find a css style entry
+            if (this._hiddenColumnStyle == undefined) {
+                let rules = GetCssRules.bySelector(".grid-colheader-hidden", window);
+                if (rules && rules.length && rules[0].style) {
+                    this._hiddenColumnStyle = rules[0].style;
+                }
+            }
+
+            if (this._hiddenColumnStyle) {
+                let widthCss = this._hiddenColumnStyle.borderLeftWidth;
+                let colorCss = this._hiddenColumnStyle.borderLeftColor;
+                let styleCss = this._hiddenColumnStyle.borderLeftStyle;
+
+                if (widthCss)
+                    leftWidth = widthCss;
+
+                if (colorCss)
+                    leftColor = colorCss;
+
+                if (styleCss)
+                    leftStyle = styleCss;
+
+                widthCss = this._hiddenColumnStyle.borderRightWidth;
+                colorCss = this._hiddenColumnStyle.borderRightColor;
+                styleCss = this._hiddenColumnStyle.borderRightStyle;
+
+                if (widthCss)
+                    rightWidth = widthCss;
+
+                if (colorCss)
+                    rightColor = colorCss;
+
+                if (styleCss)
+                    rightStyle = styleCss;
+            }
+
+            if (columnLeft != undefined && columnLeft.hidden) {
+                style.borderLeftStyle = leftStyle;
+                style.borderLeftColor = leftColor;
+                style.borderLeftWidth = leftWidth;
+            }
+
+            if (columnRight != undefined && columnRight.hidden) {
+                style.borderRightStyle = rightStyle;
+                style.borderRightColor = rightColor;
+                style.borderRightWidth = rightWidth;
+            }
+        }
+    }
+*/
     // This returns undefined if the grid is not focussed on a single valid data cell
     public getFocusCellData(): { row: ViewRow; columnInfo: ColumnInfo; } { 
         const cells = this.getSelectedCellIndexes();

@@ -33,6 +33,7 @@ import { filter } from 'rxjs';
   selector: 'sysque-conduit-family-information',
   templateUrl: './conduit-family-information.component.html',
   styleUrls: ['./conduit-family-information.component.scss'],
+  standalone: false
 })
 export class ConduitFamilyInformation implements OnInit {
   //#region Public members

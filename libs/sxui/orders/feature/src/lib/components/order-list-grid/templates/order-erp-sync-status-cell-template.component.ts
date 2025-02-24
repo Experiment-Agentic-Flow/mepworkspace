@@ -39,7 +39,8 @@ enum BackgroundColor {
       white-space: normal;
       word-wrap: break-word;
     }
-  `]
+  `],
+  standalone: false
 })
 
 export class OrderErpSyncStatusCellTemplateComponent {

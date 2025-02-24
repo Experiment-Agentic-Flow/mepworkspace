@@ -7,6 +7,7 @@ import { TakeoffAuditTrailGridExtensionMethods } from '../../takeoff-audit-trail
   templateUrl: './count-length-cell-template.component.html',
   styleUrls: ['./count-length-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: TakeoffAuditTrailGridExtensionMethods;

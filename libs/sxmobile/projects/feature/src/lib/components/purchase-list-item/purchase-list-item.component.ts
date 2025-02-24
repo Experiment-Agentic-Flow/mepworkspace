@@ -5,6 +5,7 @@ import { PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
   selector: 'mep-purchase-list-item',
   templateUrl: './purchase-list-item.component.html',
   styleUrl: './purchase-list-item.component.scss',
+  standalone: false
 })
 export class PurchaseListItemComponent {
   @Input() item: PurchaseList | PresetList;

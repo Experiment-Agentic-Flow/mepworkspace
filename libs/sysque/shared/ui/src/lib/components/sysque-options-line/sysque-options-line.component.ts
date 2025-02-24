@@ -9,6 +9,7 @@ import { SysqueOptionLineVM } from '../../models/sysque-option-line-vm';
   selector: 'sysque-options-line',
   templateUrl: './sysque-options-line.component.html',
   styleUrls: ['./sysque-options-line.component.scss'],
+  standalone: false
 })
 export class SysqueOptionsLineComponent {
   expandedItem: SysqueOptionLineVM = null;

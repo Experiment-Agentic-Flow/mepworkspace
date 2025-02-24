@@ -19,7 +19,8 @@ export class GridOptions {
   templateUrl: './grid-options-popup.component.html',
   styleUrls: [
     '../modals/bs-modal.css'
-  ]
+  ],
+  standalone: false
 })
 export class GridOptionsPopupComponent implements OnDestroy {
   private _gridOptions: GridOptions = new GridOptions();

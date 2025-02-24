@@ -18,6 +18,7 @@ import { Component } from '@angular/core';
     </div>
   `,
   styleUrls: ['line-preview-template.component.scss'],
+  standalone: false
 })
 export class LinePreviewTemplateComponent {
   constructor() {}

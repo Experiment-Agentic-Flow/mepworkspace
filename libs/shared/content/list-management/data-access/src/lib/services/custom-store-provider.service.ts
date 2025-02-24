@@ -14,7 +14,7 @@ export class CustomStoreProviderService {
     private contextFacade: ContextFacade
   ) {}
 
-  createCustomStore(listIdResolver: () => string, orderByResolver: () => string): CustomStore {
+  createCustomStore(listIdResolver: () => string, orderBy?: string): CustomStore {
     const dataSource = new CustomStore({
       key: 'id',
       insert: (newItem: ResolvedListItem) => {
@@ -32,7 +32,6 @@ export class CustomStoreProviderService {
         return this.convertToPromise(success$, failure$);
       },
       load: () => {
-        const orderBy = orderByResolver();
         if (this.contextFacade.isSanitizedContentShown()) {
           this.contextFacade.showSanitizedContent();
         } else {

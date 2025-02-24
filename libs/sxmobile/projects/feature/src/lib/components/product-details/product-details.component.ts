@@ -14,6 +14,7 @@ import { EMPTY_DETAILS_DASH } from '../../assets/constants/product-info.contstan
   selector: 'mep-product-details',
   templateUrl: './product-details.component.html',
   styleUrl: './product-details.component.scss',
+  standalone: false
 })
 export class ProductDetailsComponent implements OnInit, OnDestroy {
   showSpinner = true;

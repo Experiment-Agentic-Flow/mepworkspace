@@ -26,7 +26,8 @@ import { ToastService } from '../../../services/toast.service';
 @Component({
   selector: 'app-unauthenticated',
   templateUrl: './video-intro.component.html',
-  styleUrls: ['./video-intro.component.scss']
+  styleUrls: ['./video-intro.component.scss'],
+  standalone: false
 })
 export class VideoIntroComponent implements OnInit, OnDestroy {
   currentRoute = '';

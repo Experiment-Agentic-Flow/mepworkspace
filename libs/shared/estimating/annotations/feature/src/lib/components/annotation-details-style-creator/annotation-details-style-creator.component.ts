@@ -17,6 +17,7 @@ import { map, take } from 'rxjs/operators';
   selector: 'mep-annotation-details-style-creator',
   templateUrl: './annotation-details-style-creator.component.html',
   styleUrls: ['./annotation-details-style-creator.component.scss'],
+  standalone: false
 })
 export class AnnotationDetailsStyleCreator {
   isStyleCreationModalVisible = false;

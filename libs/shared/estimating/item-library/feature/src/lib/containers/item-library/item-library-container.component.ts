@@ -16,6 +16,7 @@ import { featureScopeName } from '../../transloco.scope';
   templateUrl: './item-library-container.component.html',
   styleUrls: ['./item-library-container.component.scss'],
   providers: [ItemLibraryGridColumnDefinition],
+  standalone: false
 })
 export class ItemLibraryContainerComponent {
   contentListOptions: ContentListOptions;
@@ -44,7 +45,7 @@ export class ItemLibraryContainerComponent {
         columnOptions: this.isUkLicense()
           ? this.itemLibraryGridColumnDefinition.getUKColumns()
           : this.itemLibraryGridColumnDefinition.getNAColumns(),
-        isReorderingEnabled: signal(true),
+        isReorderingEnabled: this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_UserDefinedOrder),
       },
     });
 

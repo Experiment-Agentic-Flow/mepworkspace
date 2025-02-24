@@ -21,7 +21,8 @@ import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 @Component({
   selector: 'app-success-message',
   templateUrl: './success-message.component.html',
-  styleUrls: ['./success-message.component.scss']
+  styleUrls: ['./success-message.component.scss'],
+  standalone: false
 })
 export class SuccessMessageComponent implements OnInit{
   @Output() closeEvent: EventEmitter<any> = new EventEmitter<any>();

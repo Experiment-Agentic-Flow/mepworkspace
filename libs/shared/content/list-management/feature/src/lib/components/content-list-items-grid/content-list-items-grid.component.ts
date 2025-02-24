@@ -55,6 +55,7 @@ import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
   templateUrl: './content-list-items-grid.component.html',
   styleUrls: ['./content-list-items-grid.component.scss'],
   providers: [CustomStoreProviderService],
+  standalone: false
 })
 export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private environmentInjector = inject(EnvironmentInjector);
@@ -189,12 +190,14 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.gridOptions.selection = createSelectionOptions({
       showRowSelector: this.listItemOptions.isCreateItemEnabled(),
     });
-    this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(
-      () => this.selectedListId,
-      () => {
-        return this.listItemOptions.isReorderingEnabled() ? 'orderKey' : null;
-      }
-    );
+
+    this.listItemOptions.isReorderingEnabled()
+      ? (this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(
+          () => this.selectedListId,
+          'orderKey'
+        ))
+      : (this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(() => this.selectedListId));
+
     this.gridOptions.errorRowEnabled = false;
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;

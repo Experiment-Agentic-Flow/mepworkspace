@@ -18,6 +18,7 @@ import { DxTreeListComponent } from 'devextreme-angular/ui/tree-list';
       </span>
     </div>
   `,
+  standalone: false
 })
 export class AltCellTemplateComponent {
   @Input() dataGrid: DxTreeListComponent;

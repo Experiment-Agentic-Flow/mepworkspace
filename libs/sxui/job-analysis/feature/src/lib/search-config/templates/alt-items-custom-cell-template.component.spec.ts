@@ -14,6 +14,7 @@ validateDevExtremeLicense();
     <dxi-column [dataField]="dataField" [caption]="caption" cellTemplate="customCellTemplate"></dxi-column>
     <mep-alt-items-custom-cell-template></mep-alt-items-custom-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [
