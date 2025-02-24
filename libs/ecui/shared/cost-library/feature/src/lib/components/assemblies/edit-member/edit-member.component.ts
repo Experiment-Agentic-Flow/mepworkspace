@@ -20,7 +20,7 @@ import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature
   standalone: false
 })
 export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
-  @ViewChild("estimateAddItemPopup") estimateAddItemPopup: BsComponentModalComponent;
+  @ViewChild("changeMemberBrowserPopup") changeMemberBrowserPopup: BsComponentModalComponent;
   @ViewChild('takeoffCalculator') takeoffCalculator: TakeoffCalculatorComponent;  
   @Input() id: string;
   @Input("assemblyMember") set setAssemblyMember(event: AssemblyMember) {
@@ -43,7 +43,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
   itemDescriptionLogic: TextInputLogic = new TextInputLogic();
   formulaForCalculator: Formula;
   
-  showAddItemScreen: boolean;
+  showingChangeMemberBrowserPopup: boolean;
   attributeWbsTypeIds: string[] = [];
 
   backgroundColor = "#FFFFFF";
@@ -106,7 +106,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
  
   initializeFromAssemblyMember(assemblyMember: AssemblyMember) {
     this.assemblyMember = assemblyMember;
-    this.itemLogic.value = assemblyMember.code ?? "";
+    this.itemLogic.value = assemblyMember.title;
     this.itemDescriptionLogic.errorCode = "";
     this._warningMessage = "";
     this.itemDescriptionLogic.setInitialValue(assemblyMember.description);
@@ -121,29 +121,32 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
   onDescriptionChange() {
     this.onChange(FieldPath.nameof<AssemblyMember>("description"), this.itemDescriptionLogic.value);
   }
-  showAddItemPopup() {
-    if (this.estimateAddItemPopup) {
-      this.showAddItemScreen = true;
+
+  showChangeMemberBrowserPopup() {
+    if (this.changeMemberBrowserPopup) {
+      this.showingChangeMemberBrowserPopup = true;
 
       if (this.library.wbsTypes) {
         this.attributeWbsTypeIds = this.library.wbsTypes.map(item => item.id);
       } else {
         this.attributeWbsTypeIds = [];
       }
-      this.estimateAddItemPopup.show();
      
+      this.changeMemberBrowserPopup.show();
     }
   }
 
-  hideAddItemPopup(event: [AddEstimateTakeoffItem[], string[]], type: string) {
+  closeChangeMemberBrowserPopup(event: { takeoffItems: AddEstimateTakeoffItem[] }, okCancel: "ok" | "cancel") {
+    const isOk = okCancel === "ok";
+
     this.addItemFromDialog = false;
-    if (this.estimateAddItemPopup) {
+    if (this.changeMemberBrowserPopup) {
       // Hide it first or it'll cover busy spinner
-      this.estimateAddItemPopup.hide();
+      this.changeMemberBrowserPopup.hide();
     }
 
-    if (type === "ok") {
-      const addEstimateTakeoffItems = event[0] as AddEstimateTakeoffItem[];
+    if (isOk && event) {
+      const addEstimateTakeoffItems = event.takeoffItems ?? [];
       const addEstimateTakeoffItem = addEstimateTakeoffItems[0];
       // added below code for bugfix/MEPTW-1796, made changes to display only CL item code.
       this.itemLogic.value = addEstimateTakeoffItem.code;//takeoffCode ?? "";

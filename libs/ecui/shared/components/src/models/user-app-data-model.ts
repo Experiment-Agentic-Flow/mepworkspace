@@ -60,13 +60,20 @@ export interface UserAppSettingsLabEqRateTablePage {
 export interface UserAppSettingsAddItemsToEstimateBrowser {
   selectedCostLibraryId: string;
   selectedCostCenterId: string;
-  selectedWbsHierarchyId: string;
+  browseItemsByWbsHierarchyId: string;
+  selectedItemsWbsItemId: string;
+  browseAssembliesByWbsHierarchyId: string;
+  selectedAssembliesWbsItemId: string;
   browsingForAssemblies: boolean,
   search: UserAppSettingsSearch;
 }
 
 export interface UserAppSettingsCostLibraryItemsOrAssemblies {
   selectedCostLibraryId: string;
+  selectedItemsWbsItemId: string;  
+  browseItemsByWbsHierarchyId: string;  
+  selectedAssembliesWbsItemId: string;  
+  browseAssembliesByWbsHierarchyId: string;  
   itemsSelected: boolean;
   search: UserAppSettingsSearch;
 }

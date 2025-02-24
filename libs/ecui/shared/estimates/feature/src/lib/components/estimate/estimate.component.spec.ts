@@ -623,7 +623,7 @@ describe('EstimateComponent', () => {
     expect(component.attributeWbsTypeIds.length).toBe(1);
 
     // Cancel to hide
-    component.closeEstimateAddItemPopup([undefined, undefined], false);
+    component.closeEstimateAddItemPopup({ takeoffItems: []}, false);
 
     // Show w/o attributeWbsTypeIds
     component.estimate.info.attributeWbsTypeIds = undefined;
@@ -642,14 +642,14 @@ describe('EstimateComponent', () => {
     component.estimate = new Estimate('test', 'test');
     const spy2 = spyOn(component.estimateAddItemPopup, 'hide');
 
-    component.closeEstimateAddItemPopup([[item1], ['wt1']], true);
+    component.closeEstimateAddItemPopup({takeoffItems: [item1], attributeWbsTypeIds: ['wt1']}, true);
     expect(spy2).toHaveBeenCalled();
 
     component.estimateAddItemPopup = undefined;
     component.showEstimateAddItemPopup();
     expect(spy1).toHaveBeenCalled();
 
-    component.closeEstimateAddItemPopup([[item1], ['wt1']], true);
+    component.closeEstimateAddItemPopup({takeoffItems: [item1], attributeWbsTypeIds: ['wt1']}, true);
     expect(spy2).toHaveBeenCalled();
   });
 

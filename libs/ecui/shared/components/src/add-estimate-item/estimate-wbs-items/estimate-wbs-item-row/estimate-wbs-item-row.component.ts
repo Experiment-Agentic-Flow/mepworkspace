@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { KeyboardEventKey } from '../../../../../../ui-common/src/lib/components/common/keyboard';
+import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
+import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 
 @Component({
   selector: 'twineworkspace-estimate-wbs-item-row',
@@ -24,6 +24,7 @@ export class EstimateWbsItemRowComponent implements OnInit {
   }
 
   @Output() wbsItemClicked = new EventEmitter<BrowserListWbsItem>(); 
+  @Output() wbsItemDoubleClicked = new EventEmitter<BrowserListWbsItem>(); 
 
   constructor() { }
 
@@ -31,8 +32,14 @@ export class EstimateWbsItemRowComponent implements OnInit {
   }
 
   rowClicked() {
-    if (this.wbs.workBreakDownTypeId === this.leafWbsHierarchyId) {
+    if (this.wbs.workBreakDownTypeId === this.leafWbsHierarchyId || this.wbs.isUnassignedWbsItem) {
       this.wbsItemClicked.emit(this.wbs);
+    }
+  }
+
+  rowDoubleClicked() {
+    if (this.wbs.workBreakDownTypeId === this.leafWbsHierarchyId || this.wbs.isUnassignedWbsItem) {
+      this.wbsItemDoubleClicked.emit(this.wbs);
     }
   }
 

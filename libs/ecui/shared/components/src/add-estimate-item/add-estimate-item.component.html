@@ -8,15 +8,15 @@
             {{ tl('addFromCostLibraryBrowser.addItemToEstimate') }}
           </div>
           <div *ngIf="singleSelectFromItemsOnly" id="add-estimate-items-title" class="col title">
-            {{ tl('addFromCostLibraryBrowser.chooseItemForAssembly') }}
+            {{ singleSelectOnlyTitle }}
           </div>
         </div>
-        <!-- CL & WBS DropDown Row -->
-        <div id="dropdownRow" class="row mb-3 align-items-center" (click)="clearSelection()">
-          <div class="col-auto pr-3" *ngIf="!singleSelectFromItemsOnly">
+        <!-- CL DropDown and Searchbar Row -->
+        <div id="dropdownCLRow" class="row align-items-center justify-content-between pb-2" (click)="clearSelection()">
+          <div *ngIf="allowCostLibraryDropdown" class="col-auto pr-3">
             <div class="row align-items-center">
-              <div class="col-auto mr-1 dropdown-label">{{ tl('addFromCostLibraryBrowser.costLibrary') }}</div>
-              <div class="col dropdown">
+              <div class="col-auto mr-1 dropdown-label">{{ tl('addFromCostLibraryBrowser.costLibraryLabel') }}</div>
+              <div class="col dropdown mr-4 ">
                 <bs-combo-box
                   #costLibraryComboBox
                   [id]="'addEstimateItemCostLibraries'"
@@ -25,7 +25,7 @@
                   [itemsSource]="costLibraries"
                   [selectedValue]="selectedCostLibraryIdWithCostCenter"
                   [isHierarchyAvailable]="true"
-                  (onItem)="costLibraryListSelectionChanged($event)"
+                  (onItem)="onCostLibraryListSelectionChanged($event)"
                   height="24px"
                   width="100%"
                   menuWidth="auto"
@@ -42,15 +42,67 @@
               </div>
             </div>
           </div>
+          <!-- <div *ngIf="singleSelectFromItemsOnly" class="col-auto"></div> spacer -->
+          <div [ngClass]="'col'">
+            <div class="row align-items-center prevent-dragdrop" draggable="false">
+              <div class="col-auto mr-1 ml-1 dropdown-label">{{ tl('addFromCostLibraryBrowser.searchLabel') }}</div>              
+              <div [ngClass]="'col'">
+                <bs-combo-box
+                  #searchComboBox
+                  style="width:100%"
+                  id="searchComboBox"
+                  [itemsSource]="searchState.recentSearchSource"
+                  [inheritBackground]="true"
+                  [placeholder]="browsingForItems ? tl('addFromCostLibraryBrowser.searchBarPlaceholderItems') : tl('addFromCostLibraryBrowser.searchBarPlaceholderAssemblies')"
+                  (onItem)="searchState.onSearchedTextChanged($event)"
+                  (editTextChanged)="searchState.onSearchedTextChanged($event)"
+                  height="32px"
+                  width="100%"
+                  menuWidth="100%"
+                  menuHeight="auto"
+                  fontSize="14px"
+                  icon="arrow_drop_down"
+                  iconColor="#8C8B96"
+                  itemFontSize="14px"
+                  iconSize="24px"
+                  [isCssNoBorder]="false"
+                  [editable]="true"
+                  [text]="searchState.searchInputText"
+                  [selectedValue]="searchState.searchInputText"
+                  (focus)="deselectSelectedSearchItem($event)"
+                ></bs-combo-box>                  
+              </div>
+              <icon-button class="col-auto" [isSvgIcon]="false" icon="arrow_forward" id="searchGo"
+                [disabled]="searchButtonDisabled"
+                [title]="tl('search.searchGo')" (onButton)="onSearchGo()" iconColor="#0063A3" pressedColor="#0063A3">
+              </icon-button>
+              <icon-button class="col-auto" [isSvgIcon]="false" icon="clear" id="searchClear"
+                [disabled]="searchClearButtonDisabled"
+                [title]="tl('search.searchClear')" (onButton)="onSearchClear()" iconColor="#0063A3"pressedColor="#0063A3">
+              </icon-button>
+
+              <icon-button class="col-auto" [isSvgIcon]="true" [icon]="'matchcase.svg'" [id]="'matchcase'"
+                [title]="tl('search.matchCase')" (onButton)="searchState.onSearchMatchCaseClicked()" [iconColor]="'#0063A3'" [pressed]="searchState.matchCase"
+                [pressedColor]="'#0063A3'">
+              </icon-button>
+              <icon-button class="col-auto" [isSvgIcon]="true" [icon]="'matchwholeword.svg'" [id]="'matchwholeword'"
+                [title]="tl('search.matchWholeWord')" (onButton)="searchState.onSearchMatchWholeWordClicked()" [iconColor]="'#0063A3'"
+                [pressed]="searchState.matchWholeWord" [pressedColor]="'#0063A3'">
+              </icon-button>                  
+            </div>          
+          </div>          
+        </div>
+        <!-- Wbs list and item/assembly radios -->
+        <div *ngIf="showBrowseByWbsHierarchyDrowpdown" id="dropdownWbsRow" class="row align-items-center justify-content-between pb-1">
           <div class="col-auto pr-4">
-            <div class="row align-items-center">
-              <div class="col-auto mr-1 dropdown-label">{{ tl('addFromCostLibraryBrowser.organizedBy') }}</div>
+            <div class="row align-items-center justify-content-between">
+              <div class="col-auto mr-1 dropdown-label">{{ tl('itemsOrAssembliesBrowser.browseByWbsLabel') }}</div>
               <div class="col dropdown">
                 <bs-combo-box
-                  [id]="'addEstimateItemWbsHierarchies'"
+                  id="organize-by-wbs"
                   [inheritBackground]="true"
                   [itemsSource]="wbsHierarchiesAndNone"
-                  [selectedValue]="selectedWbsHierarchyId"
+                  [selectedValue]="browseByWbsHierarchyId"
                   (onItem)="organizeByWbsChanged($event)"
                   height="24px"
                   width="100%"
@@ -70,7 +122,7 @@
           </div>
           <div class="col-auto">
             <div class="row align-items-center" *ngIf="!singleSelectFromItemsOnly">
-              <div class="col-auto mr-2 dropdown-label">{{ tl('addFromCostLibraryBrowser.browseLabel') }}</div>
+              <div class="col-auto mr-2 dropdown-label">{{ tl('addFromCostLibraryBrowser.browseForLabel') }}</div>
               <input
                 id="itemRadioButton"
                 type="radio"
@@ -78,7 +130,7 @@
                 [checked]="browsingForItems"
                 (click)="onBrowseForItems()"
               />
-              <label for="itemRadioButton" class="col-auto ml-2 mb-0" style="margin-top: 1px;">{{tl('addFromCostLibraryBrowser.itemsRadioButton')}}</label>
+              <label for="itemRadioButton" class="col-auto ml-2 mb-0 cursor-pointer" style="margin-top: 1px;">{{tl('addFromCostLibraryBrowser.itemsRadioButton')}}</label>
               <input
                 id="assemblyRadioButton"
                 type="radio"
@@ -86,131 +138,51 @@
                 [checked]="browsingForAssemblies"
                 (click)="onBrowseForAssemblies()"
               />
-              <label for="assemblyRadioButton" class="col-auto ml-2 mb-0" style="margin-top: 1px;">{{tl('addFromCostLibraryBrowser.assembliesRadioButton')}}</label>
-            </div>
-          </div>
-        </div>
-        <!-- Search items -->
-        <div id="searchBarRow" class="row pb-3">
-          <div class="col">
-            <div id="search-bar-view">
-              <div class="search-container prevent-dragdrop" draggable="false">
-                <div class="search-input mr-3">
-                  <bs-combo-box
-                    #searchComboBox
-                    style="width:100%"
-                    id="searchComboBox"
-                    [itemsSource]="searchState.recentSearchSource"
-                    [inheritBackground]="true"
-                    [placeholder]="browsingForItems ? tl('addFromCostLibraryBrowser.searchBarPlaceholderItems') : tl('addFromCostLibraryBrowser.searchBarPlaceholderAssemblies')"
-                    (onItem)="searchState.onSearchedTextChanged($event)"
-                    (editTextChanged)="searchState.onSearchedTextChanged($event)"
-                    height="32px"
-                    width="100%"
-                    menuWidth="100%"
-                    menuHeight="auto"
-                    fontSize="14px"
-                    icon="arrow_drop_down"
-                    iconColor="#8C8B96"
-                    itemFontSize="14px"
-                    iconSize="24px"
-                    [isCssNoBorder]="false"
-                    [editable]="true"
-                    [text]="searchState.searchInputText"
-                    [selectedValue]="searchState.searchInputText"
-                    (focus)="deselectSelectedSearchItem($event)"
-                  ></bs-combo-box>                  
-                </div>
-                <div class="search-buttons">
-                  <primary-button
-                    id="search-button"
-                    text="{{tl('searchButton')}}"
-                    title="{{tl('searchButton')}}"
-                    [rightIcon]="false"
-                    height="32px"
-                    (onButton)="onSearchGo()"
-                    [isColorChanged]="true"
-                    [disabled]="searchButtonDisabled"                    
-                    style="margin-right: 8px"
-                  >
-                  <!-- [disabled]="searchButtonDisabled" -->
-
-                  </primary-button>
-                  <secondary-button
-                    id="clear-search-text-button"
-                    text="{{tl('clearButton')}}"
-                    title="{{tl('addFromCostLibraryBrowser.clearButtonTooltip')}}"
-                    [rightIcon]="false"
-                    height="32px"
-                    (onButton)="onSearchClear()"
-                    [disabled]="searchClearButtonDisabled"                    
-                    [isColorChanged]="true"
-                  >
-                  <!-- [disabled]="searchButtonDisabled" -->
-
-                  </secondary-button>
-                  <icon-button [isSvgIcon]="true" [icon]="'matchcase.svg'" [id]="'matchcase'"
-                    [title]="tl('search.matchCase')" (onButton)="searchState.onSearchMatchCaseClicked()" [iconColor]="'#0063A3'" [pressed]="searchState.matchCase"
-                    [pressedColor]="'#0063A3'">
-                  </icon-button>
-                  <icon-button [isSvgIcon]="true" [icon]="'matchwholeword.svg'" [id]="'matchwholeword'"
-                    [title]="tl('search.matchWholeWord')" (onButton)="searchState.onSearchMatchWholeWordClicked()" [iconColor]="'#0063A3'"
-                    [pressed]="searchState.matchWholeWord" [pressedColor]="'#0063A3'">
-                  </icon-button>                  
-                </div>
-              </div>
+              <label for="assemblyRadioButton" class="col-auto ml-2 mb-0 cursor-pointer" style="margin-top: 1px;">{{tl('addFromCostLibraryBrowser.assembliesRadioButton')}}</label>
             </div>
           </div>
         </div>
         <!-- CL & WBS Column -->
         <div id="wbsCLRowLabels" class="row">
-          <div class="col-5">
-            <div class="row">
-              <div class="col-8" style="text-overflow: ellipsis;">{{wbsListLabel}}</div>
-              <div class="col-4" style="text-align: right">{{wbsListResultsLabel}}</div> 
+          <div *ngIf="!isBrowseByWbsNone" [ngClass]="(narrowWbsPanel ? 'col-2' : 'col-5') + ' pr-3'">
+            <div class="row justify-content-between">
+              <div *ngIf="showWbsHierarchyNarrow" class="col-auto cursor-pointer" (click)="toggleNarrowWbsPanel()">{{narrowWbsPanel ? ' >> ' : ' << '}}</div>
+              <div class="col-auto">{{wbsListResultsLabel}}</div> 
             </div>
           </div>
-          <div class="col-7 pl-3">
+          <div [ngClass]="(isBrowseByWbsNone ? 'col' : (narrowWbsPanel ? 'col-10' : 'col-7'))">
             <div class="row">
               <div class="col-3">{{itemOrAssemblyListLabel}}</div>
               <div class="col-9" style="text-align: right; text-overflow: ellipsis;">{{itemsAndAssembliesListResultsLabel}}</div> 
             </div>
           </div>
         </div>
-        <div id="wbsCLRow" class="row" [style.height]="singleSelectFromItemsOnly || hideTakeoffSection ? 'calc(100% - 213px)' : 'calc(100% - 120px)'">
+        <div id="wbsCLRow" class="row" [style.height]="singleSelectFromItemsOnly || hideTakeoffSection ? 'calc(100% - 150px)' : 'calc(100% - 120px)'">
      
-          <div class="col-5 h-100 scroll-box" (click)="clearSelection()">
+          <div *ngIf="!isBrowseByWbsNone" [ngClass]="(narrowWbsPanel ? 'col-2' : 'col-5') + ' h-100 pr-3 scroll-box'" (click)="clearSelection()">
             <div id="estimate-wbs-item-card" class="card h-100 mw-100 rounded-0 card-border">
               <twineworkspace-estimate-wbs-item-container
                 *ngIf="displayedWbsItems?.length > 0; else noWbses"
                 [wbsItems]="displayedWbsItems"
                 [leafWbsHierarchyId]="leafWbsHierarchyId"
-                (wbsItemClicked)="wbsItemClicked($event)"
+                (wbsItemClicked)="onWbsItemClicked($event)"
+                (wbsItemDoubleClicked)="onWbsItemDoubleClicked($event)"
               >
               </twineworkspace-estimate-wbs-item-container>
             </div>
             <ng-template #noWbses>
-              <div id="no-wbs-items-selected" class="card h-100 mw-100">
-                <div class="row h-100" style="margin: 75px; align-items: center;">
-                  <div class="col-auto" id="no-wbs-items-selected-icon">
-                    <img
-                      src="assets/images/common-empty-state-item.svg"
-                      style="margin-right: 5px; width: 120px; height: 100px"
-                    />
-                  </div>
-                  <div id="no-wbs-items-selected-text" class="col m-2">
-                    <div *ngIf=" ! loading" class="row">
-                      <div class="nocl-item-text" style="font-size: 20px">{{ showingWbsListSearchResults ? tl('addFromCostLibraryBrowser.noWbsItemsMatchSearch') : tl('addFromCostLibraryBrowser.noWbsItemsAvailable') }}</div>
-                    </div>
-                    <div *ngIf="loading" class="row">
-                      <div class="nocl-item-text" style="font-size: 20px">{{ tl('loadingProgressText')}}</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <twineworkspace-empty-state
+                [id]="id + '-nowbsitems'"
+                [icon]="emptyStateDataForWbsItems.icon"
+                iconWidth="154px"
+                [isHorizontal]="false"
+                maxTextWidth="320px"
+                [title]="emptyStateDataForWbsItems.title"
+                [innerHtml]="emptyStateDataForWbsItems.innerHtml">
+            </twineworkspace-empty-state>
             </ng-template>
           </div>
-          <div class="col-7 h-100 pl-3">
+          <div [ngClass]="(isBrowseByWbsNone ? 'col' : (narrowWbsPanel ? 'col-10' : 'col-7')) +' h-100'">
             <div
               *ngIf="displayedItemsOrAssemblies?.length > 0; else noSelectedCostLibraryItems"
               id="estimate-cl-item-card"
@@ -240,29 +212,15 @@
               </cdk-virtual-scroll-viewport>
             </div>
             <ng-template #noSelectedCostLibraryItems>
-              <div id="no-cl-items-selected" class="card h-100 mw-100">
-                <div class="row h-100" style="margin: 75px; align-items: center;">
-                  <div class="col-auto" id="no-items-selected-icon">
-                    <img
-                      src="assets/images/common-empty-state-item.svg"
-                      style="margin-right: 5px; width: 120px; height: 100px"
-                    />
-                  </div>
-                  <div *ngIf="!loading" id="no-items-selected-text" class="col m-2">
-                    <div class="row">
-                      <div id="noItemsSelected" class="nocl-item-text" style="font-size: 20px">{{ showingItemsAndAssembliesListSearchResults ? tl(noItemsMatchTranslocoKey) : tl(noItemsSelectedTranslocoKey) }}</div>
-                    </div>
-                    <div class="row">
-                      <div id="itemsSelectGuide" class="nocl-item-text" style="font-size: 14px">{{ showingItemsAndAssembliesListSearchResults ? tl(itemsSearchGuideTranslocoKey) : tl(itemsSelectGuideTranslocoKey) }}</div>
-                    </div>
-                  </div>
-                  <div *ngIf="loading" id="no-items-selected-text" class="col m-2">
-                    <div class="row">
-                      <div id="noItemsSelected" class="nocl-item-text" style="font-size: 20px">{{ tl('loadingProgressText') }}</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <twineworkspace-empty-state
+                [id]="id + '-noitemsorassemblies'"
+                [icon]="emptyStateDataForItemsAndAssemblies.icon"
+                iconWidth="154px"
+                [isHorizontal]="false"
+                maxTextWidth="320px"
+                [title]="emptyStateDataForItemsAndAssemblies.title"
+                [innerHtml]="emptyStateDataForItemsAndAssemblies.innerHtml">
+              </twineworkspace-empty-state>
             </ng-template>
           </div>
         </div>
@@ -274,7 +232,7 @@
               title="{{tl('cancelButton')}}"
               height="32px"
               width="16px"
-              (onButton)="onCancelAddItems()"
+              (onButton)="onCancelDialog()"
               style="margin-right: 8px"
             ></secondary-button>
             <primary-button
@@ -286,7 +244,7 @@
               height="32px"
               width="16px"
               [disabled]="addButtonDisabled"
-              (onButton)="onAddTakeoffItems()"
+              (onButton)="onConfirmDialog()"
             >
             </primary-button>
           </div>
@@ -408,7 +366,7 @@
                   height="32px"
                   width="16px"
                   isButtonMedium="true"
-                  (onButton)="onCancelAddItems()"
+                  (onButton)="onCancelDialog()"
                   style="margin-right: 8px"
                 ></secondary-button>
                 <primary-button
@@ -420,7 +378,7 @@
                   height="32px"
                   width="16px"
                   [disabled]="addButtonDisabled"
-                  (onButton)="onAddTakeoffItems()"
+                  (onButton)="onConfirmDialog()"
                 >
                 </primary-button>
               </div>

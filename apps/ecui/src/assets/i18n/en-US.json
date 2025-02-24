@@ -140,8 +140,8 @@
   "wbs": {
     "title": "System-Level Work Breakdown Structure",
     "title-est": "Estimate-Level Work Breakdown Structure",
-    "emptyStateNoRowsTitle": "No Wbs Items to display",
-    "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;+Add Level 1&nbsp;</span> to create a new Wbs Item.",
+    "emptyStateNoRowsTitle": "No WBS Items to display",
+    "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;+Add Level 1&nbsp;</span> to create a new WBS Item.",
     "addButton": "Add Level {{value}}",
     "numberOfLevelsInHierarchyTitle": "Number of levels in this WBS Hierarchy",
     "breadcrumbTitle": "Work Breakdown Structures",
@@ -169,6 +169,7 @@
       "deleteWbsHierarchyPromptDescription": "You are about to delete WBS Hierarchy \"{{name}}\".  Do you want to continue?"
     },
     "itemsContainer": {
+      "loadFailed": "WBS Hierarchy load failed.",
       "createFailed": "WBS Item was not successfully created.",
       "updateFailed": "WBS Item was not successfully updated.",
       "deleteFailed": "WBS Items were not successfully deleted.",
@@ -561,6 +562,8 @@
   "costLibrary": {
     "title": "Cost Libraries",
     "addButton": "Add Item",
+    "editItemBreadCrumb": "Edit Item",
+    "createItemBreadCrumb": "Create Item",    
     "noMatchesFound": "No Matches Found",
     "noWbsFound": "No more Work Breakdown Structures available",
     "panelTitleWbs": "Work Breakdown Structures",
@@ -607,7 +610,7 @@
       "variablesCardTitle": "Variables",
       "assemblyFormulaCardTitle": "Assembly Formula",
       "wbsCardTitle": "Work Breakdown Structures (WBS)",
-      "createAssemblyButtonText": "Create Assembly",
+      "createAssemblyBreadCrumb": "Create Assembly",
       "toggleCards": "Toggle Cards",
       "item": "Item",
       "chooseItemButton": "Choose...",
@@ -653,7 +656,7 @@
         "normal": "Normal",
         "pick": "Pick",
         "item": "Item",
-        "chooseMemberItem": "Choose an Item for this Member...",
+        "chooseMemberItem": "Choose the Item for this Member...",
         "itemPlaceholder": "Choose an Item",
         "itemDescription": "Member Description",
         "itemDescPlaceholder": "Enter a Description",
@@ -703,6 +706,8 @@
       "deleteConfirmationDescription": "Deleting the selected variable will permanently delete all of the details and associated data. This operation cannot be undone."
     },
     "assembliesContainer": {
+      "emptyStateNoRowsTitle": "No Assemblies to display",
+      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+ Create&nbsp;&nbsp;</span> to create a new Assembly.",      
       "deleteSuccess": "Assembly successfully deleted",
       "duplicateSuccess": "Assembly successfully duplicated",
       "duplicateFailure": "Assembly duplication Failed"
@@ -779,11 +784,7 @@
       "imageUpoaded": "Image successfully added"
     },
     "noItemsTitle": "No Items to display",
-    "noItemsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>.",
-    "noItemsTextSearch": "Change or clear your Search or Filters",
-    "noAssembliesTitle": "No Assemblies to display",
-    "noAssembliesTextSearch": "Change or clear your Search or Filters",
-    "noAssembliesText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Assembly, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
+    "noItemsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+ Create&nbsp;&nbsp;</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
   },
   "itemRowContainer": {
     "tabTitleCosts": "Costs",
@@ -1013,16 +1014,16 @@
     "passNumberTitleEdit": "Pass [[value]] (Edit)",
     "passNumberTitleUpdate": "Pass [[value]] (Update)",
     "passNumberTitle": "Pass [[value]]",
-    "numberOfPassesTitle": "Number of Passes: [[value]]",
-    "numberOfOutofSyncPassesTitle": "Number of out-of-sync Passes: [[value]]",
-    "currentPassTitle": "Current Pass: [[value]]",
+    "numberOfPassesTitle": "Number of Passes: {{value}}",
+    "numberOfOutofSyncPassesTitle": "Number of out-of-sync Passes: {{value}}",
+    "currentPassTitle": "Current Pass: {{value}}",
     "addPassSnackbar": "Created a Pass that added {{value}}",
     "subtractPassSnackbar": "Created a Pass that subtracted {{value}}",
     "replacePassSnackbar": "Replaced Pass {{value}}",
     "removePassSnackbar": "Removed Pass {{value}}",
     "enteredValueLabel": "Entered Value",
     "passReviewPrefix": "Pass Review",
-    "header": "Passes - [[value]]"
+    "header": "Passes - {{value}}"
   },
 
   "addFromCostLibraryBrowser": {
@@ -1031,16 +1032,6 @@
     "attributesTitle": "Assignments ({{count}})",
     "addAttributeButton": "Add WBS",
     "attributeWbsPlaceholder": "Select or search for a WBS",
-    "noItemsSelected": "No Items selected yet",
-    "noItemsMatchSearch": "No items match the search text",
-    "itemsSelectGuide": "Navigate through the Work Breakdown Structure to locate the appropriate Items",
-    "itemsSearchGuide": "Enter a search text that matches some Items and click Search",
-    "noAssembliesSelected": "No Assemblies selected yet",
-    "noAssembliesMatchSearch": "No Assemblies match the search text",
-    "assembliesSearchGuide": "Enter a search text that matches some Assemblies and click Search",
-    "assembliesSelectGuide": "Navigate through the Work Breakdown Structure to locate the appropriate Assemblies",
-    "noWbsItemsMatchSearch": "No WBS Items match the search text",
-    "noWbsItemsAvailable": "No WBS Items",
     "duplicateItemTitle": "Duplicate Item",
     "duplicateAssemblyTitle": "Duplicate Assembly",
     "duplicateItemCount": "How many times would you like to duplicate this Item?",
@@ -1048,17 +1039,42 @@
     "searchBarPlaceholderItems": "Search in Item Description or Code or Part Number, or WBS Item Name or Code",
     "searchBarPlaceholderAssemblies": "Search in Assembly Name or Code or Part Number, or WBS Item Name or Code",
     "clearButtonTooltip": "Clear the search text and results",
-    "searchResultsLabel": "Search Results",    
-    "itemCountLabel": "Item count: {{count}}",
-    "assemblyCountLabel": "Assembly count: {{count}}",
     "assembliesRadioButton": "Assemblies",
     "itemsRadioButton": "Items",
-    "chooseItemForAssembly": "Choose Item for Assembly",    
-    "browseLabel": "Browse:",
-    "costLibrary": "Cost Library:",
-    "organizedBy": "Organized By:",
-    "noWbsAvailable": "No WBS available",
-    "none": "None"
+    "chooseItemToUpdateForAssembly": "Choose Item for Assembly Member",    
+    "chooseItemToAddForAssembly": "Choose Item to add as an Assembly Member",    
+    "browseForLabel": "Browse For:",
+    "costLibraryLabel": "Cost Library:",
+    "searchLabel": "Search:"
+  },
+
+  "itemsOrAssembliesBrowser": {
+    "noItemsSelected": "No Items selected by WBS",
+    "noItemsSelectedGuide": "Navigate through the Work Breakdown Structure to locate the appropriate Items",
+    "noAssembliesSelected": "No Assemblies selected by WBS",
+    "noAssembliesSelectedGuide": "Navigate through the Work Breakdown Structure to locate the appropriate Assemblies",
+    "noItemsMatchSearch": "No items match the search text",
+    "noItemsMatchSearchGuide": "To find some Items by Code, Description, or Part Number, change your search text and click the Start Search button.",
+    "noAssembliesMatchSearch": "No Assemblies match the search text",
+    "noAssembliesMatchSearchGuide": "To find some Assemblies by Code, Name, or Part Number, change your search text and click the Start Search button.",
+    "wbsItemHasNoAttachedItems": "No Items have the selected WBS Item attached.",    
+    "wbsItemHasNoAttachedItemsGuide": "Navigate through the Work Breakdown Structure to locate the appropriate Items",
+    "wbsItemHasNoAttachedAssemblies": "No Assemblies have the selected WBS Item attached",
+    "wbsItemHasNoAttachedAssembliesGuide": "Navigate through the Work Breakdown Structure to locate the appropriate Assemblies",
+    "noWbsItemsMatchSearch": "No WBS Items match the search text",
+    "noWbsItemsMatchSearchGuide": "To find some Wbs Items by Code, Name, change your search text and click the Start Search button.",
+    "noWbsItemsAvailable": "No WBS Items",
+
+    "searchResultsLabel": "Search Results",    
+    "itemCountLabel": "Item count: {{count}}",
+    "itemCountOfLabel": "Item count: {{count}} of {{ofCount}}",
+    "itemCountAllOfLabel": "Item count: All of {{ofCount}}",
+    "assemblyCountLabel": "Assembly count: {{count}}",
+    "assemblyCountOfLabel": "Assembly count: {{count}} of {{ofCount}}",
+    "assemblyCountAllOfLabel": "Assembly count: All of {{ofCount}}",    
+    "browseByWbsLabel": "Browse By WBS:",
+    "noneWbsItem": "(None)",
+    "noneWbsHierarchy": "(No WBS)"
   },
 
   "estimates": {

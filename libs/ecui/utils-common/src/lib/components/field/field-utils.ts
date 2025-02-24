@@ -37,7 +37,10 @@ export class FieldUtils {
     }
 
     static findTextIn(findIn: string, textToFind: string, matchCase: boolean, matchWholeWord: boolean) : boolean {
-      if (!matchCase) {
+        if (!findIn)
+            return false;
+
+        if (!matchCase) {
           findIn = FieldUtils.toLocaleLowerCase(findIn);
       }
   

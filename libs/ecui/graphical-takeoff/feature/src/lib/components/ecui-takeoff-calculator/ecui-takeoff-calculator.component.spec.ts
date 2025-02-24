@@ -343,7 +343,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     component.estimateAddItemPopup = undefined;
 
     component.showAddItemPopup();
-    component.hideAddItemPopup([[], []], 'cancel');
+    component.hideAddItemPopup({takeoffItems: []}, 'cancel');
 
     component.estimateAddItemPopup = new BsComponentModalComponent();
     component.showAddItemPopup();
@@ -361,7 +361,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     const spy2 = spyOn(component.estimateAddItemPopup, 'hide');
 
     component.estimate = new Estimate('1');
-    component.hideAddItemPopup([[item1], []], 'ok');
+    component.hideAddItemPopup({takeoffItems: [item1]}, 'ok');
     expect(spy2).toHaveBeenCalled();
   });
 

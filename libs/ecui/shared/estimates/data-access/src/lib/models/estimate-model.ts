@@ -2,7 +2,6 @@ import { WbsItemDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/d
 import { CostDto, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ElementRef } from '@angular/core';
 import { Guid } from 'guid-typescript';
-import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
 import { cloneDeep } from 'lodash';
@@ -15,104 +14,13 @@ import {
 } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
 import { CostItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/CostItem';
 
-
+// NOTE:
 // The name for this file, estimate-model.ts, is confusing.  
-// These classes were created for the "Add Items and Assemblies to an Estimate" component, but 
+// These classes were created for the "Add Items and Assemblies to an Estimate" component 
 
 
-// this is an item  that lives in the left panel of the Add Items To Estimate browser dialog and it
-// contains a WbsItem
-
-export class BrowserListWbsItem {
-  static wbsItemTitleSeparator = " - ";
-
-  public static compare(wbsItem1: { code: string; name: string }, wbsItem2: { code: string; name: string }): number {
-    return FieldUtils.compareCodeAndName(wbsItem1, wbsItem2);
-  }
-
-  wbsItemDto: WbsItemDto;
-
-  constructor(init?: WbsItemDto) {
-
-    if (init) {
-      this.wbsItemDto = init;
-    } else {
-      this.wbsItemDto = new WbsItemDto();
-    }
-  }
-
-  get code(): string { 
-    return this.wbsItemDto.code;
-  }
-  get name(): string { 
-    return this.wbsItemDto.name;
-  }
-  get id(): string { 
-    return this.wbsItemDto.id;
-  }
-  get parentWorkBreakDownId(): string { 
-    return this.wbsItemDto.parentWorkBreakDownId;
-  }
-  get workBreakDownTypeId(): string { 
-    return this.wbsItemDto.workBreakDownTypeId;
-  }
-  
-  //
-  // I would prefer to not have these, but there are unit test that expect these
-  //
-  set code(value: string) { 
-    this.wbsItemDto.code = value;
-  }
-  set name(value: string) { 
-    this.wbsItemDto.name = value;
-  }
-  set id(value: string) { 
-    this.wbsItemDto.id = value;
-  }
-  set parentWorkBreakDownId(value: string) { 
-    this.wbsItemDto.parentWorkBreakDownId = value;
-  }
-  set workBreakDownTypeId(value: string) { 
-    this.wbsItemDto.workBreakDownTypeId = value;
-  }
-
-  get title(): string {
-    let title = "";
-
-    const code = this.code?.trim();
-    if (code) {
-      title = code;
-    }
-
-    const name = this.name?.trim();
-    if (name) {
-      if (title) {
-        title += BrowserListWbsItem.wbsItemTitleSeparator;
-      }
-
-      title += name;
-    }
-
-    return title;
-  }
-
-  levelNumber: number;
-  isExpanded = false;
-  private _isSelected = false;
-  get isSelected(): boolean {
-    return this._isSelected;
-  }
-
-  set isSelected(value: boolean) {
-    this._isSelected = value;
-  }
-
-  children: BrowserListWbsItem[] = [];
-}
-
-// this is an item that lives in the center panel of the Add Items To Estimate browser dialog - it
+// This is an item that lives in the center panel of the Add Items To Estimate browser dialog - it
 // contains a cost library assembly or a cost library item
-
 export class BrowserListItem {
   constructor() {
   }

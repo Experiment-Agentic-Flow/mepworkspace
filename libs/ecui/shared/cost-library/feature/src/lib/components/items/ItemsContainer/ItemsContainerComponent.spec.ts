@@ -29,11 +29,13 @@ import {
   MoreKeys,
   UiCommonModule,
   SnackbarEntryMessageType,
-  TrackableChangeUpdate
+  TrackableChangeUpdate,
+  SearchState
 } from '@hcworkspace/ecui/ui-common';
 import { ItemFormItemRowComponent, ItemFormGrandRowComponent, ItemFormCostRowComponent } from '@hcworkspace/ecui/shared/components';
 import { Router } from '@angular/router';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
+import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 
 describe(ItemsContainerComponent.name, () => {
   let comp: ItemsContainerComponent;
@@ -186,9 +188,12 @@ describe(ItemsContainerComponent.name, () => {
       jobCostCategoryWbsItems.push(wbs);
     }
 
-    comp.itemRows = new Array<ItemRow>();
-    comp.itemsFiltered(item);
+    comp.buildItemRows(item);
     expect(comp.itemRows.length).toBe(3);
+    let ss = new SearchState();
+    ss.searchInputText = "001";
+    comp.setSearchState(ss);
+    expect(comp.itemRows.length).toBe(1);
   });
 
   it('Should Add Row', () => {
@@ -1047,4 +1052,166 @@ describe(ItemsContainerComponent.name, () => {
     expect(names).toBe(ct[0].name + "," + ct[4].name );
 
   });
+
+   it('should onBrowseByWbsChanged', () => {
+    const spy = spyOn(comp, 'browseByWbsChanged');
+    comp.onBrowseByWbsChanged("1");
+    expect(spy).toHaveBeenCalled();
+   });
+
+   it('should onBrowserWbsItemClicked', () => {
+    const selectedWbsItem = new BrowserListWbsItem();
+    const spy = spyOn(comp, 'selectWbsItem');
+    comp.onBrowserWbsItemClicked(selectedWbsItem);
+    expect(spy).toHaveBeenCalled();
+   });
+
+   it('should selectWbsItem', () => {
+    const item = new Item();
+
+    comp.library.items  = [ item ];
+    item.id = "1";
+
+
+    const selectedWbsItem = new BrowserListWbsItem();
+    selectedWbsItem.id = "1";
+    comp.selectWbsItem(selectedWbsItem);
+    expect(comp.selectedWbsItemId).toBe("1");
+    expect(comp.itemRows.length).toBe(0);
+
+    comp.browseByWbsHierarchy = WbsHierarchy.createSimpleHierarchy("simple", 2);
+    
+    item.wbsItemsByCode = {};
+    item.wbsItemsByCode[comp.browseByWbsHierarchy.wbsTypes.last().code] = new WbsItem(selectedWbsItem.wbsItemDto);
+    selectedWbsItem.id = "1";
+    comp.selectWbsItem(selectedWbsItem);
+    expect(comp.itemRows.length).toBe(1);
+  });   
+
+  it('should initializeFromWbsHierarchies', () => {
+    let wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
+
+    comp.initializeFromWbsHierarchies(wbsHierarchies);
+    expect(comp.wbsHierarchies[0].id).toBe(wbsHierarchies[0].id);
+    expect(comp.wbsHierarchiesAndNone[0].id).toBe(wbsHierarchies[0].id);
+    expect(comp.wbsHierarchiesAndNone.length).toBe(wbsHierarchies.length + 1);
+  });  
+
+
+  it('should browseByWbsChanged', () => {
+    const item = new Item();
+
+    comp.library.items  = [ item ];
+    item.id = "1";
+
+    comp.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
+
+    comp.wbsHierarchiesAndNone = [comp.wbsHierarchies[0], comp.wbsItemsBrowser.noneWbsTypeHierarchy()];
+    comp.browseByWbsHierarchyId = "";
+    comp.browseByWbsChanged(comp.wbsHierarchiesAndNone[0].id);
+    expect(comp.isBrowseByWbsNone).toBe(false);
+    
+    comp.browseByWbsHierarchyId = "";
+    comp.browseByWbsChanged(comp.wbsHierarchiesAndNone[1].id);
+    expect(comp.isBrowseByWbsNone).toBe(true);
+
+    comp.browseByWbsHierarchyId = "";
+    comp.selectedWbsItemId = comp.wbsHierarchiesAndNone[0].wbsTypes.last().wbsItems[0].id; 
+    comp.browseByWbsChanged(comp.wbsHierarchiesAndNone[0].id);
+  });  
+
+it('should formatListLabels', () => {
+    const item = new Item();
+    const itemRow = new ItemRow(item, {} as ItemRowCollections, []);    
+    comp.library.items  = [ ];
+    comp.itemRows = [ ];
+
+    comp.formatListLabels();
+    expect(comp.itemListCountLabel ).toBe("itemsOrAssembliesBrowser.itemCountLabel");
+    expect(comp.itemListResultsLabel ).toBe("");
+    expect(comp.wbsListResultsLabel  ).toBe("");
+
+    comp.library.items  = [ item ];
+    comp.itemRows = [ itemRow ];
+    comp.formatListLabels();
+    expect(comp.itemListCountLabel ).toBe("itemsOrAssembliesBrowser.itemCountAllOfLabel");
+
+    comp.library.items  = [ item];
+    comp.itemRows = [];
+    comp.formatListLabels();
+    expect(comp.itemListCountLabel ).toBe("itemsOrAssembliesBrowser.itemCountOfLabel");
+
+
+    comp.showingSearchResults  = true;
+    comp.formatListLabels();
+    expect(comp.itemListResultsLabel ).toBe(comp.searchResultsLabel);
+    expect(comp.wbsListResultsLabel).toBe(comp.searchResultsLabel);
+
+    comp.showingSearchResults  = false;
+    const wbsItem = new WbsItem();
+    wbsItem.code = "123";
+    comp.formatListLabels(wbsItem);
+    expect(comp.itemListResultsLabel ).toBe("123");
+    expect(comp.wbsListResultsLabel).toBe("");
+
+  });
+
+it('should initializeEmptyState', () => {
+    const item = new Item();
+    const itemRow = new ItemRow(item, {} as ItemRowCollections, []);
+    comp.isLoading = true;
+    comp.initializeEmptyState();
+    expect(comp.emptyStateData.title).toBe("loadingProgressText");
+
+    comp.isLoading = false;
+
+    comp.itemRows = [];
+    comp.library.items = [];
+    comp.showingSearchResults = false;
+    comp.selectedWbsItem = undefined;
+    comp.initializeEmptyState();
+    expect(comp.emptyStateData.title).toBe("itemsContainer.noItemsTitle");
+
+    comp.library.items = [ item];
+    comp.initializeEmptyState();
+    expect(comp.emptyStateData.title).toBe("itemsOrAssembliesBrowser.noItemsSelected");
+
+    comp.selectedWbsItem = new WbsItem();
+    comp.initializeEmptyState();
+    expect(comp.emptyStateData.title).toBe("itemsOrAssembliesBrowser.wbsItemHasNoAttachedItems");
+
+    comp.showingSearchResults = true;
+    comp.initializeEmptyState();
+    expect(comp.emptyStateData.title).toBe("itemsOrAssembliesBrowser.noItemsMatchSearch");
+
+    comp.itemRows = [ itemRow ];
+    comp.initializeEmptyState();
+    expect(comp.emptyStateData.title).toBe("");
+  });  
+
+it('should set_wbsHierarchies', () => {
+    const item = new Item();
+    const spy = spyOn(comp, 'browseByWbsChanged');
+
+    comp.library.items = [ item ];
+    item.id = "1";
+
+    comp.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
+
+    comp.wbsHierarchiesAndNone = [comp.wbsHierarchies[0], comp.wbsItemsBrowser.noneWbsTypeHierarchy()];
+    comp.browseByWbsHierarchyId = undefined;
+    comp.set_wbsHierarchies = comp.wbsHierarchies;
+    expect(spy).not.toHaveBeenCalled();
+    
+    comp.browseByWbsHierarchyId = "aaa"
+    comp.set_wbsHierarchies = comp.wbsHierarchies;
+    expect(spy).toHaveBeenCalled();
+  });  
+
+  it('should set_browseByWbsHierarchyId', () => {
+    comp.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
+    comp.browseByWbsHierarchyId = undefined;
+    comp.set_browseByWbsHierarchyId = "1";
+    expect(comp.browseByWbsHierarchyId).toBe("1");
+  });   
 });

@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EstimateWbsItemContainerComponent } from './estimate-wbs-item-container.component';
 import { EstimateWbsItemRowComponent } from '../estimate-wbs-item-row/estimate-wbs-item-row.component';
-import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 
 describe('EstimateWbsItemContainerComponent', () => {
   let component: EstimateWbsItemContainerComponent;
