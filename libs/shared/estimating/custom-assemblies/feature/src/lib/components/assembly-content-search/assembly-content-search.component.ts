@@ -191,6 +191,7 @@ export class AssemblyContentSearchComponent implements OnInit {
       color: itemData0.color,
       material: itemData0.material,
       finish: itemData0.finish,
+      isQuotedItem: itemData0.isQuotedItem ?? false,
     };
 
     return assemblyItem;
@@ -238,6 +239,7 @@ export class AssemblyContentSearchComponent implements OnInit {
       color: null,
       material: itemData0.itemProps.material,
       finish: null,
+      isQuotedItem: itemData0.itemProps.isQuotedItem ?? false,
     };
 
     return assemblyItem;

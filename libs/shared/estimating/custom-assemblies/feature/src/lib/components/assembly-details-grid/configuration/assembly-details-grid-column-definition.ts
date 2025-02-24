@@ -10,6 +10,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-template.component';
 import { FrequencyCellTemplateComponent } from './grid-templates/frequency-cell-template.component';
 import { Constants } from '../../../util/constants';
+import { QuotedItemCellTemplate } from './grid-templates/quoted-item-cell-template.component';
 export enum CalculationBaseTypeCombination {
   CountAndLength,
   All,
@@ -47,6 +48,24 @@ export class AssemblyDetailsGridColumnDefinition {
 
   registerBaseValuesCallback(callback: AllowedBaseValuesDelegate) {
     this.allowedBaseValuesCallback = callback;
+  }
+
+  get quotedItem(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'isQuotedItem',
+      caption: "Quoted Item",
+      allowResizing: true,
+      allowSorting: false,
+      allowFiltering: false,
+      allowEditing: false,
+      alignment: 'center',
+      width: 60,
+      customCellTemplate: {
+        templateName: 'quotedItemCellTemplate',
+        component: QuotedItemCellTemplate,
+      },
+      allowHiding: false,
+    });
   }
 
   itemDescription = createColumnOptions({

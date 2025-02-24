@@ -24,6 +24,7 @@ export class AssemblyDetailsGridConfig {
 
   private getGridColumns() {
     return [
+      this.columnDefinitions.quotedItem,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,
       this.columnDefinitions.base,
