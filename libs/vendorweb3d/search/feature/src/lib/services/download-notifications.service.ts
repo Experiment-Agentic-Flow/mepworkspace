@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, filter, map, skip, Subject, takeUntil } from 'rxjs';
-import { ActionType, DownloadFilesData, DownloadScreenType } from '@hcworkspace/vendorweb3d/shared/model';
+import { ActionType, DownloadFilesData, DownloadScreenType, ToastConfig } from '@hcworkspace/vendorweb3d/shared/model';
 import { DownloadFilesService, ToastControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
@@ -8,9 +8,9 @@ import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/
   providedIn: 'root',
 })
 export class DownloadNotificationsService {
-  toastConfigSubject = new BehaviorSubject<any>(null);
+  toastConfigSubject = new BehaviorSubject<ToastConfig>(null);
   toastConfig$ = this.toastConfigSubject.asObservable();
-  actionTypeSubject = new BehaviorSubject<any>(null);
+  actionTypeSubject = new BehaviorSubject<ActionType>(null);
   actionType$ = this.actionTypeSubject.asObservable();
 
   private unsubscribe$ = new Subject<void>();
