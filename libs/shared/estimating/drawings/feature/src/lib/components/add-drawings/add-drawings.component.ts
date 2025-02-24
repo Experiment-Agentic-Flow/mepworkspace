@@ -162,7 +162,7 @@ export class AddDrawingsComponent implements OnDestroy {
       });
   }
 
-  onFileUploaded = async (file: File) => {
+  async onFileUploaded(file: File) {
     this.isDropZoneActive = false;
     this.uploadInProgress = true;
 
@@ -184,7 +184,7 @@ export class AddDrawingsComponent implements OnDestroy {
       fileToUpload.uploadSuccessIcon = false;
       console.error(error);
     }
-  };
+  }
 
   /**
    * @returns uploaded Connect file id, or undefined if the file could not be uploaded

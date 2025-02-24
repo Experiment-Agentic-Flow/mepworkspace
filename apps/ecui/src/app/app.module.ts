@@ -2,20 +2,17 @@ import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { AppComponent } from './app.component';
-// import { ParentnavComponent } from './parentnav/parentnav.component';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { AppRoutingModule } from './app-routing.module';
-// TODO: Location and sharing w/ others
 import { StateService as EcuiUiCommonStateServiceInterface, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { TwineLocComponent } from './TwineLocComponent';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 
-//Translation
 import { TranslocoModule, TranslocoService, getBrowserCultureLang, provideTransloco } from '@ngneat/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
@@ -38,7 +35,6 @@ import { mepAuthConfig } from './module-configs/mepAuthConfig';
 import { projectConfig } from './module-configs/project.config';
 import { unitConfig } from './module-configs/unit.config';
 import { workBreakdownStructuresConfig } from './module-configs/workBreakdownStructuresConfig';
-//import { laborEquipTradesConfig } from './module-configs/labor-equip-trades.config';
 import { SharedCostLibraryDataAccessModule } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   StateService as EcuiSharedCostLibraryStateServiceInterface,
@@ -87,7 +83,6 @@ import { loggerConfig } from './module-configs/logger.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
-// import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import {
   EcuiGraphicalTakeoffFeatureModule,
   StateService as GraphicalTakeoffStateServiceInterface,
@@ -167,6 +162,7 @@ import { scalesConfig } from './module-configs/scales.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
+import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { EcuiGraphicalTakeoffStateService } from './module-services/ecui-graphical-takeoff-state.service';
 import { EcuiSharedComponentsStateService } from './module-services/ecui-shared-components-state.service';
@@ -192,6 +188,7 @@ import { SharedStylesFeatureStateService } from './module-services/shared-styles
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -283,6 +280,7 @@ const env = browserWindow['__environment'] || {};
       provide: SharedGraphicalTakeoffMainFeatureStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffMainFeatureStateService,
     },
+    
   ],
   imports: [
     AppEndpointModule,
@@ -328,9 +326,7 @@ const env = browserWindow['__environment'] || {};
       },
     }),
     StoreRouterConnectingModule.forRoot(),
-    // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument({ connectInZone: true }), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
-    // we'll have to revisit prior to release
     AppRoutingModule,
     UiCommonModule,
     FeatureToggleModule,
@@ -363,10 +359,10 @@ const env = browserWindow['__environment'] || {};
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule,
-    // SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedPlatformGainsightUtilModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
+    SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
   ],
   bootstrap: [AppComponent],
 })

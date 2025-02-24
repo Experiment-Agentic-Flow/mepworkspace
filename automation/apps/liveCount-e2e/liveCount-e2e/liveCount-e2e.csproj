@@ -29,6 +29,7 @@
     <UpToDateCheckInput Remove="features\settings\SymbolPoints.feature" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="14.4.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="131.0.6778.8700" />
     <PackageReference Include="SpecFlow.xUnit" Version="3.9.74" />
@@ -177,6 +178,12 @@
     <None Update="TestData\CommonAnnotationData\CommonAnnotationData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendModified.webp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\ComparisonImages\BaselineImage\baselineRotatedDrawing.webp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\Dimension\DimensionCommon.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -323,7 +330,13 @@
     <Folder Include="Features\EstimatingClient\" />
     <Folder Include="Features\MeasurementSummary\" />
     <Folder Include="Features\Models\" />
+    <Folder Include="Features\CanvasNonTakeoff\" />
+    <Folder Include="Features\DrawingLegend\" />
     <Folder Include="Features\TakeoffManager\Views\" />
+    <Folder Include="TestData\ComparisonImages\ActualImage\" />
+    <Folder Include="TestData\ComparisonImages\ActualCroppedImage\" />
+    <Folder Include="TestData\ComparisonImages\DiffImage\" />
+    <Folder Include="TestData\ComparisonImages\BaselineImage\" />
   </ItemGroup>
   <ItemGroup>
     <SpecFlowFeatureFiles Update="Features\TakeoffManager\AddTakeoff\ManualTakeoffWithHardcodedQuantities.feature">

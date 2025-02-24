@@ -29,7 +29,9 @@ export interface NumberOptions {
     available: boolean;
     notAvailableReason: string;
     decimalPlaces: number;
-    additionalInfo: string | null;
+    selectAlternativeStep: number;
+    preferredAlternativeValue: number;
+    additionalInfo: string;
 }
 
 export const MAX_DECIMAL_PLACES_FOR_DISPLAY: number = 8;
@@ -74,7 +76,7 @@ export enum ElectricalConnectionType {
     AcSinglePhaseNeutral,
 }
 
-export const availableLanguages = ['en', 'nl'];
+export const availableLanguages = ['en', 'nl', 'de'];
 
 export interface SelectionOptions<T> {
     availableOptions: Array<SelectionOption<T>>;

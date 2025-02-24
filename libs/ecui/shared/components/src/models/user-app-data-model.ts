@@ -18,26 +18,39 @@ export class UserAppDataViewModel {
   }
 }
 
+export interface UserAppSettingsSearch {
+  recentTexts: string[];
+  matchCase: boolean;
+  matchWholeWord: boolean;
+}
+
 export interface UserDataModelValue {
   labEqRateTablePage: UserAppSettingsLabEqRateTablePage;
   addItemsToEstimateBrowser: UserAppSettingsAddItemsToEstimateBrowser;
-  settings: UserAppSettingsView;
+  views: UserAppSettingsViews;
   itemsOrAssembliesSelections: UserAppSettingsCostLibraryItemsOrAssemblies[];
-  repriceEstimateItemsSelections: string[];
+
   gridSettings: UserAppSettingsGridSettings;
   labEqDbTables: UserAppSettingsLabEqDb;
   selectedNavMenu: string;
-  //applicationState: UserAppSettingsApplicationState; // these are application-level setting we want to remember (not associated witha particular component)
+  application: UserAppSettingsApplication;
+  reprice: UserAppSettingsReprice;
 }
 
-interface UserAppSettingsView {
-  Views: object;
-  dontAskClipboardFF: boolean;
+export interface UserAppSettingsReprice {
+  selectedEstimateItemFieldNames: string[];
 }
 
-// export interface UserAppSettingsApplicationState {
-//   dontAskClipboardFireFox: boolean;
-// }
+export interface UserAppSettingsViews {
+  pinnedViews: { id: string, type: string, name: string }[];
+  defaultViewId: string;
+  userViews: { id: string, type: string, name: string }[];  
+}
+
+// these are application-level setting we want to remember (not associated with a particular component)
+export interface UserAppSettingsApplication {
+   dontAskClipboardFireFox: boolean;
+}
 
 export interface UserAppSettingsLabEqRateTablePage {
   sidePanelOpen: boolean;
@@ -49,14 +62,13 @@ export interface UserAppSettingsAddItemsToEstimateBrowser {
   selectedCostCenterId: string;
   selectedWbsHierarchyId: string;
   browsingForAssemblies: boolean,
-  recentSearchTexts: string[];
-  searchMatchCase: boolean;
-  searchMatchWholeWord: boolean;
+  search: UserAppSettingsSearch;
 }
 
 export interface UserAppSettingsCostLibraryItemsOrAssemblies {
   selectedCostLibraryId: string;
   itemsSelected: boolean;
+  search: UserAppSettingsSearch;
 }
 
 export interface UserAppSettingsGridSettings {

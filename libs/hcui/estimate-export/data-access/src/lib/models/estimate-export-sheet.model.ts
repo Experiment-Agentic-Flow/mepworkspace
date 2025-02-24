@@ -37,8 +37,8 @@ export interface FinalPricingSheetTemplate {
   laborPricing_overhead: RowTemplate;
   laborPricing_markup: RowTemplate;
   laborPricing_total: RowTemplate;
-  indirectLabour: RowTemplate,
-  indirectLabourSubTotal: RowTemplate,
+  indirectLabour: RowTemplate;
+  indirectLabourSubTotal: RowTemplate;
   equipment: RowTemplate;
   equipment_total: RowTemplate;
   equipment_subtotal: RowTemplate;
@@ -81,6 +81,10 @@ export interface BomSheetTemplate {
   catalogNumber: ColumnTemplate;
   itemDescription: ColumnTemplate;
   size: ColumnTemplate;
+  installType: ColumnTemplate;
+  material: ColumnTemplate;
+  color: ColumnTemplate;
+  finish: ColumnTemplate;
   manufacturer: ColumnTemplate;
   vendor: ColumnTemplate;
   quantity: ColumnTemplate;

@@ -329,11 +329,18 @@ describe(AutoCompleteComponent.name, () => {
     component.onWheel(e);
     component.onKeyDownItem({ key: KeyboardEventKey.End } as KeyboardEvent, item);
     let spy = spyOn(component, 'selectSuggestion')
-    component.onKeyDownItem(({ key: KeyboardEventKey.Enter } || { key: KeyboardEventKey.Space }) as KeyboardEvent, item);
+    component.onKeyDownItem(({ key: KeyboardEventKey.Enter }) as KeyboardEvent, item);
     fixture.detectChanges();
     
     expect(document.getElementById(`${component.id}Input`).focus).toBeTruthy();
     expect(component.clickOnEnter).toBe(false);
+
+    component.onKeyDownItem(({ key: KeyboardEventKey.Space }) as KeyboardEvent, item);
+    fixture.detectChanges();
+    
+    expect(document.getElementById(`${component.id}Input`).focus).toBeTruthy();
+    expect(component.clickOnEnter).toBe(false);
+    
     component.onKeyDownItem({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent, item);
     component.onKeyDownItem({ key: KeyboardEventKey.ArrowUp, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent, item);
     

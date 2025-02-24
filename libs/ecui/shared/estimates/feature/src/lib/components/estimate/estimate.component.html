@@ -194,24 +194,22 @@
         <div class="col h-100" style="overflow-x: auto; overflow-y: hidden;">
             <!-- [commandExecuter]="commandExecuter" -->
             <twine-spreadsheet
-            #spreadsheet
-            [customUnitEditor]="customUnitEditor"
-            [customAutoCompleteEditor]="customAutoCompleteEditor"
-            [viewState]="viewState"
-            (gridSelectionChanged)="spreadSheetSelectionChanged()"
-            (commandExecuted)="spreadSheetSelectionChanged()"
-            [isChoosable]="isChoosable"
-            (cellClicked)="gridCellClicked($event)"
-            (cellDblClicked)="gridCellDblClicked($event)"
-            (rowHeaderDblClicked)="gridRowHeaderDblClicked($event)"
-            (rowHeaderClicked)="gridRowHeaderClicked($event)"
-            (commandKeyPressed)="gridCommandKeyPressed($event)"
-            (clipboardChanged)="gridClipboardChanged()"
-            (menuItemSelected)="menuItemClicked($event)"
-            (menuDropStateChange)="updateToolbarButtonTooltips($event)"
-            [isEstimateGrid]="true"
-            >
-            Loading Spreadsheet...
+                #spreadsheet
+                [customUnitEditor]="customUnitEditor"
+                [customAutoCompleteEditor]="customAutoCompleteEditor"
+                [viewState]="viewState"
+                (gridSelectionChanged)="spreadSheetSelectionChanged()"
+                [isChoosable]="isChoosable"
+                (cellClicked)="gridCellClicked($event)"
+                (cellDblClicked)="gridCellDblClicked($event)"
+                (rowHeaderDblClicked)="gridRowHeaderDblClicked($event)"
+                (rowHeaderClicked)="gridRowHeaderClicked($event)"
+                (commandKeyPressed)="gridCommandKeyPressed($event)"
+                (clipboardChanged)="gridClipboardChanged()"
+                (menuItemSelected)="contextMenuItemClicked($event)"
+                (menuDropStateChange)="updateToolbarButtonTooltips($event)"
+                [allowColumnReorder]="true"
+                >
             </twine-spreadsheet>
         </div>
         <div *ngIf="showSidePanel" class="row col-auto">
@@ -299,12 +297,12 @@
                       [unitByCodeRepository]="unitByCodeRepository"
                       [estimateItem]="takeoffCalculatorEstimateItem"
                       [passes]="takeoffCalculatorEstimateItem?.passesByNumber"
-                      (onAdd)="onAdd($event)"
-                      (onSubtract)="onSubtract($event)"
-                      (onReplacePass)="onReplacePass($event)"
-                      (onRemovePass)="onRemovePass($event)"
-                      (updatePass)="onUpdatePass($event)"
-                      (reviewPass)="onReviewPass($event)"
+                      (addToQuantity)="takeoffQuantityChange.onAddToQuantity($event)"
+                      (subtractFromQuantity)="takeoffQuantityChange.onSubtractFromQuantity($event)"
+                      (replacePass)="takeoffQuantityChange.onReplacePass($event)"
+                      (removePass)="takeoffQuantityChange.onRemovePass($event)"
+                      (updatePass)="takeoffQuantityChange.onUpdatePass($event)"
+                      (showPassReview)="onShowPassReview($event)"
                       [enableTakeoff2D]="featureEnableTakeoff2D"
                       (takeoff2DButtonClicked)="navigateToDrawingsPage()"
                     ></twineworkspace-takeoff-calculator>
@@ -346,9 +344,9 @@
             ></panel-toolbar>
             </div>
         </div>
-        <!-- <div *ngIf="estimateWbsTypeId" class="col h-100 wbs-popup">
+        <!-- <div *ngIf="estimateWbsHierarchyId" class="col h-100 wbs-popup">
           <twineworkspace-wbs
-            [wbsTypeId]="estimateWbsTypeId"
+            [wbsHierarchyId]="estimateWbsHierarchyId"
             [wbsCreateCaller]="wbsCreateCaller"
             [estimateDataAccess]="estimateDataAccess"
             (close)="onCloseWbsItemsTable($event)"
@@ -379,13 +377,11 @@
     </twineworkspace-bs-component-modal>
 
     <twineworkspace-bs-component-modal [id]="'choose-modal'" [class]="['h-100', 'p-4']" [backgroundColor]="'#EAEAEF'"
-      [style]="chooseModalStyle" #chooseModal>
+      [style]="chooseModalStyle" #chooseBoxDialog>
       <twineworkspace-choose-box
-          #chooseBox
+          #chooseBoxComponent
           [id]="'choose-box'"
-          [chooseBoxSelection] = "wbsChooser.chooseBoxSelection"
-          [chooseBoxAccept] = "wbsChooser.chooseBoxAccept"
-          (close)="chooserClose($event)">
+          (close)="closeChooseBoxDialog($event)">
       </twineworkspace-choose-box>
     </twineworkspace-bs-component-modal>
 
@@ -400,15 +396,15 @@
       <twineworkspace-choose-crew 
         #chooseCrewComponent 
         [id]="'choose-crew-dialog'" 
-        (onClickOK)="assignChosenCrew($event)" 
-        (onClickCancel)="hideChooseCrew()"
+        (onClickOK)="closeChooseCrewDialog($event)" 
+        (onClickCancel)="closeChooseCrewDialog()"
       ></twineworkspace-choose-crew>
     </twineworkspace-bs-component-modal>
   </div>
 
   <div *ngIf="displayingEditWbsPanel" class="col h-100 wbs-popup">
     <twineworkspace-wbs
-      [wbsTypeId]="editingWbsInEstimateWbsTypeId"
+      [wbsHierarchyId]="editingWbsInEstimateWbsHierarchyId"
       [wbsCreateCaller]="wbsCreateCaller"
       [estimateDataAccess]="estimateDataAccess"
       (close)="onCloseWbsItemsTable($event)"

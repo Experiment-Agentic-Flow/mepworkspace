@@ -1,5 +1,4 @@
 import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ChangeDetectionStrategy } from "@angular/core";
-import { format } from "@mescius/wijmo";
 
 /**
  * Represents a data source that maintains a current selected item.

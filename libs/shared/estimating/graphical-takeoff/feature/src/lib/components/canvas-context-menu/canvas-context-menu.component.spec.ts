@@ -1,6 +1,8 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -17,6 +19,8 @@ import {
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { FabricLengthTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import {
   DxContextMenuDoubleComponent,
   DxPopupTestDoubleComponent,
@@ -26,6 +30,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
+import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { StateService } from '../../application-services/state.service';
 import { CanvasContextMenuComponent } from './canvas-context-menu.component';
 
@@ -43,8 +48,11 @@ describe('CanvasContextMenuComponent', () => {
   let canvasManager: CanvasManager;
   let contextEventsProcessor: ContextEventsProcessor;
   let contextProcessor: ContextProcessor;
+  let drawingCompareApi: DrawingCompareApi;
   let drawingsApi: DrawingsApi;
+  let featureFlagsApi: FeatureFlagsApi;
   let keyboardEventsHandler: KeyboardEventsHandler;
+  let measurementsApi: MeasurementsApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
 
@@ -85,6 +93,7 @@ describe('CanvasContextMenuComponent', () => {
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       takeoffInProgress: signal(undefined),
+      verticalLengthEnabled: signal(false),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -95,6 +104,20 @@ describe('CanvasContextMenuComponent', () => {
       get activeDrawingScale$() {
         return EMPTY;
       },
+    });
+
+    drawingCompareApi = MockService(DrawingCompareApi, {
+      activeContext: signal({ type: DrawingCompareContextType.None }),
+      setNextManualAlignStep() {},
+    });
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
+
+    measurementsApi = MockService(MeasurementsApi, {
+      findInSummary: jest.fn().mockName('MeasurementsApi.findInSummary'),
+      isSummaryOpen: signal(true),
     });
 
     TestBed.configureTestingModule({
@@ -122,8 +145,11 @@ describe('CanvasContextMenuComponent', () => {
         { provide: CanvasManager, useValue: canvasManager },
         { provide: ContextEventsProcessor, useValue: contextEventsProcessor },
         { provide: ContextProcessor, useValue: contextProcessor },
+        { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
+        { provide: MeasurementsApi, useValue: measurementsApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
       ],
@@ -178,7 +204,7 @@ describe('CanvasContextMenuComponent', () => {
         let contextInfo: ContextInfo;
         beforeEach(() => {
           contextInfo = { objects: [{ id: 'test' }] } as ContextInfo;
-          (contextEventsProcessor.onContextMenu as any).mockReturnValue(contextInfo);
+          (contextEventsProcessor.onContextMenu as jest.Mock).mockReturnValue(contextInfo);
         });
 
         describe('undoInRunMenuItem', () => {
@@ -190,7 +216,7 @@ describe('CanvasContextMenuComponent', () => {
 
             const item = component.items.find((x) => x.id === 'undoInRunMenuItem');
             expect(item).toBeDefined();
-            expect(item.text).toBe('canvas.contextMenu.undoInRun');
+            expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.undoInRun');
             expect(item.disabled).toBeFalse();
 
             item.callback();
@@ -205,7 +231,7 @@ describe('CanvasContextMenuComponent', () => {
 
             const item = component.items.find((x) => x.id === 'undoInRunMenuItem');
             expect(item).toBeDefined();
-            expect(item.text).toBe('canvas.contextMenu.undoInRun');
+            expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.undoInRun');
             expect(item.disabled).toBeTrue();
           });
 
@@ -222,19 +248,21 @@ describe('CanvasContextMenuComponent', () => {
         });
 
         describe('nextInDrawingCompareMenuItem', () => {
-          it('should show next item if run supports next and not disabled', () => {
+          it('should show next item and call setNextManualAlignStep when run supports next and not disabled', () => {
+            drawingCompareApi.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep1 });
             (contextProcessor.canNextInDrawingCompare as any).mockReturnValue(true);
             (contextProcessor.nextDisabledInDrawingCompare as any).mockReturnValue(false);
 
             createComponent().onShowing(e);
+            jest.spyOn(drawingCompareApi, 'setNextManualAlignStep');
 
             const item = component.items.find((x) => x.id === 'nextInDrawingCompareMenuItem');
             expect(item).toBeDefined();
-            expect(item.text).toBe('canvas.contextMenu.next');
+            expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.next');
             expect(item.disabled).toBeFalse();
 
             item.callback();
-            expect(canvasManager.nextOnDrawingCompare).toHaveBeenCalledWith();
+            expect(drawingCompareApi.setNextManualAlignStep).toHaveBeenCalled();
           });
 
           it('should disable next when run supports next but next has been disabled', () => {
@@ -245,19 +273,21 @@ describe('CanvasContextMenuComponent', () => {
 
             const item = component.items.find((x) => x.id === 'nextInDrawingCompareMenuItem');
             expect(item).toBeDefined();
-            expect(item.text).toBe('canvas.contextMenu.next');
+            expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.next');
             expect(item.disabled).toBeTrue();
           });
 
           it('should not show next item if run does not support undo', () => {
+            drawingCompareApi.activeContext = signal({ type: DrawingCompareContextType.AlignmentManualStep1 });
             (contextProcessor.canNextInDrawingCompare as any).mockReturnValue(false);
             (contextProcessor.nextDisabledInDrawingCompare as any).mockReturnValue(false);
+            jest.spyOn(drawingCompareApi, 'setNextManualAlignStep');
 
             createComponent().onShowing(e);
 
             const item = component.items.find((x) => x.id === 'undoInRunMenuItem');
             expect(item).not.toBeDefined();
-            expect(canvasManager.nextOnDrawingCompare).not.toHaveBeenCalled();
+            expect(drawingCompareApi.setNextManualAlignStep).not.toHaveBeenCalled();
           });
         });
 
@@ -268,7 +298,7 @@ describe('CanvasContextMenuComponent', () => {
 
           const item = component.items.find((x) => x.id === 'commitRunMenuItem');
           expect(item).toBeDefined();
-          expect(item.text).toBe('canvas.contextMenu.commit');
+          expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.commit');
 
           item.callback();
           expect(canvasManager.endRun).toHaveBeenCalledWith(false);
@@ -283,7 +313,7 @@ describe('CanvasContextMenuComponent', () => {
           const item = component.items.find((x) => x.id === 'multiPageRunMenuItem');
           item.callback();
           expect(item).toBeDefined();
-          expect(item.text).toBe('canvas.contextMenu.multiPageRun');
+          expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.multiPageRun');
         });
 
         it('should not show multi page run item if canMultiPageRun is true and isMultiPageRunsEnabled is false', () => {
@@ -298,16 +328,16 @@ describe('CanvasContextMenuComponent', () => {
 
         describe('AddersAndElevations', () => {
           describe('Adders (vertical length is type Adder)', () => {
-            it('should show enable adders item if canToggleAddersAndElevations is true and adderElevationPaneOpen is false', () => {
+            it('should show enable adders item if canToggleAddersAndElevations is true and verticalLengthEnabled is false', () => {
               (contextProcessor.canToggleAddersAndElevations as any).mockReturnValue(true);
+              jest.spyOn(sharedGraphicalTakeoffFacade, 'verticalLengthEnabled').mockReturnValue(false);
 
               createComponent();
-              component.adderElevationPaneOpen = false;
               component.onShowing(e);
 
               const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('canvas.contextMenu.adder.enable');
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.adder.enable');
 
               item.callback();
               expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).toHaveBeenCalled();
@@ -336,16 +366,16 @@ describe('CanvasContextMenuComponent', () => {
               expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).not.toHaveBeenCalled();
             });
 
-            it('should show disable adders item if canToggleAddersAndElevations is true and adderElevationPaneOpen is true', () => {
+            it('should show disable adders item if canToggleAddersAndElevations is true and verticalLengthEnabled is true', () => {
               (contextProcessor.canToggleAddersAndElevations as any).mockReturnValue(true);
+              jest.spyOn(sharedGraphicalTakeoffFacade, 'verticalLengthEnabled').mockReturnValue(true);
 
               createComponent();
-              component.adderElevationPaneOpen = true;
               component.onShowing(e);
 
               const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('canvas.contextMenu.adder.disable');
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.adder.disable');
 
               item.callback();
               expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).toHaveBeenCalled();
@@ -359,15 +389,15 @@ describe('CanvasContextMenuComponent', () => {
               createComponent();
             });
 
-            it('should show enable elevations menu-item if canToggleAddersAndElevations is true and adderElevationPaneOpen is false', () => {
+            it('should show enable elevations menu-item if canToggleAddersAndElevations is true and verticalLengthEnabled is false', () => {
               (contextProcessor.canToggleAddersAndElevations as any).mockReturnValue(true);
+              jest.spyOn(sharedGraphicalTakeoffFacade, 'verticalLengthEnabled').mockReturnValue(false);
 
-              component.adderElevationPaneOpen = false;
               component.onShowing(e);
 
               const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('canvas.contextMenu.elevation.enable');
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.elevation.enable');
 
               item.callback();
               expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).toHaveBeenCalled();
@@ -396,15 +426,15 @@ describe('CanvasContextMenuComponent', () => {
               expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).not.toHaveBeenCalled();
             });
 
-            it('should show disable elevations menu-item if canToggleAddersAndElevations is true and adderElevationPaneOpen is true', () => {
+            it('should show disable elevations menu-item if canToggleAddersAndElevations is true and verticalLengthEnabled is true', () => {
               (contextProcessor.canToggleAddersAndElevations as any).mockReturnValue(true);
+              jest.spyOn(sharedGraphicalTakeoffFacade, 'verticalLengthEnabled').mockReturnValue(true);
 
-              component.adderElevationPaneOpen = true;
               component.onShowing(e);
 
               const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('canvas.contextMenu.elevation.disable');
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.elevation.disable');
 
               item.callback();
               expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).toHaveBeenCalled();
@@ -447,7 +477,7 @@ describe('CanvasContextMenuComponent', () => {
 
           const item = component.items.find((x) => x.id === 'cancelRunMenuItem');
           expect(item).toBeDefined();
-          expect(item.text).toBe('canvas.contextMenu.cancel');
+          expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.cancel');
 
           item.callback();
           expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
@@ -471,7 +501,7 @@ describe('CanvasContextMenuComponent', () => {
 
           const item = component.items.find((x) => x.id === 'pasteMenuItem');
           expect(item).toBeDefined();
-          expect(item.text).toBe('canvas.contextMenu.paste');
+          expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.paste');
 
           item.callback();
           expect(sharedGraphicalTakeoffFacade.paste).toHaveBeenCalledWith();
@@ -503,7 +533,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'annotationBringToFront');
               expect(item).toBeDefined();
-              expect(item.text).toBe('canvas.contextMenu.bringToFront');
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.bringToFront');
 
               item.callback();
               expect(annotationsApi.setOrderAndSaveAnnotationGroups).toHaveBeenCalledExactlyOnceWith(
@@ -520,7 +550,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'annotationBringForward');
               expect(item).toBeDefined();
-              expect(item.text).toBe('canvas.contextMenu.bringForward');
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.bringForward');
 
               item.callback();
 
@@ -538,7 +568,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'annotationSendBackward');
               expect(item).toBeDefined();
-              expect(item.text).toBe('canvas.contextMenu.sendBackward');
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.sendBackward');
 
               item.callback();
               expect(annotationsApi.setOrderAndSaveAnnotationGroups).toHaveBeenCalledExactlyOnceWith(
@@ -555,7 +585,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'annotationSendToBack');
               expect(item).toBeDefined();
-              expect(item.text).toBe('canvas.contextMenu.sendToBack');
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.sendToBack');
 
               item.callback();
               expect(annotationsApi.setOrderAndSaveAnnotationGroups).toHaveBeenCalledExactlyOnceWith(
@@ -587,7 +617,7 @@ describe('CanvasContextMenuComponent', () => {
               );
               const item = component.items[itemIndex];
               expect(item).toBeDefined();
-              expect(item.text).toBe('canvas.contextMenu.' + (locked ? 'unlock' : 'lock'));
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.' + (locked ? 'unlock' : 'lock'));
 
               item.callback();
 
@@ -603,7 +633,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'addToRunMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('canvas.contextMenu.addToRun');
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.addToRun');
 
               item.callback();
               expect(sharedGraphicalTakeoffFacade.activateAddToRunTool).toHaveBeenCalled();
@@ -630,7 +660,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'includeInCountMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('canvas.contextMenu.includeInCount');
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.includeInCount');
 
               item.callback();
               expect(canvasManager.updateObjectCountById).toHaveBeenCalledWith({
@@ -650,7 +680,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'includeInCountMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('canvas.contextMenu.excludeFromCount');
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.excludeFromCount');
 
               item.callback();
               expect(canvasManager.updateObjectCountById).toHaveBeenCalledWith({
@@ -671,7 +701,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'addPointMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('canvas.contextMenu.addPoint');
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.addPoint');
             });
 
             it('should NOT show the "Add point" item if the selected object doesn\'t support add point', () => {
@@ -712,7 +742,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'splitMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('canvas.contextMenu.split');
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.split');
             });
 
             it('should NOT show the "Split" item if the selected object doesn\'t support split', () => {
@@ -739,7 +769,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'splitMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('canvas.contextMenu.split');
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.split');
 
               item.callback();
 
@@ -758,7 +788,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'mergeMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('canvas.contextMenu.merge');
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.merge');
             });
 
             it('should NOT show the "Merge" item if the selected object doesn\'t support merge', () => {
@@ -810,7 +840,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'deleteAnnotationMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('canvas.contextMenu.deleteAnnotation');
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.deleteAnnotation');
 
               item.callback();
 
@@ -830,7 +860,7 @@ describe('CanvasContextMenuComponent', () => {
               const item = component.items.find((x) => x.id === 'copyMenuItem');
               expect(item).toBeDefined();
               expect(item.disabled).toBeFalsy();
-              expect(item.text).toBe('canvas.contextMenu.copy');
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.copy');
 
               item.callback();
               expect(sharedGraphicalTakeoffFacade.copy).toHaveBeenCalledWith();
@@ -849,7 +879,7 @@ describe('CanvasContextMenuComponent', () => {
               expect(copyItem).toBeDefined();
               expect(copyItem.disabled).toBeTruthy();
               expect(copyItem.cssStyle).toBeFalsy();
-              expect(copyItem.text).toBe('canvas.contextMenu.copy');
+              expect(copyItem.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.copy');
 
               copyItem.callback();
               expect(sharedGraphicalTakeoffFacade.copy).toHaveBeenCalledWith();
@@ -895,7 +925,7 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'contextLinkToEstimating');
               expect(item).toBeDefined();
-              expect(item.text).toBe('canvas.contextMenu.linkToEstimating');
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.linkToEstimating');
 
               item.callback();
 
@@ -919,11 +949,103 @@ describe('CanvasContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'cancelLinkToEstimating');
               expect(item).toBeDefined();
-              expect(item.text).toBe('canvas.contextMenu.cancel');
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.cancel');
 
               item.callback();
 
               expect(canvasManager.cancelLinkToEstimatingStep).toHaveBeenCalled();
+            });
+          });
+
+          describe('Find in measurement summary', () => {
+            it(`should show the Find in measurement summary item  if ${FeatureFlags.LC_InAppMeasurementSummary} is true and ${FeatureFlags.LC_3dQuantityTakeoff} is false
+               and can find in measurement summary`, () => {
+              jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+                return signal(flag !== FeatureFlags.LC_3dQuantityTakeoff);
+              });
+
+              (contextProcessor.canFindInMeasurementSummary as jest.Mock).mockReturnValue(true);
+
+              createComponent().onShowing(e);
+
+              const item = component.items.find((x) => x.id === 'findInMeasurementSummaryMenuItem');
+              expect(item).toBeDefined();
+              expect(item.disabled).toBeFalse();
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.findInMeasurementSummary');
+              expect(measurementsApi.findInSummary).not.toHaveBeenCalled();
+            });
+
+            it(`should show disabled the Find in measurement summary item  if measurementApi.isOpen is false`, () => {
+              jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+                return signal(flag !== FeatureFlags.LC_3dQuantityTakeoff);
+              });
+              measurementsApi.isSummaryOpen = signal(false);
+
+              (contextProcessor.canFindInMeasurementSummary as jest.Mock).mockReturnValue(true);
+
+              createComponent().onShowing(e);
+
+              const item = component.items.find((x) => x.id === 'findInMeasurementSummaryMenuItem');
+              expect(item).toBeDefined();
+              expect(item.disabled).toBeTrue();
+              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.findInMeasurementSummary');
+              expect(measurementsApi.findInSummary).not.toHaveBeenCalled();
+            });
+
+            it('should call findInSummary when findInMeasurementSummaryMenuItem is clicked for non multi-page annotation', () => {
+              jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+                return signal(flag !== FeatureFlags.LC_3dQuantityTakeoff);
+              });
+              measurementsApi.isSummaryOpen = signal(true);
+
+              (contextProcessor.canFindInMeasurementSummary as jest.Mock).mockReturnValue(true);
+              contextInfo.selectedObject = { groupId: 'test-group-id' };
+              createComponent().onShowing(e);
+
+              const item = component.items.find((x) => x.id === 'findInMeasurementSummaryMenuItem');
+              item.callback();
+
+              expect(measurementsApi.findInSummary).toHaveBeenCalledExactlyOnceWith('test-group-id');
+            });
+
+            it('should call findInSummary when findInMeasurementSummaryMenuItem is clicked for multi-page annotation', () => {
+              jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+                return signal(flag !== FeatureFlags.LC_3dQuantityTakeoff);
+              });
+              measurementsApi.isSummaryOpen = signal(true);
+
+              (contextProcessor.canFindInMeasurementSummary as jest.Mock).mockReturnValue(true);
+              contextInfo.selectedObject = { multiPageId: 'multi-Page-Id', groupId: 'test-group-id' };
+
+              createComponent().onShowing(e);
+
+              const item = component.items.find((x) => x.id === 'findInMeasurementSummaryMenuItem');
+              item.callback();
+
+              expect(measurementsApi.findInSummary).toHaveBeenCalledExactlyOnceWith('multi-Page-Id');
+            });
+
+            it(`should NOT show the Find in measurement summary item if ${FeatureFlags.LC_InAppMeasurementSummary} is false `, () => {
+              jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+                return signal(flag === FeatureFlags.LC_3dQuantityTakeoff);
+              });
+              (contextProcessor.canFindInMeasurementSummary as jest.Mock).mockReturnValue(false);
+
+              createComponent().onShowing(e);
+
+              const item = component.items.find((x) => x.id === 'findInMeasurementSummaryMenuItem');
+              expect(item).toBeUndefined();
+            });
+            it('should NOT show the "Find in measurement summary" item if cannot find in measurement summary', () => {
+              jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+                return signal(flag !== FeatureFlags.LC_3dQuantityTakeoff);
+              });
+              (contextProcessor.canFindInMeasurementSummary as any).mockReturnValue(false);
+
+              createComponent().onShowing(e);
+
+              const item = component.items.find((x) => x.id === 'findInMeasurementSummaryMenuItem');
+              expect(item).toBeUndefined();
             });
           });
         });

@@ -2,7 +2,8 @@ import { DebugElement } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { SelectedAnnotationsHelper } from '@hcworkspace/shared/estimating/annotations/util';
 import { MockModule, MockService } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
@@ -12,6 +13,7 @@ describe('AnnotationColorComponent', () => {
   let component: AnnotationColorComponent;
   let fixture: ComponentFixture<AnnotationColorComponent>;
   let annotationsFacade: AnnotationsFacade;
+  let selectedAnnotationsHelper: SelectedAnnotationsHelper;
 
   beforeEach(async () => {
     annotationsFacade = MockService(AnnotationsFacade, {
@@ -19,10 +21,21 @@ describe('AnnotationColorComponent', () => {
       selectedAnnotationIds$: of([]),
     });
 
+    selectedAnnotationsHelper = MockService(SelectedAnnotationsHelper);
+    jest.spyOn(selectedAnnotationsHelper, 'getSelectedAnnotations').mockImplementation((annotationsGroup, ids) => {
+      return {
+        selectedAnnotations: annotationsGroup?.annotations.filter((a) => ids?.includes(a.id)),
+        selectedAnnotationIds: ids,
+      };
+    });
+
     await TestBed.configureTestingModule({
       imports: [MockModule(ColorPickerModule)],
       declarations: [AnnotationColorComponent],
-      providers: [{ provide: AnnotationsFacade, useValue: annotationsFacade }],
+      providers: [
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: SelectedAnnotationsHelper, useValue: selectedAnnotationsHelper },
+      ],
     }).compileComponents();
   });
 
@@ -147,40 +160,6 @@ describe('AnnotationColorComponent', () => {
           component.ngOnInit();
 
           expect(component.annotationColor).toEqual(color);
-        });
-
-        it(`should read '${annotationProperty}' annotation property for first selected segment of ${AnnotationGroupType.lineHighlighter} when we have multiple selection`, () => {
-          const color = 'test-color';
-          const annotations = [
-            {
-              id: 'id_1',
-              type: AnnotationType.circle,
-              groupType: AnnotationGroupType.lineHighlighter,
-              connectionIds: [{ attach: 'start', lineId: 'id_2' }],
-            },
-            {
-              id: 'id_2',
-              type: AnnotationType.line,
-              groupType: AnnotationGroupType.lineHighlighter,
-            },
-            {
-              id: 'id_3',
-              type: AnnotationType.circle,
-              groupType: AnnotationGroupType.lineHighlighter,
-            },
-          ];
-
-          createComponent();
-
-          annotations.forEach((a, index) => (a[annotationProperty] = color + index));
-          component.annotationProperty = annotationProperty;
-
-          annotationsFacade.selectedAnnotationGroup$ = of({ annotations } as AnnotationGroup);
-          annotationsFacade.selectedAnnotationIds$ = of(['id_1', 'id_3']);
-
-          component.ngOnInit();
-
-          expect(component.annotationColor).toEqual(color + 1);
         });
       }
     );

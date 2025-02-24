@@ -45,13 +45,13 @@ export class AboutDialogComponent implements OnInit, OnDestroy {
   /**
    * Initializes the component.
    * - Sets the company name to 'Trimble Inc.'
-   * - Sets the copyrights to '© Copyright 2024, Trimble Inc.'
+   * - Sets the copyrights to '© Copyright 2025, Trimble Inc.'
    * - Sets the product name to 'SysQue Electrical'
    * - Calls the 'getInitialData' method
    */
   public ngOnInit(): void {
     this.data.companyName = 'Trimble Inc.';
-    this.data.copyrights = '© Copyright 2024, Trimble Inc.';
+    this.data.copyrights = '© Copyright 2025, Trimble Inc.';
     this.data.productName = 'SysQue Electrical';
     this.getInitialData();
   }
@@ -97,6 +97,10 @@ export class AboutDialogComponent implements OnInit, OnDestroy {
    * @param url - The URL to open.
    */
   public openUrl(url: string): void {
-    this.aboutDialogFacade.openUrl(url);
+    this.aboutDialogFacade.openUrl(url).pipe(take(1)).subscribe({
+      error: (err) => {
+        console.error('Error:', err);
+      },
+    });
   }
 }

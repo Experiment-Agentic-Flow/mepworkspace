@@ -1,12 +1,21 @@
 import { Component, Input, Output, EventEmitter, ViewChildren, QueryList, AfterViewInit } from '@angular/core';
 import { FieldUtils, FocusHelper } from '@hcworkspace/ecui/utils-common';
 import { BsComboBoxComponent } from "../bs-combobox/bs-combobox.component";
+import { ModalAdapterComponent } from '../modals/modal-adapter';
+
 
 //callback interfaces
 export interface IsChoosable {
   // tslint:disable-next-line: callable-types
   (item: object, fieldName: string): { isChoosableColumn: boolean, canOpenChooser: boolean; isReadOnly: boolean };
 }
+
+export interface ChooseBoxChooser {
+  getChooseBoxData: GetChooseBoxData;
+  chooseBoxSelection: ChooseBoxSelection;
+  chooseBoxAccept: ChooseBoxAccept;
+}
+
 
 export class ChooseBoxData {
   item: object; //the parent object
@@ -44,7 +53,7 @@ export interface ChooseBoxAccept {
   templateUrl: './choosebox.component.html',
   styleUrls: ['./choosebox.component.scss']
 })
-export class ChooseBoxComponent implements AfterViewInit {
+export class ChooseBoxComponent implements AfterViewInit, ModalAdapterComponent {
   constructor() {
     this.focusHelper = new FocusHelper();
   }
@@ -63,54 +72,21 @@ export class ChooseBoxComponent implements AfterViewInit {
   selectedValue: string[];
   focusHelper: FocusHelper;
 
-  @Input() chooseBoxSelection: ChooseBoxSelection;
-  @Input() chooseBoxAccept: ChooseBoxAccept;
+  chooseBoxSelection: ChooseBoxSelection;
+  chooseBoxAccept: ChooseBoxAccept;
 
   @Input() dontFilterFirstChoice = true; //allow keep (unassigned) choice when filter a list
 
   @Output() close = new EventEmitter<boolean>();
 
-  // initializeSelections() {
-  //   if (this.selections && this.comboboxes) {
-  //     let i = 0;
-  //     this.comboboxes.forEach(combobox => {
-  //       const selection = this.selections[i];
-  //       const list = this.lists[i];
-
-  //       //the lines below do not always work: the text in the edit control doesn't get displayed, some angular reason
-  //       combobox.selectedValue = list[selection];
-  //       combobox.editText = list[selection];
-
-  //       //setting the text outside of angular here: always works
-  //       const input = document.getElementById(combobox.id + 'TextInput') as HTMLInputElement;
-  //       if (input) {
-  //         input.value = list[selection];
-  //       }
-
-  //       //TODO: maybe change this.selections to values instead of indexes
-  //       //example: if we have a unit that is not defined
-  //       //combobox.editText = list[selection];
-
-  //       ++i;
-  //     });
-  //   }
-
-    //set focus here so the Escape key works for closing the dialog without needing to click on the dialog first
-    // setTimeout(() => {
-    //   const elem = document.getElementById('chooseBoxCancel');
-    //   if (elem) {
-    //     elem.focus();
-    //   }
-    // }, 200);
-  // }
-
-  // ngAfterViewChecked() {
-    // this.initializeSelections();
-    // this.focusHelper.setFocus();
-  // }
-
   ngAfterViewInit() {
     this.focusHelper.requestFocusAndSelectOnId('chooseBoxCancel');
+  }
+
+  init (initialization: {chooseBoxData: ChooseBoxData, chooseBoxSelection: ChooseBoxSelection, chooseBoxAccept: ChooseBoxAccept}) {
+    this.chooseBoxSelection = initialization.chooseBoxSelection;
+    this.chooseBoxAccept = initialization.chooseBoxAccept;
+    this.initialize(initialization.chooseBoxData, true);
   }
 
   initialize(data: ChooseBoxData, newLists: boolean) {
@@ -146,12 +122,6 @@ export class ChooseBoxComponent implements AfterViewInit {
     this.selections.forEach((selctedValue,index) => {
       this.selectedValue.push(this.lists[index][selctedValue]);
     });
-
-
-    // have to use setTimeout here because the combobx controls haven't been created yet
-    // setTimeout(() => {
-    //   // this.initializeSelections();
-    // }, 1);
   }
 
   getChooseBoxData() {

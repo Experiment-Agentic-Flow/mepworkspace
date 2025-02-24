@@ -1,5 +1,5 @@
 import { DataTypeUtils, DataTypeMask } from './datatype';
-import { DataType } from '@mescius/wijmo';
+import { DataType } from './datatype';
 
 describe('DataType', () => {
 

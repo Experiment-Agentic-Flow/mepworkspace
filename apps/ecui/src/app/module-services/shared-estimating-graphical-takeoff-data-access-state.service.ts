@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   CanvasRenderSettings,
   CanvasSettings,
@@ -17,6 +18,7 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
 export class SharedEstimatingGraphicalTakeoffDataAccessStateService extends StateService {
   renderSettings$: Observable<CanvasRenderSettings>;
   canvasSettings$: Observable<CanvasSettings>;
+  canvasSettings: Signal<CanvasSettings>;
   symbolPoints$: Observable<SymbolPoint[]>;
   enableTrimbleConnectProjects$ = of(false);
 
@@ -31,6 +33,7 @@ export class SharedEstimatingGraphicalTakeoffDataAccessStateService extends Stat
     this.canvasSettings$ = sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
       map((settings) => settings?.canvasSettings ?? defaultData.canvasSettings)
     );
+    this.canvasSettings = toSignal(this.canvasSettings$);
     this.symbolPoints$ = symbolPointsFacade.allSymbolPoints$;
   }
 }

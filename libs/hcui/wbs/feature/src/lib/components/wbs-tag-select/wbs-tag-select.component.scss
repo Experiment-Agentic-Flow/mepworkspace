@@ -6,16 +6,41 @@
   }
 
   .ng-select.ng-select-single:not(.ignore-overrides) .ng-option.ng-option-selected {
-    background-color: $col_blue_pale ;
+    background-color: $col_blue_pale;
   }
 
   .ng-dropdown-panel .ng-dropdown-panel-items {
     max-height: 175px;
   }
+
+  .ng-dropdown-footer {
+    height: 34px;
+  }
 }
 
 .preserve-whitespace {
   white-space: pre;
+}
+
+.create-tag {
+  line-height: 18px;
+  font-weight: $font-weight-regular;
+  padding: 3px 0px;
+  vertical-align: middle;
+  height: auto;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+
+  &>i {
+    font-size: $font-size-16;
+    padding-right: $spacing-01;
+    line-height: 0;
+  }
+
+  span {
+    font-size: $font-size-12;
+  }
 }
 
 .tag-name {
@@ -45,7 +70,11 @@
   }
 }
 
-#btnClear {
+.btn-clear {
   font-size: $font-size-16;
   top: $spacing-02;
+}
+
+.italic-text {
+  font-style: italic;
 }

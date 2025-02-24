@@ -1,25 +1,22 @@
-import { Component, EventEmitter, OnDestroy, Output, ViewChild } from '@angular/core';
-import { StateService } from '../../../application-services/state.service';
-import { takeUntil, filter, Subject } from 'rxjs';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Subject, takeUntil } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../../transloco.scope';
-import { AdditionalPsets, PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SelectModelPropertiesGridConfig } from './configuration/select-model-properties-grid.config';
-import { getPropertiesForAdditionalPSet } from '@hcworkspace/livecount/models/data-access';
+import { AddModelDialogService } from '../../../services/add-model-dialog.service';
 
 @Component({
   selector: 'mep-select-model-properties-grid',
   templateUrl: './select-model-properties-grid.component.html',
   styleUrls: ['./select-model-properties-grid.component.scss'],
 })
-export class SelectModelPropertiesGridComponent implements OnDestroy {
-  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;  
+export class SelectModelPropertiesGridComponent implements OnInit, OnDestroy {
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Output() close = new EventEmitter();
-  @Output() continue = new EventEmitter<PropertyInfo[]>();
-
+  @Output() continue = new EventEmitter();
   description: string;
-
   properties: PropertyInfo[];
   private unsubscribe$ = new Subject<void>();
   selectedProperties: PropertyInfo[] = [];
@@ -27,52 +24,51 @@ export class SelectModelPropertiesGridComponent implements OnDestroy {
   gridOptions: MEPGridOptions;
 
   constructor(
-    private stateService: StateService, 
     private translocoService: TranslocoService,
     private selectModelPropertiesGridConfig: SelectModelPropertiesGridConfig,
-    ) {
+    private addModelDialogService: AddModelDialogService
+  ) {
     this.description = this.translocoService.translate(`${featureScopeName}.newModelList.selectProperties.description`);
   }
 
   ngOnInit() {
-    this.stateService.model3DProperties$
-      .pipe(
-        filter((data) => data !== undefined),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((properties) => {
-        this.properties = [
-          ...properties,
-          ...getPropertiesForAdditionalPSet(AdditionalPsets.ReferenceObject),
-          ...getPropertiesForAdditionalPSet(AdditionalPsets.PresentationLayers),
-          ...getPropertiesForAdditionalPSet(AdditionalPsets.Product)
-        ].sort((a, b) => a.id.localeCompare(b.id));
-        this.configureGridOptions();
+    this.addModelDialogService.allModelProperties$.pipe(takeUntil(this.unsubscribe$)).subscribe((properties) => {
+      this.properties = properties;
+      this.configureGridOptions();
+    });
+
+    this.addModelDialogService.selectedModelProperties$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((selectedProperties) => {
+        this.selectedProperties = selectedProperties;
+        const selectedPropertyIds = selectedProperties.map((property) => property.id);
+        this.mepGrid?.dxGrid?.instance?.selectRows(selectedPropertyIds, false);
+        this.mepGrid?.dxGrid?.instance?.refresh();
       });
-    }
-  
+  }
+
   private configureGridOptions() {
     this.gridOptions = this.selectModelPropertiesGridConfig.getGridOptions();
-    this.gridOptions.currencySymbol = '',    
+    this.gridOptions.currencySymbol = '',
     this.gridOptions.dataSource = this.properties;
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.scrolling.mode = 'standard';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.sorting.mode = 'none';
+    this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.keyExpr = 'id';
     this.gridOptions.showColumnLines = false;
-    this.gridOptions.selection.mode = 'multiple';   
+    this.gridOptions.selection.mode = 'multiple';
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.selection.showCheckBoxesMode = 'always';
     this.gridOptions.selection.allowSelectAll = false;
     this.gridOptions.selectedRowKeys = [];
     this.gridOptions.onSelectionChanged = (e) => this.onRowSelectionChanged(e);
     this.gridOptions.hoverStateEnabled = true;
-    this.gridOptions.toolbarOptions.items = []
+    this.gridOptions.toolbarOptions.items = [];
     this.gridOptions.searchPanel = {
       visible: true,
       width: 240,
-      placeholder: this.translocoService.translate(`${featureScopeName}.newModelList.selectProperties.search`)
+      placeholder: this.translocoService.translate(`${featureScopeName}.newModelList.selectProperties.search`),
     };
   }
 
@@ -80,13 +76,15 @@ export class SelectModelPropertiesGridComponent implements OnDestroy {
   onRowSelectionChanged({ selectedRowsData }) {
     this.selectedProperties = selectedRowsData;
 
-    if(this.selectedProperties.length >= this.maxProperties) {
+    if (this.selectedProperties.length >= this.maxProperties) {
       // this is required because the data grid takes some time to render the checked state on the row selectors
       // without having the logic inside setTimeout (async) the last row being selected will be disabled too
       setTimeout(() => this.disableSelectionOnUnSelectedRows(), 100);
     } else {
       this.enableSelectionOnDisabledRows();
     }
+
+    this.addModelDialogService.setSelectedProperties(this.selectedProperties);
   }
 
   cancelAddPropertiesModal() {
@@ -94,7 +92,7 @@ export class SelectModelPropertiesGridComponent implements OnDestroy {
   }
 
   onContinueToMapQuantities() {
-    this.continue.emit(this.selectedProperties);
+    this.continue.emit();
   }
 
   public ngOnDestroy(): void {
@@ -106,7 +104,6 @@ export class SelectModelPropertiesGridComponent implements OnDestroy {
     const cssSelectorForCheckboxesToDisable = '#select-properties-grid dx-check-box:not(.dx-checkbox-checked)';
     const elements = this.mepGrid?.dxGridElementRef?.nativeElement?.querySelectorAll(cssSelectorForCheckboxesToDisable);
     elements?.forEach((x) => x.classList?.add('dx-state-disabled'));
-    
   }
 
   private enableSelectionOnDisabledRows(): void {
@@ -114,5 +111,4 @@ export class SelectModelPropertiesGridComponent implements OnDestroy {
     const elements = this.mepGrid.dxGridElementRef.nativeElement?.querySelectorAll(cssSelectorForCheckBoxesToEnable);
     elements.forEach((x) => x?.classList?.remove('dx-state-disabled'));
   }
-
 }

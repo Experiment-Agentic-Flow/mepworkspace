@@ -30,6 +30,27 @@ export const downloadFilesInitialState: Vendorweb3dDownloadFilesState = {
     items: [],
     screenType: null,
     addedItemsCount: null,
+    testField: null,
+  },
+  downloadFiles: [],
+  downloadCSV: null,
+};
+
+const emptyStateCopy: Vendorweb3dDownloadFilesState = {
+  downloadHistory: {
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null,
+    loading: true,
+  },
+  downloadsList: {
+    items: [],
+    screenType: null,
+    addedItemsCount: null,
+    testField: null,
   },
   downloadFiles: [],
   downloadCSV: null,
@@ -37,6 +58,10 @@ export const downloadFilesInitialState: Vendorweb3dDownloadFilesState = {
 
 export const downloadFilesReducer = createReducer(
   downloadFilesInitialState,
+  on(downloadFilesActions.updateDownloadsState, (state, { restoredState }) => ({
+    ...state,
+    ...restoredState,
+  })),
   on(downloadFilesActions.addDownloads, (state, { productFiles, screenType }) => ({
     ...state,
     downloadsList: {
@@ -57,7 +82,7 @@ export const downloadFilesReducer = createReducer(
   on(downloadFilesActions.clearDownloadsList, (state) => {
     return {
       ...state,
-      downloadsList: downloadFilesInitialState.downloadsList,
+      downloadsList: emptyStateCopy.downloadsList,
     };
   }),
   on(downloadFilesActions.loadDownloadHistory, (state) => ({
@@ -91,13 +116,13 @@ export const downloadFilesReducer = createReducer(
   on(downloadFilesActions.clearDownloadFiles, (state) => {
     return {
       ...state,
-      downloadFiles: downloadFilesInitialState.downloadFiles,
+      downloadFiles: emptyStateCopy.downloadFiles,
     };
   }),
   on(downloadFilesActions.clearDownloadsHistory, (state) => {
     return {
       ...state,
-      downloadHistory: downloadFilesInitialState.downloadHistory,
+      downloadHistory: emptyStateCopy.downloadHistory,
     };
   }),
   on(downloadFilesActions.downloadCSVSuccess, (state, { text }) => ({
@@ -109,5 +134,8 @@ export const downloadFilesReducer = createReducer(
       ...state,
       downloadCSV: null,
     };
+  }),
+  on(downloadFilesActions.resetState, () => {
+    return emptyStateCopy;
   })
 );

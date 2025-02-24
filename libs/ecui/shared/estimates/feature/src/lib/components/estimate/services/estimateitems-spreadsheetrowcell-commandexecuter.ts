@@ -7,8 +7,8 @@ import {
     ModalAdapter,
     SnackbarEntryMessageType,
     SnackbarEntryActionType,
+    ViewTableRowsChangedReason
   } from '@hcworkspace/ecui/ui-common';
-  import { ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
   import {
     ChangeMethod,
     ChangeType,
@@ -293,6 +293,9 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   }
 
   public executeClipboardCut(arg?: any): boolean {
+    if ( ! this.queryClipboardCut(undefined, arg))
+      return false;
+
     let actionCompleted = false;
     const selection = this.viewState.getSelection();
 
@@ -339,6 +342,9 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   }
 
   public executeClipboardCopy(arg?: any): boolean {
+    if ( ! this.queryClipboardCopy(undefined, arg))
+      return false;
+
     let actionCompleted = false;
     try {
       const selection = this.viewState.getSelection();
@@ -346,7 +352,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       if (selection.isRowSelection) {
         const rows = this.viewState.getSelectedRows().filter((row) => ViewRow.isDataItemRow(row));
         actionCompleted = this.doClipboardCopyRows(this.clipboard, rows, false);
-      } else if (selection.isSingleCell) {
+      } else if (selection.isCellOrCellsSelection) {
         const cells = this.viewState.getSelectedCellIndexes();
         actionCompleted = this.doClipboardCopyCells(this.clipboard, this.viewState, cells);
       }
@@ -354,6 +360,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       if (actionCompleted) {
         const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
         this.clipboard.viewRecParent = vrm.viewRecParent;
+        this.viewState.setFocusOnGrid();        
       }
     } catch (ex) {
       console.log('executeClipboardCopy exception' + JSON.stringify(ex));
@@ -394,7 +401,8 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
             this.viewState.columns.forEach((col) => {
               asText.push(this.viewState.getFormattedGridText(row, col));
             });
-            clipboard.addRow(SpreadsheetClipboard.createRowDataEntry(row.index, entity), asText.join('\t'));
+            
+            clipboard.addRow(SpreadsheetClipboard.createRowDataEntry(row.index, entity, asText.join('\t')));
             actionCompleted = true;
           }
         });
@@ -436,17 +444,20 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
                 fieldName = item.getLowestWbsItemsByCodeFieldName(fieldName);
               }
             }
+
             const entry = SpreadsheetClipboard.createCellDataEntry(
               cell.rowIndex,
               cell.colIndex,
               fieldName,
               dataType,
-              value
+              value,
+              this.viewState.getFormattedGridText(row, columnInfo)
             );
+
             //entry.cellData.actualValue = value;
             //entry.cellData.displayValue = value;
             actionCompleted = true;
-            clipboard.addCell(entry, this.viewState.getFormattedGridText(row, columnInfo));
+            clipboard.addCell(entry);
           }
         });
       } finally {
@@ -477,7 +488,9 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     } else if (selection.isSingleCell) {
       const cells = this.viewState.getSelectedCellIndexes();
       // Select a cell and double click a row header then cells will be undef
-      if (!cells || !cells.length || !cells[0]) return canCopy;
+      if (!cells || !cells.length || !cells[0]) {
+        return false;
+      }
 
       if (state) {
         ToolbarHelper.updateCellOverrides(this.translation, state, selection.isSingleCell);
@@ -485,6 +498,21 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
 
       const row = this.viewState.viewTable.getRowByIndex(cells[0].rowIndex);
       canCopy = row && ViewRow.isDataItemRow(row) && !(row.dataItem instanceof EstimateItemParentFooter);
+    } else if (selection.isCellOrCellsSelection) {
+      const cells = this.viewState.getSelectedCellIndexes();
+      // Select a cell and double click a row header then cells will be undef
+      if (!cells || !cells.length || !cells[0]) {
+        return false;
+      }
+
+      if (state) {
+        ToolbarHelper.updateCellOverrides(this.translation, state, selection.isSingleCell);
+      }
+
+      canCopy = cells.any(cell => {
+        const row = this.viewState.viewTable.getRowByIndex(cells[0].rowIndex);
+        return (row && ViewRow.isDataItemRow(row) && !(row.dataItem instanceof EstimateItemParentFooter));
+      });
     }
 
     if (state) 
@@ -495,7 +523,9 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
 
   // tslint:disable-next-line: member-ordering
   private static addItemToList(item: EstimateItem, list: EstimateItem[], estimate: Estimate, isRowCut = false) {
-    if (!isRowCut) item.id = estimate.getNewRecordId();
+    if (!isRowCut) {
+      item.id = estimate.getNewRecordId();
+    }
 
     item.order = estimate.getNextEstimateItemOrder();
     list.push(item);
@@ -657,6 +687,9 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   }
 
   public executeClipboardPaste(arg?: any): boolean {
+    if ( ! this.queryClipboardPaste(undefined))
+      return false;
+
     const viewState = this.viewState;
     const vrm = viewState.viewRecManager as EstimateViewRecManager;
     let pasteCompleted = false;
@@ -725,7 +758,9 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
         }
       }
 
-      if (pasteCompleted) calculateTotalsPage = true;
+      if (pasteCompleted) 
+        calculateTotalsPage = true;
+
     } else if (this.clipboard.containsCellData) {
       const cells = this.clipboard.getCells();
       if (cells.length === 1) {
@@ -763,7 +798,8 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       let value: string | number | boolean | Date = entryOrString;
       if (columnInfo.dataType === DataType.Number)
         value = FormatParse.parseFloatFromFormat(entryOrString, columnInfo.format);
-      else if (columnInfo.dataType === DataType.Date) value = FormatParse.parseDate(entryOrString, columnInfo.format);
+      else if (columnInfo.dataType === DataType.Date) 
+        value = FormatParse.parseDate(entryOrString, columnInfo.format);
       else if (columnInfo.dataType === DataType.Boolean)
         value = FormatParse.parseBoolean(entryOrString, columnInfo.format);
 
@@ -772,7 +808,8 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
         selection.ranges[0].column1,
         columnInfo.fieldName,
         columnInfo.dataType,
-        value
+        value,
+        entryOrString
       );
     } else {
       entry = entryOrString;
@@ -1125,6 +1162,9 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   }
 
   public executeClipboardPasteInsert(arg?: any): boolean {
+    if ( ! this.queryClipboardPasteInsert(undefined, arg))
+      return false;
+
     const createdOn = new Date();
     const viewState = this.viewState;
     let pasteCompleted = false;
@@ -1261,24 +1301,17 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     if (viewInfo.key != ViewInfoKeys.Takeoff) {
       return false;
     }
+
     // Must have rows in clipboard
     if (!this.clipboard.containsRowData) {
       return false;
     }
+
     // Must select 1 row in grid
     const rows = this.viewState.getSelectedRows();
     if (rows.length !== 1) {
       return false;
     }
-
-    // pasting rows
-    // Copy/Cut copies id to clipboard, so below is no needed
-    /*const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
-        const estimateDest = vrm.viewRecParent as Estimate;
-        
-        if (estimateDest.id !== this.clipboard.viewRecParent.id) {
-            return false;
-        }*/
 
     // Must be same rec type
     const clipRows = this.clipboard.getRows();
@@ -1319,7 +1352,8 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       }
 
       if (cei.assemblyHeaderId !== firstClipboardEstimateItemHeaderId) {
-        if (!containsAssemblyHeader) containsMorethanOneAssemblyItems = true;
+        if (!containsAssemblyHeader) 
+          containsMorethanOneAssemblyItems = true;
         if (estItem.isAssemblyMember) {
           invalidClipboardItems = true;
           return false;

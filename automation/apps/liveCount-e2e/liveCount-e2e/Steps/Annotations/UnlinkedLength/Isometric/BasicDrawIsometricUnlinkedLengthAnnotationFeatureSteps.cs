@@ -60,6 +60,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelHelper _graphicalTakeoffAnnotationSidePanelHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private GraphicalTakeoffIsometricPage _graphicalTakeoffIsometricPage;
     private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private JobsHelper _jobsHelper;
     private LengthHelper _lengthHelper;
@@ -83,6 +84,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
      LengthHelper lengthHelper,
      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+     GraphicalTakeoffIsometricPage graphicalTakeoffIsometricPage,
      JobsHelper jobsHelper,
      LC_AssertHelper assertHelper,
      GraphicalTakeoffAnnotationSidePanelHelper graphicalTakeoffAnnotationSidePanelHelper,
@@ -105,6 +107,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       _graphicalTakeoffAnnotationSidePanelHelper = graphicalTakeoffAnnotationSidePanelHelper;
       _waitHelper = waitHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _graphicalTakeoffIsometricPage = graphicalTakeoffIsometricPage;
       InitializeData();
     }
 
@@ -280,7 +283,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "paste");
       _lengthHelper.SetIsometricLengthAnnotationQuantity("100");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPasted);
+      _graphicalTakeoffIsometricPage.WaitForInvisibilityOfIsometricLengthInputDialog();
+      //_canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPasted);
       _waitHelper.PowerNap("large");
       Assert.Equal("7 of 7", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("5 of 6", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());

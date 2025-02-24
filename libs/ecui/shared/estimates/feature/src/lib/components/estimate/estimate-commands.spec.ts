@@ -1,0 +1,104 @@
+import { TestBed } from '@angular/core/testing';
+import { TranslocoService } from '@ngneat/transloco';
+
+import {
+  CommandRouter,
+  CommandState,
+  KeyboardEventKey,
+  SpreadsheetRowCellCommandNames,
+  ViewColumnInfo,
+  ViewState,
+  } from '@hcworkspace/ecui/ui-common';
+
+import {
+  FindCommandNames,
+  SpreadsheetClipboard
+} from '@hcworkspace/ecui/ui-common';
+
+import { EstimateItemCommandNames } from './services/estimateitem-commandnames';
+import { ToolbarHelper } from './helpers/ToolbarHelper';
+import { EstimateCommands } from './estimate-commands';
+import { DataType, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+
+  
+describe('EstimateCommands', () => {
+  let subject: EstimateCommands;
+  let translation = { translate: (key) => { return key; } } as TranslocoService;
+  let viewState: ViewState;
+  let clipboard: SpreadsheetClipboard;
+  let toolbarHelper: ToolbarHelper = new ToolbarHelper(translation);
+  let commandRouter: CommandRouter = new CommandRouter();
+  let undoRedoStack: UndoRedoStack;
+  
+  beforeEach(() => {
+
+    clipboard = new SpreadsheetClipboard();
+    undoRedoStack = new UndoRedoStack();
+
+    viewState = new ViewState();
+    viewState.columns[0] = new ViewColumnInfo('', '', DataType.Boolean);
+    viewState.columns[0].hidden = true;
+    viewState.columns[1] = new ViewColumnInfo('', '', DataType.Boolean);
+
+    subject = new EstimateCommands(viewState, clipboard, undoRedoStack, toolbarHelper, commandRouter);
+  });
+
+  it("should create", () => {
+    expect(subject).toBeDefined();
+  });
+
+
+  it('should gridCommandKeyPressed ', () => {
+    let all: {keyboardkey: string, shiftKey: boolean, command: string}[] = [
+      {  keyboardkey: "C", shiftKey: false, command: SpreadsheetRowCellCommandNames.ClipboardCopy },
+      {  keyboardkey: "V", shiftKey: false, command: SpreadsheetRowCellCommandNames.ClipboardPaste },
+      {  keyboardkey: "X", shiftKey: false, command: SpreadsheetRowCellCommandNames.ClipboardCut },
+      {  keyboardkey: "D", shiftKey: false, command: SpreadsheetRowCellCommandNames.Filldown },
+      {  keyboardkey: "Z", shiftKey: false, command: SpreadsheetRowCellCommandNames.Undo },
+      {  keyboardkey: "Y", shiftKey: false, command: SpreadsheetRowCellCommandNames.Redo },
+      {  keyboardkey: "F", shiftKey: false, command: FindCommandNames.ToggleFind },
+      {  keyboardkey: KeyboardEventKey.F3, shiftKey: false, command: FindCommandNames.FindNext },
+      {  keyboardkey: KeyboardEventKey.F3, shiftKey: true, command: FindCommandNames.FindPrevious },
+      {  keyboardkey: KeyboardEventKey.Delete, shiftKey: false, command: SpreadsheetRowCellCommandNames.Delete },
+    ];
+
+    let spy = spyOn(subject.commandRouter, "execute");
+    let spyQ =  spyOn(subject.commandRouter, "query").and.returnValue(true);
+    all.forEach((spydataEntry) => {
+      let event = { key: spydataEntry.keyboardkey, shiftKey: spydataEntry.shiftKey, preventDefault: () => {} } as KeyboardEvent;
+      subject.gridCommandKeyPressed(event);
+      expect(spy).toHaveBeenCalledWith(spydataEntry.command);
+      spy.calls.reset();
+    })
+
+  });
+
+
+  it('should onToolbarButton ', () => {
+    let all: {buttonId: string, command: string}[] = [
+      {  buttonId: "refresh", command: SpreadsheetRowCellCommandNames.Refresh },
+      {  buttonId: "addNew", command: SpreadsheetRowCellCommandNames.AddNew },
+      {  buttonId: "cut", command: SpreadsheetRowCellCommandNames.ClipboardCut },
+      {  buttonId: "copy", command: SpreadsheetRowCellCommandNames.ClipboardCopy },
+      {  buttonId: "paste", command: SpreadsheetRowCellCommandNames.ClipboardPaste },
+      {  buttonId: "delete", command: SpreadsheetRowCellCommandNames.Delete },
+      {  buttonId: "filldown", command: SpreadsheetRowCellCommandNames.Filldown },
+      {  buttonId: "undo", command: SpreadsheetRowCellCommandNames.Undo },
+      {  buttonId: "redo", command: SpreadsheetRowCellCommandNames.Redo },
+      {  buttonId: "reprice", command: EstimateItemCommandNames.RepriceEstimateItem },
+      {  buttonId: "expandAllRows", command: SpreadsheetRowCellCommandNames.ExpandAllRows },
+      {  buttonId: "collapseAllRows", command: SpreadsheetRowCellCommandNames.CollapseAllRows },
+      {  buttonId: "expandRow", command: SpreadsheetRowCellCommandNames.ExpandRow },
+      {  buttonId: "collapseRow", command: SpreadsheetRowCellCommandNames.CollapseRow },
+    ];
+
+    let spy = spyOn(subject.commandRouter, "execute");
+    let spyQ =  spyOn(subject.commandRouter, "query").and.returnValue(true);
+    all.forEach((spydataEntry) => {
+      subject.onToolbarButton(spydataEntry.buttonId);
+      expect(spy).toHaveBeenCalledWith(spydataEntry.command);
+      spy.calls.reset();
+    })
+
+  });
+});

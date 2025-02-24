@@ -1,4 +1,36 @@
 {
+  "contextMenu": {
+    "addPoint": "Add Point",
+    "split": "Split",
+    "merge": "Merge",
+    "commit": "Commit",
+    "cancel": "Cancel",
+    "bringToFront": "Bring to Front",
+    "bringForward": "Bring Forward",
+    "sendBackward": "Send Backward",
+    "sendToBack": "Send to Back",
+    "lock": "Lock",
+    "unlock": "Unlock",
+    "addToRun": "Add to Run",
+    "includeInCount": "Include in Count",
+    "excludeFromCount": "Exclude from Count",
+    "next": "Next",
+    "undoInRun": "Undo",
+    "deleteAnnotation": "Delete",
+    "copy": "Copy",
+    "paste": "Paste",
+    "linkToEstimating": "Link to Estimating",
+    "multiPageRun": "Multi-Page Run",
+    "adder": {
+      "enable": "Enable Adders",
+      "disable": "Disable Adders"
+    },
+    "elevation": {
+      "enable": "Enable Elevation",
+      "disable": "Disable Elevation"
+    },
+    "findInMeasurementSummary": "Find in Measurement Summary"
+  },
   "annotationGroupsSelected": "annotation groups selected.",
   "annotationLinkToast": {
     "toastContent": "Select an annotation to link to your Audit Trail item",
@@ -41,8 +73,5 @@
   },
   "saveOverlayModal": {
     "title": "Save Overlay"
-  },
-  "measurementSummary": {
-    "title": "Measurement Summary"
   }
 }

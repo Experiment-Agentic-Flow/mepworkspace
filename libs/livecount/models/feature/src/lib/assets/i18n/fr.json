@@ -63,7 +63,9 @@
         "all": "Tous"
       },
       "addModelTemplate": {
-      "templateDropdownLabel":"Modèle"
+      "templateDropdownLabel":"Modèle",
+      "savedTemplates":"Modèles enregistrés",
+      "selectTemplate":"Sélectionner le modèle..."
     },
       "addModelTakeoffItemsCompleted":"Décrochement 3D terminé",
       "addModelTakeoffItemsFailed":"Le décollage 3D a échoué"
@@ -74,6 +76,10 @@
       "textInputLabel": "Nom du modèle",
       "continueWithoutSavingBtn": "Continuer sans enregistrer",
       "saveTemplateBtn": "Enregistrer le modèle"
+    },
+    "templateOptions": {
+      "title": "Options de modèle",
+      "saveAs":"Enregistrer comme nouveau modèle"
     },
     "validations": {
       "modelNameRequiredMessage": "Le nom du modèle est requis"

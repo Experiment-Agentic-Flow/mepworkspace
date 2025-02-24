@@ -1,11 +1,9 @@
-import { ActionType, AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
-import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
   CanvasCallback,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { DeletePreventedCallbackData, SaveAnnotationGroupsCallbackData } from './callback.data';
+import { DeletePreventedCallbackData } from './callback.data';
 
 export default class CallbackInvoker {
   static invoke = function (args: CanvasCallback) {
@@ -20,35 +18,6 @@ export default class CallbackInvoker {
     });
   }
 
-  static invokeData(name: CANVAS_CALLBACK_NAME, action: CanvasCallback['action'], data: any) {
-    CallbackInvoker.invoke({
-      type: CANVAS_CALLBACK_TYPE.data,
-      name,
-      action,
-      data,
-    });
-  }
-
-  static invokeSaveAnnotationGroupsCallback(data: SaveAnnotationGroupsCallbackData) {
-    this.invokeData(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack, 'saveGroups', data);
-  }
-
-  static invokeDeleteLinkedViewsCallBack(groupId: string, partnerGroupId: string) {
-    const data = [
-      {
-        annotationGroup: { id: groupId, annotations: [] },
-        crudOperation: CrudOperation.delete,
-        actionType: ActionType.linkedViewDelete,
-      },
-      {
-        annotationGroup: { id: partnerGroupId, annotations: [] },
-        crudOperation: CrudOperation.delete,
-        actionType: ActionType.linkedViewDelete,
-      },
-    ] as AnnotationGroupSaveObject[];
-    this.invokeData(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack, 'deleteLinkedViews', data);
-  }
-
   static invokeDeleteAnnotationCallBack(args: { groupId: string; takeoffId?: string }) {
     this.invokeNotify(CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, args);
   }
@@ -59,9 +28,5 @@ export default class CallbackInvoker {
 
   static invokeDeletePrevented(data: DeletePreventedCallbackData) {
     this.invokeNotify(CANVAS_CALLBACK_NAME.deletePreventedCallBack, data);
-  }
-
-  static invokePatternSearchArea(data: PatternSearchArea) {
-    this.invokeNotify(CANVAS_CALLBACK_NAME.patternSearchAreaCallBack, data);
   }
 }

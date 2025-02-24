@@ -10,4 +10,6 @@ import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/
 // First, initialize the Angular testing environment.
 getTestBed().initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting());
 export const defNumberOptions : NumberOptions = {additionalInfo:'', available: false, decimalPlaces: 1, maxValue: 1, 
-    maxValueInclusive: false, minValue: 0, minValueInclusive: true, notAvailableReason: '' }
+    maxValueInclusive: false, minValue: 0, minValueInclusive: true, notAvailableReason: '',
+    selectAlternativeStep: 1, preferredAlternativeValue: 0
+}

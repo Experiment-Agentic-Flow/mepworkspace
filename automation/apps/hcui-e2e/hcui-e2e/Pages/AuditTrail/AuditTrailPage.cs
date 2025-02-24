@@ -24,11 +24,11 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byDeleteButton = By.CssSelector("#auditTrailGridToolbar #deleteButton");
     private By _byDiscountMultiplier = By.CssSelector("[data-test-field='discountMultiplier']");
     private By _byDrawing = By.CssSelector("[data-test-field='drawingId']");
-    private By _byDrawingListComboBox = By.CssSelector(".drawing-list .ng-option .drawing-option-namescale");
     private By _byDrawingListDropDown = By.CssSelector(".drawing-list .ng-arrow-wrapper");
     private By _byDuplicateAuditTrailForm = By.Id("duplicateAuditTrailForm");
     private By _byDuplicateButton = By.Id("duplicate");
     private By _byDuplicateTakeoffButton = By.Id("duplicateTakeoffButton");
+    private By _byDuplicateMultipleItems = By.Id("btnDuplicateMultipleItems");
     private By _byEditAssemblyIcon = By.Id("editAssemblyOrTypical");
     private By _byEstimateAssembliesLink = By.Id("estimateAssembliesTakeoff");
     private By _byFavoritesLink = By.Id("favoritesTakeoff");
@@ -42,6 +42,7 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byLengthTextbox = By.CssSelector("#lengthInput .dx-texteditor-input");
     private By _byLibraryLink = By.Id("estimateTakeoffSearch");
     private By _byManufacturer = By.CssSelector("[data-test-field='manufacturer']");
+    private By _byModalDialogDeleteButton = By.CssSelector("#modalContainer #modalSubmit");
     private By _byMoveScrollbar = By.CssSelector("div[class='dx-scrollable-scroll'] div[class='dx-scrollable-scroll-content']");
     private By _byNetPrice = By.CssSelector("[data-test-field='netPrice']");
     private By _byNoData = By.CssSelector(".dx-datagrid-nodata > .nodatatext-content");
@@ -51,14 +52,13 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byPriceUnit = By.CssSelector("[data-test-field='priceQuantity']");
     private By _byReplaceIcon = By.Id("replace");
     private By _byScrollBar = By.CssSelector(".dx-scrollable-scrollbar.dx-widget.dx-scrollbar-horizontal.dx-scrollbar-hoverable .dx-scrollable-scroll-content");
+    private By _bySelectDrawingFromList = By.CssSelector("[aria-selected=false] .drawing-option-scale-value");
     private By _bySize = By.CssSelector("[data-test-field='sizeString']");
     private By _bySource = By.CssSelector("[data-test-field='catalog']");
     private By _bySystem = By.CssSelector("[data-test-field=\"workBreakdown2\"]");
     private By _byTotalLaborHrs = By.CssSelector("[data-test-field=\"laborTotal\"]");
     private By _byTotalPrice = By.CssSelector("[data-test-field=\"priceTotal\"]");
     private By _byWbsOption = By.CssSelector("[data-test-field=\"nodeName\"]");
-    private By _byModalDialogDeleteButton = By.CssSelector("#modalContainer #modalSubmit");
-
     #endregion By elements
 
     #region methods
@@ -69,11 +69,11 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public void ClickCustomItemsLink() => ActionsHelper.Click(_byCustomItemLink);
 
-    public void ClickDrawingListDropdownOnDuplicate() => ActionsHelper.Click(_byDrawingListDropDown);
-
     public void ClickDuplicateButton() => ActionsHelper.Click(_byDuplicateButton);
 
     public void ClickDuplicateTakeoffButton() => ActionsHelper.Click(_byDuplicateTakeoffButton);
+
+    public void ClickMultipleDuplicateButton() => ActionsHelper.Click(_byDuplicateMultipleItems);
 
     public void ClickEditAssemblyIcon() => ActionsHelper.Click(_byEditAssemblyIcon);
 
@@ -91,6 +91,8 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public void ClickOnLineItem(int index) => ActionsHelper.Click(_byItemDescription, index: index);
 
+    public void ClickOnModalDialogDeleteButton() => ActionsHelper.Click(_byModalDialogDeleteButton);
+
     public void ClickOnMultipleLineItem(int index) => ActionsHelper.ClickMultipleRows(_byItemDescription, index);
 
     public void ClickOnReplaceIcon() => ActionsHelper.Click(_byReplaceIcon);
@@ -98,6 +100,12 @@ namespace hcui_e2e.Pages.AuditTrail
     public void ClickScrollBar(int index) => ActionsHelper.Click(_byScrollBar, index: index);
 
     public void ClickWbsCell() => ActionsHelper.Click(_byArea);
+
+    public void EnterCountForDuplicateAssembly(string quantity)
+    {
+      ActionsHelper.Clear(_byCountTextbox);
+      ActionsHelper.SendKeys(_byCountTextbox, quantity);
+    }
 
     public void EnterCountInCountQuantityTextbox(string data)
     {
@@ -107,11 +115,10 @@ namespace hcui_e2e.Pages.AuditTrail
       ActionsHelper.SendKeys(_byInput, data + Keys.Enter);
       WaitHelper.PowerNap("large");
     }
-
-    public void EnterCountForDuplicateAssembly(string quantity)
+    public void EnterLengthForDuplicateAssembly(string quantity)
     {
-      ActionsHelper.Clear(_byCountTextbox);
-      ActionsHelper.SendKeys(_byCountTextbox, quantity);
+      ActionsHelper.Clear(_byLengthTextbox);
+      ActionsHelper.SendKeys(_byLengthTextbox, quantity);
     }
 
     public void EnterLengthInCountQuantityTextbox(string data)
@@ -122,13 +129,6 @@ namespace hcui_e2e.Pages.AuditTrail
       ActionsHelper.SendKeys(_byInput, data + Keys.Enter);
       WaitHelper.PowerNap("large");
     }
-
-    public void EnterLengthForDuplicateAssembly(string quantity)
-    {
-      ActionsHelper.Clear(_byLengthTextbox);
-      ActionsHelper.SendKeys(_byLengthTextbox, quantity);
-    }
-
     public bool IsAuditTrailLinkDisplayed() => ActionsHelper.IsElementVisible(_byAuditTrailLink);
 
     public void IsCountFieldEnabled() => ActionsHelper.IsElementEnabled(_byCount, Times.FIVE_SECONDS);
@@ -185,7 +185,12 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public string ReturnTextForTotalPrice(int index) => ActionsHelper.ReturnText(_byTotalPrice, index: index);
 
-    public void SelectDrawingFromDuplicatePanelList(string drawing, int index) => ActionsHelper.Click(_byDrawingListComboBox, index: index);
+    public void SelectDrawingFromDuplicatePanelList(string drawingScale)
+    {
+      WaitHelper.WaitUntilElementIsVisible(_byDrawingListDropDown);
+      ActionsHelper.Click(_byDrawingListDropDown);
+      ActionsHelper.ClickOnEqualText(_bySelectDrawingFromList, drawingScale);
+    }
 
     public void SelectWbs(string wbs)
     {
@@ -208,6 +213,8 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public void WaitForDrawingListDropdownOnDuplaicteToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byDrawingListDropDown);
 
+    public void WaitForDuplicateButtonToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byDuplicateMultipleItems);
+
     public void WaitForEditAssemblyIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byEditAssemblyIcon);
 
     public void WaitForGreenToastMessageToBeInVisible() => WaitHelper.WaitUntilElementIsInvisible(_byGreenToastMessage);
@@ -219,8 +226,6 @@ namespace hcui_e2e.Pages.AuditTrail
     public void WaitForNoDataTextToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoData);
 
     public void WaitForReplaceIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byReplaceIcon);
-
-    public void ClickOnModalDialogDeleteButton() => ActionsHelper.Click(_byModalDialogDeleteButton);
     #endregion methods
   }
 }

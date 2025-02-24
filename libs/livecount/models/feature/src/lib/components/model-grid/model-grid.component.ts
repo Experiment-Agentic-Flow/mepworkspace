@@ -11,11 +11,9 @@ import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
 import {
   MepDialogService,
   createDialogOptions,
-  defaultDialogOptions,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { filter, takeUntil } from 'rxjs/operators';
-import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
@@ -44,7 +42,6 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
     private router: Router,
     private dialogService: MepDialogService,
     private toastService: MepToastService,
-    private quantityTakeoffApi: QuantityTakeoffApi,
     private estimatesApi: EstimatesApi
   ) {
     this.configureGridOptions();
@@ -62,7 +59,6 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
         return model;
       });
       this.gridOptions.dataSource = this.models;
-      this.quantityTakeoffApi.loadColumnOptions(this.selectedEstimateId);
     });
     this.modelsFacade.model3DTakeoffItemsAdded$
       .pipe(
