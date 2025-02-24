@@ -72,6 +72,10 @@ describe('FavoritesListItemResolver', () => {
       const item = {
         itemDescription: 'description',
         itemId: 'item-id',
+        installationType: 'none',
+        material: 'material',
+        color: 'color',
+        finish: 'finish',
         itemProps: {
           catalogNumber: 'catalog-no',
           size: 'size',
@@ -90,7 +94,16 @@ describe('FavoritesListItemResolver', () => {
       // Assert
       expect(result).toEqual({
         description: item.itemDescription,
-        itemProps: item.itemProps,
+        itemProps: {
+          catalogNumber: 'catalog-no',
+          installationType: 'none',
+          material: 'material',
+          color: 'color',
+          finish: 'finish',
+          itemType: 'item-type',
+          manufacturerName: 'manufacturer',
+          size: 'size',
+        },
         source: provider.providerKey,
         sourceIdentifier: item.itemId,
       });
