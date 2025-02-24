@@ -205,7 +205,7 @@ export class LoadVoltageDropLimitComponent implements OnInit, OnDestroy {
 
     if ((model.value === null) || !voltageDropOpts?.limitPercentage) { return; }
 
-    var isValidLimitPercentage = this.isValidLimitPercentage(this.limitPercentage, voltageDropOpts.limitPercentage);
+    var isValidLimitPercentage = this.isValidLimitPercentage(model.value, voltageDropOpts.limitPercentage);
 
     this.loadFacade.updateVoltageDropValidationErrors(
       isValidLimitPercentage,
