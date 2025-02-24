@@ -1,4 +1,4 @@
-@if (showLoadTypeForm()) {
+@if (this.loadType && this.loadTypeOptions && this.loadTypeOptions.id.availableOptions) {
     <div class="table" *transloco="let t">
         <!-- 1st row -->
         <div class="row">
@@ -11,9 +11,9 @@
             <div class="col" style="padding-left:60px;">
                 <!-- Id of the load type -->
                 <mat-form-field style="width:700px;">
-                    <mat-select id="loadType" class="mat-select-type" [(ngModel)]="loadType!.id"
+                    <mat-select id="loadType" class="mat-select-type" [(ngModel)]="loadType.id"
                         (selectionChange)="onUpdateLoadTypeId()">
-                        <mat-option class="mat-option-type" *ngFor="let item of loadTypeOptions!.id.availableOptions"
+                        <mat-option class="mat-option-type" *ngFor="let item of loadTypeOptions.id.availableOptions"
                             [value]="item.value" [disabled]="!item.available">
                             {{item.description}}
                         </mat-option>
@@ -30,7 +30,7 @@
             <div class="col" style="padding-left:60px;">
                 <!-- IsDomesticLighting -->
                 <div *ngIf="showIsDomesticLighting()" style="padding-bottom:10px;">
-                    <modus-checkbox id="isDomesticLighting" #isDomesticLighting [checked]="loadType!.isDomesticLighting"
+                    <modus-checkbox id="isDomesticLighting" #isDomesticLighting [checked]="loadType.isDomesticLighting"
                         (checkboxClick)="onUpdateIsDomesticLighting(isDomesticLighting.checked)"
                         [label]="t('load.type.domesticLightingCircuit')">
                     </modus-checkbox>
@@ -40,7 +40,7 @@
                 <!-- Sometimes this property is named "SocketSupervised" -->
                 <div *ngIf="showSocketUsedByInstructedOrSkilledPerson()" style="padding-bottom:10px;">
                     <modus-checkbox id="socketUsedByInstructedOrSkilledPerson" #socketUsedByInstructedOrSkilledPerson
-                        [checked]="loadType!.socketUsedByInstructedOrSkilledPerson"
+                        [checked]="loadType.socketUsedByInstructedOrSkilledPerson"
                         (checkboxClick)="onUpdateSocketUsedByInstructedOrSkilledPerson(socketUsedByInstructedOrSkilledPerson.checked)"
                         [label]="t('load.type.socketUsedByInstructedOrSkilledPerson')">
                     </modus-checkbox>
@@ -49,7 +49,7 @@
                 <!-- SocketNotInDwelling -->
                 <!-- Sometimes this property is named "SocketSupervised" -->
                 <div *ngIf="showSocketNotInDwelling()" style="padding-bottom:10px;">
-                    <modus-checkbox id="socketNotInDwelling" #socketNotInDwelling [checked]="loadType!.socketNotInDwelling"
+                    <modus-checkbox id="socketNotInDwelling" #socketNotInDwelling [checked]="loadType.socketNotInDwelling"
                         (checkboxClick)="onUpdateSocketNotInDwelling(socketNotInDwelling.checked)"
                         [label]="t('load.type.socketNotInDwelling')">
                     </modus-checkbox>
@@ -59,7 +59,7 @@
                 <!-- Sometimes this property is named "SocketInstructed" -->
                 <div *ngIf="showSocketUsedUnderSupervision()" style="padding-bottom:10px;">
                     <modus-checkbox id="socketUsedUnderSupervision" #socketUsedUnderSupervision
-                        [checked]="loadType!.socketUsedUnderSupervision"
+                        [checked]="loadType.socketUsedUnderSupervision"
                         (checkboxClick)="onUpdateSocketUsedUnderSupervision(socketUsedUnderSupervision.checked)"
                         [label]="t('load.type.socketUsedUnderSupervision')">
                     </modus-checkbox>
@@ -74,7 +74,7 @@
 
                 <div *ngIf="showSocketIsForSpecificEquipment()" style="padding-bottom:10px;">
                     <modus-checkbox id="socketIsForSpecificEquip" #socketIsForSpecificEquipment
-                        [checked]="loadType!.socketIsForSpecificEquipment"
+                        [checked]="loadType.socketIsForSpecificEquipment"
                         (checkboxClick)="onUpdateSocketIsForSpecificEquipment(socketIsForSpecificEquipment.checked)"
                         [label]="socketIsForSpecificEquipmentMessage">
                     </modus-checkbox>
@@ -100,7 +100,7 @@
                         <!-- 1st column -->
                         <div class="col verticalAlignTop">
                             <modus-checkbox id="installedInLocationWhichDoesNotRequireAfdd" #installedInLocationWhichDoesNotRequireAfdd
-                                [checked]="!loadType!.installedInLocationWhichRequiresAfdd"
+                                [checked]="!loadType.installedInLocationWhichRequiresAfdd"
                                 (checkboxClick)="onUpdateInstalledInLocationWhichRequiresAfdd(installedInLocationWhichDoesNotRequireAfdd.checked)">
                             </modus-checkbox>
                         </div>
@@ -127,7 +127,7 @@
                 </div>
 
                 <!-- LengthToFirstFitting -->
-                @if(showLengthToFirstFitting()){
+                @if(this.loadType && this.loadTypeOptions.lengthToFirstFitting.available) {
                     <div id="lengthToFirstFittingBlock" class="modus-text-input">
                         <div class="label-block">
                             <label>{{t('load.type.lengthToFirstFitting')}} (m)</label>
@@ -139,6 +139,7 @@
                                 name="{{lengthToFirstFittingInputName}}"
                                 type="number" 
                                 maxlength="10"
+                                [placeholder]="t('load.type.lengthToFirstFitting')"
                                 #lengthToFirstFittingModel="ngModel"
                                 [(ngModel)]="lengthToFirstFitting" 
                                 (input)="onLengthToFirstFittingEditing(lengthToFirstFittingModel)"
@@ -146,18 +147,18 @@
                                 />
                         </div>
                         @if (!isValidLengthToFirstFitting) {
-                            @let decimalPlaces = loadTypeOptions?.lengthToFirstFitting?.decimalPlaces ?? maxDecimalPlaces;
+                            @let decimalPlaces = loadTypeOptions.lengthToFirstFitting.decimalPlaces;
                             @let decimalPlacesFormat = '1.' + decimalPlaces + '-' + decimalPlaces;
-                            @let minComparison = loadTypeOptions?.lengthToFirstFitting?.minValueInclusive ? '≤' : '<';
-                            @let maxComparison = loadTypeOptions?.lengthToFirstFitting?.maxValueInclusive ? '≤' : '<';
+                            @let minComparison = loadTypeOptions.lengthToFirstFitting.minValueInclusive ? '≤' : '<';
+                            @let maxComparison = loadTypeOptions.lengthToFirstFitting.maxValueInclusive ? '≤' : '<';
 
                             <label class="sub-text error">
                                 {{t('load.general.numberRangeError', {
                                     propertyName: t('load.type.lengthToFirstFitting'),
-                                    decimalPlaces: loadTypeOptions!.lengthToFirstFitting.decimalPlaces,
-                                    min: loadTypeOptions!.lengthToFirstFitting.minValue | number: decimalPlacesFormat,
+                                    decimalPlaces: loadTypeOptions.lengthToFirstFitting.decimalPlaces,
+                                    min: loadTypeOptions.lengthToFirstFitting.minValue | number: decimalPlacesFormat,
                                     minComparison: minComparison,
-                                    max: loadTypeOptions!.lengthToFirstFitting.maxValue | number: decimalPlacesFormat,
+                                    max: loadTypeOptions.lengthToFirstFitting.maxValue | number: decimalPlacesFormat,
                                     maxComparison: maxComparison,
                                     measurementUnit: 'm'})}}
                             </label>

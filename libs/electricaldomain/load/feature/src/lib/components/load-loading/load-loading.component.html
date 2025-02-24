@@ -58,7 +58,7 @@
                     <input id="truePower" 
                         name="{{truePowerInputName}}" 
                         type="number" 
-                        placeholder="True Power" 
+                        [placeholder]="t('load.loading.truePower')"
                         #truePowerModel="ngModel"
                         [(ngModel)]="calculatedTruePower"
                         (input)="onTruePowerEditing(truePowerModel)"

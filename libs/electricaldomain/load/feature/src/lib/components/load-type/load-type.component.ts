@@ -16,7 +16,7 @@ import {
 } from '@hcworkspace/electricaldomain/load/data-access';
 
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { MAX_DECIMAL_PLACES_FOR_DISPLAY, Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
   selector: 'mep-load-type',
@@ -37,17 +37,16 @@ export class LoadTypeComponent implements OnInit {
   readonly lengthToFirstFittingInputName: string = 'lengthToFirstFitting';
 
   loadType: LoadType | undefined;
+  lengthToFirstFitting: number | null = null;
   loadTypeOptions: LoadTypeOptions | undefined;
   regulation: Regulation | undefined;
   is30mARcdRequired: boolean | null | undefined;
   isAfddRequired: boolean | null | undefined;
   isValidLengthToFirstFitting: boolean;
 
-  maxDecimalPlaces: number = MAX_DECIMAL_PLACES_FOR_DISPLAY;
   REGULATION = Regulation;
 
-  constructor(
-    public loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
+  constructor(public loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
 
     this.isValidLengthToFirstFitting = true;
     this.initialize();
@@ -61,6 +60,7 @@ export class LoadTypeComponent implements OnInit {
       //console.log('%cIn fetchedLoad$ in mep-load-type', 'background: black; color: LightGreen');
       if (load) {
         this.loadType = load.loadType;
+        this.lengthToFirstFitting = load.loadType?.lengthToFirstFitting ?? null;
       }
     }));
 
@@ -102,16 +102,6 @@ export class LoadTypeComponent implements OnInit {
   // Id of the load type
   //
 
-  showLoadTypeForm(): boolean {
-    let showLoadTypeForm =
-      this.loadType !== undefined &&
-      this.loadTypeOptions !== undefined &&
-      this.loadTypeOptions.id !== undefined &&
-      this.loadTypeOptions.id.availableOptions !== undefined;
-    // console.log('%cshowLoadTypeForm = %s', 'background: black; color: LightGreen', showLoadTypeForm);
-    return showLoadTypeForm;
-  }
-
   onUpdateLoadTypeId(): void {
     //console.log("Entered the \"onUpdateLoadType\" function");
     //console.log("Called the \"setLoadType\" action");
@@ -144,20 +134,6 @@ export class LoadTypeComponent implements OnInit {
   // Identifies the length to the first fitting in the circuit
   // Only applicable for certain load type ids
   //
-
-  showLengthToFirstFitting(): boolean {
-    return this.loadType !== undefined && this.loadTypeOptions !== undefined &&
-      this.loadTypeOptions.lengthToFirstFitting !== undefined && this.loadTypeOptions.lengthToFirstFitting.available !== undefined &&
-      this.loadTypeOptions.lengthToFirstFitting.available;
-  }
-
-  get lengthToFirstFitting(): number {
-    return this.loadType!.lengthToFirstFitting;
-  }
-  set lengthToFirstFitting(value: number) {
-    this.loadType!.lengthToFirstFitting = value;
-  }
-
 
   onLengthToFirstFittingEditing(model: NgModel): void {
     
