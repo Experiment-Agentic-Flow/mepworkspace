@@ -15,11 +15,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/estimating/drawing-scales/feature/src/test.ts",
-        "tsConfig": "libs/shared/estimating/drawing-scales/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/drawing-scales/feature/karma.conf.js"
+        "jestConfig": "libs/shared/estimating/drawing-scales/feature/jest.config.ts",
+        "passWithNoTests": true
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-drawing-scales-feature"]
     }
