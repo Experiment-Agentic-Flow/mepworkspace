@@ -28,9 +28,14 @@ export const resetCurrentAnnotationGroup = createAction('[Annotations] Reset Cur
 
 export const saveAnnotationGroup = createAction('[Annotations] Save Annotations');
 
-export const setPendingAnnotationGroup = createAction(
-  '[Annotations] Set Pending Annotation Group',
-  (group: AnnotationGroup) => ({ group })
+export const setPendingAnnotationGroups = createAction(
+  '[Annotations] Set Pending Annotation Groups',
+  (groups: AnnotationGroup[]) => ({ groups })
+);
+
+export const saveNonPendingAnnotationGroups = createAction(
+  '[Annotations] Save Non Pending Annotation Groups',
+  (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 
 export const commitPendingAnnotationGroup = createAction(
@@ -494,7 +499,7 @@ const allAnnotationActions = union({
   saveAnnotationGroups,
   saveAnnotationGroupsSuccess,
   saveAnnotationGroupsError,
-  setPendingAnnotationGroup,
+  setPendingAnnotationGroup: setPendingAnnotationGroups,
   commitPendingAnnotationGroup,
   commitPendingAnnotationGroupSuccess,
   discardPendingAnnotationGroup,

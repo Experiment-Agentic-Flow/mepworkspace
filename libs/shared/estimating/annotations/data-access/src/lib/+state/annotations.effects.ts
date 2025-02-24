@@ -16,7 +16,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
-import { Store } from '@ngrx/store';
+import { Action, Store } from '@ngrx/store';
 import { format } from 'date-fns';
 import { cloneDeep } from 'lodash';
 import { EMPTY, Subject, of } from 'rxjs';
@@ -219,7 +219,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
         const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
           {
             annotationGroup: group,
-            actionType: ActionType.commitPending,
+            actionType: undefined,
             crudOperation: CrudOperation.save,
           },
         ];
@@ -255,12 +255,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           .filter((saveObject) => pendingAnnotationGroupsById[saveObject.annotationGroup.id])
           .map((saveObject) => saveObject.annotationGroup);
 
-        // only the image annotation can be in the state of pending annotation before saving it to the server
-        const pendingAnnotationGroup = pendingAnnotationGroups[0];
-        if (pendingAnnotationGroup) {
-          return of(AnnotationActions.setPendingAnnotationGroup(pendingAnnotationGroup));
-        }
-
         action.payload.forEach((saveObject) => {
           if (!saveObject.annotationGroup.user) {
             saveObject.annotationGroup.user = {
@@ -270,6 +264,26 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           }
         });
 
+        const nonPendingAnnotationGroups = action.payload.filter(
+          (saveObject) => !pendingAnnotationGroupsById[saveObject.annotationGroup.id]
+        );
+
+        const result: Action[] = [];
+        if (pendingAnnotationGroups.length) {
+          result.push(AnnotationActions.setPendingAnnotationGroups(pendingAnnotationGroups));
+        }
+        if (nonPendingAnnotationGroups.length) {
+          result.push(AnnotationActions.saveNonPendingAnnotationGroups(nonPendingAnnotationGroups));
+        }
+        return result;
+      })
+    )
+  );
+
+  saveNonPendingAnnotationGroups$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.saveNonPendingAnnotationGroups),
+      concatMap((action) => {
         return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
           retryRequestWithIncrementalDelay(5, 500),
           map((_) => {

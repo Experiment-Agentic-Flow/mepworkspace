@@ -936,12 +936,12 @@ describe('Annotations Reducer', () => {
     );
   });
 
-  describe('setPendingAnnotationGroup', () => {
-    it('should set the pending annotation group', () => {
+  describe('setPendingAnnotationGroups', () => {
+    it('should set the pending annotation groups', () => {
       const group1 = { id: 'test-groupId1', drawingId: 'test-drawingId1' } as AnnotationGroup;
       const group2 = { id: 'test-groupId2', drawingId: 'test-drawingId2' } as AnnotationGroup;
 
-      const action1 = annotationsActions.setPendingAnnotationGroup(group1);
+      const action1 = annotationsActions.setPendingAnnotationGroups([group1]);
       const result1: AnnotationsState = annotationsReducer(initialState, action1);
 
       expect(result1).toBeDefined();
@@ -949,7 +949,7 @@ describe('Annotations Reducer', () => {
         'test-groupId1': { id: 'test-groupId1', drawingId: 'test-drawingId1' } as AnnotationGroup,
       });
 
-      const action2 = annotationsActions.setPendingAnnotationGroup(group2);
+      const action2 = annotationsActions.setPendingAnnotationGroups([group2]);
       const result2: AnnotationsState = annotationsReducer(result1, action2);
 
       expect(result2).toBeDefined();
@@ -960,7 +960,7 @@ describe('Annotations Reducer', () => {
 
       const group3 = { id: 'test-groupId2', drawingId: 'test-drawingId3' } as AnnotationGroup;
 
-      const action3 = annotationsActions.setPendingAnnotationGroup(group3);
+      const action3 = annotationsActions.setPendingAnnotationGroups([group3]);
       const result3: AnnotationsState = annotationsReducer(result2, action3);
 
       expect(result3).toBeDefined();
