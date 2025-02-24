@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { DxTreeViewComponent } from 'devextreme-angular';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { filter, firstValueFrom, of, Subject, switchMap, take, takeUntil, tap } from 'rxjs';
-import { TreeViewNode } from '@hcworkspace/vendorweb3d/search/model';
+import { TreeViewNode, ParentNode } from '@hcworkspace/vendorweb3d/search/model';
 import { SearchService } from '../../services/search.service';
 import {
   ItemClickEvent,
@@ -95,7 +95,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     }
   }
 
-  createChildren(parentNode: any): Promise<TreeViewNode[]> {
+  createChildren(parentNode: ParentNode): Promise<TreeViewNode[]> {
     return firstValueFrom(
       this.searchFacade.treeData$.pipe(
         filter((nodeMap) => nodeMap && Object.keys(nodeMap).length > 0),

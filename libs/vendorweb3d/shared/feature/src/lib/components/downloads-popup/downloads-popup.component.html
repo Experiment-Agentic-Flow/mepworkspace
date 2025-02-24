@@ -28,8 +28,8 @@
         <div class="tab-content" *ngIf="downloadListFiles.length; else emptyDownloadList">
           <mep-downloads-files
             [files]="downloadListFiles"
-            (delete)="deleteFile($event)"
-            (load)="initiateFileDownload($event)"
+            (deleteFile)="deleteFile($event)"
+            (loadFile)="initiateFileDownload($event)"
           ></mep-downloads-files>
         </div>
         <ng-template #emptyDownloadList>

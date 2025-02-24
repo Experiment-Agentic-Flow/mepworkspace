@@ -17,7 +17,7 @@ describe('FiltersComponent', () => {
   let component: FiltersComponent;
   let fixture: ComponentFixture<FiltersComponent>;
   let mockSearchFacade: Partial<Vendorweb3dSearchFacade>;
-  let mockActivatedRoute: any;
+  let mockActivatedRoute: { queryParams: Observable<{ showCategories: boolean } | { categories: string } | unknown> };
   let mockQueryParamsService: Partial<QueryParamsService>;
 
   beforeEach(async () => {

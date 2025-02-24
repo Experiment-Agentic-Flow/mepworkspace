@@ -10,6 +10,7 @@ import {
   DownloadScreenType,
   DownloadsPopupContentType,
   MOCK_HISTORY_ITEMS,
+  Paginated,
   PopupType,
   ProductDetailsFile,
 } from '@hcworkspace/vendorweb3d/shared/model';
@@ -22,7 +23,7 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { Store } from '@ngrx/store';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { ItemClickEvent } from 'devextreme/ui/tabs';
+import { ItemClickEvent } from 'devextreme/ui/tab_panel';
 
 describe('DownloadsPopupComponent', () => {
   let component: DownloadsPopupComponent;
@@ -32,13 +33,13 @@ describe('DownloadsPopupComponent', () => {
   let downloadsListSubject: BehaviorSubject<ProductDetailsFile[]>;
   let showPopupSubject: BehaviorSubject<boolean>;
   let downloadCSVSubject: BehaviorSubject<string>;
-  let downloadHistoryListSubject: BehaviorSubject<DownloadHistory[]>;
+  let downloadHistoryListSubject: BehaviorSubject<Paginated<DownloadHistory>>;
   let downloadFilesService: DownloadFilesService;
   let toastControlService: ToastControlService;
 
   beforeEach(async () => {
     downloadsListSubject = new BehaviorSubject<ProductDetailsFile[]>([]);
-    downloadHistoryListSubject = new BehaviorSubject<DownloadHistory[]>([]);
+    downloadHistoryListSubject = new BehaviorSubject<Paginated<DownloadHistory>>(null);
     downloadCSVSubject = new BehaviorSubject<string>('');
     showPopupSubject = new BehaviorSubject<boolean>(false);
 
@@ -205,12 +206,12 @@ describe('DownloadsPopupComponent', () => {
     });
 
     it('should switch content type when tab is clicked', () => {
-      const event = { itemIndex: 1 } as any;
+      const event = { itemIndex: 1 } as ItemClickEvent;
       component.onTabSelect(event);
 
       expect(component.currentContentType).toBe(DownloadsPopupContentType.DownloadHistory);
 
-      component.onTabSelect({ itemIndex: 0 } as any);
+      component.onTabSelect({ itemIndex: 0 } as ItemClickEvent);
       expect(component.currentContentType).toBe(DownloadsPopupContentType.DownloadList);
     });
 
@@ -352,13 +353,42 @@ describe('DownloadsPopupComponent', () => {
       component.updatedHistoryFilesCount = 0;
       component.historyFiles = [];
 
-      downloadHistoryListSubject.next(MOCK_HISTORY_ITEMS);
+      const mockHistory: Paginated<DownloadHistory> = {
+        items: [
+          {
+            id: '1',
+            productId: 1,
+            fileType: 'pdf',
+            image: '',
+            fileName: 'test',
+            downloadedAt: '',
+            isUpdateAvailable: true,
+          },
+          {
+            id: '1',
+            productId: 2,
+            fileType: 'txt',
+            image: '',
+            fileName: 'test',
+            downloadedAt: '',
+            isUpdateAvailable: false,
+          },
+        ],
+        itemCount: 100,
+        totalPages: 2,
+        totalItems: 100,
+        pageNumber: 1,
+        pageSize: 50,
+        loading: false,
+      };
+
+      downloadHistoryListSubject.next(mockHistory);
       component['loadDownloadHistory']();
 
       expect(component.updatedHistoryFilesCount).toBe(1);
-      expect(component.historyFiles.length).toBe(10);
+      expect(component.historyFiles.length).toBe(2);
       expect(component.historyFiles[0].id).toBe('1pdf');
-      expect(component.historyFiles[1].id).toBe('2pdf');
+      expect(component.historyFiles[1].id).toBe('2txt');
     });
   });
 
@@ -392,7 +422,7 @@ describe('DownloadsPopupComponent', () => {
 
       const result = component['getFilesToDownload']();
 
-      expect(result).toEqual([{ id: '2', fileName: 'file2' }]);
+      expect(result).toEqual([{ id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 }]);
     });
 
     it('should return all files when selectedFileId is not set', () => {
@@ -423,8 +453,8 @@ describe('DownloadsPopupComponent', () => {
       expect(downloadFilesFacade.clearDownloadsList).toHaveBeenCalled();
       expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(
         [
-          { id: '1', fileName: 'file1' },
-          { id: '3', fileName: 'file3' },
+          { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
+          { id: '3', fileName: 'file3', fileType: '', image: '', sizeInBytes: 60 },
         ],
         DownloadScreenType.DownloadPopup
       );

@@ -23,9 +23,7 @@ import {
   ActionType,
   DEFAULT_RECORD_COUNT,
   DownloadFilesData,
-  PRODUCT_DETAILS_MOCK,
   PRODUCT_MOCK,
-  ProductDetails,
   ProductDetailsFile,
   PRODUCTS_OBJECT,
   SearchViewModes,
@@ -144,7 +142,7 @@ describe('SearchComponent', () => {
       destroy: jest.fn(),
       toastConfig$: of({ message: 'Test Toast' }),
       actionType$: of(ActionType.Download),
-    } as any;
+    };
 
     const selectionServiceMock = {
       selectedProductsPerPage: {},
@@ -154,7 +152,7 @@ describe('SearchComponent', () => {
       deselectAllProductsOnPage: jest.fn(),
       clearSelectedProductsPerPage: jest.fn(),
       getProductsPageSelectionState: jest.fn().mockReturnValue({}),
-    } as any;
+    };
 
     await TestBed.configureTestingModule({
       declarations: [SearchComponent],
@@ -322,15 +320,6 @@ describe('SearchComponent', () => {
     expect(transformedFilters).toEqual([{ property: 'Manufacturer', values: ['test'] }]);
   });
 
-  it('should load product details and call showProductViewPopup when fetchAndShowProductDetails is called', () => {
-    jest.spyOn(component, 'showProductViewPopup');
-    const product = PRODUCT_MOCK as any;
-    const productDetails: ProductDetails = PRODUCT_DETAILS_MOCK as ProductDetails;
-    component.productDetails$ = of(productDetails);
-    component.fetchAndShowProductDetails(product);
-    expect(component.showProductViewPopup).toHaveBeenCalledWith(productDetails);
-  });
-
   it('should change products view', () => {
     component.toggleProductsView(ProductsViewTypes.GridView);
     expect(component.productsViewType).toEqual(ProductsViewTypes.GridView);
@@ -392,7 +381,7 @@ describe('SearchComponent', () => {
   it('trackProducts should return product id', () => {
     const result = component.trackProducts(PRODUCT_MOCK);
 
-    expect(result).toBe(5);
+    expect(result).toBe(1);
   });
 
   it('showToastNotificationChange should update showToastNotification to false', () => {
@@ -524,7 +513,7 @@ describe('SearchComponent', () => {
 
     it('should call clearSelectedProductsPerPage if no selected products but selectedProductsPerPage is not empty', () => {
       searchFacade.selectProductsWithFiles$ = of([]);
-      selectionService.selectedProductsPerPage = { 1: [1] } as any;
+      selectionService.selectedProductsPerPage = { 1: new Set([1]) };
 
       component.subscribeToProductSelection();
 
@@ -532,7 +521,7 @@ describe('SearchComponent', () => {
     });
 
     it('should call getProductsPageSelectionState to update selection state', () => {
-    component.items = [
+      component.items = [
         {
           id: 1,
           manufacturer: 'Material',

@@ -1,4 +1,4 @@
-import { FilterData, Filters } from '../models/filter.model';
+import { FilterData } from '../models/filter.model';
 
 export const FILTERS_DATA_EMPTY_MOCK = {
   categories: [],
