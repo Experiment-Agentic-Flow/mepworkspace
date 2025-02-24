@@ -88,6 +88,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     private filterRowConfigurationService: FilterRowConfigurationService,
     private customCellTemplateLoaderService: CustomCellTemplateLoaderService
   ) {
+    this.onDragEnd = this.onDragEnd.bind(this);
     this.isGridEmpty = toSignal(this.isDataGridEmpty$);
   }
 
@@ -115,6 +116,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.mepGridRowEditingService.onRowValidating(e);
   }
 
+  onDragEnd(e) {
+    this.mepGridRowEditingService.onDragEnd(e);
+  }
+
   ngOnInit() {
     this.gridApiReady.emit({
       isNewRowActive: this.mepGridRowEditingService.isNewRowActive,
@@ -122,6 +127,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       isRowDirty: this.mepGridRowEditingService.isRowDirty,
       isRowEditing: this.mepGridRowEditingService.isRowEditing,
       focusLastEditedCell: this.focusLastEditedCell.bind(this),
+      rowMoved: this.mepGridRowEditingService.rowMoved,
     });
 
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');

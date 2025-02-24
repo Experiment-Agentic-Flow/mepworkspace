@@ -506,7 +506,7 @@ describe('ContentListItemEffects', () => {
       expect(emits[0]).toEqual(ContextActions.acceptAllSanitizedItemsFailure());
     });
 
-    it('should dispatch failue action when accept all sanitized items throws error', () => {
+    it('should dispatch failure action when accept all sanitized items throws error', () => {
       const store = TestBed.inject(MockStore);
       store.overrideSelector(ContentListSelectors.getCategories, ['Category1', 'Category2']);
       const serviceStub = TestBed.inject(ContentListManagementService);
@@ -552,6 +552,38 @@ describe('ContentListItemEffects', () => {
 
       // Assert
       expect(emits[0]).toEqual(ContextActions.clearSanitizedView());
+    });
+  });
+
+  describe('moveListItem$', () => {
+    it('should dispatch success action when moveListItem got success', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      jest.spyOn(serviceStub, 'moveListItem').mockReturnValue(of(null));
+
+      const subject = TestBed.inject(ContentListItemEffects);
+      const emits = [];
+      subject.moveListItem$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(ListItemActions.moveListItem({ itemId: '1', lowerBoundId: '2', upperBoundId: '3' }));
+
+      // Assert
+      expect(emits[0]).toEqual(ListItemActions.moveListItemSuccess());
+    });
+
+    it('should dispatch failure action when moveListItem got failed', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      jest.spyOn(serviceStub, 'moveListItem').mockReturnValue(throwError(() => new Error('error')));
+
+      const subject = TestBed.inject(ContentListItemEffects);
+      const emits = [];
+      subject.moveListItem$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(ListItemActions.moveListItem({ itemId: '1', lowerBoundId: '2', upperBoundId: '3' }));
+
+      // Assert
+      expect(emits[0]).toEqual(ListItemActions.moveListItemFailure());
     });
   });
 });

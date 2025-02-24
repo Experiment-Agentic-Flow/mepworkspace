@@ -5,7 +5,7 @@ import {
   EditorPreparingEvent,
   FocusedCellChangingEvent,
   InitNewRowEvent,
-  SavedEvent
+  SavedEvent,
 } from 'devextreme/ui/data_grid';
 import { MEPEditingOptions, createEditingOptions } from '../components/mep-grid/options/editing-options';
 
@@ -13,7 +13,7 @@ import { MEPEditingOptions, createEditingOptions } from '../components/mep-grid/
  * The `MepGridRowEditingService` handles row editing customizations (defined within MEPEditingOptions) and exposes
  * editing state in a reactive manner
  *
- * This classes responsbility should be kept limited as changes to the dxGrid api risks breaking changes
+ * This classes responsibility should be kept limited as changes to the dxGrid api risks breaking changes
  */
 @Injectable()
 export class MepGridRowEditingService {
@@ -23,11 +23,13 @@ export class MepGridRowEditingService {
   private isRowDirtySignal = signal(false);
   private isRowEditingSignal = signal(false);
   private editingRowKeySignal = signal(null);
+  private rowMovedSignal = signal(null);
 
   readonly isNewRowActive = this.isNewRowActiveSignal.asReadonly();
   readonly isRowValid = this.isRowValidSignal.asReadonly();
   readonly isRowDirty = this.isRowDirtySignal.asReadonly();
   readonly isRowEditing = this.isRowEditingSignal.asReadonly();
+  readonly rowMoved = this.rowMovedSignal.asReadonly();
 
   setEditingOptions(options: MEPEditingOptions) {
     this.editingOptions = options;
@@ -43,7 +45,7 @@ export class MepGridRowEditingService {
   }
 
   onCellPrepared(e) {
-    if(this.isRowEditing() && this.editingRowKeySignal() === e.key && (!e.row || !e.row.isEditing)) {
+    if (this.isRowEditing() && this.editingRowKeySignal() === e.key && (!e.row || !e.row.isEditing)) {
       this.editingRowKeySignal.set(undefined);
       this.isRowEditingSignal.set(false);
       this.isRowDirtySignal.set(false);
@@ -116,6 +118,10 @@ export class MepGridRowEditingService {
     this.isRowDirtySignal.set(false);
     this.isRowEditingSignal.set(false);
     this.editingRowKeySignal.set(null);
+  }
+
+  onDragEnd(e) {
+    this.rowMovedSignal.set(e);
   }
 
   private isInsertOperation(changes: any[]) {

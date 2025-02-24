@@ -175,6 +175,7 @@ describe('MEPGridComponent', () => {
       const rowValidSignal = signal(false).asReadonly();
       const rowHasChangesSignal = signal(false).asReadonly();
       const rowIsEditingSignal = signal(false).asReadonly();
+      const rowMovedSignal = signal(false).asReadonly();
       Object.defineProperty(rowService, 'isNewRowActive', {
         get: jest.fn().mockReturnValue(newRowActiveSignal),
       });
@@ -186,6 +187,9 @@ describe('MEPGridComponent', () => {
       });
       Object.defineProperty(rowService, 'isRowEditing', {
         get: jest.fn().mockReturnValue(rowIsEditingSignal),
+      });
+      Object.defineProperty(rowService, 'rowMoved', {
+        get: jest.fn().mockReturnValue(rowMovedSignal),
       });
 
       const { fixture } = initComponent(false);
@@ -201,6 +205,7 @@ describe('MEPGridComponent', () => {
           isRowValid: rowValidSignal,
           isRowDirty: rowHasChangesSignal,
           isRowEditing: rowIsEditingSignal,
+          rowMoved: rowMovedSignal,
         })
       );
     });
@@ -261,6 +266,7 @@ describe('MEPGridComponent', () => {
       'onEditorPreparing',
       'onEditingStart',
       'onCellPrepared',
+      'onDragEnd'
     ].forEach((eventName: keyof MepGridRowEditingService) => {
       it(`should delegate the event: ${eventName} to the row editing service`, () => {
         const rowService = TestBed.inject(MepGridRowEditingService);

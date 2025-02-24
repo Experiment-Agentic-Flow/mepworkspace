@@ -35,7 +35,6 @@ import {
   createExtensionMethods,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
-  getDefaultCustomButtonToolbarItem,
   getDefaultCustomHtmlToolbarItem,
   getDeleteToolbarItem,
   getPrimaryToolbarItem,
@@ -48,7 +47,7 @@ import { OperationToastService } from '../../services/operation-toast.service';
 import { TooltipProvider } from './tooltip-provider/tooltip-provider';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
-import { Column } from 'devextreme/ui/data_grid';
+import { Column, Row } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-content-list-items-grid',
@@ -137,6 +136,10 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       this.contentListItemFacade.itemAddedSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
         this.reloadGrid();
       });
+
+      this.contentListItemFacade.itemMovedSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+        this.reloadGrid();
+      });
     });
 
     this.isSanitizedContentShown = this.contextFacade.isSanitizedContentShown;
@@ -153,6 +156,23 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       effect(() => {
         this.itemEditingChanged.emit(this.mepGridApi.isNewRowActive() || this.mepGridApi.isRowDirty());
       });
+
+      effect(
+        () => {
+          if (this.listItemOptions.isReorderingEnabled() && !!this.mepGridApi.rowMoved()) {
+            const itemToMove = this.mepGridApi.rowMoved().itemData as ContentListItem;
+            const items = this.getItemsBetweenIndices(
+              this.mepGrid.dxGrid.instance.getVisibleRows(),
+              this.mepGridApi.rowMoved().toIndex
+            ) as ContentListItem[];
+
+            this.contentListItemFacade.moveListItem(itemToMove.id, items[0]?.id, items[1]?.id);
+          }
+        },
+        {
+          allowSignalWrites: true,
+        }
+      );
     });
   }
 
@@ -173,7 +193,12 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.gridOptions.selection = createSelectionOptions({
       showRowSelector: this.listItemOptions.isCreateItemEnabled(),
     });
-    this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(() => this.selectedListId);
+    this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(
+      () => this.selectedListId,
+      () => {
+        return this.listItemOptions.isReorderingEnabled() ? 'orderKey' : null;
+      }
+    );
     this.gridOptions.errorRowEnabled = false;
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;
@@ -372,6 +397,18 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       }
     }
   };
+
+  private getItemsBetweenIndices(array: Array<Row<any, any>>, toIndex: number) {
+    if (toIndex === 0) {
+      return [null, array.slice(0, 1).map((item) => item.data)[0]]; // Return null and the first item
+    }
+
+    if (toIndex === array.length - 1) {
+      return [array.slice(-1).map((item) => item.data)[0], null]; // Return the last item and null
+    }
+
+    return array.slice(0, toIndex + 1).map((item) => item.data); // Get items from start to toIndex (inclusive)
+  }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
