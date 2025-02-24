@@ -16,7 +16,6 @@ import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Calculate from '../core/calculate';
-import CallbackInvoker from '../core/callback-invoker';
 import Connection from '../core/connection';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -91,9 +90,6 @@ describe('CalibrateScaleTool', () => {
 
     jest.spyOn(PolarUtils, 'getPointerOrPolarCoords').mockImplementation();
     jest.spyOn(Calculate, 'getLineLength').mockImplementation();
-
-    jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
-    jest.spyOn(CallbackInvoker, 'invokeNotify').mockImplementation();
 
     canvas = FabricCanvasMock.getCanvas();
     canvas.getPointer = jest.fn().mockImplementation((e: MouseEvent) => ({

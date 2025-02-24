@@ -41,7 +41,8 @@ describe('AnnotationDeleteProcessor', () => {
   beforeEach(() => {
     annotationsApi = MockService(AnnotationsApi, {
       persistGroups: jest.fn(),
-      handleDeletion: jest.fn(),
+      handleGroupDeletion: jest.fn(),
+      cannotDeleteMultiDrawingLink: jest.fn(),
     });
 
     annotationObjectStyler = MockService(AnnotationObjectStyler);
@@ -339,10 +340,7 @@ describe('AnnotationDeleteProcessor', () => {
         expect(annotationReverter.registerObjectToRevert).toHaveBeenCalled();
         expect(Object.getOwnPropertyNames(expectedToBeReverted).length).toBe(0);
         expect(annotationReverter.revert).toHaveBeenCalled();
-        expect(annotationsApi.handleDeletion).toHaveBeenCalledWith(
-          expect.objectContaining({ groupId: 'test-gid' }),
-          'cannotDeleteAnyMoreIndividualPoints'
-        );
+        expect(annotationsApi.handleGroupDeletion).toHaveBeenCalledWith('test-gid');
       });
 
       it('should revert deletes if action is cannotDeleteMultiDrawingLink', () => {
@@ -352,10 +350,7 @@ describe('AnnotationDeleteProcessor', () => {
 
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
-        expect(annotationsApi.handleDeletion).toHaveBeenCalledWith(
-          expect.objectContaining({ groupId: 'test-gid' }),
-          'cannotDeleteMultiDrawingLink'
-        );
+        expect(annotationsApi.cannotDeleteMultiDrawingLink).toHaveBeenCalled();
       });
       it('should revert deletes if action is cannotDeleteMultiDrawingLink & connectedObjects less than 3', () => {
         const connectedLine = [{ multiPageId: 'test', groupId: 'test-gid' }];
@@ -364,10 +359,7 @@ describe('AnnotationDeleteProcessor', () => {
 
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
-        expect(annotationsApi.handleDeletion).toHaveBeenCalledWith(
-          expect.objectContaining({ groupId: 'test-gid' }),
-          'cannotDeleteMultiDrawingLink'
-        );
+        expect(annotationsApi.cannotDeleteMultiDrawingLink).toHaveBeenCalled();
       });
 
       it('should revert deletes if action is cannotDeleteLastLinkedPoint', () => {
@@ -380,10 +372,7 @@ describe('AnnotationDeleteProcessor', () => {
 
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
-        expect(annotationsApi.handleDeletion).toHaveBeenCalledWith(
-          expect.objectContaining({ groupId: 'test-gid' }),
-          'cannotDeleteLastLinkedPoint'
-        );
+        expect(annotationsApi.handleGroupDeletion).toHaveBeenCalledWith('test-gid');
       });
 
       it('should revert saves/deletes if action is prevented (cannot delete a disconnected segment)', () => {
@@ -428,10 +417,7 @@ describe('AnnotationDeleteProcessor', () => {
         expect(annotationReverter.registerObjectToRevert).toHaveBeenCalled();
         expect(Object.getOwnPropertyNames(expectedToBeReverted)).toEqual([]);
         expect(annotationReverter.revert).toHaveBeenCalled();
-        expect(annotationsApi.handleDeletion).toHaveBeenCalledWith(
-          expect.objectContaining({ groupId: 'test-gid' }),
-          'cannotDeleteAnyMoreIndividualPoints'
-        );
+        expect(annotationsApi.handleGroupDeletion).toHaveBeenCalledWith('test-gid');
       });
 
       it('should remove group if removing every circle', () => {
@@ -452,7 +438,7 @@ describe('AnnotationDeleteProcessor', () => {
 
         // ASSERT
         expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
-        expect(annotationsApi.handleDeletion).toHaveBeenCalled();
+        expect(annotationsApi.handleGroupDeletion).toHaveBeenCalled();
         expect(annotationReverter.revert).not.toHaveBeenCalled();
         expect(annotationReverter.clearObjectsToRevert).toHaveBeenCalled();
       });
@@ -877,7 +863,7 @@ describe('AnnotationDeleteProcessor', () => {
 
         annotationDeleteProcessor.deleteObjects([objectToDelete]);
 
-        expect(annotationsApi.handleDeletion).toHaveBeenCalled();
+        expect(annotationsApi.handleGroupDeletion).toHaveBeenCalled();
         expect(dataSerializer.updateAndSaveCollidingObjects).toHaveBeenCalled();
       });
 
@@ -887,7 +873,7 @@ describe('AnnotationDeleteProcessor', () => {
 
         annotationDeleteProcessor.deleteObjects([objectToDelete]);
 
-        expect(annotationsApi.handleDeletion).toHaveBeenCalled();
+        expect(annotationsApi.handleGroupDeletion).toHaveBeenCalled();
         expect(dataSerializer.updateAndSaveCollidingObjects).not.toHaveBeenCalled();
       });
     });
