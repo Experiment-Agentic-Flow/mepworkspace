@@ -127,9 +127,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const assemblyTakeoffFacadeStub = MockService(AssemblyTakeoffFacade);
     const assemblyTakeoffService = MockService(AssemblyTakeoffService);
     const typicalsApiStub = {
-      get editTypicalSuccess$(){
-        return of({typicalHeaderId: '12345'});
-      },
+      editTypicalSuccess$: EMPTY,
+      addItemsToTypicalSuccess$: EMPTY,
       get isTypicalSuccessfullyCreated$() {
         return of(false);
       },
@@ -335,15 +334,34 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component.isTypicalsGraphicalTakeoffEnabled()).toBeFalsy();
   });
 
-  it('should call auditTrailRowUpdated when a typical is edited successfully', () => {
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
+  describe('EditTypicalSuccess', () => {
+    it('should call auditTrailRowUpdated when a typical is edited successfully', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
+      const typicalsApi = TestBed.inject(TypicalsApi);
+      typicalsApi.editTypicalSuccess$ = of({ typicalHeaderId: '12345' });
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
 
-    component.ngOnInit();
+      component.ngOnInit();
 
-    expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('12345');
+      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('12345');
+    });
+  });
+
+  describe('addItemsToTypicalSuccess', () => {
+    it('should call auditTrailRowUpdated when an item is added to a typical successfully', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
+      const typicalsApi = TestBed.inject(TypicalsApi);
+      typicalsApi.addItemsToTypicalSuccess$ = of({ typicalHeaderId: '12345' });
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+
+      component.ngOnInit();
+
+      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('12345');
+    });
   });
 
   it('should set isDuplicateRowAuditTrailEnabled to true when DuplicateRowAuditTrail feature enabled', () => {

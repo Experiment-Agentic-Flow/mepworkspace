@@ -23,11 +23,14 @@ export class TypicalsApiService implements TypicalsApi {
     this.itemsSuccesfullyAddedToTypical$ = this.typicalsFacade.itemsSuccesfullyAddedToTypical$;
     this.isTypicalSuccessfullyUpdated$ = this.typicalsFacade.isTypicalSuccessfullyUpdated$;
     this.editTypicalSuccess$ = this.typicalsFacade.editTypicalSuccess$;
+    this.addItemsToTypicalSuccess$ = this.typicalsFacade.addItemsToTypicalSuccess$;
   }
+
   isTypicalSuccessfullyCreated$: Observable<boolean>;
   itemsSuccesfullyAddedToTypical$: Observable<boolean>;
   isTypicalSuccessfullyUpdated$: Observable<boolean>;
   editTypicalSuccess$: Observable<{ typicalHeaderId: string }>;
+  addItemsToTypicalSuccess$: Observable<{ typicalHeaderId: string }>;
 
   getTypicalDefinition(estimateId: string, id: string) {
     return this.typicalsFacade.getTypicalDefinition(estimateId, id);

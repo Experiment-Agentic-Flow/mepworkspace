@@ -127,7 +127,7 @@ describe('Typicals Reducer', () => {
   });
 
   it('should set itemsSuccesfullyAddedToTypical to true on addItemsToTypicalSuccess action', () => {
-    const action = TypicalsActions.addItemsToTypicalSuccess({ response: true });
+    const action = TypicalsActions.addItemsToTypicalSuccess({ typicalHeaderId: '123456' });
     const state = typicalsReducer(initialState, action);
 
     expect(state.itemsSuccesfullyAddedToTypical).toBe(true);

@@ -92,10 +92,10 @@ describe('Typicals Actions', () => {
 
   it('should create an action to signal successful adding items to a typical', () => {
     const response = true;
-    const action = TypicalsActions.addItemsToTypicalSuccess({ response });
+    const action = TypicalsActions.addItemsToTypicalSuccess({ typicalHeaderId: '111' });
 
     expect(action.type).toBe('[Typicals] Add Items To Typical Success');
-    expect(action.response).toBe(true);
+    expect(action.typicalHeaderId).toBe('111');
   });
 
   it('should create an action to get a typical definition', () => {

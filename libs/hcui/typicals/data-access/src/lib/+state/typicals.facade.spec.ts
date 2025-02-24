@@ -142,6 +142,17 @@ describe('Typicals Facade', () => {
     expect(emits[0]).toEqual(TypicalsActions.editTypicalSuccess({ typicalHeaderId: '111' }));
   });
 
+  it('addItemsToTypicalSuccess$ should return if action addItemsToTypicalSuccess is triggered', () => {
+    const subject = TestBed.inject(TypicalsFacade);
+    const emits = [];
+
+    subject.addItemsToTypicalSuccess$.subscribe((action) => emits.push(action));
+
+    actions$.next(TypicalsActions.addItemsToTypicalSuccess({ typicalHeaderId: '111' }));
+
+    expect(emits[0]).toEqual(TypicalsActions.addItemsToTypicalSuccess({ typicalHeaderId: '111' }));
+  });
+
 
   it('isErrorOnTypical$ should return if typical creation failed based on selector from store', () => {
     const expected = true;
