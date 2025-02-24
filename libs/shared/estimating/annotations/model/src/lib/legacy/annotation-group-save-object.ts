@@ -21,4 +21,5 @@ export enum ActionType {
   linkedViewUpdate = 'linkedViewUpdate',
   linkedViewDelete = 'linkedViewDelete',
   setOrder = 'setOrder',
+  commitPending = 'pendingDelete',
 }

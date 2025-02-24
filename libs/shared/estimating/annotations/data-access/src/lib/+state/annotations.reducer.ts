@@ -53,7 +53,6 @@ import {
   resetDrawingCompareMatrix,
   saveAnnotationGroupsSuccess,
   saveLinkedViewAnnotationsSuccess,
-  saveNonTakeoffAnnotationsSuccess,
   setAnnotationsVisibilityByGroupIdsSuccess,
   setAnnotationsVisibilityByTakeoffIdSuccess,
   setCurrentAnnotationGroup,
@@ -226,8 +225,7 @@ export function annotationsReducer(
     }
 
     case commitPendingAnnotationGroupSuccess.type:
-    case AnnotationCommands.syncSavedAnnotationGroup.type:
-    case saveNonTakeoffAnnotationsSuccess.type: {
+    case AnnotationCommands.syncSavedAnnotationGroup.type: {
       const savedGroup = 'payload' in action ? action.payload : action.group;
 
       const annotationGroups = [...state.annotationGroups];

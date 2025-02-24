@@ -235,10 +235,6 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.deleteAnnotationGroupById(id));
   }
 
-  saveNonTakeoffAnnotations(annotationGroup: AnnotationGroup) {
-    this.store.dispatch(AnnotationActions.saveNonTakeoffAnnotations(annotationGroup));
-  }
-
   saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
     this.store.dispatch(AnnotationActions.saveAnnotationGroups(annotationGroups));
   }

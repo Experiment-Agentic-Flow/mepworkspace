@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   Annotation,
@@ -22,7 +23,6 @@ import { take } from 'rxjs/operators';
 import * as annotationsActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsSelectors } from './annotations.selectors';
-import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 
 describe('AnnotationsFacade', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -173,19 +173,6 @@ describe('AnnotationsFacade', () => {
       subject.deleteAnnotationGroupById('123456');
 
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.deleteAnnotationGroupById('123456'));
-    });
-  });
-
-  describe('saveNonTakeoffAnnotations', () => {
-    it('should dispatch an action to save a non-takeoff annotation group', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(AnnotationsFacade);
-      const expected = <any>{ id: 'test' };
-
-      subject.saveNonTakeoffAnnotations(expected);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.saveNonTakeoffAnnotations(expected));
     });
   });
 
