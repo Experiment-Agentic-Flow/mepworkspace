@@ -4,11 +4,8 @@ import { RouterModule, Routes } from '@angular/router';
 import { ChangeAssociatedProjectComponent, JobsComponent, jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
 import { ModelsResolver } from '@hcworkspace/livecount/models/feature';
 import { ManageProjectComponent, projectRoutes } from '@hcworkspace/livecount/projects/feature';
-import {
-  mepAuthenticateGuard,
-  MepLoginAuthenticateGuard,
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import { MepLoginAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LogoutComponent, mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { AUX_OUTLET_NAME, TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
 import { DrawingsResolver, drawingRoutes } from '@hcworkspace/shared/estimating/drawings/feature';

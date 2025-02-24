@@ -94,7 +94,7 @@ import { ChangeFilterComponent } from './components/change-history/change-filter
 import { BannerComponent } from './components/banner/banner.component';
 import { SelectDialogComponent } from './components/spreadsheet/select-dialog/select-dialog.component';
 import { EmptyStateComponent } from './components/empty-state/empty-state.component';
-import { mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 
 export const uiCommonRoutes: Route[] = [
   { path: '', component: UiCommonComponent, canActivate: [mepAuthenticateGuard] },

@@ -1,9 +1,6 @@
 import { Routes } from '@angular/router';
-import {
-  mepAuthenticateGuard,
-  MepLoginAuthenticateGuard,
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import { MepLoginAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LogoutComponent, mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';

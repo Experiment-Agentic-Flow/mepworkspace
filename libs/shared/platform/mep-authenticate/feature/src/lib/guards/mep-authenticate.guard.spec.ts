@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { GuardResult, Router } from '@angular/router';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MockService } from 'ng-mocks';
-import { EMPTY, firstValueFrom, of } from 'rxjs';
-import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
+import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
 import { mepAuthenticateGuard } from './mep-authenticate.guard';
 
 describe('mepAuthenticateGuard', () => {
@@ -29,7 +29,9 @@ describe('mepAuthenticateGuard', () => {
       mepAuthenticateFacade.validAuthentication$ = of(true);
       jest.spyOn(mepAuthenticateFacade, 'authenticatedLogin').mockImplementation();
 
-      const result = await TestBed.runInInjectionContext(() => firstValueFrom(mepAuthenticateGuard()));
+      const result = await TestBed.runInInjectionContext(() =>
+        firstValueFrom(mepAuthenticateGuard(undefined, undefined) as Observable<GuardResult>)
+      );
 
       expect(result).toEqual(true);
       expect(mepAuthenticateFacade.authenticatedLogin).toHaveBeenCalled();
@@ -40,7 +42,9 @@ describe('mepAuthenticateGuard', () => {
       jest.spyOn(mepAuthenticateFacade, 'authenticatedLogin').mockImplementation();
       jest.spyOn(router, 'parseUrl').mockImplementation();
 
-      await TestBed.runInInjectionContext(() => firstValueFrom(mepAuthenticateGuard()));
+      await TestBed.runInInjectionContext(() =>
+        firstValueFrom(mepAuthenticateGuard(undefined, undefined) as Observable<GuardResult>)
+      );
 
       expect(router.parseUrl).toHaveBeenCalledWith('login');
     });
