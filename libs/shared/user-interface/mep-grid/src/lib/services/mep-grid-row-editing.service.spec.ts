@@ -37,7 +37,7 @@ describe('MepGridRowEditingService', () => {
       const subject = TestBed.inject(MepGridRowEditingService);
       subject.onEditingStart({ key: editingRowKey } as any);
       return subject;
-    }
+    };
 
     it('should be true when a change is made', () => {
       const subject = setupSubjectWithEditingRow();
@@ -48,7 +48,7 @@ describe('MepGridRowEditingService', () => {
     it('should reset to false when editing finishes with cancellation', () => {
       const subject = setupSubjectWithEditingRow();
 
-      subject.onEditCanceled({ changes: [] } as EditCanceledEvent)
+      subject.onEditCanceled({ changes: [] } as EditCanceledEvent);
 
       expect(subject.isRowDirty()).toBeFalse();
     });
@@ -56,7 +56,7 @@ describe('MepGridRowEditingService', () => {
     it('should reset to false when editing finishes with changes', () => {
       const subject = setupSubjectWithEditingRow();
 
-      subject.onSaved({ changes: [] } as EditCanceledEvent)
+      subject.onSaved({ changes: [] } as EditCanceledEvent);
 
       expect(subject.isRowDirty()).toBeFalse();
     });
@@ -64,7 +64,7 @@ describe('MepGridRowEditingService', () => {
     it('should reset to false when editing finishes with no changes', () => {
       const subject = setupSubjectWithEditingRow();
 
-      subject.onCellPrepared({ key: editingRowKey, row: { isEditing: false } })
+      subject.onCellPrepared({ key: editingRowKey, row: { isEditing: false } });
 
       expect(subject.isRowDirty()).toBeFalse();
     });
@@ -72,7 +72,7 @@ describe('MepGridRowEditingService', () => {
     it('should reset to false when editing finishes with strange behavior(row field undefined) ', () => {
       const subject = setupSubjectWithEditingRow();
 
-      subject.onCellPrepared({ key: editingRowKey, row: undefined })
+      subject.onCellPrepared({ key: editingRowKey, row: undefined });
 
       expect(subject.isRowDirty()).toBeFalse();
     });
@@ -90,7 +90,7 @@ describe('MepGridRowEditingService', () => {
       subject.onEditingStart({ key: editingRowKey } as any);
       subject.onEditorPreparing(args);
       return { subject, keyDownMock: args.editorOptions.onKeyDown };
-    }
+    };
 
     it('should be true when a change is made', () => {
       const { subject, keyDownMock } = setupSubjectWithDirtyRow();
@@ -113,7 +113,7 @@ describe('MepGridRowEditingService', () => {
       const { subject, keyDownMock } = setupSubjectWithDirtyRow();
       keyDownMock();
 
-      subject.onEditCanceled({ changes: [] } as EditCanceledEvent)
+      subject.onEditCanceled({ changes: [] } as EditCanceledEvent);
 
       expect(subject.isRowDirty()).toBeFalse();
     });
@@ -122,7 +122,7 @@ describe('MepGridRowEditingService', () => {
       const { subject, keyDownMock } = setupSubjectWithDirtyRow();
       keyDownMock();
 
-      subject.onSaved({ changes: [] } as EditCanceledEvent)
+      subject.onSaved({ changes: [] } as EditCanceledEvent);
 
       expect(subject.isRowDirty()).toBeFalse();
     });
@@ -131,9 +131,20 @@ describe('MepGridRowEditingService', () => {
       const { subject, keyDownMock } = setupSubjectWithDirtyRow();
       keyDownMock();
 
-      subject.onCellPrepared({ key: editingRowKey, row: { isEditing: false } })
+      subject.onCellPrepared({ key: editingRowKey, row: { isEditing: false } });
 
       expect(subject.isRowDirty()).toBeFalse();
+    });
+  });
+
+  describe('Row moved', () => {
+    it('should emit the row moved signal with the moved row information', () => {
+      const subject = TestBed.inject(MepGridRowEditingService);
+      const itemData = { id: '123' };
+
+      subject.onDragEnd({ itemData: itemData });
+
+      expect(subject.rowMoved()).toEqual({ itemData: itemData });
     });
   });
 
@@ -356,7 +367,7 @@ describe('MepGridRowEditingService', () => {
     });
 
     it('should trim the values when grid cell contains more input fields', () => {
-     const subject = TestBed.inject(MepGridRowEditingService);
+      const subject = TestBed.inject(MepGridRowEditingService);
       subject.setEditingOptions({ trimValues: true });
       const args = {
         editorOptions: { onValueChanged: () => {} },

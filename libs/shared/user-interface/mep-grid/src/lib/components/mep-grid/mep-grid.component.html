@@ -24,6 +24,7 @@
   <dxo-row-dragging
     [allowReordering]="!isRowOrderingDisabled()"
     [showDragIcons]="showRowDragAndDropIcons()"
+    [onDragEnd]="onDragEnd"
   ></dxo-row-dragging>
 
   <mep-common-header-cell-templates
