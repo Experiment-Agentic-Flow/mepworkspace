@@ -12,14 +12,14 @@ import {
   GroupMode,
   ViewColumnInfo
 } from './view-info';
-import { ConditionCriteria, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
-import { DataType } from "@hcworkspace/ecui/utils-common";
+import { TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
+import { ConditionCriteria, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FormatValue } from "@hcworkspace/ecui/utils-common";
 
 import { ViewStateRows } from './view-state-rows';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { FilterChangeTypes } from '@hcworkspace/ecui/ui-common';
-import { ChangeMethod } from '../../../../../../utils-common/src/lib/components/change/change-method';
+import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { DefaultViewRecManager } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/default-view-rec-manager';
 import { TestBed } from '@angular/core/testing';
 import { Guid } from 'guid-typescript';

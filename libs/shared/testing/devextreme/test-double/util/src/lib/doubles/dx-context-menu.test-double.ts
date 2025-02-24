@@ -4,7 +4,10 @@
 
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
-@Component({ selector: 'dx-context-menu', template: '' })
+@Component({
+  selector: 'dx-context-menu', template: '',
+  standalone: false
+})
 export class DxContextMenuDoubleComponent {
   @Output() onShowing = new EventEmitter<any>();
   @Output() onItemClick = new EventEmitter<any>();

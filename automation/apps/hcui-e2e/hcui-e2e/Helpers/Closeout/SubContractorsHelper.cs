@@ -67,7 +67,7 @@ namespace hcui_e2e.Helpers.Closeout
     }
     public void VerifySubcontractorValues(CloseoutLineItemData calculatedTotalValues)
     {
-      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("xlarge");
       Assert.Equal(calculatedTotalValues.SubContractorGroup, _subContractorsPage.ReturnSubContractorGroup());
       Assert.Equal(calculatedTotalValues.SubContractorName, _subContractorsPage.ReturnSubContractorName());
       Assert.Equal(calculatedTotalValues.Tax, _subContractorsPage.ReturnTax(0));

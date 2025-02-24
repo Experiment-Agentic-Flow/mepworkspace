@@ -4,8 +4,6 @@ import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { librariesRoutes } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { estimatingRoutes } from '@hcworkspace/ecui/shared/estimates/feature';
 import { WbsCreateComponent, WbsComponent, WbsHierarchyTableComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
-// For development experimentation.
-import { SandBoxModule } from '@hcworkspace/ecui/utils-common';
 import { UnitComponent, UnitsResolver } from '@hcworkspace/ecui/shared/units/feature';
 import { FormulasComponent } from '@hcworkspace/ecui/shared/formulas/feature';
 import { EditFormulaComponent } from '@hcworkspace/ecui/shared/formulas/feature';
@@ -160,7 +158,7 @@ const appRoutes: Routes = [
 @NgModule({
   providers: [RedirectGuard],
   declarations: [RedirectGuard],
-  imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' }), SandBoxModule],
+  imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

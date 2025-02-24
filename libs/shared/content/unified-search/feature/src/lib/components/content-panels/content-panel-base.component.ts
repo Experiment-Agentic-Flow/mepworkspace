@@ -6,6 +6,7 @@ import { ComponentCreatorService } from '../../services/component-creator.servic
 @Component({
   selector: 'mep-content-panel-base',
   template: '<div></div>',
+  standalone: false
 })
 export abstract class ContentPanelBase<T> {
   @ViewChild(ContentHostDirective, { static: true }) contentHost: ContentHostDirective;

@@ -19,6 +19,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
       [isGroupingApplied]="isGroupingApplied"
     ></mep-cell-validation>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [];

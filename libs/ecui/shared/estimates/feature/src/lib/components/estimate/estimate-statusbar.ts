@@ -1,6 +1,7 @@
 import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { ViewColumnInfo, ViewState } from "@hcworkspace/ecui/ui-common";
-import { DataType, DataTypeUtils, FieldPath, FormatParse } from "@hcworkspace/ecui/utils-common";
+import { DataTypeUtils, FieldPath, FormatParse } from "@hcworkspace/ecui/utils-common";
+import { DataType } from "@hcworkspace/ecui/utils-common-model";
 import { CostItem } from "../../data/CostItem";
 import { Estimate } from "../../data/Estimate";
 import { EstimateItem } from "../../data/EstimateItem";

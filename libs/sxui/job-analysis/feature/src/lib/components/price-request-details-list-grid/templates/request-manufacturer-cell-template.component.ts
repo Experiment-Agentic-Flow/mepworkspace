@@ -11,6 +11,7 @@ import { Component } from '@angular/core';
       {{ cell.data.reqManufacturer }}
     </div>
   `,
+  standalone: false
 })
 export class RequestManufacturerCellTemplateComponent {
   constructor() {}

@@ -9,6 +9,7 @@ import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs
   selector: 'mep-annotation-color',
   templateUrl: './annotation-color.component.html',
   styleUrls: ['./annotation-color.component.scss'],
+  standalone: false
 })
 export class AnnotationColorComponent implements OnInit, OnDestroy {
   @Input() annotationProperty:

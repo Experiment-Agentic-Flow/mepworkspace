@@ -1,4 +1,5 @@
-import { ConditionCriteria, ConditionInfo, DataType, FormatParse as LocaleFormats } from "@hcworkspace/ecui/utils-common";
+import { FormatParse as LocaleFormats } from "@hcworkspace/ecui/utils-common";
+import { ConditionCriteria, ConditionInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
 import { FilterCondition, FilterConditionTypes } from "libs/ecui/ui-common/src/lib/components/filters/filter-conditions/filter-conditions";
 import { FilterSource } from "libs/ecui/ui-common/src/lib/components/filters/filter-conditions/filter-source";
 import { FieldListDropdownComponent } from "libs/ecui/ui-common/src/lib/components/field-list-dropdown/field-list-dropdown.component";

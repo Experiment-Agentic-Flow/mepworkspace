@@ -4,7 +4,7 @@ import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { cold } from 'jasmine-marbles';
+import { cold } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { environment } from '../../environments/environment';
@@ -114,7 +114,7 @@ describe('NavigationStateService', () => {
     const subject: NavigationStateService = TestBed.inject(NavigationStateService);
 
     const result = subject.getHeaderIcon();
-    
+
     expect(result).toEqual('../assets/images/trimble-estimation-mep-logo.svg');
   });
 });

@@ -5,6 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
   selector: 'mep-country-select',
   templateUrl: './country-select.component.html',
   styleUrls: ['./country-select.component.scss'],
+  standalone: false
 })
 export class CountrySelectComponent implements OnInit {
   @Input() currentCountry: { code: string; name: any };

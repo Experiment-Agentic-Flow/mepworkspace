@@ -1,4 +1,36 @@
 {
+  "contextMenu": {
+    "addPoint": "Punt toevoegen",
+    "split": "Splitsen",
+    "merge": "Samenvoegen",
+    "commit": "Toepassen",
+    "cancel": "Annuleren",
+    "bringToFront": "Naar voorgrond",
+    "bringForward": "Naar voren verplaatsen",
+    "sendBackward": "Naar achteren verplaatsen",
+    "sendToBack": "Naar achtergrond",
+    "lock": "Vergrendelen",
+    "unlock": "Ontgrendelen",
+    "addToRun": "Aan run toevoegen",
+    "includeInCount": "Opnemen in aantal",
+    "excludeFromCount": "Uitsluiten van aantal",
+    "next": "Volgende",
+    "undoInRun": "Ongedaan maken",
+    "deleteAnnotation": "Verwijderen",
+    "copy": "Kopiëren",
+    "paste": "Plakken",
+    "linkToEstimating": "Link aan calculatie",
+    "multiPageRun": "Multi-pagina run",
+    "adder": {
+      "enable": "Verhoging inschakelen",
+      "disable": "Verhoging uitschakelen"
+    },
+    "elevation": {
+      "enable": "Hoogte inschakelen",
+      "disable": "Hoogte uitschakelen"
+    },
+    "findInMeasurementSummary": "In tellijst vinden"
+  },
   "annotationGroupsSelected": "annotatiegroepen geselecteerd. ",
   "annotationLinkToast": {
     "toastContent": "Selecteer een annotatie om te linken aan je Audit Trail-item",

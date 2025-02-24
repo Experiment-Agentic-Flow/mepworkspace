@@ -576,12 +576,12 @@ describe('TakeoffAuditTrailComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
-    const refreshGridSpy = jest.spyOn(component, 'refreshAuditTrail');
+    const reloadGridSpy = jest.spyOn(component, 'reloadAuditTrail');
     component.alive = true;
 
     fixture.detectChanges();
 
-    expect(refreshGridSpy).toHaveBeenCalled();
+    expect(reloadGridSpy).toHaveBeenCalled();
     expect(typicalsApi.resetTypical).toHaveBeenCalled();
   });
 
@@ -597,12 +597,12 @@ describe('TakeoffAuditTrailComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
-    const refreshGridSpy = jest.spyOn(component, 'refreshAuditTrail');
+    const reloadGridSpy = jest.spyOn(component, 'reloadAuditTrail');
     component.alive = true;
 
     fixture.detectChanges();
 
-    expect(refreshGridSpy).toHaveBeenCalled();
+    expect(reloadGridSpy).toHaveBeenCalled();
     expect(typicalsApi.resetTypical).toHaveBeenCalled();
   });
 
@@ -618,12 +618,12 @@ describe('TakeoffAuditTrailComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
-    const refreshGridSpy = jest.spyOn(component, 'refreshAuditTrail');
+    const reloadGridSpy = jest.spyOn(component, 'reloadAuditTrail');
     component.alive = true;
 
     fixture.detectChanges();
 
-    expect(refreshGridSpy).toHaveBeenCalled();
+    expect(reloadGridSpy).toHaveBeenCalled();
     expect(typicalsApi.resetTypical).toHaveBeenCalled();
   });
 });

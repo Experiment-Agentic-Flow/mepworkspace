@@ -6,7 +6,8 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
 @Component({
   selector: 'mep-finalmaterialcalculator',
   templateUrl: './finalmaterialcalculator.component.html',
-  styleUrls: ['./finalmaterialcalculator.component.scss', '../finalmaster/finalmaster.component.scss']
+  styleUrls: ['./finalmaterialcalculator.component.scss', '../finalmaster/finalmaster.component.scss'],
+  standalone: false
 })
 export class FinalmaterialcalculatorComponent implements OnInit {
   _materialPricingModel: MaterialPricingModel;
