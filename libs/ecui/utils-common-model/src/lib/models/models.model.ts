@@ -44,10 +44,6 @@ export class FieldChange {
   valueToTextMap: ValueToText[];
 }
 
-export interface UtilsConfig {
-  production: boolean;
-}
-
 export enum DataEntryMode {
   None = 0,
   TextInput = 1,

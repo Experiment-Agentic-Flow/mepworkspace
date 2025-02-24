@@ -3,20 +3,17 @@ import {
     ChangeDetectorRef,
     Component,
     Input,
-    OnChanges,
-    SimpleChanges
 } from "@angular/core";
 
 
 /**
  *
  */
-@Component({
-  // tslint:disable-next-line: component-selector
+@Component({ // TODOSS - not sure what the purpose of this component
     selector: "get-suggestions-data-source",
     template: "",
     changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+    standalone: true,
 })
 export class GetSuggestionsDataSourceComponent /*implements OnChanges */ {
 

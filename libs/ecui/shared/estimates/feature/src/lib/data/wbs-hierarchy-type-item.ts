@@ -9,7 +9,8 @@ import {
   ChangeMethod,
   FieldInfo
 } from '@hcworkspace/ecui/utils-common-model';
-import { TrackableChangeUpdate, ViewRecParent } from '@hcworkspace/ecui/ui-common';
+import { ViewRecParent } from '@hcworkspace/ecui/ui-common';
+import { TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { TypeId } from './TypeId';
 import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
