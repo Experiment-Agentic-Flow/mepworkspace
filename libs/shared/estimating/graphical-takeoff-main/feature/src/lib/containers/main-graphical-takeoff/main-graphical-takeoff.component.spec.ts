@@ -17,7 +17,6 @@ import {
   CanvasAlertComponent,
   CreateWorkspacePopupComponent,
   DebugToolsPanelComponent,
-  DeleteTakeOffPopupComponent,
   ScalesService,
 } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
@@ -203,7 +202,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     annotationsApi = MockService(AnnotationsApi, {
       currentAdderOrElevationValue$: of(null),
       updateCurrentAdderOrElevationValue(value) {},
-      promptDeleteLinkedGroup(groupId: string) {},
       get annotationGroups$() {
         return of([]);
       },
@@ -445,7 +443,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(SymbolPointCreateComponent),
         MockComponent(AddImageComponent),
         MockComponent(AutoCountContainerComponent),
-        MockComponent(DeleteTakeOffPopupComponent),
         MockComponent(CalibrateScalePaneComponent),
         MockComponent(KeyboardShortcutsComponent),
         MockComponent(FoundScaleAiNotificationComponent),
