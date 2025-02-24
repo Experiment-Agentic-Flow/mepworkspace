@@ -28,18 +28,6 @@ export const resetCurrentAnnotationGroup = createAction('[Annotations] Reset Cur
 
 export const saveAnnotationGroup = createAction('[Annotations] Save Annotations');
 
-export const saveNonTakeoffAnnotations = createAction(
-  '[Annotations] Save Non-Takeoff Annotations',
-  (payload: AnnotationGroup) => ({ payload })
-);
-
-export const saveNonTakeoffAnnotationsSuccess = createAction(
-  '[Annotations] Save Non-Takeoff Annotations Success',
-  (payload: AnnotationGroup) => ({ payload })
-);
-
-export const saveNonTakeoffAnnotationsError = createAction('[Annotations] Save Non-Takeoff Annotations Error');
-
 export const setPendingAnnotationGroup = createAction(
   '[Annotations] Set Pending Annotation Group',
   (group: AnnotationGroup) => ({ group })
@@ -492,9 +480,6 @@ const allAnnotationActions = union({
   deleteAnnotationGroupByIdError,
   updateAnnotationGroup,
   updateAnnotationGroupSuccess,
-  saveNonTakeoffAnnotations,
-  saveNonTakeoffAnnotationsSuccess,
-  saveNonTakeoffAnnotationsError,
   updateAnnotationScale,
   updateAnnotationScaleSuccess,
   updateAnnotationScaleFailure,
