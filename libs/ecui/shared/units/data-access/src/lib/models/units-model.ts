@@ -1,17 +1,17 @@
-import { UnitOfMeasureToFrom, Unit as UnitVM } from '../models/viewmodel/unit';
+import { Unit, UnitOfMeasureToFrom, Unit as UnitVM } from '../models/viewmodel/unit';
 import { TextInputLogic, TextInputLogicMode, TextInputComponent } from '@hcworkspace/ecui/ui-common';
-import { UnitType } from '../..';
+import { UnitSystem, UnitType } from '../..';
 
 export class EditingUnitRow {
   //static splitString = ',';
-  unit: UnitVM;
+  unit: UnitVM = new Unit();
   codeLogic: TextInputLogic = new TextInputLogic();
   nameLogic: TextInputLogic = new TextInputLogic();
   aliasesLogic: TextInputLogic = new TextInputLogic();
   sourceValueLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V16");
   targetValueLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V16");
-  unitTypeId: string;
-  unitSystemId: string;
+  unitType: UnitType = new UnitType();
+  unitSystem: UnitSystem = new UnitSystem();
   //defaultConversionUnitID: string;
   defaultConversionUnitCode: string;
   targetUnitID: string;
@@ -67,6 +67,14 @@ export class EditingUnitRow {
     return '';
   }
 
+  get unitSystemName(): string {
+    return this.unitSystem.localizedSystemName;
+  }
+
+  get unitTypeName(): string {
+    return this.unitType.localizedTypeName;
+  }
+
   get sourceValue(): number {
     if (this.sourceValueLogic.hasValue) {
       return this.sourceValueLogic.floatingPointValue;
@@ -104,7 +112,7 @@ export class EditingUnitRow {
     return editingUnitRow;
   }
 
-  toUnitVM(unitTypes: UnitType[]): UnitVM {
+  toUnitVM(): UnitVM {
     const unit = new UnitVM();
     unit.id = this.unit.id;
     unit.code = this.unitCode;
@@ -112,21 +120,20 @@ export class EditingUnitRow {
     unit.definition = this.unit.definition;
     unit.aliasCodes = this.aliasCodes;
     unit.defaultConversionUnitCode = this.defaultConversionUnitCode;
-    unit.unitTypeId = this.unitTypeId;
-    unit.unitSystemId = this.unitSystemId;
-    let unitType = unitTypes.find(ut => ut.id == this.unitTypeId);
+    unit.unitType = this.unitType;
+    unit.unitSystem = this.unitSystem;
 
-    if (unitType) {
-      unit.dimensionLength = unitType.dimensionLength;
-      unit.dimensionTime = unitType.dimensionTime;
-      unit.dimensionWeight = unitType.dimensionWeight;
-      unit.dimensionMoney = unitType.dimensionMoney;
+    if (unit.unitType) {
+      unit.dimensionLength = unit.unitType.dimensionLength;
+      unit.dimensionTime = unit.unitType.dimensionTime;
+      unit.dimensionWeight = unit.unitType.dimensionWeight;
+      unit.dimensionMoney = unit.unitType.dimensionMoney;
     }
 
     return unit;
   }
 
-  applyVMChanges(units: {id: string, code: string}[], forced: boolean = false) {
+  applyVMChanges(allUnits: {id: string, code: string}[], forced: boolean = false) {
     if (this.unit) {
       if (forced) {
         this.codeLogic.errorCode = '';
@@ -140,25 +147,18 @@ export class EditingUnitRow {
         this.aliasesLogic.setInitialValue(
           UnitVM.stringifyAliasCodes(UnitVM.parseAliasCodes(this.unit.aliasCodes))
         );
-        this.unitTypeId = this.unit.unitTypeId;
-        this.unitSystemId = this.unit.unitSystemId;
+        this.unitType = this.unit.unitType;
+        this.unitSystem = this.unit.unitSystem;
         //this.defaultConversionUnitID = undefined;
         this.defaultConversionUnitCode = this.unit.defaultConversionUnitCode;
 
         const utf = new UnitOfMeasureToFrom();
         utf.fromDefinition(this.unit.definition, undefined);
         
-        // if (utf.toFactor && this.unit.convertMultiply && utf.toFactor != this.unit.convertMultiply) {
-        //   this.unit.convertMultiply = utf.toFactor;
-        // }
-        // if (utf.fromFactor && this.unit.convertDivide && utf.fromFactor != this.unit.convertDivide) {
-        //   this.unit.convertDivide = utf.fromFactor;
-        // }
-        
         this.sourceValueLogic.setInitialValue(utf.fromFactor);
         this.targetValueLogic.setInitialValue(utf.toFactor);
 
-        const found = units.find(u => u.code === utf.toCode);
+        const found = allUnits.find(u => u.code === utf.toCode);
 
         if (found) {
           this.targetUnitID = found.id;
@@ -194,19 +194,11 @@ export class EditingUnitRow {
           this.targetValueLogic.setInitialValue(utf.toFactor);
         }
 
-        if (this.unitTypeId === this.unit.unitTypeId) {
-          this.unitTypeId = this.unit.unitTypeId;
-        }
-
-        if (this.unitSystemId === this.unit.unitSystemId) {
-          this.unitSystemId = this.unit.unitSystemId;
-        }
-
         if (this.defaultConversionUnitCode === this.unit.defaultConversionUnitCode) {
           this.defaultConversionUnitCode = this.unit.defaultConversionUnitCode;
         }
 
-        const found = units.find(u => u.code === utf.toCode);
+        const found = allUnits.find(u => u.code === utf.toCode);
 
         if (found && this.targetUnitID === found.id) {
           this.targetUnitID = found.id;

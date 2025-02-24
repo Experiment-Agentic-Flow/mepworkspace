@@ -35,10 +35,10 @@ describe('EstimateWbsComponent', () => {
 
     const wbsFacadeStub: WbsFacade = <any>{
       setSelectedCategory() {},
+      customerForestId$: of('forestId'),
     };
 
     const wbsStateService: WbsStateService = <any>{
-      companySettings$: of({}),
       estimateWbsTreeList$: of([]),
       estimateIndustry$: of({}),
     };
@@ -138,8 +138,10 @@ describe('EstimateWbsComponent', () => {
     });
 
     const stateServiceStub: WbsStateService = TestBed.inject(WbsStateService);
-    stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: IndustryType.Electrical });
     stateServiceStub.estimateWbsTreeList$ = of(<any>[{ id: '1', name: 'Area', treeName: 'wbs3', forestId: 'f1' }]);
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    wbsFacade.customerForestId$ = of('id1234');
+
     const fixture = TestBed.createComponent(EstimateWbsComponent);
     const component = fixture.componentInstance;
 

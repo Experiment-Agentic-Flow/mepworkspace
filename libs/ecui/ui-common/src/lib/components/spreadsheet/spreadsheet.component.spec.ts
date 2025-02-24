@@ -30,7 +30,6 @@ import {
   ViewGroupRow,
   ViewInfo,
   ViewRow,
-  ViewSettingsDto,
   ColumnOperationData, ColumnInfoOperations, GridOptions, RowHeight, FlexGridUpdatableWrapper
 } from '@hcworkspace/ecui/ui-common';
 import { FormulaService, FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
@@ -115,7 +114,7 @@ describe(SpreadsheetComponent.name, () => {
   beforeEach(async() => {
     const stateServiceStub = <any>{
       get userSettings$() {
-        return of({  settings: { Views: new ViewSettingsDto(), dontAskClipboardFF:false } });
+        return of({ value: { views: { pinnedViews: [], userViews: [], defaultViewId: "" }}});
       },
       saveUserSettings: () => {}
     };
@@ -323,7 +322,7 @@ describe(SpreadsheetComponent.name, () => {
     expect(component.updateMenuForSelection(undefined)).toBeUndefined();
 
     let subject = new SpreadsheetClipboard();
-    const entry = SpreadsheetClipboard.createRowDataEntry(1, new EstimateItem('1','1'));
+    const entry = SpreadsheetClipboard.createRowDataEntry(1, new EstimateItem('1','1'), "1\t1");
     subject.addRow(entry);
 
     const mockSelection = <any>{ isSingleCell: true, isSingleRowSelection: false, isRowSelection: false };

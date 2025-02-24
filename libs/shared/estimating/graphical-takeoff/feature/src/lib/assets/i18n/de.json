@@ -1,4 +1,36 @@
 {
+  "contextMenu": {
+    "addPoint": "Punkt hinzufügen",
+    "split": "Teilen",
+    "merge": "Zusammenführen",
+    "commit": "Übernehmen",
+    "cancel": "Abbrechen",
+    "bringToFront": "Nach vorne bringen",
+    "bringForward": "Vorwärts bringen",
+    "sendBackward": "Rückwärts senden",
+    "sendToBack": "Nach hinten senden",
+    "lock": "Sperren",
+    "unlock": "Entriegeln",
+    "addToRun": "In die Zählung einbeziehen",
+    "includeInCount": "In die Zählung einbeziehen",
+    "excludeFromCount": "Aus Zählung ausschliessen",
+    "next": "Weiter",
+    "undoInRun": "Rückgängig machen",
+    "deleteAnnotation": "Löschen",
+    "copy": "Kopieren",
+    "paste": "Einfügen",
+    "linkToEstimating": "[Link to Estimating]",
+    "multiPageRun": "Mehrseitige Lauf",
+    "adder": {
+      "enable": "Addierer aktivieren",
+      "disable": "Addierer deaktivieren"
+    },
+    "elevation": {
+      "enable": "Höhe aktivieren",
+      "disable": "Höhe deaktivieren"
+    },
+    "findInMeasurementSummary": "Find in Measurement Summary"
+  },
   "annotationGroupsSelected": "[annotation groups selected.]",
   "annotationLinkToast": {
     "toastContent": "Wählen Sie eine Anmerkung zur Verknüpfung mit Ihrem Stücklistenartikel aus",
@@ -41,8 +73,5 @@
   },
   "saveOverlayModal": {
     "title": "Gespeicherte Überlagerungen"
-  },
-  "measurementSummary": {
-    "title": "Measurement Summary"
   }
 }

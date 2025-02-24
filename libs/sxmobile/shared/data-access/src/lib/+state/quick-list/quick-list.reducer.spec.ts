@@ -12,7 +12,6 @@ describe('Quick List Reducer', () => {
       {
         quickLists: {},
         activeQuickList: null,
-        testProperty: 'none',
       },
       action
     );
@@ -672,6 +671,16 @@ describe('Quick List Reducer', () => {
       const result = quickListReducer(initialStateWithExistingQuickList, action);
 
       expect(result.quickLists[mockProjectId]).toEqual([]);
+    });
+  });
+
+  describe('resetState', () => {
+    it('should reset current state to initial', () => {
+      const expectedResult = { ...initialState, quickLists: null };
+      const action = QuickListActions.resetState();
+      const result = quickListReducer(initialState, action);
+
+      expect(result).toEqual(expectedResult);
     });
   });
 });

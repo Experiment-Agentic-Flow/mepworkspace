@@ -9,6 +9,7 @@ import { TypicalsEffects } from './typicals.effects';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { cold, hot } from 'jasmine-marbles';
 import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
+import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 
 describe('TypicalsEffects', () => {
   let actions$: Observable<any>;
@@ -159,8 +160,10 @@ describe('TypicalsEffects', () => {
   });
 
   describe('editTypicals$', () => {
-    it('should call editTypical() method and dispatch typicalEditSuccess action when service result is Ok on edit', () => {
-      actions$ = of(TypicalsActions.editTypical);
+    it('should call editTypical() method and dispatch typicalEditSuccess action when service result is Ok on edit and deletedLineItemIdsWithLinkedAnnotations is not valid', () => {
+      const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typi' };
+      const deletedLineItemIdsWithLinkedAnnotations = [];
+      actions$ = of(TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations }));
 
       const typicalsServiceStub = TestBed.inject(TypicalsService);
       const serviceSpy = jest.spyOn(typicalsServiceStub, 'editTypical').mockReturnValue(of(true));
@@ -175,6 +178,24 @@ describe('TypicalsEffects', () => {
       expect(resultData[0]).toEqual(TypicalsActions.editTypicalSuccess({ response: true }));
     });
 
+    it('should call editTypical() method and dispatch deleteAnnotationGroupsByItemIdsFromTypical action when service result is Ok and deletedLineItemIdsWithLinkedAnnotations is valid', () => {
+      const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typi' };
+      const deletedLineItemIdsWithLinkedAnnotations = ['1', '2', '3'];
+      actions$ = of(TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations }));
+
+      const typicalsServiceStub = TestBed.inject(TypicalsService);
+      const serviceSpy = jest.spyOn(typicalsServiceStub, 'editTypical').mockReturnValue(of(true));
+
+      const effects = TestBed.inject(TypicalsEffects);
+
+      const resultData: any = [];
+
+      effects.editTypical$.subscribe((result) => resultData.push(result));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(2);
+      expect(resultData[0]).toEqual(AnnotationCommands.deleteAnnotationGroupsByItemIdsFromTypical(['1', '2', '3']));
+    });
+
     it('should call editTypical() method and dispatch typicalError action when service result is not Ok on edit', () => {
       actions$ = of(TypicalsActions.editTypical);
 
@@ -187,13 +208,14 @@ describe('TypicalsEffects', () => {
 
       effects.editTypical$.subscribe((result) => resultData.push(result));
 
-      expect(serviceSpy).toHaveBeenCalledTimes(2);
+      expect(serviceSpy).toHaveBeenCalledTimes(3);
       expect(resultData[0]).toEqual(TypicalsActions.typicalError());
     });
 
     it('editTypical should return a failure action on error', () => {
       const action = TypicalsActions.editTypical({
         typicalData: <TypicalDefinition>{ typicalHeaderId: 'typicalHeaderId', typicalHeaderName: 'edit typical' },
+        deletedLineItemIdsWithLinkedAnnotations: ['1', '2', '3'],
       });
       const error = new Error('Error');
       const outcome = TypicalsActions.typicalError();
@@ -206,6 +228,36 @@ describe('TypicalsEffects', () => {
       effects = TestBed.inject(TypicalsEffects);
 
       expect(effects.editTypical$).toBeObservable(expected);
+    });
+  });
+
+  describe('deleteTypicalLinkedAnnotationSuccess$', () => {
+    it('should dispatch editTypicalSuccess when receiving deleteAnnotationGroupsByItemIdsFromTypicalSuccess', () => {
+      actions$ = hot('-a-', {
+        a: AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(),
+      });
+
+      const expected = cold('-b-', {
+        b: TypicalsActions.editTypicalSuccess({ response: true }),
+      });
+
+      effects = TestBed.inject(TypicalsEffects);
+      expect(effects.deleteTypicalLinkedAnnotationSuccess$).toBeObservable(expected);
+    });
+  });
+
+  describe('deleteTypicalLinkedAnnotationError$', () => {
+    it('should dispatch typicalError when receiving deleteAnnotationGroupsByItemIdsFromTypicalError', () => {
+      actions$ = hot('-a-', {
+        a: AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError(),
+      });
+
+      const expected = cold('-b-', {
+        b: TypicalsActions.typicalError(),
+      });
+
+      effects = TestBed.inject(TypicalsEffects);
+      expect(effects.deleteTypicalLinkedAnnotationError$).toBeObservable(expected);
     });
   });
 

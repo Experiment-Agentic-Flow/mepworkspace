@@ -114,11 +114,6 @@ export class AnnotationsSelectors {
     (state: AnnotationsState) => state.isAnnotationScaleUpdated
   );
 
-  readonly getActiveCanvasCommand = createSelector(
-    this.getAnnotationsState,
-    (state: AnnotationsState) => state.activeCommand
-  );
-
   readonly getSelectedAnnotationIds = createSelector(this.getAnnotationsState, (state) => state.selectedAnnotationIds);
 
   private readonly getSelectedAnnotations = createSelector(
@@ -172,12 +167,12 @@ export class AnnotationsSelectors {
     (state) => state?.annotations[0]?.layerId || ''
   );
 
-  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
+  /** @deprecated Multiple annotations can be selected at the same time. This is potentially just one of many. */
   readonly getSelectedAnnotationId = createSelector(this.getSelectedAnnotationIds, (selectedAnnotationIds) =>
     selectedAnnotationIds?.length > 0 ? selectedAnnotationIds[0] : null
   );
 
-  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
+  /** @deprecated Multiple annotations can be selected at the same time. This is potentially just one of many. */
   readonly getSelectedAnnotation = createSelector(
     this.getSelectedAnnotationGroup,
     this.getSelectedAnnotationId,
@@ -341,11 +336,6 @@ export class AnnotationsSelectors {
   readonly getIsEstimatingFilteringEnabled = createSelector(
     this.getAnnotationsState,
     (state) => state.isEstimatingFilteringEnabled
-  );
-
-  readonly getIsMeasurementReportInProgress = createSelector(
-    this.getAnnotationsState,
-    (state) => state.isMeasurementReportInProgress
   );
 
   readonly getCurrentAdderOrElevationValue = createSelector(

@@ -53,22 +53,6 @@ describe('JobsGridConfig', () => {
     expect(config.gridOptions.toolbarOptions.visible).toBeFalsy();
   });
 
-  it('should filter estimates with no projectId when projectId is NO_PROJECT and hasProjectsFeatureOnLC is true', () => {
-    const estimates = [
-      { id: '1', projectId: 'project1', status: EstimationStatusTypes.None },
-      { id: '2', projectId: null, status: EstimationStatusTypes.None },
-      { id: '3', projectId: undefined, status: 'Draft' },
-      { id: '4', projectId: '', status: 'Lost' },
-    ] as EstimateInfo[];
-    const result = jobsPageConfig.configurePage(true, NO_PROJECT, estimates);
-
-    expect(result).toEqual([
-      { id: '2', projectId: null, status: EstimationStatusTypes.None },
-      { id: '3', projectId: undefined, status: EstimationStatusTypes.None },
-      { id: '4', projectId: '', status: EstimationStatusTypes.None },
-    ] as EstimateInfo[]);
-  });
-
   it('should filter estimates with matching projectId when projectId is not null', () => {
     const estimates = [
       { id: '1', projectId: 'project1', status: EstimationStatusTypes.None },

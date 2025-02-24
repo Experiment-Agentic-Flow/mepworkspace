@@ -9,7 +9,6 @@ export * from './lib/framework/core/annotation-merge.processor';
 export * from './lib/framework/core/annotation-split.processor';
 export * from './lib/framework/core/annotation.reverter';
 export * from './lib/framework/core/callback.data';
-export { CanvasDataSaveOptions } from './lib/framework/core/data-serializer';
 export * from './lib/framework/core/export.processor';
 export * from './lib/framework/core/utilities.pattern';
 export * from './lib/framework/events/context-events.processor';

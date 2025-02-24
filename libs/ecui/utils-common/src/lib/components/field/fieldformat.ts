@@ -1,4 +1,4 @@
-import { DataType } from '@mescius/wijmo';
+import { DataType } from "./datatype";
 
 export enum FieldFormatShow {
     Hide = 0,
@@ -183,12 +183,6 @@ export class FieldFormat {
                             this.currencyCodeOverride = rest;
                         } else if (char === "L") {
                             this.localeOverride = rest;
-                        // } else if (char === "T") {
-                        //     if (rest.length > 0) {
-                        //         this.transformOperator = rest[0];
-                        //         if (rest.length > 1)
-                        //             this.transformOperand = rest.substr(1);
-                        //     }
                         }
                     }
                 }
@@ -286,7 +280,7 @@ export class FieldFormat {
         return formatString;
     }
 
-    // // this ia a replacement idea of the way WinEst has a variety of fields to show the same data in a differnet way, like inverted, or divided by the the mix quantity
+    // TODO: Future -  this ia a replacement idea of the way WinEst has a variety of fields to show the same data in a differnet way, like inverted, or divided by the the mix quantity
     // static transformValue(value: any, transformOperator: string, transformOperand: string | null, reverse: boolean = false, valueRec?: object, valueGetter?: FieldValueGetter): any {
     //     let operand: any;
     //     if (transformOperand && valueRec) {

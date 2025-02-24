@@ -1,10 +1,5 @@
-export interface UpdateResponse {
-  IsContentSuccessfullyUpdated: boolean;
-  error: string;
-}
-
 export enum ErrorMessage {
-  SourceListNotFound = 'SourceListNotFound',
+  ListNotFound = 'ListNotFound',
   DestinationListNotFound = 'DestinationListNotFound',
   ListAlreadyExists = 'ListAlreadyExists',
   CannotMoveListToDifferentCategory = 'CannotMoveListToDifferentCategory',

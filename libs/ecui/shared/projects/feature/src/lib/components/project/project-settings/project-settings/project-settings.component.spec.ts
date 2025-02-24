@@ -1,7 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { WjInputModule } from '@mescius/wijmo.angular2.input';
 import { of, throwError } from 'rxjs';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
@@ -80,7 +79,6 @@ xdescribe('ProjectSettingsComponent', () => {
           }
         }),
         TranslocoLocaleModule,
-        WjInputModule,
         HttpClientTestingModule,
         FormsModule
       ],
@@ -123,76 +121,6 @@ xdescribe('ProjectSettingsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  /*it('should not update project w/o name', () => {
-    component.projectName.value = '';
-    component.validateNameBlur();
-    expect(component.projectName.errorCode).toBeTruthy();
-
-    component.projectName.value = 'new name';
-    component.validateNameBlur();
-    expect(component.projectName.errorCode).toBe('');
-
-    component.projectName.value =
-      'Largest name value to test Maximum length validation abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrst';
-    expect(component.validateNameBlur()).toBeFalsy();
-    expect(component.projectName.errorCode).toBe('fieldMustBeFewerChars');
-    expect(component.projectName.hasError).toBeTruthy();
-
-    component.projectName.value = 'Te';
-    component.projectName.validateBlur();
-    expect(component.projectName.errorCode).toBe('fieldMustBeMoreChars');
-    expect(component.projectName.errorCode).toBeTruthy();
-
-    component.projectName.value = 'Test?*';
-    expect(component.validateNameBlur()).toBeFalsy();
-    expect(component.projectName.errorCode).toBeTruthy();
-    expect(component.projectName.errorCode).toBe('fieldMustBeSpecial3');
-
-    component.projectName.value = 'Test.';
-    expect(component.validateNameBlur()).toBeFalsy();
-    expect(component.projectName.errorCode).toBeTruthy();
-    expect(component.projectName.errorCode).toBe('fieldEndsWithDot');
-
-    const Projects: ProjectDto[] = [];
-    const Project = new ProjectDto();
-    Project.id = '1';
-    Project.name = 'new';
-    Projects.push(Project);
-
-    const Project1 = new ProjectDto();
-    Project1.id = '1';
-    Project1.name = 'new';
-    Projects.push(Project1);
-
-    component.projects = Projects;
-    component.projectName.setValueDirect('new 1');
-    // TODO: Fix it
-    //expect(component.validateNameBlur()).toBeTruthy();
-    expect(component.projectName.errorCode).toBe('');
-  });
-
-  it('should not update project with more than 150 char length', () => {
-    const maxLength =
-      'Largest name value to test Maximum length validation abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrst';
-    component.projectName.setInitialValue(maxLength);
-    component.projectName.validateKey();
-    expect(component.projectName.errorCode).toBeTruthy();
-  });
-
-  it('Should Validate Name key', () => {
-    component.projectName.value = 'Name';
-    expect(component.validateNameKey()).toBeTruthy();
-
-    component.projectName.value =
-      'Largest name value to test Maximum length validation abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrst';
-    expect(component.validateNameKey()).toBeFalsy();
-
-    component.projectName.value = 'Test?';
-    expect(component.validateNameKey()).toBeFalsy();
-
-    component.projectName.value = 'Test.';
-    expect(component.validateNameKey()).toBeFalsy();
-  });*/
 
   it('Should Validate Client Name Blur', () => {
     component.clientNameLogic.value = 'Te';
@@ -219,15 +147,6 @@ xdescribe('ProjectSettingsComponent', () => {
     component.validateArchitect(false);
     expect(component.architectLogic.validateBlur()).toBeFalsy();
   });
-
-  /*it('Should Validate Location key', () => {
-    component.locationLogic.value = 'Location';
-    expect(component.validateLocationKey()).toBeTruthy();
-
-    component.locationLogic.value =
-      'Largest name value to test Maximum length validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdef';
-    expect(component.validateLocationKey()).toBeFalsy();
-  });*/
 
   it('Should be able to set Project Settings Data', () => {
     const data = new ProjectDto();
@@ -490,7 +409,7 @@ xdescribe('ProjectSettingsComponent', () => {
     component.architectLogic.setValueDirect('architect');
     component.selectedArchitectId = '1';
     component.startDate = new Date();
-    component.isDateDropSelected = true;
+ 
     component.durationLogic.setValueDirect('22');
     component.clientNameLogic.setValueDirect('client');
     component.selectedClientName = '2';
@@ -627,18 +546,6 @@ xdescribe('ProjectSettingsComponent', () => {
 
     //expect(spy).toHaveBeenCalled();
     expect(component).toBeDefined();
-  });
-
-  it('isDroppedDown', ()=> {
-    component.isDroppedDownChanging = true;
-    component.isDroppedDown();
-    expect(component.isDroppedDownChanging).toBeFalsy();
-  });
-
-  it('lostFocus', ()=> {
-    component.isDroppedDownChanging = true;
-    component.lostFocus();
-    expect(component.isDroppedDownChanging).toBeFalsy();
   });
 
   it('should focus on project name field', () => {

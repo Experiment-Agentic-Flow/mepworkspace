@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal, WritableSignal } from '@angular/core';
 import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode, WbsNodeExtended, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
 import { Store } from '@ngrx/store';
@@ -21,15 +21,18 @@ export class WbsFacade {
   allWbsReferenceData$ = this.store.select(wbsQuery.getAllWbsReferenceData);
   customerForestId$ = this.store.select(wbsQuery.getForestId);
   wbsNodes$ = this.store.select(wbsQuery.getFilteredActiveNodes);
-  wbsNodes= toSignal(this.wbsNodes$);
+  wbsNodes = toSignal(this.wbsNodes$);
   deletedWbsNodes$ = this.store.select(wbsQuery.getDeletedNodes);
   isWbsUpdateInProgress$ = this.store.select(wbsQuery.getIsWbsUpdateInProgress);
   lastCreatedNode$ = this.store.select(wbsQuery.getLastCreatedNode);
   nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
   defaultNodeCopies$ = this.store.select(wbsQuery.getDefaultNodeCopies);
   selectedNodesExtended$ = this.store.select(wbsQuery.getSelectedNodesExtended);
+  selectedTagsForMultipleDuplicate = this.store.selectSignal(wbsQuery.getSelectedTagsForMultipleDuplicate);
   selectedCategory$ = this.store.select(wbsQuery.getSelectedCategory);
-  allWbsNodes$ = this.store.select(wbsQuery.getAllWbsNodes);  
+  allWbsNodes$ = this.store.select(wbsQuery.getAllWbsNodes);
+  isCreateWbsTagPopupVisible: WritableSignal<boolean> = signal(false);
+  categoryWbsTagId: WritableSignal<string> = signal('');
 
   tagCreatedSuccess$ = this.actions$.pipe(
     ofType(WbsActions.bulkUpdateNodesSuccess),
@@ -58,7 +61,7 @@ export class WbsFacade {
   constructor(
     private actions$: Actions,
     private store: Store<WbsPartialState>
-  ) {}
+  ) { }
 
   bulkUpdateNodes(wbsNodes: WbsNode[], forestId: string, treeId: string) {
     this.store.dispatch(WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: forestId, treeId: treeId }));
@@ -98,6 +101,10 @@ export class WbsFacade {
 
   setSelectedNodesExtended(wbsNodesExtended: WbsNodeExtended[]) {
     this.store.dispatch(WbsActions.setSelectedNodesExtended({ wbsNodesExtended: wbsNodesExtended }));
+  }
+
+  setSelectedTagsForMultipleDuplicate(wbsNodesExtended: WbsNodeExtended[]) {
+    this.store.dispatch(WbsActions.setSelectedTagsForMultipleDuplicate({ wbsNodesExtended: wbsNodesExtended }));
   }
 
   setSelectedCategory(selectedCategory: {

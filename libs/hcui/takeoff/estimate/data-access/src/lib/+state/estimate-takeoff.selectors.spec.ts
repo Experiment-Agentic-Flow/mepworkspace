@@ -35,6 +35,13 @@ describe('EstimateTakeoff Selectors', () => {
     expect(result).toBe(true);
   });
 
+  it("getAuditTrailExpandedRowDetails () should return the value of 'auditTrailExpandedRowDetails'", () => {
+    const storeState = { estimateTakeoff: { auditTrailExpandedRowDetails: [{drawingId: "56789"}] }};
+    const result = estimateTakeoffQuery.getAuditTrailExpandedRowDetails(storeState);
+
+    expect(result).toEqual([{drawingId: "56789"}]);
+  });
+
   it("getIsLineItemDeleted() should return the value of 'isEstimateItemDeleted'", () => {
     const storeState = { estimateTakeoff: { isEstimateItemDeleted: true } };
     const result = estimateTakeoffQuery.getIsLineItemDeleted(storeState);

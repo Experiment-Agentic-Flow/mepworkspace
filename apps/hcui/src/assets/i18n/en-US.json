@@ -1025,7 +1025,7 @@
     },
     "workBreakdownValidations": {
       "emptyTagName": "Tag name is required",
-      "alreadyExists": "This tag is already available"      
+      "alreadyExists": "This tag is already available"
     }
   },
   "countries": {

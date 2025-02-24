@@ -20,7 +20,7 @@ import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { HttpClientModule } from '@angular/common/http';
 import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { WbsItemNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
+import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 // Export the setup of async beforeEach for secondary spec files to use
 export async function alterCompBeforeEachAsync() {
@@ -43,7 +43,9 @@ export async function alterCompBeforeEachAsync() {
     ],
     declarations: [AlternateComponent, ChangeTableComponent],
     providers: [
-      { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
+      { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" }, },
+      WbsLoadSaveServiceStub.provide()
+
     ]
   }).compileComponents();
 }
@@ -100,9 +102,6 @@ describe(AlternateComponent.name + ' part 1', () => {
     component.selectedWbsHierarchyIdChanged("hierId2");
     expect(component.selectedWbsHierarchyId).toBe("hierId2");
     component.selectedWbsHierarchyIdChanged("hierId2");  // Coverage
-
-    const stub = TestBed.inject(WbsItemNotifier);
-    stub.itemsUpdated.emit({wbsTypeId: 'hierId2', wbsItemId: "", changeType: ChangeType.Update});
 
     component.selectedWbsHierarchyIdChanged("");
     expect(component.selectedWbsHierarchyId).toBe("");

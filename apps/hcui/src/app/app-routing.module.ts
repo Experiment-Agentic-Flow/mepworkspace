@@ -11,7 +11,7 @@ import {
 } from '@hcworkspace/hcui/estimates/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
-import { MainPageBreadcrumbResolver, QuotationBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
+import { MainPageBreadcrumbResolver, QuotationBreadcrumbResolver, DesignationsBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { ReportsComponent, ReportsGuard } from '@hcworkspace/hcui/shared/reports/feature';
 import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
 import {
@@ -24,7 +24,7 @@ import { AccessGuard, FeatureGuard } from '@hcworkspace/shared/application/guard
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
-import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { ROUTE_PATHS, ASSEMBLY_CATEGORIES } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { ROUTE_PATHS as APP_ROUTE_PATHS } from './app.constants';
 import {
   AssembliesComponent,
@@ -301,6 +301,49 @@ const appRoutes: Routes = [
     },
   },
   {
+    path: ROUTE_PATHS.DESIGNATIONS,
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, FeatureFlagGuard],
+    component: AssembliesComponent,
+    data: {
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
+      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE},
+      menuType: menuType.estimates,
+      menuItemIds: ['menuDesignations'],
+      assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION,
+      featureFlagGuard: {
+        name: 'TruEst_Designations',
+        redirectTo: '',
+        useDefaultRedirect: false,
+      },
+    },
+    resolve: {
+      breadcrumbData: DesignationsBreadcrumbResolver,TrimbleContentExplorerResolver 
+    },
+  },
+  {
+    path: ROUTE_PATHS.DESIGNATION_BUILDER,
+    canActivate: [MepAuthenticateGuard, AccessGuard, AssemblyBuilderGuard, FeatureFlagGuard],
+    canDeactivate: [CanDeactivateGuard],
+    component: AssemblyBuilderComponent,
+    data: {
+      breadcrumb: { skip: true },
+      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE},
+      menuType:  menuType.estimates,
+      menuItemIds: ['menuDesignations'],
+      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.DESIGNATIONS },
+      featureFlagGuard: {
+        name: 'TruEst_Designations',
+        redirectTo: '',
+        useDefaultRedirect: false,
+      },
+      assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION,
+    },
+  },
+  {
     path: ROUTE_PATHS.ASSEMBLIES,
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureGuard],
     component: AssembliesComponent,
@@ -309,6 +352,7 @@ const appRoutes: Routes = [
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
+      assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY,
     },
     resolve: { TrimbleContentExplorerResolver },
   },
@@ -323,6 +367,7 @@ const appRoutes: Routes = [
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
+      assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY,
     },
   },
   {
@@ -581,7 +626,10 @@ const appRoutes: Routes = [
 @NgModule({
   providers: [RedirectGuard, EstimatesGuard],
   declarations: [RedirectGuard],
-  imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
+  imports: [RouterModule.forRoot(appRoutes, {
+    scrollPositionRestoration: 'enabled',
+    bindToComponentInputs: true,
+  })],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

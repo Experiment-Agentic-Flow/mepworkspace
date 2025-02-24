@@ -1,9 +1,5 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import {
-  updateApplicationForWbs,
-  updateApplicationForWbsSuccess,
-} from '@hcworkspace/hcui/application-settings/data-access';
 import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import {
@@ -15,8 +11,9 @@ import {
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import {
@@ -29,13 +26,10 @@ import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/dat
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { cloneDeep } from 'lodash';
 import { of } from 'rxjs';
 import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
-import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
 // The login+customer selection process is built in a synchronous way so each action waits for another action to be completely executed before continuing the process
@@ -73,7 +67,7 @@ export class LoginOrchestrationEffects {
     private orchestrationFacade: OrchestrationFacade,
     private tokenParserService: TokenParserService,
     private featureFlagsApi: FeatureFlagsApi,
-    private activatedRoute: ActivatedRoute 
+    private activatedRoute: ActivatedRoute
   ) {}
 
   userAccessError$ = createEffect(
@@ -165,7 +159,6 @@ export class LoginOrchestrationEffects {
         loadScales(),
         LayersActions.initializeLayersForest(),
         LayersActions.initializeLayerTemplatesForest(),
-        loadCompanyStyles(),
       ])
     )
   );
@@ -210,15 +203,12 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(OrchestrationActions.navigateToHome),
       tap(() => {
-        const returnUrl = this.activatedRoute.snapshot.queryParams['returnUrl']
-        if(returnUrl?.includes("create-estimate")) {
+        const returnUrl = this.activatedRoute.snapshot.queryParams['returnUrl'];
+        if (returnUrl?.includes('create-estimate')) {
           this.router.navigateByUrl(returnUrl);
-        }
-        else{
+        } else {
           this.router.navigate(['all-estimates']);
         }
-
-   
       }),
       switchMap(() =>
         of(ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }))
@@ -289,41 +279,6 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(OrchestrationActions.loginAndCustomerSetupDone),
       map(() => OrchestrationActions.navigateToHome())
-    )
-  );
-
-  updateSettingsWithCustomerWbsForest$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(WbsActions.createCustomerForestWbsSuccess),
-      withLatestFrom(this.appSettingsFacade.applicationSettings$),
-      map(([action, applicationSettings]) => {
-        const applicationSettingsToUpdate = cloneDeep(applicationSettings);
-        applicationSettingsToUpdate.estimationSettings = {
-          wbsForestId: action.wbsTreeResponse.forestId,
-        };
-        return updateApplicationForWbs({ applicationSettings: applicationSettingsToUpdate });
-      })
-    )
-  );
-
-  updateWbsForestAndAdditionalTrees$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(WbsActions.updateWbsForestAndTrees),
-      withLatestFrom(this.appSettingsFacade.applicationSettings$),
-      map(([action, applicationSettings]) => {
-        const applicationSettingsToUpdate = cloneDeep(applicationSettings);
-        applicationSettingsToUpdate.estimationSettings = {
-          wbsForestId: action.forestId,
-        };
-        return updateApplicationForWbs({ applicationSettings: applicationSettingsToUpdate });
-      })
-    )
-  );
-
-  saveCompanyWbsForestSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(updateApplicationForWbsSuccess),
-      map(() => WbsActions.checkAdditionalTreesForForest())
     )
   );
 

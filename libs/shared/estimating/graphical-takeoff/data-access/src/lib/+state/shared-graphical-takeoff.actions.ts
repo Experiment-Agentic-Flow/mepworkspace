@@ -1,5 +1,10 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { CountTakeoffAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  CountTakeoffAnnotation,
+  LengthTakeoffAnnotation,
+  UngroupedAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -41,7 +46,9 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Clear Multi Page Run Info': emptyProps(),
     'Reset Canvas Tool': emptyProps(),
     'Change Canvas Mode': props<{ mode: MODES }>(),
-    'Set Elevation Value': props<{ elevationValue: number }>(),
+    'Zoom Canvas With Step': props<{ step: number }>(),
+    'Zoom Canvas To Actual Size': emptyProps(),
+    'Zoom Canvas To Fit Viewport': emptyProps(),
     'Set Point Text': props<{ isActive: boolean }>(),
     'Toggle Annotations': emptyProps(),
     'Enable Takeoff Editing': emptyProps(),
@@ -53,6 +60,7 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Open Layer Selector': emptyProps(),
     'Open Style Selector': emptyProps(),
     'Uncount Annotation': emptyProps(),
+    'Request Iso Input': props<{ group: AnnotationGroup<LengthTakeoffAnnotation> }>(),
     Disconnect: emptyProps(),
     'Toggle Polar Override': emptyProps(),
     'Toggle Adders And Elevations': emptyProps(),
@@ -68,8 +76,6 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Calculate Canvas View Port': emptyProps(),
     nextDrawingViewport: props<{ nextDrawingViewport: DrawingViewport }>(),
     'Download Active Drawing': props<{ annotations: UngroupedAnnotation[] }>(),
-    'Measurement Summary': emptyProps(),
-    'Toggle Is In App Measurement Summary Enabled': props<{ isEnabled: boolean }>(),
     'Rename Current Drawing': emptyProps(),
     'Display Canvas Tooltip': props<CanvasTooltipInfo>(),
   },

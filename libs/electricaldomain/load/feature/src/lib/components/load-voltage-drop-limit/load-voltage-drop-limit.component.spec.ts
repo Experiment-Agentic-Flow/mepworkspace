@@ -63,6 +63,8 @@ describe('LoadVoltageDropLimitComponent', () => {
         available: true,
         notAvailableReason: '',
         decimalPlaces: 2,
+        selectAlternativeStep: 1,
+        preferredAlternativeValue: 0,
         additionalInfo: ''
        },
        isFedBySupply: false,
@@ -74,6 +76,8 @@ describe('LoadVoltageDropLimitComponent', () => {
         available: true,
         notAvailableReason: '',
         decimalPlaces: 2,
+        selectAlternativeStep: 1,
+        preferredAlternativeValue: 0,
         additionalInfo: ''
        },
        supplySecondaryV1Actual: 0,
@@ -85,6 +89,8 @@ describe('LoadVoltageDropLimitComponent', () => {
         available: true,
         notAvailableReason: '',
         decimalPlaces: 2,
+        selectAlternativeStep: 1,
+        preferredAlternativeValue: -1.7976931348623157E+308,
         additionalInfo: ''
        },
        wiringSystemLength:{
@@ -95,6 +101,8 @@ describe('LoadVoltageDropLimitComponent', () => {
         available: true,
         notAvailableReason: '',
         decimalPlaces: 3,
+        selectAlternativeStep: 1,
+        preferredAlternativeValue: -1.7976931348623157E+308,
         additionalInfo: ''
        },
        extraAllowance:{
@@ -105,6 +113,8 @@ describe('LoadVoltageDropLimitComponent', () => {
         available: true,
         notAvailableReason: '',
         decimalPlaces: 3,
+        selectAlternativeStep: 1,
+        preferredAlternativeValue: -1.7976931348623157E+308,
         additionalInfo: ''
        },
        totalAllowance:{
@@ -115,6 +125,8 @@ describe('LoadVoltageDropLimitComponent', () => {
         available: true,
         notAvailableReason: '',
         decimalPlaces: 3,
+        selectAlternativeStep: 1,
+        preferredAlternativeValue: -1.7976931348623157E+308,
         additionalInfo: ''
        },
        supplyId: null,
@@ -143,6 +155,8 @@ describe('LoadVoltageDropLimitComponent', () => {
       available: true,
       notAvailableReason: '',
       decimalPlaces: 2,
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
       additionalInfo: ''
      };
     expect(component.showLimitPercentage(limitPercentage)).toBeTrue();
@@ -158,6 +172,8 @@ describe('LoadVoltageDropLimitComponent', () => {
       available: false,
       notAvailableReason: '',
       decimalPlaces: 2,
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
       additionalInfo: ''
      };
     expect(component.showLimitPercentage(limitPercentage)).toBeFalse();
@@ -173,6 +189,8 @@ describe('LoadVoltageDropLimitComponent', () => {
       available: true,
       notAvailableReason: '',
       decimalPlaces: 2,
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
       additionalInfo: ''
      };
     expect(component.showLocalMinVoltage(localMinVoltage)).toBeTrue();
@@ -188,6 +206,8 @@ describe('LoadVoltageDropLimitComponent', () => {
       available: false,
       notAvailableReason: '',
       decimalPlaces: 2,
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
       additionalInfo: ''
      };
     expect(component.showLocalMinVoltage(localMinVoltage)).toBeFalse();
@@ -203,6 +223,8 @@ describe('LoadVoltageDropLimitComponent', () => {
       available: true,
       notAvailableReason: '',
       decimalPlaces: 2,
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: -1.7976931348623157E+308,
       additionalInfo: ''
      };
     expect(component.showLimitVoltDropApplied(limitVoltDropAppliedOpts)).toBeTrue();
@@ -218,6 +240,8 @@ describe('LoadVoltageDropLimitComponent', () => {
       available: false,
       notAvailableReason: '',
       decimalPlaces: 2,
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: -1.7976931348623157E+308,
       additionalInfo: ''
      };
     expect(component.showLimitVoltDropApplied(limitVoltDropAppliedOpts)).toBeFalse();
@@ -233,6 +257,8 @@ describe('LoadVoltageDropLimitComponent', () => {
       available: true,
       notAvailableReason: '',
       decimalPlaces: 3,
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: -1.7976931348623157E+308,
       additionalInfo: ''
     };
     expect(component.showWiringSystemLength(wiringSystemLengthOpts)).toBeTrue();
@@ -248,6 +274,8 @@ describe('LoadVoltageDropLimitComponent', () => {
       available: false,
       notAvailableReason: '',
       decimalPlaces: 3,
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: -1.7976931348623157E+308,
       additionalInfo: ''
     };
     expect(component.showWiringSystemLength(wiringSystemLengthOpts)).toBeFalse();
@@ -263,6 +291,8 @@ describe('LoadVoltageDropLimitComponent', () => {
         available: true,
         notAvailableReason: '',
         decimalPlaces: 3,
+        selectAlternativeStep: 1,
+        preferredAlternativeValue: -1.7976931348623157E+308,
         additionalInfo: ''
      };
     expect(component.showExtraAllowance(extraAllowanceOpts)).toBeTrue();
@@ -278,6 +308,8 @@ describe('LoadVoltageDropLimitComponent', () => {
       available: false,
       notAvailableReason: '',
       decimalPlaces: 3,
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: -1.7976931348623157E+308,
       additionalInfo: ''
      };
     expect(component.showExtraAllowance(extraAllowanceOpts)).toBeFalse();
@@ -293,6 +325,8 @@ describe('LoadVoltageDropLimitComponent', () => {
       available: true,
       notAvailableReason: '',
       decimalPlaces: 3,
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: -1.7976931348623157E+308,
       additionalInfo: ''
      };
     expect(component.showTotalAllowance(totalAllowanceOpts)).toBeTrue();
@@ -308,6 +342,8 @@ describe('LoadVoltageDropLimitComponent', () => {
       available: false,
       notAvailableReason: '',
       decimalPlaces: 3,
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: -1.7976931348623157E+308,
       additionalInfo: ''
      };
     expect(component.showTotalAllowance(totalAllowanceOpts)).toBeFalse();
@@ -383,7 +419,9 @@ describe('LoadVoltageDropLimitComponent', () => {
         available: true,
         notAvailableReason: '',
         decimalPlaces: 2,
-        additionalInfo: ''
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
       },
       isFedBySupply: true,
       localMinVoltage: {
@@ -394,7 +432,9 @@ describe('LoadVoltageDropLimitComponent', () => {
         available: true,
         notAvailableReason: '',
         decimalPlaces: 2,
-        additionalInfo: ''
+        selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
+      additionalInfo: ''
       },
       supplySecondaryV1Actual: 0,
       limitVoltDropApplied: {
@@ -405,7 +445,9 @@ describe('LoadVoltageDropLimitComponent', () => {
         available: true,
         notAvailableReason: '',
         decimalPlaces: 2,
-        additionalInfo: ''
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
       },
       wiringSystemLength: {
         minValue: -1.7976931348623157E+308,
@@ -415,7 +457,9 @@ describe('LoadVoltageDropLimitComponent', () => {
         available: true,
         notAvailableReason: '',
         decimalPlaces: 3,
-        additionalInfo: ''
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
       },
       extraAllowance: {
         minValue: -1.7976931348623157E+308,
@@ -425,7 +469,9 @@ describe('LoadVoltageDropLimitComponent', () => {
         available: true,
         notAvailableReason: '',
         decimalPlaces: 3,
-        additionalInfo: ''
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
       },
       totalAllowance: {
         minValue: -1.7976931348623157E+308,
@@ -435,7 +481,9 @@ describe('LoadVoltageDropLimitComponent', () => {
         available: true,
         notAvailableReason: '',
         decimalPlaces: 3,
-        additionalInfo: ''
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
       },
       supplyId: null,
       limitVoltDropAppliedValue: null,
@@ -489,7 +537,9 @@ describe('LoadVoltageDropLimitComponent', () => {
         available: true,
         notAvailableReason: '',
         decimalPlaces: 2,
-        additionalInfo: ''
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
       },
       isFedBySupply: true,
       localMinVoltage: {
@@ -500,7 +550,9 @@ describe('LoadVoltageDropLimitComponent', () => {
         available: true,
         notAvailableReason: '',
         decimalPlaces: 2,
-        additionalInfo: ''
+        selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
+      additionalInfo: ''
       },
       supplySecondaryV1Actual: 1,
       limitVoltDropApplied: {
@@ -511,7 +563,9 @@ describe('LoadVoltageDropLimitComponent', () => {
         available: true,
         notAvailableReason: '',
         decimalPlaces: 2,
-        additionalInfo: ''
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
       },
       wiringSystemLength: {
         minValue: -1.7976931348623157E+308,
@@ -521,7 +575,9 @@ describe('LoadVoltageDropLimitComponent', () => {
         available: true,
         notAvailableReason: '',
         decimalPlaces: 3,
-        additionalInfo: ''
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
       },
       extraAllowance: {
         minValue: -1.7976931348623157E+308,
@@ -531,7 +587,9 @@ describe('LoadVoltageDropLimitComponent', () => {
         available: true,
         notAvailableReason: '',
         decimalPlaces: 3,
-        additionalInfo: ''
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
       },
       totalAllowance: {
         minValue: -1.7976931348623157E+308,
@@ -541,7 +599,9 @@ describe('LoadVoltageDropLimitComponent', () => {
         available: true,
         notAvailableReason: '',
         decimalPlaces: 3,
-        additionalInfo: ''
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
       },
       supplyId: null,
       limitVoltDropAppliedValue: null,
@@ -587,6 +647,8 @@ describe('LoadVoltageDropLimitComponent', () => {
       available: true,
       notAvailableReason: '',
       decimalPlaces: 2,
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
       additionalInfo: ''
      }
     };
@@ -666,6 +728,8 @@ describe('LoadVoltageDropLimitComponent', () => {
       available: false,
       notAvailableReason: '',
       decimalPlaces: 2,
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
       additionalInfo: ''
      };
     expect(component.getStringError('Limit Percentage', limitPercentageOpts)).toBeDefined();
