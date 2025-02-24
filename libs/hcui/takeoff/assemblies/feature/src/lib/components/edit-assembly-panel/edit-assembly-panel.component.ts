@@ -1,10 +1,10 @@
-import { Component, Input, OnChanges, OnDestroy, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, Signal, SimpleChanges, ViewChild } from '@angular/core';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { Observable, Subject } from 'rxjs';
-import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
+import { Subject } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-edit-assembly-panel',
@@ -16,7 +16,7 @@ import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assem
 export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
   @ViewChild(AssemblyTakeoffDetailComponent) detailComponent: AssemblyTakeoffDetailComponent;
   isDestroyed$ = new Subject<void>();
-  currency$: Observable<string>;
+  currency: Signal<string>;
   selectedWbsKeys: string[];
 
   @Input() title: string;
@@ -27,10 +27,10 @@ export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
   wbsNodes: WbsNode[];
 
   constructor(
-    private stateService: TakeoffAssembliesFeatureStateServiceInterface,
+    private estimatesApi: EstimatesApi,
     private assemblyFacade: AssemblyFacade
   ) {
-    this.currency$ = this.stateService.currency$;
+    this.currency = this.estimatesApi.currency;
   }
 
   ngOnChanges(changes: SimpleChanges) {
