@@ -44,6 +44,13 @@ describe('TypicalsApiService', () => {
     });
   });
 
+  describe('addItemsToTypicalSuccess$', () => {
+    it('should provide the value of addItemsToTypicalSuccess$', () => {
+      const typicalsApi = TestBed.inject(TypicalsApiService);
+      expect(typicalsApi.addItemsToTypicalSuccess$).toBe(typicalsFacade.addItemsToTypicalSuccess$);
+    });
+  });
+
 
   describe('itemsSuccesfullyAddedToTypical$', () => {
     it('should provide the value of itemsSuccesfullyAddedToTypical', () => {

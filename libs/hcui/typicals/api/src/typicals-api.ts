@@ -9,6 +9,7 @@ export abstract class TypicalsApi {
   isTypicalSuccessfullyUpdated$: Observable<boolean>;
   itemsSuccesfullyAddedToTypical$: Observable<boolean>;
   editTypicalSuccess$: Observable<{ typicalHeaderId: string }>;
+  addItemsToTypicalSuccess$: Observable<{ typicalHeaderId: string }>;
 
   abstract getTypicalDefinition(estimateId: string, id: string): void;
   abstract getTypicalRowDetails(estimateId: string, id: string): Observable<TypicalDefinition>;

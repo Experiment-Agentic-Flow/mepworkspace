@@ -17,6 +17,7 @@ export class TypicalsFacade {
   typicalDefinition$ = this.store.select(typicalsQuery.getTypicalDefinition);
   isErrorOnTypical$ = this.store.select(typicalsQuery.getIsErrorOnTypical);
   editTypicalSuccess$ = this.actions$.pipe(ofType(TypicalsActions.editTypicalSuccess));
+  addItemsToTypicalSuccess$ = this.actions$.pipe(ofType(TypicalsActions.addItemsToTypicalSuccess));
  
   
   constructor(private store: Store<TypicalsPartialState>, private actions$: Actions) {}

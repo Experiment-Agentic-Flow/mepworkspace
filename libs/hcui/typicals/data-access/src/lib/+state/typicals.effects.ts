@@ -128,7 +128,7 @@ export class TypicalsEffects {
       switchMap((action) => {
         return this.typicalsService.addItemsToTypical(action.typicalInfo).pipe(
           map((result) => {
-            return TypicalsActions.addItemsToTypicalSuccess({ response: result });
+            return TypicalsActions.addItemsToTypicalSuccess({ typicalHeaderId: action.typicalInfo.typicalHeaderId });
           }),
           catchError((error) => {
             console.error(error.message);
