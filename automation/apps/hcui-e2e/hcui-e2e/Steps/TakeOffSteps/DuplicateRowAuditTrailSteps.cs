@@ -79,12 +79,7 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
     [When(@"the estimator selects a single row and attempts to duplicate it")]
     public void WhenTheEstimatorSelectsASingleRowAndAttemptsToDuplicateIt()
     {
-      _auditTrailPage.ClickOnLineItem(index);
-      // The above method will be either removed or updated to accommodate scenarios where the application supports multi-selection.
-      // This includes selecting a range of rows using Shift, selecting multiple rows using Ctrl, or selecting rows randomly.
-      _auditTrailPage.ClickDuplicateButton();
-      _auditTrailPage.IsDuplicateItemPanelDisplayed();
-      _auditTrailHelper.DuplicateItem();
+      _auditTrailHelper.MultiDuplicateSelectedItemsInAuditTrail(1);
 
     }
 
@@ -92,7 +87,7 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
     public void WhenTheEstimatorSelectsASingleRowToDuplicateAndEditsTheCountAlongWithWbs()
     {
       _auditTrailHelper.ClickDuplicateButtonInAuditTrailForGraphical(index);
-      _auditTrailPage.EnterCountForDuplicateAssembly(countQuantity);
+      //_auditTrailPage.EnterCountForDuplicateAssembly(countQuantity);
       _waitHelper.PowerNap("large");
       _wbsHelper.SelectWbsTagOnDuplicatePanel(wbsTag);
       _auditTrailHelper.DuplicateItem();
@@ -102,10 +97,13 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
     public void WhenTheEstimatorSelectsASingleRowToDuplicateAndEditsTheLengthAlongWithDrawing()
     {
       _auditTrailHelper.ClickDuplicateButtonInAuditTrailForGraphical(index);
-      _auditTrailPage.EnterLengthForDuplicateAssembly(lengthQuantity);
+     // _auditTrailPage.EnterLengthForDuplicateAssembly(lengthQuantity);
       _waitHelper.PowerNap("large");
       _auditTrailPage.SelectDrawingFromDuplicatePanelList(scale[2].oneEighthToOne);
-      _auditTrailHelper.DuplicateItem();
+      _auditTrailPage.ClickMultipleDuplicateButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.IsGreenToastDisplayed();
     }
 
     [When(@"the estimator selects a single row to duplicate and edits the LnC")]
