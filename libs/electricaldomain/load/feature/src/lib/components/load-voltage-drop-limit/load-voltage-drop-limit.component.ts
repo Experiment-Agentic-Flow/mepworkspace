@@ -205,8 +205,6 @@ export class LoadVoltageDropLimitComponent implements OnInit, OnDestroy {
 
     if ((model.value === null) || !voltageDropOpts?.limitPercentage) { return; }
 
-    this.limitPercentage = parseFloat(Number(model.value).toFixed(voltageDropOpts.limitPercentage.decimalPlaces));
-
     var isValidLimitPercentage = this.isValidLimitPercentage(this.limitPercentage, voltageDropOpts.limitPercentage);
 
     this.loadFacade.updateVoltageDropValidationErrors(
@@ -216,12 +214,12 @@ export class LoadVoltageDropLimitComponent implements OnInit, OnDestroy {
     );
 
     if (isValidLimitPercentage) {
-      this.loadFacade.updateLimitPercentage(this.limitPercentage);
+      this.loadFacade.updateLimitPercentage(this.limitPercentage!);
 
       // The Local Min Voltage needs to be updated.
       this.localMinVoltage =
         this.calculateLocalMinVoltage(
-          voltageDropOpts.supplySecondaryV1Actual, this.limitPercentage, voltageDropOpts.localMinVoltage.decimalPlaces);
+          voltageDropOpts.supplySecondaryV1Actual, this.limitPercentage!, voltageDropOpts.localMinVoltage.decimalPlaces);
     }
   }
 
