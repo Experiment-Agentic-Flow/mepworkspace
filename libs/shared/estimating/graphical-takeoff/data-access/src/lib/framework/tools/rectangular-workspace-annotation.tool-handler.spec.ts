@@ -13,7 +13,6 @@ import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { StyleConstants } from '../config/style-constants';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Calculate from '../core/calculate';
-import CallbackInvoker from '../core/callback-invoker';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
@@ -92,7 +91,6 @@ describe('RectangleWorkspaceTool', () => {
     }));
 
     jest.spyOn(ObjectUtils, 'generateGuid');
-    jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
 
     canvas = FabricCanvasMock.getCanvas();
     canvas.getPointer = jest.fn().mockImplementation((e: MouseEvent) => ({ x: e.clientX + 1000, y: e.clientY + 4000 }));
