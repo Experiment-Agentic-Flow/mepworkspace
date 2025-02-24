@@ -67,6 +67,7 @@ import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -317,6 +318,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig,
     private linkedViewService: LinkedViewService,
     private measurementsApi: MeasurementsApi,
+    private mepDialogService: MepDialogService,
     private multiWindowService: MultiWindowService,
     private scalesService: ScalesService,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
