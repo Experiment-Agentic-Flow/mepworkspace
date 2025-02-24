@@ -56,7 +56,7 @@ import {
   setAnnotationsVisibilityByGroupIdsSuccess,
   setAnnotationsVisibilityByTakeoffIdSuccess,
   setCurrentAnnotationGroup,
-  setPendingAnnotationGroup,
+  setPendingAnnotationGroups,
   setSelectedAnnotations,
   splitSaveAnnotationGroupsSuccess,
   toggleAnnotationDetailsPanel,
@@ -256,9 +256,11 @@ export function annotationsReducer(
       break;
     }
 
-    case setPendingAnnotationGroup.type: {
+    case setPendingAnnotationGroups.type: {
       const pendingAnnotationGroups = { ...state.pendingAnnotationGroupsById };
-      pendingAnnotationGroups[action.group.id] = action.group;
+      action.groups.forEach((group) => {
+        pendingAnnotationGroups[group.id] = group;
+      });
       state = {
         ...state,
         pendingAnnotationGroupsById: pendingAnnotationGroups,

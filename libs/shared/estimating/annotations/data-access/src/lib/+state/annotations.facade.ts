@@ -248,7 +248,7 @@ export class AnnotationsFacade {
    * Connect file is saved and we know its id (which can take multiple seconds).
    */
   setPendingAnnotationGroup(group: AnnotationGroup) {
-    this.store.dispatch(AnnotationActions.setPendingAnnotationGroup(group));
+    this.store.dispatch(AnnotationActions.setPendingAnnotationGroups([group]));
   }
 
   /**

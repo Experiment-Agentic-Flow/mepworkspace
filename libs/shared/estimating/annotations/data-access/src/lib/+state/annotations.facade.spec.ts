@@ -198,7 +198,7 @@ describe('AnnotationsFacade', () => {
 
       subject.setPendingAnnotationGroup(expected);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.setPendingAnnotationGroup(expected));
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.setPendingAnnotationGroups([expected]));
     });
   });
 
