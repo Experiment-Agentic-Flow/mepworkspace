@@ -40,7 +40,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byLinkedView = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasLinkedView']");
     private By _byLinkedViewLinkText = By.Id("btnFollowTakeoffLink");
     private By _byManualDrawingRenameMenuItem = By.Id("manualRenameMenuItem");
-    private By _byMeasurementSummaryDownloadButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasMeasurementSummary']");
+    private By _byMeasurementSummaryDownloadButton = By.CssSelector("[title=\"Download Measurement Summary\"]");
+    private By _byMeasurementSummaryToolbarButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasMeasurementSummary']");
     private By _byNoteAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolNote']");
     private By _byPolarModeButton = By.CssSelector(".canvas-toolbar-controls .control-section [data-test-id=\"canvasToolPolar\"]");
     private By _byPolygonAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolPolygon']");
@@ -176,6 +177,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickManualDrawingRenameMenuItem() => ActionsHelper.Click(_byManualDrawingRenameMenuItem);
 
     public void ClickMeasurementSummaryDownloadButton() => ActionsHelper.Click(_byMeasurementSummaryDownloadButton);
+
+    public void ClickMeasurementSummaryToolbarButton() => ActionsHelper.Click(_byMeasurementSummaryToolbarButton);
 
     public void ClickPolarModeButton() => ActionsHelper.Click(_byPolarModeButton);
 

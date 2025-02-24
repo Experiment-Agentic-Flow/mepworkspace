@@ -36,7 +36,7 @@ import { DownloadNotificationsService } from '../../services/download-notificati
   selector: 'mep-search',
   templateUrl: './search.component.html',
   styleUrls: ['./search.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('treeContainer') treeContainer!: ElementRef;
@@ -371,20 +371,24 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     return product.id;
   }
 
-  initDownloadNotifications() {
+  initDownloadNotifications(): void {
     this.downloadNotificationsService.initDownloadNotifications(this.hasExtendedAccess);
-    this.downloadNotificationsService.toastConfig$.pipe(takeUntil(this.unsubscribe)).subscribe((config) => {
-      if (config) {
-        this.toastConfig = config;
-        this.showToastNotification = true;
-      }
-    });
-    this.downloadNotificationsService.actionType$.pipe(takeUntil(this.unsubscribe)).subscribe((actionType) => {
-      if (actionType === ActionType.Download) {
-        this.searchFacade.clearSelectedProductsWithFiles();
-        this.selectionService.clearSelectedProductsPerPage();
-      }
-    });
+    this.downloadNotificationsService.toastConfig$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((config: ToastConfig): void => {
+        if (config) {
+          this.toastConfig = config;
+          this.showToastNotification = true;
+        }
+      });
+    this.downloadNotificationsService.actionType$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((actionType: string): void => {
+        if (actionType === ActionType.Download) {
+          this.searchFacade.clearSelectedProductsWithFiles();
+          this.selectionService.clearSelectedProductsPerPage();
+        }
+      });
   }
 
   private checkUserAccess(): void {

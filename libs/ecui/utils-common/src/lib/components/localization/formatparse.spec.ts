@@ -76,7 +76,6 @@ describe('FormatParse', () => {
     let value = FormatParse.parseFloat('4.25');
     expect(value).toBe(4.25);
 
-    // tslint:disable-next-line: no-unused-expression
     expect(FormatParse.parseFloat('')).toBeUndefined;
 
     expect(FormatParse.parseFloat('()')).toEqual(NaN);

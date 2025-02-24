@@ -21,6 +21,7 @@ import {
   TrackableChange,
   FocusHelper,
   FieldUtils,
+  UndoRedoStack
 } from '@hcworkspace/ecui/utils-common';
 import {
   DataEntryMode,
@@ -72,7 +73,6 @@ import {
   ViewRec,
   ViewRow,
   ViewState,
-  UndoRedoStack,
   ViewPopupComponent,
   TextInputComponent,
   SelectDialogComponent,
