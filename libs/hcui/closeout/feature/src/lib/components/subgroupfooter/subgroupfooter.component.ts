@@ -6,7 +6,8 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
 @Component({
   selector: 'mep-subgroupfooter',
   templateUrl: './subgroupfooter.component.html',
-  styleUrls: ['./subgroupfooter.component.scss']
+  styleUrls: ['./subgroupfooter.component.scss'],
+  standalone: false
 })
 
 export class SubgroupfooterComponent implements OnInit {

@@ -248,11 +248,222 @@ export class SpreadsheetHelper {
       tr += '</tr>';
       return tr;
     }
+/* TODO: Future
+    // this takes a CssStyle and converts it to text
+    public styleTextFromStyle(cssStyle: CSSStyleDeclaration, excludeCssKeys: string[] = []): string {
+        let styleTexts: string[] = [];
+        Object.keys(cssStyle).forEach(key => {
+            if (cssStyle[key] && ! excludeCssKeys.includes(key)) {
+                const cssStyleName = CssStyleOverride.cssPropNameToStyleName(key);
+                styleTexts.push(cssStyleName + ":" + cssStyle[key]); 
+            }
+        });
 
+        return styleTexts.join("; ");
+    }    
+
+    public renderTableNoClass(flex: FlexGrid, functors: IPrintExportFunctors = undefined) {
+        // start table
+        let tbl = '<table>';
+
+        // headers always visible
+        tbl += '<thead>';
+        if (flex) {
+            for (let r = 0; r < flex.columnHeaders.rows.length; r++) {
+                tbl += this.renderHeader(flex.columnHeaders);
+            }
+        }
+
+        tbl += '</thead>';
+
+        // body
+        tbl += '<tbody>';
+
+        if (flex) {
+            let rows = flex.rows.filter(row => this.spreadsheet.isDataRow(row));
+            for (let r = 0; r < rows.length; r++) {
+                const row = rows[r];
+                if (!functors || !functors.itemExcludedFunc(row.dataItem)) {
+                    if (functors) 
+                      functors.beforePrintFunc(row.dataItem);
+
+                    tbl += this.renderRow(flex.cells, r);
+                    if (functors) 
+                      functors.afterPrintFunc(row.dataItem);
+                }
+            }
+
+            if (this.printOptions.includeGrandTotal) {
+                // blank row before grand total
+                tbl += this.renderRow(flex.columnFooters, -1);
+
+                rows = flex.columnFooters.rows;
+                for (let r = 0; r < rows.length; r++) {
+                    tbl += this.renderRow(flex.columnFooters, r);
+                }
+            }
+        }
+
+        tbl += '</tbody>';
+
+        // done
+        tbl += '</table>';
+        return tbl;
+    }
+
+
+    private renderRowNoClass(panel: GridPanel, rowIndex: number) {
+        const blankRow = rowIndex < 0;
+        const viewState = this.spreadsheet.viewState;
+        const isFooterRow = panel.cellType === GridCellType.ColumnFooter;
+        const cellBorder = 'border: 1px solid #EEEEEE';
+        const excludeCssKeys: string[] = [];        
+        const viewRow = isFooterRow || blankRow ? viewState.getFooterRow() : viewState.viewTable.getRowByIndex(rowIndex);
+
+        if ( ! this.printOptions.indentLevels) 
+          excludeCssKeys.push("textIndent");
+        if ( ! this.printOptions.useSpreadsheetColors) 
+          excludeCssKeys.push("color");
+
+        let tr = "<tr>";
+
+        panel.columns.forEach((col: Column, columnIndex: number) => {
+            if (col.renderSize > 0 && columnIndex < this.spreadsheet.gridColumns.length) {
+                const ci = this.spreadsheet.gridColumns[columnIndex];
+                let styleText = `width:${col.renderSize}px; padding-right:${this.cellPaddingRight}; vertical-align:top; text-align:${ci.align}`;
+                const cssStyle = {...this.itemStyleInitialValues} as CSSStyleDeclaration;
+                let content = "";
+
+                if (blankRow) {
+                    styleText += `; padding-top: ${this.blankRowLineHeight}`;
+                } else if (this.isSeparatorRow(viewRow)) {
+                    styleText += `; padding-top: ${this.blankRowLineHeight}`;
+                } else {
+                    viewState.updateCssStyleForCell(cssStyle, panel.cellType, viewRow, ci);  
+                    
+                    const fromCssStyle = this.styleTextFromStyle(cssStyle, excludeCssKeys);
+                    if (fromCssStyle)
+                      styleText += "; " + fromCssStyle;
+
+                    const value = isFooterRow ? this.spreadsheet.getFormattedGridFooterText(viewRow, ci) : viewState.getFormattedGridText(viewRow, ci);
+                    
+                    content = value;
+                    
+                    if (!viewRow.isContentHtml && !col.isContentHtml) {
+                        content = escapeHtml(content);
+                    }
+                }
+
+                if (this.printOptions.showGridlines) {
+                    styleText += "; " + cellBorder;
+                }
+
+                tr += `<td style="${styleText}">${content}</td>`;
+            }
+        });
+
+      tr += '</tr>';
+
+      return tr;
+  }
+
+    private renderHeaderNoClass(panel: GridPanel) {
+        let tr = "<tr>";
+
+        panel.columns.forEach((col: Column, c: number) => {
+            if (col.renderSize > 0 && c < this.spreadsheet.gridColumns.length) {
+                const ci = this.spreadsheet.gridColumns[c];
+                const styleAsText = `width:${col.renderSize}px; padding-right:${this.cellPaddingRight}px; vertical-align:top; text-align:center; border: 1px solid #EEEEEE`;
+                tr += `<th style="${styleAsText};">${ci.label}</th>`;
+            }
+        });
+      
+      tr += '</tr>';
+      return tr;
+    }
+*/
     // Export
     export(name: string, functors: IPrintExportFunctors = undefined) {
         this.exportExcel(name, functors);
     }
+
+    // TODO: Uncomment when needed
+    /*exportCsv(name: string) {
+        //export selected cell range to CSV
+        const csv = this.exportTable(this.flexGrid);
+        this.exportFile(csv, `${name}.csv`);
+    }
+
+    private exportTable(flex: FlexGrid) {
+        // start table
+        let tbl = '';
+
+        // headers
+        for (let r = 0; r < flex.columnHeaders.rows.length; r++) {
+            tbl += this.exportRow(flex.columnHeaders, r);
+        }
+
+        let rows = flex.rows.filter(row => this.isDataRow(row));
+        for (let r = 0; r < rows.length; r++) {
+            tbl += this.exportRow(flex.cells, r);
+        }
+
+        rows = flex.columnFooters.rows;
+        for (let r = 0; r < rows.length; r++) {
+        tbl += this.exportRow(flex.columnFooters, r);
+        }
+        return tbl;
+    }
+
+    private exportRow(panel: GridPanel, r: number) {
+        let tr = '',
+            // tslint:disable-next-line: prefer-const
+            row = panel.rows[r];
+
+        if (row.renderSize > 0) {
+        panel.columns.forEach((col: Column, c: number) => {
+            if (col.renderSize > 0) {
+            if (c > 0) tr += ',';
+
+            // get cell content
+            const ci = this.gridColumns[c];
+            let content = panel.getCellData(r, c, true);
+
+            if (!row.isContentHtml && !col.isContentHtml) {
+                content = escapeHtml(content);
+            }
+
+            // add cell to row
+            if (panel.cellType === CellType.ColumnHeader) {
+                tr += content;
+            } else {
+                const value = panel.cellType === CellType.Cell?
+                this.viewState.getFormattedGridText(row, ci):
+                this.getFormattedGridFooterText(row, ci);
+
+                if (value)
+                tr += value;
+                else
+                tr += content;
+            }
+            }
+        });
+        tr += '\r';
+        }
+        return tr;
+    }
+
+    //function for converting CSV string into a downloadable file
+    private exportFile(csv: string, fileName: string) {
+        const fileType = 'txt/csv;charset=utf-8';
+        const e = document.createElement('a');
+        e.setAttribute('href', 'data:' + fileType + ',' + encodeURIComponent(csv));
+        e.setAttribute('download', fileName);
+        e.style.display = 'none';
+        document.body.appendChild(e);
+        e.click();
+        document.body.removeChild(e);
+    }*/
 
     exportExcel(name: string, functors: IPrintExportFunctors = undefined) {
         const book = new wjcXlsx.Workbook();
@@ -335,6 +546,90 @@ export class SpreadsheetHelper {
             });
         }
     }
+
+    // Example: https://www.grapecity.com/wijmo/demos/Grid/ImportExportPrint/Excel/Async/purejs
+    /*exportPdf(name: string) {
+        let elem = document.createElement('div');
+        document.body.appendChild(elem);
+
+        let pdfGrid = new FlexGrid(elem);
+        pdfGrid.autoGenerateColumns = false;
+        pdfGrid.autoRowHeights = true;
+
+        this.gridColumns.forEach(col => {
+        let newCol = new Column();
+        pdfGrid.columns.push(newCol);
+
+        newCol.name = col.fieldName;
+        newCol.header = col.label;
+        newCol.align = col.align;
+        newCol.width = col.width;
+        newCol.wordWrap = true;
+        });
+
+        let dataRows = this.flexGrid.rows.filter(row => this.isDataRow(row));
+
+        for (let i = 0; i < dataRows.length; i++) {
+        let row = new Row();
+        pdfGrid.rows.push(row);
+
+        for (let j = 0; j < this.gridColumns.length; j++) {
+            let column = this.gridColumns[j];
+            let value = this.viewState.getFormattedGridText(dataRows[i], column);
+            pdfGrid.cells.setCellData(i, j, value);
+        }
+        }
+
+        dataRows = this.flexGrid.columnFooters.rows;
+
+        for (let i = 0; i < dataRows.length; i++) {
+        let row = new Row();
+        pdfGrid.columnFooters.rows.push(row);
+
+        for (let j = 0; j < this.gridColumns.length; j++) {
+            let column = this.gridColumns[j];
+            let value = this.getFormattedGridFooterText(dataRows[i], column);
+            pdfGrid.columnFooters.setCellData(i, j, value);
+        }
+        }
+
+        // Hm, this exports to PDF grid w/ empty cells, possibly the converter can't get cell values. Plus the grid may be very wide
+        // To export values, create a new grid and copy values there
+        gridPdf.FlexGridPdfConverter.export(pdfGrid, `${name}.pdf`, {
+        exportMode: gridPdf.ExportMode.All,
+        scaleMode: gridPdf.ScaleMode.SinglePage,
+        documentOptions: {
+            pageSettings: {
+                layout: pdf.PdfPageOrientation.Portrait
+            },
+            header: {
+                declarative: {
+                    text: '\t&[Page]\\&[Pages]'
+                }
+            },
+            footer: {
+                declarative: {
+                    text: '\t&[Page]\\&[Pages]'
+                }
+            }
+        },
+        styles: {
+            cellStyle: {
+                backgroundColor: '#ffffff',
+                borderColor: '#c6c6c6'
+            },
+            headerCellStyle: {
+                backgroundColor: '#eaeaea'
+            },
+            footerCellStyle: {
+                backgroundColor: '#eaeaea'
+            }
+        },
+        customCellContent: true
+        });
+
+        document.body.removeChild(elem);
+    }*/
 }
 
 export interface IPrintExportFunctors {

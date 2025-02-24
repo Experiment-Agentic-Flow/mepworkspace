@@ -1,9 +1,10 @@
 import { CommandState } from "libs/ecui/ui-common/src/lib/components/ui-commands/services/command-router";
 import { SpreadsheetRowCellCommandExecuter } from "libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-command/spreadsheetrowcell-command-executer";
 import { SpreadsheetClipboard } from "libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard";
-import { ViewState, ViewTableRowsChangedReason, ViewRow, UndoableChange, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType, ViewGroupRow, GroupMode, ViewInfoKeys } from "@hcworkspace/ecui/ui-common";
-import { ChangeMethod, ChangeType, UndoRedoStack, TrackableChangeUpdate, TrackableChangeAddRecord, TrackableChangeDeleteRecord } from "@hcworkspace/ecui/utils-common";
-import { EstimatingEntity } from "../../../data/TwineRec";
+import { ViewState, ViewTableRowsChangedReason, ViewRow, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType, ViewGroupRow, GroupMode, ViewInfoKeys } from "@hcworkspace/ecui/ui-common";
+import { UndoableChange } from '@hcworkspace/ecui/utils-common-model';
+import { UndoRedoStack, TrackableChangeUpdate, TrackableChangeAddRecord, TrackableChangeDeleteRecord } from "@hcworkspace/ecui/utils-common";
+import { ChangeMethod, ChangeType } from "@hcworkspace/ecui/utils-common-model";
 import { EstimateViewRecManager } from "../../../data/EstimateViewRecManager";
 import { TranslocoService } from "@ngneat/transloco";
 
@@ -69,6 +70,9 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
                     this.viewState.batchGridOpEnd();
                 }
             }
+
+          const selection = this.viewState.getSelection();
+          this.viewState.gridSelectionChangedHandler(selection);
         }
 
         return true;
@@ -111,6 +115,9 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
                     this.viewState.batchGridOpEnd();
                 }
             }
+
+            const selection = this.viewState.getSelection();
+            this.viewState.gridSelectionChangedHandler(selection);            
         }
     }
 
@@ -139,11 +146,17 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
     executeRefresh(arg?: any): boolean {
         const viewState = this.viewState;
         const selection = viewState.getSelection();
-        if (selection.ranges.length) {
-            const row = selection.ranges[0].row1;
-            const column = selection.ranges[0].column1;
-            viewState.refreshGrid(ViewTableRowsChangedReason.refresh, (rows: ViewRow[]) => viewState.setSelectionToCell(row, column));
-        }        
+        const rowIndex = selection.ranges[0]?.row1 ?? 0;
+        const columnIndex = selection.ranges[0]?.column1 ?? 0;
+
+        if (selection.isRowSelection) {
+            viewState.refreshGrid(ViewTableRowsChangedReason.refresh, (rows: ViewRow[]) => viewState.setSelectionToRow(rowIndex));
+        } else if (selection.isColumnSelection) {
+            viewState.refreshGrid(ViewTableRowsChangedReason.refresh, (rows: ViewRow[]) => viewState.setSelectionToColumn(columnIndex));
+        } else {
+            viewState.refreshGrid(ViewTableRowsChangedReason.refresh, (rows: ViewRow[]) => viewState.setSelectionToCell(rowIndex, columnIndex));
+        }
+              
         return true;
     }
 

@@ -1,15 +1,15 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { CostCenterDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { selectionInfo, SourceInfo } from './selection-model';
+import { ModalAdapterComponent } from '../../modals/modal-adapter';
 
 @Component({
   selector: 'twineworkspace-select-dialogue',
   templateUrl: './select-dialog.component.html',
   styleUrls: ['./select-dialog.component.scss'],
+  standalone: false
 })
-export class SelectDialogComponent implements OnInit {
-  selectedCostCenter: CostCenterDto;
+export class SelectDialogComponent implements OnInit, ModalAdapterComponent {
   applyDisabled: boolean;
   rememberCheckBox = false;
   dropdownSelectionInfo: selectionInfo[];

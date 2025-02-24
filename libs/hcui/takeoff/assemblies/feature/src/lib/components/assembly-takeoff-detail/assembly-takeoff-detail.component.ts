@@ -5,14 +5,15 @@ import { AssemblyFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeof
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
 import { Subject, of } from 'rxjs';
-import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
-import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
+import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-assembly-takeoff-detail',
   templateUrl: './assembly-takeoff-detail.component.html',
   styleUrls: ['./assembly-takeoff-detail.component.scss'],
   providers: [AssemblyFacade],
+  standalone: false
 })
 export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
@@ -21,7 +22,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   changedToEstimateAssembly = false;
   private estimateId: string = null;
   private catalog: string;
-  private originalItemId: string = null;
+  private originalItemId: string = null;  
 
   isCountDisabled$ = this.assemblyFacade.assemblyType$.pipe(
     map((assemblyType) => assemblyType === AssemblyType.Length)
@@ -35,15 +36,14 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     private assemblyFacade: AssemblyFacade,
     private coreTakeoffFacade: CoreTakeoffFacade,
     private assemblyTakeoffService: AssemblyTakeoffService,
-    private stateService: TakeoffAssembliesFeatureStateServiceInterface
+    private estimatesApi: EstimatesApi
+
   ) {}
 
   ngOnInit(): void {
     this.setupTakeoffForm();
 
-    this.stateService.selectedEstimateId$.pipe(takeUntil(this.isDestroyed$)).subscribe((estimateId) => {
-      this.estimateId = estimateId;
-    });
+    this.estimateId = this.estimatesApi.selectedEstimateId();
 
     this.assemblyFacade.assemblyCatalog$
       .pipe(

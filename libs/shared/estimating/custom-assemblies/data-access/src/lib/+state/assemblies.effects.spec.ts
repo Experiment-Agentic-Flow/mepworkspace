@@ -934,43 +934,53 @@ describe('AssembliesEffects', () => {
   });
 
   describe('deleteAssembly$', () => {
-    it('should dispatch an action to deleteAssemblySuccess after assembly was deleted', () => {
-      const serviceStub = TestBed.inject(AssembliesService);
-      const subject = TestBed.inject(AssembliesEffects);
-      const deleteResponse = of(true);
+    [
+      { category: ASSEMBLY_CATEGORIES.ASSEMBLY },
+      { category: ASSEMBLY_CATEGORIES.DESIGNATION },
+    ].forEach((assemblyCategory) => {
+      it('should dispatch an action to deleteAssemblySuccess after assembly was deleted', () => {
+        const serviceStub = TestBed.inject(AssembliesService);
+        const subject = TestBed.inject(AssembliesEffects);
+        const deleteResponse = of(true);
 
-      const serviceResponse = cold('a', { a: deleteResponse });
-      const serviceSpy = jest.spyOn(serviceStub, 'deleteAssembly').mockReturnValue(serviceResponse);
-      actions$ = hot('-a', {
-        a: AssembliesActions.deleteAssembly({ assemblyId: '456' }),
-      });
+        const serviceResponse = cold('a', { a: deleteResponse });
+        const serviceSpy = jest.spyOn(serviceStub, 'deleteAssembly').mockReturnValue(serviceResponse);
+        actions$ = hot('-a', {
+          a: AssembliesActions.deleteAssembly({ assemblyId: '456', assemblyCategory: assemblyCategory.category }),
+        });
 
-      expect(subject.deleteAssembly$).toSatisfyOnFlush(() => {
-        expect(subject.deleteAssembly$).toBeObservable(
-          hot('-a', { a: AssembliesActions.deleteAssemblySuccess({ assemblyId: '456' }) })
-        );
-        expect(serviceSpy).toHaveBeenCalled();
+        expect(subject.deleteAssembly$).toSatisfyOnFlush(() => {
+          expect(subject.deleteAssembly$).toBeObservable(
+            hot('-a', { a: AssembliesActions.deleteAssemblySuccess({ assemblyId: '456' }) })
+          );
+          expect(serviceSpy).toHaveBeenCalled();
+        });
       });
     });
 
-    it('should dispatch an action to deleteAssemblyFailure on error from server', () => {
-      const serviceStub = TestBed.inject(AssembliesService);
-      const subject = TestBed.inject(AssembliesEffects);
-      const errorResponse = new HttpErrorResponse({
-        error: '404 error',
-        status: 404,
-        statusText: 'Not Found',
-      });
+    [
+      { category: ASSEMBLY_CATEGORIES.ASSEMBLY },
+      { category: ASSEMBLY_CATEGORIES.DESIGNATION },
+    ].forEach((assemblyCategory) => {
+      it('should dispatch an action to deleteAssemblyFailure on error from server', () => {
+        const serviceStub = TestBed.inject(AssembliesService);
+        const subject = TestBed.inject(AssembliesEffects);
+        const errorResponse = new HttpErrorResponse({
+          error: '404 error',
+          status: 404,
+          statusText: 'Not Found',
+        });
 
-      const serviceResponse = cold('#', null, errorResponse);
-      const serviceSpy = jest.spyOn(serviceStub, 'deleteAssembly').mockReturnValue(serviceResponse);
-      actions$ = hot('-a', {
-        a: AssembliesActions.deleteAssembly({ assemblyId: '456' }),
-      });
+        const serviceResponse = cold('#', null, errorResponse);
+        const serviceSpy = jest.spyOn(serviceStub, 'deleteAssembly').mockReturnValue(serviceResponse);
+        actions$ = hot('-a', {
+          a: AssembliesActions.deleteAssembly({ assemblyId: '456', assemblyCategory: assemblyCategory.category }),
+        });
 
-      expect(subject.deleteAssembly$).toSatisfyOnFlush(() => {
-        expect(subject.deleteAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.deleteAssemblyFailure() }));
-        expect(serviceSpy).toHaveBeenCalled();
+        expect(subject.deleteAssembly$).toSatisfyOnFlush(() => {
+          expect(subject.deleteAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.deleteAssemblyFailure() }));
+          expect(serviceSpy).toHaveBeenCalled();
+        });
       });
     });
   });

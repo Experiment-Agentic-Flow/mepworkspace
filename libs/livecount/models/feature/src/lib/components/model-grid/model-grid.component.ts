@@ -20,6 +20,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   selector: 'mep-model-grid',
   templateUrl: './model-grid.component.html',
   styleUrls: ['./model-grid.component.scss'],
+  standalone: false
 })
 export class ModelGridComponent implements OnInit, AfterViewInit {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;

@@ -7,6 +7,7 @@ import { combineLatest, Subject } from 'rxjs';
   selector: 'mep-terms-of-service',
   templateUrl: './terms-of-service.component.html',
   styleUrls: ['./terms-of-service.component.scss'],
+  standalone: false
 })
 export class TermsOfServiceComponent implements OnInit, OnDestroy {
   pdfUrl$ = this.termsFacade.termsDownloadUrl$;

@@ -18,6 +18,7 @@ import { Component, EventEmitter, Output } from '@angular/core';
       </div>
     </div>
   `,
+  standalone: false
 })
 export class CorrespondenceTypeHeaderTemplateComponent {
 

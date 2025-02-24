@@ -5,7 +5,8 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 @Component({
   selector: 'mep-apierror',
   templateUrl: './apierror.component.html',
-  styleUrls: ['./apierror.component.scss']
+  styleUrls: ['./apierror.component.scss'],
+  standalone: false
 })
 export class ApierrorComponent {
   $canLogout = this.mepAuthenticateFacade.hasIdToken$;

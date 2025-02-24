@@ -7,7 +7,8 @@ import {
   MoreKeys,
   SnackbarService
 } from "@hcworkspace/ecui/ui-common"
-import { FieldPath, SimpleColumnInfo } from "@hcworkspace/ecui/utils-common";
+import { FieldPath } from "@hcworkspace/ecui/utils-common";
+import { SimpleColumnInfo } from "@hcworkspace/ecui/utils-common-model";
 
 export enum TableType {
   databases = "databases",

@@ -28,6 +28,7 @@ import { AlertStatus, IAlert } from "../../../../../../shared/ui/src/lib/compone
   selector: 'system-manager',
   templateUrl: './system-manager.component.html',
   styleUrls: ['./system-manager.component.scss'],
+  standalone: false
 })
 export class SystemManagerComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();

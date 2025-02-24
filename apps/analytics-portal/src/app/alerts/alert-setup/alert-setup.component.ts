@@ -23,7 +23,8 @@ import { RegionalViewModel } from '../../models/regional-view-model';
 @Component({
   selector: 'app-alert-setup',
   templateUrl: './alert-setup.component.html',
-  styleUrls: ['./alert-setup.component.scss']
+  styleUrls: ['./alert-setup.component.scss'],
+  standalone: false
 })
 export class AlertSetupComponent implements OnInit, OnDestroy {
   @Input() alert = new AlertViewModel();

@@ -5,6 +5,10 @@
         <mep-cable-arrangement-ui style="width: 568px;"></mep-cable-arrangement-ui>
         <mep-cable-support-ui style="width: 596px ;"></mep-cable-support-ui>
         <mep-cable-grouped-spacing></mep-cable-grouped-spacing>
-        <mep-cable-grouped-derating></mep-cable-grouped-derating>
+        
+        @let groupedNoInGroup = (groupedNoInGroup$ | async) ?? null;
+        @if ((groupedNoInGroup != null) && (groupedNoInGroup > 1)) {
+            <mep-cable-grouped-derating></mep-cable-grouped-derating>
+        }
     </div>
 </div>

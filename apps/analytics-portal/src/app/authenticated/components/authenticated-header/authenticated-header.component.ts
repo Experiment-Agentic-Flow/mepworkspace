@@ -29,7 +29,8 @@ import { CustomerRole } from '../../../models/customer-role';
 @Component({
   selector: 'app-authenticated-header',
   templateUrl: './authenticated-header.component.html',
-  styleUrls: ['./authenticated-header.component.scss']
+  styleUrls: ['./authenticated-header.component.scss'],
+  standalone: false
 })
 export class AuthenticatedHeaderComponent implements OnInit {
   @Output() sidebarOpenEvent = new EventEmitter<boolean>();

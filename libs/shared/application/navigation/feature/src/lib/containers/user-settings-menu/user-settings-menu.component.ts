@@ -11,6 +11,7 @@ import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-servic
   selector: 'mep-user-settings-menu',
   templateUrl: './user-settings-menu.component.html',
   styleUrls: ['./user-settings-menu.component.scss'],
+  standalone: false
 })
 export class UserSettingsMenuComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();

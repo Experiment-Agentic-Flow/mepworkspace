@@ -3,7 +3,8 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/ecui/utils-common/src",
   "projectType": "library",
-  "prefix": "mep",
+  "prefix": "twineworkspace",
+  "tags": ["scope:ecui-common", "type:util"],
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",

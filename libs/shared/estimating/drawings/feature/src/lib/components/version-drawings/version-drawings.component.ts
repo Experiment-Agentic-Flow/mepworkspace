@@ -8,6 +8,7 @@ import { TranslocoService } from '@ngneat/transloco';
   selector: 'mep-version-drawings',
   templateUrl: './version-drawings.component.html',
   styleUrls: ['./version-drawings.component.scss'],
+  standalone: false
 })
 export class VersionDrawingsComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

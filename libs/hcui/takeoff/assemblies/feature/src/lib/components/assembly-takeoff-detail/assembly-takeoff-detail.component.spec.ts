@@ -10,8 +10,9 @@ import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-in
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
-import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
+import { signal } from '@angular/core';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('AssemblyTakeoffDetailComponent', () => {
   const assemblyTypeSubject = new Subject<AssemblyType>();
@@ -24,9 +25,12 @@ describe('AssemblyTakeoffDetailComponent', () => {
       assemblyCatalog$: assemblyCatalogSubject,
       isAllAbsoluteAssembly$: of(false),
     });
-    const stateServiceSpy = {
-      selectedEstimateId$: EMPTY,
-    };
+
+    const estimatesApi = MockService(EstimatesApi, {
+      get selectedEstimateId() {
+        return signal(null);
+      },
+    });
     const assemblyTakeoffServiceSpy = {
       assemblyItemExists() {
         return EMPTY;
@@ -53,7 +57,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
       providers: [
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: AssemblyTakeoffService, useValue: assemblyTakeoffServiceSpy },
-        { provide: TakeoffAssembliesFeatureStateServiceInterface, useValue: stateServiceSpy },
+        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     }).compileComponents();
     TestBed.overrideProvider(AssemblyFacade, { useFactory: () => assemblyFacade });
@@ -277,10 +281,10 @@ describe('AssemblyTakeoffDetailComponent', () => {
       });
 
       it('should validate using the current estimateId, description, and originalItemId', () => {
-        const stateServiceStub = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
+        const estimatesApi = TestBed.inject(EstimatesApi);
         const coreTakeoffFacadeStub = TestBed.inject(CoreTakeoffFacade);
         const estimateId = '123estimateId';
-        stateServiceStub.selectedEstimateId$ = of(estimateId);
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal(estimateId));
         const itemId = 'originalItemId';
         coreTakeoffFacadeStub.activeTakeoff$ = of({
           itemId: itemId,

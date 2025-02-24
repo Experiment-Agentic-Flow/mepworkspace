@@ -1,10 +1,11 @@
-import { FieldInfo, FieldInfoBase, FieldValueGetter, ValueToText } from "./fieldinfo"
-import { SortCompare, SortCompareMode } from './sortinfo'
+import { FieldInfo, FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
+import { SortCompare, SortCompareMode } from '@hcworkspace/ecui/utils-common-model';
 import { TwineException } from "../common/twineexception";
-import { DataType } from "./datatype";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FieldPath } from "./fieldpath";
 import { FormatParse } from "../localization/formatparse";
 import { Guid } from "guid-typescript";
+import { FieldValueGetter } from './fieldinfo'; // TODOSS - not used
 
 export class FieldUtils {
 
@@ -193,7 +194,6 @@ export class FieldUtils {
                 value = value ?  FormatParse.getTrueText() : FormatParse.getFalseText();  
             }
 
-            // tslint:disable-next-line: triple-equals
             if (value != undefined)
                 output += value.toString();
 
@@ -558,28 +558,4 @@ export class FieldUtils {
         text += "0" + (index % 10).toString();
       return text;
     }
-}
-
-// reconsider where this should live
-export class QuantityAndUnit {
-  constructor(public quantity: number, public unitCode: string) {
-  }
-}
-
-// reconsider where this should live
-export interface NameAndId {
-  id: string;
-  name: string;
-}
-
-
-// reconsider where this should live
-export class FieldChange {
-  constructor(public fieldName: string, public fromValue: any, public toValue: any) {
-  }
-  // For Change Management only
-  fieldDisplayName: string;
-  dataType: DataType;
-  formatString: string;
-  valueToTextMap: ValueToText[];
 }

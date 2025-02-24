@@ -20,6 +20,7 @@ import { SearchResultService } from '../../application-services/search-result.se
   selector: 'mep-autocount-draw',
   templateUrl: './autocount-draw.component.html',
   styleUrls: ['./autocount-draw.component.scss'],
+  standalone: false
 })
 export class AutocountDrawComponent implements OnDestroy {
   @Output() close = new EventEmitter();

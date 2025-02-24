@@ -106,7 +106,7 @@ describe('DrawingSelectionComponent', () => {
         .componentInstance as NgSelectComponent;
       ngSelectComponent.open();
 
-      tick();
+      tick(100);
       fixture.detectChanges();
 
       const drawingElement = fixture.debugElement.query(By.css('#drawingName'));
@@ -183,6 +183,21 @@ describe('DrawingSelectionComponent', () => {
       component.onCloseDrawingSelect();
 
       expect(component.drawingSearchText()).toEqual('');
+    });
+  });
+
+  describe('onOpenDrawingSelect()', () => {
+    it('should set focus on the text search input when drawings dropdown is opened', () => {
+      drawingsFacade.allActiveDrawings = signal([]);
+      createComponent();
+      fixture.detectChanges();
+
+      const ngSelect = fixture.debugElement.query(By.css('ng-select')).nativeElement;
+      const setFocusSpy = jest.spyOn(component, 'onOpenDrawingSelect');
+
+      ngSelect.dispatchEvent(new Event('open'));
+
+      expect(setFocusSpy).toHaveBeenCalled();
     });
   });
 });
