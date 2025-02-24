@@ -201,6 +201,7 @@
       "@hcworkspace/hcui/takeoff/orchestrator/tokens": ["libs/hcui/takeoff/orchestrator/tokens.ts"],
       "@hcworkspace/hcui/takeoff/orchestrator/util": ["libs/hcui/takeoff/orchestrator/util/src/index.ts"],
       "@hcworkspace/hcui/takeoff/recommended/feature": ["libs/hcui/takeoff/recommended/feature/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/designations/feature": ["libs/hcui/takeoff/designations/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/split-window/data-access": ["libs/hcui/takeoff/split-window/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/split-window/feature": ["libs/hcui/takeoff/split-window/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/summary/data-access": ["libs/hcui/takeoff/summary/data-access/src/index.ts"],
@@ -381,11 +382,17 @@
       "@hcworkspace/shared/estimating/autocount/feature": ["libs/shared/estimating/autocount/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/autocount/model": ["libs/shared/estimating/autocount/model/src/index.ts"],
       "@hcworkspace/shared/estimating/autocount/tokens": ["libs/shared/estimating/autocount/tokens.ts"],
+      "@hcworkspace/shared/estimating/content-provider/favorite-lists/api": [
+        "libs/shared/estimating/content-provider/favorite-lists/api/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/content-provider/favorite-lists/feature": [
         "libs/shared/estimating/content-provider/favorite-lists/feature/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/content-provider/favorite-lists/model": [
         "libs/shared/estimating/content-provider/favorite-lists/model/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/content-provider/item-library/api": [
+        "libs/shared/estimating/content-provider/item-library/api/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/content-provider/item-library/feature": [
         "libs/shared/estimating/content-provider/item-library/feature/src/index.ts"
@@ -408,6 +415,9 @@
       "@hcworkspace/shared/estimating/content-provider/topaz-component/model": [
         "libs/shared/estimating/content-provider/topaz-component/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/content-provider/trimble-library/api": [
+        "libs/shared/estimating/content-provider/trimble-library/api/src/index.ts"
+     ],
       "@hcworkspace/shared/estimating/content-provider/trimble-library/data-access": [
         "libs/shared/estimating/content-provider/trimble-library/data-access/src/index.ts"
       ],

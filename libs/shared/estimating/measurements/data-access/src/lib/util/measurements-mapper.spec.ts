@@ -1,13 +1,6 @@
-import {
-  AnnotationObjectInfo,
-  AnnotationQuantityProcessor,
-  Quantities,
-} from '@hcworkspace/shared/estimating/annotations/util';
-import { MeasurementsMapper } from './measurements-mapper';
-import { MockService } from 'ng-mocks';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TestBed } from '@angular/core/testing';
 import {
+  Annotation,
   AnnotationGroup,
   AnnotationGroupType,
   AreaTakeoffAnnotation,
@@ -17,6 +10,15 @@ import {
   ManualCountTakeoffAnnotation,
   TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationObjectInfo,
+  AnnotationQuantityProcessor,
+  Quantities,
+} from '@hcworkspace/shared/estimating/annotations/util';
+import { FabricObject, FabricTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MockService } from 'ng-mocks';
+import { MeasurementsMapper } from './measurements-mapper';
 
 describe('MeasurementsMapper', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -24,15 +26,24 @@ describe('MeasurementsMapper', () => {
   let measurementsMapper: MeasurementsMapper;
 
   beforeEach(() => {
-    annotationObjectInfo = MockService(AnnotationObjectInfo, {
-      isTakeoffType: (annotation): annotation is TakeoffAnnotation =>
-        [
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockImplementation(
+      (annotation: Annotation | FabricObject): annotation is TakeoffAnnotation | FabricTakeoffAnnotation => {
+        if (!(annotation && 'groupType' in annotation)) {
+          return false;
+        }
+
+        const groupType = annotation.groupType as AnnotationGroupType;
+
+        return [
           AnnotationGroupType.areaTakeoff,
           AnnotationGroupType.lengthTakeoff,
           AnnotationGroupType.manualCountTakeoff,
           AnnotationGroupType.autoCountTakeoff,
-        ].includes(annotation.groupType),
-    });
+        ].includes(groupType);
+      }
+    );
+
     spyOnAllFunctions(annotationObjectInfo);
 
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor, {});

@@ -59,6 +59,7 @@ export class TakeoffContainerComponent implements OnInit {
     })
   );
   imageURL: string;
+  newGridHeight: number;
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -255,6 +256,7 @@ export class TakeoffContainerComponent implements OnInit {
   onDragEnd(e: { sizes: number[] }) {
     this.showIframeHider = false;
     this.localStorageService.set(this.splitSizeStorageKey, e.sizes[1]);
+    this.newGridHeight = e.sizes[1];
   }
 
   private handleCancelRunSuccess() {

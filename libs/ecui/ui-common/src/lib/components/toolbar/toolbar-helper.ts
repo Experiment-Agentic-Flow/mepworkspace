@@ -1,5 +1,6 @@
 import { TranslocoService } from "@ngneat/transloco";
-import { CommandRouter, CommandState, FindCommandNames, SpreadsheetRowCellCommandNames, UndoRedoStack } from "@hcworkspace/ecui/ui-common";
+import { CommandRouter, CommandState, FindCommandNames, SpreadsheetRowCellCommandNames } from "@hcworkspace/ecui/ui-common";
+import { UndoRedoStack } from "@hcworkspace/ecui/utils-common";
 import { ViewSelection } from "../spreadsheet/view/view-selection";
 import { SpreadsheetClipboard } from "../spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard";
 import { Subscription } from "rxjs";
