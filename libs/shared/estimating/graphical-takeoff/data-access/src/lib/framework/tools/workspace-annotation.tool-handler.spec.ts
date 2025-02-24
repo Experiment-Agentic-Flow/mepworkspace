@@ -7,7 +7,6 @@ import { MockService } from 'ng-mocks';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
-import CallbackInvoker from '../core/callback-invoker';
 import Utilities from '../core/utilities';
 import { WorkspaceAnnotationToolHandler } from './workspace-annotation.tool-handler';
 
@@ -40,8 +39,6 @@ describe('WorkspaceAnnotationToolHandler', () => {
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     canvas = FabricCanvasMock.getCanvas();
-
-    jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
   });
 
   describe('endWorkspaceRun()', () => {
