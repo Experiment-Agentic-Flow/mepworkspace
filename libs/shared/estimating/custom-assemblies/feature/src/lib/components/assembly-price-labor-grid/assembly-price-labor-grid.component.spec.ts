@@ -7,7 +7,6 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 
-import { StateService } from '../../application-services/state.service';
 import { AssemblyPriceLaborGridComponent } from './assembly-price-labor-grid.component';
 import { AssemblyPriceLaborGridConfig } from './configuration/assembly-price-labor-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
@@ -36,11 +35,6 @@ describe('AssemblyPriceLaborGridComponent', () => {
       return of();
     },
   };
-  const stateServiceStub = {
-    get isSplitPriceLaborEnabled$() {
-      return of();
-    },
-  };
 
   beforeEach(async () => {
 
@@ -57,10 +51,6 @@ describe('AssemblyPriceLaborGridComponent', () => {
         { provide: TranslocoService, useValue: { translate: () => { return '' } } },
         { provide: TranslocoLocaleService, useValue: { getCurrencySymbol: () => { return '' } } },
         { provide: AssembliesFacade, useValue: assembliesFacadeStub },
-        {
-          provide: StateService,
-          useValue: stateServiceStub,
-        },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
       ],
     }).compileComponents()

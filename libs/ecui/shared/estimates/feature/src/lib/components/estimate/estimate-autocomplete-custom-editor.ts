@@ -1,7 +1,8 @@
 import { TranslocoService } from "@ngneat/transloco";
 import { CodeAndNameSearchProvider, FormulaSearchProvider, NameSearchProvider, NameSearchType, SearchProvider, SuggestionSelection } from "../../../../../../../ui-common/src/lib/components/autoComplete/search-providers";
 import { AutoCompleteCustomEditor, TextInputLogic } from "@hcworkspace/ecui/ui-common";
-import { ChangeMethod, FieldPath } from "@hcworkspace/ecui/utils-common";
+import { FieldPath } from "@hcworkspace/ecui/utils-common";
+import { ChangeMethod } from "@hcworkspace/ecui/utils-common-model";
 import { EstimateItem } from "../../data/EstimateItem";
 import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { CostItem } from "../../data/CostItem";

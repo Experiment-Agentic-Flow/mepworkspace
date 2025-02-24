@@ -10,6 +10,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-debug-tool-panel',
   templateUrl: './debug-tools-panel.component.html',
   styleUrls: ['./debug-tools-panel.component.scss'],
+  standalone: false
 })
 export class DebugToolsPanelComponent implements OnDestroy {
   unsubscribe = new Subject<void>();

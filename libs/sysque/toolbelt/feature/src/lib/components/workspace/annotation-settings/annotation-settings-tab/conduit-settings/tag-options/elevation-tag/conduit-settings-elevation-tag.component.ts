@@ -15,6 +15,7 @@ import { Subscription } from 'rxjs';
   selector: 'conduit-settings-sysque-elevation-tag',
   templateUrl: './conduit-settings-elevation-tag.component.html',
   styleUrls: ['./conduit-settings-elevation-tag.component.scss'],
+  standalone: false
 })
 export class ConduitSettingsElevationTagComponent implements OnInit, OnDestroy {
   constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) { }

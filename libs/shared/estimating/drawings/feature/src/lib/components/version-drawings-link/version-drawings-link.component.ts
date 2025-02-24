@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, Signal } from '@angular/core';
 import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, LinkedDrawingItem, VersionDrawingRequest, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
 import { Subject, takeUntil } from 'rxjs';
@@ -9,11 +9,14 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoService } from '@ngneat/transloco';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../drawings-flags';
 
 @Component({
   selector: 'mep-version-drawings-link',
   templateUrl: './version-drawings-link.component.html',
   styleUrls: ['./version-drawings-link.component.scss'],
+  standalone: false
 })
 export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
@@ -29,11 +32,13 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   allCurrentDrawings: Drawing[];
   availableCurrentDrawings: Drawing[];  
   estimateId = null;
+  readonly featureDrawingCompareServiceChange: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DrawingCompareServiceChange);
 
   constructor(
     private drawingsFacade: DrawingsFacade,
     private versionDrawingsFacade: VersionDrawingsFacade,
     private estimatesApi: EstimatesApi,
+    private featureFlagsApi: FeatureFlagsApi,
   ) {
       this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => { 
         this.estimateId = selectedEstimateId;
@@ -125,7 +130,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     return drawing;
   }
 
-  copyAnnotationsToNewVersions() {
+  copyAnnotationsToNewVersions(useNewServiceEndpoint: boolean = false) {
     if (this.selectedLinkedDrawings.length === 0) {
       return;
     }
@@ -138,7 +143,8 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
         revisedDrawingId: sld.newDrawing.id,
         transformMatrix: null,
         estimateId: this.estimateId,
-        status: null
+        status: null,
+        useServiceEndpoint: useNewServiceEndpoint
       }
     });
 

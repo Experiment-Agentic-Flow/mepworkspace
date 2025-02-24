@@ -14,7 +14,8 @@ describe(UserAppSettingManager.name, () => {
             id:'1',
             value: {
                 addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-                settings: { dontAskClipboardFF: false, Views: {} },
+                application: { dontAskClipboardFireFox: false},
+                views: { pinnedViews: [], userViews: [], defaultViewId: "" },
                 itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
             }
         }),
@@ -51,7 +52,8 @@ describe(UserAppSettingManager.name, () => {
         vm.id = '1';
         vm.value = {
             addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-            settings: { dontAskClipboardFF: false, Views: {} },
+            application: { dontAskClipboardFireFox: false},
+            views: { pinnedViews: [], userViews: [], defaultViewId: "" },
             itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
         } as UserDataModelValue;
 
@@ -73,7 +75,8 @@ describe(UserAppSettingManager.name, () => {
       vm.id = '1';
       vm.value = {
           addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-          settings: { dontAskClipboardFF: false, Views: {} },
+          application: { dontAskClipboardFireFox: false},
+          views: { pinnedViews: [], userViews: [], defaultViewId: "" },
           itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
       } as UserDataModelValue;
 
@@ -91,7 +94,8 @@ describe(UserAppSettingManager.name, () => {
         vm.id = 'new-id';
         vm.value = {
             addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-            settings: { dontAskClipboardFF: false, Views: {} },
+            application: { dontAskClipboardFireFox: false},
+            views: { pinnedViews: [], userViews: [], defaultViewId: "" },
             itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
         } as UserDataModelValue;
         

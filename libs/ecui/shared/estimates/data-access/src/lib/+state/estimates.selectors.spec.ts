@@ -1,7 +1,7 @@
 import { estimatesQuery } from './estimates.selectors';
 import { MEPEstimateDto } from '../models/dto/estimate';
 import { EstimateError } from '../models/model';
-import { Currency } from '@hcworkspace/ecui/utils-common';
+import { Currency } from  '@hcworkspace/ecui/utils-common-model';
 import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
   MeasurementSystem,

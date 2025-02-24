@@ -4,8 +4,6 @@ import { LibraryData as LibraryDataVM } from '@hcworkspace/ecui/shared/cost-libr
 import {
   Item as CLItem,
   CostLibraryItemService,
-  CostDto,
-  ItemFieldNames,
   Cost as CostItem,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsItem as CostLibraryWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -17,7 +15,6 @@ import {
   SnackbarEntryActionType,
   SnackbarEntryMessageType,
   MoreKeys,
-  TrackableChangeUpdate,
   SortingColumnHeadersLogic,
   DropdownItem,
 } from '@hcworkspace/ecui/ui-common';
@@ -28,8 +25,9 @@ import {
   RowHelper,
   FocusHelper,
   FieldPath,
-  DataType,
+  TrackableChangeUpdate
 } from '@hcworkspace/ecui/utils-common';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { ItemFormItemRowComponent } from '@hcworkspace/ecui/shared/components';
 import { Router } from '@angular/router';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
@@ -76,6 +74,7 @@ export class TestCollectionField<T> {
   selector: 'items-container',
   templateUrl: './ItemsContainerComponent.html',
   styleUrls: ['./ItemsContainerComponent.css'],
+  standalone: false
 })
 export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   private _library: LibraryDataVM;

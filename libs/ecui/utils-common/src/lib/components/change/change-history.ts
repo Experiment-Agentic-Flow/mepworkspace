@@ -1,18 +1,58 @@
 import { EventEmitter } from "@angular/core";
 import { TranslocoService } from "@ngneat/transloco";
-import { FormatParse, Undefined } from "@hcworkspace/ecui/utils-common";
-import { ChangeHistoryRow, ChangeHistoryRowEntry, ChangeHistoryRowSection } from "libs/ecui/ui-common/src/lib/components/change-history/change-history-row/change-history-row";
-import { WaitingTextLogic } from "libs/ecui/ui-common/src/lib/components/waiting-text/waiting-text-logic";
-import { DataType } from "../field/datatype";
-import { FieldInfoBase, ValueToText } from "../field/fieldinfo";
-import { ChangeMethod } from "./change-method";
-import { ChangeType } from "./change-type";
+import { FormatParse } from '../localization/formatparse';
+import { Undefined } from '../field/undefined';
+import { ChangeHistoryRow, ChangeHistoryRowEntry, ChangeHistoryRowSection } from '@hcworkspace/ecui/utils-common-model';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
+import { FieldInfoBase, ValueToText, ChangeHistoryGroup } from '@hcworkspace/ecui/utils-common-model';
+import { ChangeType, ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 
-// Assumption: Changes are flatterned, ie. no parent-child changes; subjected to final design based on Kafka
+export class WaitingTextLogic {
+  public waiting: boolean;
+  public _dotDotDot: string;
+  private _intervalId: number;
+  private _messageBase: string;
+  public message: string;
+  public intervalMilli: number;
 
-  // Note from DVR: Can we get rid of the word Model in this class here?  We generally don't include the work "Model" in our 
-  // ViewModels on the client. 
-  
+  constructor(_messageBase: string) {
+      this.setBaseMessage(_messageBase);
+      this._dotDotDot = "";
+      this.waiting = false;
+      this.message = this._messageBase + this._dotDotDot;
+      this.intervalMilli = 750;
+  }
+
+  public setBaseMessage(message: string) {
+    if ( ! message)
+      message = "";
+    if (message.endsWith("..."))
+        message = message.substring(0, message.length-3);
+
+    this._messageBase = message;
+  }
+
+  public start(delayedDisplay: number = 0) {
+      this._dotDotDot = "";
+      window.setTimeout(() => {
+          this.waiting = true;
+          this._intervalId = window.setInterval(() => {
+              if (this._dotDotDot.length === 3)
+                  this._dotDotDot = ""
+              else
+                  this._dotDotDot += "."
+
+              this.message = this._messageBase + this._dotDotDot;
+          }, this.intervalMilli);
+      }, delayedDisplay)
+  }
+
+  public stop() {
+      this.waiting = false;
+      clearInterval(this._intervalId);
+  }
+}
+
 export class ChangeModel {
   id: string;
   // Local time; convert if server uses different format
@@ -42,18 +82,6 @@ export class ChangeModel {
   changeTypeText: string;
   changeMethodText: string;
   changeHistoryRow: ChangeHistoryRow;
-}
-
-export class ChangeHistoryGroup {
-  displayName: string;
-  filters: {id: string, name: string}[] = [];
-  ascending: boolean = true;
-  selectedFilter: string;
-  changeHistoryRows: ChangeHistoryRow[] = [];
-  visible: boolean = true;
-  canFilterByItem: boolean = false;
-
-  constructor(public id: string, public objectTypeId: string) {}
 }
 
 // Helper to handle change history for containers like Estimate or CostLibrary (but somewhat neutral to them)

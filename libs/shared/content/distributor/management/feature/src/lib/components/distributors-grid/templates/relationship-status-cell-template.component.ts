@@ -35,6 +35,7 @@ enum TextColor {
       </mep-chip>
     </div>
   `,
+  standalone: false
 })
 export class RelationshipStatusCellTemplateComponent {
   public getTranslation = (cellValue: string) => {

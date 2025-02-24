@@ -44,8 +44,8 @@ namespace liveCount_e2e
     }
 
     [When(@"And added a model to a job and navigated to the added model")]
-    [Given(@"And added a model to a job and navigated to the added model")]
-    public void GivenAndAddedAModelToAJobAndNavigatedToTheAddedModel_()
+    [Given(@"added a model to a job and navigated to the added model")]
+    public void GivenAddedAModelToAJobAndNavigatedToTheAddedModel_()
     {
       _modelsSetupHelper.AddAModelToJob();
       _modelsPage.ClickOnFirstModelThumbnail();

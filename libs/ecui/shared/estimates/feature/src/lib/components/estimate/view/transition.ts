@@ -1,13 +1,13 @@
 import { Injectable, OnDestroy } from "@angular/core";
-import { DisplayCategory, RepositoryById } from "@hcworkspace/ecui/utils-common";
-import { ViewState, ViewTableRowsChangedReason, UndoRedoStack, ViewInfo, AddSubtractZero } from "@hcworkspace/ecui/ui-common";
+import { DisplayCategory, RepositoryById, UndoRedoStack } from "@hcworkspace/ecui/utils-common";
+import { ViewState, ViewTableRowsChangedReason, ViewInfo, AddSubtractZero } from "@hcworkspace/ecui/ui-common";
 import { WbsEstimateIntersectDto, WbsHierarchy as WbsHierarchyVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsLoadSaveService } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { WbsTypeClients } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 //import { CostType, CostTypeDto } from "@hcworkspace/ecui/shared/cost-types/data-access";
 import { ViewInfoLoader } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader";
 import { DefaultViewRecManager } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/default-view-rec-manager";
-import { FieldInfo } from "@hcworkspace/ecui/utils-common";
+import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from "@ngneat/transloco";
 import { EstimateService, MEPEstimateDto, EstimateItemService, EstimateTotalsService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { FormulaRepository } from "@hcworkspace/ecui/shared/formulas/data-access";

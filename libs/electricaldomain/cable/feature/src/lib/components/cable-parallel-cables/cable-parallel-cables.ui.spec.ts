@@ -3,6 +3,9 @@ import { CableParallelCablesUi } from './cable-parallel-cables.ui';
 import { CableFacade, ParallelCablesSettings, ParallelCablesSettingsOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { Observable, of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { signal } from '@angular/core';
+import { NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { defNumberOptions } from '../../../test';
 
 describe('CableParallelCablesUi', () => {
   let component: CableParallelCablesUi;
@@ -13,7 +16,9 @@ noInParallel: {additionalInfo: "", available: true, decimalPlaces: 2, maxValue: 
 }
   let cableFacade : Partial<CableFacade> = {
     parallelCables$: of(parallelCables),
-    fetchedParallelCablesSettingsOptions$ : of(parallelCablesOpts)
+    fetchedParallelCablesSettingsOptions$ : of(parallelCablesOpts),
+    noInParallelWithOptionsSignal: signal<NumberWithOptions>({value: 1, options: defNumberOptions}),
+    updateGroupingValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },
   }
 
   beforeEach(async () => {

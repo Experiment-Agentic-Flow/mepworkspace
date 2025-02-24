@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { AssembliesFacade, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
@@ -20,15 +20,14 @@ import { ContentListManagementApiService } from '@hcworkspace/shared/content/lis
 import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { StoreModule } from '@ngrx/store';
-import { StateService } from '../../application-services/state.service';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 import { AssemblyBuilderComponent } from './assembly-builder.component';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 
 describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
   let fixture: ComponentFixture<AssemblyBuilderComponent>;
   let assembliesFacade: AssembliesFacade;
-  let stateService: StateService;
   let mepDialogService: MepDialogService;
   let contentListManagementApiMock: ContentListManagementApi;
 
@@ -76,9 +75,11 @@ describe('AssemblyBuilderComponent', () => {
       lists$: of([]),
     });
 
-    stateService = MockService(StateService, {
-      selectedCustomerId$: EMPTY,
-    });
+    const customerApiStub = {
+      get selectedCustomerId(){
+        return signal(null);
+      }
+    }
 
     const translocoServiceStub: TranslocoService = <any>{
       selectTranslate(key) {
@@ -115,7 +116,7 @@ describe('AssemblyBuilderComponent', () => {
       providers: [
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: AssembliesFacade, useValue: assembliesFacade },
-        { provide: StateService, useFactory: () => stateService },
+        { provide: CustomerApi, useFactory: () => customerApiStub },
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
@@ -172,8 +173,9 @@ describe('AssemblyBuilderComponent', () => {
   );
 
   describe('ngOnInit', () => {
-    it('selectedCustomerId$ subscription', () => {
-      stateService.selectedCustomerId$ = of('12345');
+    it('selectedCustomerId', () => {
+      const customerApi = TestBed.inject(CustomerApi);
+      jest.spyOn(customerApi, 'selectedCustomerId').mockImplementation(signal('12345'));
 
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const expectedContentList = { id: '123456' } as ContentList;
@@ -631,6 +633,7 @@ describe('AssemblyBuilderComponent', () => {
       } as any;
 
       initComponent();
+      component.assemblyCategory = 'designation';
       component.assemblyName = 'Dummy name';
       component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
       component.assemblyDetails = <any>{
@@ -648,7 +651,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(dataGrid.hasEditData).toHaveBeenCalled();
       expect(dataGrid.saveEditData).toHaveBeenCalled();
       expect(toastService.error).toBeCalledTimes(0);
-      expect(saveNewAssemblySpy).toHaveBeenCalledWith('Dummy name', assemblyItems);
+      expect(saveNewAssemblySpy).toHaveBeenCalledWith('Dummy name', 'designation', assemblyItems);
     });
 
     it('should not call saveAssembly with INVALID pending data', async () => {
@@ -781,6 +784,7 @@ describe('AssemblyBuilderComponent', () => {
       } as any;
 
       initComponent();
+      component.assemblyCategory = 'designation';
 
       component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
       component.assemblyDetails = <any>{
@@ -792,12 +796,13 @@ describe('AssemblyBuilderComponent', () => {
           },
         },
       };
+      fixture.detectChanges();
 
       await component.onSaveAssembly();
 
       expect(dataGrid.hasEditData).toHaveBeenCalled();
       expect(toastService.error).toBeCalledTimes(0);
-      expect(saveNewAssemblySpy).toHaveBeenCalledWith(undefined, assemblyItems);
+      expect(saveNewAssemblySpy).toHaveBeenCalledWith(undefined, 'designation', assemblyItems);
     });
   });
 
@@ -836,6 +841,43 @@ describe('AssemblyBuilderComponent', () => {
       expect(canDeactivate).toBe(true);
       expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES]);
     });
+
+    it('should navigate to DESIGNATIONS when there are no unsaved changes and the assemblyCategory is designation', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate');
+
+      const items = [{ id: '1', itemDescription: 'Item 1' } as AssemblyItemUi];
+      const assembly = { description: 'AssemblyName' } as Assembly;
+
+      assembliesFacade.assemblyItems$ = of(items);
+      assembliesFacade.trackingAssemblyItems$ = of(items);
+      assembliesFacade.selectedAssembly$ = of(assembly);
+
+      initComponent();
+      component.assemblyCategory = 'designation';
+
+      const dataGrid = {
+        hasEditData: jest.fn().mockReturnValue(false),
+      } as any;
+
+      component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
+      component.assemblyDetails = <any>{
+        assemblyDetailsGrid: {
+          mepGrid: {
+            dxGrid: {
+              instance: dataGrid,
+            },
+          },
+        },
+      };
+
+      component.onCloseAssembly();
+      const canDeactivate = component.canDeactivate();
+
+      expect(canDeactivate).toBe(true);
+      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.DESIGNATIONS]);
+    });
+
 
     it('should show dialog and navigate to ASSEMBLIES when there are unsaved changes and user chooses to leave', fakeAsync((
       done

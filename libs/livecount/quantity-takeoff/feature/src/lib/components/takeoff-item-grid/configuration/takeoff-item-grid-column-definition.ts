@@ -134,7 +134,7 @@ export class TakeoffItemGridColumnDefinition {
       visible: false,
       caption: columnName.split(',')[0], // to show only propertyName
       allowEditing: false,
-      allowSorting: false,
+      allowSorting: true,
       allowSearch: true,
       allowFiltering: true,
       cellTemplate: 'customCellTemplate' as any, //For dynamic columns, the Custom cell templates are not rendered properly so defining cellTemplate explicitly

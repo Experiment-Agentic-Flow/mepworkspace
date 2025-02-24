@@ -29,8 +29,37 @@ export class CommandRouter {
         subExecuter.commandStateChanged();
     }
 
-    public notifyListeners(commandPrefix: string) {
+    // TODO: Uncomment when needed
+    /*public removeCommandExecuter(subExecuter: CommandExecuter | string) {
+        let key: string;
+        if (typeof subExecuter !== "string") {
+            key = subExecuter.commandPrefix;
+        } else {
+            key = subExecuter as string;
+            subExecuter = this._subExecuters[key] as CommandExecuter;
+        }
 
+        subExecuter.commandRouter = null;
+        delete this._subExecuters[key];
+        subExecuter.commandStateChanged();
+    }
+
+    // TODO
+    public addChangeListener(listener: CommandChangeListener) {
+        this._changeListeners.push(listener);
+    }
+
+    // TODO
+    public removeChangeListener(listener: CommandChangeListener) {
+        this._changeListeners.remove(listener);
+    }*/
+
+    public notifyListeners(commandPrefix: string) {// | Array<string>) {
+        /*this._changeListeners.forEach(listener => {
+            const found = !listener.commandPrefixes || listener.commandPrefixes.find(prefix => prefix === commandPrefix);
+            if (found)
+                listener.notify(commandPrefix);
+        });*/
     }
 
     private lookupCommand(commandName: string): CommandNameMap | undefined {

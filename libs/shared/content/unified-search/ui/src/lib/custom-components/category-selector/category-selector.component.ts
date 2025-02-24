@@ -5,6 +5,7 @@ import { FilterCategory } from '../../models/filter-category';
   selector: 'mep-category-selector',
   templateUrl: './category-selector.component.html',
   styleUrls: ['./category-selector.component.scss'],
+  standalone: false
 })
 export class CategorySelectorComponent {
   @Input() category: FilterCategory;
