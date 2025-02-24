@@ -299,7 +299,6 @@
     <Folder Include="Features\ProLicense\AsssemblyBuilderPage\" />
     <Folder Include="Features\ProLicense\DragAndDrop\" />
     <Folder Include="Features\ProLicense\FoldersStructure\" />
-    <Folder Include="Features\Typicals\" />
   </ItemGroup>
   <ProjectExtensions>
     <VisualStudio>

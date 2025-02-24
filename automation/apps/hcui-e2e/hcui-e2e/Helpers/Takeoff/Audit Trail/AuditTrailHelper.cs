@@ -122,6 +122,7 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.ClickOnLineItem(index);
       _auditTrailPage.WaitForDeleteIconToBeClickableAndVisible();
       _auditTrailPage.ClickOnDeleteIcon();
+
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
