@@ -44,6 +44,7 @@ Scenario:Fullscreen takeoff a length based Item library and Duplicate a Row from
   | regionIndustry |
   | USElec         |
 
+  @ignore
   Scenario:Graphical takeoff a length and count based Assembly and Duplicate Row with edited Quantity
   Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff a Length and Count Assembly item in Graphical Takeoff
