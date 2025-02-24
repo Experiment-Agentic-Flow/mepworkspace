@@ -1,20 +1,17 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
-import {
-  mepAuthenticateGuard,
-  MepLoginAuthenticateGuard,
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import { MepLoginAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LogoutComponent, mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
+import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
-import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
-import { ProjectsResolverService, projectRoutes } from '@hcworkspace/sxui/procurement-projects/feature';
-import { menuType } from './menu/menu-type';
-import { searchFeatureRoutes } from '@hcworkspace/sxui/search/feature';
 import { ordersFeatureRoutes } from '@hcworkspace/sxui/orders/feature';
+import { ProjectsResolverService, projectRoutes } from '@hcworkspace/sxui/procurement-projects/feature';
+import { searchFeatureRoutes } from '@hcworkspace/sxui/search/feature';
+import { menuType } from './menu/menu-type';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },

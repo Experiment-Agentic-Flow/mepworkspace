@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
-import { mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { featureScopeFactory } from './transloco.scope';

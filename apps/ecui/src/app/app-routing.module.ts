@@ -16,16 +16,13 @@ import { EditFormulaComponent } from '@hcworkspace/ecui/shared/formulas/feature'
 import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
 import { projectsRoutes } from '@hcworkspace/ecui/shared/projects/feature';
 import { CostTypeTableComponent } from '@hcworkspace/ecui/shared/cost-types/feature';
-import {
-  mepAuthenticateGuard,
-  MepLoginAuthenticateGuard,
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepLoginAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AccessGuard } from './services/guards/access.guard';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/estimating/drawings/feature';
 import { ROUTE_PATHS } from './app.constants';
-import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import { LogoutComponent, mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import {
   LabEqRateTableComponent,
   DatabaseResolver,

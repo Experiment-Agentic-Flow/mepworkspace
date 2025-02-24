@@ -1,10 +1,10 @@
 import { inject } from '@angular/core';
-import { Router, UrlTree } from '@angular/router';
+import { CanActivateFn, Router, UrlTree } from '@angular/router';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
-import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
 
-export const mepAuthenticateGuard = () => {
+export const mepAuthenticateGuard: CanActivateFn = () => {
   const mepAuthenticateFacade = inject(MepAuthenticateFacade);
   const router = inject(Router);
 

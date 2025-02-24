@@ -24,7 +24,7 @@ import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-inte
 import { Route } from '@angular/router';
 import { CompanyWbsComponent } from './containers/company-wbs/company-wbs.component';
 import { CompanyTagsComponent } from './containers/company-tags/company-tags.component';
-import { mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { CompanyWbsBreadcrumbResolver } from './services/company-wbs-breadcrumb.resolver';
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { CompanyWbsTagsResolver } from './services/company-wbs-tags.resolver';

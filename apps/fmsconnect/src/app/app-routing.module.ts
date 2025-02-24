@@ -1,10 +1,8 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
-import {
-  mepAuthenticateGuard,
-  MepLoginAuthenticateGuard,
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepLoginAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { DesktopAccessTokenGuard } from './guards/desktop-access-token.guard';
 import { ProjectIdGuard } from './guards/project-id.guard';
 import { BrowserModule } from '@angular/platform-browser';

@@ -17,7 +17,7 @@ import { ProjectsAdminComponent } from './components/admin/projects-admin.compon
 
 import { UtilsCommonModule, ModalUrlService } from '@hcworkspace/ecui/utils-common';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 
 const authGuards: any[] = [mepAuthenticateGuard];
 
