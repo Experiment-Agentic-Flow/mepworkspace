@@ -1879,7 +1879,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return true;
   }
 
-  closeEstimateAddItemPopup(event: [AddEstimateTakeoffItem[], string[]], confirmClicked: boolean) {
+  closeEstimateAddItemPopup(event: { takeoffItems?: AddEstimateTakeoffItem[], attributeWbsTypeIds?: string[]}, confirmClicked: boolean) {
     if (this.estimateAddItemPopup) {
       // Hide it first or it'll cover busy spinner
       this.estimateAddItemPopup.hide();
@@ -1887,8 +1887,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       //this.estimateAddItem.clear();
     }
 
-    if (confirmClicked && event[0]) {
-      const takeoffItems = event[0] as AddEstimateTakeoffItem[];
+    if (confirmClicked && event?.takeoffItems) {
+      const takeoffItems = event.takeoffItems;
       if (takeoffItems.length) {
         this.estimateIsLoading = true;
 
@@ -1906,7 +1906,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
 
     //save selected wbs attributes even if cancel the dialog
-    this.estimate.info.attributeWbsTypeIds = event[1];
+    this.estimate.info.attributeWbsTypeIds = event.attributeWbsTypeIds ?? [];
     this.transition.updateEstimate();
   }
 

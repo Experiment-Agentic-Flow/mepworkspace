@@ -137,6 +137,10 @@ export class WbsItem {
   get rootWorkBreakDownTypeId(): string { return this.wbsItemDto.rootWorkBreakDownTypeId };
   set rootWorkBreakDownTypeId(value: string) { this.wbsItemDto.rootWorkBreakDownTypeId = value};
 
+  get title(): string {
+    return `${this.code || ''} ${this.name || ''}`.trim();
+  }
+
   static buildHierarchy(wbsTypes: WbsType[], wbsItems: WbsItem[]) {
     const mapWbsItems: { [id: string]: WbsItem } = {};
     const mapWbsTypes: { [id: string]: WbsType } = {};
@@ -174,6 +178,10 @@ export class WbsItem {
 }
 
 export class WbsHierarchy {
+  // there are times where sending a blank/undefined as an id is not ideal, so we have this special id for None,
+  // can user for a WbsHierarchy id, a WbsType id, or a WbsIItem id as needed.
+  static noneWbsId = "~I-am-the-none-id~";
+
   public wbsHierarchyTypeDto: WbsTypeDto; // on the service, the hierarchies records are stores as WbsType
 
   get id(): string { return this.wbsHierarchyTypeDto.id };
@@ -255,6 +263,10 @@ export class WbsHierarchy {
   }
 
   wbsTypes: WbsType[];
+
+  get hasNoWbsItems(): boolean {
+    return this.wbsTypes.length > 0 && this.wbsTypes.last().wbsItems.length > 0;
+  }
 
   matchesAnyId(id: string) {
     return id === this.id || this.wbsTypes.any(wt => wt.id === id);
@@ -373,16 +385,18 @@ export class WbsHierarchy {
         wbsType.parentWbsTypeId = wbsType.parentWbsType.id;
       }
       
-      const wbsItem = new WbsItem();
-      wbsItem.id = "wbsItem" + index.toString();
-      wbsItem.code = "code "  + index.toString();
-      wbsItem.name = "name "  + index.toString();
-      wbsItem.wbsType = wbsType;
-      if (wbsTypeParent && wbsTypeParent.wbsItems[0]) {
-        wbsItem.parentWbsItem = wbsTypeParent.wbsItems[0];
+      if (index == count-1) {
+        const wbsItem = new WbsItem();
+        wbsItem.id = "wbsItem" + index.toString();
+        wbsItem.code = "code "  + index.toString();
+        wbsItem.name = "name "  + index.toString();
+        wbsItem.wbsType = wbsType;
+        if (wbsTypeParent && wbsTypeParent.wbsItems[0]) {
+          wbsItem.parentWbsItem = wbsTypeParent.wbsItems[0];
+        }
+          
+        wbsType.wbsItems = [wbsItem];
       }
-        
-      wbsType.wbsItems = [wbsItem];
 
       wbsType.wbsHierarchy = hier;
       hier.wbsTypes.push(wbsType);

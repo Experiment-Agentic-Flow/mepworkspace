@@ -61,6 +61,7 @@ export class LibraryData {
 
   static fromDto(
     dto: LibraryDataDto,
+    itemDtos: ItemDto[],
     allSystemWbsHierarchies: WbsHierarchy[],
     systemCostTypes: CostTypeVM[],
     keyQuantityTypes: KeyQuantityType[],
@@ -133,8 +134,11 @@ export class LibraryData {
 
 
     vm.items = [];
-    if (dto.items) {
-      dto.items.forEach(itemdto => {
+    if ( ! itemDtos && dto.items)
+      itemDtos = dto.items;
+
+    if (itemDtos) {
+      itemDtos.forEach(itemdto => {
         const item = ItemVM.fromDto(itemdto, wbsTypeRepository, wbsRepository, systemCostTypes, vm.costCenters);
         //item.library = vm;
         vm.items.push(item);
@@ -212,7 +216,7 @@ export class LibraryData {
   updateItemCostTypes() {
     this.itemCostTypes = [];
 
-    this.items.forEach(item => {
+    this.items?.forEach(item => {
       if (item.costItemsByCode) {
         for (const key in item.costItemsByCode) {
           if (key) {

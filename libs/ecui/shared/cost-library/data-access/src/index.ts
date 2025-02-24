@@ -32,6 +32,8 @@ export * from './lib/models/dto/assembly/assemblyMemberItem';
 export * from './lib/models/dto/assembly/assemblyMemberItemSpecification';
 export * from './lib/models/viewmodel/librarydata';
 export * from './lib/models/viewmodel/assembly';
+export * from './lib/models/viewmodel/assembly-member';
+export * from './lib/models/viewmodel/assembly-member-item';
 export * from './lib/models/viewmodel/assemblyToggleItem';
 export * from './lib/models/viewmodel/duplicateImage';
 export * from './lib/config/cost-library.config';
