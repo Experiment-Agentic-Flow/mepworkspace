@@ -9,6 +9,7 @@ import {
   Input,
   OnDestroy,
   OnInit,
+  output,
   Output,
   QueryList,
   Signal,
@@ -40,6 +41,7 @@ import { MEPTemplateDirective } from './templates/mep-template.directive';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CustomCellTemplateLoaderService } from './services/custom-cell-template-loader.service';
 import { FilterRowConfigurationService } from './services/filter-row-configuration.service';
+import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 
 @Component({
   selector: 'mep-grid',
@@ -60,6 +62,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   // HON-12954: Remove this event, consumer should use native selectionChanged event to determine if there is a selected row
   @Output() selectedRowEvent = new EventEmitter();
   @Output() gridApiReady = new EventEmitter<MepGridApi>();
+  onRowMoved = output<DxDataGridTypes.RowDraggingEndEvent>();
 
   isGroupingApplied = false;
   private isDataGridEmpty$ = new BehaviorSubject(false);
@@ -116,8 +119,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.mepGridRowEditingService.onRowValidating(e);
   }
 
-  onDragEnd(e) {
-    this.mepGridRowEditingService.onDragEnd(e);
+  onDragEnd(e: DxDataGridTypes.RowDraggingEndEvent) {
+    this.onRowMoved.emit(e);
   }
 
   ngOnInit() {
@@ -127,7 +130,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       isRowDirty: this.mepGridRowEditingService.isRowDirty,
       isRowEditing: this.mepGridRowEditingService.isRowEditing,
       focusLastEditedCell: this.focusLastEditedCell.bind(this),
-      rowMoved: this.mepGridRowEditingService.rowMoved,
     });
 
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');

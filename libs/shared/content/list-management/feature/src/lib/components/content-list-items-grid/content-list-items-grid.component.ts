@@ -48,6 +48,7 @@ import { TooltipProvider } from './tooltip-provider/tooltip-provider';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { Column, Row } from 'devextreme/ui/data_grid';
+import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 
 @Component({
   selector: 'mep-content-list-items-grid',
@@ -156,28 +157,23 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       effect(() => {
         this.itemEditingChanged.emit(this.mepGridApi.isNewRowActive() || this.mepGridApi.isRowDirty());
       });
-
-      effect(
-        () => {
-          if (this.listItemOptions.isReorderingEnabled() && !!this.mepGridApi.rowMoved()) {
-            const itemToMove = this.mepGridApi.rowMoved().itemData as ContentListItem;
-            const items = this.getItemsBetweenIndices(
-              this.mepGrid.dxGrid.instance.getVisibleRows(),
-              this.mepGridApi.rowMoved().toIndex
-            ) as ContentListItem[];
-
-            this.contentListItemFacade.moveListItem(itemToMove.id, items[0]?.id, items[1]?.id);
-          }
-        },
-        {
-          allowSignalWrites: true,
-        }
-      );
     });
   }
 
   clearFilter() {
     this.contextFacade.clearSanitizedView();
+  }
+
+  onRowMoved(e: DxDataGridTypes.RowDraggingEndEvent) {
+    if (this.listItemOptions.isReorderingEnabled()) {
+      const itemToMove = e.itemData as ContentListItem;
+      const items = this.getItemsBetweenIndices(
+        this.mepGrid.dxGrid.instance.getVisibleRows(),
+        e.toIndex
+      ) as ContentListItem[];
+
+      this.contentListItemFacade.moveListItem(itemToMove.id, items[0]?.id, items[1]?.id);
+    }
   }
 
   private configureGridOptions() {

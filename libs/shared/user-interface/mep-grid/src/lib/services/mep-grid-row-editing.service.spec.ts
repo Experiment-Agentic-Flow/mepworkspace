@@ -137,17 +137,6 @@ describe('MepGridRowEditingService', () => {
     });
   });
 
-  describe('Row moved', () => {
-    it('should emit the row moved signal with the moved row information', () => {
-      const subject = TestBed.inject(MepGridRowEditingService);
-      const itemData = { id: '123' };
-
-      subject.onDragEnd({ itemData: itemData });
-
-      expect(subject.rowMoved()).toEqual({ itemData: itemData });
-    });
-  });
-
   describe('New row', () => {
     describe('isNewRowActive state', () => {
       it('should be false by default', () => {

@@ -23,13 +23,11 @@ export class MepGridRowEditingService {
   private isRowDirtySignal = signal(false);
   private isRowEditingSignal = signal(false);
   private editingRowKeySignal = signal(null);
-  private rowMovedSignal = signal(null);
 
   readonly isNewRowActive = this.isNewRowActiveSignal.asReadonly();
   readonly isRowValid = this.isRowValidSignal.asReadonly();
   readonly isRowDirty = this.isRowDirtySignal.asReadonly();
   readonly isRowEditing = this.isRowEditingSignal.asReadonly();
-  readonly rowMoved = this.rowMovedSignal.asReadonly();
 
   setEditingOptions(options: MEPEditingOptions) {
     this.editingOptions = options;
@@ -118,10 +116,6 @@ export class MepGridRowEditingService {
     this.isRowDirtySignal.set(false);
     this.isRowEditingSignal.set(false);
     this.editingRowKeySignal.set(null);
-  }
-
-  onDragEnd(e) {
-    this.rowMovedSignal.set(e);
   }
 
   private isInsertOperation(changes: any[]) {

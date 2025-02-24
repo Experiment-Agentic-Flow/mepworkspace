@@ -127,7 +127,7 @@ describe('ContentListItemsGridComponent', () => {
   });
 
   function initializeComponent(withDetectChanges = true, overrideItemOptions: Partial<ListItemOptions> = {}) {
-    const gridApi = { isNewRowActive: signal(false), isRowDirty: signal(false), rowMoved: signal(null) };
+    const gridApi = { isNewRowActive: signal(false), isRowDirty: signal(false) };
     fixture = TestBed.createComponent(ContentListItemsGridComponent);
     component = fixture.componentInstance;
     component.listItemOptions = {
@@ -1278,7 +1278,7 @@ describe('ContentListItemsGridComponent', () => {
       const contentListItemFacade = TestBed.inject(ContentListItemFacade);
       jest.spyOn(contentListItemFacade, 'moveListItem');
 
-      const gridApi = initializeComponent(false, {
+      initializeComponent(false, {
         isReorderingEnabled: signal(false),
       });
 
@@ -1287,25 +1287,7 @@ describe('ContentListItemsGridComponent', () => {
       component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue(visibleRows);
 
       const rowMoved = { toIndex: 1, itemData: { id: '1' } as ContentListItem };
-      gridApi.rowMoved.set(rowMoved);
-      fixture.detectChanges();
-
-      expect(contentListItemFacade.moveListItem).not.toHaveBeenCalled();
-    });
-
-    it('should not move an item when isReorderingEnabled is true and rowMoved is null', () => {
-      const contentListItemFacade = TestBed.inject(ContentListItemFacade);
-      jest.spyOn(contentListItemFacade, 'moveListItem');
-
-      const gridApi = initializeComponent(false, {
-        isReorderingEnabled: signal(true),
-      });
-
-      const mepGrid = getMockDxDataGrid();
-      component.mepGrid = { dxGrid: mepGrid } as any;
-      component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue(visibleRows);
-
-      gridApi.rowMoved.set(null);
+      component.onRowMoved(rowMoved as any);
       fixture.detectChanges();
 
       expect(contentListItemFacade.moveListItem).not.toHaveBeenCalled();
@@ -1315,7 +1297,7 @@ describe('ContentListItemsGridComponent', () => {
       const contentListItemFacade = TestBed.inject(ContentListItemFacade);
       jest.spyOn(contentListItemFacade, 'moveListItem');
 
-      const gridApi = initializeComponent(false, {
+      initializeComponent(false, {
         isReorderingEnabled: signal(true),
       });
 
@@ -1324,7 +1306,7 @@ describe('ContentListItemsGridComponent', () => {
       component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue(visibleRows);
 
       const rowMoved = { toIndex: 1, itemData: { id: '1' } as ContentListItem };
-      gridApi.rowMoved.set(rowMoved);
+      component.onRowMoved(rowMoved as any);
       fixture.detectChanges();
 
       expect(contentListItemFacade.moveListItem).toHaveBeenCalledWith(
@@ -1338,7 +1320,7 @@ describe('ContentListItemsGridComponent', () => {
       const contentListItemFacade = TestBed.inject(ContentListItemFacade);
       jest.spyOn(contentListItemFacade, 'moveListItem');
 
-      const gridApi = initializeComponent(false, {
+      initializeComponent(false, {
         isReorderingEnabled: signal(true),
       });
 
@@ -1347,7 +1329,7 @@ describe('ContentListItemsGridComponent', () => {
       component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue(visibleRows);
 
       const rowMoved = { toIndex: 0, itemData: { id: '4' } as ContentListItem };
-      gridApi.rowMoved.set(rowMoved);
+      component.onRowMoved(rowMoved as any);
       fixture.detectChanges();
 
       expect(contentListItemFacade.moveListItem).toHaveBeenCalledWith(
@@ -1361,7 +1343,7 @@ describe('ContentListItemsGridComponent', () => {
       const contentListItemFacade = TestBed.inject(ContentListItemFacade);
       jest.spyOn(contentListItemFacade, 'moveListItem');
 
-      const gridApi = initializeComponent(false, {
+      initializeComponent(false, {
         isReorderingEnabled: signal(true),
       });
 
@@ -1370,7 +1352,7 @@ describe('ContentListItemsGridComponent', () => {
       component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue(visibleRows);
 
       const rowMoved = { toIndex: 3, itemData: { id: '1' } as ContentListItem };
-      gridApi.rowMoved.set(rowMoved);
+      component.onRowMoved(rowMoved as any);
       fixture.detectChanges();
 
       expect(contentListItemFacade.moveListItem).toHaveBeenCalledWith(

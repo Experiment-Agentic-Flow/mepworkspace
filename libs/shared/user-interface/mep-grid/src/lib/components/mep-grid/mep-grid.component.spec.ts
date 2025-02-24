@@ -175,7 +175,6 @@ describe('MEPGridComponent', () => {
       const rowValidSignal = signal(false).asReadonly();
       const rowHasChangesSignal = signal(false).asReadonly();
       const rowIsEditingSignal = signal(false).asReadonly();
-      const rowMovedSignal = signal(false).asReadonly();
       Object.defineProperty(rowService, 'isNewRowActive', {
         get: jest.fn().mockReturnValue(newRowActiveSignal),
       });
@@ -187,9 +186,6 @@ describe('MEPGridComponent', () => {
       });
       Object.defineProperty(rowService, 'isRowEditing', {
         get: jest.fn().mockReturnValue(rowIsEditingSignal),
-      });
-      Object.defineProperty(rowService, 'rowMoved', {
-        get: jest.fn().mockReturnValue(rowMovedSignal),
       });
 
       const { fixture } = initComponent(false);
@@ -205,7 +201,6 @@ describe('MEPGridComponent', () => {
           isRowValid: rowValidSignal,
           isRowDirty: rowHasChangesSignal,
           isRowEditing: rowIsEditingSignal,
-          rowMoved: rowMovedSignal,
         })
       );
     });
@@ -248,6 +243,21 @@ describe('MEPGridComponent', () => {
     });
   });
 
+  describe('Row Moved', () => {
+    it('should emit the rowMoved event when a row is moved', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{
+        columns: [{}],
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
+        filterRow: {},
+      };
+      fixture.detectChanges();
+      const emitSpy = jest.spyOn(fixture.componentInstance.onRowMoved, 'emit');
+      fixture.componentInstance.onDragEnd({ toIndex: 2 } as any);
+      expect(emitSpy).toHaveBeenCalledWith({ toIndex: 2 });
+    });
+  });
+
   describe('Row Editing', () => {
     it('should configure the row editing service with the editing options', () => {
       const rowService = TestBed.inject(MepGridRowEditingService);
@@ -266,7 +276,6 @@ describe('MEPGridComponent', () => {
       'onEditorPreparing',
       'onEditingStart',
       'onCellPrepared',
-      'onDragEnd'
     ].forEach((eventName: keyof MepGridRowEditingService) => {
       it(`should delegate the event: ${eventName} to the row editing service`, () => {
         const rowService = TestBed.inject(MepGridRowEditingService);
