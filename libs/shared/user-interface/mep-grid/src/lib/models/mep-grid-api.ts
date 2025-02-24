@@ -33,12 +33,6 @@ export interface MepGridApi {
   isRowEditing: Signal<boolean>;
 
   /**
-   *
-   * Indicates that a row has been moved
-   */
-  rowMoved: Signal<any>;
-
-  /**
    * Focuses the last cell that has been edited
    */
   focusLastEditedCell: () => void;
