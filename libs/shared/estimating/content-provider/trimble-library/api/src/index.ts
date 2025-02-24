@@ -1,1 +1,1 @@
-export * from './trimble-library.api';
+export * from './trimble-library-api';

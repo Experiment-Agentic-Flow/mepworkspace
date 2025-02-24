@@ -36,7 +36,7 @@
         "totalLength": "Total Length (m)",
         "sizeRating": "Size and Rating",
         "depthOfLay": "Depth of Lay (m)",
-        "soilThermalRes": "Soil Thermal Resistivity",
+        "soilThermalRes": "Soil Thermal Resistivity\n(K.m/W)",
         "complies2Reg": "Complies with regulation {{reg1}} and/or {{reg2}}",
         "complies1Reg": "Complies with regulation {{reg1}}",
         "concealCables": "Cables concealed  in ",

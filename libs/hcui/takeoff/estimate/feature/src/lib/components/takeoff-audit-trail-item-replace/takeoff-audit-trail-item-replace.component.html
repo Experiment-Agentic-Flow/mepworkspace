@@ -80,9 +80,7 @@
         [showAuditTrail]="false"
         [showFavoritesTakeoff]="true"
         [activeToolbarItem]="activeToolbarItem$ | async"
-        (searchClicked)="onTakeoffToolbarItemClick($event)"
-        (favoritesTakeoffClicked)="onTakeoffToolbarItemClick($event)"
-        (addCustomItemClicked)="onTakeoffToolbarItemClick($event)"
+        (activeToolbarItemChange)="onTakeoffToolbarItemClick($event)"
         >
       </mep-takeoff-toolbar>
         </div>

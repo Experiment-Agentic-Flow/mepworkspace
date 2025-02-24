@@ -1,5 +1,6 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { TemplateOptions } from '@hcworkspace/livecount/models/model';
+import { ItemClickEvent } from 'devextreme/ui/list';
 
 @Component({
   selector: 'mep-add-model-template-options',
@@ -9,5 +10,10 @@ import { TemplateOptions } from '@hcworkspace/livecount/models/model';
 })
 export class TemplateOptionsComponent {
   @Input() public disableSaveAs = false;
+  @Output() public itemClick: EventEmitter<TemplateOptions> = new EventEmitter()
   public options = TemplateOptions;
+
+  public onItemClick(event: ItemClickEvent): void {
+    this.itemClick.emit(event.itemData?.id);
+  }
 }
