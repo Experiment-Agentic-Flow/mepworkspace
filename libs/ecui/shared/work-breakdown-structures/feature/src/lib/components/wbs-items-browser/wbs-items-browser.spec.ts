@@ -4,7 +4,7 @@ import { WbsHierarchy, WbsItemDto } from "@hcworkspace/ecui/shared/work-breakdow
 import { SearchState } from "@hcworkspace/ecui/ui-common";
 
 
-fdescribe('WbsItemsBrowser', () => {
+describe('WbsItemsBrowser', () => {
   let subject: WbsItemsBrowser;
   let translate = (key: string) => { return key;}
   let translation = { translate: translate } as TranslocoService;
