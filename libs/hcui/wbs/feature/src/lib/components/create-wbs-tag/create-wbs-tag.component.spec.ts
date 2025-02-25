@@ -59,16 +59,16 @@ describe('CreateWbsTagComponent', () => {
   });
 
   describe('closePopUp', () => {
-    it('should set onSubmit$ to false, isCreateWbsTagPopupVisible on false, categoryWbsTagId to empty, currentBreakdown to null and reset newWbsTagForm when popup is closed', () => {
+    it('should set onSubmit to false, isCreateWbsTagPopupVisible on false, categoryWbsTagId to empty, currentBreakdown to null and reset newWbsTagForm when popup is closed', () => {
       initComponent();
       const isCreateWbsTagPopupVisibleSpy = jest.spyOn(wbsFacade.isCreateWbsTagPopupVisible, 'set');
       const categoryWbsTagIdSpy = jest.spyOn(wbsFacade.categoryWbsTagId, 'set');
       const newWbsTagFormResetSpy = jest.spyOn(component.newWbsTagForm, 'reset');
-      component.onSubmit$.next(true);
+      component.onSubmit = true;
 
       component.closePopUp();
 
-      expect(component.onSubmit$.value).toBe(false);
+      expect(component.onSubmit).toBeFalsy();
       expect(isCreateWbsTagPopupVisibleSpy).toHaveBeenCalledWith(false);
       expect(categoryWbsTagIdSpy).toHaveBeenCalledWith('');
       expect(newWbsTagFormResetSpy).toHaveBeenCalled();
@@ -92,13 +92,13 @@ describe('CreateWbsTagComponent', () => {
   });
 
   describe('onTextChanged', () => {
-    it('should set onSubmit$ to false', () => {
+    it('should set onSubmit to false', () => {
       initComponent();
-      component.onSubmit$.next(true);
+      component.onSubmit = true;
 
       component.onTextChanged();
 
-      expect(component.onSubmit$.value).toBe(false);
+      expect(component.onSubmit).toBeFalsy();
     });
   });
 
@@ -128,6 +128,7 @@ describe('CreateWbsTagComponent', () => {
       jest.spyOn(Guid, 'create').mockReturnValue({ toString: () => 'mock-guid' } as any);
       component.newWbsTagForm.setValue({ tagName: 'newNode' });
       component.currentBreakdown = { categoryId: 'workBreakdown1', name: 'workBreakdown1' };
+      component.onSubmit = false;
       const expectedWbsNode: WbsNode = {
         id: 'mock-guid',
         forestId: wbsFacade.customerForestId(),
@@ -142,31 +143,29 @@ describe('CreateWbsTagComponent', () => {
       expect(wbsFacade.createNode).toHaveBeenCalledWith(expectedWbsNode);
       expect(closePopUpSpy).toHaveBeenCalled();
     });
+  });
 
+  describe('Tag name input validation', () => {
     [null, undefined, ''].forEach((tagName) => {
-      it(`should not create a new wbs node when tagName is null or empty`, () => {
+      it(`should fail validation when tagName is null or empty`, () => {
         initComponent();
+
         component.newWbsTagForm.patchValue({ tagName: tagName });
-        const closePopUpSpy = jest.spyOn(component, 'closePopUp');
 
-        component.onSubmitWbsForm();
-
-        expect(wbsFacade.createNode).not.toHaveBeenCalled();
-        expect(closePopUpSpy).not.toHaveBeenCalled();
+        const tagNameErrors = component.newWbsTagForm.get('tagName').errors;
+        expect(tagNameErrors).not.toBeNull();
+        expect(tagNameErrors.required).toBe(true);
       });
     });
 
-    it(`should not create a new wbs node when tagName is whitespace and should set 'required' error to tagName control`, () => {
+    it(`should fail validation when tagName is whitespace and should set 'required' error to tagName control`, () => {
       initComponent();
+
       component.newWbsTagForm.patchValue({ tagName: '     ' });
-      const setTagNameErrorSpy = jest.spyOn(component.newWbsTagForm.controls.tagName, 'setErrors');
-      const closePopUpSpy = jest.spyOn(component, 'closePopUp');
 
-      component.onSubmitWbsForm();
-
-      expect(wbsFacade.createNode).not.toHaveBeenCalled();
-      expect(closePopUpSpy).not.toHaveBeenCalled();
-      expect(setTagNameErrorSpy).toHaveBeenCalledWith({ required: true });
+      const tagNameErrors = component.newWbsTagForm.get('tagName').errors;
+      expect(tagNameErrors).not.toBeNull();
+      expect(tagNameErrors.required).toBe(true);
     });
 
     it(`should not create a new wbs node when tagName already exists and should set 'existingWbs' error to tagName control`, () => {
@@ -180,16 +179,12 @@ describe('CreateWbsTagComponent', () => {
       ]
       wbsFacade.wbsNodes = signal(allWbsList);
       component.currentBreakdown = { categoryId: '1', name: 'workBreakdown1' };
+
       component.newWbsTagForm.setValue({ tagName: "   Node 1   " });
 
-      const setTagNameErrorSpy = jest.spyOn(component.newWbsTagForm.controls.tagName, 'setErrors');
-      const closePopUpSpy = jest.spyOn(component, 'closePopUp');
-
-      component.onSubmitWbsForm();
-
-      expect(wbsFacade.createNode).not.toHaveBeenCalled();
-      expect(closePopUpSpy).not.toHaveBeenCalled();
-      expect(setTagNameErrorSpy).toHaveBeenCalledWith({ existingWbs: true });
+      const tagNameErrors = component.newWbsTagForm.get('tagName').errors;
+      expect(tagNameErrors).not.toBeNull();
+      expect(tagNameErrors.existingWbs).toBe(true);
     });
   });
 });
