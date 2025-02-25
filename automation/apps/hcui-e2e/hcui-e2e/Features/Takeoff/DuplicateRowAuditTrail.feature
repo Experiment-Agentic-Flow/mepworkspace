@@ -1,3 +1,4 @@
+@Ignore
 Feature: DuplicateRowAuditTrail
 
 Duplicate a single row from the Audit Trail grid

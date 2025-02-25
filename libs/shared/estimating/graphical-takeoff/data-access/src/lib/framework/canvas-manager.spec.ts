@@ -61,7 +61,6 @@ import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import Calculate from './core/calculate';
-import CallbackInvoker from './core/callback-invoker';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
 import Connection from './core/connection';
 import DataSerializer from './core/data-serializer';
@@ -272,11 +271,6 @@ describe('CanvasManager', () => {
     jest.spyOn(ActiveCanvas, 'dispose').mockImplementation();
     jest.spyOn(ActiveCanvas, 'disposeFilterBackend');
 
-    CallbackInvoker.invoke = () => {};
-    jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
-    jest.spyOn(CallbackInvoker, 'invokeNotify').mockImplementation();
-    jest.spyOn(CallbackInvoker, 'setCallbackHandler').mockImplementation();
-
     jest.spyOn(Utilities, 'disableAll');
     jest.spyOn(Utilities, 'setCursors');
 
@@ -358,7 +352,6 @@ describe('CanvasManager', () => {
   beforeEach(() => {
     initOptions = {
       snapAngles: Config.snapAngles,
-      callback: CallbackInvoker.invoke,
     };
     ActiveCanvas.detached = false;
   });
@@ -549,7 +542,6 @@ describe('CanvasManager', () => {
         canvasManager.init({
           polarCountEnabled: testCase,
           snapAngles: Config.snapAngles,
-          callback: CallbackInvoker.invoke,
         } as Parameters<CanvasManager['init']>[0]);
 
         expect(PolarUtils.polarCountEnabled).toEqual(Boolean(testCase));
@@ -3632,7 +3624,6 @@ describe('CanvasManager', () => {
       configureSpy.mockReturnValue([originalImageConfig, revisedImageConfig]);
       const loadImageSpy = drawingCompareProcessor.loadImage as jest.Mock;
       loadImageSpy.mockReturnValueOnce(Promise.reject()).mockReturnValueOnce(Promise.reject());
-      jest.spyOn(CallbackInvoker, 'invokeNotify').mockClear();
 
       await canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
 
