@@ -435,6 +435,10 @@ export class AssembliesEffects {
                 const assemblyItem = this.itemConverterFactoryService.convertItem(action.item.providerKey, child);
                 return assemblyItem;
               });
+
+              this.toastService.success(
+                this.translocoService.translate('assemblies.assembliesContentSearch.successAddAssemblyItems')
+              );
               return AssembliesActions.addSearchedAssemblyItemsSuccess({ assemblyItems: mappedAssemblyItems });
             }),
             catchError((error) => {
