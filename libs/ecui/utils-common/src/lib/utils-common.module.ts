@@ -2,7 +2,6 @@ import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BusyDirective } from './directives/busy.directive';
 
-import { ToastService } from './services/toast/toast.service';
 import './components/extensions/extensions.module';
 import { CookieService } from 'ngx-cookie-service';
 import { TranslocoModule } from '@ngneat/transloco';
@@ -11,7 +10,6 @@ import { SearchPipe } from './components/pipes/search.pipe';
 import { FormatDatePipe } from './components/pipes/format-date.pipe';
 import { ErrorMessagesComponent } from './components/errormessages/error-messages.component';
 import { TwineCommonDirectivesModule } from './components/directives/twine-common-directives.module';
-import { TwineDataSourcesModule } from './components/data-sources/twine-data-sources.module';
 import { NonDeletedPipe } from './components/pipes/pipe';
 import { SafeHtmlPipe } from './components/pipes/safehtml.pipe';
 
@@ -19,7 +17,6 @@ import { SafeHtmlPipe } from './components/pipes/safehtml.pipe';
   imports: [
     CommonModule,
     TwineCommonDirectivesModule,
-    TwineDataSourcesModule,
     TranslocoModule,
     TranslocoLocaleModule
   ],
@@ -27,14 +24,13 @@ import { SafeHtmlPipe } from './components/pipes/safehtml.pipe';
   exports: [
     BusyDirective,
     TwineCommonDirectivesModule,
-    TwineDataSourcesModule,
     ErrorMessagesComponent,
     FormatDatePipe,
     SearchPipe,
     NonDeletedPipe,
     SafeHtmlPipe
   ],
-  providers: [ToastService, CookieService]
+  providers: [CookieService]
 })
 export class UtilsCommonModule {
   public static forRoot(): ModuleWithProviders<UtilsCommonModule> {

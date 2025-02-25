@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Observable, skip, Subject, takeUntil, take, combineLatest, filter } from 'rxjs';
 import { ProductSelectionService } from '../../services/product-selection.service';
@@ -36,9 +36,9 @@ import { DownloadNotificationsService } from '../../services/download-notificati
   selector: 'mep-search',
   templateUrl: './search.component.html',
   styleUrls: ['./search.component.scss'],
-  standalone: false
+  standalone: false,
 })
-export class SearchComponent implements OnInit, AfterViewInit {
+export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('treeContainer') treeContainer!: ElementRef;
 
   toggleTreeView: boolean;
@@ -373,20 +373,24 @@ export class SearchComponent implements OnInit, AfterViewInit {
     return product.id;
   }
 
-  initDownloadNotifications() {
+  initDownloadNotifications(): void {
     this.downloadNotificationsService.initDownloadNotifications(this.hasExtendedAccess);
-    this.downloadNotificationsService.toastConfig$.pipe(takeUntil(this.unsubscribe)).subscribe((config) => {
-      if (config) {
-        this.toastConfig = config;
-        this.showToastNotification = true;
-      }
-    });
-    this.downloadNotificationsService.actionType$.pipe(takeUntil(this.unsubscribe)).subscribe((actionType) => {
-      if (actionType === ActionType.Download) {
-        this.searchFacade.clearSelectedProductsWithFiles();
-        this.selectionService.clearSelectedProductsPerPage();
-      }
-    });
+    this.downloadNotificationsService.toastConfig$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((config: ToastConfig): void => {
+        if (config) {
+          this.toastConfig = config;
+          this.showToastNotification = true;
+        }
+      });
+    this.downloadNotificationsService.actionType$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((actionType: string): void => {
+        if (actionType === ActionType.Download) {
+          this.searchFacade.clearSelectedProductsWithFiles();
+          this.selectionService.clearSelectedProductsPerPage();
+        }
+      });
   }
 
   private checkUserAccess(): void {

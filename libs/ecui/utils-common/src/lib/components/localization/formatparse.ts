@@ -1,22 +1,12 @@
 import { FieldFormat, FieldFormatShow, FieldFormatMode, FieldFormatBooleanMode, FieldFormatDateMode } from "../field/fieldformat"
 import { FieldValueGetter } from "../field/fieldinfo"
-
-// TODO: use intl
-import { Translation, TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@ngneat/transloco";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
-import { LocaleId } from "./LocalizationManager";
-import { FieldUtils } from "../field/field-utils";
-//import { LocaleId } from "@hcworkspace/ecui/utils-common";
-
-//import { Logger } from "../../../common/logging/Logger"
-//import { TwineException } from '../services/TwineException'
 
 // formatting and locale
 // Support for number formatting beyond what is typically offered.  We are using Intl rather than a common method
 // of relying on the browser language setting.  Using the browser's language setting is handy for some things but it is not
 // up to the task of allow a customer to work in formats and currencies relative to the project rather than their browser
-
-// tslint:disable: member-ordering
 
 export class FormatParse {
 
@@ -80,7 +70,6 @@ export class FormatParse {
 
     // we do care about the browser locale, bet we have to be prepared to override it if necessary
     static getInstance() {
-        // tslint:disable triple-equals
         if (FormatParse.instance == undefined) {
             FormatParse.instance = new FormatParse();
 
@@ -106,7 +95,6 @@ export class FormatParse {
         const localeFormats = this;//LocaleFormats.getInstance();
         let code = localeFormats._currencies[locale];
 
-        // tslint:disable-next-line: triple-equals
         if (code == undefined)
             code = "USD"; // fallback TODO: what shall be our real plan here?
 
@@ -138,7 +126,6 @@ export class FormatParse {
             const parts = item.locale.split("-");
             if (parts.length > 0) {
                 const short = parts[0];
-                // tslint:disable-next-line: triple-equals
                 if (this._currencies[short] == undefined) {
                     this._currencies[short] = item.code;
                 }
@@ -151,7 +138,6 @@ export class FormatParse {
         if (locale)
           key += "_" + locale;
         let numberFormat: Intl.NumberFormat | null = this._numberFormats[key];
-        // tslint:disable-next-line: triple-equals
         if (numberFormat == undefined) {
             numberFormat = this.createIntlNumberFormat(fieldFormat);
         }
@@ -226,8 +212,6 @@ export class FormatParse {
       return value;
     }
 
-    // tslint:disable:member-ordering
-
     static getFormattedNumberText(value: number, formatString: string, valueRec?: object, valueGetter?: FieldValueGetter): string {
         const localeFormats = FormatParse.getInstance();
         let result = "";
@@ -238,7 +222,6 @@ export class FormatParse {
             return "-----";
         }
 
-        // tslint:disable-next-line: triple-equals
         if (value == undefined) {
             value = 0;
         }
@@ -251,7 +234,6 @@ export class FormatParse {
             // get a cached version of the converted formatString
             fieldFormat = localeFormats._fieldFormats["Number." + formatString];
             // create and cached one if it did not exist
-            // tslint:disable-next-line: triple-equals
             if (fieldFormat == undefined) {
                 fieldFormat = new FieldFormat(formatString, DataType.Number);
                 localeFormats._fieldFormats["Number." + formatString] = fieldFormat;
@@ -259,11 +241,9 @@ export class FormatParse {
 
             // zero values can get special treatment
             if (value === 0) {
-                // tslint:disable-next-line: triple-equals
                 if (fieldFormat.showZeros == FieldFormatShow.Hide)
                     return "";
 
-                // tslint:disable-next-line: triple-equals
                 if (fieldFormat.zeroOverrideText != undefined)
                     return fieldFormat.zeroOverrideText;
             }
@@ -296,7 +276,6 @@ export class FormatParse {
         let result = "";
         let fieldFormat: FieldFormat;
 
-        // tslint:disable-next-line: triple-equals
         if (value == undefined) // "==" also checks for null
             return result;
 
@@ -318,7 +297,6 @@ export class FormatParse {
             // get a cached version of the converted formatString
             fieldFormat = localeFormats._fieldFormats["Date." + formatString];
             // create and cached one if it did not exist
-            // tslint:disable-next-line: triple-equals
             if (fieldFormat == undefined) { // "==" also checks for null
                 fieldFormat = new FieldFormat(formatString, DataType.Date);
                 localeFormats._fieldFormats["Date." + formatString] = fieldFormat;
@@ -350,7 +328,6 @@ export class FormatParse {
 
         fieldFormat = localeFormats._fieldFormats["Boolean." + formatString];
         // create and cached one if it did not exist
-        // tslint:disable-next-line: triple-equals
         if (fieldFormat == undefined) {
             fieldFormat = new FieldFormat(formatString, DataType.Boolean);
             localeFormats._fieldFormats["Boolean." + formatString] = fieldFormat;
