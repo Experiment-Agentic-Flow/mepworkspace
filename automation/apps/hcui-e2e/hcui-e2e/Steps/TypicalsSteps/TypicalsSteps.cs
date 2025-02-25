@@ -439,19 +439,18 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _breakdownFactoringHelper.VerifyCalculatedTotalValuesForAreaBreakdown(wbsAreaTag, closeoutDataList[6]);
     }
 
-    [Given("the estimator takeoff estimate items, select wbs, add quantity to wbs, creates a typical and navigates to summary page")]
-    public void GivenTheEstimatorTakeoffEstimateItemsSelectWbsAddQuantityToWbsCreatesATypicalAndNavigatesToSummaryPage()
+    [Given("the estimator takeoff estimate items, select wbs, add quantity to wbs and creates a typical")]
+    public void GivenTheEstimatorTakeoffEstimateItemsSelectWbsAddQuantityToWbsAndCreatesATypical()
     {
-      GivenTheEstimatorCreatesAnEstimateWithWbsTagAndItemsInFullScreen();
-      WhenTheEstimatorCreatesATypical();
+      GivenTheEstimatorCreatesATypicalInAnEstimate();
+    }
+
+    [When("the estimator navigates to summary page and changes net price of a typical line item")]
+    public void WhenTheEstimatorNavigatesToSummaryAndChangesNetPriceOfATypicalLineItem()
+    {
       _navigationMenuPage.ClickSummaryLink();
       _summaryPage.WaitForSummaryGridToBeVisible();
       _summaryPage.WaitForSummaryToolBarToBeVisible();
-    }
-
-    [When("the estimator changes net price for a typical line item")]
-    public void WhenTheEstimatorChangesNetPriceForATypicalLineItem()
-    {
       _summaryHelper.UpdateNetPrice(EditNetPrice.UpdatedNetPrice, index, false);
     }
 
