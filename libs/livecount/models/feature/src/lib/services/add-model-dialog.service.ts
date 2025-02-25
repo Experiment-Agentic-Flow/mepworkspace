@@ -24,7 +24,7 @@ export class AddModelDialogService implements OnDestroy {
   private readonly selectedModelProperties = new BehaviorSubject<PropertyInfo[]>([]);
   private readonly selectedQuantityFieldMappings = new BehaviorSubject<SelectedQuantityFieldMapping[]>([]);
   private readonly selectedToiBuilderProperties = new BehaviorSubject<string[]>([]);
-  private readonly templateEdited = new BehaviorSubject<boolean>(false);
+  private readonly templateEdited = new Subject<boolean>();
 
   public readonly allModelProperties$ = this.allModelProperties.asObservable();
   public readonly selectedTemplate$ = this.selectedTemplate.asObservable();

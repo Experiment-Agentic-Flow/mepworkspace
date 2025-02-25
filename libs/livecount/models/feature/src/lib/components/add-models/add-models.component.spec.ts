@@ -49,7 +49,7 @@ describe(AddModelsComponent.name, () => {
     selectedQuantityFieldMappings$: new BehaviorSubject<SelectedQuantityFieldMapping[]>([]),
     selectedToiBuilderProperties$: new BehaviorSubject<string[]>([]),
     selectedTemplate$: new Subject<Template>(),
-    templateEdited$: new BehaviorSubject<boolean>(false),
+    templateEdited$: new Subject<boolean>(),
     setSelectedTemplate: jest.fn(),
   };
 
