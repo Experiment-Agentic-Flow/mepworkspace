@@ -7,7 +7,7 @@ import { Vendorweb3dGuestTermsFacade } from '@hcworkspace/vendorweb3d/shared/dat
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 
 @Component({
-	selector: 'mep-guest-popup-form',
+  selector: 'mep-guest-popup-form',
   templateUrl: './guest-popup-form.component.html',
   styleUrl: './guest-popup-form.component.scss',
   standalone: false
@@ -51,7 +51,7 @@ export class GuestPopupFormComponent implements OnInit {
     this.challengeUrl = this.baseUri + '/challenge';
   }
 
-  onAltchaComplete(event: any) {
+  onAltchaComplete(event: CustomEvent) {
     if (event?.detail?.state === 'verified') {
       this.guestForm.get('challenge').setValue(event.detail.payload);
     }

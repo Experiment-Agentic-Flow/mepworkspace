@@ -3,7 +3,7 @@ import { DEFAULT_IMAGE, Product } from '@hcworkspace/vendorweb3d/shared/model';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
 
 @Component({
-	selector: 'mep-product-list-item',
+  selector: 'mep-product-list-item',
   templateUrl: './product-list-item.component.html',
   styleUrl: './product-list-item.component.scss',
   standalone: false
@@ -26,6 +26,10 @@ export class ProductListItemComponent {
 
   handleCheckboxClick(event: ValueChangedEvent, data: Product): void {
     event.event?.stopPropagation();
-    event.value ? this.selectProducts.emit(data) : this.removeSelectedProduct.emit(data.id);
+    if (event.value) {
+      this.selectProducts.emit(data);
+    } else {
+      this.removeSelectedProduct.emit(data.id);
+    }
   }
 }

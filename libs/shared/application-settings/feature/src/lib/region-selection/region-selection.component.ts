@@ -15,7 +15,7 @@ import { featureScopeName } from '../transloco.scope';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 
 @Component({
-	selector: 'mep-region-selection',
+  selector: 'mep-region-selection',
   templateUrl: './region-selection.component.html',
   styleUrls: ['./region-selection.component.scss'],
   standalone: false

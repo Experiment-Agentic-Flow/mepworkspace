@@ -10,7 +10,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { map } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-auto-rename-drawings-container',
+  selector: 'mep-auto-rename-drawings-container',
   templateUrl: './auto-rename-drawings-container.component.html',
   styleUrls: ['./auto-rename-drawings-container.component.scss'],
   providers: [AutoRenameDrawingsContainerFacade],

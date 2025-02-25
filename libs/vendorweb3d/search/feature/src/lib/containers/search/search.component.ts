@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Observable, skip, Subject, takeUntil, take, combineLatest, filter } from 'rxjs';
 import { ProductSelectionService } from '../../services/product-selection.service';
@@ -33,12 +33,12 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { DownloadNotificationsService } from '../../services/download-notifications.service';
 
 @Component({
-	selector: 'mep-search',
+  selector: 'mep-search',
   templateUrl: './search.component.html',
   styleUrls: ['./search.component.scss'],
-  standalone: false
+  standalone: false,
 })
-export class SearchComponent implements OnInit, AfterViewInit {
+export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('treeContainer') treeContainer!: ElementRef;
 
   toggleTreeView: boolean;
@@ -58,9 +58,8 @@ export class SearchComponent implements OnInit, AfterViewInit {
   selectedProducts: Product[];
   productsPageSelectionState: boolean | null; // false - unchecked, true - checked, null - indeterminate
   hasExtendedAccess: boolean;
-  productDetails$: Observable<any>;
+  productDetails$: Observable<ProductDetails>;
   areProductDetailsLoading$: Observable<boolean>;
-  productDetailsLoadingError$: Observable<any>;
   isProductPopupVisible$: Observable<boolean>;
   isDownloadsPopupVisible$: Observable<boolean>;
   isSignInPopupVisible$: Observable<boolean>;
@@ -109,7 +108,6 @@ export class SearchComponent implements OnInit, AfterViewInit {
 
     this.productDetails$ = this.productFacade.productDetails$;
     this.areProductDetailsLoading$ = this.productFacade.areProductDetailsLoading$;
-    this.productDetailsLoadingError$ = this.productFacade.productDetailsLoadingError$;
     this.isProductPopupVisible$ = this.popupControlService.showProductPopup;
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
@@ -332,7 +330,7 @@ export class SearchComponent implements OnInit, AfterViewInit {
   }
 
   onPageChange(event: CustomEvent): void {
-    !this.areProductsLoading && this.loadProducts(this.searchKey, event.detail);
+    if(!this.areProductsLoading) this.loadProducts(this.searchKey, event.detail);
   }
 
   subscribeToElementsResize(): void {
@@ -369,24 +367,28 @@ export class SearchComponent implements OnInit, AfterViewInit {
     this.showToastNotification = showToastNotification;
   }
 
-  trackProducts(index: number, product: Product): number {
+  trackProducts(product: Product): number {
     return product.id;
   }
 
-  initDownloadNotifications() {
+  initDownloadNotifications(): void {
     this.downloadNotificationsService.initDownloadNotifications(this.hasExtendedAccess);
-    this.downloadNotificationsService.toastConfig$.pipe(takeUntil(this.unsubscribe)).subscribe((config) => {
-      if (config) {
-        this.toastConfig = config;
-        this.showToastNotification = true;
-      }
-    });
-    this.downloadNotificationsService.actionType$.pipe(takeUntil(this.unsubscribe)).subscribe((actionType) => {
-      if (actionType === ActionType.Download) {
-        this.searchFacade.clearSelectedProductsWithFiles();
-        this.selectionService.clearSelectedProductsPerPage();
-      }
-    });
+    this.downloadNotificationsService.toastConfig$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((config: ToastConfig): void => {
+        if (config) {
+          this.toastConfig = config;
+          this.showToastNotification = true;
+        }
+      });
+    this.downloadNotificationsService.actionType$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((actionType: string): void => {
+        if (actionType === ActionType.Download) {
+          this.searchFacade.clearSelectedProductsWithFiles();
+          this.selectionService.clearSelectedProductsPerPage();
+        }
+      });
   }
 
   private checkUserAccess(): void {

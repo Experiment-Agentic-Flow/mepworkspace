@@ -17,7 +17,7 @@ describe('ImageFallbackDirective', () => {
 
   it('should set the fallback image on error', () => {
     const imgElement: HTMLImageElement = elementRef.nativeElement;
-    directive.appImageFallback = 'fallback.jpg';
+    directive.mepImageFallback = 'fallback.jpg';
     directive.onError();
     const expectedUrl = `${location.protocol}//${location.host}/fallback.jpg`;
     expect(imgElement.src).toBe(expectedUrl);
@@ -25,7 +25,7 @@ describe('ImageFallbackDirective', () => {
 
   it('should set the default image if no fallback is provided', () => {
     const imgElement: HTMLImageElement = elementRef.nativeElement;
-    directive.appImageFallback = '';
+    directive.mepImageFallback = '';
     directive.onError();
     const expectedUrl = `${location.protocol}//${location.host}${DEFAULT_IMAGE}`;
     expect(imgElement.src).toBe(expectedUrl);

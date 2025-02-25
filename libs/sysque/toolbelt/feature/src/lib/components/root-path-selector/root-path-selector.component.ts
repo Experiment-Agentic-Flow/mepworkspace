@@ -10,7 +10,7 @@ import {
 } from '../../../../../data-access/src/lib/domain/facades-models/root-path-selector-facade-interface';
 
 @Component({
-	selector: 'sysque-root-path-selector',
+  selector: 'sysque-root-path-selector',
   templateUrl: './root-path-selector.component.html',
   styleUrls: ['./root-path-selector.component.scss'],
   standalone: false

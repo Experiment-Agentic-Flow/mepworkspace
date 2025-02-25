@@ -1,4 +1,4 @@
-<div class="request-license-container">
+<div class="request-license-container" [ngClass]="{'request-license-success' : pageMode === PAGE_MODE_SUCCESS}">
   <div class="header-wrapper">
     <mep-request-license-header></mep-request-license-header>
   </div>

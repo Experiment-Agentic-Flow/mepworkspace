@@ -228,14 +228,14 @@ describe('Import Item Reduced', () => {
             hasError: false,
           },
         },
-        ImportItemsActions.collectionExtractionInProgress({ estimatedTimeRemaining: 1000 })
+        ImportItemsActions.collectionExtractionInProgress({ estimatedTimeRemaining: 1000, progressValue: 10 })
       );
 
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.collectionExtractionInProgress);
     });
 
 
-    it('should update the time remaining with a multiplier of 3 initially', () => {
+    it('should set the time remaining to collection extraction in progress', () => {
       const result = importItemsReducer(
         {
           ...state,
@@ -249,38 +249,13 @@ describe('Import Item Reduced', () => {
             hasError: false,
           },
         },
-        ImportItemsActions.collectionExtractionInProgress({ estimatedTimeRemaining: 10 })
+        ImportItemsActions.collectionExtractionInProgress({ estimatedTimeRemaining: 10, progressValue: 0 })
       );
 
-      expect(result.progressMultiplier).toEqual(3);
-      expect(result.selectedFile.estimatedTimeRemaining).toEqual(30);
+      expect(result.selectedFile.estimatedTimeRemaining).toEqual(10);
     });
 
-    it('should update the time remaining with a reduced multiplier when time remaining is < 1', () => {
-      const result = importItemsReducer(
-        {
-          ...state,
-          progressMultiplier: 3,
-          selectedFile: {
-            file: new File([''], 'filename'),
-            id: 'id-1',
-            progressValue: 0,
-            estimatedTimeRemaining: 10,
-            uploadStartTime: new Date().getTime(),
-            importStatus: undefined,
-            hasError: false,
-          },
-        },
-        ImportItemsActions.collectionExtractionInProgress({ estimatedTimeRemaining: 0 })
-      );
-
-      expect(result.progressMultiplier).toEqual(2);
-      expect(result.selectedFile.estimatedTimeRemaining).toEqual(2);
-    });
-  });
-
-  describe('collectionExtracted', () => {
-    it('should increase file progress value when collection extracted from file', () => {
+    it('should set the progress to collection extraction in progress', () => {
       const result = importItemsReducer(
         {
           ...state,
@@ -294,10 +269,10 @@ describe('Import Item Reduced', () => {
             hasError: false,
           },
         },
-        ImportItemsActions.collectionExtracted()
+        ImportItemsActions.collectionExtractionInProgress({ estimatedTimeRemaining: null, progressValue: 10 })
       );
 
-      expect(result.selectedFile.progressValue).toEqual(5);
+      expect(result.selectedFile.progressValue).toEqual(10);
     });
   });
 
@@ -321,51 +296,28 @@ describe('Import Item Reduced', () => {
 
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.fileExtractionCompleted);
     });
-  });
 
-  describe('dataStagingInProgress', () => {
-    it('should increase file progress value when data staging in progress and the received estimated time remaining is null', () => {
+    it('should set estimated time remaining to undefined when file extraction completed', () => {
       const result = importItemsReducer(
         {
           ...state,
           selectedFile: {
             file: new File([''], 'filename'),
             id: 'id-1',
-            progressValue: 0,
-            estimatedTimeRemaining: undefined,
+            progressValue: 50,
+            estimatedTimeRemaining: 100,
             uploadStartTime: new Date().getTime(),
             importStatus: undefined,
             hasError: false,
           },
         },
-        ImportItemsActions.dataStagingInProgress({ estimatedTimeRemaining: null })
+        ImportItemsActions.fileExtractionCompleted()
       );
 
-      expect(result.selectedFile.progressValue).toEqual(2);
-      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.dataStagingInProgress);
+      expect(result.selectedFile.estimatedTimeRemaining).toEqual(undefined);
     });
 
-    it('should set the estimated time remaining when data staging in progress and the received estimated time remaining is not null', () => {
-      const result = importItemsReducer(
-        {
-          ...state,
-          selectedFile: {
-            file: new File([''], 'filename'),
-            id: 'id-1',
-            progressValue: 0,
-            estimatedTimeRemaining: undefined,
-            uploadStartTime: new Date().getTime(),
-            importStatus: undefined,
-            hasError: false,
-          },
-        },
-        ImportItemsActions.dataStagingInProgress({ estimatedTimeRemaining: 1000 })
-      );
-
-      expect(result.selectedFile.estimatedTimeRemaining).toEqual(1000);
-    });
-
-    it('should not change the progress value when data staging in progress and the received estimated time remaining is not null', () => {
+    it('should set progress value to 100 when file extraction completed', () => {
       const result = importItemsReducer(
         {
           ...state,
@@ -379,10 +331,53 @@ describe('Import Item Reduced', () => {
             hasError: false,
           },
         },
-        ImportItemsActions.dataStagingInProgress({ estimatedTimeRemaining: 1000 })
+        ImportItemsActions.fileExtractionCompleted()
       );
 
-      expect(result.selectedFile.progressValue).toEqual(50);
+      expect(result.selectedFile.progressValue).toEqual(100);
+    });
+  });
+
+  describe('dataStagingInProgress', () => {
+    it('should set file progress value when data staging in progress', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+            hasError: false,
+          },
+        },
+        ImportItemsActions.dataStagingInProgress({ estimatedTimeRemaining: null, progressValue: 10 })
+      );
+
+      expect(result.selectedFile.progressValue).toEqual(10);
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.dataStagingInProgress);
+    });
+
+    it('should set the estimated time remaining when data staging in progress', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+            hasError: false,
+          },
+        },
+        ImportItemsActions.dataStagingInProgress({ estimatedTimeRemaining: 1000, progressValue: 10 })
+      );
+
+      expect(result.selectedFile.estimatedTimeRemaining).toEqual(1000);
     });
   });
 
@@ -491,7 +486,7 @@ describe('Import Item Reduced', () => {
 
     it('should NOT mark the selected file as having an error when processing', () => {
       const selectedFile = createSelectedFile({
-        importStatus: ImportItemsStatus.collectionExtracted,
+        importStatus: ImportItemsStatus.collectionExtractionInProgress,
       });
       const result = importItemsReducer(
         {

@@ -1,10 +1,10 @@
 import { Component, OnInit } from '@angular/core';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { PopupControlService } from '../../services/popup/popup-control.service';
 import { Observable } from 'rxjs';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
-	selector: 'mep-disclaimer-popup',
+  selector: 'mep-disclaimer-popup',
   templateUrl: './disclaimer-popup.component.html',
   styleUrl: './disclaimer-popup.component.scss',
   standalone: false

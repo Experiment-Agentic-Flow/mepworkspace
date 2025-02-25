@@ -14,7 +14,7 @@ export class GridOptions {
 }
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
   selector: 'grid-options-popup',
   templateUrl: './grid-options-popup.component.html',
   styleUrls: [

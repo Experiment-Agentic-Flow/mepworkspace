@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 
 @Component({
-	// tslint:disable-next-line:component-selector
+  // tslint:disable-next-line:component-selector
   selector: 'trimble-button',
   templateUrl: './trimble-button.component.html',
   styleUrls: ['./trimble-button.component.scss'],

@@ -35,7 +35,7 @@ export const enum StepIndicators {
 }
 
 @Component({
-	selector: 'twineworkspace-wbs-create',
+  selector: 'twineworkspace-wbs-create',
   templateUrl: './wbs-create.component.html',
   styleUrls: ['./wbs-create.component.scss'],
   host: {

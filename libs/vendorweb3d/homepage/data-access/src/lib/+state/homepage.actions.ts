@@ -21,6 +21,7 @@ export const loadCategoriesSuccess = createAction(
 export const loadCategoriesFailure = createAction(
   '[Categories] Load Categories Failure',
   props<{
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     errorMessage: any;
   }>()
 );

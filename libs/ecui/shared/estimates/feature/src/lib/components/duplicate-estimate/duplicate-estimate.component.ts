@@ -37,7 +37,7 @@ export class DuplicateEstimateData {
 }
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
   selector: 'duplicate-estimate',
   templateUrl: './duplicate-estimate.component.html',
   styleUrls: [

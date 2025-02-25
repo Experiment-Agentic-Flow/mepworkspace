@@ -5,7 +5,7 @@ import { TakeoffIdentifier } from '../../models/takeoff-identifier';
 import { TakeoffMode } from '../../models/takeoff-mode';
 
 @Component({
-	selector: 'mep-item-quantity',
+  selector: 'mep-item-quantity',
   templateUrl: './item-quantity.component.html',
   styleUrls: ['./item-quantity.component.scss'],
   standalone: false

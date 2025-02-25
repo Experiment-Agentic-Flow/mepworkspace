@@ -4,7 +4,7 @@ import { TestBed, inject } from '@angular/core/testing';
 import { CanComponentDeactivate, CanDeactivateGuard } from './can-deactivate.guard';
 
 @Component({
-	template: '',
+  template: '',
   standalone: false
 })
 class FakeWithoutCanDeactivateComponent {}

@@ -11,7 +11,7 @@ import { from, map, Observable } from 'rxjs';
 validateDevExtremeLicense();
 
 @Component({
-	selector: 'hcworkspace-root',
+  selector: 'hcworkspace-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
   standalone: false

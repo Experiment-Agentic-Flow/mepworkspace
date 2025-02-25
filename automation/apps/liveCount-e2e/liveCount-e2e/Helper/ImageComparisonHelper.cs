@@ -25,10 +25,10 @@ namespace liveCount_e2e.Helper
       try
       {
         // Define file paths
-        string baselinePath = GetImagePath("BaselineImage", baselineFileName);
-        string actualImagePath = GetImagePath("ActualImage", actualFileName);
-        string croppedImagePath = GetImagePath("ActualCroppedImage", croppedFileName);
-        string diffImagePath = GetImagePath("DiffImage", $"Diff-{actualFileName}");
+        string baselinePath = Path.Combine(_baseDirectory, "BaselineImage", baselineFileName);
+        string actualImagePath = Path.Combine(_baseDirectory, "ActualImage", actualFileName);
+        string croppedImagePath = Path.Combine(_baseDirectory, "ActualCroppedImage", croppedFileName);
+        string diffImagePath = Path.Combine(_baseDirectory, "DiffImage", $"Diff-{actualFileName}");
 
         // Step 1: Capture and save screenshot
         CaptureAndSaveScreenshot(actualImagePath);

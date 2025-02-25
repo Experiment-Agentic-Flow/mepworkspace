@@ -13,7 +13,7 @@ import { GroupMode, ViewSortInfo } from 'libs/ecui/ui-common/src/lib/components/
 //import { ViewSortOrGroup } from '../../../../views/ViewSortOrGroup';
 
 @Component({
-	selector: 'twineworkspace-group-sort-row',
+  selector: 'twineworkspace-group-sort-row',
   templateUrl: './group-sort-row.component.html',
   styleUrls: ['./group-sort-row.component.scss'],
   standalone: false

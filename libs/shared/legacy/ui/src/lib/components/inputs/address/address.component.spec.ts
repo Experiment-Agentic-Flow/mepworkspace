@@ -12,7 +12,7 @@ describe('AddressComponent', () => {
   const formBuilder: FormBuilder = new FormBuilder();
 
   @Component({
-	selector: 'mep-country-select', template: '',
+  selector: 'mep-country-select', template: '',
   standalone: false
 })
   class CountrySelectStubComponent {

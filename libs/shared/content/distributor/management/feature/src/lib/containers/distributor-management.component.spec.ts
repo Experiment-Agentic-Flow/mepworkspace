@@ -10,7 +10,7 @@ import { DistributorsGridComponent } from '../components/distributors-grid/distr
 import { DistributorManagementComponent } from './distributor-management.component';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 @Component({
-	template: '',
+  template: '',
   standalone: false
 })
 class StubComponent {}

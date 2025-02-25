@@ -7,4 +7,5 @@ export enum ToolbarOptions {
   EstimateAssemblies = 'estimate-assemblies',
   HVAC = 'hvac',
   Recommended = 'recommended',
+  Designations = 'designations',
 }

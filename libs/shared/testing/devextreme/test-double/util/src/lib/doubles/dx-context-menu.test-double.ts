@@ -5,7 +5,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
-	selector: 'dx-context-menu', template: '',
+  selector: 'dx-context-menu', template: '',
   standalone: false
 })
 export class DxContextMenuDoubleComponent {

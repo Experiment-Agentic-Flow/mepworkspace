@@ -13,7 +13,7 @@ describe('ToolbarComponent', () => {
   let component: ToolbarComponent;
   let fixture: ComponentFixture<ToolbarComponent>;
   let searchFacade: Vendorweb3dSearchFacade;
-  let mockActivatedRoute: any;
+  let mockActivatedRoute: Partial<ActivatedRoute>;
   let mockSearchControlService: Partial<SearchControlService>;
 
   beforeEach(async () => {

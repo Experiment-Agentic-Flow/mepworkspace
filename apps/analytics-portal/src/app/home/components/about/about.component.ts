@@ -22,7 +22,7 @@ import { LogService } from '../../../../../src/app/services/log.service';
 import { VersionService } from '../../../../../src/app/services/version.service';
 
 @Component({
-	selector: 'app-about',
+  selector: 'app-about',
   templateUrl: './about.component.html',
   styleUrls: ['./about.component.scss'],
   standalone: false

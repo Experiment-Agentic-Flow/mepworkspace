@@ -5,7 +5,7 @@ import { Component } from '@angular/core';
 import { DxDataGridModule } from 'devextreme-angular';
 
 @Component({
-	template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
+  template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-custom-cell-template [extensionMethods]="extensionMethods"></mep-custom-cell-template>
   </dx-data-grid>`,
   standalone: false

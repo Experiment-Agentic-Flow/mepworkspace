@@ -35,7 +35,7 @@ export const ChipWbsBoxConsts = {
 };
 // Chip in WBS bounding box in cost library creation wizard
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
   selector: 'chip-wbsbox',
   templateUrl: './chip-wbsbox.component.html',
   styleUrls: ['./chip-wbsbox.component.css'],

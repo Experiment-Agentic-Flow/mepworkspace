@@ -13,7 +13,7 @@ import { BreadcrumbItemDirective } from './breadcrumb-item.directive';
 import { BreadcrumbDefinition, BreadcrumbService } from './breadcrumb.service';
 
 @Component({
-	selector: 'xng-breadcrumb',
+  selector: 'xng-breadcrumb',
   templateUrl: './breadcrumb.component.html',
   styleUrls: ['./breadcrumb.component.css'],
   encapsulation: ViewEncapsulation.None,

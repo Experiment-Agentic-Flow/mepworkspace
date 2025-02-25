@@ -8,7 +8,7 @@ import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/gra
 import { map } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-iso-quantity-popup',
+  selector: 'mep-iso-quantity-popup',
   templateUrl: './iso-quantity-popup.component.html',
   styleUrls: ['./iso-quantity-popup.component.scss'],
   standalone: false

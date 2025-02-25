@@ -5,7 +5,7 @@
 import { Component, Input } from '@angular/core';
 
 @Component({
-	selector: 'dxo-lookup', template: '',
+  selector: 'dxo-lookup', template: '',
   standalone: false
 })
 export class DxLookupTestDoubleComponent {

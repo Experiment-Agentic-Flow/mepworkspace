@@ -1,11 +1,13 @@
 <div *transloco="let t; read: 'modelsFeature.templateOptions'" class="template-options-container">
-  <dx-menu>
+  <dx-menu
+    (onItemClick)="onItemClick($event)"
+  >
     <dxi-item>
       <button class="template-options-trigger theme-button-primary-outline">
-        {{t('title')}}
+        {{t('buttonText')}}
         <i class="modus-icons" aria-hidden="true">caret_down</i>
       </button>
-      <dxi-item [id]="'header'" [text]="t('title')" [template]="'headerTemplate'"></dxi-item>
+      <dxi-item [id]="'header'" [text]="t('headerText')" [template]="'headerTemplate'"></dxi-item>
       <dxi-item [id]="options.saveAs" [text]="t(options.saveAs)" [disabled]="disableSaveAs"
         [template]="'standardTemplate'"></dxi-item>
     </dxi-item>

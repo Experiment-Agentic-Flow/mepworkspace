@@ -31,7 +31,7 @@ import DataSource from 'devextreme/data/data_source';
 import { cloneDeep } from 'lodash';
 
 @Component({
-	selector: 'mep-pricing-results',
+  selector: 'mep-pricing-results',
   templateUrl: './pricing-results.component.html',
   styleUrls: ['./pricing-results.component.scss'],
   providers: [

@@ -57,7 +57,7 @@ describe('ScalesEffects', () => {
           },
         ],
       };
-      const getScalesSpy = spyOn(scalesService, 'getScales').and.returnValues(<any>of(mockScales.data));
+      const getScalesSpy = jest.spyOn(scalesService, 'getScales').mockReturnValue(<any>of(mockScales.data));
 
       actions$ = hot('a', { a: ScalesActions.loadScales() });
 
@@ -75,7 +75,7 @@ describe('ScalesEffects', () => {
     it('should dispatch loadScalesError action when service return result invalid', () => {
       const settingsService = TestBed.inject(ScalesService);
       actions$ = hot('a', { a: ScalesActions.loadScales() });
-      const serviceSpy = spyOn(settingsService, 'getScales').and.returnValue(<any>throwError(''));
+      const serviceSpy = jest.spyOn(settingsService, 'getScales').mockReturnValue(<any>throwError(''));
       effects = TestBed.inject(ScalesEffects);
       expect(effects.loadScales$).toBeObservable(hot('a', { a: ScalesActions.loadScalesError() }));
     });
@@ -87,7 +87,7 @@ describe('ScalesEffects', () => {
       const mockScale = <any>{ name: 'first' };
       const mockCreatedScale = <any>{ name: 'first' };
       actions$ = hot('a', { a: ScalesActions.createScale(mockScale) });
-      const serviceSpy = spyOn(scalesService, 'createScale').and.returnValue(<any>of(mockCreatedScale));
+      const serviceSpy = jest.spyOn(scalesService, 'createScale').mockReturnValue(<any>of(mockCreatedScale));
       effects = TestBed.inject(ScalesEffects);
 
       expect(effects.createScale$).toBeObservable(
@@ -106,7 +106,7 @@ describe('ScalesEffects', () => {
       const mockScale = <any>{ name: 'first' };
       actions$ = hot('a', { a: ScalesActions.createScale(mockScale) });
 
-      const serviceSpy = spyOn(scalesService, 'createScale').and.returnValue(<any>throwError(''));
+      const serviceSpy = jest.spyOn(scalesService, 'createScale').mockReturnValue(<any>throwError(''));
       effects = TestBed.inject(ScalesEffects);
       expect(effects.createScale$).toBeObservable(hot('a', { a: ScalesActions.createScaleError() }));
     });
@@ -117,7 +117,7 @@ describe('ScalesEffects', () => {
       actions$ = hot('a', { a: ScalesActions.deleteScale() });
 
       const scalesServiceStub = TestBed.inject(ScalesService);
-      const drawingServiceSpy = spyOn(scalesServiceStub, 'deleteScale').and.returnValue(cold('a|', {}));
+      const drawingServiceSpy = jest.spyOn(scalesServiceStub, 'deleteScale').mockReturnValue(cold('a|', {}));
 
       const subject: ScalesEffects = TestBed.inject(ScalesEffects);
       subject.deleteScale$.subscribe();
@@ -130,7 +130,7 @@ describe('ScalesEffects', () => {
       const scalesService = TestBed.inject(ScalesService);
       actions$ = hot('a', { a: ScalesActions.deleteScale() });
 
-      spyOn(scalesService, 'deleteScale').and.returnValue(<any>throwError(''));
+      jest.spyOn(scalesService, 'deleteScale').mockReturnValue(<any>throwError(''));
       effects = TestBed.inject(ScalesEffects);
       expect(effects.deleteScale$).toBeObservable(hot('a', { a: ScalesActions.deleteScaleFailed() }));
     });

@@ -1,7 +1,7 @@
 import { Component, Input } from "@angular/core"
 
 @Component({
-	selector: "twineworkspace-empty-state",
+  selector: "twineworkspace-empty-state",
     templateUrl: "./empty-state.component.html",
     styleUrls: [ "./empty-state.component.css" ],
   standalone: false

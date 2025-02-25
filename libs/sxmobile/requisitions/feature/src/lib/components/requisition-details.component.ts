@@ -7,7 +7,7 @@ import { RequisitionDetails, RequisitionStatuses } from '@hcworkspace/sxmobile/r
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
-	selector: 'mep-requisition-details',
+  selector: 'mep-requisition-details',
   templateUrl: './requisition-details.component.html',
   styleUrl: './requisition-details.component.scss',
   standalone: false

@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { GeneralExpensePricingModel } from '@hcworkspace/hcui/closeout/data-access';
 
 @Component({
-	selector: 'mep-finalgeneralexpense',
+  selector: 'mep-finalgeneralexpense',
   templateUrl: './finalgeneralexpense.component.html',
   styleUrls: ['./finalgeneralexpense.component.scss', '../finalmaster/finalmaster.component.scss'],
   standalone: false

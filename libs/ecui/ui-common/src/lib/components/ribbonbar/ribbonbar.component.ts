@@ -9,7 +9,7 @@ import { MoreComponent } from "./more/more.Component";
 
 // = Old twine-menu
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
   selector: "ribbonbar",
   templateUrl: "./ribbonbar.component.html",
   styleUrls: ["ribbonbar.component.css"],

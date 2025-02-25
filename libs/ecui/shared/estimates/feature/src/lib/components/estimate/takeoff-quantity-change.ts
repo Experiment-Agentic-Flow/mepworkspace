@@ -6,6 +6,7 @@ import {
   FieldPath,
   FieldUtils,
   TwineException,
+  UndoRedoStack,
 } from '@hcworkspace/ecui/utils-common';
 import {
   ChangeType,
@@ -13,8 +14,6 @@ import {
 } from '@hcworkspace/ecui/utils-common-model';
 import {
   ViewState,
-  ViewTableRowsChangedReason,
-  UndoRedoStack,
   SnackbarEntryActionType,
   SnackbarEntryMessageType,
   SnackbarService
