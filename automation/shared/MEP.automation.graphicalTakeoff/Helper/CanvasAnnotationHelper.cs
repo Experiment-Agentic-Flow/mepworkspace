@@ -171,15 +171,5 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _actions.Perform();
       _canvasKeyboardShortcutsHelper.UncountDefaultShortcutKeyUp();
     }
-    public void MoveMouseForBends(PointCoords[] points)
-    {
-      _actions.Reset();
-      foreach (PointCoords point in points)
-      {
-        _actions.MoveToElementWithBends(_graphicalTakeoffAnnotationPage.AnnotationCanvas(), point.X, point.Y,150).Click().Build();
-      }
-
-      _actions.Perform();
-    }
   }
 }

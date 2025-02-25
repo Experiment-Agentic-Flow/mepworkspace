@@ -107,17 +107,12 @@ namespace hcui_e2e.Helpers.Common
     private DefaultDrawingScales scale = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[2];
     private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
     private PointCoords[] drawingPointCoords = { new(207, 200), new(407, 400) };
-    //private PointCoords[] drawingPoint3Coords = { new(207, 200), new(407, 400), new(607, 600) };
-    private PointCoords[] drawingPoint3Coords = { new(207, 200), new(407, 400), new(307, 300) };
-    //private PointCoords[] drawingPoint3Coords = { new(800, 200), new(407, 400), new(307, 300) };
+    private PointCoords[] drawingPoint3Coords = { new(207, 200), new(407, 400), new(607, 600) };
     private PointCoords[] offsetDrawingPointCoords = { new(807, 200), new(1007, 400) };
     private PointCoords[] offsetDrawingPoint3Coords = { new(807, 200), new(1007, 400), new(1207, 600) };
     private PointCoords[] offsetSinglePointCoordsSelection = { new(1007, 400) };
     private PointCoords[] singlePointCoordsSelection = { new(407, 400) };
-
-    private PointCoords[] drawingPointCoordsBend1 = { new(207, 200), new(407, 400), new(407, 400) };
-    private PointCoords[] drawingPointCoordsBend2 = { new(50, 0), new(50, 100) };
-
+    private PointCoords[] drawingPointCoordsForBends = { new(207, 200), new(407, 400), new(950, 600), new(950, 400) };
     private string firstFavoriteListName = favoritesData[0].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private static List<FavoritesDataModel> favoritesData = JsonConvert.DeserializeObject<List<FavoritesDataModel>>(File.ReadAllText(@"TestData/FavoritesLists/FavoritesLists.json"));
     private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
@@ -1527,7 +1522,6 @@ namespace hcui_e2e.Helpers.Common
       else _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
-
     public void CommonStepsToTakeoffALengthBasedTradeServiceItemWithBendsInGraphical()
     {
       CommonStepsTillTakeOffWithDrawings();
@@ -1535,19 +1529,13 @@ namespace hcui_e2e.Helpers.Common
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       SearchForLibraryInGraphicalTakeOff(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
       TakeOffLibraryContentInGraphicalTakeOff();
-      CommonStepsToDrawInCanvasAndContextMenuCommit(true,3);
+      CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit();
     }
-
-    public void Bends()
+    public void CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit()
     {
       _waitHelper.PowerNap("large");
-
-
-      _canvasAnnotationHelper.MoveMouseForBends(singlePointCoordsSelection);
-
-
-      _waitHelper.PowerNap("large");
-      CommonStepsToContextMenuCommit();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointCoordsForBends);
+       CommonStepsToContextMenuCommit(true);
     }
   }
 }

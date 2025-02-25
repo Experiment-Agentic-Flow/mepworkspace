@@ -431,8 +431,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When(@"the estimator takeoff a Length based Trade Service item with bends in Graphical Takeoff")]
     public void WhenTheEstimatorTakeoffALengthBasedTradeServiceItemWithBendsInGraphicalTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemInGraphical();
-      //_commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemWithBendsInGraphical();
+      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemWithBendsInGraphical();
     }
 
     [Then(@"the item created with bends in audit trail")]
@@ -440,7 +439,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     {
       _auditTrailHelper.NavigateToAuditTrailAndWait();
       _waitHelper.PowerNap("xlarge");
-      Assert.Equal(1, 1);
+      Assert.Equal(3, _auditTrailPage.ReturnNoOfRowsInGrid());
     }
 
   }
