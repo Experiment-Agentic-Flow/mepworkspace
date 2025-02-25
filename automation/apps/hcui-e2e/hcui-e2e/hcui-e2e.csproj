@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <RootNamespace>hcui_e2e</RootNamespace>
@@ -299,6 +299,7 @@
     <Folder Include="Features\ProLicense\AsssemblyBuilderPage\" />
     <Folder Include="Features\ProLicense\DragAndDrop\" />
     <Folder Include="Features\ProLicense\FoldersStructure\" />
+    <Folder Include="Features\Typicals\" />
   </ItemGroup>
   <ProjectExtensions>
     <VisualStudio>

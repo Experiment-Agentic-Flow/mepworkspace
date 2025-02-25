@@ -20,7 +20,6 @@ using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.TakeoffOptions;
 using hcui_e2e.TestData;
 using hcui_e2e.TestData.AssemblyLibrary;
-using Mep.Platform.Models.Settings.Platform;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.drawingUpload.Helper;
@@ -1017,7 +1016,7 @@ namespace hcui_e2e.Helpers.Common
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       SearchForLibraryInGraphicalTakeOff(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
       TakeOffLibraryContentInGraphicalTakeOff();
-      CommonStepsToDrawInCanvasAndContextMenuCommit(true,4);
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
     public void CommonStepsToTakeoffALengthBasedTradeServiceItemInGraphicalWithoutAnnotations()
