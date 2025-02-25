@@ -1,38 +1,37 @@
-import { TestBed, inject } from '@angular/core/testing';
-import { UrlTree } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import { GuardResult, Router, UrlTree } from '@angular/router';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { EMPTY, of } from 'rxjs';
-import { RedirectFeatureFlagGuard } from './redirectfeatureflag.guard';
+import { MockService } from 'ng-mocks';
+import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
+import { canActivateWithFeatureFlag } from './redirectfeatureflag.guard';
 
-describe('RedirectFeatureFlagGuard', () => {
-  let guard: RedirectFeatureFlagGuard;
+describe('canActivateWithFeatureFlag', () => {
   let featureFlagApi: FeatureFlagsApi;
+  let router: Router;
 
   beforeEach(() => {
     featureFlagApi = <any>{
       featureFlagData$: EMPTY,
     };
 
-    TestBed.configureTestingModule({
-      providers: [RedirectFeatureFlagGuard, { provide: FeatureFlagsApi, useFactory: () => featureFlagApi }],
+    router = MockService(Router, {
+      parseUrl: (url) => {
+        return {
+          toString: () => url,
+        } as UrlTree;
+      },
     });
-    guard = TestBed.inject(RedirectFeatureFlagGuard);
-  });
 
-  it('should inject the guard', inject(
-    [RedirectFeatureFlagGuard],
-    (redirectFeatureFlagGuard: RedirectFeatureFlagGuard) => {
-      expect(redirectFeatureFlagGuard).toBeTruthy();
-    }
-  ));
-
-  it('should build a tree', async () => {
-    const tree = await guard.buildTree('url');
-    expect(tree).toBeTruthy();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagApi },
+        { provide: Router, useValue: router },
+      ],
+    });
   });
 
   describe('canActivate', () => {
-    it('should activate if feature flag is false', () => {
+    it('should activate if feature flag is false', async () => {
       featureFlagApi.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: false });
 
       const nextData = <any>{
@@ -45,15 +44,14 @@ describe('RedirectFeatureFlagGuard', () => {
         },
       };
 
-      const result$ = guard.canActivate(nextData);
-
-      let result;
-      result$.subscribe((activateResult) => (result = activateResult));
+      const result = await TestBed.runInInjectionContext(() =>
+        firstValueFrom(canActivateWithFeatureFlag(nextData, undefined) as Observable<GuardResult>)
+      );
 
       expect(result).toEqual(true);
     });
 
-    it('should not activate if feature flag is true', () => {
+    it('should not activate if feature flag is true', async () => {
       featureFlagApi.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: true });
 
       const nextData = <any>{
@@ -66,14 +64,14 @@ describe('RedirectFeatureFlagGuard', () => {
         },
       };
 
-      const buildTreeSpy = jest.spyOn(guard, 'buildTree').mockReturnValue(of(new UrlTree()));
-      const result$ = guard.canActivate(nextData);
-      result$.subscribe();
+      const result = await TestBed.runInInjectionContext(() =>
+        firstValueFrom(canActivateWithFeatureFlag(nextData, undefined) as Observable<GuardResult>)
+      );
 
-      expect(buildTreeSpy).toHaveBeenCalledWith('my-route');
+      expect((result as UrlTree).toString()).toEqual('my-route');
     });
 
-    it('should redirect to default home path if useDefaultRedirect is true or redirectTo is empty', () => {
+    it('should redirect to default home path if useDefaultRedirect is true or redirectTo is empty', async () => {
       featureFlagApi.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: true });
 
       const nextData = <any>{
@@ -86,12 +84,11 @@ describe('RedirectFeatureFlagGuard', () => {
         },
       };
 
-      const buildTreeSpy = jest.spyOn(guard, 'buildTree').mockReturnValue(of(new UrlTree()));
+      const result = await TestBed.runInInjectionContext(() =>
+        firstValueFrom(canActivateWithFeatureFlag(nextData, undefined) as Observable<GuardResult>)
+      );
 
-      const result$ = guard.canActivate(nextData);
-      result$.subscribe();
-
-      expect(buildTreeSpy).toHaveBeenCalledWith('');
+      expect((result as UrlTree).toString()).toEqual('');
     });
   });
 
@@ -106,26 +103,24 @@ describe('RedirectFeatureFlagGuard', () => {
       },
     };
 
-    it('should redirect to the specified path if feature flag value is true', () => {
+    it('should redirect to the specified path if feature flag value is true', async () => {
       featureFlagApi.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: true });
 
-      const buildTreeSpy = jest.spyOn(guard, 'buildTree').mockReturnValue(of(new UrlTree()));
+      const result = await TestBed.runInInjectionContext(() =>
+        firstValueFrom(canActivateWithFeatureFlag(nextData, undefined) as Observable<GuardResult>)
+      );
 
-      const result$ = guard.activateRoute(nextData);
-      result$.subscribe();
-
-      expect(buildTreeSpy).toHaveBeenCalledWith('my-route');
+      expect((result as UrlTree).toString()).toEqual('my-route');
     });
 
-    it('should return true if feature flag value is false', () => {
+    it('should return true if feature flag value is false', async () => {
       featureFlagApi.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: false });
 
-      const result$ = guard.activateRoute(nextData);
+      const result = await TestBed.runInInjectionContext(() =>
+        firstValueFrom(canActivateWithFeatureFlag(nextData, undefined) as Observable<GuardResult>)
+      );
 
-      let result;
-      result$.subscribe((activateResult) => (result = activateResult));
-
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
     });
   });
 
@@ -140,26 +135,24 @@ describe('RedirectFeatureFlagGuard', () => {
       },
     };
 
-    it('should redirect to the specified path if feature flag value is true', () => {
+    it('should redirect to the specified path if feature flag value is true', async () => {
       featureFlagApi.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: true });
 
-      const buildTreeSpy = jest.spyOn(guard, 'buildTree').mockReturnValue(of(new UrlTree()));
+      const result = await TestBed.runInInjectionContext(() =>
+        firstValueFrom(canActivateWithFeatureFlag(nextData, undefined) as Observable<GuardResult>)
+      );
 
-      const result$ = guard.canActivateChild(nextData);
-      result$.subscribe();
-
-      expect(buildTreeSpy).toHaveBeenCalledWith('my-route');
+      expect((result as UrlTree).toString()).toEqual('my-route');
     });
 
-    it('should return true if feature flag value is false', () => {
+    it('should return true if feature flag value is false', async () => {
       featureFlagApi.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: false });
 
-      const result$ = guard.canActivateChild(nextData);
+      const result = await TestBed.runInInjectionContext(() =>
+        firstValueFrom(canActivateWithFeatureFlag(nextData, undefined) as Observable<GuardResult>)
+      );
 
-      let result;
-      result$.subscribe((activateResult) => (result = activateResult));
-
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
     });
   });
 });

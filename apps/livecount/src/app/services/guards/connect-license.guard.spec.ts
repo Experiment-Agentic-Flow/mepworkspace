@@ -1,13 +1,11 @@
-import { inject, TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
-
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRouteSnapshot, GuardResult, Router, UrlTree } from '@angular/router';
 import { MockService } from 'ng-mocks';
-import { EMPTY, firstValueFrom, of } from 'rxjs';
+import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
 import { LivecountConnectLicenseService } from '../../module-services/livecount-connect-license.service';
-import { ConnectLicenseGuard } from './connect-license.guard';
+import { canActivateWithConnectLicense } from './connect-license.guard';
 
-describe('ConnectLicenseGuard', () => {
-  let subject: ConnectLicenseGuard;
+describe('canActivateWithConnectLicense', () => {
   let livecountConnectLicenseService: LivecountConnectLicenseService;
   let router: Router;
 
@@ -16,32 +14,34 @@ describe('ConnectLicenseGuard', () => {
       enableTrimbleConnectProjects$: EMPTY,
     });
 
-    router = MockService(Router);
+    router = MockService(Router, {
+      parseUrl: (url) => {
+        return {
+          toString: () => url,
+        } as UrlTree;
+      },
+    });
 
     TestBed.configureTestingModule({
       providers: [
         { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
-        { provide: Router, useFactory: () => router },
+        { provide: Router, useValue: router },
       ],
     });
-
-    subject = TestBed.inject(ConnectLicenseGuard);
   });
-
-  it('should inject the guard', inject([ConnectLicenseGuard], (guard: ConnectLicenseGuard) => {
-    expect(guard).toBeTruthy();
-  }));
 
   it('should activate when enableTrimbleConnectProjects is true', async () => {
     livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(true);
 
-    const result = await firstValueFrom(subject.canActivate({} as ActivatedRouteSnapshot));
+    const result = await TestBed.runInInjectionContext(() =>
+      firstValueFrom(canActivateWithConnectLicense({} as ActivatedRouteSnapshot, undefined) as Observable<GuardResult>)
+    );
+
     expect(result).toEqual(true);
   });
 
   it('should not activate when enableTrimbleConnectProjects is false and redirect to jobs', async () => {
     livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(false);
-    const routerSpy = jest.spyOn(router, 'parseUrl').mockReturnValue(new UrlTree());
     const next: ActivatedRouteSnapshot = <any>{
       data: {
         connectLicenseGuard: {
@@ -50,7 +50,10 @@ describe('ConnectLicenseGuard', () => {
       },
     };
 
-    await firstValueFrom(subject.canActivate(next));
-    expect(routerSpy).toHaveBeenCalledWith('jobs');
+    const result = await TestBed.runInInjectionContext(() =>
+      firstValueFrom(canActivateWithConnectLicense(next, undefined) as Observable<GuardResult>)
+    );
+
+    expect((result as UrlTree).toString()).toEqual('jobs');
   });
 });

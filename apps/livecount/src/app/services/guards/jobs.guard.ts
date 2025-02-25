@@ -1,23 +1,20 @@
-import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 
-@Injectable()
-export class JobsGuard {
-  constructor(private estimatesFacade: EstimatesFacade, private router: Router) {}
+export const canActivateWithSelectedJob: CanActivateFn = (next) => {
+  const estimatesFacade = inject(EstimatesFacade);
+  const router = inject(Router);
 
-  buildTree(url: string): Observable<UrlTree> {
-    const tree: UrlTree = this.router.parseUrl(url);
-    return of(tree);
-  }
+  return estimatesFacade.selectedEstimate$.pipe(
+    switchMap((job) => {
+      return job ? of(true) : buildTree(next.data?.jobsGuard?.redirectTo);
+    })
+  );
 
-  canActivate(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
-    return this.estimatesFacade.selectedEstimate$.pipe(
-      switchMap((job) => {
-        return job === undefined ? this.buildTree(next.data?.jobsGuard?.redirectTo) : of(true);
-      })
-    );
+  function buildTree(url: string) {
+    return of(router.parseUrl(url));
   }
-}
+};

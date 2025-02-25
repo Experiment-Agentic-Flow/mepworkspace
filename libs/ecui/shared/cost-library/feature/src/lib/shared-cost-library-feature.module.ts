@@ -24,13 +24,13 @@ import { SharedWorkBreakdownStructuresFeatureModule } from 'libs/ecui/shared/wor
 import { AssembliesContainerComponent } from './containers/assemblies-container/assemblies-container.component';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { HttpClientModule } from '@angular/common/http';
-import { mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { SharedApplicationNavigationFeatureModule } from '@hcworkspace/shared/application/navigation/feature';
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
 import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 
-const authGuards: any[] = [mepAuthenticateGuard];
+const authGuards: any[] = [canActivateWithValidAuthentication];
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [...authGuards] },

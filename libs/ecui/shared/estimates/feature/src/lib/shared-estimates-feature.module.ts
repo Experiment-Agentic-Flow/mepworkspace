@@ -35,11 +35,11 @@ import { ItemExplorerComponent } from './components/item-explorer/item-explorer.
 import { RepriceComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/reprice.component';
 import { AlternateComponent } from './components/estimate/alternate/alternate.component';
 import { ChangeTableComponent } from './components/estimate/alternate/change-table.component';
-import { mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 
-const authGuards: any[] = [mepAuthenticateGuard];
+const authGuards: any[] = [canActivateWithValidAuthentication];
 
 export const estimatingRoutes: Route[] = [
   { path: '', component: EstimatesComponent, canActivate: [...authGuards] },

@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { GuardResult, Router } from '@angular/router';
+import { GuardResult, Router, UrlTree } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
-import { mepAuthenticateGuard } from './mep-authenticate.guard';
+import { canActivateWithValidAuthentication } from './mep-authenticate.guard';
 
-describe('mepAuthenticateGuard', () => {
+describe('canActivateWithValidAuthentication', () => {
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let router: Router;
 
@@ -14,7 +14,13 @@ describe('mepAuthenticateGuard', () => {
       validAuthentication$: EMPTY,
     });
 
-    router = MockService(Router);
+    router = MockService(Router, {
+      parseUrl: (url) => {
+        return {
+          toString: () => url,
+        } as UrlTree;
+      },
+    });
 
     TestBed.configureTestingModule({
       providers: [
@@ -24,29 +30,26 @@ describe('mepAuthenticateGuard', () => {
     });
   });
 
-  describe('mepAuthenticateGuard', () => {
-    it('should return true if the authentication is valid', async () => {
-      mepAuthenticateFacade.validAuthentication$ = of(true);
-      jest.spyOn(mepAuthenticateFacade, 'authenticatedLogin').mockImplementation();
+  it('should return true if the authentication is valid', async () => {
+    mepAuthenticateFacade.validAuthentication$ = of(true);
+    jest.spyOn(mepAuthenticateFacade, 'authenticatedLogin').mockImplementation();
 
-      const result = await TestBed.runInInjectionContext(() =>
-        firstValueFrom(mepAuthenticateGuard(undefined, undefined) as Observable<GuardResult>)
-      );
+    const result = await TestBed.runInInjectionContext(() =>
+      firstValueFrom(canActivateWithValidAuthentication(undefined, undefined) as Observable<GuardResult>)
+    );
 
-      expect(result).toEqual(true);
-      expect(mepAuthenticateFacade.authenticatedLogin).toHaveBeenCalled();
-    });
+    expect(result).toEqual(true);
+    expect(mepAuthenticateFacade.authenticatedLogin).toHaveBeenCalled();
+  });
 
-    it('should parse the "login" url to an url tree if the authentication is not valid', async () => {
-      mepAuthenticateFacade.validAuthentication$ = of(false);
-      jest.spyOn(mepAuthenticateFacade, 'authenticatedLogin').mockImplementation();
-      jest.spyOn(router, 'parseUrl').mockImplementation();
+  it('should parse the "login" url to an url tree if the authentication is not valid', async () => {
+    mepAuthenticateFacade.validAuthentication$ = of(false);
+    jest.spyOn(mepAuthenticateFacade, 'authenticatedLogin').mockImplementation();
 
-      await TestBed.runInInjectionContext(() =>
-        firstValueFrom(mepAuthenticateGuard(undefined, undefined) as Observable<GuardResult>)
-      );
+    const result = await TestBed.runInInjectionContext(() =>
+      firstValueFrom(canActivateWithValidAuthentication(undefined, undefined) as Observable<GuardResult>)
+    );
 
-      expect(router.parseUrl).toHaveBeenCalledWith('login');
-    });
+    expect((result as UrlTree).toString()).toEqual('login');
   });
 });

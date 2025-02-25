@@ -1,50 +1,38 @@
-import { TestBed, inject } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, Router } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRouteSnapshot, GuardResult, Router, UrlTree } from '@angular/router';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { take } from 'rxjs/operators';
-import { JobsGuard } from './jobs.guard';
+import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
+import { canActivateWithSelectedJob } from './jobs.guard';
 
-describe('Jobs Guard', () => {
-  let subject: JobsGuard;
+describe('canActivateWithSelectedJob', () => {
   let estimatesFacade: EstimatesFacade;
+  let router: Router;
 
   beforeEach(() => {
     estimatesFacade = MockService(EstimatesFacade, {
       selectedEstimate$: EMPTY,
     });
 
-    const routerStub: Router = <any>{
-      parseUrl() {
-        return of();
+    router = MockService(Router, {
+      parseUrl: (url) => {
+        return {
+          toString: () => url,
+        } as UrlTree;
       },
-    };
+    });
 
     TestBed.configureTestingModule({
       providers: [
-        JobsGuard,
         { provide: EstimatesFacade, useValue: estimatesFacade },
-        { provide: Router, useFactory: () => routerStub },
+        { provide: Router, useValue: router },
       ],
     });
-    subject = TestBed.inject(JobsGuard);
-  });
-
-  it('should inject the guard', inject([JobsGuard], (guard: JobsGuard) => {
-    expect(guard).toBeTruthy();
-  }));
-
-  it('should build a tree', async () => {
-    const tree = await subject.buildTree('url').pipe(take(1)).toPromise();
-    expect(tree).toBeTruthy();
   });
 
   it('should activate, when job is loaded', async () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    const emits = [];
     const next: ActivatedRouteSnapshot = <any>{
       data: {
         redirectTo: 'jobs',
@@ -52,28 +40,30 @@ describe('Jobs Guard', () => {
     };
 
     estimatesFacade.selectedEstimate$ = of({} as Estimate);
-    subject.canActivate(next).subscribe((result) => emits.push(result));
 
-    expect(emits).toEqual([true]);
+    const result = await TestBed.runInInjectionContext(() =>
+      firstValueFrom(canActivateWithSelectedJob(next, undefined) as Observable<GuardResult>)
+    );
+
+    expect(result).toBe(true);
   });
 
-  it('should not activate, when no job loaded', () => {
+  it('should not activate, when no job loaded', async () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
 
-    const emits = [];
-    const expected$ = hot('d|', { d: 'test' });
-    const next: ActivatedRouteSnapshot = <any>{
+    const next = {
       data: {
-        estimatesGuard: { redirectTo: 'estimates-fake' },
-      },
-    };
+        jobsGuard: { redirectTo: 'estimates-fake' },
+      } as any,
+    } as ActivatedRouteSnapshot;
 
     estimatesFacade.selectedEstimate$ = of(undefined);
-    subject.canActivate(next).subscribe((result) => emits.push(result));
 
-    jest.spyOn(subject, 'buildTree').mockImplementation(() => expected$);
+    const result = await TestBed.runInInjectionContext(() =>
+      firstValueFrom(canActivateWithSelectedJob(next, undefined) as Observable<GuardResult>)
+    );
 
-    expect(subject.canActivate(next)).toBeObservable(expected$);
+    expect((result as UrlTree).toString()).toEqual('estimates-fake');
   });
 
   [
@@ -91,17 +81,16 @@ describe('Jobs Guard', () => {
       },
     },
   ].forEach((next: ActivatedRouteSnapshot) => {
-    it('should not activate, when next data is undefined', () => {
+    it('should not activate, when next data is undefined', async () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      const emits = [];
-      const expected$ = hot('d|', { d: undefined });
 
       estimatesFacade.selectedEstimate$ = of(undefined);
-      subject.canActivate(next).subscribe((result) => emits.push(result));
 
-      jest.spyOn(subject, 'buildTree').mockImplementation(() => expected$);
+      const result = await TestBed.runInInjectionContext(() =>
+        firstValueFrom(canActivateWithSelectedJob(next, undefined) as Observable<GuardResult>)
+      );
 
-      expect(subject.canActivate(next)).toBeObservable(expected$);
+      expect((result as UrlTree).toString()).toEqual(undefined);
     });
   });
 });

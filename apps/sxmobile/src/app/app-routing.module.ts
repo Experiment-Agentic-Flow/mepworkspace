@@ -2,7 +2,10 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
 import { MepLoginAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LogoutComponent, mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import {
+  LogoutComponent,
+  canActivateWithValidAuthentication,
+} from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import {
   CustomerResolverService,
@@ -63,7 +66,7 @@ const routes: Routes = [
   },
   {
     path: 'customers',
-    canActivate: [mepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     component: MepCustomerComponent,
     data: {
       topBarElements: {
@@ -78,7 +81,7 @@ const routes: Routes = [
   },
   {
     path: 'region',
-    canActivate: [mepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
@@ -93,7 +96,7 @@ const routes: Routes = [
   },
   {
     path: 'companysettings',
-    canActivate: [mepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
@@ -123,7 +126,7 @@ const routes: Routes = [
   {
     path: 'projects',
     children: [...projectRoutes],
-    canActivate: [mepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
@@ -132,7 +135,7 @@ const routes: Routes = [
   {
     path: 'quick-list',
     children: [...quickListRoutes],
-    canActivate: [mepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     data: {
       headerDropdown: true,
       quickList: true,
@@ -141,7 +144,7 @@ const routes: Routes = [
   {
     path: 'requisitions',
     children: [...requisitionsRoutes],
-    canActivate: [mepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     pathMatch: 'full',
   },
 ];

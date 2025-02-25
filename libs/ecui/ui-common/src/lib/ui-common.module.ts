@@ -94,10 +94,10 @@ import { ChangeFilterComponent } from './components/change-history/change-filter
 import { BannerComponent } from './components/banner/banner.component';
 import { SelectDialogComponent } from './components/spreadsheet/select-dialog/select-dialog.component';
 import { EmptyStateComponent } from './components/empty-state/empty-state.component';
-import { mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 
 export const uiCommonRoutes: Route[] = [
-  { path: '', component: UiCommonComponent, canActivate: [mepAuthenticateGuard] },
+  { path: '', component: UiCommonComponent, canActivate: [canActivateWithValidAuthentication] },
 ];
 //import { AutosizeModule } from 'ngx-autosize'; // Angular 16 compatible issue
 import { TablePopupComponent } from './components/spreadsheet/table-popup/table-popup.component';

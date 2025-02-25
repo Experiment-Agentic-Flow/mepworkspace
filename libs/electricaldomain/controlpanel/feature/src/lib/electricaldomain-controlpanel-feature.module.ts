@@ -9,7 +9,7 @@ import { NetworkSummaryComponent } from './components/networksummary/networksumm
 export const controlPanelRoutes: Route[] = [
   {
     path: '',
-    // canActivate: [mepAuthenticateGuard],
+    // canActivate: [canActivateWithValidAuthentication],
     // canDeactivate: [CanDeactivateGuard],
     component: CreateProjectComponent,
     // resolve: {

@@ -1,32 +1,23 @@
-import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
-import { Observable } from 'rxjs';
-import { map, take } from 'rxjs/operators';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { map, take } from 'rxjs/operators';
 
-@Injectable({
-  providedIn: 'root',
-})
-export class StandaloneBrowserAppGuard  {
-  constructor(
-    private router: Router,
-    private authenticateApi: AuthenticateApi
-  ) {}
+export const canActivateWithStandaloneBrowserApp: CanActivateFn = (route) => {
+  const authenticateApi = inject(AuthenticateApi);
+  const router = inject(Router);
 
-  canActivate(route: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
-    return this.authenticateApi.hasIdToken$.pipe(
-      take(1),
-      map(isStandaloneBrowserApp => {
-        if (!isStandaloneBrowserApp) {
-          return this.buildTree(route.data?.standaloneBrowserAppGuard?.redirectTo);
-        }
-        return true;
-      })
-    );
+  return authenticateApi.hasIdToken$.pipe(
+    take(1),
+    map((isStandaloneBrowserApp) => {
+      if (!isStandaloneBrowserApp) {
+        return buildTree(route.data?.standaloneBrowserAppGuard?.redirectTo);
+      }
+      return true;
+    })
+  );
+
+  function buildTree(url: string) {
+    return router.parseUrl(url);
   }
-
-  private buildTree(url: string): UrlTree {
-    const tree: UrlTree = this.router.parseUrl(url);
-    return tree;
-  }
-}
+};

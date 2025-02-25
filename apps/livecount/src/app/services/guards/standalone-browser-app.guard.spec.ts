@@ -1,13 +1,11 @@
-import { inject, TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
-
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRouteSnapshot, GuardResult, Router, UrlTree } from '@angular/router';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { MockService } from 'ng-mocks';
-import { EMPTY, firstValueFrom, of } from 'rxjs';
-import { StandaloneBrowserAppGuard } from './standalone-browser-app.guard';
+import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
+import { canActivateWithStandaloneBrowserApp } from './standalone-browser-app.guard';
 
-describe('StandaloneBrowserAppGuard', () => {
-  let subject: StandaloneBrowserAppGuard;
+describe('canActivateWithStandaloneBrowserApp', () => {
   let authenticateApi: AuthenticateApi;
   let router: Router;
 
@@ -16,32 +14,36 @@ describe('StandaloneBrowserAppGuard', () => {
       hasIdToken$: EMPTY,
     });
 
-    router = MockService(Router);
+    router = MockService(Router, {
+      parseUrl: (url) => {
+        return {
+          toString: () => url,
+        } as UrlTree;
+      },
+    });
 
     TestBed.configureTestingModule({
       providers: [
         { provide: AuthenticateApi, useValue: authenticateApi },
-        { provide: Router, useFactory: () => router },
+        { provide: Router, useValue: router },
       ],
     });
-
-    subject = TestBed.inject(StandaloneBrowserAppGuard);
   });
-
-  it('should inject the guard', inject([StandaloneBrowserAppGuard], (guard: StandaloneBrowserAppGuard) => {
-    expect(guard).toBeTruthy();
-  }));
 
   it('should activate when isStandaloneBrowserApp is true', async () => {
     authenticateApi.hasIdToken$ = of(true);
 
-    const result = await firstValueFrom(subject.canActivate({} as ActivatedRouteSnapshot));
+    const result = await TestBed.runInInjectionContext(() =>
+      firstValueFrom(
+        canActivateWithStandaloneBrowserApp({} as ActivatedRouteSnapshot, undefined) as Observable<GuardResult>
+      )
+    );
+
     expect(result).toEqual(true);
   });
 
   it('should not activate when isStandaloneBrowserApp is false and redirect to drawings', async () => {
     authenticateApi.hasIdToken$ = of(false);
-    const routerSpy = jest.spyOn(router, 'parseUrl').mockReturnValue(new UrlTree());
     const next: ActivatedRouteSnapshot = <any>{
       data: {
         standaloneBrowserAppGuard: {
@@ -50,7 +52,10 @@ describe('StandaloneBrowserAppGuard', () => {
       },
     };
 
-    await firstValueFrom(subject.canActivate(next));
-    expect(routerSpy).toHaveBeenCalledWith('drawings');
+    const result = await TestBed.runInInjectionContext(() =>
+      firstValueFrom(canActivateWithStandaloneBrowserApp(next, undefined) as Observable<GuardResult>)
+    );
+
+    expect((result as UrlTree).toString()).toEqual('drawings');
   });
 });

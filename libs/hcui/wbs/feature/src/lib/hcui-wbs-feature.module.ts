@@ -24,7 +24,7 @@ import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-inte
 import { Route } from '@angular/router';
 import { CompanyWbsComponent } from './containers/company-wbs/company-wbs.component';
 import { CompanyTagsComponent } from './containers/company-tags/company-tags.component';
-import { mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { CompanyWbsBreadcrumbResolver } from './services/company-wbs-breadcrumb.resolver';
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { CompanyWbsTagsResolver } from './services/company-wbs-tags.resolver';
@@ -40,7 +40,7 @@ export const companyWbsRoutes: Route[] = [
     path: '',
     component: CompanyWbsComponent,
     pathMatch: 'full',
-    canActivate: [mepAuthenticateGuard, AccessGuard],
+    canActivate: [canActivateWithValidAuthentication, AccessGuard],
     data: {
       menuType: 'Home',
       menuItemIds: ['menuCompanyWBS'],
@@ -59,7 +59,7 @@ export const companyWbsRoutes: Route[] = [
     path: ':companyWbsCategory',
     component: CompanyTagsComponent,
     pathMatch: 'full',
-    canActivate: [mepAuthenticateGuard, AccessGuard],
+    canActivate: [canActivateWithValidAuthentication, AccessGuard],
     data: {
       menuType: 'Home',
       menuItemIds: ['menuCompanyWBS'],
@@ -81,7 +81,7 @@ export const estimateWbsRoutes: Route[] = [
     path: '',
     component: EstimateWbsComponent,
     pathMatch: 'full',
-    canActivate: [mepAuthenticateGuard, AccessGuard, EstimateWbsGuard],
+    canActivate: [canActivateWithValidAuthentication, AccessGuard, EstimateWbsGuard],
     data: {
       estimateWbsGuard: {
         redirectTo: '/all-estimates',
@@ -104,7 +104,7 @@ export const estimateWbsRoutes: Route[] = [
     path: ':estimateWbsCategory',
     component: EstimateTagsComponent,
     pathMatch: 'full',
-    canActivate: [mepAuthenticateGuard, AccessGuard, EstimateWbsGuard],
+    canActivate: [canActivateWithValidAuthentication, AccessGuard, EstimateWbsGuard],
     data: {
       menuType: 'Estimates',
       menuItemIds: ['menuEstimateWBS'],

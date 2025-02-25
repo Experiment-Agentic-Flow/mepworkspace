@@ -1,6 +1,9 @@
 import { Routes } from '@angular/router';
 import { MepLoginAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LogoutComponent, mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import {
+  LogoutComponent,
+  canActivateWithValidAuthentication,
+} from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
@@ -26,7 +29,7 @@ export const routes: Routes = [
   {
     path: 'home',
     component: ShellComponent,
-    canActivate: [mepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [canActivateWithValidAuthentication, AccessGuard, FeatureFlagGuard],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -46,7 +49,7 @@ export const routes: Routes = [
   {
     path: 'materials',
     component: MaterialsComponent,
-    canActivate: [mepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard],
+    canActivate: [canActivateWithValidAuthentication, AccessGuard, FeatureFlagGuard, ShopGuard],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -66,7 +69,7 @@ export const routes: Routes = [
   {
     path: 'standards',
     component: StandardsComponent,
-    canActivate: [mepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard],
+    canActivate: [canActivateWithValidAuthentication, AccessGuard, FeatureFlagGuard, ShopGuard],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -86,7 +89,7 @@ export const routes: Routes = [
   {
     path: 'projects',
     component: HvacProjectsComponent,
-    canActivate: [mepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard],
+    canActivate: [canActivateWithValidAuthentication, AccessGuard, FeatureFlagGuard, ShopGuard],
     resolve: { data: ProjectsResolverService },
     data: {
       topBarElements: {
@@ -107,7 +110,7 @@ export const routes: Routes = [
   {
     path: 'projects/:projectId/standards',
     component: StandardsComponent,
-    canActivate: [mepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard, ProjectIdGuard],
+    canActivate: [canActivateWithValidAuthentication, AccessGuard, FeatureFlagGuard, ShopGuard, ProjectIdGuard],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -165,7 +168,7 @@ export const routes: Routes = [
   },
   {
     path: 'customers',
-    canActivate: [mepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     component: MepCustomerComponent,
     data: {
       topBarElements: {
@@ -180,7 +183,7 @@ export const routes: Routes = [
   },
   {
     path: 'region',
-    canActivate: [mepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
@@ -195,7 +198,7 @@ export const routes: Routes = [
   },
   {
     path: 'usersettings',
-    canActivate: [mepAuthenticateGuard, FeatureFlagGuard],
+    canActivate: [canActivateWithValidAuthentication, FeatureFlagGuard],
     component: UserSettingsComponent,
     data: {
       topBarElements: {

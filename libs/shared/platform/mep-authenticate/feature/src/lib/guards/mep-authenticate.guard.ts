@@ -1,10 +1,10 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router, UrlTree } from '@angular/router';
+import { CanActivateFn, Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 
-export const mepAuthenticateGuard: CanActivateFn = () => {
+export const canActivateWithValidAuthentication: CanActivateFn = () => {
   const mepAuthenticateFacade = inject(MepAuthenticateFacade);
   const router = inject(Router);
 
@@ -14,14 +14,12 @@ export const mepAuthenticateGuard: CanActivateFn = () => {
         mepAuthenticateFacade.authenticatedLogin();
         return of(true);
       } else {
-        return buildTree(router);
+        return buildTree('login');
       }
     })
   );
-};
 
-function buildTree(router: Router): Observable<UrlTree> {
-  const url = 'login';
-  const tree: UrlTree = router.parseUrl(url);
-  return of(tree);
-}
+  function buildTree(url: string) {
+    return of(router.parseUrl(url));
+  }
+};
