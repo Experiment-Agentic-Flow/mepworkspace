@@ -663,19 +663,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     )
   );
 
-  cannotDeleteMultiDrawingLink$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(AnnotationActions.cannotDeleteMultiDrawingLink),
-        map(() => {
-          this.toastService.warning(
-            this.translocoService.translate('sharedAnnotations.multiPageRun.toast.deleteWarning')
-          );
-        })
-      ),
-    { dispatch: false }
-  );
-
   setOrderAndSaveAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.setOrderAndSaveAnnotationGroups),

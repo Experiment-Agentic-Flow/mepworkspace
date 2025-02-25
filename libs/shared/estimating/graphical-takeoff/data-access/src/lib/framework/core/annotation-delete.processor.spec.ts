@@ -8,6 +8,8 @@ import {
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
@@ -28,21 +30,22 @@ describe('AnnotationDeleteProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let annotationObjectStyler: AnnotationObjectStyler;
   let annotationReverter: AnnotationReverter;
-  let connection: Connection;
+  let annotationsApi: AnnotationsApi;
   let calculate: Calculate;
+  let connection: Connection;
   let dataSerializer: DataSerializer;
+  let destroySpy;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let toastService: MepToastService;
+  let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
-  let destroySpy;
-  let annotationsApi: AnnotationsApi;
 
   let spyResults;
   beforeEach(() => {
     annotationsApi = MockService(AnnotationsApi, {
       persistGroups: jest.fn(),
       handleGroupDeletion: jest.fn(),
-      cannotDeleteMultiDrawingLink: jest.fn(),
     });
 
     annotationObjectStyler = MockService(AnnotationObjectStyler);
@@ -71,6 +74,12 @@ describe('AnnotationDeleteProcessor', () => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
+    toastService = MockService(MepToastService);
+    spyOnAllFunctions(toastService);
+
+    translocoService = MockService(TranslocoService);
+    spyOnAllFunctions(translocoService);
+
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
 
@@ -98,6 +107,8 @@ describe('AnnotationDeleteProcessor', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: MepToastService, useValue: toastService },
+        { provide: TranslocoService, useValue: translocoService },
       ],
     }).inject(AnnotationDeleteProcessor);
   });
@@ -350,7 +361,8 @@ describe('AnnotationDeleteProcessor', () => {
 
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
-        expect(annotationsApi.cannotDeleteMultiDrawingLink).toHaveBeenCalled();
+        expect(toastService.warning).toHaveBeenCalled();
+        expect(translocoService.translate).toHaveBeenCalledWith('sharedAnnotations.multiPageRun.toast.deleteWarning');
       });
       it('should revert deletes if action is cannotDeleteMultiDrawingLink & connectedObjects less than 3', () => {
         const connectedLine = [{ multiPageId: 'test', groupId: 'test-gid' }];
@@ -359,7 +371,8 @@ describe('AnnotationDeleteProcessor', () => {
 
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
-        expect(annotationsApi.cannotDeleteMultiDrawingLink).toHaveBeenCalled();
+        expect(toastService.warning).toHaveBeenCalled();
+        expect(translocoService.translate).toHaveBeenCalledWith('sharedAnnotations.multiPageRun.toast.deleteWarning');
       });
 
       it('should revert deletes if action is cannotDeleteLastLinkedPoint', () => {

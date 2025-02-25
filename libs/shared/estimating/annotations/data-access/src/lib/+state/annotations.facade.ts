@@ -431,10 +431,6 @@ export class AnnotationsFacade {
     }
   }
 
-  cannotDeleteMultiDrawingLink() {
-    this.store.dispatch(AnnotationActions.cannotDeleteMultiDrawingLink());
-  }
-
   deleteAnnotationGroupsByItemIds(itemIds: string[]) {
     this.store.dispatch(AnnotationActions.deleteAnnotationGroupsByItemIds(itemIds));
   }

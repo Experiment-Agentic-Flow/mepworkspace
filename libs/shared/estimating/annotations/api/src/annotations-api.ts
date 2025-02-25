@@ -64,6 +64,15 @@ export abstract class AnnotationsApi {
    */
   readonly linkedAnnotationGroupsPersistenceRequiresHandling$: Observable<AnnotationGroupPersistenceData>;
 
+  /**
+   * Emits a linked annotation group to delete.
+   *
+   * `deleteAnnotationGroupById` can be used to finalize this operation with the Annotation service.
+   *
+   * Known use case for how to linked groups are handled:
+   * - Estimation MEP prompt the user to confirm that they are deleting and then delete the annotation group together with the estimate line item.
+   * - LiveCount does not allow deleting linked annotations (they can only be deleted from Accubid/CM) and it shows a warning to explain this to the user.
+   */
   readonly linkedAnnotationGroupsDeletionRequiresHandling$: Observable<AnnotationGroup>;
 
   /**
@@ -102,16 +111,12 @@ export abstract class AnnotationsApi {
   /**
    * Send an annotation group to delete by its id.
    *
-   * If the groups is linked, the group needs to handled by the applications by subscribing to
+   * If the group is linked, the group needs to handled by the applications by subscribing to
    * `linkedAnnotationGroupsDeletionRequiresHandling$`. Otherwise, the Annotation service will handle the deletion the group.
-   *
-   * Additionally, if the reason
    *
    * Use `deleteAnnotationGroupById` to delete the group regardless of whether it is linked or not.
    */
   abstract handleGroupDeletion(groupId: string): void;
-
-  abstract cannotDeleteMultiDrawingLink(): void;
   /**
    * Updates the takeoffIds to filter the annotations groups.
    * Send an empty array to clear the filter.
