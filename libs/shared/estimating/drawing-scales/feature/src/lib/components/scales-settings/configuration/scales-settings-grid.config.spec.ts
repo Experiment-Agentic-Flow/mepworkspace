@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 import { Observable, ReplaySubject } from 'rxjs';
+import { StateService } from '../../../application-services/state.service';
 import { ScalesSettingsGridColumnDefinition } from './scales-settings-grid-column-definition';
 import { ScalesSettingsGridConfig } from './scales-settings-grid.config';
-import { StateService } from '../../../application-services/state.service';
-import { Region } from '@hcworkspace/data-models/estimate-models';
 
 describe('ScalesSettingsGridConfig', () => {
   const scalesSettingsGridColumnDefinitionMock = {
@@ -59,7 +59,7 @@ describe('ScalesSettingsGridConfig', () => {
 
   it('should call getGridOptions()', () => {
     const config = TestBed.inject(ScalesSettingsGridConfig);
-    const spy = spyOn(config, 'getGridOptions').and.callThrough();
+    const spy = jest.spyOn(config, 'getGridOptions');
     config.getGridOptions();
     expect(spy).toHaveBeenCalled();
   });
