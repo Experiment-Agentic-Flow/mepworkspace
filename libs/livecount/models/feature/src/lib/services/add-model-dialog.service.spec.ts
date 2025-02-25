@@ -76,6 +76,7 @@ describe('AddModelDialogService', () => {
 
   it('should set selected template and update related properties and reconcile the grouping and mappings', () => {
     // Arrange
+    let templateEditedSpy = jest.spyOn(service['templateEdited'], 'next');
     const template: Template = {
       id: '1',
       name: 'Template1',
@@ -110,6 +111,7 @@ describe('AddModelDialogService', () => {
     service.setSelectedTemplate(template);
 
     // Assert
+    expect(templateEditedSpy).toHaveBeenCalledWith(false);
     expect((service as any).selectedItemTypes.getValue()).toEqual(expectedItemTypes);
     expect((service as any).selectedModelProperties.getValue()).toEqual(expectedSelectedModelProperties);
     expect((service as any).selectedQuantityFieldMappings.getValue()).toEqual([
@@ -291,6 +293,70 @@ describe('AddModelDialogService', () => {
       const value = await firstValueFrom(service.isInitialStateChanged$);
 
       expect(value).toBeTrue();
+    });
+  });
+
+  describe('templateEdited$', () => {
+    let templateEditedSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      templateEditedSpy = jest.spyOn(service['templateEdited'], 'next');
+    });
+
+    afterEach(() => {
+      templateEditedSpy.mockClear();
+    });
+
+    describe('when template is selected', () => {
+      beforeEach(() => {
+        service.selectedTemplateValues = {} as any; // Mock template
+      });
+
+      it('should emit templateEdited as true when item types are edited', () => {
+        service.setSelectedItemTypes([]);
+        expect(templateEditedSpy).toHaveBeenCalledWith(true);
+      });
+
+      it('should emit templateEdited as true when properties are edited', () => {
+        service.setSelectedProperties([]);
+        expect(templateEditedSpy).toHaveBeenCalledWith(true);
+      });
+
+      it('should emit templateEdited as true when quantity field mappings are edited', () => {
+        service.setSelectedQuantityFieldMappings([]);
+        expect(templateEditedSpy).toHaveBeenCalledWith(true);
+      });
+
+      it('should emit templateEdited as true when toi builder is edited', () => {
+        service.setSelectedToiBuilderProperties([]);
+        expect(templateEditedSpy).toHaveBeenCalledWith(true);
+      });
+    });
+
+    describe('when template is not selected', () => {
+      beforeEach(() => {
+        service.selectedTemplateValues = undefined;
+      });
+
+      it('should not emit templateEdited if item types are edited', () => {
+        service.setSelectedItemTypes([]);
+        expect(templateEditedSpy).not.toHaveBeenCalled();
+      });
+
+      it('should not emit templateEdited if properties are edited', () => {
+        service.setSelectedProperties([]);
+        expect(templateEditedSpy).not.toHaveBeenCalled();
+      });
+
+      it('should not emit templateEdited if quantity field mappings are edited', () => {
+        service.setSelectedQuantityFieldMappings([]);
+        expect(templateEditedSpy).not.toHaveBeenCalled();
+      });
+
+      it('should not emit templateEdited if toi builder is edited', () => {
+        service.setSelectedToiBuilderProperties([]);
+        expect(templateEditedSpy).not.toHaveBeenCalled();
+      });
     });
   });
 });

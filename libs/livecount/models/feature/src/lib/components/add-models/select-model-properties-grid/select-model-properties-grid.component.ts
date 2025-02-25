@@ -75,8 +75,8 @@ export class SelectModelPropertiesGridComponent implements OnInit, OnDestroy {
 
   //Emits when a checkbox on a row is checked/unchecked
   onRowSelectionChanged({ selectedRowsData }) {
+    const isEdited = JSON.stringify(selectedRowsData) !== JSON.stringify(this.selectedProperties); 
     this.selectedProperties = selectedRowsData;
-
     if (this.selectedProperties.length >= this.maxProperties) {
       // this is required because the data grid takes some time to render the checked state on the row selectors
       // without having the logic inside setTimeout (async) the last row being selected will be disabled too
@@ -84,7 +84,7 @@ export class SelectModelPropertiesGridComponent implements OnInit, OnDestroy {
     } else {
       this.enableSelectionOnDisabledRows();
     }
-
+    if(isEdited) 
     this.addModelDialogService.setSelectedProperties(this.selectedProperties);
   }
 
