@@ -3,8 +3,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
+import { AutocountFeatureFlags } from '../../../../../autocount-feature-flags';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { SearchResultService } from '../../application-services/search-result.service';
 import { StateService } from '../../application-services/state.service';
@@ -12,10 +14,10 @@ import { StateService } from '../../application-services/state.service';
 export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
 
 @Component({
-	selector: 'mep-autocount-side-panel',
+  selector: 'mep-autocount-side-panel',
   templateUrl: './autocount-side-panel.component.html',
   styleUrls: ['./autocount-side-panel.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   @Input() isOpen: boolean;
@@ -26,7 +28,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   @Output() repeatSearchClicked = new EventEmitter();
   private url: string;
   private reloadTimeoutId = -1;
-  private patternDataUrls = [];
+  patternDataUrls = [];
   private drawingRotation: number;
 
   private readonly unsubscribe = new Subject<void>();
@@ -38,12 +40,16 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   targetDrawings$: Observable<Drawing[]>;
   selectedSearches: SearchResult[] = [];
   searches: SearchResult[] = [];
+  enableAISymbolSuggestion = this.featureFlagsApi.getFlagStatus(
+    AutocountFeatureFlags.TruEst_LC_2DCanvas_AISymbolSuggestion
+  )();
 
   constructor(
     private autocountFacade: AutocountFacade,
-    private stateService: StateService,
     private autoCountImageService: AutocountImageService,
-    private searchResultService: SearchResultService
+    private featureFlagsApi: FeatureFlagsApi,
+    private searchResultService: SearchResultService,
+    private stateService: StateService
   ) {
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
 
