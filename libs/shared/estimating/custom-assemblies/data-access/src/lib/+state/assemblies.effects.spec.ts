@@ -1826,6 +1826,8 @@ describe('AssembliesEffects', () => {
       it(`should load additional content details from the correct provider when an assembly has been selected
         and convert the items to AssemblyItemUi items
         and dispath an addSearchedAssemblyItemsSuccess action`, () => {
+          const toastServiceStub = TestBed.inject(MepToastService);
+          const toastSpy = jest.spyOn(toastServiceStub, 'success');
           const searchItem = {id: 'dummyId', description: 'dummyDescription', providerKey: 'dummyProviderKey' };
         const expectedProvider = {
           providerKey: 'dummyProviderKey',
@@ -1850,6 +1852,7 @@ describe('AssembliesEffects', () => {
           expect(subject.addSearchedAssemblyItems$).toBeObservable(hot('-a', { a: expectedAction }));
           expect(expectedProvider.getContentDetails).toHaveBeenCalledWith('123456');      
           expect(itemConverterFactoryService.convertItem).toHaveBeenCalledWith('dummyProviderKey', searchItem);    
+          expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesContentSearch.successAddAssemblyItems');
         });
         
       });
