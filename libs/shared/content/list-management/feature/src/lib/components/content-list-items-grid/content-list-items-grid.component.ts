@@ -55,7 +55,7 @@ import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
   templateUrl: './content-list-items-grid.component.html',
   styleUrls: ['./content-list-items-grid.component.scss'],
   providers: [CustomStoreProviderService],
-  standalone: false
+  standalone: false,
 })
 export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private environmentInjector = inject(EnvironmentInjector);
@@ -166,15 +166,13 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   }
 
   onRowMoved(e: DxDataGridTypes.RowDraggingEndEvent) {
-    if (this.listItemOptions.isReorderingEnabled()) {
-      const itemToMove = e.itemData as ContentListItem;
-      const items = this.getItemsBetweenIndices(
-        this.mepGrid.dxGrid.instance.getVisibleRows(),
-        e.toIndex
-      ) as ContentListItem[];
+    const itemToMove = e.itemData as ContentListItem;
+    const items = this.getItemsBetweenIndices(
+      this.mepGrid.dxGrid.instance.getVisibleRows(),
+      e.toIndex
+    ) as ContentListItem[];
 
-      this.contentListItemFacade.moveListItem(itemToMove.id, items[0]?.id, items[1]?.id);
-    }
+    this.contentListItemFacade.moveListItem(itemToMove.id, items[0]?.id, items[1]?.id);
   }
 
   private configureGridOptions() {

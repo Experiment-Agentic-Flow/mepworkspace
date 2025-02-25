@@ -1268,25 +1268,6 @@ describe('ContentListItemsGridComponent', () => {
       { data: { id: '4' } as ContentListItem },
     ];
 
-    it('should not move an item when isReorderingEnabled is false', () => {
-      const contentListItemFacade = TestBed.inject(ContentListItemFacade);
-      jest.spyOn(contentListItemFacade, 'moveListItem');
-
-      initializeComponent(false, {
-        isReorderingEnabled: signal(false),
-      });
-
-      const mepGrid = getMockDxDataGrid();
-      component.mepGrid = { dxGrid: mepGrid } as any;
-      component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue(visibleRows);
-
-      const rowMoved = { toIndex: 1, itemData: { id: '1' } as ContentListItem };
-      component.onRowMoved(rowMoved as any);
-      fixture.detectChanges();
-
-      expect(contentListItemFacade.moveListItem).not.toHaveBeenCalled();
-    });
-
     it('should move an item between two lists', () => {
       const contentListItemFacade = TestBed.inject(ContentListItemFacade);
       jest.spyOn(contentListItemFacade, 'moveListItem');
