@@ -6,7 +6,6 @@ import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { Message, MultiWindowService } from 'ngx-multi-window';
@@ -18,7 +17,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-ecui-graphical-takeoff',
   templateUrl: './ecui-graphical-takeoff.component.html',
   styleUrls: ['./ecui-graphical-takeoff.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject<void>();
@@ -32,13 +31,13 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() selectedEstimateItem: EstimateItem;
 
   constructor(
-    private stateService: StateService,
-    public readonly unitRepository: UnitRepository,
+    private annotationsApi: AnnotationsApi,
     private multiWindowService: MultiWindowService,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private translation: TranslocoService,
+    private stateService: StateService,
     private titleBarService: TitleBarService,
-    private annotationsApi: AnnotationsApi
+    private translation: TranslocoService,
+    public readonly unitRepository: UnitRepository
   ) {
     this.stateService.selectedEstimate$
       .pipe(
@@ -49,11 +48,11 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.titleBarService.setTitleBarItem({ id: '', name: selectedEstimate.name });
       });
 
-    this.annotationsApi.deleteLinkedGroupConfirmed$
+    this.annotationsApi.linkedAnnotationGroupsDeletionRequiresHandling$
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe((annotationGroupToDelete) => {
+      .subscribe((groupToDelete) => {
         let randomGuid = Guid.create().toString();
-        let unlinkItemId = `${annotationGroupToDelete.id}_${randomGuid}`;
+        let unlinkItemId = `${groupToDelete.id}_${randomGuid}`;
         this.unlinkDetails = { itemId: unlinkItemId, annotationGroupId: this.selectedAnnotationGroup.id };
         this.stateService.deleteAnnotationGroupById(this.selectedAnnotationGroup.id);
       });

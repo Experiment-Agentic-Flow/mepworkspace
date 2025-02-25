@@ -36,8 +36,6 @@ import {
   deleteAnnotationGroupsByItemIdsFromTypicalError,
   deleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   deleteAnnotationGroupsByItemIdsSuccess,
-  deleteLinkedGroupCancelled,
-  deleteLinkedGroupConfirmed,
   deleteLinkedViewAnnotationsSuccess,
   deleteTakeoffSuccess,
   discardPendingAnnotationGroup,
@@ -48,7 +46,6 @@ import {
   manuallyAlignDrawingsSuccess,
   mergeSaveAnnotationGroupsSuccess,
   pinAnnotationDetailsPanel,
-  promptDeleteLinkedGroupId,
   resetCurrentAnnotationGroup,
   resetDrawingCompareMatrix,
   saveAnnotationGroupsSuccess,
@@ -175,23 +172,6 @@ export function annotationsReducer(
     case AnnotationCommands.setCurrentAnnotationGroup.type:
     case setCurrentAnnotationGroup.type: {
       state = { ...state, currentAnnotation: action.group };
-      break;
-    }
-
-    case promptDeleteLinkedGroupId.type: {
-      state = {
-        ...state,
-        promptDeleteLinkedGroupId: action.groupId,
-      };
-      break;
-    }
-
-    case deleteLinkedGroupConfirmed.type:
-    case deleteLinkedGroupCancelled.type: {
-      state = {
-        ...state,
-        promptDeleteLinkedGroupId: null,
-      };
       break;
     }
 
