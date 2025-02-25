@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
-import { mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
@@ -13,12 +13,12 @@ import { SxmobileSharedFeatureModule } from '@hcworkspace/sxmobile/shared/featur
 export const requisitionsRoutes: Route[] = [
   {
     path: '',
-    canActivate: [mepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     component: RequisitionsComponent,
   },
   {
     path: 'requisitions/:requisitionId',
-    canActivate: [mepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     component: RequisitionDetailsComponent,
   },
 ];

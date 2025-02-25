@@ -1,15 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { Router, UrlTree } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
+import { GuardResult, Router, UrlTree } from '@angular/router';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { EMPTY, of } from 'rxjs';
-
 import { MockService } from 'ng-mocks';
+import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
 import { ROUTE_PATHS } from '../../app.constants';
-import { CustomerGuard } from './customer.guard';
+import { canActivateWithSelectedCustomer } from './customer.guard';
 
-describe('CUSTOMER GUARD', () => {
-  let guard: CustomerGuard;
+describe('canActivateWithSelectedCustomer', () => {
   let customerFacade: CustomerFacade;
   let router: Router;
 
@@ -19,32 +16,37 @@ describe('CUSTOMER GUARD', () => {
       customerSelected$: of(true),
     });
 
-    TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
-      providers: [{ provide: CustomerFacade, useValue: customerFacade }],
+    router = MockService(Router, {
+      parseUrl: (url) => {
+        return {
+          toString: () => url,
+        } as UrlTree;
+      },
     });
-    guard = TestBed.inject(CustomerGuard);
-    router = TestBed.inject(Router);
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: CustomerFacade, useValue: customerFacade },
+        { provide: Router, useValue: router },
+      ],
+    });
   });
 
-  it('should be created', () => {
-    expect(guard).toBeTruthy();
-  });
-
-  it(`should navigate to "${ROUTE_PATHS.CUSTOMERS}" route path when customer is not selected`, (done) => {
+  it(`should navigate to "${ROUTE_PATHS.CUSTOMERS}" route path when customer is not selected`, async () => {
     customerFacade.customerSelected$ = of(false);
 
-    guard.canActivate().subscribe((result) => {
-      let expected = router.parseUrl(ROUTE_PATHS.CUSTOMERS);
-      expect(result as UrlTree).toEqual(expected);
-      done();
-    });
+    const result = await TestBed.runInInjectionContext(() =>
+      firstValueFrom(canActivateWithSelectedCustomer(undefined, undefined) as Observable<GuardResult>)
+    );
+
+    expect((result as UrlTree).toString()).toEqual(ROUTE_PATHS.CUSTOMERS);
   });
 
-  it(`should not navigate to "${ROUTE_PATHS.CUSTOMERS}" route path when customer is selected`, (done) => {
-    guard.canActivate().subscribe((result) => {
-      expect(result).toBeTruthy();
-      done();
-    });
+  it(`should not navigate to "${ROUTE_PATHS.CUSTOMERS}" route path when customer is selected`, async () => {
+    const result = await TestBed.runInInjectionContext(() =>
+      firstValueFrom(canActivateWithSelectedCustomer(undefined, undefined) as Observable<GuardResult>)
+    );
+
+    expect(result).toBe(true);
   });
 });

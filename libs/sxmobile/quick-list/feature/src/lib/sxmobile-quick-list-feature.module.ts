@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
-import { mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { featureScopeFactory } from './transloco.scope';
@@ -18,7 +18,7 @@ import { SxmobileSharedFeatureModule } from '@hcworkspace/sxmobile/shared/featur
 export const quickListRoutes: Route[] = [
   {
     path: ':projectId',
-    canActivate: [mepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     component: QuickListComponent,
     resolve: { data: QuickListProjectResolverService },
   },

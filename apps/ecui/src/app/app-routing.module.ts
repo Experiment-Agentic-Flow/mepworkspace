@@ -20,7 +20,10 @@ import { TopBarElements } from '@hcworkspace/shared/application/navigation/model
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/estimating/drawings/feature';
 import { ROUTE_PATHS } from './app.constants';
-import { LogoutComponent, mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import {
+  LogoutComponent,
+  canActivateWithValidAuthentication,
+} from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import {
   LabEqRateTableComponent,
   DatabaseResolver,
@@ -32,7 +35,7 @@ import {
 } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { KeyQuantityTypeTableComponent } from '@hcworkspace/ecui/shared/keyquantitytypes/feature';
 
-const authGuards: any[] = [mepAuthenticateGuard, AccessGuard];
+const authGuards: any[] = [canActivateWithValidAuthentication, AccessGuard];
 
 const appRoutes: Routes = [
   { path: ROUTE_PATHS.EXTERNAL_REDIRECT, component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -153,7 +156,7 @@ const appRoutes: Routes = [
   },
   {
     path: ROUTE_PATHS.CUSTOMERS,
-    canActivate: [mepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     component: MepCustomerComponent,
     data: {
       topBarElements: {

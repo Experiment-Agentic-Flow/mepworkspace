@@ -1,30 +1,25 @@
-import { Injectable } from '@angular/core';
-import { Router, UrlTree } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
 
-@Injectable({
-  providedIn: 'root',
-})
-export class CustomerGuard  {
-  constructor(private customerFacade: CustomerFacade, private router: Router) {}
+export const canActivateWithSelectedCustomer: CanActivateFn = () => {
+  const customerFacade = inject(CustomerFacade);
+  const router = inject(Router);
 
-  canActivate(): Observable<boolean | UrlTree> {
-    return this.customerFacade.customerSelected$.pipe(
-      switchMap((isSelectedCustomer) => {
-        if (!isSelectedCustomer) {
-          return this.buildTree(ROUTE_PATHS.CUSTOMERS);
-        }
+  return customerFacade.customerSelected$.pipe(
+    switchMap((isSelectedCustomer) => {
+      if (!isSelectedCustomer) {
+        return buildTree(ROUTE_PATHS.CUSTOMERS);
+      }
 
-        return of(true);
-      })
-    );
+      return of(true);
+    })
+  );
+
+  function buildTree(url: string) {
+    return of(router.parseUrl(url));
   }
-
-  buildTree(url: string): Observable<UrlTree> {
-    const tree: UrlTree = this.router.parseUrl(url);
-    return of(tree);
-  }
-}
+};

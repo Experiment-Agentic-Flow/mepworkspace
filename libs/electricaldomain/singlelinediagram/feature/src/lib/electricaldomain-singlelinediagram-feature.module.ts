@@ -7,7 +7,7 @@ import { SingleLineDiagramComponent } from './components/singlelinediagram/singl
 export const singleLineDiagramRoutes: Route[] = [
   {
     path: '',
-    // canActivate: [mepAuthenticateGuard],
+    // canActivate: [canActivateWithValidAuthentication],
     // canDeactivate: [CanDeactivateGuard],
     component: SingleLineDiagramComponent,
     // resolve: {

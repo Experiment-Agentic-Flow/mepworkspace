@@ -4,7 +4,7 @@ import { NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
 import { SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -65,7 +65,7 @@ import { CombineBomsDialogComponent } from './components/combine-boms-dialog/com
 export const projectRoutes: Route[] = [
   {
     path: '',
-    canActivate: [mepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     component: ProjectsComponent,
     resolve: { data: ProjectsResolverService },
   },

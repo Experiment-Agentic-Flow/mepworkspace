@@ -1,6 +1,9 @@
 import { Routes } from '@angular/router';
 import { MepLoginAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LogoutComponent, mepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import {
+  LogoutComponent,
+  canActivateWithValidAuthentication,
+} from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import {
   AssembliesComponent,
@@ -34,7 +37,7 @@ export const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.ASSEMBLIES,
-    canActivate: [mepAuthenticateGuard, AccessGuard],
+    canActivate: [canActivateWithValidAuthentication, AccessGuard],
     component: AssembliesComponent,
     data: {
       topBarElements: {
@@ -49,7 +52,7 @@ export const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.ASSEMBLY_BUILDER,
-    canActivate: [mepAuthenticateGuard, AccessGuard, AssemblyBuilderGuard],
+    canActivate: [canActivateWithValidAuthentication, AccessGuard, AssemblyBuilderGuard],
     canDeactivate: [CanDeactivateGuard],
     component: AssemblyBuilderComponent,
     data: {
@@ -67,7 +70,7 @@ export const routes: Routes = [
   },
   {
     path: 'customers',
-    canActivate: [mepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     component: MepCustomerComponent,
     data: {
       topBarElements: {
@@ -82,7 +85,7 @@ export const routes: Routes = [
   },
   {
     path: 'region',
-    canActivate: [mepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
@@ -97,7 +100,7 @@ export const routes: Routes = [
   },
   {
     path: 'companysettings',
-    canActivate: [mepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {

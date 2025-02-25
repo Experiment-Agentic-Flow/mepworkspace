@@ -1,48 +1,40 @@
-import { Injectable } from '@angular/core';
-import { UrlTree, Router } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Observable, combineLatest, of } from 'rxjs';
+import { combineLatest, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 
-@Injectable({
-  providedIn: 'root',
-})
-export class AccessGuard  {
-  constructor(
-    private customerFacade: CustomerFacade,
-    private licenseFacade: LicenseFacade,
-    private appSettingsFacade: ApplicationSettingsFacade,
-    private mepAuthenticationFacade: MepAuthenticateFacade,
-    private router: Router
-  ) {}
+export const canActivateWithValidSelectedCustomerAndRegion: CanActivateFn = () => {
+  const customerFacade = inject(CustomerFacade);
+  const licenseFacade = inject(LicenseFacade);
+  const appSettingsFacade = inject(ApplicationSettingsFacade);
+  const mepAuthenticationFacade = inject(MepAuthenticateFacade);
+  const router = inject(Router);
 
-  canActivate(): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
-    return combineLatest([
-      this.customerFacade.customerSelected$,
-      this.licenseFacade.licenseCheckedOut$,
-      this.mepAuthenticationFacade.sessionAcquired$,
-      this.appSettingsFacade.isValidRegion$,
-    ]).pipe(
-      switchMap(([isSelectedCustomer, isLicenseCheckedOut, isSessionAcquired, isValidRegion]) => {
-        if (isSelectedCustomer && isLicenseCheckedOut && isSessionAcquired && isValidRegion) {
-          return of(true);
-        } else {
-          if (!isSelectedCustomer) {
-            return this.buildTree('customers');
-          }
-          if (!isValidRegion && isLicenseCheckedOut && isSessionAcquired) {
-            return this.buildTree('region');
-          }
-          return this.buildTree('apiError');
+  return combineLatest([
+    customerFacade.customerSelected$,
+    licenseFacade.licenseCheckedOut$,
+    mepAuthenticationFacade.sessionAcquired$,
+    appSettingsFacade.isValidRegion$,
+  ]).pipe(
+    switchMap(([isSelectedCustomer, isLicenseCheckedOut, isSessionAcquired, isValidRegion]) => {
+      if (isSelectedCustomer && isLicenseCheckedOut && isSessionAcquired && isValidRegion) {
+        return of(true);
+      } else {
+        if (!isSelectedCustomer) {
+          return buildTree('customers');
         }
-      })
-    );
-  }
+        if (!isValidRegion && isLicenseCheckedOut && isSessionAcquired) {
+          return buildTree('region');
+        }
+        return buildTree('apiError');
+      }
+    })
+  );
 
-  buildTree(url: string): Observable<UrlTree> {
-    const tree: UrlTree = this.router.parseUrl(url);
-    return of(tree);
+  function buildTree(url: string) {
+    return of(router.parseUrl(url));
   }
-}
+};

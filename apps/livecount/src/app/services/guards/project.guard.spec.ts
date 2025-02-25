@@ -1,15 +1,14 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, GuardResult, Router, UrlTree } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
 import { ROUTE_PATHS } from '../../app.constants';
 import { LivecountConnectLicenseService } from '../../module-services/livecount-connect-license.service';
-import { ProjectGuard } from './project.guard';
+import { canActivateWithSelectedProject } from './project.guard';
 
-describe('ProjectGuard', () => {
-  let guard: ProjectGuard;
+describe('canActivateWithSelectedProject', () => {
   let livecountConnectLicenseService: LivecountConnectLicenseService;
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let projectsFacade: ProjectsFacade;
@@ -28,20 +27,22 @@ describe('ProjectGuard', () => {
       selectedProjectId$: EMPTY,
     });
 
+    router = MockService(Router, {
+      parseUrl: (url) => {
+        return {
+          toString: () => url,
+        } as UrlTree;
+      },
+    });
+
     TestBed.configureTestingModule({
       providers: [
         { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
         { provide: ProjectsFacade, useValue: projectsFacade },
+        { provide: Router, useValue: router },
       ],
     });
-
-    guard = TestBed.inject(ProjectGuard);
-    router = TestBed.inject(Router);
-  });
-
-  it('should be created', () => {
-    expect(guard).toBeTruthy();
   });
 
   describe('standalone application', () => {
@@ -49,7 +50,7 @@ describe('ProjectGuard', () => {
       mepAuthenticateFacade.hasIdToken$ = of(true);
     });
 
-    it(`should not activate route path when projectId is not set`, (done) => {
+    it(`should not activate route path when projectId is not set`, async () => {
       projectsFacade.selectedProjectId$ = of(null);
       const activatedRouteSnapshot: ActivatedRouteSnapshot = <any>{
         data: {
@@ -59,22 +60,22 @@ describe('ProjectGuard', () => {
         },
       };
 
-      guard.canActivate(activatedRouteSnapshot).subscribe((result) => {
-        let expected = router.parseUrl(ROUTE_PATHS.PROJECTS);
+      const result = await TestBed.runInInjectionContext(() =>
+        firstValueFrom(canActivateWithSelectedProject(activatedRouteSnapshot, undefined) as Observable<GuardResult>)
+      );
 
-        expect(result as UrlTree).toEqual(expected);
-        done();
-      });
+      expect((result as UrlTree).toString()).toEqual(ROUTE_PATHS.PROJECTS);
     });
 
-    it(`should activate route path when projectId is set`, (done) => {
+    it(`should activate route path when projectId is set`, async () => {
       projectsFacade.selectedProjectId$ = of('selectedProjectId');
       const activatedRouteSnapshot: ActivatedRouteSnapshot = {} as ActivatedRouteSnapshot;
 
-      guard.canActivate(activatedRouteSnapshot).subscribe((result) => {
-        expect(result).toBeTruthy();
-        done();
-      });
+      const result = await TestBed.runInInjectionContext(() =>
+        firstValueFrom(canActivateWithSelectedProject(activatedRouteSnapshot, undefined) as Observable<GuardResult>)
+      );
+
+      expect(result).toBe(true);
     });
   });
 
@@ -83,14 +84,15 @@ describe('ProjectGuard', () => {
       mepAuthenticateFacade.hasIdToken$ = of(false);
     });
 
-    it(`should activate route path even if selectedProjectId is set or not`, (done) => {
+    it(`should activate route path even if selectedProjectId is set or not`, async () => {
       projectsFacade.selectedProjectId$ = of(null);
       const activatedRouteSnapshot: ActivatedRouteSnapshot = {} as ActivatedRouteSnapshot;
 
-      guard.canActivate(activatedRouteSnapshot).subscribe((result) => {
-        expect(result).toBeTruthy();
-        done();
-      });
+      const result = await TestBed.runInInjectionContext(() =>
+        firstValueFrom(canActivateWithSelectedProject(activatedRouteSnapshot, undefined) as Observable<GuardResult>)
+      );
+
+      expect(result).toBe(true);
     });
   });
 });
