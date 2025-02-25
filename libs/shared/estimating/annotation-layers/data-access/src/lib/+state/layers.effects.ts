@@ -16,7 +16,7 @@ import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { fetch } from '@ngrx/router-store/data-persistence';
 import { Action } from '@ngrx/store';
 import { of } from 'rxjs';
-import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import { NodeResponse } from 'trimble-connect-sdk';
 import { LayersStateService } from '../application-services/layers-state.service';
 import { LayersConfig } from '../config/layersConfig';
@@ -459,7 +459,7 @@ export class LayersEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType(LayersActions.createLayerTemplate),
       withLatestFrom(this.layersFacade.layerTemplatesForestId$, this.stateService.customerId$),
-      switchMap(([action, forestId, customerId]) => {
+      mergeMap(([action, forestId, customerId]) => {
         const treeToCreate: LayerTemplateTreeToCreate = {
           forestId,
           treeName: action.layerTemplateToCreate.name,
