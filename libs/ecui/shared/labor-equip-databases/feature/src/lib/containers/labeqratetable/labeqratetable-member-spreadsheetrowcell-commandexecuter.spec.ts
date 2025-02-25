@@ -1,5 +1,6 @@
 import { TestBed } from "@angular/core/testing";
-import { CommandState, ModalAdapter, SnackbarService, UndoRedoStack, ViewColumnInfo, ViewRow, ViewState } from "@hcworkspace/ecui/ui-common";
+import { CommandState, ModalAdapter, SnackbarService, ViewColumnInfo, ViewRow, ViewState } from "@hcworkspace/ecui/ui-common";
+import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";

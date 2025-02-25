@@ -30,8 +30,8 @@ describe('ScalesFacade', () => {
         category: 'Metric',
       };
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === scalesQuery.getScales) {
+      jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+        if (selector === (scalesQuery.getScales as any)) {
           return of(scales);
         }
         return EMPTY;
@@ -46,17 +46,17 @@ describe('ScalesFacade', () => {
   describe('loadScales', () => {
     it('should dispatch an action to load the scales ', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(ScalesFacade);
       subject.loadScales();
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ScalesActions.loadScales());
+      expect(dispatchSpy.mock.calls[0][0]).toEqual(ScalesActions.loadScales());
     });
   });
 
   describe('createScale', () => {
     it('saveSelectedSymbolPointIds should dispatch the action LoadUpdatedSymbolPointIds', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+      jest.spyOn(mockStore, 'dispatch').mockImplementation();
       const mockScale = <any>{ name: 'first' };
       const action = ScalesActions.createScale({ payload: mockScale });
       const subject = TestBed.inject(ScalesFacade);
@@ -68,7 +68,7 @@ describe('ScalesFacade', () => {
   describe('openCreateScaleDialog', () => {
     it('should dispatch the action openCreateScaleDialog', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+      jest.spyOn(mockStore, 'dispatch').mockImplementation();
       const action = ScalesActions.openCreateScaleDialog();
       const subject = TestBed.inject(ScalesFacade);
       subject.openCreateScaleDialog();
@@ -79,7 +79,7 @@ describe('ScalesFacade', () => {
   describe('cancelScaleDialog', () => {
     it('should dispatch the action cancelCreateScaleDialog', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+      jest.spyOn(mockStore, 'dispatch').mockImplementation();
       const action = ScalesActions.cancelCreateScaleDialog();
       const subject = TestBed.inject(ScalesFacade);
       subject.cancelScaleDialog();
@@ -90,7 +90,7 @@ describe('ScalesFacade', () => {
   describe('setSelectedScale', () => {
     it('should dispatch the action setSelectedScale', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+      jest.spyOn(mockStore, 'dispatch').mockImplementation();
       const subject = TestBed.inject(ScalesFacade);
       subject.setSelectedScale('test-id');
       const action = ScalesActions.setSelectedScale({ scaleId: 'test-id' });
@@ -101,7 +101,7 @@ describe('ScalesFacade', () => {
   describe('clearSelectedScale', () => {
     it('should dispatch the action clearSelectedScale', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+      jest.spyOn(mockStore, 'dispatch').mockImplementation();
       const subject = TestBed.inject(ScalesFacade);
       subject.clearSelectedScale();
       const action = ScalesActions.clearSelectedScale();
@@ -112,7 +112,7 @@ describe('ScalesFacade', () => {
   describe('deleteScale', () => {
     it('should dispatch the action deleteScale', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+      jest.spyOn(mockStore, 'dispatch').mockImplementation();
       const subject = TestBed.inject(ScalesFacade);
       subject.deleteScale();
       const action = ScalesActions.deleteScale();

@@ -36,7 +36,7 @@
         "totalLength": "Gesamtlänge (m)",
         "sizeRating": "Größe und Nennleistung",
         "depthOfLay": "Verlegetiefe (m)",
-        "soilThermalRes": "Thermischer Widerstand des Bodens",
+        "soilThermalRes": "Thermischer Widerstand des Bodens\n(K.m/W)",
         "complies2Reg": "Entspricht der Verordnung {{reg1}} und/oder {{reg2}}",
         "complies1Reg": "Entspricht der Verordnung {{reg1}}",
         "concealCables": "Verdeckte Kabel ",
