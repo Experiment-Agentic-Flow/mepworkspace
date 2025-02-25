@@ -10,10 +10,13 @@ describe('ManufacturerPriceUpdateFacade', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     storeStub = <any>{
-      select(selector: any) {
+      select() {
         return EMPTY;
       },
-      dispatch(action: any) {},
+      selectSignal() {
+        return EMPTY;
+      },
+      dispatch() {},
     };
   });
 

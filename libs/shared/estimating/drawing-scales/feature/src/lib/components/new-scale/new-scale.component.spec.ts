@@ -1,15 +1,25 @@
+import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormBuilder, ReactiveFormsModule, FormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
-import { NewScaleComponent } from './new-scale.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxButtonModule } from 'devextreme-angular';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { NewScaleComponent } from './new-scale.component';
 
+@Directive({ selector: '[mepUniqueItemName]' })
+class UniqueItemNameStubDirective {
+  @Input('mepUniqueItemName') originalName;
+  @Input('sourceListToCompare') scales$;
+
+  validate() {
+    return true;
+  }
+}
 describe('NewScaleComponent', () => {
   let component: NewScaleComponent;
   let fixture: ComponentFixture<NewScaleComponent>;
@@ -29,8 +39,8 @@ describe('NewScaleComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         NgSelectModule,
         DxButtonModule,
@@ -38,7 +48,7 @@ describe('NewScaleComponent', () => {
         FormsModule,
         TranslocoLocaleModule,
       ],
-      declarations: [NewScaleComponent],
+      declarations: [NewScaleComponent, UniqueItemNameStubDirective],
       providers: [
         FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
@@ -105,7 +115,7 @@ describe('NewScaleComponent', () => {
 
   describe('onClose', () => {
     it('should call createScaleCanceled emit and submitted to be false', () => {
-      const emitSpy = spyOn(component.createScaleCanceled, 'emit').and.callThrough();
+      const emitSpy = jest.spyOn(component.createScaleCanceled, 'emit');
       component.onClose();
       expect(component.submitted).toBeFalsy();
       expect(emitSpy).toHaveBeenCalled();
@@ -140,8 +150,8 @@ describe('NewScaleComponent', () => {
       };
 
       component.createScaleForm.patchValue(scale);
-      spyOnProperty(component.createScaleForm, 'invalid').and.returnValue(false);
-      const emitSpy = spyOn(component.createScaleSaved, 'emit').and.callThrough();
+      jest.spyOn(component.createScaleForm, 'invalid', 'get').mockReturnValue(false);
+      const emitSpy = jest.spyOn(component.createScaleSaved, 'emit');
       fixture.detectChanges();
       component.onCreateScale();
       expect(emitSpy).toHaveBeenCalled();

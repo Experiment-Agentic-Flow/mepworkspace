@@ -1,13 +1,14 @@
 import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ManufacturerPriceUpdateActions from './manufacturer-price-update.actions';
-import { map, switchMap, filter, catchError } from 'rxjs/operators';
+import { map, switchMap, filter } from 'rxjs/operators';
 import { merge, of } from 'rxjs';
 import { PRICING_UPDATE_SIGNALR_BASE_CONFIG } from '@hcworkspace/hcui/takeoff/summary/tokens';
 import {
   HubAction,
   switchMapHubToAction,
   signalrDisconnected,
+  signalrConnected,
   signalrHubUnstarted,
   startSignalRHub,
   createSignalRHub,
@@ -102,6 +103,16 @@ export class ManufacturerPriceUpdateEffects {
           onPricingUpdateFailed$,
           of(ngrxSignalr.startSignalRHub(hub))
         );
+      })
+    )
+  );
+
+  hubConnected$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(signalrConnected),
+      filter((action) => action.hubName === this.pricingUpdateSignalrBaseConfig.hubName),
+      map(() => {
+        return ManufacturerPriceUpdateActions.manufacturerPricingUpdateConnected();
       })
     )
   );

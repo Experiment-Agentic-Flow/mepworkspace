@@ -4,15 +4,16 @@ import {
   CommandState,
   KeyboardEventKey,
   SpreadsheetRowCellCommandNames,
-  UndoRedoStack,
   ViewSelection,
   ViewState,
   } from '@hcworkspace/ecui/ui-common';
-
 import {
   FindCommandNames,
   SpreadsheetClipboard
 } from '@hcworkspace/ecui/ui-common';
+import {
+  UndoRedoStack,
+} from '@hcworkspace/ecui/utils-common';
 
 import { EstimateItemCommandNames } from './services/estimateitem-commandnames';
 import { ToolbarHelper } from './helpers/ToolbarHelper';
