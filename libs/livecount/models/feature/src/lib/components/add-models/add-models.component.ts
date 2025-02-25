@@ -168,12 +168,12 @@ export class AddModelsComponent implements OnInit, OnDestroy {
 
   public moveToPreviousStep(): void {
     this.currentStep -= 1;
+    this.isSaveAsNewTemplateProcessInitiated = false;
   }
 
   public moveToNextStep(): void {
-    if (this.currentStep !== AddModelSteps.TOIBuilder) {
-      this.currentStep += 1;
-    }
+    this.currentStep += 1;
+    this.isSaveAsNewTemplateProcessInitiated = false;
   }
 
   public onTemplateOptionClicked(option: TemplateOptions): void {

@@ -418,33 +418,39 @@ describe(AddModelsComponent.name, () => {
       describe('When current step is Select Properties', () => {
         beforeEach(() => {
           component.currentStep = AddModelSteps.PropertiesSelection;
+          component.isSaveAsNewTemplateProcessInitiated = true;
           component.moveToPreviousStep();
         });
 
-        it('should reset the Select Properties step and move back to Item Type selection step', () => {
+        it('should reset the Select Properties step, move back to Item Type selection step, and cancel the save as new template process', () => {
           expect(component.currentStep).toBe(AddModelSteps.ItemTypeSelection);
+          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
         });
       });
 
       describe('When current step is Quantity Mappings', () => {
         beforeEach(() => {
           component.currentStep = AddModelSteps.QuantityMappings;
+          component.isSaveAsNewTemplateProcessInitiated = true;
           component.moveToPreviousStep();
         });
 
-        it('should reset the Quantity Mappings step and move back to Properties Selection step', () => {
+        it('should reset the Quantity Mappings step, move back to Properties Selection step, and cancel the save as new template process', () => {
           expect(component.currentStep).toBe(AddModelSteps.PropertiesSelection);
+          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
         });
       });
 
       describe('When current step is TOI Builder', () => {
         beforeEach(() => {
           component.currentStep = AddModelSteps.TOIBuilder;
+          component.isSaveAsNewTemplateProcessInitiated = true;
           component.moveToPreviousStep();
         });
 
-        it('should reset the TOI Builder step and move back to Quantity Mappings step', () => {
+        it('should reset the TOI Builder step, move back to Quantity Mappings step, and cancel the save as new template process', () => {
           expect(component.currentStep).toBe(AddModelSteps.QuantityMappings);
+          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
         });
       });
     });
@@ -456,33 +462,39 @@ describe(AddModelsComponent.name, () => {
       describe('When current step is Select Item Types', () => {
         beforeEach(() => {
           component.currentStep = AddModelSteps.ItemTypeSelection;
+          component.isSaveAsNewTemplateProcessInitiated = true;
           component.moveToNextStep();
         });
 
-        it('should reset the Select Item Types step and move forward to Select Properties step', () => {
+        it('should reset the Select Item Types step, move forward to Select Properties step, and cancel the save as new template process', () => {
           expect(component.currentStep).toBe(AddModelSteps.PropertiesSelection);
+          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
         });
       });
 
       describe('When current step is Select Properties', () => {
         beforeEach(() => {
           component.currentStep = AddModelSteps.PropertiesSelection;
+          component.isSaveAsNewTemplateProcessInitiated = true;
           component.moveToNextStep();
         });
 
-        it('should reset the Select Properties step and move forward to Quantity Mappings step', () => {
+        it('should reset the Select Properties step, move forward to Quantity Mappings step, and cancel the save as new template process', () => {
           expect(component.currentStep).toBe(AddModelSteps.QuantityMappings);
+          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
         });
       });
 
       describe('When current step is Quantity Mappings', () => {
         beforeEach(() => {
           component.currentStep = AddModelSteps.QuantityMappings;
+          component.isSaveAsNewTemplateProcessInitiated = true;
           component.moveToNextStep();
         });
 
-        it('should reset the Quantity Mappings step and move forward to TOI Builder step', () => {
+        it('should reset the Quantity Mappings step, move forward to TOI Builder step, and cancel the save as new template process', () => {
           expect(component.currentStep).toBe(AddModelSteps.TOIBuilder);
+          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
         });
       });
     });
