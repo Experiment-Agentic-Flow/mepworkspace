@@ -1,10 +1,9 @@
-import { SimpleChange } from '@angular/core';
+import { signal, SimpleChange } from '@angular/core';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { TakeoffAssembliesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import {
   MEPFormTemplateDirective,
@@ -15,12 +14,17 @@ import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
-import { of } from 'rxjs';
 import { EditAssemblyPanelComponent } from './edit-assembly-panel.component';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('EditAssemblyPanelComponent', () => {
   const assemblyFacade = MockService(AssemblyFacade);
+  const estimatesApi = MockService(EstimatesApi, {
+    get currency() {
+      return signal(null);
+    },
+  });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -46,10 +50,7 @@ describe('EditAssemblyPanelComponent', () => {
       ],
       providers: [
         Store,
-        {
-          provide: TakeoffAssembliesFeatureStateServiceInterface,
-          useFactory: () => MockService(TakeoffAssembliesFeatureStateServiceInterface),
-        },
+        { provide: EstimatesApi, useFactory: () => estimatesApi},
         {
           provide: AssemblyFacade,
           useFactory: () => assemblyFacade,
@@ -60,17 +61,16 @@ describe('EditAssemblyPanelComponent', () => {
   });
 
   it('should create', () => {
-    const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
-    stateService.currency$ = of('');
-
+    const estimatesApi = TestBed.inject(EstimatesApi);
+      jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(''));
     const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
     const component = fixture.componentInstance;
     expect(component).toBeTruthy();
   });
 
   it('should set a translated panel title', () => {
-    const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
-    stateService.currency$ = of('');
+    const estimatesApi = TestBed.inject(EstimatesApi);
+      jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(''));
 
     const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
     fixture.detectChanges();
@@ -81,8 +81,8 @@ describe('EditAssemblyPanelComponent', () => {
 
   describe('onTakeoffCommitted', () => {
     it('should call takeoffSaveChanges when take off is committed', () => {
-      const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
-      stateService.currency$ = of('');
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(''));
       let assemblyFacade = TestBed.inject(AssemblyFacade);
       jest.spyOn(assemblyFacade, 'takeoffEdited').mockImplementation();
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
@@ -97,8 +97,8 @@ describe('EditAssemblyPanelComponent', () => {
 
   describe('onAddAssemblyItemClicked', () => {
     it('should set isAssemblyItemSearchVisible to true', () => {
-      const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
-      stateService.currency$ = of('');
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(''));
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
       const component = fixture.componentInstance;
       component.isAssemblyItemSearchVisible = false;
@@ -111,8 +111,8 @@ describe('EditAssemblyPanelComponent', () => {
 
   describe('onAssemblyItemSearchClosed', () => {
     it('should set isAssemblyItemSearchVisible to false', () => {
-      const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
-      stateService.currency$ = of('');
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(''));
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
       const component = fixture.componentInstance;
       component.isAssemblyItemSearchVisible = true;
@@ -125,8 +125,8 @@ describe('EditAssemblyPanelComponent', () => {
 
   describe('WbsComponent', () => {
     it('should have the takeoffForm set', () => {
-      const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
-      stateService.currency$ = of('');
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(''));
 
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
       fixture.detectChanges();
@@ -160,8 +160,8 @@ describe('EditAssemblyPanelComponent', () => {
 
       const expectedSelectedWbsKeys = ['12', '13'];
 
-      const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
-      stateService.currency$ = of('');
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(''));
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
 
       let component = fixture.componentInstance;
@@ -198,8 +198,8 @@ describe('EditAssemblyPanelComponent', () => {
   describe('TakeoffPricingAndLaborComponent', () => {
     it('should not show the price and labor quantity and set the currency and the price and labor captions', () => {
       const expectedCurrency = 'USD';
-      let stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
-      stateService.currency$ = of(expectedCurrency);
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(expectedCurrency));
 
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
       fixture.detectChanges();
@@ -227,8 +227,8 @@ describe('EditAssemblyPanelComponent', () => {
   describe('TakeoffPricingAndLaborComponent', () => {
     it('should not show the price and labor quantity and set the currency and the price and labor captions', () => {
       const expectedCurrency = 'USD';
-      let stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
-      stateService.currency$ = of(expectedCurrency);
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(expectedCurrency));
 
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
       fixture.detectChanges();

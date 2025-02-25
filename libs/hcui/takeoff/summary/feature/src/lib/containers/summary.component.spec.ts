@@ -48,6 +48,7 @@ describe('SummaryComponent', () => {
 
     const manufacturerPriceUpdateFacadeStub = MockService(ManufacturerPriceUpdateFacade, {
       pricingUpdateStatus$: of({ progress: 0, progressText: '' }),
+      signalRConnected: signal(true),
       manufacturerPricingUpdate() {},
     });
 
@@ -270,6 +271,37 @@ describe('SummaryComponent', () => {
   });
 
   describe('update prices button', () => {
+    [true, false].forEach((gridEmpty) => {
+      it(`should set isDisabled on ${gridEmpty} when gridEmpty set on ${gridEmpty}`, () => {
+        {
+          const fixture = TestBed.createComponent(SummaryComponent);
+          fixture.detectChanges();
+          const component = fixture.componentInstance;
+          component.isGridEmpty.set(gridEmpty);
+
+          expect(component.toolbarItems.length).toBe(3);
+          expect(component.toolbarItems[1].isDisabled()).toEqual(gridEmpty);
+        }
+      });
+    });
+
+    [true, false].forEach((signalRConnected) => {
+      it(`should set isDisabled on ${!signalRConnected} when signalRConnected set on ${signalRConnected}`, () => {
+        {
+          const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
+          manufacturerPriceUpdateFacade.signalRConnected = signal(signalRConnected);
+
+          const fixture = TestBed.createComponent(SummaryComponent);
+          fixture.detectChanges();
+          const component = fixture.componentInstance;
+          component.isGridEmpty.set(false);
+
+          expect(component.toolbarItems.length).toBe(3);
+          expect(component.toolbarItems[1].isDisabled()).toEqual(!signalRConnected);
+        }
+      });
+    });
+
     [
       { updatePriceHidden: true, disabled: true, tooltipText: 'summaryFeature.updatePricesTooltip' },
       { updatePriceHidden: false, disabled: false, tooltipText: 'summaryFeature.updatePricesText' },
