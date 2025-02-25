@@ -448,8 +448,6 @@ export const linkedAnnotationGroupsPersistenceRequiresHandling = createAction(
   })
 );
 
-export const cannotDeleteMultiDrawingLink = createAction('[Annotations] Can not Delete Multi Drawing Link');
-
 export const linkedAnnotationGroupsDeletionRequiresHandling = createAction(
   '[Annotations] Linked Annotation Groups Deletion Requires Handling',
   (data: AnnotationGroup) => ({

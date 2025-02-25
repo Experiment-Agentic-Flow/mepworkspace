@@ -15,6 +15,8 @@ import {
   MiscFabricType,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
 import { groupBy, pull } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
@@ -30,11 +32,13 @@ import { ObjectUtils } from './utilities.object';
 })
 export class AnnotationDeleteProcessor {
   constructor(
-    private annotationsApi: AnnotationsApi,
     private annotationReverter: AnnotationReverter,
+    private annotationsApi: AnnotationsApi,
     private connection: Connection,
     private dataSerializer: DataSerializer,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private toastService: MepToastService,
+    private translocoService: TranslocoService,
     private utilities: Utilities
   ) {}
 
@@ -194,7 +198,9 @@ export class AnnotationDeleteProcessor {
         (connectedObjects[0].multiPageId && connectedObjects.length <= 3) ||
         (object.multiDrawingLink && object.multiDrawingLink.linkRevisionId !== 'PENDING')
       ) {
-        this.annotationsApi.cannotDeleteMultiDrawingLink();
+        this.toastService.warning(
+          this.translocoService.translate('sharedAnnotations.multiPageRun.toast.deleteWarning')
+        );
         return null;
       }
 

@@ -320,17 +320,6 @@ describe('AnnotationsApiService', () => {
     });
   });
 
-  describe('cannotDeleteMultiDrawingLink', () => {
-    it('should call the facade to handle the deletion of a multi-drawing link', () => {
-      const api = TestBed.inject(AnnotationsApiService);
-      const cannotDeleteMultiDrawingLinkSpy = spyOn(annotationsFacade, 'cannotDeleteMultiDrawingLink');
-
-      api.cannotDeleteMultiDrawingLink();
-
-      expect(cannotDeleteMultiDrawingLinkSpy).toHaveBeenCalled();
-    });
-  });
-
   describe('currentAnnotation$', () => {
     it('should return currentAnnotation$ from annotationsFacade', () => {
       spyOnProperty(annotationsFacade, 'currentAnnotation$', 'get').and.returnValue(

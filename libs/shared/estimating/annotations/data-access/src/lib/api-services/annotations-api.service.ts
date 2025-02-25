@@ -65,10 +65,6 @@ export class AnnotationsApiService implements AnnotationsApi {
     this.annotationsFacade.handleGroupDeletion(groupToDeleteId);
   }
 
-  cannotDeleteMultiDrawingLink() {
-    this.annotationsFacade.cannotDeleteMultiDrawingLink();
-  }
-
   updateFilterTakeoffIds(takeoffIds: string[]) {
     this.annotationsFacade.updateFilterTakeoffIds(takeoffIds);
   }

@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   Annotation,
@@ -21,7 +22,6 @@ import { take } from 'rxjs/operators';
 import * as annotationsActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsSelectors } from './annotations.selectors';
-import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 
 describe('AnnotationsFacade', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -1287,18 +1287,6 @@ describe('AnnotationsFacade', () => {
       subject.updateCurrentAdderOrElevationValue(25.56);
 
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.updateCurrentAdderOrElevationValue(25.56));
-    });
-  });
-
-  describe('cannotDeleteMultiDrawingLink', () => {
-    it('should dispatch an action to warn the user that you can not delete a multi drawing link', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      subject.cannotDeleteMultiDrawingLink();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.cannotDeleteMultiDrawingLink());
     });
   });
 

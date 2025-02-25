@@ -19,7 +19,7 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
-import { getTestScheduler, hot } from 'jasmine-marbles';
+import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { StateService } from '../application-services/state.service';
@@ -2470,20 +2470,6 @@ describe('AnnotationsEffects', () => {
         })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('cannotDeleteMultiDrawingLink$', () => {
-    it('should dispatch cannotDeleteMultiDrawingLink', () => {
-      actions$ = hot('a', { a: AnnotationsActions.cannotDeleteMultiDrawingLink() });
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate');
-
-      annotationsEffects.cannotDeleteMultiDrawingLink$.subscribe();
-      getTestScheduler().flush();
-      expect(toastService.warning).toHaveBeenCalled();
-      expect(translocoService.translate).toHaveBeenCalledWith('sharedAnnotations.multiPageRun.toast.deleteWarning');
     });
   });
 
