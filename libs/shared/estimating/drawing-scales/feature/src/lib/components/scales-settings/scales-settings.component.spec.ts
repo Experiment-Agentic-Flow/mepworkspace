@@ -1,15 +1,14 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { ScalesSettingsComponent } from './scales-settings.component';
-import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import { ScalesSettingsGridConfig } from './configuration/scales-settings-grid.config';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import DataSource from 'devextreme/data/data_source';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
-import { of } from 'rxjs';
+import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent } from 'ng-mocks';
+import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { ScalesSettingsGridConfig } from './configuration/scales-settings-grid.config';
+import { ScalesSettingsComponent } from './scales-settings.component';
 
 describe('ScalesSettingsComponent', () => {
   let component: ScalesSettingsComponent;
@@ -68,8 +67,8 @@ describe('ScalesSettingsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [ScalesSettingsComponent, MockComponent(MEPGridComponent)],
@@ -89,6 +88,10 @@ describe('ScalesSettingsComponent', () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    jest.resetAllMocks();
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -98,7 +101,7 @@ describe('ScalesSettingsComponent', () => {
       fixture.detectChanges();
 
       expect(component.gridOptions).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           editing: {
             mode: 'cell',
           },
@@ -183,10 +186,10 @@ describe('ScalesSettingsComponent', () => {
       screenLengthUoM: { name: 'cm' },
       drawingLength: 1,
       drawingLengthUoM: { name: 'feet' },
-      scaleType: 'custom'
+      scaleType: 'custom',
     };
     const scalesFacade = TestBed.inject(ScalesFacade);
-    const expectedSpy = spyOn(scalesFacade, 'createScale');
+    const expectedSpy = jest.spyOn(scalesFacade, 'createScale');
 
     component.onScaleCreated(scale);
     fixture.detectChanges();
@@ -198,7 +201,7 @@ describe('ScalesSettingsComponent', () => {
     const fixture = TestBed.createComponent(ScalesSettingsComponent);
     const component = fixture.componentInstance;
     const scalesFacade = TestBed.inject(ScalesFacade);
-    const expectedSpy = spyOn(scalesFacade, 'cancelScaleDialog');
+    const expectedSpy = jest.spyOn(scalesFacade, 'cancelScaleDialog');
 
     component.onCreateScaleCanceled();
     fixture.detectChanges();
@@ -211,7 +214,7 @@ describe('ScalesSettingsComponent', () => {
       const fixture = TestBed.createComponent(ScalesSettingsComponent);
       const component = fixture.componentInstance;
       const scalesFacade = TestBed.inject(ScalesFacade);
-      const expectedSpy = spyOn(scalesFacade, 'openCreateScaleDialog');
+      const expectedSpy = jest.spyOn(scalesFacade, 'openCreateScaleDialog');
 
       component.createScale();
       fixture.detectChanges();
@@ -234,8 +237,8 @@ describe('ScalesSettingsComponent', () => {
       const fixture = TestBed.createComponent(ScalesSettingsComponent);
       const component = fixture.componentInstance;
       component.selectionChangedRaised = false;
-      spyOn(mockEvent.component, 'getSelectedRowKeys');
-      spyOn(mockEvent.component, 'deselectRows');
+      jest.spyOn(mockEvent.component, 'getSelectedRowKeys');
+      jest.spyOn(mockEvent.component, 'deselectRows');
 
       component.onRowClick(mockEvent);
 
@@ -290,12 +293,12 @@ describe('ScalesSettingsComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      scalesFacade.setSelectedScale = jasmine.createSpy('setSelectedScale');
+      scalesFacade.setSelectedScale = jest.fn();
     });
 
     it('should call scalesFacade.deleteScale if dialogResult is true', () => {
-      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
-      const deleteScaleSpy = spyOn(scalesFacade, 'deleteScale');
+      jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
+      const deleteScaleSpy = jest.spyOn(scalesFacade, 'deleteScale');
 
       component.deleteScale();
       fixture.detectChanges();
@@ -304,22 +307,22 @@ describe('ScalesSettingsComponent', () => {
     });
 
     it('should deselectAll if dialogResult is true', () => {
-      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
 
       component.mepGrid = <any>{
         dxGrid: {
           instance: { deselectAll() {} },
         },
       };
-      const gridSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+      const gridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
       component.deleteScale();
 
       expect(gridSpy).toHaveBeenCalled();
     });
 
     it('should NOT call scalesFacade.deleteScale with the selectedScaleId if dialogResult is false', () => {
-      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
-      const deleteScaleSpy = spyOn(scalesFacade, 'deleteScale');
+      jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });
+      const deleteScaleSpy = jest.spyOn(scalesFacade, 'deleteScale');
 
       component.deleteScale();
       fixture.detectChanges();

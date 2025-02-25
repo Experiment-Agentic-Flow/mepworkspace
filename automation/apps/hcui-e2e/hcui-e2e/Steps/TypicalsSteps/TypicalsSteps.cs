@@ -227,7 +227,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void WhenTheEstimatorDeletesATypical()
     {
       _auditTrailHelper.ClickAuditTrailAndWait();
-      _auditTrailHelper.DeleteItemFromAuditTrail(0);
+      _auditTrailHelper.DeleteItemsFromAuditTrail(1);
     }
 
     [Then(@"deleted typical should not be displayed in audit trail grid")]

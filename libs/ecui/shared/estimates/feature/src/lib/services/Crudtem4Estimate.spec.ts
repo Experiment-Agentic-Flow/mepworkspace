@@ -4,7 +4,7 @@ import { EstimateItem } from '../data/EstimateItem';
 import { Estimate } from '../data/Estimate';
 import { EstimateDataAccess } from './EstimateDataAccess';
 import { EstimateItemService } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { TrackableChangeUpdate } from '@hcworkspace/ecui/ui-common';
+import { TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateItemServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-items.service.spec';
 

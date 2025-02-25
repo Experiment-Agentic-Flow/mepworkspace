@@ -74,6 +74,9 @@
     <Compile Update="TestData\CommonAnnotationData\CommonAnnotationData.cs">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Compile>
+    <Compile Update="TestData\Drawings\Drawings.cs">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
     <Compile Update="TestData\LinkedLength\AddToRun\Imperial.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
@@ -189,6 +192,9 @@
     </None>
     <None Update="TestData\Dimension\DimensionData.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\Drawings\DrawingsData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\GeneralDrawData\GeneralStyleCommonData.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

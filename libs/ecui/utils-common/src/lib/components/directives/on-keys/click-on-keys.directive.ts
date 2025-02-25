@@ -5,7 +5,6 @@ import { KeyCombination } from "./KeyCombination";
  * Executes a click event on the target when a specified combination of keys are pressed.
  */
 @Directive({
-    // tslint:disable-next-line: directive-selector
     selector: "[click-on-keys]"
 })
 export class ClickOnKeysDirective {
