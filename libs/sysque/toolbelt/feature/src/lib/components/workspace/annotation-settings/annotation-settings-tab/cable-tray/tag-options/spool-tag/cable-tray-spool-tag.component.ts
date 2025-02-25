@@ -12,7 +12,7 @@ import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-
 import { Subscription } from 'rxjs';
 
 @Component({
-	selector: 'cable-tray-sysque-spool-tag',
+  selector: 'cable-tray-sysque-spool-tag',
   templateUrl: './cable-tray-spool-tag.component.html',
   styleUrls: ['./cable-tray-spool-tag.component.scss'],
   standalone: false

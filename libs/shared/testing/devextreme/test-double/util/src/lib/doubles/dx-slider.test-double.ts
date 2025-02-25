@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 
 @Component({
-	selector: 'dx-slider', template: '',
+  selector: 'dx-slider', template: '',
   standalone: false
 })
 export class DxSliderTestDoubleComponent {

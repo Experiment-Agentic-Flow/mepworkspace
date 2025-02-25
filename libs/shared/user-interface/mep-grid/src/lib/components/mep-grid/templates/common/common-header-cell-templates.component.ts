@@ -3,7 +3,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 export type MEPHeaderCellTemplate = 'defaultHeaderCell' | 'currencyHeaderCell' | 'multiSelection';
 
 @Component({
-	selector: 'mep-common-header-cell-templates',
+  selector: 'mep-common-header-cell-templates',
   templateUrl: './common-header-cell-templates.component.html',
   styleUrls: ['./common-header-cell-templates.component.scss'],
   standalone: false

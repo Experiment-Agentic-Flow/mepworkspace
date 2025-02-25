@@ -10,7 +10,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
-	selector: 'mep-drawing-compare-setup-container',
+  selector: 'mep-drawing-compare-setup-container',
   templateUrl: './drawing-compare-setup-container.component.html',
   styleUrls: ['./drawing-compare-setup-container.component.scss'],
   standalone: false

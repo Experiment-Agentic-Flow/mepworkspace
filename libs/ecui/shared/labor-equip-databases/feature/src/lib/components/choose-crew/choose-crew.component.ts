@@ -5,7 +5,7 @@ import { AutoCompleteComponent, ModalAdapterComponent, SearchProvider, Suggestio
 import { ChooseCrewState } from './choose-crew-state';
 
 @Component({
-	selector: 'twineworkspace-choose-crew',
+  selector: 'twineworkspace-choose-crew',
   templateUrl: './choose-crew.component.html',
   styleUrls: ['./choose-crew.component.scss'],
   standalone: false

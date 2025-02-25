@@ -10,7 +10,7 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
 import { Guid } from 'guid-typescript';
 
 @Component({
-	selector: 'mep-crewrate',
+  selector: 'mep-crewrate',
   templateUrl: './crewrate.component.html',
   styleUrls: ['./crewrate.component.scss'],
   standalone: false

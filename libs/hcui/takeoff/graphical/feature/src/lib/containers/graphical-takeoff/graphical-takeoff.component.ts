@@ -21,6 +21,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager, LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
@@ -31,11 +32,11 @@ import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graph
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { cloneDeep } from 'lodash';
-import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
+import { BehaviorSubject, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-graphical-takeoff',
+  selector: 'mep-graphical-takeoff',
   templateUrl: './graphical-takeoff.component.html',
   styleUrls: ['./graphical-takeoff.component.scss'],
   providers: [TakeoffPanelFacade, TakeoffAutomaticFittingService],
@@ -97,6 +98,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private navigationFacade: NavigationFacade,
     private router: Router,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private mepDialogService: MepDialogService,
     private takeoffAutomaticFittingService: TakeoffAutomaticFittingService,
     private takeoffPanelFacade: TakeoffPanelFacade,
     private toastService: MepToastService,
@@ -123,13 +125,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.annotationsApi.deleteLinkedGroupConfirmed$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((annotationGroupToDelete) => annotationGroupToDelete != null)
-      )
-      .subscribe((annotationGroupToDelete) => {
-        this.deleteLinkedAnnotationGroup(annotationGroupToDelete.estimateLineItemId, annotationGroupToDelete.id);
+    this.annotationsApi.linkedAnnotationGroupsDeletionRequiresHandling$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((groupToDelete) => {
+        const deleteDialog = this.mepDialogService.deleteConfirmation();
+        deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+          if (deleteConfirmed) {
+            this.deleteLinkedAnnotationGroup(groupToDelete.estimateLineItemId, groupToDelete.id);
+          }
+        });
       });
 
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$

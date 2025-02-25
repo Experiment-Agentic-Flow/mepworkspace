@@ -14,7 +14,7 @@ import { Observable, combineLatest } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-annotation-details-style-creator',
+  selector: 'mep-annotation-details-style-creator',
   templateUrl: './annotation-details-style-creator.component.html',
   styleUrls: ['./annotation-details-style-creator.component.scss'],
   standalone: false

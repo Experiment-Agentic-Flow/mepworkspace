@@ -5,7 +5,7 @@
 import { Component, Input } from '@angular/core';
 
 @Component({
-	selector: 'dxo-search-editor-options', template: '',
+  selector: 'dxo-search-editor-options', template: '',
   standalone: false
 })
 export class DxoSearchEditorOptionTestDoubleComponent {

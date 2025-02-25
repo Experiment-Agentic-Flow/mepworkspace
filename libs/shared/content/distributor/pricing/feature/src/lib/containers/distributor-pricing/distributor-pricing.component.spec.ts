@@ -13,7 +13,7 @@ import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 
 @Component({
-	template: '',
+  template: '',
   standalone: false
 })
 class StubComponent {}

@@ -8,7 +8,7 @@ import { Component } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
-	template: '',
+  template: '',
   standalone: false
 })
 class FakeComponent {}

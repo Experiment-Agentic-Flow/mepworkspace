@@ -11,7 +11,7 @@ import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { Observable, Subject } from 'rxjs';
 
 @Component({
-	selector: 'mep-summary-description-template',
+  selector: 'mep-summary-description-template',
   templateUrl: './summary-description-template.component.html',
   styleUrls: ['./summary-description-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

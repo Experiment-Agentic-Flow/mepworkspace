@@ -9,7 +9,7 @@ import { BomsService } from "../../services/boms.services";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 
 @Component({
-	selector: 'all-boms-grid',
+  selector: 'all-boms-grid',
   templateUrl: './all-boms-grid.component.html',
   styleUrls: ['./all-boms-grid.component.scss'],
   providers: [AllBomsGridConfig, AllBomsGridColumnDefinition],

@@ -41,7 +41,7 @@ import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
-	selector: 'mep-orders',
+  selector: 'mep-orders',
   templateUrl: './orders.component.html',
   styleUrls: ['./orders.component.scss'],
   standalone: false

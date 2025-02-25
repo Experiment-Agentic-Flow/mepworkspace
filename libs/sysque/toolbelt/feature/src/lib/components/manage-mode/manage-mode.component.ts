@@ -19,7 +19,7 @@ import { AlertStatus, IAlert } from '../../../../../../shared/ui/src/lib/compone
 import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
 
 @Component({
-	selector: 'sysque-manage-mode',
+  selector: 'sysque-manage-mode',
   templateUrl: './manage-mode.component.html',
   styleUrls: ['./manage-mode.component.scss'],
   standalone: false

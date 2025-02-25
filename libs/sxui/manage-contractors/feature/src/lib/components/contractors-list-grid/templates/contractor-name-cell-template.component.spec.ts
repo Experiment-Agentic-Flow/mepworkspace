@@ -4,7 +4,7 @@ import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { ContractorNameCellTemplateComponent } from './contractor-name-cell-template.component';
 
 @Component({
-	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column dataField="contractorName" caption="Name" cellTemplate="contractorNameTemplate"></dxi-column>
     <mep-contractor-name-cell-template></mep-contractor-name-cell-template>
   </dx-data-grid>`,

@@ -22,7 +22,7 @@ import { EditingCostTypeRow } from '../../editing-cost-type-row';
 import { CostTypeTemplate, CostTypeTemplates } from '../../cost-type-templates';
 
 @Component({
-	selector: 'twineworkspace-cost-type-row',
+  selector: 'twineworkspace-cost-type-row',
   templateUrl: './cost-type-row.component.html',
   styleUrls: ['./cost-type-row.component.scss'],
   standalone: false

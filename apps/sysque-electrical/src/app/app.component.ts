@@ -4,7 +4,7 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 validateDevExtremeLicense();
 
 @Component({
-	selector: 'mep-root',
+  selector: 'mep-root',
   templateUrl: './app.component.html',
   standalone: false
 })

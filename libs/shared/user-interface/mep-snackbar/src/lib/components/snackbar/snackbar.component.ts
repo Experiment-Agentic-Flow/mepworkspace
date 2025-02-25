@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { SnackbarConfig } from '../../models/snackbar-config.model';
 
 @Component({
-	selector: 'mep-snackbar',
+  selector: 'mep-snackbar',
   templateUrl: './snackbar.component.html',
   styleUrls: ['./snackbar.component.scss'],
   standalone: false

@@ -15,7 +15,7 @@ import { AutocountImageService } from '../../application-services/autocount-imag
 import { featureScopeName } from '../../transloco.scope';
 
 @Component({
-	selector: 'mep-autocount-search-popup',
+  selector: 'mep-autocount-search-popup',
   templateUrl: './autocount-search-popup.component.html',
   styleUrls: ['./autocount-search-popup.component.scss'],
   standalone: false

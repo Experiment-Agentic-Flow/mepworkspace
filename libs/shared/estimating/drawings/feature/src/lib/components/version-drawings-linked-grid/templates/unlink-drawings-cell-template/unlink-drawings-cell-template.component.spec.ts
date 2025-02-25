@@ -11,7 +11,7 @@ import { UnlinkDrawingsCellTemplateComponent } from './unlink-drawings-cell-temp
 validateDevExtremeLicense();
 
 @Component({
-	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
+  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-unlink-drawings-cell-template> </mep-unlink-drawings-cell-template>
   </dx-data-grid>`,
   standalone: false

@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 
 @Component({
-	selector: 'mep-finalmaterialdetail',
+  selector: 'mep-finalmaterialdetail',
   templateUrl: './finalmaterialdetail.component.html',
   styleUrls: ['./finalmaterialdetail.component.scss', '../finalmaster/finalmaster.component.scss'],
   standalone: false

@@ -247,6 +247,24 @@ describe(ModelsEffects.name, () => {
         mapTemplateToSettingsGroup(template)
       );
     });
+
+    it('should dispatch saveTemplateFailure when api fails to save', () => {
+      const { template, appSetting: response } = getSampleTemplateAndAppSettingData();
+      const saveSpy = jest
+        .spyOn(applicationSettingsGroupService, 'saveApplicationSettingsGroup')
+        .mockReturnValueOnce(throwError(() => {}));
+
+      actions = hot('-a-|', { a: ModelsActions.saveTemplate({ template }) });
+      const expected = hot('-a-|', {
+        a: ModelsActions.saveTemplateFailure({ template }),
+      });
+
+      expect(effects.saveTemplate$).toBeObservable(expected);
+      expect(saveSpy).toHaveBeenCalledWith(
+        `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
+        mapTemplateToSettingsGroup(template)
+      );
+    });
   });
 
   describe('getAllTemplates$', () => {

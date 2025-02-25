@@ -8,7 +8,7 @@ import { map } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-	selector: 'mep-new-scale',
+  selector: 'mep-new-scale',
   templateUrl: './new-scale.component.html',
   styleUrls: ['./new-scale.component.scss'],
   standalone: false

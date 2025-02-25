@@ -5,7 +5,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-	selector: 'dx-resizable', template: '',
+  selector: 'dx-resizable', template: '',
   standalone: false
 })
 export class DxResizableTestDoubleComponent {}

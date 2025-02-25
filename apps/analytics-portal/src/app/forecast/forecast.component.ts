@@ -25,7 +25,7 @@ import { ToastService } from "../services/toast.service";
 import { ForecastReportComponent } from "./report/forecast-report.component";
 
 @Component({
-	selector: 'app-forecast',
+  selector: 'app-forecast',
     templateUrl: './forecast.component.html',
     styleUrls: ['./forecast.component.scss'],
   standalone: false

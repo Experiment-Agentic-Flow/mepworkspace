@@ -10,7 +10,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-subaddgroup',
+  selector: 'mep-subaddgroup',
   templateUrl: './subaddgroup.component.html',
   styleUrls: ['./subaddgroup.component.scss'],
   standalone: false

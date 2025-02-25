@@ -18,9 +18,9 @@ import DataSource from 'devextreme/data/data_source';
 
 describe('CompanyTagsComponent', () => {
   @Component({
-    selector: 'mep-wbs-tags-grid',
+  selector: 'mep-wbs-tags-grid',
     standalone: true,
-  })
+})
   class CompanyTagsGridComponentStub {}
 
   beforeEach(() => {

@@ -16,7 +16,7 @@ import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 
 @Component({
-	selector: 'mep-annotation-details',
+  selector: 'mep-annotation-details',
   templateUrl: './annotation-details.component.html',
   styleUrls: ['./annotation-details.component.scss'],
   standalone: false

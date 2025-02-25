@@ -16,7 +16,7 @@ import { JobsPageConfigFactory } from './configuration/jobs-page-config-factory'
 import { ProjectJobsPageConfig } from './configuration/project-jobs-page-config';
 
 @Component({
-	selector: 'mep-jobs',
+  selector: 'mep-jobs',
   templateUrl: './jobs.component.html',
   styleUrls: ['./jobs.component.scss'],
   providers: [

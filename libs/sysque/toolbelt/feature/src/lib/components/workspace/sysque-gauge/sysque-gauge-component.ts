@@ -14,7 +14,7 @@ import { sysqueFamilyPartTypeList } from '../../../../../../data-access/src/lib/
 import { take } from 'rxjs';
 
 @Component({
-	selector: 'sysque-gauge-component',
+  selector: 'sysque-gauge-component',
   templateUrl: './sysque-gauge-component.html',
   styleUrl: './sysque-gauge-component.scss',
   standalone: false

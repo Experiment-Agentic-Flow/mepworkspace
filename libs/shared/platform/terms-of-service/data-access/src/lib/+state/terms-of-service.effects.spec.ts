@@ -15,7 +15,7 @@ import { AcceptedTerms } from '../models/accepted-terms.model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 @Component({
-	template: '',
+  template: '',
   standalone: false
 })
 class FakeComponent {}

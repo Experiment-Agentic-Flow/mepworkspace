@@ -34,7 +34,7 @@ import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electric
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 
 @Component({
-	selector: 'sysque-manage-mode-dest-panel-frame',
+  selector: 'sysque-manage-mode-dest-panel-frame',
   templateUrl: './manage-mode-dest-panel-frame.component.html',
   styleUrls: ['./manage-mode-dest-panel-frame.component.scss'],
   standalone: false

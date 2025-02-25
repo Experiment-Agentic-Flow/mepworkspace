@@ -14,7 +14,7 @@ import CustomStore from 'devextreme/data/custom_store';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-	selector: 'mep-distributors-grid',
+  selector: 'mep-distributors-grid',
   templateUrl: './distributors-grid.component.html',
   styleUrls: ['./distributors-grid.component.scss'],
   providers: [DistributorsGridConfig, DistributorsGridColumnDefinition],

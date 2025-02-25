@@ -7,7 +7,7 @@ import { debounceTime, distinctUntilChanged, map, takeUntil } from 'rxjs/operato
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-	selector: 'mep-annotation-adder-elevation',
+  selector: 'mep-annotation-adder-elevation',
   templateUrl: './annotation-adder-elevation.component.html',
   styleUrls: ['./annotation-adder-elevation.component.scss'],
   standalone: false

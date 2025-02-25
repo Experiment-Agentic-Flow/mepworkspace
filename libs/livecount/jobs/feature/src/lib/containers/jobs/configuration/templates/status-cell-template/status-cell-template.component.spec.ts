@@ -8,7 +8,7 @@ import { DxDataGridModule } from 'devextreme-angular';
 import { MockComponent, MockModule } from 'ng-mocks';
 
 @Component({
-	template: `
+  template: `
     <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
       <mep-status-cell-template [cell]="cell"></mep-status-cell-template>
     </dx-data-grid>
