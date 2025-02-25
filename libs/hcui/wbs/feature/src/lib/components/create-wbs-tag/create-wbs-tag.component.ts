@@ -99,7 +99,7 @@ export class CreateWbsTagComponent {
   }
 
   private whitespaceValidator(control: AbstractControl) {
-    const isWhitespace = ((control && control.value && control.value.toString()) || '').trim().length === 0;
+    const isWhitespace = control?.value?.trim().length === 0;
     return isWhitespace ? { required: true } : null;
   }
 

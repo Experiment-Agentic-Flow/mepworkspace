@@ -34,18 +34,16 @@
             mepClearButton
             (ngModelChange)="onTextChanged()"
           />
-          <label
-            class="theme-input-error-message"
-            *ngIf="this.onSubmit && this.newWbsTagForm.controls.tagName.errors?.required"
-          >
-            {{ t('newWbsTag.validations.required') }}
-          </label>
-          <label
-            class="theme-input-error-message"
-            *ngIf="this.onSubmit && this.newWbsTagForm.controls.tagName.errors?.existingWbs"
-          >
-            {{ t('newWbsTag.validations.alreadyExists') }}
-          </label>
+          @if(this.onSubmit && this.newWbsTagForm.controls.tagName.errors?.required) {
+            <label class="theme-input-error-message" >
+              {{ t('newWbsTag.validations.required') }}
+            </label>
+          }
+          @if(this.onSubmit && this.newWbsTagForm.controls.tagName.errors?.existingWbs) {
+            <label  class="theme-input-error-message" >
+              {{ t('newWbsTag.validations.alreadyExists') }}
+            </label>
+          }
         </div>
         <div class="form-group">
           <label class="theme-input-label"> {{ t('newWbsTag.breakdown') }}</label>
