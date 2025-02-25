@@ -15,11 +15,11 @@ namespace liveCount_e2e.Steps.Projects
     public string CancelDeleteProjectName = "CancelDeleteProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string CancelEditProjectName1 = "CancelEditProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string CancelEditProjectName2 = "NewCancelEditProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
-    public string CreateProjectName = "CreateProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string DeleteProjectName = "DeleteProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string EditProjectName1 = "EditProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string EditProjectName2 = "NewEditProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string OpenProjectName = "OpenProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
+    public string DoNotDeleteThisProjectName = "DoNotDeleteThisProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     private JobsPage _jobsPage;
     private ProjectHelper _projectHelper;
     private ProjectsPage _projectsPage;
@@ -42,7 +42,7 @@ namespace liveCount_e2e.Steps.Projects
     [Then(@"Project is created and displayed in project overview page grid")]
     public void ThenProjectIsCreatedAndDisplayedInProjectOverviewPageGrid()
     {
-      Assert.True(_projectsPage.IsProjectDisplayedInGrid(CreateProjectName));
+      Assert.True(_projectsPage.IsProjectDisplayedInGrid(DoNotDeleteThisProjectName));
       _projectHelper.DeleteAllProjects();
     }
 
@@ -127,7 +127,7 @@ namespace liveCount_e2e.Steps.Projects
     [When(@"the estimator clicks on Create Project button and enters Project Name and clicks on Create button")]
     public void WhenTheEstimatorClicksOnCreateProjectButtonAndEntersProjectNameAndClicksOnCreateButton()
     {
-      _projectHelper.CreateProject(CreateProjectName);
+      _projectHelper.CreateProject(DoNotDeleteThisProjectName);
     }
 
     [When(@"the estimator double click on the project in the grid")]
