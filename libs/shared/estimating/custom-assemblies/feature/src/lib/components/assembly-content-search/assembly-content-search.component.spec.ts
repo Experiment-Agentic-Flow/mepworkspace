@@ -39,7 +39,8 @@ describe('AssemblyContentSearchComponent', () => {
   });
 
   const assembliesContentSearchConfigFactoryService = MockService(AssembliesContentSearchConfigFactoryService, {
-    searchProviderConfigs$: EMPTY,
+    designationsSearchProviderConfigs$: EMPTY,
+    assemblyLibrarySearchProviderConfigs$: EMPTY,
   });
 
   const toastServiceStub = MockService(MepToastService, {
@@ -166,7 +167,7 @@ describe('AssemblyContentSearchComponent', () => {
     ]);
   });
 
-  it('should add the assemblies content search configuration for each configuration', () => {
+  it('should add the designations assemblies content search configuration for each configuration when assembly category is designations', () => {
     const assembliesContentSearchConfigFactoryService = TestBed.inject(AssembliesContentSearchConfigFactoryService);
     const assemblyItems = [
       {
@@ -184,12 +185,61 @@ describe('AssemblyContentSearchComponent', () => {
 
     const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
     assembliesFacade.assemblyItems$ = of(assemblyItems);
-    assembliesContentSearchConfigFactoryService.searchProviderConfigs$ = of(<ContentSearchProviderConfig[]>[
+    assembliesContentSearchConfigFactoryService.designationsSearchProviderConfigs$ = of(<ContentSearchProviderConfig[]>[
+      { providerName: 'firstDes' } as ContentSearchProviderConfig,
+      { providerName: 'DesignationAssemblies' } as ContentSearchProviderConfig,
+    ]);
+
+    assembliesContentSearchConfigFactoryService.assemblyLibrarySearchProviderConfigs$ = of(<ContentSearchProviderConfig[]>[
       { providerName: 'first' } as ContentSearchProviderConfig,
       { providerName: 'TrimbleAssemblies' } as ContentSearchProviderConfig,
     ]);
     const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
+    fixture.componentInstance.assemblyCategory = 'designations';
     fixture.detectChanges();
+    
+    fixture.componentInstance.assembliesContentSearchOptions.providers = [];
+    fixture.componentInstance.ngOnInit();
+
+    expect(fixture.componentInstance.assembliesContentSearchOptions.providers).toEqual([
+      { providerName: 'first' },
+      { providerName: 'TrimbleAssemblies' },
+    ]);
+  });
+
+  it('should add the assembly library assemblies content search configuration for each configuration when assembly category is not designations', () => {
+    const assembliesContentSearchConfigFactoryService = TestBed.inject(AssembliesContentSearchConfigFactoryService);
+    const assemblyItems = [
+      {
+        id: '1',
+        quantity: 2,
+        source: ItemSourceType.Topaz,
+        sourceId: '23',
+        labor: 1,
+        price: 3,
+        size: '1/2',
+        itemDescription: 'description',
+        calculationBase: CalculationBaseType.Count,
+      } as AssemblyItemUi,
+    ];
+
+    const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
+    assembliesFacade.assemblyItems$ = of(assemblyItems);
+    assembliesContentSearchConfigFactoryService.designationsSearchProviderConfigs$ = of(<ContentSearchProviderConfig[]>[
+      { providerName: 'firstDes' } as ContentSearchProviderConfig,
+      { providerName: 'DesignationAssemblies' } as ContentSearchProviderConfig,
+    ]);
+
+    assembliesContentSearchConfigFactoryService.assemblyLibrarySearchProviderConfigs$ = of(<ContentSearchProviderConfig[]>[
+      { providerName: 'first' } as ContentSearchProviderConfig,
+      { providerName: 'TrimbleAssemblies' } as ContentSearchProviderConfig,
+    ]);
+    const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
+    fixture.componentInstance.assemblyCategory = '';
+    fixture.detectChanges();
+
+    fixture.componentInstance.assembliesContentSearchOptions.providers = [];
+    fixture.componentInstance.ngOnInit();
 
     expect(fixture.componentInstance.assembliesContentSearchOptions.providers).toEqual([
       { providerName: 'first' },

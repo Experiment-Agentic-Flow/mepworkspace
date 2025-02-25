@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CalculationBaseType, ItemSourceType, MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { WorkbenchAssemblyItemConverterService } from './workbbench-assembly-item-converter.service';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 describe('WorkbenchAssemblyItemConverterService  ', () => {
   let itemLibraryItem;
@@ -23,6 +24,7 @@ describe('WorkbenchAssemblyItemConverterService  ', () => {
       color: 'blue',
       materialName: 'Test Material',
       finish: 'polished',
+      catalog: '',
     };
 
     TestBed.configureTestingModule({
@@ -211,6 +213,42 @@ describe('WorkbenchAssemblyItemConverterService  ', () => {
       const expectedResult = {
         sourceId: '1234',
         source: ItemSourceType.ContentListManager,
+        calculationBase: CalculationBaseType.Count, 
+        measureType: MeasureType.Length,
+        quantity: 7,
+        frequency: 3,
+        itemDescription: 'Test Item',
+        size: '1 * 3 * 4',
+        price: 10,
+        labor: 2,
+        priceUnit: 1,
+        laborUnit: 1,
+        catalogNumber: 'cat_5678',
+        manufacturerName: 'Test Manufacturer',
+        installationType: 'test type',
+        color: 'blue',
+        material: 'Test Material',
+        finish: 'polished',
+      }
+
+      const subject = TestBed.inject(WorkbenchAssemblyItemConverterService );
+
+      const result = subject.convert(updatedItem);
+
+      expect(result).toEqual(expect.objectContaining(expectedResult));
+    });
+
+    it(`should set the source to Topaz if the catalog is TopazComponent `, () => {
+      const updatedItem = {
+        ...itemLibraryItem,
+        priceQuantity: null,
+        laborQuantity: null,
+        measureType: 'Length',
+        catalog: Catalog.TopazComponent,
+      };
+      const expectedResult = {
+        sourceId: '1234',
+        source: ItemSourceType.Topaz,
         calculationBase: CalculationBaseType.Count, 
         measureType: MeasureType.Length,
         quantity: 7,
