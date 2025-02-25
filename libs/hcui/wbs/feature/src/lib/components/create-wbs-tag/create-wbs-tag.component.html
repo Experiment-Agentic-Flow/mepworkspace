@@ -27,16 +27,22 @@
       >
         <div class="form-group">
           <label class="theme-input-label"> {{ t('newWbsTag.tagName') }}</label>
-          <input #tagName class="theme-input input-with-clear" formControlName="tagName" mepClearButton (ngModelChange)="onTextChanged()" />
+          <input
+            #tagName
+            class="theme-input input-with-clear"
+            formControlName="tagName"
+            mepClearButton
+            (ngModelChange)="onTextChanged()"
+          />
           <label
             class="theme-input-error-message"
-            *ngIf="(this.onSubmit$ | async) && this.newWbsTagForm.controls.tagName.errors?.required"
+            *ngIf="this.onSubmit && this.newWbsTagForm.controls.tagName.errors?.required"
           >
             {{ t('newWbsTag.validations.required') }}
           </label>
           <label
             class="theme-input-error-message"
-            *ngIf="(this.onSubmit$ | async) && this.newWbsTagForm.controls.tagName.errors?.existingWbs"
+            *ngIf="this.onSubmit && this.newWbsTagForm.controls.tagName.errors?.existingWbs"
           >
             {{ t('newWbsTag.validations.alreadyExists') }}
           </label>
