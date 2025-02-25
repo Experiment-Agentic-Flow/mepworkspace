@@ -39,7 +39,6 @@ export class LoadFacade {
   hasVoltageDropValidationErrorsSignal = this.store.selectSignal(LoadSelectors.selectHasVoltageDropValidationErrors);
   
   applyEnabledSignal = this.store.selectSignal(LoadSelectors.isApplyEnabled);
-  applyingSignal = this.store.pipe(select(LoadSelectors.selectIsApplying));
 
   updateConnectionType(connectionType: ElectricalConnectionType): void {
     this.store.dispatch(LoadActions.setConnectionType({ connectionType }));

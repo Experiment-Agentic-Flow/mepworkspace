@@ -15,7 +15,6 @@ export interface LoadState extends LoadEntity {
   loadEntity?: LoadEntity;
   calculatedValues?: CalculatedValues;
   validationErrors: Dictionary<string, Dictionary<string, boolean>>;
-  isApplying: boolean;
 }
 
 export interface LoadPartialState {
@@ -27,8 +26,7 @@ export const loadAdapter: EntityAdapter<LoadEntity> = createEntityAdapter<LoadEn
 export const initialLoadState: LoadState = loadAdapter.getInitialState({
   // set initial required properties
   loaded: false,
-  validationErrors: {},
-  isApplying: false
+  validationErrors: {}
 });
 
 const reducer = createReducer(
