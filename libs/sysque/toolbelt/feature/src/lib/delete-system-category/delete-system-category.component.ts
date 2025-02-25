@@ -18,7 +18,7 @@ import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.servic
 import { AlertStatus, IAlert } from '../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
-	selector: 'sysque-delete-system-category',
+  selector: 'sysque-delete-system-category',
   templateUrl: './delete-system-category.component.html',
   styleUrls: ['./delete-system-category.component.scss'],
   standalone: false

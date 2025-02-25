@@ -19,7 +19,7 @@ import { filter, map, takeUntil } from 'rxjs/operators';
 import { ContactsConfig } from './configuration/contacts-config';
 
 @Component({
-	selector: 'mep-contacts',
+  selector: 'mep-contacts',
   templateUrl: './contacts.component.html',
   styleUrls: ['./contacts.component.scss'],
   standalone: false

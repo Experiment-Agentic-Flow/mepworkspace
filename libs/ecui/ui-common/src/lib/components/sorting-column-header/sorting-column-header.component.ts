@@ -6,7 +6,7 @@ import { SortCompareMode, SortInfo } from "@hcworkspace/ecui/utils-common-model"
 
 // Copied from oldtwine
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: 'sorting-column-header',
     templateUrl: './sorting-column-header.component.html',
     styleUrls: ['./sorting-column-header.component.css'],

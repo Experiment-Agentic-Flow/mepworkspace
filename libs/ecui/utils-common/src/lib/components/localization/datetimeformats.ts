@@ -1,5 +1,4 @@
 import { Injectable } from "@angular/core";
-import { FormatParse } from "./formatparse";
 import { LocaleId, LocalizationManager } from "./LocalizationManager";
 
 @Injectable({ providedIn: "root" })

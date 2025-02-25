@@ -3,7 +3,7 @@ import { QuantityUom } from '@hcworkspace/sxmobile/shared/model';
 import { CounterConfig } from './counter-config';
 
 @Component({
-	selector: 'mep-counter-button',
+  selector: 'mep-counter-button',
   templateUrl: './counter-button.component.html',
   styleUrl: './counter-button.component.scss',
   standalone: false

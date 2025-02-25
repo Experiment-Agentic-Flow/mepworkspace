@@ -27,7 +27,7 @@ import { SysqueSelectBoxComponent } from '../../../../../../shared/ui/src/lib/co
 import { getMaxContentWidth } from '../../../../../../shared/ui/src/lib/utils/common.utils';
 
 @Component({
-	selector: 'sysque-select-system',
+  selector: 'sysque-select-system',
   templateUrl: './select-system.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false

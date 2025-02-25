@@ -326,8 +326,15 @@ describe('ProductPopupComponent', () => {
   });
 
   it('should call showRouteFolderPopup when hidePopup is false', () => {
-    const startFileDownloadSpy = jest.spyOn(component as any, 'startFileDownload');
-    const showRouteFolderPopupSpy = jest.spyOn(component as any, 'showRouteFolderPopup');
+    const startFileDownloadSpy = jest.spyOn(
+      component as unknown as { startFileDownload: () => void },
+      'startFileDownload'
+    );
+
+    const showRouteFolderPopupSpy = jest.spyOn(
+      component as unknown as { showRouteFolderPopup: () => void },
+      'showRouteFolderPopup'
+    );
 
     component.hideRoutePopupResolver(false);
 
@@ -336,8 +343,15 @@ describe('ProductPopupComponent', () => {
   });
 
   it('should call startFileDownload when hidePopup is true', () => {
-    const startFileDownloadSpy = jest.spyOn(component as any, 'startFileDownload');
-    const showRouteFolderPopupSpy = jest.spyOn(component as any, 'showRouteFolderPopup');
+    const startFileDownloadSpy = jest.spyOn(
+      component as unknown as { startFileDownload: () => void },
+      'startFileDownload'
+    );
+
+    const showRouteFolderPopupSpy = jest.spyOn(
+      component as unknown as { showRouteFolderPopup: () => void },
+      'showRouteFolderPopup'
+    );
 
     component.hideRoutePopupResolver(true);
 

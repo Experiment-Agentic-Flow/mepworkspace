@@ -8,7 +8,7 @@ import { combineLatest, Subject, takeUntil } from 'rxjs';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Component({
-	selector: 'mep-home-page-header',
+  selector: 'mep-home-page-header',
   templateUrl: './home-page-header.component.html',
   styleUrl: './home-page-header.component.scss',
   standalone: false
@@ -38,7 +38,7 @@ export class HomePageHeaderComponent implements OnInit, OnDestroy {
       this.downloadListLength = downloadList.items.length;
     });
   }
-
+  
   private checkUserAccess(): void {
     combineLatest([this.authenticateFacade.validAuthentication$, this.licenseFacade.licenseCheckedOut$])
       .pipe(takeUntil(this.unsubscribe$))

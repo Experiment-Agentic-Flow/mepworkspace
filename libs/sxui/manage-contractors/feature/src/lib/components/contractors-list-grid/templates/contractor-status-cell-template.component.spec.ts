@@ -16,7 +16,7 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 validateDevExtremeLicense();
 
 @Component({
-	template: `
+  template: `
     <dx-data-grid id='gridContainer' [dataSource]='dataSource'>
       <dxi-column dataField='status' caption='status' cellTemplate='statusTemplate'></dxi-column>
       <mep-contractor-status-cell-template></mep-contractor-status-cell-template>

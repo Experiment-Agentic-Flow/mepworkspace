@@ -13,7 +13,7 @@ import { StateService } from '../../application-services/state.service';
 import { AllEstimatesComponent } from './all-estimates.component';
 
 @Component({
-	selector: 'mep-hcui-all-estimate-grid', template: 'content',
+  selector: 'mep-hcui-all-estimate-grid', template: 'content',
   standalone: false
 })
 class HcuiAllEstimateGridStubComponent {

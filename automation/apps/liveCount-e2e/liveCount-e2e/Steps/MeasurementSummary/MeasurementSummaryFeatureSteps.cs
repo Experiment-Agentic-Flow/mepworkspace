@@ -87,6 +87,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(xyCountCoords);
       _areaHelper.DrawUnlinkedArea();
       _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryToolbarButton();
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryDownloadButton();
     }
   }

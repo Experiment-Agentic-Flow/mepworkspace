@@ -15,7 +15,7 @@ import { ReportsApi } from '@hcworkspace/hcui/shared/reports/api';
 import { FeatureFlags } from '../../../../../closeout-flags';
 
 @Component({
-	selector: 'mep-estimate-closeout',
+  selector: 'mep-estimate-closeout',
   templateUrl: './estimate-closeout.component.html',
   styleUrls: ['./estimate-closeout.component.scss'],
   standalone: false

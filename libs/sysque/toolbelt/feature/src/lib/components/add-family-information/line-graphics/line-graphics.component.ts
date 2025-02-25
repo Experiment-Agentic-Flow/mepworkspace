@@ -7,7 +7,7 @@ import { LineGraphicsDialogConfig } from './types';
 import { getMaxContentWidth } from '../../../../../../../shared/ui/src/lib/utils/common.utils';
 
 @Component({
-	selector: 'sysque-line-graphics',
+  selector: 'sysque-line-graphics',
   templateUrl: './line-graphics.component.html',
   styleUrl: './line-graphics.component.scss',
   standalone: false

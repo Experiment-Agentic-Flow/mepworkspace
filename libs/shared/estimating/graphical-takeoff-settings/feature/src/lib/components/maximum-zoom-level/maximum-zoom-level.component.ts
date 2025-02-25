@@ -3,7 +3,7 @@ import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-maximum-zoom-level',
+  selector: 'mep-maximum-zoom-level',
   templateUrl: './maximum-zoom-level.component.html',
   styleUrls: ['./maximum-zoom-level.component.scss'],
   standalone: false

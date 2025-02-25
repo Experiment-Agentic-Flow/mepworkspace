@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-	template: `
+  template: `
     <div *transloco="let t; read: 'distributorManagement.addDistributors'">
       <div
         *dxTemplate="let cell of 'distanceTemplate'"

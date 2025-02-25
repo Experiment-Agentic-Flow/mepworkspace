@@ -11,13 +11,15 @@
     "exportTool": "Obtenir l'outil d'exportation de fichiers",
     "retryImport": "Réessayer l'importation",
     "uploadingFile": {
-      "messageUploading": "Étape 1 de 2, téléchargement du fichier",
-      "messageProcessing": "Étape 2 sur 2, Traitement du dossier",
+      "messageUploading": "Étape 1 de 3, Téléchargement du fichier",
+      "messageProcessing": "Étape 2 sur 3, Traitement du dossier",
+      "messagePreparingImport": "Étape 2 sur 3, Préparation à l'importation",
       "delete": "Supprimer"
     },
     "percentComplete": "{{percent}}% des travaux sont terminés",
-    "estimatedTimeRemaining": "Temps restant estimé: {{estimatedTime}} minutes",
-    "lessThanAMinute": "Il reste moins d'une minute",
+    "estimatedTimeRemainingMinutes": "Temps restant estimé: {{estimatedTime}} minutes",
+    "estimatedTimeRemainingSeconds": "Temps restant estimé: {{estimatedTime}} secondes",
+    "lessThanASecond": "Il reste moins d'une seconde",
     "errorUploading": "Erreur de téléchargement. Veuillez réessayer",
     "errorProcessing": "Erreur de traitement du fichier",
     "importSuccess": "Les données ont été importées avec succès",
@@ -35,16 +37,16 @@
     "manufacturer": "Fabricant",
     "price": {
       "caption": "Prix",
-      "maxRangeError": "Le prix doit être compris entre 0.00 et 99999.00"
+      "maxRangeError": "Un maximum de 12 chiffres est autorisé"
     },
     "discountMultiplier":
     {
       "caption": "Facteur de réduction",
-      "minRangeError": "Le facteur de réduction doit être un nombre supérieur ou égal à 0"
+      "maxRangeError": "Le facteur de réduction doit être compris entre 0.00 et 99999.00"
     },
     "netPrice": {
       "caption": "Prix net",
-      "maxRangeError": "Prix net défini doit être un nombre supérieur ou égal à 0.00"
+      "minRangeError": "Prix net défini doit être un nombre supérieur ou égal à 0.00"
     },
     "laborHours": {
       "caption": "Travail 1",

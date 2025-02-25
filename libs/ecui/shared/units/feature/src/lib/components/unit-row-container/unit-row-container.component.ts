@@ -34,7 +34,7 @@ export const UnitComponentConsts = {
 };
 
 @Component({
-	selector: 'twineworkspace-unit-row-container',
+  selector: 'twineworkspace-unit-row-container',
   templateUrl: './unit-row-container.component.html',
   styleUrls: ['./unit-row-container.component.scss'],
   standalone: false

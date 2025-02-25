@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DownloadsPopupContentType } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
-	selector: 'mep-downloads-popup-actions',
+  selector: 'mep-downloads-popup-actions',
   templateUrl: './downloads-popup-actions.component.html',
   styleUrl: './downloads-popup-actions.component.scss',
   standalone: false

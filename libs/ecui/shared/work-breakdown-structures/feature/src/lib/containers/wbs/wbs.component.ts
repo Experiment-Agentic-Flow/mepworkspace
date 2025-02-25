@@ -34,7 +34,7 @@ import { WbsHierarchy, WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-br
 import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
-	selector: 'twineworkspace-wbs',
+  selector: 'twineworkspace-wbs',
   templateUrl: './wbs.component.html',
   styleUrls: ['./wbs.component.scss'],
   standalone: false

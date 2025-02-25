@@ -14,7 +14,7 @@ export const workspaceAPI = {
 };
 
 @Component({
-	selector: 'mep-attachments',
+  selector: 'mep-attachments',
   templateUrl: './attachments.component.html',
   styleUrls: ['./attachments.component.scss'],
   standalone: false

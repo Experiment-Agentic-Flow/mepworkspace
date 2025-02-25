@@ -43,7 +43,7 @@ import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 
 @Component({
-	selector: 'sysque-category-scope',
+  selector: 'sysque-category-scope',
   templateUrl: './category-scope.component.html',
   styleUrls: ['./category-scope.component.scss'],
   standalone: false
@@ -670,6 +670,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
     }
+    this.cdr.markForCheck();
   }
 
   public caseNotAvailableDelete(): void {

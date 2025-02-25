@@ -1,5 +1,4 @@
 export class Undefined {
-    // tslint:disable: triple-equals
     static toZero(value: number) {
         return value == undefined ? 0 : value;
     }

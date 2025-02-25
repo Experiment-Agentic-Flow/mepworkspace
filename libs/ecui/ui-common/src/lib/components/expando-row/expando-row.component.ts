@@ -1,7 +1,7 @@
 import { Component, Input, OnInit, ViewChild, AfterViewInit, ElementRef } from "@angular/core";
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "expando-row",
     templateUrl: "./expando-row.component.html",
     styleUrls: ["./expando-row.component.css"],

@@ -13,16 +13,17 @@ import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compar
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { BehaviorSubject, distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
-	selector: 'mep-split-window-drawing',
+  selector: 'mep-split-window-drawing',
   templateUrl: './split-window-drawing.component.html',
   styleUrls: ['./split-window-drawing.component.scss'],
   providers: [TakeoffAutomaticFittingService],
-  standalone: false
+  standalone: false,
 })
 export class SplitWindowDrawingComponent implements AfterViewInit {
   selectedEstimateLineItemId$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
@@ -40,6 +41,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationsApi: AnnotationsApi,
     private drawingCompareApi: DrawingCompareApi,
+    private mepDialogService: MepDialogService,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private splitWindowDrawingFacade: SplitWindowDrawingFacade,
     private stateService: PrimaryDrawingStateService,
@@ -108,9 +110,16 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
         this.isPrimaryDrawingDisabled = action.isWindowDrawingDisabled;
       });
 
-    this.annotationsApi.deleteLinkedGroupConfirmed$.pipe(takeUntilDestroyed()).subscribe((annotationGroupToDelete) => {
-      this.deleteLinkedAnnotationGroup(annotationGroupToDelete);
-    });
+    this.annotationsApi.linkedAnnotationGroupsDeletionRequiresHandling$
+      .pipe(takeUntilDestroyed())
+      .subscribe((groupToDelete) => {
+        const deleteDialog = this.mepDialogService.deleteConfirmation();
+        deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+          if (deleteConfirmed) {
+            this.deleteLinkedAnnotationGroup(groupToDelete);
+          }
+        });
+      });
 
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
       .pipe(takeUntilDestroyed())

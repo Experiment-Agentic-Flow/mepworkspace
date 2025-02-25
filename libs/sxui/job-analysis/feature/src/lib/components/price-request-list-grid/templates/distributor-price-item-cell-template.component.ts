@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { JobDetails } from '@hcworkspace/sxui/job-analysis/model';
 
 @Component({
-	selector: 'mep-distributor-price-item-cell-template',
+  selector: 'mep-distributor-price-item-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'distributorPriceItemTemplate'"

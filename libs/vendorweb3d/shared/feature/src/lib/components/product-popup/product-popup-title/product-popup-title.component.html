@@ -8,7 +8,7 @@
 
         <ng-container>
           <img [src]="product.image"
-               appImageFallback="{{ DEFAULT_IMAGE }}"
+               mepImageFallback="{{ DEFAULT_IMAGE }}"
                alt="{{ product?.description }}"
                [ngClass]="{'hide-image': !isProductImageLoaded}"
                (load)="isProductImageLoaded = true" />

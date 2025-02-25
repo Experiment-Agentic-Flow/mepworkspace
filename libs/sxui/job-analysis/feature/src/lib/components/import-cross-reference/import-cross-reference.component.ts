@@ -7,7 +7,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import mockData from './../../assets/json/mockdata.json';
 
 @Component({
-	selector: 'mep-import-cross-reference',
+  selector: 'mep-import-cross-reference',
   templateUrl: './import-cross-reference.component.html',
   styleUrls: ['./import-cross-reference.component.scss'],
   standalone: false

@@ -17,7 +17,7 @@ import { filter, takeUntil } from 'rxjs/operators';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
-	selector: 'mep-model-grid',
+  selector: 'mep-model-grid',
   templateUrl: './model-grid.component.html',
   styleUrls: ['./model-grid.component.scss'],
   standalone: false

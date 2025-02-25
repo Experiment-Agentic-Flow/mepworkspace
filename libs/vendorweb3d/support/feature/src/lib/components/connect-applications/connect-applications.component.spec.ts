@@ -8,7 +8,7 @@ import { of } from 'rxjs';
 import { CONNECT_APPLICATION_MOCK, ConnectAppTypesEnum } from '@hcworkspace/vendorweb3d/support/model';
 
 @Directive({ selector: '[mepSpinner]' })
-class MepSpinnerDirectiveStub {
+class MepSpinnerStubDirective {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
 }
@@ -23,7 +23,7 @@ describe('ConnectApplicationsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ConnectApplicationsComponent, MepSpinnerDirectiveStub],
+      declarations: [ConnectApplicationsComponent, MepSpinnerStubDirective],
       imports: [MockModule(DxDropDownBoxModule)],
       providers: [{ provide: ConnectApplicationService, useValue: connectApplicationServiceStub }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

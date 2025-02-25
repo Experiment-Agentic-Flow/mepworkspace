@@ -7,7 +7,7 @@ enum BackgroundColor {
 }
 
 @Component({
-	template: `
+  template: `
     <div #erpStatusElement
       *dxTemplate="let cell of 'erpSyncStatusTemplate'"
       [attr.data-test-row]="cell.rowIndex"

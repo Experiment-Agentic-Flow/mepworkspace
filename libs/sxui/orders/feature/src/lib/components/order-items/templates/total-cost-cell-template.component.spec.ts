@@ -5,7 +5,7 @@ import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { TotalCostCellTemplateComponent } from './total-cost-cell-template.component';
 
 @Component({
-	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column
       dataField="totalCost"
       caption="Total Cost"

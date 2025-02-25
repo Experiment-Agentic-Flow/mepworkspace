@@ -17,7 +17,7 @@ import {
   CostItemFlags,
   ConversionUnitKey
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { TrackableChangeUpdate } from '@hcworkspace/ecui/ui-common';
+import { TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { FieldPath, FlagField, FormatParse } from '@hcworkspace/ecui/utils-common';
 
 // this is a minimal class to handle costItems on Libraries

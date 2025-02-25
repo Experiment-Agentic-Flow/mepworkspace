@@ -7,7 +7,7 @@ import { MockService } from 'ng-mocks';
 import { Component, Input } from '@angular/core';
 
 @Component({
-	selector: 'mep-finalmaster', 
+  selector: 'mep-finalmaster', 
   template: '',
   standalone: false
 })

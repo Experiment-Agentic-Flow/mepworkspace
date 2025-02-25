@@ -3,7 +3,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
-	selector: 'mep-price-file-processing-actions-cell-template',
+  selector: 'mep-price-file-processing-actions-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'actionsTemplate'"

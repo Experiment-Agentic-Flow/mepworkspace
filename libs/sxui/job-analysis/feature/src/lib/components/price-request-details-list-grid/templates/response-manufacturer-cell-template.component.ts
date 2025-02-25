@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 
 @Component({
-	selector: 'mep-response-manufacturer-cell-template',
+  selector: 'mep-response-manufacturer-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'resManufacturerCellTemplate'"

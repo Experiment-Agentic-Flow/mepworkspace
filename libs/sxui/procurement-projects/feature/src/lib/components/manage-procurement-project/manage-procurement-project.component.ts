@@ -8,7 +8,7 @@ import { ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-	selector: 'mep-manage-procurement-project',
+  selector: 'mep-manage-procurement-project',
   templateUrl: './manage-procurement-project.component.html',
   styleUrls: ['./manage-procurement-project.component.scss'],
   standalone: false

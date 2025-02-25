@@ -7,7 +7,7 @@ import { combineLatest, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-fms-component',
+  selector: 'mep-fms-component',
   templateUrl: './fms-shell.component.html',
   styleUrls: ['./fms-shell.component.scss'],
   standalone: false

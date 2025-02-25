@@ -30,7 +30,7 @@ import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/comp
 import { filter } from 'rxjs';
 
 @Component({
-	selector: 'sysque-conduit-family-information',
+  selector: 'sysque-conduit-family-information',
   templateUrl: './conduit-family-information.component.html',
   styleUrls: ['./conduit-family-information.component.scss'],
   standalone: false

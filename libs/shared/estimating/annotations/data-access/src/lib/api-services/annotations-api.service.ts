@@ -34,9 +34,9 @@ export class AnnotationsApiService implements AnnotationsApi {
     ofType(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling),
     map((action) => action.data)
   );
-  readonly deleteLinkedGroupConfirmed$ = this.actions$.pipe(
-    ofType(AnnotationActions.deleteLinkedGroupConfirmed),
-    map((action) => action.annotationGroup)
+  readonly linkedAnnotationGroupsDeletionRequiresHandling$ = this.actions$.pipe(
+    ofType(AnnotationActions.linkedAnnotationGroupsDeletionRequiresHandling),
+    map((action) => action.data)
   );
 
   constructor(
@@ -57,12 +57,12 @@ export class AnnotationsApiService implements AnnotationsApi {
     this.annotationsFacade.persistGroups(data);
   }
 
-  promptDeleteLinkedGroup(annotationGroupId: string): void {
-    this.annotationsFacade.promptDeleteLinkedGroup(annotationGroupId);
-  }
-
   updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number) {
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
+  }
+
+  handleGroupDeletion(groupToDeleteId: string) {
+    this.annotationsFacade.handleGroupDeletion(groupToDeleteId);
   }
 
   updateFilterTakeoffIds(takeoffIds: string[]) {
