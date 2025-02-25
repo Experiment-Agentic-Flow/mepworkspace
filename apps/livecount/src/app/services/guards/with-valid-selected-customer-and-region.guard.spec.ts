@@ -5,7 +5,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
-import { canActivateWithValidSelectedCustomerAndRegion } from './access.guard';
+import { canActivateWithValidSelectedCustomerAndRegion } from './with-valid-selected-customer-and-region.guard';
 
 describe('canActivateWithValidSelectedCustomer', () => {
   let customerFacade: CustomerFacade;

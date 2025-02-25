@@ -4,7 +4,7 @@ import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-ac
 import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
 import { ROUTE_PATHS } from '../../app.constants';
-import { canActivateWithSelectedCustomer } from './customer.guard';
+import { canActivateWithSelectedCustomer } from './with-selected-customer.guard';
 
 describe('canActivateWithSelectedCustomer', () => {
   let customerFacade: CustomerFacade;

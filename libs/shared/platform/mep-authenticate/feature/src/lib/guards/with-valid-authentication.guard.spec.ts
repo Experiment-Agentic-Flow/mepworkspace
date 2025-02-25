@@ -3,7 +3,7 @@ import { GuardResult, Router, UrlTree } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
-import { canActivateWithValidAuthentication } from './mep-authenticate.guard';
+import { canActivateWithValidAuthentication } from './with-valid-authentication.guard';
 
 describe('canActivateWithValidAuthentication', () => {
   let mepAuthenticateFacade: MepAuthenticateFacade;
