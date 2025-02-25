@@ -72,3 +72,8 @@ export const calcFaultLevelByTnSupplyFailure = createAction('[Calculation/tnfaul
 
 export const setSupplyName = createAction('[Set supply name]', props<{supplyName: string}>());
 export const setSupplyDesc = createAction('[Set supply desc]', props<{supplyDesc: string}>());
+
+export const validityChecked = createAction(
+    '[Supply Settings] Validity Checked',
+     props<{ isValid: boolean, validationSection:string, validationGroup:string, validationName: string }>()
+);

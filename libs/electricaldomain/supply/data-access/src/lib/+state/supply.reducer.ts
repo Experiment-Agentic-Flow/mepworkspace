@@ -2,6 +2,7 @@ import { createReducer, on, Action } from '@ngrx/store';
 
 import * as SupplyActions from './supply.actions';
 import { SupplyEntity } from './supply.models';
+import { Dictionary } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export const SUPPLY_FEATURE_KEY = 'supply';
 
@@ -10,7 +11,8 @@ export interface SupplyState extends SupplyEntity {
   supplyId?: string | undefined; // which Supply record has been selected;
   loaded: boolean; // has the Supply list been loaded
   error?: string | null; // last known error (if any)
-  supplyEntity?: SupplyEntity
+  supplyEntity?: SupplyEntity;
+  validationErrors: Dictionary<string, Dictionary<string, boolean>>;
 }
 
 export interface SupplyPartialState {
@@ -20,27 +22,48 @@ export interface SupplyPartialState {
 export const initialSupplyState: SupplyState = {
   // set initial required properties
   loaded: false,
+  validationErrors: {},
 };
 
 const reducer = createReducer(
   initialSupplyState,
   on(SupplyActions.initPage, (state) => ({ ...state, loaded: false, error: null })),
-  on(SupplyActions.initializeSupply, (state) => ({ ...state, loaded: false, error: null })),
+
+  on(SupplyActions.initializeSupply, (state) => ({ 
+    ...state, 
+    loaded: false, 
+    error: null 
+  })),
   on(SupplyActions.initializeSupplySuccess, (state, { projectId, supplyId, supply }) => ({
     ...state,
     loaded: true,
     projectId: projectId,
     supplyId: supplyId,
-    supplyEntity: supply
+    supplyEntity: supply,
+    validationErrors: {}
   })),
-  on(SupplyActions.initializeSupplyFailure, (state, { error }) => ({ ...state, error: error, loaded: true })),
-  on(SupplyActions.updateSupplyOptions, (state) => ({ ...state, loaded: false, error: null })),
+  on(SupplyActions.initializeSupplyFailure, (state, { error }) => ({ 
+    ...state, 
+    error: error, 
+    loaded: true 
+  })),
+
+  on(SupplyActions.updateSupplyOptions, (state) => ({ 
+    ...state, 
+    loaded: false, 
+    error: null 
+  })),
   on(SupplyActions.updateSupplyOptionsSuccess, (state, { supply }) => ({
     ...state,
     loaded: true,
-    supplyEntity: supply
+    supplyEntity: supply,
+    validationErrors: {}
   })),
-  on(SupplyActions.updateSupplyOptionsFailure, (state, { error }) => ({ ...state, error: error, loaded: true })),
+  on(SupplyActions.updateSupplyOptionsFailure, (state, { error }) => ({ 
+    ...state, 
+    error: error, 
+    loaded: true 
+  })),
 
   on(SupplyActions.updateSupply, (state) => ({ ...state, loaded: false, error: null })),
   on(SupplyActions.updateSupplySuccess, (state, { applyResponse }) => ({
@@ -60,9 +83,11 @@ const reducer = createReducer(
       ...state.supplyEntity,
       currentState:
       {
-        ...state.supplyEntity?.currentState, nominalSinglePhaseVoltage: voltage
+        ...state.supplyEntity?.currentState, 
+        nominalSinglePhaseVoltage: voltage
       }
-    }
+    },
+        // todo: Adjust validationErrors ?
   })),
   on(SupplyActions.update1PhaseVoltageFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
@@ -75,9 +100,11 @@ const reducer = createReducer(
       ...state.supplyEntity,
       currentState:
       {
-        ...state.supplyEntity?.currentState, nominalThreePhaseVoltage: voltage
+        ...state.supplyEntity?.currentState, 
+        nominalThreePhaseVoltage: voltage
       }
-    }
+    },
+        // todo: Adjust validationErrors ?
   })),
   on(SupplyActions.update3PhaseVoltageFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
@@ -103,7 +130,8 @@ const reducer = createReducer(
               xe: faultLevels.xe
             }
           }
-        }
+        },
+        // todo: Adjust validationErrors ?
       });
     }
     else if (typeOfFaultLevel === "Earth") {
@@ -126,7 +154,8 @@ const reducer = createReducer(
               xe: faultLevels.xe
             }
           }
-        }
+        },
+        // todo: Adjust validationErrors ?
       });
     }
     return state;
@@ -465,7 +494,6 @@ const reducer = createReducer(
       loaded: false,
       error: null
     })),
-
   on(SupplyActions.fetchTnEarthingSettingsOptionsSuccess, (state, { tnEarthingSettingsOptions }) => ({
     ...state,
     loaded: true,
@@ -478,12 +506,11 @@ const reducer = createReducer(
         tnEarthingSettings: tnEarthingSettingsOptions
       }
     }
+    // todo: Adjust validationErrors ?
   })),
-
   on(SupplyActions.fetchTnEarthingSettingsOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
   on(SupplyActions.calcFaultLevelByTnSupply, (state) => ({ ...state, loaded: false, error: null })),
-
   on(SupplyActions.calcFaultLevelByTnSupplySuccess, (state, { faultLevelResponse }) => ({
     ...state,
     loaded: true,
@@ -497,8 +524,8 @@ const reducer = createReducer(
         phaseFaultLevels: faultLevelResponse.phaseFaultLevels!
       }
     }
+    // todo: Adjust validationErrors ?
   })),
-
   on(SupplyActions.calcFaultLevelByTnSupplyFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
   on(SupplyActions.setSupplyName, (state, { supplyName }) =>
@@ -522,7 +549,33 @@ const reducer = createReducer(
         description: supplyDesc
       }
     }
-  }))
+  })),
+
+  on(SupplyActions.validityChecked, (state: SupplyState, { isValid, validationSection, validationGroup, validationName }) => {
+    if (isValid) {
+      return ({
+        ...state,
+        validationErrors: {
+          ...state.validationErrors,
+          [validationSection]: (
+            ({[`${validationGroup}.${validationName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
+          )(state.validationErrors[validationSection] ?? {}),
+        },
+      })
+    }
+    else {
+      return ({
+        ...state,
+        validationErrors: {
+          ...state.validationErrors,
+          [validationSection]: {
+            ...(state.validationErrors[validationSection] ?? {}),
+            [`${validationGroup}.${validationName}`]: true,
+          },
+        },
+      })
+    }
+  }),
 );
 
 export function supplyReducer(state: SupplyState | undefined, action: Action) {
