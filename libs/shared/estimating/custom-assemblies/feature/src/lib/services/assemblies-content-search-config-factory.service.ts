@@ -24,7 +24,6 @@ export class AssembliesContentSearchConfigFactoryService {
     private appSettingsApi: ApplicationSettingsApi,
     private workbenchAssembliesApi: WorkbenchAssembliesApi,
     private featureFlagsApi: FeatureFlagsApi,
-    private applicationSettingsApi: ApplicationSettingsApi
   ) {
     this.designationsSearchProviderConfigs$ = this.getDesignationsSearchConfigs();
     this.assemblyLibrarySearchProviderConfigs$ = this.getAssemblyLibrarySearchConfigs();
@@ -43,7 +42,7 @@ export class AssembliesContentSearchConfigFactoryService {
           selectedEstimate,
         ]) => {
           return forkJoin(
-            this.getAssembliesContentSearchProviderConfigs(
+            this.getDesignationsContentSearchProviderConfigs(
               customerRegion,
               selectedEstimate.industry,
             )
@@ -53,7 +52,7 @@ export class AssembliesContentSearchConfigFactoryService {
     );
   }
 
-  private getAssembliesContentSearchProviderConfigs(
+  private getDesignationsContentSearchProviderConfigs(
     customerRegion: string,
     estimateIndustry: DiscriminatorIndustry,
   ): Observable<ContentSearchProviderConfig>[] {
@@ -95,8 +94,6 @@ export class AssembliesContentSearchConfigFactoryService {
       pipe(
       switchMap((isUKLicense) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
-        const region = this.applicationSettingsApi.region();
-
 
         if (isUKLicense) {
           configs.push(
