@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   Annotation,
@@ -22,7 +23,6 @@ import { take } from 'rxjs/operators';
 import * as annotationsActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsSelectors } from './annotations.selectors';
-import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 
 describe('AnnotationsFacade', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -176,19 +176,6 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('saveNonTakeoffAnnotations', () => {
-    it('should dispatch an action to save a non-takeoff annotation group', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(AnnotationsFacade);
-      const expected = <any>{ id: 'test' };
-
-      subject.saveNonTakeoffAnnotations(expected);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.saveNonTakeoffAnnotations(expected));
-    });
-  });
-
   describe('saveAnnotationGroups', () => {
     it('should dispatch an action to save a split annotation group', () => {
       const storeStub = TestBed.inject(Store);
@@ -211,7 +198,7 @@ describe('AnnotationsFacade', () => {
 
       subject.setPendingAnnotationGroup(expected);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.setPendingAnnotationGroup(expected));
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.setPendingAnnotationGroups([expected]));
     });
   });
 

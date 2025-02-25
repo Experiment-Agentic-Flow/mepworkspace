@@ -235,10 +235,6 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.deleteAnnotationGroupById(id));
   }
 
-  saveNonTakeoffAnnotations(annotationGroup: AnnotationGroup) {
-    this.store.dispatch(AnnotationActions.saveNonTakeoffAnnotations(annotationGroup));
-  }
-
   saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
     this.store.dispatch(AnnotationActions.saveAnnotationGroups(annotationGroups));
   }
@@ -252,7 +248,7 @@ export class AnnotationsFacade {
    * Connect file is saved and we know its id (which can take multiple seconds).
    */
   setPendingAnnotationGroup(group: AnnotationGroup) {
-    this.store.dispatch(AnnotationActions.setPendingAnnotationGroup(group));
+    this.store.dispatch(AnnotationActions.setPendingAnnotationGroups([group]));
   }
 
   /**

@@ -53,11 +53,10 @@ import {
   resetDrawingCompareMatrix,
   saveAnnotationGroupsSuccess,
   saveLinkedViewAnnotationsSuccess,
-  saveNonTakeoffAnnotationsSuccess,
   setAnnotationsVisibilityByGroupIdsSuccess,
   setAnnotationsVisibilityByTakeoffIdSuccess,
   setCurrentAnnotationGroup,
-  setPendingAnnotationGroup,
+  setPendingAnnotationGroups,
   setSelectedAnnotations,
   splitSaveAnnotationGroupsSuccess,
   toggleAnnotationDetailsPanel,
@@ -226,8 +225,7 @@ export function annotationsReducer(
     }
 
     case commitPendingAnnotationGroupSuccess.type:
-    case AnnotationCommands.syncSavedAnnotationGroup.type:
-    case saveNonTakeoffAnnotationsSuccess.type: {
+    case AnnotationCommands.syncSavedAnnotationGroup.type: {
       const savedGroup = 'payload' in action ? action.payload : action.group;
 
       const annotationGroups = [...state.annotationGroups];
@@ -258,9 +256,11 @@ export function annotationsReducer(
       break;
     }
 
-    case setPendingAnnotationGroup.type: {
+    case setPendingAnnotationGroups.type: {
       const pendingAnnotationGroups = { ...state.pendingAnnotationGroupsById };
-      pendingAnnotationGroups[action.group.id] = action.group;
+      action.groups.forEach((group) => {
+        pendingAnnotationGroups[group.id] = group;
+      });
       state = {
         ...state,
         pendingAnnotationGroupsById: pendingAnnotationGroups,
