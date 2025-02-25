@@ -1,9 +1,7 @@
 import {
     SnackbarService,
     SpreadsheetRowCellCommandNames,
-    UndoRedoStack,
     ViewState,
-    TrackableChangeAddRecord,
     ModalAdapter,
     SnackbarEntryMessageType,
     SnackbarEntryActionType,
@@ -12,6 +10,8 @@ import {
   import {
     FormatParse,
     RepositoryById,
+    TrackableChangeAddRecord,
+    UndoRedoStack
   } from '@hcworkspace/ecui/utils-common';
   import {
     ChangeMethod,

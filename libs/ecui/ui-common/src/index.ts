@@ -140,15 +140,10 @@ export * from './lib/components/spreadsheet/table-popup/table-popup.component';
 export * from './lib/components/spreadsheet/select-dialog/select-dialog.component';
 export * from './lib/components/spreadsheet/view/view-selection';
 
-export * from '../../utils-common/src/lib/components/change/change-method';
-export * from '../../utils-common/src/lib/components/change/undo-redo';
-export * from '../../utils-common/src/lib/components/change/trackable-change';
 export * from './lib/components/spreadsheet/view/flexgrid-updatable-wrapper';
 export * from './lib/components/spreadsheet/view/view-state';
 export * from './lib/components/spreadsheet/view/view-rec';
 export * from './lib/components/spreadsheet/view/view-info';
-// Circular dep
-//export * from './lib/components/spreadsheet/view/ViewInfoLoader';
 export * from './lib/components/spreadsheet/view/view-state-cell-edit';
 export * from './lib/components/spreadsheet/view/view-state-columns';
 export * from './lib/components/spreadsheet/view/view-state-rows';
