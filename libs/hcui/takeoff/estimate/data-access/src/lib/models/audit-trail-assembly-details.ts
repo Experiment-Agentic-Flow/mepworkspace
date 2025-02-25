@@ -4,5 +4,4 @@ export interface AuditTrailExpandedRowDetails {
   lineItemId: string;
   lineItems: EstimateLineItem[];
   rowUpdated: boolean;
-
 }

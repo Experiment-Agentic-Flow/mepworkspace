@@ -3,6 +3,8 @@ import { TakeoffAuditTrailMasterDetailFactoryComponent } from './takeoff-audit-t
 import { By } from '@angular/platform-browser';
 import { MockComponent } from 'ng-mocks';
 import { TakeoffAuditTrailAssemblyDetailGridComponent } from '../takeoff-audit-trail-assembly-detail-grid/takeoff-audit-trail-assembly-detail-grid.component';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffAuditTrailTypicalDetailGridComponent } from '../takeoff-audit-trail-typical-detail-grid/takeoff-audit-trail-typical-detail-grid.component';
 
 describe.only('TakeoffAuditTrailMasterDetailFactoryComponent', () => {
   let component: TakeoffAuditTrailMasterDetailFactoryComponent;
@@ -10,7 +12,11 @@ describe.only('TakeoffAuditTrailMasterDetailFactoryComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [TakeoffAuditTrailMasterDetailFactoryComponent, MockComponent(TakeoffAuditTrailAssemblyDetailGridComponent)],
+      declarations: [
+        TakeoffAuditTrailMasterDetailFactoryComponent, 
+        MockComponent(TakeoffAuditTrailAssemblyDetailGridComponent),
+        MockComponent(TakeoffAuditTrailTypicalDetailGridComponent),
+      ],
     }).compileComponents();
   });
 
@@ -35,10 +41,28 @@ describe.only('TakeoffAuditTrailMasterDetailFactoryComponent', () => {
       fixture.detectChanges();
       const debugElement = fixture.debugElement;
       const assemblyDetailGridComponent = debugElement.query(By.css('mep-takeoff-audit-trail-assembly-detail-grid'));
+      const typicalDetailGridComponent = debugElement.query(By.css('mep-takeoff-audit-trail-typical-detail-grid'));
+      expect(typicalDetailGridComponent).toBeFalsy();
       expect(assemblyDetailGridComponent).toBeTruthy();
     });
 
-    it('should not show the assmebly detail grid if the row is not an assembly', () => {
+    it('should show the typical detail grid if the row is a typical', () => {
+      component.rowData = <any>{
+        data: {
+          isAssembly: false,
+          catalog: Catalog.Typical,
+        },
+      };
+
+      fixture.detectChanges();
+      const debugElement = fixture.debugElement;
+      const typicalDetailGridComponent = debugElement.query(By.css('mep-takeoff-audit-trail-typical-detail-grid'));
+      const assemblyDetailGridComponent = debugElement.query(By.css('mep-takeoff-audit-trail-assembly-detail-grid'));
+      expect(typicalDetailGridComponent).toBeTruthy();
+      expect(assemblyDetailGridComponent).toBeFalsy();
+    });
+
+    it('should not show the assmebly detail or the typical grid grid if the row is not an assembly or a typical', () => {
       component.rowData = <any>{
         data: {
           isAssembly: false,
@@ -48,7 +72,9 @@ describe.only('TakeoffAuditTrailMasterDetailFactoryComponent', () => {
       fixture.detectChanges();
       const debugElement = fixture.debugElement;
       const assemblyDetailGridComponent = debugElement.query(By.css('mep-takeoff-audit-trail-assembly-detail-grid'));
+      const typicalDetailGridComponent = debugElement.query(By.css('mep-takeoff-audit-trail-typical-detail-grid'));
       expect(assemblyDetailGridComponent).toBeFalsy();
+      expect(typicalDetailGridComponent).toBeFalsy();
     });
   });
 });

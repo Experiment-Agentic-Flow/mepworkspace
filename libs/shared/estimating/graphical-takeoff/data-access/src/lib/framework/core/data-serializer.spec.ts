@@ -30,7 +30,6 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { LegendProcessor } from '../legend/legend.processor';
 import { AnnotationObjectStyler } from './annotation.object.styler';
-import CallbackInvoker from './callback-invoker';
 import DataSerializer from './data-serializer';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
@@ -92,9 +91,6 @@ describe('DataSerializer', () => {
 
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
-
-    CallbackInvoker.invoke = () => {};
-    jest.spyOn(CallbackInvoker, 'invoke');
 
     jest.spyOn(ObjectUtils, 'generateGuid');
 

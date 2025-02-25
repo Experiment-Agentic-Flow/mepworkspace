@@ -10,7 +10,6 @@ import $ from 'jquery';
  * value of the $event.
  */
 @Directive({
-  // tslint:disable-next-line: directive-selector
   selector: '[jquery-event-to-dom-event]'
 })
 export class JQueryEventToDomEventDirective implements OnChanges, OnDestroy {
