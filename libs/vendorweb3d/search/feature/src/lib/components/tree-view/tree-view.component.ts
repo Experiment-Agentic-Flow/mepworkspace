@@ -1,8 +1,8 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { DxTreeViewComponent } from 'devextreme-angular';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { filter, firstValueFrom, of, Subject, switchMap, take, takeUntil, tap } from 'rxjs';
-import { TreeViewNode } from '@hcworkspace/vendorweb3d/search/model';
+import { TreeViewNode, ParentNode } from '@hcworkspace/vendorweb3d/search/model';
 import { SearchService } from '../../services/search.service';
 import {
   ItemClickEvent,
@@ -21,7 +21,7 @@ import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
   styleUrl: './tree-view.component.scss',
   standalone: false
 })
-export class TreeViewComponent implements OnInit {
+export class TreeViewComponent implements OnInit, OnDestroy {
   @ViewChild(DxTreeViewComponent, { static: false }) treeView: DxTreeViewComponent;
   private unsubscribe = new Subject<void>();
   initialPath: string[] = [];
@@ -95,7 +95,7 @@ export class TreeViewComponent implements OnInit {
     }
   }
 
-  createChildren(parentNode: any): Promise<TreeViewNode[]> {
+  createChildren(parentNode: ParentNode): Promise<TreeViewNode[]> {
     return firstValueFrom(
       this.searchFacade.treeData$.pipe(
         filter((nodeMap) => nodeMap && Object.keys(nodeMap).length > 0),
