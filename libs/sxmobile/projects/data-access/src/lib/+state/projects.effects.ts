@@ -158,7 +158,7 @@ export class SxmobileProjectsEffects {
         this.projectsFacade.selectedSortOrder$,
         this.projectsFacade.getActiveFilters$
       ),
-      concatMap(([action, selectedList, industry, sortOrder, activeFilters]) => {
+      switchMap(([action, selectedList, industry, sortOrder, activeFilters]) => {
         const filters = [
           getFilters(FilterType.Commodity, activeFilters.commodity),
           getFilters(FilterType.Material, activeFilters.material),
