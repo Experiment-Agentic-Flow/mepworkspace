@@ -11,8 +11,8 @@ import {
 } from '@hcworkspace/sxmobile/projects/model';
 import { filter } from 'rxjs/operators';
 import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
-import { FiltersComponent } from "../filters/filters.component";
 import { ButtonComponent } from "../../../../../../shared/feature/src/lib/components/button/button.component";
+import { FiltersPopupContentComponent } from "../filters-popup/filters-popup-content/filters-popup-content.component";
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -23,7 +23,7 @@ import { ButtonComponent } from "../../../../../../shared/feature/src/lib/compon
 export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('productsContainer', { static: true }) productsContainer: ElementRef;
   @ViewChild('filtersBtn', { static: true }) filtersBtn: ButtonComponent;
-  @ViewChild(FiltersComponent) filters: FiltersComponent;
+  @ViewChild(FiltersPopupContentComponent) filters: FiltersPopupContentComponent;
   private readonly unsubscribe$ = new Subject<void>();
   selectedProject: ProcurementProject;
   private selectedSortOrder: SortOrder;
@@ -215,11 +215,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.unsubscribe$.next();
   }
 
-  clearAllFilters() {
-    this.projectsFacade.clearAllFilters();
-    this.loadProducts();
-  }
-
   onPageChange(event: CustomEvent) {
     this.paginationDetails.pageNumber = event.detail;
 
@@ -261,9 +256,5 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   handleFiltersBtnClick() {
     this.popupControlService.switchPopup(true, PopupTypes.Filters);
-  }
-
-  showResults() {
-    this.popupControlService.switchPopup(false, PopupTypes.Filters);
   }
 }

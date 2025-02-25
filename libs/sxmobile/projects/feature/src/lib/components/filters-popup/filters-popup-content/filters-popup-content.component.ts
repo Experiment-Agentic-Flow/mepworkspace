@@ -4,11 +4,11 @@ import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-acce
 import { Subject, takeUntil } from 'rxjs';
 
 @Component({
-  selector: 'mep-filters',
-  templateUrl: './filters.component.html',
-  styleUrl: './filters.component.scss',
+  selector: 'mep-filters-popup-content',
+  templateUrl: './filters-popup-content.component.html',
+  styleUrl: './filters-popup-content.component.scss',
 })
-export class FiltersComponent {
+export class FiltersPopupContentComponent {
   @Input() paginationDetails;
   @Input() searchText = '';
   @Output() loadProducts = new EventEmitter<boolean>();
