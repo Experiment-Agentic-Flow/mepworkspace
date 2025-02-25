@@ -37,7 +37,12 @@ import { SxmobileSharedDataAccessModule } from '@hcworkspace/sxmobile/shared/dat
 import { ProjectDetailsPopupContentComponent } from './components/project-popup/project-details-popup-content/project-details-popup-content.component';
 import { ProductDetailsPopupContentComponent } from './components/product-popup/product-details-popup-content/product-details-popup-content.component';
 import { ProductDetailsPopupFooterComponent } from './components/product-popup/product-details-popup-footer/product-details-popup-footer.component';
-import { FiltersComponent } from "./components/filters/filters.component";
+import {
+  FiltersPopupContentComponent
+} from "./components/filters-popup/filters-popup-content/filters-popup-content.component";
+import {
+  FiltersPopupFooterComponent
+} from "./components/filters-popup/filters-popup-footer/filters-popup-footer.component";
 
 export const projectRoutes: Route[] = [
   {
@@ -104,7 +109,8 @@ export const projectRoutes: Route[] = [
     ProjectDetailsPopupContentComponent,
     ProductDetailsPopupContentComponent,
     ProductDetailsPopupFooterComponent,
-    FiltersComponent,
+    FiltersPopupContentComponent,
+    FiltersPopupFooterComponent,
   ],
   exports: [ProjectsComponent, PurchaseListsComponent],
   providers: [

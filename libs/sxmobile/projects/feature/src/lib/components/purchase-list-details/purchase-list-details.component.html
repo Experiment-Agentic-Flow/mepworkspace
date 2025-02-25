@@ -79,24 +79,17 @@
     [showFooter]="true"
   >
     <div popup-body>
-      <mep-filters
-        #filters
+      <mep-filters-popup-content
         [paginationDetails]="paginationDetails"
         [searchText]="searchText"
         (loadProducts)="loadProducts()"
-      ></mep-filters>
+      ></mep-filters-popup-content>
     </div>
     <div popup-footer>
-      <button (click)="showResults()">Show Results</button>
-
-      <div class="clear-all-filters-btn" *ngIf="isClearFiltersButtonEnabled">
-        <dx-button
-          stylingMode="text"
-          text="Clear All"
-          type="default"
-          (onClick)="clearAllFilters()">
-        </dx-button>
-      </div>
+      <mep-filters-popup-footer
+        [isClearFiltersButtonEnabled]="isClearFiltersButtonEnabled"
+        (loadProducts)="loadProducts()"
+      ></mep-filters-popup-footer>
     </div>
   </mep-default-popup>
 </ng-container>

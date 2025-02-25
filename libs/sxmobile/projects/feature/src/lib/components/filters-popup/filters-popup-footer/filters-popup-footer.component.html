@@ -1,0 +1,21 @@
+<div class="filters-popup-footer">
+  <div class="clear-all-container">
+    <div class="clear-all-filters-btn">
+      <dx-button
+        stylingMode="text"
+        text="Clear All"
+        type="default"
+        [disabled]="!isClearFiltersButtonEnabled"
+        (onClick)="clearAllFilters()">
+      </dx-button>
+    </div>
+  </div>
+
+  <dx-button
+    stylingMode="outlined"
+    class="mobile-btn-outlined show-results-btn"
+    type="default"
+    (click)="showResults()">
+    Show Results
+  </dx-button>
+</div>
