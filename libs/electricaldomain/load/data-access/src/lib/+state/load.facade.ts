@@ -55,18 +55,18 @@ export class LoadFacade {
   }
 
   updateDetailsValidationErrors(isValid: boolean, validationGroup:string, validationName: string): void {
-  this.store.dispatch(
-    LoadActions.validityChecked({ 
-      isValid: isValid, validationSection: 'Details', validationGroup: validationGroup, validationName: validationName })
-  );
-}
+    this.store.dispatch(
+      LoadActions.validityChecked({ 
+        isValid: isValid, validationSection: 'Details', validationGroup: validationGroup, validationName: validationName })
+    );
+  }
 
-updateVoltageDropValidationErrors(isValid: boolean, validationGroup:string, validationName: string): void {
-  this.store.dispatch(
-    LoadActions.validityChecked({ 
-      isValid: isValid, validationSection: 'VoltageDrop', validationGroup: validationGroup, validationName: validationName })
-  );
-}
+  updateVoltageDropValidationErrors(isValid: boolean, validationGroup:string, validationName: string): void {
+    this.store.dispatch(
+      LoadActions.validityChecked({ 
+        isValid: isValid, validationSection: 'VoltageDrop', validationGroup: validationGroup, validationName: validationName })
+    );
+  }
 
   updateDiversityFactor(diversityFactor: number): void {
     this.store.dispatch(LoadActions.setDiversityFactor({ diversityFactor: diversityFactor }));
