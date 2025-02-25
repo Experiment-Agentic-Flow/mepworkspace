@@ -384,6 +384,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
     this.dialogTitle = '';
     this.dialogBody = '';
+    this.acrylicSurfaceService.hide();
   }
 
   public onCloseButtonAlertClicked(): void {
