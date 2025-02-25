@@ -63,18 +63,7 @@
 
   @media only screen and (orientation: landscape) and (max-height: 500px) {
     margin-top: 30px;
-  }
-
-  @media only screen and (orientation: landscape) and (max-height: 413px) {
-    margin-top: 20px;
-  }
-
-  @media only screen and (orientation: landscape) and (max-height: 376px) {
-    margin-top: 10px;
-  }
-
-  @media only screen and (orientation: landscape) and (max-height: 361px) {
-    margin-top: 0;
+    min-height: 250px;
   }
 
   .icon-search {
@@ -95,10 +84,19 @@
   }
 
   .theme-button-outline {
-    color: $col_trimble_blue;
+    color: $col_blue;
     font-size: $font-size-12;
     font-weight: $font-weight-bold;
     margin-top: 16px;
+    border-color: $col_blue;
+    outline-color: $col_blue;
+
+    &:focus-within,
+    &:active,
+    &:focus {
+      outline-color: $col_blue;
+      border-color: $col_blue;
+    }
   }
 }
 

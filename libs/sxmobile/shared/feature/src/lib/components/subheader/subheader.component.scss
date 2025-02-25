@@ -69,6 +69,13 @@
         color: $col_neutral_gray_8;
         line-height: 21px;
       }
+
+      &:focus-within,
+      &:active,
+      &:focus {
+        outline-color: $col_blue;
+        border-color: $col_blue;
+      }
     }
 
     .clear-btn {
@@ -92,6 +99,12 @@
 
     .cancel-button-container {
       margin-left: 10px;
+
+      button {
+        color: $col_blue;
+        font-size: $font-size-12;
+        font-weight: $font-weight-bold;
+      }
     }
   }
 }
