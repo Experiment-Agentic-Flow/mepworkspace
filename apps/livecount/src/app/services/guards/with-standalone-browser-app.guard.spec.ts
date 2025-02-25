@@ -3,7 +3,7 @@ import { ActivatedRouteSnapshot, GuardResult, Router, UrlTree } from '@angular/r
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
-import { canActivateWithStandaloneBrowserApp } from './standalone-browser-app.guard';
+import { canActivateWithStandaloneBrowserApp } from './with-standalone-browser-app.guard';
 
 describe('canActivateWithStandaloneBrowserApp', () => {
   let authenticateApi: AuthenticateApi;

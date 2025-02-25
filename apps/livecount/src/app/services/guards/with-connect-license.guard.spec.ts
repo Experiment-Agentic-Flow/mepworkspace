@@ -3,7 +3,7 @@ import { ActivatedRouteSnapshot, GuardResult, Router, UrlTree } from '@angular/r
 import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
 import { LivecountConnectLicenseService } from '../../module-services/livecount-connect-license.service';
-import { canActivateWithConnectLicense } from './connect-license.guard';
+import { canActivateWithConnectLicense } from './with-connect-license.guard';
 
 describe('canActivateWithConnectLicense', () => {
   let livecountConnectLicenseService: LivecountConnectLicenseService;

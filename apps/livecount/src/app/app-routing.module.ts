@@ -24,13 +24,13 @@ import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
-import { canActivateWithValidSelectedCustomerAndRegion } from './services/guards/access.guard';
-import { canActivateWithConnectLicense } from './services/guards/connect-license.guard';
 import { canActivateCustomerSelection } from './services/guards/customer-selection.guard';
-import { canActivateWithSelectedJob } from './services/guards/jobs.guard';
-import { canActivateWithSelectedProject } from './services/guards/project.guard';
-import { canActivateWithFeatureFlag } from './services/guards/redirectfeatureflag.guard';
-import { canActivateWithStandaloneBrowserApp } from './services/guards/standalone-browser-app.guard';
+import { canActivateWithConnectLicense } from './services/guards/with-connect-license.guard';
+import { canActivateWithFeatureFlag } from './services/guards/with-feature-flag.guard';
+import { canActivateWithSelectedJob } from './services/guards/with-selected-job.guard';
+import { canActivateWithSelectedProject } from './services/guards/with-selected-project.guard';
+import { canActivateWithStandaloneBrowserApp } from './services/guards/with-standalone-browser-app.guard';
+import { canActivateWithValidSelectedCustomerAndRegion } from './services/guards/with-valid-selected-customer-and-region.guard';
 import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { SetJobComponent } from './set-job/set-job.component';
 

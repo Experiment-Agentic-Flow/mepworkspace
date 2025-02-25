@@ -3,7 +3,7 @@ import { GuardResult, Router, UrlTree } from '@angular/router';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
-import { canActivateWithFeatureFlag } from './redirectfeatureflag.guard';
+import { canActivateWithFeatureFlag } from './with-feature-flag.guard';
 
 describe('canActivateWithFeatureFlag', () => {
   let featureFlagApi: FeatureFlagsApi;

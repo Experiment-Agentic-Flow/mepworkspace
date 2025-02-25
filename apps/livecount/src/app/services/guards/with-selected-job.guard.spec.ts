@@ -4,7 +4,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
-import { canActivateWithSelectedJob } from './jobs.guard';
+import { canActivateWithSelectedJob } from './with-selected-job.guard';
 
 describe('canActivateWithSelectedJob', () => {
   let estimatesFacade: EstimatesFacade;

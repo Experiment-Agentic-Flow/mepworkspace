@@ -6,7 +6,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
 import { ROUTE_PATHS } from '../../app.constants';
 import { LivecountConnectLicenseService } from '../../module-services/livecount-connect-license.service';
-import { canActivateWithSelectedProject } from './project.guard';
+import { canActivateWithSelectedProject } from './with-selected-project.guard';
 
 describe('canActivateWithSelectedProject', () => {
   let livecountConnectLicenseService: LivecountConnectLicenseService;
