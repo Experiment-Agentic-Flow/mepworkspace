@@ -23,6 +23,4 @@ export class SharedEstimatingGraphicalTakeoffMainFeatureStateService extends Sta
   ) {
     super();
   }
-
-  canDeleteLinkedAnnotations = () => false;
 }
