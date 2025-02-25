@@ -38,10 +38,6 @@ export class AnnotationsService {
     });
   }
 
-  saveNonTakeoffAnnotationGroup(annotationGroup: AnnotationGroup) {
-    return this.httpClient.post(this.annotationsBaseUri + '/annotations/nontakeoffannotations', annotationGroup);
-  }
-
   saveAnnotationGroups(annotationGroupSaveObjectRequests: AnnotationGroupSaveObjectRequest[]) {
     return this.httpClient.post(
       this.annotationsBaseUri + '/annotations/annotationgroups',
