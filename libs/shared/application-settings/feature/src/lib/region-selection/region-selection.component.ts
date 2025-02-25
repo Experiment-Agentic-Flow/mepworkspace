@@ -7,19 +7,18 @@ import {
   ApplicationSettingsFacade,
 } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
-import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import { cloneDeep } from 'lodash';
 import { Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
-
-import { StateService } from '../application-services/state.service';
 import { featureScopeName } from '../transloco.scope';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 
 @Component({
   selector: 'mep-region-selection',
   templateUrl: './region-selection.component.html',
   styleUrls: ['./region-selection.component.scss'],
+  standalone: false
 })
 export class RegionSelectionComponent implements OnInit {
   applicationSettingsModel: ApplicationSettings = {
@@ -42,11 +41,11 @@ export class RegionSelectionComponent implements OnInit {
   private translationScope: ProviderScope | undefined;
 
   constructor(
-    private appSettingsStateService: StateService,
     private appSettingsFacade: ApplicationSettingsFacade,
     private router: Router,
     private translocoService: TranslocoService,
     private location: Location,
+    private customerApi: CustomerApi,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
     @Inject(ApplicationSettingsConfigService) private env: ApplicationSettingsConfig
   ) {
@@ -56,11 +55,11 @@ export class RegionSelectionComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.appSettingsStateService.customer$.pipe(take(1)).subscribe((customer: Customer) => {
-      if (customer && customer.accountId) {
-        this.applicationSettingsModel.tenant = customer.accountId;
-      }
-    });
+    const customer = this.customerApi.customer();
+    
+    if (customer && customer.accountId) {
+      this.applicationSettingsModel.tenant = customer.accountId;
+    }
 
     this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((applicationSettings: ApplicationSettings) => {
       const appSettings: ApplicationSettings = cloneDeep(applicationSettings);

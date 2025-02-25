@@ -5,6 +5,7 @@ import { ColumnPickerItem } from './column-picker-item.model';
   selector: 'mep-grid-column-picker',
   templateUrl: './column-picker.component.html',
   styleUrls: ['./column-picker.component.scss'],
+  standalone: false
 })
 export class MEPColumnPickerComponent implements OnInit {
   @Input() maxHeight: string;

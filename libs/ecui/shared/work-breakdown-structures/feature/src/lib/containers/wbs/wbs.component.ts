@@ -22,7 +22,8 @@ import {
   TitleBarService,
   TitleBarMode
 } from '@hcworkspace/ecui/ui-common';
-import { ChangeType, DataType, FieldInfoBase, FieldPath, FieldUtils, FileHelper, FocusHelper, JsonPatch, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, FieldUtils, FileHelper, FocusHelper, JsonPatch, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { ChangeType, DataType, FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateDataAccess } from "@hcworkspace/ecui/shared/estimates/feature";
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import { KeyQuantityType, KeyQuantityTypeDto, KeyQuantityTypeService } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
@@ -35,7 +36,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 @Component({
   selector: 'twineworkspace-wbs',
   templateUrl: './wbs.component.html',
-  styleUrls: ['./wbs.component.scss']
+  styleUrls: ['./wbs.component.scss'],
+  standalone: false
 })
 export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   accept = FileHelper.acceptCtsvExts; // Alias

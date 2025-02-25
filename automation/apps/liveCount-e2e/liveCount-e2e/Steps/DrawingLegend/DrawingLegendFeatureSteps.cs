@@ -16,6 +16,7 @@ namespace liveCount_e2e.Steps.DrawingLegend
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
+    private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private GraphicalTakeoffAnnotationSidePanelHelper _graphicalTakeoffAnnotationSidePanelHelper;
@@ -33,6 +34,7 @@ namespace liveCount_e2e.Steps.DrawingLegend
      CanvasAnnotationHelper canvasAnnotationHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
+     DebugToolsSidePanelHelper debugToolsSidePanelHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
      ImageComparisonHelper imageComparisonHelper,
      WaitHelper waitHelper,
@@ -45,6 +47,7 @@ namespace liveCount_e2e.Steps.DrawingLegend
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
+      _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _imageComparisonHelper = imageComparisonHelper;
       _waitHelper = waitHelper;
@@ -55,6 +58,8 @@ namespace liveCount_e2e.Steps.DrawingLegend
     }
 
     #endregion Constructor
+
+    #region Scenario: Launch, Move, Resize and Rotate the Drawing Legend
 
     [Then(@"the estimator launches the drawing legend")]
     public void ThenTheEstimatorLaunchesTheDrawingLegend()
@@ -109,5 +114,55 @@ namespace liveCount_e2e.Steps.DrawingLegend
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       _graphicalTakeoffAnnotationSidePanelHelper.SetAnnotationDescription("LCN_QA");
     }
+
+    #endregion Scenario: Launch, Move, Resize and Rotate the Drawing Legend
+
+    #region Scenario: Verify Item and Annotation Description in Drawing Legend
+
+    [Then(@"the estimator validates the item and annotation descriptions in the drawing legend")]
+    public void ThenTheEstimatorValidatesTheItemAndAnnotationDescriptionsInTheDrawingLegend()
+    {
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _waitHelper.PowerNap("large");
+      Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare("baselineDrawingLegendDescriptions.webp", "actualDrawingLegendDescriptions.webp", "croppedDrawingLegendDescriptions.webp"));
+    }
+
+    [When(@"the estimator draws a linked count with item description")]
+    public void WhenTheEstimatorDrawsALinkedCountWithItemDescription()
+    {
+      PointCoords[] xyPointCoords = {
+        new(85, 200),
+        new(100, 200),
+        new(150, 200),
+        new(200, 200),
+        new(250, 200)
+      };
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyPointCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _debugToolsSidePanelHelper.UpdateTakeoffItemDescription("ItemDescription");
+    }
+
+    [When(@"the estimator updates the annotation description for drawn unlinked length")]
+    public void WhenTheEstimatorUpdatesTheAnnotationDescriptionForDrawnUnlinkedLength()
+    {
+      PointCoords[] xyPointCoords = { new(85, 85), new(100, 85), new(200, 85), new(250, 85) };
+      PointCoords[] selectCoords = { new(85, 85) };
+      PointCoords[] deSelectCoords = { new(300, 300) };
+
+      _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
+      _lengthHelper.DrawUnlinkedLengthOnLayerStyle("default", xyPointCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
+      _graphicalTakeoffAnnotationSidePanelHelper.SetAnnotationDescription("LCN_QA");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
+      _graphicalTakeoffAnnotationSidePanelHelper.SetAnnotationDescription("AnnotationDescription");
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+    }
+
+    #endregion Scenario: Verify Item and Annotation Description in Drawing Legend
   }
 }

@@ -376,6 +376,24 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('selectAnnotationsByMeasurementIdsOnDrawing', () => {
+    it('should dispatch action to select annotations by measurement ids on drawing', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.selectAnnotationsByMeasurementIdsOnDrawing(['1', '2'], 'drawing-id', true);
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.selectAnnotationsByMeasurementIdsOnDrawing({
+          measurementIds: ['1', '2'],
+          drawingId: 'drawing-id',
+          isExternal: true,
+        })
+      );
+    });
+  });
+
   describe('drawSearchResults', () => {
     it('should dispatch action to draw search results', () => {
       const store = TestBed.inject(Store);

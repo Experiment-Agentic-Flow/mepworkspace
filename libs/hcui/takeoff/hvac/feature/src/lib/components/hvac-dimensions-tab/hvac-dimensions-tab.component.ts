@@ -11,7 +11,8 @@ import { FeatureFlags } from '../../../../../hvac-flags';
   selector: 'mep-hvac-dimensions-tab',
   templateUrl: './hvac-dimensions-tab.component.html',
   styleUrls: ['./hvac-dimensions-tab.component.scss'],
-  providers: [FieldsService]
+  providers: [FieldsService],
+  standalone: false
 })
 export class HvacDimensionsTabComponent implements OnInit{
   @Input() isRequired = false;

@@ -32,6 +32,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-canvas-context-menu',
   templateUrl: './canvas-context-menu.component.html',
   styleUrls: ['./canvas-context-menu.component.scss'],
+  standalone: false
 })
 export class CanvasContextMenuComponent {
   /** HTML selector for the target element where context menu event should be handled. */

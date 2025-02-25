@@ -7,7 +7,8 @@ import { HcuiTakeoffLibraryFeatureStateService } from '../../application-service
   selector: 'mep-library-takeoff-panel',
   templateUrl: './library-takeoff-panel.component.html',
   styleUrls: ['./library-takeoff-panel.component.scss'],
-  providers: [LibraryTakeoffPanelFacade]
+  providers: [LibraryTakeoffPanelFacade],
+  standalone: false
 })
 export class LibraryTakeoffPanelComponent implements OnDestroy {
   @Input() isAutoFittingsEnabled = false;

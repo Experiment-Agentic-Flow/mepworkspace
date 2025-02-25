@@ -9,6 +9,7 @@ import { PriceLaborQuantity } from './../../models/price-labor-quantity';
   templateUrl: './pricing-labor.component.html',
   styleUrls: ['./pricing-labor.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class PricingLaborComponent implements OnInit {
   @Input() currencySymbol: string;

@@ -120,9 +120,8 @@ export class ImportItemsEffects {
               case ImportItemsStatus.collectionExtractionInProgress:
                 return ImportItemsActions.collectionExtractionInProgress({
                   estimatedTimeRemaining: importStatus?.estimatedTimeRemaining,
+                  progressValue: importStatus?.progressValue,
                 });
-              case ImportItemsStatus.collectionExtracted:
-                return ImportItemsActions.collectionExtracted();
               case ImportItemsStatus.fileExtractionCompleted:
                 return ImportItemsActions.fileExtractionCompleted();
               case ImportItemsStatus.fileExtractionFailed:
@@ -130,6 +129,7 @@ export class ImportItemsEffects {
               case ImportItemsStatus.dataStagingInProgress:
                 return ImportItemsActions.dataStagingInProgress({
                   estimatedTimeRemaining: importStatus?.estimatedTimeRemaining,
+                  progressValue: importStatus?.progressValue,
                 });
               case ImportItemsStatus.dataStagingFailed:
                 return ImportItemsActions.dataStagingFailed();

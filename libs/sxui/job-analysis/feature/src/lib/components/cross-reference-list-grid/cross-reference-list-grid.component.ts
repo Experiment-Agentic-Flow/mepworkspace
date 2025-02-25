@@ -9,6 +9,7 @@ import { TranslocoService } from '@ngneat/transloco';
   selector: 'mep-cross-reference-list-grid',
   templateUrl: './cross-reference-list-grid.component.html',
   styleUrls: ['./cross-reference-list-grid.component.scss'],
+  standalone: false
 })
 export class CrossReferenceListGridComponent implements OnInit {
   jobRequestDetailsData: PriceRequestDetails;

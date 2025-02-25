@@ -12,6 +12,7 @@ import { filter } from 'rxjs/operators';
   selector: 'mep-sidebar',
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.scss',
+  standalone: false
 })
 export class SidebarComponent implements OnInit, OnDestroy {
   @ViewChild('sidebar') sidebar: ElementRef;

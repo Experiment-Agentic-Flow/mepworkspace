@@ -13,7 +13,6 @@
           "error",
           {
             "type": "element",
-            "prefix": "mep",
             "style": "kebab-case"
           }
         ],
@@ -21,7 +20,6 @@
           "error",
           {
             "type": "attribute",
-            "prefix": "mep",
             "style": "camelCase"
           }
         ],

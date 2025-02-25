@@ -7,7 +7,8 @@ import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 @Component({
   selector: 'twineworkspace-wbssettingslevel',
   templateUrl: './wbs-settings-level.component.html',
-  styleUrls: ['./wbs-settings-level.component.scss']
+  styleUrls: ['./wbs-settings-level.component.scss'],
+  standalone: false
 })
 export class WbsSettingsLevelComponent {
   @Input('hierarchyLevel') set setHierarchyLevel(value: HierarchyLevel) {

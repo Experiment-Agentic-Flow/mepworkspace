@@ -18,7 +18,8 @@ import {
 import { EstimateItemCommandNames } from './services/estimateitem-commandnames';
 import { ToolbarHelper } from './helpers/ToolbarHelper';
 import { EstimateCommands } from './estimate-commands';
-import { DataType, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 
   
 describe('EstimateCommands', () => {

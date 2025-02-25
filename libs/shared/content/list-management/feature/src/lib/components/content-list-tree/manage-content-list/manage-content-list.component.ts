@@ -8,6 +8,7 @@ import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/share
   selector: 'mep-manage-content-list',
   templateUrl: './manage-content-list.component.html',
   styleUrls: ['./manage-content-list.component.scss'],
+  standalone: false
 })
 export class ManageContentListComponent implements OnInit {
   @Input() isEditModeEnabled: boolean;

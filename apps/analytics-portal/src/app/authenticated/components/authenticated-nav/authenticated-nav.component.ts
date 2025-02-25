@@ -27,7 +27,8 @@ import { CustomerFeatureType } from '../../../models/customer-feature-type';
 @Component({
   selector: 'app-authenticated-nav',
   templateUrl: './authenticated-nav.component.html',
-  styleUrls: ['./authenticated-nav.component.scss']
+  styleUrls: ['./authenticated-nav.component.scss'],
+  standalone: false
 })
 export class AuthenticatedNavComponent implements OnInit, OnDestroy {
   @Output() sidebarOpenEvent = new EventEmitter<boolean>();

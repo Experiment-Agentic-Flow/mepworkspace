@@ -11,6 +11,7 @@ import { AddModelDialogService } from '../../../services/add-model-dialog.servic
   selector: 'mep-select-model-properties-grid',
   templateUrl: './select-model-properties-grid.component.html',
   styleUrls: ['./select-model-properties-grid.component.scss'],
+  standalone: false
 })
 export class SelectModelPropertiesGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

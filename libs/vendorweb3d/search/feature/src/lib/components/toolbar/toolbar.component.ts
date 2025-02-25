@@ -9,6 +9,7 @@ import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
   selector: 'mep-toolbar',
   templateUrl: './toolbar.component.html',
   styleUrl: './toolbar.component.scss',
+  standalone: false
 })
 export class ToolbarComponent implements OnInit {
   @Input() isHideCategoriesBtnAvailable?: boolean = true;

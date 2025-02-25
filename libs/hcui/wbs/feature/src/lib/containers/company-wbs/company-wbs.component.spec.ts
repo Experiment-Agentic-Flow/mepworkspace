@@ -16,9 +16,9 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('CompanyWbsComponent', () => {
   @Component({
-    selector: 'mep-wbs-category-grid',
+  selector: 'mep-wbs-category-grid',
     standalone: true,
-  })
+})
   class WbsCategoryGridComponentStub {}
   const featureFlagsApiStub = MockService(FeatureFlagsApi,{
     getFlagStatus: () => signal(false),
