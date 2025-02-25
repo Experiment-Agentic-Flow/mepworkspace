@@ -8,27 +8,31 @@ import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-
 import { WorkbenchAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AssembliesContentSearchConfigFactoryService {
   readonly unsubscribe$ = new Subject<void>();
-  searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
-
-  assembliesContentSearchProvidersConfigs$: Observable<ContentSearchProviderConfig[]>;
+  designationsSearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
+  assemblyLibrarySearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   
   constructor(
     private topazAssembliesApi: TopazAssembliesApi,
     private estimatesApi: EstimatesApi,
     private appSettingsApi: ApplicationSettingsApi,
     private workbenchAssembliesApi: WorkbenchAssembliesApi,
+    private featureFlagsApi: FeatureFlagsApi,
+    private applicationSettingsApi: ApplicationSettingsApi
   ) {
-    this.searchProviderConfigs$ = this.getSearchConfigs();
+    this.designationsSearchProviderConfigs$ = this.getDesignationsSearchConfigs();
+    this.assemblyLibrarySearchProviderConfigs$ = this.getAssemblyLibrarySearchConfigs();
+
   }
 
-  getSearchConfigs() {
-    this.assembliesContentSearchProvidersConfigs$ = combineLatest([
+  getDesignationsSearchConfigs() {
+    return combineLatest([
       this.appSettingsApi.applicationSettings$.pipe(map((x) => x.region)),
       this.estimatesApi.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
@@ -47,7 +51,6 @@ export class AssembliesContentSearchConfigFactoryService {
         }
       )
     );
-    return this.assembliesContentSearchProvidersConfigs$;
   }
 
   private getAssembliesContentSearchProviderConfigs(
@@ -85,6 +88,34 @@ export class AssembliesContentSearchConfigFactoryService {
     contentSearchProviderConfigs.push(this.workbenchAssembliesApi.getSearchConfig());
     
     return contentSearchProviderConfigs;
+  }
+
+  getAssemblyLibrarySearchConfigs(): Observable<ContentSearchProviderConfig[]> {
+    return this.featureFlagsApi.isUkLicenseFlag$.
+      pipe(
+      switchMap((isUKLicense) => {
+        const configs: Observable<ContentSearchProviderConfig>[] = [];
+        const region = this.applicationSettingsApi.region();
+
+
+        if (isUKLicense) {
+          configs.push(
+            ...[
+              this.topazAssembliesApi.getSearchConfig(TopazAssembliesProvider.UK),
+            ]
+          );
+        } else {
+          configs.push(
+            ...[
+              this.topazAssembliesApi.getSearchConfig(TopazAssembliesProvider.NA),
+            ]
+          );
+        }
+
+        configs.push(this.workbenchAssembliesApi.getSearchConfig());
+        return forkJoin(configs);
+      })
+    );
   }
 
   ngOnDestroy(): void {

@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { CalculationBaseType } from "@hcworkspace/data-models/estimate-models";
+import { Catalog } from "@hcworkspace/data-models/estimate-models";
 import { AssemblyItemUi, ItemSourceType, MeasureType } from "@hcworkspace/shared/estimating/custom-assemblies/model";
 import { Guid } from "guid-typescript";
 import { calculateLaborHours, calculateUnitPrice } from "./calculation-helper";
@@ -30,7 +30,7 @@ export class WorkbenchAssemblyItemConverterService {
      let assemblyItem = {
       id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
       sourceId: item.itemId,
-      source: ItemSourceType.ContentListManager,
+      source: item.catalog === Catalog.TopazComponent ? ItemSourceType.Topaz : ItemSourceType.ContentListManager,
       calculationBase: item.assemblyItemCalculationBase,
        //Used to display proper icon in the grid
       measureType:
