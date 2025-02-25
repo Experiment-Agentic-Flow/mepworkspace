@@ -9,7 +9,6 @@ import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackInvoker from '../core/callback-invoker';
 import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
@@ -42,10 +41,12 @@ describe('DimensionAnnotationToolHandler', () => {
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
-    jest.spyOn(objectFactory, 'buildAmorphousVertex').mockImplementation(() =>
-      Object.assign({}, spyResults.ObjectFactory.buildAmorphousVertex)
-    );
-    jest.spyOn(objectFactory, 'buildLine').mockImplementation(() => Object.assign({}, spyResults.ObjectFactory.buildLine));
+    jest
+      .spyOn(objectFactory, 'buildAmorphousVertex')
+      .mockImplementation(() => Object.assign({}, spyResults.ObjectFactory.buildAmorphousVertex));
+    jest
+      .spyOn(objectFactory, 'buildLine')
+      .mockImplementation(() => Object.assign({}, spyResults.ObjectFactory.buildLine));
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
@@ -95,7 +96,10 @@ describe('DimensionAnnotationToolHandler', () => {
     canvas = {
       add: jest.fn().mockName('canvas.add'),
       remove: jest.fn().mockName('canvas.remove'),
-      getPointer: jest.fn().mockName('canvas.getPointer').mockImplementation(() => spyResults.canvas.getPointer),
+      getPointer: jest
+        .fn()
+        .mockName('canvas.getPointer')
+        .mockImplementation(() => spyResults.canvas.getPointer),
       requestRenderAll: jest.fn().mockName('canvas.requestRenderAll'),
     } as any;
 
@@ -105,14 +109,18 @@ describe('DimensionAnnotationToolHandler', () => {
     spyOnAllFunctions(decoration);
     decoration.drawLengthText = jest.fn().mockImplementation((text: string, options: any) =>
       Object.assign(
-        { specialType: DecorationSpecialTypes.lengthDecoration, text: text, set: jest.fn().mockName('decoration.set') },
+        {
+          specialType: DecorationSpecialTypes.lengthDecoration,
+          text: text,
+          set: jest.fn().mockName('decoration.set'),
+        },
         options
       )
     );
 
-    CallbackInvoker.invoke = () => {};
-
-    jest.spyOn(PolarUtils, 'getPointerOrPolarCoords').mockImplementation(() => spyResults.PolarUtils.getPointerOrPolarCoords);
+    jest
+      .spyOn(PolarUtils, 'getPointerOrPolarCoords')
+      .mockImplementation(() => spyResults.PolarUtils.getPointerOrPolarCoords);
 
     jest.spyOn(Calculate, 'lineAngle');
 

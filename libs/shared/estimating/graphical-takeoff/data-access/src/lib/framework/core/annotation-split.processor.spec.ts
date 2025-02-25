@@ -27,7 +27,6 @@ import { AttachPoint } from '../models/attach-point';
 import { AnnotationAddPointProcessor } from './annotation-add-point.processor';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
 import { AnnotationSplitProcessor } from './annotation-split.processor';
-import CallbackInvoker from './callback-invoker';
 import Connection from './connection';
 import DataSerializer from './data-serializer';
 import PendingSelectionManager from './pending-selection.manager';
@@ -216,7 +215,6 @@ describe('AnnotationSplitProcessor', () => {
           groups: [group],
         } as ContextInfo;
 
-        jest.spyOn(CallbackInvoker, 'invokeNotify');
         jest.spyOn(annotationSplitProcessor, 'activateSplitMode');
 
         annotationSplitProcessor.splitAnnotationGroup(event);
@@ -241,7 +239,6 @@ describe('AnnotationSplitProcessor', () => {
 
         annotationSplitProcessor.temporaryPoint = null;
 
-        jest.spyOn(CallbackInvoker, 'invokeNotify');
         jest.spyOn(annotationSplitProcessor, 'activateSplitMode');
         jest.spyOn(utilities, 'clearSelection');
         jest.spyOn(utilities, 'selectObjectsByGroup');

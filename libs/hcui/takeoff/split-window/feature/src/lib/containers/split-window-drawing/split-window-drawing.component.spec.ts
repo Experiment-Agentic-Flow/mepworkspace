@@ -16,6 +16,7 @@ import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/gr
 import { CancelRunData, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SnackbarComponent, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
@@ -32,6 +33,7 @@ describe('SplitWindowDrawingComponent', () => {
   let annotationsApi: AnnotationsApi;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let drawingCompareApi: DrawingCompareApi;
+  let mepDialogService: MepDialogService;
   let primaryDrawingStateService: PrimaryDrawingStateService;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let splitWindowDrawingFacade: SplitWindowDrawingFacade;
@@ -86,6 +88,12 @@ describe('SplitWindowDrawingComponent', () => {
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
 
+    mepDialogService = MockService(MepDialogService, {
+      deleteConfirmation: () => ({
+        afterClosed$: EMPTY,
+      }),
+    });
+
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       get cancelRunSuccess$() {
         return EMPTY;
@@ -100,8 +108,8 @@ describe('SplitWindowDrawingComponent', () => {
 
     annotationsApi = MockService(AnnotationsApi, {
       persistGroups: jest.fn(),
-      deleteLinkedGroupConfirmed$: new BehaviorSubject(null as AnnotationGroup),
-      linkedAnnotationGroupsPersistenceRequiresHandling$: new BehaviorSubject(null),
+      linkedAnnotationGroupsDeletionRequiresHandling$: new Subject<AnnotationGroup>(),
+      linkedAnnotationGroupsPersistenceRequiresHandling$: new Subject<AnnotationGroupPersistenceData>(),
     });
 
     TestBed.configureTestingModule({
@@ -116,6 +124,7 @@ describe('SplitWindowDrawingComponent', () => {
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
+        { provide: MepDialogService, useValue: mepDialogService },
         { provide: PrimaryDrawingStateService, useValue: primaryDrawingStateService },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
@@ -825,6 +834,32 @@ describe('SplitWindowDrawingComponent', () => {
     });
   });
 
+  describe('linkedAnnotationGroupsDeletionRequiresHandling$', () => {
+    it('should delete the linked annotation groups', () => {
+      const annotationGroupToDelete = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+
+      const linkedAnnotationGroupsDeletionRequiresHandling$ =
+        annotationsApi.linkedAnnotationGroupsDeletionRequiresHandling$ as Subject<AnnotationGroup>;
+      jest.spyOn(mepDialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
+
+      initComponent();
+
+      linkedAnnotationGroupsDeletionRequiresHandling$.next(annotationGroupToDelete as AnnotationGroup);
+
+      expect(splitWindowDrawingFacade.startDeleteTakeoff).toHaveBeenCalledTimes(1);
+      expect(splitWindowDrawingFacade.startDeleteTakeoff).toHaveBeenCalledWith(
+        [annotationGroupToDelete.estimateLineItemId],
+        [annotationGroupToDelete.id],
+        annotationGroupToDelete.estimateId
+      );
+      expect(component.isSpinnerVisible).toEqual(true);
+    });
+  });
+
   describe('onActivateDrawingCompareMode', () => {
     it('should set the spinner and drawing compare flag to true and disable Takeoff', () => {
       initComponent();
@@ -970,30 +1005,6 @@ describe('SplitWindowDrawingComponent', () => {
       component.onScaleChanged(scale);
 
       expect(splitWindowDrawingFacade.updateScale).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('deleteLinkedGroupConfirmed', () => {
-    it('should call windowDrawingFacade.startDeleteTakeoff', () => {
-      initComponent();
-      const annotationGroupToDelete = {
-        id: 'eli_id1',
-        estimateId: '3',
-        estimateLineItemId: 'estimateLineItemId',
-      } as AnnotationGroup;
-
-      const deleteLinkedGroupConfirmed$ =
-        annotationsApi.deleteLinkedGroupConfirmed$ as BehaviorSubject<AnnotationGroup>;
-
-      deleteLinkedGroupConfirmed$.next(annotationGroupToDelete);
-
-      expect(splitWindowDrawingFacade.startDeleteTakeoff).toHaveBeenCalledTimes(1);
-      expect(splitWindowDrawingFacade.startDeleteTakeoff).toHaveBeenCalledWith(
-        [annotationGroupToDelete.estimateLineItemId],
-        [annotationGroupToDelete.id],
-        annotationGroupToDelete.estimateId
-      );
-      expect(component.isSpinnerVisible).toEqual(true);
     });
   });
 

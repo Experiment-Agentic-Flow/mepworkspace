@@ -1,6 +1,7 @@
 import { Signal } from '@angular/core';
 import { Estimate, LaborUnits, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Currency } from '@ngneat/transloco-locale';
 import { Observable } from 'rxjs';
 
 /**
@@ -17,6 +18,7 @@ export abstract class EstimatesApi {
   selectedSubJob: Signal<SubJob>;
   laborUnits$: Observable<LaborUnits>;
   selectedEstimateProjectId$: Observable<string>;
+  currency: Signal<string>;
   abstract readonly loaded: Signal<boolean>;
   abstract editEstimate(estimate: Estimate);
   abstract clearSelectedEstimate();

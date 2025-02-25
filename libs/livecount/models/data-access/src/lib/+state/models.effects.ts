@@ -131,9 +131,12 @@ export class ModelsEffects {
         this.applicationSettingsGroupService.saveApplicationSettingsGroup(
           groupKey,
           mapTemplateToSettingsGroup(action.template)
+        ).pipe(
+          map((response) => ModelsActions.saveTemplateSuccess({ template: mapSettingsGroupToTemplate(response) })),
+          catchError(() => of(ModelsActions.saveTemplateFailure({ template:  action.template })))
         )
       ),
-      map((response) => ModelsActions.saveTemplateSuccess({ template: mapSettingsGroupToTemplate(response) }))
+      
     )
   );
 

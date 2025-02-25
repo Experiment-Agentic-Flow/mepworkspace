@@ -14,14 +14,7 @@ import {
   CanvasManager,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import {
-  CANVAS_CALLBACK_NAME,
-  CANVAS_CALLBACK_TYPE,
-  CanvasCallback,
-  CanvasTool,
-  MODES,
-  scaleCalibrationToolName,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, MODES, scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -144,7 +137,6 @@ describe('CanvasComponent', () => {
 
     setCanvasViewPortSpy = jest.spyOn(component, 'setCanvasViewPort').mockImplementation();
     calcCanvasSizeSpy = jest.spyOn(component, 'calculateCanvasSize').mockImplementation();
-    jest.spyOn(component.notificationEvent, 'emit').mockImplementation(() => {});
     jest.spyOn(window.console, 'log').mockImplementation(() => {});
 
     fixture.detectChanges();
@@ -283,7 +275,6 @@ describe('CanvasComponent', () => {
       expect(options.polarCountEnabled).toBe(false);
       expect(options.snapAngles).toEqual([0, 45, 90, 135, 180, 225, 270, 315, 360]);
       expect(options.showAdderAndElevation).toBe(undefined);
-      expect(options.callback).toBe(component.callbackDelegate);
       expect(options.perimeterText).toBe('canvas.perimeter');
       expect(options.areaText).toBe('canvas.area');
       expect(options.stickyNoteText).toBe('canvas.stickyNoteText');
@@ -308,7 +299,6 @@ describe('CanvasComponent', () => {
       expect(options.polarCountEnabled).toBe(false);
       expect(options.snapAngles).toEqual([0, 45, 90, 135, 180, 225, 270, 315, 360]);
       expect(options.showAdderAndElevation).toBe(undefined);
-      expect(options.callback).toBe(component.callbackDelegate);
       expect(options.perimeterText).toBe('canvas.perimeter');
       expect(options.areaText).toBe('canvas.area');
       expect(options.stickyNoteText).toBe('canvas.stickyNoteText');
@@ -450,27 +440,6 @@ describe('CanvasComponent', () => {
     expect(component.currentViewport.height).toEqual(42);
     expect(component.currentViewport.width).toEqual(4242);
     expect(component.canvasManager.setViewport).toHaveBeenCalledWith({ width: 4242, height: 42 });
-  });
-
-  it('should emit notify callbacks from the canvas with a notificationEvent', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.notify,
-      name: CANVAS_CALLBACK_NAME.deleteAnnotationCallBack,
-      data: '',
-    };
-    createComponent().callbackDelegate(callback);
-    expect(component.notificationEvent.emit).toHaveBeenCalled();
-  });
-
-  it('should log to console if callback is not handled', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.other,
-      name: CANVAS_CALLBACK_NAME.deleteAnnotationCallBack,
-      data: '',
-    };
-    createComponent().callbackDelegate(callback);
-
-    expect(window.console.log).toHaveBeenCalled();
   });
 
   describe('foreground canvas status', () => {

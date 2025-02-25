@@ -46,7 +46,6 @@ import { AnnotationStyleComponent } from './components/annotation-style/annotati
 import { CanvasAlertComponent } from './components/canvas-alert/canvas-alert.component';
 import { CreateWorkspacePopupComponent } from './components/create-workspace-popup/create-workspace-popup.component';
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
-import { DeleteTakeOffPopupComponent } from './components/delete-takeoff-popup/delete-takeoff-popup.component';
 import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
@@ -103,7 +102,6 @@ import { featureScopeFactory } from './transloco.scope';
     AnnotationStyleInputsComponent,
     AnnotationFlyoutComponent,
     AnnotationDetailsStyleCreator,
-    DeleteTakeOffPopupComponent,
   ],
   exports: [
     CanvasAlertComponent,
@@ -118,7 +116,6 @@ import { featureScopeFactory } from './transloco.scope';
     AnnotationPropertiesComponent,
     AnnotationFiltersPanelComponent,
     AnnotationDetailsStyleCreator,
-    DeleteTakeOffPopupComponent,
   ],
   providers: [
     {
