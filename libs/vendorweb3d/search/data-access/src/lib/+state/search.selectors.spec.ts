@@ -3,7 +3,7 @@ import { getSearchState, searchQuery } from './search.selectors';
 import { MOCK_PRODUCTS, PRODUCTS_EMPTY_STATE, PRODUCTS_PAGINATED_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   FILTER_INITIAL_STATE,
-  FILTERS_DATA_MOCK,
+  FILTERS_TEST_DATA_MOCK,
   MOCK_TREE_DATA_RESPONSE,
 } from '@hcworkspace/vendorweb3d/search/model';
 
@@ -22,7 +22,7 @@ describe('Search Selectors', () => {
         toggleTreeView: true,
         products: PRODUCTS_PAGINATED_OBJECT,
         filtersState: FILTER_INITIAL_STATE,
-        filtersData: FILTERS_DATA_MOCK,
+        filtersData: FILTERS_TEST_DATA_MOCK,
         selectedProductsWithFiles: MOCK_PRODUCTS,
       },
     };
@@ -36,7 +36,7 @@ describe('Search Selectors', () => {
         toggleTreeView: true,
         products: PRODUCTS_EMPTY_STATE,
         filtersState: FILTER_INITIAL_STATE,
-        filtersData: FILTERS_DATA_MOCK,
+        filtersData: FILTERS_TEST_DATA_MOCK,
         selectedProductsWithFiles: MOCK_PRODUCTS,
       };
       const state = {
@@ -146,7 +146,7 @@ describe('Search Selectors', () => {
   describe('getFiltersData', () => {
     it('should return filters data', () => {
       const result = searchQuery.getFiltersData(storeState);
-      expect(result).toEqual(FILTERS_DATA_MOCK);
+      expect(result).toEqual(FILTERS_TEST_DATA_MOCK);
     });
 
     it('should handle null filters data', () => {

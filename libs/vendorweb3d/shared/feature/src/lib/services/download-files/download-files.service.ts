@@ -65,7 +65,7 @@ export class DownloadFilesService {
 
         this.downloadFilesSuccess.next({ screenType, ids: this.successedDownloadedFilesIds });
       }
-    } catch (error) {
+    } catch {
       this.downloadFilesFailed.next({ screenType, ids: this.failedDownloadedFilesIds });
     } finally {
       this.downloading.next({ screenType, isDownloading: false });
@@ -97,9 +97,10 @@ export class DownloadFilesService {
         throw new Error();
       }
 
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return await (window as any).showDirectoryPicker(dirPickOpts);
-    } catch (error: any) {
-      if (error.name === 'AbortError') {
+    } catch (error: unknown) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
         throw error;
       }
     }
@@ -125,21 +126,17 @@ export class DownloadFilesService {
   }
 
   private async handleFileDownloads(files: DownloadFile[], directoryHandle: FileSystemDirectoryHandle): Promise<void> {
-    try {
-      this.resetDownloadFlags();
+    this.resetDownloadFlags();
 
-      const results = await this.getDownloads(files);
-      const fileChecks = results.map(({ path, fileName, fileType }) => ({ path, fileName, fileType }));
-      const existingFileResults = await this.checkExistingFiles(directoryHandle, fileChecks);
+    const results = await this.getDownloads(files);
+    const fileChecks = results.map(({ path, fileName, fileType }) => ({ path, fileName, fileType }));
+    const existingFileResults = await this.checkExistingFiles(directoryHandle, fileChecks);
 
-      const totalCount = existingFileResults.filter((result) => result.exists).length;
-      const firstExistingFileName = existingFileResults.find((result) => result.exists)?.fileName;
-      await this.handleExistingFiles(totalCount, firstExistingFileName);
+    const totalCount = existingFileResults.filter((result) => result.exists).length;
+    const firstExistingFileName = existingFileResults.find((result) => result.exists)?.fileName;
+    await this.handleExistingFiles(totalCount, firstExistingFileName);
 
-      await this.processFileDownloads(results, directoryHandle);
-    } catch (error) {
-      throw error;
-    }
+    await this.processFileDownloads(results, directoryHandle);
   }
 
   private resetDownloadFlags(): void {
@@ -196,7 +193,7 @@ export class DownloadFilesService {
         }
 
         this.successedDownloadedFilesIds.push(productId + fileType);
-      } catch (error) {
+      } catch {
         this.failedDownloadedFilesIds.push(productId + fileType);
       }
     }
@@ -209,12 +206,8 @@ export class DownloadFilesService {
       file.fileDownloads.forEach((fileDownload) => {
         const observable = from(this.downloadBlobFile(fileDownload.downloadUrl)).pipe(
           map(async (blob) => {
-            let imageBlob: Blob | undefined;
-            try {
-              imageBlob = await this.downloadBlobFile(fileDownload.image);
-            } catch (error) {
-              throw error;
-            }
+            const imageBlob: Blob | undefined = await this.downloadBlobFile(fileDownload.image);
+
             return {
               blob,
               imageBlob,
@@ -261,28 +254,20 @@ export class DownloadFilesService {
   }
 
   private async downloadBlobFile(blobUrl: string): Promise<Blob> {
-    try {
-      const response = await fetch(blobUrl);
-      return await response.blob();
-    } catch (error) {
-      throw error;
-    }
+    const response = await fetch(blobUrl);
+    return await response.blob();
   }
 
   private async createFolders(path: string, dirHandle: FileSystemDirectoryHandle): Promise<FileSystemDirectoryHandle> {
-    try {
-      const folders = path.split('\\').filter((folder) => folder && folder !== '.' && folder !== '..');
-      let currentDir = dirHandle;
+    const folders = path.split('\\').filter((folder) => folder && folder !== '.' && folder !== '..');
+    let currentDir = dirHandle;
 
-      for (const folder of folders) {
-        if (folder) {
-          currentDir = await currentDir.getDirectoryHandle(folder, { create: true });
-        }
+    for (const folder of folders) {
+      if (folder) {
+        currentDir = await currentDir.getDirectoryHandle(folder, { create: true });
       }
-      return currentDir;
-    } catch (error) {
-      throw error;
     }
+    return currentDir;
   }
 
   private async fileExists(
@@ -295,7 +280,7 @@ export class DownloadFilesService {
     try {
       await createdDir.getFileHandle(`${fileName}.${fileType}`, { create: false });
       return true;
-    } catch (error) {
+    } catch {
       return false;
     }
   }
@@ -310,7 +295,7 @@ export class DownloadFilesService {
     try {
       await createdDir.getFileHandle(`${fileName}.${fileType}`, { create: false });
       return 1;
-    } catch (error) {
+    } catch {
       return 0;
     }
   }

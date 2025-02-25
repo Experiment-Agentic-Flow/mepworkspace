@@ -2,10 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HeaderWrapperComponent } from './header-wrapper.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
-const titleTextMock = "title-text-mock";
-const titleIconMock = "title-icon-mock";
-const linkTextMock = "link-text-mock";
-const linkIconMock = "link-icon-mock";
+const titleTextMock = 'title-text-mock';
+const titleIconMock = 'title-icon-mock';
+const linkTextMock = 'link-text-mock';
+const linkIconMock = 'link-icon-mock';
 
 describe('HeaderWrapperComponent', () => {
   let component: HeaderWrapperComponent;

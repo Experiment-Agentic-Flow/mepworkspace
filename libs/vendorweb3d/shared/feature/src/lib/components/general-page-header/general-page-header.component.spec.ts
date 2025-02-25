@@ -14,10 +14,7 @@ describe('GeneralPageHeaderComponent', () => {
   let component: GeneralPageHeaderComponent;
   let fixture: ComponentFixture<GeneralPageHeaderComponent>;
   let popupControlService: PopupControlService;
-  let mepAuthenticateFacade: MepAuthenticateFacade;
-  let downloadFilesFacade: Vendorweb3dDownloadFilesFacade;
   let router: Router;
-  let licenseFacade: LicenseFacade;
 
   beforeEach(async () => {
     const popupControlServiceMock = {
@@ -61,10 +58,7 @@ describe('GeneralPageHeaderComponent', () => {
     fixture = TestBed.createComponent(GeneralPageHeaderComponent);
     component = fixture.componentInstance;
     popupControlService = TestBed.inject(PopupControlService);
-    mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    downloadFilesFacade = TestBed.inject(Vendorweb3dDownloadFilesFacade);
     router = TestBed.inject(Router);
-    licenseFacade = TestBed.inject(LicenseFacade);
     fixture.detectChanges();
   });
 

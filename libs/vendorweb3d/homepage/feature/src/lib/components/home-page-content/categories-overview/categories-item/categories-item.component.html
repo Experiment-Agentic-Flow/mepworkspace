@@ -9,7 +9,7 @@
 
         <ng-container>
           <img [src]="category.image"
-               appImageFallback="{{ DEFAULT_IMAGE }}"
+               mepImageFallback="{{ DEFAULT_IMAGE }}"
                alt="{{ category.name | splitCamelCase }}"
                [ngClass]="{ 'hide-logo': !isLogoLoaded }"
                (load)="isLogoLoaded = true" />

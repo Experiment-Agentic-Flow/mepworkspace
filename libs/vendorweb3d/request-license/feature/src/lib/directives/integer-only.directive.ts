@@ -3,7 +3,7 @@ import { NgControl } from '@angular/forms';
 import { INTEGER_ONLY_PATTERN } from '@hcworkspace/vendorweb3d/request-license/model';
 
 @Directive({
-  selector: '[integerOnly]',
+  selector: '[mepIntegerOnly]',
 })
 export class IntegerOnlyDirective {
   constructor(private ngControl: NgControl) {}
