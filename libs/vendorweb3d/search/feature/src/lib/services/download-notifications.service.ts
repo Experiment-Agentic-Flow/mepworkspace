@@ -8,9 +8,9 @@ import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/
   providedIn: 'root',
 })
 export class DownloadNotificationsService {
-  toastConfigSubject = new BehaviorSubject<ToastConfig | null>(null);
+  toastConfigSubject = new BehaviorSubject<ToastConfig>(null);
   toastConfig$ = this.toastConfigSubject.asObservable();
-  actionTypeSubject = new BehaviorSubject<string | null>(null);
+  actionTypeSubject = new BehaviorSubject<ActionType>(null);
   actionType$ = this.actionTypeSubject.asObservable();
 
   private unsubscribe$ = new Subject<void>();

@@ -69,9 +69,30 @@ describe('ProductSelectionService', () => {
 
   it('getProductsPageSelectionState should return selection state value as "null" if some items are selected', () => {
     const pageNumber = 37;
-    const products = [1, 2, 3, 4] as any;
+    const products = [
+      {
+        id: 1,
+        manufacturer: `manufacturer1`,
+        description: '',
+        productLine: '',
+        image: '',
+        path: '',
+        isFergusonApproved: false,
+        fileTypes: ['itm'],
+      },
+      {
+        id: 2,
+        manufacturer: `manufacturer1`,
+        description: '',
+        productLine: '',
+        image: '',
+        path: '',
+        isFergusonApproved: false,
+        fileTypes: ['itm'],
+      },
+    ];
 
-    service.selectAllProductsOnPage([1, 2, 3], pageNumber);
+    service.selectAllProductsOnPage([1], pageNumber);
 
     const result = service.getProductsPageSelectionState(products, pageNumber);
 
@@ -80,9 +101,31 @@ describe('ProductSelectionService', () => {
 
   it('getProductsPageSelectionState should return selection state value as "true" if all items are selected', () => {
     const pageNumber = 1111;
-    const products = [1, 2, 3, 4] as any;
+    const productIds = [1, 2];
+    const products = [
+      {
+        id: 1,
+        manufacturer: `manufacturer1`,
+        description: '',
+        productLine: '',
+        image: '',
+        path: '',
+        isFergusonApproved: false,
+        fileTypes: ['itm'],
+      },
+      {
+        id: 2,
+        manufacturer: `manufacturer1`,
+        description: '',
+        productLine: '',
+        image: '',
+        path: '',
+        isFergusonApproved: false,
+        fileTypes: ['itm'],
+      },
+    ];
 
-    service.selectAllProductsOnPage(products, pageNumber);
+    service.selectAllProductsOnPage(productIds, pageNumber);
 
     const result = service.getProductsPageSelectionState(products, pageNumber);
 
@@ -91,7 +134,28 @@ describe('ProductSelectionService', () => {
 
   it('getProductsPageSelectionState should return selection state as "false" if all items are deselected', () => {
     const pageNumber = 777;
-    const products = [1, 2, 3, 4] as any;
+    const products = [
+      {
+        id: 1,
+        manufacturer: `manufacturer1`,
+        description: '',
+        productLine: '',
+        image: '',
+        path: '',
+        isFergusonApproved: false,
+        fileTypes: ['itm'],
+      },
+      {
+        id: 2,
+        manufacturer: `manufacturer1`,
+        description: '',
+        productLine: '',
+        image: '',
+        path: '',
+        isFergusonApproved: false,
+        fileTypes: ['itm'],
+      },
+    ];
 
     service.deselectAllProductsOnPage(pageNumber);
     const result = service.getProductsPageSelectionState(products, pageNumber);

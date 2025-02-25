@@ -331,7 +331,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [When(@"the estimator selects the custom item and click on delete icon")]
     public void WhenTheEstimatorSelectsTheCustomItemAndClickOnDeleteIcon()
     {
-      _auditTrailHelper.DeleteItemFromAuditTrail(0);
+      _auditTrailHelper.DeleteItemsFromAuditTrail(1);
     }
   }
 }

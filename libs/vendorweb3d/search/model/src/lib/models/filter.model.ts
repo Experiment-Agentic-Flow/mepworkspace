@@ -1,9 +1,9 @@
 export interface Filters {
-  categories: string[];
-  manufacturers: string[];
-  materials: string[];
-  installTypes: string[];
-  productTypes: string[];
+  categories: SubFiltersItem[];
+  manufacturers: SubFiltersItem[];
+  materials: SubFiltersItem[];
+  installTypes: SubFiltersItem[];
+  productTypes: SubFiltersItem[];
 }
 
 export interface FiltersState {
@@ -31,4 +31,10 @@ export interface FilterItem {
 export interface FilterParam {
   property: string;
   values: string[];
+}
+
+export interface SubFiltersItem {
+  name: string,
+  value: string,
+  count: number,
 }

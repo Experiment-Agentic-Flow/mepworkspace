@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   Annotation,
@@ -21,7 +22,6 @@ import { take } from 'rxjs/operators';
 import * as annotationsActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsSelectors } from './annotations.selectors';
-import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 
 describe('AnnotationsFacade', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -1290,6 +1290,52 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('handleGroupDeletion', () => {
+    it('should dispatch an action to delete an annotation group by id', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const groupId = 'groupId';
+      const group: AnnotationGroup = {
+        id: 'groupId',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        annotations: [{ id: 'test' } as Annotation],
+        order: 1,
+      };
+      spyOn(subject, 'annotationGroups').and.returnValue([group]);
+
+      subject.handleGroupDeletion(groupId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.deleteAnnotationGroupById('groupId'));
+    });
+
+    it('should dispatch an action with linked groups that should be handled at app level', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const groupId = 'groupId';
+      const linkedView: AnnotationGroup = {
+        id: 'groupId',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        annotations: [{ id: 'test', takeoffId: 'takeoffId' } as Annotation],
+        order: 1,
+      };
+      spyOn(subject, 'annotationGroups').and.returnValue([linkedView]);
+
+      subject.handleGroupDeletion(groupId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        annotationsActions.linkedAnnotationGroupsDeletionRequiresHandling(linkedView)
+      );
+    });
+  });
+
   describe('deleteAnnotationGroupsByItemIds', () => {
     it('should dispatch an action to delete the list of annotations group by its id', () => {
       const storeStub = TestBed.inject(Store);
@@ -1328,30 +1374,6 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(
         annotationsActions.setOrderAndSaveAnnotationGroups(groupIds, orderDirection)
       );
-    });
-  });
-
-  describe('promptDeleteLinkedGroup', () => {
-    it('should dispatch an action to prompt delete linked group', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      subject.promptDeleteLinkedGroup('groupId');
-
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.promptDeleteLinkedGroupId('groupId'));
-    });
-  });
-
-  describe('deleteLinkedGroupCancelled', () => {
-    it('should dispatch an action to cancel delete linked group', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      subject.cancelDeleteLinkedGroup();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.deleteLinkedGroupCancelled());
     });
   });
 
@@ -1497,25 +1519,6 @@ describe('AnnotationsFacade', () => {
           crudOperation: CrudOperation.delete,
         },
       ] as AnnotationGroupSaveObject[]);
-    });
-  });
-
-  describe('deletedLinkedGroupConfirmed', () => {
-    it('should dispatch an action to delete the linked group', async () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      const annotationGroups = [{ id: 'group1' }, { id: 'group2' }] as AnnotationGroup[];
-      const annotationGroupIdToDelete = 'group1';
-      const annotationGroupToDelete = { id: 'group1' } as AnnotationGroup;
-
-      subject.annotationGroups$ = of(annotationGroups);
-      subject.promptDeleteLinkedGroupId$ = of(annotationGroupIdToDelete);
-
-      await subject.confirmDeleteLinkedGroup();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.deleteLinkedGroupConfirmed(annotationGroupToDelete));
     });
   });
 
