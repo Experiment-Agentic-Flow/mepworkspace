@@ -14,11 +14,12 @@ import {
   Signal,
   signal,
   TemplateRef,
-  ViewChild,
+  ViewChild,  
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   defaultCustomButtonToolbarItem,
+  defaultLabelToolbarItem,
   getDefaultCustomButtonToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -47,7 +48,7 @@ import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPTemplateDirective } from './templates/mep-template.directive';
 
 @Component({
-	selector: 'mep-grid',
+  selector: 'mep-grid',
   templateUrl: './mep-grid.component.html',
   styleUrls: ['./mep-grid.component.scss'],
   providers: [MepGridRowEditingService, CustomCellTemplateLoaderService, FilterRowConfigurationService],
@@ -169,7 +170,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   ngAfterViewInit() {
     this.dxGrid.instance.on('cellClick', this.onCellClick);
-
+ 
     if (this.gridOptions.noDataInfoGraphic)
       this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
         if (e.fullName === 'dataSource') {
@@ -245,9 +246,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onSelectionChanged(event: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
+    this.updateSelectedItemsCountLabel(event?.selectedRowKeys?.length);
     if (event?.selectedRowKeys?.length) {
       this.isRowSelected = true;
-      this.selectedRowEvent.emit(event.selectedRowsData);
+      this.selectedRowEvent.emit(event.selectedRowsData);      
     } else {
       this.isRowSelected = false;
     }
@@ -295,7 +297,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       }
 
       this.setupConsumerToolbarItems(toolbarItems);
-
+      
+      if (this.gridOptions.showSelectedItemsCount) {
+        this.setupGridSelectedItemsCountLabel(toolbarItems);
+      }
+      
       if (this.gridOptions.toolbarOptions.reorderItems.isVisible) {
         this.setupReorderItems(toolbarItems);
       }
@@ -401,7 +407,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         this.setupGridColumnPickerItems();
       },
     } as MEPToolbarItem);
-  }
+  } 
 
   private setupGridGroupSelectionPicker(gridToolbarItems: any[]) {
     const columnGroupingId = 'columnGrouping';
@@ -422,7 +428,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       popupTemplateRef: this.columnGroupingTemplate,
     } as MEPToolbarItem);
   }
-
+  
   private setupReorderItems(gridToolbarItems: any[]) {
     const reorderItemsId = 'reorderItems';
 
@@ -444,7 +450,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
             if (this.isGridEmpty()) {
               return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledEmptyGrid');
             }
-            else if(this.mepGridRowEditingService.isNewRowActive())
+             else if(this.mepGridRowEditingService.isNewRowActive()) 
             {
               return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledAddingRow');
             }
@@ -628,6 +634,31 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.dxGrid.instance.editCell(rowIndex, columnIndex);
     const lastFocusedCell = this.dxGrid.instance.getCellElement(rowIndex, columnIndex);
     this.dxGrid.instance.focus(lastFocusedCell);
+  }
+
+  private setupGridSelectedItemsCountLabel(gridToolbarItems: any[]) {
+    const selectedItemsCountId = 'selectedItemsCount';
+    const selectedItemsCount = this.dxGrid.instance.getSelectedRowKeys().length;
+
+    if (gridToolbarItems.some((item) => item.id === selectedItemsCountId)) return;    
+  
+    gridToolbarItems.unshift({
+      ...defaultLabelToolbarItem,
+      location: 'before',
+      id: selectedItemsCountId,
+      text: `${selectedItemsCount} ${this.translocoService.translate('mepGrid.toolbar.selectedItemsCount')}`,
+      visible: true,
+    } as MEPToolbarItem);    
+  }
+
+  private updateSelectedItemsCountLabel(selectedItemsCount: number) {
+    const itemId = 'selectedItemsCount';
+    const toolbarItems = this.dxGrid.instance.option('toolbar').items as MEPToolbarItem[];
+    const selectedItemsCountItem = toolbarItems.find((item) => item.id === itemId);
+    if (selectedItemsCountItem) {
+      selectedItemsCountItem.text = `${selectedItemsCount} ${this.translocoService.translate('mepGrid.toolbar.selectedItemsCount')}`;
+    }
+    this.dxGrid.instance.repaint();
   }
 
   ngOnDestroy(): void {
