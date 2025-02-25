@@ -2,7 +2,7 @@ import { defaultPdfViewerConfig, PdfViewerConfig } from './../../models/pdf-view
 import { Component, OnInit, Input } from '@angular/core';
 
 @Component({
-	selector: 'mep-terms-view',
+  selector: 'mep-terms-view',
   templateUrl: './terms-view.component.html',
   styleUrls: ['./terms-view.component.scss'],
   standalone: false

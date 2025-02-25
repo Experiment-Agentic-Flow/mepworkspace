@@ -6,7 +6,7 @@ import { DrawingsRenameReviewGridExtensionMethods } from '../../configuration/dr
 import { take, takeUntil } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-auto-rename-edit-cell-template',
+  selector: 'mep-auto-rename-edit-cell-template',
   templateUrl: 'auto-rename-result-edit-cell-template.component.html',
   styleUrls: ['./auto-rename-result-edit-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

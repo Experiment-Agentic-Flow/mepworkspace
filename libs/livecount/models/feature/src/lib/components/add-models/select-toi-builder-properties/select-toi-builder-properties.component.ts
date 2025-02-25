@@ -6,7 +6,7 @@ import { combineLatest, Subject, takeUntil } from 'rxjs';
 import { AddModelDialogService } from '../../../services/add-model-dialog.service';
 
 @Component({
-	selector: 'mep-select-toi-builder-properties',
+  selector: 'mep-select-toi-builder-properties',
   templateUrl: './select-toi-builder-properties.component.html',
   styleUrl: './select-toi-builder-properties.component.scss',
   standalone: false

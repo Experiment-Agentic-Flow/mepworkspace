@@ -5,7 +5,7 @@ import { ModalService } from '../../../../src/app/services/modal.service';
 import { StateService } from '../../../../src/app/services/state.service';
 
 @Component({
-	selector: 'app-refresh-token',
+  selector: 'app-refresh-token',
   templateUrl: './refresh-token.component.html',
   styleUrls: ['./refresh-token.component.scss'],
   standalone: false

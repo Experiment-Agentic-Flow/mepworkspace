@@ -20,7 +20,7 @@ import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.
 import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
-	selector: 'sysque-electrical-settings',
+  selector: 'sysque-electrical-settings',
   templateUrl: './electrical-settings.component.html',
   styleUrls: ['./electrical-settings.component.scss'],
   standalone: false

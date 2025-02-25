@@ -6,7 +6,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { OrderSummaryResponse } from '@hcworkspace/sxui/orders/model';
 
 @Component({
-	selector: 'mep-purchase-order-cell-template',
+  selector: 'mep-purchase-order-cell-template',
   template: `
     <div
       #purchaseOrderElement

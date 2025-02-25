@@ -32,7 +32,7 @@ import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
 import { Location } from '@angular/common';
 
 @Component({
-	selector: 'mep-sxui-order-items',
+  selector: 'mep-sxui-order-items',
   templateUrl: './order-items.component.html',
   styleUrls: ['./order-items.component.scss'],
   providers: [OrderItemsGridConfig, OrderItemsGridColumnDefinitions],

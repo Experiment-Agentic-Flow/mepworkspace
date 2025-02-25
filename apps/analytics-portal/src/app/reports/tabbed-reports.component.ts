@@ -33,7 +33,7 @@ import { StateService } from '../services/state.service';
 import { ReportsBaseComponent } from './reports-base.component';
 
 @Component({
-	selector: 'app-report-tabs',
+  selector: 'app-report-tabs',
   templateUrl: './tabbed-reports.component.html',
   styleUrls: ['./reports.component.scss'],
   standalone: false

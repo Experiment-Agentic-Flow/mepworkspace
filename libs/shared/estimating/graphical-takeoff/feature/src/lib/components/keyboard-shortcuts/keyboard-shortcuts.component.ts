@@ -19,7 +19,7 @@ export interface KeyboardShortcutData {
 }
 
 @Component({
-	selector: 'mep-gt-keyboard-shortcuts',
+  selector: 'mep-gt-keyboard-shortcuts',
   template: '',
   standalone: false
 })

@@ -4,7 +4,7 @@ import { Observable, Subject } from 'rxjs';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
 
 @Component({
-	selector: 'mep-library-takeoff-panel',
+  selector: 'mep-library-takeoff-panel',
   templateUrl: './library-takeoff-panel.component.html',
   styleUrls: ['./library-takeoff-panel.component.scss'],
   providers: [LibraryTakeoffPanelFacade],

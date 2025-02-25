@@ -8,7 +8,7 @@ import {
   CustomStoreProviderService,
   ListItemResolverProvider,
 } from '@hcworkspace/shared/content/list-management/data-access';
-import { ContentList, ListItemOptions } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ContentListItem, ListItemOptions } from '@hcworkspace/shared/content/list-management/model';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { amberCellNotificationOption, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { OperationToastService } from '../../services/operation-toast.service';
@@ -25,6 +25,7 @@ import { TooltipProvider } from './tooltip-provider/tooltip-provider';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Region } from '@hcworkspace/shared/application-settings/model';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
+import vi from 'date-fns/esm/locale/vi';
 
 describe('ContentListItemsGridComponent', () => {
   let translationScope = `${featureScopeName}.contentListsGrid`;
@@ -45,6 +46,7 @@ describe('ContentListItemsGridComponent', () => {
       itemDeletedFailure$: EMPTY,
       itemDeletedSuccess$: EMPTY,
       itemAddedSuccess$: EMPTY,
+      itemMovedSuccess$: EMPTY,
     });
 
     const mepDialogService = MockService(MepDialogService, {
@@ -138,6 +140,7 @@ describe('ContentListItemsGridComponent', () => {
       isAddItemEnabled: signal(false),
       isCreateItemEnabled: signal(false),
       isImportLegacyItemsEnabled: signal(false),
+      isReorderingEnabled: signal(false),
       ...overrideItemOptions,
     } as ListItemOptions;
     if (withDetectChanges) fixture.detectChanges();
@@ -155,6 +158,7 @@ describe('ContentListItemsGridComponent', () => {
         closeEditCell: jest.fn(),
         deleteRow: jest.fn(),
         getRowIndexByKey: jest.fn(),
+        getVisibleRows: jest.fn(),
       }),
     } as DxDataGridComponent;
   }
@@ -185,6 +189,54 @@ describe('ContentListItemsGridComponent', () => {
       const resolvedListId = capturedListIdResolver();
       expect(customStoreProviderService.createCustomStore).toHaveBeenCalled();
       expect(resolvedListId).toEqual('1234');
+      expect(component.gridOptions.dataSource).toBeInstanceOf(CustomStore);
+    });
+
+    it('should set the dataSource to a customStore configured with orderKey property when is reordering enabled', () => {
+      const contentListFacade = TestBed.inject(ContentListFacade);
+      contentListFacade.selectedList = signal({
+        id: '1234',
+        description: 'test1',
+      } as ContentList);
+
+      const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
+      let capturedListIdResolver: () => string;
+      jest
+        .spyOn(customStoreProviderService, 'createCustomStore')
+        .mockImplementation((listIdResolver: () => string, orderBy: string) => {
+          capturedListIdResolver = listIdResolver;
+          return new CustomStore();
+        });
+
+      initializeComponent(true, {
+        isReorderingEnabled: signal(true),
+      });
+
+      expect(customStoreProviderService.createCustomStore).toHaveBeenCalledWith(expect.any(Function), 'orderKey');
+      expect(component.gridOptions.dataSource).toBeInstanceOf(CustomStore);
+    });
+
+    it('should set the dataSource to a customStore configured without orderKey property when is reordering disabled', () => {
+      const contentListFacade = TestBed.inject(ContentListFacade);
+      contentListFacade.selectedList = signal({
+        id: '1234',
+        description: 'test1',
+      } as ContentList);
+
+      const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
+      let capturedListIdResolver: () => string;
+      jest
+        .spyOn(customStoreProviderService, 'createCustomStore')
+        .mockImplementation((listIdResolver: () => string, orderBy?: string) => {
+          capturedListIdResolver = listIdResolver;
+          return new CustomStore();
+        });
+
+      initializeComponent(true, {
+        isReorderingEnabled: signal(false),
+      });
+
+      expect(customStoreProviderService.createCustomStore).toHaveBeenCalledWith(expect.any(Function));
       expect(component.gridOptions.dataSource).toBeInstanceOf(CustomStore);
     });
 
@@ -331,6 +383,22 @@ describe('ContentListItemsGridComponent', () => {
 
       // Act
       itemAddedSuccessSubject.next({});
+
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+
+    it('should refresh the grid on itemMovedSuccess', () => {
+      const contentListItemFacade = TestBed.inject(ContentListItemFacade);
+      const itemMovedSuccessSubject = new Subject<any>();
+      contentListItemFacade.itemMovedSuccess$ = itemMovedSuccessSubject;
+
+      initializeComponent();
+      component.mepGrid = <any>{
+        dxGrid: getMockDxDataGrid(),
+      };
+
+      // Act
+      itemMovedSuccessSubject.next({});
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
@@ -1192,6 +1260,84 @@ describe('ContentListItemsGridComponent', () => {
     });
   });
 
+  describe('Item moved', () => {
+    const visibleRows = [
+      { data: { id: '1' } as ContentListItem },
+      { data: { id: '2' } as ContentListItem },
+      { data: { id: '3' } as ContentListItem },
+      { data: { id: '4' } as ContentListItem },
+    ];
+
+    it('should move an item between two lists', () => {
+      const contentListItemFacade = TestBed.inject(ContentListItemFacade);
+      jest.spyOn(contentListItemFacade, 'moveListItem');
+
+      initializeComponent(false, {
+        isReorderingEnabled: signal(true),
+      });
+
+      const mepGrid = getMockDxDataGrid();
+      component.mepGrid = { dxGrid: mepGrid } as any;
+      component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue(visibleRows);
+
+      const rowMoved = { toIndex: 1, itemData: { id: '1' } as ContentListItem };
+      component.onRowMoved(rowMoved as any);
+      fixture.detectChanges();
+
+      expect(contentListItemFacade.moveListItem).toHaveBeenCalledWith(
+        rowMoved.itemData.id,
+        visibleRows[rowMoved.toIndex - 1].data.id,
+        visibleRows[rowMoved.toIndex].data.id
+      );
+    });
+
+    it('should move an item at the top of the grid', () => {
+      const contentListItemFacade = TestBed.inject(ContentListItemFacade);
+      jest.spyOn(contentListItemFacade, 'moveListItem');
+
+      initializeComponent(false, {
+        isReorderingEnabled: signal(true),
+      });
+
+      const mepGrid = getMockDxDataGrid();
+      component.mepGrid = { dxGrid: mepGrid } as any;
+      component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue(visibleRows);
+
+      const rowMoved = { toIndex: 0, itemData: { id: '4' } as ContentListItem };
+      component.onRowMoved(rowMoved as any);
+      fixture.detectChanges();
+
+      expect(contentListItemFacade.moveListItem).toHaveBeenCalledWith(
+        rowMoved.itemData.id,
+        undefined,
+        visibleRows[0].data.id
+      );
+    });
+
+    it('should move an item at the bottom of the grid', () => {
+      const contentListItemFacade = TestBed.inject(ContentListItemFacade);
+      jest.spyOn(contentListItemFacade, 'moveListItem');
+
+      initializeComponent(false, {
+        isReorderingEnabled: signal(true),
+      });
+
+      const mepGrid = getMockDxDataGrid();
+      component.mepGrid = { dxGrid: mepGrid } as any;
+      component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue(visibleRows);
+
+      const rowMoved = { toIndex: 3, itemData: { id: '1' } as ContentListItem };
+      component.onRowMoved(rowMoved as any);
+      fixture.detectChanges();
+
+      expect(contentListItemFacade.moveListItem).toHaveBeenCalledWith(
+        rowMoved.itemData.id,
+        visibleRows[3].data.id,
+        undefined
+      );
+    });
+  });
+
   describe('Highlight sanitized data', () => {
     it('should show an amber notification with tooltip when sanitized data exists for the current field', () => {
       initializeComponent();
@@ -1282,7 +1428,9 @@ describe('ContentListItemsGridComponent', () => {
       });
       fixture.detectChanges();
 
-      expect(component.gridOptions.toolbarOptions.reorderItems.disabledText()).toEqual('listManagement.contentListsGrid.toolbar.reorderDisabledTooltip');
+      expect(component.gridOptions.toolbarOptions.reorderItems.disabledText()).toEqual(
+        'listManagement.contentListsGrid.toolbar.reorderDisabledTooltip'
+      );
     });
   });
 });

@@ -4,7 +4,7 @@ import { LaborPricingModel } from '@hcworkspace/hcui/closeout/data-access';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Component({
-	selector: 'mep-finallaborcalculator',
+  selector: 'mep-finallaborcalculator',
   templateUrl: './finallaborcalculator.component.html',
   styleUrls: ['./finallaborcalculator.component.scss', '../finalmaster/finalmaster.component.scss'],
   standalone: false

@@ -51,7 +51,7 @@ type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
 
 @Component({
-	selector: 'mep-quantity-takeoff-item-grid',
+  selector: 'mep-quantity-takeoff-item-grid',
   templateUrl: './quantity-takeoff-item-grid.component.html',
   styleUrls: ['./quantity-takeoff-item-grid.component.scss'],
   standalone: false

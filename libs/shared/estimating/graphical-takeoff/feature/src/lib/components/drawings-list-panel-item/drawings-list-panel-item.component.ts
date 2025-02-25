@@ -3,7 +3,7 @@ import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/mod
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-	selector: 'mep-drawings-list-panel-item',
+  selector: 'mep-drawings-list-panel-item',
   templateUrl: './drawings-list-panel-item.component.html',
   styleUrls: ['./drawings-list-panel-item.component.scss'],
   standalone: false

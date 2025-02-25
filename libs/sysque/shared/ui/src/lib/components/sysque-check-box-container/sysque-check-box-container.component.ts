@@ -6,7 +6,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CheckBoxConfig } from '../../models/check-box-config';
 
 @Component({
-	selector: 'sysque-check-box-container',
+  selector: 'sysque-check-box-container',
   templateUrl: './check-box-container.component.html',
   styleUrls: ['./check-box-container.component.scss'],
   standalone: false

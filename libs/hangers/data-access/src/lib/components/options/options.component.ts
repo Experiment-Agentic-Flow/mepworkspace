@@ -9,7 +9,7 @@ import { HangersState } from '../../+state/hangers.reducer';
 import { getDistributionPreferences } from '../../+state/hangers.selectors';
 
 @Component({
-	selector: 'mep-hangers-options',
+  selector: 'mep-hangers-options',
   templateUrl: './options.component.html',
   styleUrls: ['./options.component.scss'],
   standalone: false

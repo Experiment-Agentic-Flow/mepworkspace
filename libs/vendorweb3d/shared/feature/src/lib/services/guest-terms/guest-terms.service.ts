@@ -16,9 +16,9 @@ export class GuestTermsService {
     @Inject(CONTENT_BASE_URI) private baseUri: string
   ) {}
 
-  setGuestTerms(guestTerms: GuestTerms): Observable<HttpResponse<any>> {
+  setGuestTerms(guestTerms: GuestTerms): Observable<HttpResponse<{ status: number }>> {
     const url = `${this.baseUri}/terms`;
-    return this.httpClient.post<any>(url, guestTerms, { observe: 'response' });
+    return this.httpClient.post<{ status: number }>(url, guestTerms, { observe: 'response' });
   }
 
   setTermsComplete(value: boolean) {

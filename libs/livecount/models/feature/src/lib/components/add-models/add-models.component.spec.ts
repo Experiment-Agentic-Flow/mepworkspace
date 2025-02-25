@@ -6,7 +6,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxPopupModule, DxScrollViewComponent } from 'devextreme-angular';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { CUSTOM_ELEMENTS_SCHEMA, InjectionToken, signal, WritableSignal } from '@angular/core';
@@ -16,8 +16,9 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { FeatureFlags } from '../../../../../models-flags';
 import { AddModelDialogService } from '../../services/add-model-dialog.service';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { PropertyInfo, SelectedQuantityFieldMapping, Template } from '@hcworkspace/livecount/models/model';
+import { PropertyInfo, SelectedQuantityFieldMapping, Template, TemplateOptions } from '@hcworkspace/livecount/models/model';
 import { MappingQuantities } from '../../assets/default-data/mapping-quantities';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 // Define the ENVIRONMENT_TYPE token
 export const ENVIRONMENT_TYPE = new InjectionToken<string>('ENVIRONMENT_TYPE');
@@ -30,6 +31,7 @@ describe(AddModelsComponent.name, () => {
   let featureFlagSignalMock: WritableSignal<boolean>;
   let featureFlagsApi: FeatureFlagsApi;
   let addModelDialogService: jest.Mocked<AddModelDialogService>;
+  let mepToastService: jest.Mocked<Partial<MepToastService>>;
 
   estimatesApiStub.selectedEstimate$ = of({
     measurementSystem: MeasurementSystem.MetricScale,
@@ -41,24 +43,30 @@ describe(AddModelsComponent.name, () => {
     },
   };
 
-  beforeEach(async () => {
-    const addModelDialogServiceMock = {
-      selectedItemTypes$: new BehaviorSubject<ItemType[]>([]),
-      selectedModelProperties$: new BehaviorSubject<PropertyInfo[]>([]),
-      selectedQuantityFieldMappings$: new BehaviorSubject<SelectedQuantityFieldMapping[]>([]),
-      selectedToiBuilderProperties$: new BehaviorSubject<string[]>([]),
-      setSelectedTemplate: jest.fn(),
-    };
+  const addModelDialogServiceMock = {
+    selectedItemTypes$: new BehaviorSubject<ItemType[]>([]),
+    selectedModelProperties$: new BehaviorSubject<PropertyInfo[]>([]),
+    selectedQuantityFieldMappings$: new BehaviorSubject<SelectedQuantityFieldMapping[]>([]),
+    selectedToiBuilderProperties$: new BehaviorSubject<string[]>([]),
+    selectedTemplate$: new Subject<Template>(),
+    setSelectedTemplate: jest.fn(),
+  };
 
+  beforeEach(async () => {
     modelsFacade = MockService(ModelsFacade) as jest.Mocked<ModelsFacade>;
     spyOnAllFunctions(modelsFacade);
     modelsFacade.templates$ = of([]);
     modelsFacade.saveTemplate = jest.fn();
     modelsFacade.getAllTemplates = jest.fn();
+    modelsFacade.templateSaveResponse$ = new Subject<any>();
     featureFlagSignalMock = signal(false);
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => featureFlagSignalMock,
     });
+    mepToastService = {
+      success: jest.fn(),
+      error: jest.fn()
+    };
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -83,6 +91,7 @@ describe(AddModelsComponent.name, () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: DialogService, useValue: dialogServiceStub },
         { provide: AddModelDialogService, useValue: addModelDialogServiceMock },
+        { provide: MepToastService, useValue: mepToastService },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })
@@ -104,6 +113,8 @@ describe(AddModelsComponent.name, () => {
     jest.spyOn(component.close, 'emit').mockImplementation(() => {});
   }
 
+  beforeEach(() => jest.clearAllMocks());
+
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
@@ -114,46 +125,6 @@ describe(AddModelsComponent.name, () => {
       createComponent();
       component.ngOnInit();
       expect(modelsFacade.getAllTemplates).toHaveBeenCalled();
-    });
-  });
-
-  describe('subscribeToAddModelDialogService()', () => {
-    it('should subscribe to addModelDialogService observables and set component properties', () => {
-      createComponent();
-      const selectedItemTypes = [
-        { id: 'slab', name: 'Slab' },
-        { id: 'stair', name: 'Stair' },
-        { id: 'surface', name: 'Surface' },
-      ];
-      const selectedModelProperties = [
-        { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
-        { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
-        { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
-      ];
-      const selectedQuantityFieldMappings = [
-        { id: 'length' as keyof typeof MappingQuantities , name: 'Length' as MappingQuantities, mappingFields: ['Length,Other'] },
-        { id: 'width' as keyof typeof MappingQuantities, name: 'Width' as MappingQuantities, mappingFields: ['Width,Other'] },
-      ];
-      const selectedToiBuilderProperties = ['Assembly Code,Identity Data'];
-    
-      (addModelDialogService.selectedItemTypes$ as BehaviorSubject<ItemType[]>).next(selectedItemTypes);
-      (addModelDialogService.selectedModelProperties$ as BehaviorSubject<PropertyInfo[]>).next(selectedModelProperties);
-      (addModelDialogService.selectedQuantityFieldMappings$ as BehaviorSubject<SelectedQuantityFieldMapping[]>).next(selectedQuantityFieldMappings);
-      (addModelDialogService.selectedToiBuilderProperties$ as BehaviorSubject<string[]>).next(selectedToiBuilderProperties);
-    
-      component.subscribeToAddModelDialogServices();
-    
-      expect(component.selectedItemTypes).toEqual(selectedItemTypes.map((itemType) => itemType.id));
-      expect(component.selectedProperties).toEqual(selectedModelProperties.map((property) => property.id));
-      expect(component.mappedQuantities).toEqual(
-        selectedQuantityFieldMappings
-          .filter((quantity) => quantity.mappingFields.length > 0)
-          .map((quantity) => ({
-            quantityName: quantity.id,
-            mappingFields: quantity.mappingFields,
-          }))
-      );
-      expect(component.selectedToiBuilderProperties).toEqual(selectedToiBuilderProperties);
     });
   });
 
@@ -173,12 +144,10 @@ describe(AddModelsComponent.name, () => {
         selectedCustomerId: 'customerId',
       };
 
-      const subscribeToAddModelDialogServicesSpy = jest.spyOn(component, 'subscribeToAddModelDialogServices');
       component.addModel();
 
       flush();
       expect(component.close.emit).toHaveBeenCalledTimes(1);
-      expect(subscribeToAddModelDialogServicesSpy).toHaveBeenCalled();
     }));
 
     it('should not add model if load file thumbnail from Trimble Connect fails', async () => {
@@ -573,6 +542,172 @@ describe(AddModelsComponent.name, () => {
     component.templates$.subscribe(templates => {
       expect(templates).toEqual(sortedTemplates);
       done();
+    });
+  });
+
+  describe('selectedTemplate', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
+    it('should be set when there is a new value emitted', () => {
+      const templateToSetSelected = { id: 'selected' } as Template;
+
+      addModelDialogServiceMock.selectedTemplate$.next(templateToSetSelected);
+
+      expect(component.selectedTemplate).toEqual(templateToSetSelected);
+    });
+  });
+
+  describe('onTemplateOptionClicked', () => {
+    beforeEach(() => {
+      createComponent();
+      component.isSaveAsNewTemplateProcessInitiated = false;
+    });
+
+    describe('When option clicked is "save as new template"', () => {
+      it('should start the "save as new template" process', () => {
+        component.onTemplateOptionClicked(TemplateOptions.saveAs);
+        fixture.detectChanges();
+
+        expect(component.isSaveAsNewTemplateProcessInitiated).toBeTrue();
+      });
+
+      it('should set text from the selected template if one is selected', () => {
+        const translationSpy = jest.spyOn(component[`translocoService`], 'translate').mockReturnValueOnce('CopyTextTranslated');
+        const existingTemplateName = 'Existing';
+        component.selectedTemplate = { name: existingTemplateName } as Template;
+
+        component.onTemplateOptionClicked(TemplateOptions.saveAs);
+        fixture.detectChanges();
+
+        expect(component.saveAsTemplateName).toEqual(`${existingTemplateName} (CopyTextTranslated)`);
+      });
+    });
+
+    // this test is just to cover for the default switch case and will need to be updated as the options are added
+    it('should not start save as new template process when option clicked is not "Save as new template"', () => {
+      component.onTemplateOptionClicked('abc' as any);
+
+      expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
+    });
+  });
+
+  describe('onTemplateSaveAsConfirmation', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
+    describe('When confirmation is false - Indicating Cancel button is clicked', () => {
+      it('should stop the save process and reset the saveAsTemplateName to blank', async () => {
+        component.isSaveAsNewTemplateProcessInitiated = true;
+        component.saveAsTemplateName = 'Some text';
+
+        await component.onTemplateSaveAsConfirmation(false);
+
+        expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
+        expect(component.saveAsTemplateName).toBe('');
+      });
+
+      it('should should not make a call to save template', async () => {
+        const spy = jest.spyOn(component[`modelsFacade`], 'saveTemplate');
+
+        await component.onTemplateSaveAsConfirmation(false);
+
+        expect(spy).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('When confirmation is true - Indicating Save button is clicked', () => {
+      const saveTemplateName = 'new template';
+      beforeEach(async () => {
+        component.saveAsTemplateName = saveTemplateName;
+        const selectedItemTypes: ItemType[] = [ { id: 'itemTypeId1', name: 'itemTypeName1' } ];
+        const selectedProperties: PropertyInfo[] = [ { id: 'propertyId1'  } as PropertyInfo ];
+        const selectedQuantityFieldMappings: SelectedQuantityFieldMapping[] = [
+          { id: 'height', mappingFields: [ 'map1' ] } as SelectedQuantityFieldMapping 
+        ];
+        const selectedToiBuilderProperties: string[] = ['group1', 'group2'];
+        addModelDialogServiceMock.selectedItemTypes$.next(selectedItemTypes);
+        addModelDialogServiceMock.selectedModelProperties$.next(selectedProperties);
+        addModelDialogServiceMock.selectedQuantityFieldMappings$.next(selectedQuantityFieldMappings);
+        addModelDialogServiceMock.selectedToiBuilderProperties$.next(selectedToiBuilderProperties);
+      });
+
+      it('should make a call to save a new template from the existing selected values', async () => {
+        modelsFacade.templateSaveResponse$ = of({ isSuccess: true, template: { name: saveTemplateName } as Template  });
+        
+        await component.onTemplateSaveAsConfirmation(true);
+
+        expect(modelsFacade.saveTemplate).toHaveBeenCalledWith({
+          id: null,
+          name: saveTemplateName,
+          itemTypes: [ 'itemTypeId1' ],
+          modelProperties: [ 'propertyId1' ],
+          quantityMappings: [ { quantityName: 'height',  mappingFields: [ 'map1'] } ],
+          groupProperties: ['group1', 'group2']
+        } as Template);
+      });
+
+      describe('when call to save template is a success', () => {
+        const translatedMessage = 'I am translated';
+        beforeEach(() => {
+          modelsFacade.templateSaveResponse$ = of({ isSuccess: true, template: { name: saveTemplateName } as Template  });
+          jest.spyOn(component[`translocoService`], 'translate').mockReturnValueOnce(translatedMessage);
+        });
+
+        it('should show a success toast with expected translated message', async () => {
+          await component.onTemplateSaveAsConfirmation(true);
+
+          expect(mepToastService.success).toHaveBeenCalledWith(translatedMessage);
+        });
+
+        it('should set the new template as selected', async () => {
+          await component.onTemplateSaveAsConfirmation(true);
+
+          expect(addModelDialogServiceMock.setSelectedTemplate).toHaveBeenCalledWith({ name: saveTemplateName });
+        });
+
+        it('should stop the save process and reset the saveAsTemplateName to blank', async () => {
+          component.isSaveAsNewTemplateProcessInitiated = true;
+          component.saveAsTemplateName = 'Some text';
+  
+          await component.onTemplateSaveAsConfirmation(false);
+  
+          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
+          expect(component.saveAsTemplateName).toBe('');
+        });
+      });
+
+      describe('when call to save template is a failure', () => {
+        const translatedMessage = 'I am translated';
+        beforeEach(() => {
+          modelsFacade.templateSaveResponse$ = of({ isSuccess: false, template: { name: saveTemplateName } as Template  });
+          jest.spyOn(component[`translocoService`], 'translate').mockReturnValueOnce(translatedMessage);
+        });
+
+        it('should show an error toast with expected translated message', async () => {
+          await component.onTemplateSaveAsConfirmation(true);
+
+          expect(mepToastService.error).toHaveBeenCalledWith(translatedMessage);
+        });
+
+        it('should NOT set the new template as selected', async () => {
+          await component.onTemplateSaveAsConfirmation(true);
+
+          expect(addModelDialogServiceMock.setSelectedTemplate).not.toHaveBeenCalled();
+        });
+
+        it('should stop the save process and reset the saveAsTemplateName to blank', async () => {
+          component.isSaveAsNewTemplateProcessInitiated = true;
+          component.saveAsTemplateName = 'Some text';
+  
+          await component.onTemplateSaveAsConfirmation(false);
+  
+          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
+          expect(component.saveAsTemplateName).toBe('');
+        });
+      });
     });
   });
 });

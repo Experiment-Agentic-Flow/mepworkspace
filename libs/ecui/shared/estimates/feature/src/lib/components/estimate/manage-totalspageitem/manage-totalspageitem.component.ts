@@ -138,7 +138,7 @@ export class TotalsPageEditItem {
 }
 
 @Component({
-	selector: 'twineworkspace-manage-totalspageitem',
+  selector: 'twineworkspace-manage-totalspageitem',
   templateUrl: './manage-totalspageitem.component.html',
   styleUrls: ['./manage-totalspageitem.component.scss'],
   standalone: false

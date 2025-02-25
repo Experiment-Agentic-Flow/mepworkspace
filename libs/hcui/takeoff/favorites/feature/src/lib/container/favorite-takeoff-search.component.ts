@@ -10,7 +10,7 @@ import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { TakeoffFavoritesFeatureStateServiceInterface } from '../application-services/state.service';
 @Component({
-	selector: 'mep-favorite-takeoff',
+  selector: 'mep-favorite-takeoff',
   templateUrl: './favorite-takeoff-search.component.html',
   styleUrls: ['./favorite-takeoff-search.component.scss'],
   standalone: false

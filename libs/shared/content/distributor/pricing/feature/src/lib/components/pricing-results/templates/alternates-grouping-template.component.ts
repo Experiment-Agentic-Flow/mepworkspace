@@ -3,7 +3,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from "@hcworkspace/sha
 import { TranslocoService } from "@ngneat/transloco";
 
 @Component({
-	selector: 'alternates-grouping-template',
+  selector: 'alternates-grouping-template',
   templateUrl: './alternates-grouping-template.component.html',
   styleUrls: ['./alternates-grouping-template.component.scss'],
   standalone: false

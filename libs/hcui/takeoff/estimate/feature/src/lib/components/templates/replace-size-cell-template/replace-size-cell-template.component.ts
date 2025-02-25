@@ -6,7 +6,7 @@ import { Subject } from 'rxjs';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
-	selector: 'mep-replace-size-cell-template',
+  selector: 'mep-replace-size-cell-template',
   templateUrl: './replace-size-cell-template.component.html',
   styleUrls: ['./replace-size-cell-template.component.scss'],
   standalone: false

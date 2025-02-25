@@ -16,7 +16,7 @@ import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 import { filter } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-finalmaster',
+  selector: 'mep-finalmaster',
   templateUrl: './finalmaster.component.html',
   styleUrls: ['./finalmaster.component.scss'],
   standalone: false

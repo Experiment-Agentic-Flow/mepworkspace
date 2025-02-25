@@ -11,7 +11,7 @@ import { OverlaySettingsComponent } from '../overlay-settings/overlay-settings.c
 import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.component';
 
 @Component({
-	selector: 'mep-drawing-compare-side-panel',
+  selector: 'mep-drawing-compare-side-panel',
   templateUrl: './compare-drawing-side-panel.component.html',
   styleUrls: ['./compare-drawing-side-panel.component.scss'],
   standalone: false

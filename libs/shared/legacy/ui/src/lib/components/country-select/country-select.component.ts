@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-	selector: 'mep-country-select',
+  selector: 'mep-country-select',
   templateUrl: './country-select.component.html',
   styleUrls: ['./country-select.component.scss'],
   standalone: false

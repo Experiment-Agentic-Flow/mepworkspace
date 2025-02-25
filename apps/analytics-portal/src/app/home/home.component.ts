@@ -26,7 +26,7 @@ import { ToastService } from '../services/toast.service';
 import { CustomerFeatureType } from '../models/customer-feature-type';
 
 @Component({
-	selector: 'app-home-component',
+  selector: 'app-home-component',
   templateUrl: 'home.component.html',
   styleUrls: ['./home.component.scss'],
   standalone: false

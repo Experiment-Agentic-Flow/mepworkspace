@@ -20,7 +20,7 @@ import { AnnotationSettingsReturnCodes } from '../../../models/annotation-settin
 import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
-	selector: 'sysque-annotation-settings',
+  selector: 'sysque-annotation-settings',
   templateUrl: './annotation-settings.component.html',
   styleUrls: ['./annotation-settings.component.scss'],
   standalone: false

@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/vendorweb3d/homepage/model';
 
 @Component({
-	selector: 'mep-categories-list',
+  selector: 'mep-categories-list',
   templateUrl: './categories-list.component.html',
   styleUrl: './categories-list.component.scss',
   standalone: false

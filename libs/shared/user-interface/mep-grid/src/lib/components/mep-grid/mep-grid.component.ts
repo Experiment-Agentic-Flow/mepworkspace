@@ -9,6 +9,7 @@ import {
   Input,
   OnDestroy,
   OnInit,
+  output,
   Output,
   QueryList,
   Signal,
@@ -44,6 +45,7 @@ import { addOrRemoveReadOnlyCSS, MEPColumnOptions, rowSelectorColumn } from './o
 import { MEPGridOptions } from './options/grid-options';
 import { CustomCellTemplateLoaderService } from './services/custom-cell-template-loader.service';
 import { FilterRowConfigurationService } from './services/filter-row-configuration.service';
+import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPTemplateDirective } from './templates/mep-template.directive';
 
@@ -68,6 +70,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   @Output() selectedRowEvent = new EventEmitter();
   @Output() gridApiReady = new EventEmitter<MepGridApi>();
   @Output() onContextMenuPreparing = new EventEmitter<ContextMenuPreparingEvent>();
+  onRowMoved = output<DxDataGridTypes.RowDraggingEndEvent>();
 
   isGroupingApplied = false;
   isInfoGraphicVisible$: Observable<boolean>;
@@ -96,6 +99,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     private filterRowConfigurationService: FilterRowConfigurationService,
     private customCellTemplateLoaderService: CustomCellTemplateLoaderService
   ) {
+    this.onDragEnd = this.onDragEnd.bind(this);
     this.isGridEmpty = toSignal(this.isDataGridEmpty$);
   }
 
@@ -122,6 +126,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onRowValidating(e: any) {
     this.mepGridRowEditingService.onRowValidating(e);
+  }
+
+  onDragEnd(e: DxDataGridTypes.RowDraggingEndEvent) {
+    this.onRowMoved.emit(e);
   }
 
   ngOnInit() {

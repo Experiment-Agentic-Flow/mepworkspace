@@ -3,7 +3,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 @Component({
-	template: `
+  template: `
     <div
       *dxTemplate="let cell of 'summaryPricePerUnitTemplate'"
       [attr.data-test-row]="cell.rowIndex"
