@@ -40,7 +40,7 @@ export const ngrxSignalr = {
 
 @Injectable()
 export class HcuiEstimatesEffects extends EstimatesEffects {
-  readonly isTruEst_DEV_EstimateOrchestration: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+  private readonly isTruEst_DEV_EstimateOrchestration: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_EstimateOrchestration
   );
 
