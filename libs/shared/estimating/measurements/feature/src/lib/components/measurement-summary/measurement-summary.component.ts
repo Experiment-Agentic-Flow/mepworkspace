@@ -6,6 +6,7 @@ import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   MeasurementsDataAccessModule,
   MeasurementsFacade,
@@ -17,11 +18,13 @@ import {
   SharedUserInterfaceMepGridModule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import CustomStore from 'devextreme/data/custom_store';
+import { ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 
 export type MeasurementRowData = {
   id: string;
-  layerName: string;
+  layerId: string;
   itemDescription: string;
   annotationDescription: string;
   length: number;
@@ -32,6 +35,7 @@ export type MeasurementRowData = {
   isLinked: string;
   drawingName: string;
   userName: string;
+  drawingId: string;
 };
 
 @Component({
@@ -56,6 +60,7 @@ export class MeasurementSummaryComponent {
     private drawingsApi: DrawingsApi,
     private estimatesApi: EstimatesApi,
     private measurementsFacade: MeasurementsFacade,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private translocoService: TranslocoService
   ) {
     this.measurementsFacade.measurementIdToSelect$.pipe(takeUntilDestroyed()).subscribe((id) => {
@@ -66,6 +71,10 @@ export class MeasurementSummaryComponent {
     });
   }
 
+  private readonly anyLinked = computed(() =>
+    this.measurementsFacade.selectedEstimateMeasurements().some((m) => m.isLinked)
+  );
+
   private readonly drawings = toSignal(this.drawingsApi.allActiveDrawings$);
   private readonly drawingNamesByIds = computed(() =>
     this.drawings().reduce((map, drawing) => {
@@ -75,12 +84,6 @@ export class MeasurementSummaryComponent {
   );
 
   private readonly layers = toSignal(this.annotationLayersApi.layers$);
-  private readonly layerNamesByIds = computed(() =>
-    this.layers().reduce((map, layer) => {
-      map.set(layer.id, layer.nodeName);
-      return map;
-    }, new Map<string, string>())
-  );
 
   private selectedEstimate = toSignal(this.estimatesApi.selectedEstimate$);
   private isMetric = computed(() => this.selectedEstimate().measurementSystem === MeasurementSystem.MetricScale);
@@ -96,9 +99,8 @@ export class MeasurementSummaryComponent {
     ]);
   });
 
-  readonly dataSource = computed<MeasurementRowData[]>(() => {
+  private readonly dataSource = computed(() => {
     const drawingNamesByIds = this.drawingNamesByIds();
-    const layerNamesByIds = this.layerNamesByIds();
 
     const translationByGroupType = new Map<AnnotationGroupType, string>([
       [AnnotationGroupType.manualCountTakeoff, this.translate('count')],
@@ -110,10 +112,10 @@ export class MeasurementSummaryComponent {
     const yes = this.translate('yes');
     const no = this.translate('no');
 
-    return this.measurementsFacade.selectedEstimateMeasurements().map((measurement) => {
+    const measurements = this.measurementsFacade.selectedEstimateMeasurements().map((measurement) => {
       const rowData: MeasurementRowData = {
         id: measurement.id,
-        layerName: layerNamesByIds.get(measurement.layerId),
+        layerId: measurement.layerId,
         itemDescription: measurement.itemDescription,
         annotationDescription: measurement.annotationDescription,
         length: measurement.length,
@@ -124,8 +126,17 @@ export class MeasurementSummaryComponent {
         isLinked: measurement.isLinked ? yes : no,
         drawingName: drawingNamesByIds.get(measurement.drawingIds[0]),
         userName: measurement.userName,
+        drawingId: measurement.drawingIds[0],
       };
       return rowData;
+    });
+
+    return new CustomStore<MeasurementRowData, MeasurementRowData['id']>({
+      key: 'id',
+      load: () => measurements,
+      update: async (measurementId, values) => {
+        await this.measurementsFacade.patchMeasurementById(measurementId, values);
+      },
     });
   });
 
@@ -142,16 +153,25 @@ export class MeasurementSummaryComponent {
     });
 
   private readonly columns = computed(() => {
-    const yes = this.translate('yes');
-    const areTakeoffs = this.dataSource().some((row) => row.isLinked === yes);
+    const anyLinked = this.anyLinked();
+    const layers = this.layers();
 
     return [
       createColumnOptions({
-        dataField: 'layerName',
+        dataField: 'layerId',
         caption: this.translate('layer'),
+        lookup: {
+          dataSource: this.layers,
+          valueExpr: 'id',
+          displayExpr: 'nodeName',
+        },
         allowSorting: true,
+        calculateSortValue: (rowData: MeasurementRowData) => {
+          return layers.find((layer) => layer.id === rowData.layerId)?.nodeName;
+        },
         sortOrder: 'asc',
         sortIndex: 1,
+        allowEditing: true,
       }),
       createColumnOptions({
         dataField: 'itemDescription',
@@ -159,7 +179,7 @@ export class MeasurementSummaryComponent {
         allowSorting: true,
         sortOrder: 'asc',
         sortIndex: 2,
-        visible: areTakeoffs,
+        visible: anyLinked,
       }),
       createColumnOptions({
         dataField: 'annotationDescription',
@@ -167,6 +187,7 @@ export class MeasurementSummaryComponent {
         allowSorting: true,
         sortOrder: 'asc',
         sortIndex: 3,
+        allowEditing: true,
       }),
       createColumnOptions({
         alignment: 'center',
@@ -211,7 +232,7 @@ export class MeasurementSummaryComponent {
         dataField: 'isLinked',
         caption: this.translate('linked'),
         allowSorting: true,
-        visible: areTakeoffs,
+        visible: anyLinked,
       }),
       createColumnOptions({
         dataField: 'drawingName',
@@ -255,16 +276,15 @@ export class MeasurementSummaryComponent {
 
     gridOptions.dataSource = this.dataSource();
 
-    const yes = this.translate('yes');
-    const areTakeoffs = this.dataSource().some((row) => row.isLinked === yes);
+    const anyLinked = this.anyLinked();
     // to update grid configuration into local storage
-    this.mepGrid?.dxGrid?.instance?.columnOption('itemDescription', 'visible', areTakeoffs);
-    this.mepGrid?.dxGrid?.instance?.columnOption('isLinked', 'visible', areTakeoffs);
+    this.mepGrid?.dxGrid?.instance?.columnOption('itemDescription', 'visible', anyLinked);
+    this.mepGrid?.dxGrid?.instance?.columnOption('isLinked', 'visible', anyLinked);
 
     return gridOptions;
   });
 
-  readonly isDownloadDisabled = computed(() => !this.dataSource().length);
+  readonly isDownloadDisabled = computed(() => !this.measurementsFacade.selectedEstimateMeasurements().length);
 
   download() {
     this.measurementsFacade.downloadSummary();
@@ -272,6 +292,28 @@ export class MeasurementSummaryComponent {
 
   close() {
     this.measurementsFacade.setIsSummaryOpen(false);
+  }
+
+  onContextMenuPreparing(e: ContextMenuPreparingEvent) {
+    if (e.row.rowType !== 'data') {
+      return;
+    }
+
+    e.items = [
+      {
+        html: `<div style='padding: 8px 15px;min-width: 150px;'>${this.translocoService.translate(`${featureScopeName}.contextMenu.findOnDrawing`)}</div>`,
+        onItemClick: () => {
+          const selectedMeasurement: MeasurementRowData = e.row.data;
+
+          if (selectedMeasurement) {
+            this.sharedGraphicalTakeoffApi.selectAnnotationsByMeasurementIdsOnDrawing(
+              [selectedMeasurement.id],
+              selectedMeasurement.drawingId
+            );
+          }
+        },
+      },
+    ];
   }
 
   private translate(key: string) {

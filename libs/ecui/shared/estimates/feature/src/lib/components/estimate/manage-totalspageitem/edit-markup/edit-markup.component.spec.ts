@@ -1,14 +1,14 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TotalsPageEditItem } from '../manage-totalspageitem.component';
-import { ConditionCriteria, DataType } from '@hcworkspace/ecui/utils-common';
+import { ConditionCriteria, DataType, ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { EditMarkupComponent } from './edit-markup.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { NameSearchProvider, NameSearchType, SuggestionSelection, TextInputLogic, ViewConditionInfo, FilterModel, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { SimpleChange } from '@angular/core';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { MarkupCalcType, TotalsPageItem, TotalsPageItemType } from '../../../../data/totalspageitem';
-import { ChangeMethod, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 
 describe('EditMarkupComponent', () => {
   let component: EditMarkupComponent;

@@ -5,12 +5,13 @@ import { takeUntil, filter } from 'rxjs/operators';
 import { IFilterComponent, FilterSource, updateConditionTexts } from "../filter-conditions/filter-source";
 
 @Component({
-    // tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "filters",
     templateUrl: "./filter-component.html",
     styleUrls: [
         "./filter-component.css"
-    ]
+    ],
+  standalone: false
 })
 export class FilterComponent implements IFilterComponent, OnChanges, OnInit, OnDestroy {
 

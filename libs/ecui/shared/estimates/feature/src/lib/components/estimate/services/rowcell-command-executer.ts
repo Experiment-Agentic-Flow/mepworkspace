@@ -1,9 +1,10 @@
 import { CommandState } from "libs/ecui/ui-common/src/lib/components/ui-commands/services/command-router";
 import { SpreadsheetRowCellCommandExecuter } from "libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-command/spreadsheetrowcell-command-executer";
 import { SpreadsheetClipboard } from "libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard";
-import { ViewState, ViewTableRowsChangedReason, ViewRow, UndoableChange, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType, ViewGroupRow, GroupMode, ViewInfoKeys } from "@hcworkspace/ecui/ui-common";
-import { ChangeMethod, ChangeType, UndoRedoStack, TrackableChangeUpdate, TrackableChangeAddRecord, TrackableChangeDeleteRecord } from "@hcworkspace/ecui/utils-common";
-import { EstimatingEntity } from "../../../data/TwineRec";
+import { ViewState, ViewTableRowsChangedReason, ViewRow, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType, ViewGroupRow, GroupMode, ViewInfoKeys } from "@hcworkspace/ecui/ui-common";
+import { UndoableChange } from '@hcworkspace/ecui/utils-common-model';
+import { UndoRedoStack, TrackableChangeUpdate, TrackableChangeAddRecord, TrackableChangeDeleteRecord } from "@hcworkspace/ecui/utils-common";
+import { ChangeMethod, ChangeType } from "@hcworkspace/ecui/utils-common-model";
 import { EstimateViewRecManager } from "../../../data/EstimateViewRecManager";
 import { TranslocoService } from "@ngneat/transloco";
 

@@ -12,6 +12,7 @@ import { CellHoverChangedEvent, SelectionChangedEvent } from 'devextreme/ui/data
   selector: 'mep-new-version-drawings-grid',
   templateUrl: './new-version-drawings-grid.component.html',
   styleUrls: ['./new-version-drawings-grid.component.scss'],
+  standalone: false
 })
 export class NewVersionDrawingsGridComponent implements OnInit, OnChanges {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

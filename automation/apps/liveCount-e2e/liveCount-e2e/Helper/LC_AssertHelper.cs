@@ -1,21 +1,24 @@
 using liveCount_e2e.TestData.AreaAnnotationData;
+using liveCount_e2e.TestData.AutoCount;
 using liveCount_e2e.TestData.CircleData;
-using liveCount_e2e.TestData.RectangleData;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using liveCount_e2e.TestData.Dimension;
+using liveCount_e2e.TestData.Drawings;
+using liveCount_e2e.TestData.LengthData;
+using liveCount_e2e.TestData.LinkedLength.MoveLinkedLength;
+using liveCount_e2e.TestData.ManualCountData;
 using liveCount_e2e.TestData.NoteData;
 using liveCount_e2e.TestData.PolygonData;
-using liveCount_e2e.TestData.LinkedLength.MoveLinkedLength;
-using liveCount_e2e.TestData.LengthData;
-using liveCount_e2e.TestData.ManualCountData;
+using liveCount_e2e.TestData.RectangleData;
 using MEP.automation.core.Helpers;
 using MEP.automation.drawingUpload.Helper;
+using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.quantityTakeoff.Configs;
+using System;
 using System.Collections.Generic;
 using Xunit;
-using liveCount_e2e.TestData.AutoCount;
-using MEP.automation.graphicalTakeoff.TestData;
 
 namespace liveCount_e2e.Helper
 {
@@ -27,6 +30,7 @@ namespace liveCount_e2e.Helper
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasToasterPage _canvasToasterPage;
     private DrawingsHelper _drawingsHelper;
+    private DrawingsPage _drawingsPage;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
     private WaitHelper _waitHelper;
@@ -40,6 +44,7 @@ namespace liveCount_e2e.Helper
       CanvasDrawingDropdownPage canvasDrawingDropdownPage,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasToasterPage canvasToasterPage,
+      DrawingsPage drawingsPage,
       DrawingsHelper drawingsHelper,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       GraphicalTakeoffAutoCountPage graphicalTakeoffAutoCountPage,
@@ -50,6 +55,7 @@ namespace liveCount_e2e.Helper
       _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasToasterPage = canvasToasterPage;
+      _drawingsPage = drawingsPage;
       _drawingsHelper = drawingsHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeoffAutoCountPage = graphicalTakeoffAutoCountPage;
@@ -166,6 +172,26 @@ namespace liveCount_e2e.Helper
       Assert.Equal(dimensionData.lineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
       Assert.Equal(dimensionData.strokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
       Assert.Equal(dimensionData.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
+    }
+
+    public void DrawingsAssertHelper(Drawings drawingsData, int versionIndex = 0)
+    {
+      string formattedDate = DateTime.Now.ToString("MM/dd/yyyy");
+
+      // Common assertions for both current and previous versions
+      Assert.Multiple(() =>
+      {
+        Assert.Equal(drawingsData.DrawingName, _drawingsPage.ReturnDrawingsName(versionIndex));
+        Assert.Equal(drawingsData.Version, _drawingsPage.ReturnDrawingsVersion(versionIndex));
+        Assert.Equal(drawingsData.UploadedDate + formattedDate, _drawingsPage.ReturnDrawingUploadedDate(versionIndex));
+        Assert.Equal(drawingsData.Scale, versionIndex == 0 ? _drawingsPage.ReturnDrawingScale(versionIndex) : _drawingsPage.ReturnDrawingScaleForPreviousVersion());
+      });
+
+      // Additional assertion for the current version
+      if (versionIndex == 0)
+      {
+        Assert.Equal(drawingsData.Status, _drawingsPage.ReturnDrawingStatus(versionIndex));
+      }
     }
 
     public void FillOutlineAssertHelper(CommonAnnotationData commonAnnotationData)

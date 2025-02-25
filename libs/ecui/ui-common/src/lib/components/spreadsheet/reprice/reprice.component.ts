@@ -23,6 +23,7 @@ import { ModalAdapterComponent } from '../../modals/modal-adapter';
   selector: 'twineworkspace-reprice',
   templateUrl: './reprice.component.html',
   styleUrls: ['./reprice.component.scss'],
+  standalone: false
 })
 export class RepriceComponent implements OnInit, AfterViewChecked, OnChanges, OnDestroy, ModalAdapterComponent {
   @ViewChild('repriceContainer') repriceContainer: ElementRef;

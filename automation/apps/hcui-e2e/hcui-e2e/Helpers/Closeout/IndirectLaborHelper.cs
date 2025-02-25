@@ -54,7 +54,7 @@ namespace hcui_e2e.Helpers.Closeout
     public void VerifyCalculatedTotalValues(CloseoutLineItemData calculatedTotalValues)
     {
       _waitHelper.PowerNap("large");
-      Assert.Equal(calculatedTotalValues.HourlyCost, _indirectLaborPage.ReturnHourlyCost());
+      Assert.Equal(calculatedTotalValues.HourlyCost, _indirectLaborPage.ReturnHourlyCost(0));
       Assert.Equal(calculatedTotalValues.TotalIndirectLaborHours, _indirectLaborPage.ReturnTotalIndirectLaborHours());
       Assert.Equal(calculatedTotalValues.TotalIndirectLaborCost, _indirectLaborPage.ReturnTotalIndirectLaborCost());
       Assert.Equal(calculatedTotalValues.TotalLaborHours, _closeoutPage.ReturnTotalLaborHours());
@@ -69,7 +69,7 @@ namespace hcui_e2e.Helpers.Closeout
       Assert.Equal(calculatedTotalValues.Cost, _indirectLaborPage.ReturnCost(3));
       Assert.Equal(calculatedTotalValues.Burden, _indirectLaborPage.ReturnBurden(3));
       Assert.Equal(calculatedTotalValues.Fringe, _indirectLaborPage.ReturnFringe(3));
-      Assert.Equal(calculatedTotalValues.HourlyCost, _indirectLaborPage.ReturnHourlyCost());
+      Assert.Equal(calculatedTotalValues.HourlyCost, _indirectLaborPage.ReturnHourlyCost(3));
       Assert.Equal(calculatedTotalValues.Total, _indirectLaborPage.ReturnTotal(3)); ;
       Assert.Equal(calculatedTotalValues.TotalIndirectLaborHours, _indirectLaborPage.ReturnTotalIndirectLaborHours());
       Assert.Equal(calculatedTotalValues.TotalIndirectLaborCost, _indirectLaborPage.ReturnTotalIndirectLaborCost());

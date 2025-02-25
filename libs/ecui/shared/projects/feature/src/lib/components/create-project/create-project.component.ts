@@ -36,6 +36,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
   selector: 'twineworkspace-create-project',
   templateUrl: './create-project.component.html',
   styleUrls: ['./create-project.component.scss'],
+  standalone: false
 })
 export class CreateProjectComponent implements OnInit, OnDestroy {
   name: TextInputLogic = new TextInputLogic();

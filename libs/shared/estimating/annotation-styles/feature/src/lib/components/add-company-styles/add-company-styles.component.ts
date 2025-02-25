@@ -13,6 +13,7 @@ const DEFAULT_STYLE_ID = 'default';
   selector: 'mep-add-company-styles',
   templateUrl: './add-company-styles.component.html',
   styleUrls: ['./add-company-styles.component.scss'],
+  standalone: false
 })
 export class AddCompanyStylesComponent implements OnInit {
   styles: DataSource;

@@ -5,7 +5,7 @@
 // import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 // import $ from 'jquery';
 
-// import { DataType } from '@hcworkspace/ecui/utils-common';
+// import { DataType } from  '@hcworkspace/ecui/utils-common-model';
 // import { EstimateItem, StateService } from '../../..';
 // import { TypeId } from '../../data/TypeId';
 // import { 
