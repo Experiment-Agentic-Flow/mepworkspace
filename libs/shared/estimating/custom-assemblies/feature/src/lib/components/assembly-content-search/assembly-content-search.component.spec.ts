@@ -1,7 +1,7 @@
 /* tslint:disable:no-unused-variable */
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, ASSEMBLY_CATEGORIES } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   AssemblyItemUi,
   CalculationBaseType,
@@ -195,15 +195,15 @@ describe('AssemblyContentSearchComponent', () => {
       { providerName: 'TrimbleAssemblies' } as ContentSearchProviderConfig,
     ]);
     const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
-    fixture.componentInstance.assemblyCategory = 'designations';
+    fixture.componentInstance.assemblyCategory = ASSEMBLY_CATEGORIES.DESIGNATION;
     fixture.detectChanges();
     
     fixture.componentInstance.assembliesContentSearchOptions.providers = [];
     fixture.componentInstance.ngOnInit();
 
     expect(fixture.componentInstance.assembliesContentSearchOptions.providers).toEqual([
-      { providerName: 'first' },
-      { providerName: 'TrimbleAssemblies' },
+      { providerName: 'firstDes' } as ContentSearchProviderConfig,
+      { providerName: 'DesignationAssemblies' } as ContentSearchProviderConfig,
     ]);
   });
 
