@@ -72,15 +72,15 @@ describe('FavoritesListItemResolver', () => {
       const item = {
         itemDescription: 'description',
         itemId: 'item-id',
-        installationType: 'none',
-        material: 'material',
-        color: 'color',
-        finish: 'finish',
         itemProps: {
           catalogNumber: 'catalog-no',
           size: 'size',
           itemType: 'item-type',
           manufacturerName: 'manufacturer',
+          material: 'material',
+          color: 'color',
+          finish: 'finish',
+          installationType: 'installation-type'
         },
       };
       jest.spyOn(provider, 'getContentDetails').mockReturnValue(of(cloneDeep(item)));
@@ -96,7 +96,7 @@ describe('FavoritesListItemResolver', () => {
         description: item.itemDescription,
         itemProps: {
           catalogNumber: 'catalog-no',
-          installationType: 'none',
+          installationType: 'installation-type',
           material: 'material',
           color: 'color',
           finish: 'finish',
@@ -109,7 +109,7 @@ describe('FavoritesListItemResolver', () => {
       });
     });
 
-    it('should return the a mapped list item when no props exist', () => {
+    it('should return the mapped list item when no props exist', () => {
       const stateService = TestBed.inject(StateService);
       const provider = { providerKey: 'provider', getContentDetails: () => {} } as any;
       const item = {
