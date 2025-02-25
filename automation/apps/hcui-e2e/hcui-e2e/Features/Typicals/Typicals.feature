@@ -219,10 +219,10 @@ Examples:
   | regionIndustry |
   | USPro          |
 
-Scenario: Edit Typicals - Change net price of a line item
+Scenario: Edit Typicals - Change net price of a typical line item
   Given the estimator for <regionIndustry> has logged in
-  And the estimator takeoff estimate items, select wbs, add quantity to wbs, creates a typical and navigates to summary page
-  When the estimator changes net price for a typical line item
+  And the estimator takeoff estimate items, select wbs, add quantity to wbs and creates a typical
+  When the estimator navigates to summary page and changes net price of a typical line item
   Then the price in audit trail should be updated
   And the price in Typical dialog should be updated
  
