@@ -86,13 +86,21 @@
     "setActiveStyle": "Set Active Style",
     "setActiveLayer": "Set Active Layer",
     "previous": "Previous",
-    "save": "Save",
-    "cancel": "Cancel",
-    "restoreToDefaults": "Restore to Defaults",
+    "restoreToDefaults": "Reset to defaults",
     "duplicateKeyValidationMessage": "Shortcut is already assigned",
     "reservedKeyValidationMessage": "Delete, Enter, and Space bar are reserved keys",
     "toggleAddersAndElevations": "Toggle Adders or Elevations",
-    "renameDrawing": "Rename Current Drawing"
+    "renameDrawing": "Rename Current Drawing",
+    "newAnnotations":"New Annotations",
+    "tools":"Tools",
+    "drawings":"Drawings",
+    "duringActiveTakeoff":"During An Active Takeoff",
+    "enterShorcutKeys":"Enter shortcut key(s)",
+    "shortcutIsAlreadyAssigned":"Shortcut is already assigned",
+    "cancelChanges":"Cancel changes",
+    "saveChanges":"Save changes",
+    "enterShortcutKey":"Enter shortcut key(s)"
+
   },
   "selectionOutlineSettings": {
     "selectionOutline": "Selection Outline",

@@ -1,250 +1,446 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { StateService } from '../../application-services/state.service';
+import { KEY_BINDING_ACTION, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 import { KeyboardShortcutsManagementComponent } from './keyboard-shortcuts-management.component';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 
 describe('KeyboardShortcutsManagementComponent', () => {
   let component: KeyboardShortcutsManagementComponent;
   let fixture: ComponentFixture<KeyboardShortcutsManagementComponent>;
-
-  const keyboardShortcuts = <any>{
-    [KEY_BINDING_ACTION.pan]: 'p',
-    [KEY_BINDING_ACTION.select]: 's',
-    [KEY_BINDING_ACTION.count]: 'c',
-    [KEY_BINDING_ACTION.length]: 'l',
-    [KEY_BINDING_ACTION.polygon]: 'a',
-    [KEY_BINDING_ACTION.search]: 'f',
-    [KEY_BINDING_ACTION.disconnect]: 'g',
-    [KEY_BINDING_ACTION.uncount]: 'shift',
-    [KEY_BINDING_ACTION.polar]: 'ctrl',
-    [KEY_BINDING_ACTION.undo]: 'esc',
-    [KEY_BINDING_ACTION.copy]: 'ctrl+c',
-    [KEY_BINDING_ACTION.paste]: '',
-    [KEY_BINDING_ACTION.fitToWindow]: 'ctrl+0',
-  };
-
-  const stateServiceStub = {
-    defaultKeyboardShortcuts$: of(),
-    keyboardShortcuts$: of(),
-    userSettings$: of(),
-  };
+  let stateService: StateService;
 
   beforeEach(async () => {
+    stateService = MockService(StateService, {
+      userSettings$: EMPTY,
+      defaultKeyboardShortcuts$: EMPTY,
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        FormsModule, ReactiveFormsModule
+        FormsModule,
+        ReactiveFormsModule,
       ],
       declarations: [KeyboardShortcutsManagementComponent],
-      providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
-      ],
+      providers: [{ provide: StateService, useValue: stateService }],
     }).compileComponents();
   });
 
   beforeEach(() => {
+    fixture = undefined;
+    component = undefined;
+  });
+
+  function createComponent() {
     fixture = TestBed.createComponent(KeyboardShortcutsManagementComponent);
     component = fixture.componentInstance;
-    component.keyboardShortcuts = keyboardShortcuts;
-    component.invalidKeys = new Map();
-    component.invalidKeys.set('Delete', 'Shortcut is already assigned');
     fixture.detectChanges();
+    return component;
+  }
+
+  describe('constructor', () => {
+    it('should initialize clientKeyboardShortcutsByCategory', () => {
+      const serverKeyboardShortcuts = {
+        ['length']: 'l',
+      } as KeyboardShortcuts;
+      stateService.userSettings$ = of({
+        keyboardShortcuts: serverKeyboardShortcuts,
+      });
+
+      createComponent();
+
+      expect(component.clientKeyboardShortcutsByCategory).toEqual({
+        newAnnotations: {
+          length: 'L',
+          count: '',
+          polygon: '',
+          search: '',
+        },
+        drawings: {
+          fitToWindow: '',
+          nextDrawing: '',
+          nextSelectedDrawing: '',
+          previouslySelectedDrawing: '',
+          previousDrawing: '',
+          renameDrawing: '',
+        },
+        duringActiveTakeoff: {
+          cancelRun: '',
+          disconnect: '',
+          polar: '',
+          toggleAddersAndElevations: '',
+          uncount: '',
+          undo: '',
+        },
+        tools: {
+          addToRun: '',
+          copy: '',
+          crosshairs: '',
+          pan: '',
+          paste: '',
+          select: '',
+          setActiveLayer: '',
+          setActiveStyle: '',
+        },
+      });
+    });
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+  describe('onFormControlKeydown', () => {
+    [
+      { key: '', ctrlKey: true, shiftKey: false, altKey: false, expected: 'Control' },
+      { key: 'pageup', ctrlKey: false, shiftKey: false, altKey: false, expected: 'Pageup' },
+      { key: 'pagedown', ctrlKey: false, shiftKey: false, altKey: false, expected: 'Pagedown' },
+      { key: '', ctrlKey: false, shiftKey: true, altKey: false, expected: 'Shift' },
+      { key: '', ctrlKey: false, shiftKey: false, altKey: true, expected: 'Alt' },
+      { key: 'Escape', ctrlKey: false, shiftKey: false, altKey: false, expected: 'Esc' },
+      { key: 'ArrowLeft', ctrlKey: false, shiftKey: false, altKey: false, expected: 'Left' },
+      { key: 'ArrowUp', ctrlKey: false, shiftKey: false, altKey: false, expected: 'Up' },
+      { key: 'ArrowDown', ctrlKey: false, shiftKey: false, altKey: false, expected: 'Down' },
+      { key: 'ArrowRight', ctrlKey: false, shiftKey: false, altKey: false, expected: 'Right' },
+      { key: 'x', ctrlKey: true, shiftKey: false, altKey: false, expected: 'Control + X' },
+      { key: '', ctrlKey: false, shiftKey: false, altKey: false, expected: '' },
+      { key: '~', ctrlKey: false, shiftKey: false, altKey: false, expected: '`' },
+      { key: '!', ctrlKey: false, shiftKey: false, altKey: false, expected: '1' },
+      { key: '@', ctrlKey: false, shiftKey: false, altKey: false, expected: '2' },
+      { key: '#', ctrlKey: false, shiftKey: false, altKey: false, expected: '3' },
+      { key: '$', ctrlKey: false, shiftKey: false, altKey: false, expected: '4' },
+      { key: '%', ctrlKey: false, shiftKey: false, altKey: false, expected: '5' },
+      { key: '^', ctrlKey: false, shiftKey: false, altKey: false, expected: '6' },
+      { key: '&', ctrlKey: false, shiftKey: false, altKey: false, expected: '7' },
+      { key: '*', ctrlKey: false, shiftKey: false, altKey: false, expected: '8' },
+      { key: '(', ctrlKey: false, shiftKey: false, altKey: false, expected: '9' },
+      { key: ')', ctrlKey: false, shiftKey: false, altKey: false, expected: '0' },
+      { key: '_', ctrlKey: false, shiftKey: false, altKey: false, expected: '-' },
+      { key: '+', ctrlKey: false, shiftKey: false, altKey: false, expected: '=' },
+      { key: '{', ctrlKey: false, shiftKey: false, altKey: false, expected: '[' },
+      { key: '}', ctrlKey: false, shiftKey: false, altKey: false, expected: ']' },
+      { key: ':', ctrlKey: false, shiftKey: false, altKey: false, expected: ';' },
+      { key: '|', ctrlKey: false, shiftKey: false, altKey: false, expected: '\\' },
+      { key: '<', ctrlKey: false, shiftKey: false, altKey: false, expected: ',' },
+      { key: '>', ctrlKey: false, shiftKey: false, altKey: false, expected: '.' },
+      { key: '?', ctrlKey: false, shiftKey: false, altKey: false, expected: '/' },
+      { key: ' ', ctrlKey: false, shiftKey: false, altKey: false, expected: 'Space' },
+      { key: '"', ctrlKey: false, shiftKey: false, altKey: false, expected: "'" },
+    ].forEach(({ key, ctrlKey, shiftKey, altKey, expected }) => {
+      it('should map the value to have first letter uppercase', () => {
+        const category = 'newAnnotations';
+        const keybindingLabel = 'length';
+        const serverKeyboardShortcuts = {
+          [keybindingLabel]: 'l',
+        } as KeyboardShortcuts;
+        stateService.userSettings$ = of({
+          keyboardShortcuts: serverKeyboardShortcuts,
+        });
+        const keyboardEvent = {
+          key,
+          ctrlKey,
+          shiftKey,
+          altKey,
+          preventDefault: () => {},
+        } as KeyboardEvent;
 
-  it('should call getControlValue when name is ctrl', () => {
-    const result = component.getControlValue('ctrl');
-    expect(result).toBe('Control');
-  });
+        createComponent().onFormControlKeydown(keyboardEvent, category, keybindingLabel);
 
-  describe('isKeysEdited()', () => {
-    it('should call isKeysEdited when any keyboard shortcut value changed', () => {
-      component.keyboardShortcuts = keyboardShortcuts;
-      component.keybindings = [
-        { id: 'pan', label: 'pan', previousValueKeys: ['s'], value: 'p', valueKeys: ['p'] },
-        { id: 'select', value: 's', label: 'select', previousValueKeys: ['s'], valueKeys: ['s'] },
-      ];
-      const re = component.isKeysEdited('pan');
-
-      expect(re).toBeTruthy();
+        expect(component.clientKeyboardShortcutsByCategory[category][keybindingLabel]).toBe(expected);
+      });
     });
   });
 
   describe('save', () => {
-    it('should emit saveKeyboardShortcuts', () => {
-      component.keyboardShortcuts = keyboardShortcuts;
-      component.keybindings = [{ id: 'pan', value: 'p', label: 'pan', previousValueKeys: 's', valueKeys: ['p'] }];
-      component.invalidKeys.clear();
+    it('should emit server keyboardShortcuts', () => {
+      let serverKeyboardShortcuts: KeyboardShortcuts = {
+        [KEY_BINDING_ACTION.pan]: 'ctrl',
+        [KEY_BINDING_ACTION.select]: 'pageup',
+        [KEY_BINDING_ACTION.count]: 'pagedown',
+        [KEY_BINDING_ACTION.length]: 'd',
+        [KEY_BINDING_ACTION.polygon]: 'e',
+        [KEY_BINDING_ACTION.search]: 'f',
+        [KEY_BINDING_ACTION.disconnect]: 'g',
+        [KEY_BINDING_ACTION.uncount]: 'h',
+        [KEY_BINDING_ACTION.polar]: 'i',
+        [KEY_BINDING_ACTION.undo]: 'j',
+        [KEY_BINDING_ACTION.cancelRun]: 'k',
+        [KEY_BINDING_ACTION.copy]: 'l',
+        [KEY_BINDING_ACTION.paste]: 'm',
+        [KEY_BINDING_ACTION.fitToWindow]: 'n',
+        [KEY_BINDING_ACTION.crosshairs]: 'o',
+        [KEY_BINDING_ACTION.addToRun]: 'p',
+        [KEY_BINDING_ACTION.nextDrawing]: 'q',
+        [KEY_BINDING_ACTION.previousDrawing]: 'r',
+        [KEY_BINDING_ACTION.previouslySelectedDrawing]: 's',
+        [KEY_BINDING_ACTION.nextSelectedDrawing]: 't',
+        [KEY_BINDING_ACTION.setActiveStyle]: 'u',
+        [KEY_BINDING_ACTION.setActiveLayer]: 'v',
+        [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'w',
+        [KEY_BINDING_ACTION.renameDrawing]: 'x',
+      };
+      stateService.userSettings$ = of({
+        keyboardShortcuts: serverKeyboardShortcuts,
+      });
+
+      createComponent();
       jest.spyOn(component.saveKeyboardShortcuts, 'emit');
+
       component.save();
-      expect(component.saveKeyboardShortcuts.emit).toHaveBeenCalled();
+
+      expect(component.saveKeyboardShortcuts.emit).toHaveBeenCalledWith({ keyboardShortcuts: serverKeyboardShortcuts });
     });
-    it('should not emit saveKeyboardShortcuts if any shortcut already assigned', () => {
-      component.keyboardShortcuts = keyboardShortcuts;
-      component.invalidKeys.set('Delete', 'Shortcut is already assigned');
-      component.keybindings = [];
+
+    it('should not emit server keyboardShortcuts when a key is not valid', () => {
+      const serverKeyboardShortcuts = {
+        [KEY_BINDING_ACTION.pan]: 'b',
+        [KEY_BINDING_ACTION.select]: 'b',
+        [KEY_BINDING_ACTION.count]: 'c',
+        [KEY_BINDING_ACTION.length]: 'd',
+        [KEY_BINDING_ACTION.polygon]: 'e',
+        [KEY_BINDING_ACTION.search]: 'f',
+        [KEY_BINDING_ACTION.disconnect]: 'g',
+        [KEY_BINDING_ACTION.uncount]: 'h',
+        [KEY_BINDING_ACTION.polar]: 'i',
+        [KEY_BINDING_ACTION.undo]: 'j',
+        [KEY_BINDING_ACTION.cancelRun]: 'k',
+        [KEY_BINDING_ACTION.copy]: 'l',
+        [KEY_BINDING_ACTION.paste]: 'm',
+        [KEY_BINDING_ACTION.fitToWindow]: 'n',
+        [KEY_BINDING_ACTION.crosshairs]: 'o',
+        [KEY_BINDING_ACTION.addToRun]: 'p',
+        [KEY_BINDING_ACTION.nextDrawing]: 'q',
+        [KEY_BINDING_ACTION.previousDrawing]: 'r',
+        [KEY_BINDING_ACTION.previouslySelectedDrawing]: 's',
+        [KEY_BINDING_ACTION.nextSelectedDrawing]: 't',
+        [KEY_BINDING_ACTION.setActiveStyle]: 'u',
+        [KEY_BINDING_ACTION.setActiveLayer]: 'v',
+        [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'w',
+        [KEY_BINDING_ACTION.renameDrawing]: 'x',
+      } as KeyboardShortcuts;
+      stateService.userSettings$ = of({
+        keyboardShortcuts: serverKeyboardShortcuts,
+      });
+
+      createComponent();
       jest.spyOn(component.saveKeyboardShortcuts, 'emit');
+
+      component.isKeyValid('B');
       component.save();
+
       expect(component.saveKeyboardShortcuts.emit).not.toHaveBeenCalled();
     });
   });
 
   describe('isKeyValid()', () => {
-    it('should return reserved key validation if entered key is reserved key', () => {
-      component.keybindings = [{ label: 'pan', id: 'pan', value: 'Delete', valueKeys: ['Delete'] }];
-      component.isKeyValid('pan');
+    it('should return invalid validation if entered key is a reserved key', () => {
+      const serverKeyboardShortcuts = {
+        [KEY_BINDING_ACTION.pan]: 'a',
+        [KEY_BINDING_ACTION.select]: 'b',
+        [KEY_BINDING_ACTION.count]: 'c',
+        [KEY_BINDING_ACTION.length]: 'd',
+        [KEY_BINDING_ACTION.polygon]: 'e',
+        [KEY_BINDING_ACTION.search]: 'f',
+        [KEY_BINDING_ACTION.disconnect]: 'g',
+        [KEY_BINDING_ACTION.uncount]: 'h',
+        [KEY_BINDING_ACTION.polar]: 'i',
+        [KEY_BINDING_ACTION.undo]: 'j',
+        [KEY_BINDING_ACTION.cancelRun]: 'k',
+        [KEY_BINDING_ACTION.copy]: 'l',
+        [KEY_BINDING_ACTION.paste]: 'm',
+        [KEY_BINDING_ACTION.fitToWindow]: 'n',
+        [KEY_BINDING_ACTION.crosshairs]: 'o',
+        [KEY_BINDING_ACTION.addToRun]: 'p',
+        [KEY_BINDING_ACTION.nextDrawing]: 'q',
+        [KEY_BINDING_ACTION.previousDrawing]: 'r',
+        [KEY_BINDING_ACTION.previouslySelectedDrawing]: 's',
+        [KEY_BINDING_ACTION.nextSelectedDrawing]: 't',
+        [KEY_BINDING_ACTION.setActiveStyle]: 'u',
+        [KEY_BINDING_ACTION.setActiveLayer]: 'v',
+        [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'w',
+        [KEY_BINDING_ACTION.renameDrawing]: 'x',
+      } as KeyboardShortcuts;
+      stateService.userSettings$ = of({
+        keyboardShortcuts: serverKeyboardShortcuts,
+      });
 
-      expect(component.invalidKeys.size).toBe(2);
+      createComponent().isKeyValid('Delete');
+
+      expect(component.invalidKeys.size).toBe(1);
     });
-    it('should return invalid validation if entered key is duplicate ', () => {
-      component.keybindings = [
-        { label: 'pan', id: 'pan', value: 'p', valueKeys: ['p'] },
-        { label: 'select', id: 'select', value: 's', valueKeys: ['p'] },
-        { label: 'paste', id: 'paste', value: 'c', valueKeys: ['p'] },
-      ];
-      component.isKeyValid('select');
+    it('should return invalid validation if entered key is a duplicate ', () => {
+      const keyboardShortcuts = {
+        [KEY_BINDING_ACTION.pan]: 'b',
+        [KEY_BINDING_ACTION.select]: 'b',
+        [KEY_BINDING_ACTION.count]: 'c',
+        [KEY_BINDING_ACTION.length]: 'd',
+        [KEY_BINDING_ACTION.polygon]: 'e',
+        [KEY_BINDING_ACTION.search]: 'f',
+        [KEY_BINDING_ACTION.disconnect]: 'g',
+        [KEY_BINDING_ACTION.uncount]: 'h',
+        [KEY_BINDING_ACTION.polar]: 'i',
+        [KEY_BINDING_ACTION.undo]: 'j',
+        [KEY_BINDING_ACTION.cancelRun]: 'k',
+        [KEY_BINDING_ACTION.copy]: 'l',
+        [KEY_BINDING_ACTION.paste]: 'm',
+        [KEY_BINDING_ACTION.fitToWindow]: 'n',
+        [KEY_BINDING_ACTION.crosshairs]: 'o',
+        [KEY_BINDING_ACTION.addToRun]: 'p',
+        [KEY_BINDING_ACTION.nextDrawing]: 'q',
+        [KEY_BINDING_ACTION.previousDrawing]: 'r',
+        [KEY_BINDING_ACTION.previouslySelectedDrawing]: 's',
+        [KEY_BINDING_ACTION.nextSelectedDrawing]: 't',
+        [KEY_BINDING_ACTION.setActiveStyle]: 'u',
+        [KEY_BINDING_ACTION.setActiveLayer]: 'v',
+        [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'w',
+        [KEY_BINDING_ACTION.renameDrawing]: 'x',
+      } as KeyboardShortcuts;
+      stateService.userSettings$ = of({
+        keyboardShortcuts: keyboardShortcuts,
+      });
 
-      expect(component.invalidKeys.size).toBe(2);
-    });
-  });
+      createComponent();
+      component.isKeyValid('B');
 
-  describe('onFormControlKeydown', () => {
-    it('should onFormControlKeydown if keyboardEvent is ctrlKey ', () => {
-      component.keybindings = [{ label: 'pan', id: 'pan', value: 'p', valueKeys: ['c'] }];
-      const event = <any>{ preventDefault: () => { }, ctrlKey: true, shiftKey: false, altKey: false, key: 'ctrl' };
-      const spy = jest.spyOn(event, 'preventDefault');
-      component.onFormControlKeydown(event, 'pan');
-
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-    it('should onFormControlKeydown if keyboardEvent is shiftKey', () => {
-      component.keybindings = [{ label: 'pan', id: 'pan', value: 'p', valueKeys: ['Shift'] }];
-      const event = <any>{ preventDefault: () => { }, ctrlKey: false, shiftKey: true, altKey: false, key: 'Shift' };
-      component.onFormControlKeydown(event, 'pan');
-
-      expect(component.onFormControlKeydown).toBeTruthy();
-    });
-    it('should onFormControlKeydown if keyboardEvent is altKey', () => {
-      component.keybindings = [{ label: 'select', id: 'select', value: 's', valueKeys: ['s'] }];
-      const event = <any>{ preventDefault: () => { }, ctrlKey: false, shiftKey: false, altKey: true, key: 'Alt' };
-      const spy = jest.spyOn(event, 'preventDefault');
-      component.onFormControlKeydown(event, 'select');
-
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-    it('should onFormControlKeydown if keyboardEvent is Escape', () => {
-      component.keybindings = [{ label: 'select', id: 'select', value: 's', valueKeys: ['s'] }];
-      const event = <any>{ preventDefault: () => { }, ctrlKey: false, shiftKey: false, altKey: false, key: 'Escape' };
-      const spy = jest.spyOn(event, 'preventDefault');
-      component.onFormControlKeydown(event, 'select');
-
-      expect(spy).toHaveBeenCalledTimes(1);
+      expect(component.invalidKeys.size).toBe(1);
     });
 
-    [
-      { keyEvent: 'ArrowLeft', expected: 'left' },
-      { keyEvent: 'ArrowRight', expected: 'right' },
-      { keyEvent: 'ArrowUp', expected: 'up' },
-      { keyEvent: 'ArrowDown', expected: 'down' },
-    ].forEach((testCase) =>
-      it(`should convert ${testCase.keyEvent} keyboardEvent into ${testCase.expected} event and add it to keybindings`, function () {
-        component.keybindings = [{ label: 'select', id: 'select', value: 's', valueKeys: ['s'] }];
-        const event = <any>{
-          preventDefault: () => { },
-          ctrlKey: false,
-          shiftKey: false,
-          altKey: false,
-          key: testCase.keyEvent,
-        };
+    it('should return valid validation', () => {
+      const keyboardShortcuts = {
+        [KEY_BINDING_ACTION.pan]: 'a',
+        [KEY_BINDING_ACTION.select]: 'b',
+        [KEY_BINDING_ACTION.count]: 'c',
+        [KEY_BINDING_ACTION.length]: 'd',
+        [KEY_BINDING_ACTION.polygon]: 'e',
+        [KEY_BINDING_ACTION.search]: 'f',
+        [KEY_BINDING_ACTION.disconnect]: 'g',
+        [KEY_BINDING_ACTION.uncount]: 'h',
+        [KEY_BINDING_ACTION.polar]: 'i',
+        [KEY_BINDING_ACTION.undo]: 'j',
+        [KEY_BINDING_ACTION.cancelRun]: 'k',
+        [KEY_BINDING_ACTION.copy]: 'l',
+        [KEY_BINDING_ACTION.paste]: 'm',
+        [KEY_BINDING_ACTION.fitToWindow]: 'n',
+        [KEY_BINDING_ACTION.crosshairs]: 'o',
+        [KEY_BINDING_ACTION.addToRun]: 'p',
+        [KEY_BINDING_ACTION.nextDrawing]: 'q',
+        [KEY_BINDING_ACTION.previousDrawing]: 'r',
+        [KEY_BINDING_ACTION.previouslySelectedDrawing]: 's',
+        [KEY_BINDING_ACTION.nextSelectedDrawing]: 't',
+        [KEY_BINDING_ACTION.setActiveStyle]: 'u',
+        [KEY_BINDING_ACTION.setActiveLayer]: 'v',
+        [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'w',
+        [KEY_BINDING_ACTION.renameDrawing]: 'x',
+      } as KeyboardShortcuts;
+      stateService.userSettings$ = of({
+        keyboardShortcuts: keyboardShortcuts,
+      });
 
-        component.onFormControlKeydown(event, 'select');
+      createComponent();
+      component.isKeyValid('B');
 
-        expect(component.keybindings[0].valueKeys).toEqual([testCase.expected]);
-      })
-    );
-
-    it('should onFormControlKeydown if keyboardEvent is s', () => {
-      component.keybindings = [{ label: 'select', id: 'select', value: 's', valueKeys: ['s'] }];
-      const event = <any>{ preventDefault: () => { }, ctrlKey: false, shiftKey: false, altKey: false, key: 'a' };
-      const spy = jest.spyOn(event, 'preventDefault');
-      component.onFormControlKeydown(event, 'select');
-
-      expect(spy).toHaveBeenCalledTimes(1);
+      expect(component.invalidKeys.size).toBe(0);
     });
   });
 
   describe('cancel', () => {
-    it('should call cancel and return previous key shortcuts', () => {
-      const readKeyboardShortcutsSpy = jest.spyOn(component, 'readKeyboardShortcuts').mockReturnValue(null);
+    it('should reset the key shortcuts to the previous one', () => {
+      const serverKeyboardShortcuts = {
+        [KEY_BINDING_ACTION.count]: 'c',
+      } as KeyboardShortcuts;
+      stateService.userSettings$ = of({
+        keyboardShortcuts: serverKeyboardShortcuts,
+      });
+
+      const keyboardEvent = {
+        key: 'a',
+        ctrlKey: false,
+        shiftKey: false,
+        altKey: false,
+        preventDefault: () => {},
+      } as KeyboardEvent;
+
+      const category = 'newAnnotations';
+      const keybindingLabel = 'count';
+
+      createComponent().onFormControlKeydown(keyboardEvent, category, keybindingLabel);
+      expect(component.clientKeyboardShortcutsByCategory[category][keybindingLabel]).toStrictEqual('A');
+
       component.cancel();
-
-      expect(readKeyboardShortcutsSpy).toHaveBeenCalled();
+      expect(component.clientKeyboardShortcutsByCategory[category][keybindingLabel]).toStrictEqual('C');
     });
-  });
-
-  it('should get defaultKeyboardShortcuts from stateService', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.userSettings$ = of(<any>{ keyboardShortcuts: keyboardShortcuts })
-    stateService.defaultKeyboardShortcuts$ = of(keyboardShortcuts);
-    fixture.detectChanges();
-    component.ngOnInit();
-
-    expect(component.previousShortcuts).toEqual(keyboardShortcuts);
   });
 
   describe('restoreToDefaults', () => {
-    it('should call restoreToDefaults', () => {
-      const readKeyboardShortcutsSpy = jest.spyOn(component, 'readKeyboardShortcuts');
-      component.restoreToDefaults();
+    it('should call restore the shortcuts to the default ones', () => {
+      const serverKeyboardShortcuts = {
+        [KEY_BINDING_ACTION.count]: 'd',
+      } as KeyboardShortcuts;
+      stateService.userSettings$ = of({
+        keyboardShortcuts: serverKeyboardShortcuts,
+      });
 
-      expect(readKeyboardShortcutsSpy).toHaveBeenCalled();
+      const defaultKeyboardShortcuts = {
+        [KEY_BINDING_ACTION.count]: 'c',
+      } as KeyboardShortcuts;
+      stateService.defaultKeyboardShortcuts$ = of(defaultKeyboardShortcuts);
+
+      createComponent().restoreToDefaults();
+
+      expect(component.clientKeyboardShortcutsByCategory['newAnnotations']['count']).toStrictEqual('C');
     });
   });
 
-  describe('eventKeyToUserKey', function () {
-    [
-      { event: '~', expected: '`' },
-      { event: '!', expected: '1' },
-      { event: '@', expected: '2' },
-      { event: '#', expected: '3' },
-      { event: '$', expected: '4' },
-      { event: '%', expected: '5' },
-      { event: '^', expected: '6' },
-      { event: '&', expected: '7' },
-      { event: '*', expected: '8' },
-      { event: '(', expected: '9' },
-      { event: ')', expected: '0' },
-      { event: '_', expected: '-' },
-      { event: '+', expected: '=' },
-      { event: '{', expected: '[' },
-      { event: '}', expected: ']' },
-      { event: ':', expected: ';' },
-      { event: '"', expected: "'" },
-      { event: '|', expected: '\\' },
-      { event: '<', expected: ',' },
-      { event: '>', expected: '.' },
-      { event: '?', expected: '/' },
-      { event: ' ', expected: 'Space' },
-    ].forEach((testCase) =>
-      it(`should convert ${JSON.stringify(testCase.event)} event into ${JSON.stringify(
-        testCase.expected
-      )}`, function () {
-        const result = component.eventKeyToUserKey(testCase.event);
+  describe('showPlaceholder', () => {
+    it('should clear the input value if it matches the current shortcut', () => {
+      const inputElement = document.createElement('input');
+      inputElement.value = 'L';
+      const event = {
+        target: inputElement as EventTarget,
+      } as FocusEvent;
 
-        expect(result).toEqual(testCase.expected);
-      })
-    );
+      const serverKeyboardShortcuts = {
+        [KEY_BINDING_ACTION.length]: 'l',
+      } as KeyboardShortcuts;
+      stateService.userSettings$ = of({
+        keyboardShortcuts: serverKeyboardShortcuts,
+      });
+
+      const category = 'newAnnotations';
+      const keybindingLabel = 'length';
+
+      createComponent().showPlaceholder(event, category, keybindingLabel);
+
+      expect(inputElement.value).toBe('');
+    });
+  });
+
+  describe('hidePlaceholder', () => {
+    it('should set the input value from client keyboard shortcuts', () => {
+      const inputElement = document.createElement('input');
+      inputElement.value = '';
+      const event = {
+        target: inputElement as EventTarget,
+      } as FocusEvent;
+
+      const serverKeyboardShortcuts = {
+        [KEY_BINDING_ACTION.length]: 'l',
+      } as KeyboardShortcuts;
+      stateService.userSettings$ = of({
+        keyboardShortcuts: serverKeyboardShortcuts,
+      });
+
+      const category = 'newAnnotations';
+      const keybindingLabel = 'length';
+
+      createComponent().hidePlaceholder(event, category, keybindingLabel);
+
+      expect(inputElement.value).toBe('L');
+    });
   });
 });
