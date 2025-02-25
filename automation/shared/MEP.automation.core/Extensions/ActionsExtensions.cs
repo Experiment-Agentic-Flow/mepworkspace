@@ -1,8 +1,5 @@
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
-using System;
-using System.Drawing;
-using System.Numerics;
 
 namespace MEP.automation.core.Extensions
 {
