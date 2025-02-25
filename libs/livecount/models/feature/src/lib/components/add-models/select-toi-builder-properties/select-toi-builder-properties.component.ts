@@ -49,7 +49,9 @@ export class SelectToiBuilderPropertiesComponent implements OnInit, OnDestroy {
     this.addModelDialogService.setSelectedToiBuilderProperties(this.selectedToiBuilderProperties);
   }
 
-  onValueChange() {
+  onValueChange(event) {
+    const isEdited = JSON.stringify(event.value) !== JSON.stringify(this.selectedToiBuilderProperties);
+    if(isEdited) 
     this.addModelDialogService.setSelectedToiBuilderProperties(this.selectedToiBuilderProperties);
   }
 

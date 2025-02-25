@@ -53,6 +53,20 @@
             [searchable]="false" [disabled]="currentStep !== addModelSteps.ItemTypeSelection"
             placeholder="{{ t('newModelList.addModelTemplate.selectTemplate') }}" [(ngModel)]="selectedTemplate"
             (change)="onTemplateChange($event)">
+
+            <ng-template ng-label-tmp let-template="item">
+              <span id="{{ template.id }}">{{ template.name }}</span>
+              <span *ngIf = "editedTemplate" id="editedTag" class="edited-tag">
+                {{ t('newModelList.addModelTemplate.templateEdited') }}
+              </span>
+            </ng-template>
+  
+            <ng-template ng-option-tmp let-template="item">
+              <span>{{ template.name }}
+              <span *ngIf="editedTemplate && selectedTemplate.id == template.id" class="edited-tag">{{ t('newModelList.addModelTemplate.templateEdited') }}</span>
+            </span>
+            </ng-template>
+
             <ng-template ng-header-tmp>
               <span class="template-dropdown-header">
                 <strong>{{ t('newModelList.addModelTemplate.savedTemplates') }} </strong>
