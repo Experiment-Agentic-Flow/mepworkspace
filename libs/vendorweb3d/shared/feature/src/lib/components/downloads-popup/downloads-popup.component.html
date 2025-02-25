@@ -49,8 +49,8 @@
           </div>
           <mep-history-files
             [files]="historyFiles"
-            (select)="setSelectedFiles($event)"
-            (add)="addFilesToDownloadList($event)"
+            (selectFile)="setSelectedFiles($event)"
+            (addFile)="addFilesToDownloadList($event)"
           ></mep-history-files>
         </div>
 
