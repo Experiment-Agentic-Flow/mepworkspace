@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { Router } from '@angular/router';
 import { PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
@@ -18,6 +18,8 @@ export class SubheaderComponent implements OnInit {
   @Input() navigateDestination: string = '..';
   @Output() infoBtnClick = new EventEmitter<boolean>();
   @Output() searchValueChanged: EventEmitter<string> = new EventEmitter<string>();
+
+  @ViewChild('searchInput') searchInput: ElementRef;
 
   searchControl = new FormControl('');
   showCancelBtn: boolean;
@@ -53,7 +55,11 @@ export class SubheaderComponent implements OnInit {
   }
 
   clearSearch() {
-    this.searchControl.setValue('');
+    this.searchControl.patchValue('', { emitEvent: false });
+
+    setTimeout(() => {
+      this.searchInput.nativeElement.focus();
+    }, 0);
   }
 
   onCancelClick(): void {
