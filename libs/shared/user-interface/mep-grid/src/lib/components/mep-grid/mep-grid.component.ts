@@ -92,6 +92,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   private readonly toolbarHeightOffset = 45;
   private readonly disabledColor = '#F1F1F6';
   private isGridEmpty: Signal<boolean>;
+  private readonly SELECTED_ITEMS_COUNT_ID='selectedItemsCount';
 
   constructor(
     private translocoService: TranslocoService,
@@ -645,24 +646,22 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   private setupGridSelectedItemsCountLabel(gridToolbarItems: any[]) {
-    const selectedItemsCountId = 'selectedItemsCount';
     const selectedItemsCount = this.dxGrid.instance.getSelectedRowKeys().length;
 
-    if (gridToolbarItems.some((item) => item.id === selectedItemsCountId)) return;    
+    if (gridToolbarItems.some((item) => item.id === this.SELECTED_ITEMS_COUNT_ID)) return;    
   
     gridToolbarItems.unshift({
       ...defaultLabelToolbarItem,
       location: 'before',
-      id: selectedItemsCountId,
+      id: this.SELECTED_ITEMS_COUNT_ID,
       text: `${selectedItemsCount} ${this.translocoService.translate('mepGrid.toolbar.selectedItemsCount')}`,
       visible: true,
     } as MEPToolbarItem);    
   }
 
   private updateSelectedItemsCountLabel(selectedItemsCount: number) {
-    const itemId = 'selectedItemsCount';
     const toolbarItems = this.dxGrid.instance.option('toolbar').items as MEPToolbarItem[];
-    const selectedItemsCountItem = toolbarItems.find((item) => item.id === itemId);
+    const selectedItemsCountItem = toolbarItems.find((item) => item.id === this.SELECTED_ITEMS_COUNT_ID);
     if (selectedItemsCountItem) {
       selectedItemsCountItem.text = `${selectedItemsCount} ${this.translocoService.translate('mepGrid.toolbar.selectedItemsCount')}`;
     }

@@ -8,7 +8,7 @@
     "reorderItemsDisabled": "Ordering is disabled",
     "reorderItemsDisabledEmptyGrid": "There are no items to order",
     "reorderItemsDisabledAddingRow": "Add in-progress item first",
-    "selectedItemsCount": "Items selected"
+    "selectedItemsCount": "selected"
   },
   "grouping": {
     "groupings": "Groupings",
