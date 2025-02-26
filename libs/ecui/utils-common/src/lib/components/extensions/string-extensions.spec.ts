@@ -234,9 +234,9 @@ describe('StringExtensions', () => {
     let result = str0.replaceAll("quick", "fast");
     expect(result).toBe("fast");    
     
-    const str1 = "the quick fox chased the quicksilver very quick";
+    const str1 = "the quick fox chased the quicksilver very quickly";
     result = str1.replaceAll("quick", "fast");
-    expect(result).toBe("the fast fox chased the fastsilver very fast");
+    expect(result).toBe("the fast fox chased the fastsilver very fastly");
 
     const str2 = "quickquick!";
     result = str2.replaceAll("quick", "fast");
