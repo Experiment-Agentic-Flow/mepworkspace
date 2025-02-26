@@ -54,7 +54,7 @@ export class AssemblyDetailsGridColumnDefinition {
       dataField: 'isQuotedItem',
       dataType: 'boolean',
       caption: "Quoted Item",
-      allowResizing: true,
+      allowResizing: false,
       allowSorting: false,
       allowFiltering: false,
       alignment: 'center',

@@ -51,6 +51,7 @@ describe('AssembliesHelper', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
       ];
 
@@ -136,6 +137,7 @@ describe('AssembliesHelper', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
         {
           id: '2',
@@ -158,6 +160,7 @@ describe('AssembliesHelper', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
       ];
 
@@ -185,6 +188,7 @@ describe('AssembliesHelper', () => {
           color: null,
           material: undefined,
           finish: null,
+          isQuotedItem: false,
         },
         {
           id: '2',
@@ -207,6 +211,7 @@ describe('AssembliesHelper', () => {
           color: null,
           material: undefined,
           finish: null,
+          isQuotedItem: false,
         },
       ]);
     });
@@ -236,6 +241,7 @@ describe('AssembliesHelper', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
         {
           id: '2',
@@ -258,6 +264,7 @@ describe('AssembliesHelper', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
       ];
 
@@ -283,6 +290,7 @@ describe('AssembliesHelper', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
         {
           id: '3',
@@ -305,6 +313,7 @@ describe('AssembliesHelper', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
       ];
 

@@ -121,6 +121,7 @@ describe('Assemblies Reducer', () => {
         color: 'color',
         material: 'material',
         finish: 'finish',
+        isQuotedItem: false,
       };
       const action = AssembliesActions.addAssemblyItem({ assemblyItem: newAssemblyItem });
       const newState = reducer(initialState, action);
@@ -148,6 +149,7 @@ describe('Assemblies Reducer', () => {
             color: 'color',
             material: 'material',
             finish: 'finish',
+            isQuotedItem: false,
           },
         ],
       });
@@ -177,6 +179,7 @@ describe('Assemblies Reducer', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
         {
           id: '2',
@@ -198,6 +201,7 @@ describe('Assemblies Reducer', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
       ];
       const action = AssembliesActions.addAssemblyItems({ assemblyItems: newAssemblyItems });
@@ -241,6 +245,7 @@ describe('Assemblies Reducer', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
         {
           id: '456',
@@ -262,6 +267,7 @@ describe('Assemblies Reducer', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
       ];
       initialState.assemblyItems = assemblyItems;
@@ -402,6 +408,7 @@ describe('Assemblies Reducer', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
       ];
 
@@ -410,6 +417,7 @@ describe('Assemblies Reducer', () => {
         quantity: 12.34,
         frequency: 1.23,
         calculationBase: CalculationBaseType.Length,
+        isQuotedItem: true
       };
 
       const expectedAssemblyItem: AssemblyItemUi = {
@@ -418,6 +426,7 @@ describe('Assemblies Reducer', () => {
         frequency: assemblyUpdate.frequency,
         calculationBase: assemblyUpdate.calculationBase,
         sanitizedProps: {},
+        isQuotedItem: true
       };
 
       const expectedAssemblyItems = [expectedAssemblyItem];
@@ -459,6 +468,7 @@ describe('Assemblies Reducer', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
       ];
 
@@ -472,6 +482,7 @@ describe('Assemblies Reducer', () => {
           quantity: 'NULL',
           calculationBase: null,
         },
+        isQuotedItem: false
       };
 
       const expectedAssemblyItem: AssemblyItemUi = {
@@ -516,6 +527,7 @@ describe('Assemblies Reducer', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
       ];
 
@@ -524,6 +536,7 @@ describe('Assemblies Reducer', () => {
         quantity: 12.34,
         frequency: 1.23,
         calculationBase: CalculationBaseType.Absolute,
+        isQuotedItem: false,
       };
 
       const expectedAssemblyItems = [...assemblyItems];
