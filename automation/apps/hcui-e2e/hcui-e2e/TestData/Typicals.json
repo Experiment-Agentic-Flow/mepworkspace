@@ -272,13 +272,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "264.00",
-    "Price": "2,330.36",
+    "Price": "610.38",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "2,330.36",
+    "NetPrice": "610.38",
     "Labor": "5.150",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "615.20",
+    "TotalPrice": "161.16",
     "TotalLabor": "1.360"
   },
   // [11] Assembly item in summary - To verify after adding assembly item to existing typical
@@ -291,13 +291,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "44.00",
-    "Price": "1,577.00",
+    "Price": "413.04",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "1,577.00",
+    "NetPrice": "413.04",
     "Labor": "4.300",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "69.40",
+    "TotalPrice": "18.16",
     "TotalLabor": "0.188"
   },
   // [12] Assembly item in summary - To verify after adding assembly item to existing typical
