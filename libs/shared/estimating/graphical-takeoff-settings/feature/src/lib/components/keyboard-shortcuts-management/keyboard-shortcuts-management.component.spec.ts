@@ -63,7 +63,11 @@ describe('KeyboardShortcutsManagementComponent', () => {
         if (flag === 'TruEst_LC_AddersElevation') {
           return signal(true);
         }
+        if (flag === 'TruEst_LC_AutoCount') {
+          return signal(true);
+        }
       });
+
       const serverKeyboardShortcuts = {
         ['length']: 'l',
       } as KeyboardShortcuts;
@@ -109,10 +113,64 @@ describe('KeyboardShortcutsManagementComponent', () => {
       });
     });
 
-    it('should not include toggleAddersAndElevations from clientKeyboardShortcutsByCategory if TruEst_LC_AddersElevation feature flag is false ', () => {
+    it('should not include toggleAddersAndElevations and search from clientKeyboardShortcutsByCategory if TruEst_LC_AddersElevation and TruEst_LC_AutoCount feature flags are false', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         if (flag === 'TruEst_LC_AddersElevation') {
           return signal(false);
+        }
+        if (flag === 'TruEst_LC_AutoCount') {
+          return signal(false);
+        }
+      });
+      const serverKeyboardShortcuts = {
+        ['length']: 'l',
+      } as KeyboardShortcuts;
+      stateService.userSettings$ = of({
+        keyboardShortcuts: serverKeyboardShortcuts,
+      });
+
+      createComponent();
+
+      expect(component.clientKeyboardShortcutsByCategory).toEqual({
+        newAnnotations: {
+          length: 'L',
+          count: '',
+          polygon: '',
+        },
+        drawings: {
+          fitToWindow: '',
+          nextDrawing: '',
+          nextSelectedDrawing: '',
+          previouslySelectedDrawing: '',
+          previousDrawing: '',
+          renameDrawing: '',
+        },
+        duringActiveTakeoff: {
+          cancelRun: '',
+          disconnect: '',
+          polar: '',
+          uncount: '',
+          undo: '',
+        },
+        tools: {
+          addToRun: '',
+          copy: '',
+          crosshairs: '',
+          pan: '',
+          paste: '',
+          select: '',
+          setActiveLayer: '',
+          setActiveStyle: '',
+        },
+      });
+    });
+    fit('should not include toggleAddersAndElevations from clientKeyboardShortcutsByCategory if TruEst_LC_AddersElevation feature flags is false', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_LC_AddersElevation') {
+          return signal(false);
+        }
+        if (flag === 'TruEst_LC_AutoCount') {
+          return signal(true);
         }
       });
       const serverKeyboardShortcuts = {
@@ -143,6 +201,58 @@ describe('KeyboardShortcutsManagementComponent', () => {
           cancelRun: '',
           disconnect: '',
           polar: '',
+          uncount: '',
+          undo: '',
+        },
+        tools: {
+          addToRun: '',
+          copy: '',
+          crosshairs: '',
+          pan: '',
+          paste: '',
+          select: '',
+          setActiveLayer: '',
+          setActiveStyle: '',
+        },
+      });
+    });
+    it('should not include search from clientKeyboardShortcutsByCategory if TruEst_LC_AutoCount feature flags is false', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_LC_AddersElevation') {
+          return signal(true);
+        }
+        if (flag === 'TruEst_LC_AutoCount') {
+          return signal(false);
+        }
+      });
+      const serverKeyboardShortcuts = {
+        ['length']: 'l',
+      } as KeyboardShortcuts;
+      stateService.userSettings$ = of({
+        keyboardShortcuts: serverKeyboardShortcuts,
+      });
+
+      createComponent();
+
+      expect(component.clientKeyboardShortcutsByCategory).toEqual({
+        newAnnotations: {
+          length: 'L',
+          count: '',
+          polygon: '',
+        },
+        drawings: {
+          fitToWindow: '',
+          nextDrawing: '',
+          nextSelectedDrawing: '',
+          previouslySelectedDrawing: '',
+          previousDrawing: '',
+          renameDrawing: '',
+        },
+        duringActiveTakeoff: {
+          cancelRun: '',
+          disconnect: '',
+          polar: '',
+          toggleAddersAndElevations: '',
           uncount: '',
           undo: '',
         },
