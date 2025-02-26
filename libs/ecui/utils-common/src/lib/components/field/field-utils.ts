@@ -17,6 +17,7 @@ export class FieldUtils {
 
     // TODO: LOC we need a setting to let user control this behavior
     static set comparisonLocale(comparisonLocale: string) {
+        FieldUtils._comparisonLocale = comparisonLocale;
         FieldUtils._comparisonCollator = new Intl.Collator(comparisonLocale, { sensitivity: "variant" });
         FieldUtils._comparisonCollatorSmartNumber = new Intl.Collator(comparisonLocale, { sensitivity: "variant", numeric: true });
         FieldUtils._comparisonCollatorBase = new Intl.Collator(comparisonLocale, { sensitivity: "base", numeric: false });

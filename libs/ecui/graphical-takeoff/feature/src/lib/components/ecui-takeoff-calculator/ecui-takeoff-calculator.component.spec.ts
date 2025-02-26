@@ -343,7 +343,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     component.estimateAddItemPopup = undefined;
 
     component.showAddItemPopup();
-    component.hideAddItemPopup({takeoffItems: []}, 'cancel');
+    component.hideAddItemPopup({takeoffItems: []}, false);
 
     component.estimateAddItemPopup = new BsComponentModalComponent();
     component.showAddItemPopup();
@@ -361,24 +361,9 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     const spy2 = spyOn(component.estimateAddItemPopup, 'hide');
 
     component.estimate = new Estimate('1');
-    component.hideAddItemPopup({takeoffItems: [item1]}, 'ok');
+    component.hideAddItemPopup({takeoffItems: [item1]}, true);
     expect(spy2).toHaveBeenCalled();
   });
-
-  // it("should send message to add the chosen estimate item",()=>{
-  //   createComponent();
-  //   component.showItemPicker = true;
-  //   component.addEstimateTakeoffItem = new AddEstimateTakeoffItem();
-
-  //   component.addEstimateTakeoffItem.id = 'ei1';
-  //   component.addEstimateTakeoffItem.code = '10:0001';
-  //   component.addEstimateTakeoffItem.costCenterId = '1';
-  //   component.addEstimateTakeoffItem.costLibraryId = '123';
-
-  //   component.addEstimateItem(true);
-  //   expect(component.showItemPicker).toBeFalsy();
-  //   expect(component.estimateItemAddInProgress).toBeTruthy();
-  // });
 
   it('should select annotation and set value to text inputs', () => {
     createComponent();
