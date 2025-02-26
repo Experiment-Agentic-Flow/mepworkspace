@@ -6,7 +6,7 @@ import {
   ItemDto
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { AssemblyMember, AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { WbsItemDto} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsItem, WbsItemDto} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import {
   //AddEstimateItemUserAppData,
   AddEstimateTakeoffItem,
@@ -30,7 +30,7 @@ describe('EstimateModel', () => {
     wbsDto.code = 'code';
     wbsDto.name = 'name';
 
-    browserListWbsItem = new BrowserListWbsItem(wbsDto);
+    browserListWbsItem = new BrowserListWbsItem(new WbsItem(wbsDto));
     browserListWbsItem.isExpanded = true;
     browserListWbsItem.isSelected = false;
 
@@ -249,7 +249,7 @@ describe('EstimateModel', () => {
 
   it('BrowserListWbsItem getters setters', () => {
     const wbsDto = new WbsItemDto();
-    const bli = new BrowserListWbsItem(wbsDto);
+    const bli = new BrowserListWbsItem(new WbsItem(wbsDto));
 
     bli.id = "1";
     expect(wbsDto.id).toBe(bli.id);

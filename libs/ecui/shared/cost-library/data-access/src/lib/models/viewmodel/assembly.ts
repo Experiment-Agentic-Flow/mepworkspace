@@ -2,7 +2,7 @@ import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { AssemblyMember } from '../viewmodel/assembly-member'
 import { AssemblyDto } from '../assembly';
-import { AssemblyMemberDto } from '../assemblyMember';
+import { AssemblyMemberDto } from '../assembly-member';
 
 export class Assembly {
   id: string;
@@ -19,7 +19,11 @@ export class Assembly {
   formulaMetaData: string;    
   wbsItemsByCode: { [wbsTypeCode: string]: WbsItem };
 
-  // TODO: Add more properties
+  constructor() {
+    this.members = [];
+    this.variables = [];
+    this.wbsItemsByCode = {};
+  }
 
   static loadAssemblyFormulaIntoDto(assembly: AssemblyDto | Assembly, dto: { id: string, name: string, formulaDefinition: string, formulaMetaData: string, unit: string, variables: { name: string, unit: string }[] }) {
     dto.id = assembly.id;
@@ -88,8 +92,9 @@ export class Assembly {
         if (wbsItem)
           dto.workBreakDownIds[key] = wbsItem.id;
       });
-      return dto;
     }
+
+    return dto;
   }
 
   get isNewAssembly(): boolean {

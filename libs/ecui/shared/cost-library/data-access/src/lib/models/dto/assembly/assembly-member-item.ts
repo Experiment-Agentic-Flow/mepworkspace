@@ -1,4 +1,4 @@
-import { AssemblyMemberItemSpecification } from "./assemblyMemberItemSpecification";
+import { AssemblyMemberItemSpecification } from "./assembly-member-item-specification";
 
 export class AssemblyMemberItemDto {
     itemId: string; // The id of a Cost Library Item

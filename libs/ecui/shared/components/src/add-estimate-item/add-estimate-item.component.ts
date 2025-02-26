@@ -12,10 +12,11 @@ import {
   CostLibraryService,
   CostLibraryDto,
   CostCenterDto,
+  CostCenter,
+
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { 
   WbsTypeClients, 
-  WbsItemDto, 
   WbsLoadSaveService 
   } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsAttribute } from './attributes/models/wbs-attribute';
@@ -47,8 +48,8 @@ import {
 import { Router } from '@angular/router';
 import { UserAppSettingManager } from '../user-appsettings/user-appsettings-manager';
 import { UserAppSettingsAddItemsToEstimateBrowser, UserDataModelValue } from '../models/user-app-data-model';
-import { WbsHierarchy, WbsType, WbsItem, } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { BrowserListWbsItem, WbsItemsBrowser } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
+import { BrowserListWbsItem, WbsHierarchy, WbsType, WbsItem, } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsItemsBrowser } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 
 // TODO:  This AddEstimateItemComponent component is not really named correctly.
 //        It does not "add" EstimateItems.
@@ -153,8 +154,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   browseAssembliesByWbsHierarchyId: string;
   selectedAssembliesWbsItemId: string;
 
-  itemCountLabel = "";
-  assemblyCountLabel = "";
   wbsNone = "";
   wbsListLabel = "";
   searchResultsLabel = "";
@@ -251,8 +250,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.numberConfig.logic.numberMinimumValue = this.numberConfig.minimumValue;
     this.numberConfig.logic.numberMaximumValue = this.numberConfig.maximumValue;
 
-    if (translation)
-      this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
     this.wbsLoadSave.wbsHierarchyUpdated$.subscribe(update => {
       if (update)
@@ -449,8 +447,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
 
     this.selectedParentWbsItems.forEach((spw) => (spw.isSelected = false));
-    if (newlySelectedWbsItem.parentWorkBreakDownId) {
-      this.parentWbsItemSelection(newlySelectedWbsItem.parentWorkBreakDownId);
+    if (newlySelectedWbsItem.parentWbsItemId) {
+      this.parentWbsItemSelection(newlySelectedWbsItem.parentWbsItemId);
     }
 
     newlySelectedWbsItem.isSelected = true;
@@ -606,8 +604,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       selectedBrowserListWbsItem.isSelected = true;
 
       // reselect parents
-      if (selectedBrowserListWbsItem.parentWorkBreakDownId) {
-        this.parentWbsItemSelection(selectedBrowserListWbsItem.parentWorkBreakDownId);
+      if (selectedBrowserListWbsItem.parentWbsItemId) {
+        this.parentWbsItemSelection(selectedBrowserListWbsItem.parentWbsItemId);
 
       // remember this setting
       this.selectedWbsItemId = selectedBrowserListWbsItem.id;
@@ -633,8 +631,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.numberConfig.logic.localeChanged();
     this.searchResultsLabel = this.translateBrowserKey("searchResultsLabel");
     this.wbsNone = this.translateBrowserKey("noneWbsItem");
-    this.itemCountLabel = this.translateBrowserKey("itemCountLabel");
-    this.assemblyCountLabel = this.translateBrowserKey("assemblyCountLabel");
+    this.wbsItemsBrowser.languageChanged();   
   }
 
   private translate(key: string, params?: HashMap<any>, lang?: string) {
@@ -694,8 +691,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.selectedParentWbsItems.push(parentEstWbsItem);
       parentEstWbsItem.isSelected = true;
       parentEstWbsItem.isExpanded = true;
-      if (parentEstWbsItem.parentWorkBreakDownId) {
-        this.parentWbsItemSelection(parentEstWbsItem.parentWorkBreakDownId);
+      if (parentEstWbsItem.parentWbsItemId) {
+        this.parentWbsItemSelection(parentEstWbsItem.parentWbsItemId);
       }
     }
   }
@@ -726,7 +723,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       // level wbsTypeId or the wbsHierarchyId.  It would be better if we just used wbsHierarchyId.  But the name of 
       // the property "workBreakdownTypeIds" says its wbsType ids.  Maybe fix this?
       const wbsHierarchiesThisCostLibrary = this.wbsHierarchies.filter(wh => costLibrary.workBreakdownTypeIds.indexOf(wh.id) >= 0 || costLibrary.workBreakdownTypeIds.indexOf(wh.wbsTypes.last().id) >= 0);
-      this.wbsHierarchiesAndNone = [...wbsHierarchiesThisCostLibrary, this.wbsItemsBrowser.noneWbsTypeHierarchy()];
+      this.wbsHierarchiesAndNone = [...wbsHierarchiesThisCostLibrary, this.wbsItemsBrowser.createNoneWbsTypeHierarchy()];
       if (this.browseByWbsHierarchyId) {
         wbsHierarchy = this.wbsHierarchiesAndNone.find(wh => wh.matchesAnyId(this.browseByWbsHierarchyId));
       }
@@ -1504,7 +1501,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
             if (item.costs[key].costCenterId && item.costCenterId) {
               const cost = item.costs[key];
               if (cost.costCenterId === item.costCenterId) {
-                const ctCode = ItemDto.removeCostCenterFromCostKey(key);
+                const ctCode = CostCenter.removeCostCenterFromCostKey(key);
                 costObj[ctCode] = cost;
               }
             } else {
@@ -1788,7 +1785,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       const wbsTypeCode = wbsType.code;
       const id = sortedItems[0].workBreakDownIds[wbsTypeCode];
       const browserWbsListItem = browserWbsListItems.firstOrDefault(wi => wi.id === id);
-      const wbsItemDto = browserWbsListItem?.wbsItemDto ? browserWbsListItem.wbsItemDto : this.wbsItemsBrowser.getNoneWbsDto(wbsType.wbsHierarchyId, wbsType.id);
+      const wbsItemDto = browserWbsListItem?.wbsItemDto ? browserWbsListItem.wbsItemDto : this.wbsItemsBrowser.createNoneWbsItem(wbsType).wbsItemDto;
       insertHeader = BrowserListItem.createFromWbsItemDto(wbsItemDto);
       results.push(insertHeader);
 
@@ -1799,7 +1796,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
         if (item && lastItem && item.workBreakDownIds[wbsTypeCode] != lastItem.workBreakDownIds[wbsTypeCode]) {
           const wbsItem = browserWbsListItems.firstOrDefault((wi) => wi.id === item.workBreakDownIds[wbsTypeCode]);
-          const wbsItemDto = wbsItem?.wbsItemDto ? wbsItem.wbsItemDto : this.wbsItemsBrowser.getNoneWbsDto(wbsType.wbsHierarchyId, wbsType.id);
+          const wbsItemDto = wbsItem?.wbsItemDto ? wbsItem.wbsItemDto : this.wbsItemsBrowser.createNoneWbsItem(wbsType).wbsItemDto;
           insertHeader = BrowserListItem.createFromWbsItemDto(wbsItemDto);
           results.push(insertHeader);
         }

@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
+import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 
 @Component({
@@ -32,13 +32,13 @@ export class EstimateWbsItemRowComponent implements OnInit {
   }
 
   rowClicked() {
-    if (this.wbs.workBreakDownTypeId === this.leafWbsHierarchyId || this.wbs.isUnassignedWbsItem) {
+    if (this.wbs.wbsTypeId === this.leafWbsHierarchyId || this.wbs.isUnassignedWbsItem) {
       this.wbsItemClicked.emit(this.wbs);
     }
   }
 
   rowDoubleClicked() {
-    if (this.wbs.workBreakDownTypeId === this.leafWbsHierarchyId || this.wbs.isUnassignedWbsItem) {
+    if (this.wbs.wbsTypeId === this.leafWbsHierarchyId || this.wbs.isUnassignedWbsItem) {
       this.wbsItemDoubleClicked.emit(this.wbs);
     }
   }

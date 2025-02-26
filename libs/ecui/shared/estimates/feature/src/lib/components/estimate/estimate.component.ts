@@ -1779,6 +1779,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.translationLanguageChanged = undefined;
     }
 
+    if (this.transition.translationLanguageChanged) {
+      this.transition.translationLanguageChanged.destroy();
+      this.transition.translationLanguageChanged = undefined;
+    }
+ 
     if (this._selectionChangedSubscription) {
       this._selectionChangedSubscription.unsubscribe();
       this._selectionChangedSubscription = undefined;

@@ -361,7 +361,6 @@ export async function estCompBeforeEachAsync() {
 }
 
 export function setupGrid(component: EstimateComponent) {
-  console.log("=============== setupGrid =================");
   const estimate = new MEPEstimateDto();
   estimate.id = '1';
   estimate.name = 'test';
@@ -386,15 +385,10 @@ export function setupGrid(component: EstimateComponent) {
     deletes.push(result);
   });
 
-  console.log("=============== setupGrid =================1");
-
   // REQUIRED or VS will have null grid wrapper
   component.spreadsheet.initializeGrid();
-  console.log("=============== setupGrid =================2");
 
   component.gotEstimate(estimate.id);
-  console.log("=============== setupGrid =================3");
-
 }
 
 export function setupRows(numRows: number, component: EstimateComponent) {

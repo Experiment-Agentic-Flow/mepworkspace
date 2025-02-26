@@ -37,7 +37,8 @@ import { Router } from '@angular/router';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { LabEqAllData } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
-import { BrowserListWbsItem, WbsItemsBrowser } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
+import { WbsItemsBrowser } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
+import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 export class Expanded {
   itemRow: ItemRow = null;
@@ -191,10 +192,9 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     private readonly translation: TranslocoService,
     private readonly router?: Router
   ) {
-    if (translation)
-      this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
-
     this.wbsItemsBrowser = new WbsItemsBrowser(translation);
+
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
     this.rowHelper.reset();
     this.columnHeadersLogic = new SortingColumnHeadersLogic<ItemRow>();
@@ -217,6 +217,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   languageChanged() {
     this.searchResultsLabel = this.translation.translate("itemsOrAssembliesBrowser.searchResultsLabel");
     this.itemListCountLabel = this.translation.translate("itemsOrAssembliesBrowser.itemCountLabel");
+    this.wbsItemsBrowser.languageChanged();    
   }  
 
   initializeEmptyState() {
@@ -267,7 +268,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
 
   initializeFromWbsHierarchies(wbsHierarchies: WbsHierarchy[]) {
     this.wbsHierarchies = wbsHierarchies.filter(wh => (wh.wbsTypeClient === WbsTypeClients.system && wh.isOnline));
-    this.wbsHierarchiesAndNone = [...this.wbsHierarchies, this.wbsItemsBrowser.noneWbsTypeHierarchy()];     
+    this.wbsHierarchiesAndNone = [...this.wbsHierarchies, this.wbsItemsBrowser.createNoneWbsTypeHierarchy()];     
   }
 
   // this is invoked by a user action
@@ -327,7 +328,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
 
     this.showingSearchResults = false;    
     if (this.browseByWbsHierarchy && selectedWbsItem)
-      matchedItems = this.wbsItemsBrowser.filterToWbsItem(this.library.items, this.browseByWbsHierarchy, selectedWbsItem.id, (row: Item, code: string) => row.wbsItemsByCode[code]?.id) as Item[];
+      matchedItems = this.wbsItemsBrowser.filterToWbsItem(this.library.items, this.browseByWbsHierarchy, selectedWbsItem, (row: Item, code: string) => row.wbsItemsByCode[code]?.id) as Item[];
 
     this.selectedWbsItemId = selectedWbsItem?.id;
 

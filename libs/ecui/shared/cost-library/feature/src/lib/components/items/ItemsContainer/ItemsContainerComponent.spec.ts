@@ -35,7 +35,7 @@ import {
 import { ItemFormItemRowComponent, ItemFormGrandRowComponent, ItemFormCostRowComponent } from '@hcworkspace/ecui/shared/components';
 import { Router } from '@angular/router';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
-import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
+import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe(ItemsContainerComponent.name, () => {
   let comp: ItemsContainerComponent;
@@ -1072,9 +1072,9 @@ describe(ItemsContainerComponent.name, () => {
     comp.library.items  = [ item ];
     item.id = "1";
 
-
     const selectedWbsItem = new BrowserListWbsItem();
     selectedWbsItem.id = "1";
+    selectedWbsItem.code = "code1";
     comp.selectWbsItem(selectedWbsItem);
     expect(comp.selectedWbsItemId).toBe("1");
     expect(comp.itemRows.length).toBe(0);
@@ -1106,7 +1106,7 @@ describe(ItemsContainerComponent.name, () => {
 
     comp.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
 
-    comp.wbsHierarchiesAndNone = [comp.wbsHierarchies[0], comp.wbsItemsBrowser.noneWbsTypeHierarchy()];
+    comp.wbsHierarchiesAndNone = [comp.wbsHierarchies[0], comp.wbsItemsBrowser.createNoneWbsTypeHierarchy()];
     comp.browseByWbsHierarchyId = "";
     comp.browseByWbsChanged(comp.wbsHierarchiesAndNone[0].id);
     expect(comp.isBrowseByWbsNone).toBe(false);
@@ -1127,7 +1127,6 @@ it('should formatListLabels', () => {
     comp.itemRows = [ ];
 
     comp.formatListLabels();
-    expect(comp.itemListCountLabel ).toBe("itemsOrAssembliesBrowser.itemCountLabel");
     expect(comp.itemListResultsLabel ).toBe("");
     expect(comp.wbsListResultsLabel  ).toBe("");
 
@@ -1198,7 +1197,7 @@ it('should set_wbsHierarchies', () => {
 
     comp.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
 
-    comp.wbsHierarchiesAndNone = [comp.wbsHierarchies[0], comp.wbsItemsBrowser.noneWbsTypeHierarchy()];
+    comp.wbsHierarchiesAndNone = [comp.wbsHierarchies[0], comp.wbsItemsBrowser.createNoneWbsTypeHierarchy()];
     comp.browseByWbsHierarchyId = undefined;
     comp.set_wbsHierarchies = comp.wbsHierarchies;
     expect(spy).not.toHaveBeenCalled();
