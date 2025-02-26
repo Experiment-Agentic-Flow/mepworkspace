@@ -33,7 +33,7 @@ import { PerformanceSettingsComponent } from './components/performance-settings/
 import { PolarSettingsComponent } from './components/polar-settings/polar-settings.component';
 import { SettingsManagementComponent } from './containers/settings-management/settings-management.component';
 import { SettingsToolbarComponent } from './containers/settings-toolbar/settings-toolbar.component';
-import { KeyValueOriginalOrderPipe } from './pipes/KeyValueOriginalOrderPipe ';
+import { KeyValueOriginalOrderPipe } from './pipes/key-value-original-order.pipe';
 import { featureScopeFactory } from './transloco.scope';
 
 export const graphicalTakeoffSettingsRoute: Route[] = [
@@ -81,9 +81,9 @@ export const graphicalTakeoffSettingsRoute: Route[] = [
     PerformanceSettingsComponent,
     KeyboardShortcutsManagementComponent,
     MaximumZoomLevelComponent,
-    KeyValueOriginalOrderPipe
+    KeyValueOriginalOrderPipe,
   ],
-  exports: [SettingsManagementComponent, RouterModule,KeyValueOriginalOrderPipe],
+  exports: [SettingsManagementComponent, RouterModule, KeyValueOriginalOrderPipe],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
