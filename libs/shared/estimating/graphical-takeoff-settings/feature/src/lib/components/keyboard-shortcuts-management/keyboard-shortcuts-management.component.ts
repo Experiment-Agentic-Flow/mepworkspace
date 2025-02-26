@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
@@ -9,7 +10,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-keyboard-shortcuts-management',
   templateUrl: './keyboard-shortcuts-management.component.html',
   styleUrls: ['./keyboard-shortcuts-management.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class KeyboardShortcutsManagementComponent {
   invalidKeys = new Map();
@@ -52,12 +53,19 @@ export class KeyboardShortcutsManagementComponent {
   private serverKeyboardShortcuts: KeyboardShortcuts;
   private unsubscribe = new Subject<void>();
 
+  private readonly addersAndElevationEnabled = this.featureFlagsApi.getFlagStatus('TruEst_LC_AddersElevation');
+
   @Output() saveKeyboardShortcuts: EventEmitter<any> = new EventEmitter<KeyboardShortcuts>();
 
   constructor(
+    private featureFlagsApi: FeatureFlagsApi,
     private translocoService: TranslocoService,
     private stateService: StateService
   ) {
+    if (!this.addersAndElevationEnabled()) {
+      delete this.clientKeyboardShortcutsByCategory['duringActiveTakeoff']['toggleAddersAndElevations'];
+    }
+
     this.stateService.userSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((userSettings) => {
       this.serverKeyboardShortcuts = userSettings?.keyboardShortcuts;
       this.setClientKeyboardShortcutsByCategory(userSettings?.keyboardShortcuts);
