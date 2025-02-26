@@ -17,8 +17,8 @@ export class ContactUsService {
     return this.baseUri + '/challenge';
   }
 
-  sendContactUs(contactUs: ContactUs): Observable<HttpResponse<any>> {
+  sendContactUs(contactUs: ContactUs): Observable<HttpResponse<{ status: number }>> {
     const url = `${this.baseUri}/contactus`;
-    return this.httpClient.post<any>(url, contactUs, { observe: 'response' });
+    return this.httpClient.post<{ status: number }>(url, contactUs, { observe: 'response' });
   }
 }

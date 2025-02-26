@@ -10,6 +10,7 @@
         [class.mep-grid-compact]="listItemOptions.isCreateItemEnabled()"
         [gridOptions]="gridOptions"
         (gridApiReady)="onGridApiReady($event)"
+        (onRowMoved)="onRowMoved($event)"
       ></mep-grid>
     </ng-container>
   </ng-template>

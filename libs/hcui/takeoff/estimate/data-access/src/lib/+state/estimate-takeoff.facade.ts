@@ -105,6 +105,10 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.getAssemblyLineItemDetails({ estimateId, assemblyLineItemId }));
   }
 
+  getTypicalLineItemsDetails(estimateId: string, typicalLineItemId: string) {
+    this.store.dispatch(EstimateTakeoffActions.getTypicalLineItemDetails({ estimateId, typicalLineItemId }));
+  }
+
   auditTrailRowUpdated(lineItemId: string) {
     this.store.dispatch(EstimateTakeoffActions.auditTrailRowUpdated({ lineItemId }));
   }

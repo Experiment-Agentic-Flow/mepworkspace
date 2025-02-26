@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { of, ReplaySubject, throwError } from 'rxjs';
+import { Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { Vendorweb3dSearchEffects } from './search.effects';
 import { Vendorweb3dSearchFacade } from './search.facade';
 import { SearchService } from '../services/search.service';
@@ -13,11 +13,23 @@ import {
   PRODUCTS_EMPTY_STATE,
   PRODUCTS_PAGINATED_OBJECT,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { SearchLoadTypes, MOCK_TREE_DATA_RESPONSE } from '@hcworkspace/vendorweb3d/search/model';
+import {
+  SearchLoadTypes,
+  MOCK_TREE_DATA_RESPONSE,
+  PaginatedProduct,
+  Filters,
+  TreeNode,
+} from '@hcworkspace/vendorweb3d/search/model';
 import { Store } from '@ngrx/store';
 
+interface SearchServiceModel {
+  getTree(): Observable<TreeNode[]>;
+  getItems(): Observable<PaginatedProduct>;
+  getFilters(): Observable<Filters[]>;
+}
+
 describe('SearchEffects', () => {
-  let actions$: ReplaySubject<any>;
+  let actions$: ReplaySubject<unknown>;
   let effects: Vendorweb3dSearchEffects;
   let service: SearchService;
 
@@ -25,12 +37,12 @@ describe('SearchEffects', () => {
     const mockSearchFacade = {};
     actions$ = new ReplaySubject(1);
 
-    const serviceStub: SearchService = <any>{
+    const serviceStub: SearchServiceModel = {
       getTree() {
-        return of({});
+        return of([]);
       },
       getItems() {
-        return of([]);
+        return of(null);
       },
       getFilters() {
         return of([]);

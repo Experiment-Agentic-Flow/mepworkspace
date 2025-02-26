@@ -441,21 +441,16 @@ export const setOrderAndSaveAnnotationGroups = createAction(
   })
 );
 
-export const promptDeleteLinkedGroupId = createAction(
-  '[Annotations] Prompt Delete Linked Group Id',
-  (groupId: string) => ({ groupId })
-);
-
-export const deleteLinkedGroupCancelled = createAction('[Annotations] Delete Linked Group Cancelled');
-
-export const deleteLinkedGroupConfirmed = createAction(
-  '[Annotations] Delete Linked Group Confirmed',
-  (annotationGroup: AnnotationGroup) => ({ annotationGroup })
-);
-
 export const linkedAnnotationGroupsPersistenceRequiresHandling = createAction(
   '[Annotations] Linked Annotation Groups Persistence Requires Handling',
   (data: AnnotationGroupPersistenceData) => ({
+    data,
+  })
+);
+
+export const linkedAnnotationGroupsDeletionRequiresHandling = createAction(
+  '[Annotations] Linked Annotation Groups Deletion Requires Handling',
+  (data: AnnotationGroup) => ({
     data,
   })
 );
@@ -551,9 +546,6 @@ const allAnnotationActions = union({
   deleteAnnotationGroupsByItemIdsFromTypical,
   deleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   deleteAnnotationGroupsByItemIdsFromTypicalError,
-  promptDeleteLinkedGroupId,
-  deleteLinkedGroupCancelled,
-  deleteLinkedGroupConfirmed,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

@@ -8,7 +8,7 @@
 
         <ng-container>
           <img [src]="logo"
-               appImageFallback="{{ DEFAULT_IMAGE }}"
+               mepImageFallback="{{ DEFAULT_IMAGE }}"
                alt="{{ name }}"
                [ngClass]="{'hide-logo': !isLogoLoaded}"
                (load)="isLogoLoaded = true" />

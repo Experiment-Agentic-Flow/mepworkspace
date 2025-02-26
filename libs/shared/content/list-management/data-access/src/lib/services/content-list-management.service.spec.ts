@@ -217,8 +217,35 @@ describe('ContentListManagementService', () => {
 
       subject.loadListItems(listId).subscribe((response) => emits.push(response));
 
+      const testRequest = httpTestingController.expectOne(`${listManagementURI}/contentlist/lists/${listId}/items?`);
+      testRequest.flush({ data });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(emits[0]).toEqual(data);
+    });
+
+    it('should get list items based on list id and orderBy', () => {
+      const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
+
+      const listId = 'list-id';
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+      const emits = [];
+
+      const data = [
+        {
+          description: 'item-description',
+          sourceIdentifier: 'item-id',
+          itemProps: { prop: 'item-prop' },
+          source: 'source',
+          sourceName: 'source-name',
+        },
+      ];
+
+      subject.loadListItems(listId, [], 'orderBy').subscribe((response) => emits.push(response));
+
       const testRequest = httpTestingController.expectOne(
-        `${listManagementURI}/contentlist/lists/${listId}/items?`
+        `${listManagementURI}/contentlist/lists/${listId}/items?orderBy=orderBy`
       );
       testRequest.flush({ data });
 
@@ -247,9 +274,7 @@ describe('ContentListManagementService', () => {
 
       subject.loadSanitizedListItems().subscribe((response) => emits.push(response));
 
-      const testRequest = httpTestingController.expectOne(
-        `${listManagementURI}/contentlist/items/sanitized`
-      );
+      const testRequest = httpTestingController.expectOne(`${listManagementURI}/contentlist/items/sanitized`);
       testRequest.flush({ data });
 
       expect(testRequest.request.method).toEqual('GET');
@@ -491,6 +516,23 @@ describe('ContentListManagementService', () => {
 
       expect(testRequest.request.method).toEqual('POST');
       expect(testRequest.request.body).toEqual({ categories });
+      expect(emits[0]).toBeTruthy();
+    });
+  });
+
+  describe('moveListItem', () => {
+    it('should call the specified URI to move a list item', () => {
+      const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+      const emits = [];
+      subject.moveListItem('itemId', 'lowerBoundId', 'upperBoundId').subscribe((response) => emits.push(response));
+      const testRequest = httpTestingController.expectOne(`${listManagementURI}/contentlist/items/itemId/move`);
+      testRequest.flush({ data: {} });
+
+      expect(testRequest.request.body).toEqual({ lowerBoundId: 'lowerBoundId', upperBoundId: 'upperBoundId' });
+      expect(testRequest.request.method).toEqual('POST');
       expect(emits[0]).toBeTruthy();
     });
   });
