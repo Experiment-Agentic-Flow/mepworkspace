@@ -211,18 +211,18 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.assemblyLineItemDetailsLoaded.type: {
+    case EstimateTakeoffActions.expandedRowItemDetailsLoaded.type: {
       const auditTrailExpandedDetails = [...state.auditTrailExpandedRowDetails];
-      const assmeblyLineItemDetails =  {} as AuditTrailExpandedRowDetails;
-      assmeblyLineItemDetails.lineItemId = action.assemblyLineItemId;
-      assmeblyLineItemDetails.lineItems = action.assemblyContents;
-      assmeblyLineItemDetails.rowUpdated = false;
-      const index = auditTrailExpandedDetails.findIndex((item) => item.lineItemId === action.assemblyLineItemId);
+      const lineItemDetails =  {} as AuditTrailExpandedRowDetails;
+      lineItemDetails.lineItemId = action.rowId;
+      lineItemDetails.lineItems = action.items;
+      lineItemDetails.rowUpdated = false;
+      const index = auditTrailExpandedDetails.findIndex((item) => item.lineItemId === action.rowId);
       if (index === -1) {
-        auditTrailExpandedDetails.push(assmeblyLineItemDetails);
+        auditTrailExpandedDetails.push(lineItemDetails);
       }
       else{
-        auditTrailExpandedDetails.splice(index,1,assmeblyLineItemDetails);
+        auditTrailExpandedDetails.splice(index,1,lineItemDetails);
       }
       state = {
         ...state,

@@ -11,7 +11,7 @@ import { GUEST_TERMS_MOCK, PopupType } from '@hcworkspace/vendorweb3d/shared/mod
 import { HttpResponse } from '@angular/common/http';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 
-const mockHttpResponse = new HttpResponse<any>({
+const mockHttpResponse = new HttpResponse<{ status: number }>({
   body: { status: 202 },
   status: 202,
   statusText: 'OK',
@@ -19,7 +19,7 @@ const mockHttpResponse = new HttpResponse<any>({
   url: null,
 });
 
-const mockHttpErrorResponse = new HttpResponse<any>({
+const mockHttpErrorResponse = new HttpResponse<{ status: number }>({
   body: { status: 400 },
   status: 400,
   statusText: 'OK',
@@ -113,13 +113,21 @@ describe('GuestPopupFormComponent', () => {
   });
 
   it('should set challenge value when onAltchaComplete is called with verified state', () => {
-    const event = { detail: { state: 'verified', payload: 'test-payload' } };
+    const event = new CustomEvent('altchaComplete', {
+      detail: { state: 'verified', payload: 'test-payload' },
+      bubbles: true,
+      cancelable: true,
+    });
     component.onAltchaComplete(event);
     expect(component.challenge.value).toBe('test-payload');
   });
 
   it('should not set challenge value when onAltchaComplete is called with non-verified state', () => {
-    const event = { detail: { state: 'unverified', payload: 'test-payload' } };
+    const event = new CustomEvent('altchaComplete', {
+      detail: { state: 'unverified', payload: 'test-payload' },
+      bubbles: true,
+      cancelable: true,
+    });
     component.onAltchaComplete(event);
     expect(component.challenge.value).toBeNull();
   });

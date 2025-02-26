@@ -40,6 +40,8 @@ describe('TakeoffAuditTrailComponent', () => {
   };
 
   const typicalsApiStub: TypicalsApi = {
+    editTypicalSuccess$:EMPTY,
+    addItemsToTypicalSuccess$:EMPTY,
     get isTypicalSuccessfullyCreated$() {
       return of(false);
     },
@@ -51,6 +53,7 @@ describe('TakeoffAuditTrailComponent', () => {
     },
     getTypicalDefinition() {},
     resetTypical() {},
+    getTypicalRowDetails() {return EMPTY},
   };
 
   const takeoffOrchestratorApiStub = <TakeoffOrchestratorApi>{

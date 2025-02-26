@@ -1,5 +1,10 @@
 import { fakeAsync } from '@angular/core/testing';
-import { LayerNode, LayerTemplate, LayerTreeResponse } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import {
+  LayerNode,
+  LayerTemplate,
+  LayerTemplateToCreate,
+  LayerTreeResponse,
+} from '@hcworkspace/shared/estimating/annotation-layers/model';
 import * as LayersActions from './layers.actions';
 import { LayersState, initialState, reducer } from './layers.reducer';
 
@@ -531,6 +536,19 @@ describe('Layers Reducer', () => {
     );
   });
 
+  describe('createLayerTemplate', () => {
+    it('should set isLayerTemplateSaveInProgress as true', fakeAsync(() => {
+      const state = { isLayerTemplateSaveInProgress: false };
+      const result = reducer(
+        <any>state,
+        LayersActions.createLayerTemplate({
+          layerTemplateToCreate: { name: 'Layer template 1' } as LayerTemplateToCreate,
+        })
+      );
+      expect(result.isLayerTemplateSaveInProgress).toBeTrue();
+    }));
+  });
+
   describe('createLayerTemplateSuccess', () => {
     it('should add the new layer template to array', fakeAsync(() => {
       const state = { layerTemplates: <LayerTemplate[]>[{ name: 'Layer template 1' }, { name: 'Layer template 2' }] };
@@ -542,6 +560,7 @@ describe('Layers Reducer', () => {
       expect(result.layerTemplates[0].name).toBe('Layer template 1');
       expect(result.layerTemplates[1].name).toBe('Layer template 2');
       expect(result.layerTemplates[2].name).toBe('Layer template 3');
+      expect(result.isLayerTemplateSaveInProgress).toBeFalse();
     }));
   });
 

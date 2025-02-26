@@ -11,7 +11,6 @@ export * from './lib/components/keyboard-shortcuts/graphical-takeoff-keyboard-sh
 export * from './lib/components/keyboard-shortcuts/keyboard-shortcuts.component';
 export * from './lib/components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
 export * from './lib/detached-graphical-takeoff.module';
-export * from './lib/services/canvas-callback.handler';
 export * from './lib/services/drawing-canvas-snackbar-service';
 export * from './lib/services/tool-hotkey.service';
 export * from './lib/shared-estimating-graphical-takeoff-feature.module';
