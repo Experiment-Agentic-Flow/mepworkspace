@@ -5,9 +5,9 @@ import {
   AllEstimatesComponent,
   CreateEstimateResolverService,
   EstimatesComponent,
-  EstimatesGuard,
-  EstimatesProjectGuard,
   UserResolverService,
+  canActivateWithSelectedEstimate,
+  canActivateWithSelectedProject,
 } from '@hcworkspace/hcui/estimates/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
@@ -52,8 +52,8 @@ import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/f
 import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import {
   EstimateTakeoffComponent,
-  EstimateV2Guard,
   WbsNodesResolverService,
+  canActivateGraphicalOrEstimateTakeoff,
   featureScopeName as estimateTakeoffScope,
 } from '@hcworkspace/takeoff/estimate/feature';
 import { ApierrorComponent } from './apierror/apierror.component';
@@ -199,7 +199,7 @@ const appRoutes: Routes = [
   },
   {
     path: ':projectId/estimates',
-    canActivate: [canActivateWithValidAuthentication, AccessGuard, EstimatesProjectGuard],
+    canActivate: [canActivateWithValidAuthentication, AccessGuard, canActivateWithSelectedProject],
     canDeactivate: [CanDeactivateGuard],
     data: {
       breadcrumb: {
@@ -219,7 +219,7 @@ const appRoutes: Routes = [
   },
   {
     path: ':projectId/estimates/create-estimate',
-    canActivate: [canActivateWithValidAuthentication, AccessGuard, EstimatesProjectGuard],
+    canActivate: [canActivateWithValidAuthentication, AccessGuard, canActivateWithSelectedProject],
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {
@@ -306,7 +306,7 @@ const appRoutes: Routes = [
   },
   {
     path: ROUTE_PATHS.DESIGNATIONS,
-    canActivate: [canActivateWithValidAuthentication, AccessGuard, EstimatesGuard, FeatureFlagGuard],
+    canActivate: [canActivateWithValidAuthentication, AccessGuard, canActivateWithSelectedEstimate, FeatureFlagGuard],
     component: AssembliesComponent,
     data: {
       breadcrumb: {
@@ -383,7 +383,12 @@ const appRoutes: Routes = [
   {
     path: 'estimate-takeoff',
     component: EstimateTakeoffComponent,
-    canActivate: [EstimatesGuard, EstimateV2Guard, canActivateWithValidAuthentication, AccessGuard],
+    canActivate: [
+      canActivateWithSelectedEstimate,
+      canActivateGraphicalOrEstimateTakeoff,
+      canActivateWithValidAuthentication,
+      AccessGuard,
+    ],
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {
@@ -409,7 +414,12 @@ const appRoutes: Routes = [
     path: 'graphical-takeoff',
     loadChildren: () =>
       import('@hcworkspace/takeoff/graphical/feature').then((m) => m.HcuiTakeoffGraphicalFeatureModule),
-    canActivate: [EstimatesGuard, EstimateV2Guard, canActivateWithValidAuthentication, AccessGuard],
+    canActivate: [
+      canActivateWithSelectedEstimate,
+      canActivateGraphicalOrEstimateTakeoff,
+      canActivateWithValidAuthentication,
+      AccessGuard,
+    ],
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {
@@ -478,7 +488,7 @@ const appRoutes: Routes = [
     path: 'summary',
     loadChildren: () =>
       import('@hcworkspace/hcui/takeoff/summary/feature').then((m) => m.HcuiTakeoffSummaryFeatureModule),
-    canActivate: [canActivateWithValidAuthentication, AccessGuard, EstimatesGuard],
+    canActivate: [canActivateWithValidAuthentication, AccessGuard, canActivateWithSelectedEstimate],
     data: {
       //the breadcrumbs are added on the child routes
       breadcrumb: { skip: true },
@@ -493,7 +503,7 @@ const appRoutes: Routes = [
   {
     path: 'drawings',
     children: [...drawingRoutes],
-    canActivate: [canActivateWithValidAuthentication, AccessGuard, EstimatesGuard],
+    canActivate: [canActivateWithValidAuthentication, AccessGuard, canActivateWithSelectedEstimate],
     resolve: [DrawingsResolver],
     data: {
       breadcrumb: { skip: true },
@@ -505,7 +515,7 @@ const appRoutes: Routes = [
   {
     path: 'takeoff-options',
     component: TakeoffOptionsComponent,
-    canActivate: [canActivateWithValidAuthentication, AccessGuard, EstimatesGuard],
+    canActivate: [canActivateWithValidAuthentication, AccessGuard, canActivateWithSelectedEstimate],
     data: {
       breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
@@ -515,7 +525,7 @@ const appRoutes: Routes = [
   {
     path: 'estimate-closeout',
     children: estimateCloseoutRoutes(menuType),
-    canActivate: [canActivateWithValidAuthentication, AccessGuard, EstimatesGuard],
+    canActivate: [canActivateWithValidAuthentication, AccessGuard, canActivateWithSelectedEstimate],
     data: {
       breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
@@ -568,7 +578,7 @@ const appRoutes: Routes = [
     path: 'attachments',
     children: [...attachmentsFeatureRoutes],
     pathMatch: 'full',
-    canActivate: [canActivateWithValidAuthentication, AccessGuard, EstimatesProjectGuard],
+    canActivate: [canActivateWithValidAuthentication, AccessGuard, canActivateWithSelectedProject],
     data: {
       breadcrumb: { skip: true },
       menuType: menuType.projects,
@@ -629,7 +639,7 @@ const appRoutes: Routes = [
 ];
 
 @NgModule({
-  providers: [RedirectGuard, EstimatesGuard],
+  providers: [RedirectGuard],
   declarations: [RedirectGuard],
   imports: [
     RouterModule.forRoot(appRoutes, {

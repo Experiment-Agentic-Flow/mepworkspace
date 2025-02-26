@@ -32,7 +32,7 @@ import { EstimateWbsComponent } from './containers/estimate-wbs/estimate-wbs.com
 import { featureScopeFactory } from './transloco.scope';
 import { EstimateTagsComponent } from './containers/estimate-tags/estimate-tags.component';
 import { EstimateWbsBreadcrumbResolver } from './services/estimate-wbs-breadcrumb.resolver';
-import { EstimateWbsGuard } from './services/estimate-wbs.guard';
+import { canActivateEstimateWbs } from './services/estimate-wbs.guard';
 import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
 
 export const companyWbsRoutes: Route[] = [
@@ -81,7 +81,7 @@ export const estimateWbsRoutes: Route[] = [
     path: '',
     component: EstimateWbsComponent,
     pathMatch: 'full',
-    canActivate: [canActivateWithValidAuthentication, AccessGuard, EstimateWbsGuard],
+    canActivate: [canActivateWithValidAuthentication, AccessGuard, canActivateEstimateWbs],
     data: {
       estimateWbsGuard: {
         redirectTo: '/all-estimates',
@@ -104,7 +104,7 @@ export const estimateWbsRoutes: Route[] = [
     path: ':estimateWbsCategory',
     component: EstimateTagsComponent,
     pathMatch: 'full',
-    canActivate: [canActivateWithValidAuthentication, AccessGuard, EstimateWbsGuard],
+    canActivate: [canActivateWithValidAuthentication, AccessGuard, canActivateEstimateWbs],
     data: {
       menuType: 'Estimates',
       menuItemIds: ['menuEstimateWBS'],
@@ -158,7 +158,6 @@ export const estimateWbsRoutes: Route[] = [
     WbsExtendedEditCellTemplateComponent,
   ],
   providers: [
-    EstimateWbsGuard,
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
