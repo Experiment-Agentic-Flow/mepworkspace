@@ -1,6 +1,11 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActionType, AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  ActionType,
+  Annotation,
+  AnnotationFilterState,
+  AnnotationGroup,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions } from '@ngrx/effects';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
@@ -226,18 +231,18 @@ describe('AnnotationsApiService', () => {
     });
   });
 
-  describe('deleteLinkedGroupConfirmed$', () => {
+  describe('linkedAnnotationGroupsDeletionRequiresHandling$', () => {
     it('should return the linked annotation persistence groups that require handling', () => {
       const api = TestBed.inject(AnnotationsApiService);
       const emits = [];
 
-      api.deleteLinkedGroupConfirmed$.subscribe((value) => emits.push(value));
+      api.linkedAnnotationGroupsDeletionRequiresHandling$.subscribe((value) => emits.push(value));
 
       const annotationGroup: AnnotationGroup = {
         id: '123',
         ...({ drawingId: 'testDrawingId', estimateId: 'testEstimateId' } as AnnotationGroup),
       };
-      actions$.next(AnnotationActions.deleteLinkedGroupConfirmed(annotationGroup));
+      actions$.next(AnnotationActions.linkedAnnotationGroupsDeletionRequiresHandling(annotationGroup));
 
       expect(emits[0]).toEqual(annotationGroup);
     });
@@ -302,14 +307,16 @@ describe('AnnotationsApiService', () => {
     });
   });
 
-  describe('promptDeleteLinkedGroup', () => {
-    it('should prompt deletion of a linked group', () => {
+  describe('handleDeletion', () => {
+    it('should pass along groups to be deleted', () => {
       const api = TestBed.inject(AnnotationsApiService);
-      const promptDeleteLinkedGroupSpy = spyOn(annotationsFacade, 'promptDeleteLinkedGroup');
+      const handleDeletionSpy = spyOn(annotationsFacade, 'handleGroupDeletion');
 
-      api.promptDeleteLinkedGroup('123');
+      const groupId = '123';
 
-      expect(promptDeleteLinkedGroupSpy).toHaveBeenCalledWith('123');
+      api.handleGroupDeletion(groupId);
+
+      expect(handleDeletionSpy).toHaveBeenCalledWith(groupId);
     });
   });
 

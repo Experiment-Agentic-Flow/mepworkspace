@@ -17,8 +17,8 @@ export class HistoryFilesComponent implements OnInit, OnDestroy {
   set files(value: DownloadHistory[]) {
     this.dataSource = value;
   }
-  @Output() select: EventEmitter<DownloadHistory[]> = new EventEmitter<DownloadHistory[]>();
-  @Output() add: EventEmitter<number> = new EventEmitter<number>();
+  @Output() selectFile: EventEmitter<DownloadHistory[]> = new EventEmitter<DownloadHistory[]>();
+  @Output() addFile: EventEmitter<number> = new EventEmitter<number>();
 
   dataSource: DownloadHistory[];
   singleAddedFilesIds: number[] = [];
@@ -42,12 +42,12 @@ export class HistoryFilesComponent implements OnInit, OnDestroy {
   }
 
   onSelectionChanged(event) {
-    this.select.emit(event.selectedRowsData);
+    this.selectFile.emit(event.selectedRowsData);
   }
 
   onAdd(event) {
     this.handleSelection(event.data.id);
-    this.add.emit(event.data.id);
+    this.addFile.emit(event.data.id);
   }
 
   handleSelection(fileId: number): void {

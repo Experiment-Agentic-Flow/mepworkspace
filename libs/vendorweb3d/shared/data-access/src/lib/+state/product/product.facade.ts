@@ -9,7 +9,6 @@ import { productQuery } from './product.selectors';
 export class Vendorweb3dProductFacade {
   productDetails$ = this.store.select(productQuery.selectProductDetails);
   areProductDetailsLoading$ = this.store.select(productQuery.selectProductDetailsLoading);
-  productDetailsLoadingError$ = this.store.select(productQuery.selectProductDetailsError);
 
   constructor(
     protected store: Store<fromProduct.ProductPartialState>,

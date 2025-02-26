@@ -1,4 +1,4 @@
-import { CategoriesData } from '@hcworkspace/vendorweb3d/homepage/model';
+import { CategoriesData } from '../models/category.model';
 export const categoriesMockData: CategoriesData = {
   itemCount: 8,
   totalPages: 1,
