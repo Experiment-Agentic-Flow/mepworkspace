@@ -41,7 +41,11 @@ describe('FavoriteListItemsGridColumnDefinition', () => {
       'itemProps.catalogNumber',
       'description',
       'itemProps.size',
+      'itemProps.installationType',
       'itemProps.itemType',
+      'itemProps.material',
+      'itemProps.color',
+      'itemProps.finish',
       'itemProps.manufacturerName',
       'source',
     ];
