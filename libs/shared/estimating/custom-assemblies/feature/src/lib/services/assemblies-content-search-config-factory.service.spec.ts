@@ -4,20 +4,26 @@ import { ApplicationSettings } from '@hcworkspace/shared/application-settings/mo
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import {
   TOPAZ_ASSEMBLIES_PROVIDER_KEY,
+  TopazAssembliesProvider,
 } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { AssembliesContentSearchConfigFactoryService } from './assemblies-content-search-config-factory.service';
 import { TopazAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { WorkbenchAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('AssembliesContentSearchConfigFactoryService ', () => {
+  let featureFlagsApi: FeatureFlagsApi;
   beforeEach(() => {
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      isUkLicenseFlag$: new BehaviorSubject(false),
+    });
     const featureScopeName = 'topazAssembliesContentProvider';
     const estimatesApi = {
       selectedEstimate$: of(<any>{}),
@@ -51,8 +57,8 @@ describe('AssembliesContentSearchConfigFactoryService ', () => {
         { provide: TopazAssembliesApi, useFactory: () => topazAssembliesApi},        
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: ApplicationSettingsApi, useFactory: () => appSettingsApiStub },
-        { provide: WorkbenchAssembliesApi, useFactory: () => workbenchAssembliesApi,
-        },
+        { provide: WorkbenchAssembliesApi, useFactory: () => workbenchAssembliesApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
@@ -64,7 +70,7 @@ describe('AssembliesContentSearchConfigFactoryService ', () => {
     });
   });
 
-  describe('assembliesContentSearchProvidersConfigs$', () => {
+  describe('designationsSearchProviderConfigs$', () => {
     it('should return both of the assemblies content providers if is NA Electrical', () => {
       const topazAssembliesApi = TestBed.inject(TopazAssembliesApi);
       const topazAssembliesSearchConfig = {
@@ -90,7 +96,7 @@ describe('AssembliesContentSearchConfigFactoryService ', () => {
       const subject = TestBed.inject(AssembliesContentSearchConfigFactoryService);
       const emits = [];
 
-      subject.getSearchConfigs().subscribe((providerConfigs) => emits.push(providerConfigs));
+      subject.getDesignationsSearchConfigs().subscribe((providerConfigs) => emits.push(providerConfigs));
 
       expect(emits[0]).toEqual([topazAssembliesSearchConfig, workbenchAssembliesSearchConfig]);
     });
@@ -120,7 +126,7 @@ describe('AssembliesContentSearchConfigFactoryService ', () => {
       const subject = TestBed.inject(AssembliesContentSearchConfigFactoryService);
       const emits = [];
 
-      subject.getSearchConfigs().subscribe((providerConfigs) => emits.push(providerConfigs));
+      subject.getDesignationsSearchConfigs().subscribe((providerConfigs) => emits.push(providerConfigs));
 
       expect(emits[0]).toEqual([workbenchAssembliesSearchConfig]);
     });
@@ -152,10 +158,73 @@ describe('AssembliesContentSearchConfigFactoryService ', () => {
         const subject = TestBed.inject(AssembliesContentSearchConfigFactoryService);
         const emits = [];
 
-        subject.getSearchConfigs().subscribe((providerConfigs) => emits.push(providerConfigs));
+        subject.getDesignationsSearchConfigs().subscribe((providerConfigs) => emits.push(providerConfigs));
 
         expect(emits[0]).toEqual([topazAssembliesSearchConfig, workbenchAssembliesSearchConfig]);
       });
     });
+  });
+
+  describe('assemblyLibrarySearchProviderConfigs$', () => {
+    it('should provide Assembly configuration for UK and all custom assemblies when the license is UK', () => {
+      featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(true);
+      const topazAssembliesApi = TestBed.inject(TopazAssembliesApi);
+      const topazAssembliesSearchConfig = {
+        providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY,
+      } as ContentSearchProviderConfig;
+      jest.spyOn(topazAssembliesApi, 'getSearchConfig')
+      .mockImplementation((provider) => {
+        if (provider === TopazAssembliesProvider.UK) {
+          return of(topazAssembliesSearchConfig);
+        }
+        return of(null);
+      });
+      
+      const workbenchAssembliesSearchConfig = {
+        providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+      } as ContentSearchProviderConfig;
+      const workbenchAssembliesApi = TestBed.inject(WorkbenchAssembliesApi);
+      jest.spyOn(workbenchAssembliesApi, 'getSearchConfig')
+        .mockReturnValue(of(workbenchAssembliesSearchConfig));
+      
+      const subject = TestBed.inject(AssembliesContentSearchConfigFactoryService);
+      const emits = [];
+
+      subject.getAssemblyLibrarySearchConfigs().subscribe((providerConfigs) => emits.push(providerConfigs));
+
+      expect(emits[0]).toEqual([topazAssembliesSearchConfig, workbenchAssembliesSearchConfig]);
+    });
+
+    it('should provide Assembly configuration for NA and all custom assemblies when the license is not UK', () => {
+      featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(false);
+      const topazAssembliesApi = TestBed.inject(TopazAssembliesApi);
+      const topazAssembliesSearchConfig = {
+        providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY,
+      } as ContentSearchProviderConfig;
+      jest.spyOn(topazAssembliesApi, 'getSearchConfig')
+      .mockImplementation((provider) => {
+        if (provider === TopazAssembliesProvider.NA) {
+          return of(topazAssembliesSearchConfig);
+        }
+        return of(null);
+      });
+      
+      const workbenchAssembliesSearchConfig = {
+        providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+      } as ContentSearchProviderConfig;
+      const workbenchAssembliesApi = TestBed.inject(WorkbenchAssembliesApi);
+      jest.spyOn(workbenchAssembliesApi, 'getSearchConfig')
+        .mockReturnValue(of(workbenchAssembliesSearchConfig));
+      
+      const subject = TestBed.inject(AssembliesContentSearchConfigFactoryService);
+      const emits = [];
+
+      subject.getAssemblyLibrarySearchConfigs().subscribe((providerConfigs) => emits.push(providerConfigs));
+
+      expect(emits[0]).toEqual([topazAssembliesSearchConfig, workbenchAssembliesSearchConfig]);
+    });
+
+
+
   });
 });
