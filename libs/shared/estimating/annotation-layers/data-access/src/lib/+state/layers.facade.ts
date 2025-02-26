@@ -51,37 +51,34 @@ export class LayersFacade {
         const licenseAccountId = this.licenseApi.licenseAccountId();
         const region = this.applicationSettingsApi.region();
         const companyStyles = this.annotationStylesApi.companyStyles();
-
-        // check for licenseAccountId updates when the user is switching companies on the same region
-        if (licenseAccountId && region && companyStyles.length > 0) {
-          const layerTemplates = (await firstValueFrom(this.layerTemplates$)) || [];
-          const isLayerTemplateSaveInProgress = await firstValueFrom(this.isLayerTemplateSaveInProgress$);
-
-          // on page refresh, companyStyles are loaded from the server again (from stylesFacade), so createLayerTemplate would emit again before layerTemplates are created
-          if (isLayerTemplateSaveInProgress) {
-            return;
-          }
-
-          const defaultLayerTemplatesByRegion = this.defaultLayersProvider
-            .getDefaultLayerTemplatesByRegion(region)
-            .filter((template) => !layerTemplates.some((layerTemplate) => layerTemplate.name === template.name));
-
-          const customerHasLayerTemplatesCreated =
-            layerTemplates.length > 0 &&
-            !layerTemplates.every((layerTemplate) =>
-              defaultLayerTemplatesByRegion.some((template) => template.name === layerTemplate.name)
-            );
-
-          if (defaultLayerTemplatesByRegion.length === 0 || customerHasLayerTemplatesCreated) {
-            return;
-          }
-
-          const layerTemplatesWithMappedStyles = this.mapStyleIdsToLayers(companyStyles, defaultLayerTemplatesByRegion);
-
-          layerTemplatesWithMappedStyles.forEach((layerTemplate) => {
-            this.store.dispatch(LayersActions.createLayerTemplate({ layerTemplateToCreate: layerTemplate }));
-          });
+        if (!(licenseAccountId && region && companyStyles.length > 0)) {
+          return;
         }
+
+        const layerTemplates = (await firstValueFrom(this.layerTemplates$)) || [];
+        if (layerTemplates.length > 0) {
+          return;
+        }
+
+        const isLayerTemplateSaveInProgress = await firstValueFrom(this.isLayerTemplateSaveInProgress$);
+        if (isLayerTemplateSaveInProgress) {
+          return;
+        }
+
+        const defaultLayerTemplates = this.defaultLayersProvider.getDefaultLayerTemplatesByRegion(region);
+
+        const everyDefaultStyleExists = defaultLayerTemplates.every((template) =>
+          template.layers.every((layer) => companyStyles.some((style) => style.name === layer.nodeName))
+        );
+        if (!everyDefaultStyleExists) {
+          return;
+        }
+
+        const layerTemplatesWithMappedStyles = this.mapStyleIdsToLayers(companyStyles, defaultLayerTemplates);
+
+        layerTemplatesWithMappedStyles.forEach((layerTemplate) => {
+          this.store.dispatch(LayersActions.createLayerTemplate({ layerTemplateToCreate: layerTemplate }));
+        });
       },
       { allowSignalWrites: true }
     );
