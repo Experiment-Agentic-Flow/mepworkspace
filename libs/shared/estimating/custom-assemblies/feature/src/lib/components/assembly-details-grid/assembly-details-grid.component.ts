@@ -105,6 +105,8 @@ export class AssemblyDetailsGridComponent {
 
       // Create a copy of the assemblyItems in the state
       this.assemblyItems = cloneDeep(assemblyItems);
+
+      //makes sure the isQuotedItem property is set otherwise the checkbox shows a dot
       this.assemblyItems.forEach((assemblyItem) => {
         assemblyItem.isQuotedItem = assemblyItem.isQuotedItem || false;
       })
