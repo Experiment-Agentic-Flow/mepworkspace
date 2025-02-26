@@ -89,6 +89,8 @@ describe('SubheaderComponent', () => {
     });
 
     it('should hide cancel button and clear input on cancel click', () => {
+      jest.spyOn(component.searchValueChanged, 'emit');
+
       component.showCancelBtn = true;
       component.searchControl.setValue('hello');
 
@@ -96,6 +98,8 @@ describe('SubheaderComponent', () => {
 
       expect(component.showCancelBtn).toBe(false);
       expect(component.searchControl.value).toBe('');
+
+      expect(component.searchValueChanged.emit).toHaveBeenCalledWith('');
     });
   });
 });
