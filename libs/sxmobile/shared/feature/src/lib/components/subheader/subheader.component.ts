@@ -46,9 +46,9 @@ export class SubheaderComponent implements OnInit {
         distinctUntilChanged()
       )
       .subscribe((value) => {
-        this.searchValueChanged.emit(value);
-
         if (value.length > 0) {
+          this.searchValueChanged.emit(value);
+
           this.showCancelBtn = true;
         }
       });
@@ -59,11 +59,12 @@ export class SubheaderComponent implements OnInit {
 
     setTimeout(() => {
       this.searchInput.nativeElement.focus();
-    }, 0);
+    }, 100);
   }
 
   onCancelClick(): void {
     this.showCancelBtn = false;
-    this.searchControl.setValue('');
+    this.searchControl.patchValue('', { emitEvent: false });
+    this.searchValueChanged.emit('');
   }
 }
