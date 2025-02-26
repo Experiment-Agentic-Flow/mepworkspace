@@ -11,13 +11,12 @@ import {
   Cost as CostLibraryCostItem
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
-  DataType,
   DataTypeUtils,
-  AlignText,
   FieldPath,
   FormatParse,
   TranslationLanguageChanged
 } from '@hcworkspace/ecui/utils-common';
+import { DataType, AlignText } from '@hcworkspace/ecui/utils-common-model';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 //TODO: import should be start with '@hcworkspace/ecui/'
 import {
@@ -33,16 +32,16 @@ import { CostItem as EstimateCostItem } from 'libs/ecui/shared/estimates/feature
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { nameof } from '@hcworkspace/ecui/utils-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
-import { TextInputRules } from '@hcworkspace/ecui/utils-common';
-import { DataEntryMode } from '@hcworkspace/ecui/utils-common';
+import { TextInputRules, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
+import { DataEntryMode } from  '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from '@ngneat/transloco';
-import { DataEntryInfo, DataEntryLogic, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogicMode, TrackableChangeUpdate } from '@hcworkspace/ecui/ui-common';
+import { DataEntryInfo, DataEntryLogic, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 import { Router } from '@angular/router';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 @Component({
-	// Below [] is required as attribute directive for the component to be used as table row, and isn"t in other cases.
+  // Below [] is required as attribute directive for the component to be used as table row, and isn"t in other cases.
   // See https://angular.io/guide/attribute-directives
   // tslint:disable-next-line: component-selector
   selector: 'item-form-item-row',

@@ -9,7 +9,7 @@ import { LaborPayloadModel, NewLaborBlendedModel } from '@hcworkspace/hcui/close
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Component({
-	selector: 'mep-blendedrate',
+  selector: 'mep-blendedrate',
   templateUrl: './blendedrate.component.html',
   styleUrls: ['./blendedrate.component.scss'],
   standalone: false

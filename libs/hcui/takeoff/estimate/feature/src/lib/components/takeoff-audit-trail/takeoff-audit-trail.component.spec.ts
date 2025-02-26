@@ -40,6 +40,8 @@ describe('TakeoffAuditTrailComponent', () => {
   };
 
   const typicalsApiStub: TypicalsApi = {
+    editTypicalSuccess$:EMPTY,
+    addItemsToTypicalSuccess$:EMPTY,
     get isTypicalSuccessfullyCreated$() {
       return of(false);
     },
@@ -51,6 +53,7 @@ describe('TakeoffAuditTrailComponent', () => {
     },
     getTypicalDefinition() {},
     resetTypical() {},
+    getTypicalRowDetails() {return EMPTY},
   };
 
   const takeoffOrchestratorApiStub = <TakeoffOrchestratorApi>{
@@ -574,12 +577,12 @@ describe('TakeoffAuditTrailComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
-    const refreshGridSpy = jest.spyOn(component, 'refreshAuditTrail');
+    const reloadGridSpy = jest.spyOn(component, 'reloadAuditTrail');
     component.alive = true;
 
     fixture.detectChanges();
 
-    expect(refreshGridSpy).toHaveBeenCalled();
+    expect(reloadGridSpy).toHaveBeenCalled();
     expect(typicalsApi.resetTypical).toHaveBeenCalled();
   });
 
@@ -595,12 +598,12 @@ describe('TakeoffAuditTrailComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
-    const refreshGridSpy = jest.spyOn(component, 'refreshAuditTrail');
+    const reloadGridSpy = jest.spyOn(component, 'reloadAuditTrail');
     component.alive = true;
 
     fixture.detectChanges();
 
-    expect(refreshGridSpy).toHaveBeenCalled();
+    expect(reloadGridSpy).toHaveBeenCalled();
     expect(typicalsApi.resetTypical).toHaveBeenCalled();
   });
 
@@ -616,12 +619,12 @@ describe('TakeoffAuditTrailComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
-    const refreshGridSpy = jest.spyOn(component, 'refreshAuditTrail');
+    const reloadGridSpy = jest.spyOn(component, 'reloadAuditTrail');
     component.alive = true;
 
     fixture.detectChanges();
 
-    expect(refreshGridSpy).toHaveBeenCalled();
+    expect(reloadGridSpy).toHaveBeenCalled();
     expect(typicalsApi.resetTypical).toHaveBeenCalled();
   });
 });

@@ -12,7 +12,7 @@ import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-
 import { Subscription } from 'rxjs';
 
 @Component({
-	selector: 'conduit-settings-sysque-elevation-tag',
+  selector: 'conduit-settings-sysque-elevation-tag',
   templateUrl: './conduit-settings-elevation-tag.component.html',
   styleUrls: ['./conduit-settings-elevation-tag.component.scss'],
   standalone: false

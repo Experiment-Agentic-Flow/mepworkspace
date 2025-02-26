@@ -12,7 +12,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CanvasCallback, LeftNavigationType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { LeftNavigationType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
@@ -22,10 +22,9 @@ import { StateService } from '../../application-services/state.service';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { GraphicalTakeoffKeyboardShortcutConfig } from '../../components/keyboard-shortcuts/graphical-takeoff-keyboard-shortcut.config';
 import { KeyboardShortcutData } from '../../components/keyboard-shortcuts/keyboard-shortcuts.component';
-import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
 
 @Component({
-	selector: 'mep-drawing-viewer',
+  selector: 'mep-drawing-viewer',
   templateUrl: './detached-graphical-takeoff.component.html',
   styleUrls: ['./detached-graphical-takeoff.component.scss'],
   standalone: false
@@ -92,7 +91,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private activatedRoute: ActivatedRoute,
     private annotationSerializer: AnnotationSerializer,
     private annotationsFacade: AnnotationsFacade,
-    private canvasCallbackHandler: CanvasCallbackHandler,
     private drawingsApi: DrawingsApi,
     private keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig,
     private multiWindowService: MultiWindowService,
@@ -179,18 +177,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.activeAnnotations = objects;
     this.drawingChanged = false;
-  }
-
-  onNotifyUser(event: CanvasCallback) {
-    this.canvasCallbackHandler.handleNotifyCallback(event, {
-      cannotDeleteMultiDrawingLinkCallback: () => {
-        this.showToastMultiRunDeleteWarning();
-      },
-    });
-  }
-
-  private showToastMultiRunDeleteWarning() {
-    this.toastService.warning(this.translocoService.translate('sharedAnnotations.multiPageRun.toast.deleteWarning'));
   }
 
   onSelectedDrawingChanged = (selectedDrawing) => {

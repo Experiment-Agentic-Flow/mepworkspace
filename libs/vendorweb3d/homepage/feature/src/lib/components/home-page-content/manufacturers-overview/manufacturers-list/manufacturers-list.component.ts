@@ -8,7 +8,7 @@ import {
 import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
 
 @Component({
-	selector: 'mep-manufacturers-list',
+  selector: 'mep-manufacturers-list',
   templateUrl: './manufacturers-list.component.html',
   styleUrls: ['./manufacturers-list.component.scss'],
   standalone: false
@@ -21,7 +21,4 @@ export class ManufacturersListComponent {
   titleIcon = manufacturersTitleIcon;
   linkText = manufacturersLinkText;
   linkIcon = manufacturersLinkIcon;
-
-  constructor() {}
-
 }

@@ -2,7 +2,7 @@
 import { MenuGroup } from "../ribbon-commands";
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "tool-group",
     templateUrl: "./tool-group.component.html",
     styleUrls: [],

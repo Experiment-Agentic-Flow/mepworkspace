@@ -1,32 +1,32 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingCompareAlignContainerComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { TranslocoService } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { LinkTakeoffComponent } from '../link-takeoff/link-takeoff.component';
 import { LiveCountGraphicalTakeoffComponent } from './livecount-graphical-takeoff.component';
-import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
 describe('LiveCountGraphicalTakeoffComponent', () => {
   let annotationsApi: AnnotationsApi;
   let canvasManager: CanvasManager;
+  let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let drawingCompareApi: DrawingCompareApi;
   let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
-  let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let navigationFacade: NavigationFacade;
   let toastService: ToastService;
+  let translocoService: TranslocoService;
 
   let component: LiveCountGraphicalTakeoffComponent;
   let fixture: ComponentFixture<LiveCountGraphicalTakeoffComponent>;
@@ -39,7 +39,8 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
     spyOnAllFunctions(toastService);
 
     annotationsApi = MockService(AnnotationsApi, {
-      linkedAnnotationGroupsPersistenceRequiresHandling$: new BehaviorSubject<AnnotationGroupPersistenceData>(null),
+      linkedAnnotationGroupsPersistenceRequiresHandling$: new Subject<AnnotationGroupPersistenceData>(),
+      linkedAnnotationGroupsDeletionRequiresHandling$: new Subject<AnnotationGroup>(),
       persistGroups: jest.fn(),
     });
     spyOnAllFunctions(annotationsApi);
@@ -61,6 +62,9 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       },
     });
 
+    translocoService = MockService(TranslocoService);
+    spyOnAllFunctions(translocoService);
+
     await TestBed.configureTestingModule({
       declarations: [
         LiveCountGraphicalTakeoffComponent,
@@ -77,6 +81,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: SharedGraphicalTakeoffApi, useValue: graphicalTakeoffApi },
+        { provide: TranslocoService, useValue: translocoService },
       ],
     }).compileComponents();
   });
@@ -103,13 +108,31 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       };
 
       const linkedAnnotationGroupsPersistenceRequiresHandling$ =
-        annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as BehaviorSubject<AnnotationGroupPersistenceData>;
+        annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
       linkedAnnotationGroupsPersistenceRequiresHandling$.next(
         annotationGroupPersistenceData as AnnotationGroupPersistenceData
       );
 
       expect(annotationsApi.persistGroups).toHaveBeenCalledWith(annotationGroupPersistenceData);
+    });
+  });
+
+  describe('linkedAnnotationGroupsDeletionRequiresHandling$', () => {
+    it('should show warning message via toast', () => {
+      const annotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+
+      const linkedAnnotationGroupsDeletionRequiresHandling$ =
+        annotationsApi.linkedAnnotationGroupsDeletionRequiresHandling$ as Subject<AnnotationGroup>;
+
+      linkedAnnotationGroupsDeletionRequiresHandling$.next(annotationGroup as AnnotationGroup);
+
+      expect(toastService.warning).toHaveBeenCalled();
+      expect(translocoService.translate).toHaveBeenCalledWith('cannotDeleteTakeoffToast');
     });
   });
 

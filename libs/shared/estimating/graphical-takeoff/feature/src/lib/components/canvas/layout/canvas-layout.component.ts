@@ -20,7 +20,7 @@ export const SIZES_STORAGE_KEY = 'canvasLayoutSizes';
  * </mep-canvas-layout>
  */
 @Component({
-	selector: 'mep-canvas-layout',
+  selector: 'mep-canvas-layout',
   templateUrl: './canvas-layout.component.html',
   styleUrls: ['./canvas-layout.component.scss'],
   standalone: false

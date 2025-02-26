@@ -8,7 +8,7 @@ import { ConfirmationPopUp } from '@hcworkspace/sxui/settings/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
-	selector: 'mep-integration-settings',
+  selector: 'mep-integration-settings',
   templateUrl: './integration-settings.component.html',
   styleUrls: ['./integration-settings.component.scss'],
   standalone: false

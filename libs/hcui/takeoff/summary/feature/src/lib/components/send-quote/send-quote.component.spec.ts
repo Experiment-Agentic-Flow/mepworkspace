@@ -50,7 +50,7 @@ describe('SendQuoteComponent', () => {
   };
 
   @Component({
-	selector: 'mep-contact-select', template: '',
+  selector: 'mep-contact-select', template: '',
   standalone: false
 })
   class ContactSelectStubComponent {

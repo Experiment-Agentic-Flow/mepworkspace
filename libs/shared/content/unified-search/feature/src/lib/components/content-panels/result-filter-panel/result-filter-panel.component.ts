@@ -12,7 +12,7 @@ import { IResultFilterPanelComponent } from '@hcworkspace/shared/content/unified
 import { combineLatest, Subject } from 'rxjs';
 
 @Component({
-	selector: 'mep-content-search-result-filter-panel',
+  selector: 'mep-content-search-result-filter-panel',
   templateUrl: './result-filter-panel.component.html',
   styleUrls: ['./result-filter-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

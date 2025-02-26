@@ -3,12 +3,13 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Variable, VariableChoice } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { VariableUtilities } from '../../variables/variable-utilities';
-import { DataType, FieldPath, FieldUtils, FocusHelper, FormatParse, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common'
+import { FieldPath, FieldUtils, FocusHelper, FormatParse } from '@hcworkspace/ecui/utils-common'
 import { TextInputLogic, TextInputLogicMode, UnitSearchProvider, SuggestionSelection, TextInputValidator, TextInputErrorCodes, TableGetRowInfo, MoreKeys, DropdownItem, TableValidateInputField, TableComponent } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: 'edit-variable',
     templateUrl: './edit-variable.component.html',
     styleUrls: ['./edit-variable.component.scss'],

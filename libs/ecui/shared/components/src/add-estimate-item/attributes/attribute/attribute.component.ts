@@ -2,7 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, 
 import { WbsAttribute } from '../models/wbs-attribute';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
-import { ChangeType, FieldPath, FieldUtils, JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, FieldUtils, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { WbsHierarchy, WbsType, WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsLoadSaveService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -14,7 +14,7 @@ export class Breadcrumb {
 }
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
   selector: 'wbs-attribute',
   templateUrl: './attribute.component.html',
   styleUrls: ['./attribute.component.css'],

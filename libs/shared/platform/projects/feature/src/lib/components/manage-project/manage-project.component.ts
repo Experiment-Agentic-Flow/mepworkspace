@@ -33,7 +33,7 @@ import { StateService } from '../../application-services/state.service';
 import { ManageProjectService } from '../../services/manage-project.service';
 
 @Component({
-	selector: 'mep-manage-project',
+  selector: 'mep-manage-project',
   templateUrl: './manage-project.component.html',
   styleUrls: ['./manage-project.component.scss'],
   standalone: false

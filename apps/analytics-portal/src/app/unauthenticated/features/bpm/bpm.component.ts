@@ -20,7 +20,7 @@ import { Title } from '@angular/platform-browser';
 import { environment } from '../../../../../src/environments/environment';
 
 @Component({
-	selector: 'app-bpm',
+  selector: 'app-bpm',
   templateUrl: './bpm.component.html',
   styleUrls: ['../features.scss'],
   standalone: false

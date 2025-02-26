@@ -6,7 +6,7 @@ import { ChipLiteComponent } from "../chip-lite.component/chip-lite.component";
  * Light weight chip with a label and delete event.
  */
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "chip-lite-delete",
     templateUrl: "./chip-lite-delete.component.html",
     styleUrls: [

@@ -1,7 +1,7 @@
 import { Component, ContentChild, Input, OnInit, TemplateRef } from '@angular/core';
 
 @Component({
-	selector: 'mep-accordion',
+  selector: 'mep-accordion',
   templateUrl: './accordion.component.html',
   styleUrls: ['./accordion.component.scss'],
   standalone: false

@@ -12,7 +12,7 @@ import { QuotesAndOrdersListGridColumnDefinition } from './configuration/quotes-
 import { DxDataGridComponent } from 'devextreme-angular';
 
 @Component({
-	selector: 'mep-quotes-and-orders-list-grid',
+  selector: 'mep-quotes-and-orders-list-grid',
   templateUrl: './quotes-and-orders-list-grid.component.html',
   styleUrls: ['./quotes-and-orders-list-grid.component.scss'],
   providers: [QuotesAndOrdersListGridConfig, QuotesAndOrdersListGridColumnDefinition],

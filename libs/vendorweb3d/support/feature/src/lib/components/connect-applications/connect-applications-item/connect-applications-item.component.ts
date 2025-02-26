@@ -1,15 +1,15 @@
-import { Component, EventEmitter, Input, OnInit, Output, Renderer2 } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, Renderer2 } from '@angular/core';
 import { ConnectItemTypesEnum } from '@hcworkspace/vendorweb3d/support/model';
 import { ConnectApplicationService } from '../../../services/connect-applications/connect-applications.service';
 import { Subject, takeUntil } from 'rxjs';
 
 @Component({
-	selector: 'mep-connect-applications-item',
+  selector: 'mep-connect-applications-item',
   templateUrl: './connect-applications-item.component.html',
   styleUrl: './connect-applications-item.component.scss',
   standalone: false
 })
-export class ConnectApplicationsItemComponent implements OnInit {
+export class ConnectApplicationsItemComponent implements OnInit, OnDestroy {
   @Input() type: ConnectItemTypesEnum;
   @Input() title: string;
   @Input() id: string;

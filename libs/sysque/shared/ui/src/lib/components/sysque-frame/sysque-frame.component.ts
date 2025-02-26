@@ -5,7 +5,7 @@
 import { Component, Input, ChangeDetectionStrategy} from '@angular/core';
 
 @Component({
-	selector: 'sysque-frame',
+  selector: 'sysque-frame',
   templateUrl: './sysque-frame.component.html',
   styleUrls: ['./sysque-frame.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

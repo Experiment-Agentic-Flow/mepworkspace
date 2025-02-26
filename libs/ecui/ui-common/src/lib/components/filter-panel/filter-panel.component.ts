@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, AfterViewChecked, OnDestroy } from '@angular/core';
-import { ChangeType, ConditionCriteria, DataType, DisplayCategory, FieldUtils, FocusHelper, ValuesProvider } from "@hcworkspace/ecui/utils-common";
+import { DisplayCategory, FieldUtils, FocusHelper, ValuesProvider } from "@hcworkspace/ecui/utils-common";
+import { ConditionCriteria, ChangeType, DataType } from "@hcworkspace/ecui/utils-common-model";
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { Subject, Subscription } from 'rxjs';
@@ -9,7 +10,7 @@ import { ViewConditionInfo } from 'libs/ecui/ui-common/src/lib/components/spread
 import { FilterModel } from './filter-model';
 
 @Component({
-	selector: 'twineworkspace-filter-panel',
+  selector: 'twineworkspace-filter-panel',
   templateUrl: './filter-panel.component.html',
   styleUrls: ['./filter-panel.component.scss', '../group-sort/group-sort-panel/group-sort-panel.component.scss'],
   standalone: false

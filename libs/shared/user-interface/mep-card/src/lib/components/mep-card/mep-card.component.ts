@@ -2,7 +2,7 @@ import { Component, ContentChild, Input, TemplateRef } from '@angular/core';
 import { Router } from '@angular/router';
 
 @Component({
-	selector: 'mep-card',
+  selector: 'mep-card',
   templateUrl: './mep-card.component.html',
   styleUrls: ['./mep-card.component.scss'],
   standalone: false

@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter, ChangeDetectorRef } from "@angu
 import { ComboBoxComponent } from "../combobox.component";
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "check-box-combo-box",
     templateUrl: "./checkbox-combobox.component.html",
     styleUrls: [

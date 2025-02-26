@@ -11,13 +11,11 @@ import { StateService } from '../application-services/state.service';
 import { getPropertiesForAdditionalPSet } from '@hcworkspace/livecount/models/data-access';
 import { Injectable, OnDestroy } from '@angular/core';
 import { MappingQuantities } from '../assets/default-data/mapping-quantities';
-import { isEqual } from 'lodash-es';
 
 @Injectable()
 export class AddModelDialogService implements OnDestroy {
   unsubscribe$ = new Subject<void>();
   public readonly itemTypes: ItemType[] = this.quantityTakeoffService.getItemTypes();
-  private isTemplateChange = false;
 
   private readonly allModelProperties = new BehaviorSubject<PropertyInfo[]>([]);
   private readonly selectedTemplate = new BehaviorSubject<Template | undefined>(undefined);
@@ -79,17 +77,16 @@ export class AddModelDialogService implements OnDestroy {
       )
       .subscribe((template) => {
         if (template) {
-          this.isTemplateChange = true;
           const selectedItemTypes = this.itemTypes.filter((type) => template.itemTypes.includes(type.id));
-          const selectedModelProperties = this.allModelProperties
-            .getValue()
-            .filter((property) => template.modelProperties.includes(property.id));
+          const allModelProperties = this.allModelProperties.getValue();
+          const selectedModelProperties = allModelProperties.filter((property) => template.modelProperties.includes(property.id));
+          const propertyIds = selectedModelProperties.map(x => x.id);
           const selectedQuantityFieldMappings = template.quantityMappings.map((mapping) => ({
             id: mapping.quantityName,
             name: MappingQuantities[mapping.quantityName],
-            mappingFields: mapping.mappingFields,
+            mappingFields: mapping.mappingFields.filter(field => propertyIds.includes(field))
           }));
-          const selectedToiBuilderProperties = template.groupProperties;
+          const selectedToiBuilderProperties = template.groupProperties.filter(field => propertyIds.includes(field));
 
           this.selectedItemTypes.next(selectedItemTypes);
           this.selectedModelProperties.next(selectedModelProperties);
@@ -109,13 +106,8 @@ export class AddModelDialogService implements OnDestroy {
 
   setSelectedProperties(selectedModelProperties: PropertyInfo[]) {
     this.selectedModelProperties.next(selectedModelProperties);
-
-    if (!this.isTemplateChange) {
-      this.reconcileSelectedQuantityFieldMappings(selectedModelProperties);
-      this.reconcileSelectedToiBuilderProperties(selectedModelProperties);
-    }
-
-    this.isTemplateChange = false;
+    this.reconcileSelectedQuantityFieldMappings(selectedModelProperties);
+    this.reconcileSelectedToiBuilderProperties(selectedModelProperties);
   }
 
   setSelectedQuantityFieldMappings(selectedQuantityFieldMappings: SelectedQuantityFieldMapping[]) {

@@ -7,7 +7,7 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { take } from 'rxjs';
 
 @Component({
-	template: `
+  template: `
     <div
       *dxTemplate="let cell of 'sourceTemplate'"
       [attr.data-test-row]="cell.rowIndex"

@@ -37,7 +37,7 @@ class UniqueItemNameStubDirective {
 }
 
 @Component({
-	selector: 'mep-point-style-viewer', template: '',
+  selector: 'mep-point-style-viewer', template: '',
   standalone: false
 })
 class PointStyleViewerStubComponent {

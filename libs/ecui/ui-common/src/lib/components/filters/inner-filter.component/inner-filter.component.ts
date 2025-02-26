@@ -1,12 +1,13 @@
 import { Component, Input, Output, EventEmitter, OnDestroy, OnInit } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { FilterSource, FilterChangeEvent, FilterItem, FilterChangeTypes } from '../filter-conditions/filter-source';
-import { DataType, DataTypeUtils, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { DataTypeUtils, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FilterConditionTypes, FilterConditionTypeUtils, NoneCondition } from '../filter-conditions/filter-conditions';
 import { KeyboardEventKey } from '../../common/keyboard';
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
   selector: 'inner-filter',
   templateUrl: './inner-filter.component.html',
   styleUrls: ['../filter-combobox-component/filter-combobox-component.css'],

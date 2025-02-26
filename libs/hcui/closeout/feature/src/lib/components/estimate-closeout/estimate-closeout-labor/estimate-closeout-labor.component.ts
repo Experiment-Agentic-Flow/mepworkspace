@@ -11,7 +11,7 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { aptrinsicEvents } from '../../../aptrinsic/aptrinsic-events';
 
 @Component({
-	selector: 'mep-estimate-closeout-labor',
+  selector: 'mep-estimate-closeout-labor',
   templateUrl: './estimate-closeout-labor.component.html',
   styleUrls: ['./estimate-closeout-labor.component.scss'],
   standalone: false

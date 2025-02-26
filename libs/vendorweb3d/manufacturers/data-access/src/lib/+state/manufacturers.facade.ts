@@ -9,7 +9,6 @@ import { manufacturersQuery } from './manufacturers.selectors';
 export class Vendorweb3dManufacturersFacade {
   manufacturersItems$ = this.store.select(manufacturersQuery.selectManufacturersItems);
   areManufacturersLoading$ = this.store.select(manufacturersQuery.selectManufacturersLoading);
-  manufacturersLoadingError$ = this.store.select(manufacturersQuery.selectManufacturersError);
 
   constructor(
     protected store: Store<fromManufacturers.ManufacturersPartialState>,

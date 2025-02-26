@@ -68,7 +68,7 @@ type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
 
 @Component({
-	selector: 'mep-summary-grid',
+  selector: 'mep-summary-grid',
   templateUrl: './summary-grid.component.html',
   styleUrls: ['./summary-grid.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

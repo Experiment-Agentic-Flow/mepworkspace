@@ -13,7 +13,7 @@ import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config'
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 @Component({
-	selector: 'mep-hcui-all-estimate-grid',
+  selector: 'mep-hcui-all-estimate-grid',
   templateUrl: './all-estimate-grid.component.html',
   styleUrls: ['./all-estimate-grid.component.scss'],
   standalone: false

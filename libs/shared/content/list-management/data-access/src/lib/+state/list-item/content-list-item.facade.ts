@@ -10,6 +10,7 @@ import { getIsAddItemSpinnerVisible, getSanitizedItemsCount } from './content-li
 export class ContentListItemFacade {
   itemAddedSuccess$ = this.actions$.pipe(ofType(ListItemActions.itemAddedToListSuccess));
   itemAddedFailure$ = this.actions$.pipe(ofType(ListItemActions.itemAddedToListFailure));
+  itemMovedSuccess$ = this.actions$.pipe(ofType(ListItemActions.moveListItemSuccess));
   isAddItemSpinnerVisible = this.store.selectSignal(getIsAddItemSpinnerVisible);
   sanitizedItemsCount = this.store.selectSignal(getSanitizedItemsCount);
 
@@ -71,8 +72,12 @@ export class ContentListItemFacade {
     );
   }
 
-  loadListItems(listId: string) {
-    this.store.dispatch(ListItemActions.loadItems({ listId }));
+  loadListItems(listId: string, orderBy?: string) {
+    this.store.dispatch(ListItemActions.loadItems({ listId, orderBy }));
+  }
+
+  moveListItem(itemId: string, lowerBoundId?: string, upperBoundId?: string) {
+    this.store.dispatch(ListItemActions.moveListItem({ itemId, lowerBoundId, upperBoundId }));
   }
 
   constructor(

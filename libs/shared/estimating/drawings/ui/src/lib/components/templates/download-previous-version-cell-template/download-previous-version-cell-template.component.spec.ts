@@ -9,7 +9,7 @@ import { DownloadPreviousVersionCellTemplateComponent } from './download-previou
 validateDevExtremeLicense();
 
 @Component({
-	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
+  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-download-previous-version-cell-template> </mep-download-previous-version-cell-template>
   </dx-data-grid>`,
   standalone: false

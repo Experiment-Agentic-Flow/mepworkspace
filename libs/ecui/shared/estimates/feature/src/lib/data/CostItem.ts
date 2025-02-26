@@ -5,10 +5,11 @@ import { WbsItem } from './WbsItem';
 import { CostType } from './CostType';
 import { CostCenter } from './CostCenter';
 import { TypeId } from './TypeId';
-import { Enumerable, FieldPath, FlagField, RepositoryById, RepositoryByKeys, Undefined, ValueToText } from "@hcworkspace/ecui/utils-common";;
+import { Enumerable, FieldPath, FlagField, RepositoryById, RepositoryByKeys, Undefined } from "@hcworkspace/ecui/utils-common";;
 import { Guid } from 'guid-typescript';
 import { CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { ChangeMethod, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
+import { TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
+import { ChangeMethod, ValueToText } from '@hcworkspace/ecui/utils-common-model';
 import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 // tslint:disable:member-ordering

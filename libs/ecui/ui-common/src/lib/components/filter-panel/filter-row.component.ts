@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { Guid } from 'guid-typescript';
-import { DataType, DataTypeUtils, DisplayCategory, FieldInfo, FieldUtils } from "@hcworkspace/ecui/utils-common";
+import { DataTypeUtils, DisplayCategory, FieldUtils } from "@hcworkspace/ecui/utils-common";
+import { DataType, FieldInfo } from "@hcworkspace/ecui/utils-common-model";
 import { FilterModel } from './filter-model';
 import { FilterChangeEvent, FilterChangeTypes, FilterItem } from 'libs/ecui/ui-common/src/lib/components/filters/filter-conditions/filter-source';
 import { FieldListDropdownComponent } from 'libs/ecui/ui-common/src/lib/components/field-list-dropdown/field-list-dropdown.component';
@@ -9,7 +10,7 @@ import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/
 import { ViewConditionInfo } from "@hcworkspace/ecui/ui-common";
 
 @Component({
-	selector: 'twineworkspace-filter-row',
+  selector: 'twineworkspace-filter-row',
   templateUrl: './filter-row.component.html',
   styleUrls: ['./filter-row.component.scss', '../group-sort/group-sort-row/group-sort-row.component.scss'],
   standalone: false

@@ -18,7 +18,7 @@ enum TextColor {
 }
 
 @Component({
-	template: `
+  template: `
     <div
       *dxTemplate="let cell of 'statusTemplate'"
       [attr.data-test-row]="cell.rowIndex"

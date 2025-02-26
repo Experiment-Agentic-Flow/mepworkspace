@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-	selector: 'mep-connect-drawings-folders-dropdown',
+  selector: 'mep-connect-drawings-folders-dropdown',
   templateUrl: './connect-drawings-folders-dropdown.component.html',
   styleUrls: ['./connect-drawings-folders-dropdown.component.scss'],
   standalone: false

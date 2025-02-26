@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
-	selector: 'mep-supplier-price-cell-template',
+  selector: 'mep-supplier-price-cell-template',
   template: `
     <div
       *dxTemplate="let cell of 'supplierPriceCellTemplate'"

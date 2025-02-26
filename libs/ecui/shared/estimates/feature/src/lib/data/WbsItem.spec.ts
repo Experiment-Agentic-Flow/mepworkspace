@@ -5,7 +5,7 @@ import { EstimateDataSource } from './EstimateDataSource';
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { EstimatingEntity } from './TwineRec';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
-import { ChangeMethod } from '@hcworkspace/ecui/ui-common';
+import { ChangeMethod } from  '@hcworkspace/ecui/utils-common-model';
 
 describe('WbsItem', () => {
   let estimate: Estimate;

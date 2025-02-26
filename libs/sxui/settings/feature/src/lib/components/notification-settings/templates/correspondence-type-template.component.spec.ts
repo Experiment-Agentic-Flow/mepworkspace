@@ -7,7 +7,7 @@ import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco
 import { of } from 'rxjs';
 
 @Component({
-	template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column [dataField]="dataField" [caption]="caption" cellTemplate="correspondenceTypeTemplate"></dxi-column>
     <mep-correspondence-type-template></mep-correspondence-type-template>
   </dx-data-grid>`,

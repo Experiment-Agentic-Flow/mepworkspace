@@ -10,7 +10,7 @@ import { take } from 'rxjs/operators';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
-	selector: 'mep-notification-settings',
+  selector: 'mep-notification-settings',
   templateUrl: './notification-settings.component.html',
   styleUrls: ['./notification-settings.component.scss'],
   standalone: false

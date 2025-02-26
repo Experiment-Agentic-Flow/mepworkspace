@@ -25,7 +25,7 @@ import { AlertStatus, IAlert } from "../../../../../../shared/ui/src/lib/compone
 
 // This component contains the implementation of the System Manager dialog
 @Component({
-	selector: 'system-manager',
+  selector: 'system-manager',
   templateUrl: './system-manager.component.html',
   styleUrls: ['./system-manager.component.scss'],
   standalone: false

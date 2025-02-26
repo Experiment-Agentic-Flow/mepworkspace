@@ -8,7 +8,7 @@ import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { Router } from '@angular/router';
 
 @Component({
-	selector: 'mep-purchase-lists',
+  selector: 'mep-purchase-lists',
   templateUrl: './purchase-lists.component.html',
   styleUrl: './purchase-lists.component.scss',
   standalone: false

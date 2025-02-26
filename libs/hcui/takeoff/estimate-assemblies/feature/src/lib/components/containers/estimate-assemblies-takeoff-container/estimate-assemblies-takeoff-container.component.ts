@@ -4,7 +4,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Observable } from 'rxjs';
 
 @Component({
-	selector: 'mep-estimate-assemblies-takeoff-container',
+  selector: 'mep-estimate-assemblies-takeoff-container',
   templateUrl: './estimate-assemblies-takeoff-container.component.html',
   styleUrls: ['./estimate-assemblies-takeoff-container.component.scss'],
   providers: [EstimateAssembliesTakeoffContainerFacade],
