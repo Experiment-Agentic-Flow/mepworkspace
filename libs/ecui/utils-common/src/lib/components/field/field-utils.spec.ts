@@ -30,12 +30,12 @@ describe('FieldUtils', () => {
 
   it('should toLocaleUpperCase', () => {
     let result = FieldUtils.toLocaleUpperCase("Name");
-    expect(result).toBe("name");
+    expect(result).toBe("NAME");
     result = FieldUtils.toLocaleUpperCase("");
     expect(result).toBe("");
     FieldUtils.comparisonLocale = "en-CA";
     result = FieldUtils.toLocaleUpperCase("Name");
-    expect(result).toBe("name");
+    expect(result).toBe("NAME");
     FieldUtils.comparisonLocale = "de-DE";
     result = FieldUtils.toLocaleUpperCase("ü");
     expect(result).toBe("Ü");

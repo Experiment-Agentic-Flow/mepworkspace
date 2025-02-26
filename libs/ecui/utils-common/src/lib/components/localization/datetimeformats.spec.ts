@@ -7,17 +7,17 @@ describe('DateTimeFormats', () => {
   beforeEach(() => {});
 
   it('should handler default', () => {
-    const result = new DateTimeFormats(undefined);
-    expect(result.localeId.primary).toBe("en");
     dtf.localeId = new LocaleId('en-US');
     console.log('locale: ' + JSON.stringify(dtf.localeId));
     expect(dtf.use24HourTime).toBe(false);
-    dtf.localeId = new LocaleId('de-DE');
-    expect(dtf.use24HourTime).toBe(true);
     expect(dtf.wijmoDateAndTimeControlFormat).toBe('dddd, MMMM dd yyyy hh:mm:ss tt');
     expect(dtf.wijmoDateControlFormat).toBe('dddd, MMMM dd yyyy');
     expect(dtf.wijmoDateFormat).toBe('dddd, MMMM dd, yyyy');
     expect(dtf.wijmoTimeControlFormat).toBe('hh:mm:ss tt');
+    dtf.localeId = new LocaleId('de-DE');
+    expect(dtf.use24HourTime).toBe(true);
+    const result = new DateTimeFormats(undefined);
+    expect(result.localeId.primary).toBe("en");
   });
 
 });
