@@ -105,6 +105,9 @@ export class AssemblyDetailsGridComponent {
 
       // Create a copy of the assemblyItems in the state
       this.assemblyItems = cloneDeep(assemblyItems);
+      this.assemblyItems.forEach((assemblyItem) => {
+        assemblyItem.isQuotedItem = assemblyItem.isQuotedItem || false;
+      })
       this.gridOptions.dataSource = this.assemblyItems;
 
       // Unselect the row to avoid corner cases where the assembly "type" is changed but the user can still delete (or not) the row
@@ -228,6 +231,7 @@ export class AssemblyDetailsGridComponent {
       frequency: updateAssemblyItem.frequency,
       calculationBase: updateAssemblyItem.calculationBase,
       sanitizedProps: updateAssemblyItem.sanitizedProps,
+      isQuotedItem: updateAssemblyItem.isQuotedItem,
     } as AssemblyItemUpdate);
   };
 

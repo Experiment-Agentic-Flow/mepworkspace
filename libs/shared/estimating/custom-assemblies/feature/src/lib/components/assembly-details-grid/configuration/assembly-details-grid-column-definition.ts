@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AssemblyItemUi, CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import {
   createColumnOptions,
   createCustomRule,
@@ -10,7 +10,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-template.component';
 import { FrequencyCellTemplateComponent } from './grid-templates/frequency-cell-template.component';
 import { Constants } from '../../../util/constants';
-import { QuotedItemCellTemplate } from './grid-templates/quoted-item-cell-template.component';
 export enum CalculationBaseTypeCombination {
   CountAndLength,
   All,
@@ -53,17 +52,15 @@ export class AssemblyDetailsGridColumnDefinition {
   get quotedItem(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'isQuotedItem',
+      dataType: 'boolean',
       caption: "Quoted Item",
       allowResizing: true,
       allowSorting: false,
       allowFiltering: false,
-      allowEditing: false,
       alignment: 'center',
       width: 60,
-      customCellTemplate: {
-        templateName: 'quotedItemCellTemplate',
-        component: QuotedItemCellTemplate,
-      },
+      showEditorAlways: true,
+      allowEditing: true,
       allowHiding: false,
     });
   }
