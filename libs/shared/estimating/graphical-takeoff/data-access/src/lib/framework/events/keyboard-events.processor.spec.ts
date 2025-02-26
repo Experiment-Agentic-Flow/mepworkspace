@@ -8,7 +8,6 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { ImageAnnotationProcessor } from '../../application-services/image-annotation.processor';
 import { StateService } from '../../application-services/state.service';
-import CallbackInvoker from '../core/callback-invoker';
 import { PasteManager } from '../core/paste-manager';
 import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
@@ -30,11 +29,6 @@ describe('KeyboardEventsProcessor', () => {
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
-
-    CallbackInvoker.invoke = () => {};
-
-    jest.spyOn(CallbackInvoker, 'invoke');
-    jest.spyOn(CallbackInvoker, 'invokeNotify');
     jest.spyOn(Utilities, 'setCursors');
     jest.spyOn(window, 'setTimeout');
 

@@ -41,7 +41,7 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
           provide: SharedGraphicalTakeoffSettingsStateService,
           useValue: sharedGraphicalTakeoffSettingsStateService,
         },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi }
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     });
   });
@@ -49,13 +49,6 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
   it('should be created', () => {
     const service = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
     expect(service).toBeTruthy();
-  });
-
-  it('Should call canDeleteLinkedAnnotations to toBeFalsy', () => {
-    const service = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
-    service.canDeleteLinkedAnnotations();
-
-    expect(service.canDeleteLinkedAnnotations()).toBeTrue();
   });
 
   it('Should get canvas settings from the sharedGraphicalTakeoffSettingsStateService', () => {

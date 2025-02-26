@@ -26,6 +26,10 @@ export class ProductListItemComponent {
 
   handleCheckboxClick(event: ValueChangedEvent, data: Product): void {
     event.event?.stopPropagation();
-    event.value ? this.selectProducts.emit(data) : this.removeSelectedProduct.emit(data.id);
+    if (event.value) {
+      this.selectProducts.emit(data);
+    } else {
+      this.removeSelectedProduct.emit(data.id);
+    }
   }
 }
