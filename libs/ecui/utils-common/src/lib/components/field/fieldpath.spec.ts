@@ -150,15 +150,15 @@ describe('FieldPath', () => {
         let result: string;
 
         result = FieldPath.downCaseIdentifierFirstCharacter("");
-        expect(result.length).toEqual("");
+        expect(result).toEqual("");
         
         result = FieldPath.downCaseIdentifierFirstCharacter("PropertyName");
-        expect(result.length).toEqual("propertyName");
+        expect(result).toEqual("propertyName");
   
         result = FieldPath.downCaseIdentifierFirstCharacter("P");
-        expect(result.length).toEqual("p");
+        expect(result).toEqual("p");
 
         result = FieldPath.downCaseIdentifierFirstCharacter("propertyName");
-        expect(result.length).toEqual("propertyName");        
+        expect(result).toEqual("propertyName");        
       });  
   });

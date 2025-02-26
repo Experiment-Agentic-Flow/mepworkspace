@@ -1062,7 +1062,7 @@
     "wbsItemHasNoAttachedAssemblies": "No Assemblies have the selected WBS Item attached",
     "wbsItemHasNoAttachedAssembliesGuide": "Navigate through the Work Breakdown Structure to locate the appropriate Assemblies",
     "noWbsItemsMatchSearch": "No WBS Items match the search text",
-    "noWbsItemsMatchSearchGuide": "To find some Wbs Items by Code, Name, change your search text and click the Start Search button.",
+    "noWbsItemsMatchSearchGuide": "To find some Wbs Items by Code or Name, change your search text and click the Start Search button.",
     "noWbsItemsAvailable": "No WBS Items",
 
     "searchResultsLabel": "Search Results",    

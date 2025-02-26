@@ -1056,7 +1056,7 @@
     "wbsItemHasNoAttachedAssemblies": "nl - No Assemblies have the selected WBS Item attached",
     "wbsItemHasNoAttachedAssembliesGuide": "nl - Navigate through the Work Breakdown Structure to locate the appropriate Assemblies",
     "noWbsItemsMatchSearch": "nl - No WBS Items match the search text",
-    "noWbsItemsMatchSearchGuide": "nl - To find some Wbs Items by Code, Name, change your search text and click the Start Search button.",
+    "noWbsItemsMatchSearchGuide": "nl - To find some Wbs Items by Code or Name, change your search text and click the Start Search button.",
     "noWbsItemsAvailable": "nl - No WBS Items",
 
     "searchResultsLabel": "nl - Search Results",    
