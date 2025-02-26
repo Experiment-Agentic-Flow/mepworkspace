@@ -5,7 +5,7 @@ import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { MockService } from 'ng-mocks';
 import { firstValueFrom, Observable, of } from 'rxjs';
-import { canActivateWithSelectedEstimate } from './estimates.guard';
+import { canActivateWithSelectedEstimate } from './with-selected-estimate.guard';
 
 describe('canActivateWithSelectedEstimate', () => {
   let estimatesFacade: HcuiEstimatesFacade;
