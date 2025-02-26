@@ -21,9 +21,13 @@ export const editTypical = createAction(
 
 export const addItemsToTypical = createAction('[Typicals] Add Items To Typical', props<{ typicalInfo: {typicalHeaderId: string; typicalDefinitionIds: string[] }}>());
 
-export const editTypicalSuccess = createAction('[Typicals] Edit Typical Success', props<{ response: boolean }>());
+export const editTypicalSuccess = createAction('[Typicals] Edit Typical Success', 
+  props<{ typicalHeaderId: string }>()
+);
 
-export const addItemsToTypicalSuccess = createAction('[Typicals] Add Items To Typical Success', props<{ response: boolean }>());
+export const addItemsToTypicalSuccess = createAction('[Typicals] Add Items To Typical Success', 
+  props<{ typicalHeaderId: string }>()
+);
 
 export const getTypicalDefinition = createAction('[Typicals] Get Typical Definition',
   props<{ estimateId: string, typicalHeaderId: string }>()

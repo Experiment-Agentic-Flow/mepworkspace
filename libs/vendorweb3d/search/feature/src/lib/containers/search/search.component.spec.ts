@@ -13,7 +13,7 @@ import { BehaviorSubject, of, Subject } from 'rxjs';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import {
   ProductsViewTypes,
-  FILTERS_DATA_MOCK,
+  FILTERS_TEST_DATA_MOCK,
   FILTERS_TYPES,
   MOCKED_SCHEDULE,
   Schedule,
@@ -23,9 +23,7 @@ import {
   ActionType,
   DEFAULT_RECORD_COUNT,
   DownloadFilesData,
-  PRODUCT_DETAILS_MOCK,
   PRODUCT_MOCK,
-  ProductDetails,
   ProductDetailsFile,
   PRODUCTS_OBJECT,
   SearchViewModes,
@@ -46,20 +44,18 @@ describe('SearchComponent', () => {
   let searchFacade: jest.Mocked<Vendorweb3dSearchFacade>;
   let searchService: jest.Mocked<SearchService>;
   let route: ActivatedRoute;
-  let productFacade: Vendorweb3dProductFacade;
   let searchControlService: SearchControlService;
   let queryParamsService: QueryParamsService;
-  let mockActivatedRoute: any;
+  let mockActivatedRoute: Partial<ActivatedRoute>;
   let licenseFacade: LicenseFacade;
   let authFacade: MepAuthenticateFacade;
   let popupService: PopupControlService;
-  let downloadFilesService: DownloadFilesService;
   let downloadsListSubject: BehaviorSubject<ProductDetailsFile[]>;
   let downloadNotificationsService: DownloadNotificationsService;
   let selectionService: ProductSelectionService;
 
   beforeAll(() => {
-    globalThis.ResizeObserver = jest.fn().mockImplementation((callback) => ({
+    globalThis.ResizeObserver = jest.fn().mockImplementation(() => ({
       observe: jest.fn(),
       unobserve: jest.fn(),
       disconnect: jest.fn(),
@@ -87,7 +83,7 @@ describe('SearchComponent', () => {
       removeSelectedProductsWithFiles: jest.fn(),
       clearSelectedProductsWithFiles: jest.fn(),
       filtersState$: of({ touched: true, ...FILTER_INITIAL_STATE }),
-      filtersData$: of(FILTERS_DATA_MOCK),
+      filtersData$: of(FILTERS_TEST_DATA_MOCK),
     };
 
     const searchServiceStub = {
@@ -146,7 +142,7 @@ describe('SearchComponent', () => {
       destroy: jest.fn(),
       toastConfig$: of({ message: 'Test Toast' }),
       actionType$: of(ActionType.Download),
-    } as any;
+    };
 
     const selectionServiceMock = {
       selectedProductsPerPage: {},
@@ -156,7 +152,7 @@ describe('SearchComponent', () => {
       deselectAllProductsOnPage: jest.fn(),
       clearSelectedProductsPerPage: jest.fn(),
       getProductsPageSelectionState: jest.fn().mockReturnValue({}),
-    } as any;
+    };
 
     await TestBed.configureTestingModule({
       declarations: [SearchComponent],
@@ -187,13 +183,11 @@ describe('SearchComponent', () => {
     searchFacade = TestBed.inject(Vendorweb3dSearchFacade) as jest.Mocked<Vendorweb3dSearchFacade>;
     searchService = TestBed.inject(SearchService) as jest.Mocked<SearchService>;
     route = TestBed.inject(ActivatedRoute);
-    productFacade = TestBed.inject(Vendorweb3dProductFacade);
     searchControlService = TestBed.inject(SearchControlService);
     queryParamsService = TestBed.inject(QueryParamsService);
     licenseFacade = TestBed.inject(LicenseFacade);
     authFacade = TestBed.inject(MepAuthenticateFacade);
     popupService = TestBed.inject(PopupControlService);
-    downloadFilesService = TestBed.inject(DownloadFilesService);
     downloadNotificationsService = TestBed.inject(DownloadNotificationsService);
     selectionService = TestBed.inject(ProductSelectionService);
   });
@@ -326,15 +320,6 @@ describe('SearchComponent', () => {
     expect(transformedFilters).toEqual([{ property: 'Manufacturer', values: ['test'] }]);
   });
 
-  it('should load product details and call showProductViewPopup when fetchAndShowProductDetails is called', () => {
-    jest.spyOn(component, 'showProductViewPopup');
-    const product = PRODUCT_MOCK as any;
-    const productDetails: ProductDetails = PRODUCT_DETAILS_MOCK as ProductDetails;
-    component.productDetails$ = of({}, productDetails);
-    component.fetchAndShowProductDetails(product);
-    expect(component.showProductViewPopup).toHaveBeenCalledWith(productDetails);
-  });
-
   it('should change products view', () => {
     component.toggleProductsView(ProductsViewTypes.GridView);
     expect(component.productsViewType).toEqual(ProductsViewTypes.GridView);
@@ -344,7 +329,28 @@ describe('SearchComponent', () => {
   });
 
   it('should call selectProductsWithFiles when event value is "null" and not all items are selected', () => {
-    component.items = [{ id: 1 }, { id: 2 }] as any;
+    component.items = component.items = [
+      {
+        id: 1,
+        manufacturer: 'Material',
+        description: 'ABB',
+        productLine: 'Line',
+        image: '',
+        path: '',
+        isFergusonApproved: false,
+        fileTypes: ['itm'],
+      },
+      {
+        id: 2,
+        manufacturer: 'Material',
+        description: 'ABB',
+        productLine: 'Line',
+        image: '',
+        path: '',
+        isFergusonApproved: false,
+        fileTypes: ['itm'],
+      },
+    ];
 
     component.productsPageSelectionState = false;
 
@@ -373,11 +379,9 @@ describe('SearchComponent', () => {
   });
 
   it('trackProducts should return product id', () => {
-    const product = { id: 5 } as any;
+    const result = component.trackProducts(PRODUCT_MOCK);
 
-    const result = component.trackProducts(0, product);
-
-    expect(result).toBe(5);
+    expect(result).toBe(1);
   });
 
   it('showToastNotificationChange should update showToastNotification to false', () => {
@@ -434,11 +438,9 @@ describe('SearchComponent', () => {
   });
 
   it('productSelected should call selectProductsWithFiles with the given product', () => {
-    const product = { id: 1 } as any;
+    component.productSelected(PRODUCT_MOCK);
 
-    component.productSelected(product);
-
-    expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith([product]);
+    expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith([PRODUCT_MOCK]);
   });
 
   it('loadProducts should use default param values and call search facade loadProducts', () => {
@@ -479,9 +481,30 @@ describe('SearchComponent', () => {
 
   describe('subscribeToProductSelection', () => {
     it('should update selectedProducts when receiving data', () => {
-      const productsMock = [{ id: 1 }, { id: 2 }];
+      const productsMock = [
+        {
+          id: 1,
+          manufacturer: 'Material',
+          description: 'ABB',
+          productLine: 'Line',
+          image: '',
+          path: '',
+          isFergusonApproved: false,
+          fileTypes: ['itm'],
+        },
+        {
+          id: 2,
+          manufacturer: 'Material',
+          description: 'ABB',
+          productLine: 'Line',
+          image: '',
+          path: '',
+          isFergusonApproved: false,
+          fileTypes: ['itm'],
+        },
+      ];
 
-      searchFacade.selectProductsWithFiles$ = of(productsMock) as any;
+      searchFacade.selectProductsWithFiles$ = of(productsMock);
 
       component.subscribeToProductSelection();
 
@@ -490,7 +513,7 @@ describe('SearchComponent', () => {
 
     it('should call clearSelectedProductsPerPage if no selected products but selectedProductsPerPage is not empty', () => {
       searchFacade.selectProductsWithFiles$ = of([]);
-      selectionService.selectedProductsPerPage = { 1: [1] } as any;
+      selectionService.selectedProductsPerPage = { 1: new Set([1]) };
 
       component.subscribeToProductSelection();
 
@@ -498,7 +521,28 @@ describe('SearchComponent', () => {
     });
 
     it('should call getProductsPageSelectionState to update selection state', () => {
-      component.items = [{ id: 1 }, { id: 2 }] as any;
+      component.items = [
+        {
+          id: 1,
+          manufacturer: 'Material',
+          description: 'ABB',
+          productLine: 'Line',
+          image: '',
+          path: '',
+          isFergusonApproved: false,
+          fileTypes: ['itm'],
+        },
+        {
+          id: 2,
+          manufacturer: 'Material',
+          description: 'ABB',
+          productLine: 'Line',
+          image: '',
+          path: '',
+          isFergusonApproved: false,
+          fileTypes: ['itm'],
+        },
+      ];
       component.pageNumber = 2;
 
       component.subscribeToProductSelection();
