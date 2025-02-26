@@ -192,8 +192,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
       },
       { onlyITM: true, onlyRFA: true }
     );
-
-    console.log('hey')
+    
 
     this.onlyITMOptionAvailable = result.onlyITM;
     this.onlyRFAOptionAvailable = result.onlyRFA;
