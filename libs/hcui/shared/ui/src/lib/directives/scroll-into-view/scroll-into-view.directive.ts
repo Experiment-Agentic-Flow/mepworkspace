@@ -1,7 +1,8 @@
 import {Directive, ElementRef, Input, OnChanges, SimpleChanges} from '@angular/core';
 
 @Directive({
-  selector: '[mepScrollIntoView]'
+  selector: '[mepScrollIntoView]',
+  standalone: false
 })
 export class ScrollIntoViewDirective implements OnChanges {
   @Input() isActive: boolean;
