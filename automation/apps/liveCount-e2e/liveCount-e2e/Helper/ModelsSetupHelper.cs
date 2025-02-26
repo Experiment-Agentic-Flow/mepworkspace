@@ -20,7 +20,7 @@ namespace liveCount_e2e.Helper
   {
     #region Private Variables
 
-    public string ProjectName = "VicoNext";
+    public string ProjectName = "DoNotDeleteThisProject";
     private static Guid id = Guid.NewGuid();
     private DocumentManagerHelper _documentManagerHelper;
     private DocumentManagerPage _documentManagerPage;
