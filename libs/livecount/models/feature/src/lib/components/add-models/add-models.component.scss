@@ -123,14 +123,12 @@
   }
 
   .edited-tag {
-    padding: 1px 4px;
-    justify-content: center;
+    padding: 2px 8px 2px 4px;
     align-items: center;
-    width: auto !important;
-    gap: 10px;
+    width: auto;
     border-radius: 2px;
-    background-color: #cbcdd6;
-    color: #252a2e;
+    background-color: $col_gray_11;
+    color: $col_gray_13;
     font-weight: bold;
     margin-left: 10px;
   }

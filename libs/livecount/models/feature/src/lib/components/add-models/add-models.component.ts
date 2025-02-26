@@ -49,7 +49,7 @@ export class AddModelsComponent implements OnInit, OnDestroy {
   public saveAsTemplateName = '';
   public templateOptions = TemplateOptions;
   private unsubscribe$ = new Subject<void>();
-  editedTemplate: boolean = false;
+  templateEdited: boolean = false;
 
   constructor(
     private modelsFacade: ModelsFacade,
@@ -78,7 +78,7 @@ export class AddModelsComponent implements OnInit, OnDestroy {
     });
 
     this.addModelDialogService.templateEdited$.pipe(distinctUntilChanged()).subscribe((edited) => {
-      this.editedTemplate = edited;
+      this.templateEdited = edited;
     });
   }
 

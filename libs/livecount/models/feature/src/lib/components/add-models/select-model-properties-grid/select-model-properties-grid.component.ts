@@ -6,6 +6,7 @@ import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SelectModelPropertiesGridConfig } from './configuration/select-model-properties-grid.config';
 import { AddModelDialogService } from '../../../services/add-model-dialog.service';
+import { isEqual, sortBy } from 'lodash';
 
 @Component({
   selector: 'mep-select-model-properties-grid',
@@ -75,7 +76,7 @@ export class SelectModelPropertiesGridComponent implements OnInit, OnDestroy {
 
   //Emits when a checkbox on a row is checked/unchecked
   onRowSelectionChanged({ selectedRowsData }) {
-    const isEdited = JSON.stringify(selectedRowsData) !== JSON.stringify(this.selectedProperties); 
+    const isEdited = !isEqual(sortBy(selectedRowsData), sortBy(this.selectedProperties));
     this.selectedProperties = selectedRowsData;
     if (this.selectedProperties.length >= this.maxProperties) {
       // this is required because the data grid takes some time to render the checked state on the row selectors

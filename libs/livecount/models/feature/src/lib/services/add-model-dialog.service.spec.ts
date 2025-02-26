@@ -298,6 +298,17 @@ describe('AddModelDialogService', () => {
 
   describe('templateEdited$', () => {
     let templateEditedSpy: jest.SpyInstance;
+    const template: Template = {
+      id: '1',
+      name: 'Template1',
+      itemTypes: ['objectType'],
+      modelProperties: ['Assembly Code,Identity Data', 'Length,Other', 'Width,Other'],
+      quantityMappings: [
+        { quantityName: 'length', mappingFields: ['Length,Other'] },
+        { quantityName: 'width', mappingFields: ['Width,Other'] },
+      ],
+      groupProperties: ['Assembly Code,Identity Data', 'Length,Other' ],
+    };
 
     beforeEach(() => {
       templateEditedSpy = jest.spyOn(service['templateEdited'], 'next');
@@ -309,7 +320,7 @@ describe('AddModelDialogService', () => {
 
     describe('when template is selected', () => {
       beforeEach(() => {
-        service.selectedTemplateValues = {} as any; // Mock template
+        service.setSelectedTemplate(template);
       });
 
       it('should emit templateEdited as true when item types are edited', () => {
@@ -335,7 +346,7 @@ describe('AddModelDialogService', () => {
 
     describe('when template is not selected', () => {
       beforeEach(() => {
-        service.selectedTemplateValues = undefined;
+        service.setSelectedTemplate(null);
       });
 
       it('should not emit templateEdited if item types are edited', () => {

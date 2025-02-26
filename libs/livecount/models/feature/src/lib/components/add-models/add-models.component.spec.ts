@@ -564,7 +564,7 @@ describe(AddModelsComponent.name, () => {
     it('should update editedTemplate on templateEdited$ change', () => {
       createComponent();
       addModelDialogServiceMock.templateEdited$.next(true);
-      expect(component.editedTemplate).toBe(true);
+      expect(component.templateEdited).toBe(true);
     });
   });
 
