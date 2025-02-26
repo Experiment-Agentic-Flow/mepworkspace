@@ -67,10 +67,6 @@ export const environment: IEnvironment = {
       drawingCompareFeaturePercent: 40,
     };
   },
-  get extendedProjectsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/extendedprojects/project';
-    //return "http://localhost:35663/extendedprojects/project";
-  },
   get featureFlagURI() {
     return 'https://dev-services.trimbleplatform.ninja/featureflags';
   },

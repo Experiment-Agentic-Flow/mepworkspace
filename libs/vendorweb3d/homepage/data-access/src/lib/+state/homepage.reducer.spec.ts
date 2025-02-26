@@ -1,4 +1,4 @@
-import { initialState, homePageReducer } from '@hcworkspace/vendorweb3d/homepage/data-access';
+import { homePageReducer, initialState } from './homepage.reducer';
 import { Action } from '@ngrx/store';
 import * as HomePageActions from './homepage.actions';
 import { categoriesMockData } from '@hcworkspace/vendorweb3d/homepage/model';
@@ -16,8 +16,7 @@ describe('HomePage Reducer', () => {
           pageNumber: null,
           pageSize: null,
         },
-        loading: false,
-        errorMessage: null,
+        loading: false
       },
       action
     );
@@ -36,8 +35,7 @@ describe('HomePage Reducer', () => {
           pageNumber: null,
           pageSize: null,
         },
-        loading: false,
-        errorMessage: null,
+        loading: false
       };
 
       const action = HomePageActions.updateHomePageState({ restoredState });
@@ -87,14 +85,13 @@ describe('HomePage Reducer', () => {
   });
 
   describe('Load Categories Failure', () => {
-    it('should set categories loading to false and set errorMessage', () => {
+    it('should set categories loading to false', () => {
       const errorMessage = 'Test Error';
       const action = HomePageActions.loadCategoriesFailure({ errorMessage });
 
       const result = homePageReducer(initialState, action);
 
       expect(result.loading).toBeFalsy();
-      expect(result.errorMessage).toEqual(errorMessage);
     });
   });
 

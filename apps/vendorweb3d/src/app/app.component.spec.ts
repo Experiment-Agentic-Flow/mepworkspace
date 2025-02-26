@@ -1,8 +1,8 @@
 import { Directive, Input } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
 import { AppComponent } from './app.component';
-import { NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, Router, Event as RouterEvent } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { MockService } from 'ng-mocks';
@@ -13,7 +13,7 @@ import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platfor
 import { RouterModule } from '@angular/router';
 
 @Directive({ selector: '[mepSpinner]' })
-class MepSpinnerDirectiveStub {
+class MepSpinnerStubDirective {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
 }
@@ -22,11 +22,14 @@ describe('AppComponent', () => {
   let fixture: ComponentFixture<AppComponent>;
   let mockMepAuthenticateFacade: Partial<MepAuthenticateFacade>;
   let mockAptrinsicService: Partial<AptrinsicService>;
-  let mockRouter: any;
+  let mockRouter: Partial<Router>;
+  let eventsSubject: Subject<RouterEvent>;
 
   beforeEach(async () => {
+    eventsSubject = new Subject<RouterEvent>();
+
     mockRouter = {
-      events: new Subject(),
+      events: eventsSubject.asObservable(), // Expose as Observable
       url: '',
     };
     mockMepAuthenticateFacade = {
@@ -38,7 +41,7 @@ describe('AppComponent', () => {
     };
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule.withRoutes([]), RouterModule],
-      declarations: [LayoutComponent, MepSpinnerDirectiveStub, AppComponent],
+      declarations: [LayoutComponent, MepSpinnerStubDirective, AppComponent],
       providers: [
         {
           provide: AptrinsicService,
@@ -59,14 +62,19 @@ describe('AppComponent', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
-  })
+  });
 
   it('should create the component', () => {
     expect(component).toBeTruthy();
   });
 
   it('should initialize Gainsight with aptrinsic key on ngOnInit', () => {
-    const testToken: SessionToken = { expires: new Date(Date.now() + 3600000).toISOString() } as any;
+    const testToken = {
+      expires: new Date(Date.now() + 3600000).toISOString(),
+      name: 'Test-Name',
+      email: 'Test-Email',
+    } as SessionToken;
+
     mockMepAuthenticateFacade.sessionToken$ = of(testToken);
 
     component.ngOnInit();
@@ -75,7 +83,11 @@ describe('AppComponent', () => {
   });
 
   it('should call authenticatedLogin when a token is received', fakeAsync(() => {
-    const testToken: SessionToken = { expires: new Date().toISOString() } as any;
+    const testToken = {
+      expires: new Date().toISOString(),
+      name: 'Test-Name',
+      email: 'Test-Email',
+    } as SessionToken;
 
     component.ngOnInit();
     (mockMepAuthenticateFacade.sessionToken$ as Subject<SessionToken>).next(testToken);
@@ -91,7 +103,6 @@ describe('AppComponent', () => {
     component.ngOnDestroy();
 
     expect(unsubscribeSpy).toHaveBeenCalled();
-
   });
 
   it('should set showSpinner to true initially', () => {
@@ -103,7 +114,7 @@ describe('AppComponent', () => {
   it('should set showSpinner to false after NavigationEnd event', () => {
     component.ngOnInit();
 
-    mockRouter.events.next(new NavigationEnd(1, '/test', '/test'));
+    eventsSubject.next(new NavigationEnd(1, '/test', '/test'));
 
     expect(component.showSpinner).toBe(false);
   });

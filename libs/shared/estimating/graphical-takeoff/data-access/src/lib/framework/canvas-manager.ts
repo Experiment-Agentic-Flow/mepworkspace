@@ -28,7 +28,6 @@ import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
-  CANVAS_CALLBACK_NAME,
   CanvasToolSource,
   ConnectableLine,
   DrawingViewport,
@@ -57,7 +56,6 @@ import Constants, { REVIEW_COLOR } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
 import Calculate from './core/calculate';
-import CallbackInvoker from './core/callback-invoker';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
 import Connection from './core/connection';
 import DataSerializer, { AnnotationGroupSaveData } from './core/data-serializer';
@@ -256,7 +254,6 @@ export class CanvasManager {
     detached: boolean;
     polarCountEnabled?: boolean;
     showAdderAndElevation?: boolean;
-    callback: (typeof CallbackInvoker)['invoke'];
     perimeterText: string;
     areaText: string;
     stickyNoteText: string;
@@ -299,9 +296,6 @@ export class CanvasManager {
     Config.perimeter = options.perimeterText;
     Config.area = options.areaText;
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
-
-    //callbacks
-    CallbackInvoker.invoke = options.callback;
 
     ActiveCanvas.detached = options.detached;
     ActiveCanvas.canvas.stateful = false;

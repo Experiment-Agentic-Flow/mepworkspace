@@ -62,16 +62,17 @@ export const itemDeletedFailure = createAction(
   props<{ itemId: string }>()
 );
 
-export const loadItems = createAction('[Content List Management] Load Items', props<{ listId: string }>());
+export const loadItems = createAction(
+  '[Content List Management] Load Items',
+  props<{ listId: string; orderBy?: string }>()
+);
 
 export const loadItemsSuccess = createAction(
   '[Content List Management] List Items Success',
   props<{ items: ContentListItem[] }>()
 );
 
-export const loadItemsFailure = createAction(
-  '[Content List Management] Load Items Failure'
-);
+export const loadItemsFailure = createAction('[Content List Management] Load Items Failure');
 
 export const sanitizedItemsCountSuccess = createAction(
   '[Content List Management] Sanitized Items Count Success',
@@ -79,3 +80,12 @@ export const sanitizedItemsCountSuccess = createAction(
 );
 
 export const sanitizedItemsCountFailure = createAction('[Content List Management] Sanitized Items Count Failure');
+
+export const moveListItem = createAction(
+  '[Content List Management] Move List Item',
+  props<{ itemId: string; lowerBoundId?: string; upperBoundId?: string }>()
+);
+
+export const moveListItemSuccess = createAction('[Content List Management] Move List Item Success');
+
+export const moveListItemFailure = createAction('[Content List Management] Move List Item Failure');

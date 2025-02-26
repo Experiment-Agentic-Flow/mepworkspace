@@ -4,6 +4,7 @@
   "projectType": "library",
   "sourceRoot": "libs/ecui/shared/work-breakdown-structures/data-access/src",
   "prefix": "twineworkspace",
+  "tags": ["scope:ecui-shared", "type:data-access"],
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",

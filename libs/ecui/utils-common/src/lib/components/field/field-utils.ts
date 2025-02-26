@@ -197,7 +197,6 @@ export class FieldUtils {
                 value = value ?  FormatParse.getTrueText() : FormatParse.getFalseText();  
             }
 
-            // tslint:disable-next-line: triple-equals
             if (value != undefined)
                 output += value.toString();
 

@@ -104,10 +104,6 @@ export class SharedAnnotationStateService extends StateService {
     }
   }
 
-  public canDeleteLinkedAnnotations() {
-    return true;
-  }
-
   handleDebugMessage(message: { action: string; actionParams: { [key: string]: any } }): void {
     console.warn('debug message handler not implemented', message);
   }
