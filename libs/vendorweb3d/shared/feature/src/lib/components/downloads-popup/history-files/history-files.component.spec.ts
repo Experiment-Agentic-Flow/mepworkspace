@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HistoryFilesComponent } from './history-files.component';
-import { DxDataGridModule } from 'devextreme-angular';
+import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
 import { of, Subject } from 'rxjs';
 import { DOWNLOAD_HISTORY_EMPTY_STATE, DOWNLOAD_HISTORY_PAGINATED_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
@@ -13,7 +13,6 @@ describe('HistoryFilesComponent', () => {
   let component: HistoryFilesComponent;
   let fixture: ComponentFixture<HistoryFilesComponent>;
   let downloadFilesService: DownloadFilesService;
-  let downloadFilesFacadeMock: Partial<Vendorweb3dDownloadFilesFacade>;
 
   const mockDataGrid = {
     instance: {
@@ -21,13 +20,13 @@ describe('HistoryFilesComponent', () => {
       selectRows: jest.fn(),
       getSelectedRowKeys: jest.fn().mockReturnValue([1, 2]),
     },
-  };
+  } as unknown as DxDataGridComponent;
 
   const mockFileDownloadService = {
     clearFilesSelection: new Subject<boolean>(),
   };
 
-  downloadFilesFacadeMock = {
+  const downloadFilesFacadeMock = {
     downloadHistoryList$: of(DOWNLOAD_HISTORY_EMPTY_STATE),
   };
 
@@ -53,14 +52,14 @@ describe('HistoryFilesComponent', () => {
   });
 
   it('should emit selected files on selection change', () => {
-    const emitSpy = jest.spyOn(component.select, 'emit');
+    const emitSpy = jest.spyOn(component.selectFile, 'emit');
     const event = { selectedRowsData: [DOWNLOAD_HISTORY_PAGINATED_OBJECT.items[0]] };
     component.onSelectionChanged(event);
     expect(emitSpy).toHaveBeenCalledWith(event.selectedRowsData);
   });
 
   it('should emit the added file ID', () => {
-    const emitSpy = jest.spyOn(component.add, 'emit');
+    const emitSpy = jest.spyOn(component.addFile, 'emit');
     const event = { data: { id: '1' } };
     component.onAdd(event);
     expect(emitSpy).toHaveBeenCalledWith('1');
@@ -74,7 +73,7 @@ describe('HistoryFilesComponent', () => {
   });
 
   it('should clear selection when clearFilesSelection is true', () => {
-    component.dataGrid = mockDataGrid as any;
+    component.dataGrid = mockDataGrid as DxDataGridComponent;
     downloadFilesService.clearFilesSelection.next(true);
 
     fixture.detectChanges();
@@ -88,8 +87,8 @@ describe('HistoryFilesComponent', () => {
   });
 
   it('should handle selection and update correctly based on selected keys', () => {
-    component.dataGrid = mockDataGrid as any;
-    mockDataGrid.instance.getSelectedRowKeys.mockReturnValue([1, 2, 3]);
+    component.dataGrid = mockDataGrid as DxDataGridComponent;
+    (mockDataGrid.instance.getSelectedRowKeys as jest.Mock).mockReturnValue([1, 2, 3]);
 
     component.handleSelection(4);
     expect(mockDataGrid.instance.clearSelection).toHaveBeenCalled();

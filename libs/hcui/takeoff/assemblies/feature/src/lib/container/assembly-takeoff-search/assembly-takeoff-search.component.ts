@@ -3,7 +3,7 @@ import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { Observable, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
+import { AssembliesTakeoffSearchConfigFactoryService } from '../../services/assemblies-takeoff-search-config-factory.service';
 @Component({
   selector: 'mep-assembly-takeoff',
   templateUrl: './assembly-takeoff-search.component.html',
@@ -16,12 +16,12 @@ export class AssemblyTakeoffSearchComponent implements OnInit, OnDestroy {
   unsubscribe$ = new Subject<void>();
 
   constructor(
-    private stateService: TakeoffAssembliesFeatureStateServiceInterface,
+    private assembliesTakeoffSearchConfigFactoryService: AssembliesTakeoffSearchConfigFactoryService,
     private assemblyFacade: AssemblyFacade
   ) {}
 
   ngOnInit() {
-    this.providerConfigs$ = this.stateService.searchProviderConfigs$.pipe(take(1));
+    this.providerConfigs$ = this.assembliesTakeoffSearchConfigFactoryService.searchProviderConfigs$.pipe(take(1));
   }
 
   onTakeoffClicked(e) {

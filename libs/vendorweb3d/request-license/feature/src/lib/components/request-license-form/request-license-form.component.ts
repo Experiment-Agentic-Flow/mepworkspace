@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter } from '@angular/core';
+import { Component, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NUMBERS_PATTERN, PHONE_NUMBER_PATTERN, RequestLicense } from '@hcworkspace/vendorweb3d/request-license/model';
@@ -13,7 +13,7 @@ import { EMAIL_PATTERN, FormValidTypes } from '@hcworkspace/vendorweb3d/shared/m
   styleUrl: './request-license-form.component.scss',
   standalone: false
 })
-export class RequestLicenseFormComponent {
+export class RequestLicenseFormComponent implements OnInit, OnDestroy {
   @Output() formSubmitted = new EventEmitter<boolean>();
   private readonly unsubscribe$ = new Subject<void>();
   requestLicenseForm: FormGroup;

@@ -1,6 +1,7 @@
 import { EventEmitter } from "@angular/core";
 import { TranslocoService } from "@ngneat/transloco";
-import { FormatParse, Undefined } from "@hcworkspace/ecui/utils-common";
+import { FormatParse } from '../localization/formatparse';
+import { Undefined } from '../field/undefined';
 import { ChangeHistoryRow, ChangeHistoryRowEntry, ChangeHistoryRowSection } from '@hcworkspace/ecui/utils-common-model';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FieldInfoBase, ValueToText, ChangeHistoryGroup } from '@hcworkspace/ecui/utils-common-model';

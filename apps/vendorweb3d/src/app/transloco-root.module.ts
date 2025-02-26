@@ -12,7 +12,7 @@ export class TranslocoHttpLoader implements TranslocoLoader {
   getTranslation(lang: string): Observable<Translation> {
     try {
       return this.http.get<Translation>(`/assets/i18n/${lang}.json`);
-    } catch (error) {
+    } catch {
       return of(EMPTY);
     }
   }

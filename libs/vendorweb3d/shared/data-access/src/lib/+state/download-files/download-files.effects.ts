@@ -62,7 +62,7 @@ export class Vendorweb3dDownloadFilesEffects {
       switchMap((response: Paginated<DownloadHistory>) => {
         const allData = {
           ...response,
-          items: accumulatedData ? [...accumulatedData?.items, ...response.items] : [...response.items],
+          items: accumulatedData ? [...accumulatedData.items, ...response.items] : [...response.items],
         };
         if (currentPage >= response.totalPages) {
           return of(allData);

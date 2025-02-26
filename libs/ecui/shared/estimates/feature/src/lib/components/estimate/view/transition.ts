@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy } from "@angular/core";
-import { DisplayCategory, RepositoryById } from "@hcworkspace/ecui/utils-common";
-import { ViewState, ViewTableRowsChangedReason, UndoRedoStack, ViewInfo, AddSubtractZero } from "@hcworkspace/ecui/ui-common";
+import { DisplayCategory, RepositoryById, UndoRedoStack } from "@hcworkspace/ecui/utils-common";
+import { ViewState, ViewTableRowsChangedReason, ViewInfo, AddSubtractZero } from "@hcworkspace/ecui/ui-common";
 import { WbsEstimateIntersectDto, WbsHierarchy as WbsHierarchyVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsLoadSaveService } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { WbsTypeClients } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";

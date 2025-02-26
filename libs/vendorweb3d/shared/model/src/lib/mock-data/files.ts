@@ -1,10 +1,10 @@
 import { DownloadFile } from '../models/download-file.model';
 import { DownloadHistory } from '../models/download-history.model';
 
-export const MOCK_ITEMS: DownloadHistory[] = Array.from({ length: 10 }, (_, index) => ({
+export const MOCK_HISTORY_ITEMS: DownloadHistory[] = Array.from({ length: 10 }, (_) => ({
   id: '1',
   productId: 1,
-  fileType: '',
+  fileType: 'pdf',
   image: '',
   fileName: 'test',
   downloadedAt: '',
@@ -12,7 +12,7 @@ export const MOCK_ITEMS: DownloadHistory[] = Array.from({ length: 10 }, (_, inde
 }));
 
 export const DOWNLOAD_HISTORY_PAGINATED_OBJECT = {
-  items: MOCK_ITEMS,
+  items: MOCK_HISTORY_ITEMS,
   itemCount: 100,
   totalPages: 2,
   totalItems: 100,
