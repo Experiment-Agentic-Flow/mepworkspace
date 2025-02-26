@@ -1,6 +1,6 @@
 import { TranslocoService } from "@ngneat/transloco";
 import { WbsItemsBrowser } from "./wbs-items-browser";
-import { WbsHierarchy, WbsItemDto, BrowserListWbsItem, WbsItem } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
+import { WbsHierarchy, WbsItemDto, BrowserListWbsItem, WbsItem, WbsTypeDto, WbsType } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { SearchState } from "@hcworkspace/ecui/ui-common";
 
 describe('WbsItemsBrowser', () => {
@@ -67,11 +67,16 @@ describe('WbsItemsBrowser', () => {
   });  
 
   it('should workBreakDownTypeId', () => {
-    let wbsItemDto = new WbsItemDto();    
-    wbsItemDto.workBreakDownTypeId = "1";
-    let wbsItem = new BrowserListWbsItem(new WbsItem(wbsItemDto));
+    let wbsItemDto = new WbsItemDto();
+    wbsItemDto.id ="wi1";
+    let wbsItem = new WbsItem(wbsItemDto);
+    let wbsTypeDto = new WbsTypeDto();    
+    wbsTypeDto.id ="wt1";
+    let wbsType = new WbsType(wbsTypeDto);
+    wbsItem.wbsType = wbsType;
+    let blwi = new BrowserListWbsItem(wbsItem);
 
-    expect(wbsItem.wbsTypeId).toBe("1");
+    expect(blwi.wbsTypeId).toBe("wt1");
   });  
 
   it('should setSearchState', () => {

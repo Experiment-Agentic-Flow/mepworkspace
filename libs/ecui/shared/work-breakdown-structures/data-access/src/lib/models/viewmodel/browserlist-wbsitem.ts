@@ -1,7 +1,5 @@
-import { WbsItemDto } from "../dto/wbsitem";
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { WbsItem, WbsType } from "./wbs-hierarchy-type-item";
-
 
 export class BrowserListWbsItem extends WbsItem {
   static defaultTitleSeparator = " - ";

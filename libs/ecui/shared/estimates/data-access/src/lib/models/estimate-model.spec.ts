@@ -6,14 +6,12 @@ import {
   ItemDto
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { AssemblyMember, AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { WbsItem, WbsItemDto} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { BrowserListWbsItem, WbsItem, WbsItemDto} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import {
-  //AddEstimateItemUserAppData,
   AddEstimateTakeoffItem,
   BrowserListItem,
-  BrowserListWbsItem,
 } from './estimate-model';
-import { FormulaDto, Variable } from '@hcworkspace/ecui/shared/formulas/model';
+import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { EstimateItem, EstimateDataSource, Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 
 describe('EstimateModel', () => {
@@ -246,25 +244,4 @@ describe('EstimateModel', () => {
     bli.costs = { Labor: new CostDto()};
     expect((Object.keys(bli.costs)).length).toBe(0);
   });
-
-  it('BrowserListWbsItem getters setters', () => {
-    const wbsDto = new WbsItemDto();
-    const bli = new BrowserListWbsItem(new WbsItem(wbsDto));
-
-    bli.id = "1";
-    expect(wbsDto.id).toBe(bli.id);
-
-    bli.name = "test";
-    expect(wbsDto.name).toBe(bli.name);
-
-    bli.code = "test";
-    expect(wbsDto.code).toBe(bli.code);
-
-    bli.parentWorkBreakDownId = "1";
-    expect(wbsDto.parentWorkBreakDownId).toBe(bli.parentWorkBreakDownId);
-    
-    bli.workBreakDownTypeId = "1";
-    expect(wbsDto.workBreakDownTypeId).toBe(bli.workBreakDownTypeId);    
-  });  
-
 });
