@@ -1,18 +1,18 @@
 import { Component, Input, Output, EventEmitter, AfterViewChecked, OnDestroy } from '@angular/core';
-import { DisplayCategory, FieldUtils, FocusHelper, ValuesProvider } from "@hcworkspace/ecui/utils-common";
+import { DisplayCategory, FieldUtils, FocusHelper, TranslationLanguageChanged, ValuesProvider } from "@hcworkspace/ecui/utils-common";
 import { ConditionCriteria, ChangeType, DataType } from "@hcworkspace/ecui/utils-common-model";
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { Subject, Subscription } from 'rxjs';
-import { takeUntil, filter } from 'rxjs/operators';
-import { FilterChangeTypes, FilterChangeEvent, updateConditionTexts, FilterItem } from 'libs/ecui/ui-common/src/lib/components/filters/filter-conditions/filter-source';
+import { FilterChangeTypes, FilterChangeEvent, FilterItem } from 'libs/ecui/ui-common/src/lib/components/filters/filter-conditions/filter-source';
 import { ViewConditionInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
 import { FilterModel } from './filter-model';
+import { EmptyStateData } from '@hcworkspace/ecui/ui-common';
 
 @Component({
   selector: 'twineworkspace-filter-panel',
   templateUrl: './filter-panel.component.html',
-  styleUrls: ['./filter-panel.component.scss', '../group-sort/group-sort-panel/group-sort-panel.component.scss'],
+  styleUrls: ['./filter-panel.component.scss'],
   standalone: false
 })
 export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
@@ -25,6 +25,9 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
       this.filters.remove(value)
     }
   }
+
+  @Input() disabled = false;
+  @Input() disabledEmptyStateData = new EmptyStateData();
 
   @Input('isActive') set isActive(newActiveState: boolean) {
     // if activating, set focus
@@ -63,31 +66,19 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
   isActiveState = false;
   focusHelper = new FocusHelper();
   filters: FilterModel[] = [];
+  emptyStateData = new EmptyStateData();
+  translationLanguageChanged: TranslationLanguageChanged;
 
   ngAfterViewChecked() {
     this.focusHelper.setFocus();
   }
 
   ngOnDestroy() {
+    this.translationLanguageChanged.destroy();    
     if (this._itemsDeletedSubscription) {
       this._itemsDeletedSubscription.unsubscribe();
     }
   }
-
-  // TODO: Uncomment when ready to work
-  /*ngOnChanges(changes: { [propKey: string]: SimpleChange }) {
-    for (const propName in changes) {
-      if (changes.hasOwnProperty(propName)) {
-        if (propName === "filterValuesProvider" && this.filterValuesProvider) {
-          this.valuesMayHaveChanged = this.filterValuesProvider.dataSetHasChanged;
-        }
-      }
-    }
-  }
-
-  valuesMayHaveChanged(rowsAdded: boolean, rowsDeleted: boolean, fieldChanged: boolean, fieldName: string): void {
-    // TODO: we have to respond to the fact that data changed
-  }*/
 
   // Some filters may be hidden and mess up row numbers, hence filter them out
   get visibleFilters() { return this.filters.filter(fm => !fm.isHidden); }
@@ -99,24 +90,16 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
   }
 
   constructor(private readonly translation: TranslocoService, /*private readonly filteringService: FilteringService*/
-    ) {//private eiNotifier: EstimateItemNotifier) {
-    // Received when languange changes, data is just the language like en-US
-    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => updateConditionTexts(this.translation));
+    ) {
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+    this.languageChanged();  
+    }
 
-    // Received after language changes, # of languages, e.g. nl then en-US after switching to nl from en (in AppComp)
-    this.translation.events$
-      .pipe(filter(e => e.type === 'translationLoadSuccess'))
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(() => updateConditionTexts(this.translation));
-
-    // Filtering done, so let filters update source
-    //this.filteringService.filtered.subscribe(() => this.filters.forEach(filter => filter.copySource()));
-    // Estimate items updated, so let filters update source
-    // this._itemsDeletedSubscription = this.eiNotifier.itemsUpdated.subscribe((itemIds) => {
-    //   // MEPTW-3677: Restrict to Delete
-    //   this.updateDetails(false, ChangeType.Delete);
-    // });    
+  languageChanged() {
+    this.emptyStateData.title = this.translation.translate("filteringPanel.noFiltersApplied");
+    this.emptyStateData.innerText = this.translation.translate("filteringPanel.messageToAddFilter");
   }
+  
 
   addNewRow() {
     if (!this.hasNewRow) {
@@ -173,17 +156,6 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
       });
     }
   }
-  /* TODO: Uncomment when needed
-  unloadSetOfValues(filter: FilterModel) {
-    if (filter.filterSource.filterByValueChecked) {
-      Object.keys(filter.filterSource.filterByValueChecked).forEach(key => {
-        const checked = filter.condition.setOfValues.any(v => v === key);
-
-        if (filter.filterSource.filterByValueChecked[key] !== undefined)
-          filter.filterSource.filterByValueChecked[key].checked = checked;
-      });
-    }
-  }*/
 
   createFilterSource(filter: FilterModel): FilterItem[]  {
     const filterItems: FilterItem[] = [];
