@@ -1,11 +1,14 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Match, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import {
   DxAccordionTestDoubleComponent,
   DxPopoverTestDoubleComponent,
   DxTemplateTestDoubleDirective,
+  DxTooltipTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -27,6 +30,7 @@ describe('AutocountSidePanelComponent', () => {
   let stateService: StateService;
   let autocountImageService: AutocountImageService;
   let searchResultService: SearchResultService;
+  let featureFlagsApi: FeatureFlagsApi;
 
   let searchResult: SearchResult;
 
@@ -138,6 +142,10 @@ describe('AutocountSidePanelComponent', () => {
     spyOnAllFunctions(autocountFacade);
     autocountFacade.activeDrawingSearches$ = of([] as SearchResult[]);
 
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: jest.fn().mockImplementation(() => signal(true)),
+    });
+
     stateService = MockService(StateService);
     stateService.activeDrawing$ = NEVER;
     stateService.allActiveDrawings$ = NEVER;
@@ -165,25 +173,15 @@ describe('AutocountSidePanelComponent', () => {
         DxAccordionTestDoubleComponent,
         DxTemplateTestDoubleDirective,
         DxPopoverTestDoubleComponent,
+        DxTooltipTestDoubleComponent,
         MockDirective(SpinnerDirective),
       ],
       providers: [
-        {
-          provide: AutocountFacade,
-          useValue: autocountFacade,
-        },
-        {
-          provide: StateService,
-          useValue: stateService,
-        },
-        {
-          provide: AutocountImageService,
-          useValue: autocountImageService,
-        },
-        {
-          provide: SearchResultService,
-          useValue: searchResultService,
-        },
+        { provide: AutocountFacade, useValue: autocountFacade },
+        { provide: AutocountImageService, useValue: autocountImageService },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: SearchResultService, useValue: searchResultService },
+        { provide: StateService, useValue: stateService },
       ],
     }).compileComponents();
   });
@@ -621,7 +619,7 @@ describe('AutocountSidePanelComponent', () => {
       createComponent();
     });
 
-    it('should do nothing if the subsearch is not done', () => {
+    it('should do nothing if the sub-search is not done', () => {
       searchResult.isDone = false;
 
       const showAutoCountSearchResultSpy = jest.spyOn(component.showAutoCountSearchResult, 'emit');
@@ -841,7 +839,7 @@ describe('AutocountSidePanelComponent', () => {
 
     it('should call SearchResultService to get title of search result', () => {
       component.getSearchTitle({} as SearchResult);
-      expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({} as any);
+      expect(searchResultService.getSearchTitle).toHaveBeenCalledExactlyOnceWith({} as SearchResult);
     });
   });
 });

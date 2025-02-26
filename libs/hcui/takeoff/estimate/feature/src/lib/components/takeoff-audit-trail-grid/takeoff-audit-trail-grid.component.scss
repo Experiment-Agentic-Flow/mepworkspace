@@ -34,11 +34,12 @@
   }
 
   //this is to hide the checkbox in the header row for selecting all of the items from the grid
-  .dx-row.dx-column-lines.dx-header-row,
-  .dx-row.dx-column-lines.dx-header-row.dx-state-hover {
+  .dx-row.dx-column-lines.dx-header-row td:first-of-type,
+  .dx-row.dx-column-lines.dx-header-row.dx-state-hover td:first-of-type{
     pointer-events: none;
     .dx-widget.dx-checkbox.dx-select-checkbox.dx-datagrid-checkbox-size {
       display: none;
+
     }
   }
 }
