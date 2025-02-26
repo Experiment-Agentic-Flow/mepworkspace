@@ -4,7 +4,7 @@ import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MockService } from 'ng-mocks';
 import { firstValueFrom, Observable, of } from 'rxjs';
-import { canActivateWithSelectedProject } from './estimates-project.guard';
+import { canActivateWithSelectedProject } from './with-selected-project.guard';
 
 describe('canActivateWithSelectedProject', () => {
   beforeEach(() => {

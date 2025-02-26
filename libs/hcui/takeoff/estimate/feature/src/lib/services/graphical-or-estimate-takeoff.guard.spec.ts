@@ -5,7 +5,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { MockService } from 'ng-mocks';
 import { firstValueFrom, Observable, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { canActivateGraphicalOrEstimateTakeoff } from './estimate-v2.guard';
+import { canActivateGraphicalOrEstimateTakeoff } from './graphical-or-estimate-takeoff.guard';
 
 describe('canActivateGraphicalOrEstimateTakeoff', () => {
   let hcuiEstimateFacade: HcuiEstimatesFacade;
