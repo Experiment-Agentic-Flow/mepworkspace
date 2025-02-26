@@ -73,7 +73,7 @@
       &:focus-within,
       &:active,
       &:focus {
-        outline: none;
+        outline: transparent none;
         border-color: $col_blue;
         accent-color: transparent;
       }
