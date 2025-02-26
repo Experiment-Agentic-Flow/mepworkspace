@@ -86,10 +86,6 @@ export class AppComponent implements OnInit, OnDestroy {
     }
   }
 
-  ngAfterViewInit() {
-    this.viewInit$.next(true);
-  }
-
   private subscribeOnProjectId() {
     this.navigationStateService.projectId$.pipe(takeUntil(this.unsubscribe$)).subscribe((projectId) => {
       if (projectId) {
