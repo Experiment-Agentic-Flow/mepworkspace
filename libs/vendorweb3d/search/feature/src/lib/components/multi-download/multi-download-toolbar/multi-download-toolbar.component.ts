@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MultiDownloadOptions } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
@@ -9,6 +9,7 @@ import {
   PopupType,
   Product,
   ProductDetailsFile,
+  ProductFileTypeEnum,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { filter, Subject, takeUntil } from 'rxjs';
 
@@ -16,9 +17,9 @@ import { filter, Subject, takeUntil } from 'rxjs';
   selector: 'mep-multi-download-toolbar',
   templateUrl: './multi-download-toolbar.component.html',
   styleUrl: './multi-download-toolbar.component.scss',
-  standalone: false
+  standalone: false,
 })
-export class MultiDownloadToolbarComponent implements OnInit, OnDestroy {
+export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChanges {
   @Input() selectedProducts: Product[];
   @Input() totalResultCount: number;
   @Output() addedToDownloads = new EventEmitter<void>();
@@ -32,6 +33,9 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy {
   hideRoutePopup: boolean;
   downloadOption: string;
   isDownloading: boolean;
+  onlyITMOptionAvailable: boolean;
+  onlyRFAOptionAvailable: boolean;
+  isAllOptionAvailable: boolean;
 
   constructor(
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
@@ -39,6 +43,10 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy {
     private popupControlService: PopupControlService,
     private fileDownloadService: DownloadFilesService
   ) {}
+
+  ngOnChanges({ selectedProducts }: SimpleChanges): void {
+    this.updateFileTypeAvailability(selectedProducts.currentValue);
+  }
 
   ngOnInit(): void {
     this.initializeDownloadProcess();
@@ -85,11 +93,11 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy {
 
     product.forEach((file) => {
       if (downloadOption === MultiDownloadOptions.ALL) {
-        if (file.fileTypes.includes('rfa')) {
-          result.push(this.createFileDetail(file, 'rfa'));
+        if (file.fileTypes.includes(ProductFileTypeEnum.RFA)) {
+          result.push(this.createFileDetail(file, ProductFileTypeEnum.RFA));
         }
-        if (file.fileTypes.includes('itm')) {
-          result.push(this.createFileDetail(file, 'itm'));
+        if (file.fileTypes.includes(ProductFileTypeEnum.ITM)) {
+          result.push(this.createFileDetail(file, ProductFileTypeEnum.ITM));
         }
       } else {
         file.fileTypes.forEach((fileType) => {
@@ -99,7 +107,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy {
         });
       }
     });
-    
+
     return result;
   }
 
@@ -169,5 +177,24 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy {
       .subscribe((downloadState: DownloadState) => {
         this.isDownloading = downloadState.isDownloading;
       });
+  }
+
+  private updateFileTypeAvailability(selectedProducts: Product[]): void {
+    const result = selectedProducts.reduce(
+      (acc, product) => {
+        if (!product.fileTypes.every((type) => type === ProductFileTypeEnum.ITM)) {
+          acc.onlyITM = false;
+        }
+        if (!product.fileTypes.every((type) => type === ProductFileTypeEnum.RFA)) {
+          acc.onlyRFA = false;
+        }
+        return acc;
+      },
+      { onlyITM: true, onlyRFA: true }
+    );
+
+    this.onlyITMOptionAvailable = result.onlyITM;
+    this.onlyRFAOptionAvailable = result.onlyRFA;
+    this.isAllOptionAvailable = !result.onlyITM && !result.onlyRFA;
   }
 }
