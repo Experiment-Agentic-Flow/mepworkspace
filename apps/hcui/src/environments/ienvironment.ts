@@ -31,7 +31,6 @@ export interface IEnvironment {
     drawingCompareFeatureCount: number;
     drawingCompareFeaturePercent: number;
   };
-  readonly extendedProjectsURI: string;
   readonly featureFlagURI: string;
   readonly ipServiceURI: string;
   readonly licenseFeatures: Array<Feature>;
@@ -97,7 +96,6 @@ export class IEnvironmentTest implements IEnvironment {
   connectLicensesURI = null;
   connectEcomURI = null;
   drawingCompareSettings = null;
-  extendedProjectsURI = null;
   featureFlagURI = null;
   ipServiceURI = null;
   licenseFeatures = null;

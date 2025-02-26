@@ -1,4 +1,5 @@
-import { DataEntryMode, DataType, AlignText, FieldPath, FieldUtils, FormatParse, ValueToText } from "@hcworkspace/ecui/utils-common";
+import { FieldPath, FieldUtils, FormatParse } from "@hcworkspace/ecui/utils-common";
+import { DataEntryMode, DataType, AlignText, ValueToText } from "@hcworkspace/ecui/utils-common-model";
 // import { Item as ItemVM } from "libs/twine-libraries/src/lib/models/viewmodel/item";
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { SearchProvider, UnitSearchProvider, SuggestionSelection, FormulaSearchProvider, UnitSearchType, NameSearchProvider, CodeAndNameSearchProvider } from "libs/ecui/ui-common/src/lib/components/autoComplete/search-providers"

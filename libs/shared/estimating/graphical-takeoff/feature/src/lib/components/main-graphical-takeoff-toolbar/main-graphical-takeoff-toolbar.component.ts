@@ -14,7 +14,7 @@ import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component'
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 
 @Component({
-	selector: 'mep-main-graphical-takeoff-toolbar',
+  selector: 'mep-main-graphical-takeoff-toolbar',
   templateUrl: './main-graphical-takeoff-toolbar.component.html',
   styleUrls: ['./main-graphical-takeoff-toolbar.component.scss'],
   standalone: false

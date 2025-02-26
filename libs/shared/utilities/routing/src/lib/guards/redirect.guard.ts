@@ -3,7 +3,7 @@ import { Injectable, Component } from '@angular/core';
 
 @Injectable()
 @Component({
-	template: '',
+  template: '',
   standalone: false
 })
 // eslint-disable-next-line @angular-eslint/component-class-suffix

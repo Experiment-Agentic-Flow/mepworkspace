@@ -5,7 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
-	selector: 'mep-content-search-search-bar',
+  selector: 'mep-content-search-search-bar',
   templateUrl: './search-bar.component.html',
   styleUrls: ['./search-bar.component.scss'],
   standalone: false

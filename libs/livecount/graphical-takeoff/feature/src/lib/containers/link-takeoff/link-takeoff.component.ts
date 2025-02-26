@@ -6,7 +6,7 @@ import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { map, take } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-link-takeoff',
+  selector: 'mep-link-takeoff',
   templateUrl: './link-takeoff.component.html',
   styleUrls: ['./link-takeoff.component.scss'],
   standalone: false

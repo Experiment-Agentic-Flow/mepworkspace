@@ -9,7 +9,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs';
 
 @Component({
-	selector: 'add-new-bom',
+  selector: 'add-new-bom',
   templateUrl: './add-new-bom.component.html',
   styleUrls: ['./add-new-bom.component.scss'],
   standalone: false

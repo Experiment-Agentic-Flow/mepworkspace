@@ -1,6 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { Guid } from 'guid-typescript';
-import { DataType } from "@hcworkspace/ecui/utils-common";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FilterPanelComponent } from './filter-panel.component';
 import { FilterRowComponent } from './filter-row.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';

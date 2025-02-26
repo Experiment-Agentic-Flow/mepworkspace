@@ -25,7 +25,7 @@ import { ISearchResultsPanelComponent, PageChangeParams } from '../../models/res
 import { cloneDeep } from 'lodash';
 
 @Component({
-	selector: 'mep-content-search-results',
+  selector: 'mep-content-search-results',
   templateUrl: './results-grid.component.html',
   styleUrls: ['./results-grid.component.scss'],
   standalone: false

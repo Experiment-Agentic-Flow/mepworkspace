@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-	selector: 'mep-new-layer',
+  selector: 'mep-new-layer',
   templateUrl: './new-layer.component.html',
   styleUrls: ['./new-layer.component.scss'],
   standalone: false

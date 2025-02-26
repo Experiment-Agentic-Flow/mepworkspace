@@ -17,7 +17,6 @@ import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { LinkedViewService } from '../../services/linked-view.service';
-import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
@@ -113,8 +112,6 @@ describe('LinkedViewAnnotationToolHandler', () => {
     jest.spyOn(toolPrototype, 'resetToolState');
 
     ActiveMode.isPanning = false;
-    jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
-    jest.spyOn(CallbackInvoker, 'invokeNotify').mockImplementation();
   });
 
   afterEach(() => {

@@ -2,8 +2,8 @@ import { Component, OnInit, Input, Output, EventEmitter, OnDestroy, OnChanges, S
 import { SortingColumnHeadersLogic } from '../sorting-column-header/sorting-column-header.component';
 import { TranslocoService } from '@ngneat/transloco';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { ColumnInfo } from "@hcworkspace/ecui/utils-common";
-import { ValueToText } from "@hcworkspace/ecui/utils-common";
+import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
+import { ValueToText } from '@hcworkspace/ecui/utils-common-model';
 import { FormatValue } from "@hcworkspace/ecui/utils-common";
 import { DropdownItem } from '../bs-dropdown/base-dropdown/base-dropdown';
 import { MoreKeys } from '../more-menu/more-menu.component';
@@ -30,7 +30,7 @@ export class TableGetRowInfo {
 }  
 
 @Component({
-	selector: 'twineworkspace-table',
+  selector: 'twineworkspace-table',
   templateUrl: './table.component.html',
   styleUrls: ['./table.component.scss'],
   standalone: false

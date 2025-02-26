@@ -2,7 +2,7 @@ import { Component, Input } from '@angular/core';
 import { DEFAULT_IMAGE, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
-	selector: 'mep-manufacturers-item',
+  selector: 'mep-manufacturers-item',
   templateUrl: './manufacturers-item.component.html',
   styleUrls: ['./manufacturers-item.component.scss'],
   standalone: false

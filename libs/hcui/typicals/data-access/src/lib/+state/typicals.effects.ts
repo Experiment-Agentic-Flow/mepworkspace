@@ -72,7 +72,7 @@ export class TypicalsEffects {
                   action.deletedLineItemIdsWithLinkedAnnotations
                 );
               } else {
-                return TypicalsActions.editTypicalSuccess({ response: result });
+                return TypicalsActions.editTypicalSuccess({ typicalHeaderId: action.typicalData.typicalHeaderId });
               }
             } else {
               return TypicalsActions.typicalError();
@@ -91,7 +91,7 @@ export class TypicalsEffects {
     this.actions$.pipe(
       ofType(AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess),
       map(() => {
-        return TypicalsActions.editTypicalSuccess({ response: true });
+        return TypicalsActions.editTypicalSuccess({ typicalHeaderId: ''});
       })
     )
   );
@@ -128,7 +128,7 @@ export class TypicalsEffects {
       switchMap((action) => {
         return this.typicalsService.addItemsToTypical(action.typicalInfo).pipe(
           map((result) => {
-            return TypicalsActions.addItemsToTypicalSuccess({ response: result });
+            return TypicalsActions.addItemsToTypicalSuccess({ typicalHeaderId: action.typicalInfo.typicalHeaderId });
           }),
           catchError((error) => {
             console.error(error.message);

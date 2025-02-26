@@ -279,7 +279,7 @@ export const chipColors = {
 
 // Simple component for chip (WBS/cost center); caller must handle chip removal and update
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
   selector: 'chip',
   templateUrl: './chip.component.html',
   styleUrls: [

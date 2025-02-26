@@ -7,7 +7,7 @@ import * as RequestLicenseActions from './request-license.actions';
 import { Store } from '@ngrx/store';
 
 describe('Product Effects', () => {
-  let actions$: ReplaySubject<any>;
+  let actions$: ReplaySubject<number>;
   let effects: Vendorweb3dRequestLicenseEffects;
 
   beforeEach(() => {

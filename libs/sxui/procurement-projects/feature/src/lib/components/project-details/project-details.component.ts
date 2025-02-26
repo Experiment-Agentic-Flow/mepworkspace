@@ -6,7 +6,7 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 import { SlicePipe } from '@angular/common';
 
 @Component({
-	selector: 'mep-project-details',
+  selector: 'mep-project-details',
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
   providers: [SlicePipe],

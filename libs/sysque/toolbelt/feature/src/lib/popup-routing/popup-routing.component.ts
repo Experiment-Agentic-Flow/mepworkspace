@@ -9,7 +9,7 @@ import { dialogMap } from '../constants/global-constants';
 import { selectSysquePopup } from '../+state/tool-belt.selector';
 
 @Component({
-	selector: 'sysque-popup-routing',
+  selector: 'sysque-popup-routing',
   templateUrl: './popup-routing.component.html',
   styleUrls: ['./popup-routing.component.scss'],
   standalone: false

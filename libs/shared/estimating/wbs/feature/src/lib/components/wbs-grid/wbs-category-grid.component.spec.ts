@@ -6,9 +6,9 @@ import { WbsCategoryGridComponent } from './wbs-category-grid.component';
 
 describe('WbsCategoryGridComponent', () => {
   @Component({
-    selector: 'mep-grid',
+  selector: 'mep-grid',
     standalone: true,
-  })
+})
   class MepGridComponentStub {
     gridOptions = {
       columns: [{ dataField: 'id' }, { dataField: 'name' }],

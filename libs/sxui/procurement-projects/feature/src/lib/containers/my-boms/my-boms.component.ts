@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ProjectsFacade } from "@hcworkspace/shared/platform/projects/data-access";
 
 @Component({
-	templateUrl: './my-boms.component.html',
+  templateUrl: './my-boms.component.html',
   styleUrls: ['./my-boms.component.scss'],
   standalone: false
 })

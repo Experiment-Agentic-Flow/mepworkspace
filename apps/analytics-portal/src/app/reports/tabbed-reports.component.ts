@@ -33,7 +33,7 @@ import { StateService } from '../services/state.service';
 import { ReportsBaseComponent } from './reports-base.component';
 
 @Component({
-	selector: 'app-report-tabs',
+  selector: 'app-report-tabs',
   templateUrl: './tabbed-reports.component.html',
   styleUrls: ['./reports.component.scss'],
   standalone: false
@@ -517,6 +517,15 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
         report: null,
         element: null,
         tooltip: 'Click to go to SX Quote/Order Support',
+        dormant: null,
+      },
+      {
+        title: 'Ferguson Buildable Content',
+        name: 'fergusonBuildableContent',
+        disabled: null,
+        report: null,
+        element: null,
+        tooltip: 'Click to go to Ferguson Buildable Content',
         dormant: null,
       }
     ];

@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, ViewChild, OnDestroy } from '@angular/core';
-import { ChangeType, FieldPath, JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -28,7 +28,7 @@ import {
 import { FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
 @Component({
-	selector: 'twineworkspace-wbssettings',
+  selector: 'twineworkspace-wbssettings',
   templateUrl: './wbs-settings.component.html',
   styleUrls: ['./wbs-settings.component.scss'],
   standalone: false

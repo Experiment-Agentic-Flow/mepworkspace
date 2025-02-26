@@ -38,7 +38,7 @@ import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPTemplateDirective } from './templates/mep-template.directive';
 
 @Component({
-	selector: 'mock-cell-template',
+  selector: 'mock-cell-template',
   standalone: false
 })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
@@ -241,6 +241,21 @@ describe('MEPGridComponent', () => {
       expect(component.dxGrid.instance.editCell).toHaveBeenCalledWith(0, 2);
       expect(component.dxGrid.instance.getCellElement).toHaveBeenCalledWith(0, 2);
       expect(component.dxGrid.instance.focus).toHaveBeenCalledWith(lastFocusedCell);
+    });
+  });
+
+  describe('Row Moved', () => {
+    it('should emit the rowMoved event when a row is moved', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{
+        columns: [{}],
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
+        filterRow: {},
+      };
+      fixture.detectChanges();
+      const emitSpy = jest.spyOn(fixture.componentInstance.onRowMoved, 'emit');
+      fixture.componentInstance.onDragEnd({ toIndex: 2 } as any);
+      expect(emitSpy).toHaveBeenCalledWith({ toIndex: 2 });
     });
   });
 

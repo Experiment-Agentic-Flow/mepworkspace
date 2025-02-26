@@ -173,14 +173,14 @@ describe('ItemLibraryGridColumnDefinition', () => {
       );
     });
 
-    it('should allow only numbers with maximum value of 99999', () => {
+    it('should allow only numbers with maximum value of 999999999999', () => {
       expect(column).toEqual(
         expect.objectContaining({
           validationRules: [
             {
               type: 'range',
               min: 0,
-              max: 99999,
+              max: 999999999999,
               message: 'itemLibrary.columns.price.maxRangeError',
             },
           ],
@@ -246,7 +246,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
             {
               type: 'range',
               min: 0,
-              message: 'itemLibrary.columns.netPrice.maxRangeError',
+              message: 'itemLibrary.columns.netPrice.minRangeError',
             },
           ],
         })
@@ -321,7 +321,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
               type: 'range',
               min: 0,
               max: 99999,
-              message: 'itemLibrary.columns.discountMultiplier.minRangeError',
+              message: 'itemLibrary.columns.discountMultiplier.maxRangeError',
             },
           ],
         })

@@ -21,7 +21,7 @@ import { CountyViewModel } from '../../models/county-view-model';
 import { RegionalViewModel } from '../../models/regional-view-model';
 
 @Component({
-	selector: 'app-alert-setup',
+  selector: 'app-alert-setup',
   templateUrl: './alert-setup.component.html',
   styleUrls: ['./alert-setup.component.scss'],
   standalone: false

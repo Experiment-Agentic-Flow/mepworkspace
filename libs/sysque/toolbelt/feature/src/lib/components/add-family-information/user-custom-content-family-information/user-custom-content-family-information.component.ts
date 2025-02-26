@@ -24,7 +24,7 @@ import { Guid } from 'guid-typescript';
 import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
-	selector: 'sysque-user-custom-content-family-information',
+  selector: 'sysque-user-custom-content-family-information',
   templateUrl: './user-custom-content-family-information.component.html',
   styleUrl: './user-custom-content-family-information.component.scss',
   standalone: false

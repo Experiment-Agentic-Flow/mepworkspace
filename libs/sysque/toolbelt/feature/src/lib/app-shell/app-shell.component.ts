@@ -39,7 +39,7 @@ import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes'
 import { AlertStatus } from '../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
-	selector: 'sysque-app-shell',
+  selector: 'sysque-app-shell',
   templateUrl: './app-shell.component.html',
   styleUrls: ['./app-shell.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -384,6 +384,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
     this.dialogTitle = '';
     this.dialogBody = '';
+    this.acrylicSurfaceService.hide();
   }
 
   public onCloseButtonAlertClicked(): void {

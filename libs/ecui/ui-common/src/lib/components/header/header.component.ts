@@ -6,7 +6,7 @@ import { LocalizationManager } from "@hcworkspace/ecui/utils-common";
 
 // Workspace header component. Probably Old TWINE stuff, remove if not needed anymore
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "twine-header",
     templateUrl: "./header.component.html",
     styleUrls: [

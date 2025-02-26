@@ -4,15 +4,16 @@ import { Pass, PassTable, PassType, PassValue } from '../../data/pass';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import {
   FieldPath,
-  ChangeType,
   FieldUtils,
   TwineException,
+  UndoRedoStack,
 } from '@hcworkspace/ecui/utils-common';
 import {
+  ChangeType,
   ChangeMethod,
+} from '@hcworkspace/ecui/utils-common-model';
+import {
   ViewState,
-  ViewTableRowsChangedReason,
-  UndoRedoStack,
   SnackbarEntryActionType,
   SnackbarEntryMessageType,
   SnackbarService

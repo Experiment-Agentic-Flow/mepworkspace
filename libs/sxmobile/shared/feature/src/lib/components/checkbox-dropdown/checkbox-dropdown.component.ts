@@ -3,7 +3,7 @@ import { CheckboxDropdownConfig, FacetsItem } from '@hcworkspace/sxmobile/projec
 import { isEqual } from 'lodash';
 
 @Component({
-	selector: 'mep-checkbox-dropdown',
+  selector: 'mep-checkbox-dropdown',
   templateUrl: './checkbox-dropdown.component.html',
   styleUrl: './checkbox-dropdown.component.scss',
   standalone: false

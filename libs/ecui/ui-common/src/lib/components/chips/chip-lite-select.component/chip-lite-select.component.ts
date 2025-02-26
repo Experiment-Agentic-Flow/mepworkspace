@@ -5,7 +5,7 @@ import { ChipLiteComponent } from "../chip-lite.component/chip-lite.component";
  * Light weight chip with a label, selected state and selected event.
  */
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "chip-lite-select",
     templateUrl: "./chip-lite-select.component.html",
     styleUrls: [

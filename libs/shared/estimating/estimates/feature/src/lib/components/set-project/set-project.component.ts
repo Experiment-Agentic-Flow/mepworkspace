@@ -8,7 +8,7 @@ import { Subject } from 'rxjs';
 import { skip, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 @Component({
-	selector: 'mep-set-project',
+  selector: 'mep-set-project',
   templateUrl: './set-project.component.html',
   styleUrls: ['./set-project.component.scss'],
   standalone: false

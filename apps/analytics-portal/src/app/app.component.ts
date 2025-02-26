@@ -37,7 +37,7 @@ export const ROOT_SELECTOR = 'app-root';
 declare let gtag: Function;
 
 @Component({
-	selector: ROOT_SELECTOR,
+  selector: ROOT_SELECTOR,
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
   standalone: false

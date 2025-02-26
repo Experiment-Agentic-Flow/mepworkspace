@@ -15,7 +15,7 @@ import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.
 import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
-	selector: 'sysque-import-schedule',
+  selector: 'sysque-import-schedule',
   templateUrl: './import-schedule.component.html',
   styleUrls: ['./import-schedule.component.scss'],
   standalone: false

@@ -11,7 +11,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
 
 @Component({
-	selector: 'mep-app-create-bom',
+  selector: 'mep-app-create-bom',
   templateUrl: './create-bom.component.html',
   styleUrls: ['./create-bom.component.scss'],
   standalone: false

@@ -1,6 +1,7 @@
 import { Component, OnInit, OnDestroy, AfterViewInit, AfterViewChecked, ViewChild } from "@angular/core";
 import { TranslocoService } from "@ngneat/transloco";
-import { DataType, FieldPath, FocusHelper, SimpleColumnInfo, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+import { FieldPath, FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+import { DataType, SimpleColumnInfo } from "@hcworkspace/ecui/utils-common-model";
 import {
   SnackbarService,
   BreadcrumbItem,
@@ -34,7 +35,7 @@ export enum WbsMoreKeys {
 }
 
 @Component({
-	selector: "twineworkspace-wbshierarchiestable",
+  selector: "twineworkspace-wbshierarchiestable",
   templateUrl: "./wbs-table.component.html",
   styleUrls: ["./wbs-table.component.scss"],
   standalone: false

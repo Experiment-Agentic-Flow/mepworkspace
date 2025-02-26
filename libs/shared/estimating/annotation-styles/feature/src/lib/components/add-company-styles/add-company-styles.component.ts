@@ -10,7 +10,7 @@ import { StateService } from '../../application-services/state.service';
 const DEFAULT_STYLE_ID = 'default';
 
 @Component({
-	selector: 'mep-add-company-styles',
+  selector: 'mep-add-company-styles',
   templateUrl: './add-company-styles.component.html',
   styleUrls: ['./add-company-styles.component.scss'],
   standalone: false

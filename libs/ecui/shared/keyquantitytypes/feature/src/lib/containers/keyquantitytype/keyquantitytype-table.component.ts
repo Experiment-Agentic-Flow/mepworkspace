@@ -1,6 +1,8 @@
 import { Component, OnInit, OnDestroy, AfterViewInit, AfterViewChecked } from "@angular/core";
 import { TranslocoService } from "@ngneat/transloco";
-import { DataType, FieldPath, FocusHelper, SimpleColumnInfo, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+import { FieldPath, FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+import { DataType, SimpleColumnInfo } from "@hcworkspace/ecui/utils-common-model";
+
 import {
   SnackbarService,
   SnackbarEntryMessageType,
@@ -23,7 +25,7 @@ import { KeyQuantityTypeRow } from "../../editing-keyquantitytype-row";
 import { Subject, takeUntil } from "rxjs";
 
 @Component({
-	selector: "twineworkspace-keyquantitytypetable",
+  selector: "twineworkspace-keyquantitytypetable",
   templateUrl: "./keyquantitytype-table.component.html",
   styleUrls: ["./keyquantitytype-table.component.scss"],
   standalone: false

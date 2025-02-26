@@ -30,7 +30,7 @@ export class ToolbeltFacade implements IToolbeltFacade {
   }
 
   updateLocalStorage(key: string, value: any) {
-    this.localStorageService.updateStorage(key, value);
+    this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 
   getLocalStorage(key: string) {

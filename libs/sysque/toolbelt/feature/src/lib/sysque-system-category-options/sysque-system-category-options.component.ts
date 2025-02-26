@@ -20,7 +20,7 @@ import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.servic
 import { AlertStatus, IAlert } from "../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
-	selector: 'sysque-system-category-options',
+  selector: 'sysque-system-category-options',
   templateUrl: './sysque-system-category-options.component.html',
   styleUrls: ['./sysque-system-category-options.component.scss'],
   standalone: false

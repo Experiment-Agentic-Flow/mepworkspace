@@ -7,7 +7,7 @@ import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-	selector: 'mep-debug-tool-panel',
+  selector: 'mep-debug-tool-panel',
   templateUrl: './debug-tools-panel.component.html',
   styleUrls: ['./debug-tools-panel.component.scss'],
   standalone: false

@@ -20,16 +20,15 @@ import {
   SnackbarEntryActionType,
   SnackbarEntryMessageType,
   SnackbarService,
-  TrackableChangeUpdate,
   BsComponentModalComponent,
 } from '@hcworkspace/ecui/ui-common';
-import { RowHelperColors, RowHelper, FieldUtils, nameof } from '@hcworkspace/ecui/utils-common';
+import { RowHelperColors, RowHelper, FieldUtils, nameof, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { ChooseCrewComponent, ChooseCrewResult, LabEqAllData } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { LabEqCrewDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 @Component({
-	// tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
   selector: 'item-row-container',
   templateUrl: './ItemRowContainerComponent.html',
   styleUrls: ['./ItemRowContainerComponent.scss'],

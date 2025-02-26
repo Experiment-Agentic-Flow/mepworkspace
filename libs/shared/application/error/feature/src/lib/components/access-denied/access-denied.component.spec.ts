@@ -10,7 +10,7 @@ import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { ReplaySubject } from 'rxjs';
 
 @Component({
-	template: '',
+  template: '',
   standalone: false
 })
 class FakeComponent {}
