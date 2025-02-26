@@ -12,7 +12,12 @@ describe('ConnectApplicationsGuard', () => {
   let guard: ConnectApplicationsGuard;
   let environmentsService: EnvironmentsService;
 
-  const mepAuthenticateFacadeStub = <any>{
+  interface MepAuthenticateFacadeStub {
+    validAuthentication$: void;
+    authenticatedLogin: () => void;
+  }
+
+  const mepAuthenticateFacadeStub: MepAuthenticateFacadeStub = {
     get validAuthentication$() {
       return;
     },
@@ -25,7 +30,7 @@ describe('ConnectApplicationsGuard', () => {
 
   const mockEnvironmentService = {
     isNotProduction: jest.fn(),
-    isQA: jest.fn()
+    isQA: jest.fn(),
   };
 
   beforeEach(() => {

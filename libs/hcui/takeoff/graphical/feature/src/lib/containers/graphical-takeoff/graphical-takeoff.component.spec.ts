@@ -47,6 +47,7 @@ import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -54,21 +55,22 @@ describe('GraphicalTakeoffComponent', () => {
   let takeoffAutomaticFittingService: TakeoffAutomaticFittingService;
 
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
+  let annotationsApi: AnnotationsApi;
   let autocountFacade: AutocountFacade;
-  let linkedViewService: LinkedViewService;
   let canvasManager: CanvasManager;
+  let coreTakeoffFacade: CoreTakeoffFacade;
+  let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
+  let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let drawingCompareApi: DrawingCompareApi;
   let estimatesApi: EstimatesApi;
-  let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
-  let coreTakeoffFacade: CoreTakeoffFacade;
-  let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let graphicalTakeoffFacade: GraphicalTakeoffFacade;
+  let linkedViewService: LinkedViewService;
+  let mepDialogService: MepDialogService;
   let router: Router;
-  let stateService: StateService;
-  let takeoffPanelFacade: TakeoffPanelFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let stateService: StateService;
   let takeoffOrchestratorApi: TakeoffOrchestratorApi;
-  let annotationsApi: AnnotationsApi;
+  let takeoffPanelFacade: TakeoffPanelFacade;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -199,8 +201,14 @@ describe('GraphicalTakeoffComponent', () => {
 
     annotationsApi = MockService(AnnotationsApi, {
       persistGroups: jest.fn(),
-      deleteLinkedGroupConfirmed$: new BehaviorSubject(null as AnnotationGroup),
       linkedAnnotationGroupsPersistenceRequiresHandling$: new Subject<AnnotationGroupPersistenceData>(),
+      linkedAnnotationGroupsDeletionRequiresHandling$: new Subject<AnnotationGroup>(),
+    });
+
+    mepDialogService = MockService(MepDialogService, {
+      deleteConfirmation: () => ({
+        afterClosed$: EMPTY,
+      }),
     });
 
     await TestBed.configureTestingModule({
@@ -225,26 +233,27 @@ describe('GraphicalTakeoffComponent', () => {
         MockComponent(TakeoffReplaceItemComponent),
       ],
       providers: [
-        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
+        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AutocountFacade, useValue: autocountFacade },
-        { provide: LinkedViewService, useValue: linkedViewService },
         { provide: AutoRenameApi, useValue: autoRenameApi },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
-        { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
+        { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: GraphicalTakeoffFacade, useValue: graphicalTakeoffFacade },
+        { provide: LinkedViewService, useValue: linkedViewService },
         { provide: LocalStorageService, useValue: localStorageService },
+        { provide: MepDialogService, useValue: mepDialogService },
         { provide: MepToastService, useValue: toastService },
         { provide: NavigationFacade, useValue: navigationFacade },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: StateService, useValue: stateService },
         { provide: TakeoffAutomaticFittingService, useValue: takeoffAutomaticFittingService },
-        { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
-        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
+        { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
@@ -1317,35 +1326,6 @@ describe('GraphicalTakeoffComponent', () => {
     expect(component.userId).toEqual('userId1');
   });
 
-  describe('deleteLinkedGroupConfirmed$', () => {
-    it('should call startDeleteTakeoff on stateService when deleteLinkedGroupConfirmed$ is emitted', () => {
-      const annotationGroupToDelete = {
-        id: 'annotationGroupId',
-        estimateId: 'estimateId',
-        estimateLineItemId: 'estimateLineItemId',
-      } as AnnotationGroup;
-
-      const deleteLinkedGroupConfirmed$ =
-        annotationsApi.deleteLinkedGroupConfirmed$ as BehaviorSubject<AnnotationGroup>;
-
-      const selectedEstimateId = signal('selectedEstimateId');
-
-      jest.spyOn(stateService, 'startDeleteTakeoff');
-      jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(selectedEstimateId);
-
-      createComponent();
-
-      deleteLinkedGroupConfirmed$.next(annotationGroupToDelete);
-
-      expect(stateService.startDeleteTakeoff).toHaveBeenCalledTimes(1);
-      expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({
-        estimateLineItemIdList: [annotationGroupToDelete.estimateLineItemId],
-        annotationGroupIdList: [annotationGroupToDelete.id],
-        estimateId: 'selectedEstimateId',
-      });
-    });
-  });
-
   describe('linkedAnnotationGroupsPersistenceRequiresHandling$', () => {
     it('should call commitTakeoff on coreTakeoffFacade there is only 1 group to create', () => {
       const annotationGroup = {
@@ -1448,6 +1428,36 @@ describe('GraphicalTakeoffComponent', () => {
           groupIdsToDelete: [],
           takeoffIdsToDelete: [],
         });
+      });
+    });
+  });
+
+  describe('linkedAnnotationGroupsDeletionRequiresHandling$', () => {
+    it('should delete the linked annotation groups', () => {
+      const annotationGroupToDelete = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+
+      const selectedEstimateId = signal('selectedEstimateId');
+
+      jest.spyOn(stateService, 'startDeleteTakeoff').mockImplementation();
+      jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(selectedEstimateId);
+
+      const linkedAnnotationGroupsDeletionRequiresHandling$ =
+        annotationsApi.linkedAnnotationGroupsDeletionRequiresHandling$ as Subject<AnnotationGroup>;
+      jest.spyOn(mepDialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
+
+      createComponent();
+
+      linkedAnnotationGroupsDeletionRequiresHandling$.next(annotationGroupToDelete as AnnotationGroup);
+
+      expect(stateService.startDeleteTakeoff).toHaveBeenCalledTimes(1);
+      expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({
+        estimateLineItemIdList: [annotationGroupToDelete.estimateLineItemId],
+        annotationGroupIdList: [annotationGroupToDelete.id],
+        estimateId: 'selectedEstimateId',
       });
     });
   });
