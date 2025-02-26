@@ -906,7 +906,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       event.preventDefault();
     }
   }
-
  
   private duplicateMultipleItems() {
     const selectedItems = this.cloneSelectedRows();
