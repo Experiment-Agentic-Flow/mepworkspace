@@ -28,8 +28,28 @@ export class FavoriteItemsGridColumnDefinition {
     }),
 
     createColumnOptions({
+      dataField: 'itemProps.installationType',
+      caption: this.translocoService.translate(`${featureScopeName}.columns.installationType`),
+    }),
+
+    createColumnOptions({
       dataField: 'itemProps.itemType',
       caption: this.translocoService.translate(`${featureScopeName}.columns.itemType`),
+    }),
+
+    createColumnOptions({
+      dataField: 'itemProps.material',
+      caption: this.translocoService.translate(`${featureScopeName}.columns.material`),
+    }),
+
+    createColumnOptions({
+      dataField: 'itemProps.color',
+      caption: this.translocoService.translate(`${featureScopeName}.columns.color`),
+    }),
+
+    createColumnOptions({
+      dataField: 'itemProps.finish',
+      caption: this.translocoService.translate(`${featureScopeName}.columns.finish`),
     }),
 
     createColumnOptions({
