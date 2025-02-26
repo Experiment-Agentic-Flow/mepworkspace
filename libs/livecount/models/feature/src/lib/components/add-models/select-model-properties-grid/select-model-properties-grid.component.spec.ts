@@ -3,11 +3,12 @@ import { TranslocoService } from '@ngneat/transloco';
 import { SelectModelPropertiesGridComponent } from '../select-model-properties-grid/select-model-properties-grid.component';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SelectModelPropertiesGridConfig } from './configuration/select-model-properties-grid.config';
-import dxDataGrid from 'devextreme/ui/data_grid';
+import dxDataGrid, { ContentReadyEvent } from 'devextreme/ui/data_grid';
 import { SelectModelPropertiesColumnDefinition } from './configuration/select-model-properties-grid-column-definition';
 import { BehaviorSubject } from 'rxjs';
 import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { AddModelDialogService } from '../../../services/add-model-dialog.service';
+import { SimpleChange } from '@angular/core';
 
 interface TestSubject {
   component: SelectModelPropertiesGridComponent;
@@ -20,16 +21,16 @@ interface TestSubject {
 let testSubject: Partial<TestSubject> = {};
 
 describe(SelectModelPropertiesGridComponent.name, () => {
-
-  const mepGridDeselectAllSpy: jest.Mocked<Partial<dxDataGrid<any, any>>> = {
+  const mepGridInstanceSpy: jest.Mocked<Partial<dxDataGrid<any, any>>> = {
     deselectAll: jest.fn(),
+    updateDimensions: jest.fn()
   };
   const mepGridElementRefSpy: jest.Mocked<Partial<HTMLElement>> = {
     querySelectorAll: jest.fn(),
   };
   mepGridElementRefSpy.querySelectorAll.mockReturnValue([] as any);
   const mepGridMock: Partial<MEPGridComponent> = {
-    dxGrid: { instance: mepGridDeselectAllSpy } as any,
+    dxGrid: { instance: mepGridInstanceSpy } as any,
     dxGridElementRef: { nativeElement: mepGridElementRefSpy as HTMLElement },
   };
   const translocoServiceSpy: jest.Mocked<Partial<TranslocoService>> = {
@@ -53,6 +54,7 @@ describe(SelectModelPropertiesGridComponent.name, () => {
     );
 
     testSubject.component.mepGrid = mepGridMock as any;
+    jest.clearAllMocks();
   });
 
   describe('constructor', () => {
@@ -199,6 +201,65 @@ describe(SelectModelPropertiesGridComponent.name, () => {
       expect(disableSelectionOnUnSelectedRowsSpy).not.toHaveBeenCalled();
       expect(enableSelectionOnDisabledRowsSpy).toHaveBeenCalled();
     }));
+  });
+
+  describe('onContentReady', () => {
+    let disableSelectionOnUnSelectedRowsSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      disableSelectionOnUnSelectedRowsSpy = jest.spyOn(
+        testSubject.component as any,
+        'disableSelectionOnUnSelectedRows'
+      );
+    });
+
+    it('should not try to disable unselected properties if the selected properties is less than 40', () => {
+      testSubject.component.selectedProperties = [];
+
+      testSubject.component[`onContentReady`]({} as ContentReadyEvent);
+
+      expect(disableSelectionOnUnSelectedRowsSpy).not.toHaveBeenCalled();
+    });
+
+    it('should disable all unchecked row selection checkboxes, when maximum rows have been selected', () => {
+      testSubject.component.selectedProperties = Array.from(
+        { length: testSubject.component[`maxProperties`] },
+        (_, i) => ({
+          id: `id${i}`,
+          name: `name`,
+          setName: 'setname',
+          type: 'type',
+        })
+      );
+
+      testSubject.component[`onContentReady`]({} as ContentReadyEvent);
+
+      expect(disableSelectionOnUnSelectedRowsSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('ngOnChanges', () => {
+    it('should not call updateDimensions on the grid, if visibility is not being changed', () => {
+      testSubject.component.ngOnChanges({});
+
+      expect(mepGridInstanceSpy.updateDimensions).not.toHaveBeenCalled();
+    });
+
+    it('should not call updateDimensions on the grid, if visibility is changed but set to false', () => {
+      testSubject.component.visible = false;
+
+      testSubject.component.ngOnChanges({ visible: {} as SimpleChange });
+
+      expect(mepGridInstanceSpy.updateDimensions).not.toHaveBeenCalled();
+    });
+
+    it('should call updateDimensions on the grid, if visibility is changed and set to true', () => {
+      testSubject.component.visible = true;
+
+      testSubject.component.ngOnChanges({ visible: {} as SimpleChange });
+
+      expect(mepGridInstanceSpy.updateDimensions).toHaveBeenCalled();
+    });
   });
 
   describe('cancelAddPropertiesModal', () => {
