@@ -1,4 +1,4 @@
-@if (showLoadLoadingForm()) {
+@if (loading && loadingOptions && truePowerOptions) {
     <div class="common-content-area" *transloco="let t">
         <div class="common-content-area-section-header-text">
             <label>{{t('load.loading.loadingSettings')}}</label>&nbsp;
@@ -29,10 +29,10 @@
                 </div>
                 <!-- Next: -->
                 @if (!isValidDesignCurrent) {
-                    @let decimalPlaces = loadingOptions?.current?.decimalPlaces ?? maxDecimalPlaces;
+                    @let decimalPlaces = loadingOptions.current.decimalPlaces;
                     @let decimalPlacesFormat = '1.0-'+ decimalPlaces;
-                    @let minComparison = loadingOptions?.current?.minValueInclusive ? '≤' : '<';
-                    @let maxComparison = loadingOptions?.current?.maxValueInclusive ? '≤' : '<';
+                    @let minComparison = loadingOptions.current.minValueInclusive ? '≤' : '<';
+                    @let maxComparison = loadingOptions.current.maxValueInclusive ? '≤' : '<';
 
                     <label class="sub-text error">
                         {{t('load.general.numberRangeError', {
@@ -58,7 +58,7 @@
                     <input id="truePower" 
                         name="{{truePowerInputName}}" 
                         type="number" 
-                        [placeholder]="t('load.loading.truePower')"
+                        [placeholder]="truePowerPlaceholder"
                         #truePowerModel="ngModel"
                         [(ngModel)]="calculatedTruePower"
                         (input)="onTruePowerEditing(truePowerModel)"
@@ -67,10 +67,10 @@
                 </div>
 
                 @if (!isValidTruePower && hasVoltage()) {
-                    @let decimalPlaces = truePowerOptions?.decimalPlaces ?? maxDecimalPlaces;
+                    @let decimalPlaces = truePowerOptions.decimalPlaces;
                     @let decimalPlacesFormat = '1.0-' + decimalPlaces;
-                    @let minComparison = truePowerOptions?.minValueInclusive ? '≤' : '<';
-                    @let maxComparison = truePowerOptions?.maxValueInclusive ? '≤' : '<';
+                    @let minComparison = truePowerOptions.minValueInclusive ? '≤' : '<';
+                    @let maxComparison = truePowerOptions.maxValueInclusive ? '≤' : '<';
 
                     <label class="sub-text error">
                         {{t('load.general.numberRangeError', {
@@ -108,10 +108,10 @@
                 </div>
                 <!-- And: -->
                 @if (!isValidPowerFactor) {
-                    @let decimalPlaces = loadingOptions?.powerFactor?.decimalPlaces ?? maxDecimalPlaces;
+                    @let decimalPlaces = loadingOptions.powerFactor.decimalPlaces;
                     @let decimalPlacesFormat = '1.' + decimalPlaces + '-' + decimalPlaces;
-                    @let minComparison = loadingOptions?.powerFactor?.minValueInclusive ? '≤' : '<';
-                    @let maxComparison = loadingOptions?.powerFactor?.maxValueInclusive ? '≤' : '<';
+                    @let minComparison = loadingOptions.powerFactor.minValueInclusive ? '≤' : '<';
+                    @let maxComparison = loadingOptions.powerFactor.maxValueInclusive ? '≤' : '<';
 
                     <label class="sub-text error">
                         {{t('load.general.numberRangeError', {
@@ -149,10 +149,10 @@
                 </div>
                 <!-- And: -->
                  @if (!isValidThirdHarmonic) {
-                    @let decimalPlaces = loadingOptions?.thirdHarmonic?.decimalPlaces ?? maxDecimalPlaces;
+                    @let decimalPlaces = loadingOptions.thirdHarmonic.decimalPlaces;
                     @let decimalPlacesFormat = '1.' + decimalPlaces + '-' + decimalPlaces;
-                    @let minComparison = loadingOptions?.thirdHarmonic?.minValueInclusive ? '≤' : '<';
-                    @let maxComparison = loadingOptions?.thirdHarmonic?.maxValueInclusive ? '≤' : '<';
+                    @let minComparison = loadingOptions.thirdHarmonic.minValueInclusive ? '≤' : '<';
+                    @let maxComparison = loadingOptions.thirdHarmonic.maxValueInclusive ? '≤' : '<';
 
                     <label class="sub-text error">
                         {{t('load.general.numberRangeError', {
