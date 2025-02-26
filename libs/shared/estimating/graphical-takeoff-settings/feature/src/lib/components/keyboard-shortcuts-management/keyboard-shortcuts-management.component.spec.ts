@@ -1,6 +1,8 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { KEY_BINDING_ACTION, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -10,9 +12,14 @@ import { KeyboardShortcutsManagementComponent } from './keyboard-shortcuts-manag
 describe('KeyboardShortcutsManagementComponent', () => {
   let component: KeyboardShortcutsManagementComponent;
   let fixture: ComponentFixture<KeyboardShortcutsManagementComponent>;
+  let featureFlagsApi: FeatureFlagsApi;
   let stateService: StateService;
 
   beforeEach(async () => {
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: jest.fn().mockReturnValue(signal(true)),
+    });
+
     stateService = MockService(StateService, {
       userSettings$: EMPTY,
       defaultKeyboardShortcuts$: EMPTY,
@@ -31,7 +38,10 @@ describe('KeyboardShortcutsManagementComponent', () => {
         ReactiveFormsModule,
       ],
       declarations: [KeyboardShortcutsManagementComponent],
-      providers: [{ provide: StateService, useValue: stateService }],
+      providers: [
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: StateService, useValue: stateService },
+      ],
     }).compileComponents();
   });
 
@@ -49,6 +59,11 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
   describe('constructor', () => {
     it('should initialize clientKeyboardShortcutsByCategory', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_LC_AddersElevation') {
+          return signal(true);
+        }
+      });
       const serverKeyboardShortcuts = {
         ['length']: 'l',
       } as KeyboardShortcuts;
@@ -78,6 +93,56 @@ describe('KeyboardShortcutsManagementComponent', () => {
           disconnect: '',
           polar: '',
           toggleAddersAndElevations: '',
+          uncount: '',
+          undo: '',
+        },
+        tools: {
+          addToRun: '',
+          copy: '',
+          crosshairs: '',
+          pan: '',
+          paste: '',
+          select: '',
+          setActiveLayer: '',
+          setActiveStyle: '',
+        },
+      });
+    });
+
+    it('should not include toggleAddersAndElevations from clientKeyboardShortcutsByCategory if TruEst_LC_AddersElevation feature flag is false ', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_LC_AddersElevation') {
+          return signal(false);
+        }
+      });
+      const serverKeyboardShortcuts = {
+        ['length']: 'l',
+      } as KeyboardShortcuts;
+      stateService.userSettings$ = of({
+        keyboardShortcuts: serverKeyboardShortcuts,
+      });
+
+      createComponent();
+
+      expect(component.clientKeyboardShortcutsByCategory).toEqual({
+        newAnnotations: {
+          length: 'L',
+          count: '',
+          polygon: '',
+          search: '',
+        },
+        drawings: {
+          fitToWindow: '',
+          nextDrawing: '',
+          nextSelectedDrawing: '',
+          previouslySelectedDrawing: '',
+          previousDrawing: '',
+          renameDrawing: '',
+        },
+        duringActiveTakeoff: {
+          cancelRun: '',
+          disconnect: '',
+          polar: '',
           uncount: '',
           undo: '',
         },
