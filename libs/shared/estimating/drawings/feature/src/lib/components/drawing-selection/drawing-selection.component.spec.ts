@@ -146,6 +146,15 @@ describe('DrawingSelectionComponent', () => {
 
       expect(component.filteredSortedDrawings()).toEqual([]);
     });
+
+    it('should show all items in the list of drawings when there is no filter', () => {
+      drawingsFacade.allActiveDrawings = signal(drawingList);
+      createComponent();
+      const expected = '';
+      component.handleDrawingSearch(expected);
+
+      expect(component.filteredSortedDrawings()).toEqual(drawingList);
+    });
   });
 
   describe('handleDrawingSearch()', () => {
