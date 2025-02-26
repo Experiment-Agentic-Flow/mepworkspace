@@ -19,18 +19,5 @@ export class AssemblyMemberDto {
   formulaMetaData: string;
   items: AssemblyMemberItemDto[]; // Similar to cells of a lookup table in WinEst, or a list of items to pick from, or also stores a single, regular item
   updateMember: boolean;
-  // For UI purpose
-  //memberTypeName: string;
-  //isRowSelected: boolean;
-  //count: number;
-  //levelCode: string;
-  //code: string;
 }
 
-// use FieldPath.nameof
-// export enum AssemblyMemberFieldNames {
-//   description = 'description',
-//   unit = 'unit',
-//   formulaDefinition = 'formulaDefinition',
-//   memberTypeName = 'memberTypeName'
-// }

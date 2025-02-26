@@ -2,6 +2,7 @@ import { Component, Input, OnInit, ViewChild, OnDestroy, Output, EventEmitter } 
 import {
   AssembliesFacade,
   Assembly,
+  AssemblyMemberDto,
   LibraryData as LibraryDataVM
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FieldPath, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
@@ -24,8 +25,11 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Router } from '@angular/router';
-import { WbsItem, WbsTypeClients, WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { BrowserListWbsItem, WbsItemsBrowser } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
+import { BrowserListWbsItem, WbsItem, WbsTypeClients, WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsItemsBrowser } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
+import { cloneDeep } from 'lodash';
+import { Guid } from 'guid-typescript';
+import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 
 @Component({
   selector: 'twineworkspace-assemblies-container',
@@ -114,9 +118,9 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     private readonly _snackbarService: SnackbarService,
     private router: Router,
   ) {
-    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
-
     this.wbsItemsBrowser = new WbsItemsBrowser(translation);
+
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
         
     this.columnHeadersLogic = new SortingColumnHeadersLogic<AssemblyDto>();
     this.columnHeadersLogic.addSort(FieldPath.nameof<AssemblyDto>('description'), DataType.String);
@@ -126,6 +130,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
   languageChanged() {
     this.searchResultsLabel = this.translation.translate("itemsOrAssembliesBrowser.searchResultsLabel");
     this.assemblyListCountLabel = this.translation.translate("itemsOrAssembliesBrowser.assemblyCountLabel");
+    this.wbsItemsBrowser.languageChanged();
   }  
 
 
@@ -266,6 +271,33 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     }
   }
 
+  cloneAssembly(assembly: AssemblyDto): AssemblyDto {
+    let newAssembly = new AssemblyDto();
+    newAssembly = cloneDeep(assembly);
+    newAssembly.id = undefined;
+    newAssembly.originalId = assembly.id;
+    if (assembly.members) {
+      newAssembly.members = assembly.members.map((m) => {
+        const newAssemblyMember = new AssemblyMemberDto();
+        Object.assign(newAssemblyMember, m);
+        newAssemblyMember.id = Guid.create().toString();
+        return newAssemblyMember;
+      });
+    }
+
+    if (assembly.variables) {
+      newAssembly.variables = assembly.variables.map((v) => {
+        const newAssemblyVariable = new Variable();
+        Object.assign(newAssemblyVariable, v);
+        newAssemblyVariable.id = Guid.create().toString();
+        return newAssemblyVariable;
+      });
+    }
+
+    return newAssembly;
+  }
+
+
   moreClicked(key: string, assemblyId: string) {
     if (key === MoreKeys.Delete) {
       this.idRemoving = assemblyId;
@@ -279,7 +311,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
     if (key === MoreKeys.Duplicate) {
       const assembly = this.assemblies.firstOrDefault(a => a.id === assemblyId);
-      const duplicateAssembly = AssemblyDto.clone(assembly);
+      const duplicateAssembly = this.cloneAssembly(assembly);
       duplicateAssembly.description = FieldUtils.getCopyOfName(duplicateAssembly.description, this.assemblies.map(e => e.description), 
         AssemblyDto.constraints.description.maxLength, this.translation.translate("copyOf"), this.translation.translate("copyCountOf"));
       this.assembly = new AssemblyDto();
@@ -295,7 +327,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
   initializeFromWbsHierarchies(wbsHierarchies: WbsHierarchy[]) {
     this.wbsHierarchies = wbsHierarchies.filter(wh => (wh.wbsTypeClient === WbsTypeClients.system && wh.isOnline));
-    this.wbsHierarchiesAndNone = [...this.wbsHierarchies, this.wbsItemsBrowser.noneWbsTypeHierarchy()];     
+    this.wbsHierarchiesAndNone = [...this.wbsHierarchies, this.wbsItemsBrowser.createNoneWbsTypeHierarchy()];     
   }
 
   setSelectedWbsItem(wbsItemId: string): BrowserListWbsItem {
@@ -362,7 +394,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     let matchedAssemblies: AssemblyDto[] = [];
 
     if (this.browseByWbsHierarchy && selectedWbsItem)
-      matchedAssemblies = this.wbsItemsBrowser.filterToWbsItem(this.assemblies, this.browseByWbsHierarchy, selectedWbsItem.id, (row: AssemblyDto, code: string) => row.workBreakDownIds[code]) as AssemblyDto[];
+      matchedAssemblies = this.wbsItemsBrowser.filterToWbsItem(this.assemblies, this.browseByWbsHierarchy, selectedWbsItem, (row: AssemblyDto, code: string) => row.workBreakDownIds[code]) as AssemblyDto[];
 
     this.showingSearchResults = false;
     this.selectedWbsItemId = selectedWbsItem?.id;

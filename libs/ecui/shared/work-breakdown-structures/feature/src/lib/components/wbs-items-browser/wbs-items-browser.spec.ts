@@ -1,8 +1,7 @@
 import { TranslocoService } from "@ngneat/transloco";
-import { BrowserListWbsItem, WbsItemsBrowser } from "./wbs-items-browser";
-import { WbsHierarchy, WbsItemDto } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
+import { WbsItemsBrowser } from "./wbs-items-browser";
+import { WbsHierarchy, WbsItemDto, BrowserListWbsItem, WbsItem } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { SearchState } from "@hcworkspace/ecui/ui-common";
-
 
 describe('WbsItemsBrowser', () => {
   let subject: WbsItemsBrowser;
@@ -13,38 +12,18 @@ describe('WbsItemsBrowser', () => {
       subject = new WbsItemsBrowser(translation);
   });
 
-  it('should BrowserListWbsItem ', () => {
-    let wbsItemDto = new WbsItemDto();
-    wbsItemDto.id = "1";
-    wbsItemDto.code = "A";
-    
-    let wbsItem = new BrowserListWbsItem();
-    expect(wbsItem.id).toBeUndefined();
-
-    wbsItem = new BrowserListWbsItem(wbsItemDto);
-    expect(wbsItem.id).toBe("1");
-
-    wbsItem.id = "id1";
-    expect(wbsItem.id).toBe("id1");
-
-    wbsItem.code = "code1";
-    expect(wbsItem.code).toBe("code1");
-
-    wbsItem.name = "name1";
-    expect(wbsItem.name).toBe("name1");
-
-    wbsItem.parentWorkBreakDownId = "1";
-    expect(wbsItem.parentWorkBreakDownId).toBe("1");
-
-    wbsItem.workBreakDownTypeId = "1";
-    expect(wbsItem.workBreakDownTypeId).toBe("1");
-
-    expect(wbsItem.title).toBe("code1" + BrowserListWbsItem.wbsItemTitleSeparator  + "name1");
-
-    wbsItem.isSelected = true;
-    expect(wbsItem.isSelected).toBe(true);
-
+  it('should languageChanged', () => {
+    subject.emptyStateData.title = "";
+    subject.languageChanged();
+    expect(subject.emptyStateData.title).toBeTruthy();
+    let wbsHierarchy = WbsHierarchy.createSimpleHierarchy("testwbs");
+    let wbsItem = subject.createNoneWbsItem(wbsHierarchy.wbsTypes[0]);
+    wbsItem.unassignedName = "changed";
+    subject.flatWbsItems.push(wbsItem);
+    subject.languageChanged();
+    expect(wbsItem.name).not.toBe("changed");
   });
+
 
   it('should setWbsHierarchy', () => {
       subject.setWbsHierarchy(wbsHierarchy);
@@ -61,22 +40,61 @@ describe('WbsItemsBrowser', () => {
     expect(selectedWbsItem.isSelected).toBe(false);
   });  
 
+  it('should compare', () => {
+    let wbsItem1 = { code: "11", name: "22"};
+    let wbsItem2 = { code: "11", name: "23"};
+    let wbsItem3 = { code: "12", name: "22"};
+    
+    let cmp = BrowserListWbsItem.compare(wbsItem1, wbsItem2);
+    expect(cmp).toBe(-1);
+
+    cmp = BrowserListWbsItem.compare(wbsItem1, wbsItem1);
+    expect(cmp).toBe(0);
+
+    cmp = BrowserListWbsItem.compare(wbsItem3, wbsItem1);
+    expect(cmp).toBe(1);
+  });  
+
+  it('should isBrowseByWbsNone', () => {
+    subject.setWbsHierarchy(wbsHierarchy);
+    expect(subject.isBrowseByWbsNone).toBe(false);
+  });
+
+
   it('should noneWbsTypeHierarchy', () => {
-    let none = subject.noneWbsTypeHierarchy()
+    let none = subject.createNoneWbsTypeHierarchy()
     expect(none.id).toBe(subject.noneWbsId);
   });  
 
+  it('should workBreakDownTypeId', () => {
+    let wbsItemDto = new WbsItemDto();    
+    wbsItemDto.workBreakDownTypeId = "1";
+    let wbsItem = new BrowserListWbsItem(new WbsItem(wbsItemDto));
+
+    expect(wbsItem.wbsTypeId).toBe("1");
+  });  
+
   it('should setSearchState', () => {
+    subject.setWbsHierarchy(wbsHierarchy);
     let searchState = new SearchState()
     subject.setSearchState(searchState);
     expect(subject.showingSearchResults).toBe(true);
     subject.clearSearchState();
     expect(subject.showingSearchResults).toBe(false); 
 
-    searchState.searchInputText = "wbs";
+    searchState.searchInputText = "code";
     subject.setSearchState(searchState);
     
+    searchState.searchInputText = "Code";
+    subject.setSearchState(searchState);    
     
+    searchState.searchInputText = "Code";
+    searchState.matchCase = true;
+    subject.setSearchState(searchState); 
+    
+    searchState.searchInputText = "test";
+    searchState.matchCase = true;
+    subject.setSearchState(searchState);
   });  
 
   it('should initializeEmptyState', () => {
@@ -98,13 +116,13 @@ describe('WbsItemsBrowser', () => {
     let callback = (row: {workBreakDownIds: { [wbsTypeCode: string]: string }}, code: string) => { return row.workBreakDownIds[code]}; 
     subject.wbsHierarchy = wbsHierarchy;
     let wbsTypeCode = subject.wbsHierarchy.wbsTypes.last().code;
-    let wbsItemId = subject.wbsHierarchy.wbsTypes.last().wbsItems[0].id;
-    let results = subject.filterToWbsItem(rows, subject.wbsHierarchy, wbsItemId, callback);
+    let wbsItem = subject.wbsHierarchy.wbsTypes.last().wbsItems[0];
+    let results = subject.filterToWbsItem(rows, subject.wbsHierarchy, wbsItem, callback);
     expect(results.length).toBe(0);
     
     rows[0] = { name: "name1", workBreakDownIds: {}};
-    rows[0].workBreakDownIds[wbsTypeCode] = wbsItemId;
-    results = subject.filterToWbsItem(rows, subject.wbsHierarchy, wbsItemId, callback);
+    rows[0].workBreakDownIds[wbsTypeCode] = wbsItem.id;
+    results = subject.filterToWbsItem(rows, subject.wbsHierarchy, wbsItem, callback);
     expect(results.length).toBe(1);    
   }); 
 });

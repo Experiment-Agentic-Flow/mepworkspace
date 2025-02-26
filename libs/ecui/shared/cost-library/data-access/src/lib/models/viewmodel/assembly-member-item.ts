@@ -1,5 +1,5 @@
-import { AssemblyMemberItemSpecification } from "../dto/assembly/assemblyMemberItemSpecification";
-import { AssemblyMemberItemDto } from "../dto/assembly/assemblyMemberItem";
+import { AssemblyMemberItemSpecification } from "../dto/assembly/assembly-member-item-specification";
+import { AssemblyMemberItemDto } from "../dto/assembly/assembly-member-item";
 
 export class AssemblyMemberItem {
     itemId: string; // The id of a Cost Library Item
@@ -8,8 +8,9 @@ export class AssemblyMemberItem {
     specifications: AssemblyMemberItemSpecification[]; // One for each of the variables listed in AssemblyMember.lookupVariables
 
     constructor(dto?: AssemblyMemberItemDto, costLibraryItems?: { id: string, description: string, code: string }[]) {
+      this.specifications = [];
       if (dto)
-        this.loadFromDto(dto, costLibraryItems)
+        this.loadFromDto(dto, costLibraryItems);
     }
 
     loadFromDto(dto: AssemblyMemberItemDto, costLibraryItems: { id: string, description: string, code: string }[]) {
@@ -17,15 +18,15 @@ export class AssemblyMemberItem {
       
       this.itemId = dto.itemId;
       this.costLibraryItemCode = item ? item.code : "";
-      this.costLibraryItemCode = item ? item.description : "";
-      this.specifications = dto.specifications;
+      this.costLibraryItemDescription = item ? item.description : "";
+      this.specifications = dto.specifications ?? [];
       }
 
-      toDto(): AssemblyMemberItemDto {
-        const dto = new AssemblyMemberItemDto();
-        dto.itemId = dto.itemId;
-        dto.specifications = this.specifications;
+    toDto(): AssemblyMemberItemDto {
+      const dto = new AssemblyMemberItemDto();
+      dto.itemId = this.itemId;
+      dto.specifications = this.specifications;
 
-        return dto;
-      }      
+      return dto;
+    }      
 }

@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
+import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 
 // TODO:  This EstimateWbsItemContainerComponent component is not really named correctly.

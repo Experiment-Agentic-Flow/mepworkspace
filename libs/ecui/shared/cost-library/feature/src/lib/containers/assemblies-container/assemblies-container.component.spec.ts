@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HashMap, TranslateParams, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { AssembliesFacade, Assembly, LibraryData as LibraryDataVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { AssembliesFacade, Assembly, AssemblyMemberDto, LibraryData as LibraryDataVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { of, throwError } from 'rxjs';
 import { Variable } from '@hcworkspace/ecui/shared/formulas/model'
 import { AssembliesContainerComponent } from './assemblies-container.component';
@@ -13,7 +13,7 @@ import { WbsHierarchy, WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-s
 import { UiCommonModule, MoreKeys, SnackbarEntryActionType, SnackbarEntryMessageType, KeyboardEventKey, SearchState } from '@hcworkspace/ecui/ui-common';
 import { AssemblyDto, AssemblyMember } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Router } from '@angular/router';
-import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
+import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe('AssembliesContainerComponent', () => {
   let component: AssembliesContainerComponent;
@@ -303,7 +303,6 @@ describe('AssembliesContainerComponent', () => {
     component.assemblyRows = [ ];
 
     component.formatListLabels();
-    expect(component.assemblyListCountLabel ).toBe("itemsOrAssembliesBrowser.assemblyCountLabel");
     expect(component.assemblyListResultsLabel ).toBe("");
     expect(component.wbsListResultsLabel  ).toBe("");
 
@@ -411,9 +410,10 @@ describe('AssembliesContainerComponent', () => {
     component.assemblies  = [ assembly ];
     assembly.id = "1";
 
-
     const selectedWbsItem = new BrowserListWbsItem();
     selectedWbsItem.id = "1";
+    selectedWbsItem.code = "code1";
+
     component.selectWbsItem(selectedWbsItem);
     expect(component.selectedWbsItemId).toBe("1");
     expect(component.assemblyRows.length).toBe(0);
@@ -446,7 +446,7 @@ describe('AssembliesContainerComponent', () => {
 
     component.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
 
-    component.wbsHierarchiesAndNone = [component.wbsHierarchies[0], component.wbsItemsBrowser.noneWbsTypeHierarchy()];
+    component.wbsHierarchiesAndNone = [component.wbsHierarchies[0], component.wbsItemsBrowser.createNoneWbsTypeHierarchy()];
     component.browseByWbsHierarchyId = "";
     component.browseByWbsChanged(component.wbsHierarchiesAndNone[0].id);
     expect(component.isBrowseByWbsNone).toBe(false);
@@ -472,7 +472,7 @@ describe('AssembliesContainerComponent', () => {
 
     component.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
 
-    component.wbsHierarchiesAndNone = [component.wbsHierarchies[0], component.wbsItemsBrowser.noneWbsTypeHierarchy()];
+    component.wbsHierarchiesAndNone = [component.wbsHierarchies[0], component.wbsItemsBrowser.createNoneWbsTypeHierarchy()];
     component.browseByWbsHierarchyId = undefined;
     component.set_wbsHierarchies = component.wbsHierarchies;
     expect(spy).not.toHaveBeenCalled();
@@ -488,4 +488,19 @@ describe('AssembliesContainerComponent', () => {
     component.set_browseByWbsHierarchyId = "1";
     expect(component.browseByWbsHierarchyId).toBe("1");
   }); 
+
+
+  it('should cloneAssembly', () => {
+    let dto = new AssemblyDto();
+    dto.id = "1";
+    dto.members = [new AssemblyMemberDto()];
+    dto.variables = [new Variable()];
+
+    let cloned = component.cloneAssembly(dto);
+    expect(cloned.originalId).toBe("1");
+    
+    expect(Object.keys(dto.members).length).toBe(Object.keys(cloned.members).length);
+    expect(Object.keys(dto.variables).length).toBe(Object.keys(cloned.variables).length);
+  });
+
 });

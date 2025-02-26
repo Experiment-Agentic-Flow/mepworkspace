@@ -1,7 +1,7 @@
 import { AssemblyMemberItem } from './assembly-member-item';
-import { AssemblyMemberType } from '../../models/assemblyMember';
-import { AssemblyMemberDto } from '../../models/assemblyMember';
-import { AssemblyMemberItemDto } from '../dto/assembly/assemblyMemberItem';
+import { AssemblyMemberType } from '../assembly-member';
+import { AssemblyMemberDto } from '../assembly-member';
+import { AssemblyMemberItemDto } from '../dto/assembly/assembly-member-item';
 
 export class AssemblyMember {
   id: string; // This is a guid so that an estimate item can reference back to the cost library assembly member it came from

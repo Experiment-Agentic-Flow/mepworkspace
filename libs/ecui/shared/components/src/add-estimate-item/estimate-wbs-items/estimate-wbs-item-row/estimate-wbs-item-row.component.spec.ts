@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EstimateWbsItemRowComponent } from './estimate-wbs-item-row.component';
-import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
+import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 
 describe('EstimateWbsItemRowComponent', () => {
@@ -19,7 +19,7 @@ describe('EstimateWbsItemRowComponent', () => {
     component = fixture.componentInstance;
     component.wbs = new BrowserListWbsItem();
     component.wbs.code = "2000";
-    component.wbs.name = "Concrete Materials";
+    component.wbs.wbsItemDto.name = "Concrete Materials";
     fixture.detectChanges();
     component.setWbs = undefined;
     fixture.detectChanges();
@@ -63,18 +63,18 @@ describe('EstimateWbsItemRowComponent', () => {
 
   it('should validate onKeyUp Expand or collapse 1', () => {
     component.wbs = new BrowserListWbsItem();
-    component.wbs.workBreakDownTypeId = '12345';
+    component.wbs.wbsItemDto.workBreakDownTypeId = '12345';
     component.leafWbsHierarchyId = '1234';
     component.rowClicked();
-    expect(component.wbs.workBreakDownTypeId).not.toEqual(component.leafWbsHierarchyId);
+    expect(component.wbs.wbsTypeId).not.toEqual(component.leafWbsHierarchyId);
     fixture.detectChanges();
 
     component.wbs = new BrowserListWbsItem();
-    component.wbs.workBreakDownTypeId = '1234';
+    component.wbs.wbsItemDto.workBreakDownTypeId = '1234';
     component.leafWbsHierarchyId = '1234';
     component.rowClicked();
     component.wbsItemClicked.emit(component.wbs);
-    expect(component.wbs.workBreakDownTypeId).toEqual(component.leafWbsHierarchyId);
+    expect(component.wbs.wbsTypeId).toEqual(component.leafWbsHierarchyId);
 
     const spy= spyOn(component, 'rowClicked');
     component.onKeyupRowClicked({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
@@ -87,6 +87,12 @@ describe('EstimateWbsItemRowComponent', () => {
     component.onKeyupRowClicked({ key: KeyboardEventKey.Space } as KeyboardEvent);
     expect(spy).toHaveBeenCalled();
     fixture.detectChanges();
+  });
+
+  it('should rowDoubleClicked', () => {
+    const spy = spyOn(component.wbsItemDoubleClicked, 'emit');
+    component.rowDoubleClicked();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should check background color', () => {

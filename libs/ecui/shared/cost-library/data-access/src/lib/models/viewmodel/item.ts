@@ -167,38 +167,37 @@ static readonly importableFieldNames: string[] = [
   }
 
   toDto(): ItemDto {
-    const vm = this;
     const dto = new ItemDto();
 
-    dto.code = vm.code;
-    dto.description = vm.description;
-    dto.formulaId = vm.formulaId;
-    dto.id = vm.id;
-    dto.isAssemblyHeader = vm.isAssemblyHeader;
-    dto.libraryId = vm.libraryId;
-    dto.note = vm.note;
-    dto.memo = vm.memo;
-    dto.imageId = vm.imageId;
-    dto.imageName = vm.imageName;
-    dto.partNumber = vm.partNumber;
-    dto.keyQuantityType = vm.keyQuantityType;
-    dto.priceCode = vm.priceCode;
-    dto.takeoffUnit = vm.takeoffUnit;
-    dto.isDeleted = vm.isDeleted;
-    dto.isTaxable = vm.isTaxable;
+    dto.code = this.code;
+    dto.description = this.description;
+    dto.formulaId = this.formulaId;
+    dto.id = this.id;
+    dto.isAssemblyHeader = this.isAssemblyHeader;
+    dto.libraryId = this.libraryId;
+    dto.note = this.note;
+    dto.memo = this.memo;
+    dto.imageId = this.imageId;
+    dto.imageName = this.imageName;
+    dto.partNumber = this.partNumber;
+    dto.keyQuantityType = this.keyQuantityType;
+    dto.priceCode = this.priceCode;
+    dto.takeoffUnit = this.takeoffUnit;
+    dto.isDeleted = this.isDeleted;
+    dto.isTaxable = this.isTaxable;
     dto.costs = {};
 
-    vm.costItemsByCode = {};
-    if (vm.costs) {
-      Object.keys(vm.costs).forEach(costTypeCode => {
-        dto.costs[costTypeCode] = vm.costs[costTypeCode].toDto();
+    this.costItemsByCode = {};
+    if (this.costs) {
+      Object.keys(this.costs).forEach(costTypeCode => {
+        dto.costs[costTypeCode] = this.costs[costTypeCode].toDto();
       });
     }
     
     dto.workBreakDownIds = {};
-    if (vm.wbsItemsByCode)
-      Object.keys(vm.wbsItemsByCode).forEach((key) => {
-        const wbsItem = vm.wbsItemsByCode[key];
+    if (this.wbsItemsByCode)
+      Object.keys(this.wbsItemsByCode).forEach((key) => {
+        const wbsItem = this.wbsItemsByCode[key];
         if (wbsItem?.id)
           dto.workBreakDownIds[key] = wbsItem.id;
     })

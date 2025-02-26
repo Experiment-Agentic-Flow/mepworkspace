@@ -1,101 +1,7 @@
 import { SearchState, EmptyStateData } from '@hcworkspace/ecui/ui-common';
-import { WbsHierarchy, WbsItem, WbsItemDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsHierarchy, WbsItem, WbsType, BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-
-export class BrowserListWbsItem {
-  static wbsItemTitleSeparator = " - ";
-
-  public static compare(wbsItem1: { code: string; name: string }, wbsItem2: { code: string; name: string }): number {
-    return FieldUtils.compareCodeAndName(wbsItem1, wbsItem2);
-  }
-
-  wbsItemDto: WbsItemDto;
-
-  isUnassignedWbsItem = false;
-
-  constructor(init?: WbsItemDto) {
-
-    if (init) {
-      this.wbsItemDto = init;
-    } else {
-      this.wbsItemDto = new WbsItemDto();
-    }
-  }
-
-  get code(): string { 
-    return this.wbsItemDto.code;
-  }
-  get name(): string { 
-    return this.wbsItemDto.name;
-  }
-  get id(): string { 
-    return this.wbsItemDto.id;
-  }
-  get parentWorkBreakDownId(): string { 
-    return this.wbsItemDto.parentWorkBreakDownId;
-  }
-  get workBreakDownTypeId(): string { 
-    return this.wbsItemDto.workBreakDownTypeId;
-  }
-  
-  //
-  // I would prefer to not have these, but there are unit test that expect these
-  //
-  set code(value: string) { 
-    this.wbsItemDto.code = value;
-  }
-  
-  set name(value: string) { 
-    this.wbsItemDto.name = value;
-  }
-  
-  set id(value: string) { 
-    this.wbsItemDto.id = value;
-  }
-
-  set parentWorkBreakDownId(value: string) { 
-    this.wbsItemDto.parentWorkBreakDownId = value;
-  }
-  
-  set workBreakDownTypeId(value: string) { 
-    this.wbsItemDto.workBreakDownTypeId = value;
-  }
-
-  get title(): string {
-    let title = "";
-
-    const code = this.code?.trim();
-    if (code) {
-      title = code;
-    }
-
-    const name = this.name?.trim();
-    if (name) {
-      if (title) {
-        title += BrowserListWbsItem.wbsItemTitleSeparator;
-      }
-
-      title += name;
-    }
-
-    return title;
-  }
-
-  levelNumber: number;
-  isExpanded = false;
-  private _isSelected = false;
-  get isSelected(): boolean {
-    return this._isSelected;
-  }
-
-  set isSelected(value: boolean) {
-    this._isSelected = value;
-  }
-
-  parent: BrowserListWbsItem;
-  children: BrowserListWbsItem[] = [];
-  }
 
 // Note: Variables/properties named xxxWbsItems are actually mainly of type BrowserListWbsItem, not WbsItem
 
@@ -116,11 +22,10 @@ export class WbsItemsBrowser {
   }
 
   languageChanged() {
-    this.initializeEmptyState();
+    let noneWbsItems = this.flatWbsItems.filter((wi) => wi.isUnassignedWbsItem);
+    noneWbsItems.forEach(wi => { wi.unassignedName = this.translation.translate("itemsOrAssembliesBrowser.noneWbsItem"); });
 
-    let noneWbsItem = this.flatWbsItems.find(wi => wi.isUnassignedWbsItem);
-    if (noneWbsItem)
-      noneWbsItem.name = this.translation.translate("itemsOrAssembliesBrowser.noneWbsItem");
+    this.initializeEmptyState();
   }  
 
   setWbsHierarchy(wbsHierarchy: WbsHierarchy): BrowserListWbsItem[] {
@@ -217,7 +122,7 @@ export class WbsItemsBrowser {
     return this.emptyStateData;
   }  
 
-  public noneWbsTypeHierarchy(): WbsHierarchy {
+  public createNoneWbsTypeHierarchy(): WbsHierarchy {
     const noneWbsHierarchy = {} as WbsHierarchy;
     noneWbsHierarchy.wbsTypes = [];
     noneWbsHierarchy.id = this.noneWbsId;
@@ -225,14 +130,14 @@ export class WbsItemsBrowser {
     return noneWbsHierarchy;
   }
 
-  public getNoneWbsDto(wbsHierarchyId: string, wbsTypeId: string): WbsItemDto {
-    const noneWbsDto = new WbsItemDto();
-    noneWbsDto.id = this.noneWbsId;
-    noneWbsDto.code = "";
-    noneWbsDto.name = this.translation.translate("itemsOrAssembliesBrowser.noneWbsItem");
-    noneWbsDto.rootWorkBreakDownTypeId = wbsHierarchyId;
-    noneWbsDto.workBreakDownTypeId = wbsTypeId;
-    return noneWbsDto;
+  public createNoneWbsItem(wbsType: WbsType, wbsItemId = this.noneWbsId): BrowserListWbsItem {
+    const wbsItem = new WbsItem();
+    wbsItem.id = wbsItemId;
+    wbsItem.wbsType = wbsType;
+  
+    const noneWbsItem = new BrowserListWbsItem(wbsItem);
+    noneWbsItem.unassignedName = this.translation.translate("itemsOrAssembliesBrowser.noneWbsItem");
+    return noneWbsItem;
   }
 
   get isBrowseByWbsNone(): boolean {
@@ -242,7 +147,7 @@ export class WbsItemsBrowser {
   buildWbsItems(wbses: BrowserListWbsItem[]): BrowserListWbsItem[] {
     const result: BrowserListWbsItem[] = [];
     wbses
-      .filter((wbs) => !wbs.parentWorkBreakDownId)
+      .filter((wbs) => !wbs.parentWbsItemId)
       .sort(BrowserListWbsItem.compare)
       .forEach((wbs) => {
         wbs.levelNumber = 1;
@@ -255,7 +160,7 @@ export class WbsItemsBrowser {
 
   buildChildWbsItems(wbses: BrowserListWbsItem[], parentWbs: BrowserListWbsItem) {
     wbses
-      .filter((wbs) => wbs.parentWorkBreakDownId === parentWbs.id)
+      .filter((wbs) => wbs.parentWbsItemId === parentWbs.id)
       .sort(BrowserListWbsItem.compare)
       .forEach((wbs) => {
         wbs.levelNumber = parentWbs.levelNumber + 1;
@@ -267,69 +172,65 @@ export class WbsItemsBrowser {
 
   browseByWbsHierarchy(wbsHierarchy: WbsHierarchy): BrowserListWbsItem[] {
     this.displayedWbsItems = [];
+    this.flatWbsItems = [];
 
-    if (wbsHierarchy && wbsHierarchy.wbsTypes.length > 0) {
-      this.leafWbsHierarchyId = wbsHierarchy.wbsTypes.last().id;
+    if (! wbsHierarchy || wbsHierarchy.id === this.noneWbsId || wbsHierarchy.wbsTypes.length === 0)
+      return this.displayedWbsItems;
 
-      this.flatWbsItems = [];
-      
-      let noneWbsItem = new BrowserListWbsItem(this.getNoneWbsDto(wbsHierarchy.id, this.leafWbsHierarchyId));
-      noneWbsItem.isUnassignedWbsItem = true;
+    const leafWbsType = wbsHierarchy.wbsTypes.last();
 
-      let parentWbsIds: string[] = [];
-      const wbsTypesWithWbsItems = wbsHierarchy.wbsTypes
-        .filter((t) => t.wbsItems != undefined && t.wbsItems.length > 0)
-        .sort((a, b) => b.order - a.order);
+    this.leafWbsHierarchyId = leafWbsType.id;
+    
+    let noneWbsItem = this.createNoneWbsItem(leafWbsType);
 
-      if (
-        wbsTypesWithWbsItems &&
-        wbsTypesWithWbsItems.length > 0 &&
-        wbsTypesWithWbsItems[0].id === this.leafWbsHierarchyId
-      ) {
-        wbsTypesWithWbsItems.forEach((wt) => {
-          let wt_wbsItems = wt.wbsItems;
+    let parentWbsIds: string[] = [];
+    const wbsTypesWithWbsItemsReverseOrder = wbsHierarchy.wbsTypes
+      .filter((t) => t.wbsItems != undefined && t.wbsItems.length > 0)
+      .sort((a, b) => b.order - a.order);
 
-          if (parentWbsIds && parentWbsIds.length > 0) {
-            wt_wbsItems = wt_wbsItems.filter((wbsItem) => parentWbsIds.indexOf(wbsItem.id) > -1);
-            parentWbsIds = [];
+    if (
+      wbsTypesWithWbsItemsReverseOrder &&
+      wbsTypesWithWbsItemsReverseOrder.length > 0 &&
+      wbsTypesWithWbsItemsReverseOrder[0].id === this.leafWbsHierarchyId
+    ) {
+      wbsTypesWithWbsItemsReverseOrder.forEach((wt) => {
+        let wt_wbsItems = wt.wbsItems;
+
+        if (parentWbsIds && parentWbsIds.length > 0) {
+          wt_wbsItems = wt_wbsItems.filter((wbsItem) => parentWbsIds.indexOf(wbsItem.id) > -1);
+          parentWbsIds = [];
+        }
+
+        wt_wbsItems.forEach((wbsItem: WbsItem) => {
+          this.flatWbsItems.push(new BrowserListWbsItem(wbsItem));
+
+          if (wbsItem.parentWbsItemId != undefined) {
+            parentWbsIds.push(wbsItem.parentWbsItemId);
           }
-
-          wt_wbsItems.forEach((wbsItem: WbsItem) => {
-            this.flatWbsItems.push(new BrowserListWbsItem(wbsItem.wbsItemDto));
-
-            if (wbsItem.parentWbsItemId != undefined) {
-              parentWbsIds.push(wbsItem.parentWbsItemId);
-            }
-          });
         });
-      }
+      });
+    }
 
-      if (this.flatWbsItems.length > 0) {
-        this.hierWbsItems = this.buildWbsItems(this.flatWbsItems);
-        this.displayedWbsItems = [...this.hierWbsItems, noneWbsItem];
-      } else {
-        this.displayedWbsItems = [noneWbsItem];
-      }
+    if (this.flatWbsItems.length > 0) {
+      this.hierWbsItems = this.buildWbsItems(this.flatWbsItems);
+      this.displayedWbsItems = [...this.hierWbsItems, noneWbsItem];
+    } else {
+      this.displayedWbsItems = [noneWbsItem];
     }
 
     return this.displayedWbsItems;
   }
 
-  //this.browseByWbsItemId = wbsItem.id;
-
-  filterToWbsItem(allRows: object[], wbsHierarchy: WbsHierarchy, wbsItemId: string, lookupWbsItemIdOnRow: (row: object, wbsTypeCode: string) => string): object[] {
-    const isUnassignedItem = !wbsItemId || wbsItemId === WbsHierarchy.noneWbsId;
+  filterToWbsItem(allRows: object[], wbsHierarchy: WbsHierarchy, wbsItem: WbsItem, lookupWbsItemIdOnRow: (row: object, wbsTypeCode: string) => string): object[] {
     let matchedRows: object[] = [];
 
     if (wbsHierarchy && wbsHierarchy.wbsTypes.length) {
       const wbsType = wbsHierarchy.wbsTypes.last();
-      const wbsTypeCode = wbsType.code;
-      if (!wbsTypeCode) {
-        matchedRows = allRows;        
-      } else if (isUnassignedItem) {
-        matchedRows = allRows.filter((row) => ! lookupWbsItemIdOnRow(row, wbsTypeCode));
+
+      if (wbsItem.isUnassignedWbsItem) {
+        matchedRows = allRows.filter((row) => ! lookupWbsItemIdOnRow(row, wbsType.code));
       } else {
-        matchedRows = allRows.filter((row) => lookupWbsItemIdOnRow(row, wbsTypeCode) === wbsItemId);
+        matchedRows = allRows.filter((row) => lookupWbsItemIdOnRow(row, wbsType.code) === wbsItem.id);
       }
     }
 
@@ -375,7 +276,7 @@ export class WbsItemsBrowser {
       FieldUtils.findTextIn(wbsItem.name, searchText, matchCase, matchWholeWord) ||
       FieldUtils.findTextIn(wbsItem.code, searchText, matchCase, matchWholeWord)
     ) {
-      matchedItem = new BrowserListWbsItem(wbsItem.wbsItemDto);
+      matchedItem = new BrowserListWbsItem(wbsItem);
       matchedItem.levelNumber = wbsItem.levelNumber;
       matchedItem.isExpanded = false;
       matchedItem.children = [];
@@ -400,7 +301,7 @@ export class WbsItemsBrowser {
         }
       });
       if (matchedChildren.length > 0) {
-        matchedItem = new BrowserListWbsItem(wbsItem.wbsItemDto);
+        matchedItem = new BrowserListWbsItem(wbsItem);
         matchedItem.levelNumber = wbsItem.levelNumber;
         matchedItem.isExpanded = true;
         matchedItem.children = matchedChildren;
@@ -410,3 +311,4 @@ export class WbsItemsBrowser {
     return matchedItem;
   }
 }
+

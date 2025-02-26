@@ -48,8 +48,7 @@ import { Guid } from 'guid-typescript';
 import { StateService } from '../application-services/state.service';
 import { KeyboardEventKey, SearchState, UiCommonModule } from "@hcworkspace/ecui/ui-common";
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { WbsHierarchy, WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
+import { WbsHierarchy, WbsItem, WbsType, BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe('AddEstimateItemComponent', () => {
   let component: AddEstimateItemComponent;
@@ -552,6 +551,7 @@ describe('AddEstimateItemComponent', () => {
     wbsHierarchy.wbsTypes.forEach((wt) => {
       const wbs = new WbsItem();
       wbs.id = 'wbs ' + wt.id;
+      wbs.code = 'code';
       wbs.wbsType = wt;
       if (wbsParent) {
         wbs.parentWbsItem = wbsParent;
@@ -579,7 +579,7 @@ describe('AddEstimateItemComponent', () => {
     component.selectedCostLibraryId = '1';
 
     component.initializeFromDtos(costLibraries, [], undefined);
-    expect(component.flatWbsItems.length).toBe(0);
+    expect(component.flatWbsItems.length).toBe(2);
 
     component.ngOnInit();
     expect(component.costTypeIconsInUse.length).toBe(0);
@@ -593,7 +593,7 @@ describe('AddEstimateItemComponent', () => {
   });
 
   it('should Add Item to takeoff on cost library Double click', () => {
-    const wbs = new WbsItemDto();
+    const wbs = new WbsItem();
     wbs.code = 'Wbs 1';
     component.selectedWbsItem = new BrowserListWbsItem(wbs);
 
@@ -644,7 +644,7 @@ describe('AddEstimateItemComponent', () => {
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.takeoffList = [];
-    const wbs = new WbsItemDto();
+    const wbs = new WbsItem();
     wbs.code = 'Wbs 1';
     component.selectedWbsItem = new BrowserListWbsItem(wbs);
     component.onKeyupSelectedBrowserListItems(event, new BrowserListItem(), index);
@@ -1084,7 +1084,7 @@ describe('AddEstimateItemComponent', () => {
 
     component.browseByWbsHierarchyId = '1';
 
-    component.flatWbsItems = lowestWbsType.wbsItems.map((w) => new BrowserListWbsItem(w.wbsItemDto));
+    component.flatWbsItems = lowestWbsType.wbsItems.map((w) => new BrowserListWbsItem(w));
     component.costLibraryItems = [bli, bli1];
     component.searchText = 'code';
 
@@ -1092,15 +1092,15 @@ describe('AddEstimateItemComponent', () => {
     expect(component.displayedItemsOrAssemblies.length).toBe(2+1);
     const wbsItem = new BrowserListWbsItem();
     wbsItem.id = '1';
-    wbsItem.workBreakDownTypeId = '2';
-    wbsItem.parentWorkBreakDownId = undefined;
+    wbsItem.wbsItemDto.workBreakDownTypeId = '2';
+    wbsItem.wbsItemDto.parentWorkBreakDownId = undefined;
     component.onWbsItemClicked(wbsItem);
-    expect(wbsItem.parentWorkBreakDownId).toBeUndefined();
+    expect(wbsItem.wbsItemDto.parentWorkBreakDownId).toBeUndefined();
 
     const wbsItem1 = new BrowserListWbsItem();
     wbsItem1.id = '2';
-    wbsItem1.workBreakDownTypeId = '3';
-    wbsItem1.parentWorkBreakDownId = '1';
+    wbsItem1.wbsItemDto.workBreakDownTypeId = '3';
+    wbsItem1.wbsItemDto.parentWorkBreakDownId = '1';
 
     component.selectedParentWbsItems = [new BrowserListWbsItem()];
     component.selectedParentWbsItems[0].isSelected = false;
@@ -1132,7 +1132,7 @@ describe('AddEstimateItemComponent', () => {
     component.browsingForItemsOrAssemblies = AddEstimateBrowseType.Assembly;
 
     component.allAssemblies = [assemblyDto, assemblyDto1];
-    const wbs1 = new WbsItemDto();
+    const wbs1 = new WbsItem();
     wbs1.id = 'wbsId';
     wbs1.name = 'wbs';
     wbs1.code = 'wbs code';
@@ -1165,6 +1165,8 @@ describe('AddEstimateItemComponent', () => {
     component.browseByWbsHierarchyId = "123";
     component.searchText = "test";
     component.singleSelectFromItemsOnly = true;
+    component.showingItemsAndAssembliesListSearchResults = true;
+    component.showingWbsListSearchResults = true;
     component.onSearchClear();
     expect(component.searchText).toBe("");
     expect(component.takeoffList.length).toBe(0);
@@ -1179,6 +1181,18 @@ describe('AddEstimateItemComponent', () => {
     component.deselectSelectedItem()
     expect(component.takeoffList.length).toBe(0);
   });
+
+  it('should initializeFromWbsHierarchies', () => {
+    let wbsHierarchy = WbsHierarchy.createSimpleHierarchy("test", 2);
+    component.initializeFromWbsHierarchies([wbsHierarchy]);
+    expect(component.allWbsItems.length).toBe(2);
+
+    wbsHierarchy.wbsTypeClient = WbsTypeClients.estimate;
+    wbsHierarchy.clientId = "test";
+    component.initializeFromWbsHierarchies([wbsHierarchy]);
+    expect(component.allWbsItems.length).toBe(0);    
+  });
+  
 
   it('lookupItemByIdAndClone', () => {
     let itemFound: ItemDto;
@@ -1583,7 +1597,7 @@ describe('AddEstimateItemComponent', () => {
     });
 
     it('should getNoneWbsDto', () => {
-      expect(component.wbsItemsBrowser.getNoneWbsDto("1", "2").code).toBe("");
+      expect(component.wbsItemsBrowser.createNoneWbsItem(new WbsType()).isUnassignedWbsItem).toBe(true);
     });
 
 
@@ -1714,13 +1728,13 @@ describe('AddEstimateItemComponent', () => {
     wbs.id = '1';
     component.parentWbsItemSelection('11');
 
-    wbs.parentWorkBreakDownId = '1';
+    wbs.wbsItemDto.parentWorkBreakDownId = '1';
 
-    const wbs1 = new WbsItemDto();
+    const wbs1 = new WbsItem();
     wbs1.id = '1';
     wbs1.name = 'wbs';
     wbs1.code = 'wbs code';
-    wbs1.parentWorkBreakDownId = '11';
+    wbs1.wbsItemDto.parentWorkBreakDownId = '11';
     component.flatWbsItems.push(new BrowserListWbsItem(wbs1));
     component.parentWbsItemSelection('1');
 
@@ -1736,8 +1750,8 @@ describe('AddEstimateItemComponent', () => {
     wbsItemDto.id = '001';
     wbsItemDto.code = '111';
 
-    let wbsItem = new BrowserListWbsItem(wbsItemDto);
-    wbsItem.parentWorkBreakDownId = '1';
+    let wbsItem = new BrowserListWbsItem(new WbsItem(wbsItemDto));
+    wbsItem.wbsItemDto.parentWorkBreakDownId = '1';
 
     let wbsItemList = [];
     wbsItemList.push(wbsItem);
@@ -1745,14 +1759,14 @@ describe('AddEstimateItemComponent', () => {
     wbsItemDto.id = '002';
     wbsItemDto.code = '222';
 
-    wbsItem = new BrowserListWbsItem(wbsItemDto);
-    wbsItem.parentWorkBreakDownId = '1';
+    wbsItem = new BrowserListWbsItem(new WbsItem(wbsItemDto));
+    wbsItem.wbsItemDto.parentWorkBreakDownId = '1';
 
     let parentWbs = new BrowserListWbsItem();
     parentWbs.id = '1';
     parentWbs.levelNumber = 2;
 
-    wbsItem.parentWorkBreakDownId = '1';
+    wbsItem.wbsItemDto.parentWorkBreakDownId = '1';
 
     wbsItemList.push(wbsItem);
     component.wbsItemsBrowser.buildChildWbsItems(wbsItemList, parentWbs);
@@ -1858,6 +1872,7 @@ describe('AddEstimateItemComponent', () => {
 
     let browserlistWbsItem = new BrowserListWbsItem();
     browserlistWbsItem.id = "test";
+    browserlistWbsItem.code = "test";
     let assemblyBrowserListItem = BrowserListItem.createFromAssemblyDto(assembly, "");
     assemblyBrowserListItem.workBreakDownIds = { CSI: "test"};
 
@@ -1896,8 +1911,8 @@ describe('AddEstimateItemComponent', () => {
     expect(result).toBe(0);
 
     component.flatWbsItems = [
-        new BrowserListWbsItem({id: "test1", code: "test1-code", name: "test1-name"} as WbsItemDto), 
-        new BrowserListWbsItem({id: "test2", code: "test2-code", name: "test2-name"} as WbsItemDto)];    
+        new BrowserListWbsItem(new WbsItem({id: "test1", code: "test1-code", name: "test1-name"} as WbsItemDto)), 
+        new BrowserListWbsItem(new WbsItem({id: "test2", code: "test2-code", name: "test2-name"} as WbsItemDto))];    
     
     elem1.workBreakDownIds = { Test: "test1"};
     elem2.workBreakDownIds = { };
@@ -1915,7 +1930,7 @@ describe('AddEstimateItemComponent', () => {
     expect(result).toBe(-1);
 
     component.flatWbsItems[1].code = component.flatWbsItems[0].code; 
-    component.flatWbsItems[1].name = component.flatWbsItems[0].name; 
+    component.flatWbsItems[1].wbsItemDto.name = component.flatWbsItems[0].name; 
     result = component.compareBrowserListItems(elem1, elem2, "Test");
     expect(result).toBe(0);
   });  
@@ -1930,8 +1945,8 @@ describe('AddEstimateItemComponent', () => {
     elem1.workBreakDownIds = { Test: "test1"};
     elem2.workBreakDownIds = { Test: "test2"};
     let wbses = [
-      new BrowserListWbsItem({id: "test1", code: "test1-code", name: "test1-name"} as WbsItemDto), 
-      new BrowserListWbsItem({id: "test2", code: "test2-code", name: "test2-name"} as WbsItemDto)    
+      new BrowserListWbsItem(new WbsItem({id: "test1", code: "test1-code", name: "test1-name"} as WbsItemDto)), 
+      new BrowserListWbsItem(new WbsItem({id: "test2", code: "test2-code", name: "test2-name"} as WbsItemDto))    
     ];
 
     let wbsType = new WbsType();
@@ -1942,10 +1957,10 @@ describe('AddEstimateItemComponent', () => {
 
   it('should searchWbsItem', () => {
     let children = [
-      new BrowserListWbsItem({id: "test1", code: "test1-code", name: "test1-name"} as WbsItemDto), 
-      new BrowserListWbsItem({id: "test2", code: "test2-code", name: "test2-name"} as WbsItemDto)    
+      new BrowserListWbsItem(new WbsItem({id: "test1", code: "test1-code", name: "test1-name"} as WbsItemDto)), 
+      new BrowserListWbsItem(new WbsItem({id: "test2", code: "test2-code", name: "test2-name"} as WbsItemDto))    
     ];
-    let wbs = new BrowserListWbsItem({id: "test0", code: "test0-code", name: "test0-name"} as WbsItemDto); 
+    let wbs = new BrowserListWbsItem(new WbsItem({id: "test0", code: "test0-code", name: "test0-name"} as WbsItemDto)); 
     wbs.children = children;
 
     component.flatWbsItems = [wbs];
@@ -1968,7 +1983,7 @@ describe('AddEstimateItemComponent', () => {
   });  
 
   it('should noneWbsTypeHierarchy', () => {
-    let result = component.wbsItemsBrowser.noneWbsTypeHierarchy();
+    let result = component.wbsItemsBrowser.createNoneWbsTypeHierarchy();
     expect(result.id).toBe("~I-am-the-none-id~");    
   });  
 
