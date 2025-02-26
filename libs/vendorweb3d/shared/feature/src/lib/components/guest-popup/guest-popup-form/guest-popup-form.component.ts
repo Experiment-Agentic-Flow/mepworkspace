@@ -51,7 +51,7 @@ export class GuestPopupFormComponent implements OnInit {
     this.challengeUrl = this.baseUri + '/challenge';
   }
 
-  onAltchaComplete(event: any) {
+  onAltchaComplete(event: CustomEvent) {
     if (event?.detail?.state === 'verified') {
       this.guestForm.get('challenge').setValue(event.detail.payload);
     }

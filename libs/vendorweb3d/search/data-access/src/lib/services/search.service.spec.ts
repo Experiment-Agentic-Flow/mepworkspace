@@ -6,7 +6,6 @@ import { Vendorweb3dSearchDataAccessModule } from '../vendorweb3d-search-data-ac
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { TreeNode } from '@hcworkspace/vendorweb3d/search/model';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
-import { FILTERS_DATA_MOCK } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('SearchService', () => {
   let httpTestingController: HttpTestingController;

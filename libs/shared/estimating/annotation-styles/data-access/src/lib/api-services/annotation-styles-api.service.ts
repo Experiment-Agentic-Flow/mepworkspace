@@ -1,4 +1,4 @@
-import { Injectable, Signal } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { StylesFacade } from '../+state/styles.facade';
 
@@ -11,6 +11,7 @@ import { StylesFacade } from '../+state/styles.facade';
 @Injectable({ providedIn: 'root' })
 export class AnnotationStylesApiService implements AnnotationStylesApi {
   readonly activeStyle = this.stylesFacade.activeStyle;
+  readonly companyStyles = this.stylesFacade.companyStyles;
 
   constructor(private stylesFacade: StylesFacade) {}
 }

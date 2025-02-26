@@ -5,7 +5,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { ReplaySubject, Subject, delay, of, throwError } from 'rxjs';
+import { ReplaySubject, Subject, delay, of } from 'rxjs';
 import { ContentListManagementService } from '../../services/content-list-management.service';
 import { ListItemResolverProvider } from '../../services/list-item-resolver-provider.service';
 import * as ContentListActions from './content-list.actions';

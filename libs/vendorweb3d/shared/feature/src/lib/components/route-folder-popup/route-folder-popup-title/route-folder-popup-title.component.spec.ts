@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouteFolderPopupTitleComponent } from './route-folder-popup-title.component';
-import { DownloadFilesService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { DownloadFilesService } from '../../../services/download-files/download-files.service';
 import { DxButtonModule } from 'devextreme-angular';
 import { DownloadScreenType } from '@hcworkspace/vendorweb3d/shared/model';
 

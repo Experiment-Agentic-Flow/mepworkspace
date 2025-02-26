@@ -8,7 +8,7 @@ import { of } from 'rxjs';
 import { CONTACT_US_MOCK } from '@hcworkspace/vendorweb3d/support/model';
 import { HttpResponse } from '@angular/common/http';
 
-const mockHttpResponse = new HttpResponse<any>({
+const mockHttpResponse = new HttpResponse<{ status: number }>({
   body: { status: 202 },
   status: 202,
   statusText: 'OK',
@@ -16,7 +16,7 @@ const mockHttpResponse = new HttpResponse<any>({
   url: null,
 });
 
-const mockHttpErrorResponse = new HttpResponse<any>({
+const mockHttpErrorResponse = new HttpResponse<{ status: number }>({
   body: { status: 400 },
   status: 400,
   statusText: 'OK',
