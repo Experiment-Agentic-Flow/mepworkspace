@@ -136,16 +136,14 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
     }
   }
 
-  closeChangeMemberBrowserPopup(event: { takeoffItems: AddEstimateTakeoffItem[] }, okCancel: "ok" | "cancel") {
-    const isOk = okCancel === "ok";
-
+  closeChangeMemberBrowserPopup(event: { takeoffItems: AddEstimateTakeoffItem[] }, confirmClicked: boolean) {
     this.addItemFromDialog = false;
     if (this.changeMemberBrowserPopup) {
       // Hide it first or it'll cover busy spinner
       this.changeMemberBrowserPopup.hide();
     }
 
-    if (isOk && event) {
+    if (confirmClicked && event) {
       const addEstimateTakeoffItems = event.takeoffItems ?? [];
       const addEstimateTakeoffItem = addEstimateTakeoffItems[0];
       // added below code for bugfix/MEPTW-1796, made changes to display only CL item code.

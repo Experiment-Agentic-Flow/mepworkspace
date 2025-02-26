@@ -226,13 +226,13 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     }
   }
 
-  hideAddItemPopup(event: { takeoffItems: AddEstimateTakeoffItem[] }, type: "ok" | "cancel") {
+  hideAddItemPopup(event: { takeoffItems?: AddEstimateTakeoffItem[], attributeWbsTypeIds?: string[] }, confirmClicked: boolean) {
     if (this.estimateAddItemPopup) {
       // Hide it first or it'll cover busy spinner
       this.estimateAddItemPopup.hide();
     }
 
-    if (type === "ok" && event?.takeoffItems?.length) {
+    if (confirmClicked && event?.takeoffItems?.length) {
       const addEstimateTakeoffItems = event.takeoffItems;
       const added = new AddEstimateItemFromTakeoffCalculator(
         addEstimateTakeoffItems[0].costLibraryId,

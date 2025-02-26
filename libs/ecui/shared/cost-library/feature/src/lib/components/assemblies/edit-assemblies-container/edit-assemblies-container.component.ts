@@ -352,16 +352,15 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     }
   }
 
-  closeAddMemberBrowserPopup(event: { takeoffItems: AddEstimateTakeoffItem[] }, okCancel: "ok" | "cancel") {
-    const isOk = okCancel === "ok";
-     
+  closeAddMemberBrowserPopup(event: { takeoffItems: AddEstimateTakeoffItem[] }, confirmClicked: boolean) {
+    
     this.showingAddMemberBrowserPopup = false;
     if (this.addMemberBrowserPopup) {
       // Hide it first or it'll cover busy spinner
       this.addMemberBrowserPopup.hide();
     }
 
-    if (isOk && event?.takeoffItems?.length) {
+    if (confirmClicked && event?.takeoffItems?.length) {
       const browserItems = event.takeoffItems;
       const browserItem = browserItems[0];
       this.onSetMemberItem(browserItem);

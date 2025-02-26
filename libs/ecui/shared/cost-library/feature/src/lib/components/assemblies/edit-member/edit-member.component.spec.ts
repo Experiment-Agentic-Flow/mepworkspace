@@ -242,7 +242,7 @@ describe('EditAssemblyMemberComponent', () => {
     component.changeMemberBrowserPopup = undefined;
 
     component.showChangeMemberBrowserPopup();
-    component.closeChangeMemberBrowserPopup({takeoffItems: []}, 'cancel');
+    component.closeChangeMemberBrowserPopup({takeoffItems: []}, false);
     expect(component.itemLogic.focused).toBeFalsy();
     expect(component.addItemFromDialog).toBeFalsy();
 
@@ -269,7 +269,7 @@ describe('EditAssemblyMemberComponent', () => {
     // Hide it
     const spy2 = spyOn(component.changeMemberBrowserPopup, 'hide');
 
-    component.closeChangeMemberBrowserPopup({takeoffItems: [item1]}, 'ok');
+    component.closeChangeMemberBrowserPopup({takeoffItems: [item1]}, true);
     expect(spy2).toHaveBeenCalled();
     expect(component.itemLogic.focused).toBeFalsy();
     //expect(component.addItemFromDialog).toBeFalsy();

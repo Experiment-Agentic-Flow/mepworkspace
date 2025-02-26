@@ -272,7 +272,7 @@
       [singleSelectFromItemsOnly]="true"
       [singleSelectOnlyTitle]="tl('addFromCostLibraryBrowser.chooseItemToUpdateForAssembly')"
       [libraryId]="library.id"
-      (okClicked)="closeAddMemberBrowserPopup($event, 'ok')"
-      (cancelClicked)="closeAddMemberBrowserPopup($event, 'cancel')"
+      (okClicked)="closeAddMemberBrowserPopup($event, true)"
+      (cancelClicked)="closeAddMemberBrowserPopup($event, false)"
     ></twineworkspace-add-estimate-item>
   </twineworkspace-bs-component-modal>
