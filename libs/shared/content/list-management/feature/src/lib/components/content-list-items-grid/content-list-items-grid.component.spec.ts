@@ -1286,8 +1286,8 @@ describe('ContentListItemsGridComponent', () => {
 
       expect(contentListItemFacade.moveListItem).toHaveBeenCalledWith(
         rowMoved.itemData.id,
-        visibleRows[rowMoved.toIndex - 1].data.id,
-        visibleRows[rowMoved.toIndex].data.id
+        visibleRows[rowMoved.toIndex].data.id,
+        visibleRows[rowMoved.toIndex + 1].data.id
       );
     });
 

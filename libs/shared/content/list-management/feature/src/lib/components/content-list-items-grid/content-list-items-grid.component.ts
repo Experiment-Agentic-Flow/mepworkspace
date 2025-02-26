@@ -397,14 +397,14 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
   private getItemsBetweenIndices(array: Array<Row<any, any>>, toIndex: number) {
     if (toIndex === 0) {
-      return [null, array.slice(0, 1).map((item) => item.data)[0]]; // Return null and the first item
+      return [null, array[0].data]; // Return null and the first item
     }
 
     if (toIndex === array.length - 1) {
-      return [array.slice(-1).map((item) => item.data)[0], null]; // Return the last item and null
+      return [array[array.length - 1].data, null]; // Return the last item and null
     }
 
-    return array.slice(0, toIndex + 1).map((item) => item.data); // Get items from start to toIndex (inclusive)
+    return [array[toIndex].data, array[toIndex + 1].data]; // Return the items at the toIndex and the next index
   }
 
   ngOnDestroy(): void {
