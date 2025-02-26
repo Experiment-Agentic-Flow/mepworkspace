@@ -110,6 +110,7 @@
     </div>
     <div [ngClass]="[currentStep === addModelSteps.PropertiesSelection ? 'showPanel' : 'hidePanel']">
       <mep-select-model-properties-grid
+        [visible]="currentStep === addModelSteps.PropertiesSelection"
         (close)="emitClose()"
         (continue)="moveToNextStep()"
       ></mep-select-model-properties-grid>
