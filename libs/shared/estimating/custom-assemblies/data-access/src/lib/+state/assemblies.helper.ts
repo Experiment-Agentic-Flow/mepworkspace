@@ -110,6 +110,7 @@ export class AssembliesHelper {
           quantity: item.quantity,
           frequency: item.frequency,
           sanitizedProps: item.sanitizedProps,
+          isQuotedItem: item.isQuotedItem,
         },
       };
       return itemRequest;
