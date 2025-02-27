@@ -1,8 +1,8 @@
 import { createReducer, on } from '@ngrx/store';
 import * as searchActions from './search.actions';
-import { TreeNode } from '@hcworkspace/vendorweb3d/search/model';
+import { PaginatedProduct, TreeNode } from '@hcworkspace/vendorweb3d/search/model';
 import { Schedule } from '@hcworkspace/vendorweb3d/search/model';
-import { Paginated, Product } from '@hcworkspace/vendorweb3d/shared/model';
+import { Product } from '@hcworkspace/vendorweb3d/shared/model';
 import { FILTER_INITIAL_STATE, Filters, FiltersState, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 import { uniqBy } from 'lodash';
 
@@ -12,7 +12,7 @@ export interface Vendorweb3dSearchState {
   treeData: TreeNode[];
   selectedSchedule: Schedule;
   toggleTreeView: boolean;
-  products: Paginated<Product>;
+  products: PaginatedProduct;
   filtersState: FiltersState;
   filtersData: Filters;
   selectedProductsWithFiles: Product[];

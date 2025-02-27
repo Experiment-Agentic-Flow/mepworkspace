@@ -13,7 +13,7 @@ validateDevExtremeLicense();
   selector: 'mep-root',
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class AppComponent implements OnInit, OnDestroy {
   showSpinner: boolean = false;
@@ -32,7 +32,7 @@ export class AppComponent implements OnInit, OnDestroy {
       this.showSpinner = false;
     });
     this.mepAuthenticateFacade.sessionToken$.pipe(takeUntil(this.unsubscribe$)).subscribe((sessionToken) => {
-      sessionToken && this.mepAuthenticateFacade.authenticatedLogin();
+      if (sessionToken) this.mepAuthenticateFacade.authenticatedLogin();
     });
   }
 

@@ -60,6 +60,7 @@ import { TypicalDropdownComponent } from '@hcworkspace/hcui/typicals/feature';
 import { TakeoffDuplicateMultipleItemsComponent } from './components/takeoff-duplicate-multiple-items/takeoff-duplicate-multiple-items.component';
 import { TakeoffAuditTrailMasterDetailFactoryComponent } from './components/takeoff-audit-trail-master-detail-factory/takeoff-audit-trail-master-detail-factory.component';
 import { TakeoffAuditTrailAssemblyDetailGridComponent } from './components/takeoff-audit-trail-assembly-detail-grid/takeoff-audit-trail-assembly-detail-grid.component';
+import { TakeoffAuditTrailTypicalDetailGridComponent } from './components/takeoff-audit-trail-typical-detail-grid/takeoff-audit-trail-typical-detail-grid.component';
 
 @NgModule({
   imports: [
@@ -127,7 +128,8 @@ import { TakeoffAuditTrailAssemblyDetailGridComponent } from './components/takeo
     TakeoffContainerComponent,
     UnableToEditAssemblyPopup,
     TakeoffAuditTrailMasterDetailFactoryComponent,
-    TakeoffAuditTrailAssemblyDetailGridComponent
+    TakeoffAuditTrailAssemblyDetailGridComponent,
+    TakeoffAuditTrailTypicalDetailGridComponent
   ],
   providers: [
     TakeoffAuditTrailGridConfigFactory,

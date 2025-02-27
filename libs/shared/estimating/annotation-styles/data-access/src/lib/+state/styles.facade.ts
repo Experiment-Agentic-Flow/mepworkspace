@@ -11,7 +11,6 @@ import { stylesQuery } from './styles.selectors';
 
 @Injectable({ providedIn: 'root' })
 export class StylesFacade {
-  companyStyles$ = this.store.select(stylesQuery.getCompanyStyles);
   jobStyles$ = this.store.select(stylesQuery.getJobStyles);
   isStylesLoaded$ = this.store.select(stylesQuery.isStylesLoaded);
   activePopupType$ = this.store.select(stylesQuery.activePopupType);
@@ -22,6 +21,9 @@ export class StylesFacade {
 
   activeStyle$ = this.store.select(stylesQuery.getActiveStyle);
   activeStyle = toSignal(this.activeStyle$);
+
+  companyStyles$ = this.store.select(stylesQuery.getCompanyStyles);
+  companyStyles = toSignal(this.companyStyles$);
 
   layerIdForNewStyle$ = this.store.select(stylesQuery.getLayerIdForNewStyle);
   layerNameForNewStyle$ = this.store.select(stylesQuery.getLayerNameForNewStyle);
