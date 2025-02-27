@@ -2,6 +2,7 @@ import { Directive, ElementRef, Renderer2, HostListener, AfterViewInit } from '@
 
 @Directive({
   selector: '[mepEllipsify]',
+  standalone: false
 })
 export class MepEllipsifyDirective implements AfterViewInit {
   domElement: any;
