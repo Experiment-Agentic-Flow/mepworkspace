@@ -98,16 +98,25 @@ describe('SubheaderComponent', () => {
         jest.restoreAllMocks();
       });
 
-      it('should clear search input, blur and refocus when clearSearch is called', fakeAsync(() => {
+      it('should clear search input, click, and refocus when clearSearch is called', fakeAsync(() => {
         component.searchControl = new FormControl('hello');
+        component.searchInput = {
+          nativeElement: {
+            click: jest.fn(),
+            focus: jest.fn(),
+          },
+        };
+
+        jest.spyOn(component.searchInput.nativeElement, 'click');
+        jest.spyOn(component.searchInput.nativeElement, 'focus');
 
         component.clearSearch();
 
         expect(component.searchControl.value).toBe('');
-        expect(component.searchInput.nativeElement.blur).toHaveBeenCalled();
 
-        tick(101);
+        tick(51);
 
+        expect(component.searchInput.nativeElement.click).toHaveBeenCalled();
         expect(component.searchInput.nativeElement.focus).toHaveBeenCalled();
       }));
 
