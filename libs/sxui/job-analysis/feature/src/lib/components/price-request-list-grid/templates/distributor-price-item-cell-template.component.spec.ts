@@ -7,8 +7,9 @@ describe('PriceRequestListGridComponent', () => {
   let fixture: ComponentFixture<DistributorPriceItemCellTemplateComponent>;
 
   @Directive({
-    selector: '[dxTemplate]',
-  })
+  selector: '[dxTemplate]',
+  standalone: false
+})
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }

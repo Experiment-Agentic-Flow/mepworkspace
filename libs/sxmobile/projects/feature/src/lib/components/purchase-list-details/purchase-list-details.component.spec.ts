@@ -16,7 +16,10 @@ import {
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: false
+})
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
