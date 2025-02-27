@@ -1,4 +1,4 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { SubheaderComponent } from './subheader.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
@@ -95,7 +95,7 @@ describe('SubheaderComponent', () => {
       expect(component.searchControl.value).toBe('');
       expect(component.searchInput.nativeElement.blur).toHaveBeenCalled();
 
-      tick(100);
+      jest.runAllTimers();
 
       expect(component.searchInput.nativeElement.focus).toHaveBeenCalled();
     }));
