@@ -8,5 +8,8 @@
       "required": "Tag name is required",
       "alreadyExists": "Tag name already exists in this breakdown"
     }
+  },
+  "wbsSelection": {
+    "sectionTitle": "Work Breakdowns"
   }
 }
