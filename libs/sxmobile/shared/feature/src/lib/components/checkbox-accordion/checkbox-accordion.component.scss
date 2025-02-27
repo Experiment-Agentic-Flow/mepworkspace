@@ -25,6 +25,10 @@
   background-repeat: no-repeat;
 }
 
+.chevron-icon-up {
+  transform: rotate(180deg);
+}
+
 .checkbox-accordion-items-wrapper {
   background-color: $col_neutral_white;
   margin-top: 2px;

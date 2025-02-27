@@ -6,15 +6,22 @@
   gap: 8px;
 
   @media screen and (max-width: 767px) {
-    flex-direction: column;
+    flex-direction: column-reverse;
   }
 
   @media only screen and (orientation: landscape) {
-    flex-direction: column;
+    flex-direction: column-reverse;
   }
 
   .clear-all-container {
     width: 100%;
+    .clear-all-filters-btn {
+      font-size: $font-size-16;
+      font-style: normal;
+      font-weight: $font-weight-semi-bold;
+      line-height: 24px;
+      letter-spacing: 0.024px;
+    }
   }
 
   .show-results-btn {
