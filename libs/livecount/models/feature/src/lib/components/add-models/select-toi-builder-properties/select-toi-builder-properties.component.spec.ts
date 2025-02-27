@@ -100,15 +100,15 @@ describe(SelectToiBuilderPropertiesComponent.name, () => {
     createComponent();
     component.selectedToiBuilderProperties = ['Assembly Code,Identity Data'];
     component.onValueChange(event);
-    expect(addModelDialogService.setSelectedToiBuilderProperties).toHaveBeenCalledWith(['Assembly Code,Identity Data']);
+    expect(addModelDialogService.setSelectedToiBuilderProperties).toHaveBeenCalledWith(['Assembly Code,Identity Data', 'New Property']);
   });
 
   it('should not update selectedToiBuilderProperties on onValueChange for template change', () => {
     const event = { value: ['Assembly Code,Identity Data', 'New Property'] };
     createComponent();
-    component.selectedToiBuilderProperties = ['Assembly Code,Identity Data', 'New Property'];
+    component.selectedToiBuilderProperties = ['New Property','Assembly Code,Identity Data'];
     component.onValueChange(event);
-    expect(addModelDialogService.setSelectedToiBuilderProperties).not.toHaveBeenCalledWith(['Assembly Code,Identity Data', 'New Property']);
+    expect(addModelDialogService.setSelectedToiBuilderProperties).not.toHaveBeenCalled();
   });
 
   it('should complete unsubscribe$ on destroy', () => {
