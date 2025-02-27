@@ -71,7 +71,7 @@ export class LoadLoadingComponent implements OnInit {
 
       //console.log("%ctruePowerOptions %o", "background: black; color: LightGreen", this.truePowerOptions);
 
-      this.DoMultiValidation();
+      this.ValidateLoading();
     });
 
     this.loadFacade.fetchedLoad$.pipe(takeUntilDestroyed()).subscribe(load => {
@@ -83,7 +83,9 @@ export class LoadLoadingComponent implements OnInit {
       }
 
       this.loading = load.loading;
-      this.DoMultiValidation();
+
+      this.ValidateLoading();
+      
       //console.log("%cLoading %o", "background: black; color: LightGreen", this.loading);
     });
 
@@ -114,7 +116,7 @@ export class LoadLoadingComponent implements OnInit {
     });
   }
 
-  DoMultiValidation() {
+  ValidateLoading(): void {
     if (!this.loadingOptions || !this.loading) { return; }
 
     if (this.loadingOptions.current) {

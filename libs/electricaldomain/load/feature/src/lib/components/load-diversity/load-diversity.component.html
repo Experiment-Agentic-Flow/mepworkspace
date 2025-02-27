@@ -21,7 +21,7 @@
                 <!-- Diversity -->
                 <div class="col" style="padding-top:8px; padding-left:25px;">
                     <div class="modus-text-input" style="width:160px;"
-                        [ngClass]="{'disabled' : !isDiversityFactorEnabled()}">
+                        [ngClass]="{'disabled' : !isDuty()}">
                         <div>
                             <label class="label-text-normal">{{t('load.diversity.diversity')}}</label>
                         </div>
@@ -33,7 +33,7 @@
                                 maxlength="10" 
                                 #diversityFactorModel="ngModel"
                                 [(ngModel)]="diversityFactor"
-                                (input)="onDiversityFactorEditing(diversityFactorModel)"
+                                (input)="onDiversityFactorEditing(diversityFactorModel.value)"
                                 (change)="onDiversityFactorEditComplete(diversityFactorModel.value)"
                                 />
                         </div>
