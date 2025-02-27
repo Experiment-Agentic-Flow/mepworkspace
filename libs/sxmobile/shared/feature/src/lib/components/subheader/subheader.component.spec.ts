@@ -1,10 +1,11 @@
-import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { SubheaderComponent } from './subheader.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
 import { PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { FormControl } from '@angular/forms';
 
 describe('SubheaderComponent', () => {
   let component: SubheaderComponent;
@@ -81,37 +82,47 @@ describe('SubheaderComponent', () => {
       expect(component.showCancelBtn).toBe(true);
     });
 
-    it('should clear search input, blur and refocus when clearSearch is called', fakeAsync(() => {
-      component.searchInput = {
-        nativeElement: {
-          blur: jest.fn(),
-          focus: jest.fn(),
-        },
-      };
+    describe('search input', () => {
+      beforeEach(() => {
+        component.searchInput = {
+          nativeElement: {
+            blur: jest.fn(),
+            focus: jest.fn(),
+          },
+        };
 
-      component.searchControl.setValue('hello');
-      component.clearSearch();
+        jest.spyOn(globalThis, 'Date').mockImplementation(() => new Date('2025-02-27T00:00:00Z'));
+      });
 
-      expect(component.searchControl.value).toBe('');
-      expect(component.searchInput.nativeElement.blur).toHaveBeenCalled();
+      afterEach(() => {
+        jest.restoreAllMocks();
+      });
 
-      jest.runAllTimers();
+      it('should clear search input, blur and refocus when clearSearch is called', fakeAsync(() => {
+        component.searchControl = new FormControl('hello');
 
-      expect(component.searchInput.nativeElement.focus).toHaveBeenCalled();
-    }));
+        component.clearSearch();
 
-    it('should hide cancel button and clear input on cancel click', () => {
-      jest.spyOn(component.searchValueChanged, 'emit');
+        expect(component.searchControl.value).toBe('');
+        expect(component.searchInput.nativeElement.blur).toHaveBeenCalled();
 
-      component.showCancelBtn = true;
-      component.searchControl.setValue('hello');
+        tick(101);
 
-      component.onCancelClick();
+        expect(component.searchInput.nativeElement.focus).toHaveBeenCalled();
+      }));
 
-      expect(component.showCancelBtn).toBe(false);
-      expect(component.searchControl.value).toBe('');
+      it('should hide cancel button, clear input, and emit event on cancel click', () => {
+        jest.spyOn(component.searchValueChanged, 'emit');
 
-      expect(component.searchValueChanged.emit).toHaveBeenCalledWith('');
+        component.showCancelBtn = true;
+        component.searchControl = new FormControl('hello');
+
+        component.onCancelClick();
+
+        expect(component.showCancelBtn).toBe(false);
+        expect(component.searchControl.value).toBe('');
+        expect(component.searchValueChanged.emit).toHaveBeenCalledWith('');
+      });
     });
   });
 });
