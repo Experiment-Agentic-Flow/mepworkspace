@@ -3,6 +3,7 @@ import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-inte
 import { AssemblyDetailsGridColumnDefinition } from './assembly-details-grid-column-definition';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 /**
  * Wrapper class to inject the underlying grid view configuration
@@ -11,20 +12,19 @@ import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings
 export class AssemblyDetailsGridConfig {
   options: MEPGridOptions;
 
-  constructor(public columnDefinitions: AssemblyDetailsGridColumnDefinition, private regionService: RegionService, private applicationSettingsApi: ApplicationSettingsApi) {
-    this.options = createGridOptions({
-      columns: this.getGridColumns(),
-      currencySymbol : this.regionService.getCurrencySymbolBasedOnRegion(this.applicationSettingsApi.region())
-    });
-  }
+  constructor(
+    public columnDefinitions: AssemblyDetailsGridColumnDefinition,
+    private regionService: RegionService,
+    private applicationSettingsApi: ApplicationSettingsApi,
+  ) { }
 
-  getGridOptions = (): MEPGridOptions => {
-    return this.options;
-  };
+  getGridOptions = (assemblyCategory: string): MEPGridOptions => createGridOptions({
+    columns: this.getGridColumns(assemblyCategory),
+    currencySymbol: this.regionService.getCurrencySymbolBasedOnRegion(this.applicationSettingsApi.region()),
+  });
 
-  private getGridColumns() {
-    return [
-      this.columnDefinitions.quotedItem,
+  private getGridColumns(assemblyCategory: string) {
+    const gridColumns = [
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,
       this.columnDefinitions.base,
@@ -39,5 +39,10 @@ export class AssemblyDetailsGridConfig {
       this.columnDefinitions.totalPrice,
       this.columnDefinitions.totalLabor,
     ];
+
+    if (assemblyCategory === AssemblyCategory.Designation) {
+      return [this.columnDefinitions.quotedItem, ...gridColumns];
+    }
+    return gridColumns;
   }
 }

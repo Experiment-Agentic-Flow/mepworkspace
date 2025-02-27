@@ -50,6 +50,7 @@ export class WorkbenchAssemblyItemConverterService {
       color: item.color,
       material: item.materialName,
       finish: item.finish,
+      isQuotedItem: item.isQuotedItem ?? false,
     } as AssemblyItemUi;
 
     return assemblyItem;
