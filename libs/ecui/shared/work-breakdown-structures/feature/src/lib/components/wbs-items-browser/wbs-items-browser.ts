@@ -122,7 +122,7 @@ export class WbsItemsBrowser {
     return this.emptyStateData;
   }  
 
-  public createNoneWbsTypeHierarchy(): WbsHierarchy {
+  public createNoneWbsHierarchy(): WbsHierarchy {
     const noneWbsHierarchy = {} as WbsHierarchy;
     noneWbsHierarchy.wbsTypes = [];
     noneWbsHierarchy.id = this.noneWbsId;

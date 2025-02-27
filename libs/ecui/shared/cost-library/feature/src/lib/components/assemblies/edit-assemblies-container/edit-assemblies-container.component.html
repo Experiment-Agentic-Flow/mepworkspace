@@ -270,7 +270,7 @@
       id="add-item-estimate"
       [attributeWbsTypeIds]="attributeWbsTypeIds"
       [singleSelectFromItemsOnly]="true"
-      [singleSelectOnlyTitle]="tl('addFromCostLibraryBrowser.chooseItemToUpdateForAssembly')"
+      [singleSelectOnlyTitle]="chooseItemDialogLabel"
       [libraryId]="library.id"
       (okClicked)="closeAddMemberBrowserPopup($event, true)"
       (cancelClicked)="closeAddMemberBrowserPopup($event, false)"

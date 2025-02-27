@@ -100,6 +100,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   unitByCodeRepository = new RepositoryByKey<UnitWithCode>("code");
   formulaForCalculator: Formula;  
   private testCalculationLabel = "";
+  public chooseItemDialogLabel = "";
 
   getFormulaForCalculator() {
     if (this.assembly){
@@ -295,7 +296,8 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     this.createColumnInfos();
     this.loadMemberMoreMenuItems();
     this.initializeEmptyStates();
-    this.testCalculationLabel = this.translation.translate("editFormula.testCalculation");    
+    this.testCalculationLabel = this.translation.translate("editFormula.testCalculation"); 
+    this.chooseItemDialogLabel = this.translation.translate("addFromCostLibraryBrowser.chooseItemToAddForAssembly");       
     this.setupTitleBarItem();
   }
 
@@ -327,8 +329,6 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
         );
           this.deleteVariable= false;
           this.deleteMember = false;
-          this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } });
-        
         }
       this.assembliesFacade.clearAssemblyError();
     });
@@ -341,13 +341,6 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   showAddMemberBrowserPopup() {
     if (this.addMemberBrowserPopup) {
       this.showingAddMemberBrowserPopup = true;
-
-      if (this.library.wbsTypes) {
-        this.attributeWbsTypeIds = this.library.wbsTypes.map(item => item.id);
-      } else {
-        this.attributeWbsTypeIds = [];
-      }
-
       this.addMemberBrowserPopup.show();
     }
   }
@@ -631,6 +624,9 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     item.itemId = assemblyMemberAddedFromTakeoffItem.id ?? "";
     this.assemblyMember.items.push(item);
     this.assemblyMember.unit = assemblyMemberAddedFromTakeoffItem.unit ?? "";
+    const changes = new FormulaDefinitionChanges(this.assemblyMember.id);
+    changes.unit = this.assemblyMember.unit ?? "";
+    this.onFormulaDefinitionChanged(changes, true);
     this.updateMembers();
   }
 

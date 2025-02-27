@@ -147,9 +147,8 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
     this.assembliesFacade.error$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
       if (error) {
-        this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } });
         this.showSnackbar(
-          this.translation.translate('errorMessageForServiceFailures.loadAllAssemblies'),
+          this.translation.translate('errorMessageForServiceFailures.updatingItem'),
           SnackbarEntryActionType.None,
           SnackbarEntryMessageType.Error
         );
@@ -327,7 +326,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
   initializeFromWbsHierarchies(wbsHierarchies: WbsHierarchy[]) {
     this.wbsHierarchies = wbsHierarchies.filter(wh => (wh.wbsTypeClient === WbsTypeClients.system && wh.isOnline));
-    this.wbsHierarchiesAndNone = [...this.wbsHierarchies, this.wbsItemsBrowser.createNoneWbsTypeHierarchy()];     
+    this.wbsHierarchiesAndNone = [...this.wbsHierarchies, this.wbsItemsBrowser.createNoneWbsHierarchy()];     
   }
 
   setSelectedWbsItem(wbsItemId: string): BrowserListWbsItem {

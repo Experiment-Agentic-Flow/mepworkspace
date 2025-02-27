@@ -268,7 +268,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
 
   initializeFromWbsHierarchies(wbsHierarchies: WbsHierarchy[]) {
     this.wbsHierarchies = wbsHierarchies.filter(wh => (wh.wbsTypeClient === WbsTypeClients.system && wh.isOnline));
-    this.wbsHierarchiesAndNone = [...this.wbsHierarchies, this.wbsItemsBrowser.createNoneWbsTypeHierarchy()];     
+    this.wbsHierarchiesAndNone = [...this.wbsHierarchies, this.wbsItemsBrowser.createNoneWbsHierarchy()];     
   }
 
   // this is invoked by a user action

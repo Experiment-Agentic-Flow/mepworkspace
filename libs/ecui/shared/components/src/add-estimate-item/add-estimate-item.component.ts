@@ -1,7 +1,6 @@
 import { Component, OnInit, EventEmitter, Input, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HashMap, TranslocoService } from '@ngneat/transloco';
-import { Subject, combineLatest, Subscription, forkJoin } from 'rxjs';
+import { Subject, forkJoin } from 'rxjs';
 import { takeUntil, take } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
 import {
@@ -45,7 +44,6 @@ import {
   SearchState,
   EmptyStateData,
 } from '@hcworkspace/ecui/ui-common';
-import { Router } from '@angular/router';
 import { UserAppSettingManager } from '../user-appsettings/user-appsettings-manager';
 import { UserAppSettingsAddItemsToEstimateBrowser, UserDataModelValue } from '../models/user-app-data-model';
 import { BrowserListWbsItem, WbsHierarchy, WbsType, WbsItem, } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -84,7 +82,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   @Input() estimateId: string;
   @Input() projectId: string;
-  @Input() singleSelectFromWbsItemsOnly = false;
   @Input() singleSelectFromItemsOnly = false;
   @Input() singleSelectOnlyTitle = "";  
   @Input() libraryId: string;
@@ -109,19 +106,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   allCostTypeDtos: CostTypeDto[];
   showAttributeChoices = false;
   attributes: WbsAttribute[] = [];
-  
-  get showBrowseByWbsHierarchyDrowpdown() {
-    return ! this.singleSelectFromWbsItemsOnly;
-  }
-  
-  get allowCostLibraryDropdown() {
-    return ! (this.singleSelectFromItemsOnly || this.singleSelectFromWbsItemsOnly);
-  }
-
-  get showWbsHierarchyNarrow() {
-    return ! this.singleSelectFromWbsItemsOnly;
-  }
-
   selectedCostLibraryId: string;
   selectedCostCenterId: string;
 
@@ -234,7 +218,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     private userAppSettingManager: UserAppSettingManager,
     private translation: TranslocoService,
     private readonly _snackbarService: SnackbarService,
-    private router: Router
   ) {
     this.loadingInit = true;
 
@@ -251,28 +234,31 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.numberConfig.logic.numberMaximumValue = this.numberConfig.maximumValue;
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+    this.wbsLoadSaveSetup();
+    }
 
-    this.wbsLoadSave.wbsHierarchyUpdated$.subscribe(update => {
+  wbsLoadSaveSetup() {    
+    this.wbsLoadSave.wbsHierarchyUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(update => {
       if (update)
         this.wbsHierarchyChangeNotified(update.wbsHierarchy.id, ChangeType.Update);
     });
 
-    this.wbsLoadSave.wbsTypeUpdated$.pipe(takeUntilDestroyed()).subscribe(update => {
+    this.wbsLoadSave.wbsTypeUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(update => {
       if (update)
         this.wbsTypeChangeNotified(update.wbsType.id, ChangeType.Update);
     });
 
-    this.wbsLoadSave.wbsItemUpdated$.pipe(takeUntilDestroyed()).subscribe(update => {
+    this.wbsLoadSave.wbsItemUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(update => {
       if (update)
         this.wbsItemChangeNotified(update.wbsItem.wbsType.id, update.wbsItem.id, ChangeType.Update);
     });
 
-    this.wbsLoadSave.wbsHierarchyDeleted$.pipe(takeUntilDestroyed()).subscribe(deleteId => {
+    this.wbsLoadSave.wbsHierarchyDeleted$.pipe(takeUntil(this.unsubscribe)).subscribe(deleteId => {
       if (deleteId)
         this.wbsHierarchyChangeNotified(deleteId, ChangeType.Delete);
     });
 
-    this.wbsLoadSave.wbsItemDeleted$.pipe(takeUntilDestroyed()).subscribe(deleted => {
+    this.wbsLoadSave.wbsItemDeleted$.pipe(takeUntil(this.unsubscribe)).subscribe(deleted => {
       if (deleted)
         this.wbsItemChangeNotified(deleted.wbsTypeId, deleted.wbsItemId, ChangeType.Delete);
     });
@@ -652,15 +638,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.translationLanguageChanged.destroy();
   }
 
-  initialize() {
-    setTimeout(() => {
-      const button = document.getElementById('addEstimateItemCostLibrariesButton');
-      if (button) {
-        button.focus();
-      }
-    }, 0);
-  }
-
   // this apprears to be primarily for Unit Tests
   clear() {
     this.costLibraryItems = [];
@@ -723,9 +700,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       // level wbsTypeId or the wbsHierarchyId.  It would be better if we just used wbsHierarchyId.  But the name of 
       // the property "workBreakdownTypeIds" says its wbsType ids.  Maybe fix this?
       const wbsHierarchiesThisCostLibrary = this.wbsHierarchies.filter(wh => costLibrary.workBreakdownTypeIds.indexOf(wh.id) >= 0 || costLibrary.workBreakdownTypeIds.indexOf(wh.wbsTypes.last().id) >= 0);
-      this.wbsHierarchiesAndNone = [...wbsHierarchiesThisCostLibrary, this.wbsItemsBrowser.createNoneWbsTypeHierarchy()];
+      this.wbsHierarchiesAndNone = [...wbsHierarchiesThisCostLibrary, this.wbsItemsBrowser.createNoneWbsHierarchy()];
       if (this.browseByWbsHierarchyId) {
-        wbsHierarchy = this.wbsHierarchiesAndNone.find(wh => wh.matchesAnyId(this.browseByWbsHierarchyId));
+        wbsHierarchy = this.wbsHierarchiesAndNone.find(wh => wh.id === this.browseByWbsHierarchyId);
       }
 
       if ( ! wbsHierarchy) {
@@ -790,9 +767,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
     // handle errors - show snackbar
     if (error) {
-      if (this.router)
-        this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } });
-
       this.showSnackbar(this.translate('errorMessageForServiceFailures.loadingData'), SnackbarEntryMessageType.Error);
     }
   }
@@ -858,9 +832,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
     // handle errors - show snackbar
     if (error) {
-      if (this.router)
-        this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } });
-
       this.showSnackbar(this.translate('errorMessageForServiceFailures.loadingData'), SnackbarEntryMessageType.Error);
     }
   }
@@ -1480,10 +1451,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   // }
 
   onConfirmDialog() {
-    if (this.singleSelectFromWbsItemsOnly) {
-      this.okClicked.emit({ takeoffItems: [], attributeWbsTypeIds: [], wbsItemId: this.selectedWbsItemId});
-    }
-
     if (this.takeoffList && this.takeoffList.length > 0) {
       // MEPTW-2050 bug fix. On adding items for the second time, attribute selection is not getting updated
       this.selectedTakeoffItemIndex = -1;
