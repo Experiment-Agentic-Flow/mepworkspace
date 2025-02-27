@@ -31,6 +31,7 @@ import { WbsAttribute } from './attributes/models/wbs-attribute';
 import { AttributeComponent } from './attributes/attribute/attribute.component';
 import {
   WbsItemDto,
+  WbsLoadSaveService,
   WbsTypeClients,
   WbsTypeDto,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -49,6 +50,7 @@ import { StateService } from '../application-services/state.service';
 import { KeyboardEventKey, SearchState, UiCommonModule } from "@hcworkspace/ecui/ui-common";
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsHierarchy, WbsItem, WbsType, BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 describe('AddEstimateItemComponent', () => {
   let component: AddEstimateItemComponent;
@@ -421,13 +423,10 @@ describe('AddEstimateItemComponent', () => {
     expect(component.browseByWbsHierarchyId).toBe(undefined);
     component.clear();
 
-    component.initialize();
-
     const element = document.createElement('button');
     element.id = "addEstimateItemCostLibrariesButton";
     document.body.append(element as HTMLElement);
     fixture.detectChanges();
-    component.initialize();
 
     component.browseByWbsHierarchyId = '1';
     component.organizeByWbsChanged('1', true);
@@ -1983,7 +1982,7 @@ describe('AddEstimateItemComponent', () => {
   });  
 
   it('should noneWbsTypeHierarchy', () => {
-    let result = component.wbsItemsBrowser.createNoneWbsTypeHierarchy();
+    let result = component.wbsItemsBrowser.createNoneWbsHierarchy();
     expect(result.id).toBe("~I-am-the-none-id~");    
   });  
 
@@ -2001,6 +2000,66 @@ describe('AddEstimateItemComponent', () => {
     expect(result).toBe("test@here");    
 
   });  
+
+
+  it("should wbsHierarchyUpdated$", () => {
+    const spy = spyOn(component, "wbsHierarchyChangeNotified").and.callThrough();
+    const wbsHierarchy = new WbsHierarchy();
+    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+    const update = {wbsHierarchy: wbsHierarchy, patch: new JsonPatch()};
+    update.patch.replace("name", "hello");
+
+    spyOnProperty(wbsLoadSaveStub, "wbsHierarchyUpdated$", "get").and.returnValue(of(update) as any);
+    component.wbsLoadSaveSetup();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it("should wbsTypeUpdated$", () => {
+    const spy = spyOn(component, "wbsTypeChangeNotified").and.callThrough();
+    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");    
+    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+    const update = {wbsType: wbsHierarchy.wbsTypes[0], patch: new JsonPatch()};
+    update.patch.replace("name", "hello");
+
+    spyOnProperty(wbsLoadSaveStub, "wbsTypeUpdated$", "get").and.returnValue(of(update) as any);
+    component.wbsLoadSaveSetup();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it("should wbsItemUpdated$", () => {
+    const spy = spyOn(component, "wbsItemChangeNotified").and.callThrough();
+    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");    
+    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+    const update = {wbsItem: wbsHierarchy.wbsTypes[0].wbsItems[0], patch: new JsonPatch()};
+    update.patch.replace("name", "hello");
+
+    spyOnProperty(wbsLoadSaveStub, "wbsItemUpdated$", "get").and.returnValue(of(update) as any);
+    component.wbsLoadSaveSetup();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it("should wbsHierarchyDeleted$", () => {
+    const spy = spyOn(component, "wbsHierarchyChangeNotified").and.callThrough();
+    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");    
+    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+    const deletedId = wbsHierarchy.id;
+
+    spyOnProperty(wbsLoadSaveStub, "wbsHierarchyDeleted$", "get").and.returnValue(of(deletedId) as any);
+    component.wbsLoadSaveSetup();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it("should wbsItemDeleted$", () => {
+    const spy = spyOn(component, "wbsItemChangeNotified").and.callThrough();
+    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("code test");    
+    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+    const deleted = { wbsTypeId: wbsHierarchy.wbsTypes[0].id, wbsItemId: wbsHierarchy.wbsTypes[0].wbsItems[0].id };
+
+    spyOnProperty(wbsLoadSaveStub, "wbsItemDeleted$", "get").and.returnValue(of(deleted) as any);
+    component.wbsLoadSaveSetup();
+    expect(spy).toHaveBeenCalled();
+  });  
+
 
   afterAll(() => {
     TestBed.resetTestingModule();

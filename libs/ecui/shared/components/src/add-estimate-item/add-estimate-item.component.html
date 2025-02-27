@@ -13,7 +13,7 @@
         </div>
         <!-- CL DropDown and Searchbar Row -->
         <div id="dropdownCLRow" class="row align-items-center justify-content-between pb-2" (click)="clearSelection()">
-          <div *ngIf="allowCostLibraryDropdown" class="col-auto pr-3">
+          <div class="col-auto pr-3">
             <div class="row align-items-center">
               <div class="col-auto mr-1 dropdown-label">{{ tl('addFromCostLibraryBrowser.costLibraryLabel') }}</div>
               <div class="col dropdown mr-4 ">
@@ -93,7 +93,7 @@
           </div>          
         </div>
         <!-- Wbs list and item/assembly radios -->
-        <div *ngIf="showBrowseByWbsHierarchyDrowpdown" id="dropdownWbsRow" class="row align-items-center justify-content-between pb-1">
+        <div id="dropdownWbsRow" class="row align-items-center justify-content-between pb-1">
           <div class="col-auto pr-4">
             <div class="row align-items-center justify-content-between">
               <div class="col-auto mr-1 dropdown-label">{{ tl('itemsOrAssembliesBrowser.browseByWbsLabel') }}</div>
@@ -146,7 +146,7 @@
         <div id="wbsCLRowLabels" class="row">
           <div *ngIf="!isBrowseByWbsNone" [ngClass]="(narrowWbsPanel ? 'col-2' : 'col-5') + ' pr-3'">
             <div class="row justify-content-between">
-              <div *ngIf="showWbsHierarchyNarrow" class="col-auto cursor-pointer" (click)="toggleNarrowWbsPanel()">{{narrowWbsPanel ? ' >> ' : ' << '}}</div>
+              <div class="col-auto cursor-pointer" (click)="toggleNarrowWbsPanel()">{{narrowWbsPanel ? ' >> ' : ' << '}}</div>
               <div class="col-auto">{{wbsListResultsLabel}}</div> 
             </div>
           </div>

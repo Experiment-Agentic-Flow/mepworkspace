@@ -61,7 +61,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
   @Output() tabSelectionReset = new EventEmitter<boolean>();
   private translationLanguageChanged: TranslationLanguageChanged;
   private testCalculationLabel = "";
-
+  public chooseItemDialogLabel = "";
 
   constructor(
     private translation: TranslocoService,
@@ -77,6 +77,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
 
   languageChanged() {
     this.testCalculationLabel = this.translation.translate("editFormula.testCalculation");
+    this.chooseItemDialogLabel = this.translation.translate("addFromCostLibraryBrowser.chooseItemToUpdateForAssembly");
   }
 
   ngOnDestroy() {
