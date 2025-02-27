@@ -1105,7 +1105,7 @@ describe(ItemsContainerComponent.name, () => {
 
     comp.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
 
-    comp.wbsHierarchiesAndNone = [comp.wbsHierarchies[0], comp.wbsItemsBrowser.createNoneWbsTypeHierarchy()];
+    comp.wbsHierarchiesAndNone = [comp.wbsHierarchies[0], comp.wbsItemsBrowser.createNoneWbsHierarchy()];
     comp.browseByWbsHierarchyId = "";
     comp.browseByWbsChanged(comp.wbsHierarchiesAndNone[0].id);
     expect(comp.isBrowseByWbsNone).toBe(false);
@@ -1196,7 +1196,7 @@ it('should set_wbsHierarchies', () => {
 
     comp.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
 
-    comp.wbsHierarchiesAndNone = [comp.wbsHierarchies[0], comp.wbsItemsBrowser.createNoneWbsTypeHierarchy()];
+    comp.wbsHierarchiesAndNone = [comp.wbsHierarchies[0], comp.wbsItemsBrowser.createNoneWbsHierarchy()];
     comp.browseByWbsHierarchyId = undefined;
     comp.set_wbsHierarchies = comp.wbsHierarchies;
     expect(spy).not.toHaveBeenCalled();

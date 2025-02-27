@@ -446,7 +446,7 @@ describe('AssembliesContainerComponent', () => {
 
     component.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
 
-    component.wbsHierarchiesAndNone = [component.wbsHierarchies[0], component.wbsItemsBrowser.createNoneWbsTypeHierarchy()];
+    component.wbsHierarchiesAndNone = [component.wbsHierarchies[0], component.wbsItemsBrowser.createNoneWbsHierarchy()];
     component.browseByWbsHierarchyId = "";
     component.browseByWbsChanged(component.wbsHierarchiesAndNone[0].id);
     expect(component.isBrowseByWbsNone).toBe(false);
@@ -472,7 +472,7 @@ describe('AssembliesContainerComponent', () => {
 
     component.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
 
-    component.wbsHierarchiesAndNone = [component.wbsHierarchies[0], component.wbsItemsBrowser.createNoneWbsTypeHierarchy()];
+    component.wbsHierarchiesAndNone = [component.wbsHierarchies[0], component.wbsItemsBrowser.createNoneWbsHierarchy()];
     component.browseByWbsHierarchyId = undefined;
     component.set_wbsHierarchies = component.wbsHierarchies;
     expect(spy).not.toHaveBeenCalled();
