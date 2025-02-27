@@ -57,8 +57,11 @@ export class SubheaderComponent implements OnInit {
   clearSearch() {
     this.searchControl.patchValue('', { emitEvent: false });
 
+    const input = this.searchInput.nativeElement;
+    input.blur();
+
     setTimeout(() => {
-      this.searchInput.nativeElement.focus();
+      input.focus();
     }, 100);
   }
 
