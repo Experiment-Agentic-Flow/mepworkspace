@@ -123,9 +123,10 @@ export class MeasurementsFacade {
           return;
         }
 
-        const selectedDrawingMeasurements = this.measurementsMapper.fromAnnotationGroups(
-          annotationLoadData.annotationGroups
+        const visibleAnnotationGroups = annotationLoadData.annotationGroups.filter(
+          (group) => group.annotations[0].visible
         );
+        const selectedDrawingMeasurements = this.measurementsMapper.fromAnnotationGroups(visibleAnnotationGroups);
 
         this._selectedEstimateMeasurements.update((selectedEstimateMeasurements) =>
           selectedEstimateMeasurements

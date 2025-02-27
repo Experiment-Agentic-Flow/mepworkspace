@@ -240,7 +240,11 @@ describe('MeasurementsFacade', () => {
 
         expect(measurementsFacade.selectedEstimateMeasurements()).toEqual(fetchedMeasurements);
 
-        annotationLoadData.set({ drawingId: 'did1', loaded: true, annotationGroups: [{}] as AnnotationGroup[] });
+        annotationLoadData.set({
+          drawingId: 'did1',
+          loaded: true,
+          annotationGroups: [{ annotations: [{ visible: true }] }] as AnnotationGroup[],
+        });
         await Promise.resolve(); // run effect updateMeasurementsOnAnnotationChanges
 
         expect(measurementsFacade.selectedEstimateMeasurements()).toEqual([
@@ -304,7 +308,11 @@ describe('MeasurementsFacade', () => {
 
         expect(measurementsFacade.selectedEstimateMeasurements()).toEqual(fetchedMeasurements);
 
-        annotationLoadData.set({ drawingId: 'did2', loaded: true, annotationGroups: [{}] as AnnotationGroup[] });
+        annotationLoadData.set({
+          drawingId: 'did2',
+          loaded: true,
+          annotationGroups: [{ annotations: [{ visible: true }] }] as AnnotationGroup[],
+        });
         await Promise.resolve(); // run effect updateMeasurementsOnAnnotationChanges
 
         expect(measurementsFacade.selectedEstimateMeasurements()).toEqual([
@@ -358,9 +366,85 @@ describe('MeasurementsFacade', () => {
 
         expect(measurementsFacade.selectedEstimateMeasurements()).toEqual(fetchedMeasurements);
 
-        annotationLoadData.set({ drawingId: 'did1', loaded: true, annotationGroups: [{}] as AnnotationGroup[] });
+        annotationLoadData.set({
+          drawingId: 'did1',
+          loaded: true,
+          annotationGroups: [{ annotations: [{ visible: true }] }] as AnnotationGroup[],
+        });
         await Promise.resolve(); // run effect updateMeasurementsOnAnnotationChanges
 
+        expect(measurementsFacade.selectedEstimateMeasurements()).toEqual([
+          // mid11 is deleted
+          // mid12 is deleted
+
+          { id: 'mid21', drawingIds: ['did2'], count: 21 },
+          { id: 'mid22', drawingIds: ['did2'], count: 22 },
+          { id: 'mid23', drawingIds: ['did2'], count: 23 },
+
+          { id: 'mid31', drawingIds: ['did3'], count: 31 },
+
+          // mid120 is deleted,
+          // mid210 is deleted,
+
+          { id: 'mid230', drawingIds: ['did2', 'did3'], count: 230 },
+          { id: 'mid320', drawingIds: ['did3', 'did2'], count: 320 },
+        ] as Measurement[]);
+      });
+
+      it('should update when loaded annotation groups not visible (last measurement on drawing is soft-deleted)', async () => {
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal('test-estimate-id'));
+
+        const fetchedMeasurements = [
+          { id: 'mid11', drawingIds: ['did1'], count: 11 },
+          { id: 'mid12', drawingIds: ['did1'], count: 12 },
+
+          { id: 'mid21', drawingIds: ['did2'], count: 21 },
+          { id: 'mid22', drawingIds: ['did2'], count: 22 },
+          { id: 'mid23', drawingIds: ['did2'], count: 23 },
+
+          { id: 'mid31', drawingIds: ['did3'], count: 31 },
+
+          { id: 'mid120', drawingIds: ['did1', 'did2'], count: 120 },
+          { id: 'mid210', drawingIds: ['did2', 'did1'], count: 210 },
+
+          { id: 'mid230', drawingIds: ['did2', 'did3'], count: 230 },
+          { id: 'mid320', drawingIds: ['did3', 'did2'], count: 320 },
+        ] as Measurement[];
+        jest.spyOn(measurementService, 'getMeasurementsByEstimateId').mockReturnValue(of(fetchedMeasurements));
+
+        const annotationLoadData = signal<ReturnType<AnnotationsApi['annotationLoadData']>>({
+          drawingId: 'did1',
+          loaded: false,
+        });
+        jest.spyOn(annotationsApi, 'annotationLoadData').mockImplementation(annotationLoadData);
+
+        jest.spyOn(measurementsMapper, 'fromAnnotationGroups').mockImplementation((groups) => {
+          if (!groups.length) {
+            return [];
+          }
+
+          // when annotationGroups is set to [{}] we'll pretend to return measurements for drawing 1 (did1)
+          return [
+            // all measurements are deleted
+          ] as Measurement[];
+        });
+
+        const measurementsFacade = TestBed.inject(MeasurementsFacade);
+        await Promise.resolve(); // run effect fetchMeasurementsOnEstimateChange
+
+        expect(measurementService.getMeasurementsByEstimateId).toHaveBeenCalledWith('test-estimate-id');
+        await Promise.resolve(); // resolve promise getMeasurementsByEstimateId
+
+        expect(measurementsFacade.selectedEstimateMeasurements()).toEqual(fetchedMeasurements);
+
+        annotationLoadData.set({
+          drawingId: 'did1',
+          loaded: true,
+          annotationGroups: [{ annotations: [{ visible: false }] }] as AnnotationGroup[],
+        });
+        await Promise.resolve(); // run effect updateMeasurementsOnAnnotationChanges
+
+        expect(measurementsMapper.fromAnnotationGroups).toHaveBeenCalledWith([]);
         expect(measurementsFacade.selectedEstimateMeasurements()).toEqual([
           // mid11 is deleted
           // mid12 is deleted
