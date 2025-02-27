@@ -2,7 +2,8 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { FieldUtils } from '../field/field-utils';
 @Pipe({
-  name: 'search'
+  name: 'search',
+  standalone: false
 })
 export class SearchPipe implements PipeTransform {
   transform(items: any[], searchText: string, searchTextLength: number, ...fields: string[]  /* Added for multiple field search */): any[] {

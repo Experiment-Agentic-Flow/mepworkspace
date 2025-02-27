@@ -251,5 +251,37 @@ namespace liveCount_e2e.Steps.DrawingLegend
     }
 
     #endregion Scenario: Verify imperial length quantities of multiple types
+
+    #region Scenario: Verify metric length quantities of multiple types
+
+    [Then(@"the estimator update scale then verifies updated metric quantities on the drawing legend")]
+    public void ThenTheEstimatorUpdateScaleThenVerifiesUpdatedMetricQuantitiesOnTheDrawingLegend()
+    {
+      _canvasSetupHelper.SetScale("1 : 75", "canvas");
+      // small sleep for updated scale to be applied and update in legend
+      _waitHelper.PowerNap("large");
+      Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
+        (
+        "baselineDrawingLegendUpdatedMetric.webp",
+        "actualDrawingLegendUpdatedMetric.webp",
+        "croppedDrawingLegendUpdatedMetric.webp"
+        ));
+    }
+
+    [Then(@"the estimator verifies metric quantities on the drawing legend")]
+    public void ThenTheEstimatorVerifiesMetricQuantitiesOnTheDrawingLegend()
+    {
+      _graphicalTakeoffAnnotationPage.ClickCanvasDrawingLegendButton();
+
+      Assert.Equal("Deactivate Drawing Legend", _graphicalTakeoffAnnotationPage.ReturnToolTipTextCanvasDrawingLegendButton());
+      Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
+        (
+        "baselineDrawingLegendMetric.webp",
+        "actualDrawingLegendMetric.webp",
+        "croppedDrawingLegendMetric.webp"
+        ));
+    }
+
+    #endregion Scenario: Verify metric length quantities of multiple types
   }
 }
