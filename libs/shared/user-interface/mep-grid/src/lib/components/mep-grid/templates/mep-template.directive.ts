@@ -8,7 +8,8 @@ import { Directive, Input, TemplateRef, ViewContainerRef } from '@angular/core';
  * within a dx-data-grid and not from within its parent (consumers of MEP Grid).
  * */
 @Directive({
-  selector: '[mepTemplate]'
+  selector: '[mepTemplate]',
+  standalone: false
 })
 export class MEPTemplateDirective {
   // eslint-disable-next-line @angular-eslint/no-input-rename

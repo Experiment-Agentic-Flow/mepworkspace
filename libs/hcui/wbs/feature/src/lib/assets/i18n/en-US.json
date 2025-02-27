@@ -3,6 +3,10 @@
     "createTag": "Create New Tag",
     "createTagTitle": "New Breakdown Tag",
     "tagName":"Tag Name",
-    "breakdown" :"Breakdown"
+    "breakdown" :"Breakdown",
+    "validations": {
+      "required": "Tag name is required",
+      "alreadyExists": "Tag name already exists in this breakdown"
+    }
   }
 }

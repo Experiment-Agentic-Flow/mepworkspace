@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, ViewChild, ElementRef, effect, OnDestroy } from '@angular/core';
-import { FormsModule, ReactiveFormsModule, FormControl, FormGroup } from '@angular/forms';
+import { Component, computed, inject, ViewChild, ElementRef, effect } from '@angular/core';
+import { FormsModule, ReactiveFormsModule, FormGroup, Validators, FormBuilder, AbstractControl } from '@angular/forms';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { DxPopupModule, DxTemplateModule } from 'devextreme-angular';
@@ -26,71 +26,89 @@ import { Guid } from 'guid-typescript';
   templateUrl: './create-wbs-tag.component.html',
   styleUrl: './create-wbs-tag.component.scss',
 })
-export class CreateWbsTagComponent implements OnDestroy {
+export class CreateWbsTagComponent {
   private wbsFacade = inject(WbsFacade);
   private hcuiEstimatesApi = inject(HcuiEstimatesApi);
+  @ViewChild('tagName') tagNameInput: ElementRef;
+
+  newWbsTagForm: FormGroup;
+  currentBreakdown: { categoryId: string; name: string };
+  availableBreakdowns: { categoryId: string; name: string }[] = [];
+  onSubmit = false;
 
   visible = computed(() => this.wbsFacade.isCreateWbsTagPopupVisible());
 
-  newWbsTagForm: FormGroup<{
-    tagName: FormControl<string>;
-  }>;
-  currentBreakdown: { id: string; name: string };
-  availableBreakdowns: { id: string; name: string }[] = [];
-  @ViewChild('tagName') tagNameInput: ElementRef;
-
-  constructor(private translocoService: TranslocoService) {
+  constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {
+    this.newWbsTagForm = this.formBuilder.group({
+      tagName: ['', [Validators.required, this.whitespaceValidator, this.wbsAlreadyExists.bind(this)]],
+    });
 
     this.availableBreakdowns = this.hcuiEstimatesApi
       .estimateWbsTreeList()
       .map((item) => ({
-        id: item.id,
+        categoryId: item.id,
         name: this.getTranslatedWbsTreeName(item.name),
       }))
       .sort((a, b) => a.name.localeCompare(b.name));
 
-    this.newWbsTagForm = new FormGroup({
-      tagName: new FormControl(''),
-    });
-
     effect(() => {
-      const categoryId = this.wbsFacade.categoryWbsTagId();
-      this.currentBreakdown = this.availableBreakdowns.find((breakdown) => breakdown.id === categoryId);
+      if (this.visible()) {
+        const categoryId = this.wbsFacade.categoryWbsTagId();
+        this.currentBreakdown = this.availableBreakdowns.find((breakdown) => breakdown.categoryId === categoryId);
+      }
     });
-  }
-
-  ngOnDestroy(): void {
-    this.currentBreakdown = null;
-    this.newWbsTagForm.reset();
   }
 
   closePopUp() {
+    this.onSubmit = false;
     this.wbsFacade.isCreateWbsTagPopupVisible.set(false);
     this.wbsFacade.categoryWbsTagId.set('');
-    this.ngOnDestroy();
+    this.currentBreakdown = null;
+    this.newWbsTagForm.reset();
   }
 
   onShown() {
     this.tagNameInput.nativeElement.focus();
   }
 
+  onTextChanged() {
+    this.onSubmit = false;
+  }
+
   onSubmitWbsForm() {
+    this.onSubmit = true;
 
-    if (this.newWbsTagForm.valid) {
-      const wbsNode: WbsNode = {
-        id: Guid.create().toString(),
-        nodeName: this.newWbsTagForm.value.tagName.trim(),
-        forestId: this.wbsFacade.customerForestId(),
-        treeId: this.currentBreakdown.id,
-        deleted: false,
-      };
-
-      this.wbsFacade.createNode(wbsNode);
-      this.closePopUp();
+    if (this.newWbsTagForm.invalid) {
+      this.onShown();
+      return;
     }
+
+    const wbsNode: WbsNode = {
+      id: Guid.create().toString(),
+      nodeName: this.newWbsTagForm.value.tagName?.trim(),
+      forestId: this.wbsFacade.customerForestId(),
+      treeId: this.currentBreakdown.categoryId,
+      deleted: false,
+    };
+    this.wbsFacade.createNode(wbsNode);
+    this.closePopUp();
   }
 
   private getTranslatedWbsTreeName(wbsTreeName: string): string {
     return this.translocoService.translate('workBreakdownStructure.treeNames.' + wbsTreeName);
+  }
+
+  private whitespaceValidator(control: AbstractControl) {
+    const isWhitespace = control?.value?.trim().length === 0;
+    return isWhitespace ? { required: true } : null;
+  }
+
+  private wbsAlreadyExists(control: AbstractControl) {
+    const wbsTagNamesForCurrentTree = this.wbsFacade.wbsNodes()
+      .filter((tag) => tag.treeId === this.currentBreakdown?.categoryId)
+      .map((tag) => tag.nodeName);
+
+    const tagName = control?.value?.trim();
+    return (wbsTagNamesForCurrentTree.includes(tagName) ? { existingWbs: true } : null);
   }
 }

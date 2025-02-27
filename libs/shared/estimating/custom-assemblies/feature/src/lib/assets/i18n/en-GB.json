@@ -91,6 +91,7 @@
     "addButtonTooltip": "Add Item to Assembly",
     "addButtonDisabledTooltip": "Select item to add to assembly",
     "successAddItem": "Successfully added item to the assembly",
+    "successAddAssemblyItems": "Successfully added assembly items",
     "failureAddItem": "Failed to add item to the assembly",
     "addItemFailMessage":"Item was not added.  Maximum number of items in an assembly is {{limit}}."
   },

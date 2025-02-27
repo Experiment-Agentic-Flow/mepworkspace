@@ -14,7 +14,7 @@ import {
 } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('DownloadFilesFacade', () => {
-  let actions$: ReplaySubject<any>;
+  let actions$: ReplaySubject<number>;
   let store: MockStore<DownloadFilesPartialState>;
   let downloadFilesFacade: Vendorweb3dDownloadFilesFacade;
 

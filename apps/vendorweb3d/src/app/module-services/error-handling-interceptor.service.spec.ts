@@ -8,7 +8,6 @@ describe('ErrorHandlingInterceptorService', () => {
   let httpMock: HttpTestingController;
   let httpClient: HttpClient;
   let toastService: MepToastService;
-  let interceptor: ErrorHandlingInterceptorService;
 
   beforeEach(() => {
     const toastServiceMock = {
@@ -23,7 +22,6 @@ describe('ErrorHandlingInterceptorService', () => {
       ],
     });
 
-    interceptor = TestBed.inject(ErrorHandlingInterceptorService);
     httpMock = TestBed.inject(HttpTestingController);
     httpClient = TestBed.inject(HttpClient);
     toastService = TestBed.inject(MepToastService);
@@ -64,7 +62,8 @@ describe('ErrorHandlingInterceptorService', () => {
     expect(toastService.error).not.toHaveBeenCalled();
   });
 
-  it('should intercept an HTTP error and skip displaying a toast message when request url has "/licenses/v3/account", request method is "GET" and error status is 404', () => {
+  it(`should intercept an HTTP error and skip displaying a toast message
+    when request url has "/licenses/v3/account", request method is "GET" and error status is 404`, () => {
     httpClient.get('/licenses/v3/account/').subscribe({
       error: () => {},
     });
@@ -80,7 +79,8 @@ describe('ErrorHandlingInterceptorService', () => {
     expect(toastService.error).not.toHaveBeenCalled();
   });
 
-  it('should intercept an HTTP error and skip displaying a toast message when request url has "api64.ipify.org", request method is "GET" and error status is 0', () => {
+  it(`should intercept an HTTP error and skip displaying a toast message when request url has "api64.ipify.org", 
+    request method is "GET" and error status is 0`, () => {
     httpClient.get('/api64.ipify.org/').subscribe({
       error: () => {},
     });

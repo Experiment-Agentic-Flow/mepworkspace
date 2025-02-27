@@ -11,12 +11,18 @@ import { StateService } from '../../application-services/state.service';
 import { NewLayerComponent } from './new-layer.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
-@Directive({ selector: '[formGroup]' })
+@Directive({
+  selector: '[formGroup]',
+  standalone: false
+})
 class FormGroupStubDirective {
   @Input() formGroup;
 }
 
-@Directive({ selector: '[mepUniqueItemName]' })
+@Directive({
+  selector: '[mepUniqueItemName]',
+  standalone: false
+})
 class UniqueItemNameStubDirective {
   @Input('mepUniqueItemName') originalName;
   @Input('sourceListToCompare') sourceList$;

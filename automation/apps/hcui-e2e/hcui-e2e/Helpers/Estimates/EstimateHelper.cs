@@ -215,7 +215,8 @@ namespace hcui_e2e.Helpers.Estimates
     private void CommonStepsToCreateAnEstimate
     (string regionIndustry, CreateEstimateDataModel createEstimateData, bool mechanical = false)
     {
-      _waitHelper.PowerNap();
+      //added for empty estimate name issue, happens only when the entire suite of a feature is run
+      _waitHelper.PowerNap("medium");
       _estimatePopUpPage.EnterEstimateName(createEstimateData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"));
       _estimatePopUpPage.EnterEstimateId(createEstimateData.EstimateId + "_" + DateTime.Now.ToString("yyyyMMddHH"));
       _estimatePopUpPage.SelectStatus(createEstimateData.Status);
