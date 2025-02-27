@@ -18,6 +18,7 @@ validateDevExtremeLicense();
       [isGroupingApplied]="isGroupingApplied"
     ></mep-common-cell-templates>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [];
@@ -30,6 +31,7 @@ let notificationOption = null;
 @Directive({
   selector: '[mepCellNotification]',
   exportAs: 'mepCellNotification',
+  standalone: false
 })
 export class MEPCellNotificationDirective {
   @Input() set notificationOption(value: MEPCellNotificationOptions) {

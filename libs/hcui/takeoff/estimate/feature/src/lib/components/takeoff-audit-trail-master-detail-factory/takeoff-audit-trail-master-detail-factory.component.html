@@ -6,3 +6,12 @@
     >
     </mep-takeoff-audit-trail-assembly-detail-grid>
 }
+
+@if (rowData?.data?.catalog === 'Typical'){
+    <mep-takeoff-audit-trail-typical-detail-grid
+        [data]="rowData.data"
+        [estimateId]="rowData.data.estimateId"
+        [typicalLineItemId]="rowData.data.id"
+    >
+    </mep-takeoff-audit-trail-typical-detail-grid>
+}

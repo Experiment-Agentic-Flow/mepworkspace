@@ -10,6 +10,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-new-layer',
   templateUrl: './new-layer.component.html',
   styleUrls: ['./new-layer.component.scss'],
+  standalone: false
 })
 export class NewLayerComponent implements OnInit {
   @Input() layer: LayerNode;

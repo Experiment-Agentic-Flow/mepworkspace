@@ -41,10 +41,7 @@ import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  EstimateTakeoffFacade,
-  SelectedItemsSignalService,
-} from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, Subject, combineLatest, of } from 'rxjs';
@@ -73,6 +70,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
     TakeoffAuditTrailGridUkConfig,
     TakeoffAuditTrailGridColumnDefinition,
   ],
+  standalone: false
 })
 export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterViewInit {
   isAlive = true;
@@ -98,9 +96,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isMultipleDeleteEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_MultipleDeleteAuditTrail
   );
-  isExpandAssembliesEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_ExpandAssemblies
-  );
+  isExpandAssembliesEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_ExpandAssemblies);
   isTypicalsGraphicalTakeoffEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_TypicalsGraphicalTakeoff
   );
@@ -171,7 +167,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   private createGridOptions() {
-    if (this.isExpandAssembliesEnabled()){
+    if (this.isExpandAssembliesEnabled()) {
       this.gridOptions.masterDetail = {
         enabled: true,
         template: 'expandedRowTemplate',
@@ -258,18 +254,22 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   onRowPrepared(e) {
-    if (this.isExpandAssembliesEnabled()){
+    if (this.isExpandAssembliesEnabled()) {
       //To remove the expand/collapse icon for non assembly rows
-      if (e.rowType === "data" && !e.data.isAssembly) {  
+      if (e.rowType === "data" && !this.isExpandableRow(e.data)) {  
         e.rowElement.querySelector(".dx-command-expand")?.firstChild?.classList.remove("dx-datagrid-group-closed");  
         e.rowElement.querySelector(".dx-command-expand")?.classList?.remove("dx-datagrid-expand");  
       }
     }
-  }   
+  }
 
-  onRowUpdated(e) {  
+  private isExpandableRow(data: any) {
+    return data.isAssembly || data.catalog === Catalog.Typical;
+  }
+  
+  onRowUpdated(e) {
     this.estimateTakeoffFacade.auditTrailRowUpdated(e.key);
-  }  
+  }
 
   private prepareGridToolBar() {
     this.gridOptions.toolbarOptions.items = [
@@ -532,6 +532,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   ngOnInit() {
+    this.typicalsApi.editTypicalSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+      this.estimateTakeoffFacade.auditTrailRowUpdated(result.typicalHeaderId);
+    });
+
+    this.typicalsApi.addItemsToTypicalSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+      this.estimateTakeoffFacade.auditTrailRowUpdated(result.typicalHeaderId);
+    });
+
     this.gridOptions.dataSource = this.dataSource;
 
     combineLatest([this.stateService.wbsNodes$, this.stateService.estimateWbsTrees$])
@@ -621,25 +629,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.estimateTakeoffFacade.broadcastRefreshAuditTrailGrid$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.refreshGrid();
     });
-
-    runInInjectionContext(this.injector, () => {
-      effect(() => {
-        const selectedItems = this.selectedItemsSignalService.getSelectedItems();
-        if (this.mepGrid?.dxGrid?.instance && this.isTypicalsEnabled()) {
-          const idsToSelect = selectedItems.map((item) => item.id);
-          const selectedRowsData = this.mepGrid.dxGrid.instance.getSelectedRowsData();
-          const typicalAlreadySelected = selectedRowsData.some((row) => row.catalog === Catalog.Typical);
-          // if we have a typical selected, we don't want to deselect it or select another row
-          if (!typicalAlreadySelected) {
-            if (idsToSelect.length == 0) {
-              this.mepGrid.dxGrid.instance.deselectAll();
-            } else {
-              this.mepGrid.dxGrid.instance.selectRows(idsToSelect, false);
-            }
-          }
-        }
-      });
-    });
   }
 
   private addNoDataText(event: any) {
@@ -676,13 +665,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   onSelectionChanged(e) {
     this.selectedRows.next(e.selectedRowsData || []);
 
-    var event = window.event as KeyboardEvent;
-    const shift = event.shiftKey ? true : false;
-
     const selectedLineItem: EstimateLineItem = this.selectedRows.value[0];
-    // checked the shift key because in case of multiple selection if Shift key is used,
-    // we don't want to emit the selectedItemId which will display a Takeoff successfully updated message
-    if (selectedLineItem && e.selectedRowsData.length === 1 && !shift) {
+    if (selectedLineItem && e.selectedRowsData.length === 1) {
       this.selectedItemId.emit(selectedLineItem.id);
     }
 
@@ -843,6 +827,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
    *  Use this method when you want to reload/refresh the grid after you delete a greater number of items/rows.
    */
   reloadGrid() {
+    // you need to clear selection state since dxGrid maintains it separately from dataSource
+    this.mepGrid?.dxGrid?.instance.clearSelection();
     this.mepGrid?.dxGrid?.instance.pageIndex(0);
     this.mepGrid?.dxGrid?.instance.getDataSource().reload();
     this.mepGrid?.dxGrid?.instance.repaint();

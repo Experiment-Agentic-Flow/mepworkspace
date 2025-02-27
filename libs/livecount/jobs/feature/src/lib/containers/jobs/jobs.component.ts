@@ -28,6 +28,7 @@ import { ProjectJobsPageConfig } from './configuration/project-jobs-page-config'
       deps: [ActivatedRoute, Injector],
     },
   ],
+  standalone: false
 })
 export class JobsComponent implements OnInit, CanComponentDeactivate {
   private readonly destroy: DestroyRef = inject(DestroyRef);

@@ -12,15 +12,15 @@
                 <mat-nav-list>
                     <mat-list-item id="cableDetailsTab" routerLink="details" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
-                        {{ t('cable.navigation.details')}}
+                        <span [ngClass]="{'error':  hasDetailsValidationErrorsSignal()}">{{ t('cable.navigation.details')}}</span>
                     </mat-list-item>
                     <mat-list-item id="cableConnectionTab" routerLink="connection" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
-                        {{ t('cable.navigation.connection')}}
+                        <span [ngClass]="{'error':  hasConnectionValidationErrorsSignal()}">{{ t('cable.navigation.connection')}}</span>
                     </mat-list-item>
                     <mat-list-item id="cableGroupingTab" routerLink="grouping" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
-                        {{ t('cable.navigation.grouping')}}
+                        <span [ngClass]="{'error':  hasGroupingValidationErrorsSignal()}">{{ t('cable.navigation.grouping')}}</span>
                     </mat-list-item>
                     <mat-list-item id="cableProtectionTab" routerLink="protection" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">

@@ -27,6 +27,7 @@ import { LinkedDrawingsCellTemplateComponent } from './templates/linked-drawings
     VersionDrawingsLinkedGridConfig,
     LinkedDrawingsCellTemplateComponent,
   ],
+  standalone: false
 })
 export class VersionDrawingsLinkedGridComponent implements OnInit, OnChanges {
   @Input() linkedDrawings: LinkedDrawingItem[] = [];

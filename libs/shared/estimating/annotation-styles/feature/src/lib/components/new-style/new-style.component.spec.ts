@@ -21,12 +21,18 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { NewStyleComponent } from './new-style.component';
 
-@Directive({ selector: '[formGroup]' })
+@Directive({
+  selector: '[formGroup]',
+  standalone: false
+})
 class FormGroupStubDirective {
   @Input() formGroup;
 }
 
-@Directive({ selector: '[mepUniqueItemName]' })
+@Directive({
+  selector: '[mepUniqueItemName]',
+  standalone: false
+})
 class UniqueItemNameStubDirective {
   @Input('mepUniqueItemName') originalName;
   @Input('sourceListToCompare') sourceList$;
@@ -36,7 +42,10 @@ class UniqueItemNameStubDirective {
   }
 }
 
-@Component({ selector: 'mep-point-style-viewer', template: '' })
+@Component({
+  selector: 'mep-point-style-viewer', template: '',
+  standalone: false
+})
 class PointStyleViewerStubComponent {
   @Input() circleStyle;
   @Input() symbolPointId;

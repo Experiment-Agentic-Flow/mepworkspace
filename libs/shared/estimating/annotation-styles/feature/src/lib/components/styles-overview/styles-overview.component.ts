@@ -15,6 +15,7 @@ import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.c
   selector: 'mep-styles-overview',
   templateUrl: './styles-overview.component.html',
   styleUrls: ['./styles-overview.component.scss'],
+  standalone: false
 })
 export class StylesOverviewComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

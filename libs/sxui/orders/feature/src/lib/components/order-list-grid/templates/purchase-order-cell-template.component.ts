@@ -26,6 +26,7 @@ import { OrderSummaryResponse } from '@hcworkspace/sxui/orders/model';
       }
     `,
   ],
+  standalone: false
 })
 export class PurchaseOrderCellTemplateComponent {
   private currentRoute: string;

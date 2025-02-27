@@ -124,7 +124,8 @@ export const environment = {
       qbr: 'dbd115d6-b100-4d31-8c9c-054a6ad19f60',
       sellerMap: 'a46d3c4d-ee21-43df-90d2-75d68175bfb0',
       contractorPrioritization: '028d5a74-4502-4d73-a361-6e8c1a4fadd7',
-      sxQuoteAndOrderSupport: 'ae7c8693-2c31-4e22-82b6-9ef950d86da9'
+      sxQuoteAndOrderSupport: 'ae7c8693-2c31-4e22-82b6-9ef950d86da9',
+      fergusonBuildableContent : '695619cc-9d08-4cec-b65e-01ea9506761c'
     }
   }
 };

@@ -13,6 +13,7 @@ import { TakeoffContainerComponent } from '../../components/takeoff-container/ta
   templateUrl: './estimate-takeoff.component.html',
   styleUrls: ['./estimate-takeoff.component.scss'],
   providers: [TakeoffPanelFacade],
+  standalone: false
 })
 export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(TakeoffContainerComponent) takeoffContainer: TakeoffContainerComponent;

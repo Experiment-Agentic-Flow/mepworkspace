@@ -8,6 +8,7 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
   selector: 'mep-sxui-projects',
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
+  standalone: false
 })
 export class ProjectsComponent implements OnInit {
   @ViewChild('projectsGrid', { static: true }) projectsGrid: SharedProjectsComponent;

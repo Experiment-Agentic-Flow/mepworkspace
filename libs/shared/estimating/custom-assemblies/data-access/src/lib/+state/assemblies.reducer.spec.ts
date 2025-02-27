@@ -99,7 +99,7 @@ describe('Assemblies Reducer', () => {
     expect(newState).toEqual({ ...initialState, error: null, saveListStatus: ListStatusMode.None });
   });
 
-  describe('addAssemblyItem', () => {
+  describe('addSearchItemSuccess', () => {
     it('should a new AssemblyItemUi to state', () => {
       const newAssemblyItem: AssemblyItemUi = {
         id: '1',
@@ -122,7 +122,7 @@ describe('Assemblies Reducer', () => {
         material: 'material',
         finish: 'finish',
       };
-      const action = AssembliesActions.addAssemblyItem({ assemblyItem: newAssemblyItem });
+      const action = AssembliesActions.addSearchItemSuccess({ assemblyItem: newAssemblyItem });
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
@@ -150,6 +150,19 @@ describe('Assemblies Reducer', () => {
             finish: 'finish',
           },
         ],
+      });
+    });
+  });
+
+  describe('addSearchedAssemblyItemsSuccess', () => {
+    it('should add an array of new AssemblyItemUi items to state', () => {
+      const newAssemblyItems: any = [{id: '1',  itemDescription: 'Item 1'}, {id: '2',  itemDescription: 'Item 2'}]
+      const action = AssembliesActions.addSearchedAssemblyItemsSuccess({ assemblyItems: newAssemblyItems });
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...initialState,
+        assemblyItems: [ {id: '1',  itemDescription: 'Item 1'}, {id: '2',  itemDescription: 'Item 2'} ],
       });
     });
   });
@@ -835,7 +848,7 @@ describe('Assemblies Reducer', () => {
       initialState.isSpinnerVisible = false;
       const state = Object.freeze({ ...initialState });
 
-      const deleteAssemblyAction = AssembliesActions.deleteAssembly({ assemblyId: '123' });
+      const deleteAssemblyAction = AssembliesActions.deleteAssembly({ assemblyId: '123', assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY });
 
       const newState = reducer(state, deleteAssemblyAction);
       expect(newState).toEqual({

@@ -21,6 +21,7 @@ import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contact
       multi: true,
     },
   ],
+  standalone: false
 })
 class UniqueQuoteNameValidatorStubDirective {
   @Input('mepUniqueQuoteName') originalName;
@@ -49,7 +50,10 @@ describe('SendQuoteComponent', () => {
     loadContacts() {},
   };
 
-  @Component({ selector: 'mep-contact-select', template: '' })
+  @Component({
+  selector: 'mep-contact-select', template: '',
+  standalone: false
+})
   class ContactSelectStubComponent {
     @Input() contacts$;
   }

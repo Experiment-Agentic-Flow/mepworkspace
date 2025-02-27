@@ -121,7 +121,8 @@ describe(TabsComponent.name, () => {
         <input type="text" id="input2"/>
       </twn-tab>
     </twn-tabs>
-  `
+  `,
+  standalone: false
 })
 class TestTabsComponent {
   @ViewChild(TabsComponent) tabsComp: TabsComponent;

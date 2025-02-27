@@ -961,26 +961,31 @@
     "selectAllButton": "Select All",
     "clearAllButton": "Clear All"
   },
-  "groupSort": {
-    "manageGroup": "Manage Group/Sort",
-    "addGroupSort": "Add Group/Sort",
-    "noSortApplied": "No Sort/Group Applied",
-    "messageToAddSort": "Click add Group/Sort to select the fields you want to sort/group your estimate by.",
-    "placeholderToSelectWbs": "Select a field to sort on",
+  "sortingPanel": {
+    "chipPanelTitle": "Sorting and Grouping:",
+    "disabledText": "Adding Sorts to this View is disabled",
+    "disabledTakeoffViewGuide": "A Takeoff View has a fixed sort.  Select a different View that you can sort.",
+    "disabledTotalsPageViewGuide": "A Totals Page View does not support sorting.  Select a different View that you can sort.",
+    "addSort": "Add Sort",
+    "noSortApplied": "No Sorts applied",
+    "messageToAddSort": "Click 'Add Sort' to select the field you want to sort this View by.",
+    "placeholderToSelectField": "Select a field to sort on",
     "groupBy": "Group By",
     "groupByTooltip": "Show Group By Headings",
     "separators": "Separators",
     "separatorsTooltip": "Show this number of Separators between Headings",
     "ascendingIconTooltip": "Ascending",
-    "descendingIconTooltip": "Descending",
-    "chipPanelTitle": "Grouping and Sorting:"
+    "descendingIconTooltip": "Descending"
   },
-  "filters": {
-    "chipPanelTitle": "Filters:"
-  },
-  "filter": {
+  "filteringPanel": {
+    "chipPanelTitle": "Filtering:",
+    "disabledText": "Adding Filters to this View is disabled",    
+    "disabledTakeoffViewGuide": "A Takeoff View cannot be filtered.  Select a different View that you can filter.",
+    "disabledTotalsPageViewGuide": "A Totals Page View cannot be filtered.  Select a different View that you can filter.",
     "addFilter": "Add Filter",
-    "placeholderToSelectWbs": "Select a field to filter",
+    "noFiltersApplied": "No Filters applied",
+    "messageToAddFilter": "Click 'Add Filter' to create a filter.",
+    "placeholderToSelectField": "Select a field to filter on",
     "and": "AND",
     "or": "OR"
   },
@@ -1177,12 +1182,12 @@
           "panelTitle": "Estimate-Level WBS"
         },
         "groupSort": {
-          "itemCaption": "Group/Sort",
-          "panelTitle": "Manage Grouping/Sorting"
+          "itemCaption": "Sort/Group",
+          "panelTitle": "Manage View Sorting"
         },
         "filter": {
           "itemCaption": "Filter",
-          "panelTitle": "Manage Estimate View Filters"
+          "panelTitle": "Manage View Filtering"
         },
         "takeoffCalculator": {
           "itemCaption": "Takeoff Calculator",
@@ -1857,6 +1862,7 @@
 
   "view": {
     "viewManager": {
+      "searchPlaceholder": "Search",
       "numberOfViews": "Number of Views",
       "edited": "EDITED",
       "manageCurrentView": "Manage Current View",

@@ -36,7 +36,8 @@ export const UnitComponentConsts = {
 @Component({
   selector: 'twineworkspace-unit-row-container',
   templateUrl: './unit-row-container.component.html',
-  styleUrls: ['./unit-row-container.component.scss']
+  styleUrls: ['./unit-row-container.component.scss'],
+  standalone: false
 })
 export class UnitRowContainerComponent implements OnInit, OnDestroy {
   @Input('unitRow') set setUnit(value: EditingUnitRow) {

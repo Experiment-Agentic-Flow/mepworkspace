@@ -1,11 +1,11 @@
-import { of } from 'rxjs';
-import { waitForAsync, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
 import { EstimateItem } from '../data/EstimateItem';
 import { Estimate } from '../data/Estimate';
 import { EstimateDataAccess } from './EstimateDataAccess';
-import { EstimateItemService, MEPAuditViewEstimateItemDto, EstimateItemBatchDeleteRequest } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { ChangeMethod, TrackableChangeUpdate } from '@hcworkspace/ecui/ui-common';
+import { EstimateItemService } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
+import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateItemServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-items.service.spec';
 
 describe('Crudtem4Estimate', () => {

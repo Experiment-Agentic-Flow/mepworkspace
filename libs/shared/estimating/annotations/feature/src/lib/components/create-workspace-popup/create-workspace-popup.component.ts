@@ -14,6 +14,7 @@ import { ScalesService } from '../../services/scales.service';
   selector: 'mep-create-workspace-popup',
   templateUrl: './create-workspace-popup.component.html',
   styleUrls: ['./create-workspace-popup.component.scss'],
+  standalone: false
 })
 export class CreateWorkspacePopupComponent implements OnInit {
   @ViewChild('createWorkspaceNameInput') createWorkspaceNameInput: ElementRef;

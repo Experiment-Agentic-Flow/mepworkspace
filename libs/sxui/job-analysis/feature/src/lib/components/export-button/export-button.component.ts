@@ -7,6 +7,7 @@ import { TranslocoService } from '@ngneat/transloco';
   selector: 'mep-job-analysis-export-button',
   templateUrl: './export-button.component.html',
   styleUrls: ['./export-button.component.scss'],
+  standalone: false
 })
 export class ExportButtonComponent implements OnInit {
   private readonly translationBaseSelector = 'jobAnalysis.jobAnalysisListGrid';

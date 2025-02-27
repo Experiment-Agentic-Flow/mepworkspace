@@ -19,7 +19,7 @@
       [disabled]="graphicalTakeoffToolsDisabled$ | async"
       (scaleChanged)="onScaleChanged($event)"
       [isMultiPageRunPanelOpen]="isMultiPageRunInProgress()"
-      [mepSpinner]="(isMeasurementReportInProgress$ | async) || (isMigratingCompanyStylesInProgress$ | async)"
+      [mepSpinner]="isMeasurementSummaryDownloadInProgress() || (isMigratingCompanyStylesInProgress$ | async)"
       mepSpinnerSize="large"
     >
     </mep-main-graphical-takeoff-toolbar>
@@ -87,7 +87,6 @@
       [activeDrawing]="activeDrawing$ | async"
       [userSettings]="this.defaultUserSettings"
       [activeAnnotations]="activeAnnotations$ | async"
-      (notificationEvent)="onNotifyUser($event)"
     >
     </mep-canvas>
 
@@ -135,8 +134,6 @@
   <mep-rename-drawing-popup
     containerElement="mep-toolbar-buttons button[data-test-id='canvasRenameCurrentDrawing']"
   ></mep-rename-drawing-popup>
-
-  <mep-delete-takeoff-popup></mep-delete-takeoff-popup>
 
   <mep-create-workspace-popup></mep-create-workspace-popup>
 

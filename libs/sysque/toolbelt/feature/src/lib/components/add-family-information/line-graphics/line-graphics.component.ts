@@ -10,6 +10,7 @@ import { getMaxContentWidth } from '../../../../../../../shared/ui/src/lib/utils
   selector: 'sysque-line-graphics',
   templateUrl: './line-graphics.component.html',
   styleUrl: './line-graphics.component.scss',
+  standalone: false
 })
 export class LineGraphicsComponent implements OnInit {
   @Input() config: LineGraphicsDialogConfig;

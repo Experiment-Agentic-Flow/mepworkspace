@@ -17,6 +17,7 @@ import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-project-data',
   templateUrl: './project-data-component.html',
   styleUrls: ['./project-data-component.scss'],
+  standalone: false
 })
 
 /**

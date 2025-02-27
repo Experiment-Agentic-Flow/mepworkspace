@@ -9,7 +9,6 @@ import { homePageQuery } from './homepage.selectors';
 export class Vendorweb3dHomePageFacade {
   categoriesItems$ = this.store.select(homePageQuery.selectCategoriesItems);
   areCategoriesLoading$ = this.store.select(homePageQuery.selectCategoriesLoading);
-  categoriesLoadingError$ = this.store.select(homePageQuery.selectCategoriesError);
 
   constructor(
     protected store: Store<fromHomePage.HomePagePartialState>,

@@ -958,28 +958,30 @@
     "selectAllButton": "nl - Select All",
     "clearAllButton": "nl - Clear All"
   },
-  "groupSort": {
-    "manageGroup": "nl - Manage Group/Sort",
-    "addGroupSort": "nl - Add Group/Sort",
-    "noSortApplied": "nl - No Sort/Group Applied",
-    "messageToAddSort": "nl - Click add Group/Sort to select the fields you want to sort/group your estimate by.",
-    "placeholderToSelectWbs": "nl - Select a field to sort on",
+  "sortingPanel": {
+    "chipPanelTitle": "nl - Sorting and Grouping:",
+    "addSort": "nl - Add Sort",
+    "noSortApplied": "nl - No Sorts applied",
+    "messageToAddSort": "nl - Click 'Add Sort' to select the field you want to sort this View by.",
+    "placeholderToSelectField": "nl - Select a field to sort on",
     "groupBy": "nl - Group By",
     "groupByTooltip": "nl - Show Group By Headings",
     "separators": "nl - Separators",
     "separatorsTooltip": "nl - Show this number of Separators between Headings",
     "ascendingIconTooltip": "nl - Ascending",
-    "descendingIconTooltip": "nl - Descending",
-    "chipPanelTitle": "nl - Grouping and Sorting:"
+    "descendingIconTooltip": "nl - Descending"
   },
-  "filters": {
-    "chipPanelTitle": "nl - Filters:"
-  },
-  "filter": {
+  "filteringPanel": {
+    "chipPanelTitle": "nl - Filtering:",
+    "disabledText": "nl - Adding Filters is disabled",    
     "addFilter": "nl - Add Filter",
-    "placeholderToSelectWbs": "nl - Select a field to filter",
+    "noFiltersApplied": "nl - No Filters applied",
+    "messageToAddFilter": "nl - Click 'Add Filter' to create a filter.",
+    "placeholderToSelectField": "nl - Select a field to filter",
     "and": "nl - AND",
-    "or": "nl - OR"
+    "or": "nl - OR",
+    "disabledTakeoffViewGuide": "nl - A Takeoff View cannot be filtered",
+    "disabledTotalsPageViewGuide": "nl - A Totals Page View cannot be filtered"  
   },
   "printOptions": {
     "title": "nl - Print Options",
@@ -1174,12 +1176,12 @@
           "panelTitle": "nl - Estimate-Level WBS"
         },
         "groupSort": {
-          "itemCaption": "nl - Group/Sort",
-          "panelTitle": "nl - Manage Grouping/Sorting"
+          "itemCaption": "nl - Sort/Group",
+          "panelTitle": "nl - Manage View Sorting/Grouping"
         },
         "filter": {
           "itemCaption": "nl - Filter",
-          "panelTitle": "nl - Manage Estimate View Filters"
+          "panelTitle": "nl - Manage View Filters"
         },
         "takeoffCalculator": {
           "itemCaption": "nl - Takeoff Calculator",
@@ -1853,6 +1855,7 @@
   },
   "view": {
     "viewManager": {
+      "searchPlaceholder": "nl - Search",      
       "numberOfViews": "nl - Number of Views",
       "edited": "nl - EDITED",
       "manageCurrentView": "nl - Manage Current View",
