@@ -1,6 +1,7 @@
 import {
   Component,
   EventEmitter,
+  Input,
   Output,
   TemplateRef,
   ViewChild,
@@ -13,7 +14,7 @@ import { cloneDeep } from 'lodash';
 import { BehaviorSubject } from 'rxjs';
 import { distinctUntilChanged, filter } from 'rxjs/operators';
 
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   AssemblyItemUi,
   AssemblyItemUpdate,
@@ -54,6 +55,8 @@ export class AssemblyDetailsGridComponent {
   @Output() validateAssembly = new EventEmitter<boolean>();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('unableLoadDataTemplate') unableLoadDataTemplate: TemplateRef<any>;
+
+  @Input() assemblyCategory: string;
 
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
@@ -133,7 +136,7 @@ export class AssemblyDetailsGridComponent {
 
   setupGridOptions(): void {
     this.itemArrayStore = new ArrayStore({ key: 'assemblyItemId' });
-    this.gridOptions = this.gridConfig.getGridOptions();
+    this.gridOptions = this.gridConfig.getGridOptions(this.assemblyCategory);
     this.gridOptions.dataSource = new DataSource({ store: this.itemArrayStore, reshapeOnPush: true });
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.editing.mode = 'cell';
