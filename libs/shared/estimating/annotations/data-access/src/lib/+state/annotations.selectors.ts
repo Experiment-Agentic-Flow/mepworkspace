@@ -73,6 +73,10 @@ export class AnnotationsSelectors {
     }
   );
 
+  private readonly getVisibleAnnotationGroups = createSelector(this.getAnnotationGroups, (annotationGroups) => {
+    return annotationGroups.filter((group) => group.annotations[0].visible);
+  });
+
   readonly getMaxOrder = createSelector(this.getAnnotationGroups, (annotationGroups) => {
     return annotationGroups[annotationGroups.length - 1]?.order || 0;
   });
@@ -356,7 +360,7 @@ export class AnnotationsSelectors {
 
   readonly getBaseFilters = createSelector(this.getAnnotationsState, (state) => state.baseFilters);
 
-  readonly getFilterableAnnotationGroups = createSelector(this.getAnnotationGroups, (annotationGroups) => {
+  readonly getFilterableAnnotationGroups = createSelector(this.getVisibleAnnotationGroups, (annotationGroups) => {
     if (!this.selectedSubJob()) {
       return annotationGroups;
     }
