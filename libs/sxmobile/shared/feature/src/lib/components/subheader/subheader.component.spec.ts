@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { SubheaderComponent } from './subheader.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
@@ -81,12 +81,24 @@ describe('SubheaderComponent', () => {
       expect(component.showCancelBtn).toBe(true);
     });
 
-    it('should clear search input when clearSearch is called', () => {
+    it('should clear search input, blur and refocus when clearSearch is called', fakeAsync(() => {
+      component.searchInput = {
+        nativeElement: {
+          blur: jest.fn(),
+          focus: jest.fn(),
+        },
+      };
+
       component.searchControl.setValue('hello');
       component.clearSearch();
 
       expect(component.searchControl.value).toBe('');
-    });
+      expect(component.searchInput.nativeElement.blur).toHaveBeenCalled();
+
+      tick(100);
+
+      expect(component.searchInput.nativeElement.focus).toHaveBeenCalled();
+    }));
 
     it('should hide cancel button and clear input on cancel click', () => {
       jest.spyOn(component.searchValueChanged, 'emit');
