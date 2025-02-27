@@ -59,10 +59,6 @@ export class LoadDiversityComponent implements OnInit {
       //console.log('%cIn diversityOptions$ in mep-load-diversity', 'background: black; color: LightGreen');
       this.diversityOptions = diversityOpts;
     });
-
-    // if (this.diversityOptions?.diversityFactor) {
-    //   this.isValidDiversityFactor = isNumberValid(this._diversityFactor, this.diversityOptions.diversityFactor);
-    // }
   }
 
   ngOnInit(): void {
@@ -88,38 +84,51 @@ export class LoadDiversityComponent implements OnInit {
 
   onClickDuty(): void {
     console.log("Duty chip clicked");
-    this.diversity!.isDuty = true;
+
+    if (!this.diversity || this.isDuty()) { return; }
+
+    this.diversity.isDuty = true;
+
+    this.validateDiversityFactor(this.diversityFactor);
 
     //console.log("Called the \"setIsDuty\" action");
-    this.store!.dispatch(setIsDuty({ isDuty: this.diversity!.isDuty }));
+    this.store!.dispatch(setIsDuty({ isDuty: this.diversity.isDuty }));
   }
 
   onClickStandby(): void {
     console.log("Standby chip clicked");
-    this.diversity!.isDuty = false;
+
+    if (!this.diversity || this.isStandby()) { return; }
+
+    this.diversity.isDuty = false;
+
+    // Set the Diversity Factor validity to 'true' while we have Standby Diversity:
+    this.isValidDiversityFactor = true;
+
+    this.loadFacade.updateDetailsValidationErrors(
+      true,
+      LoadDiversityComponent.validationGroup,
+      this.diversityFactorInputName
+    );
 
     //console.log("Called the \"setIsDuty\" action");
-    this.store!.dispatch(setIsDuty({ isDuty: this.diversity!.isDuty }));
+    this.store!.dispatch(setIsDuty({ isDuty: this.diversity.isDuty }));
   }
 
   isDuty(): boolean {
-    return this.diversity!.isDuty;
+    return this.diversity?.isDuty ?? false;
   }
 
   isStandby(): boolean {
-    return !this.diversity!.isDuty;
+    return !this.isDuty();
   }
 
   //
   // "Diversity Factor" region
   //
 
-  isDiversityFactorEnabled(): boolean {
-    return this.isDuty();
-  }
-
   get diversityFactor(): number | null {
-    var diversityFactorValue = this.isDiversityFactorEnabled()
+    var diversityFactorValue = this.isDuty()
       ? this._diversityFactor
       : this.diversityOptions?.calculatedDiversityFactor ?? null;
 
@@ -130,21 +139,25 @@ export class LoadDiversityComponent implements OnInit {
     return uiDiversityFactor;
   }
   set diversityFactor(value: number | null ) {
-    if (this.isDiversityFactorEnabled()) {
+    if (this.isDuty()) {
       this._diversityFactor = value;
     }
   }
 
-  onDiversityFactorEditing(model: NgModel): void {
+  onDiversityFactorEditing(diversityFactor: number | null): void {
+    this.validateDiversityFactor(diversityFactor);
+  }
+
+  validateDiversityFactor(diversityFactor: number | null): void {
 
     if (!this.diversityOptions?.diversityFactor) { return; }
 
-    this.isValidDiversityFactor = isNumberValid(model.value, this.diversityOptions.diversityFactor);
+    this.isValidDiversityFactor = isNumberValid(diversityFactor, this.diversityOptions.diversityFactor);
 
     this.loadFacade.updateDetailsValidationErrors(
       this.isValidDiversityFactor,
       LoadDiversityComponent.validationGroup,
-      model.name
+      this.diversityFactorInputName
     );
   }
 
