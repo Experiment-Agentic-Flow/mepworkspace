@@ -13,7 +13,10 @@ import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufac
 import { Vendorweb3dHomePageFacade } from '@hcworkspace/vendorweb3d/homepage/data-access';
 import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: false
+})
 class MepSpinnerStubDirective {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
