@@ -73,10 +73,13 @@
 
 <ng-container *ngIf="filtersPopupVisible$ | async">
   <mep-default-popup
+    [id]="PopupTypes.Filters + 'PopupContent'"
     [type]="PopupTypes.Filters"
     [title]="'Filters'"
     [fullScreen]="true"
+    [hideResizeIcon]="true"
     [showFooter]="true"
+    [extendFooter]="true"
   >
     <div popup-body>
       <mep-filters-popup-content

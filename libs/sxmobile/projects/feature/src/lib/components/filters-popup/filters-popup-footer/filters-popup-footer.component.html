@@ -1,14 +1,13 @@
 <div class="filters-popup-footer">
   <div class="clear-all-container">
-    <div class="clear-all-filters-btn">
-      <dx-button
-        stylingMode="text"
-        text="Clear All"
-        type="default"
-        [disabled]="!isClearFiltersButtonEnabled"
-        (onClick)="clearAllFilters()">
-      </dx-button>
-    </div>
+    <dx-button
+      stylingMode="text"
+      class="clear-all-filters-btn"
+      text="Clear All"
+      type="default"
+      [disabled]="!isClearFiltersButtonEnabled"
+      (onClick)="clearAllFilters()">
+    </dx-button>
   </div>
 
   <dx-button

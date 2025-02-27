@@ -11,6 +11,7 @@ import { DefaultPopupTitleComponent } from './default-popup-title/default-popup-
   styleUrl: './default-popup.component.scss',
 })
 export class DefaultPopupComponent implements OnInit, OnChanges {
+  @Input() id: string;
   @Input() type: PopupTypes;
   @Input() title: string;
   @Input() titleImage: string;
