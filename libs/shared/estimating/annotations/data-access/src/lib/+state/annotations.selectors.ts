@@ -57,6 +57,10 @@ export class AnnotationsSelectors {
     return state.drawingId;
   });
 
+  private readonly getLoaded = createSelector(this.getAnnotationsState, (state: AnnotationsState) => {
+    return state.loaded;
+  });
+
   readonly getAnnotationGroups = createSelector(
     this.getPersistentAnnotationGroups,
     this.getPendingAnnotationGroups,
@@ -70,6 +74,21 @@ export class AnnotationsSelectors {
       }
 
       return allAnnotationGroups.sort((a, b) => a.order - b.order);
+    }
+  );
+
+  readonly getAnnotationLoadData = createSelector(
+    this.getDrawingId,
+    this.getAnnotationGroups,
+    this.getLoaded,
+    (drawingId, annotationGroups, loaded) => {
+      return loaded
+        ? {
+            drawingId,
+            annotationGroups,
+            loaded: true as const,
+          }
+        : { drawingId, loaded: false as const };
     }
   );
 
