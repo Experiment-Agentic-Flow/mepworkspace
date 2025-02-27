@@ -23,6 +23,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
     stateService = MockService(StateService, {
       userSettings$: EMPTY,
       defaultKeyboardShortcuts$: EMPTY,
+      enableAddersElevationFeature$: EMPTY,
     });
 
     await TestBed.configureTestingModule({
@@ -59,10 +60,8 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
   describe('constructor', () => {
     it('should initialize clientKeyboardShortcutsByCategory', () => {
+      stateService.enableAddersElevationFeature$ = of(true);
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_LC_AddersElevation') {
-          return signal(true);
-        }
         if (flag === 'TruEst_LC_AutoCount') {
           return signal(true);
         }
@@ -114,10 +113,8 @@ describe('KeyboardShortcutsManagementComponent', () => {
     });
 
     it('should not include toggleAddersAndElevations and search from clientKeyboardShortcutsByCategory if TruEst_LC_AddersElevation and TruEst_LC_AutoCount feature flags are false', () => {
+      stateService.enableAddersElevationFeature$ = of(false);
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_LC_AddersElevation') {
-          return signal(false);
-        }
         if (flag === 'TruEst_LC_AutoCount') {
           return signal(false);
         }
@@ -167,9 +164,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
     it('should not include toggleAddersAndElevations from clientKeyboardShortcutsByCategory if TruEst_LC_AddersElevation feature flags is false', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_LC_AddersElevation') {
-          return signal(false);
-        }
+        stateService.enableAddersElevationFeature$ = of(false);
         if (flag === 'TruEst_LC_AutoCount') {
           return signal(true);
         }
@@ -219,9 +214,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
     });
     it('should not include search from clientKeyboardShortcutsByCategory if TruEst_LC_AutoCount feature flags is false', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_LC_AddersElevation') {
-          return signal(true);
-        }
+        stateService.enableAddersElevationFeature$ = of(true);
         if (flag === 'TruEst_LC_AutoCount') {
           return signal(false);
         }

@@ -53,7 +53,6 @@ export class KeyboardShortcutsManagementComponent {
   private serverKeyboardShortcuts: KeyboardShortcuts;
   private unsubscribe = new Subject<void>();
 
-  private readonly addersAndElevationEnabled = this.featureFlagsApi.getFlagStatus('TruEst_LC_AddersElevation');
   private readonly newAutoCountSearchEnabled = this.featureFlagsApi.getFlagStatus('TruEst_LC_AutoCount');
 
   @Output() saveKeyboardShortcuts: EventEmitter<any> = new EventEmitter<KeyboardShortcuts>();
@@ -63,11 +62,13 @@ export class KeyboardShortcutsManagementComponent {
     private translocoService: TranslocoService,
     private stateService: StateService
   ) {
-    if (!this.addersAndElevationEnabled()) {
-      delete this.clientKeyboardShortcutsByCategory['duringActiveTakeoff']['toggleAddersAndElevations'];
-    }
+    this.stateService.enableAddersElevationFeature$.pipe(take(1)).subscribe((enableAddersElevationFeature) => {
+      if (!enableAddersElevationFeature) {
+        delete this.clientKeyboardShortcutsByCategory.duringActiveTakeoff.toggleAddersAndElevations;
+      }
+    });
     if (!this.newAutoCountSearchEnabled()) {
-      delete this.clientKeyboardShortcutsByCategory['newAnnotations']['search'];
+      delete this.clientKeyboardShortcutsByCategory.newAnnotations.search;
     }
 
     this.stateService.userSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((userSettings) => {
