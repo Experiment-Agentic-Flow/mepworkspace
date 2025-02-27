@@ -39,7 +39,7 @@ import { MEPTemplateDirective } from './templates/mep-template.directive';
 
 @Component({
   selector: 'mock-cell-template',
-  standalone: false
+  standalone: false,
 })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
   isGroupingApplied: boolean;
@@ -89,7 +89,7 @@ describe('MEPGridComponent', () => {
       isRowDirty: signal(false),
       isRowEditing: signal(false),
     });
-    
+
     const customCellTemplateLoaderService = MockService(CustomCellTemplateLoaderService, {
       loadCustomCellTemplates: jest.fn().mockReturnValue([]),
     });
@@ -1560,6 +1560,77 @@ describe('MEPGridComponent', () => {
 
         // Assert
         expect(component.dxGrid.instance.clearSorting).toHaveBeenCalled();
+      });
+    });
+
+    describe('Allow reordering', () => {
+      it('should allow reordering when the reorder toolbar item is visible', () => {
+        setupReOrderingFixture();
+        fixture.detectChanges();
+
+        expect(component.isRowOrderingAllowed()).toBeTrue();
+      });
+
+      it('should not allow reordering when the reorder toolbar item is not visible', () => {
+        setupReOrderingFixture();
+        component.gridOptions.toolbarOptions.reorderItems.isVisible = signal(false);
+        fixture.detectChanges();
+
+        expect(component.isRowOrderingAllowed()).toBeFalse();
+      });
+
+      it('should not allow reordering when the reorder toolbar item is disabled', () => {
+        setupReOrderingFixture();
+        component.gridOptions.toolbarOptions.reorderItems.isDisabled = signal(true);
+        fixture.detectChanges();
+
+        expect(component.isRowOrderingAllowed()).toBeFalse();
+      });
+
+      it('should not allow reordering when the grid is empty', () => {
+        setupReOrderingFixture();
+        component.gridOptions.noDataInfoGraphic = {
+          imageSrc: 'noData.svg',
+          message: 'no data',
+          title: 'no data title',
+          showOnlyOnInitialLoad: true,
+        };
+        fixture.detectChanges();
+
+        jest.spyOn(component.dxGrid.instance, 'option');
+        component.ngAfterViewInit();
+
+        component.dxGrid.onOptionChanged.emit(<any>{
+          fullName: 'dataSource',
+          value: [],
+        });
+
+        expect(component.isRowOrderingAllowed()).toBeFalse();
+      });
+
+      it('should not allow reordering when the grid new row is active', () => {
+        setupReOrderingFixture();
+        const newRowActiveSignal = signal(false);
+        const rowEditingService = TestBed.inject(MepGridRowEditingService);
+        Object.defineProperty(rowEditingService, 'isNewRowActive', {
+          get: jest.fn().mockReturnValue(newRowActiveSignal),
+        });
+        fixture.detectChanges();
+        const optionChangedEvent = new EventEmitter<OptionChangedEvent>();
+        component.dxGrid.onOptionChanged = optionChangedEvent;
+        jest.spyOn(component.dxGrid.instance, 'option');
+
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItemOption = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+        reorderItemOption.itemClicked(); // Show
+
+        // Act
+        newRowActiveSignal.set(true);
+        component.onNewRowInitialized({} as any);
+
+        expect(component.isRowOrderingAllowed()).toBeFalse();
       });
     });
   });

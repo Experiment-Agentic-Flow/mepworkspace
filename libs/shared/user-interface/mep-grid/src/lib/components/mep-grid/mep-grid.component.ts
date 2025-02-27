@@ -80,6 +80,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   allGroups: GroupingSelectionModel[] = [];
   groupByColumns: string[] = [];
   isRowSelected = false;
+  isRowOrderingAllowed: Signal<boolean>;
   isRowOrderingDisabled: Signal<boolean>;
   showRowDragAndDropIcons: Signal<boolean>;
 
@@ -171,8 +172,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     });
 
     this.isRowOrderingDisabled = computed(
-      () => this.gridOptions.toolbarOptions.reorderItems.isDisabled?.() || this.isGridEmpty() || this.mepGridRowEditingService.isNewRowActive()
+      () => !!this.gridOptions.toolbarOptions.reorderItems.isDisabled?.() || this.isGridEmpty() || this.mepGridRowEditingService.isNewRowActive()
     );
+
+    this.isRowOrderingAllowed = computed(() => !!this.gridOptions.toolbarOptions.reorderItems.isVisible?.() && !this.isRowOrderingDisabled());
   }
 
   ngAfterViewInit() {

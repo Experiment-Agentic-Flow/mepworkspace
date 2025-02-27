@@ -23,7 +23,7 @@
   ></dxo-load-panel>
 
   <dxo-row-dragging
-    [allowReordering]="!isRowOrderingDisabled()"
+    [allowReordering]="isRowOrderingAllowed()"
     [showDragIcons]="showRowDragAndDropIcons()"
     [onDragEnd]="onDragEnd"
   ></dxo-row-dragging>
