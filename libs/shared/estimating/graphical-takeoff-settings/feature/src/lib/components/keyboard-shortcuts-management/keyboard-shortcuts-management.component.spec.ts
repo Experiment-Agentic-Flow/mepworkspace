@@ -164,7 +164,8 @@ describe('KeyboardShortcutsManagementComponent', () => {
         },
       });
     });
-    fit('should not include toggleAddersAndElevations from clientKeyboardShortcutsByCategory if TruEst_LC_AddersElevation feature flags is false', () => {
+
+    it('should not include toggleAddersAndElevations from clientKeyboardShortcutsByCategory if TruEst_LC_AddersElevation feature flags is false', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         if (flag === 'TruEst_LC_AddersElevation') {
           return signal(false);
