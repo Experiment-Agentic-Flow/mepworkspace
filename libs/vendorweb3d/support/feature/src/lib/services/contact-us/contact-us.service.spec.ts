@@ -35,7 +35,7 @@ describe('ContactUsService', () => {
   });
 
   it('should send contact us form successfully', () => {
-    const mockResponse = new HttpResponse<any>({ status: 202, statusText: 'Accepted' });
+    const mockResponse = new HttpResponse<{ status: number }>({ status: 202, statusText: 'Accepted' });
 
     service.sendContactUs(CONTACT_US_MOCK).subscribe((response) => {
       expect(response.status).toBe(202);
@@ -47,7 +47,7 @@ describe('ContactUsService', () => {
   });
 
   it('should handle error when send contact us form', () => {
-    const mockErrorResponse = new HttpResponse<any>({ status: 400, statusText: 'Bad Request' });
+    const mockErrorResponse = new HttpResponse<{ status: number }>({ status: 400, statusText: 'Bad Request' });
 
     service.sendContactUs(CONTACT_US_MOCK).subscribe(
       () => fail('expected an error, not a response'),

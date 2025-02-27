@@ -64,10 +64,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
       ],
       stateStoring: { storageKey: '' },
       toolbarOptions: {},
+      showSelectedItemsCount: undefined,
     };
   };
 
-  @Directive({ selector: '[mepSpinner]' })
+  @Directive({
+  selector: '[mepSpinner]',
+  standalone: false
+})
   class MepSpinnerDirectiveStub {
     @Input() mepSpinner;
     @Input() mepSpinnerSize;
@@ -126,7 +130,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     const assemblyTakeoffFacadeStub = MockService(AssemblyTakeoffFacade);
     const assemblyTakeoffService = MockService(AssemblyTakeoffService);
-    const typicalsApiStub: TypicalsApi = {
+    const typicalsApiStub = {
+      editTypicalSuccess$: EMPTY,
+      addItemsToTypicalSuccess$: EMPTY,
       get isTypicalSuccessfullyCreated$() {
         return of(false);
       },
@@ -136,8 +142,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get isTypicalSuccessfullyUpdated$() {
         return of(false);
       },
+      
       getTypicalDefinition() {},
       resetTypical() {},
+      getTypicalRowDetails() {return EMPTY},
     };
 
     const gridConfigFactoryStub = {
@@ -328,6 +336,36 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const component = fixture.componentInstance;
 
     expect(component.isTypicalsGraphicalTakeoffEnabled()).toBeFalsy();
+  });
+
+  describe('EditTypicalSuccess', () => {
+    it('should call auditTrailRowUpdated when a typical is edited successfully', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
+      const typicalsApi = TestBed.inject(TypicalsApi);
+      typicalsApi.editTypicalSuccess$ = of({ typicalHeaderId: '12345' });
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+
+      component.ngOnInit();
+
+      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('12345');
+    });
+  });
+
+  describe('addItemsToTypicalSuccess', () => {
+    it('should call auditTrailRowUpdated when an item is added to a typical successfully', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
+      const typicalsApi = TestBed.inject(TypicalsApi);
+      typicalsApi.addItemsToTypicalSuccess$ = of({ typicalHeaderId: '12345' });
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+
+      component.ngOnInit();
+
+      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('12345');
+    });
   });
 
   it('should set isDuplicateRowAuditTrailEnabled to true when DuplicateRowAuditTrail feature enabled', () => {
@@ -672,6 +710,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.filterRow.showOperationChooser).toEqual(true);
       expect(mepGrid.gridOptions.allowColumnReordering).toBeTruthy();
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
+      expect(mepGrid.gridOptions.showSelectedItemsCount).toEqual(true);
       expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toEqual(true);
     });
 
@@ -991,7 +1030,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('onRowPrepared', () => {
-    it('should hide the expand arrow if not an assembly and isExpandAssembliesEnabled is true', () => {
+    it('should hide the expand arrow if not an assembly or a typical and isExpandAssembliesEnabled is true', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
         if (arg === FeatureFlags.TruEst_ExpandAssemblies) {
           return signal(true);
@@ -1020,7 +1059,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(event.rowElement.querySelector).toHaveBeenCalledWith('.dx-command-expand');
     });
-
+   
     it('should show the expand arrow if an assembly and isExpandAssembliesEnabled is true', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
         if (arg === FeatureFlags.TruEst_ExpandAssemblies) {
@@ -1050,6 +1089,40 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(event.rowElement.querySelector).not.toHaveBeenCalled();
     });
+
+    it('should show the expand arrow if a typical and isExpandAssembliesEnabled is true', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === FeatureFlags.TruEst_ExpandAssemblies) {
+          return signal(true);
+        }
+        return signal(true);
+      });
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      fixture.detectChanges();
+
+      const rowElement = document.createElement('div');
+      rowElement.classList.add('dx-command-expand');
+      rowElement.append(document.createElement('div'));
+
+      fixture.detectChanges();
+
+      const event = {
+        rowType: 'data',
+        data: { 
+          isAssembly: false,
+          catalog: Catalog.Typical,
+        },
+        rowElement: rowElement,
+      };
+
+      jest.spyOn(event.rowElement, 'querySelector').mockReturnValue(rowElement);
+      component.onRowPrepared(event);
+
+      expect(event.rowElement.querySelector).not.toHaveBeenCalled();
+    });
+
   });
 
   describe('onRowUpdated', () => {

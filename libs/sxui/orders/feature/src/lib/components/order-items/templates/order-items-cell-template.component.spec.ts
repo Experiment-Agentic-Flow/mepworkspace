@@ -39,6 +39,7 @@ class WrapperComponent {
 @Directive({
   selector: '[mepCellNotification]',
   exportAs: 'mepCellNotification',
+  standalone: false
 })
 export class MEPCellNotificationDirective {
   @Input() set notificationOption(value: MEPCellNotificationOptions) {

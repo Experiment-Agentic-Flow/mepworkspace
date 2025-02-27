@@ -15,6 +15,7 @@ export const environment: IEnvironment = {
       licenseType: LicenseType.EmsNamed,
     },
     <Feature>{ coreFeature: 'FEA-MEP-TS-CONT-ELEC-US', licenseType: LicenseType.EmsNamed },
+    <Feature>{ coreFeature: 'FEA-MEP-SX-APP-CONT', licenseType: LicenseType.EmsNamed },
   ],
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',

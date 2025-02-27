@@ -11,7 +11,6 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackInvoker from '../core/callback-invoker';
 import { LocalizationUtilities } from '../core/localization-utilities';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -151,9 +150,6 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
     ActiveMode.isPanning = false;
 
     ActiveCanvas.canvas.getPointer = jest.fn().mockImplementation(() => spyResults.ActiveCanvas.canvas.getPointer);
-
-    CallbackInvoker.invoke = () => {};
-    jest.spyOn(CallbackInvoker, 'invoke');
 
     jest.spyOn(Calculate, 'getLineLength').mockReturnValue(17.32);
     jest.spyOn(Calculate, 'getLineCenterPoint').mockReturnValue({ x: 20, y: 16 });

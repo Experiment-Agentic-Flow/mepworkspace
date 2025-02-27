@@ -40,7 +40,7 @@ export class DrawingSelectionComponent {
       drawing.name.toLowerCase().includes(searchText.toLowerCase())
     );
 
-    return filteredDrawings.sort((a, b) => (a.order > b.order ? 1 : a.order < b.order ? -1 : 0));
+    return filteredDrawings;
   });
 
   onOpenDrawingSelect() {

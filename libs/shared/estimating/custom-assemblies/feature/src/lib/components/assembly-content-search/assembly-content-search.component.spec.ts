@@ -1,7 +1,7 @@
 /* tslint:disable:no-unused-variable */
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, ASSEMBLY_CATEGORIES } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   AssemblyItemUi,
   CalculationBaseType,
@@ -39,7 +39,8 @@ describe('AssemblyContentSearchComponent', () => {
   });
 
   const assembliesContentSearchConfigFactoryService = MockService(AssembliesContentSearchConfigFactoryService, {
-    searchProviderConfigs$: EMPTY,
+    designationsSearchProviderConfigs$: EMPTY,
+    assemblyLibrarySearchProviderConfigs$: EMPTY,
   });
 
   const toastServiceStub = MockService(MepToastService, {
@@ -47,7 +48,8 @@ describe('AssemblyContentSearchComponent', () => {
   });
 
   const assembliesFacadeStub = {
-    addAssemblyItem() { },
+    addSearchItem() { },
+    addSearchedAssemblyItems(){},
   };
 
   const applicationSettingsApi = MockService(ApplicationSettingsApi, {
@@ -165,7 +167,7 @@ describe('AssemblyContentSearchComponent', () => {
     ]);
   });
 
-  it('should add the assemblies content search configuration for each configuration', () => {
+  it('should add the designations assemblies content search configuration for each configuration when assembly category is designations', () => {
     const assembliesContentSearchConfigFactoryService = TestBed.inject(AssembliesContentSearchConfigFactoryService);
     const assemblyItems = [
       {
@@ -183,12 +185,61 @@ describe('AssemblyContentSearchComponent', () => {
 
     const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
     assembliesFacade.assemblyItems$ = of(assemblyItems);
-    assembliesContentSearchConfigFactoryService.searchProviderConfigs$ = of(<ContentSearchProviderConfig[]>[
+    assembliesContentSearchConfigFactoryService.designationsSearchProviderConfigs$ = of(<ContentSearchProviderConfig[]>[
+      { providerName: 'firstDes' } as ContentSearchProviderConfig,
+      { providerName: 'DesignationAssemblies' } as ContentSearchProviderConfig,
+    ]);
+
+    assembliesContentSearchConfigFactoryService.assemblyLibrarySearchProviderConfigs$ = of(<ContentSearchProviderConfig[]>[
       { providerName: 'first' } as ContentSearchProviderConfig,
       { providerName: 'TrimbleAssemblies' } as ContentSearchProviderConfig,
     ]);
     const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
+    fixture.componentInstance.assemblyCategory = ASSEMBLY_CATEGORIES.DESIGNATION;
     fixture.detectChanges();
+    
+    fixture.componentInstance.assembliesContentSearchOptions.providers = [];
+    fixture.componentInstance.ngOnInit();
+
+    expect(fixture.componentInstance.assembliesContentSearchOptions.providers).toEqual([
+      { providerName: 'firstDes' } as ContentSearchProviderConfig,
+      { providerName: 'DesignationAssemblies' } as ContentSearchProviderConfig,
+    ]);
+  });
+
+  it('should add the assembly library assemblies content search configuration for each configuration when assembly category is not designations', () => {
+    const assembliesContentSearchConfigFactoryService = TestBed.inject(AssembliesContentSearchConfigFactoryService);
+    const assemblyItems = [
+      {
+        id: '1',
+        quantity: 2,
+        source: ItemSourceType.Topaz,
+        sourceId: '23',
+        labor: 1,
+        price: 3,
+        size: '1/2',
+        itemDescription: 'description',
+        calculationBase: CalculationBaseType.Count,
+      } as AssemblyItemUi,
+    ];
+
+    const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
+    assembliesFacade.assemblyItems$ = of(assemblyItems);
+    assembliesContentSearchConfigFactoryService.designationsSearchProviderConfigs$ = of(<ContentSearchProviderConfig[]>[
+      { providerName: 'firstDes' } as ContentSearchProviderConfig,
+      { providerName: 'DesignationAssemblies' } as ContentSearchProviderConfig,
+    ]);
+
+    assembliesContentSearchConfigFactoryService.assemblyLibrarySearchProviderConfigs$ = of(<ContentSearchProviderConfig[]>[
+      { providerName: 'first' } as ContentSearchProviderConfig,
+      { providerName: 'TrimbleAssemblies' } as ContentSearchProviderConfig,
+    ]);
+    const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
+    fixture.componentInstance.assemblyCategory = '';
+    fixture.detectChanges();
+
+    fixture.componentInstance.assembliesContentSearchOptions.providers = [];
+    fixture.componentInstance.ngOnInit();
 
     expect(fixture.componentInstance.assembliesContentSearchOptions.providers).toEqual([
       { providerName: 'first' },
@@ -227,7 +278,7 @@ describe('AssemblyContentSearchComponent', () => {
     const addItemSubject = new Subject<any>();
     const toastService = TestBed.inject(MepToastService);
     jest.spyOn(toastService, 'error').mockImplementation();
-    const spyAddItem = jest.spyOn(assembliesFacade, 'addAssemblyItem');
+    const spyAddItem = jest.spyOn(assembliesFacade, 'addSearchItem');
     const searchOptions = <any>{
       api: {
         events: {
@@ -275,7 +326,7 @@ describe('AssemblyContentSearchComponent', () => {
       const addItemSubject = new Subject<any>();
       const toastService = TestBed.inject(MepToastService);
       jest.spyOn(toastService, 'error').mockImplementation();
-      const spyAddItem = jest.spyOn(assembliesFacade, 'addAssemblyItem');
+      const spyAddItem = jest.spyOn(assembliesFacade, 'addSearchItem');
       const searchOptions = <any>{
         api: {
           events: {
@@ -293,6 +344,34 @@ describe('AssemblyContentSearchComponent', () => {
       expect(spyAddItem).toBeCalledTimes(0);
       expect(toastService.error).toHaveBeenCalledWith('assemblies.assembliesContentSearch.addItemFailMessage');
     });
+
+    it('should call addSearchedAssemblyItems when a assembly has been selected', () => {
+      const item = {
+        id: 'component ID',
+        itemDescription: 'description',          
+      };
+  
+      const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
+      fixture.detectChanges();
+      const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
+
+      assembliesFacade.assemblyItems$ = of([]);
+
+      jest.spyOn(assembliesFacade, 'addSearchedAssemblyItems');
+      const addItemSubject = new Subject<any>();
+      const searchOptions = <any>{
+        api: {
+          events: {
+            searchItemsAdded$: addItemSubject.asObservable(),
+          },
+        },
+      };
+
+      fixture.componentInstance.onAssembliesContentSearchReady(searchOptions);
+      addItemSubject.next(item);
+
+      expect(assembliesFacade.addSearchedAssemblyItems).toHaveBeenCalledWith(item);
+    })
   });
 
   describe('onToolbarItemClick', () => {
@@ -310,502 +389,33 @@ describe('AssemblyContentSearchComponent', () => {
   });
 
 
-  describe('onLibraryContentSearchReady- Topaz item', () => {
-    const expectedAssemblyItemUndefinedValues: AssemblyItemUi = {
-      id: fakeGuid,
-      source: ItemSourceType.Topaz,
-      sourceId: 'component ID',
-      quantity: 1,
-      frequency: 1,
-      calculationBase: CalculationBaseType.Count,
-      measureType: MeasureType.Count,
-      itemDescription: 'description',
-      size: '1/2',
-      price: 0,
-      labor: 0,
-      priceUnit: 1,
-      laborUnit: 1,
-      catalogNumber: 'catalogNumber',
-      manufacturerName: 'manufacturerName',
-      installationType: 'installationType',
-      color: 'color',
-      material: 'material',
-      finish: 'finish',
-    };
+  describe('onLibraryContentSearchReady', () => {
+    it('should call add search item when an item has been selected', () => {
+      const item = {
+        id: 'component ID',
+        itemDescription: 'description',          
+      };
+  
+      const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
+      fixture.detectChanges();
+      const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
 
-    const itemUndefinedValues = {
-      id: 'component ID',
-      itemDescription: 'description',
-      size: '1/2',
-      unitPrice: undefined,
-      laborHours: undefined,
-      priceUnit: 0,
-      laborUnit: 0,
-      measureType: MeasureType.Count,
-      modelSources: ['buildingData'],
-      catalogNumber: 'catalogNumber',
-      manufacturerName: 'manufacturerName',
-      installationType: 'installationType',
-      color: 'color',
-      material: 'material',
-      finish: 'finish',
-    };
+      assembliesFacade.assemblyItems$ = of([]);
 
-    const expectedAssemblyItemProvidedValue: AssemblyItemUi = {
-      id: fakeGuid,
-      source: ItemSourceType.Topaz,
-      sourceId: 'component ID',
-      quantity: 1,
-      frequency: 1,
-      calculationBase: CalculationBaseType.Length,
-      measureType: MeasureType.Length,
-      itemDescription: 'description',
-      size: '1/2',
-      price: 2,
-      labor: 3,
-      priceUnit: 3,
-      laborUnit: 5,
-      catalogNumber: 'catalogNumber',
-      manufacturerName: 'manufacturerName',
-      installationType: 'installationType',
-      color: 'color',
-      material: 'material',
-      finish: 'finish',
-    };
-
-    const itemProvidedValue = {
-      id: 'component ID',
-      itemDescription: 'description',
-      size: '1/2',
-      unitPrice: 2,
-      laborHours: 3,
-      priceQuantity: 3,
-      laborQuantity: 5,
-      measureType: MeasureType.Length,
-      modelSources: ['buildingData'],
-      catalogNumber: 'catalogNumber',
-      manufacturerName: 'manufacturerName',
-      installationType: 'installationType',
-      color: 'color',
-      material: 'material',
-      finish: 'finish',
-    };
-
-    const expectedAssemblyItemNoPriceQty: AssemblyItemUi = {
-      id: fakeGuid,
-      source: ItemSourceType.Topaz,
-      sourceId: 'component ID',
-      quantity: 1,
-      frequency: 1,
-      calculationBase: CalculationBaseType.Count,
-      measureType: MeasureType.Count,
-      itemDescription: 'description',
-      size: '1/2',
-      price: 2,
-      labor: 3,
-      priceUnit: 5,
-      laborUnit: 5,
-      catalogNumber: 'catalogNumber',
-      manufacturerName: 'manufacturerName',
-      installationType: 'installationType',
-      color: 'color',
-      material: 'material',
-      finish: 'finish',
-    };
-
-    const itemNoPriceQty = {
-      id: 'component ID',
-      itemDescription: 'description',
-      size: '1/2',
-      unitPrice: 2,
-      laborHours: 3,
-      priceQuantity: 0,
-      laborQuantity: 5,
-      measureType: MeasureType.Count,
-      modelSources: ['buildingData'],
-      catalogNumber: 'catalogNumber',
-      manufacturerName: 'manufacturerName',
-      installationType: 'installationType',
-      color: 'color',
-      material: 'material',
-      finish: 'finish',
-    };
-
-    const expectedAssemblyItemNoLaborQty: AssemblyItemUi = {
-      id: fakeGuid,
-      source: ItemSourceType.Topaz,
-      sourceId: 'component ID',
-      quantity: 1,
-      frequency: 1,
-      calculationBase: CalculationBaseType.Count,
-      measureType: MeasureType.Count,
-      itemDescription: 'description',
-      size: '1/2',
-      price: 2,
-      labor: 3,
-      priceUnit: 7,
-      laborUnit: 7,
-      catalogNumber: 'catalogNumber',
-      manufacturerName: 'manufacturerName',
-      installationType: 'installationType',
-      color: 'color',
-      material: 'material',
-      finish: 'finish',
-    };
-
-    const itemNoLaborQty = {
-      id: 'component ID',
-      itemDescription: 'description',
-      size: '1/2',
-      unitPrice: 2,
-      laborHours: 3,
-      priceQuantity: 7,
-      laborQuantity: 0,
-      measureType: MeasureType.Count,
-      modelSources: ['buildingData'],
-      catalogNumber: 'catalogNumber',
-      manufacturerName: 'manufacturerName',
-      installationType: 'installationType',
-      color: 'color',
-      material: 'material',
-      finish: 'finish',
-    };
-
-    const assemblyItem = {
-      id: '1',
-      quantity: 2,
-      source: ItemSourceType.Topaz,
-      sourceId: '23',
-      labor: 1,
-      price: 3,
-      size: '1/2',
-      itemDescription: 'description',
-      calculationBase: CalculationBaseType.Count,
-    } as AssemblyItemUi;
-    [
-      {
-        expected: expectedAssemblyItemUndefinedValues,
-        item: itemUndefinedValues,
-        message: 'should use default values when an assembly search result is added and the values are undefined',
-      },
-      {
-        expected: expectedAssemblyItemProvidedValue,
-        item: itemProvidedValue,
-        message: 'should use the provided values when an topaz search result with values is added',
-      },
-      {
-        expected: expectedAssemblyItemNoPriceQty,
-        item: itemNoPriceQty,
-        message: 'should use the laborQuantity value when an topaz search result with no priceQuantity value is added',
-      },
-      {
-        expected: expectedAssemblyItemNoLaborQty,
-        item: itemNoLaborQty,
-        message: 'should use the priceQuantity value when an topaz search result with no laborQuantity value is added',
-      },
-    ].forEach((testCase) =>
-      it(testCase.message, () => {
-        const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
-        fixture.detectChanges();
-        const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
-
-        assembliesFacade.assemblyItems$ = of([assemblyItem]);
-
-        const addAssemblyItemSpy = jest.spyOn(assembliesFacade, 'addAssemblyItem');
-        const addItemSubject = new Subject<any>();
-        const searchOptions = <any>{
-          api: {
-            events: {
-              searchItemsAdded$: addItemSubject.asObservable(),
-            },
+      const addAssemblyItemSpy = jest.spyOn(assembliesFacade, 'addSearchItem');
+      const addItemSubject = new Subject<any>();
+      const searchOptions = <any>{
+        api: {
+          events: {
+            searchItemsAdded$: addItemSubject.asObservable(),
           },
-        };
+        },
+      };
 
-        fixture.componentInstance.onLibraryContentSearchReady(searchOptions);
-        addItemSubject.next({ data: [testCase.item] });
+      fixture.componentInstance.onLibraryContentSearchReady(searchOptions);
+      addItemSubject.next(item);
 
-        expect(addAssemblyItemSpy).toHaveBeenCalledWith(testCase.expected);
-      })
-    );
-  });
-
-  describe('onLibraryContentSearchReady- Custom item', () => {
-    const expectedAssemblyCustomItemUndefinedValues: AssemblyItemUi = {
-      id: fakeGuid,
-      source: ItemSourceType.ContentListManager,
-      sourceId: 'component ID',
-      quantity: 1,
-      frequency: 1,
-      calculationBase: CalculationBaseType.Count,
-      measureType: MeasureType.Count,
-      itemDescription: 'description',
-      size: '1/2',
-      price: 0,
-      labor: 0,
-      priceUnit: 1,
-      laborUnit: 1,
-      catalogNumber: 'catalogNumber',
-      manufacturerName: 'manufacturerName',
-      installationType: null,
-      color: null,
-      material: 'material',
-      finish: null,
-    };
-
-    const customItemUndefinedValues = {
-      id: 'component ID',
-      description: 'description',
-      itemProps: {
-        size: '1/2',
-        unitPrice: undefined,
-        laborHours: undefined,
-        priceUnit: 0,
-        laborUnit: 0,
-        measureType: MeasureType.Count,
-        modelSources: ['buildingData'],
-        catalogNumber: 'catalogNumber',
-        manufacturerName: 'manufacturerName',
-        material: 'material',
-      },
-    };
-
-    const expectedAssemblyCustomItemProvidedValue: AssemblyItemUi = {
-      id: fakeGuid,
-      source: ItemSourceType.ContentListManager,
-      sourceId: 'component ID',
-      quantity: 1,
-      frequency: 1,
-      calculationBase: CalculationBaseType.Length,
-      measureType: MeasureType.Length,
-      itemDescription: 'description',
-      size: '1/2',
-      price: 2,
-      labor: 3,
-      priceUnit: 3,
-      laborUnit: 5,
-      catalogNumber: 'catalogNumber',
-      manufacturerName: 'manufacturerName',
-      installationType: null,
-      color: null,
-      material: 'material',
-      finish: null,
-    };
-
-    const customItemProvidedValue = {
-      id: 'component ID',
-      description: 'description',
-      itemProps: {
-        size: '1/2',
-        unitPrice: 2,
-        laborHours: 3,
-        priceQuantity: 3,
-        laborQuantity: 5,
-        measureType: 'length',
-        modelSources: ['buildingData'],
-        catalogNumber: 'catalogNumber',
-        manufacturerName: 'manufacturerName',
-        installationType: 'installationType',
-        color: 'color',
-        material: 'material',
-        finish: 'finish',
-      },
-    };
-
-    const expectedAssemblyCustomItemNoPriceQty: AssemblyItemUi = {
-      id: fakeGuid,
-      source: ItemSourceType.ContentListManager,
-      sourceId: 'component ID',
-      quantity: 1,
-      frequency: 1,
-      calculationBase: CalculationBaseType.Count,
-      measureType: MeasureType.Count,
-      itemDescription: 'description',
-      size: '1/2',
-      price: 2,
-      labor: 3,
-      priceUnit: 5,
-      laborUnit: 5,
-      catalogNumber: 'catalogNumber',
-      manufacturerName: 'manufacturerName',
-      installationType: null,
-      color: null,
-      material: 'material',
-      finish: null,
-    };
-
-    const customItemNoPriceQty = {
-      id: 'component ID',
-      description: 'description',
-      itemProps: {
-        size: '1/2',
-        unitPrice: 2,
-        laborHours: 3,
-        priceQuantity: 0,
-        laborQuantity: 5,
-        measureType: 'count',
-        modelSources: ['buildingData'],
-        catalogNumber: 'catalogNumber',
-        manufacturerName: 'manufacturerName',
-        installationType: 'installationType',
-        color: 'color',
-        material: 'material',
-        finish: 'finish',
-      },
-    };
-
-    const expectedAssemblyCustomItemNoLaborQty: AssemblyItemUi = {
-      id: fakeGuid,
-      source: ItemSourceType.ContentListManager,
-      sourceId: 'component ID',
-      quantity: 1,
-      frequency: 1,
-      calculationBase: CalculationBaseType.Count,
-      measureType: MeasureType.Count,
-      itemDescription: 'description',
-      size: '1/2',
-      price: 2,
-      labor: 3,
-      priceUnit: 7,
-      laborUnit: 7,
-      catalogNumber: 'catalogNumber',
-      manufacturerName: 'manufacturerName',
-      installationType: null,
-      color: null,
-      material: 'material',
-      finish: null,
-    };
-
-    const expectedAssemblyCustomLenghtItemNoLaborQty: AssemblyItemUi = {
-      id: fakeGuid,
-      source: ItemSourceType.ContentListManager,
-      sourceId: 'component ID',
-      quantity: 1,
-      frequency: 1,
-      calculationBase: CalculationBaseType.Length,
-      measureType: MeasureType.Length,
-      itemDescription: 'description',
-      size: '1/2',
-      price: 2,
-      labor: 3,
-      priceUnit: 7,
-      laborUnit: 7,
-      catalogNumber: 'catalogNumber',
-      manufacturerName: 'manufacturerName',
-      installationType: null,
-      color: null,
-      material: 'material',
-      finish: null,
-    };
-
-    const customItemNoLaborQty = {
-      id: 'component ID',
-      description: 'description',
-      itemProps: {
-        size: '1/2',
-        unitPrice: 2,
-        laborHours: 3,
-        priceQuantity: 7,
-        laborQuantity: 0,
-        measureType: 'count',
-        modelSources: ['buildingData'],
-        catalogNumber: 'catalogNumber',
-        manufacturerName: 'manufacturerName',
-        installationType: 'installationType',
-        color: 'color',
-        material: 'material',
-        finish: 'finish',
-      },
-    };
-
-    const customLenghtItemNoLaborQty = {
-      id: 'component ID',
-      description: 'description',
-      itemProps: {
-        size: '1/2',
-        unitPrice: 2,
-        laborHours: 3,
-        priceQuantity: 7,
-        laborQuantity: 0,
-        measureType: 'length',
-        modelSources: ['buildingData'],
-        catalogNumber: 'catalogNumber',
-        manufacturerName: 'manufacturerName',
-        installationType: 'installationType',
-        color: 'color',
-        material: 'material',
-        finish: 'finish',
-      },
-    };
-
-    const assemblyItem = {
-      id: '1',
-      quantity: 2,
-      source: ItemSourceType.Topaz,
-      sourceId: '23',
-      labor: 1,
-      price: 3,
-      size: '1/2',
-      itemDescription: 'description',
-      calculationBase: CalculationBaseType.Count,
-      catalogNumber: 'catalogNumber',
-      manufacturerName: 'manufacturerName',
-      installationType: 'installationType',
-      color: 'color',
-      material: 'material',
-      finish: 'finish',
-    } as AssemblyItemUi;
-
-    [
-      {
-        expected: expectedAssemblyCustomItemUndefinedValues,
-        item: customItemUndefinedValues,
-        message: 'should use default values when an assembly search result is added and the values are undefined',
-      },
-      {
-        expected: expectedAssemblyCustomItemProvidedValue,
-        item: customItemProvidedValue,
-        message: 'should use the provided values when an custom item search result with values is added',
-      },
-      {
-        expected: expectedAssemblyCustomItemNoPriceQty,
-        item: customItemNoPriceQty,
-        message:
-          'should use the laborQuantity value when an custom item search result with no priceQuantity value is added',
-      },
-      {
-        expected: expectedAssemblyCustomItemNoLaborQty,
-        item: customItemNoLaborQty,
-        message:
-          'should use the priceQuantity value when an custom item search result with no laborQuantity value is added',
-      },
-      {
-        expected: expectedAssemblyCustomLenghtItemNoLaborQty,
-        item: customLenghtItemNoLaborQty,
-        message:
-          'should use the priceQuantity value when an custom lenght item search result with no laborQuantity value is added',
-      },
-    ].forEach((testCase) =>
-      it(testCase.message, () => {
-        const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
-        fixture.detectChanges();
-
-        const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
-        assembliesFacade.assemblyItems$ = of([assemblyItem]);
-        const addAssemblyItemSpy = jest.spyOn(assembliesFacade, 'addAssemblyItem');
-        const addItemSubject = new Subject<any>();
-        const searchOptions = <any>{
-          api: {
-            events: {
-              searchItemsAdded$: addItemSubject.asObservable(),
-            },
-          },
-        };
-        fixture.componentInstance.onLibraryContentSearchReady(searchOptions);
-
-        addItemSubject.next({ data: [testCase.item], providerKey: Catalog.ItemLibrary });
-
-        expect(addAssemblyItemSpy).toHaveBeenCalledWith(testCase.expected);
-      })
-    );
+      expect(addAssemblyItemSpy).toHaveBeenCalledWith(item);
+    })
   });
 });

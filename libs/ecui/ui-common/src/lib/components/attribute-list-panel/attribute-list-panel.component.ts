@@ -1,8 +1,9 @@
 import { Component, ContentChildren, QueryList, Directive, Input } from "@angular/core"
 
 @Directive({
-    // tslint:disable-next-line: directive-selector
-    selector: '[attribute]'
+  // tslint:disable-next-line: directive-selector
+    selector: '[attribute]',
+  standalone: false
 })
 // tslint:disable-next-line: directive-class-suffix
 export class Attribute {
