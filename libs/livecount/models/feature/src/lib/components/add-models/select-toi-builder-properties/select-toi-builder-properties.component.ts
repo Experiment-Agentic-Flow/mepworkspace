@@ -53,7 +53,7 @@ export class SelectToiBuilderPropertiesComponent implements OnInit, OnDestroy {
   onValueChange(event) {
     const isEdited = !isEqual(sortBy(event.value), sortBy(this.selectedToiBuilderProperties));
     if(isEdited) 
-    this.addModelDialogService.setSelectedToiBuilderProperties(this.selectedToiBuilderProperties);
+    this.addModelDialogService.setSelectedToiBuilderProperties(event.value);
   }
 
   ngOnDestroy() {
