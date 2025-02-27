@@ -40,7 +40,7 @@ export class BaseComboComponent {
 }
 
 @Component({
-    // tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "combo-box",
     templateUrl: "./combobox.component.html",
     styleUrls: [
@@ -51,7 +51,8 @@ export class BaseComboComponent {
         // Need these for positioning
         "(document:wheel)": "onWheel($event)",
         "(body:scroll)": "onScroll($event)"
-    }
+    },
+  standalone: false
 })
 export class ComboBoxComponent extends BaseComboComponent implements AfterViewInit, OnChanges, AfterContentChecked {
     @Input() isSvgIcon = false;

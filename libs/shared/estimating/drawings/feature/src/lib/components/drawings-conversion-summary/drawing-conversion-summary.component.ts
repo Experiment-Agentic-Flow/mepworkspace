@@ -5,6 +5,7 @@ import { ConvertedDrawingStatus } from '@hcworkspace/shared/estimating/drawings/
   selector: 'mep-drawing-conversion-summary',
   templateUrl: './drawing-conversion-summary.component.html',
   styleUrls: ['./drawing-conversion-summary.component.scss'],
+  standalone: false
 })
 export class DrawingConversionSummaryComponent {
   @Input() selected: boolean = false;

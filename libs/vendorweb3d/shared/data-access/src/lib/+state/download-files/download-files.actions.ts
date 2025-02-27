@@ -8,7 +8,10 @@ import {
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dDownloadFilesState } from './download-files.reducer';
 
-export const addDownloads = createAction('[Downloads] Add Download', props<{ productFiles: ProductDetailsFile[], screenType: string, addedItemsCount: number }>());
+export const addDownloads = createAction(
+  '[Downloads] Add Download',
+  props<{ productFiles: ProductDetailsFile[]; screenType: string; addedItemsCount: number }>()
+);
 export const removeDownload = createAction('[Downloads] Remove Download', props<{ productFileId: string }>());
 export const clearDownloadsList = createAction('[Downloads] Clear Downloads List');
 
@@ -29,6 +32,7 @@ export const loadDownloadHistorySuccess = createAction(
 );
 export const loadDownloadHistoryFailure = createAction(
   '[DownloadHistory] Load Download History Failure',
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   props<{ errorMessage: any }>()
 );
 
@@ -39,6 +43,7 @@ export const downloadFilesSuccess = createAction(
 );
 export const downloadFilesFailure = createAction(
   '[DownloadFiles] Download Files Failure',
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   props<{ errorMessage: any }>()
 );
 
@@ -48,6 +53,7 @@ export const clearDownloadsHistory = createAction('[Downloads] Clear Downloads H
 
 export const downloadCSV = createAction('[DownloadCSV] Download CSV');
 export const downloadCSVSuccess = createAction('[DownloadCSV] Download CSV Success', props<{ text: string }>());
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const downloadCSVFailure = createAction('[DownloadCSV] Download CSV Failure', props<{ errorMessage: any }>());
 
 export const clearDownloadCSV = createAction('[ClearDownloadCSV] Clear Download CSV');

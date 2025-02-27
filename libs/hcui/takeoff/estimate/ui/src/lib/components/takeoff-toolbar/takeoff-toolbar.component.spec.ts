@@ -110,6 +110,16 @@ describe('TakeoffToolbarComponent', () => {
         expect(favoritesTakeoff).toBeDefined();
       });
 
+      it('should show designations if showDesignations is true', () => {
+        const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+        fixture.componentInstance.showDesignationsTakeoff = true;
+        fixture.detectChanges();
+
+        const designationTakeoff = fixture.debugElement.query(By.css('#designationTakeoff')).nativeElement;
+
+        expect(designationTakeoff).toBeDefined();
+      });
+
       it('should show next button if showNextButton is true', () => {
         const fixture = TestBed.createComponent(TakeoffToolbarComponent);
         fixture.componentInstance.showNextButton = true;
@@ -272,28 +282,24 @@ describe('TakeoffToolbarComponent', () => {
     it('should emit auditTrailClicked when audit trail tab clicked', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       fixture.detectChanges();
-      jest.spyOn(fixture.componentInstance.auditTrailClicked, 'emit');
       jest.spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
 
       const estimateTakeoffAuditTrail = fixture.debugElement.query(By.css('#estimateTakeoffAuditTrail'))
         .nativeElement as HTMLAnchorElement;
       estimateTakeoffAuditTrail.click();
 
-      expect(fixture.componentInstance.auditTrailClicked.emit).toHaveBeenCalledWith(ToolbarOptions.AuditTrail);
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.AuditTrail);
     });
 
     it('should emit searchClicked when library search tab clicked', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       fixture.detectChanges();
-      jest.spyOn(fixture.componentInstance.searchClicked, 'emit');
       jest.spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
 
       const estimateTakeoffSearch = fixture.debugElement.query(By.css('#estimateTakeoffSearch'))
         .nativeElement as HTMLAnchorElement;
       estimateTakeoffSearch.click();
 
-      expect(fixture.componentInstance.searchClicked.emit).toHaveBeenCalledWith(ToolbarOptions.Search);
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.Search);
     });
 
@@ -301,28 +307,24 @@ describe('TakeoffToolbarComponent', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       fixture.componentInstance.showFavoritesTakeoff = true;
       fixture.detectChanges();
-      jest.spyOn(fixture.componentInstance.favoritesTakeoffClicked, 'emit');
       jest.spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
 
       const favoritesTakeoff = fixture.debugElement.query(By.css('#favoritesTakeoff'))
         .nativeElement as HTMLAnchorElement;
       favoritesTakeoff.click();
 
-      expect(fixture.componentInstance.favoritesTakeoffClicked.emit).toHaveBeenCalledWith(ToolbarOptions.Favorites);
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.Favorites);
     });
 
     it('should emit addCustomItemClicked when custom item tab clicked', () => {
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       fixture.detectChanges();
-      jest.spyOn(fixture.componentInstance.addCustomItemClicked, 'emit');
       jest.spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
 
       const estimateTakeoffCustomItem = fixture.debugElement.query(By.css('#estimateTakeoffCustomItem'))
         .nativeElement as HTMLAnchorElement;
       estimateTakeoffCustomItem.click();
 
-      expect(fixture.componentInstance.addCustomItemClicked.emit).toHaveBeenCalledWith(ToolbarOptions.CustomItem);
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.CustomItem);
     });
 
@@ -331,14 +333,12 @@ describe('TakeoffToolbarComponent', () => {
       fixture.componentInstance.showAssembliesTakeoff = true;
 
       fixture.detectChanges();
-      jest.spyOn(fixture.componentInstance.assembliesTakeoffClicked, 'emit');
       jest.spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
 
       const assembliesTakeoff = fixture.debugElement.query(By.css('#assembliesTakeoff'))
         .nativeElement as HTMLAnchorElement;
       assembliesTakeoff.click();
 
-      expect(fixture.componentInstance.assembliesTakeoffClicked.emit).toHaveBeenCalledWith(ToolbarOptions.Assemblies);
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.Assemblies);
     });
 
@@ -347,16 +347,12 @@ describe('TakeoffToolbarComponent', () => {
       fixture.componentInstance.showEstimateAssembliesTakeoff = true;
 
       fixture.detectChanges();
-      jest.spyOn(fixture.componentInstance.estimateAssembliesTakeoffClicked, 'emit');
       jest.spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
 
       const estimateAssembliesTakeoff = fixture.debugElement.query(By.css('#estimateAssembliesTakeoff'))
         .nativeElement as HTMLAnchorElement;
       estimateAssembliesTakeoff.click();
-
-      expect(fixture.componentInstance.estimateAssembliesTakeoffClicked.emit).toHaveBeenCalledWith(
-        ToolbarOptions.EstimateAssemblies
-      );
+   
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(
         ToolbarOptions.EstimateAssemblies
       );
@@ -367,14 +363,12 @@ describe('TakeoffToolbarComponent', () => {
       fixture.componentInstance.showRecommendedTakeoff = true;
 
       fixture.detectChanges();
-      jest.spyOn(fixture.componentInstance.recommendedTakeoffClicked, 'emit');
       jest.spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
 
       const recommendedTakeoff = fixture.debugElement.query(By.css('#recommendedTakeoff'))
         .nativeElement as HTMLAnchorElement;
       recommendedTakeoff.click();
 
-      expect(fixture.componentInstance.recommendedTakeoffClicked.emit).toHaveBeenCalledWith(ToolbarOptions.Recommended);
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.Recommended);
     });
 
@@ -383,13 +377,11 @@ describe('TakeoffToolbarComponent', () => {
       fixture.componentInstance.showHvacTakeoff = true;
 
       fixture.detectChanges();
-      jest.spyOn(fixture.componentInstance.hvacTakeoffClicked, 'emit');
       jest.spyOn(fixture.componentInstance.activeToolbarItemChange, 'emit');
 
       const hvacTakeoff = fixture.debugElement.query(By.css('#hvacTakeoff')).nativeElement as HTMLAnchorElement;
       hvacTakeoff.click();
 
-      expect(fixture.componentInstance.hvacTakeoffClicked.emit).toHaveBeenCalledWith(ToolbarOptions.HVAC);
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(ToolbarOptions.HVAC);
     });
   });

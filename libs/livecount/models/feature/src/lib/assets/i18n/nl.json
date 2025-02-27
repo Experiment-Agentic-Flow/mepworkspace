@@ -77,6 +77,20 @@
     "continueWithoutSavingBtn": "Doorgaan zonder op te slaan",
     "saveTemplateBtn": "Template opslaan"
   },
+  "templateOptions": {
+    "buttonText": "Template opties",
+    "headerText": "Template opties",
+    "saveAs":"Opslaan als nieuwe templates"
+  },
+  "saveAs": {
+    "copy": "Kopie",
+    "label": "Voer een naam in voor uw nieuwe template",
+    "placeholder": "Voer template naam in",
+    "saveButton": "Opslaan",
+    "cancelButton": "Annuleren",
+    "successMessage": "Uw template {{templateName}} is opgeslagen",
+    "failMessage": "Kon niet worden opgeslagen"
+  },
   "validations": {
     "modelNameRequiredMessage": "Modelnaam is vereist"
   }

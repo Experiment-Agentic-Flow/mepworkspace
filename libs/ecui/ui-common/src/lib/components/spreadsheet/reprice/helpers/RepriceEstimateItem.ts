@@ -1,5 +1,6 @@
 import { ConversionUnitKey, CostItemFlags,CostLibraryItemService,CostLibraryDto,ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { ColumnInfo,DataType,FieldPath, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common';
+import { FieldPath } from '@hcworkspace/ecui/utils-common';
+import { ColumnInfo, DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { Observable, of, Subject } from 'rxjs';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';

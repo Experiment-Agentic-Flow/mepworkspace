@@ -21,6 +21,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byArrowAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolArrow']");
     private By _byAutoCountAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolAutoCount']");
     private By _byAutoDrawingRenameMenuItem = By.Id("autoRenameMenuItem");
+    private By _byCanvasDrawingLegendButton = By.CssSelector("[data-test-id=\"canvasToolLegend\"]");
     private By _byCanvasToolManualCount = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolManualCount']");
     private By _byCircleAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolCircle']");
     private By _byContinueAutoRenameModalButton = By.CssSelector(".theme-button-primary.th-button");
@@ -39,7 +40,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byLinkedView = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasLinkedView']");
     private By _byLinkedViewLinkText = By.Id("btnFollowTakeoffLink");
     private By _byManualDrawingRenameMenuItem = By.Id("manualRenameMenuItem");
-    private By _byMeasurementSummaryDownloadButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasMeasurementSummary']");
+    private By _byMeasurementSummaryDownloadButton = By.CssSelector("[title=\"Download Measurement Summary\"]");
+    private By _byMeasurementSummaryToolbarButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasMeasurementSummary']");
     private By _byNoteAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolNote']");
     private By _byPolarModeButton = By.CssSelector(".canvas-toolbar-controls .control-section [data-test-id=\"canvasToolPolar\"]");
     private By _byPolygonAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolPolygon']");
@@ -152,6 +154,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickAutoDrawingRenameMenuItem() => ActionsHelper.Click(_byAutoDrawingRenameMenuItem);
 
+    public void ClickCanvasDrawingLegendButton() => ActionsHelper.Click(_byCanvasDrawingLegendButton);
+
     public void ClickContinueAutoRenameModalButton() => ActionsHelper.Click(_byContinueAutoRenameModalButton);
 
     public void ClickContinueAutoRenameSidePanelButton() => ActionsHelper.Click(_byContinueAutoRenameSidePanelButton, 4);
@@ -173,6 +177,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickManualDrawingRenameMenuItem() => ActionsHelper.Click(_byManualDrawingRenameMenuItem);
 
     public void ClickMeasurementSummaryDownloadButton() => ActionsHelper.Click(_byMeasurementSummaryDownloadButton);
+
+    public void ClickMeasurementSummaryToolbarButton() => ActionsHelper.Click(_byMeasurementSummaryToolbarButton);
 
     public void ClickPolarModeButton() => ActionsHelper.Click(_byPolarModeButton);
 
@@ -199,6 +205,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public bool IsDrawingLegendClicked() => ActionsHelper.IsElementDisplayed(_byDrawingLegendClicked, Times.THREE_SECONDS);
 
     public string ReturnTextLinkedViewLinkText() => ActionsHelper.ReturnText(_byLinkedViewLinkText);
+
+    public string ReturnToolTipTextCanvasDrawingLegendButton() => ActionsHelper.ReturnAttributeValue(_byCanvasDrawingLegendButton, "title");
 
     public string ReturnToolTipTextCrosshairButton() => ActionsHelper.ReturnAttributeValue(_byShowHideCrossHairButton, "title");
 

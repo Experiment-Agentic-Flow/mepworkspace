@@ -7,6 +7,7 @@ import { MockService } from 'ng-mocks';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
+import { BehaviorSubject, Subject, of } from 'rxjs';
 
 describe('WbsTagSelectComponent', () => {
   let component: WbsTagSelectComponent;
@@ -40,9 +41,11 @@ describe('WbsTagSelectComponent', () => {
     wbsFacade = MockService(WbsFacade);
     spyOnAllFunctions(wbsFacade);
     wbsFacade.isCreateWbsTagPopupVisible = signal(false);
-    wbsFacade.selectedNodesExtended = signal([]);
+    wbsFacade.selectedTagsForMultipleDuplicate = signal([]);
     wbsFacade.wbsNodes = signal([]);
-    wbsFacade.categoryWbsTagId = signal(''),
+    (wbsFacade.categoryWbsTagId = signal('')),
+    (wbsFacade.createNodeSuccess$ = new BehaviorSubject(null)),
+    (wbsFacade.lastCreatedNode$ = of({} as WbsNode));
 
     TestBed.configureTestingModule({
       imports: [
@@ -156,7 +159,7 @@ describe('WbsTagSelectComponent', () => {
 
   describe('selectedTag()', () => {
     it('should provide the selected tag based on the input wbs tree id', () => {
-      wbsFacade.selectedNodesExtended = signal([
+      wbsFacade.selectedTagsForMultipleDuplicate = signal([
         { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNodeExtended,
         { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
       ]);
@@ -172,7 +175,7 @@ describe('WbsTagSelectComponent', () => {
     });
 
     it('should apply italic-text when selectedTag id is MULTIPLE_VALUES', () => {
-      wbsFacade.selectedNodesExtended = signal([
+      wbsFacade.selectedTagsForMultipleDuplicate = signal([
         { id: 'Multiple Values', treeId: '1', nodeName: 'Multiple Values', forestId: 'Forest 1' } as WbsNodeExtended,
         { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
       ]);
@@ -187,7 +190,7 @@ describe('WbsTagSelectComponent', () => {
     });
 
     it('should not apply italic-text when selectedTag id is not MULTIPLE_VALUES', () => {
-      wbsFacade.selectedNodesExtended = signal([
+      wbsFacade.selectedTagsForMultipleDuplicate = signal([
         { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNodeExtended,
         { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
       ]);
@@ -201,7 +204,6 @@ describe('WbsTagSelectComponent', () => {
       expect(tagElement.classes['italic-text']).toBeFalsy();
     });
   });
-
 
   describe('onTagChanged', () => {
     it('should add selected tag with the tree name of initial selection and emit setSelectedNodesExtended', () => {
@@ -224,7 +226,10 @@ describe('WbsTagSelectComponent', () => {
       ] as WbsNodeExtended[];
 
       wbsFacade.wbsNodes = signal(allWbsList);
-      wbsFacade.selectedNodesExtended = signal(selectedNodesExtended);
+      wbsFacade.selectedTagsForMultipleDuplicate = signal(selectedNodesExtended);
+      wbsFacade.createNodeSuccess$ = new Subject<void>();
+
+      wbsFacade.lastCreatedNode$ = of(initialSelection as WbsNode);
       createComponent({ wbsTreeId: '1' });
 
       component.onTagChanged(wbsTrimmedSpacesList[0]);
@@ -246,7 +251,7 @@ describe('WbsTagSelectComponent', () => {
         },
       ] as WbsNodeExtended[];
 
-      expect(wbsFacade.setSelectedNodesExtended).toHaveBeenCalledWith(expectedSelectedNodesExtended);
+      expect(wbsFacade.setSelectedTagsForMultipleDuplicate).toHaveBeenCalledWith(expectedSelectedNodesExtended);
     });
 
     [null, undefined].forEach((selectedTag) => {
@@ -271,7 +276,7 @@ describe('WbsTagSelectComponent', () => {
         ] as WbsNodeExtended[];
 
         wbsFacade.wbsNodes = signal(allWbsList);
-        wbsFacade.selectedNodesExtended = signal(selectedNodesExtended);
+        wbsFacade.selectedTagsForMultipleDuplicate = signal(selectedNodesExtended);
         createComponent({ wbsTreeId: '1' });
 
         component.onTagChanged(selectedTag);
@@ -290,7 +295,7 @@ describe('WbsTagSelectComponent', () => {
           },
         ] as WbsNodeExtended[];
 
-        expect(wbsFacade.setSelectedNodesExtended).toHaveBeenCalledWith(expectedSelectedNodesExtended);
+        expect(wbsFacade.setSelectedTagsForMultipleDuplicate).toHaveBeenCalledWith(expectedSelectedNodesExtended);
       });
     });
   });
@@ -317,7 +322,7 @@ describe('WbsTagSelectComponent', () => {
         },
       ] as WbsNodeExtended[];
 
-      wbsFacade.selectedNodesExtended = signal(selectedNodesExtended);
+      wbsFacade.selectedTagsForMultipleDuplicate = signal(selectedNodesExtended);
 
       createComponent({ wbsTreeId: '1' });
       const isCreateWbsTagPopupVisibleSpy = jest.spyOn(wbsFacade.isCreateWbsTagPopupVisible, 'set');
@@ -350,13 +355,93 @@ describe('WbsTagSelectComponent', () => {
       ] as WbsNodeExtended[];
 
       wbsFacade.wbsNodes = signal(allWbsList);
-      wbsFacade.selectedNodesExtended = signal(selectedNodesExtended);
+      wbsFacade.selectedTagsForMultipleDuplicate = signal(selectedNodesExtended);
       jest.spyOn(component.ngSelect, 'close');
 
       fixture.detectChanges();
       component.onCreateNewTagClick();
 
       expect(component.ngSelect.close).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('lastCreatedNode$', () => {
+    it('should call onTagChanged with the correct node when lastCreatedNode$ emits a value and lastCreatedNode.treeId is the same with wbsTreeId input ', () => {
+      const expectedWbsNode: WbsNode = {
+        id: 'mock-guid',
+        forestId: 'forestId',
+        treeId: '1',
+        deleted: false,
+        nodeName: 'newNode',
+      };
+      wbsFacade.lastCreatedNode$ = of(expectedWbsNode);
+      wbsFacade.selectedTagsForMultipleDuplicate = signal([
+        { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNodeExtended,
+        { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
+      ]);
+      fixture = TestBed.createComponent(WbsTagSelectComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('wbsTreeId', '1');
+      jest.spyOn(component, 'onTagChanged');
+
+      (wbsFacade.createNodeSuccess$ as Subject<void>).next(null);
+
+      fixture.detectChanges();
+
+      expect(component.onTagChanged).toHaveBeenCalledWith(expectedWbsNode);
+    });
+
+    it('should not call onTagChanged when lastCreatedNode$ emits null', () => {
+      wbsFacade.createNodeSuccess$ = new BehaviorSubject(null);
+      wbsFacade.lastCreatedNode$ = of(null);
+      wbsFacade.selectedTagsForMultipleDuplicate = signal([
+        { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNodeExtended,
+        { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
+      ]);
+      fixture = TestBed.createComponent(WbsTagSelectComponent);
+      component = fixture.componentInstance;
+      jest.spyOn(component, 'onTagChanged');
+
+      fixture.detectChanges();
+      expect(component.onTagChanged).not.toHaveBeenCalled();
+    });
+
+    it('should not call onTagChanged when lastCreatedNode$ emits a value and lastCreatedNode.treeId is not the same value of wbsTreeId input', () => {
+      const expectedWbsNode: WbsNode = {
+        id: 'mock-guid',
+        forestId: 'forestId',
+        treeId: '2',
+        deleted: false,
+        nodeName: 'newNode',
+      };
+
+      wbsFacade.createNodeSuccess$ = new BehaviorSubject(null);
+      wbsFacade.lastCreatedNode$ = of(expectedWbsNode);
+      wbsFacade.selectedTagsForMultipleDuplicate = signal([
+        { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNodeExtended,
+        { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
+      ]);
+      fixture = TestBed.createComponent(WbsTagSelectComponent);
+      component = fixture.componentInstance;
+      fixture.componentRef.setInput('wbsTreeId', '1');
+      jest.spyOn(component, 'onTagChanged');
+      fixture.detectChanges();
+
+      expect(component.onTagChanged).not.toHaveBeenCalled();
+    });
+  });
+      describe('onOpenWbsSelect()', () => {
+    it('should set focus on the text search input when wbs dropdown is opened', () => {
+      wbsFacade.wbsNodes = signal([]);
+      createComponent();
+      fixture.detectChanges();
+
+      const ngSelect = fixture.debugElement.query(By.css('ng-select')).nativeElement;
+      const setFocusSpy = jest.spyOn(component, 'onOpenWbsSelect');
+
+      ngSelect.dispatchEvent(new Event('open'));
+
+      expect(setFocusSpy).toHaveBeenCalled();
     });
   });
 });

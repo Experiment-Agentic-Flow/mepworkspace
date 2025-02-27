@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { UnitSearchProvider, SuggestionSelection } from 'libs/ecui/ui-common/src/lib/components/autoComplete/search-providers';
 import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
-import { ChangeMethod } from '../../../../../../utils-common/src/lib/components/change/change-method';
+import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 
 export class UnitCustomEditor {
     dataTypeId: string;
@@ -12,9 +12,10 @@ export class UnitCustomEditor {
 }
 
 @Component({
-    // tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: 'unit-editor',
-    templateUrl: './unit-editor.component.html'
+    templateUrl: './unit-editor.component.html',
+  standalone: false
 })
 export class UnitEditorComponent {
     @Output() editEnded = new EventEmitter<{dataItem: {id: string}, fieldName: string, value: string, method: ChangeMethod, rectypeId: string}>();

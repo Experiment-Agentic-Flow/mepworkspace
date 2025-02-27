@@ -43,5 +43,6 @@ import { ChangeDetectionStrategy, Component, ElementRef, ViewChild } from '@angu
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class ItemDescriptionCellTemplateComponent {}

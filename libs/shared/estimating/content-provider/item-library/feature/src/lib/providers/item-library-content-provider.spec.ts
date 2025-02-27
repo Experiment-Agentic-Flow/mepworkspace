@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { of } from 'rxjs';
 import { ItemLibraryContentProvider } from './item-library-content-provider';
-import { ComponentPropertyMapper } from '../utils/component-property-mapper';
 import { MockService } from 'ng-mocks';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -10,9 +9,10 @@ import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/m
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { LaborHelperService } from '../utils/labor-helper.service';
 import { signal } from '@angular/core';
+import { ItemLibraryComponentPropertyMapper } from '../utils/item-library-component-property-mapper';
 
 describe('Item Library Content Provider', () => {
-  const componentMapper = MockService(ComponentPropertyMapper);
+  const componentMapper = MockService(ItemLibraryComponentPropertyMapper);
   const contentListManagementService = MockService(ContentListManagementService);
   let featureFlagApi: FeatureFlagsApi;
   let estimatesApi: EstimatesApi;
@@ -31,7 +31,7 @@ describe('Item Library Content Provider', () => {
       providers: [
         ItemLibraryContentProvider,
         { provide: ContentListManagementService, useFactory: () => contentListManagementService },
-        { provide: ComponentPropertyMapper, useFactory: () => componentMapper },
+        { provide: ItemLibraryComponentPropertyMapper, useFactory: () => componentMapper },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagApi },
         { provide: LaborHelperService, useValue: laborHelperService },
@@ -174,7 +174,7 @@ describe('Item Library Content Provider', () => {
         { estimateLabor: LaborUnits.NECADifficult, expectedLabor: 0 },
       ].forEach((testCase) =>
         it('should return the correctly mapped content item', () => {
-          const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
+          const componentPropsMapper = TestBed.inject(ItemLibraryComponentPropertyMapper);
           estimatesApi.selectedEstimate$ = of({ laborUnits: testCase.estimateLabor } as Estimate);
           jest
             .spyOn(componentPropsMapper, 'mapLibraryItemToComponent')
@@ -233,7 +233,7 @@ describe('Item Library Content Provider', () => {
       );
 
       it('should return trimble labor value as default when estimate is not selected', () => {
-        const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
+        const componentPropsMapper = TestBed.inject(ItemLibraryComponentPropertyMapper);
         featureFlagApi.getFlagStatus = () => signal(true);
         estimatesApi.selectedEstimate$ = of(undefined);
         jest
@@ -292,7 +292,7 @@ describe('Item Library Content Provider', () => {
       });
 
       it('should set default values if the values are undefined or null for the mapped item', () => {
-        const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
+        const componentPropsMapper = TestBed.inject(ItemLibraryComponentPropertyMapper);
         jest.spyOn(componentPropsMapper, 'mapLibraryItemToComponent').mockReturnValue(undefined);
         const searchService = TestBed.inject(ContentListManagementService);
         jest.spyOn(searchService, 'getItem').mockReturnValue(
@@ -355,7 +355,7 @@ describe('Item Library Content Provider', () => {
           featureMigrateLegacyItems ? 'CompanyDefined' : 'Undefined'
         } when Migrate Legacy Items feature flag is ${featureMigrateLegacyItems ? 'enabled' : 'disabled'}`, () => {
           featureFlagApi.getFlagStatus = () => signal(featureMigrateLegacyItems);
-          const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
+          const componentPropsMapper = TestBed.inject(ItemLibraryComponentPropertyMapper);
           jest.spyOn(componentPropsMapper, 'mapLibraryItemToComponent').mockReturnValue(undefined);
           const searchService = TestBed.inject(ContentListManagementService);
           jest.spyOn(searchService, 'getItem').mockReturnValue(

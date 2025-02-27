@@ -3,6 +3,10 @@
     "createTag": "Créer une nouvelle étiquette",
     "createTagTitle": "Nouvelle étiquette",
     "tagName":"Nom de l'étiquette",
-    "breakdown" :"Subdivision"
+    "breakdown" :"Subdivision",
+    "validations": {
+      "required": "Le nom de l'étiquette est requis",
+      "alreadyExists": "Le nom de l'étiquette existe déjà dans cette subdivision"
+    }
   }
 }

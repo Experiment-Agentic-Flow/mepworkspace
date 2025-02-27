@@ -5,16 +5,9 @@
         "applyingState": "Anwenden"
     },
     "navigation": {
-        "overview": "Übersicht",
         "connectionAndVoltage": "Anschluss & Spannung",
         "faultConditions": "Fehlerbedingungen",
         "protection": "Schutz"
-    },
-    "overview": {
-        "name": "Name",
-        "description": "Beschreibung",
-        "enterSupplyName": "Name der Stromquelle eingeben",
-        "enterSupplyDescription": "Versorgungsbeschreibung eingeben"
     },
     "connectionVoltage": {
         "supplyFrequency": "Frequenz Stromquelle",

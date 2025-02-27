@@ -16,6 +16,7 @@ import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
   selector: 'mep-hcui-all-estimate-grid',
   templateUrl: './all-estimate-grid.component.html',
   styleUrls: ['./all-estimate-grid.component.scss'],
+  standalone: false
 })
 export class HcuiAllEstimateGridComponent implements OnInit {
   gridOptions: MEPGridOptions;

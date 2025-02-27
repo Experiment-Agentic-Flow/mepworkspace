@@ -5,7 +5,8 @@ import { LaborPricingModel } from '@hcworkspace/hcui/closeout/data-access';
 @Component({
   selector: 'mep-finallabor',
   templateUrl: './finallabor.component.html',
-  styleUrls: ['./finallabor.component.scss']
+  styleUrls: ['./finallabor.component.scss'],
+  standalone: false
 })
 export class FinallaborComponent implements OnInit {
   @Input() laborPricingModel: LaborPricingModel;

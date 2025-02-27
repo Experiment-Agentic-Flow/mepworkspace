@@ -25,12 +25,7 @@ import {
   CanvasManager,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import {
-  CANVAS_CALLBACK_TYPE,
-  CanvasCallback,
-  MODES,
-  scaleCalibrationToolName,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MODES, scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject, combineLatest } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -41,6 +36,7 @@ import { IntervalUtils } from './interval-utils';
   selector: 'mep-canvas',
   templateUrl: './canvas.component.html',
   styleUrls: ['./canvas.component.css'],
+  standalone: false
 })
 export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   @Input() userSettings: {
@@ -51,8 +47,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Input() activeAnnotations: UngroupedAnnotation[];
   @Input() activeDrawing: Drawing;
   @Input() detachedMode = false;
-
-  @Output() notificationEvent = new EventEmitter<CanvasCallback>();
 
   @ViewChild('canvasContainer') canvasContainerElementRef: ElementRef;
   @ViewChild('backgroundCanvas') backgroundCanvasElementRef: ElementRef;
@@ -120,7 +114,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         polarCountEnabled: this.polarSettings.polarCountEnabled,
         snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
         showAdderAndElevation: showVerticalLength,
-        callback: this.callbackDelegate,
         perimeterText: this.translocoService.translate('canvas.perimeter'),
         areaText: this.translocoService.translate('canvas.area'),
         stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
@@ -253,18 +246,4 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       });
     }
   }
-
-  // a callbackEvent is an object returned from the canvas after a data change, request for input or notify event
-  // { name: "callbackName", type: ("data", "input", "notify"), action:"save/delete/etc" payload: varies }
-  public callbackDelegate = (callbackEvent: CanvasCallback): any => {
-    if (callbackEvent !== null && callbackEvent.type !== null) {
-      switch (callbackEvent.type) {
-        case CANVAS_CALLBACK_TYPE.notify:
-          this.notificationEvent.emit(callbackEvent);
-          break;
-        default:
-          console.log('Invalid callback event type');
-      }
-    }
-  };
 }

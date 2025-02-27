@@ -8,6 +8,12 @@ import { AssembliesFacade } from './+state/assemblies.facade';
 import { AssembliesEffects } from './+state/assemblies.effects';
 import * as fromAssemblies from './+state/assemblies.reducer';
 import { ContentListManagerService } from './services/content-list-manager.service';
+import { ItemConverterFactoryService } from './services/item-converter-factory,service';
+import { ItemLibraryConverterService } from './services/item-library-converter.service';
+import { TopazLibraryConverterService } from './services/topaz-library-converter.service';
+import { TopazAssemblyItemConverterService } from './services/topaz-assembly-item-converter.service';
+import { AssembliesContentSearchProviders } from './services/assemblies-content-search-providers';
+import { WorkbenchAssemblyItemConverterService } from './services/workbbench-assembly-item-converter.service';
 
 @NgModule({
   imports: [
@@ -20,7 +26,13 @@ import { ContentListManagerService } from './services/content-list-manager.servi
   providers: [
     AssembliesService, 
     AssembliesFacade,
-    ContentListManagerService
+    ContentListManagerService,
+    ItemConverterFactoryService,
+    ItemLibraryConverterService,
+    TopazLibraryConverterService,
+    TopazAssemblyItemConverterService,
+    WorkbenchAssemblyItemConverterService,
+    AssembliesContentSearchProviders
   ],
 })
 export class SharedAssembliesDataAccessModule {}

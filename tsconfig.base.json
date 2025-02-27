@@ -80,8 +80,11 @@
       "@hcworkspace/ecui/shared/work-breakdown-structures/feature": [
         "libs/ecui/shared/work-breakdown-structures/feature/src/index.ts"
       ],
+      "@hcworkspace/ecui/shared/spreadsheet": ["libs/ecui/shared/spreadsheet/src/index.ts"],
       "@hcworkspace/ecui/ui-common": ["libs/ecui/ui-common/src/index.ts"],
+      "@hcworkspace/ecui/ui-common-model": ["libs/ecui/ui-common-model/src/index.ts"],
       "@hcworkspace/ecui/utils-common": ["libs/ecui/utils-common/src/index.ts"],
+      "@hcworkspace/ecui/utils-common-model": ["libs/ecui/utils-common-model/src/index.ts"],
       "@hcworkspace/electricaldomain/cable/data-access": ["libs/electricaldomain/cable/data-access/src/index.ts"],
       "@hcworkspace/electricaldomain/cable/feature": ["libs/electricaldomain/cable/feature/src/index.ts"],
       "@hcworkspace/electricaldomain/cable/model": ["libs/electricaldomain/cable/model/src/index.ts"],
@@ -167,6 +170,7 @@
       "@hcworkspace/hcui/shared/reports/tokens": ["libs/hcui/shared/reports/tokens.ts"],
       "@hcworkspace/hcui/shared/ui": ["libs/hcui/shared/ui/src/index.ts"],
       "@hcworkspace/hcui/shared/util/breadcrumbs": ["libs/hcui/shared/util/breadcrumbs/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/assemblies/api": ["libs/hcui/takeoff/assemblies/api/src/index.ts"],
       "@hcworkspace/hcui/takeoff/assemblies/data-access": ["libs/hcui/takeoff/assemblies/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/assemblies/feature": ["libs/hcui/takeoff/assemblies/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/assemblies/model": ["libs/hcui/takeoff/assemblies/model/src/index.ts"],
@@ -198,6 +202,7 @@
       "@hcworkspace/hcui/takeoff/orchestrator/tokens": ["libs/hcui/takeoff/orchestrator/tokens.ts"],
       "@hcworkspace/hcui/takeoff/orchestrator/util": ["libs/hcui/takeoff/orchestrator/util/src/index.ts"],
       "@hcworkspace/hcui/takeoff/recommended/feature": ["libs/hcui/takeoff/recommended/feature/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/designations/feature": ["libs/hcui/takeoff/designations/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/split-window/data-access": ["libs/hcui/takeoff/split-window/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/split-window/feature": ["libs/hcui/takeoff/split-window/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/summary/data-access": ["libs/hcui/takeoff/summary/data-access/src/index.ts"],
@@ -378,17 +383,26 @@
       "@hcworkspace/shared/estimating/autocount/feature": ["libs/shared/estimating/autocount/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/autocount/model": ["libs/shared/estimating/autocount/model/src/index.ts"],
       "@hcworkspace/shared/estimating/autocount/tokens": ["libs/shared/estimating/autocount/tokens.ts"],
+      "@hcworkspace/shared/estimating/content-provider/favorite-lists/api": [
+        "libs/shared/estimating/content-provider/favorite-lists/api/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/content-provider/favorite-lists/feature": [
         "libs/shared/estimating/content-provider/favorite-lists/feature/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/content-provider/favorite-lists/model": [
         "libs/shared/estimating/content-provider/favorite-lists/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/content-provider/item-library/api": [
+        "libs/shared/estimating/content-provider/item-library/api/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/content-provider/item-library/feature": [
         "libs/shared/estimating/content-provider/item-library/feature/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/content-provider/item-library/model": [
         "libs/shared/estimating/content-provider/item-library/model/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/content-provider/topaz-assemblies/api": [
+        "libs/shared/estimating/content-provider/topaz-assemblies/api/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature": [
         "libs/shared/estimating/content-provider/topaz-assemblies/feature/src/index.ts"
@@ -402,11 +416,17 @@
       "@hcworkspace/shared/estimating/content-provider/topaz-component/model": [
         "libs/shared/estimating/content-provider/topaz-component/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/content-provider/trimble-library/api": [
+        "libs/shared/estimating/content-provider/trimble-library/api/src/index.ts"
+     ],
       "@hcworkspace/shared/estimating/content-provider/trimble-library/data-access": [
         "libs/shared/estimating/content-provider/trimble-library/data-access/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/content-provider/trimble-library/feature": [
         "libs/shared/estimating/content-provider/trimble-library/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/content-provider/workbench-assemblies/api": [
+        "libs/shared/estimating/content-provider/workbench-assemblies/api/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature": [
         "libs/shared/estimating/content-provider/workbench-assemblies/feature/src/index.ts"
@@ -516,6 +536,7 @@
       "@hcworkspace/shared/estimating/measurements/feature": [
         "libs/shared/estimating/measurements/feature/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/measurements/model": ["libs/shared/estimating/measurements/model/src/index.ts"],
       "@hcworkspace/shared/estimating/symbol-points/api": ["libs/shared/estimating/symbol-points/api/src/index.ts"],
       "@hcworkspace/shared/estimating/symbol-points/data-access": [
         "libs/shared/estimating/symbol-points/data-access/src/index.ts"

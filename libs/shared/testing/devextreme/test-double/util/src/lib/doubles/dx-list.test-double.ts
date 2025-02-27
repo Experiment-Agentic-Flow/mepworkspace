@@ -4,7 +4,10 @@
 
 import { Component, Input } from '@angular/core';
 
-@Component({ selector: 'dx-list', template: '' })
+@Component({
+  selector: 'dx-list', template: '',
+  standalone: false
+})
 export class DxListTestDoubleComponent {
   @Input() formData;
   @Input() items;

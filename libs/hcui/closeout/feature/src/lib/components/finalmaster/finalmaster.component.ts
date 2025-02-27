@@ -19,6 +19,7 @@ import { filter } from 'rxjs/operators';
   selector: 'mep-finalmaster',
   templateUrl: './finalmaster.component.html',
   styleUrls: ['./finalmaster.component.scss'],
+  standalone: false
 })
 export class FinalmasterComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;

@@ -21,6 +21,7 @@ import { filter, Subject, take, takeUntil } from 'rxjs';
   selector: 'mep-calibrate-scale',
   templateUrl: './calibrate-scale.component.html',
   styleUrls: ['./calibrate-scale.component.scss'],
+  standalone: false
 })
 export class CalibrateScalePaneComponent implements OnInit, OnDestroy {
   readonly paneForm = this.formBuilder.group({

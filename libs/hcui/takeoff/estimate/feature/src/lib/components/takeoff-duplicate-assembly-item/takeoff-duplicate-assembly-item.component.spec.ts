@@ -30,6 +30,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
   selector: 'mep-length-count-assembly',
   template: ``,
   providers: [{ provide: LengthCountAssemblyComponent, useExisting: forwardRef(() => MockLengthCountComponent) }],
+  standalone: false
 })
 export class MockLengthCountComponent extends MockComponent(LengthCountAssemblyComponent) {
   get lengthCountForm() {

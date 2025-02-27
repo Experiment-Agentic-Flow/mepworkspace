@@ -96,7 +96,7 @@ describe('StylesEffects', () => {
   describe('loadCompanyStyles$', () => {
     it("should call getCompanyStyles with the customer's region and dispatch the action loadCompanyStylesSuccess()", async () => {
       const stylesService = TestBed.inject(StylesService);
-      const getCompanyStylesSpy = spyOn(stylesService, 'getCompanyStyles').and.returnValues(<any>of(STYLES_MOCK));
+      const getCompanyStylesSpy = jest.spyOn(stylesService, 'getCompanyStyles').mockReturnValue(<any>of(STYLES_MOCK));
 
       actions$ = hot('a', { a: StylesActions.loadCompanyStyles({ region: 'US' }) });
 
@@ -116,7 +116,7 @@ describe('StylesEffects', () => {
 
     it('should dispatch loadCompanyStylesError action when service return result invalid', async () => {
       const stylesService = TestBed.inject(StylesService);
-      spyOn(stylesService, 'getCompanyStyles').and.returnValue(<any>throwError(''));
+      jest.spyOn(stylesService, 'getCompanyStyles').mockReturnValue(<any>throwError(''));
 
       actions$ = hot('a', { a: StylesActions.loadCompanyStyles({ region: 'US' }) });
 
@@ -130,7 +130,7 @@ describe('StylesEffects', () => {
   describe('loadJobStyles$', () => {
     it('should call getJobStyles and dispatch the action loadJobStylesSuccess()', () => {
       const stylesService = TestBed.inject(StylesService);
-      const getJobsStylesSpy = spyOn(stylesService, 'getJobStyles').and.returnValues(<any>of(STYLES_MOCK));
+      const getJobsStylesSpy = jest.spyOn(stylesService, 'getJobStyles').mockReturnValue(<any>of(STYLES_MOCK));
       const JOB_ID = 'job-id';
 
       actions$ = hot('a', {
@@ -152,7 +152,7 @@ describe('StylesEffects', () => {
 
     it('should dispatch loadJobStylesError action when service return result invalid', () => {
       const stylesService = TestBed.inject(StylesService);
-      spyOn(stylesService, 'getJobStyles').and.returnValue(<any>throwError(''));
+      jest.spyOn(stylesService, 'getJobStyles').mockReturnValue(<any>throwError(''));
       const JOB_ID = 'job-id';
 
       actions$ = hot('a', {
@@ -166,7 +166,7 @@ describe('StylesEffects', () => {
   describe('copyCompanyStylesToJob$', () => {
     it('should call copyCompanyStylesToJob and dispatch the action copyCompanyStylesToJobSuccess()', () => {
       const stylesService = TestBed.inject(StylesService);
-      const copyCompanyStylesToJobSpy = spyOn(stylesService, 'copyCompanyStylesToJob').and.returnValues(
+      const copyCompanyStylesToJobSpy = jest.spyOn(stylesService, 'copyCompanyStylesToJob').mockReturnValue(
         <any>of({
           styles: STYLES_MOCK,
           stylesMap: { oldStyleId: 'newStyleId' },
@@ -197,7 +197,7 @@ describe('StylesEffects', () => {
       const JOB_ID = 'job-id';
       const error = new Error('Failed to update annotation styles');
       const stylesService = TestBed.inject(StylesService);
-      spyOn(stylesService, 'copyCompanyStylesToJob').and.callFake(() => {
+      jest.spyOn(stylesService, 'copyCompanyStylesToJob').mockImplementation(() => {
         return throwError(error);
       });
 
@@ -219,7 +219,9 @@ describe('StylesEffects', () => {
       const stylesService = TestBed.inject(StylesService);
       const style = { name: 'test' } as Style;
       actions$ = hot('a', { a: StylesActions.createCompanyStyle({ style }) });
-      const serviceSpy = spyOn(stylesService, 'createOrReplaceStyle').and.returnValue(of({ ...style, id: 'new-id' }));
+      const serviceSpy = jest
+        .spyOn(stylesService, 'createOrReplaceStyle')
+        .mockReturnValue(of({ ...style, id: 'new-id' }));
       effects = TestBed.inject(StylesEffects);
 
       expect(effects.createCompanyStyle$).toBeObservable(
@@ -237,7 +239,10 @@ describe('StylesEffects', () => {
       const style = { name: 'test' } as Style;
       actions$ = hot('a', { a: StylesActions.createCompanyStyle({ style }) });
 
-      spyOn(stylesService, 'createOrReplaceStyle').and.returnValue(<any>throwError(''));
+      jest
+        .spyOn(stylesService, 'createOrReplaceStyle')
+        .mockClear()
+        .mockReturnValue(<any>throwError(''));
       effects = TestBed.inject(StylesEffects);
       expect(effects.createCompanyStyle$).toBeObservable(hot('a', { a: StylesActions.createCompanyStyleError() }));
     });
@@ -248,9 +253,10 @@ describe('StylesEffects', () => {
       const stylesService = TestBed.inject(StylesService);
       const style = { name: 'test' } as Style;
       actions$ = hot('a', { a: StylesActions.createJobStyle({ style }) });
-      const serviceSpy = spyOn(stylesService, 'createOrReplaceStyle').and.returnValue(
-        of({ ...style, id: 'created-id' })
-      );
+      const serviceSpy = jest
+        .spyOn(stylesService, 'createOrReplaceStyle')
+        .mockClear()
+        .mockReturnValue(of({ ...style, id: 'created-id' }));
       effects = TestBed.inject(StylesEffects);
 
       expect(effects.createJobStyle$).toBeObservable(
@@ -268,7 +274,7 @@ describe('StylesEffects', () => {
       const style = { name: 'test' } as Style;
       actions$ = hot('a', { a: StylesActions.createJobStyle({ style }) });
 
-      spyOn(stylesService, 'createOrReplaceStyle').and.returnValue(<any>throwError(''));
+      jest.spyOn(stylesService, 'createOrReplaceStyle').mockReturnValue(<any>throwError(''));
       effects = TestBed.inject(StylesEffects);
       expect(effects.createJobStyle$).toBeObservable(hot('a', { a: StylesActions.createJobStyleError() }));
     });
@@ -279,7 +285,10 @@ describe('StylesEffects', () => {
       const stylesService = TestBed.inject(StylesService);
       const style = { name: 'test' } as Style;
       actions$ = hot('a', { a: StylesActions.editCompanyStyle({ style }) });
-      const serviceSpy = spyOn(stylesService, 'createOrReplaceStyle').and.returnValue(of({ ...style }));
+      const serviceSpy = jest
+        .spyOn(stylesService, 'createOrReplaceStyle')
+        .mockClear()
+        .mockReturnValue(of({ ...style }));
       effects = TestBed.inject(StylesEffects);
 
       expect(effects.editCompanyStyle$).toBeObservable(
@@ -297,7 +306,7 @@ describe('StylesEffects', () => {
       const style = { name: 'test' } as Style;
       actions$ = hot('a', { a: StylesActions.editCompanyStyle({ style }) });
 
-      spyOn(stylesService, 'createOrReplaceStyle').and.returnValue(throwError(''));
+      jest.spyOn(stylesService, 'createOrReplaceStyle').mockClear().mockReturnValue(throwError(''));
       effects = TestBed.inject(StylesEffects);
       expect(effects.editCompanyStyle$).toBeObservable(hot('a', { a: StylesActions.editCompanyStyleError() }));
     });
@@ -308,7 +317,10 @@ describe('StylesEffects', () => {
       const stylesService = TestBed.inject(StylesService);
       const style = { name: 'test' } as Style;
       actions$ = hot('a', { a: StylesActions.editJobStyle({ style }) });
-      const serviceSpy = spyOn(stylesService, 'createOrReplaceStyle').and.returnValue(of({ ...style }));
+      const serviceSpy = jest
+        .spyOn(stylesService, 'createOrReplaceStyle')
+        .mockClear()
+        .mockReturnValue(of({ ...style }));
       effects = TestBed.inject(StylesEffects);
 
       expect(effects.editJobStyle$).toBeObservable(
@@ -326,7 +338,7 @@ describe('StylesEffects', () => {
       const style = { name: 'test' } as Style;
       actions$ = hot('a', { a: StylesActions.editJobStyle({ style }) });
 
-      spyOn(stylesService, 'createOrReplaceStyle').and.returnValue(throwError(''));
+      jest.spyOn(stylesService, 'createOrReplaceStyle').mockReturnValue(throwError(''));
       effects = TestBed.inject(StylesEffects);
       expect(effects.editJobStyle$).toBeObservable(hot('a', { a: StylesActions.editJobStyleError() }));
     });
@@ -335,7 +347,7 @@ describe('StylesEffects', () => {
   describe('deleteCompanyStyle$', () => {
     it('should call deleteStyle() and dispatch the action deleteCompanyStyleSuccess', () => {
       const stylesService = TestBed.inject(StylesService);
-      const stylesServiceSpy = spyOn(stylesService, 'deleteStyle').and.returnValue(<any>of(true));
+      const stylesServiceSpy = jest.spyOn(stylesService, 'deleteStyle').mockReturnValue(<any>of(true));
 
       actions$ = hot('a', { a: StylesActions.deleteCompanyStyle() });
 
@@ -350,7 +362,7 @@ describe('StylesEffects', () => {
       const stylesService = TestBed.inject(StylesService);
       actions$ = hot('a', { a: StylesActions.deleteCompanyStyle() });
 
-      spyOn(stylesService, 'deleteStyle').and.returnValue(<any>of(false));
+      jest.spyOn(stylesService, 'deleteStyle').mockReturnValue(<any>of(false));
       effects = TestBed.inject(StylesEffects);
       expect(effects.deleteCompanyStyle$).toBeObservable(hot('a', { a: StylesActions.deleteCompanyStyleError() }));
     });
@@ -359,7 +371,7 @@ describe('StylesEffects', () => {
       const stylesService = TestBed.inject(StylesService);
       actions$ = hot('a', { a: StylesActions.deleteCompanyStyle() });
 
-      spyOn(stylesService, 'deleteStyle').and.returnValue(<any>throwError(''));
+      jest.spyOn(stylesService, 'deleteStyle').mockReturnValue(<any>throwError(''));
       effects = TestBed.inject(StylesEffects);
       expect(effects.deleteCompanyStyle$).toBeObservable(hot('a', { a: StylesActions.deleteCompanyStyleError() }));
     });
@@ -368,7 +380,7 @@ describe('StylesEffects', () => {
   describe('deleteJobStyle$', () => {
     it('should call deleteStyle() and dispatch the action deleteJobStyleSuccess', () => {
       const stylesService = TestBed.inject(StylesService);
-      const stylesServiceSpy = spyOn(stylesService, 'deleteStyle').and.returnValue(<any>of(true));
+      const stylesServiceSpy = jest.spyOn(stylesService, 'deleteStyle').mockReturnValue(<any>of(true));
 
       actions$ = hot('a', { a: StylesActions.deleteJobStyle() });
 
@@ -383,7 +395,7 @@ describe('StylesEffects', () => {
       const stylesService = TestBed.inject(StylesService);
       actions$ = hot('a', { a: StylesActions.deleteJobStyle() });
 
-      spyOn(stylesService, 'deleteStyle').and.returnValue(<any>of(false));
+      jest.spyOn(stylesService, 'deleteStyle').mockReturnValue(<any>of(false));
       effects = TestBed.inject(StylesEffects);
       expect(effects.deleteJobStyle$).toBeObservable(hot('a', { a: StylesActions.deleteJobStyleError() }));
     });
@@ -392,7 +404,7 @@ describe('StylesEffects', () => {
       const stylesService = TestBed.inject(StylesService);
       actions$ = hot('a', { a: StylesActions.deleteJobStyle() });
 
-      spyOn(stylesService, 'deleteStyle').and.returnValue(<any>throwError(''));
+      jest.spyOn(stylesService, 'deleteStyle').mockReturnValue(<any>throwError(''));
       effects = TestBed.inject(StylesEffects);
       expect(effects.deleteJobStyle$).toBeObservable(hot('a', { a: StylesActions.deleteJobStyleError() }));
     });
@@ -410,7 +422,10 @@ describe('StylesEffects', () => {
           layerName: 'layer-name',
         }),
       });
-      const serviceSpy = spyOn(stylesService, 'createOrReplaceStyle').and.returnValue(<any>of(mockCreatedStyle));
+      const serviceSpy = jest
+        .spyOn(stylesService, 'createOrReplaceStyle')
+        .mockClear()
+        .mockReturnValue(<any>of(mockCreatedStyle));
       effects = TestBed.inject(StylesEffects);
 
       expect(effects.createCompanyStyleForNewLayer$).toBeObservable(
@@ -436,7 +451,7 @@ describe('StylesEffects', () => {
         }),
       });
 
-      spyOn(stylesService, 'createOrReplaceStyle').and.returnValue(<any>throwError(''));
+      jest.spyOn(stylesService, 'createOrReplaceStyle').mockReturnValue(<any>throwError(''));
       effects = TestBed.inject(StylesEffects);
       expect(effects.createCompanyStyleForNewLayer$).toBeObservable(
         hot('a', { a: StylesActions.createCompanyStyleForNewLayerError() })
@@ -451,9 +466,10 @@ describe('StylesEffects', () => {
       actions$ = hot('a', {
         a: StylesActions.createJobStyleForNewLayer({ style, layerId: 'layer-id', layerName: 'layer-name' }),
       });
-      const serviceSpy = spyOn(stylesService, 'createOrReplaceStyle').and.returnValue(
-        of({ ...style, id: 'created-id' })
-      );
+      const serviceSpy = jest
+        .spyOn(stylesService, 'createOrReplaceStyle')
+        .mockClear()
+        .mockReturnValue(of({ ...style, id: 'created-id' }));
       effects = TestBed.inject(StylesEffects);
 
       expect(effects.createJobStyleForNewLayer$).toBeObservable(
@@ -475,7 +491,7 @@ describe('StylesEffects', () => {
         a: StylesActions.createJobStyleForNewLayer({ style: mockStyle, layerId: 'layer-id', layerName: 'layer-name' }),
       });
 
-      spyOn(stylesService, 'createOrReplaceStyle').and.returnValue(<any>throwError(''));
+      jest.spyOn(stylesService, 'createOrReplaceStyle').mockReturnValue(<any>throwError(''));
       effects = TestBed.inject(StylesEffects);
       expect(effects.createJobStyleForNewLayer$).toBeObservable(
         hot('a', { a: StylesActions.createJobStyleForNewLayerError() })
@@ -486,9 +502,9 @@ describe('StylesEffects', () => {
   describe('addCompanyStylesToJob$', () => {
     it('should call addCompanyStylesToJob and dispatch the action addCompanyStylesToJobSuccess()', () => {
       const stylesService = TestBed.inject(StylesService);
-      const addCompanyStylesToJobSpy = spyOn(stylesService, 'copyStylesToJob').and.returnValues(
-        of({ stylesMap: {}, styles: STYLES_MOCK })
-      );
+      const addCompanyStylesToJobSpy = jest
+        .spyOn(stylesService, 'copyStylesToJob')
+        .mockReturnValue(of({ stylesMap: {}, styles: STYLES_MOCK }));
       const JOB_ID = 'job-id';
       const STYLE_IDS = ['style-id'];
 
@@ -515,7 +531,7 @@ describe('StylesEffects', () => {
       const STYLE_IDS = ['style-id'];
       const error = new Error('Failed to add styles to job');
       const stylesService = TestBed.inject(StylesService);
-      spyOn(stylesService, 'copyStylesToJob').and.callFake(() => {
+      jest.spyOn(stylesService, 'copyStylesToJob').mockImplementation(() => {
         return throwError(error);
       });
 

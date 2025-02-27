@@ -16,6 +16,7 @@ validateDevExtremeLicense();
     <mep-count-length-edit-cell-template [extensionMethods]="extensionMethods" [isGroupingApplied]="isGroupingApplied">
     </mep-count-length-edit-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [];
@@ -24,7 +25,10 @@ class WrapperComponent {
   isGroupingApplied: boolean;
 }
 
-@Pipe({ name: 'translocoDecimal' })
+@Pipe({
+  name: 'translocoDecimal',
+  standalone: false
+})
 class TranslocoDecimalStub implements PipeTransform {
   transform(value: any, ...args: any[]) {
     return value;

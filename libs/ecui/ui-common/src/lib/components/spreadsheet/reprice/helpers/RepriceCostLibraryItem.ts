@@ -2,10 +2,11 @@ import { ConversionUnitKey, Cost, CostDto, CostItemFlags, CostLibraryItemService
 import { CostType, CostType as CostTypeVM, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostItem, Estimate, EstimateItem, WbsItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { ColumnInfo, DataType, FieldPath, nameof, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common';
+import { CostItem, EstimateItem, WbsItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { FieldPath, nameof } from '@hcworkspace/ecui/utils-common';
+import { ColumnInfo, DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { RecalcOnChanges } from '@hcworkspace/ecui/shared/components';
-import { forkJoin, Observable, Subject } from 'rxjs';
+import { forkJoin, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { ModalAdapter } from '../../../modals/modal-adapter';
 import { selectionInfo, SourceInfo } from '../../select-dialog/selection-model';

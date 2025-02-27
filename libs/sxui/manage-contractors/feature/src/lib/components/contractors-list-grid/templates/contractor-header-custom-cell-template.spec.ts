@@ -9,6 +9,7 @@ import { ContractorHeaderCustomCellTemplateComponent } from './contractor-header
     <dxi-column [dataField]="dataField" [caption]="caption" headerCellTemplate="headerCustomCellTemplate"></dxi-column>
     <mep-contractor-header-custom-cell-template></mep-contractor-header-custom-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

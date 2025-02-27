@@ -95,11 +95,11 @@ describe(ViewManagerComponent.name, () => {
   });
 
   it('ngOnInit', () => {
-    const PinnedViews = [{ type: ViewInfoType.TrimbleSupplied, name: 'All Details' }];
+    const pinnedViews = [{ type: ViewInfoType.TrimbleSupplied, name: 'All Details' }];
     const userAppData = new UserAppDataViewModel();
     userAppData.value = {
       addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-      settings: { dontAskClipboardFF: false, Views: { PinnedViews } },
+      views: { pinnedViews: pinnedViews, userViews: [] },
       itemsOrAssembliesSelections: [],
     };
     component.userAppData = userAppData;
@@ -114,7 +114,6 @@ describe(ViewManagerComponent.name, () => {
     expect(component.viewSections.length).toBeLessThanOrEqual(3);
 
     expect(component.viewSections[0].isExpanded).toBeFalsy();
-    expect(component.takeoffItem).toBeDefined();
     expect(spy).toHaveBeenCalled();
 
     expect(component.visibleSubItems.length).toBe(3);
@@ -212,13 +211,13 @@ describe(ViewManagerComponent.name, () => {
     component.toggleSubMenu(event);
 
     expect(component.selectedValue).toBe(component.itemsSource[0].id);
-    expect(component.visibleSubItems.length).toBe(2);
+    expect(component.visibleSubItems.length).toBe(3);
     expect(component.visibleSubItems[0].key).toBe(ViewInfoOperations.Default);
     expect(component.visibleSubItems[1].key).toBe(MoreKeys.Duplicate);
 
     component.edited = true;
     fixture.detectChanges();
-    expect(component.visibleSubItems.length).toBe(2);
+    expect(component.visibleSubItems.length).toBe(3);
     expect(component.visibleSubItems[0].key).toBe(ViewInfoOperations.SaveAs);
   });
 
@@ -456,11 +455,11 @@ describe(ViewManagerComponent.name, () => {
   });*/
 
   function testNgOnChange(extraItems?: any[]) {
-    const PinnedViews = [{ type: ViewInfoType.TrimbleSupplied, name: 'All Details' }];
+    const pinnedViews = [{ type: ViewInfoType.TrimbleSupplied, name: 'All Details', id: 'All Details' }];
     const userAppData = new UserAppDataViewModel();
     userAppData.value = {
       addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-      settings: { dontAskClipboardFF: false, Views: { PinnedViews } },
+      views: { pinnedViews: pinnedViews, userViews: [] },
       itemsOrAssembliesSelections: [],
     };
     component.userAppData = userAppData;

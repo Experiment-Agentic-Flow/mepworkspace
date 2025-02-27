@@ -10,6 +10,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-annotation-adder-elevation',
   templateUrl: './annotation-adder-elevation.component.html',
   styleUrls: ['./annotation-adder-elevation.component.scss'],
+  standalone: false
 })
 export class AnnotationAdderElevationComponent implements AfterViewInit, OnDestroy {
   updateAdderElevationForm: FormGroup;

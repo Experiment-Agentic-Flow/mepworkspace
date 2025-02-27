@@ -6,6 +6,7 @@ import { TranslocoService } from "@ngneat/transloco";
   selector: 'alternates-grouping-template',
   templateUrl: './alternates-grouping-template.component.html',
   styleUrls: ['./alternates-grouping-template.component.scss'],
+  standalone: false
 })
 export class AlternatesGroupingTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

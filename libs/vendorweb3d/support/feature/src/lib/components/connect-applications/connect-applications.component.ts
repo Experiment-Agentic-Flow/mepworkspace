@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import {
   ConnectApplicationItem,
   ConnectAppTypesEnum,
@@ -11,8 +11,9 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'mep-connect-applications',
   templateUrl: './connect-applications.component.html',
   styleUrl: './connect-applications.component.scss',
+  standalone: false
 })
-export class ConnectApplicationsComponent implements OnInit {
+export class ConnectApplicationsComponent implements OnInit, OnDestroy {
   private unsubscribe = new Subject<void>();
   protected readonly ConnectItemTypesEnum = ConnectItemTypesEnum;
   appConnectors: { [key: string]: string } = {

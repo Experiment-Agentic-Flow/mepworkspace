@@ -14,6 +14,7 @@ import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.compone
   selector: 'mep-drawing-compare-side-panel',
   templateUrl: './compare-drawing-side-panel.component.html',
   styleUrls: ['./compare-drawing-side-panel.component.scss'],
+  standalone: false
 })
 export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   @ViewChild('savedOverlays') savedOverlaysComponent: SavedOverlaysComponent;

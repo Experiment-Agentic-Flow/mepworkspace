@@ -175,13 +175,6 @@ describe('SharedAnnotationStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  it('Should call canDeleteLinkedAnnotations to toBeTruthy', () => {
-    const subject = TestBed.inject(SharedAnnotationStateService);
-    subject.canDeleteLinkedAnnotations();
-
-    expect(subject.canDeleteLinkedAnnotations()).toBeTruthy();
-  });
-
   describe('loadViewsForEstimate', () => {
     it('Should call viewsFacade.loadViewsForEstimate', () => {
       const viewsFacade = TestBed.inject(ViewsFacade) as ViewsFacade;

@@ -1,9 +1,9 @@
-import { Inject, Injectable } from '@angular/core';
+import { computed, Inject, Injectable, Signal } from '@angular/core';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { EstimateDataService, EstimatesEffects } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
+import { COPYJOB_SAGA_HUB_HOST_URI_BASE, ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
@@ -24,6 +24,8 @@ import { EMPTY, merge, of } from 'rxjs';
 import { catchError, filter, map, mapTo, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../estimates-flags';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -38,6 +40,18 @@ export const ngrxSignalr = {
 
 @Injectable()
 export class HcuiEstimatesEffects extends EstimatesEffects {
+  private readonly isTruEst_DEV_EstimateOrchestration: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_EstimateOrchestration
+  );
+
+  private readonly sagaHubUrl: Signal<string> = computed(() => {
+    return this.isTruEst_DEV_EstimateOrchestration() ? this.estimateDataSagaHub.url : this.copyJobSagaHub.url;
+  });
+
+  private readonly hubName: Signal<string> = computed(() => {
+    return this.isTruEst_DEV_EstimateOrchestration() ? this.estimateDataSagaHub.hubName : this.copyJobSagaHub.hubName;
+  });
+
   constructor(
     protected actions$: Actions,
     protected actionsHub$: Actions<HubAction>,
@@ -49,7 +63,9 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     protected projectsFacade: ProjectsFacade,
     protected toastService: ToastService,
     protected translocoService: TranslocoService,
-    @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE) private copyJobSagaHub
+    @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE) private copyJobSagaHub,
+    @Inject(ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE) private estimateDataSagaHub,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     super(
       actions$,
@@ -69,8 +85,8 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$),
       map(([_, userId, estimateToCreate]) => {
         const hub = {
-          url: `${this.copyJobSagaHub.url}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
-          hubName: this.copyJobSagaHub.hubName,
+          url: `${this.sagaHubUrl()}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
+          hubName: this.hubName(),
           automaticReconnect: true,
         };
 
@@ -89,14 +105,14 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
           .on<{ success: boolean; estimate?: Estimate; errorMessage?: string }>('CreateEstimateCompleted')
           .pipe(
             map((createResult) => {
-              return HcuiEstimateActions.createEstimateSagaSuccess({ createEstimateInformation: createResult });
+              return HcuiEstimateActions.createEstimateByOrchestratorSuccess({ createEstimateInformation: createResult });
             })
           );
         const onCreateEstimateError$ = hub
           .on<{ success: boolean; estimate?: Estimate; errorMessage?: string }>('CreateEstimateFailed')
           .pipe(
             map((createResult) => {
-              return HcuiEstimateActions.createEstimateSagaFailed({ createEstimateInformation: createResult });
+              return HcuiEstimateActions.createEstimateByOrchestratorFailed({ createEstimateInformation: createResult });
             })
           );
         return merge(onCreateEstimateSuccess$, onCreateEstimateError$, of(ngrxSignalr.startSignalRHub(hub))); // this dispatches signalrConnected
@@ -104,49 +120,56 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
-  createEstimateSaga$ = createEffect(() =>
+  createEstimateByOrchestrator$ = createEffect(() =>
     this.actions$.pipe(
       ofType(signalrConnected),
-      filter((action) => action.hubName == this.copyJobSagaHub.hubName),
+      filter((action) => action.hubName == this.hubName()),
       withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$),
-      switchMap(([_, userId, estimateToCreate]) =>
-        this.estimateDataService
-          .createEstimateSaga(
-            estimateToCreate.estimateViewModel,
-            estimateToCreate.generateNewProject,
-            estimateToCreate.projectInfo,
-            estimateToCreate.templateEstimateId,
-            estimateToCreate.customerForest,
-            estimateToCreate.transactionId
-          )
-          .pipe(
-            switchMap(() => {
-              localStorage.setItem('lastCreatedEstimateId-' + userId, estimateToCreate.templateEstimateId);
-              return EMPTY;
-            }),
-            catchError((error) => {
-              return of(
-                HcuiEstimateActions.createEstimateSagaFailed({
-                  createEstimateInformation: { success: false, errorMessage: error },
-                })
-              );
-            })
-          )
-      )
+      switchMap(([_, userId, estimateToCreate]) => {
+
+        const serviceResponse = this.isTruEst_DEV_EstimateOrchestration()
+          ? this.estimateDataService.createEstimateByOrchestrator(
+              estimateToCreate.estimateViewModel,
+              estimateToCreate.generateNewProject,
+              estimateToCreate.projectInfo,
+              estimateToCreate.templateEstimateId,
+              estimateToCreate.customerForest,
+              estimateToCreate.transactionId
+            )
+          : this.estimateDataService.createEstimateSaga(
+              estimateToCreate.estimateViewModel,
+              estimateToCreate.generateNewProject,
+              estimateToCreate.projectInfo,
+              estimateToCreate.templateEstimateId,
+              estimateToCreate.customerForest,
+              estimateToCreate.transactionId
+            );
+
+        return serviceResponse.pipe(
+          switchMap(() => {
+            localStorage.setItem('lastCreatedEstimateId-' + userId, estimateToCreate.templateEstimateId);
+            return EMPTY;
+          }),
+          catchError((error) => {
+            return of(
+              HcuiEstimateActions.createEstimateByOrchestratorFailed({
+                createEstimateInformation: { success: false, errorMessage: error },
+              })
+            );
+          })
+        );
+      })
     )
   );
 
   createEstimateSuccess$ = createEffect(() =>
     this.actionsHub$.pipe(
-      ofType(HcuiEstimateActions.createEstimateSagaSuccess),
-      withLatestFrom(
-        this.authenticateApi.userId$,
-        this.estimatesFacade.estimateToCreate$
-      ),
+      ofType(HcuiEstimateActions.createEstimateByOrchestratorSuccess),
+      withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$),
       mergeMap(([_, userId, estimateToCreate]) => {
         const hub = {
-          url: `${this.copyJobSagaHub.url}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
-          hubName: this.copyJobSagaHub.hubName,
+          url: `${this.sagaHubUrl()}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
+          hubName: this.hubName(),
           automaticReconnect: true,
         };
 
@@ -161,14 +184,14 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
 
   createEstimateFailed$ = createEffect(() =>
     this.actionsHub$.pipe(
-      ofType(HcuiEstimateActions.createEstimateSagaFailed),
+      ofType(HcuiEstimateActions.createEstimateByOrchestratorFailed),
       withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$),
       mergeMap(([_, userId, estimateToCreate]) => {
         this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
 
         const hub = {
-          url: `${this.copyJobSagaHub.url}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
-          hubName: this.copyJobSagaHub.hubName,
+          url: `${this.sagaHubUrl()}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
+          hubName: this.hubName(),
           automaticReconnect: true,
         };
 
@@ -183,9 +206,9 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   hubError$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrError),
-      filter((action) => action.hubName == this.copyJobSagaHub.hubName),
+      filter((action) => action.hubName == this.hubName()),
       map((status) => {
-        return HcuiEstimateActions.createEstimateSagaFailed({
+        return HcuiEstimateActions.createEstimateByOrchestratorFailed({
           createEstimateInformation: { success: false, errorMessage: status.error },
         });
       })

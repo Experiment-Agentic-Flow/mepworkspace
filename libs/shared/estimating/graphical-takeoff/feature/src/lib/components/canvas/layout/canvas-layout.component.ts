@@ -23,6 +23,7 @@ export const SIZES_STORAGE_KEY = 'canvasLayoutSizes';
   selector: 'mep-canvas-layout',
   templateUrl: './canvas-layout.component.html',
   styleUrls: ['./canvas-layout.component.scss'],
+  standalone: false
 })
 export class CanvasLayoutComponent {
   @Input() leftPanelTitle: string;

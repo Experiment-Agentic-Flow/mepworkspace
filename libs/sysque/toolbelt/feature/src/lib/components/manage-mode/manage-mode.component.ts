@@ -22,6 +22,7 @@ import { IFamilyInformationItem } from '../add-family-information/add-family-inf
   selector: 'sysque-manage-mode',
   templateUrl: './manage-mode.component.html',
   styleUrls: ['./manage-mode.component.scss'],
+  standalone: false
 })
 export class ManageModeComponent implements OnInit, OnDestroy {
   @Output() notifyDoneClick: EventEmitter<void> = new EventEmitter();
