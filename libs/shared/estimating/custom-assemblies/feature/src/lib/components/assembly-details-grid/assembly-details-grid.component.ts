@@ -2,6 +2,8 @@ import {
   Component,
   EventEmitter,
   Input,
+  OnDestroy,
+  OnInit,
   Output,
   TemplateRef,
   ViewChild,
@@ -11,10 +13,10 @@ import {
 } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { cloneDeep } from 'lodash';
-import { BehaviorSubject } from 'rxjs';
-import { distinctUntilChanged, filter } from 'rxjs/operators';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { distinctUntilChanged, filter, takeUntil } from 'rxjs/operators';
 
-import { AssembliesFacade, AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   AssemblyItemUi,
   AssemblyItemUpdate,
@@ -51,12 +53,13 @@ import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid
   standalone: true,
   imports: [SharedUserInterfaceMepGridModule, DataLoadErrorComponent],
 })
-export class AssemblyDetailsGridComponent {
+export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   @Output() validateAssembly = new EventEmitter<boolean>();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('unableLoadDataTemplate') unableLoadDataTemplate: TemplateRef<any>;
 
   @Input() assemblyCategory: string;
+  private readonly unsubscribe$ = new Subject<void>();
 
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
@@ -82,11 +85,15 @@ export class AssemblyDetailsGridComponent {
     private assembliesFacade: AssembliesFacade,
     private viewContainerRef: ViewContainerRef,
     private mepGridHelperService: MEPGridHelperService
-  ) {
+  ) { 
     this.configureDelete();
+  }
+
+  ngOnInit(): void {
+    
     this.setupGridOptions();
 
-    this.assembliesFacade.assemblyItems$.pipe(takeUntilDestroyed()).subscribe((assemblyItems) => {
+    this.assembliesFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblyItems) => {
       this.idOfLastRemainingLengthOrCountItem = null;
       const firstLengthOrCountItems = [];
       for (const assemblyItem of assemblyItems) {
@@ -122,7 +129,7 @@ export class AssemblyDetailsGridComponent {
 
     this.assembliesFacade.searchForItemsFailed$
       .pipe(
-        takeUntilDestroyed(),
+        takeUntil(this.unsubscribe$),
         filter((searchForItemsFailed) => searchForItemsFailed)
       )
       .subscribe((_) => {
@@ -132,6 +139,7 @@ export class AssemblyDetailsGridComponent {
           this.unableLoadDataTemplate
         );
       });
+
   }
 
   setupGridOptions(): void {
@@ -282,4 +290,8 @@ export class AssemblyDetailsGridComponent {
       }
     }
   };
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
 }
