@@ -62,7 +62,7 @@ describe('WbsItemsBrowser', () => {
 
 
   it('should noneWbsTypeHierarchy', () => {
-    let none = subject.createNoneWbsTypeHierarchy()
+    let none = subject.createNoneWbsHierarchy()
     expect(none.id).toBe(subject.noneWbsId);
   });  
 
