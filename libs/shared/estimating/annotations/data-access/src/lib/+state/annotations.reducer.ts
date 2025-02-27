@@ -84,6 +84,11 @@ export interface AnnotationsState {
    * Annotation groups for the current drawing id (on the selected drawing, as requested by `loadDrawingAnnotations`).
    */
   annotationGroups: AnnotationGroup[];
+  /**
+   * * `true` if annotations have loaded at least once for the current drawing id (as requested by `loadDrawingAnnotations`),
+   * * `false` otherwise (still loading or failed to load).
+   */
+  loaded: boolean;
   pendingAnnotationGroupsById: { [groupId: string]: AnnotationGroup };
   currentAnnotation: AnnotationGroup;
   promptDeleteLinkedGroupId: string;
@@ -125,6 +130,7 @@ export interface AnnotationsState {
 export const initialState: AnnotationsState = {
   drawingId: undefined,
   annotationGroups: [],
+  loaded: false,
   pendingAnnotationGroupsById: {},
   currentAnnotation: null,
   promptDeleteLinkedGroupId: null,
@@ -188,6 +194,7 @@ export function annotationsReducer(
         state = {
           ...state,
           drawingId: action.drawingId,
+          loaded: false,
           annotationGroups: [],
           baseFilters,
         };
@@ -199,6 +206,7 @@ export function annotationsReducer(
       state = {
         ...state,
         annotationGroups: action.annotationGroups,
+        loaded: true,
       };
       break;
     }
