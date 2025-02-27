@@ -58,9 +58,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedProducts: Product[];
   productsPageSelectionState: boolean | null; // false - unchecked, true - checked, null - indeterminate
   hasExtendedAccess: boolean;
-  productDetails$: Observable<any>;
+  productDetails$: Observable<ProductDetails>;
   areProductDetailsLoading$: Observable<boolean>;
-  productDetailsLoadingError$: Observable<any>;
   isProductPopupVisible$: Observable<boolean>;
   isDownloadsPopupVisible$: Observable<boolean>;
   isSignInPopupVisible$: Observable<boolean>;
@@ -109,7 +108,6 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.productDetails$ = this.productFacade.productDetails$;
     this.areProductDetailsLoading$ = this.productFacade.areProductDetailsLoading$;
-    this.productDetailsLoadingError$ = this.productFacade.productDetailsLoadingError$;
     this.isProductPopupVisible$ = this.popupControlService.showProductPopup;
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
@@ -332,7 +330,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onPageChange(event: CustomEvent): void {
-    !this.areProductsLoading && this.loadProducts(this.searchKey, event.detail);
+    if(!this.areProductsLoading) this.loadProducts(this.searchKey, event.detail);
   }
 
   subscribeToElementsResize(): void {
@@ -369,7 +367,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.showToastNotification = showToastNotification;
   }
 
-  trackProducts(index: number, product: Product): number {
+  trackProducts(product: Product): number {
     return product.id;
   }
 

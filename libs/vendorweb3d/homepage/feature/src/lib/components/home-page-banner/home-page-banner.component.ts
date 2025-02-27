@@ -6,7 +6,4 @@ import { Component } from '@angular/core';
   styleUrl: './home-page-banner.component.scss',
   standalone: false
 })
-export class HomePageBannerComponent {
-
-  constructor() {}
-}
+export class HomePageBannerComponent {}

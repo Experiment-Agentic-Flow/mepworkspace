@@ -1,3 +1,4 @@
+import { ManufacturersData } from '@hcworkspace/vendorweb3d/manufacturers/model';
 import { MANUFACTURERS_FEATURE_KEY, ManufacturersState } from './manufacturers.reducer';
 import { selectManufacturersState, manufacturersQuery } from './manufacturers.selectors';
 
@@ -12,8 +13,7 @@ describe('Manufacturers Selectors', () => {
         pageNumber: null,
         pageSize: null,
       },
-      loading: false,
-      errorMessage: null
+      loading: false
     };
 
     const state = {
@@ -35,8 +35,7 @@ describe('Manufacturers Selectors', () => {
         pageNumber: null,
         pageSize: null,
       },
-      loading: false,
-      errorMessage: null
+      loading: false
     };
 
     const state = {
@@ -58,8 +57,7 @@ describe('Manufacturers Selectors', () => {
         pageNumber: null,
         pageSize: null,
       },
-      loading: false,
-      errorMessage: null
+      loading: false
     };
 
     const state = {
@@ -73,9 +71,8 @@ describe('Manufacturers Selectors', () => {
 
   it('selectManufacturersLoading should select manufacturers loading state', () => {
     const mockManufacturersState: ManufacturersState = {
-      manufacturersData: {} as any,
-      loading: true,
-      errorMessage: null
+      manufacturersData: {} as ManufacturersData,
+      loading: true
     };
 
     const state = {
@@ -85,21 +82,5 @@ describe('Manufacturers Selectors', () => {
     const result = manufacturersQuery.selectManufacturersLoading(state);
 
     expect(result).toBe(mockManufacturersState.loading);
-  });
-
-  it('selectManufacturersError should select manufacturers error', () => {
-    const mockManufacturersState: ManufacturersState = {
-      manufacturersData: {} as any,
-      loading: false,
-      errorMessage: 'Test'
-    };
-
-    const state = {
-      [MANUFACTURERS_FEATURE_KEY]: mockManufacturersState,
-    };
-
-    const result = manufacturersQuery.selectManufacturersError(state);
-
-    expect(result).toBe(mockManufacturersState.errorMessage);
   });
 });

@@ -10,7 +10,10 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { RenameDrawingComponent } from './rename-drawing.component';
 
-@Directive({ selector: '[formGroup]' })
+@Directive({
+  selector: '[formGroup]',
+  standalone: false
+})
 class FormGroupStubDirective {
   @Input() formGroup;
 }
