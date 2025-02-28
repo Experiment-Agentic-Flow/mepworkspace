@@ -246,17 +246,17 @@ describe(SelectModelPropertiesGridComponent.name, () => {
     });
 
     it('should not call updateDimensions on the grid, if visibility is changed but set to false', () => {
-      testSubject.component.visible = false;
+      testSubject.component.isVisible = false;
 
-      testSubject.component.ngOnChanges({ visible: {} as SimpleChange });
+      testSubject.component.ngOnChanges({ isVisible: {} as SimpleChange });
 
       expect(mepGridInstanceSpy.updateDimensions).not.toHaveBeenCalled();
     });
 
     it('should call updateDimensions on the grid, if visibility is changed and set to true', () => {
-      testSubject.component.visible = true;
+      testSubject.component.isVisible = true;
 
-      testSubject.component.ngOnChanges({ visible: {} as SimpleChange });
+      testSubject.component.ngOnChanges({ isVisible: {} as SimpleChange });
 
       expect(mepGridInstanceSpy.updateDimensions).toHaveBeenCalled();
     });

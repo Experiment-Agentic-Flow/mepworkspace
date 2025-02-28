@@ -103,11 +103,12 @@ export class ModelsEffects {
         const properties = new Map<string, PropertyInfo>();
         psetDefinition.items.forEach((pset) => {
           pset.props.forEach((prop) => {
-            let id = prop.name + ',' + pset.name;
-            let propName = prop.name;
-            let setName = pset.name;
-            let type = prop.type;
-            let property: PropertyInfo = { id: id, name: propName, setName: setName, type: type };
+            let property: PropertyInfo = {
+              id: `${prop.name},${pset.name}`,
+              name: prop.name,
+              setName: pset.name,
+              type: prop.type
+            };
             properties.set(property.id, property);
           });
         });
