@@ -270,7 +270,7 @@ describe('TakeoffAuditTrailComponent', () => {
       expect(duplicatePanel.isDrawingSelectionEnabled).toBeTruthy();
     });
 
-    it('should clear selection audit trail grid when duplication is success', () => {
+    it('should reload audit trail grid when duplication is success', () => {
       const auditTrailGrid = fixture.debugElement
         .query(By.directive(TakeoffAuditTrailGridComponent))
         .injector.get(TakeoffAuditTrailGridComponent);
@@ -283,31 +283,10 @@ describe('TakeoffAuditTrailComponent', () => {
       const duplicatePanel = fixture.debugElement
         .query(By.directive(TakeoffDuplicateItemComponent))
         .injector.get(TakeoffDuplicateItemComponent);
-      const deselectSpy = jest.spyOn(auditTrailGrid, 'clearRowSelection');
-      const refreshAuditTrailSpy = jest.spyOn(component, 'refreshAuditTrail');
+      const reloadAuditTrailSpy = jest.spyOn(component, 'reloadAuditTrail');
       duplicatePanel.duplicationSuccess.emit();
 
-      expect(deselectSpy).toHaveBeenCalled();
-      expect(refreshAuditTrailSpy).toHaveBeenCalled();
-    });
-
-    it('should refresh audit trail grid when duplication is success', () => {
-      const auditTrailGrid = fixture.debugElement
-        .query(By.directive(TakeoffAuditTrailGridComponent))
-        .injector.get(TakeoffAuditTrailGridComponent);
-      auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-
-      // Act
-      auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ description: 'item-description' });
-      fixture.detectChanges();
-
-      const duplicatePanel = fixture.debugElement
-        .query(By.directive(TakeoffDuplicateItemComponent))
-        .injector.get(TakeoffDuplicateItemComponent);
-      const refreshAuditTrailSpy = jest.spyOn(component, 'refreshAuditTrail');
-      duplicatePanel.duplicationSuccess.emit();
-
-      expect(refreshAuditTrailSpy).toHaveBeenCalled();
+      expect(reloadAuditTrailSpy).toHaveBeenCalled();
     });
 
     describe('TruEst_MultipleDuplicateAuditTrail', () => {
@@ -342,21 +321,19 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   describe('on Duplicate Success', () => {
-    it('should refresh audit trail item grid, clear the row selection and reset duplicate successfully flag when onDuplicationSuccess() is called', () => {
+    it('should reload audit trail item grid and reset duplicate successfully flag when onDuplicationSuccess() is called', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
       const component = fixture.componentInstance;
       const auditTrailGrid = fixture.debugElement
         .query(By.directive(TakeoffAuditTrailGridComponent))
         .injector.get(TakeoffAuditTrailGridComponent);
       auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ clearRowSelection() {} } } };
-      const clearRowSelectionSpy = jest.spyOn(auditTrailGrid, 'clearRowSelection');
-      const refreshAuditTrailItemSpy = jest.spyOn(component, 'refreshAuditTrail');
-
+      const reloadAuditTrailSpy = jest.spyOn(component, 'reloadAuditTrail');
+      
       fixture.detectChanges();
       component.onDuplicationSuccess();
-
-      expect(refreshAuditTrailItemSpy).toHaveBeenCalled();
-      expect(clearRowSelectionSpy).toHaveBeenCalled();
+      
+      expect(reloadAuditTrailSpy).toHaveBeenCalled();
       expect(takeoffFacade.resetIsDuplicatedSuccessfully).toHaveBeenCalled();
     });
   });
