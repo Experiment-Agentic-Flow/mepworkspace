@@ -1038,13 +1038,19 @@
     "duplicateAssemblyCount": "How many times would you like to duplicate this Assembly?",        
     "searchBarPlaceholderItems": "Search in Item Description or Code or Part Number, or WBS Item Name or Code",
     "searchBarPlaceholderAssemblies": "Search in Assembly Name or Code or Part Number, or WBS Item Name or Code",
-    "clearButtonTooltip": "Clear the search text and results",
     "assembliesRadioButton": "Assemblies",
     "itemsRadioButton": "Items",
     "chooseItemToUpdateForAssembly": "Choose Item for Assembly Member",    
     "chooseItemToAddForAssembly": "Choose Item to add as an Assembly Member",    
     "browseForLabel": "Browse For:",
     "costLibraryLabel": "Cost Library:",
+    "searchLabel": "Search:"
+  },
+
+  "chooseWbsItemBrowser": {
+    "chooseWbsItem": "Choose Wbs Item",
+    "failedToLoadWbsHierarchy": "Failed to load WbsHierarchy",
+    "searchBarPlaceholder": "Search in Code or Name",
     "searchLabel": "Search:"
   },
 

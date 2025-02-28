@@ -35,10 +35,15 @@ export interface UserDataModelValue {
   selectedNavMenu: string;
   application: UserAppSettingsApplication;
   reprice: UserAppSettingsReprice;
+  chooseWbsItem: UserAppChooseWbsItem;
 }
 
 export interface UserAppSettingsReprice {
   selectedEstimateItemFieldNames: string[];
+}
+
+export interface UserAppChooseWbsItem {
+  search: UserAppSettingsSearch;
 }
 
 export interface UserAppSettingsViews {
