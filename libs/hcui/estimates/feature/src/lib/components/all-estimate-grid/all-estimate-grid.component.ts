@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
-import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { cloneDeep } from 'lodash';
@@ -11,6 +11,7 @@ import { combineLatest, filter, take, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Component({
   selector: 'mep-hcui-all-estimate-grid',
@@ -33,6 +34,8 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   projectId: string;
   selectedEstimateId: string;
   isSelectedEstimateProjectDeleted = false;
+  isInvalidMcaaSnackbarVisible = false;
+  invalidMcaaSnackbarConfig = null;
 
   constructor(
     private gridConfig: AllEstimateGridConfig,
@@ -49,6 +52,14 @@ export class HcuiAllEstimateGridComponent implements OnInit {
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => {
       this.gridOptions.stateStoring.storageKey = `all-estimates-user-state-${userId}`;
     });
+    this.invalidMcaaSnackbarConfig = {
+      id: SnackbarNames.CopyEstimateTakeoffInvalidMcaa,
+      icon: 'ticons ticons-solid_alert',
+      content: 'The estimate has MCAA labor items but there is no valid MCAA token. Please add the token and try again.',
+      type: 'snack-warning',
+      okBtnText: 'Add Token',
+      showCloseBtn: true
+    }
   }
 
   ngOnInit(): void {
@@ -95,13 +106,25 @@ export class HcuiAllEstimateGridComponent implements OnInit {
     this.estimatesFacade.setIsOnManageEstimate(false);
   }
 
+  onRowDblClick(estimate: HcuiEstimateViewModel) {
+    this.estimatesFacade.selectEstimate(estimate.id);
+  }
+
+  onCopyEstimateTakeoff(estimate: Estimate) {
+    this.isInvalidMcaaSnackbarVisible = true;
+  }
+
+  onSnackbarAddMcaaTokenClicked() {
+    throw new Error('Method not implemented.');
+  }
+
+  onInvalidMcaaSnackbarCloseClicked() {
+    this.isInvalidMcaaSnackbarVisible = false;
+  }
+
   private setEstimateViewModelAndProjectIdFromSelectedEstimate(estimate: HcuiEstimate) {
     const selectedEstimate = cloneDeep(estimate);
     this.estimateViewModel = selectedEstimate;
     this.projectId = selectedEstimate.projectId ?? NO_PROJECT;
-  }
-
-  onRowDblClick(estimate: HcuiEstimateViewModel) {
-    this.estimatesFacade.selectEstimate(estimate.id);
   }
 }
