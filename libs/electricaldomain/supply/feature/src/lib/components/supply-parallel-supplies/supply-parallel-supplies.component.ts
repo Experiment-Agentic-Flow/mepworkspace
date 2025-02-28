@@ -23,31 +23,34 @@ defineCustomElements();
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class SupplyParallelSuppliesComponent {
-  constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {
-    this.isSingleSupplyParallelMode = true;
-    this.parallelMode = "";
-    this.numberInParallel$ = supplyFacade.fetchedNumberInParallel$;
-    this.numberInParallelOptions$ = supplyFacade.fetchedNumberInParallelOptions$;
+  static validationGroup = 'ParallelSupplies';
 
-    this.supplyFacade.fetchedNumberInParallel$
-      .pipe(takeUntilDestroyed()).subscribe(noInPara => this.numberInParallel = noInPara ?? null);
+  readonly noParallelSuppliesInputName: string = 'noParallelSupplies';
 
-    this.numberInParallelOptions$ = this.supplyFacade.fetchedNumberInParallelOptions$;
-  }
+  noParallelSuppliesOptions$: Observable<NumberOptions | undefined>;
 
-  //   @Input() numberInParallel: number | undefined;
-  numberInParallel$: Observable<number | undefined>;
-
-  //   @Input() numberInParallelOptions: NumberOptions | undefined;
-  numberInParallelOptions$: Observable<NumberOptions | undefined>;
-
-  numberInParallel: number | null = null;
-
-  @Output() isValid = new EventEmitter();
+  noParallelSupplies: number | null = null;
 
   isSingleSupplyParallelMode: boolean;
 
   parallelMode: string;
+
+  constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {
+    this.isSingleSupplyParallelMode = true;
+    this.parallelMode = "";
+
+    this.noParallelSuppliesOptions$ = this.supplyFacade.fetchedNumberInParallelOptions$;
+
+    this.supplyFacade.fetchedNumberInParallel$.pipe(takeUntilDestroyed()).subscribe(
+      noParallelSupplies => this.noParallelSupplies = noParallelSupplies ?? null
+    );
+
+    this.supplyFacade.updateConnectionAndVoltageValidationErrors(
+      true,
+      SupplyParallelSuppliesComponent.validationGroup,
+      this.noParallelSuppliesInputName
+    );
+  }
 
   validateNoSuppliesInParallelModel = validateNumberModel;
 
@@ -59,49 +62,48 @@ export class SupplyParallelSuppliesComponent {
     this.changeNoParallelSupplies(noSuppliesInPara, opts, -1);
   }
 
-  changeNoParallelSupplies(noSuppliesInPara: number | null, opts: NumberOptions, adjustment: number): void {
-    let newNoSuppliesInPara: number = 0;
+  changeNoParallelSupplies(noParallelSupplies: number | null, opts: NumberOptions, adjustment: number): void {
+    let newNoParallelSupplies: number = 0;
 
-    if (noSuppliesInPara !== null){
-      newNoSuppliesInPara = noSuppliesInPara + adjustment;
+    if (noParallelSupplies !== null){
+      newNoParallelSupplies = noParallelSupplies + adjustment;
 
-      if (!this.isNoInParallelValid(newNoSuppliesInPara, opts)) {
+      if (!this.isNoParallelSuppliesValid(newNoParallelSupplies, opts)) {
         return;
       }
     }
 
-    this.numberInParallel = newNoSuppliesInPara;
-    this.store.dispatch(setNumberInParallel({ numberInParallel: this.numberInParallel }));
+    this.noParallelSupplies = newNoParallelSupplies;
+    this.store.dispatch(setNumberInParallel({ numberInParallel: this.noParallelSupplies }));
 
     // todo: Add to facade:
     // this.supplyFacade.updateApplyEnable(isNoSuppliesInParaValid);
   }
 
-  onNoSuppliesInParaEditing(noSuppliesInPara: number | null, opts: NumberOptions, noSuppliesInParaModel: NgModel): void {
+  onNoParallelSuppliesEditing(model: NgModel, opts: NumberOptions): void {
  
-    const isNoSuppliesInParaValid = this.isNoInParallelValid(noSuppliesInPara, opts);
+    const isValid = this.isNoParallelSuppliesValid(model.value, opts);
  
-    // todo: Add to facade:
-    // this.supplyFacade.updateApplyEnable(isNoSuppliesInParaValid);
+    this.supplyFacade.updateConnectionAndVoltageValidationErrors(
+      isValid,
+      SupplyParallelSuppliesComponent.validationGroup,
+      model.name
+    );
   }
 
-  onNoSuppliesInParaEditComplete(noSuppliesInPara: number | null, opts: NumberOptions, noSuppliesInParaModel: NgModel): void {
+  onNoParallelSuppliesEditComplete(noParallelSupplies: number | null, opts: NumberOptions): void {
  
-    const isNoSuppliesInParaValid = this.isNoInParallelValid(noSuppliesInPara, opts);
+    const isValid = this.isNoParallelSuppliesValid(noParallelSupplies, opts);
  
-    if ((noSuppliesInPara !== null) && isNoSuppliesInParaValid) {
-      // todo: Add to facade:
-      this.store.dispatch(setNumberInParallel({ numberInParallel: noSuppliesInPara }));
+    if (isValid) {
+      this.supplyFacade.updateNoParallelSupplies(noParallelSupplies!);
     }
-  
-    // todo: Add to facade:
-    // this.supplyFacade.updateApplyEnable(isNoSuppliesInParaValid);
   }
 
-  isNoInParallelValid(noSuppliesInPara: number | null, opts: NumberOptions): boolean {
-    if (noSuppliesInPara === 0) {
+  isNoParallelSuppliesValid(noParallelSupplies: number | null, opts: NumberOptions): boolean {
+    if (noParallelSupplies === 0) {
       return true;
     }
-    return isNumberValid(noSuppliesInPara, opts);
+    return isNumberValid(noParallelSupplies, opts);
   }
 }

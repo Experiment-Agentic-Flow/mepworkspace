@@ -77,5 +77,9 @@ export class SupplyFacade {
       SupplyActions.validityChecked({ 
         isValid: isValid, validationSection: 'FaultConditions', validationGroup: validationGroup, validationName: validationName })
     );
-  }  
+  }
+
+  updateNoParallelSupplies(noParallelSupplies: number) {
+    this.store.dispatch(SupplyActions.setNumberInParallel({ numberInParallel: noParallelSupplies }));
+  }
 }
