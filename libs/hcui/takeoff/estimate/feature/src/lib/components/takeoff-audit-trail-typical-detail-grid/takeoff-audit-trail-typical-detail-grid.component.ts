@@ -19,7 +19,7 @@ import { TakeoffAuditTrailTypicalDetailGridExtensionMethods } from './configurat
       EstimateTakeoffFacade,
     ],
 })
-export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDestroy, OnChanges {
+export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) typicalDetailGrid: MEPGridComponent;
   @Input() data;
   @Input() estimateId;
@@ -29,7 +29,6 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
   gridOptions: MEPGridOptions;
   dataLoaded = false;
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
-  selectedWbsCategoryName: string;
   estimateWbsTrees: WorkBreakdownTree[] = [];
 
   constructor(
@@ -40,6 +39,7 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
     ) { }
 
   ngOnInit(): void {
+    this.createGridOptions();
     this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(take(1)).subscribe((estimateTrees) => {
       this.estimateWbsTrees = estimateTrees;
     });
@@ -71,25 +71,11 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
     });
   }
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.selectedWbsCategory?.currentValue) {
-      const wbsCategoryName = changes.selectedWbsCategory.currentValue.name;
-      this.selectedWbsCategoryName = wbsCategoryName;
-    }
-    this.createGridOptions();
-  }
-
   loadWbsLookUpData = (cell) => {
     const treeName = this.getWbsTreeNameFromDatafield(cell.column.dataField);
     const activeCategoryNodes: WbsNode[] = this.wbsTreeActiveNodesDictionary[treeName] ?? [];
     const categoryColor = this.estimateWbsTrees.find((tree) => tree.name === treeName)?.color;
     const wbsColumn = this.takeoffAuditTrailTypicalDetailGridColumnDefinition.wbsColumns.find((col) => col.name === cell.column.name);
-
-    if (cell.column.name?.toLowerCase() === this.selectedWbsCategoryName?.toLocaleLowerCase()) {
-      return {
-        isHidden: true,
-      };
-    }
 
     if (cell.column.name === wbsColumn?.name) {
       return {
