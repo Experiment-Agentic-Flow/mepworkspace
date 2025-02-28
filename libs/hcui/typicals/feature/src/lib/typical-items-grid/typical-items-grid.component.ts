@@ -24,7 +24,7 @@ import { CommonModule } from '@angular/common';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AssemblyType, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TypicalItemsGridExtensionMethods } from './configuration/typical-items-grid-extension-methods';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
@@ -34,6 +34,7 @@ import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService 
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { featureScopeFactory } from '../transloco.scope';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mep-typical-items-grid',
@@ -73,6 +74,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>([]);
   selectedWbsCategoryName: string;
   items: EstimateLineItem[];
+  isEditTypical: boolean;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -81,7 +83,8 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     private typicalItemsColumnDefinition: TypicalItemsGridColumnDefinition,
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private translocoService: TranslocoService,
-    private estimateTakeoffApi: EstimateTakeoffApi
+    private estimateTakeoffApi: EstimateTakeoffApi,
+    private route: ActivatedRoute
   ) {
     this.items = this.estimateTakeoffApi.getSelectedItems();
     effect(() => {
@@ -93,6 +96,8 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(take(1)).subscribe((estimateTrees) => {
       this.estimateWbsTrees = estimateTrees;
     });
+
+    this.isEditTypical = this.route.snapshot.queryParamMap.get('isEditTypicals') === 'true' ? true : false;
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -250,27 +255,52 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
       .filter((item) => item.annotationGroupId)
       .map((item) => item.annotationGroupId);
 
-    const loadItems =
-      validAnnotationGroupIds.length > 0
-        ? store.load().then((items) => {
-            const additionalKeys = (items as any)
-              .filter(
-                (item) =>
-                  validAnnotationGroupIds.includes(item.annotationGroupId) ||
-                  selectedItems.some((selectedItem) => selectedItem.id === item.id)
-              )
-              .map((item) => item.id);
-            selectedItemsIds.push(...additionalKeys);
-          })
-        : Promise.resolve().then(() => {
-            selectedItemsIds = selectedItems.map((item) => item.id);
-          });
+    if (this.isEditTypical) {
+      let lengthItemWithAutomaticFittings = this.items.filter((item) => {
+        if (item.catalog !== Catalog.Custom) {
+          return (
+            validAnnotationGroupIds.includes(item.annotationGroupId) &&
+            selectedItems.some((selectedItem) => selectedItem.id === item.id)
+          );
+        }
+      });
 
-    loadItems.then(() => {
-      selectedItemsIds.forEach((key) => store.remove(key));
-      dataSource.reload();
-      this.onItemRemoved.emit(selectedItemsIds);
-    });
+      if (lengthItemWithAutomaticFittings.length > 0) {
+        // add the ids of the respective line length item with his automatic fittings
+        selectedItemsIds.push(
+          ...this.items
+            .filter((item) =>
+              lengthItemWithAutomaticFittings.some(
+                (lengthItem) => lengthItem.annotationGroupId === item.annotationGroupId
+              )
+            )
+            .map((item) => item.id)
+        );
+      }
+
+      // add the ids of the selected items
+      selectedItemsIds.push(
+        ...this.items
+          .filter((item) => selectedItems.some((selectedItem) => selectedItem.id === item.id))
+          .map((item) => item.id)
+      );
+
+      // remove duplicates if the exist using Set
+      selectedItemsIds = [...new Set(selectedItemsIds)];
+    } else {
+      selectedItemsIds.push(
+        ...this.items
+          .filter(
+            (item) =>
+              validAnnotationGroupIds.includes(item.annotationGroupId) ||
+              selectedItems.some((selectedItem) => selectedItem.id === item.id)
+          )
+          .map((item) => item.id)
+      );
+    }
+    selectedItemsIds.forEach((key) => store.remove(key));
+    dataSource.reload();
+    this.onItemRemoved.emit(selectedItemsIds);
   }
 
   private prepareGridToolBar() {
