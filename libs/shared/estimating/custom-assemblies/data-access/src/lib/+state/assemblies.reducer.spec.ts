@@ -12,7 +12,7 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, initialState as defaultInitialState, reducer } from './assemblies.reducer';
-import { ASSEMBLY_CATEGORIES } from '../util/constants';
+import { AssemblyCategory } from '../util/assembly-category.enum';
 
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;
@@ -62,7 +62,7 @@ describe('Assemblies Reducer', () => {
       const loadAssemblyItemsSuccessAction = AssembliesActions.loadAssemblyItemsSuccess({
         assemblyId: 'id',
         items: assemblyItems,
-        assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION,
+        assemblyCategory: AssemblyCategory.Designation,
       });
 
       const newState = reducer(initialState, loadAssemblyItemsSuccessAction);
@@ -568,7 +568,7 @@ describe('Assemblies Reducer', () => {
   describe('loadAssemblyItems', () => {
     it('should load empty assembly items ', () => {
       const state = Object.freeze({ ...initialState });
-      const action = AssembliesActions.loadAssemblyItems({ selectedAssemblyId: '', assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION });
+      const action = AssembliesActions.loadAssemblyItems({ selectedAssemblyId: '', assemblyCategory: AssemblyCategory.Designation });
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
@@ -861,7 +861,7 @@ describe('Assemblies Reducer', () => {
       initialState.isSpinnerVisible = false;
       const state = Object.freeze({ ...initialState });
 
-      const deleteAssemblyAction = AssembliesActions.deleteAssembly({ assemblyId: '123', assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY });
+      const deleteAssemblyAction = AssembliesActions.deleteAssembly({ assemblyId: '123', assemblyCategory: AssemblyCategory.Assembly });
 
       const newState = reducer(state, deleteAssemblyAction);
       expect(newState).toEqual({

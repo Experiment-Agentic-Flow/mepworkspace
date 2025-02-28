@@ -59,7 +59,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   @ViewChild('unableLoadDataTemplate') unableLoadDataTemplate: TemplateRef<any>;
 
   @Input() assemblyCategory: string;
-  private readonly unsubscribe$ = new Subject<void>();
+  unsubscribe$ = new Subject<void>();
 
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;

@@ -1,6 +1,7 @@
 import { AssembliesHelper } from './assemblies.helper';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { AssemblyItemUi, ContentListItem, MeasureType, OperationType, TopazItem, ItemRequest, CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { is } from 'date-fns/locale';
 
 describe('AssembliesHelper', () => {
   describe('updateTopazAssemblyItems', () => {
@@ -79,6 +80,7 @@ describe('AssembliesHelper', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
       ]);
     });
@@ -330,7 +332,7 @@ describe('AssembliesHelper', () => {
             quantity: 0,
             frequency: 0,
             sanitizedProps: {},
-
+            isQuotedItem: false,
           },
         },
         {
@@ -343,7 +345,7 @@ describe('AssembliesHelper', () => {
             quantity: 0,
             frequency: 0,
             sanitizedProps: {},
-
+            isQuotedItem: false,
           },
         },
         {
