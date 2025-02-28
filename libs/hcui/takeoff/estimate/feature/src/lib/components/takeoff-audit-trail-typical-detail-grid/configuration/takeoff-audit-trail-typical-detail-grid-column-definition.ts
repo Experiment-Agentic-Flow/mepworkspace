@@ -1,14 +1,44 @@
 import { Injectable } from '@angular/core';
 import {
   createColumnOptions,
+  MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { AssemblyType, CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { filter, takeWhile } from 'rxjs';
+import { WbsAuditTrailExtendedCellTemplateComponent } from '@hcworkspace/hcui/wbs/feature';
 
 @Injectable()
 export class TakeoffAuditTrailTypicalDetailGridColumnDefinition  {
-
-  constructor(private translocoService: TranslocoService) {
+  isAlive = true;
+  wbsColumns: MEPColumnOptions[] = [];
+  
+  constructor(
+    private translocoService: TranslocoService,
+    private hcuiEstimatesApi: HcuiEstimatesApi
+  ) {
+    this.hcuiEstimatesApi.estimateWbsTreeList$
+      .pipe(
+        filter((wbsTrees) => wbsTrees && wbsTrees.length > 0),
+        takeWhile(() => this.isAlive)
+      )
+      .subscribe((wbsTrees) => {
+        this.wbsColumns = wbsTrees.map((tree) => {
+          return createColumnOptions({
+            name: this.formatWbsField(tree.name),
+            dataField: this.formatWbsField(tree.name),
+            caption: this.translocoService.translate('workBreakdownStructure.treeNames.' + tree.name),
+            customCellTemplate: {
+              templateName: 'wbsAuditTrailExtendedCellTemplate',
+              component: WbsAuditTrailExtendedCellTemplateComponent,
+            },
+            allowEditing: false,
+            width: 100,
+            allowFiltering: true,
+          });
+        });
+      });
   }
   
   catalogNumber = createColumnOptions({
@@ -122,9 +152,13 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition  {
       return lineItem.quantity;
     } else {
       return null
-    }
-    
+    }    
   }
   
-  
+   //returns the WorkBreakdown field with first letter lowercase: workBreakdownx
+   formatWbsField(defaultTreeName: string) {
+    return defaultTreeName === 'Work Breakdown'
+      ? 'workBreakdown1'
+      : defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
+  }
 }
