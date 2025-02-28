@@ -44,8 +44,8 @@ describe('WbsTagSelectComponent', () => {
     wbsFacade.selectedTagsForMultipleDuplicate = signal([]);
     wbsFacade.wbsNodes = signal([]);
     (wbsFacade.categoryWbsTagId = signal('')),
-      (wbsFacade.createNodeSuccess$ = new BehaviorSubject(null)),
-      (wbsFacade.lastCreatedNode$ = of({} as WbsNode));
+    (wbsFacade.createNodeSuccess$ = new BehaviorSubject(null)),
+    (wbsFacade.lastCreatedNode$ = of({} as WbsNode));
 
     TestBed.configureTestingModule({
       imports: [
