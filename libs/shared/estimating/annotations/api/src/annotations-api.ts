@@ -40,7 +40,7 @@ export abstract class AnnotationsApi {
    */
   readonly filterableAnnotationGroups$: Observable<AnnotationGroup[]>;
 
-  /** Emits the annotations groups filtered:
+  /** Emits the visible annotations groups filtered:
    * - by Users, Layers and Annotation Type from the UI;
    * - or alternatively, by takeoffIds set via the `updateFilterTakeoffIds` method.
    * - and by subJobId if is set or non-takeoffs annotations.
