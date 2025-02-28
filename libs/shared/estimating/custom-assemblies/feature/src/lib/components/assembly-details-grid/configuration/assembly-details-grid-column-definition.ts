@@ -53,7 +53,7 @@ export class AssemblyDetailsGridColumnDefinition {
     return createColumnOptions({
       dataField: 'isQuotedItem',
       dataType: 'boolean',
-      caption: "Quoted Item",
+      caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.quotedItem'),
       allowResizing: false,
       allowSorting: false,
       allowFiltering: false,

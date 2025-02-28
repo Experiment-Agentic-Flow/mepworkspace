@@ -10,7 +10,6 @@ import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assembli
  **/
 @Injectable()
 export class AssemblyDetailsGridConfig {
-  options: MEPGridOptions;
 
   constructor(
     public columnDefinitions: AssemblyDetailsGridColumnDefinition,
@@ -18,10 +17,12 @@ export class AssemblyDetailsGridConfig {
     private applicationSettingsApi: ApplicationSettingsApi,
   ) { }
 
-  getGridOptions = (assemblyCategory: string): MEPGridOptions => createGridOptions({
-    columns: this.getGridColumns(assemblyCategory),
-    currencySymbol: this.regionService.getCurrencySymbolBasedOnRegion(this.applicationSettingsApi.region()),
-  });
+  getGridOptions = (assemblyCategory: string): MEPGridOptions => {
+      return createGridOptions({
+        columns: this.getGridColumns(assemblyCategory),
+        currencySymbol: this.regionService.getCurrencySymbolBasedOnRegion(this.applicationSettingsApi.region()),
+      });
+  }
 
   private getGridColumns(assemblyCategory: string) {
     const gridColumns = [
