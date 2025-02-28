@@ -25,7 +25,6 @@ export const environment: IEnvironment = {
     addersElevation: false,
     settings: true,
     layerTemplates: false,
-    autoCountTool: false,
     automateTakeoffTool: false,
     areaTool: false,
     mergeSplit: false,
@@ -66,10 +65,6 @@ export const environment: IEnvironment = {
       drawingCompareFeatureCount: 5000,
       drawingCompareFeaturePercent: 40,
     };
-  },
-  get extendedProjectsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/extendedprojects/project';
-    //return "http://localhost:35663/extendedprojects/project";
   },
   get featureFlagURI() {
     return 'https://dev-services.trimbleplatform.ninja/featureflags';

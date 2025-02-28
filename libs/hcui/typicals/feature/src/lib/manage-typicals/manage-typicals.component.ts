@@ -190,7 +190,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   closePopUp() {
     this.closeManageTypicalsPopUp.emit(false);
     this.manageTypicalsForm.reset();
-    this.typicalsFacade.resetTypical();
+    this.typicalsFacade.resetTypical();    
 
     //remove outlet route
     const outlets = {};
@@ -283,10 +283,10 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
 
   onItemRemoved(estimateLineItemIds: string[]): void {
     this.estimateLineItemIds = this.estimateLineItemIds.filter((id) => !estimateLineItemIds.includes(id));
-    this.estimatesTakeoffApi.deleteSelectedItems(estimateLineItemIds);
   }
 
   ngOnDestroy(): void {
+    this.estimatesTakeoffApi.setSelectedItems([]);
     this.unsubscribe$.next();
   }
 }

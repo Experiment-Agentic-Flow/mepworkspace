@@ -58,8 +58,8 @@ describe('StylesFacade', () => {
       highlighterColor: '',
     };
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === stylesQuery.getCompanyStyles) {
+    jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+      if (selector === (stylesQuery.getCompanyStyles as any)) {
         return of(companyStyles);
       }
       return EMPTY;
@@ -78,7 +78,7 @@ describe('StylesFacade', () => {
 
       const action = StylesActions.loadCompanyStyles({ region: 'US' });
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+      jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
       TestBed.inject(StylesFacade);
 
@@ -93,7 +93,7 @@ describe('StylesFacade', () => {
 
       const action = StylesActions.loadCompanyStyles({ region: 'US' });
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+      jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
       TestBed.inject(StylesFacade);
 
@@ -108,7 +108,7 @@ describe('StylesFacade', () => {
 
       const action = StylesActions.loadCompanyStyles({ region: null });
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+      jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
       TestBed.inject(StylesFacade);
 
@@ -123,21 +123,21 @@ describe('StylesFacade', () => {
 
       const action1 = StylesActions.loadCompanyStyles({ region: 'US' });
       const mockStore = TestBed.inject(Store);
-      const dispatchSpy = spyOn(mockStore, 'dispatch');
+      const dispatchSpy = jest.spyOn(mockStore, 'dispatch');
 
       TestBed.inject(StylesFacade);
 
       await Promise.resolve();
 
-      expect(dispatchSpy.calls.all()[0].args).toEqual([action1]);
+      expect(dispatchSpy.mock.calls[0]).toEqual([action1]);
 
       licenseAccountIdSignal.set('test2');
 
       const action2 = StylesActions.loadCompanyStyles({ region: 'US' });
       await Promise.resolve();
 
-      expect(dispatchSpy.calls.all().length).toBe(2);
-      expect(dispatchSpy.calls.all()[1].args).toEqual([action2]);
+      expect(dispatchSpy.mock.calls.length).toBe(2);
+      expect(dispatchSpy.mock.calls[1]).toEqual([action2]);
     });
   });
 
@@ -155,8 +155,8 @@ describe('StylesFacade', () => {
       highlighterColor: '',
     };
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === stylesQuery.getJobStyles) {
+    jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+      if (selector === (stylesQuery.getJobStyles as any)) {
         return of(jobStyles);
       }
       return EMPTY;
@@ -173,18 +173,18 @@ describe('StylesFacade', () => {
     const JOB_ID = 'job-id';
     const action = StylesActions.loadJobStyles({ jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical });
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'dispatch');
+    jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
     const subject = TestBed.inject(StylesFacade);
     subject.loadJobStyles(JOB_ID, DiscriminatorIndustry.Electrical);
 
-    expect(mockStore.dispatch).toHaveBeenCalledOnceWith(action);
+    expect(mockStore.dispatch).toHaveBeenCalledExactlyOnceWith(action);
   });
 
   it('toggleCreateStyleDialog() should dispatch the action toggleCreateStyleDialog', () => {
     const action = StylesActions.toggleCreateStyleDialog();
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'dispatch');
+    jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
     const subject = TestBed.inject(StylesFacade);
     subject.toggleCreateStyleDialog();
@@ -195,7 +195,7 @@ describe('StylesFacade', () => {
   it('toggleAddCompanyStylesDialog() should dispatch the action toggleAddCompanyStylesDialog', () => {
     const action = StylesActions.toggleAddCompanyStylesDialog();
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'dispatch');
+    jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
     const subject = TestBed.inject(StylesFacade);
     subject.toggleAddCompanyStylesDialog();
@@ -209,7 +209,7 @@ describe('StylesFacade', () => {
       layerName: 'layer-name',
     });
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'dispatch');
+    jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
     const subject = TestBed.inject(StylesFacade);
     subject.toggleCreateStyleForLayerDialog('layer-id', 'layer-name');
@@ -220,7 +220,7 @@ describe('StylesFacade', () => {
   it('forceClosePopupDialogs() should dispatch the action forceClosePopupDialogs', () => {
     const action = StylesActions.forceClosePopupDialogs();
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'dispatch');
+    jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
     const subject = TestBed.inject(StylesFacade);
     subject.forceClosePopupDialogs();
@@ -232,7 +232,7 @@ describe('StylesFacade', () => {
     const mockStyle = <any>{ name: 'test' };
     const action = StylesActions.createCompanyStyle({ style: mockStyle });
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'dispatch');
+    jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
     const subject = TestBed.inject(StylesFacade);
     subject.createCompanyStyle(mockStyle);
@@ -244,7 +244,7 @@ describe('StylesFacade', () => {
     const mockStyle = <any>{ name: 'test' };
     const action = StylesActions.createJobStyle({ style: mockStyle });
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'dispatch');
+    jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
     const subject = TestBed.inject(StylesFacade);
     subject.createJobStyle(mockStyle);
@@ -260,7 +260,7 @@ describe('StylesFacade', () => {
       layerName: 'layer-name',
     });
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'dispatch');
+    jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
     const subject = TestBed.inject(StylesFacade);
     subject.createCompanyStyleForNewLayer(mockStyle, 'layer-id', 'layer-name');
@@ -276,7 +276,7 @@ describe('StylesFacade', () => {
       layerName: 'layer-name',
     });
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'dispatch');
+    jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
     const subject = TestBed.inject(StylesFacade);
     subject.createJobStyleForNewLayer(mockStyle, 'layer-id', 'layer-name');
@@ -288,7 +288,7 @@ describe('StylesFacade', () => {
     const mockStyleId = 'test';
     const action = StylesActions.setSelectedStyle({ styleId: mockStyleId });
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'dispatch');
+    jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
     const subject = TestBed.inject(StylesFacade);
     subject.setSelectedStyle(mockStyleId);
@@ -300,7 +300,7 @@ describe('StylesFacade', () => {
     const mockStyle = <any>{ name: 'test' };
     const action = StylesActions.editCompanyStyle({ style: mockStyle });
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'dispatch');
+    jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
     const subject = TestBed.inject(StylesFacade);
     subject.editCompanyStyle(mockStyle);
@@ -312,7 +312,7 @@ describe('StylesFacade', () => {
     const mockStyle = <any>{ name: 'test' };
     const action = StylesActions.editJobStyle({ style: mockStyle });
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'dispatch');
+    jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
     const subject = TestBed.inject(StylesFacade);
     subject.editJobStyle(mockStyle);
@@ -323,7 +323,7 @@ describe('StylesFacade', () => {
   it('clearSelectedStyle() should dispatch the action clearSelectedStyle', () => {
     const action = StylesActions.clearSelectedStyle();
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'dispatch');
+    jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
     const subject = TestBed.inject(StylesFacade);
     subject.clearSelectedStyle();
@@ -334,7 +334,7 @@ describe('StylesFacade', () => {
   it('setSelectedStyle() should dispatch the action setSelectedStyle', () => {
     const action = StylesActions.setSelectedStyle({ styleId: 'test' });
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'dispatch');
+    jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
     const subject = TestBed.inject(StylesFacade);
     subject.setSelectedStyle('test');
@@ -345,7 +345,7 @@ describe('StylesFacade', () => {
   it('setActiveStyle() should dispatch the action setActiveStyle', () => {
     const action = StylesActions.setActiveStyle({ styleId: 'test' });
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'dispatch');
+    jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
     const subject = TestBed.inject(StylesFacade);
     subject.setActiveStyle('test');
@@ -356,7 +356,7 @@ describe('StylesFacade', () => {
   it('resetActiveStyle() should dispatch the action resetActiveStyle', () => {
     const action = StylesActions.resetActiveStyle();
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'dispatch');
+    jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
     const subject = TestBed.inject(StylesFacade);
     subject.resetActiveStyle();
@@ -367,7 +367,7 @@ describe('StylesFacade', () => {
   it('clearJobStyles() should dispatch the action clearJobStyles', () => {
     const action = StylesActions.clearJobStyles();
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'dispatch');
+    jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
     const subject = TestBed.inject(StylesFacade);
     subject.clearJobStyles();
@@ -378,7 +378,7 @@ describe('StylesFacade', () => {
   it('deleteCompanyStyle() should dispatch the action deleteCompanyStyle', () => {
     const action = StylesActions.deleteCompanyStyle();
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'dispatch');
+    jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
     const subject = TestBed.inject(StylesFacade);
     subject.deleteCompanyStyle();
@@ -389,7 +389,7 @@ describe('StylesFacade', () => {
   it('deleteJobStyle() should dispatch the action deleteJobStyle', () => {
     const action = StylesActions.deleteJobStyle();
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'dispatch');
+    jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
     const subject = TestBed.inject(StylesFacade);
     subject.deleteJobStyle();
@@ -401,7 +401,7 @@ describe('StylesFacade', () => {
     const mockInput = <any>{ styleIds: ['test'], jobId: 'test' };
     const action = StylesActions.addCompanyStylesToJob(mockInput);
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'dispatch');
+    jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
     const subject = TestBed.inject(StylesFacade);
     subject.addCompanyStylesToJob(['test'], 'test');

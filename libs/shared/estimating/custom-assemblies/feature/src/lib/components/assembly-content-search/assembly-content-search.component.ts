@@ -1,5 +1,4 @@
-import { Component, Inject, Input, OnInit } from '@angular/core';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Component, Input, OnInit } from '@angular/core';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import {
   ContentSearchOptions,
@@ -7,19 +6,14 @@ import {
   SharedContentUnifiedSearchFeatureModule,
 } from '@hcworkspace/shared/content/unified-search/feature';
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, ASSEMBLY_CATEGORIES } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
-  AssemblyItemUi,
-  CalculationBaseType,
   ContentSearchType,
-  ItemSourceType,
-  MeasureType,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
-import { Guid } from 'guid-typescript';
 import { AssembliesSearchConfigFactoryService } from '../../services/assemblies-search-config-factory.service';
 import { combineLatest, Observable } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
@@ -96,8 +90,13 @@ export class AssemblyContentSearchComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.assembliesProviderConfig$ = this.assembliesContentSearchConfigFactoryService.searchProviderConfigs$.pipe(take(1));
-
+    if (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) {
+      this.assembliesProviderConfig$ = this.assembliesContentSearchConfigFactoryService.designationsSearchProviderConfigs$.pipe(take(1));
+    }
+    else{
+      this.assembliesProviderConfig$ = this.assembliesContentSearchConfigFactoryService.assemblyLibrarySearchProviderConfigs$.pipe(take(1));
+    }
+   
     this.assembliesProviderConfig$.pipe(take(1)).subscribe((providers) => {
       this.assembliesContentSearchOptions.providers.push(...providers);
     });
@@ -123,14 +122,8 @@ export class AssemblyContentSearchComponent implements OnInit {
               limit: this.Items_Limit,
             })
           );
-        } else {
-          let assemblyItem: AssemblyItemUi;
-          if (item.providerKey === Catalog.ItemLibrary) {
-            assemblyItem = this.convertFromItemLibraryItemToAssemblyItem(item);
-          } else {
-            assemblyItem = this.convertFromTopazToAssemblyItem(item);
-          }
-          this.assembliesFacade.addAssemblyItem(assemblyItem);
+        } else {          
+          this.assembliesFacade.addSearchItem(item);
         }
       });
   }
@@ -145,103 +138,14 @@ export class AssemblyContentSearchComponent implements OnInit {
               limit: this.Items_Limit,
             })
           );
-        } 
-        // else will Add the individual items included in the assembly chosen to add
+        } else {          
+          this.assembliesFacade.addSearchedAssemblyItems(item);
+        }
+        
       });
   }
 
   onToolbarItemClick(contentSearchType: ContentSearchType) {
     this.activeSearchTab = contentSearchType;
   }
-
-  private convertFromTopazToAssemblyItem(topazItem: any) {
-    let itemData0 = topazItem.data[0];
-
-    let priceUnit = 1;
-    if (itemData0.priceQuantity) {
-      priceUnit = itemData0.priceQuantity;
-    } else if (itemData0.laborQuantity) {
-      priceUnit = itemData0.laborQuantity;
-    }
-    let laborUnit = 1;
-    if (itemData0.laborQuantity) {
-      laborUnit = itemData0.laborQuantity;
-    } else if (itemData0.priceQuantity) {
-      laborUnit = itemData0.priceQuantity;
-    }
-
-    let assemblyItem = {
-      id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
-      sourceId: itemData0.id,
-      source: ItemSourceType.Topaz,
-      calculationBase:
-        itemData0.measureType === MeasureType.Length ? CalculationBaseType.Length : CalculationBaseType.Count,
-      measureType: itemData0.measureType, //Used to display proper icon in the grid
-      quantity: 1,
-      frequency: 1,
-      itemDescription: itemData0.itemDescription,
-      size: itemData0.size,
-      price: itemData0.unitPrice ?? 0,
-      labor: itemData0.laborHours ?? 0,
-      priceUnit: priceUnit,
-      laborUnit: laborUnit,
-      catalogNumber: itemData0.catalogNumber,
-      manufacturerName: itemData0.manufacturerName,
-      installationType: itemData0.installationType,
-      color: itemData0.color,
-      material: itemData0.material,
-      finish: itemData0.finish,
-    };
-
-    return assemblyItem;
-  }
-
-  private convertFromItemLibraryItemToAssemblyItem(item: any) {
-    let itemData0 = item.data[0];
-
-    let priceUnit = 1;
-    if (itemData0.itemProps.priceQuantity) {
-      priceUnit = itemData0.itemProps.priceQuantity;
-    } else if (itemData0.itemProps.laborQuantity) {
-      priceUnit = itemData0.itemProps.laborQuantity;
-    }
-    let laborUnit = 1;
-    if (itemData0.itemProps.laborQuantity) {
-      laborUnit = itemData0.itemProps.laborQuantity;
-    } else if (itemData0.itemProps.priceQuantity) {
-      laborUnit = itemData0.itemProps.priceQuantity;
-    }
-
-    let assemblyItem = {
-      id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
-      sourceId: itemData0.id,
-      source: ItemSourceType.ContentListManager,
-      calculationBase:
-        itemData0.itemProps.measureType.toLowerCase() === MeasureType.Length.toLowerCase()
-          ? CalculationBaseType.Length
-          : CalculationBaseType.Count, // The measureType from CustomLibrary is always in lowercase
-      measureType:
-        itemData0.itemProps.measureType.toLowerCase() === MeasureType.Count.toLowerCase()
-          ? MeasureType.Count
-          : MeasureType.Length, //Used to display proper icon in the grid
-      quantity: 1,
-      frequency: 1,
-      itemDescription: itemData0.description,
-      size: itemData0.itemProps.size,
-      price: itemData0.itemProps.unitPrice ?? 0,
-      labor: itemData0.itemProps.laborHours ?? 0,
-      priceUnit: priceUnit,
-      laborUnit: laborUnit,
-      catalogNumber: itemData0.itemProps.catalogNumber,
-      manufacturerName: itemData0.itemProps.manufacturerName,
-      installationType: null,
-      color: null,
-      material: itemData0.itemProps.material,
-      finish: null,
-    };
-
-    return assemblyItem;
-  }
-
-
 }

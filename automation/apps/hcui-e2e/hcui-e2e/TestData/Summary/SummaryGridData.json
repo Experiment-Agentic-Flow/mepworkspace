@@ -70,13 +70,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "10.00",
-    "Price": "787.68",
+    "Price": "681.97",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "787.68",
+    "NetPrice": "681.97",
     "Labor": "11.200",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "7.88",
+    "TotalPrice": "6.82",
     "TotalLabor": "0.112"
   },
   // 4
@@ -150,13 +150,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "10.00",
-    "Price": "787.68",
+    "Price": "681.97",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "787.68",
+    "NetPrice": "681.97",
     "Labor": "11.200",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "7.88",
+    "TotalPrice": "6.82",
     "TotalLabor": "0.112"
   },
   // 8
@@ -286,13 +286,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "66.00",
-    "Price": "2,330.36",
+    "Price": "610.38",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "2,330.36",
+    "NetPrice": "610.38",
     "Labor": "5.150",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "153.80",
+    "TotalPrice": "40.29",
     "TotalLabor": "0.340"
   },
   // 15
@@ -305,13 +305,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "11.00",
-    "Price": "1,577.00",
+    "Price": "413.04",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "1,577.00",
+    "NetPrice": "413.04",
     "Labor": "4.300",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "17.35",
+    "TotalPrice": "4.54",
     "TotalLabor": "0.047"
   },
   // 16
@@ -663,9 +663,9 @@
   // Summary Group by Supplier - Value as Supplier
   {
     "Supplier": "Supplier0",
-    "TotalPrice": "7.88",
+    "TotalPrice": "6.82",
     "TotalLabor": "0.112",
-    "TotalPriceInFooter": "$262.58",
+    "TotalPriceInFooter": "$261.52",
     "TotalLaborInFooter": "5.112"
   },
   // 38

@@ -7,6 +7,7 @@ import { MEPGridOptions } from '../options/grid-options';
  **/
 @Directive({
   selector: '[mepGridOptions]',
+  standalone: false
 })
 export class MEPGridOptionsDirective implements AfterViewInit {
   @Input('mepGridOptions') options: MEPGridOptions;

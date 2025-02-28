@@ -1,5 +1,4 @@
 import './lib/fabric-objects/fabric-types';
-export * from './lib/canvas-callback';
 export * from './lib/canvas-style';
 export * from './lib/canvas-tool';
 export * from './lib/canvas-tool-source';

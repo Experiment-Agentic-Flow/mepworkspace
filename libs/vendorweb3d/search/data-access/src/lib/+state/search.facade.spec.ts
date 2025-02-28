@@ -15,7 +15,7 @@ import {
 import { FILTER_INITIAL_STATE, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('SearchFacade', () => {
-  let actions$: ReplaySubject<any>;
+  let actions$: ReplaySubject<unknown>;
   let store: MockStore<SearchPartialState>;
   let searchFacade: Vendorweb3dSearchFacade;
 

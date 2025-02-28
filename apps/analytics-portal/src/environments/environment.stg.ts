@@ -128,7 +128,8 @@ export const environment = {
       qbr: '7d3c8e6f-586d-40c1-b776-a15c61fa1131',
       sellerMap: 'be4f9a92-acdf-42d1-be69-c29195d7d744',
       contractorPrioritization: 'eb76e353-19e1-4b05-b6a7-ef3c5c2c2f58',
-      sxQuoteAndOrderSupport: 'cf95a459-32e8-4a39-8020-5671b19cf6fd'
+      sxQuoteAndOrderSupport: 'cf95a459-32e8-4a39-8020-5671b19cf6fd',
+      fergusonBuildableContent : 'e3bfbda0-d66c-4e7e-9ea0-f266b90b051a'
     }
   }
 };

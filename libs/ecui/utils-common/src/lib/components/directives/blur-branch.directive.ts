@@ -8,8 +8,8 @@ import {Directive, Output, EventEmitter, OnInit, HostListener, ElementRef} from 
  * to and all of its children.
  */
 @Directive({
-  // tslint:disable-next-line: directive-selector
-  selector: '[blurbranch]'
+  selector: '[blurbranch]',
+  standalone: false
 })
 export class BlurBranchDirective {
 
