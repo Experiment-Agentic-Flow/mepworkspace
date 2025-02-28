@@ -1,7 +1,7 @@
 {
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
-    "types": ["jasmine"],
+    "types": ["jest"],
     "target": "ES2022"
   },
   "include": [],
