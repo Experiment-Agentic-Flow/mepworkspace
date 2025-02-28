@@ -1,14 +1,12 @@
 @import 'trimbleThemes/theme.scss';
 
 #viewSelector {
-  display: flex;
+   display: grid;
+  grid-template-columns: max-content max-content;
   align-items: center;
 
   .view-label {
-    flex: 1;
-    min-width: max-content;
     padding-right: 0px;
-    white-space: nowrap;
     padding-top: 7px;
   }
 }
