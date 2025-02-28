@@ -12,6 +12,7 @@ import { StateService } from '../../application-services/state.service';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-hcui-all-estimate-grid',
@@ -42,7 +43,8 @@ export class HcuiAllEstimateGridComponent implements OnInit {
     private estimatesFacade: HcuiEstimatesFacade,
     private stateService: StateService,
     private route: ActivatedRoute,
-    private projectsApi: ProjectsApi
+    private projectsApi: ProjectsApi,
+    private translocoService: TranslocoService
   ) {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
@@ -55,9 +57,9 @@ export class HcuiAllEstimateGridComponent implements OnInit {
     this.invalidMcaaSnackbarConfig = {
       id: SnackbarNames.CopyEstimateTakeoffInvalidMcaa,
       icon: 'ticons ticons-solid_alert',
-      content: 'The estimate has MCAA labor items but there is no valid MCAA token. Please add the token and try again.',
+      content: this.translocoService.translate('mepEstimates.copyEstimateWithMcaa.invalidMcaaToken'),
       type: 'snack-warning',
-      okBtnText: 'Add Token',
+      okBtnText: this.translocoService.translate('mepEstimates.copyEstimateWithMcaa.addMcaaTokenBtn'),
       showCloseBtn: true
     }
   }
