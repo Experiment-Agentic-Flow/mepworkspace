@@ -1032,7 +1032,6 @@
     "duplicateAssemblyCount": "nl - How many times would you like to duplicate this Assembly?",        
     "searchBarPlaceholderItems": "nl - Search in Item Description or Code or Part Number, or WBS Item Name or Code",
     "searchBarPlaceholderAssemblies": "nl - Search in Assembly Name or Code or Part Number, or WBS Item Name or Code",
-    "clearButtonTooltip": "nl - Clear the search text and results",
     "assembliesRadioButton": "nl - Assemblies",
     "itemsRadioButton": "nl - Items",
     "chooseItemToUpdateForAssembly": "nl - Choose Item for Assembly Member",    
@@ -1041,6 +1040,13 @@
     "costLibraryLabel": "nl - Cost Library:",
     "browseByWbsLabel": "nl - Browse By WBS:"
   },
+
+  "chooseWbsItemBrowser": {
+    "chooseWbsItem": "nl - Choose Wbs Item",
+    "failedToLoadWbsHierarchy": "nl - Failed to load WbsHierarchy",    
+    "searchBarPlaceholder": "nl - Search in Code or Name",
+    "searchLabel": "nl - Search:"
+  },  
 
   "itemsOrAssembliesBrowser": {
     "noItemsSelected": "nl - No Items selected by WBS",

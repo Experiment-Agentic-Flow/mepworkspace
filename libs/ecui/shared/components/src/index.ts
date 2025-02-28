@@ -3,6 +3,7 @@ export * from './item-form-item-row/item-form-item-row.component'
 export * from './item-form-cost-row/item-form-cost-row.component'
 export * from './item-form-cost-row/recalc-on-changes'
 export * from './item-form-grand-row/item-form-grand-row.component'
+export * from './choose-wbsitem/choose-wbsitem.component'
 export * from './add-estimate-item/add-estimate-item.component'
 export * from './add-estimate-item/takeoff-items/takeoff-items.component';
 export * from './add-estimate-item/estimate-wbs-items/estimate-wbs-item-row/estimate-wbs-item-row.component';

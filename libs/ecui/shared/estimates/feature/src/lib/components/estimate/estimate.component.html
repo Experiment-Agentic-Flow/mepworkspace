@@ -376,6 +376,24 @@
       ></twineworkspace-add-estimate-item>
     </twineworkspace-bs-component-modal>
 
+    <twineworkspace-bs-component-modal
+      #chooseWbsItemPopup
+      [id]="'choose-wbsitem-popup-modal'"
+      [backgroundColor]="'#F3F3F7'"
+      [style]="chooseModalStyle"
+      [class]="['h-100', 'p-4']"
+      >
+      <twineworkspace-choose-wbsitem
+          #chooseWbsItemComponent
+          *ngIf="showingChooseWbsItemPopup"
+          [id]="'choose-wbsitem-popup'"
+          [wbsHierarchyId]="chooseWbsItemPopupWbsHierarchyId"
+          [initialWbsItemId]="chooseWbsItemPopupInitialWbsItemId"
+          (okClicked)="closeChooseWbsItemPopup($event, true)"
+          (cancelClicked)="closeChooseWbsItemPopup($event, false)"
+      ></twineworkspace-choose-wbsitem>
+    </twineworkspace-bs-component-modal>
+
     <twineworkspace-bs-component-modal [id]="'choose-modal'" [class]="['h-100', 'p-4']" [backgroundColor]="'#EAEAEF'"
       [style]="chooseModalStyle" #chooseBoxDialog>
       <twineworkspace-choose-box

@@ -368,7 +368,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.busy = true;
     //var instance = this;
     forkJoin({
-      library: this.costLibraryService.getLibraryForSpreadsheet(this.costLibraryId), // Can pipe to catch error here if desired.
+      //library: this.costLibraryService.getLibraryForSpreadsheet(this.costLibraryId), // Can pipe to catch error here if desired.
+      library: this.costLibraryService.getById<LibraryDataDto>(this.costLibraryId),
+      items: this.costLibraryService.getCostLibraryItems(this.costLibraryId),
       wbsHierarchies: this.wbsLoadSave.getWbsHierarchies(),
       costTypeDtos: this.costTypeService.getAllCostTypes(),
       keyQuantityTypeDtos: this.keyQuantityTypeService.getAllKeyQuantityTypes(),
@@ -393,6 +395,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       .subscribe(
         ({
           library,
+          items,
           wbsHierarchies: wbsHierarchies,
           costTypeDtos: costTypeDtos,
           keyQuantityTypeDtos: keyQuantityTypeDtos,
@@ -420,7 +423,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             .map((dto) => KeyQuantityType.fromDto(dto));
 
           const uom = units; //units.uom;
-          const libraryItems = library.items.filter((item) => !item.isDeleted);
+          const libraryItems = items.filter((item) => !item.isDeleted);
           library.items = libraryItems;
           this.library = LibraryDataVM.fromDto(
             library,
