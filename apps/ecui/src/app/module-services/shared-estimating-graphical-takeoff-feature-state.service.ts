@@ -39,9 +39,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableAreaTool$ = this.featureFlagsApi.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AreaAnnotation || environment.features.areaTool)
   );
-  enableAutoCountTool$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_AutoCount || environment.features.autoCountTool)
-  );
   enableDebugTool$ = of(environment.features.debugTools);
   enableMergeSplitAnnotations$ = this.featureFlagsApi.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MergeSplitAnnotations || environment.features.mergeSplit)
