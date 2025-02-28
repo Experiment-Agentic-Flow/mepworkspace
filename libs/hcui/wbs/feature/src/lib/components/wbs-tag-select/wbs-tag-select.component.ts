@@ -58,6 +58,10 @@ export class WbsTagSelectComponent {
     return this.wbsFacade.selectedTagsForMultipleDuplicate()?.find((tag) => tag.treeId === this.wbsTreeId());
   });
 
+  readonly isClearIconVisible = computed<boolean>(() => {
+    return this.selectedTag()?.nodeName ? true : false;
+  });
+
   filteredWbsTags = computed<WbsNode[]>(() => {
     const searchTerm = this.searchText()?.toLowerCase();
     return this.wbsTags().filter((tag) => tag.nodeName.toLowerCase().includes(searchTerm));
