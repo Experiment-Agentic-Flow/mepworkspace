@@ -36,8 +36,6 @@ import {
   deleteAnnotationGroupsByItemIdsFromTypicalError,
   deleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   deleteAnnotationGroupsByItemIdsSuccess,
-  deleteLinkedGroupCancelled,
-  deleteLinkedGroupConfirmed,
   deleteLinkedViewAnnotationsSuccess,
   deleteTakeoffSuccess,
   discardPendingAnnotationGroup,
@@ -48,16 +46,14 @@ import {
   manuallyAlignDrawingsSuccess,
   mergeSaveAnnotationGroupsSuccess,
   pinAnnotationDetailsPanel,
-  promptDeleteLinkedGroupId,
   resetCurrentAnnotationGroup,
   resetDrawingCompareMatrix,
   saveAnnotationGroupsSuccess,
   saveLinkedViewAnnotationsSuccess,
-  saveNonTakeoffAnnotationsSuccess,
   setAnnotationsVisibilityByGroupIdsSuccess,
   setAnnotationsVisibilityByTakeoffIdSuccess,
   setCurrentAnnotationGroup,
-  setPendingAnnotationGroup,
+  setPendingAnnotationGroups,
   setSelectedAnnotations,
   splitSaveAnnotationGroupsSuccess,
   toggleAnnotationDetailsPanel,
@@ -87,6 +83,11 @@ export interface AnnotationsState {
    * Annotation groups for the current drawing id (on the selected drawing, as requested by `loadDrawingAnnotations`).
    */
   annotationGroups: AnnotationGroup[];
+  /**
+   * * `true` if annotations have loaded at least once for the current drawing id (as requested by `loadDrawingAnnotations`),
+   * * `false` otherwise (still loading or failed to load).
+   */
+  loaded: boolean;
   pendingAnnotationGroupsById: { [groupId: string]: AnnotationGroup };
   currentAnnotation: AnnotationGroup;
   promptDeleteLinkedGroupId: string;
@@ -128,6 +129,7 @@ export interface AnnotationsState {
 export const initialState: AnnotationsState = {
   drawingId: undefined,
   annotationGroups: [],
+  loaded: false,
   pendingAnnotationGroupsById: {},
   currentAnnotation: null,
   promptDeleteLinkedGroupId: null,
@@ -178,23 +180,6 @@ export function annotationsReducer(
       break;
     }
 
-    case promptDeleteLinkedGroupId.type: {
-      state = {
-        ...state,
-        promptDeleteLinkedGroupId: action.groupId,
-      };
-      break;
-    }
-
-    case deleteLinkedGroupConfirmed.type:
-    case deleteLinkedGroupCancelled.type: {
-      state = {
-        ...state,
-        promptDeleteLinkedGroupId: null,
-      };
-      break;
-    }
-
     case loadDrawingAnnotations.type: {
       if (action.drawingId !== state.drawingId) {
         const baseFilters = cloneDeep(state.baseFilters);
@@ -208,6 +193,7 @@ export function annotationsReducer(
         state = {
           ...state,
           drawingId: action.drawingId,
+          loaded: false,
           annotationGroups: [],
           baseFilters,
         };
@@ -219,6 +205,7 @@ export function annotationsReducer(
       state = {
         ...state,
         annotationGroups: action.annotationGroups,
+        loaded: true,
       };
       break;
     }
@@ -229,8 +216,7 @@ export function annotationsReducer(
     }
 
     case commitPendingAnnotationGroupSuccess.type:
-    case AnnotationCommands.syncSavedAnnotationGroup.type:
-    case saveNonTakeoffAnnotationsSuccess.type: {
+    case AnnotationCommands.syncSavedAnnotationGroup.type: {
       const savedGroup = 'payload' in action ? action.payload : action.group;
 
       const annotationGroups = [...state.annotationGroups];
@@ -261,9 +247,11 @@ export function annotationsReducer(
       break;
     }
 
-    case setPendingAnnotationGroup.type: {
+    case setPendingAnnotationGroups.type: {
       const pendingAnnotationGroups = { ...state.pendingAnnotationGroupsById };
-      pendingAnnotationGroups[action.group.id] = action.group;
+      action.groups.forEach((group) => {
+        pendingAnnotationGroups[group.id] = group;
+      });
       state = {
         ...state,
         pendingAnnotationGroupsById: pendingAnnotationGroups,

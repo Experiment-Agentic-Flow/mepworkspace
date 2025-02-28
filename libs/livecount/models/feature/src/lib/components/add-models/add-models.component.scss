@@ -83,23 +83,26 @@
   }
 
   .template-container {
+    padding: 20px 20px 0 20px;
+  }
+
+  .template-selection {
     display: flex;
     gap: 1rem;
     align-items: end;
     .add-model-template-dropdown {
       width: 443px;
-      padding-left: 20px;
-      padding-top: 18px;
     }
   }
 
-  .template-dropdown-label{
+  .template-label{
     font-family: $sans-serif;
     font-weight: $font-weight-bold;
     font-size: $font-size-small;
     line-height: 18px;
     letter-spacing: 0.15px;
     color:  $col_gray_8;
+    margin: 0;
   }
 
   .template-dropdown-header {
@@ -117,6 +120,17 @@
   .ng-dropdown-header {
     border: none;
     padding-top: 7px;
+  }
+
+  .edited-tag {
+    padding: 2px 8px 2px 4px;
+    align-items: center;
+    width: auto;
+    border-radius: 2px;
+    background-color: $col_gray_11;
+    color: $col_gray_13;
+    font-weight: bold;
+    margin-left: 10px;
   }
 }
 
@@ -166,3 +180,25 @@
 .header {
   font-weight: bold;
 }
+
+.save-as-new-template {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+
+  .input-label {
+    margin-bottom: 0;
+    font-size: $font-size-12;
+  }
+  
+  .buttons-container {
+    display: flex;
+    justify-content: end;
+    gap: 1rem;
+  }
+}
+
+.form-group {
+  margin: 0;
+}
+

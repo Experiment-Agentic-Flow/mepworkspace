@@ -561,6 +561,7 @@
     "auditTrail": "Liste d'articles",
     "favoritesTakeoff": "Favoris",
     "assembliesTakeoff": "Assemblages",
+    "designationsTakeoff": "Désignations",
     "estimateAssembliesTakeoff": "Assemblages d’estimation",
     "library": "Bibliothèque",
     "customItemText": "Articles personnalisés",
@@ -998,7 +999,6 @@
       "emptyCategory": "Veuillez ajouter une étiquette à cette catégorie"
     },
     "workBreakdownSelection": {
-      "workBreakdownSection": "Subdivision",
       "workBreakdownPlaceholder": "Filtrer ou ajouter un nouvelle étiquette",
       "selectPlaceholder": "Sélectionner une étiquette",
       "manageWorkBreakdownOption": "Gérer les groupes de subdivision",

@@ -9,7 +9,6 @@ import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
-import CallbackInvoker from '../core/callback-invoker';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { NoteAnnotationToolHandler } from './note-annotation.tool-handler';
@@ -54,8 +53,6 @@ describe('NoteAnnotationToolHandler', () => {
         }
       )
     );
-
-    jest.spyOn(CallbackInvoker, 'invoke');
 
     canvas = FabricCanvasMock.getCanvas();
     canvas.getPointer = jest.fn().mockImplementation((e: MouseEvent) => ({

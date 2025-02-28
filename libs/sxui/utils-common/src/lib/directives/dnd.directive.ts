@@ -2,6 +2,7 @@ import { Directive, EventEmitter, HostListener, Input, Output } from '@angular/c
 
 @Directive({
   selector: '[mepDragDrop]',
+  standalone: false
 })
 
 export class DndDirective {

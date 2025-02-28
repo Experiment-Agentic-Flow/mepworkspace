@@ -103,7 +103,7 @@ export class ContentListItemEffects {
       withLatestFrom(this.store.select(ContextSelectors.getIsSanitizedContentShown)),
       filter(([action, isSanitizedContentShown]) => !!action.listId && !isSanitizedContentShown),
       switchMap(([action, _]) =>
-        this.contentListManagementService.loadListItems(action.listId).pipe(
+        this.contentListManagementService.loadListItems(action.listId, [], action.orderBy).pipe(
           map((items) => {
             return ListItemActions.loadItemsSuccess({ items: items });
           }),
@@ -187,6 +187,22 @@ export class ContentListItemEffects {
       ofType(ContextActions.acceptAllSanitizedItemsSuccess),
       map(() => {
         return ContextActions.clearSanitizedView();
+      })
+    )
+  );
+
+  moveListItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ListItemActions.moveListItem),
+      switchMap((action) => {
+        return this.contentListManagementService.moveListItem(action.itemId, action.lowerBoundId, action.upperBoundId).pipe(
+          map(() => {
+            return ListItemActions.moveListItemSuccess();
+          }),
+          catchError(() => {
+            return of(ListItemActions.moveListItemFailure());
+          })
+        );
       })
     )
   );

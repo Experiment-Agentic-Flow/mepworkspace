@@ -31,7 +31,6 @@ export abstract class StateService {
   abstract selectDrawing(drawingId: any): any;
   abstract setScaleOnDrawing(scale, activeDrawing): void;
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
-  abstract canDeleteLinkedAnnotations();
   abstract loadViewsForEstimate(estimateId);
   abstract getDrawingsForEstimate(estimateId: string);
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);

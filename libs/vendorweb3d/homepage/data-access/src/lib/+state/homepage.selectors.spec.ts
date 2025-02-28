@@ -1,3 +1,4 @@
+import { CategoriesData } from '@hcworkspace/vendorweb3d/homepage/model';
 import { HOMEPAGE_FEATURE_KEY, HomePageState } from './homepage.reducer';
 import { selectHomePageState, homePageQuery } from './homepage.selectors';
 
@@ -12,8 +13,7 @@ describe('HomePage Selectors', () => {
         pageNumber: null,
         pageSize: null,
       },
-      loading: false,
-      errorMessage: null
+      loading: false
     };
     const state = {
       [HOMEPAGE_FEATURE_KEY]: mockHomePageState,
@@ -34,8 +34,7 @@ describe('HomePage Selectors', () => {
         pageNumber: null,
         pageSize: null,
       },
-      loading: false,
-      errorMessage: null
+      loading: false
     };
 
     const state = {
@@ -57,8 +56,7 @@ describe('HomePage Selectors', () => {
         pageNumber: null,
         pageSize: null,
       },
-      loading: false,
-      errorMessage: null
+      loading: false
     };
 
     const state = {
@@ -72,9 +70,8 @@ describe('HomePage Selectors', () => {
 
   it('selectCategoriesLoading should select categories loading state', () => {
     const mockHomePageState: HomePageState = {
-      categoriesData: {} as any,
-      loading: true,
-      errorMessage: null
+      categoriesData: {} as CategoriesData,
+      loading: true
     };
 
     const state = {
@@ -84,21 +81,5 @@ describe('HomePage Selectors', () => {
     const result = homePageQuery.selectCategoriesLoading(state);
 
     expect(result).toBe(mockHomePageState.loading);
-  });
-
-  it('selectCategoriesError should select categories error', () => {
-    const mockHomePageState: HomePageState = {
-      categoriesData: {} as any,
-      loading: false,
-      errorMessage: 'Test'
-    };
-
-    const state = {
-      [HOMEPAGE_FEATURE_KEY]: mockHomePageState,
-    };
-
-    const result = homePageQuery.selectCategoriesError(state);
-
-    expect(result).toBe(mockHomePageState.errorMessage);
   });
 });

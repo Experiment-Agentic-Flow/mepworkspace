@@ -7,7 +7,6 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { Observable, of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
 import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
 import * as AutomaticFittingsActions from './automatic-fittings.actions';
 import { AutomaticFittingsEffects } from './automatic-fittings.effects';
@@ -41,7 +40,6 @@ describe('AutomaticFittingsEffects', () => {
       providers: [
         AutomaticFittingsEffects,
         { provide: AutomaticFittingsFacade, useFactory: () => automaticFittingsFacadeStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -112,7 +110,6 @@ describe('AutomaticFittingsEffects', () => {
       <LengthTakeoffCircleAnnotation>{ id: '112', connectionIds: [<any>{ lineId: '213' }, <any>{ lineId: '2313' }] },
     ].forEach((connector) => {
       it('should dispatch noSolutionForUncountedElements when one of the line segments is not found', () => {
-        const stateService = TestBed.inject(StateService);
         const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
         automaticFittingsFacade.lineSegments$ = of([
           <LengthTakeoffLineAnnotation>{ id: '1' },

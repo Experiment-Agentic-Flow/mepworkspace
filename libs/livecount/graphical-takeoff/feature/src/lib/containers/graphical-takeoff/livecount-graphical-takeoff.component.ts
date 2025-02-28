@@ -5,6 +5,7 @@ import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compar
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -25,12 +26,19 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private graphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private navigationFacade: NavigationFacade,
     private snackbarService: DrawingCanvasSnackbarService,
+    private translocoService: TranslocoService,
     private toastService: ToastService
   ) {
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((data) => {
         this.annotationsApi.persistGroups(data);
+      });
+
+    this.annotationsApi.linkedAnnotationGroupsDeletionRequiresHandling$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.toastService.warning(this.translocoService.translate('cannotDeleteTakeoffToast'));
       });
   }
 

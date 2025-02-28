@@ -1,6 +1,5 @@
 import {
   SnackbarService,
-  UndoRedoStack,
   ViewState,
   ModalAdapter,
   SnackbarEntryMessageType,
@@ -13,6 +12,7 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import {
   FieldPath,
+  UndoRedoStack,
 } from '@hcworkspace/ecui/utils-common';
 import {
   ChangeMethod,

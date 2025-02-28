@@ -48,3 +48,21 @@ export const ESTIMATE_DATA_HOST_URI_OVERRIDE = new InjectionToken<string>('ESTIM
   providedIn: 'root',
   factory: () => '',
 });
+
+export const ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE = new InjectionToken<{ hubName: string; url: string }>('ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE', {
+  providedIn: 'root',
+  factory: () => {
+    const platformServicesURI = inject(PLATFORM_SERVICES_URI);
+    const serviceHostOverrideURI = inject(ESTIMATE_DATA_SAGA_HUB_HOST_URI_OVERRIDE);
+
+    return {
+      hubName: 'createEstimateHub',
+      url: `${serviceHostOverrideURI || platformServicesURI}/estimatedata/createEstimateHub`,
+    };
+  },
+});
+
+export const ESTIMATE_DATA_SAGA_HUB_HOST_URI_OVERRIDE = new InjectionToken<string>('ESTIMATE_DATA_SAGA_HUB_HOST_URI_OVERRIDE', {
+  providedIn: 'root',
+  factory: () => '',
+});
