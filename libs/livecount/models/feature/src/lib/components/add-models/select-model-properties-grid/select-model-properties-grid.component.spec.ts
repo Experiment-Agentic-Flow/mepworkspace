@@ -144,6 +144,17 @@ describe(SelectModelPropertiesGridComponent.name, () => {
       expect(setSelectedPropertiesSpy).toHaveBeenCalledWith(propertiesToSet);
     });
 
+    it('should not call setSelectedProperties if the template is selected', () => {
+      const propertiesToSet = [{ id: 'id1', name: 'name', setName: 'setName', type: 'type' }];
+      testSubject.component.selectedProperties = propertiesToSet;
+
+      
+      testSubject.component[`onRowSelectionChanged`]({ selectedRowsData: propertiesToSet });
+      const setSelectedPropertiesSpy = jest.spyOn(testSubject.addModelDialogService, 'setSelectedProperties');
+
+      expect(setSelectedPropertiesSpy).not.toHaveBeenCalledWith(propertiesToSet);
+    });
+
     it('should disable all unchecked row selection checkboxes, when maximum rows have been selected', fakeAsync(function (
       this: TestSubject
     ) {
