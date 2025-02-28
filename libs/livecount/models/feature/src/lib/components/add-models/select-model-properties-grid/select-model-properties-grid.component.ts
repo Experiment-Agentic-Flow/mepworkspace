@@ -19,7 +19,11 @@ export class SelectModelPropertiesGridComponent implements OnInit, OnDestroy, On
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Output() close = new EventEmitter();
   @Output() continue = new EventEmitter();
-  @Input() visible = false;
+  /** 
+    isVisible is only used as notification for when the parent component makes this component visible.
+    It is not used to show or hide any component or elements as part of this component.
+  */
+  @Input() isVisible = false;
   description: string;
   properties: PropertyInfo[];
   private unsubscribe$ = new Subject<void>();
@@ -52,7 +56,7 @@ export class SelectModelPropertiesGridComponent implements OnInit, OnDestroy, On
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if(changes.visible && this.visible) {
+    if(changes.isVisible && this.isVisible) {
       this.mepGrid?.dxGrid.instance.updateDimensions();
     }
   }
