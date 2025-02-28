@@ -30,6 +30,8 @@ export class AnnotationsFacade {
   annotationGroups = this.store.selectSignal(this.annotationsSelectors.getAnnotationGroups);
   annotationGroups$ = toObservable(this.annotationGroups);
 
+  annotationLoadData = this.store.selectSignal(this.annotationsSelectors.getAnnotationLoadData);
+
   pendingAnnotationGroupsById$ = this.store.select(this.annotationsSelectors.getPendingAnnotationGroupsById);
 
   annotationsSaved = this.store.selectSignal(this.annotationsSelectors.getAnnotationsSaved);

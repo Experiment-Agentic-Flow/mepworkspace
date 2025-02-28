@@ -89,6 +89,7 @@ describe('Annotations Reducer', () => {
 
       expect(result).toBeDefined();
       expect(result.drawingId).toEqual('test-drawingId');
+      expect(result.loaded).toBe(false);
     });
 
     it('should reset annotations and change drawingId if it is different', () => {
@@ -96,6 +97,7 @@ describe('Annotations Reducer', () => {
         ...initialState,
         drawingId: 'different-drawingId',
         annotationGroups: [{ id: 'test' } as AnnotationGroup],
+        loaded: true,
       } as AnnotationsState;
 
       const payload = 'test-drawingId';
@@ -106,6 +108,7 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.drawingId).toEqual('test-drawingId');
       expect(result.annotationGroups).toEqual([]);
+      expect(result.loaded).toBe(false);
     });
 
     it('should not reset annotations if drawingId is not different', () => {
@@ -113,6 +116,7 @@ describe('Annotations Reducer', () => {
         ...initialState,
         drawingId: 'test-drawingId',
         annotationGroups: [{ id: 'test' } as AnnotationGroup],
+        loaded: true,
       } as AnnotationsState;
 
       const payload = 'test-drawingId';
@@ -123,6 +127,7 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.drawingId).toEqual('test-drawingId');
       expect(result.annotationGroups).toEqual([{ id: 'test' } as AnnotationGroup]);
+      expect(result.loaded).toBe(true);
     });
 
     it('should reset the visibility of base filters if drawing id is different', () => {
@@ -186,6 +191,7 @@ describe('Annotations Reducer', () => {
       const result: AnnotationsState = annotationsReducer(initialState, action);
       expect(result).toBeDefined();
       expect(result.annotationGroups).toEqual(mockNewAnnotationGroup);
+      expect(result.loaded).toBe(true);
     });
   });
 
