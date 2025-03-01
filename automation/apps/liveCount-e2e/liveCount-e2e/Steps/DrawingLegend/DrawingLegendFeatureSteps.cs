@@ -283,5 +283,27 @@ namespace liveCount_e2e.Steps.DrawingLegend
     }
 
     #endregion Scenario: Verify metric length quantities of multiple types
+
+    #region Scenario
+
+    [Then(@"the estimator updates style properties then verifies the drawing legend")]
+    public void ThenTheEstimatorUpdatesStylePropertiesThenVerifiesTheDrawingLegend()
+    {
+      throw new PendingStepException();
+    }
+
+    [Then(@"the estimator verifies manual count quantities on the drawing legend")]
+    public void ThenTheEstimatorVerifiesManualCountQuantitiesOnTheDrawingLegend()
+    {
+      throw new PendingStepException();
+    }
+
+    [When(@"the estimator draws multiple manual count groups of varying types")]
+    public void WhenTheEstimatorDrawsMultipleManualCountGroupsOfVaryingTypes()
+    {
+      throw new PendingStepException();
+    }
+
+    #endregion Scenario
   }
 }
