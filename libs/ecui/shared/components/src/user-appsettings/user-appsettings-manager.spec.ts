@@ -4,7 +4,7 @@ import { RouterTestingModule } from "@angular/router/testing";
 import { Store, StoreModule } from "@ngrx/store";
 import { of, Subject } from "rxjs";
 import { StateService } from "../application-services/state.service";
-import { UserAppDataViewModel, UserDataModelValue } from "../models/user-app-data-model";
+import { UserAppDataViewModel, UserDataModelValue } from "@hcworkspace/ecui/ui-common-model";
 import { UserAppSettingManager } from "./user-appsettings-manager";
 
 describe(UserAppSettingManager.name, () => {

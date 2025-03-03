@@ -106,10 +106,10 @@ import {
   TradePieceListCheckBox} from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
 import { LabEqService } from '../../utils/labeq-service';
 import { UserAppSettingManager } from 'libs/ecui/shared/components/src/user-appsettings/user-appsettings-manager';
-import { UserDataModelValue } from 'libs/ecui/shared/components/src/models/user-app-data-model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 //import { LabEqBaseRateColumnRowComponent } from "../../components/base-rate-column-row/base-rate-column-row.component";
 //import { LabEqUserRateColumnRowComponent } from "../../components/user-rate-column-row/user-rate-column-row.component";
+import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
 export enum PtbItemNames {
   Info = "info",

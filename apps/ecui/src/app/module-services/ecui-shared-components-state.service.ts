@@ -3,7 +3,7 @@ import { Observable } from 'rxjs';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { StateService } from '@hcworkspace/ecui/shared/components';
-import { UserSettingsData } from '@hcworkspace/shared/platform/user-settings-model';
+import { UserSettingsData } from '@hcworkspace/ecui/ui-common-model';
 
 @Injectable({
   providedIn: 'root',

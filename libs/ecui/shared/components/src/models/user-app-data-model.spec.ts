@@ -1,4 +1,4 @@
-import { UserAppDataViewModel } from './user-app-data-model';
+import { UserAppDataViewModel } from '@hcworkspace/ecui/ui-common-model';
 
 describe('UserAppDataViewModel', () => {
     it('should create', () => {

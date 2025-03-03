@@ -14,18 +14,18 @@ import $ from 'jquery';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 
-import { ViewInfoKeys, ViewInfoType, ViewInfo, ViewOperationData, ViewInfoOperations } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
+import { ViewInfoKeys, ViewInfoType, ViewInfo, ViewOperationData, ViewInfoOperations } from '../../view/view-info';
 import {
   BaseDropdown,
   DropdownItem,
   BsBaseItem
-} from 'libs/ecui/ui-common/src/lib/components/bs-dropdown/base-dropdown/base-dropdown';
-import { SearchComponent } from 'libs/ecui/ui-common/src/lib/components/search/search.component';
-import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
+} from '../../components/bs-dropdown/base-dropdown/base-dropdown';
+import { SearchComponent } from '../../components/search/search.component';
+import { MoreKeys } from '../../components/more-menu/more-menu.component';
+import { KeyboardEventKey } from '../../components/common/keyboard';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { StateService } from '../../application-services/state.service';
-import { UserAppDataViewModel, UserDataModelValue } from 'libs/ecui/shared/components/src/models/user-app-data-model';
+import { UserAppDataViewModel, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
 export class ViewSection {
   viewType: ViewInfoType;

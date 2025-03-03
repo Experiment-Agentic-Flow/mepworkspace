@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { UserSettingsData } from '@hcworkspace/shared/platform/user-settings-model';
+import { UserSettingsData } from '@hcworkspace/ecui/ui-common-model';
 import { Store } from '@ngrx/store';
 import * as sharedSettingsActions from './user-settings.actions';
 import { SettingsPartialState } from './user-settings.reducer';

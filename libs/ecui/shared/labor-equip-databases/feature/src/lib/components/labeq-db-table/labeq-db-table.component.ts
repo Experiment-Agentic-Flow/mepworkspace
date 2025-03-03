@@ -19,7 +19,7 @@ import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
 import { LabEqService } from "../../utils/labeq-service";
 import { filter, takeUntil } from 'rxjs/operators';
 import { UserAppSettingManager } from 'libs/ecui/shared/components/src/user-appsettings/user-appsettings-manager';
-import { UserAppSettingsLabEqDb, UserDataModelValue } from 'libs/ecui/shared/components/src/models/user-app-data-model';
+import { UserAppSettingsLabEqDb, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
 @Component({
   selector: 'twineworkspace-labor-equipment-dbs-table',

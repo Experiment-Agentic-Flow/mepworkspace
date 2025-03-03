@@ -1,0 +1,33 @@
+{
+  "name": "ecui-shared-spreadsheet-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/ecui/shared/spreadsheet/data-access/src",
+  "prefix": "twineworkspace",
+  "tags": ["scope:ecui-shared", "type:data-access"],
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/ecui/shared/spreadsheet/data-access/**/*.ts",
+          "libs/ecui/shared/spreadsheet/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ecui/shared/spreadsheet/data-access/src/test.ts",
+        "tsConfig": "libs/ecui/shared/spreadsheet/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/ecui/shared/spreadsheet/data-access/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/ecui-shared-spreadsheet-data-access"]
+    }
+  },
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  }
+}
