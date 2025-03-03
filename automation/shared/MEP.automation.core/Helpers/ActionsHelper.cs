@@ -595,33 +595,5 @@ namespace MEP.automation.core.Helpers
       var absolutePath = Path.GetFullPath(filePath);
       elementName.SendKeys(absolutePath);
     }
-    public void ClickMultipleRows(By locator,int noofIndex, double maxWaitMs = Times.MINUTE)
-    {
-      for (int index = 0; index < noofIndex; index++)
-      {
-        IReadOnlyCollection<IWebElement> elements = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
-        _actions.KeyDown(Keys.Control).Click().Build().Perform();
-        elements.ElementAt(index).Click();
-      }
-    }
-    public void ClickOnListOfElements(By locator, string val,double maxWaitMs = Times.MINUTE)
-    {
-      IReadOnlyCollection<IWebElement> elements = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
-      foreach (var ele in elements)
-      {
-        if (ele.Text==val)
-        {
-          ele.Click();
-          break;
-        }
-      }
-    }
-    public void MoveScrollbarToLeft(By locator, int[] coords)
-    {
-      var _scrollbar = _waitHelper.WaitUntilElementIsClickable(locator);
-      _actions.Reset();
-      _actions.MoveToElement(_scrollbar, coords[2], coords[3]).ClickAndHold()
-        .MoveToElement(_scrollbar, coords[0], coords[1]).Release().Perform();
-    }
   }
 }
