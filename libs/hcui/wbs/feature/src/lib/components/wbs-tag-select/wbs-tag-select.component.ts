@@ -59,7 +59,7 @@ export class WbsTagSelectComponent {
   });
 
   readonly isClearIconVisible = computed<boolean>(() => {
-    return this.selectedTag()?.nodeName ? true : false;
+    return !!this.selectedTag()?.nodeName;
   });
 
   filteredWbsTags = computed<WbsNode[]>(() => {

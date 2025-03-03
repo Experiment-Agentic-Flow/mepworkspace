@@ -660,8 +660,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   private updateSelectedItemsCountLabel(selectedItemsCount: number) {
-    const toolbarItems = this.dxGrid.instance.option('toolbar')?.items as MEPToolbarItem[];
-    const selectedItemsCountItem = toolbarItems?.find((item) => item.id === this.SELECTED_ITEMS_COUNT_ID);
+    const toolbarItems = this.dxGrid.instance.option('toolbar').items as MEPToolbarItem[];
+    const selectedItemsCountItem = toolbarItems.find((item) => item.id === this.SELECTED_ITEMS_COUNT_ID);
     if (selectedItemsCountItem) {
       selectedItemsCountItem.text = `${selectedItemsCount} ${this.translocoService.translate('mepGrid.toolbar.selectedItemsCount')}`;
     }
