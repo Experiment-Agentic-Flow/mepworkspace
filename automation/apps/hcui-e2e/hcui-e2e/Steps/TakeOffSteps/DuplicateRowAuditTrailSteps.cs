@@ -30,7 +30,7 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
     private string countQuantity = "10";
     private int index;
     private string lengthQuantity = "12.45";
-    private string wbsTag;
+    private string wbsTag="Area 1";
     public DuplicateRowAuditTrailSteps(AssertHelper assertHelper, AuditTrailPage auditTrailPage, Spinners spinner, AuditTrailHelper auditTrailHelper, WaitHelper waitHelper, WBSHelper wbsHelper, ProjectHelper projectHelper)
     {
       _assertHelper = assertHelper;
@@ -67,8 +67,8 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [Then(@"the selected row is duplicated in audit trail with edited count and wbs")]
-    public void ThenTheSlectedRowIsDuplicatedInAuditTrailWithEditedCountAndWbs()
+    [Then(@"the selected row is duplicated in audit trail with edited wbs")]
+    public void ThenTheSlectedRowIsDuplicatedInAuditTrailWithEditedWbs()
     {
       _waitHelper.PowerNap();
       var _countBasedAssembly = new List<EstimateLineItemData>() { auditTrailDataList[11], assemblyData[0] };
@@ -83,14 +83,17 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
 
     }
 
-    [When(@"the estimator selects a single row to duplicate and edits the count along with wbs")]
-    public void WhenTheEstimatorSelectsASingleRowToDuplicateAndEditsTheCountAlongWithWbs()
+    [When(@"the estimator selects a single row to duplicate and edits wbs")]
+    public void WhenTheEstimatorSelectsASingleRowToDuplicateAndEditsWbs()
     {
       _auditTrailHelper.ClickDuplicateButtonInAuditTrailForGraphical(index);
       //_auditTrailPage.EnterCountForDuplicateAssembly(countQuantity);
       _waitHelper.PowerNap("large");
       _wbsHelper.SelectWbsTagOnDuplicatePanel(wbsTag);
-      _auditTrailHelper.DuplicateItem();
+      _auditTrailPage.ClickMultipleDuplicateButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.IsGreenToastDisplayed();
     }
 
     [When(@"the estimator selects a single row to duplicate and edits the Drawing")]

@@ -27,8 +27,8 @@ Scenario:Fullscreen takeoff a length based Item library and Duplicate a Row from
   Scenario:Graphical takeoff a count based Assembly and Duplicate Row with edited count and WBS
   Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff a Count only Assembly item in Graphical Takeoff
-  When the estimator selects a single row to duplicate and edits the count along with wbs 
-  Then the selected row is duplicated in audit trail with edited count and wbs
+  When the estimator selects a single row to duplicate and edits wbs 
+  Then the selected row is duplicated in audit trail with edited wbs
 
   Examples:
   | regionIndustry |
