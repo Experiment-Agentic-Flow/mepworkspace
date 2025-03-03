@@ -33,6 +33,51 @@ export const projectItemsEqual = (arr1: ProcurementProject[], arr2: ProcurementP
   return isEqual(normalizedArr1, normalizedArr2);
 };
 
+/**
+ * When user select filter option and then deselect it, this filter is no longer a priority, and it is filtered based on selected options in other filters
+ * @param filterState
+ * @param index
+ */
+const removeFromFilterState = (filterState, index) => {
+  const updatedFilterState = [...emptyStateCopy.filterState];
+  const tempFilterState = [];
+  filterState.forEach((item, i) => {
+    if (item.type && index !== i) {
+      tempFilterState.push({ ...item, shouldUpdate: true });
+    }
+  });
+  updatedFilterState.forEach((item, i) => {
+    if (tempFilterState[i]) {
+      updatedFilterState[i] = tempFilterState[i];
+    }
+  });
+  filterState = updatedFilterState;
+  return filterState;
+};
+
+/**
+ * Default behaviour - find available index in filter state to assign the priority for current filter
+ * @param filterState
+ * @param index
+ * @param filterType
+ */
+const assignFilterDefaultPriority = (filterState, index, filterType) => {
+  let nextAvailableIndex = filterState.findIndex((item) => item.type === null);
+  if (index === -1) {
+    filterState[nextAvailableIndex] = {
+      ...filterState[nextAvailableIndex],
+      type: filterType,
+    };
+  }
+  for (let i = 0; i < filterState.length; i++) {
+    if (filterState[i].type) {
+      const shouldUpdate = index === -1 ? i > nextAvailableIndex : i > index;
+      filterState[i] = { ...filterState[i], shouldUpdate };
+    }
+  }
+  return filterState;
+};
+
 export interface SxmobileProjectsState {
   projectBreadcrumbs: Breadcrumb[];
   projects: Paginated<ProcurementProject>;
@@ -332,102 +377,18 @@ export const projectsReducer = createReducer(
     let filterState = [...state.filterState];
     const excludeFilter = items?.every((item) => !item.active);
     const index = filterState.findIndex((item) => item.type === filterType);
-
-    // When user select filter option and then deselect it, this filter is no longer a priority, and it is filtered based on selected options in other filters
-    if (excludeFilter && index > -1) {
-      const updatedFilterState = [...emptyStateCopy.filterState];
-      const tempFilterState = [];
-      filterState.forEach((item, i) => {
-        if (item.type && index !== i) {
-          tempFilterState.push({ ...item, shouldUpdate: true });
-        }
-      });
-      updatedFilterState.forEach((item, i) => {
-        if (tempFilterState[i]) {
-          updatedFilterState[i] = tempFilterState[i];
-        }
-      });
-      filterState = updatedFilterState;
-      return {
-        ...state,
-        facets: {
-          ...state.facets,
-          [filterType]: items,
-        },
-        filterState,
-      };
-    }
-
-    // Default behaviour - find available index in filter state to assign the priority for current filter
-    let nextAvailableIndex = filterState.findIndex((item) => item.type === null);
-    if (index === -1) {
-      filterState[nextAvailableIndex] = {
-        ...filterState[nextAvailableIndex],
-        type: filterType,
-      };
-    }
-    for (let i = 0; i < filterState.length; i++) {
-      if (filterState[i].type) {
-        const shouldUpdate = index === -1 ? i > nextAvailableIndex : i > index;
-        filterState[i] = { ...filterState[i], shouldUpdate };
-      }
-    }
     return {
       ...state,
       facets: {
         ...state.facets,
         [filterType]: items,
       },
-      filterState,
+      filterState: excludeFilter && index > -1 ? removeFromFilterState(filterState, index) : assignFilterDefaultPriority(filterState, index, filterType),
     };
   }),
   on(projectsActions.applyAllFilterOptions, (state, { active, filterType }) => {
     let filterState = [...state.filterState];
     const index = filterState.findIndex((item) => item.type === filterType);
-
-    // When user select filter option and then deselect it, this filter is no longer a priority, and it is filtered based on selected options in other filters
-    if (!active && index > -1) {
-      const updatedFilterState = [...emptyStateCopy.filterState];
-      const tempFilterState = [];
-      filterState.forEach((item, i) => {
-        if (item.type && index !== i) {
-          tempFilterState.push({ ...item, shouldUpdate: true });
-        }
-      });
-      updatedFilterState.forEach((item, i) => {
-        if (tempFilterState[i]) {
-          updatedFilterState[i] = tempFilterState[i];
-        }
-      });
-      filterState = updatedFilterState;
-      return {
-        ...state,
-        facets: {
-          ...state.facets,
-          [filterType]: state.facets[filterType]?.map((facetItem: any) => ({
-            ...facetItem,
-            active,
-          })),
-        },
-        filterState,
-      };
-    }
-
-    // Default behaviour - find available index in filter state to assign the priority for current filter
-    let nextAvailableIndex = filterState.findIndex((item) => item.type === null);
-    if (index === -1) {
-      filterState[nextAvailableIndex] = {
-        ...filterState[nextAvailableIndex],
-        type: filterType,
-      };
-    }
-    for (let i = 0; i < filterState.length; i++) {
-      if (filterState[i].type) {
-        const shouldUpdate = index === -1 ? i > nextAvailableIndex : i > index;
-        filterState[i] = { ...filterState[i], shouldUpdate };
-      }
-    }
-
     return {
       ...state,
       facets: {
@@ -437,7 +398,7 @@ export const projectsReducer = createReducer(
           active,
         })),
       },
-      filterState,
+      filterState: !active && index > -1 ? removeFromFilterState(filterState, index) : assignFilterDefaultPriority(filterState, index, filterType),
     };
   }),
   on(projectsActions.setSelectedProduct, (state, { product }) => ({
