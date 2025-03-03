@@ -13,7 +13,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { forkJoin, Subject, Subscription } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
-import { ContextMenu } from '@hcworkspace/ecui/ui-common';
+import { ContextMenu } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { LabEqRateTableStatusBar } from './labeqratetable-statusbar';
 import {
   FieldPath,
@@ -32,21 +32,13 @@ import {
 } from '@hcworkspace/ecui/utils-common-model';
 import {
   BsSimpleModalComponent,
-  DataEntryLogic,
-  DataEntryInfo,
-  FindCommandExecuter,
   FindCommandNames,
   FindState,
   PanelToolbarItem,
   TextInputLogic,
   ViewTableRowsChangedReason,
-  SpreadsheetColumnCommandNames,
   TextInputValidator,
-  ToolbarItem,
-  SpreadsheetComponent,
-  GridOptionsPopupComponent,
   SidePanelComponent,
-  TablePopupComponent,
   BsComponentModalComponent,
   BsConfirmModalComponent,
   SnackbarService,
@@ -63,11 +55,8 @@ import {
 import {
   CommandRouter,
   CommandState,
-  ContextMenuCommand,
   KeyboardEventKey,
   PanelToolbarHelper,
-  ToolbarHelper,
-  SpreadsheetRowCellCommandNames,
   ViewInfo,
   ViewOperationData,
   ViewRec,
@@ -75,10 +64,24 @@ import {
   ViewState,
   ViewPopupComponent,
   TextInputComponent,
-  SelectDialogComponent,
   ChooseBoxComponent,
   ModalAdapter
 } from '@hcworkspace/ecui/ui-common';
+import { 
+  SelectDialogComponent, 
+  SpreadsheetRowCellCommandNames, 
+  ContextMenuCommand, 
+  TablePopupComponent,
+  SpreadsheetComponent,
+  GridOptionsPopupComponent,
+  FindCommandExecuter,
+  SpreadsheetColumnCommandNames
+} from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import {  
+  DataEntryLogic,
+  DataEntryInfo
+} from '@hcworkspace/ecui/shared/components';
+import { ToolbarHelper, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet/feature'; //TODOSS - not sure
 
 import { HostListener } from '@angular/core';
 //import { ChooseBoxComponent, EstimateChangeHelper } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -105,10 +108,8 @@ import {
 import {
   TradePieceListCheckBox} from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
 import { LabEqService } from '../../utils/labeq-service';
-import { UserAppSettingManager } from 'libs/ecui/shared/components/src/user-appsettings/user-appsettings-manager';
+import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-//import { LabEqBaseRateColumnRowComponent } from "../../components/base-rate-column-row/base-rate-column-row.component";
-//import { LabEqUserRateColumnRowComponent } from "../../components/user-rate-column-row/user-rate-column-row.component";
 import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
 export enum PtbItemNames {

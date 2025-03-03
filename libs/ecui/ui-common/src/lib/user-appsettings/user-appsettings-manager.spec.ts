@@ -105,7 +105,6 @@ describe(UserAppSettingManager.name, () => {
         const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
 
         userSettingsSubject.next(vm);
-        service.initialize();
         expect(service.getSettings()).toBeDefined();
         expect(service.userAppData.id).toEqual('new-id');
     });

@@ -25,7 +25,7 @@ import { ROUTE_PATHS } from './app.constants';
 import { UtilityService } from './services/Utility.Service';
 import { environment } from '../environments/environment';
 import { KnownAppWindow, Message, MultiWindowService } from 'ngx-multi-window';
-import { UserAppSettingManager } from '@hcworkspace/ecui/shared/components';
+import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { LabEqRateTable } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';

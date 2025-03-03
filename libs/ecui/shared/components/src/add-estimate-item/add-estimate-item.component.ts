@@ -46,7 +46,7 @@ import {
   SearchState,
 } from '@hcworkspace/ecui/ui-common';
 import { Router } from '@angular/router';
-import { UserAppSettingManager } from '../user-appsettings/user-appsettings-manager';
+import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { WbsHierarchy, WbsType, WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 

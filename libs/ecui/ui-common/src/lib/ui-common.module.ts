@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { WjInputModule } from '@mescius/wijmo.angular2.input';
 import { TrimbleButtonComponent } from './components/trimble-button/trimble-button.component';
 import { TrimbleInputFieldComponent } from './components/trimble-input-field/trimble-input-field.component';
-import { UiCommonComponent } from './containers/ui-common/ui-common.component';
 import { Route, RouterModule } from '@angular/router';
 import { TrimbleInfoBoxComponent } from './components/trimble-info-box/trimble-info-box.component';
 import { UiVersionBannerComponent } from './components/ui-version-banner/ui-version-banner.component';
@@ -115,7 +114,6 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     TrimbleButtonComponent,
     TrimbleInputFieldComponent,
     TrimbleInfoBoxComponent,
-    UiCommonComponent,
     UiVersionBannerComponent,
     TitleBarDropdownComponent,
     AttributeListPanelComponent,

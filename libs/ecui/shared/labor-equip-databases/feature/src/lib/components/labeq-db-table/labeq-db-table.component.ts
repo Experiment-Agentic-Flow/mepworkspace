@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter, AfterViewChecked, AfterViewInit } from '@angular/core';
-import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { Observable, Subject } from 'rxjs';
+import { LabEqDbDto, LabEqDbsFacade, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import {
   SnackbarService,
@@ -18,7 +18,7 @@ import { LabEqDbTableDefinition, TableType } from '../../models/tables'
 import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
 import { LabEqService } from "../../utils/labeq-service";
 import { filter, takeUntil } from 'rxjs/operators';
-import { UserAppSettingManager } from 'libs/ecui/shared/components/src/user-appsettings/user-appsettings-manager';
+import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { UserAppSettingsLabEqDb, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
 @Component({

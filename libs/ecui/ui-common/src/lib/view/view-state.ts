@@ -32,7 +32,7 @@ export class ViewState {//extends SpreadsheetViewState {
 
     protected _grid: FlexGridUpdatableWrapper;
     protected _viewTable: ViewTable;
-    protected _viewInfo: ViewInfo;
+    public _viewInfo: ViewInfo; // TODOSS - made public
     private _nonViewInfoConditions: ViewConditionInfo[];    // this could contain a condition for text in a search bar, or a full-blown quick condition feature like WinEst
     private _detailItemLevel: number;
     private _viewRecManager: ViewRecManager;

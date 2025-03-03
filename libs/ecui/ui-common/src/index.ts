@@ -1,4 +1,5 @@
-export * from './lib/ui-common.module';
+export * from './lib/application-services/state.service';
+
 export * from './lib/components/attribute-list-panel/attribute-list-panel.component';
 export * from './lib/components/autoComplete/search-providers';
 export * from './lib/components/autoComplete/auto-complete.component';
@@ -115,7 +116,10 @@ export * from './lib/components/side-panel/side-panel.component';
 export * from './lib/components/modals/modal-adapter';
 export * from './lib/components/snackbar/snackbar.service';
 
-export * from './lib/application-services/state.service';
+export * from './lib/insert-column/insert-column-manager';
+
+export * from './lib/spreadsheet-clipboard/spreadsheet-clipboard';
+
 export * from './lib/view/default-view-rec-manager';
 export * from './lib/view/flexgrid-updatable-wrapper';
 export * from './lib/view/group-row-item-formatter.directive';
@@ -134,5 +138,5 @@ export * from './lib/view/view-table-rows-changed-reason';
 export * from './lib/view/view-table';
 export * from './lib/view/view.module';
 
-export * from './lib/insert-column/insert-column-manager';
-export * from './lib/spreadsheet-clipboard/spreadsheet-clipboard';
+export * from './lib/ui-common.module';
+export * from './lib/user-appsettings/user-appsettings-manager';

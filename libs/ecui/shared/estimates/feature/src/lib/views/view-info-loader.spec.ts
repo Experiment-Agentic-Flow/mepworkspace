@@ -5,9 +5,8 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ViewInfoLoader } from './view-info-loader';
 import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/shared/projects/data-access";
 import { ViewInfoKeys, ViewInfo, ViewInfoType } from '@hcworkspace/ecui/ui-common';
-import { StateService } from '@hcworkspace/ecui/utils-common';
-import { DefaultTwineViews } from "@hcworkspace/ecui/shared/estimates/feature";
-import { UserAppSettingManager } from '@hcworkspace/ecui/shared/components';
+import { DefaultTwineViews, StateService } from "@hcworkspace/ecui/shared/estimates/feature";
+import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { UserAppDataViewModel, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
 describe('ViewInfoLoader', () => {
@@ -16,7 +15,7 @@ describe('ViewInfoLoader', () => {
     beforeEach(async() => {
         const stateServiceFacade = <any>{
             get userSettings$() { return of({}); },
-            saveUserSettings: () => { }
+            saveUserSettings: () => { },
         }
 
         const projectViewServiceStub = <any>{

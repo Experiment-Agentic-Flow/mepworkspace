@@ -41,7 +41,7 @@ import { FieldPath, FieldUtils, DisplayCategory } from '@hcworkspace/ecui/utils-
 import { DataType, FieldInfo, FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FilterSource } from 'libs/ecui/ui-common/src/lib/components/filters/filter-conditions/filter-source';
-import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
+import { TitleBarMode, TitleBarService, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { ChipPanelService } from 'libs/ecui/ui-common/src/lib/components/chip-panel/chip-panel-service';
 import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
 import {
@@ -73,7 +73,6 @@ import {
   UserDataModelValue,
  } from '@hcworkspace/ecui/ui-common-model';
 import {
-  UserAppSettingManager,
   ItemFormCostRowColumns
 } from '@hcworkspace/ecui/shared/components';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
