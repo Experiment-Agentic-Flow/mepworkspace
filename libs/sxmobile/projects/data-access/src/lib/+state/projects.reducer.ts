@@ -383,11 +383,10 @@ export const projectsReducer = createReducer(
   }),
   on(projectsActions.applyAllFilterOptions, (state, { active, filterType }) => {
     let filterState = [...state.filterState];
-    const excludeFilter = active;
     const index = filterState.findIndex((item) => item.type === filterType);
 
     // When user select filter option and then deselect it, this filter is no longer a priority, and it is filtered based on selected options in other filters
-    if (excludeFilter && index > -1) {
+    if (!active && index > -1) {
       const updatedFilterState = [...emptyStateCopy.filterState];
       const tempFilterState = [];
       filterState.forEach((item, i) => {
