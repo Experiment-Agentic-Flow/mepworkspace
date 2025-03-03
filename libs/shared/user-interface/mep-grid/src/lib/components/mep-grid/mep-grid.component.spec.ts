@@ -43,7 +43,7 @@ import { MEPTemplateDirective } from './templates/mep-template.directive';
 
 @Component({
   selector: 'mock-cell-template',
-  standalone: false
+  standalone: false,
 })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
   isGroupingApplied: boolean;
