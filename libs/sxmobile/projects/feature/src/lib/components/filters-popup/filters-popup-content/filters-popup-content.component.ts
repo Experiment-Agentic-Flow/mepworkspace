@@ -133,8 +133,8 @@ export class FiltersPopupContentComponent {
     this.updateChildFilters();
   }
 
-  selectAllFilterOptions(isActive: boolean, configId: FilterType) {
-    this.projectsFacade.selectAllFilterOptions(isActive, configId);
+  applyAllFilterOptions(isActive: boolean, configId: FilterType) {
+    this.projectsFacade.applyAllFilterOptions(isActive, configId);
     this.loadProducts.emit(true);
     this.updateChildFilters();
   }

@@ -381,16 +381,66 @@ export const projectsReducer = createReducer(
       filterState,
     };
   }),
-  on(projectsActions.selectAllFilterOptions, (state, { active, filterType }) => ({
-    ...state,
-    facets: {
-      ...state.facets,
-      [filterType]: state.facets[filterType]?.map((facetItem: any) => ({
-        ...facetItem,
-        active,
-      })),
-    },
-  })),
+  on(projectsActions.applyAllFilterOptions, (state, { active, filterType }) => {
+    let filterState = [...state.filterState];
+    const excludeFilter = active;
+    const index = filterState.findIndex((item) => item.type === filterType);
+
+    // When user select filter option and then deselect it, this filter is no longer a priority, and it is filtered based on selected options in other filters
+    if (excludeFilter && index > -1) {
+      const updatedFilterState = [...emptyStateCopy.filterState];
+      const tempFilterState = [];
+      filterState.forEach((item, i) => {
+        if (item.type && index !== i) {
+          tempFilterState.push({ ...item, shouldUpdate: true });
+        }
+      });
+      updatedFilterState.forEach((item, i) => {
+        if (tempFilterState[i]) {
+          updatedFilterState[i] = tempFilterState[i];
+        }
+      });
+      filterState = updatedFilterState;
+      return {
+        ...state,
+        facets: {
+          ...state.facets,
+          [filterType]: state.facets[filterType]?.map((facetItem: any) => ({
+            ...facetItem,
+            active,
+          })),
+        },
+        filterState,
+      };
+    }
+
+    // Default behaviour - find available index in filter state to assign the priority for current filter
+    let nextAvailableIndex = filterState.findIndex((item) => item.type === null);
+    if (index === -1) {
+      filterState[nextAvailableIndex] = {
+        ...filterState[nextAvailableIndex],
+        type: filterType,
+      };
+    }
+    for (let i = 0; i < filterState.length; i++) {
+      if (filterState[i].type) {
+        const shouldUpdate = index === -1 ? i > nextAvailableIndex : i > index;
+        filterState[i] = { ...filterState[i], shouldUpdate };
+      }
+    }
+
+    return {
+      ...state,
+      facets: {
+        ...state.facets,
+        [filterType]: state.facets[filterType]?.map((facetItem: any) => ({
+          ...facetItem,
+          active,
+        })),
+      },
+      filterState,
+    };
+  }),
   on(projectsActions.setSelectedProduct, (state, { product }) => ({
     ...state,
     selectedProduct: product,

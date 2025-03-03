@@ -138,8 +138,8 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.applyFilter({ items, filterType }));
   }
 
-  selectAllFilterOptions(active: boolean, filterType: FilterType) {
-    this.store.dispatch(ProjectsActions.selectAllFilterOptions({ active, filterType }));
+  applyAllFilterOptions(active: boolean, filterType: FilterType) {
+    this.store.dispatch(ProjectsActions.applyAllFilterOptions({ active, filterType }));
   }
 
   refreshProducts() {

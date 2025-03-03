@@ -1,6 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FacetsItem, FilterConfig } from '@hcworkspace/sxmobile/projects/model';
-import { isEqual } from 'lodash';
 
 @Component({
   selector: 'mep-checkbox-accordion',
@@ -9,7 +8,6 @@ import { isEqual } from 'lodash';
 })
 export class CheckboxAccordionComponent {
   allSelected: boolean = true;
-  initialConfig: FilterConfig;
   @Input() config: FilterConfig;
   @Output() selectionChange: EventEmitter<FacetsItem[]> = new EventEmitter<FacetsItem[]>();
   @Output() selectAll: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -46,10 +44,6 @@ export class CheckboxAccordionComponent {
   handleSelectAll(): void {
     this.allSelected = !this.allItemsActive;
     this.selectAll.emit(this.allSelected);
-  }
-
-  hasChanges() {
-    return this.initialConfig?.items && this.config?.items && !isEqual(this.initialConfig.items, this.config.items);
   }
 
   listBtnClick() {
