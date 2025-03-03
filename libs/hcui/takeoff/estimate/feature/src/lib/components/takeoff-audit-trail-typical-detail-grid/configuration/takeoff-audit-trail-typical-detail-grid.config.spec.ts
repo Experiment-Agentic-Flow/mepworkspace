@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { of, ReplaySubject } from 'rxjs';
+import { ReplaySubject } from 'rxjs';
 import { TakeoffAuditTrailTypicalDetailGridConfig } from './takeoff-audit-trail-typical-detail-grid.config';
 import { TakeoffAuditTrailTypicalDetailGridColumnDefinition } from './takeoff-audit-trail-typical-detail-grid-column-definition';
 
@@ -21,6 +20,7 @@ describe('TakeoffAuditTrailTypicalDetailGridConfig', () => {
       material: { dataField: 'material', name: 'material'},
       color: { dataField: 'color', name: 'color'},
       finish: { dataField: 'finish', name: 'finish'},
+      wbsColumns: [{ dataField: 'wbs1', name: 'wbs1'}, { dataField: 'wbs2', name: 'wbs2'}],
       length: { dataField: length, name: 'length' },
       count: { dataField: 'count', name: 'count' },
     };
@@ -52,6 +52,8 @@ describe('TakeoffAuditTrailTypicalDetailGridConfig', () => {
       'material',
       'color',
       'finish',
+      'wbs1',
+      'wbs2',
       'length',
       'count',
     ];

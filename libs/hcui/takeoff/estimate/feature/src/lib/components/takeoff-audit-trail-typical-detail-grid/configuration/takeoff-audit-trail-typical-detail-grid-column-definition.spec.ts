@@ -2,14 +2,22 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TakeoffAuditTrailTypicalDetailGridColumnDefinition } from './takeoff-audit-trail-typical-detail-grid-column-definition';
 import { AssemblyType, CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { EMPTY, of } from 'rxjs';
 
 describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
   beforeEach(() => {
     const translocoServiceStub = {
-      translate() {
-        return <any>'caption';
+      translate(value) {
+        return value;
       },
     };
+
+    const hcuiEstimatesApiStub = {
+      estimateWbsTreeList$: EMPTY,
+      selectedEstimatePhysicalDrawings$: EMPTY,
+    };   
 
     TestBed.configureTestingModule({
       imports: [
@@ -24,6 +32,7 @@ describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
       providers: [
         TakeoffAuditTrailTypicalDetailGridColumnDefinition,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApiStub },
       ],
     });
   });
@@ -278,6 +287,75 @@ describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
       
       expect(result).toBeNull();
     });  
+  });
+
+  describe('formatWbsField', () => {
+    it('should return workBreakdown1 if the default tree name is Work Breakdown', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
+      const result = definitions.formatWbsField('Work Breakdown');
+      expect(result).toEqual('workBreakdown1');
+    });
+
+    it('formatWbsField should return workBreakdown[x] with lowercase first letter if the default tree name is not Work Breakdown', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
+      const result = definitions.formatWbsField('WorkBreakdown2');
+      expect(result).toEqual('workBreakdown2');
+    });
+  });
+
+  describe('workBreakdown columns', () => {
+    it('workBreakdownExtendedColumns should contain workBreakdown columns based on estimateWbsTrees$', () => {
+      const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
+      const wbsTreeList: WorkBreakdownTree[] = [
+        <WorkBreakdownTree>{
+          id: '1232-1312-3123-4587',
+          name: 'WorkBreakdown2',
+        },
+        <WorkBreakdownTree>{
+          id: '4587-1312-3123-',
+          name: 'WorkBreakdown3',
+        },
+      ];
+      hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTreeList);
+
+      const expectedColumns = [
+        {
+          dataField: 'workBreakdown2',
+          allowEditing: false,
+          width: 100,
+          name: 'workBreakdown2',
+          caption: 'workBreakdownStructure.treeNames.WorkBreakdown2',
+        },
+        {
+          dataField: 'workBreakdown3',
+          allowEditing: false,
+          width: 100,
+          name: 'workBreakdown3',
+          caption: 'workBreakdownStructure.treeNames.WorkBreakdown3',
+        },
+      ];
+
+      const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
+
+      expect(definitions.wbsColumns).toBeDefined();
+      expect(definitions.wbsColumns.length).toEqual(wbsTreeList.length);
+
+      expectedColumns.forEach((column, index) => {
+        Object.keys(column).forEach((key) => {
+          expect(definitions.wbsColumns[index][key]).toEqual(expectedColumns[index][key]);
+        });
+      });
+    });
+
+    it('workBreakdownExtendedColumns should be empty when estimateWbsTrees$ is empty', () => {
+      const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
+      hcuiEstimatesApi.estimateWbsTreeList$ = of([]);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
+
+      expect(definitions.wbsColumns).toBeDefined();
+      expect(definitions.wbsColumns.length).toEqual(0);
+    });
   });
 
 
