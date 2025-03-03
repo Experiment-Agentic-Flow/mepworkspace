@@ -79,7 +79,6 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { formulaEngineConfig } from './module-configs/formula-engine.config';
-import { loggerConfig } from './module-configs/logger.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
@@ -143,7 +142,6 @@ import { StateService as SharedGraphicalTakeoffMainFeatureStateServiceInterface 
 import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
@@ -353,7 +351,6 @@ const env = browserWindow['__environment'] || {};
     EffectsModule.forRoot([LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects]),
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedMepLicenseFeatureModule,
-    SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule,
     SharedApplicationLoginOrchestrationDataAccessModule,
