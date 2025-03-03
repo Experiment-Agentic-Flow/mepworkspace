@@ -71,13 +71,13 @@ describe('FooterComponent', () => {
   let fixture: ComponentFixture<FooterComponent>;
   let store: MockStore<HangersState>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, StoreModule.forRoot({})],
       declarations: [FooterComponent],
       providers: [Store, provideMockStore({ initialState: mockedState }), DotNetRequestMessageService],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -96,8 +96,8 @@ describe('FooterComponent', () => {
       ...mockedState,
     });
     store.refreshState();
-    jasmine.clock().uninstall();
-    jasmine.clock().install();
+    jest.clearAllTimers();
+    jest.useFakeTimers({ legacyFakeTimers: true });
     fixture = TestBed.createComponent(FooterComponent);
     component = fixture.componentInstance;
     store.overrideSelector(getValidSelection, true);
@@ -114,7 +114,7 @@ describe('FooterComponent', () => {
 
   afterEach(() => {
     TestBed.inject(MockStore).resetSelectors();
-    jasmine.clock().uninstall();
+    jest.clearAllTimers();
   });
 
   it('should create', () => {
@@ -123,7 +123,7 @@ describe('FooterComponent', () => {
 
   it('should send place command', () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync').and.returnValue(
+    const requestHandlerSpy = jest.spyOn(requestHandler, 'sendRequestAsync').mockReturnValue(
       Promise.resolve({result : {
         item1: 'dummy-access-token',
         item2: 'dummy-sessionId',
@@ -132,7 +132,7 @@ describe('FooterComponent', () => {
 
     component.sendPlaceRequest();
 
-    jasmine.clock().tick(51);
+    jest.advanceTimersByTime(51);
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -174,7 +174,7 @@ describe('FooterComponent', () => {
 
   it('should send cancel command', () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync').and.returnValue(Promise.resolve('response'));
+    const requestHandlerSpy = jest.spyOn(requestHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve('response'));
 
     component.sendCancelRequest();
 
@@ -183,28 +183,28 @@ describe('FooterComponent', () => {
 
   it('should send place command - failed', async () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync').and.returnValue(
+    const requestHandlerSpy = jest.spyOn(requestHandler, 'sendRequestAsync').mockReturnValue(
       Promise.resolve({result: null}
     ));
 
-    const consoleSpy = spyOn(window.console, 'log');
+    const consoleSpy = jest.spyOn(window.console, 'log');
 
     component.sendPlaceRequest();
 
-    jasmine.clock().tick(51);
-    await requestHandlerSpy.calls.mostRecent().returnValue;
+    jest.advanceTimersByTime(51);
+    await requestHandlerSpy.mock.results[requestHandlerSpy.mock.results.length - 1].value;
     expect(consoleSpy).toHaveBeenCalled();
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
   });
 
   it('should send cancel command - failed', async () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync').and.returnValue(Promise.resolve(null));
-    const consoleSpy = spyOn(window.console, 'log');
+    const requestHandlerSpy = jest.spyOn(requestHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(null));
+    const consoleSpy = jest.spyOn(window.console, 'log');
 
     component.sendCancelRequest();
 
-    await requestHandlerSpy.calls.mostRecent().returnValue;
+    await requestHandlerSpy.mock.results[requestHandlerSpy.mock.results.length - 1].value;
     expect(consoleSpy).toHaveBeenCalled();
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
   });
