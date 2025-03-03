@@ -268,6 +268,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   handleFiltersBtnClick() {
-    this.popupControlService.switchPopup(true, PopupTypes.Filters);
+    this.productsLength && this.popupControlService.switchPopup(true, PopupTypes.Filters);
   }
 }

@@ -107,8 +107,8 @@ export const applyFilter = createAction(
   props<{ items: FacetsItem[]; filterType: FilterType }>()
 );
 
-export const toggleFilterOptions = createAction(
-  '[Projects] Toggle facets list filter options',
+export const selectAllFilterOptions = createAction(
+  '[Projects] Select All Filter Options',
   props<{ active: boolean; filterType: FilterType }>()
 );
 

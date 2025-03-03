@@ -12,7 +12,7 @@ export class CheckboxAccordionComponent {
   initialConfig: FilterConfig;
   @Input() config: FilterConfig;
   @Output() selectionChange: EventEmitter<FacetsItem[]> = new EventEmitter<FacetsItem[]>();
-  @Output() toggleSelection: EventEmitter<boolean> = new EventEmitter<boolean>();
+  @Output() selectAll: EventEmitter<boolean> = new EventEmitter<boolean>();
   @Output() changeOpen: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   get chevronIcon() {
@@ -43,9 +43,9 @@ export class CheckboxAccordionComponent {
     this.selectionChange.emit(this.config.items);
   }
 
-  toggleItemsSelection(): void {
+  handleSelectAll(): void {
     this.allSelected = !this.allItemsActive;
-    this.toggleSelection.emit(this.allSelected);
+    this.selectAll.emit(this.allSelected);
   }
 
   hasChanges() {

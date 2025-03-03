@@ -381,7 +381,7 @@ export const projectsReducer = createReducer(
       filterState,
     };
   }),
-  on(projectsActions.toggleFilterOptions, (state, { active, filterType }) => ({
+  on(projectsActions.selectAllFilterOptions, (state, { active, filterType }) => ({
     ...state,
     facets: {
       ...state.facets,
