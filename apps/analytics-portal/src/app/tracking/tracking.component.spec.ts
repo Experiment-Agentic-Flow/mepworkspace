@@ -11,22 +11,34 @@ import { environment } from '../../../src/environments/environment';
 import { TrackingComponent } from './tracking.component';
 
 // eslint-disable-next-line @angular-eslint/directive-selector
-@Directive({ selector: '[oneviewPermitted]' })
+@Directive({
+  selector: '[oneviewPermitted]',
+  standalone: false
+})
 class OneviewPermittedDirective {
   @Input() oneviewPermitted;
 }
 
-@Pipe({name: 'translate'})
+@Pipe({
+  name: 'translate',
+  standalone: false
+})
 class TranslatePipe implements PipeTransform {
   transform(value) { return value; }
 }
 
-@Pipe({name: 'phoneNumber'})
+@Pipe({
+  name: 'phoneNumber',
+  standalone: false
+})
 class PhoneNumberPipe implements PipeTransform {
   transform(value) { return value; }
 }
 
-@Pipe({name: 'safeHtml'})
+@Pipe({
+  name: 'safeHtml',
+  standalone: false
+})
 class SafeHtmlPipe implements PipeTransform {
   transform(value) { return value; }
 }

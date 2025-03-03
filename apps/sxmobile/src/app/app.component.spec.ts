@@ -24,7 +24,10 @@ import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/d
 import { SwUpdate, VersionEvent } from '@angular/service-worker';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: false
+})
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;

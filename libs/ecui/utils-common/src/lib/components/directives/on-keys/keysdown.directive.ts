@@ -10,7 +10,8 @@ import { KeyCombination } from "./KeyCombination";
  * ```
  */
 @Directive({
-    selector: "[keysdown]"
+  selector: "[keysdown]",
+  standalone: false
 })
 export class KeysDownDirective {
 
