@@ -13,7 +13,7 @@
 <div class="checkbox-accordion-items-wrapper" *ngIf="config.listOpen">
   <div class="checkbox-accordion-item d-flex fx-layout-align-space-between-center"
        [ngClass]="{'checkbox-accordion-item-active': allItemsActive}"
-       (click)="toggleItemsSelection()"
+       (click)="handleSelectAll()"
   >
     <span class="checkbox-accordion-item-text">Select all</span>
     <div class="checkbox-accordion-item-icon-wrapper">

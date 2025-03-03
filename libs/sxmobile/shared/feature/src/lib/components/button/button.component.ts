@@ -9,12 +9,15 @@ export class ButtonComponent {
   @Input() iconClass: any;
   @Input() buttonText: string;
   @Input() active: boolean = false;
+  @Input() disabled: boolean = false;
   @Input() isToggleBtn: boolean = true;
   @Output() click: EventEmitter<boolean> = new EventEmitter();
 
   onClick() {
-    this.changeActive();
-    this.click.emit(this.active);
+    if (!this.disabled) {
+      this.changeActive();
+      this.click.emit(this.active);
+    }
   }
 
   changeActive() {

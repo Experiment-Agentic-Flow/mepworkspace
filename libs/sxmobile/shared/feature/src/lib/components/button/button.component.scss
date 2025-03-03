@@ -30,3 +30,8 @@
   background-color: $col_trimble_brand_blue;
   color: $col_neutral_white;
 }
+
+.button-disabled {
+  opacity: 0.4;
+  background-color: $col_neutral_gray_light;
+}
