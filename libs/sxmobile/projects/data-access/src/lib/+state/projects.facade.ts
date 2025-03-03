@@ -27,6 +27,7 @@ export class SxmobileProjectsFacade {
   allPresetListItems$ = this.store.select(projectsQuery.getPresetListItems);
   allProducts$ = this.store.select(projectsQuery.getProducts);
   getActiveFilters$ = this.store.select(projectsQuery.getActiveFilters);
+  getActiveFiltersCount$ = this.store.select(projectsQuery.getActiveFiltersCount);
   getFilterState$ = this.store.select(projectsQuery.getFilterState);
   getFacetsCommodity$ = this.store.select(projectsQuery.getFacetsCommodity);
   getFacetsMaterial$ = this.store.select(projectsQuery.getFacetsMaterial);

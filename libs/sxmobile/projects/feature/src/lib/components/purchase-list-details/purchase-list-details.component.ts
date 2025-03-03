@@ -29,6 +29,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   private selectedSortOrder: SortOrder;
   displaySearchInput: boolean = true;
   totalItems$: Observable<number>;
+  totalFilters: number;
   showSpinner: boolean = false;
   selectedList: PurchaseList | PresetList;
   industrySwitcherVisible = false;
@@ -80,6 +81,10 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     return this.filters?.filterConfig?.some((config) => config.items.some((item) => item.active));
   }
 
+  get filtersButtonText() {
+    return this.totalFilters ? `${PopupTypes.Filters} (${this.totalFilters})` : PopupTypes.Filters;
+  }
+
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
     private popupControlService: PopupControlService
@@ -103,6 +108,14 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.setIndustry();
 
     this.totalItems$ = this.projectsFacade.allProductsTotalItems$;
+    this.projectsFacade.getActiveFiltersCount$
+      .pipe(
+        filter((totalFilters) => totalFilters !== undefined),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((totalFilters) => {
+        this.totalFilters = totalFilters;
+      });
     this.projectsFacade.getProductsItemsLength$
       .pipe(
         filter((length) => length !== undefined),

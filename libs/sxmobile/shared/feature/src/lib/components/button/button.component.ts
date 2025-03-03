@@ -9,6 +9,7 @@ export class ButtonComponent {
   @Input() iconClass: any;
   @Input() buttonText: string;
   @Input() active: boolean = false;
+  @Input() isToggleBtn: boolean = true;
   @Output() click: EventEmitter<boolean> = new EventEmitter();
 
   onClick() {
@@ -17,9 +18,11 @@ export class ButtonComponent {
   }
 
   changeActive() {
-    this.active = !this.active;
-    this.iconClass && Object.keys(this.iconClass).forEach(key => {
-      this.iconClass[key] = !this.iconClass[key];
-    });
+    if (this.isToggleBtn) {
+      this.active = !this.active;
+      this.iconClass && Object.keys(this.iconClass).forEach(key => {
+        this.iconClass[key] = !this.iconClass[key];
+      });
+    }
   }
 }
