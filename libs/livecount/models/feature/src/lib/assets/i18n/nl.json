@@ -63,9 +63,10 @@
       "all": "Alle"
     },
     "addModelTemplate": {
-      "templateDropdownLabel":"Template",
-      "savedTemplates":"Opgeslagen templates",
-      "selectTemplate":"Selecteer template..."
+      "templateDropdownLabel": "Template",
+      "savedTemplates": "Opgeslagen templates",
+      "selectTemplate": "Selecteer template...",
+      "templateEdited": "Bewerkt"
     },
     "addModelTakeoffItemsCompleted": "3D Hoeveelheden bepalen voltooid",
     "addModelTakeoffItemsFailed": "3D Hoeveelheden bepalen mislukt"
