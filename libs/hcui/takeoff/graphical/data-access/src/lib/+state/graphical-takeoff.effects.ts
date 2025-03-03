@@ -1,32 +1,28 @@
 import { Injectable, Signal } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, filter, tap } from 'rxjs/operators';
-import { combineLatest, concat, forkJoin, of, throwError } from 'rxjs';
-import { concatMap, map, retry, switchMap, take, withLatestFrom } from 'rxjs/operators';
-import { StateService } from '../../../../application-services/state.service';
-import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { combineLatest, concat, forkJoin, of } from 'rxjs';
+import { catchError, filter, map, switchMap, take, tap } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../takeoff-graphical-flags';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 
 @Injectable()
 export class GraphicalTakeoffEffects {
-  readonly featureAutomaticFittings: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_AutomaticFittings);
-  
+  readonly featureAutomaticFittings: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_AutomaticFittings
+  );
+
   constructor(
     private actions$: Actions,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private annotationsFacade: AnnotationsFacade,
-    private estimateLineItemService: EstimateLineItemService,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
-    private canvasManager: CanvasManager,
-    private stateService: StateService,
-    private featureFlagsApi: FeatureFlagsApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {}
 
   updateAnnotationGroup$ = createEffect(() =>
@@ -139,79 +135,6 @@ export class GraphicalTakeoffEffects {
     )
   );
 
-  deleteTakeoff$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(GraphicalTakeoffActions.deleteTakeoff),
-      switchMap((action) => {
-        const isEstimateItemDeleted$ = this.estimateTakeoffFacade.isLineItemDeleted$;
-        const isEstimateItemError$ = this.estimateTakeoffFacade.isLineItemError$;
-        const isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
-        const isAnnotationGroupError$ = this.annotationsFacade.isAnnotationGroupError$;
-
-        this.estimateTakeoffFacade.deleteLineItem(action.estimateLineItemId);
-
-        const estimateLineItemErrorOrSuccess$ = combineLatest([isEstimateItemError$, isEstimateItemDeleted$]).pipe(
-          filter(([error, success]) => error || success),
-          take(1),
-          map(([error, success]) => {
-            if (error) {
-              this.toastService.error(
-                this.translocoService.translate('graphicalTakeoffFeature.deleteItem.failureDelete')
-              );
-              throw new Error('Estimate line item deletion failed');
-            } else {
-              this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(action.estimateLineItemId);
-              return true;
-            }
-          })
-        );
-
-        const annotationGroupErrorOrSuccess$ = combineLatest([isAnnotationGroupError$, isAnnotationGroupDeleted$]).pipe(
-          filter(([error, success]) => error || success),
-          take(1),
-          tap(([error, success]) => {
-            if (error) {
-              this.toastService.error(
-                this.translocoService.translate('graphicalTakeoffFeature.deleteItem.failureDelete')
-              );
-              throw new Error('Annotation deletion failed');
-            } else {
-              return true;
-            }
-          })
-        );
-
-        //wait for isEstimateItemQuantityDeleted to complete, then isAnnotationGroupDeleted to complete and then emit the final value from the last observable i.e 'true'.
-        return forkJoin([concat(estimateLineItemErrorOrSuccess$, annotationGroupErrorOrSuccess$)]).pipe(
-          switchMap((success) => {
-            if (action.itemDescription) {
-              const itemDescription = action.itemDescription;
-              this.toastService.success(
-                this.translocoService.translate('graphicalTakeoffFeature.deleteItem.successDelete', {
-                  itemDescription,
-                }),
-                'success'
-              );
-            } else {
-              this.toastService.success(
-                this.translocoService.translate('graphicalTakeoffFeature.deleteItem.successDeleteGeneric'),
-                'success'
-              );
-            }
-
-            return of(GraphicalTakeoffActions.deleteTakeoffSuccess({ estimateLineItemId: action.estimateLineItemId }));
-          }),
-          tap(() => {
-            this.stateService.notifyActiveAnnotationsUpdated();
-          }),
-          catchError((error) => {
-            return of(GraphicalTakeoffActions.deleteTakeoffFailure({ message: '' }));
-          })
-        );
-      })
-    )
-  );
-
   deleteLineItemsByAnnotationGroup$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -234,22 +157,11 @@ export class GraphicalTakeoffEffects {
     { dispatch: false }
   );
 
-  deleteTakeoffSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(GraphicalTakeoffActions.deleteTakeoffSuccess),
-      switchMap((action) => {
-        this.canvasManager.hideAnnotationsByTakeoffIdsOnCanvas([action.estimateLineItemId]);
-        return of(GraphicalTakeoffActions.deleteTakeoffCommandSent());
-      })
-    )
-  );
-
   updateLineItemByChangingAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup),
       map((action) => {
         if (this.featureAutomaticFittings() && action.itemIds && action.itemIds.length > 0) {
-
           return GraphicalTakeoffActions.deleteLineItemsByAnnotations({
             itemIds: action.itemIds,
             annotationDetails: action.annotationDetails,

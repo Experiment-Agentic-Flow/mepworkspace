@@ -180,6 +180,7 @@ describe('TakeoffContainerComponent', () => {
 
     expect(component.showIframeHider).toBeFalsy();
     expect(localStorageSpy).toHaveBeenCalledExactlyOnceWith(component.splitSizeStorageKey, 65);
+    expect(component.newGridHeight).toBe(65);
   });
 
   it('should collapse bottom panel on side panel open', () => {

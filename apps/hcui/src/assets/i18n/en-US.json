@@ -562,6 +562,7 @@
     "auditTrail": "Audit Trail",
     "favoritesTakeoff": "Favorites",
     "assembliesTakeoff": "Assemblies",
+    "designationsTakeoff": "Designations",
     "estimateAssembliesTakeoff": "Estimate Assemblies",
     "library": "Library",
     "customItemText": "Custom Items",
@@ -999,7 +1000,6 @@
       "emptyCategory": "Please add a tag to this category"
     },
     "workBreakdownSelection": {
-      "workBreakdownSection": "Work Breakdown",
       "workBreakdownPlaceholder": "Filter or add new tag",
       "selectPlaceholder": "Select a tag",
       "manageWorkBreakdownOption": "Manage Work Breakdowns",

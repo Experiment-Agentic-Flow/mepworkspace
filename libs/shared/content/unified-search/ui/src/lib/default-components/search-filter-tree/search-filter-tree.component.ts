@@ -11,6 +11,7 @@ import { FilterComponentConfig } from '../../models/filter-component-config';
   selector: 'mep-content-search-filter-tree',
   templateUrl: './search-filter-tree.component.html',
   styleUrls: ['./search-filter-tree.component.scss'],
+  standalone: false
 })
 export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
   private filterCategories: FilterCategory[] = [];

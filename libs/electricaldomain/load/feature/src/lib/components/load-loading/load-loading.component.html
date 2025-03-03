@@ -8,7 +8,7 @@
             <!--Design Current-->
             <div id="designCurrentBlock" class="modus-text-input">
                 <div>
-                    <label class="common-content-area-section-header-text">{{t('load.loading.designCurrent')}} (A)</label>
+                    <label class="label-text-normal">{{t('load.loading.designCurrent')}} (A)</label>
                     <mat-icon *ngIf="showDesignCurrentAdditionalInfo()" id="designCurrentAdditionalInfo" class="modus-icons help-icon"
                         style="padding-left:8px;" matTooltip="{{loadingOptions!.current.additionalInfo}}"
                         matTooltipClass="large-tooltip">help
@@ -51,7 +51,7 @@
             <!--True Power-->
             <div id="truePowerBlock" class="modus-text-input" [ngClass]="{'disabled': !hasVoltage()}">
                 <div>
-                    <label class="common-content-area-section-header-text">{{t('load.loading.truePower')}} (W)</label>
+                    <label class="label-text-normal">{{t('load.loading.truePower')}} (W)</label>
                 </div>
                 <div class="input-container medium" [ngClass]="{'error' : !isValidTruePower && hasVoltage()}">
 
@@ -90,7 +90,7 @@
             <!--Power Factor-->
             <div class="modus-text-input" style="width:170px;">
                 <div>
-                    <label class="common-content-area-section-header-text">{{t('load.loading.powerFactor')}}</label>
+                    <label class="label-text-normal">{{t('load.loading.powerFactor')}}</label>
                 </div>
                 <div class="input-container medium" [ngClass]="{'error' : !isValidPowerFactor }">
 
@@ -130,7 +130,7 @@
             <!--Third Harmonic-->
             <div class="modus-text-input" style="width:170px;">
                 <div>
-                    <label class="common-content-area-section-header-text">{{t('load.loading.thirdHarmonic')}} (%)</label>
+                    <label class="label-text-normal">{{t('load.loading.thirdHarmonic')}} (%)</label>
                 </div>
                 <div class="input-container medium" [ngClass]="{'error' : !isValidThirdHarmonic }">
 

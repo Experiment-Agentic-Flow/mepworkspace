@@ -14,6 +14,6 @@ export class RequestLicenseService {
 
   requestLicense(payload: RequestLicense) {
     const url = `${this.baseUri}/licenserequests`;
-    return this.httpClient.post<any>(url, payload);
+    return this.httpClient.post<{ status: number }>(url, payload);
   }
 }

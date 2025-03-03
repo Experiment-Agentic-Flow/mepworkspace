@@ -63,9 +63,10 @@
       "all": "All"
     },
     "addModelTemplate": {
-      "templateDropdownLabel":"Template",
-      "savedTemplates":"Saved Templates",
-      "selectTemplate":"Select template..."
+      "templateDropdownLabel": "Template",
+      "savedTemplates": "Saved Templates",
+      "selectTemplate": "Select template...",
+      "templateEdited": "Edited"
     },
     "addModelTakeoffItemsCompleted": "3D Takeoff completed",
     "addModelTakeoffItemsFailed": "3D Takeoff failed"
@@ -78,8 +79,18 @@
     "saveTemplateBtn": "Save template"
   },
   "templateOptions": {
-    "title": "Template options",
+    "buttonText": "Template options",
+    "headerText": "Template Options",
     "saveAs":"Save as new template"
+  },
+  "saveAs": {
+    "copy": "Copy",
+    "label": "Enter a name for your new template",
+    "placeholder": "Enter template name",
+    "saveButton": "Save",
+    "cancelButton": "Cancel",
+    "successMessage": "Your template {{templateName}} has been saved",
+    "failMessage": "Failed to save"
   },
   "validations": {
     "modelNameRequiredMessage": "Model name is required"

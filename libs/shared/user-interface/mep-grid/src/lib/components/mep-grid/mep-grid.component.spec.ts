@@ -1,37 +1,50 @@
+import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
-import { MEPGridComponent } from './mep-grid.component';
+import { By } from '@angular/platform-browser';
 import {
   DevextremeTestDoublesModule,
   DxDataGridTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
+import {
+  MepToolbarComponent,
+  MEPToolbarItem,
+  ToolbarTemplatesComponent,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import CustomStore from 'devextreme/data/custom_store';
+import DataSource from 'devextreme/data/data_source';
+import {
+  CellPreparedEvent,
+  ContextMenuPreparingEvent,
+  EditorPreparingEvent,
+  FilterRow,
+  OptionChangedEvent,
+} from 'devextreme/ui/data_grid';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { CommonHeaderCellTemplatesComponent } from './templates/common/common-header-cell-templates.component';
-import { CommonCellTemplatesComponent } from './templates/common/common-cell-templates.component';
-import { CommonModule } from '@angular/common';
-import { ContentHostDirective } from './templates/content-host.directive';
+import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.service';
 import { MEPGridOptionsDirective } from './configuration/mep-grid-options.directive';
-import { By } from '@angular/platform-browser';
-import { MEPTemplateDirective } from './templates/mep-template.directive';
-import { BaseCellTemplateComponent } from './templates/common/base-cell-template.component';
 import {
   createExtensionMethods,
   defaultMEPExtensionMethods,
   MEPExtensionMethods,
 } from './extensions/extension-methods';
-import { MepToolbarComponent, ToolbarTemplatesComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { rowSelectorColumn, MEPColumnOptions, createColumnOptions } from './options/column-options';
-import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
-import DataSource from 'devextreme/data/data_source';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import CustomStore from 'devextreme/data/custom_store';
+import { MEPGridComponent } from './mep-grid.component';
+import { createColumnOptions, MEPColumnOptions, rowSelectorColumn } from './options/column-options';
 import { createGridOptions } from './options/grid-options';
-import { CellPreparedEvent, EditorPreparingEvent, FilterRow, OptionChangedEvent } from 'devextreme/ui/data_grid';
-import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.service';
 import { CustomCellTemplateLoaderService } from './services/custom-cell-template-loader.service';
 import { FilterRowConfigurationService } from './services/filter-row-configuration.service';
+import { BaseCellTemplateComponent } from './templates/common/base-cell-template.component';
+import { CommonCellTemplatesComponent } from './templates/common/common-cell-templates.component';
+import { CommonHeaderCellTemplatesComponent } from './templates/common/common-header-cell-templates.component';
+import { ContentHostDirective } from './templates/content-host.directive';
+import { MEPTemplateDirective } from './templates/mep-template.directive';
 
-@Component({ selector: 'mock-cell-template' })
+@Component({
+  selector: 'mock-cell-template',
+  standalone: false,
+})
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
   isGroupingApplied: boolean;
   @Input() extensionMethods: MEPExtensionMethods;
@@ -80,7 +93,7 @@ describe('MEPGridComponent', () => {
       isRowDirty: signal(false),
       isRowEditing: signal(false),
     });
-    
+
     const customCellTemplateLoaderService = MockService(CustomCellTemplateLoaderService, {
       loadCustomCellTemplates: jest.fn().mockReturnValue([]),
     });
@@ -232,6 +245,21 @@ describe('MEPGridComponent', () => {
       expect(component.dxGrid.instance.editCell).toHaveBeenCalledWith(0, 2);
       expect(component.dxGrid.instance.getCellElement).toHaveBeenCalledWith(0, 2);
       expect(component.dxGrid.instance.focus).toHaveBeenCalledWith(lastFocusedCell);
+    });
+  });
+
+  describe('Row Moved', () => {
+    it('should emit the rowMoved event when a row is moved', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{
+        columns: [{}],
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
+        filterRow: {},
+      };
+      fixture.detectChanges();
+      const emitSpy = jest.spyOn(fixture.componentInstance.onRowMoved, 'emit');
+      fixture.componentInstance.onDragEnd({ toIndex: 2 } as any);
+      expect(emitSpy).toHaveBeenCalledWith({ toIndex: 2 });
     });
   });
 
@@ -464,6 +492,53 @@ describe('MEPGridComponent', () => {
   });
 
   describe('Selection change', () => {
+    it('should update the count of the selected items in the dedicated label text in the toolbar, if an item is selected or deselected', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = {
+        columns: [{}],
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
+        showSelectedItemsCount: true,
+      } as any;
+      component.dxGrid = {
+        instance: {
+          option: jest
+            .fn()
+            .mockName('toolbar')
+            .mockReturnValue({
+              items: [{ id: 'selectedItemsCount', text: '1 selected items' }] as MEPToolbarItem[],
+            }),
+          repaint: jest.fn().mockName('repaint'),
+        },
+      } as any;
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = jest
+        .fn()
+        .mockName('translate')
+        .mockImplementation((key) => {
+          if (key === 'mepGrid.toolbar.selectedItemsCount') {
+            return 'selected items';
+          }
+          return '';
+        });
+      const expectedLabelText = '2 selected items';
+      const onSelectionChangedEvent = {
+        selectedRowKeys: ['key1', 'key2'],
+        selectedRowsData: [
+          { id: 1, name: 'Row 1' },
+          { id: 2, name: 'Row 2' },
+        ],
+      };
+
+      component.onSelectionChanged(onSelectionChangedEvent);
+
+      const toolbarItems = component.dxGrid.instance.option('toolbar').items as MEPToolbarItem[];
+      const selectedItemsCountItem = toolbarItems.find((item) => item.id === 'selectedItemsCount');
+      expect(selectedItemsCountItem).toBeDefined();
+      expect(selectedItemsCountItem.text).toEqual(expectedLabelText);
+      expect(component.dxGrid.instance.repaint).toHaveBeenCalled();
+    });
+
     it('should emit when onSelectionChanged is called and update isRowSelected', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
@@ -472,6 +547,14 @@ describe('MEPGridComponent', () => {
         editing: {},
         toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
         filterRow: {},
+      };
+      component.dxGrid = <any>{
+        instance: {
+          option: jest.fn().mockName('toolbar').mockReturnValue({
+            items: [],
+          }),
+          repaint: jest.fn().mockName('repaint'),
+        },
       };
 
       jest.spyOn(component.selectedRowEvent, 'emit');
@@ -502,6 +585,17 @@ describe('MEPGridComponent', () => {
           editing: {},
           toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
           filterRow: {},
+        };
+        component.dxGrid = <any>{
+          instance: {
+            option: jest
+              .fn()
+              .mockName('toolbar')
+              .mockReturnValue({
+                items: [],
+              }),
+            repaint: jest.fn().mockName('repaint'),
+          },
         };
 
         jest.spyOn(component.selectedRowEvent, 'emit');
@@ -1111,7 +1205,7 @@ describe('MEPGridComponent', () => {
       });
     });
 
-    it('should not clear selection when rowselector cell click of row which is not already selected row', () => {
+    it('should not clear selection when row selector cell click of row which is not already selected row', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
       const gridOptions = <any>{
@@ -1585,7 +1679,7 @@ describe('MEPGridComponent', () => {
     });
 
     describe('Initial load', () => {
-      it('should show when the datsource has NO data', () => {
+      it('should show when the datasource has NO data', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
           columns: [{}],
@@ -1610,7 +1704,7 @@ describe('MEPGridComponent', () => {
         expect(noDataPlaceholder.title).toEqual('no data title');
       });
 
-      it('should NOT show when the datsource has data', () => {
+      it('should NOT show when the datasource has data', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
           columns: [{}],
@@ -1798,7 +1892,7 @@ describe('MEPGridComponent', () => {
         expect(noDataPlaceholder).toBeDefined();
       });
 
-      it('should NOT show when the datasource is replaced with an empty datsource and has been configured to show on inital load ONLY', () => {
+      it('should NOT show when the datasource is replaced with an empty datasource and has been configured to show on initial load ONLY', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
           columns: [{}],
@@ -1869,7 +1963,7 @@ describe('MEPGridComponent', () => {
         expect(noDataPlaceholder).toBeDefined();
       });
 
-      it('should NOT show when the datasource finishes re-loading with NO data and has been configured to show on inital load ONLY', () => {
+      it('should NOT show when the datasource finishes re-loading with NO data and has been configured to show on initial load ONLY', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         const dataSource = new DataSource([]);
         let dataSourceDataChangedCallBack;
@@ -2928,6 +3022,119 @@ describe('MEPGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.gridOptions.filterRow).toBe(translatedFilterRow);
+    });
+  });
+
+  describe('onGridContextMenuPreparing()', () => {
+    it('should emit the context menu preparing event', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = {
+        columns: [],
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
+        trimValues: false,
+        filterRow: {},
+      } as any;
+      fixture.detectChanges();
+
+      jest.spyOn(component.onContextMenuPreparing, 'emit').mockImplementation();
+      const event: ContextMenuPreparingEvent = { items: [] } as ContextMenuPreparingEvent;
+
+      component.onGridContextMenuPreparing(event);
+
+      expect(component.onContextMenuPreparing.emit).toHaveBeenCalledWith(event);
+    });
+  });
+
+  describe('Selected Items Count', () => {
+    const selectedItemsCountId = 'selectedItemsCount';
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(MEPGridComponent);
+      component = fixture.componentInstance;
+      component.gridOptions = {
+        toolbarOptions: { visible: true, items: [], reorderItems: { isVisible: false } },
+        showSelectedItemsCount: true,
+        selection: { showRowSelector: false },
+      } as any;
+      component.dxGrid = <any>{
+        instance: {
+          on: jest.fn().mockName('on'),
+          option: jest.fn().mockName('option'),
+          repaint: jest.fn().mockName('repaint'),
+          element: jest
+            .fn()
+            .mockName('element')
+            .mockReturnValue({
+              querySelector: jest.fn().mockName('querySelector'),
+            }),
+        },
+      };
+    });
+
+    it('should not show when the selected items count grid option is disabled', () => {
+      component.gridOptions.showSelectedItemsCount = false;
+      component.ngAfterViewInit();
+
+      const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+
+      expect(toolbarArgs.items).not.toEqual(
+        expect.arrayContaining([expect.objectContaining({ id: selectedItemsCountId })])
+      );
+    });
+
+    it('should be positioned in the left side of the toolbar', () => {
+      component.dxGrid.instance.getSelectedRowKeys = jest.fn().mockName('getSelectedRowKeys').mockReturnValue([]);
+      component.ngAfterViewInit();
+
+      const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+
+      const selectedItemsCountItem = toolbarArgs.items.find((i) => i.id === selectedItemsCountId);
+      expect(selectedItemsCountItem).toEqual(expect.objectContaining({ id: selectedItemsCountId, location: 'before' }));
+    });
+
+    it('should not be added as a toolbar item if it already exists', () => {
+      component.dxGrid.instance.getSelectedRowKeys = jest.fn().mockName('getSelectedRowKeys').mockReturnValue([]);
+      component.gridOptions.toolbarOptions.items = [{ id: selectedItemsCountId }];
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = jest
+        .fn()
+        .mockName('translate')
+        .mockImplementation((key) => {
+          if (key === 'mepGrid.toolbar.selectedItemsCount') {
+            return 'selected items';
+          }
+          return '';
+        });
+      component.ngAfterViewInit();
+
+      const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+
+      const selectedItemsCountItem = toolbarArgs.items.find((i) => i.id === selectedItemsCountId);
+      expect(selectedItemsCountItem).toBeDefined();
+      expect(transloco.translate).not.toHaveBeenCalled();
+    });
+
+    it('should show initially that no item is selected', () => {
+      component.dxGrid.instance.getSelectedRowKeys = jest.fn().mockName('getSelectedRowKeys').mockReturnValue([]);
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = jest
+        .fn()
+        .mockName('translate')
+        .mockImplementation((key) => {
+          if (key === 'mepGrid.toolbar.selectedItemsCount') {
+            return 'selected items';
+          }
+          return '';
+        });
+      const expectedLabelText = '0 selected items';
+      component.ngAfterViewInit();
+
+      const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+
+      const selectedItemsCountItem = toolbarArgs.items.find((i) => i.id === selectedItemsCountId);
+      expect(selectedItemsCountItem).toEqual(expect.objectContaining({ id: selectedItemsCountId, location: 'before' }));
+      expect(selectedItemsCountItem.text).toEqual(expectedLabelText);
     });
   });
 });

@@ -10,7 +10,10 @@ describe('CustomDialogComponent', () => {
   let component: CustomDialogComponent;
   let fixture: ComponentFixture<CustomDialogComponent>;
 
-  @Directive({ selector: '[dialogClose]' })
+  @Directive({
+  selector: '[dialogClose]',
+  standalone: false
+})
   class DialogCloseStubDirective {
     @Input() dialogClose: any;
   }

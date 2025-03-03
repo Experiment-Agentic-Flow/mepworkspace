@@ -10,6 +10,7 @@ import { Location } from '@angular/common';
   selector: 'mep-contact-us-form',
   templateUrl: './contact-us-form.component.html',
   styleUrl: './contact-us-form.component.scss',
+  standalone: false
 })
 export class ContactUsFormComponent implements OnInit {
   contactUsForm: FormGroup;

@@ -15,6 +15,7 @@ import { ClearButtonDirective } from './clear-button.directive';
       [alwaysShowClearButton]="alwaysShowClearButton"
     />
   </div>`,
+  standalone: false
 })
 class TestClearButtonComponent {
   alwaysShowClearButton = false;

@@ -34,15 +34,24 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byAssignedDrawingScale = By.CssSelector("[class=\"ng-select-container ng-has-value\"]");
     private By _byAutomatedTakeoffButton = By.Id("runAIForDrawingsMenuButton");
     private By _byAutomatedTakeoffCompleteIcon = By.Id("ai-detection-icon-0");
+    private By _byCheckedDrawing = By.CssSelector("[aria-colindex=\"1\"] [aria-checked=\"true\"]");
     private By _byConfirmDrawingDeleteButton = By.CssSelector("[class=\"btn btn-primary modal-button\"]");
     private By _byDeleteDrawingsButton = By.Id("new-drawing-list-delete-button");
     private By _byDocumentManagerFileItemLabel = By.CssSelector(".file-item-label");
     private By _byDocumentManagerRootFolder = By.CssSelector("[class=\"tree-item\"]");
     private By _byDownloadDrawingsButton = By.Id("downloadDrawingsMenuButton");
+    private By _byDownloadPreviousVersionButton = By.Id("downloadPreviousVersion");
+    private By _byDrawingContainsTakeoffAnnotations = By.CssSelector("img[title='This drawing contains takeoff annotations']");
     private By _byDrawingName = By.CssSelector("[data-test-field=\"name\"]");
     private By _byDrawingNameTextField = By.CssSelector("[maxlength='250']");
     private By _byDrawingRestrictedPrompt = By.CssSelector("[class=\"dx-popup-content dx-dialog-content\"]");
+    private By _byDrawingScale = By.CssSelector(".scale-label");
+    private By _byDrawingScaleForPreviousVersion = By.CssSelector("[data-test-field='scaleId']");
+    private By _byDrawingsName = By.CssSelector("[data-test-field=\"name\"]");
+    private By _byDrawingStatus = By.CssSelector("[title=\"New Version\"]");
     private By _byDrawingThumbnail = By.CssSelector("#newDrawingsListGrid .thumbnail-body");
+    private By _byDrawingUploadedDate = By.CssSelector("[data-test-field=\"createdDate\"]");
+    private By _byDrawingVersion = By.CssSelector("[data-test-field=\"versionText\"]");
     private By _byJobNameTextHeader = By.ClassName("center-side-navigation");
     private By _byNoDrawingsMessage = By.CssSelector("[class=\"infographic-title\"]");
     private By _byNonActivatedScalesComboBox = By.CssSelector("[data-test-row='0'][title='No Scale Selected']");
@@ -54,11 +63,16 @@ namespace MEP.automation.drawingUpload.Pages
     private By _bySelectAllDrawingsCheckBox = By.CssSelector("[class=\"dx-checkbox-icon\"]");
     private By _bySetMultipleDrawingScaleButton = By.Id("setScaleOnDrawingsMenuButtonContainer");
     private By _bySetScaleButtonDisabled = By.CssSelector("#setScaleOnDrawingsMenuButton.ticons-scale.btn-disabled");
+    private By _byShowPreviousVersionsButton = By.Id("showPreviousVersions");
     private By _byStatusComboboxOptions = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byUploadDrawingInputField = By.CssSelector("input[type=file]");
     private By _byUploadedDate = By.CssSelector("[data-test-field=\"createdDate\"]");
+    private By _byVersionDrawingsContainer = By.Id("versionDrawingsContainer");
+    private By _byVersionDrawingsMenuButton = By.Id("versionDrawingsMenuButton");
 
     #endregion By Locators
+
+    #region Methods
 
     public IList<IWebElement> ScaleOptions => WebDriver.FindElements(_byScaleOptions).ToList();
 
@@ -67,10 +81,6 @@ namespace MEP.automation.drawingUpload.Pages
 
     // IWebElement elements
     private IWebElement UploadDrawingInputField => WebDriver.FindElement(_byUploadDrawingInputField);
-
-    #region Methods
-
-    //public void ClickActivatedStatusComboBox(int index) => ActionsHelper.Click(_byActivatedStatusCombobox, index: index);
 
     public void ClickActivatedStatusComboBox()
     {
@@ -84,6 +94,7 @@ namespace MEP.automation.drawingUpload.Pages
       }
     }
 
+    //public void ClickActivatedStatusComboBox(int index) => ActionsHelper.Click(_byActivatedStatusCombobox, index: index);
     public void ClickAddDrawingsButton() => ActionsHelper.Click(_byAddDrawingsButton);
 
     public void ClickAddDrawingsConfirmButton() => ActionsHelper.Click(_byAddDrawingsConfirmButton);
@@ -130,15 +141,27 @@ namespace MEP.automation.drawingUpload.Pages
 
     public void ClickSetMultipleDrawingScaleButton() => ActionsHelper.Click(_bySetMultipleDrawingScaleButton);
 
+    public void ClickShowPreviousVersionsButton() => ActionsHelper.Click(_byShowPreviousVersionsButton);
+
     public void ClickSpecificScaleInDropdown(string drawingScale) => ActionsHelper.ClickOnEqualText(_byScalesCombobox, drawingScale);
 
     public void ClickSpecificStatusInDropdown(string drawingStatus) => ActionsHelper.ClickOnEqualText(_byStatusComboboxOptions, drawingStatus);
 
     public void ClickUploadedDateText(int index) => ActionsHelper.Click(_byUploadedDate, index: index);
 
+    public void ClickVersionDrawingsMenuButton() => ActionsHelper.Click(_byVersionDrawingsMenuButton);
+
+    public bool IsDownloadPreviousVersionButton() => ActionsHelper.IsElementDisplayed(_byDownloadPreviousVersionButton);
+
+    public bool IsDrawingAlreadySelected() => ActionsHelper.IsElementDisplayed(_byCheckedDrawing);
+
+    public void IsDrawingContainsTakeoffAnnotations() => ActionsHelper.IsElementDisplayed(_byDrawingContainsTakeoffAnnotations);
+
     public bool IsScaleComboBoxPresent() => ActionsHelper.IsElementVisible(_byScalesCombobox);
 
     public bool IsSetScaleButtonDisabledVisible() => ActionsHelper.IsElementVisible(_bySetScaleButtonDisabled);
+
+    public bool IsVersionDrawingsContainerDisplayed() => ActionsHelper.IsElementDisplayed(_byVersionDrawingsContainer);
 
     public void MoveToFlyoutScaleByIndex(int index) => ActionsHelper.MoveToElementByIndex(_byScalesFlyout, index);
 
@@ -147,6 +170,18 @@ namespace MEP.automation.drawingUpload.Pages
     public int ReturnCountOfAllDrawingScaleOptions() => ActionsHelper.ReturnCount(_byScaleOptions);
 
     public int ReturnCountOfAllDrawingsDisplayed() => ActionsHelper.ReturnCount(_byDrawingName);
+
+    public string ReturnDrawingScale(int index) => ActionsHelper.ReturnText(_byDrawingScale, index);
+
+    public string ReturnDrawingScaleForPreviousVersion() => ActionsHelper.ReturnText(_byDrawingScaleForPreviousVersion);
+
+    public string ReturnDrawingsName(int index) => ActionsHelper.ReturnText(_byDrawingsName, index);
+
+    public string ReturnDrawingStatus(int index) => ActionsHelper.ReturnText(_byDrawingStatus, index);
+
+    public string ReturnDrawingsVersion(int index) => ActionsHelper.ReturnText(_byDrawingVersion, index);
+
+    public string ReturnDrawingUploadedDate(int index) => ActionsHelper.ReturnText(_byDrawingUploadedDate, index);
 
     public string ReturnJobNameTextHeader() => ActionsHelper.ReturnText(_byJobNameTextHeader);
 

@@ -7,12 +7,13 @@ import { SnackbarEntryActionType } from "./snackbar-entry"
 // See this for MD Snackbar: https://material.io/design/components/snackbars.html#spec
 // It shows generic messages for non-destructive events (like adding a role which can be undow with delete), and specific ones otherwise and with undo.
 @Component({
-    // tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "snackbar",
     templateUrl: "./snackbar.component.html",
     styleUrls: [
         "./snackbar.component.css"
-    ]
+    ],
+  standalone: false
 })
 export class SnackbarComponent {
     // Mainly for auto test

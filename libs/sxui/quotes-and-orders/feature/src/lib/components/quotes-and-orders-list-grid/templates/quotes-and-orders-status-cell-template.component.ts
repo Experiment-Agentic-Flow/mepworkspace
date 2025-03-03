@@ -31,6 +31,7 @@ enum BackgroundColor {
       }
     `,
   ],
+  standalone: false
 })
 export class QuotesAndOrdersStatusCellTemplateComponent {
   public getBackgroundColor = (cellValue: string) => {

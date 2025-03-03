@@ -7,6 +7,7 @@ import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-
   templateUrl: './wbs-audit-trail-extended-cell-template.component.html',
   styleUrls: ['./wbs-audit-trail-extended-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class WbsAuditTrailExtendedCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: WBSGridExtensionMethods;

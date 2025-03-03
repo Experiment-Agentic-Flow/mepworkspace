@@ -19,5 +19,9 @@
     "drawing": "Dessin",
     "user": "Utilisateur",
     "downloadMeasurementSummary": "Télécharger aperçu des mesures"
-  }
+  },
+  "contextMenu": {
+    "findOnDrawing": "Trouver sur dessin"
+  },
+  "failedToUpdateMeasurement": "Impossible de mettre à jour la mesure"
 }

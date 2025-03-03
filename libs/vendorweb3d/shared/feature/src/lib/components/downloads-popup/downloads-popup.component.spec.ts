@@ -9,6 +9,8 @@ import {
   DownloadHistory,
   DownloadScreenType,
   DownloadsPopupContentType,
+  MOCK_HISTORY_ITEMS,
+  Paginated,
   PopupType,
   ProductDetailsFile,
 } from '@hcworkspace/vendorweb3d/shared/model';
@@ -21,6 +23,7 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { Store } from '@ngrx/store';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { ItemClickEvent } from 'devextreme/ui/tab_panel';
 
 describe('DownloadsPopupComponent', () => {
   let component: DownloadsPopupComponent;
@@ -30,13 +33,13 @@ describe('DownloadsPopupComponent', () => {
   let downloadsListSubject: BehaviorSubject<ProductDetailsFile[]>;
   let showPopupSubject: BehaviorSubject<boolean>;
   let downloadCSVSubject: BehaviorSubject<string>;
-  let downloadHistoryListSubject: BehaviorSubject<DownloadHistory[]>;
+  let downloadHistoryListSubject: BehaviorSubject<Paginated<DownloadHistory>>;
   let downloadFilesService: DownloadFilesService;
   let toastControlService: ToastControlService;
 
   beforeEach(async () => {
     downloadsListSubject = new BehaviorSubject<ProductDetailsFile[]>([]);
-    downloadHistoryListSubject = new BehaviorSubject<DownloadHistory[]>([]);
+    downloadHistoryListSubject = new BehaviorSubject<Paginated<DownloadHistory>>(null);
     downloadCSVSubject = new BehaviorSubject<string>('');
     showPopupSubject = new BehaviorSubject<boolean>(false);
 
@@ -203,12 +206,12 @@ describe('DownloadsPopupComponent', () => {
     });
 
     it('should switch content type when tab is clicked', () => {
-      const event = { itemIndex: 1 };
+      const event = { itemIndex: 1 } as ItemClickEvent;
       component.onTabSelect(event);
 
       expect(component.currentContentType).toBe(DownloadsPopupContentType.DownloadHistory);
 
-      component.onTabSelect({ itemIndex: 0 });
+      component.onTabSelect({ itemIndex: 0 } as ItemClickEvent);
       expect(component.currentContentType).toBe(DownloadsPopupContentType.DownloadList);
     });
 
@@ -347,15 +350,37 @@ describe('DownloadsPopupComponent', () => {
     });
 
     it('should map history items and update history files', () => {
-      const mockHistory = {
-        items: [
-          { productId: 1, fileType: 'pdf', isUpdateAvailable: true },
-          { productId: 2, fileType: 'txt', isUpdateAvailable: false },
-        ],
-      } as any;
-
       component.updatedHistoryFilesCount = 0;
       component.historyFiles = [];
+
+      const mockHistory: Paginated<DownloadHistory> = {
+        items: [
+          {
+            id: '1',
+            productId: 1,
+            fileType: 'pdf',
+            image: '',
+            fileName: 'test',
+            downloadedAt: '',
+            isUpdateAvailable: true,
+          },
+          {
+            id: '1',
+            productId: 2,
+            fileType: 'txt',
+            image: '',
+            fileName: 'test',
+            downloadedAt: '',
+            isUpdateAvailable: false,
+          },
+        ],
+        itemCount: 100,
+        totalPages: 2,
+        totalItems: 100,
+        pageNumber: 1,
+        pageSize: 50,
+        loading: false,
+      };
 
       downloadHistoryListSubject.next(mockHistory);
       component['loadDownloadHistory']();
@@ -391,22 +416,20 @@ describe('DownloadsPopupComponent', () => {
     it('should return filtered files when selectedFileId is set', () => {
       component.selectedFileId = '2';
       component.downloadListFiles = [
-        { id: '1', fileName: 'File 1' },
-        { id: '2', fileName: 'File 2' },
-        { id: '3', fileName: 'File 3' },
-      ] as any;
+        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
+        { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
+      ];
 
       const result = component['getFilesToDownload']();
 
-      expect(result).toEqual([{ id: '2', fileName: 'File 2' }]); // Має бути тільки один файл з id 2
+      expect(result).toEqual([{ id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 }]);
     });
 
     it('should return all files when selectedFileId is not set', () => {
       const mockedFiles = [
-        { id: '1', fileName: 'File 1' },
-        { id: '2', fileName: 'File 2' },
-        { id: '3', fileName: 'File 3' },
-      ] as any;
+        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
+        { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
+      ];
 
       component.selectedFileId = undefined;
       component.downloadListFiles = mockedFiles;
@@ -420,18 +443,18 @@ describe('DownloadsPopupComponent', () => {
   describe('updateDownloadListFiles', () => {
     it('should filter files and call clearDownloadsList and addDownloads if there are remaining files', () => {
       component.downloadListFiles = [
-        { id: '1', fileName: 'File 1' },
-        { id: '2', fileName: 'File 2' },
-        { id: '3', fileName: 'File 3' },
-      ] as any;
+        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
+        { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
+        { id: '3', fileName: 'file3', fileType: '', image: '', sizeInBytes: 60 },
+      ];
 
       component['updateDownloadListFiles'](['2']);
 
       expect(downloadFilesFacade.clearDownloadsList).toHaveBeenCalled();
       expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(
         [
-          { id: '1', fileName: 'File 1' },
-          { id: '3', fileName: 'File 3' },
+          { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
+          { id: '3', fileName: 'file3', fileType: '', image: '', sizeInBytes: 60 },
         ],
         DownloadScreenType.DownloadPopup
       );
@@ -439,10 +462,10 @@ describe('DownloadsPopupComponent', () => {
 
     it('should call only clearDownloadsList if no files remain after filtering', () => {
       component.downloadListFiles = [
-        { id: '1', fileName: 'File 1' },
-        { id: '2', fileName: 'File 2' },
-        { id: '3', fileName: 'File 3' },
-      ] as any;
+        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
+        { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
+        { id: '3', fileName: 'file3', fileType: '', image: '', sizeInBytes: 60 },
+      ];
 
       component['updateDownloadListFiles'](['1', '2', '3']);
 
@@ -453,7 +476,7 @@ describe('DownloadsPopupComponent', () => {
 
   describe('updateDownloadHistory', () => {
     it('should clear historyFiles and call clearDownloadsHistory and loadDownloadHistory', () => {
-      component.historyFiles = [{ id: '1', fileName: 'File 1' }] as any;
+      component.historyFiles = MOCK_HISTORY_ITEMS;
 
       component.updateDownloadHistory();
 

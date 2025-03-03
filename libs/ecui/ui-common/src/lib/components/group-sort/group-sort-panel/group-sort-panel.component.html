@@ -1,28 +1,27 @@
-<div class="mt-3 mb-3" *transloco="let tl; read:'groupSort'">
+<div class="mt-3 mb-3" *transloco="let tl; read:'sortingPanel'">
   <div>
     <div class="row mb-2" style=" border-bottom: 1px solid #eaeaef;">
-      <div id="addNewSortButton" class="col-auto pr-3 focus-button mt-3 mb-3" title="{{tl('addGroupSort')}}" tabindex="0"
+      <div id="addNewSortButton" class="col-auto pr-3 focus-button mt-3 mb-3" title="{{tl('addSort')}}" tabindex="0"
+        [class.disabled]="disabled"
         (click)="addNewSortRow()" click-on-enter-or-space>
         <div id="add-sort-group" class="row align-items-center">
-          <img id="grouping-mat-icon" src="assets/images/grouping.svg" class="col-auto"
-          style="line-height: inherit !important;"/>
+          <i id="add-circle-icon" ngClass="ticons ticons ticons-add_circle" class="col-auto"
+            style="line-height: inherit !important; font-size:23px"></i>
           <span style="font-size: 12px; padding-left: 5px;"
-            class="col-auto">{{tl('addGroupSort')}}</span>
+            class="col-auto">{{tl('addSort')}}</span>
         </div>
       </div>
     </div>
     <ng-template #noSortGroupApplied>
-      <div class="row align-items-center" style="height: 165px; border-top: 1px solid #d0cfcf; margin-top: 20px;">
-        <div id="no-sort-applied-icon" class="col-auto" id="no-items-selected-icon">
-          <img src="assets/images/common-empty-state-item.svg" style="margin-right: 5px; width: 105px; height: 80px"/>
-        </div>
-        <div id="no-items-selected-text" class="col m-2">
-          <div id="no-sort-applied" class="row no-group-sort mb-1" style="font-size: 16px; line-height: 20px;">
-            {{tl('noSortApplied')}}</div>
-          <div id="message-to-add-sort" class="row no-group-sort" style="font-size: 12px; line-height: 16px;">
-            {{tl('messageToAddSort')}}</div>
-        </div>
-      </div>
+      <twineworkspace-empty-state
+        [id]="id + '-noSortGroupApplied'"
+        icon="info_outline.svg"
+        iconWidth="60px"
+        [isHorizontal]="false"
+        maxTextWidth="320px"
+        [title]="(disabled && disabledEmptyStateData) ? disabledEmptyStateData.title : emptyStateData.title"
+        [innerText]="(disabled && disabledEmptyStateData) ? disabledEmptyStateData.innerText : emptyStateData.innerText">
+      </twineworkspace-empty-state>
     </ng-template>
   </div>
   <div *ngIf="allEditingViewSortInfo?.length > 0; else noSortGroupApplied">

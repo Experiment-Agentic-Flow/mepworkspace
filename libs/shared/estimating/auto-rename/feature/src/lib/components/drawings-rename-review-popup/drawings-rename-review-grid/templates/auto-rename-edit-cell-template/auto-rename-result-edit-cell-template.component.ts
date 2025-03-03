@@ -10,6 +10,7 @@ import { take, takeUntil } from 'rxjs/operators';
   templateUrl: 'auto-rename-result-edit-cell-template.component.html',
   styleUrls: ['./auto-rename-result-edit-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class AutoRenameResultEditCellTemplateComponent extends BaseCellTemplateComponent implements OnInit, OnDestroy {
   extensionMethods: DrawingsRenameReviewGridExtensionMethods;

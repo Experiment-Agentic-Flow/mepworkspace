@@ -7,6 +7,7 @@ import { ModalAdapterComponent } from '../../modals/modal-adapter';
   selector: 'twineworkspace-select-dialogue',
   templateUrl: './select-dialog.component.html',
   styleUrls: ['./select-dialog.component.scss'],
+  standalone: false
 })
 export class SelectDialogComponent implements OnInit, ModalAdapterComponent {
   applyDisabled: boolean;

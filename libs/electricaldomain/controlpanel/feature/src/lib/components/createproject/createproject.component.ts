@@ -8,6 +8,7 @@ import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/com
   selector: 'mep-createproject',
   templateUrl: './createproject.component.html',
   styleUrls: ['./createproject.component.scss'],
+  standalone: false
 })
 export class CreateProjectComponent implements OnInit, OnDestroy {
   private subscriptions: Subscription[] = [];

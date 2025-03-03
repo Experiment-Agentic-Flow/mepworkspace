@@ -4,6 +4,7 @@ import { Injectable, Component } from '@angular/core';
 @Injectable()
 @Component({
   template: '',
+  standalone: false
 })
 // eslint-disable-next-line @angular-eslint/component-class-suffix
 export class RedirectGuard  {

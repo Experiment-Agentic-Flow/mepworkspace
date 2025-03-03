@@ -1,14 +1,8 @@
-import { ViewRec, ViewGroupRec, ViewRecParent, ViewRecGroupType } from './view-rec';
+import { ViewRec, ViewGroupRec, ViewRecGroupType } from './view-rec';
 import { ViewRow } from "./view-row";
-import { ChangeType, ChangeMethod, DataType, TrackableChange, ValueToText } from '@hcworkspace/ecui/utils-common';
+import { TrackableChange } from '@hcworkspace/ecui/utils-common';
+import { ChangeType, ChangeMethod, DataType, ValueToText } from '@hcworkspace/ecui/utils-common-model';
 import { AddSubtractZero } from "./view-table";
-
-// export enum ChangeType {
-//     Unknown = 0,
-//     Update = 1,
-//     Add = 2,
-//     Delete = 3
-// }
 
 export interface UpdateViewRecToService {
     updateViewRec: (typeId: string, entity: ViewRec, fieldNames: string[], changeMethod: ChangeMethod) => void;

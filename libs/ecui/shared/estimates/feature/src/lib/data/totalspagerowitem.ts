@@ -1,5 +1,5 @@
 import { ViewGroupRec, ViewRecGroupType, ViewSortInfo } from "@hcworkspace/ecui/ui-common";
-import { ChangeMethod, FieldInfo } from "@hcworkspace/ecui/utils-common";
+import { ChangeMethod, FieldInfo } from "@hcworkspace/ecui/utils-common-model";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
 import { Estimate } from "./Estimate";

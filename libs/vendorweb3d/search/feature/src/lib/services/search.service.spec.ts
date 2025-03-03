@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MockService } from 'ng-mocks';
-import { TreeNode } from '@hcworkspace/vendorweb3d/search/model';
+import { MOCK_PARENT_NODE, TreeNode } from '@hcworkspace/vendorweb3d/search/model';
 import { SearchService } from './search.service';
 
 describe('SearchService', () => {
@@ -59,7 +59,6 @@ describe('SearchService', () => {
           id: '0',
           text: 'Node 1',
           hasItems: false,
-          isLeaf: true,
           schedulePath: '/path/to/schedule',
         },
       ]);
@@ -81,7 +80,6 @@ describe('SearchService', () => {
           id: 'parentId/0',
           text: 'Node 1',
           hasItems: true,
-          isLeaf: false,
           schedulePath: null,
         },
       ]);
@@ -103,7 +101,6 @@ describe('SearchService', () => {
           id: 'parentId/0',
           text: 'Leaf Node',
           hasItems: false,
-          isLeaf: true,
           schedulePath: '/path/to/schedule',
         },
       ]);
@@ -127,8 +124,7 @@ describe('SearchService', () => {
         },
       ];
 
-      const parentNode = { itemData: { id: '0' } };
-      const result = service.getChildren(nodes, parentNode);
+      const result = service.getChildren(nodes, MOCK_PARENT_NODE);
 
       expect(result).toEqual(service.transformNodes(nodes[0].folders, '0'));
     });
@@ -151,7 +147,15 @@ describe('SearchService', () => {
         },
       ];
 
-      const parentNode = { itemData: { id: '0/0' } };
+      const parentNode = {
+        itemData: {
+          id: '0/0',
+          parentId: null,
+          text: 'Node 1',
+          hasItems: false,
+          schedulePath: '/path/to/schedule',
+        },
+      };
 
       const result = service.getChildren(nodes, parentNode);
 
@@ -168,8 +172,7 @@ describe('SearchService', () => {
         },
       ];
 
-      const parentNode = { itemData: { id: '0' } };
-      const result = service.getChildren(nodes, parentNode);
+      const result = service.getChildren(nodes, MOCK_PARENT_NODE);
 
       expect(result).toEqual(service.transformNodes(nodes[0].folders, '0'));
     });
@@ -182,8 +185,7 @@ describe('SearchService', () => {
         },
       ];
 
-      const parentNode = { itemData: { id: '0' } };
-      const result = service.getChildren(nodes, parentNode);
+      const result = service.getChildren(nodes, MOCK_PARENT_NODE);
 
       expect(result).toEqual([]);
     });
@@ -199,8 +201,7 @@ describe('SearchService', () => {
         },
       ];
 
-      const parentNode = { itemData: { id: '0' } };
-      const result = service.getChildren(nodes, parentNode);
+      const result = service.getChildren(nodes, MOCK_PARENT_NODE);
 
       expect(result).toEqual(service.transformNodes(nodes[0].folders, '0'));
     });
@@ -213,7 +214,15 @@ describe('SearchService', () => {
         },
       ];
 
-      const parentNode = { itemData: { id: '1' } };
+      const parentNode = {
+        itemData: {
+          id: '1',
+          parentId: null,
+          text: 'Node 1',
+          hasItems: false,
+          schedulePath: '/path/to/schedule',
+        },
+      };
       const result = service.getChildren(nodes, parentNode);
 
       expect(result).toBeUndefined();

@@ -16,6 +16,7 @@ import { EmbedTokenViewModel } from '../models/embed-token-view-model';
   selector: 'app-reports',
   templateUrl: './tabbed-reports.component.html',
   styleUrls: [ './reports.component.scss'],
+  standalone: false
 })
 
 export class ReportsBaseComponent implements OnInit {

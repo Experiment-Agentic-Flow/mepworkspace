@@ -33,6 +33,8 @@ export class WbsFacade {
   allWbsNodes$ = this.store.select(wbsQuery.getAllWbsNodes);
   isCreateWbsTagPopupVisible: WritableSignal<boolean> = signal(false);
   categoryWbsTagId: WritableSignal<string> = signal('');
+  createNodeSuccess$: Observable<void>;
+  customerForestId =  this.store.selectSignal(wbsQuery.getForestId);
 
   tagCreatedSuccess$ = this.actions$.pipe(
     ofType(WbsActions.bulkUpdateNodesSuccess),
@@ -61,7 +63,9 @@ export class WbsFacade {
   constructor(
     private actions$: Actions,
     private store: Store<WbsPartialState>
-  ) { }
+  ) {
+    this.createNodeSuccess$ = this.actions$.pipe(ofType(WbsActions.createNodeSuccess));
+  }
 
   bulkUpdateNodes(wbsNodes: WbsNode[], forestId: string, treeId: string) {
     this.store.dispatch(WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: forestId, treeId: treeId }));

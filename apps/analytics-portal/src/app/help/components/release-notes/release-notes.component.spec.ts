@@ -8,17 +8,26 @@ import { ReleaseNote } from '../../../../../src/app/models/release-note-model';
 import { By } from '@angular/platform-browser';
 import { StateService } from '../../../../../src/app/services/state.service';
 
-@Pipe({name: 'translate'})
+@Pipe({
+  name: 'translate',
+  standalone: false
+})
 class TranslatePipe implements PipeTransform {
   transform(value) { return value; }
 }
 
-@Pipe({name: 'phoneNumber'})
+@Pipe({
+  name: 'phoneNumber',
+  standalone: false
+})
 class PhoneNumberPipe implements PipeTransform {
   transform(value) { return value; }
 }
 
-@Pipe({name: 'safeHtml'})
+@Pipe({
+  name: 'safeHtml',
+  standalone: false
+})
 class SafeHtmlPipe implements PipeTransform {
   transform(value) { return value; }
 }

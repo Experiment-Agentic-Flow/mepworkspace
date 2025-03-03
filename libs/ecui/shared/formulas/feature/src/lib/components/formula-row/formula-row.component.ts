@@ -11,7 +11,8 @@ import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 @Component({
   selector: 'twineworkspace-formula-row',
   templateUrl: './formula-row.component.html',
-  styleUrls: ['./formula-row.component.scss']
+  styleUrls: ['./formula-row.component.scss'],
+  standalone: false
 })
 export class FormulaRowComponent implements OnInit, OnDestroy {
   @Input() allFormulas: Formula[] = [];

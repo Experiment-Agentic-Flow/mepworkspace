@@ -3,7 +3,7 @@ import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { Observable, combineLatest, filter, map, of, withLatestFrom } from 'rxjs';
+import { Observable, combineLatest, filter, map, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { FeatureFlags } from '../../../../../takeoff-flags';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -12,6 +12,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
   selector: 'mep-takeoff-container',
   templateUrl: './takeoff-container.component.html',
   styleUrls: ['./takeoff-container.component.scss'],
+  standalone: false
 })
 export class TakeoffContainerComponent implements OnInit {
   @Input() activePanel: TakeoffBottomPanelType;
@@ -28,6 +29,7 @@ export class TakeoffContainerComponent implements OnInit {
   @Output() duplicateItemPanelOpenChangeFromAuditTrail = new EventEmitter<boolean>();
 
   readonly hvacIndustryEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_HVAC); 
+  readonly designationsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Designations); 
   summaryRouterLink = '/summary';
   activeToolbarItem: ToolbarOptions;
   featureAutomaticFittings: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_AutomaticFittings);
@@ -95,6 +97,7 @@ export class TakeoffContainerComponent implements OnInit {
   }
 
   onActiveToolbarItemChange(toolbarItem: ToolbarOptions) {
+    
     switch (toolbarItem) {
       case ToolbarOptions.Favorites:
         this.onTakeoffToolbarMenuClicked.emit(TakeoffBottomPanelType.Favorites);
@@ -119,6 +122,9 @@ export class TakeoffContainerComponent implements OnInit {
         break;
       case ToolbarOptions.Recommended:
         this.onTakeoffToolbarMenuClicked.emit(TakeoffBottomPanelType.Recommended);
+        break;
+      case ToolbarOptions.Designations:
+        this.onTakeoffToolbarMenuClicked.emit(TakeoffBottomPanelType.Designations);
         break;
     }
   }

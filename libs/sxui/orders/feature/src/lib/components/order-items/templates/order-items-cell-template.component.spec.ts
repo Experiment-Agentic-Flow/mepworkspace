@@ -24,6 +24,7 @@ let notificationOptions: MEPCellNotificationOptions;
       [isGroupingApplied]="isGroupingApplied"
     ></mep-sxui-order-items-notification-cell-template>
   </dx-data-grid> `,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [
@@ -38,6 +39,7 @@ class WrapperComponent {
 @Directive({
   selector: '[mepCellNotification]',
   exportAs: 'mepCellNotification',
+  standalone: false
 })
 export class MEPCellNotificationDirective {
   @Input() set notificationOption(value: MEPCellNotificationOptions) {

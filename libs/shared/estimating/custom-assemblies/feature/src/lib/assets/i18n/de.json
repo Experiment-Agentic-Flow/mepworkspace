@@ -86,10 +86,12 @@
   },
   "assembliesContentSearch": {
     "library": "Bibliothek",
+    "assemblies": "[Assemblies]",
     "addButtonText": "Hinzufügen",
     "addButtonTooltip": "Element zur Baugruppe hinzufügen",
     "addButtonDisabledTooltip": "Wählen Sie einen Artile zum Hinzufügen zur Baugruppe aus",
     "successAddItem": "Element erfolgreich zur Baugruppe hinzugefügt",
+    "successAddAssemblyItems": "[Successfully added assembly items]",
     "failureAddItem": "Element konnte nicht zur Baugruppe hinzugefügt werden",
     "addItemFailMessage":"[Item was not added.  Maximum number of items in an assembly is {{limit}}.]"
   },

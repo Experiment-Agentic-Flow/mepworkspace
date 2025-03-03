@@ -7,7 +7,6 @@ export const PRODUCT_FEATURE_KEY = 'product';
 export interface ProductState {
   productDetails: ProductDetails;
   loading: boolean;
-  errorMessage: any;
 }
 
 export interface ProductPartialState {
@@ -26,8 +25,7 @@ export const initialState: ProductState = {
     path: null,
     productLine: null,
   },
-  loading: false,
-  errorMessage: null,
+  loading: false
 };
 
 const emptyStateCopy: ProductState = {
@@ -42,8 +40,7 @@ const emptyStateCopy: ProductState = {
     path: null,
     productLine: null,
   },
-  loading: false,
-  errorMessage: null,
+  loading: false
 };
 
 export const productReducer = createReducer(
@@ -52,7 +49,7 @@ export const productReducer = createReducer(
     ...state,
     ...restoredState,
   })),
-  on(ProductActions.loadProductDetails, (state, { productId }) => {
+  on(ProductActions.loadProductDetails, (state) => {
     return {
       ...state,
       loading: true,
@@ -65,11 +62,10 @@ export const productReducer = createReducer(
       productDetails,
     };
   }),
-  on(ProductActions.loadProductDetailsFailure, (state, { errorMessage }) => {
+  on(ProductActions.loadProductDetailsFailure, (state) => {
     return {
       ...state,
-      loading: false,
-      errorMessage,
+      loading: false
     };
   }),
   on(ProductActions.resetState, () => {

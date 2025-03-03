@@ -30,7 +30,7 @@ import { loader } from '../../transloco.scope';
     provideTranslocoScope({
       scope: 'load',
       loader: loader,
-    }),
+}),
   ]
 })
 export class LoadLoadingComponent implements OnInit {

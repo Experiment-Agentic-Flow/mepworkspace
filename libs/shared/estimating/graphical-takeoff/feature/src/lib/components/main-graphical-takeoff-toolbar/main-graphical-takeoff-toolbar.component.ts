@@ -8,6 +8,7 @@ import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/draw
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
@@ -17,6 +18,7 @@ import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config'
   selector: 'mep-main-graphical-takeoff-toolbar',
   templateUrl: './main-graphical-takeoff-toolbar.component.html',
   styleUrls: ['./main-graphical-takeoff-toolbar.component.scss'],
+  standalone: false,
 })
 export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
   @ViewChild(DrawingScaleSelectComponent) scaleSelector: DrawingScaleSelectComponent;
@@ -37,7 +39,7 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
   readonly takeoffEditingDisabled = this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled;
 
   readonly enableAreaTool = toSignal(this.stateService.enableAreaTool$);
-  readonly enableAutoCountTool = toSignal(this.stateService.enableAutoCountTool$);
+  readonly enableAutoCountTool = this.featureFlagsApi.getFlagStatus('TruEst_LC_AutoCount');
 
   readonly workspacesButtonsDataSource = [
     this.toolbarButtonsConfig.rectangularWorkspace,
@@ -98,9 +100,10 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
   readonly unsubscribe$ = new Subject<void>();
 
   constructor(
+    private featureFlagsApi: FeatureFlagsApi,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private toolbarButtonsConfig: ToolbarButtonsConfig,
-    protected stateService: StateService,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+    protected stateService: StateService
   ) {
     this.sharedGraphicalTakeoffFacade.openLayerSelector$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.openLayerSelector();

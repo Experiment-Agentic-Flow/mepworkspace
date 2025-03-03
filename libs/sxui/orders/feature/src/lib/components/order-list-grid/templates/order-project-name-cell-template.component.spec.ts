@@ -13,6 +13,7 @@ import { RouterTestingModule } from "@angular/router/testing";
     ></dxi-column>
     <mep-order-project-name-cell-template></mep-order-project-name-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 
 class WrapperComponent {

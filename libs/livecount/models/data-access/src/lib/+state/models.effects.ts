@@ -100,20 +100,19 @@ export class ModelsEffects {
   private modelProperties(modelId: string): Observable<PropertyInfo[]> {
     return this.modelsService.loadModelProperties(modelId).pipe(
       map((psetDefinition) => {
-        let properties: PropertyInfo[] = [];
+        const properties = new Map<string, PropertyInfo>();
         psetDefinition.items.forEach((pset) => {
           pset.props.forEach((prop) => {
-            let id = prop.name + ',' + pset.name;
-            let propName = prop.name;
-            let setName = pset.name;
-            let type = prop.type;
-            let property: PropertyInfo = { id: id, name: propName, setName: setName, type: type };
-            if (!properties.some((item) => item.id === property.id)) {
-              properties.push(property);
-            }
+            let property: PropertyInfo = {
+              id: `${prop.name},${pset.name}`,
+              name: prop.name,
+              setName: pset.name,
+              type: prop.type
+            };
+            properties.set(property.id, property);
           });
         });
-        return properties;
+        return Array.from(properties.values());
       })
     );
   }
@@ -131,9 +130,12 @@ export class ModelsEffects {
         this.applicationSettingsGroupService.saveApplicationSettingsGroup(
           groupKey,
           mapTemplateToSettingsGroup(action.template)
+        ).pipe(
+          map((response) => ModelsActions.saveTemplateSuccess({ template: mapSettingsGroupToTemplate(response) })),
+          catchError(() => of(ModelsActions.saveTemplateFailure({ template:  action.template })))
         )
       ),
-      map((response) => ModelsActions.saveTemplateSuccess({ template: mapSettingsGroupToTemplate(response) }))
+      
     )
   );
 

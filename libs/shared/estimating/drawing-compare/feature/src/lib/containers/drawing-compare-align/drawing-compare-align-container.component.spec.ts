@@ -11,7 +11,11 @@ import {
 import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, VersionDrawingRequest, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  Drawing,
+  VersionDrawingRequest,
+  VersionDrawingRequestStatus,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { CancelRunData, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -24,7 +28,6 @@ import {
   KeyboardShortcutData,
   KeyboardShortcutsComponent,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -124,9 +127,9 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
     drawingCompareFacade = MockService(DrawingCompareFacade, {
       drawingCompareConfig: signal<DrawingCompareConfig>({
-        originalDrawing: {id: 'id'} as Drawing,
-        revisedDrawing: {id: 'id2'} as Drawing,
-        realignMode: false
+        originalDrawing: { id: 'id' } as Drawing,
+        revisedDrawing: { id: 'id2' } as Drawing,
+        realignMode: false,
       }),
       activeContext$: EMPTY,
       activeContext: signal({ type: DrawingCompareContextType.None }),
@@ -185,7 +188,10 @@ describe('DrawingCompareAlignContainerComponent ', () => {
   function createComponent() {
     fixture = TestBed.createComponent(DrawingCompareAlignContainerComponent);
     component = fixture.componentInstance;
-    drawingCompareFacade.drawingCompareConfig = signal(<any>{ originalDrawing: { name: 'abc' }, revisedDrawing: { name: 'def' } });
+    drawingCompareFacade.drawingCompareConfig = signal(<any>{
+      originalDrawing: { name: 'abc' },
+      revisedDrawing: { name: 'def' },
+    });
     fixture.detectChanges();
     return component;
   }
@@ -1079,7 +1085,6 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       jest.spyOn(canvasManager, 'loadDrawingsForCompare').mockReturnValue(Promise.resolve(false));
       drawingCompareFacade.drawingCompareConfig = signal(drawingConfig);
       drawingCompareFacade.activeContext$ = of({ type: DrawingCompareContextType.AlignmentManualStep2 });
-
 
       createComponent();
       jest.spyOn(component.toggleSpinner, 'emit');

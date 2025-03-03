@@ -12,6 +12,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-drawings-list-panel',
   templateUrl: './drawings-list-panel.component.html',
   styleUrls: ['./drawings-list-panel.component.scss'],
+  standalone: false
 })
 export class DrawingsListPanelComponent implements AfterViewInit, OnChanges {
   @Input() detachedMode: boolean = false;

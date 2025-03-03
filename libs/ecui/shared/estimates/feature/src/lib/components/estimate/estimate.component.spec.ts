@@ -40,7 +40,8 @@ import { StateService } from '../../application-services/state.service';
 import { EstimateInfoComponent } from './estimate-info/estimate-info.component';
 import { WbsCreateComponent } from 'libs/ecui/shared/work-breakdown-structures/feature/src/lib/containers/wbs-create/wbs-create.component';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
-import { ChangeMethod, DataType, RepositoryById } from '@hcworkspace/ecui/utils-common';
+import { RepositoryById } from '@hcworkspace/ecui/utils-common';
+import { ChangeMethod, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { ProjectViewService } from '@hcworkspace/ecui/shared/projects/data-access';
 import {
   WbsHierarchy as WbsHierarchyVM,
@@ -1525,7 +1526,109 @@ describe('EstimateComponent', () => {
 
   });
 
-  
+  it('should isTakeoffView', () => {
+    expect(component.isTakeoffView(undefined)).toBe(false);
+
+    const viewInfo = new ViewInfo();
+    expect(component.isTakeoffView(viewInfo)).toBe(false);
+
+    viewInfo.key = ViewInfoKeys.Takeoff;
+    expect(component.isTakeoffView(viewInfo)).toBe(true);
+  });
+
+  it('should isTotalsPageView', () => {
+    expect(component.isTotalsPageView(undefined)).toBe(false);
+
+    const viewInfo = new ViewInfo();
+    expect(component.isTotalsPageView(viewInfo)).toBe(false);
+
+    viewInfo.key = ViewInfoKeys.TotalsPage;
+    expect(component.isTotalsPageView(viewInfo)).toBe(true);
+  });
+
+
+  it('should isSortingViewDisabled', () => {
+    const viewState = TestBed.inject(ViewState);
+    const viewInfo = new ViewInfo();    
+    const spy = spyOn(viewState, 'getViewInfo');
+    spy.and.returnValue(viewInfo);
+
+    expect(component.isSortingViewDisabled).toBe(false);
+
+    viewInfo.key = ViewInfoKeys.Takeoff;
+    expect(component.isSortingViewDisabled).toBe(true);
+
+    viewInfo.key = ViewInfoKeys.TotalsPage;
+    expect(component.isSortingViewDisabled).toBe(true);
+  });
+
+
+  it('should isFilteringViewDisabled', () => {
+    const viewState = TestBed.inject(ViewState);
+    const viewInfo = new ViewInfo();    
+    const spy = spyOn(viewState, 'getViewInfo');
+    spy.and.returnValue(viewInfo);
+
+    expect(component.isFilteringViewDisabled).toBe(false);
+
+    viewInfo.key = ViewInfoKeys.Takeoff;
+    expect(component.isFilteringViewDisabled).toBe(true);
+
+    viewInfo.key = ViewInfoKeys.TotalsPage;
+    expect(component.isFilteringViewDisabled).toBe(true);
+  });
+
+  it('should filteringViewDisabledEmptyStateData', () => {
+    const viewState = TestBed.inject(ViewState);
+    const viewInfo = new ViewInfo();    
+    const spy = spyOn(viewState, 'getViewInfo');
+    spy.and.returnValue(viewInfo);
+
+    let emptyState = component.filteringViewDisabledEmptyStateData;
+
+    expect(emptyState).toBeUndefined();
+
+    viewInfo.key = ViewInfoKeys.Takeoff;
+    emptyState = component.filteringViewDisabledEmptyStateData;
+
+    expect(emptyState.innerText).toBeDefined();
+
+    viewInfo.key = ViewInfoKeys.TotalsPage;
+    emptyState = component.filteringViewDisabledEmptyStateData;
+
+    expect(emptyState.innerText).toBeDefined();
+
+    viewInfo.key = "";
+    emptyState = component.filteringViewDisabledEmptyStateData;
+
+    expect(emptyState).toBeUndefined();
+  });
+
+  it('should sortingViewDisabledEmptyStateData', () => {
+    const viewState = TestBed.inject(ViewState);
+    const viewInfo = new ViewInfo();    
+    const spy = spyOn(viewState, 'getViewInfo');
+    spy.and.returnValue(viewInfo);
+
+    let emptyState = component.sortingViewDisabledEmptyStateData;
+
+    expect(emptyState).toBeUndefined();
+
+    viewInfo.key = ViewInfoKeys.Takeoff;
+    emptyState = component.sortingViewDisabledEmptyStateData;
+
+    expect(emptyState.innerText).toBeDefined();
+
+    viewInfo.key = ViewInfoKeys.TotalsPage;
+    emptyState = component.sortingViewDisabledEmptyStateData;
+
+    expect(emptyState.innerText).toBeDefined();
+
+    viewInfo.key = "";
+    emptyState = component.sortingViewDisabledEmptyStateData;
+
+    expect(emptyState).toBeUndefined();
+  });
 
   it('should return default field display name by wbsHierarchy and field names', () => {
     const wbsHierachyName = 'WBS 1';
