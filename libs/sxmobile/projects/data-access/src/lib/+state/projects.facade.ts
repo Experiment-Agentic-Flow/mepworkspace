@@ -134,8 +134,8 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.resetSearchText());
   }
 
-  applyFilter(items: FacetsItem[], filterType: FilterType) {
-    this.store.dispatch(ProjectsActions.applyFilter({ items, filterType }));
+  applyFilterOption(items: FacetsItem[], filterType: FilterType) {
+    this.store.dispatch(ProjectsActions.applyFilterOption({ items, filterType }));
   }
 
   applyAllFilterOptions(active: boolean, filterType: FilterType) {

@@ -102,8 +102,8 @@ export const changeSelectedSortOrder = createAction(
 export const setSearchText = createAction('[Projects] Set search text', props<{ searchText: string }>());
 export const resetSearchText = createAction('[Projects] Reset search text');
 
-export const applyFilter = createAction(
-  '[Projects] Apply filter',
+export const applyFilterOption = createAction(
+  '[Projects] Apply filter option',
   props<{ items: FacetsItem[]; filterType: FilterType }>()
 );
 
