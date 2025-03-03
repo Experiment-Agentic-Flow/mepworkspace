@@ -373,7 +373,7 @@ export const projectsReducer = createReducer(
     ...state,
     searchText: initialState.searchText,
   })),
-  on(projectsActions.applyFilter, (state, { items, filterType }) => {
+  on(projectsActions.applyFilterOption, (state, { items, filterType }) => {
     let filterState = [...state.filterState];
     const excludeFilter = items?.every((item) => !item.active);
     const index = filterState.findIndex((item) => item.type === filterType);

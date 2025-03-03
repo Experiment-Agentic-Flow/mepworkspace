@@ -127,8 +127,8 @@ export class FiltersPopupContentComponent {
     this.filterConfig.forEach((item) => (item.loading = false));
   }
 
-  handleFilterBtnClick(item: FacetsItem[], configId: FilterType) {
-    this.projectsFacade.applyFilter(item, configId);
+  applyFilterOption(item: FacetsItem[], configId: FilterType) {
+    this.projectsFacade.applyFilterOption(item, configId);
     this.loadProducts.emit(true);
     this.updateChildFilters();
   }
