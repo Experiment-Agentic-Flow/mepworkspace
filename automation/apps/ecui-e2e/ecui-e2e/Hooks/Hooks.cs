@@ -1,77 +1,82 @@
-using ecui_e2e.Helper.Common;
-using ecui_e2e.Helper.NavigationMenu;
-using ecui_e2e.Pages.Common;
-using ecui_e2e.Pages.CostLibraries;
-using MEP.automation.navigation.Pages;
-using MEP.automation.authentication.Helper;
+using MEP.automation.core.Helpers;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Helpers;
-using Newtonsoft.Json;
+using System.Collections;
 using TechTalk.SpecFlow;
-using Xunit.Abstractions;
 using Xunit;
+using Xunit.Abstractions;
+using MEP.automation.authentication.Helper;
+using ecui_e2e.Pages.Estimates;
 
 [assembly: CollectionBehavior(DisableTestParallelization = true)]
+
 namespace ecui_e2e.Hooks
 {
   [Binding]
-  public sealed class Hooks
+  public class Hooks
   {
-    private static string _testUserAccount = String.Empty;
+    private FeatureContext _featureContext;
+    private ScenarioContext _scenarioContext;
+    private WebDriverManager _webDriverManager;
+    private ITestOutputHelper _outputHelper;
 
-    public enum UserAccount
+    public Hooks(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager, ITestOutputHelper outputHelper)
     {
-      ECQAPoovin,
-      ECQAVenkat,
-      ECQABharath
+      _featureContext = featureContext;
+      _scenarioContext = scenarioContext;
+      _webDriverManager = webDriverManager;
+      _outputHelper = outputHelper;
     }
 
-    [BeforeFeature]
-    public static void BeforeFeatureRun(WebDriverManager webDriverManager)
+    public enum RegionIndustry
     {
-      _testUserAccount = UserAccount.ECQAVenkat.ToString();
+      ECUIPrimary
+    }
 
-      // To Do - Modify the below condition to verify the enum value against the json file
+    [BeforeScenario()]
+    public static void BeforeFeatureRun(WebDriverManager webDriverManager, ScenarioContext scenarioContext, FeatureContext featureContext, ITestOutputHelper outputHelper)
+    {
+      var scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value?.ToString();
 
-      if (!Enum.GetValues(typeof(UserAccount)).Cast<UserAccount>().Any(ri => ri.ToString() == _testUserAccount))
+      if (!Enum.GetValues(typeof(RegionIndustry)).Cast<RegionIndustry>().Any(ri => ri.ToString() == scenarioRegionIndustry))
       {
-        throw new Exception($"The specified regionIndustry is invalid: {_testUserAccount}");
+        throw new Exception($"The specified regionIndustry is invalid: {scenarioRegionIndustry}");
       }
       else
       {
-        webDriverManager.StartWebDriver(_testUserAccount);
+        outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
+        webDriverManager.StartWebDriver(scenarioRegionIndustry);
       }
-      if (!webDriverManager.IsWebDriverLoggedin(_testUserAccount))
+
+      var _estimatePage = new EstimatesPage(webDriverManager);
+
+      if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
       {
-        var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == _testUserAccount);
+        outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
+        WaitHelper waitHelper = new WaitHelper(webDriverManager);
+        var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioRegionIndustry);
         new LoginHelper(webDriverManager).LoginToSite(
-        login.UserName,
-        login.Password);
-        CostLibrariesPage costLibrariesPage = new(webDriverManager);
-        costLibrariesPage.WaitUntilAddCostLibraryButtonIsVisible();
-        webDriverManager.SetDriverLoggedIn(_testUserAccount);
+                    login.UserName,
+                    login.Password);
+        _estimatePage.WaitUntilAddEstimateButtonIsVisible();
+        webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
       }
-    }
-
-    [BeforeFeature("Estimates")]
-    public static void BeforeEstimatesFeature(WebDriverManager webDriverManager, NavigationMenuHelper navigationMenuHelper)
-    {
-      ActionsHelper actionsHelper = new(webDriverManager);
-      if (actionsHelper.GetUrl() != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates")
+      else
       {
+        WaitHelper waitHelper = new WaitHelper(webDriverManager);
         webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates");
+        _estimatePage.WaitUntilAddEstimateButtonIsVisible();
       }
-    }
-
-    [BeforeFeature("CostLibraries")]
-    public static void BeforeCostLibrariesFeature(WebDriverManager webDriverManager)
-    {
-      ActionsHelper actionsHelper = new(webDriverManager);
-      if (actionsHelper.GetUrl() != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/libraries")
+    
+    if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates")
       {
-        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/libraries");
+        var estimatePage = new EstimatesPage(webDriverManager);
+        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates");
+        WaitHelper waitHelper = new WaitHelper(webDriverManager);
+        waitHelper.WaitUntilUrlContains("estimates");
+        _estimatePage.WaitUntilAddEstimateButtonIsVisible();
       }
+      Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }
 
     [AfterFeature]
