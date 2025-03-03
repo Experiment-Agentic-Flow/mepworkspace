@@ -10,7 +10,12 @@
     [displaySearchCancelButton]="true">
   </mep-subheader>
   <div class="filters-wrapper">
-    <mep-button #filtersBtn [iconClass]="{'icon-filter-black': true, 'icon-filter-white': false}" [buttonText]="'Filters'" (click)="handleFiltersBtnClick()"></mep-button>
+    <mep-button #filtersBtn
+                [isToggleBtn]="false"
+                [iconClass]="{'icon-filter-black': !totalFilters, 'icon-filter-white': !!totalFilters}"
+                [active]="!!totalFilters"
+                [buttonText]="filtersButtonText"
+                (click)="handleFiltersBtnClick()"></mep-button>
   </div>
 </div>
 <div class="products-container d-flex flex-column {{ productsLength ? '' : 'products-container-empty' }}"
