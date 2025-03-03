@@ -131,8 +131,8 @@ describe('DistributionComponent', () => {
       ...mockedState,
     });
     store.refreshState();
-    jasmine.clock().uninstall();
-    jasmine.clock().install();
+    jest.clearAllTimers();
+    jest.useFakeTimers({ legacyFakeTimers: true });
 
     fixture = TestBed.createComponent(DistributionComponent);
     component = fixture.componentInstance;
@@ -169,7 +169,7 @@ describe('DistributionComponent', () => {
 
   afterEach(() => {
     TestBed.inject(MockStore).resetSelectors();
-    jasmine.clock().uninstall();
+    jest.clearAllTimers();
   });
 
   it('should create distribution component', () => {
