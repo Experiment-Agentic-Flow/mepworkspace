@@ -1,4 +1,4 @@
-import { DataType } from "@hcworkspace/ecui/utils-common";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { CommandState, SpreadsheetColumnCommandExecuter, ViewColumnInfo, ViewGroupEndRow, ViewGroupRow, ViewRow, ViewState } from '@hcworkspace/ecui/ui-common';
 
 describe('SpreadsheetColumnCommandExecuter', () => {

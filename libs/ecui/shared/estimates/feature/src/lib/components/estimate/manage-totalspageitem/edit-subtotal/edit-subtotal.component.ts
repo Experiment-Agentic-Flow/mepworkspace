@@ -8,7 +8,8 @@ import { TotalsPageItem } from '../../../../data/totalspageitem';
 @Component({
   selector: 'twineworkspace-edit-subtotal',
   templateUrl: './edit-subtotal.component.html',
-  styleUrls: ['./edit-subtotal.component.scss']
+  styleUrls: ['./edit-subtotal.component.scss'],
+  standalone: false
 })
 export class EditSubtotalComponent implements OnInit, OnChanges, AfterViewChecked {
   @Input() id: string;

@@ -11,13 +11,15 @@
     "exportTool": "Get the file export tool",
     "retryImport": "Retry import",
     "uploadingFile": {
-      "messageUploading": "Step 1 of 2, Uploading the file",
-      "messageProcessing": "Step 2 of 2, Processing the file",
+     "messageUploading": "Step 1 of 3, Uploading the file",
+      "messageProcessing": "Step 2 of 3, Processing the file",
+      "messagePreparingImport": "Step 3 of 3, Preparing for import",
       "delete": "Delete"
     },
     "percentComplete": "{{percent}}% complete",
-    "estimatedTimeRemaining": "Estimated remaining time: {{estimatedTime}} minutes",
-    "lessThanAMinute": "Less than a minute remaining",
+    "estimatedTimeRemainingMinutes": "Estimated remaining time: {{estimatedTime}} minutes",
+    "estimatedTimeRemainingSeconds": "Estimated remaining time: {{estimatedTime}} seconds",
+    "lessThanASecond": "Less than a second remaining",
     "errorUploading": "Error uploading. Please try again",
     "errorProcessing": "Error processing the file",
     "importSuccess": "Data has been successfully imported",
@@ -35,16 +37,16 @@
     "manufacturer": "Manufacturer",
     "price": {
       "caption": "Price",
-      "maxRangeError": "Price must be between 0.00 and 99999.00"
+      "maxRangeError": "Maximum of 12 digits is allowed"
     },
     "discountMultiplier":
     {
       "caption": "Discount Multiplier",
-      "minRangeError": "Discount multiplier must be a number greater than or equal to 0"
+      "maxRangeError": "Discount multiplier must be between 0.00 and 99999.00"
     },
     "netPrice": {
       "caption": "Net Price",
-      "maxRangeError": "Net price must be a number greater than or equal to 0.00"
+      "minRangeError": "Net price must be a number greater than or equal to 0.00"
     },
     "laborHours": {
       "caption": "Labor 1",

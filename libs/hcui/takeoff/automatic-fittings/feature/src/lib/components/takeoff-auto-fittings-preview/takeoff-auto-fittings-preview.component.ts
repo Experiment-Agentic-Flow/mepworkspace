@@ -17,6 +17,7 @@ import { cloneDeep } from 'lodash';
   templateUrl: './takeoff-auto-fittings-preview.component.html',
   styleUrls: ['./takeoff-auto-fittings-preview.component.scss'],
   providers: [TakeoffAutoFittingsGridColumnDefinition],
+  standalone: false
 })
 export class TakeoffAutoFittingsPreviewComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;

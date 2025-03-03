@@ -21,6 +21,7 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
   selector: 'mep-breakdrawing',
   templateUrl: './breakdrawing.component.html',
   styleUrls: ['./breakdrawing.component.scss'],
+  standalone: false
 })
 export class BreakdrawingComponent implements OnInit, OnDestroy {
   @Output() drawingBreakdownsChanged: EventEmitter<Breakdown[]> = new EventEmitter();

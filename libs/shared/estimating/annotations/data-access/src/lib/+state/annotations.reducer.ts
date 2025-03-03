@@ -11,6 +11,9 @@ import {
   UNKNOWN_USER,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { MeasurementsEvents } from '@hcworkspace/shared/estimating/measurements/api';
+import { MeasurementPatch } from '@hcworkspace/shared/estimating/measurements/model';
+import { union } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
 import { cloneDeep } from 'lodash';
 import {
@@ -33,8 +36,6 @@ import {
   deleteAnnotationGroupsByItemIdsFromTypicalError,
   deleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   deleteAnnotationGroupsByItemIdsSuccess,
-  deleteLinkedGroupCancelled,
-  deleteLinkedGroupConfirmed,
   deleteLinkedViewAnnotationsSuccess,
   deleteTakeoffSuccess,
   discardPendingAnnotationGroup,
@@ -45,16 +46,14 @@ import {
   manuallyAlignDrawingsSuccess,
   mergeSaveAnnotationGroupsSuccess,
   pinAnnotationDetailsPanel,
-  promptDeleteLinkedGroupId,
   resetCurrentAnnotationGroup,
   resetDrawingCompareMatrix,
   saveAnnotationGroupsSuccess,
   saveLinkedViewAnnotationsSuccess,
-  saveNonTakeoffAnnotationsSuccess,
   setAnnotationsVisibilityByGroupIdsSuccess,
   setAnnotationsVisibilityByTakeoffIdSuccess,
   setCurrentAnnotationGroup,
-  setPendingAnnotationGroup,
+  setPendingAnnotationGroups,
   setSelectedAnnotations,
   splitSaveAnnotationGroupsSuccess,
   toggleAnnotationDetailsPanel,
@@ -84,6 +83,11 @@ export interface AnnotationsState {
    * Annotation groups for the current drawing id (on the selected drawing, as requested by `loadDrawingAnnotations`).
    */
   annotationGroups: AnnotationGroup[];
+  /**
+   * * `true` if annotations have loaded at least once for the current drawing id (as requested by `loadDrawingAnnotations`),
+   * * `false` otherwise (still loading or failed to load).
+   */
+  loaded: boolean;
   pendingAnnotationGroupsById: { [groupId: string]: AnnotationGroup };
   currentAnnotation: AnnotationGroup;
   promptDeleteLinkedGroupId: string;
@@ -125,6 +129,7 @@ export interface AnnotationsState {
 export const initialState: AnnotationsState = {
   drawingId: undefined,
   annotationGroups: [],
+  loaded: false,
   pendingAnnotationGroupsById: {},
   currentAnnotation: null,
   promptDeleteLinkedGroupId: null,
@@ -159,31 +164,19 @@ export interface AnnotationsPartialState {
   readonly [ANNOTATIONS_FEATURE_KEY]: AnnotationsState;
 }
 
+const measurementEvents = union({
+  measurementPatched: MeasurementsEvents.measurementPatched,
+});
+type MeasurementEventsUnion = typeof measurementEvents;
+
 export function annotationsReducer(
   state: AnnotationsState = initialState,
-  action: AnnotationActionsUnion | AnnotationCommandsUnion
+  action: AnnotationActionsUnion | AnnotationCommandsUnion | MeasurementEventsUnion
 ): AnnotationsState {
   switch (action.type) {
     case AnnotationCommands.setCurrentAnnotationGroup.type:
     case setCurrentAnnotationGroup.type: {
       state = { ...state, currentAnnotation: action.group };
-      break;
-    }
-
-    case promptDeleteLinkedGroupId.type: {
-      state = {
-        ...state,
-        promptDeleteLinkedGroupId: action.groupId,
-      };
-      break;
-    }
-
-    case deleteLinkedGroupConfirmed.type:
-    case deleteLinkedGroupCancelled.type: {
-      state = {
-        ...state,
-        promptDeleteLinkedGroupId: null,
-      };
       break;
     }
 
@@ -200,6 +193,7 @@ export function annotationsReducer(
         state = {
           ...state,
           drawingId: action.drawingId,
+          loaded: false,
           annotationGroups: [],
           baseFilters,
         };
@@ -211,6 +205,7 @@ export function annotationsReducer(
       state = {
         ...state,
         annotationGroups: action.annotationGroups,
+        loaded: true,
       };
       break;
     }
@@ -221,8 +216,7 @@ export function annotationsReducer(
     }
 
     case commitPendingAnnotationGroupSuccess.type:
-    case AnnotationCommands.syncSavedAnnotationGroup.type:
-    case saveNonTakeoffAnnotationsSuccess.type: {
+    case AnnotationCommands.syncSavedAnnotationGroup.type: {
       const savedGroup = 'payload' in action ? action.payload : action.group;
 
       const annotationGroups = [...state.annotationGroups];
@@ -253,9 +247,11 @@ export function annotationsReducer(
       break;
     }
 
-    case setPendingAnnotationGroup.type: {
+    case setPendingAnnotationGroups.type: {
       const pendingAnnotationGroups = { ...state.pendingAnnotationGroupsById };
-      pendingAnnotationGroups[action.group.id] = action.group;
+      action.groups.forEach((group) => {
+        pendingAnnotationGroups[group.id] = group;
+      });
       state = {
         ...state,
         pendingAnnotationGroupsById: pendingAnnotationGroups,
@@ -963,6 +959,28 @@ export function annotationsReducer(
       };
       break;
     }
+    case MeasurementsEvents.measurementPatched.type: {
+      const { measurementId, patch } = action;
+
+      let anyChange = false;
+
+      const annotationGroups = state.annotationGroups.map((group) => {
+        if (group.multiPageId === measurementId || group.id === measurementId) {
+          anyChange = true;
+          return applyMeasurementPatchToAnnotationGroup(patch, cloneDeep(group));
+        } else {
+          return group;
+        }
+      });
+
+      if (anyChange) {
+        state = {
+          ...state,
+          annotationGroups,
+        };
+      }
+      break;
+    }
   }
   return state;
 }
@@ -1020,4 +1038,20 @@ function updateMultiPageGroups(annotationGroups: AnnotationGroup[], currentAnnot
       annotationGroups[index] = annotationGroup;
     });
   }
+}
+
+/**
+ * Applies patch (updates properties) in place.
+ * @returns the given group
+ */
+function applyMeasurementPatchToAnnotationGroup(patch: MeasurementPatch, group: AnnotationGroup) {
+  if ('annotationDescription' in patch) {
+    group.customDescription = patch.annotationDescription;
+  }
+  if ('layerId' in patch) {
+    group.annotations.forEach((annotation) => {
+      annotation.layerId = patch.layerId;
+    });
+  }
+  return group;
 }

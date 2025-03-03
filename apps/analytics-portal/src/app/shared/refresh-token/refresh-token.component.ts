@@ -7,7 +7,8 @@ import { StateService } from '../../../../src/app/services/state.service';
 @Component({
   selector: 'app-refresh-token',
   templateUrl: './refresh-token.component.html',
-  styleUrls: ['./refresh-token.component.scss']
+  styleUrls: ['./refresh-token.component.scss'],
+  standalone: false
 })
 export class RefreshTokenComponent implements OnInit {
   @Output() refreshEvent: EventEmitter<any> = new EventEmitter<any>();

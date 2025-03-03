@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common';
+import { ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { SortingColumnHeadersLogic } from '../../sorting-column-header/sorting-column-header.component';
 import { ViewColumnInfo } from '../view/view-info';
 

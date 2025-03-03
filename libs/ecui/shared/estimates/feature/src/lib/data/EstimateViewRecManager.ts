@@ -12,26 +12,26 @@ import {
 } from '@hcworkspace/ecui/shared/estimates/feature';
 import { AddSubtractZero, CssStyleOverride, ViewRecManager, ViewState, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
 import {
-  ChangeType,
   TrackableChangeUpdate,
   UndoRedoStack,
   TrackableChangeDeleteRecord,
-  UndoableChangeField,
-  UndoableChangeAddRecord,
-  UndoableChangeDeleteRecord,
   RepositoryById,
   TrackableChange,
   TrackableChangeAddRecord,
   FieldUtils,
-  FormatParse,
-  ValueToText
+  FormatParse,  
 } from '@hcworkspace/ecui/utils-common';
 import { ViewRec, ViewRecParent, ViewGroupRec, ViewRecGroupType, ViewRow } from '@hcworkspace/ecui/ui-common';
-import { DataType, FormatValue } from '@hcworkspace/ecui/utils-common';
-import { FieldPath } from '@hcworkspace/ecui/utils-common';
+import { DataType, ValueToText,
+  ChangeType,
+  UndoableChangeField,
+  UndoableChangeAddRecord,
+  UndoableChangeDeleteRecord,
+ } from '@hcworkspace/ecui/utils-common-model';
+import { FieldPath, FormatValue } from '@hcworkspace/ecui/utils-common';
 import { TypeId } from './TypeId';
 import { TotalsPageRowItem, TotalsPageRowItemType } from './totalspagerowitem';
-import { ChangeMethod } from '@hcworkspace/ecui/ui-common';
+import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { TotalsPageItem } from './totalspageitem';
 import { WbsItem } from './WbsItem';
 import { TranslocoService } from '@ngneat/transloco';

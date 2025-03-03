@@ -68,6 +68,7 @@ describe('Layers Selectors', () => {
         layerTemplates: <LayerTemplate[]>[{ name: 'Layer Template 1' }, { name: 'Layer Template 2' }],
         isSaveTemplateDialogOpen: false,
         isImportLayerTemplatePopupVisible: false,
+        isLayerTemplateSaveInProgress: false,
       },
     };
   });
@@ -414,6 +415,11 @@ describe('Layers Selectors', () => {
     });
     it('isImportLayerTemplatePopupVisible() should return the current opening state for import layer template dialog', () => {
       const result = layersQuery.isImportLayerTemplatePopupVisible(storeState);
+      expect(result).toBeFalse();
+    });
+
+    it('getIsLayerTemplateSaveInProgress() should return the current state of layer template save', () => {
+      const result = layersQuery.getIsLayerTemplateSaveInProgress(storeState);
       expect(result).toBeFalse();
     });
   });

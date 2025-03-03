@@ -4,7 +4,7 @@ import { HomePageHeaderComponent } from '../../components/home-page-header/home-
 import { HomePageFooterComponent } from '../../components/home-page-footer/home-page-footer.component';
 import { HomePageContentComponent } from '../../components/home-page-content/home-page-content.component';
 import { HomePageBannerComponent } from '../../components/home-page-banner/home-page-banner.component';
-import { SearchBarComponent } from '../../../../../../shared/feature/src/lib/components/search-bar/search-bar.component';
+import { SearchBarComponent } from '@hcworkspace/vendorweb3d/shared/feature';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Router } from '@angular/router';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -13,8 +13,11 @@ import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufac
 import { Vendorweb3dHomePageFacade } from '@hcworkspace/vendorweb3d/homepage/data-access';
 import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 
-@Directive({ selector: '[mepSpinner]' })
-class MepSpinnerDirectiveStub {
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: false
+})
+class MepSpinnerStubDirective {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
 }
@@ -44,7 +47,7 @@ describe('HomePageComponent', () => {
       imports: [],
       declarations: [
         HomePageComponent,
-        MepSpinnerDirectiveStub,
+        MepSpinnerStubDirective,
         MockComponent(HomePageHeaderComponent),
         MockComponent(HomePageFooterComponent),
         MockComponent(HomePageContentComponent),

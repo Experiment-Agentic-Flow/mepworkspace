@@ -10,8 +10,8 @@ import {
   AfterViewChecked,
   AfterViewInit,
 } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { FormulaResult, VariableValue, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
+import { Router } from '@angular/router';
+import { VariableValue, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
 import { CosttypeService, CostTypeDto, CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import {
   EstimateItemService,
@@ -34,7 +34,7 @@ import {
 } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
 import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
-import { ContextMenu } from "@hcworkspace/ecui/ui-common";
+import { ContextMenu, EmptyStateData } from "@hcworkspace/ecui/ui-common";
 import {
   WbsTypeClients,
   WbsEstimateIntersectDto,
@@ -46,9 +46,6 @@ import { WbsHierarchy as WbsHierarchyVM } from '@hcworkspace/ecui/shared/work-br
 import { UnitCustomEditor } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/unit-editor/unit-editor.component';
 
 import {
-  ConditionCriteria,
-  ConditionInfo,
-  DataType,
   DisplayCategory,
   FieldPath,
   RepositoryByKey,
@@ -58,11 +55,17 @@ import {
   TrackableChangeUpdate,
   ValuesProvider,
   TrackableChange,
-  ChangeType,
   FieldUtils,
-  TwineException,
-  FieldInfoBase,
+  UndoRedoStack,
 } from '@hcworkspace/ecui/utils-common';
+import {
+  ConditionCriteria,
+  ConditionInfo,
+  DataType,
+  ChangeType,
+  ChangeMethod,
+  FieldInfoBase,
+} from '@hcworkspace/ecui/utils-common-model';
 import {
   BsSimpleModalComponent,
   ChooseBoxComponent,
@@ -94,9 +97,7 @@ import { BsComponentModalComponent } from 'libs/ecui/ui-common/src/lib/component
 import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
 import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import {
-  ChangeMethod,
   CommandRouter,
-  CommandState,
   ContextMenuCommand,
   KeyboardEventKey,
   PanelToolbarHelper,
@@ -111,7 +112,6 @@ import {
   ViewRow,
   ViewState,
   ViewTableRowsChangedReason,
-  UndoRedoStack,
   ViewPopupComponent,
   TextInputComponent,
 } from '@hcworkspace/ecui/ui-common';
@@ -220,6 +220,7 @@ export enum PtbItemNames {
   selector: "twine-estimate",
   templateUrl: "./estimate.component.html",
   styleUrls: ["./estimate.component.css"],
+  standalone: false
 })
 export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, AfterViewChecked {
   estimate: Estimate;
@@ -1621,8 +1622,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   panelToolbarChangeView(isEstimateItemView: boolean, isTakeoffView: boolean, isTotalsView: boolean) {
-    this.panelToolbarItemFilter.disabled = !(isEstimateItemView && !isTakeoffView);
-    this.panelToolbarItemGroupSort.disabled = !(isEstimateItemView && !isTakeoffView);
     this.panelToolbarItemTakeoffCalc.disabled = !(isEstimateItemView && !isTotalsView);
   }
 
@@ -2173,13 +2172,74 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return this.selectedEstimateViewId === ViewInfoKeys.TotalsPage ? this.totalFunctors : undefined;
   }
 
-  private isTakeoffView(view: ViewInfo) {
+  isTakeoffView(view: ViewInfo) {
     let isTakeoffView = false;
     if (view && view.key === ViewInfoKeys.Takeoff) {
       isTakeoffView = true;
     }
 
     return isTakeoffView;
+  }
+
+  isTotalsPageView(view: ViewInfo) {
+    let isTakeoffView = false;
+    if (view && view.key === ViewInfoKeys.TotalsPage) {
+      isTakeoffView = true;
+    }
+
+    return isTakeoffView;
+  }
+
+  get isSortingViewDisabled(): boolean {
+    const viewInfo = this.viewState.getViewInfo();
+    return this.isTakeoffView(viewInfo) || this.isTotalsPageView(viewInfo);
+  }
+
+  get sortingViewDisabledEmptyStateData(): EmptyStateData {
+    if ( ! this.isSortingViewDisabled)
+      return undefined;
+
+    const viewInfo = this.viewState.getViewInfo();
+    let keyGuide = "";
+    if (this.isTakeoffView(viewInfo)) {
+      keyGuide = "sortingPanel.disabledTakeoffViewGuide";
+    } else if (this.isTotalsPageView(viewInfo)) {
+      keyGuide = "sortingPanel.disabledTotalsPageViewGuide";
+    }
+
+    const emptyStateData = new EmptyStateData();
+    emptyStateData.title = this.translation.translate("sortingPanel.disabledText");
+    if (keyGuide) {
+      emptyStateData.innerText = this.translation.translate(keyGuide);
+    }
+
+    return emptyStateData;
+  }
+
+  get isFilteringViewDisabled(): boolean {
+    const viewInfo = this.viewState.getViewInfo();
+    return this.isTakeoffView(viewInfo) || this.isTotalsPageView(viewInfo);
+  }
+
+  get filteringViewDisabledEmptyStateData(): EmptyStateData {
+    if ( ! this.isFilteringViewDisabled)
+      return undefined;
+
+    const viewInfo = this.viewState.getViewInfo();
+    let keyGuide = "";
+    if (this.isTakeoffView(viewInfo)) {
+      keyGuide = "filteringPanel.disabledTakeoffViewGuide";
+    } else if (this.isTotalsPageView(viewInfo)) {
+      keyGuide = "filteringPanel.disabledTotalsPageViewGuide";
+    }
+
+    const emptyStateData = new EmptyStateData();
+    emptyStateData.title = this.translation.translate("filteringPanel.disabledText");
+    if (keyGuide) {
+      emptyStateData.innerText = this.translation.translate(keyGuide);
+    }
+
+    return emptyStateData;
   }
 
   private doChangeView(synchronousRefresh = false) {

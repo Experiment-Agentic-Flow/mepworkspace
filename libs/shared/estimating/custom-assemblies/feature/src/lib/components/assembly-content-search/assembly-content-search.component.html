@@ -1,23 +1,56 @@
 <div
- class="assembly-content-container fx-layout-column fx-flex-fill"
+  class="assembly-content-container fx-layout-column fx-flex-fill"
   *transloco="let t; read: 'assemblies.assembliesContentSearch'"
 >
-  <div class="assembly-toolbar-container  fx-flex-48">
+  <div class="assembly-toolbar-container fx-flex-48">
     <dx-toolbar class="assembly-dx-toolbar">
       <dxi-item location="before">
-        <a id="estimateTakeoffSearch" class="btn btn-light trimble-icon-anchor toolbar-button" [class.active]="true">
+        <a
+          id="librarySearch"
+          class="btn btn-light trimble-icon-anchor toolbar-button"
+          [class.active]="activeSearchTab === contentSearchType.Library"
+          (click)="onToolbarItemClick(contentSearchType.Library)"
+        >
           <svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/icon-library.svg"></svg-icon>
           <span class="custom-item-icon-text toolbar-tab-text"> {{ t('library') }}</span>
         </a>
       </dxi-item>
+        <dxi-item location="before">
+          <a
+            id="assembliesSearch"
+            class="btn btn-light trimble-icon-anchor toolbar-button"
+            [class.active]="activeSearchTab === contentSearchType.Assemblies"
+            (click)="onToolbarItemClick(contentSearchType.Assemblies)"
+          >
+            <i class="ticons ticons-3D_group toolbar-icon"></i>
+            <span class="custom-item-icon-text toolbar-tab-text"> {{ t('assemblies') }}</span>
+          </a>
+        </dxi-item>
     </dx-toolbar>
   </div>
-  <div id="assemblyContentSearchContainer" class="fx-flex">
-    <mep-content-search
-      id="assemblyContentSearch"
-      data-test="new-content-search"
-      [options]="contentSearchOptions"
-      (searchReady)="onContentSearchReady($event)"
-    ></mep-content-search>
-  </div>
+
+  
+  @if(activeSearchTab === contentSearchType.Library) {
+    <div id="libraryContentSearchContainer" class="fx-flex content-search content-search-container">
+      <mep-content-search
+        id="libraryContentSearch"
+        data-test="new-content-search"
+        [options]="libraryContentSearchOptions"
+        (searchReady)="onLibraryContentSearchReady($event)"
+      ></mep-content-search>
+    </div>
+  }
+
+
+  @if(activeSearchTab === contentSearchType.Assemblies) {
+    <div id="assembliesContentSearchContainer" class="fx-flex content-search content-search-container">
+      <mep-content-search
+        id="assembliesContentSearch"
+        data-test="new-content-search"
+        [options]="assembliesContentSearchOptions"
+        (searchReady)="onAssembliesContentSearchReady($event)"
+      ></mep-content-search>
+    </div>
+  }
+
 </div>

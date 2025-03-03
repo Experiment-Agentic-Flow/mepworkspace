@@ -2,13 +2,16 @@ import { Component, Input, Output, EventEmitter, AfterViewChecked } from '@angul
 import { TranslocoService } from '@ngneat/transloco';
 import { EditingViewSortInfo } from '../group-sort-model';
 import { Guid } from 'guid-typescript';
-import { DataType, DisplayCategory, FocusHelper, FieldInfo } from '@hcworkspace/ecui/utils-common';
+import { DisplayCategory, FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { DataType, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { GroupMode, ViewSortInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
+import { EmptyStateData } from '@hcworkspace/ecui/ui-common';
 
 @Component({
   selector: 'twineworkspace-group-sort-panel',
   templateUrl: './group-sort-panel.component.html',
-  styleUrls: ['./group-sort-panel.component.scss']
+  styleUrls: ['./group-sort-panel.component.scss'],
+  standalone: false
 })
 export class GroupSortPanelComponent implements AfterViewChecked {
 
@@ -25,6 +28,9 @@ export class GroupSortPanelComponent implements AfterViewChecked {
       this.allEditingViewSortInfo.remove(value)
     }
   }
+
+  @Input() disabled = false;
+  @Input() disabledEmptyStateData = new EmptyStateData();
 
   @Input('isActive') set isActive(newActiveState: boolean) {
     // if activating, set focus and clear empty row
@@ -54,9 +60,26 @@ export class GroupSortPanelComponent implements AfterViewChecked {
   allEditingViewSortInfo: EditingViewSortInfo[] = [];
   isExpanded = false;
   isNewGroupSortRow = false;
+  emptyStateData = new EmptyStateData();
+  translationLanguageChanged: TranslationLanguageChanged;
+  
+  constructor(public translation: TranslocoService) {
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+
+    this.languageChanged();
+  }
+
+  languageChanged() {
+    this.emptyStateData.title = this.translation.translate("sortingPanel.noSortApplied");
+    this.emptyStateData.innerText = this.translation.translate("sortingPanel.messageToAddSort");
+  }
 
   ngAfterViewChecked() {
     this.focusHelper.setFocusOnPendingId();
+  }
+
+  ngOnDestroy() {
+    this.translationLanguageChanged.destroy();
   }
 
   get hasNewSortRow(): boolean {
@@ -66,7 +89,7 @@ export class GroupSortPanelComponent implements AfterViewChecked {
   }
 
   addNewSortRow() {
-    if (!this.hasNewSortRow) {
+    if (!this.disabled && !this.hasNewSortRow) {
       const viewSortInfo = new ViewSortInfo(this.recTypeId, this.selectedViewId, this.descriptionOrNameField, DataType.String, GroupMode.HeadTotals);
 
       const editingViewSortInfo = EditingViewSortInfo.fromViewSortInfo(viewSortInfo);

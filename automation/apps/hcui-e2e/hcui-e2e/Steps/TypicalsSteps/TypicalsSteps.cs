@@ -216,7 +216,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void WhenTheEstimatorDeletesATypical()
     {
       _auditTrailHelper.ClickAuditTrailAndWait();
-      _auditTrailHelper.DeleteItemFromAuditTrail(0);
+      _auditTrailHelper.DeleteItemsFromAuditTrail(1);
     }
 
     [Then(@"deleted typical should not be displayed in audit trail grid")]
@@ -427,5 +427,20 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _breakdownFactoringSteps.WhenTheEstimatorAddsAreaBreakdownInCloseoutBreakdownFactoringPage();
       _breakdownFactoringHelper.VerifyCalculatedTotalValuesForAreaBreakdown(wbsAreaTag, closeoutDataList[6]);
     }
+
+    [When(@"the estimator takeoff a Length based Trade Service item with bends in Graphical Takeoff")]
+    public void WhenTheEstimatorTakeoffALengthBasedTradeServiceItemWithBendsInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemWithBendsInGraphical();
+    }
+
+    [Then(@"the item created with bends in audit trail")]
+    public void ThenTheItemCreatedWithBendsInAuditTrail()
+    {
+      _auditTrailHelper.NavigateToAuditTrailAndWait();
+      _waitHelper.PowerNap("xlarge");
+      Assert.Equal(3, _auditTrailPage.ReturnNoOfRowsInGrid());
+    }
+
   }
 }

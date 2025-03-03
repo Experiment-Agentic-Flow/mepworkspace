@@ -3,9 +3,10 @@ import { CostCategory, Item } from '@hcworkspace/ecui/shared/cost-library/data-a
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
-import { CommandState, ModalAdapter, SnackbarService, UndoRedoStack, ViewColumnInfo, ViewGroupRow, ViewInfo, ViewInfoKeys, ViewRec, ViewRow, ViewState } from '@hcworkspace/ecui/ui-common';
+import { CommandState, ModalAdapter, SnackbarService, ViewColumnInfo, ViewGroupRow, ViewInfo, ViewInfoKeys, ViewRec, ViewRow, ViewState } from '@hcworkspace/ecui/ui-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
-import { DataType, RepositoryById } from '@hcworkspace/ecui/utils-common';
+import { RepositoryById, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SpreadsheetClipboard, SpreadsheetClipboardCell, SpreadsheetClipboardRow } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';

@@ -14,7 +14,6 @@ import { DownloadScreenType } from '@hcworkspace/vendorweb3d/shared/model';
 describe('RouteFolderPopupFooterComponent', () => {
   let component: RouteFolderPopupFooterComponent;
   let fixture: ComponentFixture<RouteFolderPopupFooterComponent>;
-  let popupControlService: PopupControlService;
   let downloadFilesService: DownloadFilesService;
   let downloadFilesFacadeMock: Partial<Vendorweb3dDownloadFilesFacade>;
 
@@ -41,7 +40,6 @@ describe('RouteFolderPopupFooterComponent', () => {
 
     fixture = TestBed.createComponent(RouteFolderPopupFooterComponent);
     component = fixture.componentInstance;
-    popupControlService = TestBed.inject(PopupControlService);
     downloadFilesService = TestBed.inject(DownloadFilesService);
     component.screenType = DownloadScreenType.ProductView;
     fixture.detectChanges();

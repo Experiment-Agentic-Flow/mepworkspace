@@ -9,6 +9,7 @@ import { getMaxContentWidth } from '../../utils/common.utils';
   selector: 'sysque-dropdown-service-type',
   templateUrl: './sysque-dropdown-service-type.component.html',
   styleUrls: ['./sysque-dropdown-service-type.component.scss'],
+  standalone: false
 })
 export class SysqueDropdownServiceTypeComponent {
   @Input() data: string[];

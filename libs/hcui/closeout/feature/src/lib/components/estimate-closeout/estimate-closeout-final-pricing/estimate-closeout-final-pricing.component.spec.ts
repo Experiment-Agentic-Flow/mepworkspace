@@ -6,9 +6,10 @@ import { EstimateCloseoutFinalPricingComponent } from './estimate-closeout-final
 import { MockService } from 'ng-mocks';
 import { Component, Input } from '@angular/core';
 
-@Component({ 
+@Component({
   selector: 'mep-finalmaster', 
-  template: '' 
+  template: '',
+  standalone: false
 })
 class DirectLaborMockComponent {
   @Input() currencySymbol$: Observable<string>;

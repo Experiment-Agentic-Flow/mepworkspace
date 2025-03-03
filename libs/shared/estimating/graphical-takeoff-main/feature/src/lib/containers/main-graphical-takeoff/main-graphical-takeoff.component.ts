@@ -44,7 +44,6 @@ import {
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
-  CanvasCallbackHandler,
   CanvasComponent,
   CanvasNavigationToolbarComponent,
   DrawingCanvasSnackbarService,
@@ -53,8 +52,6 @@ import {
   MainGraphicalTakeoffToolbarComponent,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
-  CANVAS_CALLBACK_NAME,
-  CanvasCallback,
   CanvasToolSource,
   CanvasTooltipInfo,
   LeftNavigationType,
@@ -65,17 +62,18 @@ import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api
 import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
   templateUrl: './main-graphical-takeoff.component.html',
   styleUrls: ['./main-graphical-takeoff.component.scss'],
+  standalone: false,
 })
 export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
@@ -313,7 +311,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private annotationSerializer: AnnotationSerializer,
     private authenticateApi: AuthenticateApi,
     private autocountFacade: AutocountFacade, // TODO: AutocountApi
-    private canvasCallbackHandler: CanvasCallbackHandler,
     private canvasManager: CanvasManager,
     private drawingsApi: DrawingsApi,
     private drawingViewsApi: DrawingViewsApi,
@@ -321,13 +318,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig,
     private linkedViewService: LinkedViewService,
     private measurementsApi: MeasurementsApi,
+    private mepDialogService: MepDialogService,
     private multiWindowService: MultiWindowService,
     private scalesService: ScalesService,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private stateService: StateService,
     private stylesFacade: StylesFacade,
     private symbolPointsApi: SymbolPointsApi,
-    private toastService: MepToastService,
     private translocoService: TranslocoService,
     public annotationsFacade: AnnotationsFacade,
     public sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
@@ -674,34 +671,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.mainToolbar.openScaleSelector();
         }, 5);
       });
-  }
-
-  onNotifyUser(event: CanvasCallback) {
-    switch (event?.name) {
-      default: {
-        this.canvasCallbackHandler.handleNotifyCallback(event, {
-          cannotDeleteMultiDrawingLinkCallback: () => {
-            this.showToastMultiRunDeleteWarning();
-          },
-          deleteLinkedAnnotationGroupCallback: (args) => {
-            this.deleteLinkedAnnotationGroup(args);
-          },
-        });
-        break;
-      }
-    }
-  }
-
-  private deleteLinkedAnnotationGroup(args: { takeoffId?: string; groupId: string }) {
-    if (this.stateService.canDeleteLinkedAnnotations()) {
-      this.annotationsApi.promptDeleteLinkedGroup(args.groupId);
-    } else {
-      this.toastService.warning(this.translocoService.translate('cannotDeleteTakeoffToast'));
-    }
-  }
-
-  private showToastMultiRunDeleteWarning() {
-    this.toastService.warning(this.translocoService.translate('sharedAnnotations.multiPageRun.toast.deleteWarning'));
   }
 
   private getDefaultUserSettings() {

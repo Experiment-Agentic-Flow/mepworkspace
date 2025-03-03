@@ -8,7 +8,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import * as RequestLicenseActions from './request-license.actions';
 
 describe('RequestLicenseFacade', () => {
-  let actions$: ReplaySubject<any>;
+  let actions$: ReplaySubject<number>;
   let store: MockStore<RequestedLicensePartialState>;
   let requestLicenseFacade: Vendorweb3dRequestLicenseFacade;
 

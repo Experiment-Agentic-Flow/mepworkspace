@@ -12,6 +12,7 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
   templateUrl: './indirectlabor.component.html',
   styleUrls: ['./indirectlabor.component.scss'],
   providers: [GridRowManagerService],
+  standalone: false
 })
 export class IndirectlaborComponent implements AfterViewInit {
   @ViewChild('indirectLaborGrid') dataGrid: DxDataGridComponent;

@@ -8,7 +8,8 @@ import { ISelectCategoryFacade, SELECT_CATEGORY_FACADE_TOKEN } from '../../../..
 
 @Component({
   selector: 'sysque-select-category',
-  templateUrl: './select-category.component.html'
+  templateUrl: './select-category.component.html',
+  standalone: false
 })
 export class SelectCategoryComponent implements OnInit, OnDestroy {
   @Input() selectedCategory: string ;

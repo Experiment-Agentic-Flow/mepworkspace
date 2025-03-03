@@ -7,7 +7,8 @@ import { ChooseCrewState } from './choose-crew-state';
 @Component({
   selector: 'twineworkspace-choose-crew',
   templateUrl: './choose-crew.component.html',
-  styleUrls: ['./choose-crew.component.scss']
+  styleUrls: ['./choose-crew.component.scss'],
+  standalone: false
 })
 export class ChooseCrewComponent implements OnInit, ModalAdapterComponent {
 

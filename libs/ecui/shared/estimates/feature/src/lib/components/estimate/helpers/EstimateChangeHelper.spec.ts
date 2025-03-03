@@ -1,9 +1,10 @@
-import { waitForAsync, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import {
-    FieldPath, TrackableChangeUpdate, TrackableChangeAddRecord, TrackableChangeDeleteRecord, ChangeType, ChangeMethod, HistoryFieldChange, DataType,FieldInfo,
-    ChangeModel, ConditionCriteria, RepositoryById
+    FieldPath, TrackableChangeUpdate, TrackableChangeAddRecord, TrackableChangeDeleteRecord, HistoryFieldChange, 
+    ChangeModel, RepositoryById
 } from '@hcworkspace/ecui/utils-common';
+import { ConditionCriteria, ChangeType, ChangeMethod, DataType, FieldInfo, ChangeHistoryRow } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoHelper } from "libs/ecui/utils-common/src/lib/test/transloco-helper";
 import { Estimate } from '../../../data/Estimate';
 import { EstimateItem } from '../../../data/EstimateItem';
@@ -13,7 +14,6 @@ import { EstimateFieldsLoader } from "../../../data/EstimateFieldsLoader";
 import { EstimateFieldInfoTemplates } from "../../../data/EstimateFieldInfoTemplates";
 import { EstimateChangeHelper } from './EstimateChangeHelper';
 import { TrackableChangeDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { ChangeHistoryRow } from 'libs/ecui/ui-common/src/lib/components/change-history/change-history-row/change-history-row';
 import { ViewConditionInfo } from '@hcworkspace/ecui/ui-common'
 import { TypeId } from '../../../data/TypeId';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';

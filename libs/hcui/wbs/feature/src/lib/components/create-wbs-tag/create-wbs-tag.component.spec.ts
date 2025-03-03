@@ -6,7 +6,8 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CreateWbsTagComponent } from './create-wbs-tag.component';
 import { MockService } from 'ng-mocks';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { Guid } from 'guid-typescript';
 
 describe('CreateWbsTagComponent', () => {
   let component: CreateWbsTagComponent;
@@ -18,6 +19,9 @@ describe('CreateWbsTagComponent', () => {
     wbsFacade = MockService(WbsFacade, {
       isCreateWbsTagPopupVisible: signal(true),
       categoryWbsTagId: signal(''),
+      customerForestId: signal('customerForestId'),
+      wbsNodes: signal([]),
+      createNode: jest.fn(),
     }) as WbsFacade;
 
     hcuiEstimatesApi = MockService(HcuiEstimatesApi, {
@@ -55,14 +59,20 @@ describe('CreateWbsTagComponent', () => {
   });
 
   describe('closePopUp', () => {
-    it('should set isCreateWbsTagPopupVisible on false and categoryWbsTagId empty when popup is closed', () => {
+    it('should set onSubmit to false, isCreateWbsTagPopupVisible on false, categoryWbsTagId to empty, currentBreakdown to null and reset newWbsTagForm when popup is closed', () => {
       initComponent();
       const isCreateWbsTagPopupVisibleSpy = jest.spyOn(wbsFacade.isCreateWbsTagPopupVisible, 'set');
       const categoryWbsTagIdSpy = jest.spyOn(wbsFacade.categoryWbsTagId, 'set');
+      const newWbsTagFormResetSpy = jest.spyOn(component.newWbsTagForm, 'reset');
+      component.onSubmit = true;
+
       component.closePopUp();
 
+      expect(component.onSubmit).toBeFalsy();
       expect(isCreateWbsTagPopupVisibleSpy).toHaveBeenCalledWith(false);
       expect(categoryWbsTagIdSpy).toHaveBeenCalledWith('');
+      expect(newWbsTagFormResetSpy).toHaveBeenCalled();
+      expect(component.currentBreakdown).toBeNull();
     });
   });
   describe('onShown', () => {
@@ -72,12 +82,23 @@ describe('CreateWbsTagComponent', () => {
       });
 
       initComponent();
-      jest.spyOn(component.tagNameInput.nativeElement, 'focus').mockImplementation(() => {});
+      jest.spyOn(component.tagNameInput.nativeElement, 'focus').mockImplementation(() => { });
 
       fixture.detectChanges();
       component.onShown();
 
       expect(component.tagNameInput.nativeElement.focus).toHaveBeenCalled();
+    });
+  });
+
+  describe('onTextChanged', () => {
+    it('should set onSubmit to false', () => {
+      initComponent();
+      component.onSubmit = true;
+
+      component.onTextChanged();
+
+      expect(component.onSubmit).toBeFalsy();
     });
   });
 
@@ -94,22 +115,76 @@ describe('CreateWbsTagComponent', () => {
 
       fixture.detectChanges();
       expect(component.availableBreakdowns).toEqual([
-        { id: 'workBreakdown2', name: 'workBreakdownStructure.treeNames.workBreakdown2' },
-        { id: 'workBreakdown3', name: 'workBreakdownStructure.treeNames.workBreakdown3' },
-        { id: 'workBreakdown4', name: 'workBreakdownStructure.treeNames.workBreakdown4' },
+        { categoryId: 'workBreakdown2', name: 'workBreakdownStructure.treeNames.workBreakdown2' },
+        { categoryId: 'workBreakdown3', name: 'workBreakdownStructure.treeNames.workBreakdown3' },
+        { categoryId: 'workBreakdown4', name: 'workBreakdownStructure.treeNames.workBreakdown4' },
       ]);
     });
-
   });
 
-  describe('ngOnDestroy', () => {
-    it('should reset newWbsTagForm and set currentBreakdown to null when component is destroyed', () => {
+  describe('onSubmitWbsForm', () => {
+    it('should create a new wbs node when form is valid and close the popup', () => {
       initComponent();
-      const newWbsTagFormResetSpy = jest.spyOn(component.newWbsTagForm, 'reset');
-      component.ngOnDestroy();
+      jest.spyOn(Guid, 'create').mockReturnValue({ toString: () => 'mock-guid' } as any);
+      component.newWbsTagForm.setValue({ tagName: 'newNode' });
+      component.currentBreakdown = { categoryId: 'workBreakdown1', name: 'workBreakdown1' };
+      component.onSubmit = false;
+      const expectedWbsNode: WbsNode = {
+        id: 'mock-guid',
+        forestId: wbsFacade.customerForestId(),
+        treeId: component.currentBreakdown.categoryId,
+        deleted: false,
+        nodeName: 'newNode',
+      };
+      const closePopUpSpy = jest.spyOn(component, 'closePopUp');
 
-      expect(newWbsTagFormResetSpy).toHaveBeenCalled();
-      expect(component.currentBreakdown).toBeNull();
+      component.onSubmitWbsForm();
+
+      expect(wbsFacade.createNode).toHaveBeenCalledWith(expectedWbsNode);
+      expect(closePopUpSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('Tag name input validation', () => {
+    [null, undefined, ''].forEach((tagName) => {
+      it(`should fail validation when tagName is null or empty`, () => {
+        initComponent();
+
+        component.newWbsTagForm.patchValue({ tagName: tagName });
+
+        const tagNameErrors = component.newWbsTagForm.get('tagName').errors;
+        expect(tagNameErrors).not.toBeNull();
+        expect(tagNameErrors.required).toBe(true);
+      });
+    });
+
+    it(`should fail validation when tagName is whitespace and should set 'required' error to tagName control`, () => {
+      initComponent();
+
+      component.newWbsTagForm.patchValue({ tagName: '     ' });
+
+      const tagNameErrors = component.newWbsTagForm.get('tagName').errors;
+      expect(tagNameErrors).not.toBeNull();
+      expect(tagNameErrors.required).toBe(true);
+    });
+
+    it(`should not create a new wbs node when tagName already exists and should set 'existingWbs' error to tagName control`, () => {
+      initComponent();
+
+      const allWbsList: WbsNode[] = [
+        { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' },
+        { id: '2', treeId: '1', nodeName: 'Node 2', forestId: 'Forest 2' },
+        { id: '3', treeId: '1', nodeName: 'Node 3', forestId: 'Forest 3' },
+        { id: '4', treeId: '1', nodeName: 'Node 11', forestId: 'Forest 1' }
+      ]
+      wbsFacade.wbsNodes = signal(allWbsList);
+      component.currentBreakdown = { categoryId: '1', name: 'workBreakdown1' };
+
+      component.newWbsTagForm.setValue({ tagName: "   Node 1   " });
+
+      const tagNameErrors = component.newWbsTagForm.get('tagName').errors;
+      expect(tagNameErrors).not.toBeNull();
+      expect(tagNameErrors.existingWbs).toBe(true);
     });
   });
 });

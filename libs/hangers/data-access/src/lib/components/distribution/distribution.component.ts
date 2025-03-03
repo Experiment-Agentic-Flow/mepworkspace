@@ -16,6 +16,7 @@ import { TranslocoService } from '@ngneat/transloco';
   selector: 'mep-hangers-distribution',
   templateUrl: './distribution.component.html',
   styleUrls: ['./distribution.component.scss'],
+  standalone: false
 })
 export class DistributionComponent implements OnInit {
   readonly MaxTableSize: number = 1000;

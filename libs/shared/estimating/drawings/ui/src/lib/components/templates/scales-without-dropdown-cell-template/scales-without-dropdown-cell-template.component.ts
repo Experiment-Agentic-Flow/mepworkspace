@@ -6,6 +6,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
   templateUrl: './scales-without-dropdown-cell-template.component.html',
   styleUrls: ['./scales-without-dropdown-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class ScalesWithoutDropdownCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

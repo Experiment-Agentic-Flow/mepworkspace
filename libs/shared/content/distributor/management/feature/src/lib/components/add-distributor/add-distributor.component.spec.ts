@@ -21,7 +21,10 @@ import { StateService } from '../../application-services/state.service';
 import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { CommonModule } from '@angular/common';
 
-@Directive({ selector: '[formGroup]' })
+@Directive({
+  selector: '[formGroup]',
+  standalone: false
+})
 class FormGroupStubDirective {
   @Input() formGroup;
 }

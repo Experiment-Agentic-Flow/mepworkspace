@@ -14,13 +14,16 @@ namespace liveCount_e2e.Steps.DrawingLegend
     #region Private Variables
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
+    private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private GraphicalTakeoffAnnotationSidePanelHelper _graphicalTakeoffAnnotationSidePanelHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private ImageComparisonHelper _imageComparisonHelper;
+    private bool _isMetric;
     private LengthHelper _lengthHelper;
     private WaitHelper _waitHelper;
 
@@ -31,20 +34,25 @@ namespace liveCount_e2e.Steps.DrawingLegend
     public DrawingLegendFeatureSteps
      (
      CanvasAnnotationHelper canvasAnnotationHelper,
+     CanvasContextMenuHelper canvasContextMenuHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
+     DebugToolsSidePanelHelper debugToolsSidePanelHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
      ImageComparisonHelper imageComparisonHelper,
      WaitHelper waitHelper,
      LengthHelper lengthHelper,
      GraphicalTakeoffAnnotationSidePanelHelper graphicalTakeoffAnnotationSidePanelHelper,
      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-     GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage
+     GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
+     ScenarioContext scenarioContext
      )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
+      _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _imageComparisonHelper = imageComparisonHelper;
       _waitHelper = waitHelper;
@@ -52,9 +60,12 @@ namespace liveCount_e2e.Steps.DrawingLegend
       _graphicalTakeoffAnnotationSidePanelHelper = graphicalTakeoffAnnotationSidePanelHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
+      _isMetric = scenarioContext.IsMetric();
     }
 
     #endregion Constructor
+
+    #region Scenario: Launch, Move, Resize and Rotate the Drawing Legend
 
     [Then(@"the estimator launches the drawing legend")]
     public void ThenTheEstimatorLaunchesTheDrawingLegend()
@@ -94,7 +105,12 @@ namespace liveCount_e2e.Steps.DrawingLegend
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _waitHelper.PowerNap("large");
-      Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare("baselineDrawingLegendModified.webp", "actualDrawingLegendModified.webp", "croppedDrawingLegendModified.webp"));
+      Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
+        (
+        "baselineDrawingLegendModified.webp",
+        "actualDrawingLegendModified.webp",
+        "croppedDrawingLegendModified.webp"
+        ));
     }
 
     [When(@"the estimator draws an unlinked length with item description")]
@@ -109,5 +125,163 @@ namespace liveCount_e2e.Steps.DrawingLegend
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       _graphicalTakeoffAnnotationSidePanelHelper.SetAnnotationDescription("LCN_QA");
     }
+
+    #endregion Scenario: Launch, Move, Resize and Rotate the Drawing Legend
+
+    #region Scenario: Verify Item and Annotation Description in Drawing Legend
+
+    [Then(@"the estimator validates the item and annotation descriptions in the drawing legend")]
+    public void ThenTheEstimatorValidatesTheItemAndAnnotationDescriptionsInTheDrawingLegend()
+    {
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _waitHelper.PowerNap("large");
+      Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare("baselineDrawingLegendDescriptions.webp", "actualDrawingLegendDescriptions.webp", "croppedDrawingLegendDescriptions.webp"));
+    }
+
+    [When(@"the estimator draws a linked count with item description")]
+    public void WhenTheEstimatorDrawsALinkedCountWithItemDescription()
+    {
+      PointCoords[] xyPointCoords = {
+        new(85, 200),
+        new(100, 200),
+        new(150, 200),
+        new(200, 200),
+        new(250, 200)
+      };
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyPointCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _debugToolsSidePanelHelper.UpdateTakeoffItemDescription("ItemDescription");
+    }
+
+    [When(@"the estimator updates the annotation description for drawn unlinked length")]
+    public void WhenTheEstimatorUpdatesTheAnnotationDescriptionForDrawnUnlinkedLength()
+    {
+      PointCoords[] xyPointCoords = { new(85, 85), new(100, 85), new(200, 85), new(250, 85) };
+      PointCoords[] selectCoords = { new(85, 85) };
+      PointCoords[] deSelectCoords = { new(300, 300) };
+
+      _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
+      _lengthHelper.DrawUnlinkedLengthOnLayerStyle("default", xyPointCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
+      _graphicalTakeoffAnnotationSidePanelHelper.SetAnnotationDescription("LCN_QA");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
+      _graphicalTakeoffAnnotationSidePanelHelper.SetAnnotationDescription("AnnotationDescription");
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+    }
+
+    #endregion Scenario: Verify Item and Annotation Description in Drawing Legend
+
+    #region Scenario: Verify imperial length quantities of multiple types
+
+    [Then(@"the estimator update scale then verifies updated imperial quantities on the drawing legend")]
+    public void ThenTheEstimatorUpdateScaleThenVerifiesUpdatedImperialQuantitiesOnTheDrawingLegend()
+    {
+      _canvasSetupHelper.SetScale("3/16\" = 1'", "canvas");
+      // small sleep for updated scale to be applied and update in legend
+      _waitHelper.PowerNap("large");
+      Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
+        (
+        "baselineDrawingLegendUpdatedImperial.webp",
+        "actualDrawingLegendUpdatedImperial.webp",
+        "croppedDrawingLegendUpdatedImperial.webp"
+        ));
+    }
+
+    [Then(@"the estimator verifies imperial quantities on the drawing legend")]
+    public void ThenTheEstimatorVerifiesImperialQuantitiesOnTheDrawingLegend()
+    {
+      _graphicalTakeoffAnnotationPage.ClickCanvasDrawingLegendButton();
+
+      Assert.Equal("Deactivate Drawing Legend", _graphicalTakeoffAnnotationPage.ReturnToolTipTextCanvasDrawingLegendButton());
+      Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
+        (
+        "baselineDrawingLegendImperial.webp",
+        "actualDrawingLegendImperial.webp",
+        "croppedDrawingLegendImperial.webp"
+        ));
+    }
+
+    [When(@"the estimator draws multiple length runs of varying types")]
+    public void WhenTheEstimatorDrawsMultipleLengthRunsOfVaryingTypes()
+    {
+      _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
+      _lengthHelper.SetVerticalTakeoffMode("adders");
+
+      //basic length
+      PointCoords[] basicLengthPointCoords = { new(200, 350), new(250, 350), new(350, 350), new(425, 350) };
+      _lengthHelper.DrawUnlinkedLengthOnLayerStyle("default", basicLengthPointCoords);
+
+      //adders
+      PointCoords[] addersDrawCoords1 = { new(200, 400), new(275, 400) };
+      PointCoords[] addersDrawCoords2 = { new(350, 400), new(425, 400) };
+      PointCoords[] addersDrawCoords3 = { new(500, 400), new(575, 400) };
+      _lengthHelper.DrawUnlinkedLengthWithAdders(addersDrawCoords1, addersDrawCoords2, addersDrawCoords3);
+
+      //add to run
+      PointCoords[] xyPointCoordsAddToRun = { new(650, 400) };
+      _lengthHelper.AddToRunForLength(575, 400, xyPointCoordsAddToRun);
+
+      //disconnected length
+      PointCoords[] disconnectedDrawCoords1 = { new(200, 450), new(150, 450), new(250, 450) };
+      PointCoords[] disconnectedrawCoords2 = { new(200, 450), new(450, 450), new(600, 450) };
+      _lengthHelper.DrawDisconnectedLength(disconnectedDrawCoords1, disconnectedrawCoords2);
+
+      //// merge
+      PointCoords[] selectCoords = { new(200, 350) };
+      PointCoords[] mergeSelectCoords = { new(200, 400) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 350, "merge");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(mergeSelectCoords);
+
+      //split
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(350, 350, "split");
+
+      // move
+      RectangleCoords moveStartEndCoords = new(425, 350, 550, 350);
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
+
+      // Deselect Legend
+      PointCoords[] deSelectCoords = { new(700, 700) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+    }
+
+    #endregion Scenario: Verify imperial length quantities of multiple types
+
+    #region Scenario: Verify metric length quantities of multiple types
+
+    [Then(@"the estimator update scale then verifies updated metric quantities on the drawing legend")]
+    public void ThenTheEstimatorUpdateScaleThenVerifiesUpdatedMetricQuantitiesOnTheDrawingLegend()
+    {
+      _canvasSetupHelper.SetScale("1 : 75", "canvas");
+      // small sleep for updated scale to be applied and update in legend
+      _waitHelper.PowerNap("large");
+      Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
+        (
+        "baselineDrawingLegendUpdatedMetric.webp",
+        "actualDrawingLegendUpdatedMetric.webp",
+        "croppedDrawingLegendUpdatedMetric.webp"
+        ));
+    }
+
+    [Then(@"the estimator verifies metric quantities on the drawing legend")]
+    public void ThenTheEstimatorVerifiesMetricQuantitiesOnTheDrawingLegend()
+    {
+      _graphicalTakeoffAnnotationPage.ClickCanvasDrawingLegendButton();
+
+      Assert.Equal("Deactivate Drawing Legend", _graphicalTakeoffAnnotationPage.ReturnToolTipTextCanvasDrawingLegendButton());
+      Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
+        (
+        "baselineDrawingLegendMetric.webp",
+        "actualDrawingLegendMetric.webp",
+        "croppedDrawingLegendMetric.webp"
+        ));
+    }
+
+    #endregion Scenario: Verify metric length quantities of multiple types
   }
 }
