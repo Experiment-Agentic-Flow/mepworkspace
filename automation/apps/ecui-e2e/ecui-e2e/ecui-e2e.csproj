@@ -66,6 +66,7 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="Features\Login\" />
     <Folder Include="Features\Projects\" />
     <Folder Include="TestData\Images\" />
   </ItemGroup>
