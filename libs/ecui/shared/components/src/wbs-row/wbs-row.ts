@@ -3,13 +3,13 @@ import { Subject, Subscription } from 'rxjs';
 import { AssembliesFacade, AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FieldPath, JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { SnackbarService } from '../snackbar/snackbar.service';
-import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../snackbar/snackbar-entry';
+import { SnackbarService } from '@hcworkspace/ecui/ui-common';
+import { SnackbarEntryActionType, SnackbarEntryMessageType } from '@hcworkspace/ecui/ui-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Item, WbsHierarchy, WbsType, WbsItem } from './wbs-row-interfaces';
 import { take, takeUntil } from 'rxjs/operators';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
-import { KeyboardEventKey } from '../common/keyboard';
+import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 @Component({

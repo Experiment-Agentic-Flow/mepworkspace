@@ -1,6 +1,7 @@
-import { CommandRouter, UndoRedoToolbarHelper } from '@hcworkspace/ecui/ui-common';
+import { CommandRouter } from '@hcworkspace/ecui/ui-common';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { ToolbarHelper } from './ToolbarHelper';
+import { UndoRedoToolbarHelper } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
 describe('ToolbarHelper', () => {
     it('Coverage', () => {

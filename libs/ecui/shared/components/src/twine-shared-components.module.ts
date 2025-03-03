@@ -19,7 +19,6 @@ import { AttributeComponent } from './add-estimate-item/attributes/attribute/att
 import { ContentTreeComponent } from './content-tree/content-tree.component';
 
 import { ScrollingModule } from '@angular/cdk/scrolling';
-import { SharedLabEqDbFeatureModule } from '../../labor-equip-databases/feature/src/lib/shared-labor-equip-database-feature.module';
 
 @NgModule({
   imports: [
@@ -30,7 +29,6 @@ import { SharedLabEqDbFeatureModule } from '../../labor-equip-databases/feature/
     TranslocoLocaleModule,
     FormsModule,
     ScrollingModule,
-    SharedLabEqDbFeatureModule
   ],
   declarations: [
     EstimateWbsItemRowComponent,

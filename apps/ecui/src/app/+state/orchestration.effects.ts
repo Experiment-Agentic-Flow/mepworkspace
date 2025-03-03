@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { UserAppSettingManager } from '@hcworkspace/ecui/shared/components';
+import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { EstimatesActionTypes } from '@hcworkspace/ecui/shared/estimates/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as UserSettingsActions from '@hcworkspace/shared/platform/user-settings-data-access';

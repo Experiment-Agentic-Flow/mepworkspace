@@ -27,14 +27,14 @@ import {
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription } from 'rxjs';
-import { SpreadsheetComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
+import { FindCommandExecuter, SpreadsheetComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import {
-  GridOptionsPopupComponent,
-} from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
+  GridOptionsPopupComponent, ContextMenu
+} from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { GridOptions } from '@hcworkspace/ecui/ui-common-model';
 import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
-import { ContextMenu, EmptyStateData } from "@hcworkspace/ecui/ui-common";
+import { EmptyStateData } from "@hcworkspace/ecui/ui-common";
 import {
   WbsTypeClients,
   WbsEstimateIntersectDto,
@@ -43,7 +43,7 @@ import {
 
 import { WbsHierarchy as WbsHierarchyVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
-import { UnitCustomEditor } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/unit-editor/unit-editor.component';
+import { UnitCustomEditor } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
 import {
   DisplayCategory,
@@ -69,7 +69,6 @@ import {
 import {
   BsSimpleModalComponent,
   ChooseBoxComponent,
-  FindCommandExecuter,
   FindCommandNames,
   FindState,
   IsChoosable,
@@ -98,10 +97,8 @@ import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-
 import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import {
   CommandRouter,
-  ContextMenuCommand,
   KeyboardEventKey,
   PanelToolbarHelper,
-  SpreadsheetRowCellCommandNames,
   ViewConditionInfo,
   ViewInfo,
   ViewInfoKeys,
@@ -115,15 +112,15 @@ import {
   ViewPopupComponent,
   TextInputComponent,
 } from '@hcworkspace/ecui/ui-common';
-import { SpreadsheetClipboard } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
+import { SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
 import { UnitsFacade, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Estimate, EstInfo } from '../../data/Estimate';
 import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from '../../data/EstimateItem';
 import { TotalsPageItem } from '../../data/totalspageitem';
-import { ViewColumnInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
-import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
+import { ViewColumnInfo } from '@hcworkspace/ecui/ui-common'
+import { ViewInfoLoader } from '../../views/view-info-loader';
 import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspagerowitem';
-import { ViewSelection } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection';
+import { ViewSelection } from '@hcworkspace/ecui/ui-common';
 import { EstimateFieldsLoader } from '../../data/EstimateFieldsLoader';
 import { TotalsPageItemDto } from '../../data/totalspageitemdto';
 import { EstimateDataAccess } from '../../services/EstimateDataAccess';
@@ -157,19 +154,19 @@ import { TrackableChangeDto } from '@hcworkspace/ecui/shared/estimates/data-acce
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
 import { ItemExplorerComponent } from '../item-explorer/item-explorer.component';
 import { UserAppDataViewModel } from '@hcworkspace/ecui/ui-common-model';
-import { RepriceComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/reprice.component';
-import { RepriceDetails } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/helpers/RepriceEstimateItem';
+import { RepriceComponent } from '../reprice/reprice.component';
+import { RepriceDetails } from '../reprice/helpers/RepriceEstimateItem';
 import { WbsClientInfo } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { WbsItem } from '../../data/WbsItem';
 import { WbsType } from '../../data/WbsType';
 import { WbsHierarchy } from '../../data/WbsHierarchy';
-import { SelectDialogComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/select-dialog.component';
-import { selectionInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
+import { ContextMenuCommand, SelectDialogComponent, SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { selectionInfo } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { EstimateItemCommandNames } from './services/estimateitem-commandnames';
 
 import { DefaultTwineViews } from '../../views/DefaultTwineViews';
-import { TablePopupComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/table-popup/table-popup.component';
+import { TablePopupComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import {
   KeyQuantityType,
   KeyQuantityTypeDto,

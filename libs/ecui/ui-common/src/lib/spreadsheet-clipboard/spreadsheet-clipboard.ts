@@ -4,8 +4,6 @@ import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { ViewRecParent } from "../view/view-rec";
 
-// tslint:disable: no-use-before-declare
-// tslint:disable: member-ordering
 @Injectable({ providedIn: "root" })
 export class SpreadsheetClipboard {
   public rowEntries: SpreadsheetClipboardRow[];

@@ -1,9 +1,7 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { FormulaMetaData, Variable} from '@hcworkspace/ecui/shared/formulas/model';
-import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { UnitRepository } from 'libs/ecui/shared/units/data-access/src/lib/services/unit-repository';
-import { SuggestionSelection, UnitSearchProvider } from '../autoComplete/search-providers';
-import { TextInputLogic } from '../textinput/logic/text-input-logic';
+import { FormulaMetaData, Variable, FormulaDefinitionChanges } from '@hcworkspace/ecui/shared/formulas/model';
+import { UnitWithCode, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
+import { TextInputLogic, UnitSearchProvider, SuggestionSelection } from '@hcworkspace/ecui/ui-common';
 
 @Component({
   selector: 'twineworkspace-edit-formula-definition',
@@ -249,18 +247,5 @@ export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
 
     get toolTipFormulaUnitLogic() {
         return this.unitLogic.hasValue ? this.unitLogic.value : '';
-    }
-}
-
-// set the id and then any fields that have changed - un-changed fields should be undefined
-export class FormulaDefinitionChanges {
-    id: string;
-    formulaDefinition: string;
-    //formulaMetaData: string;
-    formulaMetaData: FormulaMetaData;
-    unit: string;
-
-    constructor(id: string) {
-        this.id = id;
     }
 }

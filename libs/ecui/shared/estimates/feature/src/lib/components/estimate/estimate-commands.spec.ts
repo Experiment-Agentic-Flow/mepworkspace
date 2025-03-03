@@ -1,11 +1,8 @@
-import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
 
 import {
   CommandRouter,
-  CommandState,
   KeyboardEventKey,
-  SpreadsheetRowCellCommandNames,
   ViewColumnInfo,
   ViewState,
   } from '@hcworkspace/ecui/ui-common';
@@ -20,6 +17,7 @@ import { ToolbarHelper } from './helpers/ToolbarHelper';
 import { EstimateCommands } from './estimate-commands';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
+import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
   
 describe('EstimateCommands', () => {

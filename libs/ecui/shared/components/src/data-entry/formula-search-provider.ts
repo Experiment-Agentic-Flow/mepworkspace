@@ -1,4 +1,6 @@
-import { ISearchType } from '@hcworkspace/ecui/ui-common';
+import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
+import { ISearchType, SearchProvider, SuggestionSelection } from '@hcworkspace/ecui/ui-common';
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 
 export class FormulaSearchType implements ISearchType {
     constructor(public readonly namedValue: Formula, public readonly text: string) {

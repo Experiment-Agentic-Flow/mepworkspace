@@ -1,12 +1,13 @@
 import { FieldPath, FieldUtils, FormatParse } from "@hcworkspace/ecui/utils-common";
 import { DataEntryMode, DataType, AlignText, ValueToText } from "@hcworkspace/ecui/utils-common-model";
-import { SearchProvider, UnitSearchProvider, SuggestionSelection, FormulaSearchProvider, UnitSearchType, NameSearchProvider, CodeAndNameSearchProvider } from "../../components/autoComplete/search-providers"
+import { SearchProvider, UnitSearchProvider, SuggestionSelection, UnitSearchType, NameSearchProvider, CodeAndNameSearchProvider } from '@hcworkspace/ecui/ui-common'
 import { Formula } from "@hcworkspace/ecui/shared/formulas/model";
-import { TextInputLogic, TextInputLogicMode } from '../textinput/logic/text-input-logic';
+import { TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 import { TextInputRulesCharacterTest } from "@hcworkspace/ecui/utils-common";
 import { TextInputRules } from "@hcworkspace/ecui/utils-common";
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
+import { FormulaSearchProvider } from "./formula-search-provider";
 
 export class DataEntryLogic {
     textInputLogic: TextInputLogic;

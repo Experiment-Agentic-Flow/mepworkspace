@@ -19,6 +19,8 @@ export * from './lib/spreadsheet-command/spreadsheetrowcell-commandnames';
 export * from './lib/spreadsheet-command/spreadsheetrowcell-command-executer';
 export * from './lib/spreadsheet.component';
 export * from './lib/table-popup/table-popup.component';
+export * from './lib/toolbar/toolbar-helper';
 export * from './lib/twine-spreadsheet.module';
+export * from './lib/twine-context-menu/twine-context-menu';
 export * from './lib/unit-editor/unit-editor.component';
 export * from './lib/wijmo';

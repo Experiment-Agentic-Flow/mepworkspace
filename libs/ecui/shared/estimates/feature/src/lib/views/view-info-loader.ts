@@ -2,9 +2,9 @@ import { Injectable } from "@angular/core";
 import { ViewInfo, ViewInfoType, ViewInfoKeys } from "@hcworkspace/ecui/ui-common";
 import { TranslocoService } from "@ngneat/transloco";
 import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/shared/projects/data-access";
-import { JsonPatch, StateService } from '@hcworkspace/ecui/utils-common';
-import { DefaultTwineViews } from "@hcworkspace/ecui/shared/estimates/feature";
-import { UserAppSettingManager} from "@hcworkspace/ecui/shared/components";
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { DefaultTwineViews, StateService } from "@hcworkspace/ecui/shared/estimates/feature";
+import { UserAppSettingManager} from '@hcworkspace/ecui/ui-common';
 import { UserAppDataViewModel, UserDataModelValue, UserAppSettingsViews } from "@hcworkspace/ecui/ui-common-model";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 // a fair bit of this might change as we figure out how viewInfos will be managed, but this

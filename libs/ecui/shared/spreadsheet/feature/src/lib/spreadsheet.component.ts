@@ -36,7 +36,7 @@ import { ToolbarHelper } from './toolbar/toolbar-helper'; // TODOSS - this was i
 import { GridOptions, RowHeight } from '@hcworkspace/ecui/ui-common-model';
 import { UnitCustomEditor } from "./unit-editor/unit-editor.component";
 import { take } from 'rxjs/operators';
-//import { UserAppSettingManager } from '@hcworkspace/ecui/shared/components'; // TODOSS - only reference to shared/components
+import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { BannerService } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
 import { ContextMenu, TwineContextMenu, ContextMenuCommand } from './twine-context-menu/twine-context-menu';
@@ -65,7 +65,7 @@ export interface AutoCompleteCustomEditor {
   selector: 'twine-spreadsheet',
   templateUrl: './spreadsheet.component.html',
   // TODO: Merge needed EC to SP
-  styleUrls: ['./spreadsheet.component.css'], //TODOSS - remove estimate style
+  styleUrls: ['./spreadsheet.component.css'], //TODOSS - removed estimate style
   standalone: false
 })
 export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
@@ -151,8 +151,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
     const userDataModelValue = {} as UserDataModelValue;
     userDataModelValue.gridSettings = this.gridSettings;
-    //TODOSS
-    //this.userAppSettingManager.setSettingByKeys(userDataModelValue.gridSettings.gridOptions, FieldPath.nameof<UserDataModelValue>("gridSettings")+'.'+FieldPath.nameof<UserAppSettingsGridSettings>("gridOptions"));    
+    this.userAppSettingManager.setSettingByKeys(userDataModelValue.gridSettings.gridOptions, FieldPath.nameof<UserDataModelValue>("gridSettings")+'.'+FieldPath.nameof<UserAppSettingsGridSettings>("gridOptions"));    
   }
   
   getGridOptions(): GridOptions {
@@ -178,7 +177,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     //private modalAdapters: ModalAdapter[],
     private bannerService: BannerService,
     private stateService: StateService,
-    //private userAppSettingManager: UserAppSettingManager, // TODOSS
+    private userAppSettingManager: UserAppSettingManager,
   ) {
 
     if (this.stateService) {
@@ -488,17 +487,15 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
       this.handleClipboard();
     }
 
-    //TODOSS
-    // this.userAppSettingManager
-    // .getSettings()
-    // .pipe(take(1))
-    // .subscribe((userDataModelValue) => {
-    //   this.gridSettings = userDataModelValue?.gridSettings;
-    //   if (this.gridSettings && this.gridSettings?.gridOptions) {
-    //     this.setGridOptions(this.gridSettings.gridOptions);
-    //   }
-    // });    
-   
+    this.userAppSettingManager
+    .getSettings()
+    .pipe(take(1))
+    .subscribe((userDataModelValue) => {
+      this.gridSettings = userDataModelValue?.gridSettings;
+      if (this.gridSettings && this.gridSettings?.gridOptions) {
+        this.setGridOptions(this.gridSettings.gridOptions);
+      }
+    });   
   }
 
   handleClipboard() {

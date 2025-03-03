@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CostDto, CostLibraryItemService, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { of } from 'rxjs';
@@ -6,7 +6,7 @@ import { RepriceDetails, RepriceEstimateItem } from './RepriceEstimateItem';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common'
 import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
-import { TablePopupComponent } from '../../table-popup/table-popup.component';
+import { TablePopupComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { BsSimpleModalComponent } from '@hcworkspace/ecui/ui-common';
 

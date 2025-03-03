@@ -9,7 +9,7 @@ import { RecalcOnChanges } from '@hcworkspace/ecui/shared/components';
 import { forkJoin, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
-import { selectionInfo, SourceInfo } from '../../select-dialog/selection-model';
+import { selectionInfo, SourceInfo } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { RepriceDetails } from './RepriceEstimateItem';
 import { TranslocoService } from '@ngneat/transloco';
 import { SortingColumnHeadersLogic } from '@hcworkspace/ecui/ui-common';
