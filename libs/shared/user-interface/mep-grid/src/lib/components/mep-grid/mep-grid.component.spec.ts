@@ -508,7 +508,6 @@ describe('MEPGridComponent', () => {
             .mockReturnValue({
               items: [{ id: 'selectedItemsCount', text: '1 selected items' }] as MEPToolbarItem[],
             }),
-          repaint: jest.fn().mockName('repaint'),
         },
       } as any;
       const transloco = TestBed.inject(TranslocoService);
@@ -536,7 +535,7 @@ describe('MEPGridComponent', () => {
       const selectedItemsCountItem = toolbarItems.find((item) => item.id === 'selectedItemsCount');
       expect(selectedItemsCountItem).toBeDefined();
       expect(selectedItemsCountItem.text).toEqual(expectedLabelText);
-      expect(component.dxGrid.instance.repaint).toHaveBeenCalled();
+      expect(component.dxGrid.instance.option).toHaveBeenCalledWith('toolbar.items', toolbarItems);
     });
 
     it('should emit when onSelectionChanged is called and update isRowSelected', () => {
