@@ -45,8 +45,7 @@ import { UserAppSettingsAddItemsToEstimateBrowser, UserDataModelValue } from '@h
 import { ChangeType } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateComponent } from '@hcworkspace/ecui/shared/estimates/feature';
 import { Guid } from 'guid-typescript';
-import { StateService } from '../application-services/state.service';
-import { KeyboardEventKey, UiCommonModule } from "@hcworkspace/ecui/ui-common";
+import { KeyboardEventKey, StateService, UiCommonModule } from "@hcworkspace/ecui/ui-common";
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsHierarchy, WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 

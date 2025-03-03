@@ -1,16 +1,16 @@
 import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsRowComponent } from './wbs-row';
 import { AssemblyDto, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Item as ItemVM, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { EventEmitter, SimpleChange } from '@angular/core';
 import { Subject, of, throwError } from 'rxjs';
 import { AssembliesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { UiCommonModule } from '../../ui-common.module';
+import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { SnackbarService } from '../snackbar/snackbar.service';
-import { KeyboardEventKey } from '../common/keyboard';
+import { SnackbarService } from '@hcworkspace/ecui/ui-common';
+import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { WbsHierarchy, WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
