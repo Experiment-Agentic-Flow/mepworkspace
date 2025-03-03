@@ -12,17 +12,17 @@ export class HcuiWbsApiService implements HcuiWbsApi, OnDestroy {
   readonly wbsNodesList$: Observable<WbsNode[]>;
   readonly customerForestId$: Observable<string>;
   readonly allWbsNodesList$: Observable<WbsNode[]>;
-  readonly selectedTagsForMultipleDuplicate: Signal<WbsNodeExtended[]>;
+  readonly itemNodesExtended: Signal<WbsNodeExtended[]>;
 
   constructor(private wbsFacade: WbsFacade) {
     this.wbsNodesList$ = this.wbsFacade.wbsNodes$;
     this.allWbsNodesList$ = this.wbsFacade.allWbsNodes$;
     this.customerForestId$ = this.wbsFacade.customerForestId$;
-    this.selectedTagsForMultipleDuplicate = this.wbsFacade.selectedTagsForMultipleDuplicate;
+    this.itemNodesExtended = this.wbsFacade.itemNodesExtended;
   }
 
-  setSelectedTagsForMultipleDuplicate(wbsNodesExtended: WbsNodeExtended[]) {
-    this.wbsFacade.setSelectedTagsForMultipleDuplicate(wbsNodesExtended);
+  setItemNodesExtended(wbsNodesExtended: WbsNodeExtended[]) {
+    this.wbsFacade.setItemNodesExtended(wbsNodesExtended);
   }
 
   ngOnDestroy() {

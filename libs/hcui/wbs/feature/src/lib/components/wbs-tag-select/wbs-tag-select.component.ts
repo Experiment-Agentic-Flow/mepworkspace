@@ -55,7 +55,7 @@ export class WbsTagSelectComponent {
   });
 
   selectedTag = computed<WbsNodeExtended>(() => {
-    return this.wbsFacade.selectedTagsForMultipleDuplicate()?.find((tag) => tag.treeId === this.wbsTreeId());
+    return this.wbsFacade.itemNodesExtended()?.find((tag) => tag.treeId === this.wbsTreeId());
   });
 
   filteredWbsTags = computed<WbsNode[]>(() => {
@@ -88,9 +88,9 @@ export class WbsTagSelectComponent {
       }
     }
     const updatedTags = this.wbsFacade
-      .selectedTagsForMultipleDuplicate()
+      .itemNodesExtended()
       .map((tag) => (tag.treeId === newSelection.treeId ? newSelection : tag));
-    this.wbsFacade.setSelectedTagsForMultipleDuplicate(updatedTags);
+    this.wbsFacade.setItemNodesExtended(updatedTags);
   }
 
   onCreateNewTagClick() {

@@ -117,8 +117,8 @@ export const setSelectedNodesExtended = createAction(
   props<{ wbsNodesExtended: WbsNodeExtended[] }>()
 );
 
-export const setSelectedTagsForMultipleDuplicate = createAction(
-  '[Wbs] Set Selected Nodes Extended For Duplicate',
+export const setItemNodesExtended = createAction(
+  '[Wbs] Set Item Nodes Extended',
   props<{ wbsNodesExtended: WbsNodeExtended[] }>()
 );
 

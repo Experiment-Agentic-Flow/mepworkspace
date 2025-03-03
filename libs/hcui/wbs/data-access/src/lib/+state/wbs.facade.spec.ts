@@ -24,7 +24,7 @@ describe('WbsFacade', () => {
     lastCreatedNode: <any>{ treeName: 'treeName' },
     nodesLoaded: false,
     selectedNodesExtended: [],
-    selectedTagsForMultipleDuplicate: [],
+    itemNodesExtended: [],
     additionalTreesToCreate: [],
     isWbsUpdateInProgress: false,
     defaultNodeCopies: [],
@@ -309,14 +309,14 @@ describe('WbsFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setSelectedNodesExtended({ wbsNodesExtended: [] }));
   });
 
-  it('setSelectedTagsForMultipleDuplicate() should dispatch an setSelectedTagsForMultipleDuplicate() action', () => {
+  it('setItemNodesExtended() should dispatch an setItemNodesExtended() action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(WbsFacade);
 
-    subject.setSelectedTagsForMultipleDuplicate([]);
+    subject.setItemNodesExtended([]);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setSelectedTagsForMultipleDuplicate({ wbsNodesExtended: [] }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setItemNodesExtended({ wbsNodesExtended: [] }));
   });
 
   it('setSelectedCategory() should dispatch the categorySelected() action', () => {
