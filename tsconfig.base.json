@@ -69,6 +69,9 @@
       ],
       "@hcworkspace/ecui/shared/projects/data-access": ["libs/ecui/shared/projects/data-access/src/index.ts"],
       "@hcworkspace/ecui/shared/projects/feature": ["libs/ecui/shared/projects/feature/src/index.ts"],
+      "@hcworkspace/ecui/shared/spreadsheet/data-access": ["libs/ecui/shared/spreadsheet/data-access/src/index.ts"],
+      "@hcworkspace/ecui/shared/spreadsheet/feature": ["libs/ecui/shared/spreadsheet/feature/src/index.ts"],
+      "@hcworkspace/ecui/shared/spreadsheet/model": ["libs/ecui/shared/spreadsheet/model/src/index.ts"],
       "@hcworkspace/ecui/shared/takeoff-calculator/feature": [
         "libs/ecui/shared/takeoff-calculator/feature/src/index.ts"
       ],
@@ -80,7 +83,6 @@
       "@hcworkspace/ecui/shared/work-breakdown-structures/feature": [
         "libs/ecui/shared/work-breakdown-structures/feature/src/index.ts"
       ],
-      "@hcworkspace/ecui/shared/spreadsheet": ["libs/ecui/shared/spreadsheet/src/index.ts"],
       "@hcworkspace/ecui/ui-common": ["libs/ecui/ui-common/src/index.ts"],
       "@hcworkspace/ecui/ui-common-model": ["libs/ecui/ui-common-model/src/index.ts"],
       "@hcworkspace/ecui/utils-common": ["libs/ecui/utils-common/src/index.ts"],

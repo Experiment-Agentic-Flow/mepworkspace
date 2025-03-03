@@ -68,10 +68,7 @@ import {
   ItemFormItemRowComponent,
   ItemFormCostRowComponent,
   ItemFormGrandRowComponent,
-  UserAppDataViewModel,
-  UserDataModelValue,
-  UserAppSettingManager,
-} from '@hcworkspace/ecui/shared/components';
+  UserAppDataViewModel } from '@hcworkspace/ecui/ui-common-model';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 import { MockComponent, MockService } from 'ng-mocks';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';

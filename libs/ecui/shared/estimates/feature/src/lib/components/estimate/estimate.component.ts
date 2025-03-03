@@ -29,9 +29,9 @@ import { filter, takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription } from 'rxjs';
 import { SpreadsheetComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
 import {
-  GridOptions,
   GridOptionsPopupComponent,
 } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
+import { GridOptions } from '@hcworkspace/ecui/ui-common-model';
 import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
 import { ContextMenu, EmptyStateData } from "@hcworkspace/ecui/ui-common";
@@ -156,7 +156,7 @@ import { Pass, PassType } from '../../data/pass';
 import { TrackableChangeDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
 import { ItemExplorerComponent } from '../item-explorer/item-explorer.component';
-import { UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
+import { UserAppDataViewModel } from '@hcworkspace/ecui/ui-common-model';
 import { RepriceComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/reprice.component';
 import { RepriceDetails } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/helpers/RepriceEstimateItem';
 import { WbsClientInfo } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
@@ -202,7 +202,7 @@ import {
 } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { CostItem } from '../../data/CostItem';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { UserDataModelValue } from '@hcworkspace/ecui/shared/components';
+import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -2358,8 +2358,28 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   confirmSaveViewCancel() {
-    this.restoreView(this.viewState.getViewInfo());
-    this.changeViewOrDeactivate();
+    const view = this.viewState.getViewInfo();
+
+    if (this.deactivating) {
+      // For TakeoffView Save As
+      this.restoreView(view);
+      this.doneDeactivating();
+    } else {
+      // SaveAs cancelled, so undo view if changed
+      if (view.changedByUser) {
+        // MEPTW-3034, Clicking on the cancel button in the save current view as prompt should not save/restore the changes
+        // MEPTW-4429
+        if (this.viewToChangeToId && this.selectedEstimateViewId !== this.viewToChangeToId) {
+          this.restoreView(view);
+        }
+        // Edited view is restored, so reset its conditions
+        this.chipHelper.resetConditions();
+      }
+      if (this.viewToChangeToId) {
+        this.doChangeView();
+        this.viewToChangeToId = undefined;
+      }
+    }
   }
 
   // editColumnLabel(columnIndex: number) {
@@ -2392,6 +2412,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return this.promptSaveSubject.emit(true);
   }
 
+  // TODOSS - moved from ViewState
+  private restoreViewFromViewInfoLoader(viewState: ViewState, view: ViewInfo, viewInfoLoader: ViewInfoLoader): ViewInfo {
+    const found = viewInfoLoader.restoreView(view);
+    if (viewState._viewInfo && viewState._viewInfo.id === view.id) {
+      viewState._viewInfo = found;
+    }
+    return found;
+ }
+
   private restoreView(view: ViewInfo): ViewInfo {
     let found: ViewInfo;
     if (view.key == ViewInfoKeys.ItemTotalsByWbs) {
@@ -2399,7 +2428,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       found = this.views.firstOrDefault((uv) => uv.id === view.id);
     } else {
       const index = this.views.indexOf(this.views.mustFind((uv) => uv.id === view.id));
-      found = this.viewState.restoreView(view, this.viewInfoLoader);
+      found = this.restoreViewFromViewInfoLoader(this.viewState, view, this.viewInfoLoader);
       this.views[index] = found;
     }
 

@@ -4,8 +4,6 @@ import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TwineSpreadsheetModule } from '@hcworkspace/ecui/ui-common';
-import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
@@ -26,9 +24,9 @@ import { LabEqRateTableInfoComponent } from './containers/labeqratetable/labeq-r
     CommonModule,
     RouterModule,
     FormsModule,
-    UiCommonModule,
+    //UiCommonModule, TODOSS
     UtilsCommonModule,
-    TwineSpreadsheetModule,    
+    //TwineSpreadsheetModule, TODOSS
     TranslocoModule,
     DragDropModule,
     SharedLabEqDbDataAccessModule,

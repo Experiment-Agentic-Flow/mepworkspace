@@ -1,8 +1,7 @@
-
 import { Injectable } from "@angular/core";
 import { Observable, of } from "rxjs";
-import { FieldPath } from "../../../../utils-common/src";
-import { UserAppDataViewModel, UserDataModelValue } from "../models/user-app-data-model";
+import { FieldPath } from '@hcworkspace/ecui/utils-common';
+import { UserAppDataViewModel, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 // this is wrapper for applicationSettingsFacade.userAppData$ that allows
 // you to read and write settings in a simple way without having to know about other settings
 // and not having to create a new UserAppDataViewModel with reasonable initialization
