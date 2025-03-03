@@ -63,9 +63,10 @@
         "all": "Tous"
       },
       "addModelTemplate": {
-      "templateDropdownLabel":"Modèle",
-      "savedTemplates":"Modèles enregistrés",
-      "selectTemplate":"Sélectionner le modèle..."
+      "templateDropdownLabel": "Modèle",
+      "savedTemplates": "Modèles enregistrés",
+      "selectTemplate": "Sélectionner le modèle...",
+      "templateEdited": "Édité"
     },
       "addModelTakeoffItemsCompleted":"Décrochement 3D terminé",
       "addModelTakeoffItemsFailed":"Le décollage 3D a échoué"
