@@ -12,7 +12,7 @@ export class SetProjectsResolverService  {
 
   resolve() {
     this.licenseFacade.license$.pipe(take(1)).subscribe((license) => {
-      this.projectsFacade.setCustomersConnectLicenseId(license.accountId, license.productSku);
+      this.projectsFacade.setCustomersConnectLicenseId(license.accountId);
     });
 
     return true;

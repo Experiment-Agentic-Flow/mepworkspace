@@ -48,6 +48,6 @@ describe('SetProjectsResolverService', () => {
     const service = TestBed.inject(SetProjectsResolverService);
     service.resolve();
 
-    expect(setCustomersSpy).toHaveBeenCalledWith('ACC_123456', 'TEST-SKU');
+    expect(setCustomersSpy).toHaveBeenCalledWith('ACC_123456');
   });
 });
