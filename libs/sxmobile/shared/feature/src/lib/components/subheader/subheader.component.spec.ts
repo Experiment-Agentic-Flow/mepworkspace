@@ -62,26 +62,6 @@ describe('SubheaderComponent', () => {
       jest.useRealTimers();
     });
 
-    it('should emit trimmed search value after debounce time', () => {
-      jest.spyOn(component.searchValueChanged, 'emit');
-
-      component.searchInputChangeHandler();
-      component.searchControl.setValue('  test  ');
-
-      jest.advanceTimersByTime(500);
-
-      expect(component.searchValueChanged.emit).toHaveBeenCalledWith('test');
-    });
-
-    it('should show cancel button when search input is not empty', () => {
-      component.searchInputChangeHandler();
-      component.searchControl.setValue('hello');
-
-      jest.advanceTimersByTime(500);
-
-      expect(component.showCancelBtn).toBe(true);
-    });
-
     describe('search input', () => {
       beforeEach(() => {
         component.searchInput = {
@@ -131,6 +111,38 @@ describe('SubheaderComponent', () => {
         expect(component.showCancelBtn).toBe(false);
         expect(component.searchControl.value).toBe('');
         expect(component.searchValueChanged.emit).toHaveBeenCalledWith('');
+      });
+
+      it('should blur the search input', () => {
+        jest.spyOn(component.searchInput.nativeElement, 'blur');
+        component.onEnterSearch();
+        expect(component.searchInput.nativeElement.blur).toHaveBeenCalled();
+      });
+
+      it('should emit searchValueChanged if input value is not empty', () => {
+        jest.spyOn(component.searchValueChanged, 'emit');
+        component.searchControl.setValue('test');
+        component.onEnterSearch();
+        expect(component.searchValueChanged.emit).toHaveBeenCalledWith('test');
+      });
+
+      it('should set showCancelBtn to true if input value is not empty', () => {
+        component.searchControl.setValue('test');
+        component.onEnterSearch();
+        expect(component.showCancelBtn).toBeTruthy();
+      });
+
+      it('should not emit searchValueChanged if input value is empty', () => {
+        jest.spyOn(component.searchValueChanged, 'emit');
+        component.searchControl.setValue('');
+        component.onEnterSearch();
+        expect(component.searchValueChanged.emit).not.toHaveBeenCalled();
+      });
+
+      it('should not set showCancelBtn to true if input value is empty', () => {
+        component.searchControl.setValue('');
+        component.onEnterSearch();
+        expect(component.showCancelBtn).toBeFalsy();
       });
     });
   });
