@@ -999,7 +999,6 @@
       "emptyCategory": "Please add a tag to this category"
     },
     "workBreakdownSelection": {
-      "workBreakdownSection": "Work Breakdown",
       "workBreakdownPlaceholder": "Filter or add new tag",
       "selectPlaceholder": "Select a tag",
       "manageWorkBreakdownOption": "Manage Work Breakdowns",

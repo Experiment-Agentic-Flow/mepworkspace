@@ -49,6 +49,7 @@ describe(AddModelsComponent.name, () => {
     selectedQuantityFieldMappings$: new BehaviorSubject<SelectedQuantityFieldMapping[]>([]),
     selectedToiBuilderProperties$: new BehaviorSubject<string[]>([]),
     selectedTemplate$: new Subject<Template>(),
+    templateEdited$: new Subject<boolean>(),
     setSelectedTemplate: jest.fn(),
   };
 
@@ -568,6 +569,14 @@ describe(AddModelsComponent.name, () => {
       addModelDialogServiceMock.selectedTemplate$.next(templateToSetSelected);
 
       expect(component.selectedTemplate).toEqual(templateToSetSelected);
+    });
+  });
+
+  describe('templateEdited', () => {
+    it('should update editedTemplate on templateEdited$ change', () => {
+      createComponent();
+      addModelDialogServiceMock.templateEdited$.next(true);
+      expect(component.templateEdited).toBe(true);
     });
   });
 
