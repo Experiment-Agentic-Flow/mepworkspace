@@ -58,8 +58,8 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [Then(@"the selected row is duplicated in audit trail with edited length and drawing")]
-    public void ThenTheSelectedRowIsDuplicatedInAuditTrailWithEditedLengthAndDrawing()
+    [Then(@"the selected row is duplicated in audit trail with edited drawing")]
+    public void ThenTheSelectedRowIsDuplicatedInAuditTrailWithEditedDrawing()
     {
       _waitHelper.PowerNap();
       var _lengthBasedAssembly = new List<EstimateLineItemData>() { auditTrailDataList[12], assemblyData[13] };
@@ -93,8 +93,8 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
       _auditTrailHelper.DuplicateItem();
     }
 
-    [When(@"the estimator selects a single row to duplicate and edits the length along with Drawing")]
-    public void WhenTheEstimatorSelectsASingleRowToDuplicateAndEditsTheLengthAlongWithDrawing()
+    [When(@"the estimator selects a single row to duplicate and edits the Drawing")]
+    public void WhenTheEstimatorSelectsASingleRowToDuplicateAndEditsTheDrawing()
     {
       _auditTrailHelper.ClickDuplicateButtonInAuditTrailForGraphical(index);
      // _auditTrailPage.EnterLengthForDuplicateAssembly(lengthQuantity);
