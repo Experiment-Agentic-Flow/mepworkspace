@@ -54,30 +54,44 @@ export class SupplyParallelSuppliesComponent {
 
   validateNoSuppliesInParallelModel = validateNumberModel;
 
-  onAddParallelSupply(noSuppliesInPara: number | null, opts: NumberOptions): void {
-    this.changeNoParallelSupplies(noSuppliesInPara, opts, 1);
+  onAddParallelSupply(noParallelSupplies: number | null, opts: NumberOptions): void {
+    this.changeNoParallelSupplies(noParallelSupplies, opts, 1);
   }
 
-  onRemoveParallelSupply(noSuppliesInPara: number | null, opts: NumberOptions): void {
-    this.changeNoParallelSupplies(noSuppliesInPara, opts, -1);
+  onRemoveParallelSupply(noParallelSupplies: number | null, opts: NumberOptions): void {
+    this.changeNoParallelSupplies(noParallelSupplies, opts, -1);
   }
 
   changeNoParallelSupplies(noParallelSupplies: number | null, opts: NumberOptions, adjustment: number): void {
-    let newNoParallelSupplies: number = 0;
+ 
+    if (noParallelSupplies === null) { 
 
-    if (noParallelSupplies !== null){
-      newNoParallelSupplies = noParallelSupplies + adjustment;
+      this.supplyFacade.updateConnectionAndVoltageValidationErrors(
+        false,
+        SupplyParallelSuppliesComponent.validationGroup,
+        this.noParallelSuppliesInputName
+      );
 
-      if (!this.isNoParallelSuppliesValid(newNoParallelSupplies, opts)) {
-        return;
-      }
+      this.noParallelSupplies = null;
+ 
+      return; 
     }
 
-    this.noParallelSupplies = newNoParallelSupplies;
-    this.store.dispatch(setNumberInParallel({ numberInParallel: this.noParallelSupplies }));
+    let newNoParallelSupplies = noParallelSupplies + adjustment;
+ 
+    const isValid = this.isNoParallelSuppliesValid(newNoParallelSupplies, opts);
+ 
+    this.supplyFacade.updateConnectionAndVoltageValidationErrors(
+      isValid,
+      SupplyParallelSuppliesComponent.validationGroup,
+      this.noParallelSuppliesInputName
+    );
 
-    // todo: Add to facade:
-    // this.supplyFacade.updateApplyEnable(isNoSuppliesInParaValid);
+    this.noParallelSupplies = newNoParallelSupplies;
+
+    if (!isValid) { return; }
+
+    this.supplyFacade.updateNoParallelSupplies(this.noParallelSupplies!);
   }
 
   onNoParallelSuppliesEditing(model: NgModel, opts: NumberOptions): void {
