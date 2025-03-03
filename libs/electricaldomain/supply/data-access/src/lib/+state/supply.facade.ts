@@ -82,4 +82,12 @@ export class SupplyFacade {
   updateNoParallelSupplies(noParallelSupplies: number) {
     this.store.dispatch(SupplyActions.setNumberInParallel({ numberInParallel: noParallelSupplies }));
   }
+
+  update3PhaseVoltage(threePhasevoltage: number) {
+    this.store.dispatch(SupplyActions.set3PhaseVoltage({ voltage: threePhasevoltage }));
+  }
+
+  update1PhaseVoltage(onePhasevoltage: number) {
+    this.store.dispatch(SupplyActions.set1PhaseVoltage({ voltage: onePhasevoltage }));
+  }
 }
