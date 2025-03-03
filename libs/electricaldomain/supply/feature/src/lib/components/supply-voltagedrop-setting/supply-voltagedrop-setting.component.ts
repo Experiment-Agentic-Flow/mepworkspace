@@ -180,7 +180,7 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
     this.store.dispatch(setVoltageDropSettings({ voltageDropSettings: vds }));
   }
 
-  onUpdateLimitPercent(vds: VoltageDropSettings, options: VoltageDropSettingsOptions): void {
+  onLimitPercentEditComplete(vds: VoltageDropSettings, options: VoltageDropSettingsOptions): void {
     console.log("Entered the \"onUpdateLimitPercent\" function");
     this.calculateUserDefinedVoltageDrops(vds, options);
     console.log(this.isValidLimitPercent);
