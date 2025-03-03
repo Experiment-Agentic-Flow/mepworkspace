@@ -56,7 +56,7 @@ describe('Wbs Reducer', () => {
     expect(newState.customerForest).toEqual(forestId);
   });
 
-  it('should clear activeNodes, deletedNodes set nodesLoaded to false, selectedNodesExtended and selectedTagsForMultipleDuplicate to [] on loadNodes action', () => {
+  it('should clear activeNodes, deletedNodes set nodesLoaded to false, selectedNodesExtended and itemNodesExtended to [] on loadNodes action', () => {
     const activeNodes: WbsNode[] = [
       <any>{
         forestId: 'testForestId',
@@ -82,7 +82,7 @@ describe('Wbs Reducer', () => {
     expect(newState.deletedNodes).toEqual([]);
     expect(newState.nodesLoaded).toEqual(false);
     expect(newState.selectedNodesExtended).toEqual([]);
-    expect(newState.selectedTagsForMultipleDuplicate).toEqual([]);
+    expect(newState.itemNodesExtended).toEqual([]);
   });
 
   describe('loadNodesSuccess', () => {
@@ -647,16 +647,16 @@ describe('Wbs Reducer', () => {
     expect(newState.selectedNodesExtended).toEqual(newNodesExtended);
   });
 
-  it('setSelectedTagsForMultipleDuplicate action should set selectedTagsForMultipleDuplicate in state', () => {
+  it('setItemNodesExtended action should set itemNodesExtended in state', () => {
     const initialState: WbsState = {
-      selectedTagsForMultipleDuplicate: [],
+      itemNodesExtended: [],
     } as any;
     const newNodesExtended: WbsNodeExtended[] = [{ id: '10' }, { id: '20' }] as WbsNodeExtended[];
 
-    const action = WbsActions.setSelectedTagsForMultipleDuplicate({ wbsNodesExtended: newNodesExtended });
+    const action = WbsActions.setItemNodesExtended({ wbsNodesExtended: newNodesExtended });
     const newState = wbsReducer(initialState, action);
 
-    expect(newState.selectedTagsForMultipleDuplicate).toEqual(newNodesExtended);
+    expect(newState.itemNodesExtended).toEqual(newNodesExtended);
   });
 
   it('categorySelected action should set selectedCategory in state', () => {

@@ -50,7 +50,7 @@ describe('Wbs Selectors', () => {
         customerTrees: [],
         nodesLoaded: true,
         selectedNodesExtended: [],
-        selectedTagsForMultipleDuplicate: [],
+        itemNodesExtended: [],
         additionalTreesToCreate: [],
         isWbsUpdateInProgress: false,
         defaultNodeCopies: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
@@ -224,8 +224,8 @@ describe('Wbs Selectors', () => {
     expect(result).toEqual([]);
   });
 
-  it('selectedTagsForMultipleDuplicate should return if the nodes are loaded', () => {
-    const result = wbsQuery.getSelectedTagsForMultipleDuplicate(storeState);
+  it('itemNodesExtended should return if the nodes are loaded', () => {
+    const result = wbsQuery.getItemNodesExtended(storeState);
     expect(result).toEqual([]);
   });
 

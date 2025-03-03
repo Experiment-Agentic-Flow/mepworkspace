@@ -65,11 +65,11 @@ export class TakeoffDuplicateMultipleItemsComponent {
     effect(
       () => {
         if (this.visible()) {
-          const selectedWbsTags = this.takeoffWbsService.getWbsTagsForLineItems(
+          const itemWbsTags = this.takeoffWbsService.getWbsTagsForLineItems(
             this.selectedItemsSignalService.getSelectedItems(),
             this.wbsTreeList()
           );
-          this.hcuiWbsApi.setSelectedTagsForMultipleDuplicate(selectedWbsTags);
+          this.hcuiWbsApi.setItemNodesExtended(itemWbsTags);
         }
       },
       { allowSignalWrites: true }
@@ -88,11 +88,11 @@ export class TakeoffDuplicateMultipleItemsComponent {
   onSubmit(): void {
     this.isBusy = true;
 
-    const selectedNodesExtended = this.hcuiWbsApi.selectedTagsForMultipleDuplicate();
+    const itemNodesExtended = this.hcuiWbsApi.itemNodesExtended();
     const selectEstimateLineItems = this.selectedItemsSignalService.getSelectedItems();
 
     selectEstimateLineItems.forEach((item) => {
-      this.takeoffWbsService.setWbsPropertiesForLineItem(item, selectedNodesExtended);
+      this.takeoffWbsService.setWbsPropertiesForLineItem(item, itemNodesExtended);
     });
 
     this.estimateTakeoffFacade.duplicateEstimateLineItems(
