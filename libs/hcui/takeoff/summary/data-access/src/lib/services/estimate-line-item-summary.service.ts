@@ -1,6 +1,5 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { Store } from '@ngrx/store';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
@@ -28,7 +27,6 @@ export class EstimateLineItemSummaryService {
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
     private httpClient: HttpClient,
-    private logsFacade: LogsFacade,
     private store: Store<SummaryPartialState>
   ) {}
 
@@ -41,8 +39,7 @@ export class EstimateLineItemSummaryService {
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
       loadUrl: `${this.estimateLineItemBaseURI}/summary/${requestOptions.estimateId}`,
       onLoaded:(result) => this.sortSummaryGroupItems(result, requestOptions.groupKeys),
-      updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
-      errorHandler: (error) => this.onErrorHandler(error),
+      updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`
     };
 
     const store = createStore(options);
@@ -113,10 +110,6 @@ export class EstimateLineItemSummaryService {
     }
 
     return options;
-  }
-
-  private onErrorHandler(error: Error) {
-    this.logsFacade.saveLog(`There was an issue with the request: ${error.message}`, 'error');
   }
 
   getSummary(estimateId: string) {

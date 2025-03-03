@@ -2,13 +2,9 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import { UserData } from '@hcworkspace/data-models/estimate-models';
 import { APPLICATION_SETTINGS_BASE_URI } from '@hcworkspace/shared/application-settings/tokens';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { StoreModule } from '@ngrx/store';
 import { UserSettingsService } from './user-settings.service';
 
-let logsFacade: LogsFacade = <any>{
-  saveLog() {},
-};
 
 describe('UserSettingsService', () => {
   beforeEach(() =>
@@ -17,7 +13,6 @@ describe('UserSettingsService', () => {
       providers: [
         UserSettingsService,
         { provide: APPLICATION_SETTINGS_BASE_URI, useFactory: () => 'https://applicationsettings' },
-        { provide: LogsFacade, useFactory: () => logsFacade },
       ],
     })
   );

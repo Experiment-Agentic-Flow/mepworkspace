@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode } from '@hcworkspace/hcui/wbs/model';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jasmine-marbles';
@@ -26,9 +25,6 @@ describe('WbsEffects', () => {
   let effects: WbsEffects;
 
   beforeEach(() => {
-    const logsFacadeStub = <any>{
-      saveLog() {},
-    };
 
     const toasterServiceStub = <any>{
       error() {},

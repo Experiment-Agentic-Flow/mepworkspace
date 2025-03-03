@@ -7,7 +7,6 @@ import {
   LayerTreeResponse,
   LayerTreeToCreate,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { EMPTY, from, of, take, throwError } from 'rxjs';
@@ -18,7 +17,6 @@ import { LayersOrganizerService } from './layers-organizer.service';
 import { OrganizerClient } from './organizer.client';
 
 describe('LayersOrganizerService', () => {
-  let logsFacade: LogsFacade;
   let organizerClient: OrganizerClient;
   let stateService: LayersStateService;
   let layersConfig: LayersConfig;
@@ -30,9 +28,6 @@ describe('LayersOrganizerService', () => {
       applicationName: 'applicationName',
       connectEcomURI: 'https://ecom.connect.test.com/',
     };
-
-    logsFacade = MockService(LogsFacade);
-    spyOnAllFunctions(logsFacade);
 
     organizerClient = MockService(OrganizerClient, {
       config: {
@@ -54,7 +49,6 @@ describe('LayersOrganizerService', () => {
         LayersOrganizerService,
         { provide: LayersConfig, useFactory: () => layersConfig },
         { provide: OrganizerClient, useValue: organizerClient },
-        { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: LayersStateService, useValue: stateService },
       ],
     });
@@ -90,7 +84,6 @@ describe('LayersOrganizerService', () => {
     });
 
     expect(createTreeSpy).toHaveBeenCalledTimes(1);
-    expect(logsFacade.saveLog).not.toHaveBeenCalled();
   });
 
   test.each([null, undefined])('createTreeWithRetry should throw error when token is not valid', (tokenValue) => {
@@ -109,8 +102,6 @@ describe('LayersOrganizerService', () => {
     };
 
     expect(() => service.createTreeWithRetry(layerTreeToCreate)).toThrowError(fakeError);
-
-    expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
   });
 
   it('listNodes should list all nodes based on forest and tree id', fakeAsync(() => {

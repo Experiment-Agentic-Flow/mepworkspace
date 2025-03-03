@@ -12,7 +12,6 @@ import { Observable } from 'rxjs';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import DataSource from 'devextreme/data/data_source';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 
 @Injectable({
   providedIn: 'root',
@@ -20,8 +19,7 @@ import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 export class DistributorPricingService {
   constructor(
     @Inject(PRICING_MANAGER_BASE_URI) private pricingManagerBaseURI: string,
-    private httpClient: HttpClient,
-    private logsFacade: LogsFacade
+    private httpClient: HttpClient
   ) {}
 
   publishItemsForDistributorPricing(
@@ -60,7 +58,6 @@ export class DistributorPricingService {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
       loadUrl: `${this.pricingManagerBaseURI}/v1/distributorpricing/GetPricingResults/${requestOptions.pricingRequestId}`,
-      errorHandler: (error) => this.onErrorHandler(error),
     };
 
     const store = createStore(options);
@@ -103,9 +100,5 @@ export class DistributorPricingService {
     };
 
     return options;
-  }
-
-  private onErrorHandler(error: Error) {
-    this.logsFacade.saveLog(`There was an issue with the request: ${error.message}`, 'error');
   }
 }

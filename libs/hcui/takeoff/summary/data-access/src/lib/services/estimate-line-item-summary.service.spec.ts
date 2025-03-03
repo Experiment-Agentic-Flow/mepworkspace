@@ -1,6 +1,5 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
@@ -36,7 +35,6 @@ describe('Estimate Line Item Summary Service', () => {
     onBeforeSend: (method: any, options: any) => {},
     loadUrl: `summaryURI`,
     onLoaded: (result) => {},
-    errorHandler: (error) => {},
   };
 
   const summaryFacadeStub = {
@@ -48,14 +46,10 @@ describe('Estimate Line Item Summary Service', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
-    const logsFacadeStub = <any>{
-      saveLog() {},
-    };
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         EstimateLineItemSummaryService,
-        { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },
         provideMockStore(),
@@ -372,22 +366,6 @@ describe('Estimate Line Item Summary Service', () => {
         ])}`
       );
     });
-  });
-
-  it('should handle all request error', () => {
-    const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-    const logsFacade = TestBed.inject(LogsFacade);
-
-    const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
-    jest.spyOn(logsFacade, 'saveLog');
-
-    estimateLineItemSummaryService.getDataSourceConfiguration({
-      estimateId: 'estimate-id',
-      authorizationToken: 'token',
-    });
-    createStoreSpy.mock.calls[0][0].errorHandler(<any>{ message: 'error' });
-
-    expect(logsFacade.saveLog).toHaveBeenCalledWith('There was an issue with the request: error', 'error');
   });
 
   describe('getEstimateLineItemsForPriceUpdate', () => {

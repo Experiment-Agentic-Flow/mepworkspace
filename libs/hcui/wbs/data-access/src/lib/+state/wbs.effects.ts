@@ -1,7 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -24,7 +23,6 @@ export class WbsEffects {
   constructor(
     private actions$: Actions<WbsActions.WbsActionsUnion>,
     private wbsService: WbsService,
-    private logsFacade: LogsFacade,
     private router: Router,
     private wbsFacade: WbsFacade,
     private wbsStateService: WbsStateService,
@@ -265,7 +263,6 @@ export class WbsEffects {
             if (error.retry === true) {
               return of(WbsActions.loadNodes({ treesInformation: action.treesInformation }));
             }
-            this.logsFacade.saveLog(`${error.message}`, 'error');
             return of(WbsActions.loadNodesError());
           })
         );
@@ -560,8 +557,7 @@ export class WbsEffects {
     () =>
       this.actions$.pipe(
         ofType(WbsActions.wbsSetupError),
-        tap((payload) => {
-          this.logsFacade.saveLog(`${payload.message}: ${payload.error?.message}`, 'error');
+        tap(() => {
           this.router.navigate(['apiError']);
         })
       ),

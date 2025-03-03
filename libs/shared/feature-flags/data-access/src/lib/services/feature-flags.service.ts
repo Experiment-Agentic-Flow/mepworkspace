@@ -1,6 +1,5 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { Observable, of, throwError } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
 import { MepFeatureConfig } from '../config/feature-flags-config';
@@ -14,8 +13,7 @@ export class MepFeatureService {
 
   constructor(
     @Inject(MepFeatureConfigService) private env: MepFeatureConfig,
-    private httpClient: HttpClient,
-    private logsFacade: LogsFacade
+    private httpClient: HttpClient
   ) { }
 
   requestFeatureFlags(): Observable<string[]> {
@@ -25,8 +23,7 @@ export class MepFeatureService {
           return throwError({ message: this.noFlagLoadedError });
         }
         return of(data);
-      }),
-      catchError((error) => this.handleError('Request feature flags', error))
+      })
     );
   }
 
@@ -38,17 +35,11 @@ export class MepFeatureService {
           return throwError({ message: this.noFlagLoadedError });
         }
         return of(data);
-      }),
-      catchError((error) => this.handleError('Request feature flags based on region', error))
+      })
     );
   }
 
   isAvailableFeatureFlag(flagName: string): Observable<boolean> {
     return this.httpClient.get<boolean>(`${this.env.featureFlagURI}/v3/flags/IsAvailable/${flagName}`);
-  }
-
-  private handleError(operation, error): Observable<any> {
-    this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
-    return throwError(error);
   }
 }

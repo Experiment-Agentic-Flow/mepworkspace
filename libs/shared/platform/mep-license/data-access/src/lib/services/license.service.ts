@@ -1,6 +1,5 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import {
   Customer,
   Feature,
@@ -20,8 +19,7 @@ export class LicenseService {
   constructor(
     @Inject(MepLicenseConfig) private env: MepLicenseConfig,
     @Inject(LICENSE_BASE_URI) private licenseBaseURI,
-    private httpClient: HttpClient,
-    private logsFacade: LogsFacade
+    private httpClient: HttpClient
   ) {}
 
   getCustomers(isLicenseV4Enabled: boolean): Observable<Customer[]> {
@@ -29,8 +27,7 @@ export class LicenseService {
     this.env.features.forEach((feature) => {
       customers$.push(
         this.getCustomerData(feature, isLicenseV4Enabled).pipe(
-          catchError((error) => {
-            this.logsFacade.saveLog(`Get customer failed: ${error.message}`, 'error');
+          catchError(() => {
             return of([]);
           })
         )

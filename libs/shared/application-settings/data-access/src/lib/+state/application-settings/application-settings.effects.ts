@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -70,7 +69,6 @@ export class ApplicationSettingsEffects {
             return ApplicationActions.saveApplicationSettings({ applicationSettings });
           }),
           catchError((error) => {
-            this.handleError('Building the Application settings', error);
             return of(ApplicationActions.applicationSettingsFailure({ error }));
           })
         );
@@ -78,17 +76,12 @@ export class ApplicationSettingsEffects {
     )
   );
 
-  private handleError(operation, error) {
-    this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
-  }
-
   constructor(
     protected actions$: Actions,
     protected applicationSettingsService: ApplicationSettingsService,
     protected toastService: ToastService,
     protected translocoService: TranslocoService,
     protected applicationSettingsFacade: ApplicationSettingsFacade,
-    protected regionalSettingsService: RegionalSettingsService,
-    protected logsFacade: LogsFacade
+    protected regionalSettingsService: RegionalSettingsService
   ) {}
 }

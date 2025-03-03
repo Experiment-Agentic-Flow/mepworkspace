@@ -1,8 +1,5 @@
-import { MockService } from 'ng-mocks';
 import { TestBed } from '@angular/core/testing';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { ApplicationSettingsService } from './application-settings.service';
 import { APPLICATION_SETTINGS_BASE_URI } from '@hcworkspace/shared/application-settings/tokens';
 
@@ -13,7 +10,6 @@ describe('ApplicationSettingsService', () => {
       providers: [
         ApplicationSettingsService,
         { provide: APPLICATION_SETTINGS_BASE_URI, useFactory: () => 'https://applicationsettings' },
-        { provide: LogsFacade, useFactory: () => MockService(LogsFacade) },
       ],
     });
   });
@@ -48,36 +44,6 @@ describe('ApplicationSettingsService', () => {
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(applicationSettingsURI + '/companydata');
     });
-
-    it('should catchError when the httpClient GET throws an error', () => {
-      const service: ApplicationSettingsService = TestBed.inject(ApplicationSettingsService);
-      const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const applicationSettingsURI = TestBed.inject(APPLICATION_SETTINGS_BASE_URI);
-      const handleErrorSpy = jest.spyOn(logsFacade, 'saveLog');
-
-      const appSettingsUri = applicationSettingsURI + '/companydata';
-
-      const errors = [];
-      service.getApplicationSettings().subscribe({
-        error: (result) => {
-          errors.push(result);
-        },
-      });
-
-      const testRequest = httpTestingController.expectOne(appSettingsUri);
-
-      const message = 'Server Error';
-      const code = 500;
-      testRequest.flush(null, { status: code, statusText: `${message}` });
-
-      expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(appSettingsUri);
-      expect(errors.length).toEqual(1);
-
-      const expectedError = `Http failure response for ${appSettingsUri}: ${code} ${message}`;
-      expect(handleErrorSpy).toHaveBeenCalledWith(`get Application Settings failed: ${expectedError}`, 'error');
-    });
   });
 
   describe('saveApplicationSettings', () => {
@@ -107,36 +73,6 @@ describe('ApplicationSettingsService', () => {
       expect(testRequest.request.method).toEqual('POST');
       expect(testRequest.request.url).toEqual(applicationSettingsURI + '/companydata');
       expect(testRequest.request.body).toEqual(settings);
-    });
-
-    it('should catchError when the httpClient POST throws an error', () => {
-      const service: ApplicationSettingsService = TestBed.inject(ApplicationSettingsService);
-      const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const handleErrorSpy = jest.spyOn(logsFacade, 'saveLog');
-      const applicationSettingsURI = TestBed.inject(APPLICATION_SETTINGS_BASE_URI);
-
-      const appSettingsUri = applicationSettingsURI + '/companydata';
-
-      const errors = [];
-      service.saveApplicationSettings(<any>ApplicationSettings).subscribe({
-        error: (result) => {
-          errors.push(result);
-        },
-      });
-
-      const testRequest = httpTestingController.expectOne(appSettingsUri);
-
-      const message = 'Server Error';
-      const code = 500;
-      testRequest.flush(null, { status: code, statusText: `${message}` });
-
-      expect(errors.length).toEqual(1);
-      expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(appSettingsUri);
-
-      const expectedError = `Http failure response for ${appSettingsUri}: ${code} ${message}`;
-      expect(handleErrorSpy).toHaveBeenCalledWith(`save Application Settings failed: ${expectedError}`, 'error');
     });
   });
 });
