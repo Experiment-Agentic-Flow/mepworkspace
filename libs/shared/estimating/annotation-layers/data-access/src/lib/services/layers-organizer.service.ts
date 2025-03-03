@@ -7,7 +7,6 @@ import {
   LayerTreeResponse,
   LayerTreeToCreate,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { Observable, defer, from, throwError } from 'rxjs';
 import { catchError, concatMap, switchMap } from 'rxjs/operators';
 import * as TC from 'trimble-connect-sdk';
@@ -28,7 +27,6 @@ export class LayersOrganizerService {
   constructor(
     @Inject(LayersConfig) private layersConfig: LayersConfig,
     private organizerClient: OrganizerClient,
-    private logsFacade: LogsFacade,
     private httpClient: HttpClient
   ) {}
 
@@ -240,7 +238,6 @@ export class LayersOrganizerService {
   private validateConfiguration() {
     if (!this.organizerClient.config.credentials?.token) {
       const errorMessage = 'requestAuthenticateWithLayersFailed';
-      this.logsFacade.saveLog(errorMessage, 'error');
       throw new Error(errorMessage);
     }
   }

@@ -17,7 +17,6 @@ import {
 } from '@hcworkspace/shared/application-settings/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
-import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';

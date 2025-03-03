@@ -9,10 +9,8 @@ import {
   PublishItemsForDistributorPricingResponse,
   SelectedPriceItemsCountDetails,
 } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MockService } from 'ng-mocks';
 import CustomStore from 'devextreme/data/custom_store';
-import $ from 'jquery';
 
 describe('DistributorPricingService', () => {
   const getStore = (options: any) => {
@@ -38,13 +36,6 @@ describe('DistributorPricingService', () => {
       providers: [
         DistributorPricingService,
         { provide: PRICING_MANAGER_BASE_URI, useFactory: () => 'https://distributorPricing' },
-        {
-          provide: LogsFacade,
-          useFactory: () =>
-            MockService(LogsFacade, {
-              saveLog() {},
-            }),
-        },
       ],
     });
   });
@@ -220,24 +211,6 @@ describe('DistributorPricingService', () => {
       createStoreSpy.mock.calls[0][0].onBeforeSend(undefined, beforeSendOptions);
 
       expect(beforeSendOptions.headers.Authorization).toEqual('Bearer token');
-    });
-
-    it('should handle all request error', () => {
-      const distributorPricingService = TestBed.inject(DistributorPricingService);
-      const logsFacade = TestBed.inject(LogsFacade);
-
-      const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
-      jest.spyOn(logsFacade, 'saveLog');
-
-      distributorPricingService.getPricingResultsDataSource({
-        pricingRequestId: 'pricingRequest-id',
-        authorizationToken: 'token',
-      });
-      createStoreSpy.mock.calls[0][0].errorHandler(<any>{
-        message: 'error',
-      });
-
-      expect(logsFacade.saveLog).toHaveBeenCalledWith('There was an issue with the request: error', 'error');
     });
   });
 

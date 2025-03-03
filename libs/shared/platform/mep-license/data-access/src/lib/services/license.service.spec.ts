@@ -8,7 +8,6 @@ import {
   LicenseV4Using,
   TrimbleLicense,
 } from '@hcworkspace/shared/platform/mep-license/model';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MepLicenseConfig } from '../config/mep-license.config';
 import { LicenseService } from './license.service';
 import { MockService } from 'ng-mocks';
@@ -31,7 +30,6 @@ describe('LicenseService', () => {
           provide: MepLicenseConfig,
           useFactory: () => configStub,
         },
-        { provide: LogsFacade, useFactory: () => MockService(LogsFacade) },
         { provide: LICENSE_BASE_URI, useValue: 'http://service/licenses' },
       ],
     });

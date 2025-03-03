@@ -1,8 +1,5 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { using } from 'jasmine-test-cases';
-import { of } from 'rxjs';
 import { MepFeatureConfig } from '../config/feature-flags-config';
 import { MepFeatureConfigService } from '../config/feature-flags-config.service';
 import { MepFeatureService } from './feature-flags.service';
@@ -11,18 +8,12 @@ const config: MepFeatureConfig = <any>{};
 
 describe('MepFeatureService', () => {
   beforeEach(() => {
-    const logsFacadeStub = <any>{
-      saveLog() {
-        return of();
-      },
-    };
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         MepFeatureService,
         { provide: MepFeatureConfigService, useFactory: () => config },
-        { provide: LogsFacade, useFactory: () => logsFacadeStub },
       ],
     });
   });
@@ -67,57 +58,6 @@ describe('MepFeatureService', () => {
 
       expect(featureFlags).toEqual(expectedFeatureFlags);
     });
-
-    it('should catchError when the httpClient GET throws an error for getFeatureFlagsByGroup', () => {
-      const service: MepFeatureService = TestBed.inject(MepFeatureService);
-      const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const handleErrorSpy = jest.spyOn(logsFacade, 'saveLog');
-
-      const group = 'UK';
-      config.featureFlagURI = 'https://dev-featureFlagServiceTest';
-      const dataUri = config.featureFlagURI + '/v3/flags/listavailable/' + group;
-
-      const errors = [];
-      service.getFeatureFlagsByGroup(group).subscribe({ error: (result) => errors.push(result) });
-
-      const testRequest = httpTestingController.expectOne(dataUri);
-
-      const message = 'Internal Server Error';
-      const code = 500;
-      testRequest.flush(null, { status: code, statusText: `${message}` });
-
-      expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(dataUri);
-      expect(errors.length).toBe(1);
-
-      const expectedError = `Http failure response for ${dataUri}: ${code} ${message}`;
-      expect(handleErrorSpy).toHaveBeenCalledWith(
-        `Request feature flags based on region failed: ${expectedError}`,
-        'error'
-      );
-    });
-
-    [{ featureFlagsList: null }, { featureFlagsList: [] }].forEach((serviceResponse) => {
-      it('should throw an error when the service returns a null or empty result', () => {
-        const service: MepFeatureService = TestBed.inject(MepFeatureService);
-        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-        const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
-        const handleErrorSpy = jest.spyOn(logsFacade, 'saveLog');
-
-        config.featureFlagURI = 'https://dev-featureFlagServiceTest';
-        const errors = [];
-        const group = 'UK';
-
-        service.getFeatureFlagsByGroup(group).subscribe({ error: (result) => errors.push(result) });
-        const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/v3/flags/listavailable/' + group);
-        testRequest.flush(serviceResponse.featureFlagsList);
-
-        expect(errors.length).toBe(1);
-        const expectedError = `Request feature flags based on region failed: No flags loaded`;
-        expect(handleErrorSpy).toHaveBeenCalledWith(expectedError, 'error');
-      });
-    });
   });
 
   describe('requestFeatureFlags()', () => {
@@ -153,51 +93,6 @@ describe('MepFeatureService', () => {
       testRequest.flush(expectedFeatureFlags);
 
       expect(featureFlags).toEqual(expectedFeatureFlags);
-    });
-
-    it('should catchError when the httpClient GET throws an error for requestFeatureFlags', () => {
-      const service: MepFeatureService = TestBed.inject(MepFeatureService);
-      const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const handleErrorSpy = jest.spyOn(logsFacade, 'saveLog');
-
-      config.featureFlagURI = 'https://dev-featureFlagServiceTest';
-      const dataUri = config.featureFlagURI + '/v3/flags/listavailable';
-
-      const errors = [];
-      service.requestFeatureFlags().subscribe({ error: (result) => errors.push(result) });
-
-      const testRequest = httpTestingController.expectOne(dataUri);
-
-      const message = 'Internal Server Error';
-      const code = 500;
-      testRequest.flush(null, { status: code, statusText: `${message}` });
-
-      expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(dataUri);
-      expect(errors.length).toBe(1);
-
-      const expectedError = `Http failure response for ${dataUri}: ${code} ${message}`;
-      expect(handleErrorSpy).toHaveBeenCalledWith(`Request feature flags failed: ${expectedError}`, 'error');
-    });
-
-    [{ featureFlagsList: null }, { featureFlagsList: [] }].forEach((serviceResponse) => {
-      it('should throw an error when the service returns a null or empty result', () => {
-        const service: MepFeatureService = TestBed.inject(MepFeatureService);
-        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-        const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
-        const handleErrorSpy = jest.spyOn(logsFacade, 'saveLog');
-
-        config.featureFlagURI = 'https://dev-featureFlagServiceTest';
-        const errors = [];
-        service.requestFeatureFlags().subscribe({ error: (result) => errors.push(result) });
-        const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/v3/flags/listavailable');
-        testRequest.flush(serviceResponse.featureFlagsList);
-
-        expect(errors.length).toBe(1);
-        const expectedError = `Request feature flags failed: No flags loaded`;
-        expect(handleErrorSpy).toHaveBeenCalledWith(expectedError, 'error');
-      });
     });
   });
 

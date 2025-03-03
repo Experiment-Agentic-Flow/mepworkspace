@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { UserData } from '@hcworkspace/data-models/estimate-models';
@@ -14,10 +13,6 @@ const config: UserSettingsConfig = <UserSettingsConfig>{
   hideFailureToast: false,
 };
 
-let logsFacade: LogsFacade = <any>{
-  saveLog() {},
-};
-
 describe('UserSettingsService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -26,7 +21,6 @@ describe('UserSettingsService', () => {
       providers: [
         UserSettingsService,
         { provide: UserSettingsConfig, useFactory: () => config },
-        { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: APPLICATION_SETTINGS_BASE_URI, useValue: 'https://applicationsettingsTest' },
       ],
     });

@@ -560,8 +560,6 @@
       "@hcworkspace/shared/hvac/standards/data-access": ["libs/shared/hvac/standards/data-access/src/index.ts"],
       "@hcworkspace/shared/hvac/standards/feature": ["libs/shared/hvac/standards/feature/src/index.ts"],
       "@hcworkspace/shared/hvac/standards/model": ["libs/shared/hvac/standards/model/src/index.ts"],
-      "@hcworkspace/shared/legacy/ipaddress": ["libs/shared/legacy/ipaddress/src/index.ts"],
-      "@hcworkspace/shared/legacy/logger": ["libs/shared/legacy/logger/src/index.ts"],
       "@hcworkspace/shared/legacy/ui": ["libs/shared/legacy/ui/src/index.ts"],
       "@hcworkspace/shared/legacy/util": ["libs/shared/legacy/util/src/index.ts"],
       "@hcworkspace/shared/legacy/utils-common": ["libs/shared/legacy/utils-common/src/index.ts"],

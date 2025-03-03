@@ -10,7 +10,6 @@ import {
   LayerTemplateToUpdate,
   LayerToImport,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -30,7 +29,6 @@ import { LayersFacade } from './layers.facade';
 describe('LayersEffects', () => {
   let actions: Observable<any>;
   let effects: LayersEffects;
-  let logsFacade: LogsFacade;
   let layersFacade: LayersFacade;
   let layersOrganizerService: LayersOrganizerService;
   let stateService: LayersStateService;
@@ -66,11 +64,6 @@ describe('LayersEffects', () => {
 
     layersOrganizerService = MockService(LayersOrganizerService);
 
-    logsFacade = MockService(LogsFacade, {
-      saveLog() {},
-    });
-    spyOnAllFunctions(logsFacade);
-
     layersFacade = MockService(LayersFacade, {
       layers$: of(LAYERS_MOCK),
       activeForestId$: of('active-forest-id'),
@@ -96,7 +89,6 @@ describe('LayersEffects', () => {
         { provide: LayersStateService, useFactory: () => stateService },
         { provide: LayersConfig, useFactory: () => layersConfig },
         { provide: LayersOrganizerService, useValue: layersOrganizerService },
-        { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: LayersFacade, useFactory: () => layersFacade },
         { provide: MepToastService, useFactory: () => toastServiceStub },
         provideMockActions(() => actions),
@@ -1033,7 +1025,6 @@ describe('LayersEffects', () => {
 
       expect(effects.loadLayerTemplates$).toBeObservable(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
     }));
 
     it('should dispatch loadLayerTemplatesSuccess on API error', fakeAsync(() => {
@@ -1115,7 +1106,6 @@ describe('LayersEffects', () => {
 
       expect(effects.createLayerTemplate$).toBeObservable(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
     }));
 
     it('should dispatch createLayerTemplateFailure on API error', fakeAsync(() => {
@@ -1212,7 +1202,6 @@ describe('LayersEffects', () => {
 
       expect(effects.updateLayerTemplate$).toBeObservable(expected);
       expect(updateTreeWithRetrySpy).toHaveBeenCalledTimes(1);
-      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
     }));
 
     it('should dispatch updateLayerTemplateFailure on API error', fakeAsync(() => {
@@ -1320,7 +1309,6 @@ describe('LayersEffects', () => {
 
       expect(effects.changeLayerTemplateLayerNodes$).toBeObservable(expected);
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
-      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
     }));
 
     it('should dispatch changeLayerTemplateLayerNodesFailure on API error', fakeAsync(() => {
@@ -1346,7 +1334,6 @@ describe('LayersEffects', () => {
 
       expect(emittedAction).toEqual(LayersActions.changeLayerTemplateLayerNodesFailure({ error: 'API Error' }));
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
-      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
     }));
   });
 
@@ -1416,7 +1403,6 @@ describe('LayersEffects', () => {
 
       expect(effects.loadLayerTemplateLayerNodes$).toBeObservable(expected);
       expect(listNodesSpy).toHaveBeenCalledWith('layer-templates-forest-id', layerTemplateId, false);
-      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
     }));
 
     it('should dispatch loadLayerTemplateLayerNodesFailure on API error', fakeAsync(() => {
@@ -1439,7 +1425,6 @@ describe('LayersEffects', () => {
       expect(emittedAction).toEqual(LayersActions.loadLayerTemplateLayerNodesFailure({ error: 'API Error' }));
 
       expect(listNodesSpy).toHaveBeenCalledWith('layer-templates-forest-id', layerTemplateId, false);
-      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
     }));
   });
 
@@ -1492,7 +1477,6 @@ describe('LayersEffects', () => {
 
       expect(effects.deleteLayerTemplate$).toBeObservable(expected);
       expect(deleteTreeSpy).toHaveBeenCalledTimes(1);
-      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
     });
 
     it('should dispatch deleteLayerTemplateFailure on API error', () => {
@@ -1507,7 +1491,6 @@ describe('LayersEffects', () => {
         hot('-a-|', { a: LayersActions.deleteLayerTemplateFailure({ error: 'API Error' }) })
       );
       expect(deleteTreeSpy).toHaveBeenCalledTimes(1);
-      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -1579,7 +1562,6 @@ describe('LayersEffects', () => {
 
       expect(effects.importLayersFromLayerTemplate$).toBeObservable(expected);
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
-      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
     }));
 
     it('should dispatch importLayersFromLayerTemplateFailure on API error', fakeAsync(() => {
@@ -1607,7 +1589,6 @@ describe('LayersEffects', () => {
 
       expect(emittedAction).toEqual(LayersActions.importLayersFromLayerTemplateFailure({ error: 'API Error' }));
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
-      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
     }));
   });
 

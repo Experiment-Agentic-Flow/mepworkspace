@@ -2,11 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import {
   ApplicationSettings,
-  DiscriminatorIndustry,
   Region,
   RegionalSettings,
 } from '@hcworkspace/shared/application-settings/model';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -27,7 +25,6 @@ describe('ApplicationSettingsEffects', () => {
   let applicationSettingsServiceStub: ApplicationSettingsService;
   let regionalSettingsServiceStub: RegionalSettingsService;
   let toastServiceStub: ToastService;
-  let logsFacadeStub: LogsFacade;
   let router: Router;
   let applicationSettingsFacadestub: ApplicationSettingsFacade
 
@@ -41,8 +38,6 @@ describe('ApplicationSettingsEffects', () => {
     toastServiceStub = MockService(ToastService);
     spyOnAllFunctions(toastServiceStub);
 
-    logsFacadeStub = MockService(LogsFacade);
-    spyOnAllFunctions(logsFacadeStub);
 
     router = MockService(Router);
     spyOnAllFunctions(router);
@@ -70,7 +65,6 @@ describe('ApplicationSettingsEffects', () => {
         { provide: ApplicationSettingsService, useValue: applicationSettingsServiceStub },
         { provide: RegionalSettingsService, useValue: regionalSettingsServiceStub },
         { provide: ToastService, useValue: toastServiceStub },
-        { provide: LogsFacade, useValue: logsFacadeStub },
         { provide: Router, useValue: router },
         provideMockActions(() => actions$)
       ],
@@ -307,13 +301,10 @@ describe('ApplicationSettingsEffects', () => {
       const error = { message: 'error!' };
       jest.spyOn(regionalSettingsServiceStub, 'buildSettings').mockReturnValue(cold('#', {}, error));
 
-      const logsFacadeSpy = jest.spyOn(logsFacadeStub, 'saveLog');
-
       expect(subject.buildApplicationSettings$).toSatisfyOnFlush(() => {
         expect(subject.buildApplicationSettings$).toBeObservable(
           hot('a', { a: ApplicationSettingsActions.applicationSettingsFailure({ error }) })
         );
-        expect(logsFacadeSpy).toHaveBeenCalled();
       })
     });
   });

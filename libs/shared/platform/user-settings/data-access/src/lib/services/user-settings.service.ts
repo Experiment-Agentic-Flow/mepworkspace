@@ -1,6 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { UserSettingsData } from '@hcworkspace/shared/platform/user-settings-model';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -14,8 +13,7 @@ export class UserSettingsService {
   constructor(
     @Inject(APPLICATION_SETTINGS_BASE_URI) private applicationSettingsBaseURI,
     private userSettingsConfig: UserSettingsConfig,
-    private httpClient: HttpClient,
-    private logsFacade: LogsFacade
+    private httpClient: HttpClient
   ) {}
 
   getUserAppAndCustomerData() {
@@ -54,7 +52,6 @@ export class UserSettingsService {
 
   private handleError(operation, error): Observable<any> {
     console.error(error);
-    this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
     return throwError(error);
   }
 }
