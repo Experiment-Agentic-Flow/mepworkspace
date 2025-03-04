@@ -4,6 +4,7 @@ import { featureScopeName } from '../../../transloco.scope';
 import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { combineLatest, Subject, takeUntil } from 'rxjs';
 import { AddModelDialogService } from '../../../services/add-model-dialog.service';
+import { isEqual, sortBy } from 'lodash';
 
 @Component({
   selector: 'mep-select-toi-builder-properties',
@@ -49,8 +50,10 @@ export class SelectToiBuilderPropertiesComponent implements OnInit, OnDestroy {
     this.addModelDialogService.setSelectedToiBuilderProperties(this.selectedToiBuilderProperties);
   }
 
-  onValueChange() {
-    this.addModelDialogService.setSelectedToiBuilderProperties(this.selectedToiBuilderProperties);
+  onValueChange(event) {
+    const isEdited = !isEqual(sortBy(event.value), sortBy(this.selectedToiBuilderProperties));
+    if(isEdited) 
+    this.addModelDialogService.setSelectedToiBuilderProperties(event.value);
   }
 
   ngOnDestroy() {
