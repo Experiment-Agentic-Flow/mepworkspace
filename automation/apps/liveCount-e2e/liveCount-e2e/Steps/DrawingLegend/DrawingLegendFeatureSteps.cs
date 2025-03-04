@@ -25,6 +25,7 @@ namespace liveCount_e2e.Steps.DrawingLegend
     private ImageComparisonHelper _imageComparisonHelper;
     private bool _isMetric;
     private LengthHelper _lengthHelper;
+    private ManualCountHelper _manualCountHelper;
     private WaitHelper _waitHelper;
 
     #endregion Private Variables
@@ -42,6 +43,7 @@ namespace liveCount_e2e.Steps.DrawingLegend
      ImageComparisonHelper imageComparisonHelper,
      WaitHelper waitHelper,
      LengthHelper lengthHelper,
+     ManualCountHelper manualCountHelper,
      GraphicalTakeoffAnnotationSidePanelHelper graphicalTakeoffAnnotationSidePanelHelper,
      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
      GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
@@ -57,6 +59,7 @@ namespace liveCount_e2e.Steps.DrawingLegend
       _imageComparisonHelper = imageComparisonHelper;
       _waitHelper = waitHelper;
       _lengthHelper = lengthHelper;
+      _manualCountHelper = manualCountHelper;
       _graphicalTakeoffAnnotationSidePanelHelper = graphicalTakeoffAnnotationSidePanelHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
@@ -289,19 +292,71 @@ namespace liveCount_e2e.Steps.DrawingLegend
     [Then(@"the estimator updates style properties then verifies the drawing legend")]
     public void ThenTheEstimatorUpdatesStylePropertiesThenVerifiesTheDrawingLegend()
     {
-      throw new PendingStepException();
+      PointCoords[] deSelectCoords = { new(700, 700) };
+      PointCoords[] pointSelect = { new(200, 350) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(pointSelect);
+      _graphicalTakeoffAnnotationSidePanelHelper.SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel("Chilled Water");
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+      _waitHelper.PowerNap("large");
+      Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
+        (
+        "baselineManualCountUpdatedStyle.webp",
+        "actualManualCountUpdatedStyle.webp",
+        "croppedManualCountUpdatedStyle.webp"
+        ));
     }
 
     [Then(@"the estimator verifies manual count quantities on the drawing legend")]
     public void ThenTheEstimatorVerifiesManualCountQuantitiesOnTheDrawingLegend()
     {
-      throw new PendingStepException();
+      _graphicalTakeoffAnnotationPage.ClickCanvasDrawingLegendButton();
+
+      Assert.Equal("Deactivate Drawing Legend", _graphicalTakeoffAnnotationPage.ReturnToolTipTextCanvasDrawingLegendButton());
+      Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
+        (
+        "baselineManualCount.webp",
+        "actualManualCount.webp",
+        "croppedManualCount.webp"
+        ));
     }
 
     [When(@"the estimator draws multiple manual count groups of varying types")]
     public void WhenTheEstimatorDrawsMultipleManualCountGroupsOfVaryingTypes()
     {
-      throw new PendingStepException();
+      _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
+
+      // Draw Basic Manual Count with 5 points
+      PointCoords[] fivePointDrawCoords = { new(200, 350), new(250, 350), new(350, 350), new(425, 350), new(500, 350) };
+      _manualCountHelper.DrawUnlinkedManualCountAnnotation(fivePointDrawCoords);
+
+      // Draw Basic Manual Count with 3 points > Add to Run
+      PointCoords[] threepointDrawCoords = { new(200, 400), new(275, 400), new PointCoords(325, 400) };
+      PointCoords[] xyPointCoordsAddToRun = { new(475, 400) };
+      _manualCountHelper.DrawUnlinkedManualCountAnnotation(threepointDrawCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(325, 400, "addToRun");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsAddToRun);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+
+      // Merge the 5 point group into the 3 point group
+      PointCoords[] manualCountMerge = { new(475, 400) };
+      _manualCountHelper.MergeManualCountAnnotation(200, 350, manualCountMerge);
+      _waitHelper.PowerNap("large");
+
+      // Split
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(350, 350, "split");
+      _waitHelper.PowerNap("large");
+
+      // Move a point
+      RectangleCoords startEndMoveCoords = new(475, 400, 500, 500);
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(startEndMoveCoords);
+
+      // 3 points > Delete
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 400, "delete");
+
+      // Deselect Annotation
+      PointCoords[] deSelectCoords = { new(700, 700) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
     }
 
     #endregion Scenario
