@@ -1,12 +1,12 @@
-using MEP.automation.core.Helpers;
+using ecui_e2e.Pages.Estimates;
+using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
+using MEP.automation.core.Helpers;
 using System.Collections;
 using TechTalk.SpecFlow;
 using Xunit;
 using Xunit.Abstractions;
-using MEP.automation.authentication.Helper;
-using ecui_e2e.Pages.Estimates;
 
 [assembly: CollectionBehavior(DisableTestParallelization = true)]
 
@@ -15,17 +15,20 @@ namespace ecui_e2e.Hooks
   [Binding]
   public class Hooks
   {
-    private FeatureContext _featureContext;
-    private ScenarioContext _scenarioContext;
-    private WebDriverManager _webDriverManager;
-    private ITestOutputHelper _outputHelper;
+    private readonly FeatureContext _featureContext;
+    private readonly ScenarioContext _scenarioContext;
+    private readonly ITestOutputHelper _outputHelper;
+    private readonly LoginHelper _loginHelper;
+    private readonly WebDriverManager _webDriverManager;
 
-    public Hooks(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager, ITestOutputHelper outputHelper)
+    public Hooks(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager, ITestOutputHelper outputHelper,
+       LoginHelper loginHelper)
     {
       _featureContext = featureContext;
       _scenarioContext = scenarioContext;
       _webDriverManager = webDriverManager;
       _outputHelper = outputHelper;
+      _loginHelper = loginHelper;
     }
 
     public enum RegionIndustry
@@ -34,7 +37,8 @@ namespace ecui_e2e.Hooks
     }
 
     [BeforeScenario()]
-    public static void BeforeFeatureRun(WebDriverManager webDriverManager, ScenarioContext scenarioContext, FeatureContext featureContext, ITestOutputHelper outputHelper)
+    public static void BeforeFeatureRun(WebDriverManager webDriverManager, ScenarioContext scenarioContext, FeatureContext featureContext,
+      ITestOutputHelper outputHelper, LoginHelper loginHelper)
     {
       var scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value?.ToString();
 
@@ -49,33 +53,31 @@ namespace ecui_e2e.Hooks
       }
 
       var _estimatePage = new EstimatesPage(webDriverManager);
+      var waitHelper = new WaitHelper(webDriverManager);
 
       if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
       {
         outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
-        WaitHelper waitHelper = new WaitHelper(webDriverManager);
         var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioRegionIndustry);
-        new LoginHelper(webDriverManager).LoginToSite(
-                    login.UserName,
-                    login.Password);
+        loginHelper.LoginToSite(
+                   login.UserName,
+                   login.Password);
         _estimatePage.WaitUntilAddEstimateButtonIsVisible();
         webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
       }
       else
       {
-        WaitHelper waitHelper = new WaitHelper(webDriverManager);
         webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates");
         _estimatePage.WaitUntilAddEstimateButtonIsVisible();
       }
-    
-    if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates")
+
+      if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates")
       {
-        var estimatePage = new EstimatesPage(webDriverManager);
         webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates");
-        WaitHelper waitHelper = new WaitHelper(webDriverManager);
         waitHelper.WaitUntilUrlContains("estimates");
         _estimatePage.WaitUntilAddEstimateButtonIsVisible();
       }
+
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }
 
