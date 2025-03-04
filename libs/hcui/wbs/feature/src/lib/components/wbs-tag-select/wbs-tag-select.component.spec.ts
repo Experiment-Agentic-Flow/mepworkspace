@@ -428,7 +428,7 @@ describe('WbsTagSelectComponent', () => {
         .injector.get(CreateWbsTagComponent);
 
       // Act
-      createWbsPopupComponent.canDestroyPopup.emit(true);
+      createWbsPopupComponent.canDestroyPopup.emit();
 
       // Assert
       expect(isCreateWbsTagPopupVisibleSpy).toHaveBeenCalledWith(false);
