@@ -43,9 +43,9 @@ describe('WbsTagSelectComponent', () => {
     spyOnAllFunctions(wbsFacade);
     wbsFacade.selectedTagsForMultipleDuplicate = signal([]);
     wbsFacade.wbsNodes = signal([]);
-    (wbsFacade.categoryWbsTagId = signal('')),
-    (wbsFacade.createNodeSuccess$ = new BehaviorSubject(null)),
-    (wbsFacade.lastCreatedNode$ = of({} as WbsNode));
+    wbsFacade.categoryWbsTagId = signal('');
+    wbsFacade.createNodeSuccess$ = new BehaviorSubject(null);
+    wbsFacade.lastCreatedNode$ = of({} as WbsNode);
 
     TestBed.configureTestingModule({
       imports: [
@@ -58,10 +58,10 @@ describe('WbsTagSelectComponent', () => {
           },
         }),
       ],
-      providers: [
-        { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
+        providers: [
+          { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
         { provide: WbsFacade, useValue: wbsFacade },
-      ],
+        ],
       declarations: [MockComponent(CreateWbsTagComponent)]
     }).compileComponents();
   });
@@ -229,7 +229,7 @@ describe('WbsTagSelectComponent', () => {
         createComponent({ wbsTreeId: '1' });
 
         const clearableAttribute = JSON.parse(
-          fixture.debugElement.query(By.css('.ng-select')).nativeElement.getAttribute('ng-reflect-clearable')
+          fixture.debugElement.query(By.css('ng-select')).nativeElement.getAttribute('ng-reflect-clearable')
         );
 
         expect(component.isClearIconVisible()).toEqual(data.expectedResult);
@@ -358,6 +358,9 @@ describe('WbsTagSelectComponent', () => {
       wbsFacade.selectedTagsForMultipleDuplicate = signal(selectedNodesExtended);
 
       createComponent({ wbsTreeId: '1' });
+      component.isCreateWbsPopupVisible.set(true);
+      fixture.detectChanges();
+
       const isCreateWbsTagPopupVisibleSpy = jest.spyOn(component.isCreateWbsPopupVisible, 'set');
       const categoryWbsTagIdSpy = jest.spyOn(wbsFacade.categoryWbsTagId, 'set');
 
@@ -407,6 +410,9 @@ describe('WbsTagSelectComponent', () => {
     it('should set isCreateWbsPopupVisible on false and canDestroyCreateWbsPopup on true when closeCreateNewTagPopUp is called', () => {
       // Arrange
       createComponent();
+      component.isCreateWbsPopupVisible.set(true);
+      fixture.detectChanges();
+
       const isCreateWbsTagPopupVisibleSpy = jest.spyOn(component.isCreateWbsPopupVisible, 'set');
       
       const createWbsPopupComponent = fixture.debugElement
