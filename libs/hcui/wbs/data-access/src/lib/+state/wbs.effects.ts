@@ -544,8 +544,7 @@ export class WbsEffects {
               resultStatus: resultStatus,
               resultStatusText: resultStatusText,
             });
-
-            this.logsFacade.saveLog(`${error.message}`, 'error');
+            
             return of(WbsActions.wbsError());
           })
         );
