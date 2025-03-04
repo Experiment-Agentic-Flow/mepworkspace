@@ -8,16 +8,17 @@
     [displaySearchInput]="displaySearchInput"
     (searchValueChanged)="onSearchChange($event)"
     [displaySearchCancelButton]="true">
+    <div class="filters-wrapper" subheader-content>
+      <mep-button #filtersBtn
+                  [isToggleBtn]="false"
+                  [iconClass]="{'icon-filter-black': !totalFilters, 'icon-filter-white': !!totalFilters}"
+                  [active]="!!totalFilters"
+                  [disabled]="!productsLength"
+                  [buttonText]="filtersButtonText"
+                  (click)="handleFiltersBtnClick()"
+      ></mep-button>
+    </div>
   </mep-subheader>
-  <div class="filters-wrapper">
-    <mep-button #filtersBtn
-                [isToggleBtn]="false"
-                [iconClass]="{'icon-filter-black': !totalFilters, 'icon-filter-white': !!totalFilters}"
-                [active]="!!totalFilters"
-                [disabled]="!productsLength"
-                [buttonText]="filtersButtonText"
-                (click)="handleFiltersBtnClick()"></mep-button>
-  </div>
 </div>
 <div class="products-container d-flex flex-column {{ productsLength ? '' : 'products-container-empty' }}"
      [mepSpinner]="showSpinner" mepSpinnerSize="large"
