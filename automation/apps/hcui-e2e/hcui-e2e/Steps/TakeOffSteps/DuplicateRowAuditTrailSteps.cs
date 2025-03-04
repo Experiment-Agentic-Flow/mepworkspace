@@ -49,15 +49,6 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [Then(@"the selected row is duplicated in audit trail with edited length and count")]
-    public void ThenTheSelectedRowIsDuplicatedInAuditTrailWithEditedLengthAndCount()
-    {
-      _waitHelper.PowerNap();
-      var _lengthAndCountAssembly = new List<EstimateLineItemData>() { auditTrailDataList[13], assemblyData[6] };
-      _auditTrailHelper.VerifyMultipleDuplicateRows(_lengthAndCountAssembly);
-      _projectHelper.DeleteAllProjects();
-    }
-
     [Then(@"the selected row is duplicated in audit trail with edited drawing")]
     public void ThenTheSelectedRowIsDuplicatedInAuditTrailWithEditedDrawing()
     {
@@ -109,14 +100,5 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
       _auditTrailPage.IsGreenToastDisplayed();
     }
 
-    [When(@"the estimator selects a single row to duplicate and edits the LnC")]
-    public void WhenTheEstimatorSelectsASingleRowToDuplicateAndEditsTheLnc()
-    {
-      _auditTrailHelper.ClickDuplicateButtonInAuditTrailForGraphical(index);
-      _auditTrailPage.EnterLengthForDuplicateAssembly(lengthQuantity);
-      _waitHelper.PowerNap("large");
-      _auditTrailPage.EnterCountForDuplicateAssembly(countQuantity);
-      _auditTrailHelper.DuplicateItem();
-    }
   }
 }

@@ -40,18 +40,6 @@ Scenario:Fullscreen takeoff a length based Item library and Duplicate a Row from
   When the estimator selects a single row to duplicate and edits the Drawing
   Then the selected row is duplicated in audit trail with edited drawing
 
-
   Examples:
-  | regionIndustry |
-  | USElec         |
-
-  @ignore
-  Scenario:Graphical takeoff a length and count based Assembly and Duplicate Row with edited Quantity
-  Given the estimator for <regionIndustry> has logged in
-  And the estimator takeoff a Length and Count Assembly item in Graphical Takeoff
-  When the estimator selects a single row to duplicate and edits the LnC
-  Then the selected row is duplicated in audit trail with edited length and count
-
-   Examples:
   | regionIndustry |
   | USElec         |
