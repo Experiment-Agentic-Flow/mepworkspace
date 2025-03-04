@@ -78,6 +78,19 @@ const assignFilterDefaultPriority = (filterState, index, filterType) => {
   return filterState;
 };
 
+const applyFilterSelectionState = (state, items, filterType, excludeFilter) => {
+  let filterState = [...state.filterState];
+  const index = filterState.findIndex((item) => item.type === filterType);
+  return {
+    ...state,
+    facets: {
+      ...state.facets,
+      [filterType]: items,
+    },
+    filterState: excludeFilter && index > -1 ? removeFromFilterState(filterState, index) : assignFilterDefaultPriority(filterState, index, filterType),
+  };
+};
+
 export interface SxmobileProjectsState {
   projectBreadcrumbs: Breadcrumb[];
   projects: Paginated<ProcurementProject>;
@@ -374,32 +387,15 @@ export const projectsReducer = createReducer(
     searchText: initialState.searchText,
   })),
   on(projectsActions.applyFilterOption, (state, { items, filterType }) => {
-    let filterState = [...state.filterState];
     const excludeFilter = items?.every((item) => !item.active);
-    const index = filterState.findIndex((item) => item.type === filterType);
-    return {
-      ...state,
-      facets: {
-        ...state.facets,
-        [filterType]: items,
-      },
-      filterState: excludeFilter && index > -1 ? removeFromFilterState(filterState, index) : assignFilterDefaultPriority(filterState, index, filterType),
-    };
+    return applyFilterSelectionState(state, items, filterType, excludeFilter);
   }),
   on(projectsActions.applyAllFilterOptions, (state, { active, filterType }) => {
-    let filterState = [...state.filterState];
-    const index = filterState.findIndex((item) => item.type === filterType);
-    return {
-      ...state,
-      facets: {
-        ...state.facets,
-        [filterType]: state.facets[filterType]?.map((facetItem: any) => ({
-          ...facetItem,
-          active,
-        })),
-      },
-      filterState: !active && index > -1 ? removeFromFilterState(filterState, index) : assignFilterDefaultPriority(filterState, index, filterType),
-    };
+    const items = state.facets[filterType]?.map((facetItem: FacetsItem) => ({
+      ...facetItem,
+      active,
+    }));
+    return applyFilterSelectionState(state, items, filterType, !active);
   }),
   on(projectsActions.setSelectedProduct, (state, { product }) => ({
     ...state,
