@@ -58,7 +58,7 @@
             <!-- </cdk-virtual-scroll-viewport> -->
 
         <div class="container">
-            <div class="row mb-2 align-items-center">
+            <div class="row mb-2 align-items-center" [class.d-none]="expanded.isExpanded">
                 <div class="col-auto mr-1 ml-2 dropdown-label">{{ tl('itemsOrAssembliesBrowser.browseByWbsLabel') }}</div>
                 <div class="col-auto dropdown">
                     <bs-combo-box
@@ -82,7 +82,7 @@
                 </div>
             </div>
 
-            <div id="wbsCLRowLabels" class="row mb-2">
+            <div id="wbsCLRowLabels" class="row mb-2" [class.d-none]="expanded.isExpanded">
                 <div [ngClass]="isBrowseByWbsNone ? 'd-none' : 'col-3 pr-3'">
                   <div class="row justify-content-between">
 
@@ -98,7 +98,7 @@
             </div>
 
             <div class="row">
-                <div [ngClass]="isBrowseByWbsNone ? 'd-none' : 'col-3 h-100 pr-3 scroll-box'">
+                <div [ngClass]="isBrowseByWbsNone || expanded.isExpanded ? 'd-none' : 'col-3 h-100 pr-3 scroll-box'">
                     <!-- <span style="border: 1px solid gray;">WBS browser goes here</span> -->
                     <div class="container" [style.height]="'calc(100vh - 280px)'" style="overflow:auto;">
                         <div id="wbs-item-card" class="card h-100 mw-100 rounded-0 card-border">
@@ -225,7 +225,6 @@
                                     [icon]="emptyStateData.icon"
                                     iconWidth="154px"
                                     [isHorizontal]="false"
-                                    maxTextWidth="320px"
                                     [title]="emptyStateData.title"
                                     [innerHtml]="emptyStateData.innerHtml">
                                 </twineworkspace-empty-state>

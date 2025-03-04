@@ -53,7 +53,7 @@ export class WbsItemsBrowser {
     return this.displayedWbsItems;
   }
 
-  setSelectedWbsItem(wbsItemId: string): BrowserListWbsItem | undefined {
+  setSelectedWbsItemById(wbsItemId: string): BrowserListWbsItem | undefined {
     const selectedWbsItem = this.flatWbsItems.find(wi => wi.id == wbsItemId);
     if (selectedWbsItem) {
       this.flatWbsItems.forEach((wi) => {
@@ -218,6 +218,8 @@ export class WbsItemsBrowser {
       this.displayedWbsItems = [noneWbsItem];
     }
 
+    this.flatWbsItems.push(noneWbsItem);
+
     return this.displayedWbsItems;
   }
 
@@ -228,9 +230,13 @@ export class WbsItemsBrowser {
       const wbsType = wbsHierarchy.wbsTypes.last();
 
       if (wbsItem.isUnassignedWbsItem) {
-        matchedRows = allRows.filter((row) => ! lookupWbsItemIdOnRow(row, wbsType.code));
+        matchedRows = allRows.filter((row) => {
+          return ! lookupWbsItemIdOnRow(row, wbsType.code);
+        });
       } else {
-        matchedRows = allRows.filter((row) => lookupWbsItemIdOnRow(row, wbsType.code) === wbsItem.id);
+        matchedRows = allRows.filter((row) => {
+          return lookupWbsItemIdOnRow(row, wbsType.code) === wbsItem.id;
+        });
       }
     }
 

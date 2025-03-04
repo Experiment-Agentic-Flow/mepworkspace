@@ -1060,7 +1060,7 @@ describe(ItemsContainerComponent.name, () => {
 
    it('should onBrowserWbsItemClicked', () => {
     const selectedWbsItem = new BrowserListWbsItem();
-    const spy = spyOn(comp, 'selectWbsItem');
+    const spy = spyOn(comp, 'setSelectedWbsItem');
     comp.onBrowserWbsItemClicked(selectedWbsItem);
     expect(spy).toHaveBeenCalled();
    });
@@ -1074,16 +1074,16 @@ describe(ItemsContainerComponent.name, () => {
     const selectedWbsItem = new BrowserListWbsItem();
     selectedWbsItem.id = "1";
     selectedWbsItem.code = "code1";
-    comp.selectWbsItem(selectedWbsItem);
-    expect(comp.selectedWbsItemId).toBe("1");
+    comp.setSelectedWbsItem(selectedWbsItem);
+    expect(comp.selectedWbsItem.id).toBe("1");
     expect(comp.itemRows.length).toBe(0);
 
     comp.browseByWbsHierarchy = WbsHierarchy.createSimpleHierarchy("simple", 2);
     
     item.wbsItemsByCode = {};
-    item.wbsItemsByCode[comp.browseByWbsHierarchy.wbsTypes.last().code] = new WbsItem(selectedWbsItem.wbsItemDto);
-    selectedWbsItem.id = "1";
-    comp.selectWbsItem(selectedWbsItem);
+    const last = comp.browseByWbsHierarchy.wbsTypes.last();
+    item.wbsItemsByCode[last.code] = new WbsItem(selectedWbsItem.wbsItemDto);
+    comp.setSelectedWbsItem(selectedWbsItem);
     expect(comp.itemRows.length).toBe(1);
   });   
 
@@ -1096,6 +1096,33 @@ describe(ItemsContainerComponent.name, () => {
     expect(comp.wbsHierarchiesAndNone.length).toBe(wbsHierarchies.length + 1);
   });  
 
+  it('should itemRowClicked', () => {
+    let item = new Item();
+    item.id = "1";
+    let itemRow = { } as ItemRow;
+    itemRow.item = item;
+    comp.expanded = new Expanded();
+    comp.expanded.itemRow = undefined;
+    comp.itemRowClicked(itemRow);
+    expect(comp.expanded.itemRow).toBe(itemRow);
+  });
+
+  it('should onItemExpandedOrCollapsed', () => {
+    let item = new Item();
+    item.id = "1";
+    let itemRow = { } as ItemRow;
+    itemRow.item = item;
+    comp.expanded = new Expanded();
+    comp.expanded.itemRow = itemRow;
+    comp.onItemExpandedOrCollapsed({ itemRow: itemRow, isExpanded: false });
+    expect(comp.expanded.itemRow).toBeUndefined();
+
+    comp.expanded.itemRow = itemRow;
+    comp.onItemExpandedOrCollapsed({ itemRow: itemRow, isExpanded: true });
+    expect(comp.expanded.itemRow).toBe(itemRow);
+  });
+
+  
 
   xit('should browseByWbsChanged', () => {
     const item = new Item();
@@ -1176,7 +1203,7 @@ it('should initializeEmptyState', () => {
 
     comp.selectedWbsItem = new WbsItem();
     comp.initializeEmptyState();
-    expect(comp.emptyStateData.title).toBe("itemsOrAssembliesBrowser.wbsItemHasNoAttachedItems");
+    expect(comp.emptyStateData.title).toBe("itemsOrAssembliesBrowser.wbsItemNoneNoItems");
 
     comp.showingSearchResults = true;
     comp.initializeEmptyState();

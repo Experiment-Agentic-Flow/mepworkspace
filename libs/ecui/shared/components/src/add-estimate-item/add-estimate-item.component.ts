@@ -113,7 +113,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     if (this.browsingForItems) {
       this.selectedItemsWbsItemId = value;
     } else {
-      this.browseAssembliesByWbsHierarchyId = value;
+      this.selectedAssembliesWbsItemId = value;
     }    
   }
 
@@ -377,7 +377,12 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         keyGuide = forItems ? "noItemsMatchSearchGuide" : "noAssembliesMatchSearchGuide";
         icon = "no-search-results.svg";
       } else if (this.selectedWbsItem) {
-        key = forItems ? "wbsItemHasNoAttachedItems" : "wbsItemHasNoAttachedAssemblies";
+        if (this.selectedWbsItem.isUnassigedWbsItem) {
+          key = forItems ? "wbsItemNoneNoItems" : "wbsItemNoneNoAssemblies";
+        } else {
+          key = forItems ? "wbsItemHasNoAttachedItems" : "wbsItemHasNoAttachedAssemblies";
+        }
+
         keyGuide = forItems ? "wbsItemHasNoAttachedItemsGuide" : "wbsItemHasNoAttachedAssembliesGuide";
         icon = "left-panel.svg";
       } 
@@ -444,7 +449,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
     this.writeAppDataSettings();
 
-    this.displayedItemsOrAssemblies = this.getItemsOrAssembliesByWbsItem(this.costLibraryItems, wbsTypeCode, this.selectedWbsItem);
+    const itemsOrAssemblies = this.browsingForItems ? this.costLibraryItems : this.costLibraryAssemblies;    
+    this.displayedItemsOrAssemblies = this.getItemsOrAssembliesByWbsItem(itemsOrAssemblies, wbsTypeCode, this.selectedWbsItem);
     if (this.browsingForItems) {
       this.costTypeIconsInUse = this.getIconInUseForSelectedItems();
     }

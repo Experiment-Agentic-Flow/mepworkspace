@@ -1913,19 +1913,22 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (confirmClicked) {
       const wbsItemId = event;
       const focus = this.getFocusCellEstimateItemAndWbsItem();
-      if (focus) {
+      if (focus?.wbsItem?.wbsType) {
+        const wbsType = focus.wbsItem.wbsType;
         let wbsItem: WbsItem;
         if (!wbsItemId)
-          wbsItem = focus.wbsItem.wbsType.unassignedWbsItem;
+          wbsItem = wbsType.unassignedWbsItem as WbsItem;
         else
-          wbsItem = this.estimate.wbsItems.firstOrDefault(wi => wi.id === wbsItemId);
+          wbsItem = this.estimate.wbsItems.firstOrDefault(wi => wi.id === wbsItemId && wi.wbsType.id == wbsType.id);
 
-        let trackableChangeUpdate = focus.estimateItem.assignWbsItemByWbsTypeCode(wbsItem.wbsType.code, wbsItem);
-        this.estimateViewRecManager.fieldWasChangedTrackableChange(focus.estimateItem, trackableChangeUpdate, {
-          components: [
-            { component: this, data: this.viewState.getViewInfo()?.id },
-          ],
-        });
+        if (wbsType && wbsItem) {
+          let trackableChangeUpdate = focus.estimateItem.assignWbsItemByWbsTypeCode(wbsType.code, wbsItem);
+          this.estimateViewRecManager.fieldWasChangedTrackableChange(focus.estimateItem, trackableChangeUpdate, {
+            components: [
+              { component: this, data: this.viewState.getViewInfo()?.id },
+            ],
+          });
+        }
       } 
     }
   }

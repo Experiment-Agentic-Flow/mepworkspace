@@ -91,9 +91,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     if (this.wbsHierarchiesAndNone.length === 0)
       this.initializeFromWbsHierarchies(this.wbsHierarchies);
 
-    const selectedBrowserListWbsItem = this.setSelectedWbsItem(this.selectedWbsItemId);
-
-    this.selectWbsItem(selectedBrowserListWbsItem);
+    this.setSelectedWbsItemById(this.selectedWbsItemId);
   }
 
 
@@ -141,6 +139,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
         this.init(allAssemblies);
         setTimeout(() => {
           this.isLoading = false;
+          this.initializeEmptyState();
         },1000);
       }
     });
@@ -235,10 +234,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     this.buildAssemblyRows(this.assemblies);
 
     if (this.selectedWbsItemId) {
-      const selectedBrowserListWbsItem = this.setSelectedWbsItem(this.selectedWbsItemId);
-      if (selectedBrowserListWbsItem) {
-        this.selectWbsItem(selectedBrowserListWbsItem);
-      }
+      this.setSelectedWbsItemById(this.selectedWbsItemId);
     }    
   }
 
@@ -329,11 +325,13 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     this.wbsHierarchiesAndNone = [...this.wbsHierarchies, this.wbsItemsBrowser.createNoneWbsHierarchy()];     
   }
 
-  setSelectedWbsItem(wbsItemId: string): BrowserListWbsItem {
+  setSelectedWbsItemById(wbsItemId: string) {
+    const selectedWbsItem = this.flatBrowserListWbsItems.find(wi => wi.id == wbsItemId);
 
-    this.selectedWbsItem = this.allWbsItems.find(wi => wi.id == wbsItemId);
+    this.wbsItemsBrowser.setSelectedWbsItemById(wbsItemId);
+    this.selectedWbsItemId = wbsItemId;
 
-    return this.wbsItemsBrowser.setSelectedWbsItem(wbsItemId);
+    this.setSelectedWbsItem(selectedWbsItem);     
   }  
 
   // this is invoked by a user action
@@ -370,12 +368,9 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     else if (this.browseByWbsHierarchy) {
       let results = this.wbsItemsBrowser.setWbsHierarchy(this.browseByWbsHierarchy);
       this.displayedWbsItems = [...results];
-
+      this.flatBrowserListWbsItems = this.wbsItemsBrowser.flatWbsItems;
       if (this.selectedWbsItemId) {
-        const selectedBrowserListWbsItem = this.setSelectedWbsItem(this.selectedWbsItemId);
-        if (selectedBrowserListWbsItem) {
-          this.selectWbsItem(selectedBrowserListWbsItem);    
-        }
+        this.setSelectedWbsItemById(this.selectedWbsItemId);
       }   
     }
 
@@ -384,22 +379,26 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
   }
 
   onBrowserWbsItemClicked(selectedWbsItem: BrowserListWbsItem) {
-    this.selectWbsItem(selectedWbsItem);
+    this.selectedWbsItemId = selectedWbsItem.id;
+    this.setSelectedWbsItem(selectedWbsItem);
     // tell the cost library component what the user selected  (it will want to save the user change to settings)
     this.browserWbsItemClicked.emit(selectedWbsItem.id);
   }
 
-  selectWbsItem(selectedWbsItem: BrowserListWbsItem) {
+  setSelectedWbsItem(selectedWbsItem: BrowserListWbsItem) {
     let matchedAssemblies: AssemblyDto[] = [];
+
+    //console.log("====================== setSelectedWbsItem id1 " + selectedWbsItem.id);
+    //console.log("====================== setSelectedWbsItem browse 2 " + (this.browseByWbsHierarchy ? this.browseByWbsHierarchy.id : " undefined!!!"));
 
     if (this.browseByWbsHierarchy && selectedWbsItem)
       matchedAssemblies = this.wbsItemsBrowser.filterToWbsItem(this.assemblies, this.browseByWbsHierarchy, selectedWbsItem, (row: AssemblyDto, code: string) => row.workBreakDownIds[code]) as AssemblyDto[];
 
     this.showingSearchResults = false;
-    this.selectedWbsItemId = selectedWbsItem?.id;
-
+    this.selectedWbsItem = selectedWbsItem;
+    
     this.buildAssemblyRows(matchedAssemblies);
-    this.formatListLabels();
+    this.formatListLabels(selectedWbsItem);
     this.initializeEmptyState();    
   }
 
@@ -448,7 +447,12 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
         keyGuide = "itemsOrAssembliesBrowser.noAssembliesMatchSearchGuide";
         icon = "no-search-results.svg";          
       } else if (this.selectedWbsItem) {
-        key = "itemsOrAssembliesBrowser.wbsItemHasNoAttachedAssemblies";
+        if (this.selectedWbsItem.isUnassigedWbsItem) {
+          key = "itemsOrAssembliesBrowser.wbsItemNoneNoAssemblies";
+        } else {
+          key = "itemsOrAssembliesBrowser.wbsItemHasNoAttachedAssemblies";
+        }
+
         keyGuide = "itemsOrAssembliesBrowser.wbsItemHasNoAttachedAssembliesGuide";
         icon = "left-panel.svg";        
       } 
