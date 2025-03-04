@@ -90,7 +90,6 @@ describe('WbsEffects', () => {
       ],
       providers: [
         WbsEffects,
-        { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: ToastService, useFactory: () => toasterServiceStub },
         { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' },
         { provide: WbsService, useFactory: () => wbsServiceStub },
@@ -230,12 +229,9 @@ describe('WbsEffects', () => {
       },
     ];
     messageCases.forEach((payloadError) => {
-      it('should redirect to /apiError and call saveLog() when wbsSetupError action is dispatched ', () => {
+      it('should redirect to /apiError when wbsSetupError action is dispatched ', () => {
         const router = TestBed.inject(Router);
         const routerSpy = jest.spyOn(router, 'navigate');
-
-        const logsFacade = TestBed.inject(LogsFacade);
-        const logsFacadeSpy = jest.spyOn(logsFacade, 'saveLog');
 
         actions$ = hot('a', { a: WbsActions.wbsSetupError(payloadError) });
 
@@ -243,7 +239,6 @@ describe('WbsEffects', () => {
 
         expect(effects.wbsSetupError$).toBeObservable(actions$ as ObservableWithSubscriptions);
         expect(routerSpy).toHaveBeenCalledWith(['apiError']);
-        expect(logsFacadeSpy).toHaveBeenCalledWith(`${payloadError.message}: ${payloadError.error?.message}`, 'error');
       });
     });
   });
@@ -1606,9 +1601,6 @@ describe('WbsEffects', () => {
       const wbsService = TestBed.inject(WbsService);
       jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(throwError(error));
 
-      const logsFacade = TestBed.inject(LogsFacade);
-      const logsFacadeSpy = jest.spyOn(logsFacade, 'saveLog');
-
       actions$ = hot('a', {
         a: WbsActions.bulkUpdateDefaultNodes({
           defaultDeletedNodes: defaultDeletedTags,
@@ -1626,7 +1618,6 @@ describe('WbsEffects', () => {
       expect(effects.bulkUpdateDefaultNodes$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
 
       expect(wbsService.updateWbsTags).toHaveBeenCalledTimes(1);
-      expect(logsFacadeSpy).toHaveBeenCalledWith(fakeError, 'error');
     });
   });
 });
