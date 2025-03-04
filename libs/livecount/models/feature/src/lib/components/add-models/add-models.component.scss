@@ -121,6 +121,17 @@
     border: none;
     padding-top: 7px;
   }
+
+  .edited-tag {
+    padding: 2px 8px 2px 4px;
+    align-items: center;
+    width: auto;
+    border-radius: 2px;
+    background-color: $col_gray_11;
+    color: $col_gray_13;
+    font-weight: bold;
+    margin-left: 10px;
+  }
 }
 
 ::ng-deep .propertyListItems-shared {
@@ -190,3 +201,4 @@
 .form-group {
   margin: 0;
 }
+

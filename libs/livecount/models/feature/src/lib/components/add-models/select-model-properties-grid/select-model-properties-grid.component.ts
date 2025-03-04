@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../../transloco.scope';
@@ -6,6 +6,8 @@ import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SelectModelPropertiesGridConfig } from './configuration/select-model-properties-grid.config';
 import { AddModelDialogService } from '../../../services/add-model-dialog.service';
+import { isEqual, sortBy } from 'lodash';
+import { ContentReadyEvent } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-select-model-properties-grid',
@@ -13,10 +15,15 @@ import { AddModelDialogService } from '../../../services/add-model-dialog.servic
   styleUrls: ['./select-model-properties-grid.component.scss'],
   standalone: false
 })
-export class SelectModelPropertiesGridComponent implements OnInit, OnDestroy {
+export class SelectModelPropertiesGridComponent implements OnInit, OnDestroy, OnChanges {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Output() close = new EventEmitter();
   @Output() continue = new EventEmitter();
+  /** 
+    isVisible is only used as notification for when the parent component makes this component visible.
+    It is not used to show or hide any component or elements as part of this component.
+  */
+  @Input() isVisible = false;
   description: string;
   properties: PropertyInfo[];
   private unsubscribe$ = new Subject<void>();
@@ -48,12 +55,18 @@ export class SelectModelPropertiesGridComponent implements OnInit, OnDestroy {
       });
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if(changes.isVisible && this.isVisible) {
+      this.mepGrid?.dxGrid.instance.updateDimensions();
+    }
+  }
+
   private configureGridOptions() {
     this.gridOptions = this.selectModelPropertiesGridConfig.getGridOptions();
     this.gridOptions.currencySymbol = '',
     this.gridOptions.dataSource = this.properties;
     this.gridOptions.editing.allowUpdating = false;
-    this.gridOptions.scrolling.mode = 'standard';
+    this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.keyExpr = 'id';
@@ -64,6 +77,7 @@ export class SelectModelPropertiesGridComponent implements OnInit, OnDestroy {
     this.gridOptions.selection.allowSelectAll = false;
     this.gridOptions.selectedRowKeys = [];
     this.gridOptions.onSelectionChanged = (e) => this.onRowSelectionChanged(e);
+    this.gridOptions.onContentReady = (e: ContentReadyEvent) => this.onContentReady(e)
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.toolbarOptions.items = [];
     this.gridOptions.searchPanel = {
@@ -73,10 +87,16 @@ export class SelectModelPropertiesGridComponent implements OnInit, OnDestroy {
     };
   }
 
+  private onContentReady(_event: ContentReadyEvent): void {
+    if (this.selectedProperties.length >= this.maxProperties) {
+      this.disableSelectionOnUnSelectedRows();
+    }
+  }
+
   //Emits when a checkbox on a row is checked/unchecked
   onRowSelectionChanged({ selectedRowsData }) {
+    const isEdited = !isEqual(sortBy(selectedRowsData), sortBy(this.selectedProperties));
     this.selectedProperties = selectedRowsData;
-
     if (this.selectedProperties.length >= this.maxProperties) {
       // this is required because the data grid takes some time to render the checked state on the row selectors
       // without having the logic inside setTimeout (async) the last row being selected will be disabled too
@@ -84,7 +104,7 @@ export class SelectModelPropertiesGridComponent implements OnInit, OnDestroy {
     } else {
       this.enableSelectionOnDisabledRows();
     }
-
+    if(isEdited) 
     this.addModelDialogService.setSelectedProperties(this.selectedProperties);
   }
 

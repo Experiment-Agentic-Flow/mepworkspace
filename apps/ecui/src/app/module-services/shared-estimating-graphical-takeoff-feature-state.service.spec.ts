@@ -142,17 +142,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     );
   });
 
-  describe('enableAutoCountTool$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_LC_AutoCount: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableAutoCountTool$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('enableMergeSplitAnnotations$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
