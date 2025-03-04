@@ -15,6 +15,6 @@
     class="mobile-btn-outlined show-results-btn"
     type="default"
     (click)="showResults()">
-    Show Results ({{ totalItems$ | async }})
+    Show Results ({{ (totalItems$ | async) || 0 }})
   </dx-button>
 </div>
