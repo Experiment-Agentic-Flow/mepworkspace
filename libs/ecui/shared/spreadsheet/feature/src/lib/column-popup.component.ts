@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { TextInputLogic, TextInputValidator } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
+import { TextInputLogic, TextInputValidator } from '@hcworkspace/ecui/ui-common';
+import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { FieldFormat, FieldFormatBooleanMode, FieldFormatDateMode, FieldFormatMode, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType, AlignText } from '@hcworkspace/ecui/utils-common-model';
 import { ViewColumnInfo } from '@hcworkspace/ecui/ui-common';

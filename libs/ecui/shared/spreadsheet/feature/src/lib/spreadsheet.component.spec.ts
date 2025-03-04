@@ -7,7 +7,7 @@ import { CellRange, SelectionMode, CellRangeEventArgs, CellEditEndingEventArgs, 
 import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@mescius/wijmo.angular2.grid';
 import { of } from 'rxjs';
-import { SearchProvider, StateService } from '@hcworkspace/ecui/ui-common';
+import { StateService } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetComponent } from './spreadsheet.component';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { UnitCustomEditor, UnitEditorComponent } from './unit-editor/unit-editor.component';
@@ -34,9 +34,8 @@ import { createKeyboardEvent } from "libs/ecui/utils-common/src/lib/test/test-he
 import { ColumnInfoOperations, ColumnOperationData, ColumnPopupComponent } from './column-popup.component';
 import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard-instruction.component';
 import { EffectsModule } from '@ngrx/effects';
-import { GridOptions, RowHeight, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
+import { GridOptions, RowHeight } from '@hcworkspace/ecui/ui-common-model';
 import { AutoCompleteCustomEditor } from './spreadsheet.component';
-import { MockService } from 'ng-mocks';
 
 class TestItem {
   typeId: string;

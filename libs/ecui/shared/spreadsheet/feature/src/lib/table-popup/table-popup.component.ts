@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { SortingColumnHeadersLogic } from '@hcworkspace/ecui/ui-common';
 import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 
@@ -8,7 +8,7 @@ import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
   styleUrls: ['./table-popup.component.scss'],
   standalone: false
 })
-export class TablePopupComponent implements OnInit {
+export class TablePopupComponent {
   columnHeadersLogic = new SortingColumnHeadersLogic<object>();
   columnInfos: ColumnInfo[] = [];
 
@@ -20,8 +20,6 @@ export class TablePopupComponent implements OnInit {
   @Output() close = new EventEmitter<boolean>();
 
   constructor() {}
-
-  ngOnInit(): void {}
 
   onConfirm() {
     this.close.emit(true);

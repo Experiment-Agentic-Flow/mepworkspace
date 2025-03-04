@@ -1,5 +1,5 @@
 import { Component, Output, EventEmitter } from '@angular/core';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
+import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { PrintOptions } from "./print-options";
 
 @Component({

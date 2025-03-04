@@ -1,8 +1,8 @@
 import { Component, Output, EventEmitter, ViewChild, ElementRef, Input, AfterViewChecked } from '@angular/core';
 
 import { DisplayCategory, FocusHelper } from "@hcworkspace/ecui/utils-common";
-import { FieldInfoSelectionMode, FieldInfoHeaderMode } from 'libs/ecui/ui-common/src/lib/components/field-list/field-list.model';
-import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
+import { FieldInfoSelectionMode, FieldInfoHeaderMode } from '@hcworkspace/ecui/ui-common';
+import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
 
 @Component({
   selector: 'twineworkspace-insert-column',

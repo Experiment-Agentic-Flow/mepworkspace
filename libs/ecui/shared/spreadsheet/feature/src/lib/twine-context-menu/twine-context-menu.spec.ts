@@ -1,7 +1,6 @@
 import { GridCellType } from '@hcworkspace/ecui/ui-common';
 import { CommandRouter, CommandExecuter, CommandState } from '@hcworkspace/ecui/ui-common';
 import { ContextMenuCommand, TwineContextMenu } from './twine-context-menu';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 
 class TestCommandNames {
     static get HideColumn(): string { return "item.HideColumn"; }

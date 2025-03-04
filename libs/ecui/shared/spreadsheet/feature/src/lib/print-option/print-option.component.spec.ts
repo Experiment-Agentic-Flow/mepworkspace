@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
+import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { PrintOptionComponent } from './print-option.component';
 
 describe(PrintOptionComponent.name, () => {
