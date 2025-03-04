@@ -7,12 +7,18 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 import { LengthCountAssemblyComponent } from './length-count-assembly.component';
-@Directive({ selector: '[readOnly]' })
+@Directive({
+  selector: '[readOnly]',
+  standalone: false
+})
 class ReadOlnyStubDirective {
   @Input() readOnly;
 }
 
-@Directive({ selector: '[formGroup]' })
+@Directive({
+  selector: '[formGroup]',
+  standalone: false
+})
 class FormGroupStubDirective {
   @Input() formGroup;
 }

@@ -34,7 +34,11 @@
   >
   </mep-annotation-properties>
 
-  <mep-canvas-layout [leftPanelTitle]="leftCanvasPanelTitleText()" (leftPanelClose)="closeLeftCanvasPanel()">
+  <mep-canvas-layout
+    [leftPanelTitle]="leftCanvasPanelTitleText()"
+    (leftPanelClose)="closeLeftCanvasPanel()"
+    [isBottomPanelOpen]="isMeasurementSummaryOpen()"
+  >
     <mep-drawings-list-panel
       leftCanvasPanel
       *ngIf="leftNavigationContext().type === LeftNavigationType.Drawings"

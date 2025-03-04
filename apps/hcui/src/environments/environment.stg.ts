@@ -23,7 +23,6 @@ export const environment: IEnvironment = {
     addersElevation: false,
     settings: true,
     layerTemplates: false,
-    autoCountTool: false,
     automateTakeoffTool: false,
     areaTool: false,
     mergeSplit: false,

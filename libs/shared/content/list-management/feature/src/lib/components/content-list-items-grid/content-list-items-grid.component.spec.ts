@@ -33,6 +33,7 @@ describe('ContentListItemsGridComponent', () => {
   let component: ContentListItemsGridComponent;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
     const listItemResolverProvider = MockService(ListItemResolverProvider);
     const customStoreProviderService = MockService(CustomStoreProviderService);
     const contentListFacade = MockService(ContentListFacade, {
@@ -1261,14 +1262,14 @@ describe('ContentListItemsGridComponent', () => {
   });
 
   describe('Item moved', () => {
-    const visibleRows = [
-      { data: { id: '1' } as ContentListItem },
-      { data: { id: '2' } as ContentListItem },
-      { data: { id: '3' } as ContentListItem },
-      { data: { id: '4' } as ContentListItem },
+    const gridRows = [
+      { data: { id: 'A' } as ContentListItem },
+      { data: { id: 'B' } as ContentListItem },
+      { data: { id: 'C' } as ContentListItem },
+      { data: { id: 'D' } as ContentListItem },
     ];
 
-    it('should move an item between two lists', () => {
+    it('should move an item between two lists in an upward direction', () => {
       const contentListItemFacade = TestBed.inject(ContentListItemFacade);
       jest.spyOn(contentListItemFacade, 'moveListItem');
 
@@ -1278,16 +1279,43 @@ describe('ContentListItemsGridComponent', () => {
 
       const mepGrid = getMockDxDataGrid();
       component.mepGrid = { dxGrid: mepGrid } as any;
-      component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue(visibleRows);
+      component.mepGrid.dxGrid.instance.getKeyByRowIndex = jest.fn().mockImplementation((index) => gridRows[index].data.id);
 
-      const rowMoved = { toIndex: 1, itemData: { id: '1' } as ContentListItem };
+      // Act (move C upward / forward be between A and B)
+      const rowMoved = { fromIndex: 2, toIndex: 1, itemData: { id: 'A' } as ContentListItem };
       component.onRowMoved(rowMoved as any);
       fixture.detectChanges();
 
+      // Assert
       expect(contentListItemFacade.moveListItem).toHaveBeenCalledWith(
         rowMoved.itemData.id,
-        visibleRows[rowMoved.toIndex - 1].data.id,
-        visibleRows[rowMoved.toIndex].data.id
+        'A',
+        'B'
+      );
+    });
+
+    it('should move an item between two lists in a downward direction', () => {
+      const contentListItemFacade = TestBed.inject(ContentListItemFacade);
+      jest.spyOn(contentListItemFacade, 'moveListItem');
+
+      initializeComponent(false, {
+        isReorderingEnabled: signal(true),
+      });
+
+      const mepGrid = getMockDxDataGrid();
+      component.mepGrid = { dxGrid: mepGrid } as any;
+      component.mepGrid.dxGrid.instance.getKeyByRowIndex = jest.fn().mockImplementation((index) => gridRows[index].data.id);
+
+      // Act (move B downward / backward to be between C and D)
+      const rowMoved = { fromIndex: 1, toIndex: 2, itemData: { id: 'B' } as ContentListItem };
+      component.onRowMoved(rowMoved as any);
+      fixture.detectChanges();
+
+      // Assert
+      expect(contentListItemFacade.moveListItem).toHaveBeenCalledWith(
+        rowMoved.itemData.id,
+        'C',
+        'D'
       );
     });
 
@@ -1301,20 +1329,22 @@ describe('ContentListItemsGridComponent', () => {
 
       const mepGrid = getMockDxDataGrid();
       component.mepGrid = { dxGrid: mepGrid } as any;
-      component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue(visibleRows);
+      component.mepGrid.dxGrid.instance.getKeyByRowIndex = jest.fn().mockImplementation((index) => gridRows[index] ? gridRows[index].data.id : null);
 
-      const rowMoved = { toIndex: 0, itemData: { id: '4' } as ContentListItem };
+      // Act (move A to be last item)
+      const rowMoved = { fromIndex: 0, toIndex: 3, itemData: { id: 'A' } as ContentListItem };
       component.onRowMoved(rowMoved as any);
       fixture.detectChanges();
 
+      // Assert
       expect(contentListItemFacade.moveListItem).toHaveBeenCalledWith(
         rowMoved.itemData.id,
-        undefined,
-        visibleRows[0].data.id
+        'D',
+        null
       );
     });
 
-    it('should move an item at the bottom of the grid', () => {
+    it('should move an item to the bottom of the grid', () => {
       const contentListItemFacade = TestBed.inject(ContentListItemFacade);
       jest.spyOn(contentListItemFacade, 'moveListItem');
 
@@ -1324,16 +1354,18 @@ describe('ContentListItemsGridComponent', () => {
 
       const mepGrid = getMockDxDataGrid();
       component.mepGrid = { dxGrid: mepGrid } as any;
-      component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue(visibleRows);
+      component.mepGrid.dxGrid.instance.getKeyByRowIndex = jest.fn().mockImplementation((index) => gridRows[index] ? gridRows[index].data.id : null);
 
-      const rowMoved = { toIndex: 3, itemData: { id: '1' } as ContentListItem };
+      // Act (move D to be first item)
+      const rowMoved = { fromIndex: 3, toIndex: 0, itemData: { id: 'D' } as ContentListItem };
       component.onRowMoved(rowMoved as any);
       fixture.detectChanges();
 
+      // Assert
       expect(contentListItemFacade.moveListItem).toHaveBeenCalledWith(
         rowMoved.itemData.id,
-        visibleRows[3].data.id,
-        undefined
+        null,
+        'A'
       );
     });
   });

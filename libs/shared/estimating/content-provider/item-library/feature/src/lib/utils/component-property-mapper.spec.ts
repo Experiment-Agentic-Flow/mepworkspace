@@ -1,24 +1,24 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentPropertyMapper } from './component-property-mapper';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ItemLibraryComponentPropertyMapper } from './item-library-component-property-mapper';
 
 describe('ComponentPropertyMapper', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [ComponentPropertyMapper],
+      providers: [ItemLibraryComponentPropertyMapper],
     });
   });
 
   it('should be created', () => {
-    const subject = TestBed.inject(ComponentPropertyMapper);
+    const subject = TestBed.inject(ItemLibraryComponentPropertyMapper);
     expect(subject).toBeTruthy();
   });
 
   describe('mapItemLibraryItemToComponent', () => {
     it('should map the properties from the item library item', () => {
-      const subject = TestBed.inject(ComponentPropertyMapper);
+      const subject = TestBed.inject(ItemLibraryComponentPropertyMapper);
       const item = {
         description: 'description',
         id: 'item-id',
@@ -60,12 +60,15 @@ describe('ComponentPropertyMapper', () => {
         },
         size: item.itemProps.size,
         upc: item.itemProps.upc,
+        color: undefined,
+        finish: undefined,
+        installationType: undefined
       });
     });
 
     [null, undefined].forEach((testValue) => {
       it(`should not map any properties when the item specified is ${testValue}`, () => {
-        const subject = TestBed.inject(ComponentPropertyMapper);
+        const subject = TestBed.inject(ItemLibraryComponentPropertyMapper);
         const result = subject.mapLibraryItemToComponent(testValue, undefined);
 
         expect(result).toEqual(null);
