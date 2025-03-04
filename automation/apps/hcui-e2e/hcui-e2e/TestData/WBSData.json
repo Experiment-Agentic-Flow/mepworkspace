@@ -40,5 +40,9 @@
   //3 WBS Tag Phase
   {
     "Area": "Phase1"
+  },
+  //4 WBS Tag Phase
+  {
+    "Area": "Area 1"
   }
 ]
