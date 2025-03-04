@@ -14,7 +14,7 @@
     </div>
   </div>
 </dx-list>
-<dx-list #list [dataSource]="columnDetails" [id]="id" keyExpr="id">
+<dx-list #list [ngClass]="{'visible-column-section': id === 'visibleColumnSection'}" [dataSource]="columnDetails" [id]="id" keyExpr="id">
   <div class="row col-12 column-option-row">
     <dxo-item-dragging
       *ngIf="id === 'visibleColumnSection'"
