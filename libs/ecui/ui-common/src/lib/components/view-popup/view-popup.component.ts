@@ -9,7 +9,6 @@ import { KeyboardEventKey } from '../../components/common/keyboard';
 import { FieldFormat, FieldUtils } from '@hcworkspace/ecui/utils-common';
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: "view-popup",
   templateUrl: "./view-popup.component.html",
   styleUrls: [
