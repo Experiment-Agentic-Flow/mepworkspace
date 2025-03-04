@@ -65,7 +65,6 @@ describe('MenuProjectsConfig', () => {
           useFactory: () => MockService(AllEstimatesMenuService, myAllEstimatesMenuServiceStub),
         },
         { provide: ProjectsFacade, useFactory: () => MockService(ProjectsFacade, projectsFacadeStub) },
-        { provide: LoggerConfigService, useValue: {} },
       ],
     });
   });
