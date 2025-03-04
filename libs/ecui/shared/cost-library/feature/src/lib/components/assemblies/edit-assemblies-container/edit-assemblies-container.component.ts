@@ -24,12 +24,11 @@ import { MoreKeys } from '@hcworkspace/ecui/ui-common';
 import { TableComponent } from '@hcworkspace/ecui/ui-common';
 import { FormulaDefinitionChanges } from '@hcworkspace/ecui/ui-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
-import { AssemblyMemberDto, AssemblyMemberType } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { BrowserListItem, AssemblyMemberType } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { takeUntil } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { FormulaEngineManager } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager';
-import { AddEstimateTakeoffItem } from 'libs/ecui/shared/estimates/data-access/src/lib/models/estimate-model';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { WbsHierarchy } from '../../../item-row';
 
@@ -345,7 +344,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     }
   }
 
-  closeAddMemberBrowserPopup(event: { takeoffItems: AddEstimateTakeoffItem[] }, confirmClicked: boolean) {
+  closeAddMemberBrowserPopup(event: { takeoffItems: BrowserListItem[] }, confirmClicked: boolean) {
     
     this.showingAddMemberBrowserPopup = false;
     if (this.addMemberBrowserPopup) {
@@ -354,8 +353,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     }
 
     if (confirmClicked && event?.takeoffItems?.length) {
-      const browserItems = event.takeoffItems;
-      const browserItem = browserItems[0];
+      const browserItem = event.takeoffItems[0];
       this.onSetMemberItem(browserItem);
     }
   }
@@ -614,7 +612,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     }
   }
 
-  onSetMemberItem(assemblyMemberAddedFromTakeoffItem: AddEstimateTakeoffItem) {
+  onSetMemberItem(assemblyMemberAddedFromTakeoffItem: BrowserListItem) {
     this.assemblyMember.code = assemblyMemberAddedFromTakeoffItem.code;
     this.assemblyMember.description = assemblyMemberAddedFromTakeoffItem.description ?? "";
     this.assemblyMember.costLibraryItemCode = assemblyMemberAddedFromTakeoffItem.code;

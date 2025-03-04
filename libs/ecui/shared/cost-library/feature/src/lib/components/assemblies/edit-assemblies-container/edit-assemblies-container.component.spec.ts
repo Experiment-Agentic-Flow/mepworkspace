@@ -11,11 +11,11 @@ import {
   LibraryData as LibraryDataVM,
   AssembliesFacade,
   AssemblyToggleItem,
-  CostLibraryConfig
+  CostLibraryConfig,
+  BrowserListItem
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsHierarchy, WbsType, WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { RouterTestingModule } from '@angular/router/testing';
-import { AddEstimateTakeoffItem, BrowserListItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
 import {
   BsConfirmModalComponent,
@@ -336,12 +336,12 @@ describe(EditAssembliesContainerComponent.name, () => {
     itemDto.code = 'code'; //takeoffCode = 'code';
     itemDto.description = 'desc';
 
-    const assemblyMemberData = BrowserListItem.createFromItemDto(itemDto, "").toAddEstimateTakeoffItem();
+    const assemblyMemberData = BrowserListItem.createFromItemDto(itemDto, "");
 
     component.assembly.wbsItemsByCode = {};
 
     component.assemblyMember = new AssemblyMember();
-    component.onSetMemberItem(new AddEstimateTakeoffItem());
+    component.onSetMemberItem(new BrowserListItem());
 
     component.onSetMemberItem(assemblyMemberData);
     expect(component.assemblyMember.description).toBe('desc');

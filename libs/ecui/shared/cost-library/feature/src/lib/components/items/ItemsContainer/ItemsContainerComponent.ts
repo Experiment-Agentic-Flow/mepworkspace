@@ -366,6 +366,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     this.padContentWrapper();
     // Fix MEPTW-2472
     this.libraryLoaded(this.library);
+    this.initializeEmptyState();    
   }
 
   libraryLoaded(library: LibraryDataVM) {
@@ -374,9 +375,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
       this.currentCostCentersSelected = [...library.costCenters];
     }
 
-    this.isLoading = false;
-    this.initializeEmptyState();
-    
+    this.isLoading = false    
   }
 
   translate(key: string): string {

@@ -23,6 +23,7 @@ import {
   DuplicateImage,
   AssembliesFacade,
   CostCategory,
+  BrowserListItem
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ItemDto, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitRepository, UnitsFacade } from '@hcworkspace/ecui/shared/units/data-access';
@@ -32,8 +33,8 @@ import {
   MEPEstimateDto,
   EstimateItemService,
   SharedEstimateService,
-  BrowserListItem,
   EstimateItemsFacade,
+  AddEstimateTakeoffItem,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { CosttypeService, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { StateService } from '../../application-services/state.service';
@@ -630,7 +631,7 @@ describe('EstimateComponent', () => {
     itemDto.code = '10:0001';
 
     // Requires ids
-    const item1 = BrowserListItem.createFromItemDto(itemDto, '').toAddEstimateTakeoffItem();
+    const item1 = new AddEstimateTakeoffItem(BrowserListItem.createFromItemDto(itemDto, ''));
 
     // Hide it
     component.estimate = new Estimate('test', 'test');

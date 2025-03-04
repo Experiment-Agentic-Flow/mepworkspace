@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { AssemblyMember, AssemblyMemberItem, Item, LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { AssemblyMember, AssemblyMemberItem, BrowserListItem, Item, LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CompiledFormulaResult } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { UnitDto, UnitOfMeasureAndMetadata, UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
@@ -263,7 +262,7 @@ describe('EditAssemblyMemberComponent', () => {
     expect(spy1).toHaveBeenCalled();
 
     // Requires ids
-    const item1 = new AddEstimateTakeoffItem();
+    const item1 = new BrowserListItem();
     item1.id = 'ei1';
     item1.code = '10:0001';
     // Hide it

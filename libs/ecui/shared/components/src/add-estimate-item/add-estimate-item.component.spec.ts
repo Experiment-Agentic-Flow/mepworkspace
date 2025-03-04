@@ -18,7 +18,8 @@ import { TakeoffItemsComponent } from './takeoff-items/takeoff-items.component';
 import {
   CostLibrariesFacade,
   AssembliesFacade,
-  AssemblyMemberItem
+  AssemblyMemberItem,
+  BrowserListItem
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   CostLibraryDto,
@@ -35,7 +36,7 @@ import {
   WbsTypeClients,
   WbsTypeDto,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { AddEstimateTakeoffItem, BrowserListItem } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
