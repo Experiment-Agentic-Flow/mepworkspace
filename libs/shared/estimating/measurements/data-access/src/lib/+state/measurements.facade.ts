@@ -118,18 +118,25 @@ export class MeasurementsFacade {
           return;
         }
 
-        const selectedDrawingMeasurements = this.measurementsMapper.fromAnnotationGroups(
-          this.annotationsApi.annotationGroups()
-        );
-
-        const selectedDrawingId = selectedDrawingMeasurements[0]?.drawingIds[0]; // TODO: delete last annotation?
-        if (!selectedDrawingId) {
+        const annotationLoadData = this.annotationsApi.annotationLoadData();
+        if (!annotationLoadData.loaded) {
           return;
         }
 
+        const visibleAnnotationGroups = annotationLoadData.annotationGroups.filter(
+          (group) => group.annotations[0].visible
+        );
+        const selectedDrawingMeasurements = this.measurementsMapper.fromAnnotationGroups(visibleAnnotationGroups);
+
         this._selectedEstimateMeasurements.update((selectedEstimateMeasurements) =>
           selectedEstimateMeasurements
-            .filter((m) => !m.drawingIds.includes(selectedDrawingId))
+            .filter(
+              (existingMeasurement) =>
+                !existingMeasurement.drawingIds.includes(annotationLoadData.drawingId) &&
+                !selectedDrawingMeasurements.find(
+                  (currentMeasurement) => existingMeasurement.id === currentMeasurement.id
+                )
+            )
             .concat(selectedDrawingMeasurements)
         );
       },

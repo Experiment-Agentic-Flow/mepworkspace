@@ -2,7 +2,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { IOutputData, SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { CanvasLayoutComponent, SIZES_STORAGE_KEY } from './canvas-layout.component';
+import {
+  CanvasLayoutComponent,
+  HORIZONTAL_SIZES_STORAGE_KEY,
+  VERTICAL_SIZES_STORAGE_KEY,
+} from './canvas-layout.component';
 
 describe('CanvasLayoutComponent', () => {
   let localStorageService: LocalStorageService;
@@ -36,18 +40,32 @@ describe('CanvasLayoutComponent', () => {
   }
 
   describe('constructor', () => {
-    it('should get sizes from local storage if available', () => {
-      localStorageService.set(SIZES_STORAGE_KEY, [300, '*']);
+    it('should get horizontal sizes from local storage if available', () => {
+      localStorageService.set(HORIZONTAL_SIZES_STORAGE_KEY, [300, '*']);
 
       createComponent();
 
-      expect(component.sizes).toEqual([300, '*']);
+      expect(component.horizontalSizes).toEqual([300, '*']);
     });
 
-    it('should set default sizes if not available in local storage', () => {
+    it('should set default horizontal sizes if not available in local storage', () => {
       createComponent();
 
-      expect(component.sizes).toEqual([225, '*']);
+      expect(component.horizontalSizes).toEqual([225, '*']);
+    });
+
+    it('should get vertical sizes from local storage if available', () => {
+      localStorageService.set(VERTICAL_SIZES_STORAGE_KEY, [300, '*']);
+
+      createComponent();
+
+      expect(component.verticalSizes).toEqual([300, '*']);
+    });
+
+    it('should set default vertical sizes if not available in local storage', () => {
+      createComponent();
+
+      expect(component.verticalSizes).toEqual(['*', 400]);
     });
   });
 
@@ -62,15 +80,27 @@ describe('CanvasLayoutComponent', () => {
     });
   });
 
-  describe('onDragEnd', () => {
-    it('should remember sizes and save to local storage', () => {
+  describe('onHorizontalDragEnd', () => {
+    it('should remember horizontal sizes and save to local storage', () => {
       createComponent();
       const dragEndData = { sizes: [500, '*'] } as IOutputData;
 
-      component.onDragEnd(dragEndData);
+      component.onHorizontalDragEnd(dragEndData);
 
-      expect(component.sizes).toEqual([500, '*']);
-      expect(localStorageService.get(SIZES_STORAGE_KEY)).toEqual([500, '*']);
+      expect(component.horizontalSizes).toEqual([500, '*']);
+      expect(localStorageService.get(HORIZONTAL_SIZES_STORAGE_KEY)).toEqual([500, '*']);
+    });
+  });
+
+  describe('onVerticalDragEnd', () => {
+    it('should remember vertical sizes and save to local storage', () => {
+      createComponent();
+      const dragEndData = { sizes: ['*', 600] } as IOutputData;
+
+      component.onVerticalDragEnd(dragEndData);
+
+      expect(component.verticalSizes).toEqual(['*', 600]);
+      expect(localStorageService.get(VERTICAL_SIZES_STORAGE_KEY)).toEqual(['*', 600]);
     });
   });
 });
