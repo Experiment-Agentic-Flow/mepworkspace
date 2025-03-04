@@ -267,9 +267,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return this.estimateDataAccess?.isBusyAdding;
   }
   showAddItemScreen: boolean;
-  showingChooseWbsItemPopup: boolean;
-  chooseWbsItemPopupInitialWbsItemId = "";
-  chooseWbsItemPopupWbsHierarchyId = "";
 
   featureEnableTakeoff2D: boolean = false;
   featureEnableWbsQuantities: boolean = false;
@@ -312,7 +309,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild("spreadsheet") spreadsheet: SpreadsheetComponent;
   @ViewChild("estimateAddItemPopup") estimateAddItemPopup: BsComponentModalComponent;
   @ViewChild("estimateAddItem") estimateAddItem: AddEstimateItemComponent;
-  @ViewChild("chooseWbsItemPopup") chooseWbsItemPopup: BsComponentModalComponent;
+  @ViewChild("chooseWbsItemDialog") chooseWbsItemDialog: BsComponentModalComponent;
   @ViewChild("chooseWbsItemComponent") chooseWbsItemComponent: ChooseWbsItemComponent;
   @ViewChild("sidePanel") sidePanel: SidePanelComponent;
   @ViewChild("viewModal") viewModal: BsComponentModalComponent;
@@ -1827,7 +1824,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.modalAdapters.push(
       new ModalAdapter("estimateItemExplorer", this.itemExplorerDialog, this.itemExplorerComponent)
     );
-    this.modalAdapters.push(new ModalAdapter("chooseWbsItem", this.chooseWbsItemPopup, this.chooseWbsItemComponent));    
+    this.modalAdapters.push(new ModalAdapter("chooseWbsItem", this.chooseWbsItemDialog, this.chooseWbsItemComponent));    
     this.modalAdapters.push(new ModalAdapter("chooseBox", this.chooseBoxDialog, this.chooseBoxComponent));    
     this.modalAdapters.push(new ModalAdapter("chooseCrew", this.chooseCrewDialog, this.chooseCrewComponent)
     );    
@@ -1872,64 +1869,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
   }
 
-  getFocusCellEstimateItemAndWbsItem(): {estimateItem: EstimateItem, wbsItem: WbsItem} {
-    const rowAndCol = this.viewState.getFocusCellData();
-    if (rowAndCol && ViewRow.isDataItemRow(rowAndCol.row)) {
-      const estimateItem = rowAndCol.row.dataItem as EstimateItem;
-      if (estimateItem instanceof EstimateItem && ! (estimateItem instanceof EstimateItemParentFooter)) {
-        const wifn = estimateItem.getWbsItemAndFieldName(rowAndCol.columnInfo.fieldName);
-        if (wifn) {
-          const wbsHierarchy = wifn.wbsItem.wbsType.wbsHierarchy;
-          const wbsTypeLowest = wbsHierarchy.wbsTypes.last();
-          const bottomWbsItem = estimateItem.wbsItemsByCode[wbsTypeLowest.code];
-          return {estimateItem: estimateItem, wbsItem: bottomWbsItem};
-        }
-      }
-    }
-    
-    return undefined;
+  showChooseWbsItemDialog() {
+    this.executeCommand(EstimateItemCommandNames.ChooseWbsItem);
   }
 
-  showChooseWbsItemPopup() {
-    if (this.chooseWbsItemPopup && ! this.showingChooseWbsItemPopup) {
-      const focus = this.getFocusCellEstimateItemAndWbsItem();
-
-      if (focus) {
-        this.chooseWbsItemPopupWbsHierarchyId = focus.wbsItem.wbsType.wbsHierarchy.id;
-        this.chooseWbsItemPopupInitialWbsItemId = focus.wbsItem.id;
-
-        this.showingChooseWbsItemPopup = true;
-        this.chooseWbsItemPopup.show();
+  closeChooseWbsItemDialog(event: string, confirmClicked: boolean) {
+    const modalAdapter = this.modalAdapters.firstOrDefault(mw => mw.id == "chooseWbsItem");
+    if (modalAdapter) {
+      if (confirmClicked) {
+        modalAdapter.confirmClicked(event);
+      } else {
+        modalAdapter.cancelClicked();
       }
-    }
-  }
-
-  closeChooseWbsItemPopup(event: string, confirmClicked: boolean) {
-    if (this.chooseWbsItemPopup) {
-      this.chooseWbsItemPopup.hide();
-      this.showingChooseWbsItemPopup = false;
-    }
-
-    if (confirmClicked) {
-      const wbsItemId = event;
-      const focus = this.getFocusCellEstimateItemAndWbsItem();
-      if (focus?.wbsItem?.wbsType) {
-        const wbsType = focus.wbsItem.wbsType;
-        let wbsItem: WbsItem;
-        if (!wbsItemId)
-          wbsItem = wbsType.unassignedWbsItem as WbsItem;
-        else
-          wbsItem = this.estimate.wbsItems.firstOrDefault(wi => wi.id === wbsItemId);
-
-        if (wbsType && wbsItem) {
-          let trackableChangeUpdate = focus.estimateItem.assignWbsItemByWbsTypeCode(wbsType.code, wbsItem);
-          this.estimateViewRecManager.fieldWasChangedTrackableChange(focus.estimateItem, trackableChangeUpdate, {
-            components: [
-              { component: this, data: this.viewState.getViewInfo()?.id },
-            ],
-          });
-        }
-      } 
     }
   }
 
@@ -3290,7 +3241,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   get chooseModalStyle(): { [key: string]: string } {
-    const style = { width: "500px", left: "calc(50% - 250px)", height: "auto" };
+    const style = { width: "600px", left: "calc(50% - 300px)", height: "auto" };
 
     return style;
   }
@@ -3319,7 +3270,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       if (!(isCostCodeField || isCostCodeByNameField)) {
         if (this.isChoosable && this.isChoosable(row.dataItem, columnInfo.fieldName).canOpenChooser) {
           //this.openChooseBoxDialog();
-          this.showChooseWbsItemPopup();          
+          this.showChooseWbsItemDialog();          
         }
       } else {
         const cit = estItem.getCostItemAndTypeFromFieldName(columnInfo.fieldName);        
@@ -3362,7 +3313,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         const selection = this.viewState.getSelection();
         if (selection.isSingleCell) {
           //this.openChooseBoxDialog();
-          this.showChooseWbsItemPopup();
+          this.showChooseWbsItemDialog();
         }
 
         break;

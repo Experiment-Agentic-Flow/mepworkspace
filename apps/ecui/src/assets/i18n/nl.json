@@ -1042,8 +1042,8 @@
   },
 
   "chooseWbsItemBrowser": {
-    "chooseWbsItem": "nl - Choose Wbs Item",
-    "failedToLoadWbsHierarchy": "nl - Failed to load WbsHierarchy",    
+    "chooseWbsItem": "nl - Choose WBS Item",
+    "failedToLoadWbsHierarchy": "nl - Failed to load WBS Hierarchy",    
     "searchBarPlaceholder": "nl - Search in Code or Name",
     "searchLabel": "nl - Search:"
   },  
