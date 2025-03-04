@@ -9,12 +9,7 @@
   (listEdited)="onListEdited($event)"
 >
 </mep-manage-content-list>
-<div
-  id="contentListTreeView"
-  [mepSpinner]="isSpinnerVisible()"
-  mepSpinnerSize="medium"
-  mepSpinnerPosition="centre"
->
+<div id="contentListTreeView" [mepSpinner]="isSpinnerVisible()" mepSpinnerSize="medium" mepSpinnerPosition="centre">
   <dx-tree-list
     #treeList
     id="contentListTree"
@@ -40,13 +35,23 @@
     ></dxo-row-dragging>
     <dxo-selection [mode]="'single'"></dxo-selection>
     <dxi-column dataField="isSeeded" [visible]="false" sortOrder="desc"></dxi-column>
-    <dxi-column
-      dataField="description"
-      [visible]="true"
-      cellTemplate="defaultCell"
-      sortOrder="asc"
-      [calculateSortValue]="customDescriptionSortValue"
-    ></dxi-column>
+    @if (isOrderingEnabled()) {
+      <dxi-column
+        dataField="description"
+        [visible]="true"
+        cellTemplate="defaultCell"
+        sortOrder="asc"
+        [calculateSortValue]="customOrderKeySortValue"
+      ></dxi-column>
+    } @else {
+      <dxi-column
+        dataField="description"
+        [visible]="true"
+        cellTemplate="defaultCell"
+        sortOrder="asc"
+        [calculateSortValue]="customDescriptionSortValue"
+      ></dxi-column>
+    }
     <dxi-column
       dataField="_"
       [visible]="true"
