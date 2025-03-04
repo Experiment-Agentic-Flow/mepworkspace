@@ -256,51 +256,60 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
       .map((item) => item.annotationGroupId);
 
     if (this.isEditTypical) {
-      let lengthItemWithAutomaticFittings = this.items.filter((item) => {
-        if (item.catalog !== Catalog.Custom) {
-          return (
-            validAnnotationGroupIds.includes(item.annotationGroupId) &&
-            selectedItems.some((selectedItem) => selectedItem.id === item.id)
-          );
-        }
-      });
-
-      if (lengthItemWithAutomaticFittings.length > 0) {
-        // add the ids of the respective line length item with his automatic fittings
-        selectedItemsIds.push(
-          ...this.items
-            .filter((item) =>
-              lengthItemWithAutomaticFittings.some(
-                (lengthItem) => lengthItem.annotationGroupId === item.annotationGroupId
-              )
-            )
-            .map((item) => item.id)
-        );
-      }
-
-      // add the ids of the selected items
-      selectedItemsIds.push(
-        ...this.items
-          .filter((item) => selectedItems.some((selectedItem) => selectedItem.id === item.id))
-          .map((item) => item.id)
-      );
-
-      // remove duplicates if the exist using Set
+      selectedItemsIds = this.getIdsForEditMode(selectedItems, validAnnotationGroupIds);
+      // remove duplicates if they exist using Set (only needed in edit mode)
       selectedItemsIds = [...new Set(selectedItemsIds)];
     } else {
-      selectedItemsIds.push(
-        ...this.items
-          .filter(
-            (item) =>
-              validAnnotationGroupIds.includes(item.annotationGroupId) ||
-              selectedItems.some((selectedItem) => selectedItem.id === item.id)
-          )
-          .map((item) => item.id)
-      );
+      selectedItemsIds = this.getIdsForNonEditMode(selectedItems, validAnnotationGroupIds);
     }
     selectedItemsIds.forEach((key) => store.remove(key));
     dataSource.reload();
     this.onItemRemoved.emit(selectedItemsIds);
+    this.items = this.items.filter((item) => !selectedItemsIds.includes(item.id));
+  }
+
+  private getIdsForEditMode(selectedItems: EstimateLineItem[], validAnnotationGroupIds: string[]): string[] {
+    const ids: string[] = [];
+
+    // Get length items with automatic fittings
+    const lengthItemsWithAutomaticFittings = this.items.filter(
+      (item) =>
+        item.catalog !== Catalog.Custom &&
+        validAnnotationGroupIds.includes(item.annotationGroupId) &&
+        selectedItems.some((selectedItem) => selectedItem.id === item.id)
+    );
+
+    // Add IDs of length items and their automatic fittings
+    if (lengthItemsWithAutomaticFittings.length > 0) {
+      ids.push(
+        ...this.items
+          .filter((item) =>
+            lengthItemsWithAutomaticFittings.some(
+              (lengthItem) => lengthItem.annotationGroupId === item.annotationGroupId
+            )
+          )
+          .map((item) => item.id)
+      );
+    }
+
+    // Add IDs of selected items
+    ids.push(
+      ...this.items
+        .filter((item) => selectedItems.some((selectedItem) => selectedItem.id === item.id))
+        .map((item) => item.id)
+    );
+
+    return ids;
+  }
+
+  private getIdsForNonEditMode(selectedItems: EstimateLineItem[], validAnnotationGroupIds: string[]): string[] {
+    return this.items
+      .filter(
+        (item) =>
+          validAnnotationGroupIds.includes(item.annotationGroupId) ||
+          selectedItems.some((selectedItem) => selectedItem.id === item.id)
+      )
+      .map((item) => item.id);
   }
 
   private prepareGridToolBar() {

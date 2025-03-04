@@ -18,6 +18,7 @@ import { CreateTypicalRequest, TypicalDefinition, WbsTagForTypical } from '@hcwo
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { cloneDeep, isEqual } from 'lodash';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'manage-typicals',
@@ -190,7 +191,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   closePopUp() {
     this.closeManageTypicalsPopUp.emit(false);
     this.manageTypicalsForm.reset();
-    this.typicalsFacade.resetTypical();    
+    this.typicalsFacade.resetTypical();
 
     //remove outlet route
     const outlets = {};
@@ -253,11 +254,14 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
       );
 
       deletedLineItemIdsWithLinkedAnnotations = this.typicalDefinition.items
-        .filter((item) => !this.estimateLineItemIds.includes(item.id) && item.annotationGroupId)
+        .filter(
+          (item) =>
+            item.catalog !== Catalog.Custom && !this.estimateLineItemIds.includes(item.id) && item.annotationGroupId
+        )
         .map((item) => item.id);
-    }
 
-    this.typicalsFacade.editTypical(this.editTypicalRequest, deletedLineItemIdsWithLinkedAnnotations);
+      this.typicalsFacade.editTypical(this.editTypicalRequest, deletedLineItemIdsWithLinkedAnnotations);
+    }
   }
 
   onCategoryChanged(category: { id: string; name: string }) {
