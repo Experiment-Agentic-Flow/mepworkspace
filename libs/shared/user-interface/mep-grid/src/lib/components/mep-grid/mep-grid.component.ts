@@ -173,7 +173,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     });
 
     this.isRowOrderingDisabled = computed(
-      () => this.gridOptions.toolbarOptions.reorderItems.isDisabled?.() || this.isGridEmpty() || this.mepGridRowEditingService.isNewRowActive()
+      () => !!this.gridOptions.toolbarOptions.reorderItems.isDisabled?.() || this.isGridEmpty() || this.mepGridRowEditingService.isNewRowActive()
     );
   }
 
@@ -255,7 +255,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onSelectionChanged(event: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
-    this.updateSelectedItemsCountLabel(event?.selectedRowKeys?.length);
+    if (this.gridOptions.showSelectedItemsCount) {
+      this.updateSelectedItemsCountLabel(event?.selectedRowKeys?.length);
+    }
+    
     if (event?.selectedRowKeys?.length) {
       this.isRowSelected = true;
       this.selectedRowEvent.emit(event.selectedRowsData);      
@@ -646,9 +649,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   private setupGridSelectedItemsCountLabel(gridToolbarItems: any[]) {
-    const selectedItemsCount = this.dxGrid.instance.getSelectedRowKeys().length;
+    if (gridToolbarItems.some((item) => item.id === this.SELECTED_ITEMS_COUNT_ID)){
+      return;
+    }
 
-    if (gridToolbarItems.some((item) => item.id === this.SELECTED_ITEMS_COUNT_ID)) return;    
+    const selectedItemsCount = this.dxGrid.instance.getSelectedRowKeys().length;
   
     gridToolbarItems.unshift({
       ...defaultLabelToolbarItem,
@@ -662,10 +667,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   private updateSelectedItemsCountLabel(selectedItemsCount: number) {
     const toolbarItems = this.dxGrid.instance.option('toolbar').items as MEPToolbarItem[];
     const selectedItemsCountItem = toolbarItems.find((item) => item.id === this.SELECTED_ITEMS_COUNT_ID);
-    if (selectedItemsCountItem) {
-      selectedItemsCountItem.text = `${selectedItemsCount} ${this.translocoService.translate('mepGrid.toolbar.selectedItemsCount')}`;
-    }
-    this.dxGrid.instance.repaint();
+    selectedItemsCountItem.text = `${selectedItemsCount} ${this.translocoService.translate('mepGrid.toolbar.selectedItemsCount')}`;
+    this.dxGrid.instance.option('toolbar.items', toolbarItems);
   }
 
   ngOnDestroy(): void {

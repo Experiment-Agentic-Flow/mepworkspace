@@ -1,4 +1,4 @@
-@if (showLoadLoadingForm()) {
+@if (loading && loadingOptions && truePowerOptions) {
     <div class="common-content-area" *transloco="let t">
         <div class="common-content-area-section-header-text">
             <label>{{t('load.loading.loadingSettings')}}</label>&nbsp;
@@ -14,16 +14,24 @@
                         matTooltipClass="large-tooltip">help
                     </mat-icon>
                 </div>
-                <div class="input-container medium" [ngClass]="{'error' : isValidDesignCurrent === false }">
-                    <input id="designCurrentA" inputmode="numeric" type="number" maxlength="10" [placeholder]="t('load.loading.designCurrent')"
-                        name="designCurrent" [(ngModel)]="designCurrent" (change)="onUpdateDesignCurrent()"/>
+                <div class="input-container medium" [ngClass]="{'error' : !isValidDesignCurrent }">
+
+                    <input id="designCurrentA" 
+                        name="{{designCurrentInputName}}" 
+                        type="number" 
+                        [placeholder]="t('load.loading.designCurrent')"
+                        #designCurrentModel="ngModel"
+                        [(ngModel)]="designCurrent" 
+                        (input)="onDesignCurrentEditing(designCurrentModel)"
+                        (change)="onDesignCurrentEditComplete(designCurrentModel.value)"
+                        />
                 </div>
                 <!-- Next: -->
                 @if (!isValidDesignCurrent) {
-                    @let decimalPlaces = loadingOptions?.current?.decimalPlaces ?? maxDecimalPlaces;
+                    @let decimalPlaces = loadingOptions.current.decimalPlaces;
                     @let decimalPlacesFormat = '1.0-'+ decimalPlaces;
-                    @let minComparison = loadingOptions?.current?.minValueInclusive ? '≤' : '<';
-                    @let maxComparison = loadingOptions?.current?.maxValueInclusive ? '≤' : '<';
+                    @let minComparison = loadingOptions.current.minValueInclusive ? '≤' : '<';
+                    @let maxComparison = loadingOptions.current.maxValueInclusive ? '≤' : '<';
 
                     <label class="sub-text error">
                         {{t('load.general.numberRangeError', {
@@ -45,15 +53,23 @@
                     <label class="label-text-normal">{{t('load.loading.truePower')}} (W)</label>
                 </div>
                 <div class="input-container medium" [ngClass]="{'error' : !isValidTruePower && hasVoltage()}">
-                    <input id="truePower" name="calculatedTruePower" placeholder="True Power" [(ngModel)]="calculatedTruePower"
-                        (change)="onUpdateTruePower()" />
+
+                    <input id="truePower" 
+                        name="{{truePowerInputName}}" 
+                        type="number" 
+                        [placeholder]="truePowerPlaceholder"
+                        #truePowerModel="ngModel"
+                        [(ngModel)]="calculatedTruePower"
+                        (input)="onTruePowerEditing(truePowerModel)"
+                        (change)="onTruePowerEditComplete(truePowerModel.value)" 
+                        />
                 </div>
 
                 @if (!isValidTruePower && hasVoltage()) {
-                    @let decimalPlaces = truePowerOptions?.decimalPlaces ?? maxDecimalPlaces;
+                    @let decimalPlaces = truePowerOptions.decimalPlaces;
                     @let decimalPlacesFormat = '1.0-' + decimalPlaces;
-                    @let minComparison = truePowerOptions?.minValueInclusive ? '≤' : '<';
-                    @let maxComparison = truePowerOptions?.maxValueInclusive ? '≤' : '<';
+                    @let minComparison = truePowerOptions.minValueInclusive ? '≤' : '<';
+                    @let maxComparison = truePowerOptions.maxValueInclusive ? '≤' : '<';
 
                     <label class="sub-text error">
                         {{t('load.general.numberRangeError', {
@@ -75,16 +91,25 @@
                 <div>
                     <label class="label-text-normal">{{t('load.loading.powerFactor')}}</label>
                 </div>
-                <div class="input-container medium" [ngClass]="{'error' : isValidPowerFactor === false }">
-                    <input id="powerFactor" inputmode="numeric" type="number" maxlength="10" [placeholder]="t('load.loading.powerFactor')" name="powerFactor"
-                        [(ngModel)]="powerFactor" (change)="onUpdatePowerFactor()" step="0.1"/>
+                <div class="input-container medium" [ngClass]="{'error' : !isValidPowerFactor }">
+
+                    <input id="powerFactor" 
+                        name="{{powerFactorInputName}}"
+                        type="number" 
+                        step="0.1"
+                        [placeholder]="t('load.loading.powerFactor')" 
+                        #powerFactorModel="ngModel"
+                        [(ngModel)]="powerFactor" 
+                        (input)="onPowerFactorEditing(powerFactorModel)"
+                        (change)="onPowerFactorEditComplete(powerFactorModel.value)" 
+                        />
                 </div>
                 <!-- And: -->
                 @if (!isValidPowerFactor) {
-                    @let decimalPlaces = loadingOptions?.powerFactor?.decimalPlaces ?? maxDecimalPlaces;
+                    @let decimalPlaces = loadingOptions.powerFactor.decimalPlaces;
                     @let decimalPlacesFormat = '1.' + decimalPlaces + '-' + decimalPlaces;
-                    @let minComparison = loadingOptions?.powerFactor?.minValueInclusive ? '≤' : '<';
-                    @let maxComparison = loadingOptions?.powerFactor?.maxValueInclusive ? '≤' : '<';
+                    @let minComparison = loadingOptions.powerFactor.minValueInclusive ? '≤' : '<';
+                    @let maxComparison = loadingOptions.powerFactor.maxValueInclusive ? '≤' : '<';
 
                     <label class="sub-text error">
                         {{t('load.general.numberRangeError', {
@@ -105,16 +130,26 @@
                 <div>
                     <label class="label-text-normal">{{t('load.loading.thirdHarmonic')}} (%)</label>
                 </div>
-                <div class="input-container medium" [ngClass]="{'error' : isValidThirdHarmonic === false }">
-                    <input id="thirdHarmonicPercentage" inputmode="numeric" type="number" maxlength="10" [placeholder]="t('load.loading.thirdHarmonic')"
-                        name="thirdHarmonic" [(ngModel)]="thirdHarmonic" (change)="onUpdateThirdHarmonic()" step="0.01"/>
+                <div class="input-container medium" [ngClass]="{'error' : !isValidThirdHarmonic }">
+
+                    <input id="thirdHarmonicPercentage" 
+                        name="{{thirdHarmonicInputName}}" 
+                        type="number" 
+                        step="0.01"
+                        [placeholder]="t('load.loading.thirdHarmonic')"
+                        #thirdHarmonicModel="ngModel"
+                        [(ngModel)]="thirdHarmonic" 
+                        (input)="onThirdHarmonicEditing(thirdHarmonicModel)"
+                        (change)="onThirdHarmonicEditComplete(thirdHarmonicModel.value)" 
+                        />
+                        
                 </div>
                 <!-- And: -->
                  @if (!isValidThirdHarmonic) {
-                    @let decimalPlaces = loadingOptions?.thirdHarmonic?.decimalPlaces ?? maxDecimalPlaces;
+                    @let decimalPlaces = loadingOptions.thirdHarmonic.decimalPlaces;
                     @let decimalPlacesFormat = '1.' + decimalPlaces + '-' + decimalPlaces;
-                    @let minComparison = loadingOptions?.thirdHarmonic?.minValueInclusive ? '≤' : '<';
-                    @let maxComparison = loadingOptions?.thirdHarmonic?.maxValueInclusive ? '≤' : '<';
+                    @let minComparison = loadingOptions.thirdHarmonic.minValueInclusive ? '≤' : '<';
+                    @let maxComparison = loadingOptions.thirdHarmonic.maxValueInclusive ? '≤' : '<';
 
                     <label class="sub-text error">
                         {{t('load.general.numberRangeError', {
