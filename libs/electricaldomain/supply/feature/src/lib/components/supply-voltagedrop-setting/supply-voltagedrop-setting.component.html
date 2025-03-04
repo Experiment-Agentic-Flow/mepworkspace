@@ -4,16 +4,20 @@
     <div style="display: flex;align-items: flex-start;gap: 8px; flex-direction: column;" *transloco="let t">
         <mat-chip-listbox class="chips-section">
             <mat-chip id="voltageDropSetting" class="common-chip" *ngFor="let chip of voltageDropChips" [highlighted]="chip.selected"
-                (click)="onVoltageDropChipClick(chip,voltageDropSettings.supply.voltageDropSettings!, voltageDropSettings.voltDropSettingsOpts!)">
+                (click)="onVoltageDropChipClick(chip,voltageDropSettings.supply.voltageDropSettings, voltageDropSettings.voltDropSettingsOpts)">
                 {{chip.name}}
             </mat-chip>
         </mat-chip-listbox>
         <div class="voltage-drop-limits-container">
             <div class="voltage-drop-limits-table">
                 <table id="limitPercentTable" mat-table
-                    *ngIf="voltageDropSettings.supply.voltageDropSettings.voltageDropMode == VoltageDropMode.Standard"
+                    *ngIf="(voltageDropSettings.supply.voltageDropSettings.voltageDropMode == VoltageDropMode.Standard) && 
+                        (voltageDropSettings.supply.nominalSinglePhaseVoltage !== undefined)"
                     name="LimitPercentTable"
-                    [dataSource]="updateLimitsPercentDataSource(voltageDropSettings.supply.nominalSinglePhaseVoltage!,voltageDropSettings.voltDropSettingsOpts.supplyType.availableOptions )" >
+                    [dataSource]="updateLimitsPercentDataSource(
+                        voltageDropSettings.supply.nominalSinglePhaseVoltage, 
+                        voltageDropSettings.voltDropSettingsOpts.supplyType.availableOptions)">
+
                     <div matColumnDef="limit">
                         <th mat-header-cell *matHeaderCellDef>{{t('supply.voltageDropSetting.limits')}}</th>
                         <td id="limits" mat-cell class="table-cell" 
@@ -42,20 +46,25 @@
                         style="display: flex; flex-direction: row; align-items: flex-start; gap: 16px;align-self: stretch;">
                         <div class="modus-text-input" style="width: 106px">
                             <div class="input-container medium"
-                                [ngClass]="{'error' : showLimitPercentValidationError(voltageDropSettings.supply.voltageDropSettings.limitsPercent,voltageDropSettings.voltDropSettingsOpts.limitsPercent) === true }">
+                                [ngClass]="{
+                                    'error': showLimitPercentValidationError(
+                                        voltageDropSettings.supply.voltageDropSettings.limitsPercent,
+                                        voltageDropSettings.voltDropSettingsOpts.limitsPercent) === true }">
 
                                 <input id="limitPercent" 
-                                    name="limitPercent"
+                                    name="{{limitPercentInputName}}"
                                     type="number"
                                     [disabled]="!voltageDropSettings.voltDropSettingsOpts.limitsPercent.available"
                                     #limitPercentModel="ngModel"
                                     [(ngModel)]="voltageDropSettings.supply.voltageDropSettings.limitsPercent"
-                                    (input)="onLimitPercentEditComplete(voltageDropSettings.supply.voltageDropSettings!,voltageDropSettings.voltDropSettingsOpts!)"
-                                    (change)="onLimitPercentEditComplete(voltageDropSettings.supply.voltageDropSettings!,voltageDropSettings.voltDropSettingsOpts!)"
+                                    (input)="onLimitPercentEditing(limitPercentModel, voltageDropSettings.voltDropSettingsOpts.limitsPercent)"
+                                    (change)="onLimitPercentEditComplete(voltageDropSettings.supply.voltageDropSettings,voltageDropSettings.voltDropSettingsOpts)"
                                     />
                             </div>
                             <label
-                                *ngIf="showLimitPercentValidationError(voltageDropSettings.supply.voltageDropSettings.limitsPercent,voltageDropSettings.voltDropSettingsOpts.limitsPercent)"
+                                *ngIf="showLimitPercentValidationError(
+                                    voltageDropSettings.supply.voltageDropSettings.limitsPercent,
+                                    voltageDropSettings.voltDropSettingsOpts.limitsPercent)"
                                 class="sub-text error">
                                 {{t('supply.voltageDropSetting.error', {
                                     decimalPlaces: voltageDropSettings.voltDropSettingsOpts.limitsPercent.decimalPlaces,
@@ -70,12 +79,14 @@
                             <div class="input-container medium"
                                 [ngClass]="{'error' : showLimitVoltageValidationError(false, voltageDropSettings.voltDropSettingsOpts) === true }">
 
-                                <input id="voltDropLimit" 
-                                    name="VoltDropLimit"
+                                <input id="limitVoltage" 
+                                    name="{{limitVoltageInputName}}"
                                     type="number" 
                                     [disabled]="!voltageDropSettings.voltDropSettingsOpts.voltageDropLimits.available"
+                                    #limitVoltageModel="ngModel"
                                     [(ngModel)]="limitVoltage" 
-                                    (change)="onUpdateLimitVoltage(false, voltageDropSettings.voltDropSettingsOpts)"
+                                    (input)="onVoltageEditing(limitVoltageModel, voltageDropSettings.voltDropSettingsOpts.voltageDropLimits)"
+                                    (change)="onVoltageEditComplete(false, voltageDropSettings.voltDropSettingsOpts)"
                                     />
                                 <div class="unit-container2">
                                     <span class="unit-text" matsuffix>V</span>
@@ -97,12 +108,14 @@
                         <div class="input-container medium"
                             [ngClass]="{'error' : showLimitVoltageValidationError(true, voltageDropSettings.voltDropSettingsOpts) === true }">
 
-                            <input id="minVoltDropLimit" 
-                                name="MinVoltDropLimit"
+                            <input id="minVoltage" 
+                                name="{{minVoltageInputName}}"
                                 type="number" 
                                 [disabled]="!voltageDropSettings.voltDropSettingsOpts.minVoltageDropLimits.available"
-                                [(ngModel)]="minimumVoltage" 
-                                (change)="onUpdateLimitVoltage(true, voltageDropSettings.voltDropSettingsOpts)"
+                                #minVoltageModel="ngModel"
+                                [(ngModel)]="minVoltage"
+                                (input)="onVoltageEditing(minVoltageModel, voltageDropSettings.voltDropSettingsOpts.minVoltageDropLimits)"
+                                (change)="onVoltageEditComplete(true, voltageDropSettings.voltDropSettingsOpts)"
                                 />
                             <div class="unit-container2">
                                 <span class="unit-text" matsuffix>V</span>
@@ -119,11 +132,10 @@
                 </div>
             </div>
         
-            <modus-switch id="addAdditionalWiringSystems" #alw *ngIf="voltageDropSettings !== undefined && voltageDropSettings !== null && 
-                      voltageDropSettingsOptions !== undefined && voltageDropSettingsOptions !== null 
-                      && voltageDropSettings.supply.voltageDropSettings.voltageDropMode == VoltageDropMode.Standard"
+            <modus-switch id="addAdditionalWiringSystems" #alw 
+                *ngIf="voltageDropSettings.supply.voltageDropSettings.voltageDropMode == VoltageDropMode.Standard"
                 [checked]="voltageDropSettings.supply.voltageDropSettings.addAdditionalDropAllowance"
-                (switchClick)="onAddAdditionalWiringSystems(voltageDropSettings.supply.voltageDropSettings!, alw.checked)"
+                (switchClick)="onAddAdditionalWiringSystems(voltageDropSettings.supply.voltageDropSettings, alw.checked)"
                 label="{{t('supply.voltageDropSetting.addAdditionalAllowanceDescription')}}"></modus-switch>
         </div>
     </div>
