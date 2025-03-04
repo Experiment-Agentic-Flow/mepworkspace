@@ -1,10 +1,9 @@
 import { Component, Input, Output, EventEmitter, ViewChild, ElementRef, OnChanges, SimpleChange } from '@angular/core';
 import { FieldChooserFieldInfo, FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfoHeader } from './field-list.model';
 import * as $ from "jquery";
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
 import { KeyboardEventKey } from '../common/keyboard';
-import { SearchPipe } from 'libs/ecui/utils-common/src/lib/components/pipes/search.pipe';
+import { SearchPipe } from '@hcworkspace/ecui/utils-common';
 
 @Component({
   selector: 'twineworkspace-field-list',
