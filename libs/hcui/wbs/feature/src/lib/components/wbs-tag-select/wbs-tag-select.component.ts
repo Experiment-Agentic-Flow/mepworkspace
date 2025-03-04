@@ -105,7 +105,7 @@ export class WbsTagSelectComponent {
     this.ngSelect.close();
   }
 
-  closeCreateNewTagPopUp($event: boolean) {
+  closeCreateNewTagPopUp() {
     this.isCreateWbsPopupVisible.set(false);
   }
 

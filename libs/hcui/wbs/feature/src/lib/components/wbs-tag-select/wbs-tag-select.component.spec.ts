@@ -9,6 +9,9 @@ import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 import { BehaviorSubject, Subject, of } from 'rxjs';
 import { CreateWbsTagComponent } from '../create-wbs-tag/create-wbs-tag.component';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 describe('WbsTagSelectComponent', () => {
   let component: WbsTagSelectComponent;
@@ -50,6 +53,7 @@ describe('WbsTagSelectComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         WbsTagSelectComponent,
+        CreateWbsTagComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -58,12 +62,16 @@ describe('WbsTagSelectComponent', () => {
           },
         }),
       ],
-        providers: [
-          { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
+      providers: [
+        { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
         { provide: WbsFacade, useValue: wbsFacade },
-        ],
-      declarations: [MockComponent(CreateWbsTagComponent)]
-    }).compileComponents();
+      ],
+    })
+    .overrideComponent(WbsTagSelectComponent, {
+      remove: { imports: [CreateWbsTagComponent] },
+      add: { imports: [MockComponent(CreateWbsTagComponent)] },
+    })
+    .compileComponents();
   });
 
   function createComponent(inputs: { wbsTreeId?: string } = {}) {
@@ -365,7 +373,7 @@ describe('WbsTagSelectComponent', () => {
       const categoryWbsTagIdSpy = jest.spyOn(wbsFacade.categoryWbsTagId, 'set');
 
       component.onCreateNewTagClick();
-      
+
       const createWbsPopupComponent = fixture.debugElement
         .query(By.directive(CreateWbsTagComponent))
         .injector.get(CreateWbsTagComponent);
@@ -414,7 +422,7 @@ describe('WbsTagSelectComponent', () => {
       fixture.detectChanges();
 
       const isCreateWbsTagPopupVisibleSpy = jest.spyOn(component.isCreateWbsPopupVisible, 'set');
-      
+
       const createWbsPopupComponent = fixture.debugElement
         .query(By.directive(CreateWbsTagComponent))
         .injector.get(CreateWbsTagComponent);
