@@ -6,17 +6,25 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { AssemblyType, CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { filter, takeWhile } from 'rxjs';
+import { filter, Subject, takeUntil, takeWhile } from 'rxjs';
 import { WbsAuditTrailExtendedCellTemplateComponent } from '@hcworkspace/hcui/wbs/feature';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { Origin } from '@hcworkspace/takeoff/estimate/model';
 
 @Injectable()
 export class TakeoffAuditTrailTypicalDetailGridColumnDefinition  {
   isAlive = true;
   wbsColumns: MEPColumnOptions[] = [];
+  private readonly unsubscribe$ = new Subject<void>();
+  drawings: Drawing[];
+  physicalDrawings: PhysicalDrawing[];
   
   constructor(
     private translocoService: TranslocoService,
-    private hcuiEstimatesApi: HcuiEstimatesApi
+    private hcuiEstimatesApi: HcuiEstimatesApi,
+    private drawingsApi: DrawingsApi
   ) {
     this.hcuiEstimatesApi.estimateWbsTreeList$
       .pipe(
@@ -39,6 +47,14 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition  {
           });
         });
       });
+
+      this.drawingsApi.allActiveDrawings$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((allActiveDrawings: Drawing[]) => (this.drawings = allActiveDrawings));
+
+    this.hcuiEstimatesApi.selectedEstimatePhysicalDrawings$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((physicalDrawings) => (this.physicalDrawings = physicalDrawings));
   }
   
   catalogNumber = createColumnOptions({
@@ -86,7 +102,7 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition  {
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.material'),
     allowSorting: false,
     allowFiltering: false,
-    width: 150,
+    width: 100,
   });
 
   color = createColumnOptions({
@@ -94,7 +110,7 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition  {
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.color'),
     allowSorting: false,
     allowFiltering: false,
-    width: 125,
+    width: 75,
   });
 
   finish = createColumnOptions({
@@ -102,7 +118,16 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition  {
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.finish'),
     allowSorting: false,
     allowFiltering: false,
-    width: 125,
+    width: 75,
+  });
+
+  drawing = createColumnOptions({
+    dataField: 'drawingId',
+    calculateDisplayValue: this.drawingCalculateDisplayValue.bind(this),
+    caption: this.translocoService.translate('estimateTakeoffFeature.grid.drawing'),
+    allowSorting: false,
+    width: 150,
+    
   });
 
   length = createColumnOptions({
@@ -153,6 +178,15 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition  {
     } else {
       return null
     }    
+  }
+
+  drawingCalculateDisplayValue(lineItem) {
+    const drawing: Drawing = this.drawings.find((drawing) => drawing.id === lineItem.drawingId);
+    return lineItem.origin === Origin.Model3D
+      ? this.physicalDrawings.find((physicalDrawing) => physicalDrawing.id === lineItem.drawingId)?.name
+      : drawing == null
+        ? this.translocoService.translate('typicals.typicalItems.grid.noDrawing')
+        : drawing.name;
   }
   
    //returns the WorkBreakdown field with first letter lowercase: workBreakdownx
