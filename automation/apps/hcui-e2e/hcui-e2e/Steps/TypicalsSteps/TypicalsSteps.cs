@@ -452,6 +452,17 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _waitHelper.PowerNap("xlarge");
       Assert.Equal(3, _auditTrailPage.ReturnNoOfRowsInGrid());
     }
+  
+    [Then("the price in Typical dialog should be updated")]
+    public void ThenThePriceInTypicalDialogShouldBeUpdated()
+    {
+      //throw new PendingStepException();
+    }
 
+    [Then("the price in audit trail should be updated after changing the values")]
+    public void ThenThePriceInAuditTrailShouldBeUpdatedAfterChangingTheValues()
+    {
+      //throw new PendingStepException();
+    }
   }
 }

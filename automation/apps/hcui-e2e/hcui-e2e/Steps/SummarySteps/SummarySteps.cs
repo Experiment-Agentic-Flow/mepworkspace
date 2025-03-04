@@ -41,7 +41,8 @@ namespace hcui_e2e.Steps.SummarySteps
     private List<EstimateLineItemData> tradeserviceItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
     private EstimateLineItemData _lengthBasedTradeService = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
     private string quantity = "  10  ";
-    private int index = 1;
+    private int index = 1; 
+    private int secondindex = 1;
     private TradeServiceHelper _tradeServiceHelper;
     private List<EstimateLineItemData> typicalsDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Typicals.json"));
 
@@ -486,6 +487,16 @@ namespace hcui_e2e.Steps.SummarySteps
       WhenTheEstimatorNavigatesToSummary();
       var _assemblyItems = new List<EstimateLineItemData>() { typicalsDataList[9], typicalsDataList[10], typicalsDataList[11], typicalsDataList[12], typicalsDataList[13], typicalsDataList[14], typicalsDataList[15], typicalsDataList[16], typicalsDataList[17], typicalsDataList[18], typicalsDataList[19] };
       _summaryHelper.VerifyMultipleTypicalItemsInTheSummaryGrid(_assemblyItems);
+    }
+
+    [When("the estimator navigates to summary page and changes values of typical line items")]
+    public void WhenTheEstimatorNavigatesToSummaryPageAndChangesValuesOfTypicalLineItems()
+    {
+      _navigationMenuPage.ClickSummaryLink();
+      _summaryPage.WaitForSummaryGridToBeVisible();
+      _summaryPage.WaitForSummaryToolBarToBeVisible();
+      _summaryHelper.UpdateNetPrice(EditNetPrice.UpdatedNetPrice, index, false);
+      _summaryHelper.UpdateDiscountMultiplier(EditNetPrice.UpdatedDiscountMultiplier, secondindex, false);
     }
   }
 }
