@@ -59,7 +59,7 @@ describe('ProjectsResolverService', () => {
     const service = TestBed.inject(ProjectsResolverService);
     service.resolve().subscribe((projects) => emits.push(projects));
 
-    expect(setCustomersSpy).toHaveBeenCalledWith('ACC_123456', 'TEST-SKU');
+    expect(setCustomersSpy).toHaveBeenCalledWith('ACC_123456');
     expect(loadCustomerSpy).toHaveBeenCalled();
   });
 
