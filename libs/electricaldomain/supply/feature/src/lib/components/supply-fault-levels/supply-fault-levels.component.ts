@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgModel } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
 import { SupplyEntity, SupplyFacade, setFaultLevelFaultCurrent, setFaultLevelPowerFactor, setFaultLevelRe, setFaultLevelXe, setFaultLevelZe, setProtectiveEquipotentialBonding, setSystemEarthing } from '@hcworkspace/electricaldomain/supply/data-access';
 import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
@@ -18,52 +18,17 @@ import { decimalPlaceFormatter, isNumberValid } from "../../../../../../common/d
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class SupplyFaultLevelsComponent implements OnInit {
-  constructor(supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>, private translocoService: TranslocoService) {
-    this.faultLevelsTooltipText = this.translocoService.translate("supply.faultLevels.faultLevelsTooltipText")
+  static validationGroup = 'FaultLevels';
 
-    this.isValidPhaseFaultLevelFaultCurrent = true;
-    this.isValidPhaseFaultLevelPowerFactor = true;
-    this.isValidPhaseFaultLevelZe = true;
-    this.isValidPhaseFaultLevelRe = true;
-    this.isValidPhaseFaultLevelXe = true;
-    this.isValidEarthFaultLevelFaultCurrent = true;
-    this.isValidEarthFaultLevelPowerFactor = true;
-    this.isValidEarthFaultLevelZe = true;
-    this.isValidEarthFaultLevelRe = true;
-    this.isValidEarthFaultLevelXe = true;
+  readonly phaseFaultLevelFaultCurrentInputName: string = 'phaseFaultLevelFaultCurrent';
+  readonly phaseFaultLevelPowerFactorInputName: string = 'phaseFaultLevelPowerFactor';
+  readonly phaseFaultLevelZeInputName: string = 'phaseFaultLevelZe';
+  readonly phaseFaultLevelReInputName: string = 'phaseFaultLevelRe';
+  readonly phaseFaultLevelXeInputName: string = 'phaseFaultLevelXe';
 
-    supplyFacade.fetchedSupply$.pipe(takeUntilDestroyed()).subscribe(supply => {
-      this.systemEarthing = supply?.systemEarthing;
-      this.ttEarthingSettings = supply?.ttEarthingSettings;
-    });
 
-    supplyFacade.phaseFaultLevels$.pipe(takeUntilDestroyed()).subscribe(phaseFaultLevels => {
-      this.phaseFaultLevels = phaseFaultLevels;
-      this.validatePhaseFaultLevels();
-    });
-
-    supplyFacade.earthFaultLevels$.pipe(takeUntilDestroyed()).subscribe(earthFaultLevels => {
-      this.earthFaultLevels = earthFaultLevels;
-      this.validateEarthFaultLevels();
-    });
-
-    supplyFacade.phaseFaultLevelsOptions$.pipe(takeUntilDestroyed()).subscribe(phaseFaultLvlOpts => {
-      this.phaseFaultLevelsOptions = phaseFaultLvlOpts;
-      this.validatePhaseFaultLevels();
-    });
-
-    supplyFacade.earthFaultLevelsOptions$.pipe(takeUntilDestroyed()).subscribe(earthFaultLvlOpts => {
-      this.earthFaultLevelsOptions = earthFaultLvlOpts;
-      this.validateEarthFaultLevels();
-    });
-
-    supplyFacade.fetchedSystemEarthingOptions$.pipe(takeUntilDestroyed()).subscribe(sysEarthOpts => {
-      this.systemEarthingOptions = sysEarthOpts;
-    });
-  }
-
-  phaseFaultLevels: FaultLevels | null | undefined
-  earthFaultLevels: FaultLevels | null | undefined
+  phaseFaultLevels: FaultLevels | null = null;
+  earthFaultLevels: FaultLevels | null = null;
   phaseFaultLevelsOptions: FaultLevelOptions | undefined;
   earthFaultLevelsOptions: FaultLevelOptions | undefined;
 
@@ -88,16 +53,53 @@ export class SupplyFaultLevelsComponent implements OnInit {
   isValidEarthFaultLevelRe: boolean;
   isValidEarthFaultLevelXe: boolean;
 
+  constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>, private translocoService: TranslocoService) {
+    this.faultLevelsTooltipText = this.translocoService.translate("supply.faultLevels.faultLevelsTooltipText")
+
+    this.isValidPhaseFaultLevelFaultCurrent = true;
+    this.isValidPhaseFaultLevelPowerFactor = true;
+    this.isValidPhaseFaultLevelZe = true;
+    this.isValidPhaseFaultLevelRe = true;
+    this.isValidPhaseFaultLevelXe = true;
+    this.isValidEarthFaultLevelFaultCurrent = true;
+    this.isValidEarthFaultLevelPowerFactor = true;
+    this.isValidEarthFaultLevelZe = true;
+    this.isValidEarthFaultLevelRe = true;
+    this.isValidEarthFaultLevelXe = true;
+
+    supplyFacade.fetchedSupply$.pipe(takeUntilDestroyed()).subscribe(supply => {
+      this.systemEarthing = supply?.systemEarthing;
+      this.ttEarthingSettings = supply?.ttEarthingSettings;
+    });
+
+    supplyFacade.phaseFaultLevels$.pipe(takeUntilDestroyed()).subscribe(phaseFaultLevels => {
+      this.phaseFaultLevels = {...(phaseFaultLevels ?? { faultCurrent: 0, powerFactor: 0, ze: 0, re: 0, xe: 0 })} as FaultLevels;
+      this.validatePhaseFaultLevels();
+    });
+
+    supplyFacade.earthFaultLevels$.pipe(takeUntilDestroyed()).subscribe(earthFaultLevels => {
+      this.earthFaultLevels = {...(earthFaultLevels ?? { faultCurrent: 0, powerFactor: 0, ze: 0, re: 0, xe: 0 })} as FaultLevels;
+      this.validateEarthFaultLevels();
+    });
+
+    supplyFacade.phaseFaultLevelsOptions$.pipe(takeUntilDestroyed()).subscribe(phaseFaultLvlOpts => {
+      this.phaseFaultLevelsOptions = phaseFaultLvlOpts;
+      this.validatePhaseFaultLevels();
+    });
+
+    supplyFacade.earthFaultLevelsOptions$.pipe(takeUntilDestroyed()).subscribe(earthFaultLvlOpts => {
+      this.earthFaultLevelsOptions = earthFaultLvlOpts;
+      this.validateEarthFaultLevels();
+    });
+
+    supplyFacade.fetchedSystemEarthingOptions$.pipe(takeUntilDestroyed()).subscribe(sysEarthOpts => {
+      this.systemEarthingOptions = sysEarthOpts;
+    });
+  }
+
   ngOnInit(): void { 
     this.validateFaultLevels();
   }
-
-  initialize(): void {
-
-  }
-
-
-
 
   //
   // region: hiding elements
@@ -279,40 +281,54 @@ export class SupplyFaultLevelsComponent implements OnInit {
   // region: onUpdate Phase Fault Level properties
   //
 
-  onPhaseFaultLevelFaultCurrentEditComplete(): void {
-    console.log("Entered the \"onUpdatePhaseFaultLevelFaultCurrent\" function");
+  onPhaseFaultLevelFaultCurrentEditing(model: NgModel): void {
+ 
+    this.isValidPhaseFaultLevelFaultCurrent = isNumberValid(model.value, this.phaseFaultLevelsOptions!.faultCurrent);
+ 
+    this.supplyFacade.updateFaultConditionsValidationErrors(
+      this.isValidPhaseFaultLevelFaultCurrent,
+      SupplyFaultLevelsComponent.validationGroup,
+      model.name
+    );
+  }
+  onPhaseFaultLevelFaultCurrentEditComplete(faultCurrent: number | null): void {
+    console.log("Entered the \"onPhaseFaultLevelFaultCurrentEditComplete\" function");
 
-    this.isValidPhaseFaultLevelFaultCurrent = isNumberValid(this.phaseFaultLevels!.faultCurrent, this.phaseFaultLevelsOptions!.faultCurrent);
+    if (!this.phaseFaultLevelsOptions) { return; }
+
+    this.isValidPhaseFaultLevelFaultCurrent = isNumberValid(faultCurrent, this.phaseFaultLevelsOptions.faultCurrent);
 
     if(this.isValidPhaseFaultLevelFaultCurrent){
       console.log("Called the \"setFaultLevelFaultCurrent\" action");
-      this.store.dispatch(setFaultLevelFaultCurrent({typeOfFaultLevel:"Phase", faultLevelFaultCurrent: this.phaseFaultLevels!.faultCurrent}));
+      this.store.dispatch(setFaultLevelFaultCurrent({typeOfFaultLevel:"Phase", faultLevelFaultCurrent: faultCurrent!}));
     }
 
     this.updateIsValidPhaseFaultLevels();
   }
 
-  onPhaseFaultLevelPowerFactorEditComplete(): void {
-    console.log("Entered the \"onUpdatePhaseFaultLevelPowerFactor\" function");
+  onPhaseFaultLevelPowerFactorEditComplete(powerFactor: number | null): void {
+    console.log("Entered the \"onPhaseFaultLevelPowerFactorEditComplete\" function");
 
-    this.isValidPhaseFaultLevelPowerFactor = isNumberValid(this.phaseFaultLevels!.powerFactor, this.phaseFaultLevelsOptions!.powerFactor);
+    this.isValidPhaseFaultLevelPowerFactor = isNumberValid(powerFactor, this.phaseFaultLevelsOptions!.powerFactor);
 
     if(this.isValidPhaseFaultLevelPowerFactor){
       console.log("Called the \"setFaultLevelPowerFactor\" action");
-      this.store.dispatch(setFaultLevelPowerFactor({typeOfFaultLevel:"Phase", faultLevelPowerFactor: this.phaseFaultLevels!.powerFactor}));
+      this.store.dispatch(setFaultLevelPowerFactor({typeOfFaultLevel:"Phase", faultLevelPowerFactor: powerFactor!}));
     }
 
     this.updateIsValidPhaseFaultLevels();
   }
 
-  onPhaseFaultLevelZeEditComplete(): void {
-    console.log("Entered the \"onUpdatePhaseFaultLevelZe\" function");
+  onPhaseFaultLevelZeEditComplete(ze: number | null): void {
+    console.log("Entered the \"onPhaseFaultLevelZeEditComplete\" function");
 
-    this.isValidPhaseFaultLevelZe = isNumberValid(this.phaseFaultLevels!.ze, this.phaseFaultLevelsOptions!.ze);
+    if (!this.phaseFaultLevelsOptions) { return; }
+
+    this.isValidPhaseFaultLevelZe = isNumberValid(ze, this.phaseFaultLevelsOptions.ze);
 
     if(this.isValidPhaseFaultLevelZe){
       console.log("Called the \"setFaultLevelZe\" action");
-      this.store.dispatch(setFaultLevelZe({typeOfFaultLevel:"Phase", faultLevelZe: this.phaseFaultLevels!.ze}));
+      this.store.dispatch(setFaultLevelZe({typeOfFaultLevel:"Phase", faultLevelZe: ze!}));
     }
 
     this.updateIsValidPhaseFaultLevels();
