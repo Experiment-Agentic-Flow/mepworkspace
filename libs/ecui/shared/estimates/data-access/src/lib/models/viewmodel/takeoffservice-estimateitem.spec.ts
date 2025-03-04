@@ -1,6 +1,6 @@
 import { TakeoffServiceEstimateItem } from "./takeoffservice-estimateitem";
 import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from "../dto/estimate-item";
-import { EstimateDataSource } from '@hcworkspace/ecui/shared/estimates/feature';
+import { CostItem, EstimateDataSource } from '@hcworkspace/ecui/shared/estimates/feature';
 
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { Estimate } from "@hcworkspace/ecui/shared/estimates/feature"
@@ -8,6 +8,7 @@ import { TranslocoTestingModule, TranslocoService  } from "@ngneat/transloco";
 import { TestBed } from "@angular/core/testing";
 import { TranslocoHelper } from 'libs/ecui/utils-common/src/lib/test/transloco-helper';
 import { EstimateFieldsLoader } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateFieldsLoader';
+import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
 
 describe('TakeoffServiceEstimateItem', () => {
     let estimate: Estimate;
@@ -69,5 +70,33 @@ describe('TakeoffServiceEstimateItem', () => {
 
         expect(ei.id).toBe(estItem.id);
         expect(ei.isNormalItem).toBeFalsy();
-      })
+      });
+
+      it('should totalizeCosts', () => {
+        let estItem =  new EstimateItem("EstimateId", 'EstItemId');
+        estItem.assemblyHeaderId = '124';
+        estItem.assemblyMemberId = '';
+        estItem.takeoffQuantity = 10;
+        estItem.takeoffQuantityAdjusted = 10;
+        estItem.takeoffQuantityMultiplier = 1;
+        estItem.total = 0;
+        estItem.totalUnitCost = 0;
+
+        TakeoffServiceEstimateItem.totalizeCosts(estItem, false);
+        TakeoffServiceEstimateItem.totalizeCosts(estItem, true);
+        expect(estItem.total).toBe(0);
+
+        let cost = new CostItem("EstimateId", "ci_id");
+        cost.costCategory = CostCategory.Labor;
+        cost.unitCost = 10;
+        cost.unitCostAdjusted = 10;
+        cost.total = 100;
+        cost.totalAdjusted = 100;
+
+        estItem.costs ={};
+        estItem.costs["Labor"] = cost;
+        TakeoffServiceEstimateItem.totalizeCosts(estItem, true);
+        expect(estItem.total).toBe(100);
+
+      });     
 });

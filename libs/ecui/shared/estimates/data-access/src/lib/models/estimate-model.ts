@@ -13,208 +13,33 @@ import {
   EstimateItemParentHeader,
 } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
 import { CostItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/CostItem';
+import { BrowserListItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 // NOTE:
 // The name for this file, estimate-model.ts, is confusing.  
 // These classes were created for the "Add Items and Assemblies to an Estimate" component 
 
 
-// This is an item that lives in the center panel of the Add Items To Estimate browser dialog - it
-// contains a cost library assembly or a cost library item
-export class BrowserListItem {
-  constructor() {
-  }
-
-  protected dto: ItemDto | AssemblyDto | WbsItemDto = {} as ItemDto;
-
-  isItem: boolean = true;
-  isAssembly: boolean = false;
-  isWbsItemHeader: boolean = false; // an item or assembly row that has wbs data in it (i.e. group header rows in the item/assembly list)
-  costLibraryId = '';
-
-  divElement: ElementRef;
-  isRowSelected = false;
-  costCenterId = '';
-
-  static createFromWbsItemDto(wbsItemDto: WbsItemDto): BrowserListItem {
-    const estimateTakeoffItem = new BrowserListItem();
-
-    estimateTakeoffItem.dto = wbsItemDto;
-
-    estimateTakeoffItem.isItem = false;
-    estimateTakeoffItem.isAssembly = false;
-    estimateTakeoffItem.isWbsItemHeader = true;
-  
-    return estimateTakeoffItem;
-  }
-
-  static createFromItemDto(itemDto: ItemDto, costCenterId: string): BrowserListItem {
-    const estimateTakeoffItem = new BrowserListItem();
-    if (itemDto)
-      estimateTakeoffItem.dto = itemDto;
-
-    estimateTakeoffItem.costCenterId = costCenterId;
-
-    estimateTakeoffItem.isItem = true;
-    estimateTakeoffItem.isAssembly = false;
-    estimateTakeoffItem.isWbsItemHeader = false;
-
-    return estimateTakeoffItem;
-  }
-
-  static createFromAssemblyDto(assemblyDto: AssemblyDto, costCenterId: string): BrowserListItem {
-    const estimateTakeoffItem = new BrowserListItem();
-    if (assemblyDto)
-      estimateTakeoffItem.dto = assemblyDto;
-      
-    estimateTakeoffItem.costCenterId = costCenterId;
-
-    estimateTakeoffItem.isItem = false;
-    estimateTakeoffItem.isAssembly = true;
-    estimateTakeoffItem.isWbsItemHeader = false;
-
-    return estimateTakeoffItem;
-  }
-
-  toAddEstimateTakeoffItem(): AddEstimateTakeoffItem {
-    const item = new AddEstimateTakeoffItem();
-    Object.assign(item, this);
-    return item; 
-  }
-
-  get description(): string {
-    let description = "";
-    if (this.isItem) {
-      description = (this.dto as ItemDto).description ?? "";
-    } else if (this.isAssembly) {
-      description = (this.dto as AssemblyDto).description ?? "";
-    } else if (this.isWbsItemHeader) {
-      const dto = this.dto as WbsItemDto;
-      description = dto.code ? (dto.code + " - " + dto.name) : dto.name;
-    }
-
-    return description;
-  }
-
-  set description(value: string) {
-    if (this.isItem) {
-      (this.dto as ItemDto).description = value;
-    } else if (this.isAssembly) {
-      (this.dto as AssemblyDto).description = value;
-    }     
-  }
-
-  get unit(): string {
-    let value: string;
-
-    if (this.isItem) 
-      value = ((this.dto) as ItemDto).takeoffUnit;
-    else if (this.isAssembly) 
-      value = ((this.dto) as AssemblyDto).unit;
-    else if (this.isWbsItemHeader)
-      value = "";
-
-    return value ?? "";
-  }
-
-  get partNumber(): string {
-    let value: string;
-
-    if (this.isItem) 
-      value = ((this.dto) as ItemDto).partNumber;
-    else if (this.isAssembly) 
-      value = ((this.dto) as AssemblyDto).partNumber;
-    
-    return value ?? "";
-  }
-
-  get id(): string {
-    return this.dto.id ?? "";
-  }
-
-  set id(value: string) {
-    this.dto.id = value;
-  }
-
-  get code(): string {
-    let value: string;
-    if (this.isItem)
-      value = (this.dto as ItemDto).code;
-    else if (this.isAssembly)
-      value = (this.dto as AssemblyDto).code;  
-    else if (this.isWbsItemHeader)
-      value = " ";
-
-    return value ?? ""; 
-  }
-
-  set code(value: string) {
-    if (this.isItem)
-      (this.dto as ItemDto).code = value;
-    else if (this.isAssembly)
-      (this.dto as AssemblyDto).code = value;  
-  }
-  
-  get keyFieldDisplayValue(): string {
-    let value = "";
-    // if we someday support compound keys, add code here
-    value += this.dto.code ?? "";
-
-    return value;
-   }
-
-  get descValue(): string {
-    let value = "";
-
-    value += this.description;
-
-    return value;
-  }
-
-  get workBreakDownIds(): { [wbsTypeCode: string]: string } {
-    let value: { [wbsTypeCode: string]: string };
-
-    if (this.isItem)
-      value = (this.dto as ItemDto).workBreakDownIds;
-    else if (this.isAssembly)
-      value = (this.dto as AssemblyDto).workBreakDownIds;  
-
-    return value ?? {};
-  }
-
-  set workBreakDownIds(value: { [wbsTypeCode: string]: string }) {
-    if (this.isItem)
-      (this.dto as ItemDto).workBreakDownIds = value;
-    else if (this.isAssembly)
-      (this.dto as AssemblyDto).workBreakDownIds = value;  
-  }
-
-  get costs(): { [costTypeCode: string]: CostDto } {
-    if (this.isItem)
-      return (this.dto as ItemDto).costs ?? {};
-    
-    return {};
-  }
-
-  set costs(value: { [costTypeCode: string]: CostDto }) {
-    if (this.isItem)
-      (this.dto as ItemDto).costs = value;
-  }
-}
-
 // this is an item that lives in the upper right panel of the Add Items To Estimate browser dialog - it
 // is contains cost library assembly or a cost library item with the ability to change the description
 //
 export class AddEstimateTakeoffItem extends BrowserListItem {
-  constructor(dto = new ItemDto()) {
+  constructor(browserListItem?: BrowserListItem) {
     super();
+    if (browserListItem) {
+      this.loadFromBrowserListItem(browserListItem);
+    }
+
     this.descriptionLogic = new TextInputLogic();
-    this.dto = dto;
   }
 
   assemblyMembersResolved: ItemDto[] = [];
   descriptionLogic: TextInputLogic;
   onEditDesc = false;
+
+  loadFromBrowserListItem(browserListItem: BrowserListItem) {
+    Object.assign(this, browserListItem);
+  }
 
   toEstimateItem(estimate: Estimate): EstimateItem {
     let estimateItem: EstimateItem;
@@ -328,7 +153,7 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
     costLibraryId: string,
     costLibraryItemLookup: (id: string, itemGotDeleted?: boolean) => ItemDto
   ): AddEstimateTakeoffItem {
-    let takeoffItem = browserListItem.toAddEstimateTakeoffItem();
+    let takeoffItem = new AddEstimateTakeoffItem(browserListItem);
 
     //deep clone the Takeoff item
     let estimateTakeoffItem = cloneDeep(takeoffItem);

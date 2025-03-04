@@ -1,8 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter, SimpleChanges, ViewChild, OnDestroy } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { AssemblyMember, AssemblyDto, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { AssemblyMember, AssemblyDto, Item, BrowserListItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Variable, FormulaTools, Formula, FormulaMetaData} from '@hcworkspace/ecui/shared/formulas/model';
 import { FieldPath, RepositoryByKey } from "@hcworkspace/ecui/utils-common";
 import { BsComponentModalComponent, FormulaDefinitionChanges, SuggestionSelection, TextInputLogic, UnitSearchProvider } from '@hcworkspace/ecui/ui-common';
@@ -56,7 +55,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
 
   addItemFromDialog: boolean = false;
   
-  @Output() itemAdd = new EventEmitter<AddEstimateTakeoffItem>();
+  @Output() itemAdd = new EventEmitter<BrowserListItem>();
   @Output() fieldChanged = new EventEmitter<{ fieldName: string, value: string | number | boolean | object, isAddItem?: boolean }>();
   @Output() tabSelectionReset = new EventEmitter<boolean>();
   private translationLanguageChanged: TranslationLanguageChanged;
@@ -137,26 +136,25 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
     }
   }
 
-  closeChangeMemberBrowserPopup(event: { takeoffItems: AddEstimateTakeoffItem[] }, confirmClicked: boolean) {
+  closeChangeMemberBrowserPopup(event: { takeoffItems: BrowserListItem[] }, confirmClicked: boolean) {
     this.addItemFromDialog = false;
     if (this.changeMemberBrowserPopup) {
       // Hide it first or it'll cover busy spinner
       this.changeMemberBrowserPopup.hide();
     }
 
-    if (confirmClicked && event) {
-      const addEstimateTakeoffItems = event.takeoffItems ?? [];
-      const addEstimateTakeoffItem = addEstimateTakeoffItems[0];
+    if (confirmClicked && event?.takeoffItems?.length) {
+      const takeoffItem = event.takeoffItems[0];
       // added below code for bugfix/MEPTW-1796, made changes to display only CL item code.
-      this.itemLogic.value = addEstimateTakeoffItem.code;//takeoffCode ?? "";
-      this.itemDescriptionLogic.value = addEstimateTakeoffItem.description ?? "";
-      if ( ! addEstimateTakeoffItem.isAssembly) {
+      this.itemLogic.value = takeoffItem.code;//takeoffCode ?? "";
+      this.itemDescriptionLogic.value = takeoffItem.description ?? "";
+      if ( ! takeoffItem.isAssembly) {
         const changes = new FormulaDefinitionChanges(this.assemblyMember.id);
-        changes.unit = addEstimateTakeoffItem.unit ?? "";
+        changes.unit = takeoffItem.unit ?? "";
         this.addItemFromDialog = true;
-        this.onFormulaDefinitionChanged(changes, addEstimateTakeoffItem.id);
+        this.onFormulaDefinitionChanged(changes, takeoffItem.id);
       }
-      this.itemAdd.emit(addEstimateTakeoffItem);
+      this.itemAdd.emit(takeoffItem);
     }
   }
 

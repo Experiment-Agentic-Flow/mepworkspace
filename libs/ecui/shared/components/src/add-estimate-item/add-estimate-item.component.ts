@@ -19,7 +19,6 @@ import {
   WbsLoadSaveService 
   } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsAttribute } from './attributes/models/wbs-attribute';
-import { BrowserListItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import {
   FieldPath,
@@ -48,6 +47,7 @@ import { UserAppSettingManager } from '../user-appsettings/user-appsettings-mana
 import { UserAppSettingsAddItemsToEstimateBrowser, UserDataModelValue } from '../models/user-app-data-model';
 import { BrowserListWbsItem, WbsHierarchy, WbsType, WbsItem, } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsItemsBrowser } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
+import { BrowserListItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 // TODO:  This AddEstimateItemComponent component is not really named correctly.
 //        It does not "add" EstimateItems.
@@ -86,9 +86,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   @Input() singleSelectOnlyTitle = "";  
   @Input() libraryId: string;
   @Input() hideTakeoffSection = false;
-  @Output() cancelClicked = new EventEmitter<{ takeoffItems?: AddEstimateTakeoffItem[], attributeWbsTypeIds?: string[]}>();
-  @Output() okClicked = new EventEmitter<{ takeoffItems: AddEstimateTakeoffItem[], attributeWbsTypeIds?: string[], wbsItemId: string}>();
-  @Output() selectedTakeoffItemEvent = new EventEmitter<AddEstimateTakeoffItem>();
+  @Output() cancelClicked = new EventEmitter<{ takeoffItems?: BrowserListItem[], attributeWbsTypeIds?: string[]}>();
+  @Output() okClicked = new EventEmitter<{ takeoffItems: BrowserListItem[], attributeWbsTypeIds?: string[], wbsItemId: string}>();
+  @Output() selectedTakeoffItemEvent = new EventEmitter<BrowserListItem>();
 
   wbsHierarchies: WbsHierarchy[] = [];
   wbsHierarchiesAndNone: WbsHierarchy[] = [];

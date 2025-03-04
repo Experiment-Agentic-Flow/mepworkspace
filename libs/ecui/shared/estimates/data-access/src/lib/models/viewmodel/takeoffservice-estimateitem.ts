@@ -1,7 +1,7 @@
+import { CostItem, CostItemBase, EstimateItem } from "@hcworkspace/ecui/shared/estimates/feature";
 import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from "../dto/estimate-item";
 import { Undefined } from "@hcworkspace/ecui/utils-common";
-import { EstimateItem } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem";
-import { CostItem } from "libs/ecui/shared/estimates/feature/src/lib/data/CostItem";
+
 
 // this is just a utility class with static methods.  Ideally this will move to estimate utils library
 export class TakeoffServiceEstimateItem {
@@ -41,11 +41,15 @@ export class TakeoffServiceEstimateItem {
         EstimateItem.initializeCalculationValues(estimateItem);
         estimateItem.totalUnitCost = 0;
         estimateItem.total = 0;
+        TakeoffServiceEstimateItem.totalizeCosts(estimateItem, checkConsistency)
+    }
+
+    static totalizeCosts(estimateItem: EstimateItem, checkConsistency: boolean) {
         // TODO: Improve UT coverage here and other places
         if (estimateItem.costs) {
-            const isGroupRow = estimateItem.isAssemblyHeader; 
             Object.keys(estimateItem.costs).forEach(costTypeCode => {
                 const cost = estimateItem.costs[costTypeCode];
+                const isGroupRow = estimateItem.isAssemblyHeader; 
                 // catch empty items and skip them
                 if ( ! CostItem.isCostItemEmpty(cost)) {
                     if (checkConsistency) {
@@ -58,6 +62,7 @@ export class TakeoffServiceEstimateItem {
                             CostItem.initializeCalculationValues(cost, costTypeFlags, estimateItem.takeoffQuantityAdjusted);
                         }
                     }
+
                     estimateItem.totalUnitCost += Undefined.toZero(cost.unitCostAdjusted);
                     estimateItem.total += Undefined.toZero(cost.totalAdjusted);
                 }

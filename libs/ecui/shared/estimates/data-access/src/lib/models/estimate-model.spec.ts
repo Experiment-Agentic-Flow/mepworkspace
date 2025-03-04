@@ -5,11 +5,10 @@ import {
   CostDto,
   ItemDto
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { AssemblyMember, AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { AssemblyMember, AssemblyDto, BrowserListItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { BrowserListWbsItem, WbsItem, WbsItemDto} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import {
-  AddEstimateTakeoffItem,
-  BrowserListItem,
+  AddEstimateTakeoffItem
 } from './estimate-model';
 import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { EstimateItem, EstimateDataSource, Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -87,7 +86,7 @@ describe('EstimateModel', () => {
     itemDto.workBreakDownIds = {};
 
     let bli = BrowserListItem.createFromItemDto(itemDto, 'center');
-    addEstimateTakeoffItem = bli.toAddEstimateTakeoffItem();
+    addEstimateTakeoffItem.loadFromBrowserListItem(bli);
 
     expect(addEstimateTakeoffItem).toBeDefined();
     expect(addEstimateTakeoffItem.keyFieldDisplayValue).toBe(itemDto.code);
@@ -125,7 +124,7 @@ describe('EstimateModel', () => {
     assemblyDto.variables.push(variable);
 
     bli = BrowserListItem.createFromAssemblyDto(assemblyDto, 'center');
-    addEstimateTakeoffItem = bli.toAddEstimateTakeoffItem();
+    addEstimateTakeoffItem.loadFromBrowserListItem(bli);
     testGetProps(addEstimateTakeoffItem, false);
     setProps(addEstimateTakeoffItem);
     addEstimateTakeoffItem.assemblyMembersResolved.push(new ItemDto());
@@ -184,7 +183,8 @@ describe('EstimateModel', () => {
     itemDto.takeoffUnit = 'sqft';
     itemDto.workBreakDownIds = {};
 
-    let addEstimateTakeoffItem = BrowserListItem.createFromAssemblyDto(assemblyDto, "").toAddEstimateTakeoffItem();
+    let addEstimateTakeoffItem = new AddEstimateTakeoffItem(BrowserListItem.createFromAssemblyDto(assemblyDto, ""));
+
     addEstimateTakeoffItem.assemblyMembersResolved = [itemDto];
     expect(addEstimateTakeoffItem.keyFieldDisplayValue).toBeDefined();
     expect(addEstimateTakeoffItem.descValue).toBeDefined();
@@ -199,7 +199,7 @@ describe('EstimateModel', () => {
     //MEPTW-2914 bug- the assembly member item in estimate should contain updated description
     expect(estItem.childItems[0].description).toEqual(assemblyMember.description);
 
-    addEstimateTakeoffItem = BrowserListItem.createFromAssemblyDto(undefined, "").toAddEstimateTakeoffItem();    
+    addEstimateTakeoffItem = new AddEstimateTakeoffItem(BrowserListItem.createFromAssemblyDto(undefined, ""));    
     expect(addEstimateTakeoffItem.id).toEqual('');
     expect(addEstimateTakeoffItem.code).toEqual('');
     expect(addEstimateTakeoffItem.unit).toEqual('');
@@ -209,7 +209,7 @@ describe('EstimateModel', () => {
     expect(addEstimateTakeoffItem.workBreakDownIds).toEqual({});
 
     // else path
-    const addEstimateTakeoffItem2 = BrowserListItem.createFromItemDto(new ItemDto(), "").toAddEstimateTakeoffItem();    
+    const addEstimateTakeoffItem2 = new AddEstimateTakeoffItem(BrowserListItem.createFromItemDto(new ItemDto(), ""));    
     addEstimateTakeoffItem2.toEstimateItem(estimate);
     expect(addEstimateTakeoffItem2.code).toEqual('');
     addEstimateTakeoffItem2.code = undefined;
@@ -235,7 +235,7 @@ describe('EstimateModel', () => {
     wbsDto.name = 'test';
 
     expect(bli.unit).toBeFalsy();
-    expect(bli.code).toBe(" ");
+    expect(bli.code).toBe("");
     expect(bli.unit).toBeFalsy();
     expect(bli.partNumber).toBeFalsy();    
     bli.workBreakDownIds = { CSI: "1"};

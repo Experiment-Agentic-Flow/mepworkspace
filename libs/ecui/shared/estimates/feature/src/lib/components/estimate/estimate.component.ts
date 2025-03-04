@@ -23,7 +23,6 @@ import {
   EstimatesFacade,
   EstimateItemHistoryService,
   EstimateItemsFacade,
-  BrowserListItem,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription } from 'rxjs';
@@ -204,6 +203,7 @@ import {
 import { CostItem } from '../../data/CostItem';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { UserDataModelValue } from '@hcworkspace/ecui/shared/components';
+import { BrowserListItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -1919,7 +1919,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         if (!wbsItemId)
           wbsItem = wbsType.unassignedWbsItem as WbsItem;
         else
-          wbsItem = this.estimate.wbsItems.firstOrDefault(wi => wi.id === wbsItemId && wi.wbsType.id == wbsType.id);
+          wbsItem = this.estimate.wbsItems.firstOrDefault(wi => wi.id === wbsItemId);
 
         if (wbsType && wbsItem) {
           let trackableChangeUpdate = focus.estimateItem.assignWbsItemByWbsTypeCode(wbsType.code, wbsItem);
