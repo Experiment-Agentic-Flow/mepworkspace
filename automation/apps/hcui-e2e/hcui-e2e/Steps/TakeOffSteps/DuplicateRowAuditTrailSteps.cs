@@ -78,7 +78,6 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
     public void WhenTheEstimatorSelectsASingleRowToDuplicateAndEditsWbs()
     {
       _auditTrailHelper.ClickDuplicateButtonInAuditTrailForGraphical(index);
-      //_auditTrailPage.EnterCountForDuplicateAssembly(countQuantity);
       _waitHelper.PowerNap("large");
       _wbsHelper.SelectWbsTagOnDuplicatePanel(wbsTag);
       _auditTrailPage.ClickMultipleDuplicateButton();
@@ -91,7 +90,6 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
     public void WhenTheEstimatorSelectsASingleRowToDuplicateAndEditsTheDrawing()
     {
       _auditTrailHelper.ClickDuplicateButtonInAuditTrailForGraphical(index);
-     // _auditTrailPage.EnterLengthForDuplicateAssembly(lengthQuantity);
       _waitHelper.PowerNap("large");
       _auditTrailPage.SelectDrawingFromDuplicatePanelList(scale[2].oneEighthToOne);
       _auditTrailPage.ClickMultipleDuplicateButton();
