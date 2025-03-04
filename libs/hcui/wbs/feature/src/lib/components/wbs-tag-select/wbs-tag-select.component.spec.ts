@@ -3,11 +3,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsTagSelectComponent } from './wbs-tag-select.component';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 import { BehaviorSubject, Subject, of } from 'rxjs';
+import { CreateWbsTagComponent } from '../create-wbs-tag/create-wbs-tag.component';
 
 describe('WbsTagSelectComponent', () => {
   let component: WbsTagSelectComponent;
@@ -40,7 +41,6 @@ describe('WbsTagSelectComponent', () => {
   beforeEach(() => {
     wbsFacade = MockService(WbsFacade);
     spyOnAllFunctions(wbsFacade);
-    wbsFacade.isCreateWbsTagPopupVisible = signal(false);
     wbsFacade.selectedTagsForMultipleDuplicate = signal([]);
     wbsFacade.wbsNodes = signal([]);
     (wbsFacade.categoryWbsTagId = signal('')),
@@ -62,6 +62,7 @@ describe('WbsTagSelectComponent', () => {
         { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
         { provide: WbsFacade, useValue: wbsFacade },
       ],
+      declarations: [MockComponent(CreateWbsTagComponent)]
     }).compileComponents();
   });
 
@@ -333,7 +334,7 @@ describe('WbsTagSelectComponent', () => {
   });
 
   describe('onCreateNewTagClick', () => {
-    it('should set isCreateWbsTagPopupVisible on true and categoryWbsTagId when create new tag is clicked', () => {
+    it('should set isCreateWbsPopupVisible on true activate it when create new tag is clicked', () => {
       wbsFacade.wbsNodes = signal(allWbsList);
       const initialSelection = {
         id: '1',
@@ -357,11 +358,16 @@ describe('WbsTagSelectComponent', () => {
       wbsFacade.selectedTagsForMultipleDuplicate = signal(selectedNodesExtended);
 
       createComponent({ wbsTreeId: '1' });
-      const isCreateWbsTagPopupVisibleSpy = jest.spyOn(wbsFacade.isCreateWbsTagPopupVisible, 'set');
+      const isCreateWbsTagPopupVisibleSpy = jest.spyOn(component.isCreateWbsPopupVisible, 'set');
       const categoryWbsTagIdSpy = jest.spyOn(wbsFacade.categoryWbsTagId, 'set');
 
       component.onCreateNewTagClick();
+      
+      const createWbsPopupComponent = fixture.debugElement
+        .query(By.directive(CreateWbsTagComponent))
+        .injector.get(CreateWbsTagComponent);
 
+      expect(createWbsPopupComponent).toBeTruthy();
       expect(isCreateWbsTagPopupVisibleSpy).toHaveBeenCalledWith(true);
       expect(categoryWbsTagIdSpy).toHaveBeenCalledWith('1');
     });
@@ -394,6 +400,24 @@ describe('WbsTagSelectComponent', () => {
       component.onCreateNewTagClick();
 
       expect(component.ngSelect.close).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('closeCreateNewTagPopUp', () => {
+    it('should set isCreateWbsPopupVisible on false and canDestroyCreateWbsPopup on true when closeCreateNewTagPopUp is called', () => {
+      // Arrange
+      createComponent();
+      const isCreateWbsTagPopupVisibleSpy = jest.spyOn(component.isCreateWbsPopupVisible, 'set');
+      
+      const createWbsPopupComponent = fixture.debugElement
+        .query(By.directive(CreateWbsTagComponent))
+        .injector.get(CreateWbsTagComponent);
+
+      // Act
+      createWbsPopupComponent.canDestroyPopup.emit(true);
+
+      // Assert
+      expect(isCreateWbsTagPopupVisibleSpy).toHaveBeenCalledWith(false);
     });
   });
 
