@@ -24,7 +24,6 @@ export const environment: IEnvironment = {
     settings: true,
     layerTemplates: false,
     automateTakeoffTool: false,
-    autoCountTool: false,
     areaTool: false,
     mergeSplit: false,
     multiPageRuns: false,
