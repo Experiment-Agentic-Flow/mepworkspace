@@ -1,5 +1,5 @@
-import { CommandState } from "libs/ecui/ui-common/src/lib/components/ui-commands/services/command-router";
-import { CommandExecuter } from "libs/ecui/ui-common/src/lib/components/ui-commands/services/command-executer";
+import { CommandState } from '@hcworkspace/ecui/ui-common';
+import { CommandExecuter } from '@hcworkspace/ecui/ui-common';
 
 export abstract class SpreadsheetRowCellCommandExecuter extends CommandExecuter {
     constructor(commandPrefix: string, commandNames: Object) {

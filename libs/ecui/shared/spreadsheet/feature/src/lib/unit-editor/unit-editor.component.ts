@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { UnitSearchProvider, SuggestionSelection } from 'libs/ecui/ui-common/src/lib/components/autoComplete/search-providers';
-import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
+import { UnitSearchProvider, SuggestionSelection } from '@hcworkspace/ecui/ui-common';
+import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 
@@ -12,7 +12,6 @@ export class UnitCustomEditor {
 }
 
 @Component({
-  // tslint:disable-next-line: component-selector
     selector: 'unit-editor',
     templateUrl: './unit-editor.component.html',
   standalone: false
@@ -21,8 +20,6 @@ export class UnitEditorComponent {
     @Output() editEnded = new EventEmitter<{dataItem: {id: string}, fieldName: string, value: string, method: ChangeMethod, rectypeId: string}>();
     @Output() dropdownChanged = new EventEmitter<boolean>();
 
-    // should not have viewState passed in here
-    //@Input() viewState: /*Spreadsheet*/ViewState;
     @Input() width: string;
     @Input() height: string;
     @Input() fieldName: string;

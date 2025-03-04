@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
+import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { GridOptions, RowHeight } from '@hcworkspace/ecui/ui-common-model';
 

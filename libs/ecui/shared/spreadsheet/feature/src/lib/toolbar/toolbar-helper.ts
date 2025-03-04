@@ -2,7 +2,7 @@ import { TranslocoService } from "@ngneat/transloco";
 import { CommandRouter, CommandState, FindCommandNames, ViewSelection } from "@hcworkspace/ecui/ui-common";
 import { UndoRedoStack } from "@hcworkspace/ecui/utils-common";
 import { Subscription } from "rxjs";
-import { SpreadsheetClipboard } from "libs/ecui/ui-common/src/lib/spreadsheet-clipboard/spreadsheet-clipboard";
+import { SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetRowCellCommandNames } from "../spreadsheet-command/spreadsheetrowcell-commandnames";
 
 export class ToolbarItem {
