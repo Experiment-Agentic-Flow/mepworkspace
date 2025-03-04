@@ -59,3 +59,9 @@
   border-radius: 5px;
   background: #cbcdd6;
 }
+
+.visible-column-section {
+  height: calc(100vh - 445px);
+  display: flex;
+  flex-direction: column;
+}
