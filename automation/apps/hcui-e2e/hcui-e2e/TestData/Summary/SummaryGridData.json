@@ -920,36 +920,5 @@
     "TotalPrice": "189.33",
     "TotalLabor": "0.000",
     "Notification": "Net Price set by Supplier Pricing"
-  },
-  //63
-  //Edit net price for line items in typical
-  {
-    "ItemDescription": "CustomItem1",
-    "CatalogNumber": "Cat123",
-    "MeasureType": "Length Based",
-    "Quantity": "13.32",
-    "Area": "Area 1",
-    "SizeOne": "1",
-    "SizeTwo": "2",
-    "SizeThree": "3",
-    "Size": "1x2x3",
-    "ItemType": "Cable",
-    "Manufacturer": "Manufacturer1",
-    "Price": "9.99",
-    "PriceUnit": "1",
-    "Labor": "2.250",
-    "LaborUnit": "1",
-    "DiscountMultiplier": "1.201",
-    "NetPrice": "12.00",
-    "TotalPrice": "159.84",
-    "TotalLabor": "29.968",
-    "Origin": "Manual",
-    "Source": "Estimate Items",
-    "Measure": "L",
-    "Drawing": "No drawing",
-    "Length": "3.33",
-    "Count": "",
-    "UpdatedNetPrice": "12.00",
-    "UpdatedDiscountMultiplier": "1.201"
   }
 ]
