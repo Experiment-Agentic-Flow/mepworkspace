@@ -34,7 +34,7 @@ import {
 } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
 import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
-import { ContextMenu } from "@hcworkspace/ecui/ui-common";
+import { ContextMenu, EmptyStateData } from "@hcworkspace/ecui/ui-common";
 import {
   WbsTypeClients,
   WbsEstimateIntersectDto,
@@ -1622,8 +1622,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   panelToolbarChangeView(isEstimateItemView: boolean, isTakeoffView: boolean, isTotalsView: boolean) {
-    this.panelToolbarItemFilter.disabled = !(isEstimateItemView && !isTakeoffView);
-    this.panelToolbarItemGroupSort.disabled = !(isEstimateItemView && !isTakeoffView);
     this.panelToolbarItemTakeoffCalc.disabled = !(isEstimateItemView && !isTotalsView);
   }
 
@@ -2174,13 +2172,74 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return this.selectedEstimateViewId === ViewInfoKeys.TotalsPage ? this.totalFunctors : undefined;
   }
 
-  private isTakeoffView(view: ViewInfo) {
+  isTakeoffView(view: ViewInfo) {
     let isTakeoffView = false;
     if (view && view.key === ViewInfoKeys.Takeoff) {
       isTakeoffView = true;
     }
 
     return isTakeoffView;
+  }
+
+  isTotalsPageView(view: ViewInfo) {
+    let isTakeoffView = false;
+    if (view && view.key === ViewInfoKeys.TotalsPage) {
+      isTakeoffView = true;
+    }
+
+    return isTakeoffView;
+  }
+
+  get isSortingViewDisabled(): boolean {
+    const viewInfo = this.viewState.getViewInfo();
+    return this.isTakeoffView(viewInfo) || this.isTotalsPageView(viewInfo);
+  }
+
+  get sortingViewDisabledEmptyStateData(): EmptyStateData {
+    if ( ! this.isSortingViewDisabled)
+      return undefined;
+
+    const viewInfo = this.viewState.getViewInfo();
+    let keyGuide = "";
+    if (this.isTakeoffView(viewInfo)) {
+      keyGuide = "sortingPanel.disabledTakeoffViewGuide";
+    } else if (this.isTotalsPageView(viewInfo)) {
+      keyGuide = "sortingPanel.disabledTotalsPageViewGuide";
+    }
+
+    const emptyStateData = new EmptyStateData();
+    emptyStateData.title = this.translation.translate("sortingPanel.disabledText");
+    if (keyGuide) {
+      emptyStateData.innerText = this.translation.translate(keyGuide);
+    }
+
+    return emptyStateData;
+  }
+
+  get isFilteringViewDisabled(): boolean {
+    const viewInfo = this.viewState.getViewInfo();
+    return this.isTakeoffView(viewInfo) || this.isTotalsPageView(viewInfo);
+  }
+
+  get filteringViewDisabledEmptyStateData(): EmptyStateData {
+    if ( ! this.isFilteringViewDisabled)
+      return undefined;
+
+    const viewInfo = this.viewState.getViewInfo();
+    let keyGuide = "";
+    if (this.isTakeoffView(viewInfo)) {
+      keyGuide = "filteringPanel.disabledTakeoffViewGuide";
+    } else if (this.isTotalsPageView(viewInfo)) {
+      keyGuide = "filteringPanel.disabledTotalsPageViewGuide";
+    }
+
+    const emptyStateData = new EmptyStateData();
+    emptyStateData.title = this.translation.translate("filteringPanel.disabledText");
+    if (keyGuide) {
+      emptyStateData.innerText = this.translation.translate(keyGuide);
+    }
+
+    return emptyStateData;
   }
 
   private doChangeView(synchronousRefresh = false) {

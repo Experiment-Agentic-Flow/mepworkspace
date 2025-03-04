@@ -63,9 +63,10 @@
       "all": "All"
     },
     "addModelTemplate": {
-      "templateDropdownLabel":"Template",
-      "savedTemplates":"Saved Templates",
-      "selectTemplate":"Select template..."
+      "templateDropdownLabel": "Template",
+      "savedTemplates": "Saved Templates",
+      "selectTemplate": "Select template...",
+      "templateEdited": "Edited"
     },
     "addModelTakeoffItemsCompleted": "3D Takeoff completed",
     "addModelTakeoffItemsFailed": "3D Takeoff failed"

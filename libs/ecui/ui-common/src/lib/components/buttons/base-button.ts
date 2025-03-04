@@ -1,7 +1,9 @@
 import { Input, Output, EventEmitter, Directive } from "@angular/core";
 import { KeyboardEventKey } from '../common/keyboard';
 
-@Directive()
+@Directive({
+  standalone: false
+})
 // tslint:disable-next-line: directive-class-suffix
 export class BaseButton {
     // Optional

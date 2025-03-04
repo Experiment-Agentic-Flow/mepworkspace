@@ -3,7 +3,7 @@ import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
 import { AddModelDetails, QuantityMappingDetail, Template, TemplateOptions } from '@hcworkspace/livecount/models/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { combineLatest, filter, firstValueFrom, map, Observable, Subject, take, takeUntil } from 'rxjs';
+import { combineLatest, distinctUntilChanged, filter, firstValueFrom, map, Observable, Subject, take, takeUntil } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -49,6 +49,7 @@ export class AddModelsComponent implements OnInit, OnDestroy {
   public saveAsTemplateName = '';
   public templateOptions = TemplateOptions;
   private unsubscribe$ = new Subject<void>();
+  templateEdited: boolean = false;
 
   constructor(
     private modelsFacade: ModelsFacade,
@@ -74,6 +75,10 @@ export class AddModelsComponent implements OnInit, OnDestroy {
 
     this.addModelDialogService.selectedTemplate$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedTemplate) => {
       this.selectedTemplate = selectedTemplate;
+    });
+
+    this.addModelDialogService.templateEdited$.pipe(distinctUntilChanged()).subscribe((edited) => {
+      this.templateEdited = edited;
     });
   }
 
@@ -168,12 +173,12 @@ export class AddModelsComponent implements OnInit, OnDestroy {
 
   public moveToPreviousStep(): void {
     this.currentStep -= 1;
+    this.isSaveAsNewTemplateProcessInitiated = false;
   }
 
   public moveToNextStep(): void {
-    if (this.currentStep !== AddModelSteps.TOIBuilder) {
-      this.currentStep += 1;
-    }
+    this.currentStep += 1;
+    this.isSaveAsNewTemplateProcessInitiated = false;
   }
 
   public onTemplateOptionClicked(option: TemplateOptions): void {

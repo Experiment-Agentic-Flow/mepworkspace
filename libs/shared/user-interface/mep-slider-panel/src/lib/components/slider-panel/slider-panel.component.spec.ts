@@ -6,7 +6,10 @@ import { DxTooltipModule } from 'devextreme-angular';
 import { MockDirective } from 'ng-mocks';
 import { SliderPanelComponent } from './slider-panel.component';
 
-@Directive({ selector: '[cdkTrapFocus]' })
+@Directive({
+  selector: '[cdkTrapFocus]',
+  standalone: false
+})
 class CdkTrapFocusStubDirective {
   @Input() cdkTrapFocus;
 }

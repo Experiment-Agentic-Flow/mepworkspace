@@ -2,6 +2,7 @@ import { Directive, ElementRef, Input, OnChanges } from '@angular/core';
 
 @Directive({
   selector: '[mepWorkBreakdownCategoryColor]',
+  standalone: false
 })
 export class WorkBreakdownCategoryColorDirective implements OnChanges {
   @Input('workBreakdownTrees') workBreakdownTrees: any;

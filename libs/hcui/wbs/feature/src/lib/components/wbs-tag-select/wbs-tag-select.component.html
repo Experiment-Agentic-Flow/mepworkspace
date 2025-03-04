@@ -12,6 +12,7 @@
     [closeOnSelect]="true"
     (open) ="onOpenWbsSelect()"
     [clearOnBackspace]="false"
+    [clearable]="isClearIconVisible()"
   >
     <ng-template ng-header-tmp *transloco="let tc">
       <div class="drawing-select-filter">

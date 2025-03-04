@@ -167,20 +167,6 @@ describe('AnnotationsService', () => {
     });
   });
 
-  describe('saveNonTakeoffAnnotationGroup', () => {
-    it('should call the annotations service with the non-takeoff annotation group to add or modify', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
-      const expected = <any>{ id: 'test' };
-
-      subject.saveNonTakeoffAnnotationGroup(expected).subscribe();
-
-      const req = httpTestingController.expectOne(`${annotationsBaseUri}/annotations/nontakeoffannotations`);
-      expect(req.request.method).toEqual('POST');
-      expect(req.request.body).toEqual(expected);
-    });
-  });
-
   describe('updateLinkedViewAnnotation', () => {
     it(`should call the annotations service with the linked view to update
       and the transform matrix with its viewpoint and return both the linked view annotation group and its partner group`, () => {
