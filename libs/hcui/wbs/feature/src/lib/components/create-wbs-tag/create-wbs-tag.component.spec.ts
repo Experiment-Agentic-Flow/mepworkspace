@@ -71,7 +71,7 @@ describe('CreateWbsTagComponent', () => {
       component.closePopUp();
 
       expect(component.onSubmit).toBeFalsy();
-      expect(canDestroyPopup).toHaveBeenCalledWith(true);
+      expect(canDestroyPopup).toHaveBeenCalled();
       expect(categoryWbsTagIdSpy).toHaveBeenCalledWith('');
       expect(newWbsTagFormResetSpy).toHaveBeenCalled();
       expect(component.currentBreakdown).toBeNull();

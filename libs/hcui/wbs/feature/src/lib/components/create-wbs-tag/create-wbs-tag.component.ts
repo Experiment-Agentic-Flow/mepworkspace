@@ -36,7 +36,7 @@ export class CreateWbsTagComponent {
   availableBreakdowns: { categoryId: string; name: string }[] = [];
   onSubmit = false;
   visible = input<boolean>(false);
-  canDestroyPopup = output<boolean>();
+  canDestroyPopup = output();
 
   constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {
     this.newWbsTagForm = this.formBuilder.group({
@@ -64,7 +64,7 @@ export class CreateWbsTagComponent {
     this.wbsFacade.categoryWbsTagId.set('');
     this.currentBreakdown = null;
     this.newWbsTagForm.reset();
-    this.canDestroyPopup.emit(true);
+    this.canDestroyPopup.emit();
   }
 
   onShown() {
