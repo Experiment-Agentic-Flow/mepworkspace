@@ -15,11 +15,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/estimating/attachments/feature/src/test.ts",
         "tsConfig": "libs/shared/estimating/attachments/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/attachments/feature/karma.conf.js"
+        "jestConfig": "libs/shared/estimating/attachments/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-attachments-feature"]
     }
