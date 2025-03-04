@@ -45,8 +45,8 @@ describe('HangersUiClientService', () => {
       path: 'url/sessions/' + sessionId + '/status',
       body: null,
     };
-    spyOn(httpService, 'executeRequest').and.returnValue(of('Dummy-Result'));
-    spyOn(urlService, 'getURL').and.returnValue('url');
+    jest.spyOn(httpService, 'executeRequest').mockReturnValue(of('Dummy-Result'));
+    jest.spyOn(urlService, 'getURL').mockReturnValue('url');
 
     // Act
     const resultTicket$ = clientService.getDistributionStatus(sessionId);
@@ -76,8 +76,8 @@ describe('HangersUiClientService', () => {
       path: 'url/sessions/' + sessionId + '/calculate',
       body: { key: 'A' },
     };
-    spyOn(httpService, 'executeRequest').and.returnValue(of(expectedTicket));
-    spyOn(urlService, 'getURL').and.returnValue('url');
+    jest.spyOn(httpService, 'executeRequest').mockReturnValue(of(expectedTicket));
+    jest.spyOn(urlService, 'getURL').mockReturnValue('url');
 
     // Act
     const resultTicket$ = clientService.startDistribution(sessionId, expectedCalculation);
@@ -106,8 +106,8 @@ describe('HangersUiClientService', () => {
       path: 'url/ui/' + sessionId + '/ticket',
       body: null,
     };
-    spyOn(httpService, 'executeRequest').and.returnValue(of(expectedTicket));
-    spyOn(urlService, 'getURL').and.returnValue('url');
+    jest.spyOn(httpService, 'executeRequest').mockReturnValue(of(expectedTicket));
+    jest.spyOn(urlService, 'getURL').mockReturnValue('url');
 
     // Act
     const resultTicket$ = clientService.getTicketFromSession(sessionId);
