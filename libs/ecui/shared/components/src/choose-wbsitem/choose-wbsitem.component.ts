@@ -24,6 +24,7 @@ import { UserAppSettingManager } from '../user-appsettings/user-appsettings-mana
 import { UserAppChooseWbsItem, UserDataModelValue } from '../models/user-app-data-model';
 import { BrowserListWbsItem, WbsHierarchy, WbsItem, } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsItemsBrowser } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: "twineworkspace-choose-wbsitem",
@@ -34,6 +35,7 @@ import { WbsItemsBrowser } from '@hcworkspace/ecui/shared/work-breakdown-structu
 export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, ModalAdapterComponent {
   @Input() wbsHierarchyId: string;
   @Input() initialWbsItemId: string;
+  @Input() isUnassignedWbsItem: boolean;
   @Output() cancelClicked = new EventEmitter();
   @Output() okClicked = new EventEmitter<string>();
 
@@ -134,7 +136,7 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
   }
 
   initSucceeded(wbsHierarchy: WbsHierarchy) {
-    this.selectedWbsItemId = this.initialWbsItemId;
+    this.selectedWbsItemId = this.isUnassignedWbsItem ? WbsHierarchy.noneWbsId : this.initialWbsItemId;
     this.wbsHierarchy = wbsHierarchy;
     this.initializeFromWbsHierarchy();
 
@@ -146,17 +148,18 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
     this.focusHelper.requestFocusOnId("choose-wbsitem-search-combobox" + "TextInput");  
   }
 
-  initFailed() {
+  initFailed(error: HttpErrorResponse) {
     this.wbsHierarchy = new WbsHierarchy();
     this.showSnackbar(this.translate("chooseWbsItemBrowser.failedToLoadWbsHierarchy"), SnackbarEntryMessageType.Error);
     this.loading = false;       
   }
 
   // required by Modal Adapter
-  init (initialization: {wbsHierarchyId: string, initialWbsItemId: string}) {
-    const wbsHierarchyIdChanged = this.wbsHierarchyId !== this.wbsHierarchy.id;
+  init (initialization: {wbsHierarchyId: string, initialWbsItemId: string, isUnassignedWbsItem: boolean}) {
+    const wbsHierarchyIdChanged = this.wbsHierarchyId !== initialization.wbsHierarchyId;
     
     this.wbsHierarchyId = initialization.wbsHierarchyId;
+    this.isUnassignedWbsItem = initialization.isUnassignedWbsItem;
     this.initialWbsItemId = initialization.initialWbsItemId;
     
     // if the wbsHierarchyId has not changed, then we don't need to reload it
@@ -166,8 +169,8 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
       next: (wbsHierarchy) => {
         this.initSucceeded(wbsHierarchy);
       },
-      error: (error) => {
-        this.initFailed();
+      error: (error: HttpErrorResponse) => {
+        this.initFailed(error);
       }
     });
   }  
@@ -179,7 +182,8 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    this.init({ wbsHierarchyId: this.wbsHierarchyId, initialWbsItemId: this.initialWbsItemId })
+    if (changes && Object.keys(changes).length)
+      this.init({ wbsHierarchyId: this.wbsHierarchyId, initialWbsItemId: this.initialWbsItemId, isUnassignedWbsItem: this.isUnassignedWbsItem })
   }
 
   ngAfterViewChecked() {

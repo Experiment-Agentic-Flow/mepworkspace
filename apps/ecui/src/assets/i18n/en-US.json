@@ -1048,8 +1048,8 @@
   },
 
   "chooseWbsItemBrowser": {
-    "chooseWbsItem": "Choose Wbs Item",
-    "failedToLoadWbsHierarchy": "Failed to load WbsHierarchy",
+    "chooseWbsItem": "Choose WBS Item",
+    "failedToLoadWbsHierarchy": "Failed to load WBS Hierarchy",
     "searchBarPlaceholder": "Search in Code or Name",
     "searchLabel": "Search:"
   },

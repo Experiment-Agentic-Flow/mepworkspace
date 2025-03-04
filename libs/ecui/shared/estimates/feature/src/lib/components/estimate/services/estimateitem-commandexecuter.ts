@@ -9,6 +9,7 @@ import {
   CommandState,
   SpreadsheetRowCellCommandNames,
   ViewInfoKeys,
+  ViewTableRowsChangedReason,
 } from '@hcworkspace/ecui/ui-common';
 import {
   FieldPath,
@@ -45,6 +46,7 @@ import { WbsChooser } from '../helpers/WbsChooser';
 import { CostItem } from '../../../data/CostItem';
 import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { UserAppSettingsReprice } from '@hcworkspace/ecui/shared/components';
+import { WbsItem } from '../../../data/wbs-hierarchy-type-item';
 
 export class EstimateItemCommandExecuter extends CommandExecuter {
     private readonly _modalAdapters: ModalAdapter[];
@@ -571,7 +573,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           const columnInfo = rowAndCol.columnInfo;
           const cifn = estimateItem.getCostItemAndFieldName(columnInfo.fieldName);        
           if (cifn && (cifn.fieldName === FieldPath.nameof<CostItem>("code") || cifn.fieldName === FieldPath.nameof<CostItem>("labEqCrewName"))) {
-            canOpen = cifn.costItem.costType.costCategory === CostCategory.Labor;
+            canOpen = cifn.costItem?.costType?.costCategory === CostCategory.Labor;
           }
         }
       }
@@ -594,62 +596,163 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         const estimateItem = rowAndCol.row.dataItem as EstimateItem;
         const columnInfo = rowAndCol.columnInfo;
         const cit = estimateItem.getCostItemAndTypeFromFieldName(columnInfo.fieldName);
-        let costItem = cit.costItem;
+        if (cit) {
+          let costItem = cit.costItem;
 
-        modalAdapter.confirmClicked = (result: ChooseCrewResult) => {
-          const estimateItemBefore = estimateItem.clone(undefined, true);
-          const estimateViewRecManager = this.viewState.viewRecManager as EstimateViewRecManager;
+          modalAdapter.confirmClicked = (result: ChooseCrewResult) => {
+            const estimateItemBefore = estimateItem.clone(undefined, true);
+            const estimateViewRecManager = this.viewState.viewRecManager as EstimateViewRecManager;
 
-          if (!costItem) {
-            costItem = estimateItem.createCostItem(cit.costType);
-          }
+            if (!costItem) {
+              costItem = estimateItem.createCostItem(cit.costType);
+            }
 
-          // update the crew and rate and recalc
-          if (result.crewCode) {
-            costItem.code = result.crewCode;
+            if (costItem) {
+              // update the crew and rate and recalc
+              if (result.crewCode) {
+                costItem.code = result.crewCode;
 
-            // update the labor rate and recalc
-            const rateFieldName = EstimateItem.composeCostItemFieldName(costItem, FieldPath.nameof<CostItem>("rate"));
-            const oldValue = costItem.rate;
-            const newValue = result.rate;
-            cit.costItem.rate = newValue;
-            estimateItem.recalcOnFieldChange(rateFieldName, oldValue, newValue);
-          } else {
-            //blank out the crew code, but leave the existing rate
-            cit.costItem.code = "";
-          }
+                // update the labor rate and recalc
+                const rateFieldName = EstimateItem.composeCostItemFieldName(costItem, FieldPath.nameof<CostItem>("rate"));
+                const oldValue = costItem.rate;
+                const newValue = result.rate;
+                costItem.rate = newValue;
+                estimateItem.recalcOnFieldChange(rateFieldName, oldValue, newValue);
+              } else {
+                //blank out the crew code, but leave the existing rate
+                costItem.code = "";
+              }
 
-          costItem.labEqDatabaseId = result.databaseId;
-          costItem.labEqRateTableName = result.rateTableName;
-          costItem.labEqRateTableColumnName = result.rateTableColumnName;
+              costItem.labEqDatabaseId = result.databaseId;
+              costItem.labEqRateTableName = result.rateTableName;
+              costItem.labEqRateTableColumnName = result.rateTableColumnName;
 
-          // create history and save changes
-          const calculateTotalsPage = this.processChangedEstimateItem(
-            estimateItem,
-            estimateItemBefore,
-            ChangeMethod.Edit
-          );
+              // create history and save changes
+              const calculateTotalsPage = this.processChangedEstimateItem(
+                estimateItem,
+                estimateItemBefore,
+                ChangeMethod.Edit
+              );
 
-          if (calculateTotalsPage) {
-            estimateViewRecManager.calculateTotalsPage();
-          }           
+              if (calculateTotalsPage) {
+                estimateViewRecManager.calculateTotalsPage();
+              }           
+            }
 
-          modalAdapter.hide();
-        };
+            modalAdapter.hide();
+          };
 
-        modalAdapter.cancelClicked = (value) => {
-          this.viewState.setFocusOnGrid();
+          modalAdapter.cancelClicked = (value) => {
+            this.viewState.setFocusOnGrid();
 
-          modalAdapter.hide();
-        };
+            modalAdapter.hide();
+          };
 
-        modalAdapter.init(costItem ?? { code: "", labEqDatabaseId: "", labEqRateTableName: "", labEqRateTableColumnName: ""});
-        modalAdapter.show();
+          modalAdapter.init(costItem ?? { code: "", labEqDatabaseId: "", labEqRateTableName: "", labEqRateTableColumnName: ""});
+          modalAdapter.show();
 
-        return true;
+          return true;
+        }
       }
     }
 
     return false;
   }
-}
+
+
+  getFocusCellEstimateItemAndWbsItem(): {estimateItem: EstimateItem, wbsItem: WbsItem} | undefined {
+    const rowAndCol = this.viewState.getFocusCellData();
+    if (rowAndCol && ViewRow.isDataItemRow(rowAndCol.row)) {
+      const estimateItem = rowAndCol.row.dataItem as EstimateItem;
+      if (estimateItem instanceof EstimateItem && ! (estimateItem instanceof EstimateItemParentFooter)) {
+        const wifn = estimateItem.getWbsItemAndFieldName(rowAndCol.columnInfo.fieldName);
+        if (wifn?.wbsItem?.wbsType) {
+          const wbsHierarchy = wifn.wbsItem.wbsType.wbsHierarchy;
+          const wbsTypeLowest = wbsHierarchy.wbsTypes[wbsHierarchy.wbsTypes.length-1];
+          if (wbsTypeLowest) {
+            const bottomWbsItem = estimateItem.wbsItemsByCode[wbsTypeLowest.code];
+            return {estimateItem: estimateItem, wbsItem: bottomWbsItem};
+          }
+        }
+      }
+    }
+    
+    return undefined;
+  }
+
+  //=============================================================================
+  // queryChooseWbsItem: Query handler for ChooseWbsItem
+  //=============================================================================
+  public queryChooseWbsItem(state: CommandState, arg?: any): boolean {
+    const selection = this.viewState.getSelection();
+    let canOpen = false;
+
+    if (selection.isSingleCell) {
+      const wbsCell = this.getFocusCellEstimateItemAndWbsItem();
+      canOpen = !!wbsCell;
+    }
+
+    if (state) 
+      state.isDisabled = !canOpen;
+
+    return canOpen;
+  }
+
+  //=============================================================================
+  // executeChooseWbsItem : Execute handler for ChooseWbsItem
+  //=============================================================================
+  public executeChooseWbsItem(arg?: any): boolean {
+    const estimateViewRecManager = this.viewState.viewRecManager as EstimateViewRecManager;
+    const estimate = estimateViewRecManager.estimate;
+
+    if (this.queryChooseBox(undefined)) {
+      const modalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === "chooseWbsItem");
+      if (modalAdapter) {
+        const wbsCell = this.getFocusCellEstimateItemAndWbsItem();
+
+        if (wbsCell?.wbsItem?.wbsType?.wbsHierarchy) {
+          const wbsType = wbsCell.wbsItem.wbsType;
+
+          modalAdapter.confirmClicked = (wbsItemId) => {
+            const estimateItem = wbsCell.estimateItem;
+            let wbsItem: WbsItem | undefined;
+            if (!wbsItemId)
+              wbsItem = wbsType.unassignedWbsItem;
+            else
+              wbsItem = estimateViewRecManager.estimate.wbsItems.firstOrDefault(wi => wi.id === wbsItemId);
+    
+            if (wbsItem) {
+              let trackableChangeUpdate = estimateItem.assignWbsItemByWbsTypeCode(wbsType.code, wbsItem);
+              trackableChangeUpdate.changeMethod = ChangeMethod.SelectFromList;
+              estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
+            }
+
+            estimate.updateAlternateActivation(undefined);
+            // in case there are items visible whose isActive state has changed
+    
+            const viewInfo = this.viewState.getViewInfo();
+            if (viewInfo.key !== ViewInfoKeys.Takeoff)
+              this.viewState.viewTableRowsChangedSync(ViewTableRowsChangedReason.rows)
+              
+            this.viewState.invalidateGrid();
+
+            modalAdapter.hide();
+            this.viewState.setFocusOnGrid();
+          };
+
+          modalAdapter.cancelClicked = (value) => {
+            this.viewState.setFocusOnGrid();
+
+            modalAdapter.hide();
+          };
+
+          modalAdapter.init({wbsHierarchyId: wbsType.wbsHierarchy.id, initialWbsItemId: wbsCell.wbsItem.id, isUnassignedWbsItem: wbsCell.wbsItem.isUnassignedWbsItem});
+          modalAdapter.show();
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
+ }
