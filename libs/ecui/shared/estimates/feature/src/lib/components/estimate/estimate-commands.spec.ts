@@ -12,7 +12,7 @@ import {
   SpreadsheetClipboard
 } from '@hcworkspace/ecui/ui-common';
 
-import { EstimateItemCommandNames } from './services/estimateitem-commandnames';
+import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { ToolbarHelper } from './helpers/ToolbarHelper';
 import { EstimateCommands } from './estimate-commands';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
