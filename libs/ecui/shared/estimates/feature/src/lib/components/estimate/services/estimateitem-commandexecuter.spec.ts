@@ -26,7 +26,7 @@ import { WbsItem, WbsType, WbsHierarchy } from '../../../data/wbs-hierarchy-type
 import { CostType } from '../../../data/CostType';
 import { ChooseCrewResult } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
 import { ChooseCrewComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
-import { EstimateItemCommandNames } from './estimateitem-commandnames';
+import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
 describe('EstimateItemCommandExecuter', () => {
   let commandRouter = new CommandRouter();
