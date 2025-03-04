@@ -7,7 +7,7 @@ import { CellRange, SelectionMode, CellRangeEventArgs, CellEditEndingEventArgs, 
 import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@mescius/wijmo.angular2.grid';
 import { of } from 'rxjs';
-import { StateService } from '@hcworkspace/ecui/ui-common';
+import { SearchProvider, StateService } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetComponent } from './spreadsheet.component';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { UnitCustomEditor, UnitEditorComponent } from './unit-editor/unit-editor.component';
@@ -30,14 +30,13 @@ import {
   SpreadsheetClipboard,
 } from '@hcworkspace/ecui/ui-common';
 import { PrintOptionComponent } from './print-option/print-option.component';
-// import {
-//   UserAppSettingManager,
-// } from '@hcworkspace/ecui/shared/components'; // TODOSS - only reference to shared/components
 import { createKeyboardEvent } from "libs/ecui/utils-common/src/lib/test/test-helper"
 import { ColumnInfoOperations, ColumnOperationData, ColumnPopupComponent } from './column-popup.component';
 import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard-instruction.component';
 import { EffectsModule } from '@ngrx/effects';
 import { GridOptions, RowHeight, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
+import { AutoCompleteCustomEditor } from './spreadsheet.component';
+import { MockService } from 'ng-mocks';
 
 class TestItem {
   typeId: string;
@@ -58,48 +57,13 @@ describe(SpreadsheetComponent.name, () => {
   let viewColumns: ViewColumnInfo[];
   const rectTypeId = 'typeId';
 
-  // const licenseFacadeStub = <any>{ // TODOSS check if used
-  //   get featureFlagData$() {
-  //     return of({});
-  //   }
-  // };
-
-  // const formulaServiceStub = <any>{ // TODOSS check if used
-  //   getFormulas() {
-  //     return of([new FormulaDto()]);
-  //   },
-  //   getById(id: string) {
-  //     return of(new FormulaDto());
-  //   }
-  // };
-
-  // const formulaRepositoryStub = <any>{
-  //   getFormulas() {
-  //     return of([new Formula()]);
-  //   },
-  //   getById(id: string) {
-  //     return of(new Formula());
-  //   }
-  // };
-
-  const userAppSettingManagerStub = <any>{
-    getSettingByKeys(key) {
-      return of();
-    },
-
-    setSettingByKeys(value, key) {},
-
-    getSettings() {
-      return of({});
-    },
-  };
-
   beforeEach(async() => {
     const stateServiceStub = <any>{
       get userSettings$() {
         return of({ value: { views: { pinnedViews: [], userViews: [], defaultViewId: "" }}});
       },
-      saveUserSettings: () => {}
+      saveUserSettings: () => {},
+      updateUserSettings: () => {},
     };
 
     await TestBed.configureTestingModule({
@@ -116,33 +80,23 @@ describe(SpreadsheetComponent.name, () => {
           }
         }),
         HttpClientModule,
-        //FormulasModule // TODOSS check if used
       ],
       declarations: [
         SpreadsheetComponent,
         InsertColumnComponent,
         UnitEditorComponent,
         PrintOptionComponent,
-        //ItemFormCostRowComponent, TODOSS
-        //WbsRowComponent, TODOSS
-        //ItemFormGrandRowComponent, TODOSS
         WjMenu,
         WjContextMenu,
         WjFlexGrid,
         WjFlexGridColumn,
         WjFlexGridCellTemplate,
-        //ItemFormItemRowComponent, TODOSS
         ColumnPopupComponent,
         ClipboardInstructionComponent
       ],
       providers: [
         { provide: Store },
         { provide: StateService, useFactory: () => stateServiceStub },
-        //{ provide: LicenseFacade, useFactory: () => licenseFacadeStub }, // TODOSS check if used
-        //{ provide: FormulaService, useFactory: () => formulaServiceStub }, // TODOSS check if used
-        //{ provide: FormulaRepository, useFactory: () => formulaRepositoryStub }, // TODOSS check if used
-        //{ provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub }, // TODOSS
-        //{ provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } }, TODOSS
       ]
     }).compileComponents();
   });
@@ -747,104 +701,70 @@ describe(SpreadsheetComponent.name, () => {
     component.contextMenu(new PointerEvent('contextmenu', { clientX: 10, clientY: 10 }));
   });
 
-  // it('should work w/ autocomplete', () => { // TODOSS - should be tested with a mock AutoCompleteCustomEditor
-  //   let provider = component.autoCompleteSearchProvider;
-  //   expect(provider).toBeUndefined();
 
-  //   let logic = component.autoCompleteTextInputLogic;
-  //   expect(logic).toBeUndefined();
+  it('should work w/ autocomplete', () => {
+    const mockCustomEditor = {
+      getTextLogic: (fieldName: string) => { return {} },
+      getSearchProvider: (fieldName: string) => { return {} },
+      getPlaceholder: (fieldName: string) => { return {} },
+      getDisabled: (fieldName: string) => false,
+      getShowingDropdown: (fieldName: string) => false,
+  
+      getInitialValue: (item: {id: string}, fieldName: string) => '',
+      setInitialValue: (item: {id: string}, fieldName: string) => {},
+  
+      onAutoCompleteSelected: (selected: SuggestionSelection, item: {id: string}, fieldName: string) => {},
+      onAutoCompleteEntered: (item: {id: string}, fieldName: string) => {},
+  
+      reloadSuggestions(dataItem: object, fieldName: string) {},
+    } as AutoCompleteCustomEditor;
 
-  //   let placeholder = component.autoCompletePlaceholder;
-  //   expect(placeholder).toBeFalsy();
+    let provider = component.autoCompleteSearchProvider;
+    expect(provider).toBeUndefined();
 
-  //   let disabled = component.autoCompleteDisabled;
-  //   expect(disabled).toBeFalsy();
+    let logic = component.autoCompleteTextInputLogic;
+    expect(logic).toBeUndefined();
 
-  //   // TODOSS - should be tested with a mock AutoCompleteCustomEditor
-  //   // const estimateAutoCompleteCustomEditor = new EstimateAutoCompleteCustomEditor((a,b,c,d) => component.viewState.applyUserChange(a as ViewRec,b,c,d), undefined);
-  //   // component.customAutoCompleteEditor = estimateAutoCompleteCustomEditor;
-  //   const save = component.getSelectedColumnInfo;
-  //   component.getSelectedColumnInfo = () => {return {fieldName: "formulaId"} as ColumnInfo};
+    let placeholder = component.autoCompletePlaceholder;
+    expect(placeholder).toBeFalsy();
 
-  //   provider = component.autoCompleteSearchProvider;
-  //   expect(provider).toBeTruthy();
+    let disabled = component.autoCompleteDisabled;
+    expect(disabled).toBeFalsy();
 
-  //   logic = component.autoCompleteTextInputLogic;
-  //   expect(logic).toBeTruthy();
+    const estimateAutoCompleteCustomEditor = mockCustomEditor;
+    component.customAutoCompleteEditor = estimateAutoCompleteCustomEditor;
+    const save = component.getSelectedColumnInfo;
+    component.getSelectedColumnInfo = () => {return {fieldName: "formulaId"} as ColumnInfo};
 
-  //   placeholder = component.autoCompletePlaceholder;
-  //   expect(placeholder).toBeTruthy();
+    provider = component.autoCompleteSearchProvider;
+    expect(provider).toBeTruthy();
 
-  //   disabled = component.autoCompleteDisabled;
-  //   expect(disabled).toBeFalsy();
+    logic = component.autoCompleteTextInputLogic;
+    expect(logic).toBeTruthy();
 
-  //   component.getSelectedColumnInfo = () => {return undefined as ColumnInfo};
+    placeholder = component.autoCompletePlaceholder;
+    expect(placeholder).toBeTruthy();
 
-  //   provider = component.autoCompleteSearchProvider;
-  //   expect(provider).toBeFalsy();
+    disabled = component.autoCompleteDisabled;
+    expect(disabled).toBeFalsy();
 
-  //   logic = component.autoCompleteTextInputLogic;
-  //   expect(logic).toBeFalsy();
+    component.getSelectedColumnInfo = () => {return undefined as ColumnInfo};
 
-  //   placeholder = component.autoCompletePlaceholder;
-  //   expect(placeholder).toBeFalsy();
+    provider = component.autoCompleteSearchProvider;
+    expect(provider).toBeFalsy();
 
-  //   disabled = component.autoCompleteDisabled;
-  //   expect(disabled).toBeFalsy();
+    logic = component.autoCompleteTextInputLogic;
+    expect(logic).toBeFalsy();
 
-  //   component.getSelectedColumnInfo = save; 
+    placeholder = component.autoCompletePlaceholder;
+    expect(placeholder).toBeFalsy();
 
-  // });
+    disabled = component.autoCompleteDisabled;
+    expect(disabled).toBeFalsy();
 
-  // it('should work w/ formulas', () => { // TODOSS - should be tested with a mock AutoCompleteCustomEditor
-  //   const estimateAutoCompleteCustomEditor = new EstimateAutoCompleteCustomEditor((a,b,c,d) => component.viewState.applyUserChange(a as ViewRec,b,c,d), undefined);
+    component.getSelectedColumnInfo = save; 
 
-  //   component.customAutoCompleteEditor = estimateAutoCompleteCustomEditor;
-
-  //   const formulas = [new Formula(), new Formula()];
-  //   formulas[0].name = 'F2'
-  //   formulas[1].name = 'F1';
-  //   spyOn(TestBed.inject(FormulaRepository), 'getFormulas').and.returnValue(of(formulas) as any);
-  //   component.ngOnInit();
-
-  //   setupViewColumns();
-  //   setupRows(3);
-  //   component.viewState.setSelectionToCell(0, 4);
-
-  //   // Reset formulas
-  //   const formula = new Formula();
-  //   formula.id = 'Formula1';
-  //   formula.name = 'Formula1';
-
-  //   estimateAutoCompleteCustomEditor.setFormulas([formula]);
-  //   // component.formulas = [formula];
-  //   // component.formulaSearchProvider.setItems(component.formulas);
-
-  //   // onFormulaEntered
-  //   component.onAutoCompleteEntered('');
-
-  //   const formulaLogic = estimateAutoCompleteCustomEditor.getTextLogic("formulaName");
-  //   formulaLogic.value = 'none';
-  //   component.onAutoCompleteEntered('');
-  //   expect(formulaLogic.hasError).toBeTruthy();
-
-  //   formulaLogic.value = formula.name;
-  //   formulaLogic.errorCode = '';
-  //   component.onAutoCompleteEntered('');
-  //   expect(formulaLogic.hasError).toBeFalsy();
-
-  //   // onFormulaSelected
-  //   const selected = new SuggestionSelection();
-  //   //selected.suggestion = new FormulaSearchType(formula, formula.name); TODOSS - to mock, the test doesn't check anything though
-  //   component.onAutoCompleteSelected(selected);
-
-  //   component.onAutoCompleteDropdownChanged(true);
-
-  //   // dblClickCell 0, 4 to bring up FE
-  //   component.dblClickCell(undefined, { row: { index: 0 } as ViewRow, col: { index: 4 } as ViewColumn });
-  //   formula.id = 'f1';
-  //   component.onAutoCompleteDropdownChanged(false);
-  // });
+  });
 
   it('code coverage for ViewState/FlexGridUpdatableWrapper', () => {
     setupViewColumns();

@@ -211,32 +211,36 @@ describe('TableComponent', () => {
     expect(component.getFieldValue({}, '')).toBeTruthy();
   });
 
-  // need to rework this one
-  // it('Toggle Switch', () => {
-  //   const item = new TotalsPageEditItem(); // TODOSS
-  //   component.columnHeadersLogic.rows = [];
-  //   component.columnHeadersLogic.rows.push(item);
-  //   component.toggleClicked(item);
+  it('Toggle Switch', () => {
+    const item = {
+      id: 'Dummy',
+      totalsPageItem: {
+        active: false,
+      }
+    };
+    component.columnHeadersLogic.rows = [];
+    component.columnHeadersLogic.rows.push(item);
+    component.toggleClicked(item);
 
-  //   component.getRowInfo = new TableGetRowInfo();
-  //   component.getRowInfo.getToggleInfo = () => {
-  //     return { hideToggle: true, disableToggle: false, toggleIsOn: true };
-  //   };
-  //   component.toggleClicked(item);
+    component.getRowInfo = new TableGetRowInfo();
+    component.getRowInfo.getToggleInfo = () => {
+      return { hideToggle: true, disableToggle: false, toggleIsOn: true };
+    };
+    component.toggleClicked(item);
 
-  //   component.getRowInfo.getToggleInfo = () => {
-  //     return { hideToggle: false, disableToggle: false, toggleIsOn: true };
-  //   };
-  //   component.columnHeadersLogic.rows[0].totalsPageItem.active = true;
-  //   component.toggleClicked(item);
-  //   expect(component.columnHeadersLogic.rows[0].totalsPageItem.active).toBeTruthy();
+    component.getRowInfo.getToggleInfo = () => {
+      return { hideToggle: false, disableToggle: false, toggleIsOn: true };
+    };
+    component.columnHeadersLogic.rows[0].totalsPageItem.active = true;
+    component.toggleClicked(item);
+    expect(component.columnHeadersLogic.rows[0].totalsPageItem.active).toBeTruthy();
 
-  //   component.getRowInfo.getToggleInfo = () => {
-  //     return { hideToggle: false, disableToggle: false, toggleIsOn: false };
-  //   };
-  //   component.toggleClicked(item);
-  //   expect(component.columnHeadersLogic.rows[0].totalsPageItem.active).toBeTruthy();
-  // });
+    component.getRowInfo.getToggleInfo = () => {
+      return { hideToggle: false, disableToggle: false, toggleIsOn: false };
+    };
+    component.toggleClicked(item);
+    expect(component.columnHeadersLogic.rows[0].totalsPageItem.active).toBeTruthy();
+  });
 
   it('is row Draggable', () => {
     const rowData = { id: "1", data: 'abc' };
@@ -281,19 +285,22 @@ describe('TableComponent', () => {
     expect(component.bkgdColor(1)).toBe('');
   });
 
-  // it('get Toggle State, Toggle Disabled and Toggle Visible', () => { //TODOSS
-  //   expect(component.getToggleState(new TotalsPageEditItem())).toBeFalsy();
-  //   expect(component.getToggleVisible(new TotalsPageEditItem())).toBeFalsy();
-  //   expect(component.getToggleDisabled(new TotalsPageEditItem())).toBeFalsy();
+  it('get Toggle State, Toggle Disabled and Toggle Visible', () => {
+    const row = {
+      id: 'DummyId',
+    }
+    expect(component.getToggleState(row)).toBeFalsy();
+    expect(component.getToggleVisible(row)).toBeFalsy();
+    expect(component.getToggleDisabled(row)).toBeFalsy();
 
-  //   component.getRowInfo = new TableGetRowInfo();
-  //   component.getRowInfo.getToggleInfo = () => {
-  //     return { hideToggle: false, disableToggle: true, toggleIsOn: true };
-  //   };
-  //   expect(component.getToggleState(new TotalsPageEditItem())).toBeTruthy();
-  //   expect(component.getToggleVisible(new TotalsPageEditItem())).toBeTruthy();
-  //   expect(component.getToggleDisabled(new TotalsPageEditItem())).toBeTruthy();
-  // });
+    component.getRowInfo = new TableGetRowInfo();
+    component.getRowInfo.getToggleInfo = () => {
+      return { hideToggle: false, disableToggle: true, toggleIsOn: true };
+    };
+    expect(component.getToggleState(row)).toBeTruthy();
+    expect(component.getToggleVisible(row)).toBeTruthy();
+    expect(component.getToggleDisabled(row)).toBeTruthy();
+  });
 
   it('To cover get functions', () => {
     expect(component.rowNumberColumnWidth).toBeGreaterThan(0);

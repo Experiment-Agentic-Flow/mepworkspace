@@ -5,11 +5,10 @@ import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { GridOptions, RowHeight } from '@hcworkspace/ecui/ui-common-model';
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'grid-options-popup',
   templateUrl: './grid-options-popup.component.html',
   styleUrls: [
-    //'../modals/bs-modal.css' //TODOSS - now in ui-common
+    //'../modals/bs-modal.css' //TODOSS - now in ui-common, do we actually need this?
   ],
   standalone: false
 })

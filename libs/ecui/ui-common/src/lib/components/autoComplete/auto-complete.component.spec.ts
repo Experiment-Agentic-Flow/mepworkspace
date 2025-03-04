@@ -12,7 +12,7 @@ import { TextInputComponent } from "../textinput/textinput.component";
 import { AutoCompleteComponent } from "./auto-complete.component";
 import { ISearchType, UnitSearchProvider } from "./search-providers";
 import { ErrorMessagesComponent } from "@hcworkspace/ecui/utils-common";
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper"; // TODOSS
+import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
 
 class UnitDto {
   id: string;

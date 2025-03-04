@@ -6,7 +6,7 @@ import { PrintOptions } from "./print-options";
   selector: 'twineworkspace-print-option',
     templateUrl: './print-option.component.html',
     styleUrls: [
-        //'../../../../modals/bs-modal.css' //TODOSS - now in ui-common
+        //'../../../../modals/bs-modal.css' //TODOSS - now in ui-common, do we actually need this?
       ],
   standalone: false
 })

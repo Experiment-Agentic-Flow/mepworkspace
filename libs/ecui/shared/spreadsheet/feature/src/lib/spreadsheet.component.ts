@@ -30,9 +30,9 @@ import { SpreadsheetColumnCommandExecuter } from './spreadsheet-command/spreadsh
 import { SpreadsheetColumnCommandNames } from './spreadsheet-command/spreadsheetcolumn-commandnames';
 import { ColumnInfoOperations, ColumnOperationData, ColumnPopupComponent } from './column-popup.component';
 import { SpreadsheetRowCellCommandNames } from './spreadsheet-command/spreadsheetrowcell-commandnames';
-import { ToolbarHelper } from './toolbar/toolbar-helper'; // TODOSS - this was imported from estimates before
+import { ToolbarHelper } from './toolbar/toolbar-helper'; // TODOSS - this was imported from estimates before, we have two classes. Which one should be used?
 
-//import { EstimateItemCommandNames } from ; TODOSS - this was imported from estimates
+import { EstimateItemCommandNames } from './estimate/estimateitem-commandnames'
 import { GridOptions, RowHeight } from '@hcworkspace/ecui/ui-common-model';
 import { UnitCustomEditor } from "./unit-editor/unit-editor.component";
 import { take } from 'rxjs/operators';
@@ -61,11 +61,10 @@ export interface AutoCompleteCustomEditor {
 
 // = Old TWINE's SpreadsheetComponent
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'twine-spreadsheet',
   templateUrl: './spreadsheet.component.html',
   // TODO: Merge needed EC to SP
-  styleUrls: ['./spreadsheet.component.css'], //TODOSS - removed estimate style
+  styleUrls: ['./spreadsheet.component.css'], //TODOSS - removed estimate style, was it required?
   standalone: false
 })
 export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
@@ -77,7 +76,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('insertColumn') insertColumn: InsertColumnComponent;
   @ViewChild('printModal') printModal: BsComponentModalComponent;
   @ViewChild('printOption') printOption: PrintOptionComponent;
-  //@ViewChild('formulaAutoComplete') formulaAutoComplete: AutoCompleteComponent;
   @ViewChild('columnModal') columnModal: BsComponentModalComponent;
   @ViewChild('columnPopup') columnPopup: ColumnPopupComponent;
   @ViewChild('clipboardModal') clipboardModal: BsComponentModalComponent;
@@ -412,6 +410,8 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     if (this.customAutoCompleteEditor) {
       const columnInfo = this.getSelectedColumnInfo();
       if (columnInfo) {
+        console.log('Hello');
+        console.log( this.customAutoCompleteEditor.getSearchProvider);
         return this.customAutoCompleteEditor.getSearchProvider(columnInfo.fieldName);
       }
     }
@@ -792,12 +792,12 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
             buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
             tooltip: "",//this.translation.translate('commands.labels.fillDown')
         },
-        // { TODOSS
-        //   commandName: EstimateItemCommandNames.EstimateItemExplorer,
-        //   menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.EstimateItemExplorer),
-        //   buttonLabel: "",
-        //   tooltip: "",
-        // },
+        {
+          commandName: EstimateItemCommandNames.EstimateItemExplorer,
+          menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.EstimateItemExplorer),
+          buttonLabel: "",
+          tooltip: "",
+        },
         {
           commandName: SpreadsheetRowCellCommandNames.ExpandAllRows,
           menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ExpandAllRows),
@@ -822,18 +822,18 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
           buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
           tooltip: "",//this.translation.translate('commands.labels.fillDown')
         },
-        // {
-        //   commandName: EstimateItemCommandNames.RepriceEstimateItem, //TODOSS
-        //   menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.RepriceEstimateItem),
-        //   buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
-        //   tooltip: "",//this.translation.translate('commands.labels.fillDown')
-        // },
-        // {
-        // commandName: EstimateItemCommandNames.RepriceCostLibraryItem, //TODOSS
-        // menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.RepriceCostLibraryItem),
-        // buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
-        // tooltip: "",//this.translation.translate('commands.labels.fillDown')
-        // }
+        {
+          commandName: EstimateItemCommandNames.RepriceEstimateItem,
+          menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.RepriceEstimateItem),
+          buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
+          tooltip: "",//this.translation.translate('commands.labels.fillDown')
+        },
+        {
+        commandName: EstimateItemCommandNames.RepriceCostLibraryItem,
+        menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.RepriceCostLibraryItem),
+        buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
+        tooltip: "",//this.translation.translate('commands.labels.fillDown')
+        }
     ];
 
     this.commandInfo.entries.forEach(e => {

@@ -5,7 +5,7 @@ import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FieldPath } from "./fieldpath";
 import { FormatParse } from "../localization/formatparse";
 import { Guid } from "guid-typescript";
-import { FieldValueGetter } from './fieldinfo'; // TODOSS - not used
+import { FieldValueGetter } from './fieldinfo';
 
 export class FieldUtils {
 

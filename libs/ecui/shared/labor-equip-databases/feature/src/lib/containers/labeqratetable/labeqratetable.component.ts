@@ -81,10 +81,9 @@ import {
   DataEntryLogic,
   DataEntryInfo
 } from '@hcworkspace/ecui/shared/components';
-import { ToolbarHelper, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet/feature'; //TODOSS - not sure
+import { ToolbarHelper, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet/feature'; //TODOSS - we have two ToolbarHelpers, which one should be used?
 
 import { HostListener } from '@angular/core';
-//import { ChooseBoxComponent, EstimateChangeHelper } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LabEqRateTableMemberSpreadsheetRowCellCommandExecuter } from './labeqratetable-member-spreadsheetrowcell-commandexecuter';
 import {
   BaseRateColumn,
@@ -120,7 +119,6 @@ export enum PtbItemNames {
 }
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: "twineworkspace-labeq-rate-table",
   templateUrl: "./labeqratetable.component.html",
   styleUrls: ["./labeqratetable.component.scss"],

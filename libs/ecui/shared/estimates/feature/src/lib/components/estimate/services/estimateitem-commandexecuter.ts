@@ -37,7 +37,7 @@ import { RepriceMode } from '../../reprice/helpers/reprice-mode';
 import { UserAppDataViewModel, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { EstimateChangeHelper } from '../helpers/EstimateChangeHelper';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { EstimateItemCommandNames } from "./estimateitem-commandnames";
+import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { StateService } from '../../../application-services/state.service';
 import { Pass } from "../../../data/pass";
 import { WbsChooser } from '../helpers/WbsChooser';

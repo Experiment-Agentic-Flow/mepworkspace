@@ -23,7 +23,7 @@ import { FilterChangeTypes } from '@hcworkspace/ecui/ui-common-model';
 
 // way to link a grid, viewInfo, and ViewTable
 @Injectable({ providedIn: "root" })
-export class ViewState {//extends SpreadsheetViewState {
+export class ViewState {
     public expandChar = String.fromCharCode(0x25B9); // "+"
     public collapseChar = String.fromCharCode(0x25BF); // "-"
   
@@ -32,7 +32,7 @@ export class ViewState {//extends SpreadsheetViewState {
 
     protected _grid: FlexGridUpdatableWrapper;
     protected _viewTable: ViewTable;
-    public _viewInfo: ViewInfo; // TODOSS - made public
+    public _viewInfo: ViewInfo; // This field was made public in order to break the circular dependency between ViewState and ViewInfoLoader
     private _nonViewInfoConditions: ViewConditionInfo[];    // this could contain a condition for text in a search bar, or a full-blown quick condition feature like WinEst
     private _detailItemLevel: number;
     private _viewRecManager: ViewRecManager;
@@ -111,12 +111,6 @@ export class ViewState {//extends SpreadsheetViewState {
     get grid(): FlexGridUpdatableWrapper {
         return this._grid;
     }
-
-    // temp
-    // public filterClicked() {
-
-    //     TestPlace.testMe();
-    // }
 
     getDescriptionOrNameFieldName(): string {
         return this.descriptionOrNameFieldName;
