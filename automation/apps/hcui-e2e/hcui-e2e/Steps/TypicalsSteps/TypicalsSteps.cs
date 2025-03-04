@@ -439,38 +439,19 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _breakdownFactoringHelper.VerifyCalculatedTotalValuesForAreaBreakdown(wbsAreaTag, closeoutDataList[6]);
     }
 
-    [Given("the estimator takeoff estimate items, select wbs, add quantity to wbs and creates a typical")]
-    public void GivenTheEstimatorTakeoffEstimateItemsSelectWbsAddQuantityToWbsAndCreatesATypical()
+    [When(@"the estimator takeoff a Length based Trade Service item with bends in Graphical Takeoff")]
+    public void WhenTheEstimatorTakeoffALengthBasedTradeServiceItemWithBendsInGraphicalTakeoff()
     {
-      GivenTheEstimatorCreatesATypicalInAnEstimate();
+      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemWithBendsInGraphical();
     }
 
-    [When("the estimator navigates to summary page and changes net price of a typical line item")]
-    public void WhenTheEstimatorNavigatesToSummaryAndChangesNetPriceOfATypicalLineItem()
+    [Then(@"the item created with bends in audit trail")]
+    public void ThenTheItemCreatedWithBendsInAuditTrail()
     {
-      _navigationMenuPage.ClickSummaryLink();
-      _summaryPage.WaitForSummaryGridToBeVisible();
-      _summaryPage.WaitForSummaryToolBarToBeVisible();
-      _summaryHelper.UpdateNetPrice(EditNetPrice.UpdatedNetPrice, index, false);
+      _auditTrailHelper.NavigateToAuditTrailAndWait();
+      _waitHelper.PowerNap("xlarge");
+      Assert.Equal(3, _auditTrailPage.ReturnNoOfRowsInGrid());
     }
 
-    [Then("the price in audit trail should be updated")]
-    public void ThenThePriceInAuditTrailShouldBeUpdated()
-    {
-      _navigationmenupage.ClickTakeoffLink();
-      _auditTrailPage.WaitForAuditTrailToBeVisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[22], 0);
-    }
-
-    [Then("the price in Typical dialog should be updated")]
-    public void ThenThePriceInTypicalDialogShouldBeUpdated()
-    {
-      _auditTrailPage.ClickOnLineItem(0);
-      _typicalsPage.WaitUntilEditTypicalIconIsVisible();
-      _typicalsHelper.VerifyEditTypicalDialog(typicalsDataList[22], "Area", wbsAreaTag, EstimateItemsDataList[13]);
-      _typicalsPage.WaitForCancelButtonToBeClickable();
-      _typicalsPage.ClickCancelButton();
-      _projectHelper.DeleteAllProjects();
-    }
   }
 }

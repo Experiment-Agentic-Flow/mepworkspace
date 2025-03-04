@@ -7,7 +7,10 @@ import { ConnectApplicationService } from '../../services/connect-applications/c
 import { of } from 'rxjs';
 import { CONNECT_APPLICATION_MOCK, ConnectAppTypesEnum } from '@hcworkspace/vendorweb3d/support/model';
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: false
+})
 class MepSpinnerStubDirective {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;

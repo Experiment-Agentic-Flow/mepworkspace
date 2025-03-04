@@ -6,7 +6,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { map, withLatestFrom } from 'rxjs/operators';
-import { ComponentPropertyMapper } from '../utils/component-property-mapper';
+import { ItemLibraryComponentPropertyMapper } from '../utils/item-library-component-property-mapper';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlags } from '../../../../item-library-flags';
@@ -23,7 +23,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
 
   constructor(
     private contentListManagementService: ContentListManagementService,
-    private componentPropertyMapper: ComponentPropertyMapper,
+    private componentPropertyMapper: ItemLibraryComponentPropertyMapper,
     private estimateApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
     private laborHelperService: LaborHelperService

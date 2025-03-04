@@ -13,10 +13,10 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
 
     #region By locators
 
-    private By _CancelDeleteAnnotation = By.Id("button-cancel");
+    private By _CancelDeleteAnnotation = By.Id("modalCancel");
     private By _byCommitContextMenu = By.Id("commitRunMenuItem");
     private By _byCombineWindowsButton = By.Id("btnCombinePrimaryDwg");
-    private By _byDeleteAnnotation = By.Id("buttonDeleteAnnotations");
+    private By _byDeleteAnnotation = By.Id("modalSubmit");
     private By _byDeleteTakeoffItemDialog = By.Id("deleteTakeoffItemDialog");
     private By _bySeparateWindowsButton = By.Id("btnSplitPrimaryDwg");
 
