@@ -279,7 +279,7 @@ export class SupplyFaultLevelsComponent implements OnInit {
   // region: onUpdate Phase Fault Level properties
   //
 
-  onUpdatePhaseFaultLevelFaultCurrent(): void {
+  onPhaseFaultLevelFaultCurrentEditComplete(): void {
     console.log("Entered the \"onUpdatePhaseFaultLevelFaultCurrent\" function");
 
     this.isValidPhaseFaultLevelFaultCurrent = isNumberValid(this.phaseFaultLevels!.faultCurrent, this.phaseFaultLevelsOptions!.faultCurrent);
@@ -292,7 +292,7 @@ export class SupplyFaultLevelsComponent implements OnInit {
     this.updateIsValidPhaseFaultLevels();
   }
 
-  onUpdatePhaseFaultLevelPowerFactor(): void {
+  onPhaseFaultLevelPowerFactorEditComplete(): void {
     console.log("Entered the \"onUpdatePhaseFaultLevelPowerFactor\" function");
 
     this.isValidPhaseFaultLevelPowerFactor = isNumberValid(this.phaseFaultLevels!.powerFactor, this.phaseFaultLevelsOptions!.powerFactor);
@@ -305,7 +305,7 @@ export class SupplyFaultLevelsComponent implements OnInit {
     this.updateIsValidPhaseFaultLevels();
   }
 
-  onUpdatePhaseFaultLevelZe(): void {
+  onPhaseFaultLevelZeEditComplete(): void {
     console.log("Entered the \"onUpdatePhaseFaultLevelZe\" function");
 
     this.isValidPhaseFaultLevelZe = isNumberValid(this.phaseFaultLevels!.ze, this.phaseFaultLevelsOptions!.ze);
@@ -318,7 +318,7 @@ export class SupplyFaultLevelsComponent implements OnInit {
     this.updateIsValidPhaseFaultLevels();
   }
 
-  onUpdatePhaseFaultLevelRe(): void {
+  onPhaseFaultLevelReEditComplete(): void {
     console.log("Entered the \"onUpdatePhaseFaultLevelRe\" function");
 
     this.isValidPhaseFaultLevelRe = isNumberValid(this.phaseFaultLevels!.re, this.phaseFaultLevelsOptions!.re);
@@ -331,7 +331,7 @@ export class SupplyFaultLevelsComponent implements OnInit {
     this.updateIsValidPhaseFaultLevels();
   }
 
-  onUpdatePhaseFaultLevelXe(): void {
+  onPhaseFaultLevelXeEditComplete(): void {
     console.log("Entered the \"onUpdatePhaseFaultLevelXe\" function");
 
     this.isValidPhaseFaultLevelXe = isNumberValid(this.phaseFaultLevels!.xe, this.phaseFaultLevelsOptions!.xe);
@@ -351,7 +351,7 @@ export class SupplyFaultLevelsComponent implements OnInit {
   // region: onUpdate Earth Fault Level properties
   //
 
-  onUpdateEarthFaultLevelFaultCurrent(): void {
+  onEarthFaultLevelFaultCurrentEditComplete(): void {
     console.log("Entered the \"onUpdateEarthFaultLevelFaultCurrent\" function");
 
     this.isValidEarthFaultLevelFaultCurrent = isNumberValid(this.earthFaultLevels!.faultCurrent, this.earthFaultLevelsOptions!.faultCurrent);
@@ -364,7 +364,7 @@ export class SupplyFaultLevelsComponent implements OnInit {
     this.updateIsValidEarthFaultLevels();
   }
 
-  onUpdateEarthFaultLevelPowerFactor(): void {
+  onEarthFaultLevelPowerFactorEditComplete(): void {
     console.log("Entered the \"onUpdateEarthFaultLevelPowerFactor\" function");
 
     this.isValidEarthFaultLevelPowerFactor = isNumberValid(this.earthFaultLevels!.powerFactor, this.earthFaultLevelsOptions!.powerFactor);
@@ -377,7 +377,7 @@ export class SupplyFaultLevelsComponent implements OnInit {
     this.updateIsValidEarthFaultLevels();
   }
 
-  onUpdateEarthFaultLevelZe(): void {
+  onEarthFaultLevelZeEditComplete(): void {
     console.log("Entered the \"onUpdateEarthFaultLevelZe\" function");
 
     this.isValidEarthFaultLevelZe = isNumberValid(this.earthFaultLevels!.ze, this.earthFaultLevelsOptions!.ze);
@@ -390,7 +390,7 @@ export class SupplyFaultLevelsComponent implements OnInit {
     this.updateIsValidEarthFaultLevels();
   }
 
-  onUpdateEarthFaultLevelRe(): void {
+  onEarthFaultLevelReEditComplete(): void {
     console.log("Entered the \"onUpdateEarthFaultLevelRe\" function");
 
     this.isValidEarthFaultLevelRe = isNumberValid(this.earthFaultLevels!.re, this.earthFaultLevelsOptions!.re);
@@ -403,7 +403,7 @@ export class SupplyFaultLevelsComponent implements OnInit {
     this.updateIsValidEarthFaultLevels();
   }
 
-  onUpdateEarthFaultLevelXe(): void {
+  onEarthFaultLevelXeEditComplete(): void {
     console.log("Entered the \"onUpdateEarthFaultLevelXe\" function");
 
     this.isValidEarthFaultLevelXe = isNumberValid(this.earthFaultLevels!.xe, this.earthFaultLevelsOptions!.xe);
