@@ -368,7 +368,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.busy = true;
     //var instance = this;
     forkJoin({
-      //library: this.costLibraryService.getLibraryForSpreadsheet(this.costLibraryId), // Can pipe to catch error here if desired.
       library: this.costLibraryService.getById<LibraryDataDto>(this.costLibraryId),
       items: this.costLibraryService.getCostLibraryItems(this.costLibraryId),
       wbsHierarchies: this.wbsLoadSave.getWbsHierarchies(),
@@ -423,7 +422,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             .map((dto) => KeyQuantityType.fromDto(dto));
 
           const uom = units; //units.uom;
-          const libraryItems = items.filter((item) => !item.isDeleted);
+          const libraryItems = items ? items.filter((item) => !item.isDeleted) : [];
           library.items = libraryItems;
           this.library = LibraryDataVM.fromDto(
             library,

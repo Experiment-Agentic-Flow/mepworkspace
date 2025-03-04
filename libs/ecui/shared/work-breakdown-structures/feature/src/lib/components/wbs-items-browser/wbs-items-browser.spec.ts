@@ -30,10 +30,10 @@ describe('WbsItemsBrowser', () => {
       expect(subject.displayedWbsItems.length).toBe(2);
   });
 
-  it('should setSelectedWbsItem', () => {
+  it('should setSelectedWbsItemById', () => {
     let selectedId = wbsHierarchy.wbsTypes.last().wbsItems[0].id;    
     subject.setWbsHierarchy(wbsHierarchy);
-    subject.setSelectedWbsItem(selectedId);
+    subject.setSelectedWbsItemById(selectedId);
     const selectedWbsItem = subject.flatWbsItems.find(wi => wi.id == selectedId);
     expect(selectedWbsItem.isSelected).toBe(true);
     subject.clearSelectedWbsItem();

@@ -286,7 +286,7 @@ describe('AssembliesContainerComponent', () => {
 
     component.selectedWbsItem = new WbsItem();
     component.initializeEmptyState();
-    expect(component.emptyStateData.title).toBe("itemsOrAssembliesBrowser.wbsItemHasNoAttachedAssemblies");
+    expect(component.emptyStateData.title).toBe("itemsOrAssembliesBrowser.wbsItemNoneNoAssemblies");
 
     component.showingSearchResults = true;
     component.initializeEmptyState();
@@ -396,7 +396,7 @@ describe('AssembliesContainerComponent', () => {
 
    it('should onBrowserWbsItemClicked', () => {
     const selectedWbsItem = new BrowserListWbsItem();
-    const spy = spyOn(component, 'selectWbsItem');
+    const spy = spyOn(component, 'setSelectedWbsItem');
     component.onBrowserWbsItemClicked(selectedWbsItem);
     expect(spy).toHaveBeenCalled();
    });
@@ -410,19 +410,20 @@ describe('AssembliesContainerComponent', () => {
     component.assemblies  = [ assembly ];
     assembly.id = "1";
 
-    const selectedWbsItem = new BrowserListWbsItem();
+    let selectedWbsItem = new BrowserListWbsItem();
     selectedWbsItem.id = "1";
     selectedWbsItem.code = "code1";
 
-    component.selectWbsItem(selectedWbsItem);
-    expect(component.selectedWbsItemId).toBe("1");
+    component.setSelectedWbsItem(selectedWbsItem);
+    expect(component.selectedWbsItem.id).toBe("1");
     expect(component.assemblyRows.length).toBe(0);
 
     component.browseByWbsHierarchy = WbsHierarchy.createSimpleHierarchy("simple", 2);
     assembly.workBreakDownIds = {};
-    assembly.workBreakDownIds[component.browseByWbsHierarchy.wbsTypes.last().code] = selectedWbsItem.id;
-    selectedWbsItem.id = "1";
-    component.selectWbsItem(selectedWbsItem);
+    const last = component.browseByWbsHierarchy.wbsTypes.last();
+    selectedWbsItem.wbsItemDto = last.wbsItems[0].wbsItemDto;
+    assembly.workBreakDownIds[last.code] = selectedWbsItem.id;
+    component.setSelectedWbsItem(selectedWbsItem);
     expect(component.assemblyRows.length).toBe(1);
   });   
 
@@ -489,6 +490,11 @@ describe('AssembliesContainerComponent', () => {
     expect(component.browseByWbsHierarchyId).toBe("1");
   }); 
 
+
+  it('should setSelectedWbsItemById', () => {
+    component.setSelectedWbsItemById("1");
+    expect(component.selectedWbsItemId).toBe("1");
+  }); 
 
   it('should cloneAssembly', () => {
     let dto = new AssemblyDto();

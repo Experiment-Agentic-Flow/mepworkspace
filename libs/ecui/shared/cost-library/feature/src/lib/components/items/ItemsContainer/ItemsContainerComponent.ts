@@ -125,8 +125,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   selectedWbsItemId: string
   @Input("selectedWbsItemId") set set_selectedWbsItemId(value: string) {
     this.selectedWbsItemId = value;
-    const selectedBrowserListWbsItem = this.setSelectedWbsItem(this.selectedWbsItemId);
-    this.selectWbsItem(selectedBrowserListWbsItem);
+    this.setSelectedWbsItemById(this.selectedWbsItemId);
   }
   
   @Input() highlightRow: Item;
@@ -242,7 +241,11 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
         keyGuide = "itemsOrAssembliesBrowser.noItemsMatchSearchGuide";
         icon = "no-search-results.svg";          
       } else if (this.selectedWbsItem) {
-        key = "itemsOrAssembliesBrowser.wbsItemHasNoAttachedItems";
+        if (this.selectedWbsItem.isUnassigedWbsItem) {
+          key = "itemsOrAssembliesBrowser.wbsItemNoneNoItems";
+        } else {
+          key = "itemsOrAssembliesBrowser.wbsItemHasNoAttachedItems";
+        }
         keyGuide = "itemsOrAssembliesBrowser.wbsItemHasNoAttachedItemsGuide";
         icon = "left-panel.svg";        
       } 
@@ -255,12 +258,13 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     this.emptyStateDataForWbsItems = this.wbsItemsBrowser.initializeEmptyState(this.isLoading);   
   }  
 
-  setSelectedWbsItem(wbsItemId: string): BrowserListWbsItem {
+  setSelectedWbsItemById(wbsItemId: string) {
+    const selectedWbsItem = this.flatBrowserListWbsItems.find(wi => wi.id == wbsItemId);
 
-    this.selectedWbsItem = this.allWbsItems.find(wi => wi.id == wbsItemId);
+    this.wbsItemsBrowser.setSelectedWbsItemById(wbsItemId);
 
-    return this.wbsItemsBrowser.setSelectedWbsItem(wbsItemId);
-    }
+    this.setSelectedWbsItem(selectedWbsItem);     
+  }
 
   get isBrowseByWbsNone(): boolean {
     return this.browseByWbsHierarchyId === WbsHierarchy.noneWbsId;
@@ -294,9 +298,6 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
       this.leafWbsHierarchyId = this.browseByWbsHierarchy.wbsTypes.last().id;
     }
 
-    this.allWbsItems = [];
-    this.wbsHierarchies.forEach(wh => wh.wbsTypes.forEach(wt => wt.wbsItems.forEach(wi => this.allWbsItems.push(wi))));
-
     this.flatBrowserListWbsItems = [];
 
     if (this.isBrowseByWbsNone)
@@ -304,12 +305,10 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     else if (this.browseByWbsHierarchy) {
       let results = this.wbsItemsBrowser.setWbsHierarchy(this.browseByWbsHierarchy);
       this.displayedWbsItems = [...results];
+      this.flatBrowserListWbsItems = this.wbsItemsBrowser.flatWbsItems;
 
       if (this.selectedWbsItemId) {
-        const selectedBrowserListWbsItem = this.setSelectedWbsItem(this.selectedWbsItemId);
-        if (selectedBrowserListWbsItem) {
-          this.selectWbsItem(selectedBrowserListWbsItem);    
-        }
+        this.setSelectedWbsItemById(this.selectedWbsItemId);
       }   
     }
 
@@ -318,22 +317,23 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   onBrowserWbsItemClicked(selectedWbsItem: BrowserListWbsItem) {
-    this.selectWbsItem(selectedWbsItem);
+    this.selectedWbsItemId = selectedWbsItem.id;
+    this.setSelectedWbsItem(selectedWbsItem);
     // tell the cost library component what the user selected (it will want to save settings)
     this.browserWbsItemClicked.emit(selectedWbsItem.id);  
   }
 
-  selectWbsItem(selectedWbsItem: BrowserListWbsItem) {
+  setSelectedWbsItem(selectedWbsItem: BrowserListWbsItem) {
     let matchedItems: Item[] = [];
 
     this.showingSearchResults = false;    
     if (this.browseByWbsHierarchy && selectedWbsItem)
       matchedItems = this.wbsItemsBrowser.filterToWbsItem(this.library.items, this.browseByWbsHierarchy, selectedWbsItem, (row: Item, code: string) => row.wbsItemsByCode[code]?.id) as Item[];
 
-    this.selectedWbsItemId = selectedWbsItem?.id;
+    this.selectedWbsItem = selectedWbsItem;
 
     this.buildItemRows(matchedItems);
-    this.formatListLabels();
+    this.formatListLabels(selectedWbsItem);
     this.initializeEmptyState();    
   }
   
@@ -370,10 +370,13 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
 
   libraryLoaded(library: LibraryDataVM) {
     // costCenters isn't undefined in VM
-    if (library.costCenters) 
+    if (library.costCenters) {
       this.currentCostCentersSelected = [...library.costCenters];
+    }
 
-    this.isLoading = false    
+    this.isLoading = false;
+    this.initializeEmptyState();
+    
   }
 
   translate(key: string): string {
@@ -382,10 +385,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
 
   ngOnInit() {
     if (this.selectedWbsItemId) {
-      const selectedBrowserListWbsItem = this.setSelectedWbsItem(this.selectedWbsItemId);
-      if (selectedBrowserListWbsItem) {
-        this.selectWbsItem(selectedBrowserListWbsItem);    
-      }
+      this.setSelectedWbsItemById(this.selectedWbsItemId);
     }
 
     //this.initializeForNewLibrary();
@@ -684,16 +684,6 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     this.itemExpandCollapseChanged.emit(this.expanded);
 
     this.imageLoaded = false;
-    if (!changed.isExpanded) {
-      // Focus on icon of collapsed row
-      setTimeout(() => {
-        const element = document.getElementById(`irc${changed.itemRow.id}:expand-collapse`);
-
-        if (element) {
-          element.focus();
-        }
-      }, 250);
-    }
   }
 
   public onImageTabClick(changed: { itemRow: ItemRow; isExpanded: boolean }) {
@@ -1110,8 +1100,6 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     console.log("scrollTo",index);
     this.viewPort.scrollToIndex(index, "smooth");
   }
-
-
 
   setLoaderValue(value: { showLoader: boolean; isImageUploaded: boolean }) {
     this.itemsLoaded = value.showLoader;
