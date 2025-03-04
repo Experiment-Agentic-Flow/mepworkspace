@@ -476,6 +476,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       toolbarButtonsConfig.arrow,
       toolbarButtonsConfig.lineHighlighter,
       toolbarButtonsConfig.freehandHighlighter,
+      toolbarButtonsConfig.pen,
       toolbarButtonsConfig.dimension,
       toolbarButtonsConfig.linkedView,
       toolbarButtonsConfig.image,
