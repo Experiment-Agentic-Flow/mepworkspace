@@ -18,10 +18,6 @@ import { ViewItem, ViewManagerComponent, ViewSection } from './view-manager.comp
 describe(ViewManagerComponent.name, () => {
   let component: ViewManagerComponent;
   let fixture: ComponentFixture<ViewManagerComponent>;
-  const featureToggleData: any = {
-    Twine_Estimate: true,
-    Twine_WIP: true,
-  };
 
   const stateServiceStub = <any>{
     get userSettings$() {
@@ -29,25 +25,6 @@ describe(ViewManagerComponent.name, () => {
     },
     saveUserSettings: (value: any) => {},
   };
-
-  /*const formulaRepositoryStub = <any>{
-    getFormulas() { return of([new FormulaDto()]); },
-    getById(id: string) { return of(new FormulaDto()); }
-  };
-
-  const formulaServiceStub = <any>{
-    getFormulas() { return of([new FormulaDto()]); },
-    getById(id: string) { return of(new FormulaDto()); }
-  };*/
-
-  // const featureFacadeStub = {
-  //   get featureFlagData$() {
-  //     return of(featureToggleData);
-  //   },
-  //   get featureFlagsAcquired$() {
-  //     return of(true);
-  //   }
-  // };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -63,14 +40,10 @@ describe(ViewManagerComponent.name, () => {
           }
         }),
         UiCommonModule,
-        //FormulasModule
       ],
       declarations: [ViewManagerComponent],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
-        //{ provide: FormulaService, useFactory: () => formulaServiceStub },
-        //{ provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
-        // { provide: FeatureFacade, useFactory: () => featureFacadeStub }
       ],
     }).compileComponents();
   });

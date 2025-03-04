@@ -9,7 +9,10 @@ import { DropdownItem } from '../bs-dropdown/base-dropdown/base-dropdown';
 import { MoreKeys } from '../more-menu/more-menu.component';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { KeyboardEventKey } from '../common/keyboard';
-import { BreadcrumbItem, EmptyStateData, FindState, TextInputComponent, TextInputLogic } from "@hcworkspace/ecui/ui-common";
+import { BreadcrumbItem } from '../breadcrumb/breadcrumb.component';
+import { EmptyStateData } from '../empty-state/empty-state.component';
+import { FindState } from '../find/find-state';
+import { TextInputLogic } from '../textinput/logic/text-input-logic';
 
 export enum ButtonTypes {
   None = "None",

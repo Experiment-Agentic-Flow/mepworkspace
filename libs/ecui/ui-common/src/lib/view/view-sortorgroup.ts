@@ -1,7 +1,7 @@
 import { TranslocoService } from '@ngneat/transloco';
-import { ViewSortInfo, GroupOverrideDescripOrName, GroupMode } from "@hcworkspace/ecui/ui-common";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
+import { GroupMode, GroupOverrideDescripOrName, ViewSortInfo } from './view-info';
 
 export class ViewSortOrGroup {
   static descriptionOrNameField = "description";
