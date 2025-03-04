@@ -88,9 +88,6 @@ import { ChangeFilterComponent } from './components/change-history/change-filter
 import { BannerComponent } from './components/banner/banner.component';
 import { EmptyStateComponent } from './components/empty-state/empty-state.component';
 
-// export const uiCommonRoutes: Route[] = [ // TODOSS
-//   { path: '', component: UiCommonComponent, canActivate: [MepAuthenticateGuard] },
-// ];
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
 
@@ -170,7 +167,6 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     DateTimeInputComponent,
     UserAvatarComponent,
     WaitingTextComponent,
-    //WbsRowComponent, TODOSS
     ChipComponent,
     ChipPanelComponent,
     ChipWbsBoxComponent,
@@ -216,7 +212,6 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     ChipLiteModule,
     ComboTitleComponent,
     CreationWizardComponent,
-    //DataEntryComponent, TODOSS
     ExpandoRowComponent,
     FieldListDropdownComponent,
     FieldListComponent,

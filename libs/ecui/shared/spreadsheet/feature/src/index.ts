@@ -3,6 +3,7 @@ export * from './lib/common/window-provider';
 export * from './lib/components/test-grid.component';
 export * from './lib/insert-column/insert-column.component';
 export * from './lib/column-popup.component';
+export * from './lib/estimate/estimateitem-commandnames';
 export * from './lib/grid-options-popup.component';
 export * from './lib/insert-column/insert-column.component';
 export * from './lib/pipes/custom-date.pipe';

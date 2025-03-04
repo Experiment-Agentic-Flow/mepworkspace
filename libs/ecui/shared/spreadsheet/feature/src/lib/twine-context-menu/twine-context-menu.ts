@@ -1,10 +1,9 @@
 import { Menu } from '@mescius/wijmo.input';
 import { CellType, HitTestInfo } from '@mescius/wijmo.grid';
-import { CommandRouter } from 'libs/ecui/ui-common/src/lib/components/ui-commands/services/command-router';
-import { CommandInfo } from 'libs/ecui/ui-common/src/lib/components/ui-commands/services/command-info';
 import { SpreadsheetColumnCommandNames } from '../spreadsheet-command/spreadsheetcolumn-commandnames';
 import { SpreadsheetRowCellCommandNames } from '../spreadsheet-command/spreadsheetrowcell-commandnames';
-import { FlexGridUpdatableWrapper, UiCommand } from '@hcworkspace/ecui/ui-common';
+import { EstimateItemCommandNames } from '../estimate/estimateitem-commandnames';
+import { CommandInfo, CommandRouter, FlexGridUpdatableWrapper, UiCommand } from '@hcworkspace/ecui/ui-common';
 export { Menu as ContextMenu}
 
 export class ContextMenuCommand extends UiCommand {
@@ -151,8 +150,6 @@ export class TwineContextMenu {
       SpreadsheetColumnCommandNames.RemoveColumn,
       SpreadsheetColumnCommandNames.EditColumnLabel,
       SpreadsheetColumnCommandNames.EditColumnFormat,
-    //];
-    //const menuCommands2: Array<string> = [
       SpreadsheetColumnCommandNames.SetFrozenColumn,
       SpreadsheetColumnCommandNames.ClearFrozenColumn
     ];
@@ -168,9 +165,9 @@ export class TwineContextMenu {
       SpreadsheetRowCellCommandNames.ClipboardPaste,
       SpreadsheetRowCellCommandNames.ClipboardPasteInsert,
       SpreadsheetRowCellCommandNames.Delete,
-      // EstimateItemCommandNames.EstimateItemExplorer, // TODOSS - imported from estimates feature
-      // EstimateItemCommandNames.RepriceEstimateItem,
-      // EstimateItemCommandNames.RepriceCostLibraryItem,
+      EstimateItemCommandNames.EstimateItemExplorer,
+      EstimateItemCommandNames.RepriceEstimateItem,
+      EstimateItemCommandNames.RepriceCostLibraryItem,
       SpreadsheetRowCellCommandNames.ExpandAllRows,
       SpreadsheetRowCellCommandNames.CollapseAllRows,
       SpreadsheetRowCellCommandNames.ExpandRow,

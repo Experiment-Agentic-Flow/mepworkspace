@@ -119,26 +119,9 @@ describe('ViewState', () => {
     viewState.initialize(<any>{ getSelectedRows: () => [] });
     viewState.getSelectedRows();
   });
-  /*
-    it('should be recalc total == unitcost * quantity', () => {
 
-        let vrm = new DefaultViewRecManager("dummy");
-        vrm.fieldChangeRecalcer = SimpleRec.recalcOnFieldChange;
-        vrm.setViewRecs(recs);
-
-        viewState.viewRecManager = vrm;
-        viewState.setFieldValue(recs[0], FieldPath.nameof<SimpleRec>("quantity"), 8);
-        viewState.setFieldValue(recs[0], FieldPath.nameof<SimpleRec>("unitCost"), 3);
-
-        viewState.userChangedField(recs[0], FieldPath.nameof<SimpleRec>("quantity"), 100);
-
-        expect(recs[0].total).toBe(300);
-    });
-*/
   it('setViewInfo', () => {
     const vrm = new DefaultViewRecManager('dummy');
-    //vrm.fieldChangeRecalcer = SimpleRec.recalcOnFieldChange;
-    //vrm.setViewRecs(recs);
     vrm.getViewRecs = () => recs;
 
     viewState.viewRecManager = vrm;
@@ -156,17 +139,10 @@ describe('ViewState', () => {
 
     viewState.invokeColumnInsert(1, true);
     viewState.getDetailItemLevel();
-
-    const mockLoader = <any> {
-      restoreView(view: ViewInfo) { return view; }
-    }
-    //viewState.restoreView(viewInfo, mockLoader) TODOSS
   });
 
   it('viewHasGrouping', () => {
     const vrm = new DefaultViewRecManager('dummy');
-    //vrm.fieldChangeRecalcer = SimpleRec.recalcOnFieldChange;
-    //vrm.setViewRecs(recs);
     vrm.getViewRecs = () => recs;
     viewState.viewRecManager = vrm;
 
@@ -183,8 +159,6 @@ describe('ViewState', () => {
 
   it('getFormattedText', () => {
     const vrm = new DefaultViewRecManager('dummy');
-    //vrm.fieldChangeRecalcer = SimpleRec.recalcOnFieldChange;
-    //vrm.setViewRecs(recs);
     vrm.getViewRecs = () => recs;
 
     viewState.viewRecManager = vrm;
@@ -200,8 +174,6 @@ describe('ViewState', () => {
 
   it('getFormattedGridFooterText', () => {
     const vrm = new DefaultViewRecManager('dummy');
-    //vrm.fieldChangeRecalcer = SimpleRec.recalcOnFieldChange;
-    //vrm.setViewRecs(recs);
     vrm.getViewRecs = () => recs;
     vrm.totalingFieldNames = [FieldPath.nameof<SimpleRec>('quantity')];
     viewState.viewRecManager = vrm;
@@ -242,7 +214,6 @@ describe('ViewState', () => {
     viewState.conditionUpdated();
 
     const vci = new ViewConditionInfo('typeId', undefined, undefined, DataType.String);
-    //vci.setOfValuesSourceType = SetOfValuesSourceTypes.Estimate;
     let view = viewState.getViewInfo();
     view.conditions = [vci];
     view.changedByUser = false;
@@ -306,7 +277,6 @@ describe('ViewState', () => {
 
   it('deleteSelection', () => {
     viewState.deleteSelection();
-    //viewState.getFormattedGridFooterTextWithTrans(null, null, '');
     expect(viewState.columnToLeftIsHidden(1)).toBeFalsy();
     expect(viewState.columnToRightIsHidden(0)).toBeFalsy();
     expect(viewState.getRowHeaderText(undefined)).toEqual('');

@@ -10,7 +10,7 @@ import { ViewColumnInfo } from '@hcworkspace/ecui/ui-common';
   selector: 'column-popup',
   templateUrl: './column-popup.component.html',
   styleUrls: [
-    //'../modals/bs-modal.css' //TODOSS - now in ui-common
+    //'../modals/bs-modal.css' //TODOSS - now in ui-common, do we actually need this?
   ],
   standalone: false
 })

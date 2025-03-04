@@ -14,7 +14,7 @@ import {
   UndoRedoStack,
 } from '@hcworkspace/ecui/utils-common';
 
-import { EstimateItemCommandNames } from './services/estimateitem-commandnames';
+import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { ToolbarHelper } from './helpers/ToolbarHelper';
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 

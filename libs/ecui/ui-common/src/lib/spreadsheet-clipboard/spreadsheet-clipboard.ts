@@ -11,8 +11,9 @@ export class SpreadsheetClipboard {
   public columnEntries: SpreadsheetClipboardColumn[];
   private _clipboardRawTextEntry: string = "";
   public viewRecParent: ViewRecParent;
-  // TODOSS - this used to be EstimateItem[]
-  public estimateItems: any[];// On Assembly cut, the corresponding rows will be removed from viewstate. need a backup list while pasting
+  // On Assembly cut, the corresponding rows will be removed from viewstate. Need a backup list while pasting.
+  // The tpye previously was EstimateItem[]. It was changed to remove the dependency to the estimates feature.
+  public estimateItems: any[];
   public changing = false;
   public clipboardAsText: string;
   public isRowCut = false; // this records whether the data on the clipboard was cut rather than copied.  This can be used for dealing with guids on paste

@@ -163,7 +163,7 @@ import { WbsHierarchy } from '../../data/WbsHierarchy';
 import { ContextMenuCommand, SelectDialogComponent, SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { selectionInfo } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { EstimateItemCommandNames } from './services/estimateitem-commandnames';
+import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
 import { DefaultTwineViews } from '../../views/DefaultTwineViews';
 import { TablePopupComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
@@ -2409,14 +2409,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return this.promptSaveSubject.emit(true);
   }
 
-  // TODOSS - moved from ViewState
+  // Moved from ViewState to break cyclic dependencies, since that is in ui-common and ViewInfoLoader is in shared estimates feature
   private restoreViewFromViewInfoLoader(viewState: ViewState, view: ViewInfo, viewInfoLoader: ViewInfoLoader): ViewInfo {
     const found = viewInfoLoader.restoreView(view);
     if (viewState._viewInfo && viewState._viewInfo.id === view.id) {
       viewState._viewInfo = found;
     }
     return found;
- }
+  }
 
   private restoreView(view: ViewInfo): ViewInfo {
     let found: ViewInfo;

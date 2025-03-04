@@ -1,12 +1,10 @@
 import { TranslocoService } from "@ngneat/transloco";
 import { UndoRedoStack } from "@hcworkspace/ecui/utils-common";
-import { SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
+import { CommandState, SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { ViewSelection } from '@hcworkspace/ecui/ui-common';
-import { CommandState } from "libs/ecui/ui-common/src/lib/components/ui-commands/services/command-router";
 import { FindCommandNames } from "@hcworkspace/ecui/ui-common";
-import { EstimateItemCommandNames } from "../services/estimateitem-commandnames";
-//import { EstimateItemCommandNames } from "@hcworkspace/ecui/shared/estimates/feature";
+import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
 export class ToolbarItem {
   visible: boolean = true;

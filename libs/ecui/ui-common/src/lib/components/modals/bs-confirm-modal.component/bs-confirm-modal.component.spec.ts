@@ -212,7 +212,6 @@ describe(BsConfirmModalComponent.name, () => {
 
     data.confirmText = confirmText;
     data.inputLabel = 'Label';
-    //data.inputLength = CostCenterDto.constraints.name.maxLength + 1; //TODOSS
     const maxLength = 30;
     data.inputLength = maxLength + 1;
 

@@ -131,10 +131,6 @@ describe('FilterPanelComponent', () => {
     expect(component.filters.length).toBe(1);
     expect(component.visibleFilters.length).toBe(1);
 
-    // Coverage
-    // const notifier = TestBed.inject(EstimateItemNotifier); // TODOSS
-    // notifier.itemsUpdated.emit();
-
     vci.setOfValues.clear();
     component.loadDetails([vci]);
   });

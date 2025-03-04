@@ -19,21 +19,22 @@ import { LabEqFleetContainerComponent } from "./containers/crewfleet-container/l
 import { ChooseCrewComponent } from './components/choose-crew/choose-crew.component';
 import { LabEqCrewFleetComponent } from"./components/labeq-crewfleet/labeq-crewfleet.component";
 import { LabEqRateTableInfoComponent } from './containers/labeqratetable/labeq-rate-table-info/labeq-rate-table-info-component';
+import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 @NgModule({
   imports: [
     CommonModule,
     RouterModule,
     FormsModule,
-    //UiCommonModule, TODOSS
+    UiCommonModule,
     UtilsCommonModule,
-    //TwineSpreadsheetModule, TODOSS
+    TwineSpreadsheetModule,
     TranslocoModule,
     DragDropModule,
     SharedLabEqDbDataAccessModule,
     TranslocoLocaleModule
   ],
   declarations: [
-    
     TradePieceListSidePanelComponent,
     LabEqUserRateColumnRowComponent,
     LabEqBaseRateColumnRowComponent,
