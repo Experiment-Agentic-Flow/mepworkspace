@@ -54,14 +54,10 @@ namespace hcui_e2e.Steps.TypicalsSteps
     string wbsAreaTag,wbsPhaseTag;
     private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/BreakdownFactoring.json"));
     private BreakdownFactoringSteps _breakdownFactoringSteps;
-    private SummaryHelper _summaryHelper;
-    private SummaryPage _summaryPage;
-    private EstimateLineItemData EditNetPrice = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[63];
-    private int index = 1;
     private NavigationMenuPage _navigationmenupage;
 
-    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps,SummaryHelper summaryHelper, SummaryPage summaryPage, NavigationMenuPage navigationmenupage)
-    { 
+    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps,SummaryHelper summaryHelper, NavigationMenuPage navigationmenupage)
+    {
       _auditTrailPage = auditTrailPage;
       _typicalsHelper = typicalsHelper;
       _contentSearchPage = contentSearchPage;
@@ -80,9 +76,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       wbsAreaTag = _commonHelper.GenerateRandomValue();
       wbsPhaseTag = _commonHelper.GenerateRandomValue();
-      _breakdownFactoringSteps= breakdownFactoringSteps;
-      _summaryHelper = summaryHelper;
-      _summaryPage = summaryPage;
+      _breakdownFactoringSteps = breakdownFactoringSteps;
       _navigationmenupage = navigationmenupage;
     }
 
@@ -252,6 +246,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [Then(@"edited typical values should be displayed correct in edit typical dialog")]
     public void ThenEditedTypicalValuesShouldBeDisplayedCorrectInEditTypicalDialog()
     {
+      _auditTrailPage.ClickOnLineItem(0);
+      _typicalsPage.WaitUntilEditTypicalIconIsVisible();
       _typicalsHelper.VerifyEditTypicalDialog(typicalsDataList[2], "Area", wbsAreaTag, EstimateItemsDataList[1]);
       _typicalsPage.ClickCancelButton();
       _projectHelper.DeleteAllProjects();
@@ -272,6 +268,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [Then(@"edited quantity should be displayed correctly in edit typical dialog")]
     public void ThenEditedQuantityShouldBeDisplayedCorrectlyInEditTypicalDialog()
     {
+      _auditTrailPage.ClickOnLineItem(0);
+      _typicalsPage.WaitUntilEditTypicalIconIsVisible();
       _typicalsHelper.VerifyEditTypicalDialog(typicalsDataList[3], "Area", wbsAreaTag, EstimateItemsDataList[0]);
       _typicalsPage.ClickCancelButton();
       _projectHelper.DeleteAllProjects();
@@ -292,6 +290,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [Then(@"items should be deleted from edit typical dialog")]
     public void ThenItemsShouldBeDeletedFromEditTypicalDialog()
     {
+      _auditTrailPage.ClickOnLineItem(0);
+      _typicalsPage.WaitUntilEditTypicalIconIsVisible();
       _typicalsPage.ClickEditTypicalIcon();
       Assert.True(_typicalsPage.IsNoItemsTextInGridDisplayed());
       _typicalsPage.SelectWBSCategory("Phase");
@@ -320,6 +320,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [Then(@"edited wbs category and quantity should be displayed correctly in edit typical dialog")]
     public void ThenEditedWbsCategoryAndQuantityShouldBeDisplayedCorrectlyInEditTypicalDialog()
     {
+      _auditTrailPage.ClickOnLineItem(0);
+      _typicalsPage.WaitUntilEditTypicalIconIsVisible();
       _typicalsHelper.VerifyEditTypicalDialog(typicalsDataList[2], "Phase", wbsPhaseTag, EstimateItemsDataList[1]);
       _typicalsPage.ClickCancelButton();
       _projectHelper.DeleteAllProjects();
@@ -437,21 +439,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     {
       _breakdownFactoringSteps.WhenTheEstimatorAddsAreaBreakdownInCloseoutBreakdownFactoringPage();
       _breakdownFactoringHelper.VerifyCalculatedTotalValuesForAreaBreakdown(wbsAreaTag, closeoutDataList[6]);
-    }
-
-    [Given("the estimator takeoff estimate items, select wbs, add quantity to wbs and creates a typical")]
-    public void GivenTheEstimatorTakeoffEstimateItemsSelectWbsAddQuantityToWbsAndCreatesATypical()
-    {
-      GivenTheEstimatorCreatesATypicalInAnEstimate();
-    }
-
-    [When("the estimator navigates to summary page and changes net price of a typical line item")]
-    public void WhenTheEstimatorNavigatesToSummaryAndChangesNetPriceOfATypicalLineItem()
-    {
-      _navigationMenuPage.ClickSummaryLink();
-      _summaryPage.WaitForSummaryGridToBeVisible();
-      _summaryPage.WaitForSummaryToolBarToBeVisible();
-      _summaryHelper.UpdateNetPrice(EditNetPrice.UpdatedNetPrice, index, false);
     }
 
     [Then("the price in audit trail should be updated")]
