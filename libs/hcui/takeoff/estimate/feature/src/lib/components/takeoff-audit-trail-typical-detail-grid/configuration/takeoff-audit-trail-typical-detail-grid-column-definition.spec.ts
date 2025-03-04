@@ -5,6 +5,10 @@ import { AssemblyType, CalculationBaseType, ItemMeasureType } from '@hcworkspace
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { EMPTY, of } from 'rxjs';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { Origin } from '@hcworkspace/takeoff/estimate/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
   beforeEach(() => {
@@ -12,6 +16,10 @@ describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
       translate(value) {
         return value;
       },
+    };
+
+    const drawingsApiStub = {
+      allActiveDrawings$: EMPTY,
     };
 
     const hcuiEstimatesApiStub = {
@@ -33,6 +41,7 @@ describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
         TakeoffAuditTrailTypicalDetailGridColumnDefinition,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApiStub },
+        { provide: DrawingsApi, useFactory: () => drawingsApiStub },
       ],
     });
   });
@@ -104,7 +113,7 @@ describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: false,
           allowFiltering: false,
-          width: 150,
+          width: 100,
         },
       },
       {
@@ -116,7 +125,7 @@ describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: false,
           allowFiltering: false,
-          width: 125,
+          width: 75,
         },
       },
       {
@@ -128,7 +137,19 @@ describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: false,
           allowFiltering: false,
-          width: 125,
+          width: 75,
+        },
+      },
+      {
+        propertyName: 'drawing',
+        expected: {
+          dataField: 'drawingId',
+          cellTemplate: 'defaultCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          alignment: 'left',
+          allowSorting: false,
+          allowFiltering: false,
+          width: 150,
         },
       },
       {
@@ -356,6 +377,107 @@ describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {
       expect(definitions.wbsColumns).toBeDefined();
       expect(definitions.wbsColumns.length).toEqual(0);
     });
+  });
+
+  describe('drawingCalculateDisplayValue', () => {
+    it('should display the drawingName from physicalDrawings for a line item with origin = Model3D', () => {
+      const selectedEstimatePhysicalDrawings: PhysicalDrawing[] = [
+        {
+          id: '10',
+          name: 'Physical Drawing 1',
+        },
+        {
+          id: '20',
+          name: 'Physical Drawing 2',
+        },
+      ];
+      const lineItem = {
+        origin: Origin.Model3D,
+        drawingId: '20',
+      };
+      const drawingApi = TestBed.inject(DrawingsApi);
+      const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
+      drawingApi.allActiveDrawings$ = of([]);
+      hcuiEstimatesApi.selectedEstimatePhysicalDrawings$ = of(selectedEstimatePhysicalDrawings);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
+      const result = definitions.drawingCalculateDisplayValue(lineItem);
+
+      expect(result).toEqual(selectedEstimatePhysicalDrawings[1].name);
+    });
+
+    it('should display the drawingName from drawings state if it exists', () => {
+      const drawings: Drawing[] = [
+        <any>{
+          id: '1',
+          name: 'Drawing1',
+        },
+        {
+          id: '2',
+          name: 'Drawing2',
+        },
+        {
+          id: '3',
+          name: 'Drawing3',
+        },
+      ];
+      const lineItem = {
+        origin: Origin.Manual,
+        drawingId: '2',
+      };
+      const drawingApi = TestBed.inject(DrawingsApi);
+      const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
+      drawingApi.allActiveDrawings$ = of(drawings);
+      hcuiEstimatesApi.selectedEstimatePhysicalDrawings$ = of(<any>{});
+
+      const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
+      const result = definitions.drawingCalculateDisplayValue(lineItem);
+
+      expect(result).toEqual(drawings[1].name);
+    });
+
+    it('should display No drawing if drawing was deleted', () => {
+      const drawings: Drawing[] = [
+        <any>{
+          id: '1',
+          name: 'Drawing1',
+        },
+      ];
+      const lineItem = {
+        origin: Origin.Manual,
+        drawingId: '20',
+      };
+      const drawingApi = TestBed.inject(DrawingsApi);
+      const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
+      drawingApi.allActiveDrawings$ = of(drawings);
+      hcuiEstimatesApi.selectedEstimatePhysicalDrawings$ = of(<any>{});
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockReturnValue('No drawing');
+
+      const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
+      const result = definitions.drawingCalculateDisplayValue(lineItem);
+
+      expect(result).toEqual('No drawing');
+    });
+  });
+
+  it('should set the physicalDrawings', () => {
+    const physicalDrawings: PhysicalDrawing[] = [
+      {
+        id: '10',
+        name: 'Physical Drawing 1',
+      },
+      {
+        id: '20',
+        name: 'Physical Drawing 2',
+      },
+    ];
+    const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
+    hcuiEstimatesApi.selectedEstimatePhysicalDrawings$ = of(physicalDrawings);
+
+    const definitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
+
+    expect(definitions.physicalDrawings).toEqual(physicalDrawings);
   });
 
 

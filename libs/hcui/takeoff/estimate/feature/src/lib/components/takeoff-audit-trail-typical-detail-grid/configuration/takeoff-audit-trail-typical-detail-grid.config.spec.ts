@@ -3,6 +3,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ReplaySubject } from 'rxjs';
 import { TakeoffAuditTrailTypicalDetailGridConfig } from './takeoff-audit-trail-typical-detail-grid.config';
 import { TakeoffAuditTrailTypicalDetailGridColumnDefinition } from './takeoff-audit-trail-typical-detail-grid-column-definition';
+import { drawingCreated } from '@hcworkspace/shared/estimating/drawings/data-access';
 
 describe('TakeoffAuditTrailTypicalDetailGridConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
@@ -21,6 +22,7 @@ describe('TakeoffAuditTrailTypicalDetailGridConfig', () => {
       color: { dataField: 'color', name: 'color'},
       finish: { dataField: 'finish', name: 'finish'},
       wbsColumns: [{ dataField: 'wbs1', name: 'wbs1'}, { dataField: 'wbs2', name: 'wbs2'}],
+      drawing: { dataField: 'drawingId', name: 'drawing' },
       length: { dataField: length, name: 'length' },
       count: { dataField: 'count', name: 'count' },
     };
@@ -54,6 +56,7 @@ describe('TakeoffAuditTrailTypicalDetailGridConfig', () => {
       'finish',
       'wbs1',
       'wbs2',
+      'drawing',
       'length',
       'count',
     ];
