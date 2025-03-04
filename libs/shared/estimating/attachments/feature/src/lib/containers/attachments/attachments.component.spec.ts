@@ -3,7 +3,6 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { LinkEstimateWithoutProjectComponent } from '@hcworkspace/shared/estimating/estimates/feature';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
 import { EmbedAPI, WorkspaceAPI } from 'trimble-connect-workspace-api';
@@ -17,7 +16,7 @@ describe('AttachmentsComponent', () => {
   let stateService: StateService;
   let estimatesFacadeStub: EstimatesFacade;
   let trimbleWorkspaceAPI: WorkspaceAPI;
-  let workspaceAPIConnectSpy: jest.SpyInstance;
+  let workspaceAPIConnectSpy: jasmine.Spy;
 
   beforeEach(() => {
     const attachmentsConfigStub: AttachmentsConfig = {
@@ -25,16 +24,20 @@ describe('AttachmentsComponent', () => {
     };
 
     const embedAPI: EmbedAPI = {
-      setTokens: jest.fn(() => Promise.resolve(true)),
-      initFileExplorer: jest.fn(() => Promise.resolve(true)),
-      initProjectList: jest.fn(),
-      configFileExplorer: jest.fn(() => Promise.resolve(true)),
-      init3DViewer: jest.fn(() => Promise.resolve(true)),
+      setTokens: jasmine.createSpy('TrimbleWorkspaceAPI.embed.setTokens').and.returnValue(Promise.resolve(true)),
+      initFileExplorer: jasmine
+        .createSpy('TrimbleWorkspaceAPI.embed.initFileExplorer')
+        .and.returnValue(Promise.resolve(true)),
+      initProjectList: jasmine.createSpy('TrimbleWorkspaceAPI.embed.initProjectList'),
+      configFileExplorer: jasmine
+        .createSpy('TrimbleWorkspaceAPI.embed.configFileExplorer')
+        .and.returnValue(Promise.resolve(true)),
+      init3DViewer: jasmine.createSpy('TrimbleWorkspaceAPI.embed.init3DViewer').and.returnValue(Promise.resolve(true)),
     };
 
     trimbleWorkspaceAPI = { embed: embedAPI } as WorkspaceAPI;
 
-    workspaceAPIConnectSpy = jest.spyOn(workspaceAPI, 'connect').mockImplementation(() => {
+    workspaceAPIConnectSpy = spyOn(workspaceAPI, 'connect').and.callFake(() => {
       return Promise.resolve<WorkspaceAPI>(trimbleWorkspaceAPI);
     });
 
@@ -62,8 +65,8 @@ describe('AttachmentsComponent', () => {
     fixture = TestBed.createComponent(AttachmentsComponent);
     component = fixture.componentInstance;
 
-    jest.spyOn(component.retryRunner, 'retry').mockImplementation(() => {});
-    jest.spyOn(component.retryRunner, 'reset').mockImplementation(() => {});
+    spyOn(component.retryRunner, 'retry');
+    spyOn(component.retryRunner, 'reset');
 
     if (detectChanges) {
       fixture.detectChanges();
@@ -78,19 +81,11 @@ describe('AttachmentsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  beforeAll(() => {
-    jest.useFakeTimers();
-  });
-
-  afterAll(() => {
-    jest.useRealTimers();
-  });
-
   describe('Trimble WorkspaceAPI', () => {
-    it('should set token and initialize file explorer', async () => {
+    it('should set token and initialize file explorer', fakeAsync(() => {
       createComponent();
 
-      await jest.runAllTimersAsync();
+      tick();
 
       expect(workspaceAPI.connect).toHaveBeenCalled();
       expect(trimbleWorkspaceAPI.embed.setTokens).toHaveBeenCalledWith({ accessToken: 'testToken' });
@@ -98,37 +93,35 @@ describe('AttachmentsComponent', () => {
         projectId: 'connectProjectId',
         folderId: 'connectProjectRootId',
       });
-    });
+    }));
 
     it('should process event callback', () => {
       createComponent(false);
 
-      const messageControllerSpy = jest.spyOn(component, 'messageController');
+      const messageControllerSpy = spyOn(component, 'messageController');
 
       fixture.detectChanges();
 
-      const connectArgs = workspaceAPIConnectSpy.mock.calls[workspaceAPIConnectSpy.mock.calls.length - 1];
+      const connectArgs = workspaceAPIConnectSpy.calls.mostRecent().args;
 
       connectArgs[1]();
 
       expect(messageControllerSpy).toHaveBeenCalled();
     });
 
-    it('should retry connection on failure', async () => {
-      workspaceAPIConnectSpy.mockReturnValue(Promise.reject());
+    it('should retry connection on failure',fakeAsync(() => {
+      workspaceAPIConnectSpy.and.returnValue(Promise.reject());
       createComponent();
 
-      await jest.runAllTimersAsync();
+      tick();
 
       expect(workspaceAPI.connect).toHaveBeenCalled();
       expect(component.retryRunner.retry).toHaveBeenCalled();
 
-      workspaceAPIConnectSpy.mockReturnValue(Promise.resolve<WorkspaceAPI>(trimbleWorkspaceAPI));
-      (component.retryRunner.retry as jest.Mock).mock.calls[
-        (component.retryRunner.retry as jest.Mock).mock.calls.length - 1
-      ][0]();
+      workspaceAPIConnectSpy.and.returnValue(Promise.resolve<WorkspaceAPI>(trimbleWorkspaceAPI));
+      (component.retryRunner.retry as jasmine.Spy).calls.mostRecent().args[0]();
 
-      await jest.runAllTimersAsync();
+      tick();
 
       expect(trimbleWorkspaceAPI.embed.setTokens).toHaveBeenCalledWith({ accessToken: 'testToken' });
       expect(trimbleWorkspaceAPI.embed.initFileExplorer).toHaveBeenCalledWith({
@@ -136,43 +129,38 @@ describe('AttachmentsComponent', () => {
         folderId: 'connectProjectRootId',
       });
       expect(component.retryRunner.reset).toHaveBeenCalled();
-    });
+    }));
 
-    it('should not retry connection on failure if connectProject is a project with no access', async () => {
-      const connectProject = {
-        id: 'idProject',
-        name: undefined,
-        rootId: undefined,
-        access: 'NO_ACCESS',
-      } as ProjectResponse;
+    it('should not retry connection on failure if connectProject is a project with no access', fakeAsync(() => {
+      const connectProject = { id: 'idProject', name: undefined, rootId: undefined, access: 'NO_ACCESS' } as ProjectResponse;
       stateService.connectProject$ = of(connectProject);
-      trimbleWorkspaceAPI.embed.initFileExplorer = jest.fn().mockRejectedValue(false);
-
+      trimbleWorkspaceAPI.embed.initFileExplorer = jasmine.createSpy().and.rejectWith(false);
+      
       createComponent();
 
-      await jest.runAllTimersAsync();
+      tick();
 
       expect(trimbleWorkspaceAPI.embed.initFileExplorer).toHaveBeenCalled();
       expect(component.retryRunner.reset).toHaveBeenCalled();
-    });
+    }));
 
-    it('should retry connection on failure if connectProject is a project with access', async () => {
+    it('should retry connection on failure if connectProject is a project with access', fakeAsync(() => {
       const connectProject = { id: 'idProject', name: '', rootId: '', access: 'FULL_ACCESS' } as ProjectResponse;
       stateService.connectProject$ = of(connectProject);
-      trimbleWorkspaceAPI.embed.initFileExplorer = jest.fn().mockRejectedValue(false);
+      trimbleWorkspaceAPI.embed.initFileExplorer = jasmine.createSpy().and.rejectWith(false);
 
       createComponent();
 
-      await jest.runAllTimersAsync();
+      tick();
 
       expect(trimbleWorkspaceAPI.embed.initFileExplorer).toHaveBeenCalled();
       expect(component.retryRunner.retry).toHaveBeenCalled();
       expect(component.retryRunner.reset).toHaveBeenCalledTimes(0);
-    });
+    }));
 
     [null, undefined, {}, { data: undefined }, { data: { action: 'TEST_EVENT' } }].forEach((event) => {
       it('should not open a new tab if fms event is not file.selected', () => {
-        const openSpy = jest.spyOn(window, 'open');
+        const openSpy = spyOn(window, 'open');
 
         createComponent();
 
@@ -183,7 +171,7 @@ describe('AttachmentsComponent', () => {
     });
 
     it('should  open a new tab if fms event is file.selected', () => {
-      const openSpy = jest.spyOn(window, 'open');
+      const openSpy = spyOn(window, 'open');
 
       createComponent();
 
@@ -246,7 +234,7 @@ describe('AttachmentsComponent', () => {
       });
     });
 
-    it('should update value after selecting or creating a project and initialize file explorer', async () => {
+    it('should update value after selecting or creating a project and initialize file explorer', fakeAsync(async () => {
       const connectProject$ = new BehaviorSubject({ id: NO_PROJECT, name: '', rootId: '' } as ProjectResponse);
       stateService.connectProject$ = connectProject$;
 
@@ -278,7 +266,7 @@ describe('AttachmentsComponent', () => {
         expect(result).toBeFalse();
       }
 
-      await jest.runAllTimersAsync();
+      tick();
 
       expect(workspaceAPI.connect).toHaveBeenCalled();
       expect(trimbleWorkspaceAPI.embed.setTokens).toHaveBeenCalledWith({ accessToken: 'testToken' });
@@ -286,6 +274,6 @@ describe('AttachmentsComponent', () => {
         projectId: 'connectProjectId',
         folderId: 'connectProjectRootId',
       });
-    });
+    }));
   });
 });
