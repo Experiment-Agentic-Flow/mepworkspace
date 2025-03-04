@@ -1,7 +1,7 @@
-using ecui_e2e.Helper.Projects;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
+using MEP.automation.project.Helper;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -11,9 +11,9 @@ namespace ecui_e2e.Steps.LoginSteps
   public class LogginFeatureSteps
   {
     private WebDriverManager _webDriverManager;
-    private ProjectsHelper _projectHelper;
+    private ProjectHelper _projectHelper;
 
-    public LogginFeatureSteps(WebDriverManager webDriverManager, ProjectsHelper projectHelper)
+    public LogginFeatureSteps(WebDriverManager webDriverManager, ProjectHelper projectHelper)
     {
       _webDriverManager = webDriverManager;
       _projectHelper = projectHelper;
