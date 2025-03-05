@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { DefaultPopupComponent } from './default-popup.component';
 import { CUSTOM_ELEMENTS_SCHEMA, SimpleChanges } from '@angular/core';
-import { PopupControlService } from '../../../services/popup-control.service';
+import { PopupControlService } from '@hcworkspace/sxmobile/shared/feature';
 import { PopupTypes } from '../../../enums/popup-types.enum';
 import { DefaultPopupTitleComponent } from './default-popup-title/default-popup-title.component';
 import { BehaviorSubject, of } from 'rxjs';
