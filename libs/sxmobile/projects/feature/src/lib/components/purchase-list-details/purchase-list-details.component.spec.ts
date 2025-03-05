@@ -10,7 +10,10 @@ import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/fe
 
 const mockProduct = { id: '1', name: 'Product A', quantity: 3, thumbnail: 'thumbnail1' };
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: false
+})
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;

@@ -1,6 +1,7 @@
 import { Signal } from '@angular/core';
 import {
   ActionType,
+  Annotation,
   AnnotationFilterState,
   AnnotationGroup,
   OrderDirection,
@@ -26,25 +27,39 @@ export abstract class AnnotationsApi {
 
   /**
    * Annotations groups for the current drawing (the ones that are already saved and the ones that are in pending).
+   *
+   * Will emit an empty array if annotations have not been loaded yet. Use `loadedAnnotationGroupData` instead if you
+   * need to differentiate between the case where annotations have not been loaded yet and the case where there are no
+   * annotations.
    */
   readonly annotationGroups: Signal<AnnotationGroup[]>;
 
   /**
    * Emits the annotations groups for the current drawing (the ones that are already saved and the ones that are in pending).
+   *
+   * Will emit an empty array if annotations have not been loaded yet. Use `loadedAnnotationGroupData` instead if you
+   * need to differentiate between the case where annotations have not been loaded yet and the case where there are no
+   * annotations.
    */
   readonly annotationGroups$: Observable<AnnotationGroup[]>;
+
+  /**
+   * Returns an object with the id of the drawing for which annotations are loaded or currently loading. If already
+   * loaded, it also includes the annotations groups (the ones that are already saved and the ones that are in pending).
+   *
+   * Use `annotationGroups` instead if you don't need to differentiate between the case where annotations have not been
+   * loaded yet and the case where there are no annotations.
+   */
+  readonly annotationLoadData: Signal<
+    { drawingId: string; loaded: false } | { drawingId: string; loaded: true; annotationGroups: AnnotationGroup[] }
+  >;
 
   /**
    * Emits the annotations groups filterable
    */
   readonly filterableAnnotationGroups$: Observable<AnnotationGroup[]>;
 
-  /**
-   * Emits a value when the user confirms the deletion of a linked group from the delete linked annotation popup
-   */
-  readonly deleteLinkedGroupConfirmed$: Observable<AnnotationGroup>;
-
-  /** Emits the annotations groups filtered:
+  /** Emits the visible annotations groups filtered:
    * - by Users, Layers and Annotation Type from the UI;
    * - or alternatively, by takeoffIds set via the `updateFilterTakeoffIds` method.
    * - and by subJobId if is set or non-takeoffs annotations.
@@ -67,6 +82,17 @@ export abstract class AnnotationsApi {
    * know when to notify Accubid/CM via SignalR.
    */
   readonly linkedAnnotationGroupsPersistenceRequiresHandling$: Observable<AnnotationGroupPersistenceData>;
+
+  /**
+   * Emits a linked annotation group to delete.
+   *
+   * `deleteAnnotationGroupById` can be used to finalize this operation with the Annotation service.
+   *
+   * Known use case for how to linked groups are handled:
+   * - Estimation MEP prompt the user to confirm that they are deleting and then delete the annotation group together with the estimate line item.
+   * - LiveCount does not allow deleting linked annotations (they can only be deleted from Accubid/CM) and it shows a warning to explain this to the user.
+   */
+  readonly linkedAnnotationGroupsDeletionRequiresHandling$: Observable<AnnotationGroup>;
 
   /**
    * Emits the current adder or elevation value shown in the adder or elevation pane.
@@ -102,6 +128,15 @@ export abstract class AnnotationsApi {
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number): void;
 
   /**
+   * Send an annotation group to delete by its id.
+   *
+   * If the group is linked, the group needs to handled by the applications by subscribing to
+   * `linkedAnnotationGroupsDeletionRequiresHandling$`. Otherwise, the Annotation service will handle the deletion the group.
+   *
+   * Use `deleteAnnotationGroupById` to delete the group regardless of whether it is linked or not.
+   */
+  abstract handleGroupDeletion(groupId: string): void;
+  /**
    * Updates the takeoffIds to filter the annotations groups.
    * Send an empty array to clear the filter.
    */
@@ -118,13 +153,6 @@ export abstract class AnnotationsApi {
   abstract deleteAnnotationGroupById(groupId: string): void;
 
   abstract setOrderAndSaveAnnotationGroups(groupIds: string[], orderDirection: OrderDirection): void;
-
-  /**
-   * Called when the user requests a linked annotation deletion, to prompt to confirm or cancel the deletion.
-   *
-   * deleteLinkedGroupConfirmed$ emits on confirmation.
-   */
-  abstract promptDeleteLinkedGroup(annotationGroupId: string): void;
 
   /**
    * Resets the current annotation group.

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   AnnotationFilterState,
@@ -21,29 +21,41 @@ import { AnnotationsService } from '../services/annotations.service';
   providedIn: 'root',
 })
 export class AnnotationsApiService implements AnnotationsApi {
-  readonly annotationQtyOrLinkChanged$ = this.annotationsFacade.annotationQtyOrLinkChanged$;
-  readonly annotationGroups = this.annotationsFacade.annotationGroups;
-  readonly annotationGroups$ = this.annotationsFacade.annotationGroups$;
-  readonly filterableAnnotationGroups$ = this.annotationsFacade.filterableAnnotationGroups$;
-  readonly filteredAnnotationGroups$ = this.annotationsFacade.filteredAnnotationGroups$;
-  readonly currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
-  readonly currentAdderOrElevationValue = this.annotationsFacade.currentAdderOrElevationValue;
-  readonly selectedAnnotationGroups$ = this.annotationsFacade.selectedAnnotationGroups$;
-  readonly currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
-  readonly linkedAnnotationGroupsPersistenceRequiresHandling$ = this.actions$.pipe(
-    ofType(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling),
-    map((action) => action.data)
-  );
-  readonly deleteLinkedGroupConfirmed$ = this.actions$.pipe(
-    ofType(AnnotationActions.deleteLinkedGroupConfirmed),
-    map((action) => action.annotationGroup)
-  );
-
   constructor(
     private actions$: Actions,
     private annotationsFacade: AnnotationsFacade,
     private annotationsService: AnnotationsService
   ) {}
+
+  readonly annotationQtyOrLinkChanged$ = this.annotationsFacade.annotationQtyOrLinkChanged$;
+
+  readonly annotationGroups = this.annotationsFacade.annotationGroups;
+
+  readonly annotationGroups$ = this.annotationsFacade.annotationGroups$;
+
+  readonly annotationLoadData = this.annotationsFacade.annotationLoadData;
+
+  readonly filterableAnnotationGroups$ = this.annotationsFacade.filterableAnnotationGroups$;
+
+  readonly filteredAnnotationGroups$ = this.annotationsFacade.filteredAnnotationGroups$;
+
+  readonly currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
+
+  readonly currentAdderOrElevationValue = this.annotationsFacade.currentAdderOrElevationValue;
+
+  readonly selectedAnnotationGroups$ = this.annotationsFacade.selectedAnnotationGroups$;
+
+  readonly currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
+
+  readonly linkedAnnotationGroupsPersistenceRequiresHandling$ = this.actions$.pipe(
+    ofType(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling),
+    map((action) => action.data)
+  );
+
+  readonly linkedAnnotationGroupsDeletionRequiresHandling$ = this.actions$.pipe(
+    ofType(AnnotationActions.linkedAnnotationGroupsDeletionRequiresHandling),
+    map((action) => action.data)
+  );
 
   loadAnnotationsForDrawing(drawingId: string) {
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
@@ -57,12 +69,12 @@ export class AnnotationsApiService implements AnnotationsApi {
     this.annotationsFacade.persistGroups(data);
   }
 
-  promptDeleteLinkedGroup(annotationGroupId: string): void {
-    this.annotationsFacade.promptDeleteLinkedGroup(annotationGroupId);
-  }
-
   updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number) {
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
+  }
+
+  handleGroupDeletion(groupToDeleteId: string) {
+    this.annotationsFacade.handleGroupDeletion(groupToDeleteId);
   }
 
   updateFilterTakeoffIds(takeoffIds: string[]) {

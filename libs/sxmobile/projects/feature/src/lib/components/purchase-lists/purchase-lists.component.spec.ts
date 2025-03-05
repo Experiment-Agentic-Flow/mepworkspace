@@ -13,7 +13,10 @@ import { Router } from '@angular/router';
 import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
 import { SubheaderComponent } from '../../../../../../shared/feature/src/lib/components/subheader/subheader.component';
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: false
+})
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;

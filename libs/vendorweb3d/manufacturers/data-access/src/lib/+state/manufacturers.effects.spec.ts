@@ -10,7 +10,7 @@ import * as ManufacturersActions from './manufacturers.actions';
 import { Store } from '@ngrx/store';
 
 describe('ManufacturersEffects', () => {
-  let actions$: ReplaySubject<any>;
+  let actions$: ReplaySubject<{ pageNum: number; pageSize: number; apiVer: string }>;
   let effects: Vendorweb3dManufacturersEffects;
   let manufacturersService: ManufacturersService;
 
@@ -18,10 +18,13 @@ describe('ManufacturersEffects', () => {
     const vendorweb3dManufacturersFacadeStub = {};
     actions$ = new ReplaySubject(1);
 
-    const manufacturersServiceStub: ManufacturersService = <any>{
-      getManufacturers() {
-        return of({});
-      },
+    const manufacturersServiceStub: Partial<ManufacturersService> = {
+      getManufacturers: jest.fn().mockReturnValue(
+        of([
+          { id: '1', name: 'Manufacturer A' },
+          { id: '2', name: 'Manufacturer B' },
+        ])
+      ),
     };
 
     const storeStub = {
@@ -61,7 +64,7 @@ describe('ManufacturersEffects', () => {
       jest.spyOn(manufacturersService, 'getManufacturers').mockReturnValue(of(manufacturersMockData));
 
       let result = null;
-      let props = {
+      const props = {
         pageNum: 1,
         pageSize: 10,
         apiVer: '1.0',
@@ -81,8 +84,8 @@ describe('ManufacturersEffects', () => {
 
     it('should dispatch loadManufacturersFailure action when error is thrown', () => {
       let result = null;
-      let error = new Error('error');
-      let props = {
+      const error = new Error('error');
+      const props = {
         pageNum: 1,
         pageSize: 10,
         apiVer: '1.0',

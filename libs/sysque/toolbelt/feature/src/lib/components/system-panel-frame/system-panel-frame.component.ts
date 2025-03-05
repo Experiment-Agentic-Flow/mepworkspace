@@ -421,6 +421,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.checkBoxConfigs = [];
     this.panelsList = [];
     this.disableApplyBtn = true;
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
   public updateCopyPasteValues(): void {

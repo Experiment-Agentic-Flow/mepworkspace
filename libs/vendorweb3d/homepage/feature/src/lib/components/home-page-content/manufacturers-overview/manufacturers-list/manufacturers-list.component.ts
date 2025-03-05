@@ -21,7 +21,4 @@ export class ManufacturersListComponent {
   titleIcon = manufacturersTitleIcon;
   linkText = manufacturersLinkText;
   linkIcon = manufacturersLinkIcon;
-
-  constructor() {}
-
 }

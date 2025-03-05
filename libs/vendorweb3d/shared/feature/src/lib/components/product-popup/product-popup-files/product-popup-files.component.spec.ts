@@ -4,7 +4,7 @@ import { DxDataGridModule } from 'devextreme-angular';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
 import { ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { of } from 'rxjs';
-import { ImageFallbackDirective } from '@hcworkspace/vendorweb3d/shared/feature';
+import { ImageFallbackDirective } from '../../../directives/image-fallback.directive';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 const MOCK_FILES: ProductDetailsFile[] = [

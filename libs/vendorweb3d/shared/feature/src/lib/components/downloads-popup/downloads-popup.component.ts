@@ -16,6 +16,7 @@ import { filter, Observable, Subject, takeUntil } from 'rxjs';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { Store } from '@ngrx/store';
 import { Vendorweb3dDownloadFilesFacade, getDownloadHistoryLoading } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { ItemClickEvent } from 'devextreme/ui/tabs';
 
 @Component({
   selector: 'mep-downloads-popup',
@@ -113,7 +114,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     this.downloadFilesFacade.clearDownloadsList();
   }
 
-  onTabSelect(event: any): void {
+  onTabSelect(event: ItemClickEvent): void {
     this.currentContentType =
       event.itemIndex === 0 ? DownloadsPopupContentType.DownloadList : DownloadsPopupContentType.DownloadHistory;
     this.resetPopupState();

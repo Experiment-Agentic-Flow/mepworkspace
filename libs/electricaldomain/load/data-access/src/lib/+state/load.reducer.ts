@@ -1,18 +1,20 @@
 import { EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { Action, createReducer, on } from '@ngrx/store';
-import { ButtonStatus } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+
+import { Dictionary } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import * as LoadActions from './load.actions';
 import { CalculatedValues, LoadEntity } from './load.models';
 
 export const LOAD_FEATURE_KEY = 'load';
 
-export interface LoadState extends LoadEntity, ButtonStatus {
+export interface LoadState extends LoadEntity {
   loadId?: string | undefined; // which Load record has been selected
   loaded: boolean; // has the Load list been loaded
   error?: string | null; // last known error (if any)
   projectId?: string | undefined;
   loadEntity?: LoadEntity;
   calculatedValues?: CalculatedValues;
+  validationErrors: Dictionary<string, Dictionary<string, boolean>>;
 }
 
 export interface LoadPartialState {
@@ -24,8 +26,7 @@ export const loadAdapter: EntityAdapter<LoadEntity> = createEntityAdapter<LoadEn
 export const initialLoadState: LoadState = loadAdapter.getInitialState({
   // set initial required properties
   loaded: false,
-  isApplyEnabled: false,
-  isApplying: false
+  validationErrors: {}
 });
 
 const reducer = createReducer(
@@ -37,6 +38,7 @@ const reducer = createReducer(
     loadId: loadId,
     loaded: true,
     loadEntity: load,
+    validationErrors: {},
     calculatedValues:
     {
       ...state.calculatedValues,
@@ -55,6 +57,7 @@ const reducer = createReducer(
     ...state,
     loaded: true,
     loadEntity: load,
+    validationErrors: {},
     calculatedValues:
     {
       ...state.calculatedValues,
@@ -400,8 +403,15 @@ const reducer = createReducer(
     }
   })),
 
+  on(LoadActions.calculateTruePower, (state) => ({ 
+    ...state, 
+    loaded: false, 
+    error: null 
+  })),
   on(LoadActions.calculateTruePowerSuccess, LoadActions.setTruePower, (state, { truePower }) => ({
     ...state,
+    error: null, 
+    loaded: true,
     loadEntity: {
       ...state.loadEntity,
       options: {
@@ -413,12 +423,21 @@ const reducer = createReducer(
       }
     }
   })),
+  on(LoadActions.calculateTruePowerFailure, (state, { error }) => ({ 
+    ...state, 
+    error: error, 
+    loaded: true 
+  })),
 
-  on(LoadActions.calculateTruePowerFailure, (state, { error }) => ({ ...state, error, loaded: true })),
-
-
+  on(LoadActions.calculateCurrent, (state) => ({ 
+    ...state, 
+    loaded: false, 
+    error: null 
+  })),
   on(LoadActions.calculateCurrentSuccess, LoadActions.setCurrent, (state, { current }) => ({
     ...state,
+    error: null, 
+    loaded: true,
     loadEntity: {
       ...state.loadEntity,
       currentState: {
@@ -430,8 +449,37 @@ const reducer = createReducer(
       }
     }
   })),
+  on(LoadActions.calculateCurrentFailure, (state, { error }) => ({ 
+    ...state, 
+    error: error, 
+    loaded: true 
+  })),
 
-  on(LoadActions.calculateCurrentFailure, (state, { error }) => ({ ...state, error, loaded: true }))
+  on(LoadActions.validityChecked, (state: LoadState, { isValid, validationSection, validationGroup, validationName }) => {
+    if (isValid) {
+      return ({
+        ...state,
+        validationErrors: {
+          ...state.validationErrors,
+          [validationSection]: (
+            ({[`${validationGroup}.${validationName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
+          )(state.validationErrors[validationSection] ?? {}),
+        },
+      })
+    }
+    else {
+      return ({
+        ...state,
+        validationErrors: {
+          ...state.validationErrors,
+          [validationSection]: {
+            ...(state.validationErrors[validationSection] ?? {}),
+            [`${validationGroup}.${validationName}`]: true,
+          },
+        },
+      })
+    }
+  }),
 );
 
 export function loadReducer(state: LoadState | undefined, action: Action) {

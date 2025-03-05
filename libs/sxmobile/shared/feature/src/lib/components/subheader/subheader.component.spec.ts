@@ -1,10 +1,11 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { SubheaderComponent } from './subheader.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
 import { PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { FormControl } from '@angular/forms';
 
 describe('SubheaderComponent', () => {
   let component: SubheaderComponent;
@@ -61,41 +62,88 @@ describe('SubheaderComponent', () => {
       jest.useRealTimers();
     });
 
-    it('should emit trimmed search value after debounce time', () => {
-      jest.spyOn(component.searchValueChanged, 'emit');
+    describe('search input', () => {
+      beforeEach(() => {
+        component.searchInput = {
+          nativeElement: {
+            blur: jest.fn(),
+            focus: jest.fn(),
+          },
+        };
 
-      component.searchInputChangeHandler();
-      component.searchControl.setValue('  test  ');
+        jest.spyOn(globalThis, 'Date').mockImplementation(() => new Date('2025-02-27T00:00:00Z'));
+      });
 
-      jest.advanceTimersByTime(500);
+      afterEach(() => {
+        jest.restoreAllMocks();
+      });
 
-      expect(component.searchValueChanged.emit).toHaveBeenCalledWith('test');
-    });
+      it('should clear search input, click, and refocus when clearSearch is called', fakeAsync(() => {
+        component.searchControl = new FormControl('hello');
+        component.searchInput = {
+          nativeElement: {
+            click: jest.fn(),
+            focus: jest.fn(),
+          },
+        };
 
-    it('should show cancel button when search input is not empty', () => {
-      component.searchInputChangeHandler();
-      component.searchControl.setValue('hello');
+        jest.spyOn(component.searchInput.nativeElement, 'click');
+        jest.spyOn(component.searchInput.nativeElement, 'focus');
 
-      jest.advanceTimersByTime(500);
+        component.clearSearch();
 
-      expect(component.showCancelBtn).toBe(true);
-    });
+        expect(component.searchControl.value).toBe('');
 
-    it('should clear search input when clearSearch is called', () => {
-      component.searchControl.setValue('hello');
-      component.clearSearch();
+        tick(51);
 
-      expect(component.searchControl.value).toBe('');
-    });
+        expect(component.searchInput.nativeElement.click).toHaveBeenCalled();
+        expect(component.searchInput.nativeElement.focus).toHaveBeenCalled();
+      }));
 
-    it('should hide cancel button and clear input on cancel click', () => {
-      component.showCancelBtn = true;
-      component.searchControl.setValue('hello');
+      it('should hide cancel button, clear input, and emit event on cancel click', () => {
+        jest.spyOn(component.searchValueChanged, 'emit');
 
-      component.onCancelClick();
+        component.showCancelBtn = true;
+        component.searchControl = new FormControl('hello');
 
-      expect(component.showCancelBtn).toBe(false);
-      expect(component.searchControl.value).toBe('');
+        component.onCancelClick();
+
+        expect(component.showCancelBtn).toBe(false);
+        expect(component.searchControl.value).toBe('');
+        expect(component.searchValueChanged.emit).toHaveBeenCalledWith('');
+      });
+
+      it('should blur the search input', () => {
+        jest.spyOn(component.searchInput.nativeElement, 'blur');
+        component.onEnterSearch();
+        expect(component.searchInput.nativeElement.blur).toHaveBeenCalled();
+      });
+
+      it('should emit searchValueChanged if input value is not empty', () => {
+        jest.spyOn(component.searchValueChanged, 'emit');
+        component.searchControl.setValue('test');
+        component.onEnterSearch();
+        expect(component.searchValueChanged.emit).toHaveBeenCalledWith('test');
+      });
+
+      it('should set showCancelBtn to true if input value is not empty', () => {
+        component.searchControl.setValue('test');
+        component.onEnterSearch();
+        expect(component.showCancelBtn).toBeTruthy();
+      });
+
+      it('should not emit searchValueChanged if input value is empty', () => {
+        jest.spyOn(component.searchValueChanged, 'emit');
+        component.searchControl.setValue('');
+        component.onEnterSearch();
+        expect(component.searchValueChanged.emit).not.toHaveBeenCalled();
+      });
+
+      it('should not set showCancelBtn to true if input value is empty', () => {
+        component.searchControl.setValue('');
+        component.onEnterSearch();
+        expect(component.showCancelBtn).toBeFalsy();
+      });
     });
   });
 });

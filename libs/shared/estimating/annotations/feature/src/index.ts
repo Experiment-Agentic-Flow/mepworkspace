@@ -6,7 +6,6 @@ export * from './lib/components/annotation-properties/annotation-properties.comp
 export * from './lib/components/canvas-alert/canvas-alert.component';
 export * from './lib/components/create-workspace-popup/create-workspace-popup.component';
 export * from './lib/components/debug-tools-panel/debug-tools-panel.component';
-export * from './lib/components/delete-takeoff-popup/delete-takeoff-popup.component';
 export * from './lib/services/detached-window.service';
 export * from './lib/services/notify-detached-window.service';
 export * from './lib/services/scales.service';

@@ -72,6 +72,7 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
           validationRules: [
             {
               min: 0.0,
+              max: 10.0,
               message: 'itemLibrary.trimbleContentExplorer.gridColumns.discountMultiplierGreater',
               type: 'range',
             },
