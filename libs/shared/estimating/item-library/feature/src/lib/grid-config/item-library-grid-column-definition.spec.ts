@@ -157,10 +157,10 @@ describe('ItemLibraryGridColumnDefinition', () => {
       );
     });
 
-    it('should only allow postive numbers to be entered, up to a maximum of 2dp', () => {
+    it('should only allow numbers up to a maximum of 2dp', () => {
       expect(column).toEqual(
         expect.objectContaining({
-          editorOptions: { format: '#0.00', step: 0, showClearButton: false, min: 0 },
+          editorOptions: { format: '#0.00', step: 0, showClearButton: false },
         })
       );
     });
@@ -223,10 +223,10 @@ describe('ItemLibraryGridColumnDefinition', () => {
       );
     });
 
-    it('should only allow postive numbers to be entered, up to a maximum of 2dp', () => {
+    it('should only allow numbers up to a maximum of 2dp', () => {
       expect(column).toEqual(
         expect.objectContaining({
-          editorOptions: { format: '#0.00', step: 0, showClearButton: false, min: 0 },
+          editorOptions: { format: '#0.00', step: 0, showClearButton: false },
         })
       );
     });
@@ -297,10 +297,10 @@ describe('ItemLibraryGridColumnDefinition', () => {
       );
     });
 
-    it('should only allow positive numbers to be entered, up to a maximum of 3dp', () => {
+    it('should only allow numbers up to a maximum of 3dp', () => {
       expect(column).toEqual(
         expect.objectContaining({
-          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+          editorOptions: { format: '#0.000', step: 0, showClearButton: false },
         })
       );
     });
@@ -320,7 +320,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
             {
               type: 'range',
               min: 0,
-              max: 99999,
+              max: 10.0,
               message: 'itemLibrary.columns.discountMultiplier.maxRangeError',
             },
           ],
@@ -398,11 +398,11 @@ describe('ItemLibraryGridColumnDefinition', () => {
       );
     });
 
-    it('should only allow positive numbers to be entered, up to a maximum of 3dp', () => {
+    it('should only allow numbers up to a maximum of 3dp', () => {
       const column = getColumn(laborHours);
       expect(column).toEqual(
         expect.objectContaining({
-          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+          editorOptions: { format: '#0.000', step: 0, showClearButton: false },
         })
       );
     });
@@ -487,11 +487,11 @@ describe('ItemLibraryGridColumnDefinition', () => {
         );
       });
 
-      it(`should only allow positive numbers to be entered, up to a maximum of 3dp for ${testCase.column}`, () => {
+      it(`should only allow numbers up to a maximum of 3dp for ${testCase.column}`, () => {
         const column = getColumn(testCase.column);
         expect(column).toEqual(
           expect.objectContaining({
-            editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+            editorOptions: { format: '#0.000', step: 0, showClearButton: false },
           })
         );
       });

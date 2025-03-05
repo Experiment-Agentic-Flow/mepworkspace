@@ -58,18 +58,6 @@ namespace MEP.automation.core.Helpers
       }, maxWaitMs);
     }
 
-    private static IWebElement FindClickableElement(By locator, int? index, IWebDriver driver)
-    {
-      if (index is null or 0)
-      {
-        return ExpectedConditions.ElementToBeClickable(locator)(driver);
-      }
-
-      var elements = driver.FindElements(locator);
-      var element = elements.ElementAtOrDefault(index.Value);
-      return ExpectedConditions.ElementToBeClickable(element)(driver);
-    }
-
     [Obsolete("Please use By instead of IWebElement")]
     public void Click(IWebElement elementName, double maxWaitMs = Times.MINUTE)
     {
@@ -94,7 +82,42 @@ namespace MEP.automation.core.Helpers
       }, maxWaitMs);
     }
 
+    private static IWebElement FindClickableElement(By locator, int? index, IWebDriver driver)
+    {
+      if (index is null or 0)
+      {
+        return ExpectedConditions.ElementToBeClickable(locator)(driver);
+      }
+
+      var elements = driver.FindElements(locator);
+      var element = elements.ElementAtOrDefault(index.Value);
+      return ExpectedConditions.ElementToBeClickable(element)(driver);
+    }
+
     #endregion Click Methods
+
+    public void ClickMultipleRows(By locator, int noofIndex, double maxWaitMs = Times.MINUTE)
+    {
+      IReadOnlyCollection<IWebElement> elements = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
+      _actions.KeyDown(Keys.Control).Click().Build().Perform();
+      for (int index = 0; index < noofIndex; index++)
+      {
+        elements.ElementAt(index).Click();
+      }
+    }
+
+    public void ClickOnListOfElements(By locator, string val, double maxWaitMs = Times.MINUTE)
+    {
+      IReadOnlyCollection<IWebElement> elements = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
+      foreach (var ele in elements)
+      {
+        if (ele.Text == val)
+        {
+          ele.Click();
+          break;
+        }
+      }
+    }
 
     public void ClickShadowRoot(By parentlocator, By locator, double maxWaitMs = Times.MINUTE)
     {
@@ -104,6 +127,27 @@ namespace MEP.automation.core.Helpers
       var shadowRoot = shadowHost!.GetShadowRoot();
       element = shadowRoot.FindElement(locator)!;
       element.Click();
+    }
+
+    public void ClickWithOffset(By locator, int offsetXFromCenter, int offsetYFromCenter, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntil(driver =>
+      {
+        var element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+        if (element == null)
+        {
+          return null;
+        }
+
+        _actions.Reset();
+        _actions
+          .MoveToElement(element)
+          .MoveByOffset(offsetXFromCenter, offsetYFromCenter)
+          .Click()
+          .Build()
+          .Perform();
+        return element;
+      }, maxWaitMs);
     }
 
     public bool DoesElementExist(By locator, double maxWaitMs = Times.MINUTE)
@@ -289,6 +333,14 @@ namespace MEP.automation.core.Helpers
         .MoveToElement(_scrollbar, coords[2], coords[3]).Release().Perform();
     }
 
+    public void MoveScrollbarToLeft(By locator, int[] coords)
+    {
+      var _scrollbar = _waitHelper.WaitUntilElementIsClickable(locator);
+      _actions.Reset();
+      _actions.MoveToElement(_scrollbar, coords[2], coords[3]).ClickAndHold()
+        .MoveToElement(_scrollbar, coords[0], coords[1]).Release().Perform();
+    }
+
     public void MoveToElement(By locator, double maxWaitMs = Times.MINUTE)
     {
       var element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
@@ -344,6 +396,12 @@ namespace MEP.automation.core.Helpers
     {
       _actions.Reset();
       _actions.SendKeys(Keys.PageDown).Perform();
+    }
+
+    public void PressUpArrowKey()
+    {
+      _actions.Reset();
+      _actions.SendKeys(Keys.ArrowUp).Perform();
     }
 
     public string ReturnAttributeValue(By locator, string attributeName, int? index = null, double maxWaitMs = Times.MINUTE)
@@ -495,27 +553,6 @@ namespace MEP.automation.core.Helpers
       return result;
     }
 
-    public void ClickWithOffset(By locator, int offsetXFromCenter, int offsetYFromCenter, double maxWaitMs = Times.MINUTE)
-    {
-      _waitHelper.WaitUntil(driver =>
-      {
-        var element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-        if (element == null)
-        {
-          return null;
-        }
-
-        _actions.Reset();
-        _actions
-          .MoveToElement(element)
-          .MoveByOffset(offsetXFromCenter, offsetYFromCenter)
-          .Click()
-          .Build()
-          .Perform();
-        return element;
-      }, maxWaitMs);
-    }
-
     //NOTE: when clicking on an index of a collection, address the index name and pass the index number (example below)
     //example: ActionsHelper.Click(_byLinkExistingTakeoffAnnotationButton, index: 1);
     //example2: ActionsHelper.Click(_byFolderName, index: index);
@@ -557,34 +594,6 @@ namespace MEP.automation.core.Helpers
     {
       var absolutePath = Path.GetFullPath(filePath);
       elementName.SendKeys(absolutePath);
-    }
-    public void ClickMultipleRows(By locator,int noofIndex, double maxWaitMs = Times.MINUTE)
-    {
-      IReadOnlyCollection<IWebElement> elements = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
-      _actions.KeyDown(Keys.Control).Click().Build().Perform();
-      for (int index = 0; index < noofIndex; index++)
-      {
-        elements.ElementAt(index).Click();
-      }
-    }
-    public void ClickOnListOfElements(By locator, string val,double maxWaitMs = Times.MINUTE)
-    {
-      IReadOnlyCollection<IWebElement> elements = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
-      foreach (var ele in elements)
-      {
-        if (ele.Text==val)
-        {
-          ele.Click();
-          break;
-        }
-      }
-    }
-    public void MoveScrollbarToLeft(By locator, int[] coords)
-    {
-      var _scrollbar = _waitHelper.WaitUntilElementIsClickable(locator);
-      _actions.Reset();
-      _actions.MoveToElement(_scrollbar, coords[2], coords[3]).ClickAndHold()
-        .MoveToElement(_scrollbar, coords[0], coords[1]).Release().Perform();
     }
   }
 }
