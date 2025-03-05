@@ -52,7 +52,6 @@ import {
   WbsNodesResolverService,
   featureScopeName as estimateTakeoffScope,
 } from '@hcworkspace/takeoff/estimate/feature';
-import { ApierrorComponent } from './apierror/apierror.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
@@ -158,7 +157,8 @@ const appRoutes: Routes = [
   },
   {
     path: 'apiError',
-    component: ApierrorComponent,
+    loadChildren: () =>
+      import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
     data: {
       breadcrumb: { skip: true },
       topBarElements: {
