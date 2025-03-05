@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, ViewChild, ElementRef, effect } from '@angular/core';
+import { Component, inject, ViewChild, ElementRef, effect, input, output } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, FormGroup, Validators, FormBuilder, AbstractControl } from '@angular/forms';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
@@ -35,8 +35,8 @@ export class CreateWbsTagComponent {
   currentBreakdown: { categoryId: string; name: string };
   availableBreakdowns: { categoryId: string; name: string }[] = [];
   onSubmit = false;
-
-  visible = computed(() => this.wbsFacade.isCreateWbsTagPopupVisible());
+  visible = input<boolean>(false);
+  canDestroyPopup = output();
 
   constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {
     this.newWbsTagForm = this.formBuilder.group({
@@ -61,10 +61,10 @@ export class CreateWbsTagComponent {
 
   closePopUp() {
     this.onSubmit = false;
-    this.wbsFacade.isCreateWbsTagPopupVisible.set(false);
     this.wbsFacade.categoryWbsTagId.set('');
     this.currentBreakdown = null;
     this.newWbsTagForm.reset();
+    this.canDestroyPopup.emit();
   }
 
   onShown() {
