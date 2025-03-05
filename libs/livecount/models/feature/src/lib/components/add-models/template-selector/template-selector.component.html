@@ -15,9 +15,21 @@
         </ng-template>
   
         <ng-template ng-option-tmp let-template="item">
-          <span>{{ template.name }}
-          <span *ngIf="templateEdited && selectedTemplate.id == template.id" class="edited-tag">{{ t('newModelList.addModelTemplate.templateEdited') }}</span>
-        </span>
+          <div class="template-dropdown-item">
+            <span
+              >{{ template.name }}
+              <span *ngIf="templateEdited && selectedTemplate.id == template.id" class="edited-tag">{{
+                t('newModelList.addModelTemplate.templateEdited')
+              }}</span>
+            </span>
+            <button
+              *ngIf="selectedTemplate !== template"
+              class="delete-template-button"
+              (click)="handleTemplateDelete($event, template)"
+            >
+              <i class="modus-icons">delete</i>
+            </button>
+          </div>
         </ng-template>
   
         <ng-template ng-header-tmp>

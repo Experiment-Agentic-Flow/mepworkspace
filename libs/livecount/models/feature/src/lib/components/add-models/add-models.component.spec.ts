@@ -57,7 +57,9 @@ describe(AddModelsComponent.name, () => {
     modelsFacade = MockService(ModelsFacade) as jest.Mocked<ModelsFacade>;
     spyOnAllFunctions(modelsFacade);
     modelsFacade.templates$ = of([]);
+    modelsFacade.templateDeleteResponse$ = new Subject<any>();
     modelsFacade.saveTemplate = jest.fn();
+    modelsFacade.deleteTemplate = jest.fn();
     modelsFacade.getAllTemplates = jest.fn();
     modelsFacade.templateSaveResponse$ = new Subject<any>();
     featureFlagSignalMock = signal(false);
@@ -729,6 +731,82 @@ describe(AddModelsComponent.name, () => {
           expect(component.saveAsTemplateName).toBe('');
         });
       });
+    });
+  });
+  
+  describe('deleteTemplate()', () => {
+    let deleteTemplateSpy: jest.SpyInstance;
+    let showDeleteTemplateConfirmationSpy: jest.SpyInstance;
+    let translateSpy: jest.SpyInstance;
+    let template: Template;
+    let successMessage: string;
+    let errorMessage: string;
+  
+    beforeEach(() => {
+      createComponent();
+      deleteTemplateSpy = jest.spyOn(modelsFacade, 'deleteTemplate');
+      showDeleteTemplateConfirmationSpy = jest.spyOn(component as any, 'showDeleteTemplateConfirmation');
+      translateSpy = jest.spyOn(component['translocoService'], 'translate');
+      template = { id: '1', name: 'Template1' } as Template;
+      successMessage = 'Template deleted successfully';
+      errorMessage = 'Failed to delete template';
+    });
+  
+    describe('when confirmed', () => {
+      beforeEach(() => {
+        showDeleteTemplateConfirmationSpy.mockResolvedValue(true);
+      });
+  
+      it('should call deleteTemplate on modelsFacade', async () => {
+        modelsFacade.templateDeleteResponse$ = of({ isSuccess: true, template: template });
+        await component.deleteTemplate(template);
+        expect(deleteTemplateSpy).toHaveBeenCalledWith(template);
+      });
+  
+      it('should show success toast if delete is successful', async () => {
+        modelsFacade.templateDeleteResponse$ = of({ isSuccess: true, template: template });
+        translateSpy.mockReturnValue(successMessage);
+        await component.deleteTemplate(template);
+        expect(mepToastService.success).toHaveBeenCalledWith(successMessage);
+      });
+  
+      it('should show error toast if delete fails', async () => {
+        modelsFacade.templateDeleteResponse$ = of({ isSuccess: false, template: template });
+        translateSpy.mockReturnValue(errorMessage);
+        await component.deleteTemplate(template);
+        expect(mepToastService.error).toHaveBeenCalledWith(errorMessage);
+      });
+    });
+  
+    describe('when not confirmed', () => {
+      beforeEach(() => {
+        showDeleteTemplateConfirmationSpy.mockResolvedValue(false);
+      });
+  
+      it('should not call deleteTemplate on modelsFacade', async () => {
+        await component.deleteTemplate(template);
+        expect(deleteTemplateSpy).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('handleTemplateDelete()', () => {
+    let deleteTemplateSpy: jest.SpyInstance;
+    let event: Event;
+    let template: Template;
+
+    beforeEach(() => {
+      createComponent();
+      deleteTemplateSpy = jest.spyOn(component, 'deleteTemplate');
+      event = new Event('click');
+      jest.spyOn(event, 'stopPropagation');
+      template = { id: '1', name: 'Template1' } as Template;
+    });
+
+    it('should stop event propagation and call deleteTemplate', () => {
+      component.handleTemplateDelete(event, template);
+      expect(event.stopPropagation).toHaveBeenCalled();
+      expect(deleteTemplateSpy).toHaveBeenCalledWith(template);
     });
   });
 });

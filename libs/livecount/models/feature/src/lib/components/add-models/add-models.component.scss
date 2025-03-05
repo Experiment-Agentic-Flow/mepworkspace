@@ -85,7 +85,6 @@
   .template-container {
     padding: 20px 20px 0 20px;
   }
-
   .template-label{
     font-family: $sans-serif;
     font-weight: $font-weight-bold;
@@ -101,6 +100,25 @@
     font-size: $font-size-regular;
     font-family: $primary-font;
     padding-left: 3px;
+  }
+
+  .template-dropdown-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    .delete-template-button {
+      background: none;
+      border: none;
+      color: $col_neutral_gray_6;
+      opacity: 0;
+      transition: opacity 0.3s;
+      i {
+        vertical-align: middle;
+      }
+    }
+    &:hover .delete-template-button {
+      opacity: 1;
+    }
   }
 
   .add-model-templates-count{
@@ -147,6 +165,16 @@
   }
   &:hover .tooltipText-shared {
     opacity: 1;
+  }
+}
+
+::ng-deep mep-custom-dialog div#modalContainer {
+  div#modalMessage.modal-message{
+    width: 96%;
+  }
+
+  button#modalSubmit.btn.btn-primary.modal-button {
+    background-color: #0063A3 !important;
   }
 }
 
