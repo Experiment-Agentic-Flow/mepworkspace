@@ -23,23 +23,6 @@ export const updateLineItemAnnotationGroup = createAction(
   props<{ annotationGroup: AnnotationGroup; count: number; length: number }>()
 );
 
-export const deleteTakeoff = createAction(
-  '[GraphicalTakeoff] Delete Takeoff',
-  props<{ estimateLineItemId: string; itemDescription: string }>()
-);
-
-export const deleteTakeoffSuccess = createAction(
-  '[GraphicalTakeoff] Delete Takeoff Success',
-  props<{ estimateLineItemId: string }>()
-);
-
-export const deleteTakeoffFailure = createAction(
-  '[GraphicalTakeoff] Delete Takeoff Failure',
-  props<{ message: any }>()
-);
-
-export const deleteTakeoffCommandSent = createAction('[GraphicalTakeoff] Delete Takeoff Canvas Command Sent');
-
 export const deleteLineItemsByAnnotationGroup = createAction(
   '[GraphicalTakeoff] Delete Line Items By Annotation Group',
   props<{ itemIds: string[]; fittingId: string }>()

@@ -58,9 +58,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedProducts: Product[];
   productsPageSelectionState: boolean | null; // false - unchecked, true - checked, null - indeterminate
   hasExtendedAccess: boolean;
-  productDetails$: Observable<any>;
+  productDetails$: Observable<ProductDetails>;
   areProductDetailsLoading$: Observable<boolean>;
-  productDetailsLoadingError$: Observable<any>;
   isProductPopupVisible$: Observable<boolean>;
   isDownloadsPopupVisible$: Observable<boolean>;
   isSignInPopupVisible$: Observable<boolean>;
@@ -96,10 +95,10 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.searchControlService.setIgnoreToggle(false);
     this.searchService.loadTreeData();
     this.setDefaultFilters();
-    this.subscribeToSchedule();
     this.searchFacade.resetToggleTreeView();
     this.subscribeToToggleTreeView();
     this.subscribeToQueryParams();
+    this.subscribeToSchedule();
     this.subscribeToProducts();
     this.subscribeToFilters();
     this.subscribeToProductSelection();
@@ -109,7 +108,6 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.productDetails$ = this.productFacade.productDetails$;
     this.areProductDetailsLoading$ = this.productFacade.areProductDetailsLoading$;
-    this.productDetailsLoadingError$ = this.productFacade.productDetailsLoadingError$;
     this.isProductPopupVisible$ = this.popupControlService.showProductPopup;
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
@@ -160,12 +158,13 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       const showCategories = params['showCategories'];
       const path = params['path'];
 
-      this.searchFacade.toggleTreeView(showCategories);
       this.searchControlService.ignoreToggle.pipe(takeUntil(this.unsubscribe), take(1)).subscribe((ignoreToggle) => {
         if (mode === SearchViewModes.TreeView && path && !ignoreToggle) {
+          this.searchFacade.toggleTreeView(showCategories);
           this.runScheduleFilter(path);
         }
         if (mode !== SearchViewModes.TreeView && !ignoreToggle) {
+          this.searchFacade.clearSelectedSchedule();
           this.isActiveSchedule = false;
           this.searchKey = params['searchKey'] || '';
           this.searchService.setResetTreeView();
@@ -332,7 +331,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onPageChange(event: CustomEvent): void {
-    !this.areProductsLoading && this.loadProducts(this.searchKey, event.detail);
+    if(!this.areProductsLoading) this.loadProducts(this.searchKey, event.detail);
   }
 
   subscribeToElementsResize(): void {
@@ -369,7 +368,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.showToastNotification = showToastNotification;
   }
 
-  trackProducts(index: number, product: Product): number {
+  trackProducts(product: Product): number {
     return product.id;
   }
 

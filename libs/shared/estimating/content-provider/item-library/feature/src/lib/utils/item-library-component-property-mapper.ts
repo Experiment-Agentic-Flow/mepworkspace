@@ -3,7 +3,7 @@ import { Component } from '@hcworkspace/data-models/estimate-models';
 import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 
 @Injectable({ providedIn: 'root' })
-export class ComponentPropertyMapper {
+export class ItemLibraryComponentPropertyMapper {
   constructor() { }
 
   mapLibraryItemToComponent(itemLibraryItem: ContentListItem, laborUnitValue: number): Component | null {
@@ -27,6 +27,11 @@ export class ComponentPropertyMapper {
       },
       size: itemLibraryItem.itemProps.size,
       upc: itemLibraryItem.itemProps?.upc,
+
+      // Unsupported attributes
+      color: undefined,
+      finish: undefined,
+      installationType: undefined
     };
 
     return component;

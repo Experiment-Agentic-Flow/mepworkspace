@@ -34,7 +34,11 @@
   >
   </mep-annotation-properties>
 
-  <mep-canvas-layout [leftPanelTitle]="leftCanvasPanelTitleText()" (leftPanelClose)="closeLeftCanvasPanel()">
+  <mep-canvas-layout
+    [leftPanelTitle]="leftCanvasPanelTitleText()"
+    (leftPanelClose)="closeLeftCanvasPanel()"
+    [isBottomPanelOpen]="isMeasurementSummaryOpen()"
+  >
     <mep-drawings-list-panel
       leftCanvasPanel
       *ngIf="leftNavigationContext().type === LeftNavigationType.Drawings"
@@ -87,7 +91,6 @@
       [activeDrawing]="activeDrawing$ | async"
       [userSettings]="this.defaultUserSettings"
       [activeAnnotations]="activeAnnotations$ | async"
-      (notificationEvent)="onNotifyUser($event)"
     >
     </mep-canvas>
 
@@ -135,8 +138,6 @@
   <mep-rename-drawing-popup
     containerElement="mep-toolbar-buttons button[data-test-id='canvasRenameCurrentDrawing']"
   ></mep-rename-drawing-popup>
-
-  <mep-delete-takeoff-popup></mep-delete-takeoff-popup>
 
   <mep-create-workspace-popup></mep-create-workspace-popup>
 

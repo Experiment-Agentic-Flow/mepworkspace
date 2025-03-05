@@ -116,7 +116,8 @@
       <mep-product-details-popup-content [product]="selectedProduct"></mep-product-details-popup-content>
     </div>
     <div popup-footer>
-      <mep-product-details-popup-footer [product]="selectedProduct" (extendFooterEvent)="onExtendFooter($event)"></mep-product-details-popup-footer>
+      <mep-product-details-popup-footer [product]="selectedProduct"
+                                        (extendFooterEvent)="onExtendFooter($event)"></mep-product-details-popup-footer>
     </div>
   </mep-default-popup>
 </ng-container>

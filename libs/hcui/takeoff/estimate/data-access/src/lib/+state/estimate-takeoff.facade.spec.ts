@@ -45,10 +45,17 @@ describe('EstimateTakeoffFacade', () => {
   it('getAssemblyLineItemsDetails() should dispatch a getAssemblyLineItemDetails() action to get the child lineitems of an assembly line item', () => {
     jest.spyOn(storeMock, 'dispatch');
 
-    const estimateItem: EstimateLineItem = {} as EstimateLineItem;
     subject.getAssemblyLineItemsDetails("12345",  "56789");
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.getAssemblyLineItemDetails({ estimateId: "12345", assemblyLineItemId : "56789" }));
+  });
+
+  it('getTypicalLineItemsDetails() should dispatch a getTypicalLineItemsDetails() action to get the child lineitems of a typical line item', () => {
+    jest.spyOn(storeMock, 'dispatch');
+
+    subject.getTypicalLineItemsDetails("12345",  "56789");
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.getTypicalLineItemDetails({ estimateId: "12345", typicalLineItemId : "56789" }));
   });
 
   it('clearSelectedLineItem() should dispatch a clearSelectedLineItem() action to clear the currently displayed item in the slider', () => {

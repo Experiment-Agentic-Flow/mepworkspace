@@ -24,6 +24,7 @@ export const loadProductDetailsSuccess = createAction(
 export const loadProductDetailsFailure = createAction(
   '[ProductDetails] Load Product Details Failure',
   props<{
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     errorMessage: any;
   }>()
 );

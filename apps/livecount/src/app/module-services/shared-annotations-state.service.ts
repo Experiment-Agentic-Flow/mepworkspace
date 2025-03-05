@@ -109,10 +109,6 @@ export class SharedAnnotationStateService extends StateService {
     }
   }
 
-  public canDeleteLinkedAnnotations() {
-    return false;
-  }
-
   handleDebugMessage(message: { action: string; actionParams: any }): void {
     if (!NOTIFICATION_COMMANDS[message.action]) {
       throw new Error(message.action + ' is not in NOTIFICATION_COMMANDS');

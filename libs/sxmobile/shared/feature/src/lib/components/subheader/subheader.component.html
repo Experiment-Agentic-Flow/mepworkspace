@@ -15,6 +15,8 @@
       <div class="search-input-container position-relative w-100">
         <img src="/assets/icons/icon-search.svg" alt="search" />
         <input placeholder="Quick search products & materials" [formControl]="searchControl"
+               #searchInput
+               (keydown.enter)="onEnterSearch()"
                (focus)="showCancelBtn = true" />
         <span class="clear-btn position-absolute" *ngIf="searchControl.value" (click)="clearSearch()"></span>
       </div>

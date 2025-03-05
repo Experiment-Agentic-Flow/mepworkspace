@@ -205,6 +205,38 @@ describe('WbsTagSelectComponent', () => {
     });
   });
 
+  describe('isClearIconVisible', () => {
+    [
+      {
+        selectedWbsTag: [
+          { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNodeExtended,
+          { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
+        ],
+        expectedResult: true,
+      },
+      {
+        selectedWbsTag: [
+          { id: '1', treeId: '1', forestId: 'Forest 1' } as WbsNodeExtended,
+          { id: '2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNodeExtended,
+        ],
+        expectedResult: false,
+      },
+    ].forEach((data) => {
+      it('should return true if selectedTag nodeName is not empty', () => {
+        wbsFacade.selectedTagsForMultipleDuplicate = signal(data.selectedWbsTag);
+
+        createComponent({ wbsTreeId: '1' });
+
+        const clearableAttribute = JSON.parse(
+          fixture.debugElement.query(By.css('.ng-select')).nativeElement.getAttribute('ng-reflect-clearable')
+        );
+
+        expect(component.isClearIconVisible()).toEqual(data.expectedResult);
+        expect(clearableAttribute).toEqual(data.expectedResult);
+      });
+    });
+  });
+
   describe('onTagChanged', () => {
     it('should add selected tag with the tree name of initial selection and emit setSelectedNodesExtended', () => {
       const initialSelection = {
@@ -430,7 +462,7 @@ describe('WbsTagSelectComponent', () => {
       expect(component.onTagChanged).not.toHaveBeenCalled();
     });
   });
-      describe('onOpenWbsSelect()', () => {
+  describe('onOpenWbsSelect()', () => {
     it('should set focus on the text search input when wbs dropdown is opened', () => {
       wbsFacade.wbsNodes = signal([]);
       createComponent();

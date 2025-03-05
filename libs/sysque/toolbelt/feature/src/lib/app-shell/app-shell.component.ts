@@ -150,6 +150,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   public async ngOnInit(): Promise<void> {
+    this.acrylicSurfaceService.hide();
     window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
     this.facade.initializeData();
     this.toolBeltItems$ = this.facade.selectToolBeltItems();
@@ -384,6 +385,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
     this.dialogTitle = '';
     this.dialogBody = '';
+    this.acrylicSurfaceService.hide();
   }
 
   public onCloseButtonAlertClicked(): void {
@@ -1136,7 +1138,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
             this.popupDialogBody = GlobalConstants.ConduitFillNotExceeds40PercentCheckingErrorBody;
           }
 
-          this.cd.detectChanges();
+          this.cd.markForCheck();
           this.isConduitFillExceeds40PercentCheckingOrNotError = true;
           return;
       }

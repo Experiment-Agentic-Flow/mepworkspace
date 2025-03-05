@@ -73,7 +73,6 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       selectedEstimate$: EMPTY,
       selectEstimateItem: (estimateItem: EstimateItem) => {},
       saveAnnotationGroupsByAction: (annotationGroups: AnnotationGroupSaveObject[]) => {},
-      saveNonTakeoffAnnotations: (annotationGroup: AnnotationGroup) => {},
       clearSelectedAnnotationGroup: () => {},
       deleteAnnotationGroupById: (id: string) => {},
     });
@@ -97,8 +96,8 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     };
 
     annotationsApi = MockService(AnnotationsApi, {
-      deleteLinkedGroupConfirmed$: new BehaviorSubject(null as AnnotationGroup),
       linkedAnnotationGroupsPersistenceRequiresHandling$: new Subject<AnnotationGroupPersistenceData>(),
+      linkedAnnotationGroupsDeletionRequiresHandling$: new Subject<AnnotationGroup>(),
       persistGroups: jasmine.createSpy('persistGroups'),
     });
 
@@ -268,21 +267,22 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     expect(component.selectedAnnotationGroup).toEqual(mockAnnotationGroup);
   });
 
-  it('should call startDeleteTakeoff on stateService when deleteLinkedGroupConfirmed$ is emitted', () => {
+  it('should call startDeleteTakeoff on stateService when linkedAnnotationGroupsDeletionRequiresHandling$ is emitted', () => {
     const annotationGroupToDelete = {
       id: 'annotationGroupId',
       estimateId: 'estimateId',
       estimateLineItemId: 'estimateLineItemId',
     } as AnnotationGroup;
 
-    const deleteLinkedGroupConfirmed$ = annotationsApi.deleteLinkedGroupConfirmed$ as BehaviorSubject<AnnotationGroup>;
+    const linkedAnnotationGroupsDeletionRequiresHandling$ =
+      annotationsApi.linkedAnnotationGroupsDeletionRequiresHandling$ as Subject<AnnotationGroup>;
 
     const stateService = TestBed.inject(StateService);
     spyOn(stateService, 'deleteAnnotationGroupById');
 
     component.selectedAnnotationGroup = annotationGroupToDelete;
 
-    deleteLinkedGroupConfirmed$.next(annotationGroupToDelete);
+    linkedAnnotationGroupsDeletionRequiresHandling$.next(annotationGroupToDelete);
 
     expect(stateService.deleteAnnotationGroupById).toHaveBeenCalledWith(annotationGroupToDelete.id);
   });

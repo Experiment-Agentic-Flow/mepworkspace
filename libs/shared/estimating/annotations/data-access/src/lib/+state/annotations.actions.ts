@@ -27,21 +27,14 @@ export const resetCurrentAnnotationGroup = createAction('[Annotations] Reset Cur
 
 export const saveAnnotationGroup = createAction('[Annotations] Save Annotations');
 
-export const saveNonTakeoffAnnotations = createAction(
-  '[Annotations] Save Non-Takeoff Annotations',
-  (payload: AnnotationGroup) => ({ payload })
+export const setPendingAnnotationGroups = createAction(
+  '[Annotations] Set Pending Annotation Groups',
+  (groups: AnnotationGroup[]) => ({ groups })
 );
 
-export const saveNonTakeoffAnnotationsSuccess = createAction(
-  '[Annotations] Save Non-Takeoff Annotations Success',
-  (payload: AnnotationGroup) => ({ payload })
-);
-
-export const saveNonTakeoffAnnotationsError = createAction('[Annotations] Save Non-Takeoff Annotations Error');
-
-export const setPendingAnnotationGroup = createAction(
-  '[Annotations] Set Pending Annotation Group',
-  (group: AnnotationGroup) => ({ group })
+export const saveNonPendingAnnotationGroups = createAction(
+  '[Annotations] Save Non Pending Annotation Groups',
+  (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 
 export const commitPendingAnnotationGroup = createAction(
@@ -441,21 +434,16 @@ export const setOrderAndSaveAnnotationGroups = createAction(
   })
 );
 
-export const promptDeleteLinkedGroupId = createAction(
-  '[Annotations] Prompt Delete Linked Group Id',
-  (groupId: string) => ({ groupId })
-);
-
-export const deleteLinkedGroupCancelled = createAction('[Annotations] Delete Linked Group Cancelled');
-
-export const deleteLinkedGroupConfirmed = createAction(
-  '[Annotations] Delete Linked Group Confirmed',
-  (annotationGroup: AnnotationGroup) => ({ annotationGroup })
-);
-
 export const linkedAnnotationGroupsPersistenceRequiresHandling = createAction(
   '[Annotations] Linked Annotation Groups Persistence Requires Handling',
   (data: AnnotationGroupPersistenceData) => ({
+    data,
+  })
+);
+
+export const linkedAnnotationGroupsDeletionRequiresHandling = createAction(
+  '[Annotations] Linked Annotation Groups Deletion Requires Handling',
+  (data: AnnotationGroup) => ({
     data,
   })
 );
@@ -476,9 +464,6 @@ const allAnnotationActions = union({
   deleteAnnotationGroupByIdError,
   updateAnnotationGroup,
   updateAnnotationGroupSuccess,
-  saveNonTakeoffAnnotations,
-  saveNonTakeoffAnnotationsSuccess,
-  saveNonTakeoffAnnotationsError,
   updateAnnotationScale,
   updateAnnotationScaleSuccess,
   updateAnnotationScaleFailure,
@@ -493,7 +478,7 @@ const allAnnotationActions = union({
   saveAnnotationGroups,
   saveAnnotationGroupsSuccess,
   saveAnnotationGroupsError,
-  setPendingAnnotationGroup,
+  setPendingAnnotationGroup: setPendingAnnotationGroups,
   commitPendingAnnotationGroup,
   commitPendingAnnotationGroupSuccess,
   discardPendingAnnotationGroup,
@@ -551,9 +536,6 @@ const allAnnotationActions = union({
   deleteAnnotationGroupsByItemIdsFromTypical,
   deleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   deleteAnnotationGroupsByItemIdsFromTypicalError,
-  promptDeleteLinkedGroupId,
-  deleteLinkedGroupCancelled,
-  deleteLinkedGroupConfirmed,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

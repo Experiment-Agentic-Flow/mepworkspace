@@ -38,7 +38,7 @@ export class HomePageHeaderComponent implements OnInit, OnDestroy {
       this.downloadListLength = downloadList.items.length;
     });
   }
-
+  
   private checkUserAccess(): void {
     combineLatest([this.authenticateFacade.validAuthentication$, this.licenseFacade.licenseCheckedOut$])
       .pipe(takeUntil(this.unsubscribe$))
