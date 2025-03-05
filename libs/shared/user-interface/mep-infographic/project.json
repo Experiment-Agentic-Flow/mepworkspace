@@ -17,7 +17,6 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "tsConfig": "libs/shared/user-interface/mep-infographic/tsconfig.spec.json",
         "jestConfig": "libs/shared/user-interface/mep-infographic/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-infographic"]
