@@ -25,11 +25,11 @@ describe('AttachmentsComponent', () => {
     };
 
     const embedAPI: EmbedAPI = {
-      setTokens: jest.fn(() => Promise.resolve(true)),
-      initFileExplorer: jest.fn(() => Promise.resolve(true)),
-      initProjectList: jest.fn(),
-      configFileExplorer: jest.fn(() => Promise.resolve(true)),
-      init3DViewer: jest.fn(() => Promise.resolve(true)),
+      setTokens: jest.fn(() => Promise.resolve(true)).mockName('TrimbleWorkspaceAPI.embed.setTokens'),
+      initFileExplorer: jest.fn(() => Promise.resolve(true)).mockName('TrimbleWorkspaceAPI.embed.initFileExplorer'),
+      initProjectList: jest.fn().mockName('TrimbleWorkspaceAPI.embed.initProjectList'),
+      configFileExplorer: jest.fn(() => Promise.resolve(true)).mockName('TrimbleWorkspaceAPI.embed.configFileExplorer'),
+      init3DViewer: jest.fn(() => Promise.resolve(true)).mockName('TrimbleWorkspaceAPI.embed.init3DViewer'),
     };
 
     trimbleWorkspaceAPI = { embed: embedAPI } as WorkspaceAPI;
@@ -62,8 +62,8 @@ describe('AttachmentsComponent', () => {
     fixture = TestBed.createComponent(AttachmentsComponent);
     component = fixture.componentInstance;
 
-    jest.spyOn(component.retryRunner, 'retry').mockImplementation(() => {});
-    jest.spyOn(component.retryRunner, 'reset').mockImplementation(() => {});
+    jest.spyOn(component.retryRunner, 'retry').mockImplementation();
+    jest.spyOn(component.retryRunner, 'reset').mockImplementation();
 
     if (detectChanges) {
       fixture.detectChanges();
@@ -107,7 +107,7 @@ describe('AttachmentsComponent', () => {
 
       fixture.detectChanges();
 
-      const connectArgs = workspaceAPIConnectSpy.mock.calls[workspaceAPIConnectSpy.mock.calls.length - 1];
+      const connectArgs = workspaceAPIConnectSpy.mock.lastCall;
 
       connectArgs[1]();
 
@@ -124,9 +124,7 @@ describe('AttachmentsComponent', () => {
       expect(component.retryRunner.retry).toHaveBeenCalled();
 
       workspaceAPIConnectSpy.mockReturnValue(Promise.resolve<WorkspaceAPI>(trimbleWorkspaceAPI));
-      (component.retryRunner.retry as jest.Mock).mock.calls[
-        (component.retryRunner.retry as jest.Mock).mock.calls.length - 1
-      ][0]();
+      (component.retryRunner.retry as jest.Mock).mock.lastCall[0]();
 
       await jest.runAllTimersAsync();
 
