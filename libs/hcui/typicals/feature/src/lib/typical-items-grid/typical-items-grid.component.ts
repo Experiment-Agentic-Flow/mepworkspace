@@ -256,11 +256,11 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
       .map((item) => item.annotationGroupId);
 
     if (this.isEditTypical) {
-      selectedItemsIds = this.getIdsForEditMode(selectedItems, validAnnotationGroupIds);
+      selectedItemsIds = this.getIdsForEditTypical(selectedItems, validAnnotationGroupIds);
       // remove duplicates if they exist using Set (only needed in edit mode)
       selectedItemsIds = [...new Set(selectedItemsIds)];
     } else {
-      selectedItemsIds = this.getIdsForNonEditMode(selectedItems, validAnnotationGroupIds);
+      selectedItemsIds = this.getIdsForCreateTypical(selectedItems, validAnnotationGroupIds);
     }
     selectedItemsIds.forEach((key) => store.remove(key));
     dataSource.reload();
@@ -268,18 +268,18 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     this.items = this.items.filter((item) => !selectedItemsIds.includes(item.id));
   }
 
-  private getIdsForEditMode(selectedItems: EstimateLineItem[], validAnnotationGroupIds: string[]): string[] {
+  private getIdsForEditTypical(selectedItems: EstimateLineItem[], validAnnotationGroupIds: string[]): string[] {
     const ids: string[] = [];
 
-    // Get length items with automatic fittings
+    // Get parent item linked to an annotation group
     const lengthItemsWithAutomaticFittings = this.items.filter(
       (item) =>
-        item.catalog !== Catalog.Custom &&
+        item.isAutomaticFitting === null &&
         validAnnotationGroupIds.includes(item.annotationGroupId) &&
         selectedItems.some((selectedItem) => selectedItem.id === item.id)
     );
 
-    // Add IDs of length items and their automatic fittings
+    // Add IDs of parent items linked to an annotation group and their automatic fittings
     if (lengthItemsWithAutomaticFittings.length > 0) {
       ids.push(
         ...this.items
@@ -302,7 +302,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     return ids;
   }
 
-  private getIdsForNonEditMode(selectedItems: EstimateLineItem[], validAnnotationGroupIds: string[]): string[] {
+  private getIdsForCreateTypical(selectedItems: EstimateLineItem[], validAnnotationGroupIds: string[]): string[] {
     return this.items
       .filter(
         (item) =>
