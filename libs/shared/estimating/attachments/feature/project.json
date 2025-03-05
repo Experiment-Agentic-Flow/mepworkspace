@@ -17,7 +17,6 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "tsConfig": "libs/shared/estimating/attachments/feature/tsconfig.spec.json",
         "jestConfig": "libs/shared/estimating/attachments/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-attachments-feature"]
