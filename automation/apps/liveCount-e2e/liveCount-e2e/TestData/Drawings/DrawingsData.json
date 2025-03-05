@@ -17,6 +17,31 @@
     "Version": "v1",
     "Scale": "1/8\" = 1'",
     "UploadedDate": ""
+  },
+  //  Re versioned drawing v3
+
+  {
+    "DrawingName": "MultiPageDrawing3",
+    "Version": "v3",
+    "Status": "New Version",
+    "Scale": "1/8\" = 1'",
+    "UploadedDate": ""
+  },
+  //  Re versioned drawing v2
+
+  {
+    "DrawingName": "MultiPageDrawing2",
+    "Version": "v2",
+    "Scale": "1/8\" = 1'",
+    "UploadedDate": ""
+  },
+  //  Re versioned drawing v1
+
+  {
+    "DrawingName": "MultiPageDrawing1",
+    "Version": "v1",
+    "Scale": "1/8\" = 1'",
+    "UploadedDate": ""
   }
 
 ]
