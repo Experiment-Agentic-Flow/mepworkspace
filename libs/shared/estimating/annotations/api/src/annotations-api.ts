@@ -27,20 +27,39 @@ export abstract class AnnotationsApi {
 
   /**
    * Annotations groups for the current drawing (the ones that are already saved and the ones that are in pending).
+   *
+   * Will emit an empty array if annotations have not been loaded yet. Use `loadedAnnotationGroupData` instead if you
+   * need to differentiate between the case where annotations have not been loaded yet and the case where there are no
+   * annotations.
    */
   readonly annotationGroups: Signal<AnnotationGroup[]>;
 
   /**
    * Emits the annotations groups for the current drawing (the ones that are already saved and the ones that are in pending).
+   *
+   * Will emit an empty array if annotations have not been loaded yet. Use `loadedAnnotationGroupData` instead if you
+   * need to differentiate between the case where annotations have not been loaded yet and the case where there are no
+   * annotations.
    */
   readonly annotationGroups$: Observable<AnnotationGroup[]>;
+
+  /**
+   * Returns an object with the id of the drawing for which annotations are loaded or currently loading. If already
+   * loaded, it also includes the annotations groups (the ones that are already saved and the ones that are in pending).
+   *
+   * Use `annotationGroups` instead if you don't need to differentiate between the case where annotations have not been
+   * loaded yet and the case where there are no annotations.
+   */
+  readonly annotationLoadData: Signal<
+    { drawingId: string; loaded: false } | { drawingId: string; loaded: true; annotationGroups: AnnotationGroup[] }
+  >;
 
   /**
    * Emits the annotations groups filterable
    */
   readonly filterableAnnotationGroups$: Observable<AnnotationGroup[]>;
 
-  /** Emits the annotations groups filtered:
+  /** Emits the visible annotations groups filtered:
    * - by Users, Layers and Annotation Type from the UI;
    * - or alternatively, by takeoffIds set via the `updateFilterTakeoffIds` method.
    * - and by subJobId if is set or non-takeoffs annotations.

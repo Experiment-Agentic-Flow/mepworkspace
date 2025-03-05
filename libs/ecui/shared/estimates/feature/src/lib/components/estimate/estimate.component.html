@@ -140,8 +140,8 @@
     <div class="row bg-white" style="padding: 8px;" #chipListRow id="chipListRow" *ngIf="chipHelper.isChipRow">
         <div class="col-6 pr-3">
             <ng-container *ngIf="chipHelper.chipItems.length > 0">
-            <div id="group-title" class="chip-panel-title">{{ tl('groupSort.chipPanelTitle') }}</div>
-            <expando-row rowHeight="3em" id="group-expando" class="row" [maxHeight]="'200px'">
+            <div id="sort-title" class="chip-panel-title">{{ tl('sortingPanel.chipPanelTitle') }}</div>
+            <expando-row rowHeight="3em" id="sort-expando" class="row" [maxHeight]="'200px'">
                 <div
                 cdkDropList
                 cdkDropListOrientation="horizontal"
@@ -165,7 +165,7 @@
             </ng-container>
         </div>
         <div class="col-6 pr-3" *ngIf="chipHelper.chipItemsFilter.length > 0">
-            <div id="filter-title" class="chip-panel-title">{{ tl('filters.chipPanelTitle') }}</div>
+            <div id="filter-title" class="chip-panel-title">{{ tl('filteringPanel.chipPanelTitle') }}</div>
             <expando-row rowHeight="3em" id="filter-expando" class="row" [maxHeight]="'200px'">
             <div
                 cdkDropList
@@ -266,6 +266,8 @@
                       [deleteSortedChip]="chipHelper.deleteSortedChip"
                       [isActive]="!activeSidePanelIsGroupSort"
                       [showTrashIcon]="true"
+                      [disabled]="isSortingViewDisabled"
+                      [disabledEmptyStateData]="sortingViewDisabledEmptyStateData"
                       [fieldInfoDisplayCategories]="estimateItemFieldInfoDisplayCategories"
                       [createGroupOrSortHeadingTotals]="createGroupOrSortHeadingTotals"
                       (sortRemoved)="chipHelper.onRemoveChip($event)"
@@ -282,6 +284,8 @@
                       [fieldInfoDisplayCategories]="estimateItemFieldInfoDisplayCategories"
                       [isCssNoBorder]="false"
                       [showTrashIcon]="true"
+                      [disabled]="isFilteringViewDisabled"
+                      [disabledEmptyStateData]="filteringViewDisabledEmptyStateData"                      
                       (conditionsUpdated)="chipHelper.updateViewConditionInfo($event)"
                       (editingInfoAdded)="chipHelper.displayViewConditionInfoChip($event)"
                       (editingInfoUpdated)="viewState.conditionUpdated()"

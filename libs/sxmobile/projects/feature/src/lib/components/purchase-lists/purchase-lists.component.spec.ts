@@ -13,7 +13,10 @@ import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { Router } from '@angular/router';
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: false
+})
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;

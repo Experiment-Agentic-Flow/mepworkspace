@@ -116,7 +116,7 @@
     "matchCase": "nl - Match Case",
     "matchWholeWord": "nl - Match Whole Word"
   },
- "costItems": {
+  "costItems": {
     "placeHolders": {
       "labEqDatabase": "nl - Choose",
       "labEqRateTable": "nl - Choose",
@@ -127,7 +127,7 @@
   },
   "labor": {
     "chooseCrew": "nl - Choose Crew",
-    "chooseLabEqLabor": "nl - Choose Crew and Labor Rate Table Fields",   
+    "chooseLabEqLabor": "nl - Choose Crew and Labor Rate Table Fields",
     "onlyCrewAssignabledMessage": "nl - The below fields are not assigned to the Cost Library Item, but a Rate can be calculated.",
     "crew": "nl - Labor Crew",
     "database": "nl - Labor Database",
@@ -263,7 +263,7 @@
         },
         "snackBar": {
           "deleteSuccess": "Kostenbibliotheek is verwijderd",
-          "deleteFailed": "nl - Work Breakdown Structure deletion failed",          
+          "deleteFailed": "nl - Work Breakdown Structure deletion failed",
           "successfullySetToOnline": "nl - Cost library successfully activated",
           "successfullySetToOffline": "nl - Cost library successfully deactivated"
         }
@@ -275,7 +275,7 @@
       "status": "Status",
       "tableName": {
         "laborRatesAndCrews": "nl - Labor Rates & Crews",
-        "equipmentRatesAndFleets": "nl - Equipment Rates & Fleets",        
+        "equipmentRatesAndFleets": "nl - Equipment Rates & Fleets",
         "wbsHierarchies": "Werkverdelingsstructuren",
         "costTypes": "Kostentypen",
         "keyQuantityTypes": "nl - Key Quantity Types",
@@ -311,7 +311,7 @@
     "breadcrumbTitle": "nl - System-Level Tables",
     "breadcrumbTableName": "nl - Key Quantity Types",
     "addButton": "nl - Add",
-    "loadFailed": "nl - Key Quantity Types failed to load.",    
+    "loadFailed": "nl - Key Quantity Types failed to load.",
     "addSuccess": "nl - Key Quantity Type successfully added.",
     "deleteSuccess": "nl - Key Quantity Type successfully deleted",
     "emptyStateNoRowsTitle": "nl - No Key Quantity Types to display",
@@ -319,7 +319,7 @@
     "emptyStateLoadErrorTitle": "nl - Failed to load the Key Quantity Types",
     "emptyStateLoadErrorText": "nl - The following error was reported: {{errorText}}",
     "emptyStateLoadingTitle": "nl - Loading the Key Quantity Types",
-    "emptyStateLoadingText": "nl - Please stand by...",     
+    "emptyStateLoadingText": "nl - Please stand by...",
     "keyQuantityTypeNamePlaceHolder": "nl - Enter a key quantity type name",
     "keyQuantityTypesHeader": {
       "keyQuantityType": "nl - Key Quantity Type",
@@ -347,13 +347,13 @@
       "isOnline": "nl - Active",
       "dateModified": "nl - Date Modified"
     }
-  },  
+  },
   "costTypes": {
     "title": "xx - Kostentypen systeemniveautabel",
     "breadcrumbTitle": "nl - System-Level Tables",
     "breadcrumbTableName": "nl - Cost Types",
     "addButton": "Toevoegen\t",
-    "loadFailed": "nl - Cost Types failed to load.",    
+    "loadFailed": "nl - Cost Types failed to load.",
     "addSuccess": "Kostentype is toegevoegd.",
     "deleteSuccess": "Kostentype is verwijderd.",
     "duplicateSuccess": "nl - Cost Type successfully duplicated",
@@ -397,7 +397,7 @@
     "deleteSuccess": "Eenheid is verwijderd",
     "loadFailed": "nl - Failed to load the Units",
     "saveFailed": "nl - Failed to save the Unit",
-    "updateFailed": "nl - Failed to update the Unit",    
+    "updateFailed": "nl - Failed to update the Unit",
     "codePlaceHolder": "nl - Enter a unit code",
     "aliasesPlaceHolder": "nl - Separate multiple alias codes with commas",
     "namePlaceHolder": "nl - Optional",
@@ -595,7 +595,7 @@
       },
       "choiceTableTitle": "nl - Choices (optional)",
       "addChoiceButton": "nl - Add Choice"
-    },    
+    },
     "editAssembly": "nl - Edit Assembly",
     "createAssembly": {
       "assemblyMembersCheckboxLabel": "nl - Assembly Members",
@@ -620,7 +620,7 @@
       "initialValueColumnLabel": "nl - Init",
       "minimumColumnLabel": "nl - Min",
       "maximumColumnLabel": "nl - Max",
-      "choicesColumnLabel": "nl - Choices",      
+      "choicesColumnLabel": "nl - Choices",
       "addMemberButtonText": "nl - Add Member",
       "addVariableButtonText": "nl - Add Variable",
       "assemblyNamePlaceholder": "nl - Name your assembly",
@@ -751,7 +751,7 @@
   "itemsContainer": {
     "code": "nl - Item code",
     "description": "Beschrijving",
-    "partNumber": "nl - Part Number",    
+    "partNumber": "nl - Part Number",
     "takeoffQuantity": "nl - Takeoff Quantity",
     "takeoffQuantityMultiplier": "nl - Multiplier",
     "takeoffQuantityAdjusted": "nl - Takeoff Quantity Adjusted",
@@ -926,7 +926,7 @@
     "memberItemDeleted": "nl - Selected Member Item '[[0]]' is deleted",
     "memberItemDeletedOnHeader": "nl - Member Item(s) '[[0]]' of the Selected Assembly is deleted",
     "quantityResult": "nl - Quantity Result",
-    "result": "nl - Result",    
+    "result": "nl - Result",
     "passRemark": "nl - Remark",
     "addButton": "nl - Add",
     "subtractButton": "nl - Subtract",
@@ -956,28 +956,30 @@
     "selectAllButton": "nl - Select All",
     "clearAllButton": "nl - Clear All"
   },
-  "groupSort": {
-    "manageGroup": "nl - Manage Group/Sort",
-    "addGroupSort": "nl - Add Group/Sort",
-    "noSortApplied": "nl - No Sort/Group Applied",
-    "messageToAddSort": "nl - Click add Group/Sort to select the fields you want to sort/group your estimate by.",
-    "placeholderToSelectWbs": "nl - Select a field to sort on",
+  "sortingPanel": {
+    "chipPanelTitle": "nl - Sorting and Grouping:",
+    "addSort": "nl - Add Sort",
+    "noSortApplied": "nl - No Sorts applied",
+    "messageToAddSort": "nl - Click 'Add Sort' to select the field you want to sort this View by.",
+    "placeholderToSelectField": "nl - Select a field to sort on",
     "groupBy": "nl - Group By",
     "groupByTooltip": "nl - Show Group By Headings",
     "separators": "nl - Separators",
     "separatorsTooltip": "nl - Show this number of Separators between Headings",
     "ascendingIconTooltip": "nl - Ascending",
-    "descendingIconTooltip": "nl - Descending",
-    "chipPanelTitle": "nl - Grouping and Sorting:"
+    "descendingIconTooltip": "nl - Descending"
   },
-  "filters": {
-    "chipPanelTitle": "nl - Filters:"
-  },
-  "filter": {
+  "filteringPanel": {
+    "chipPanelTitle": "nl - Filtering:",
+    "disabledText": "nl - Adding Filters is disabled",    
     "addFilter": "nl - Add Filter",
-    "placeholderToSelectWbs": "nl - Select a field to filter",
+    "noFiltersApplied": "nl - No Filters applied",
+    "messageToAddFilter": "nl - Click 'Add Filter' to create a filter.",
+    "placeholderToSelectField": "nl - Select a field to filter",
     "and": "nl - AND",
-    "or": "nl - OR"
+    "or": "nl - OR",
+    "disabledTakeoffViewGuide": "nl - A Takeoff View cannot be filtered",
+    "disabledTotalsPageViewGuide": "nl - A Totals Page View cannot be filtered"  
   },
   "printOptions": {
     "title": "nl - Print Options",
@@ -1029,7 +1031,7 @@
     "duplicateItemTitle": "nl - Duplicate Item",
     "duplicateAssemblyTitle": "nl - Duplicate Assembly",
     "duplicateItemCount": "nl - How many times would you like to duplicate this Item?",
-    "duplicateAssemblyCount": "nl - How many times would you like to duplicate this Assembly?",        
+    "duplicateAssemblyCount": "nl - How many times would you like to duplicate this Assembly?",
     "searchBarPlaceholderItems": "nl - Search in Item Description or Code or Part Number, or WBS Item Name or Code",
     "searchBarPlaceholderAssemblies": "nl - Search in Assembly Name or Code or Part Number, or WBS Item Name or Code",
     "assembliesRadioButton": "nl - Assemblies",
@@ -1083,7 +1085,7 @@
     "estimate": {
       "newItemDefaultDescription": "nl - (New Item)",
       "addItemsFromCostLibraryButton": "nl - Add Items from Cost Library",
-      "addItemsFromCostLibraryTooltip": "nl - Add Items or Assemblies from Cost Library to Estimate",        
+      "addItemsFromCostLibraryTooltip": "nl - Add Items or Assemblies from Cost Library to Estimate",
       "manageTotalsPage": {
         "defaultNetCostsName": "nl - Net Costs",
         "defaultGrandTotalName": "nl - Grand Total",
@@ -1195,12 +1197,12 @@
           "panelTitle": "nl - Estimate-Level WBS"
         },
         "groupSort": {
-          "itemCaption": "nl - Group/Sort",
-          "panelTitle": "nl - Manage Grouping/Sorting"
+          "itemCaption": "nl - Sort/Group",
+          "panelTitle": "nl - Manage View Sorting/Grouping"
         },
         "filter": {
           "itemCaption": "nl - Filter",
-          "panelTitle": "nl - Manage Estimate View Filters"
+          "panelTitle": "nl - Manage View Filters"
         },
         "takeoffCalculator": {
           "itemCaption": "nl - Takeoff Calculator",
@@ -1331,7 +1333,7 @@
       "duplicateItemTooltip": "nl - Duplicate Item",
       "duplicateAssemblyTooltip": "nl - Duplicate Assembly",
       "deleteItemTooltip": "nl - Delete Item",
-      "deleteAssemblyTooltip": "nl - Delete Assembly",      
+      "deleteAssemblyTooltip": "nl - Delete Assembly",
       "editItemDescriptionTooltip": "nl - Edit description for Item",
       "editAssemblyDescriptionTooltip": "nl - Edit description for Assembly Header"
     },
@@ -1512,7 +1514,7 @@
       "laborGrossTotal": "nl - Gross Total",
       "laborQuantityAdjustment": "nl - Factor",
       "laborCostAdjustment": "nl - Cost Adjustment",
-      "laborCostAdjustmentMethod": "nl - Adjustment Method",      
+      "laborCostAdjustmentMethod": "nl - Adjustment Method",
       "laborConversionAdjusted": "nl - Productivity - Factored",
       "laborQuantityAdjusted": "nl - Hours - Factored",
       "laborRateAdjusted": "nl - Rate - Adjusted",
@@ -1531,7 +1533,7 @@
       "materialGrossTotal": "nl - Gross Total",
       "materialQuantityAdjustment": "nl - Waste",
       "materialCostAdjustment": "nl - Cost Adjustment",
-      "materialCostAdjustmentMethod": "nl - Adjustment Method",      
+      "materialCostAdjustmentMethod": "nl - Adjustment Method",
       "materialConversionAdjusted": "nl - Conversion with Waste",
       "materialQuantityAdjusted": "nl - Quantity with Waste",
       "materialRateAdjusted": "nl - Price - Adjusted",
@@ -1552,7 +1554,7 @@
       "equipmentGrossTotal": "nl - Gross Total",
       "equipmentQuantityAdjustment": "nl - Factor",
       "equipmentCostAdjustment": "nl - Cost Adjustment",
-      "equipmentCostAdjustmentMethod": "nl - Adjustment Method",      
+      "equipmentCostAdjustmentMethod": "nl - Adjustment Method",
       "equipmentConversionAdjusted": "nl - Productivity - Factored",
       "equipmentQuantityAdjusted": "nl - Hours - Factored",
       "equipmentRateAdjusted": "nl - Rate - Adjusted",
@@ -1568,7 +1570,7 @@
       "subcontractorGrossTotal": "nl - Gross Total",
       "subcontractorQuantityAdjustment": "nl - Factor",
       "subcontractorCostAdjustment": "nl - Cost Adjustment",
-      "subcontractorCostAdjustmentMethod": "nl - Adjustment Method",      
+      "subcontractorCostAdjustmentMethod": "nl - Adjustment Method",
       "subcontractorConversionAdjusted": "nl - Productivity - Factored",
       "subcontractorQuantityAdjusted": "nl - Hours - Factored",
       "subcontractorUnitCostAdjusted": "nl - Unit Cost - Adjusted",
@@ -1579,7 +1581,7 @@
       "otherGrossUnitCost": "nl - Gross Unit Cost",
       "otherGrossTotal": "nl - Gross Total",
       "otherCostAdjustment": "nl - Cost Adjustment",
-      "otherCostAdjustmentMethod": "nl - Adjustment Method",      
+      "otherCostAdjustmentMethod": "nl - Adjustment Method",
       "otherUnitCostAdjusted": "nl - Unit Cost - Adjusted",
       "otherTotalAdjusted": "nl - Total - Adjusted"
     }
@@ -1713,6 +1715,7 @@
       "polygonWorkspace": "nl - Polygon Workspace",
       "highlighter": "nl - Highlighter",
       "freeHandHighlighter": "nl - Freehand Highlighter",
+      "pen": "Pen",
       "linkedView": "nl - Linked View",
       "count": "nl - Count",
       "length": "nl - Length",
@@ -1874,7 +1877,7 @@
   },
   "view": {
     "viewManager": {
-      "searchPlaceholder": "nl - Search",      
+      "searchPlaceholder": "nl - Search",
       "numberOfViews": "nl - Number of Views",
       "edited": "nl - EDITED",
       "manageCurrentView": "nl - Manage Current View",

@@ -7,8 +7,9 @@ describe('DistributorAddressCellTemplateComponent', () => {
   let fixture: ComponentFixture<DistributorAddressCellTemplateComponent>;
 
   @Directive({
-    selector: '[dxTemplate]',
-  })
+  selector: '[dxTemplate]',
+  standalone: false
+})
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }

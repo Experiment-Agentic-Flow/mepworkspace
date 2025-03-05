@@ -494,6 +494,7 @@ describe('ObjectEventsProcessor', () => {
       { groupType: AnnotationGroupType.dimension, type: 'amorphousVertex', expected: true },
       { groupType: AnnotationGroupType.dimension, type: 'line', expected: true },
       { groupType: AnnotationGroupType.freehandHighlighter, type: 'path', expected: true },
+      { groupType: AnnotationGroupType.pen, type: 'path', expected: true },
       { groupType: AnnotationGroupType.lineHighlighter, type: 'line', expected: true },
       { groupType: AnnotationGroupType.linkedView, type: 'group', expected: true },
       { groupType: AnnotationGroupType.rectangularWorkspace, type: 'rectangle', expected: true },
