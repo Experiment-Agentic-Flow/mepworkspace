@@ -9,5 +9,10 @@
     "NetSideArea",
     "Length",
     "Assembly Description"
+  ],
+
+  "ModelProperties3": [
+    "Application",
+    "Area"
   ]
 }
