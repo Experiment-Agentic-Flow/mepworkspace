@@ -18,7 +18,9 @@ export class BaseModalData {
   eventArgs: any;
 }
 
-@Directive()
+@Directive({
+  standalone: false
+})
 // tslint:disable-next-line: directive-class-suffix
 export class BsBaseModal {
   @Input() id = "bs-modal";

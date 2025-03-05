@@ -4,7 +4,10 @@
 
 import { Directive, Input } from '@angular/core';
 
-@Directive({ selector: '[dxTemplate]' })
+@Directive({
+  selector: '[dxTemplate]',
+  standalone: false
+})
 export class DxTemplateTestDoubleDirective {
   @Input() dxTemplateOf: any;
 }

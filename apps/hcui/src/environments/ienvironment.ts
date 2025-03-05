@@ -56,7 +56,6 @@ interface IEnvironmentFeatures {
   addersElevation: boolean;
   settings: boolean;
   layerTemplates: boolean;
-  autoCountTool: boolean;
   automateTakeoffTool: boolean;
   areaTool: boolean;
   mergeSplit: boolean;

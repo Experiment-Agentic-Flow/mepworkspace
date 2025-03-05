@@ -12,7 +12,10 @@ import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platfor
 
 import { RouterModule } from '@angular/router';
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: false
+})
 class MepSpinnerStubDirective {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;

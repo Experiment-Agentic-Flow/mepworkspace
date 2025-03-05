@@ -163,7 +163,9 @@ export class HierarchicalItem extends BsBaseItem {
   }
 }
 
-@Directive()
+@Directive({
+  standalone: false
+})
 // tslint:disable-next-line: directive-class-suffix
 export class BaseDropdown {
   // Required
