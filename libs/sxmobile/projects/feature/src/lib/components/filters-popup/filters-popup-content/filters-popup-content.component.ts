@@ -127,20 +127,20 @@ export class FiltersPopupContentComponent {
     this.filterConfig.forEach((item) => (item.loading = false));
   }
 
-  applyFilterOption(item: FacetsItem[], configId: FilterType) {
-    this.projectsFacade.applyFilterOption(item, configId);
+  applyFilterOption(items: FacetsItem[], filterType: FilterType) {
+    this.projectsFacade.applyFilterOption(items, filterType);
     this.loadProducts.emit(true);
     this.updateChildFilters();
   }
 
-  applyAllFilterOptions(isActive: boolean, configId: FilterType) {
-    this.projectsFacade.applyAllFilterOptions(isActive, configId);
+  applyAllFilterOptions(isActive: boolean, filterType: FilterType) {
+    this.projectsFacade.applyAllFilterOptions(isActive, filterType);
     this.loadProducts.emit(true);
     this.updateChildFilters();
   }
 
-  changeFilterOpen(listOpen: boolean, configId: FilterType) {
-    const index = this.filterConfig.findIndex((item) => item.id === configId);
+  changeFilterOpen(listOpen: boolean, filterType: FilterType) {
+    const index = this.filterConfig.findIndex((item) => item.id === filterType);
     if (index > -1) {
       this.filterConfig[index].listOpen = listOpen;
     }
