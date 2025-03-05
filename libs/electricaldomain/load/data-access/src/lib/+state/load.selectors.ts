@@ -29,11 +29,6 @@ export const voltageDropLimitPercentage = createSelector(getLoadState, (state: L
 export const connectionType = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.currentState?.connectionType);
 export const connectionTypeOpts = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.connectionType);
 
-export const selectIsApplying = createSelector(
-    getLoadState,
-    (state: LoadState) => state.isApplying
-);
-
 export const selectError = createSelector(
     getLoadState,
     (state: LoadState) => state.error ?? null
@@ -43,12 +38,6 @@ export const selectValidationErrors = createSelector(
     getLoadState,
     (state: LoadState) => state.validationErrors
 );
-// export const selectHasValidationErrors = createSelector(
-//     selectValidationErrors,
-//     (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => {
-//         return !Object.values(validationErrors).every(subDictionary => Object.keys(subDictionary).length === 0);
-//     }
-// );
 
 export const selectDetailsValidationErrors = createSelector(
     selectValidationErrors,
@@ -82,21 +71,9 @@ export const selectHasVoltageDropValidationErrors = createSelector(
 
 export const isApplyEnabled = createSelector(
     isLoaded,
-    selectIsApplying,
     selectError,
     selectValidationErrors,
-    (isLoaded, isApplying, error, validationErrors) =>
-        !isApplying && (error === null) && isLoaded && 
+    (isLoaded, error, validationErrors) =>
+        isLoaded && (error === null) && 
         Object.values(validationErrors).every(subDictionary => Object.keys(subDictionary).length === 0)
 );
-
-// export const selectXxWithOptions = createSelector(
-//     getLoadState,
-//     (state: LoadState) => {
-//         return {
-//             value: state.loadEntity?.currentState?.diversity?.diversityFactor ?? null, // state.loadEntity?.currentState
-//             options: state.loadEntity?.options?.diversity?.diversityFactor ?? null
-//         } as NumberWithOptions;
-//     }
-// );
-

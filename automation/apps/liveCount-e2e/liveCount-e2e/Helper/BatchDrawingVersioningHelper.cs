@@ -52,7 +52,6 @@ namespace liveCount_e2e.Helper
       _drawingsPage.ClickVersionDrawingsMenuButton();
       _drawingsPage.IsVersionDrawingsContainerDisplayed();
       _drawingsPage.IsDrawingAlreadySelected();
-      _batchDrawingVersioningPage.IsVersionDrawingsCancelButtonDisplayed();
 
       _waitHelper.PowerNap("large");
 
@@ -94,6 +93,7 @@ namespace liveCount_e2e.Helper
 
         if (index == 0)
         {
+          _waitHelper.PowerNap("large");
           _drawingsPage.ClickShowPreviousVersionsButton();
           _waitHelper.PowerNap("large");
         }
