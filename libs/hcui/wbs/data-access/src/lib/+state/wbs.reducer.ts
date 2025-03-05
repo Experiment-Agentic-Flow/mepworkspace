@@ -15,7 +15,9 @@ export interface WbsState {
   activeNodes: WbsNode[];
   deletedNodes: WbsNode[];
   nodesLoaded: boolean;
+  //Represents the nodes set during takeoff. Used during takeoff actions
   selectedNodesExtended: WbsNodeExtended[];
+  //Represents the nodes of the estimate line item. Used during edit and duplicate actions
   itemNodesExtended: WbsNodeExtended[];
   //This property is populated only when an estimate line item is created
   lastCreatedNode: WbsNode;
