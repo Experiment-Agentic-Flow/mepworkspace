@@ -21,7 +21,7 @@
   </mep-subheader>
 </div>
 <div class="products-container d-flex flex-column {{ productsLength ? '' : 'products-container-empty' }}"
-     [mepSpinner]="showSpinner" mepSpinnerSize="large"
+     [mepSpinner]="showSpinner" mepSpinnerSize="medium"
      #productsContainer [ngClass]="displaySearchInput ? 'regular' : 'narrower'"
      [ngStyle]="{ 'max-height': getMaxHeight }">
   <div class="results-wrapper d-flex w-100" *ngIf="productsLength">
