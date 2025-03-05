@@ -24,7 +24,7 @@ import { CommonModule } from '@angular/common';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AssemblyType, Catalog, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TypicalItemsGridExtensionMethods } from './configuration/typical-items-grid-extension-methods';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
