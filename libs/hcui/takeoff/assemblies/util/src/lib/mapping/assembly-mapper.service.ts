@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
-import { Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
-import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { CalculationBaseType, Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { Assembly, AssemblyItem  } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Guid } from 'guid-typescript';
+import {MeasureType } from "@hcworkspace/shared/estimating/custom-assemblies/model";
 
 @Injectable({
   providedIn: 'root',
@@ -71,7 +72,7 @@ export class AssemblyMapperService {
       estimateLineItemId: estimateLineItemId,
       assemblyItemId: Guid.create().toString(),
       catalog: lineItem.catalog,
-      calculationBase: lineItem.assemblyProperties?.calculationBase,
+      calculationBase: this.getCalculationBaseType(lineItem),
       frequency: lineItem.assemblyProperties?.itemFrequency,
       itemDescription: lineItem.itemDescription,
       itemId: lineItem.itemId,
@@ -92,13 +93,29 @@ export class AssemblyMapperService {
     return assemblyItem;
   };
 
+  getCalculationBaseType = (assemblyItem): CalculationBaseType => {
+    if (assemblyItem.assemblyProperties?.calculationBase) {
+      return assemblyItem.assemblyProperties.calculation
+    }
+
+    if (assemblyItem.calculationBase) {
+      return assemblyItem.calculationBase;
+    }
+
+    if (assemblyItem.measureType.toLowerCase() === MeasureType.Length.toLowerCase()){
+        return CalculationBaseType.Length
+    }
+
+    return CalculationBaseType.Count;
+  }
+
   mapAssemblyItemToLineItem = (assemblyItem: AssemblyItem): Partial<EstimateLineItem> => {
     const lineItem: Partial<EstimateLineItem> = {
       id: assemblyItem.assemblyItemId,
       assemblyProperties: {
         itemFrequency: assemblyItem.frequency,
         itemQuantity: assemblyItem.quantity,
-        calculationBase: assemblyItem.calculationBase,
+        calculationBase: this.getCalculationBaseType(assemblyItem), 
       },
       catalog: assemblyItem.catalog as Catalog,
       catalogNumber: assemblyItem.catalogNumber,
