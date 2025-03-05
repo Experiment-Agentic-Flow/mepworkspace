@@ -23,9 +23,6 @@ $error-shade-of-red: #d9534f;
     }
 
     .keyboard-shortcuts-table {
-      display: flex;
-      flex-direction: column;
-
       &:last-of-type {
         margin-bottom: 5px;
       }
