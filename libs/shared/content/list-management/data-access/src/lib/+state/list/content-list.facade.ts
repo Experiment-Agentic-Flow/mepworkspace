@@ -50,9 +50,9 @@ export class ContentListFacade {
     this.store.dispatch(ContentListActions.listDeleted({ listId }));
   }
 
-  listMoved(sourceListId: string, lowerBoundId?: string, upperBoundId?: string, moveInsideContentId?: string) {
+  listMoved(sourceListId: string, lowerBoundId?: string, upperBoundId?: string, destinationListId?: string) {
     this.store.dispatch(
-      ContentListActions.listMoved({ sourceListId, lowerBoundId, upperBoundId, moveInsideContentId })
+      ContentListActions.listMoved({ sourceListId, lowerBoundId, upperBoundId, destinationListId })
     );
   }
 
