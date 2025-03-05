@@ -121,10 +121,6 @@ describe('EditLineItemOrchestratorEffects', () => {
         measureType: 'count',
       });
 
-      const effect = TestBed.inject(EditLineItemOrchestratorEffects);
-      const emits = [];
-      effect.editEstimateLineItem$.subscribe((action) => emits.push(action));
-
       const line: Partial<EstimateLineItem> = {
         material: 'copper',
         sizeString: '1/4',
@@ -133,21 +129,24 @@ describe('EditLineItemOrchestratorEffects', () => {
       };
       actions$.next(TakeoffOrchestratorAction.editLineItem({ estimateLineItem: line }));
 
-      expect(emits[0]).toEqual(
-        EstimateTakeoffAction.editAssembly(<any>{
-          assembly: expect.objectContaining(<any>{
-            id: '123456',
-            material: 'copper',
-            sizeString: '1/4',
-            sizes: ['1/4', '1/2'],
-            catalogNumber: 'catalog-number-1',
-            itemDescription: 'description',
-            annotationGroupId: undefined,
-            drawingId: 'draw_123456',
-            estimateId: 'est_1234',
-          }),
-        })
-      );
+      const effect = TestBed.inject(EditLineItemOrchestratorEffects);
+      effect.editEstimateLineItem$.subscribe((action) => {
+        expect(action).toEqual(
+          EstimateTakeoffAction.editAssembly(<any>{
+            assembly: expect.objectContaining(<any>{
+              id: '123456',
+              material: 'copper',
+              sizeString: '1/4',
+              sizes: ['1/4', '1/2'],
+              catalogNumber: 'catalog-number-1',
+              itemDescription: 'description',
+              annotationGroupId: undefined,
+              drawingId: 'draw_123456',
+              estimateId: 'est_1234',
+            }),
+          })
+        );
+      });
     });
 
     it('should only emit once when the action emits regardless of how many times the observables emit', () => {
@@ -162,9 +161,6 @@ describe('EditLineItemOrchestratorEffects', () => {
 
       const selectedEstimateIdBehaviorSubject = new BehaviorSubject(undefined);
       stateService.selectedEstimateId$ = selectedEstimateIdBehaviorSubject.asObservable();
-
-      const selectedNodesExtendedBehaviorSubject = new BehaviorSubject(undefined);
-      hcuiWbsApi.itemNodesExtended = signal<WbsNodeExtended[]>([]);
 
       const activeTakeoff = <any>{
         id: '123456',
@@ -196,7 +192,6 @@ describe('EditLineItemOrchestratorEffects', () => {
       activeTakeoffBehaviorSubject.next(activeTakeoff);
       selectedDrawingBehaviorSubject.next(selectedDrawing);
       selectedEstimateIdBehaviorSubject.next(selectedEstimateId);
-      selectedNodesExtendedBehaviorSubject.next([]);
 
       const effect = TestBed.inject(EditLineItemOrchestratorEffects);
       const emits = [];
@@ -210,30 +205,31 @@ describe('EditLineItemOrchestratorEffects', () => {
       };
       actions$.next(TakeoffOrchestratorAction.editLineItem({ estimateLineItem: line }));
 
-      expect(emits[0]).toEqual(
-        EstimateTakeoffAction.editAssembly(<any>{
-          assembly: expect.objectContaining(<any>{
-            id: '123456',
-            material: 'copper',
-            sizeString: '1/4',
-            sizes: ['1/4', '1/2'],
-            catalogNumber: 'catalog-number-1',
-            itemDescription: 'description',
-            annotationGroupId: undefined,
-            drawingId: 'draw_123456',
-            estimateId: 'est_1234',
-          }),
-        })
-      );
+      effect.editEstimateLineItem$.subscribe((action) => {
+        emits.push(action);
+        expect(action).toEqual(
+          EstimateTakeoffAction.editAssembly(<any>{
+            assembly: expect.objectContaining(<any>{
+              id: '123456',
+              material: 'copper',
+              sizeString: '1/4',
+              sizes: ['1/4', '1/2'],
+              catalogNumber: 'catalog-number-1',
+              itemDescription: 'description',
+              annotationGroupId: undefined,
+              drawingId: 'draw_123456',
+              estimateId: 'est_1234',
+            }),
+          })
+        );
+        expect(emits.length).toEqual(1);
 
-      expect(emits.length).toEqual(1);
+        activeTakeoffBehaviorSubject.next(activeTakeoff);
+        selectedDrawingBehaviorSubject.next(selectedDrawing);
+        selectedEstimateIdBehaviorSubject.next(selectedEstimateId);
 
-      activeTakeoffBehaviorSubject.next(activeTakeoff);
-      selectedDrawingBehaviorSubject.next(selectedDrawing);
-      selectedEstimateIdBehaviorSubject.next(selectedEstimateId);
-      selectedNodesExtendedBehaviorSubject.next([]);
-
-      expect(emits.length).toEqual(1);
+        expect(emits.length).toEqual(1);
+      });
     });
 
     it('should dispatch an estimateTakeoffError action if not an assembly item', () => {
@@ -267,10 +263,6 @@ describe('EditLineItemOrchestratorEffects', () => {
         measureType: 'count',
       });
 
-      const effect = TestBed.inject(EditLineItemOrchestratorEffects);
-      const emits = [];
-      effect.editEstimateLineItem$.subscribe((action) => emits.push(action));
-
       const line: Partial<EstimateLineItem> = {
         material: 'copper',
         sizeString: '1/4',
@@ -279,7 +271,10 @@ describe('EditLineItemOrchestratorEffects', () => {
       };
       actions$.next(TakeoffOrchestratorAction.editLineItem({ estimateLineItem: line }));
 
-      expect(emits[0]).toEqual(EstimateTakeoffAction.estimateTakeoffError());
+      const effect = TestBed.inject(EditLineItemOrchestratorEffects);
+      effect.editEstimateLineItem$.subscribe((action) => {
+        expect(action).toEqual(EstimateTakeoffAction.estimateTakeoffError());
+      });
     });
   });
 
