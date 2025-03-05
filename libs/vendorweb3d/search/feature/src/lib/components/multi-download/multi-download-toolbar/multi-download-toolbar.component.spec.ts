@@ -4,7 +4,14 @@ import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { BehaviorSubject, of, Subject } from 'rxjs';
-import { DownloadScreenType, DownloadState, PopupType, PRODUCT_MOCK } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  DownloadScreenType,
+  DownloadState,
+  PopupType,
+  Product,
+  PRODUCT_MOCK,
+  ProductFileTypeEnum,
+} from '@hcworkspace/vendorweb3d/shared/model';
 import { MultiDownloadOptions } from '@hcworkspace/vendorweb3d/search/model';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { DxDropDownBoxModule } from 'devextreme-angular';
@@ -71,6 +78,85 @@ describe('MultiDownloadToolbarComponent', () => {
     expect(component.downloadOption).toBe(MultiDownloadOptions.RFA);
     expect(component.isAddDownloadsExpanded).toBe(false);
     expect(searchFacade.clearSelectedProductsWithFiles).toHaveBeenCalled();
+  });
+
+  it('should set onlyITMOptionAvailable when all products have only ITM files', () => {
+    const selectedProducts: Product[] = [
+      {
+        id: 1,
+        manufacturer: 'Material',
+        description: 'ABB',
+        productLine: 'Line',
+        image: '',
+        path: '',
+        isFergusonApproved: false,
+        fileTypes: [ProductFileTypeEnum.ITM],
+      },
+    ];
+
+    component.ngOnChanges({
+      selectedProducts: { currentValue: selectedProducts, previousValue: [], firstChange: true, isFirstChange: null },
+    });
+
+    expect(component.onlyITMOptionAvailable).toBe(true);
+    expect(component.onlyRFAOptionAvailable).toBe(false);
+    expect(component.isAllOptionAvailable).toBe(false);
+  });
+
+  it('should set onlyRFAOptionAvailable when all products have only RFA files', () => {
+    const selectedProducts: Product[] = [
+      {
+        id: 1,
+        manufacturer: 'Material',
+        description: 'ABB',
+        productLine: 'Line',
+        image: '',
+        path: '',
+        isFergusonApproved: false,
+        fileTypes: [ProductFileTypeEnum.RFA],
+      },
+    ];
+
+    component.ngOnChanges({
+      selectedProducts: { currentValue: selectedProducts, previousValue: [], firstChange: true, isFirstChange: null },
+    });
+
+    expect(component.onlyITMOptionAvailable).toBe(false);
+    expect(component.onlyRFAOptionAvailable).toBe(true);
+    expect(component.isAllOptionAvailable).toBe(false);
+  });
+
+  it('should set isAllOptionAvailable when products have mixed ITM and RFA files', () => {
+    const selectedProducts: Product[] = [
+      {
+        id: 1,
+        manufacturer: 'Material',
+        description: 'ABB',
+        productLine: 'Line',
+        image: '',
+        path: '',
+        isFergusonApproved: false,
+        fileTypes: [ProductFileTypeEnum.RFA],
+      },
+      {
+        id: 1,
+        manufacturer: 'Material',
+        description: 'ABB',
+        productLine: 'Line',
+        image: '',
+        path: '',
+        isFergusonApproved: false,
+        fileTypes: [ProductFileTypeEnum.ITM],
+      },
+    ];
+
+    component.ngOnChanges({
+      selectedProducts: { currentValue: selectedProducts, previousValue: [], firstChange: true, isFirstChange: null },
+    });
+
+    expect(component.onlyITMOptionAvailable).toBe(false);
+    expect(component.onlyRFAOptionAvailable).toBe(false);
+    expect(component.isAllOptionAvailable).toBe(true);
   });
 
   it('should call stopDownloading when cancelDownloading is invoked', () => {

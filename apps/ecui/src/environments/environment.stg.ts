@@ -54,7 +54,6 @@ export const environment = {
     addersElevation: false,
     settings: true,
     layerTemplates: false,
-    autoCountTool: false,
     automateTakeoffTool: false,
     areaTool: true,
     mergeSplit: false,

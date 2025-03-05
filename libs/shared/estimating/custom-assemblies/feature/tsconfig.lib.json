@@ -16,5 +16,5 @@
     "strictTemplates": true
   },
   "exclude": ["src/test.ts", "**/*.spec.ts"],
-  "include": ["**/*.ts", "src/lib/services/assembly-items-resolver.service"]
+  "include": ["**/*.ts", "src/lib/services/assembly-items-resolver.service", "../data-access/src/lib/services/assemblies-content-search-providers.ts"]
 }

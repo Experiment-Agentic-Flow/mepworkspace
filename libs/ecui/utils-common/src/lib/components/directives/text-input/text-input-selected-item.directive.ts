@@ -6,6 +6,7 @@ import { TextInputBase } from './text-input-base';
  */
 @Directive({
   selector: 'text-input-selected-item',
+  standalone: false
 })
 export class TextInputSelectedItemDirective extends TextInputBase implements OnChanges {
   private _selectedItem: any;

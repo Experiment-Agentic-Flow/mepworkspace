@@ -8,7 +8,7 @@ import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config'
   selector: 'mep-detached-graphical-takeoff-toolbar',
   templateUrl: './detached-graphical-takeoff-toolbar.component.html',
   styleUrls: ['./detached-graphical-takeoff-toolbar.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class DetachedGraphicalTakeoffToolbarComponent implements OnDestroy {
   readonly modeButtonsDataSource = [
@@ -25,6 +25,7 @@ export class DetachedGraphicalTakeoffToolbarComponent implements OnDestroy {
     this.toolbarButtonsConfig.arrow,
     this.toolbarButtonsConfig.lineHighlighter,
     this.toolbarButtonsConfig.freehandHighlighter,
+    this.toolbarButtonsConfig.pen,
     this.toolbarButtonsConfig.dimension,
   ];
 

@@ -30,6 +30,7 @@ export interface MEPGridOptions
   grouping?: MEPGroupingOptions;
   showColumnHeaderTooltips?: boolean;
   disableCellEditor?: (dataField: string, rowIndex: number, rowData: any) => boolean;
+  showSelectedItemsCount?: boolean;
 }
 
 export const defaultMEPGridOptions: MEPGridOptions = {
@@ -65,6 +66,7 @@ export const defaultMEPGridOptions: MEPGridOptions = {
   showColumnHeaderTooltips: false,
   disableCellEditor: undefined,
   filterRow: createFilterOptions(),
+  showSelectedItemsCount: false,
 };
 
 /**

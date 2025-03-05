@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
@@ -9,62 +10,99 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-keyboard-shortcuts-management',
   templateUrl: './keyboard-shortcuts-management.component.html',
   styleUrls: ['./keyboard-shortcuts-management.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class KeyboardShortcutsManagementComponent {
   invalidKeys = new Map();
-  keybindings = [];
-  keyboardShortcuts: KeyboardShortcuts;
-  previousShortcuts: KeyboardShortcuts;
-  defaultKeyboardShortcuts: KeyboardShortcuts;
+
+  clientKeyboardShortcutsByCategory = {
+    newAnnotations: {
+      length: '',
+      count: '',
+      search: '',
+      polygon: '',
+    },
+    duringActiveTakeoff: {
+      polar: '',
+      uncount: '',
+      disconnect: '',
+      toggleAddersAndElevations: '',
+      undo: '',
+      cancelRun: '',
+    },
+    drawings: {
+      nextDrawing: '',
+      previousDrawing: '',
+      previouslySelectedDrawing: '',
+      nextSelectedDrawing: '',
+      renameDrawing: '',
+      fitToWindow: '',
+    },
+    tools: {
+      pan: '',
+      select: '',
+      copy: '',
+      paste: '',
+      addToRun: '',
+      setActiveLayer: '',
+      setActiveStyle: '',
+      crosshairs: '',
+    },
+  };
+
+  private serverKeyboardShortcuts: KeyboardShortcuts;
   private unsubscribe = new Subject<void>();
+
+  private readonly newAutoCountSearchEnabled = this.featureFlagsApi.getFlagStatus('TruEst_LC_AutoCount');
 
   @Output() saveKeyboardShortcuts: EventEmitter<any> = new EventEmitter<KeyboardShortcuts>();
 
-  constructor(private translocoService: TranslocoService, private stateService: StateService) {
-
-  }
-
-  ngOnInit(): void {    
-    this.stateService.userSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((userSettings) => {
-      this.keyboardShortcuts = userSettings?.keyboardShortcuts;
-      this.previousShortcuts = userSettings?.keyboardShortcuts; // for cancel need previousShortcuts from state
+  constructor(
+    private featureFlagsApi: FeatureFlagsApi,
+    private translocoService: TranslocoService,
+    private stateService: StateService
+  ) {
+    this.stateService.enableAddersElevationFeature$.pipe(take(1)).subscribe((enableAddersElevationFeature) => {
+      if (!enableAddersElevationFeature) {
+        delete this.clientKeyboardShortcutsByCategory.duringActiveTakeoff.toggleAddersAndElevations;
+      }
     });
-
-    this.stateService.defaultKeyboardShortcuts$.pipe(take(1)).subscribe((shortcuts) => {
-      this.defaultKeyboardShortcuts = shortcuts;
-    });
-    this.readKeyboardShortcuts(this.keyboardShortcuts);
-  }
-
-  readKeyboardShortcuts(obj: KeyboardShortcuts) {
-    Object.keys(obj).forEach((initialKb) => {
-      const keybinding = {
-        id: initialKb,
-        label: initialKb,
-        value: obj[initialKb],
-      };
-      this.setValueKeysFromValue(keybinding);
-      this.keybindings.push(keybinding);
-    });
-  }
-
-  valueKeysFromValue(value: string) {
-    return value.split('+');
-  }
-
-  setValueKeysFromValue(keybinding) {
-    if (!keybinding.value) {
-      keybinding.valueKeys = [];
-    } else {
-      keybinding.valueKeys = this.valueKeysFromValue(keybinding.value);
+    if (!this.newAutoCountSearchEnabled()) {
+      delete this.clientKeyboardShortcutsByCategory.newAnnotations.search;
     }
-    keybinding.previousValueKeys = [...keybinding.valueKeys];
+
+    this.stateService.userSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((userSettings) => {
+      this.serverKeyboardShortcuts = userSettings?.keyboardShortcuts;
+      this.setClientKeyboardShortcutsByCategory(userSettings?.keyboardShortcuts);
+    });
   }
 
-  onFormControlKeydown(keyboardEvent: KeyboardEvent, keybindingId: string) {
+  private setClientKeyboardShortcutsByCategory(serverKeyboardShortcuts: KeyboardShortcuts) {
+    for (const keybinding in serverKeyboardShortcuts) {
+      Object.values(this.clientKeyboardShortcutsByCategory).forEach((category) => {
+        Object.keys(category).forEach((key) => {
+          if (key === keybinding) {
+            category[key] = this.mapServerShortcutToClientShortcut(serverKeyboardShortcuts[keybinding]);
+          }
+        });
+      });
+    }
+  }
+
+  onFormControlKeydown(keyboardEvent: KeyboardEvent, category: string, keybindingLabel: string) {
     keyboardEvent.preventDefault();
-    const inputKeys = new Set();
+    const arrayInputKeys = this.keyboardEventToArrayInputKeys(keyboardEvent);
+
+    const capitalizedInputKeys = arrayInputKeys.map((key) => key.charAt(0).toUpperCase() + key.slice(1));
+
+    const serverShortcut = capitalizedInputKeys.join('+');
+
+    this.clientKeyboardShortcutsByCategory[category][keybindingLabel] =
+      this.mapServerShortcutToClientShortcut(serverShortcut);
+  }
+
+  private keyboardEventToArrayInputKeys(keyboardEvent: KeyboardEvent) {
+    const inputKeys = new Set<string>();
     if (keyboardEvent.ctrlKey) inputKeys.add('ctrl');
     if (keyboardEvent.shiftKey) inputKeys.add('Shift');
     if (keyboardEvent.altKey) inputKeys.add('alt');
@@ -80,82 +118,11 @@ export class KeyboardShortcutsManagementComponent {
     ) {
       inputKeys.add(this.eventKeyToUserKey(keyboardEvent.key));
     }
-    const keybinding = this.keybindings.findIndex((kb) => kb.id === keybindingId);
-    this.keybindings[keybinding].valueKeys = [...inputKeys];
+
+    return [...inputKeys];
   }
 
-  save() {
-    if (this.invalidKeys.size > 0) {
-      return;
-    }
-    const keyBindings = {};
-    this.keybindings.forEach((x) => {
-      keyBindings[x.id] = x.valueKeys.join('+').toLowerCase();
-    });
-    this.saveKeyboardShortcuts.emit({ keyboardShortcuts: keyBindings });
-  }
-
-  isKeyValid(keybindingId: string) {
-    this.invalidKeys.delete(keybindingId);
-    if (this.isReservedKey(keybindingId)) {
-      this.invalidKeys.set(
-        keybindingId,
-        this.translocoService.translate('settings.keyboardShortcutsSettings.reservedKeyValidationMessage')
-      );
-    } else if (this.isDuplicateKey(keybindingId)) {
-      this.invalidKeys.set(
-        keybindingId,
-        this.translocoService.translate('settings.keyboardShortcutsSettings.duplicateKeyValidationMessage')
-      );
-    }
-    return !this.invalidKeys.has(keybindingId);
-  }
-
-  getControlValue(name: string) {
-    return name
-      .replace('ctrl', 'Control')
-      .replace('shift', 'Shift')
-      .replace('alt', 'Alt')
-      .replace('esc', 'Escape')
-      .replace(' ', 'Space');
-  }
-
-  cancel() {
-    this.keybindings = [];
-    this.readKeyboardShortcuts(this.previousShortcuts);
-  }
-
-  isDuplicateKey(keybindingId: string) {
-    const valueKeys = this.keybindings.find((x) => x.id === keybindingId).valueKeys;
-    return this.keybindings
-      .filter((x) => x.id !== keybindingId)
-      .some((other) => JSON.stringify(other.valueKeys).toLowerCase() === JSON.stringify(valueKeys).toLowerCase());
-  }
-
-  isReservedKey(keybindingId: string) {
-    const valueKeys = this.keybindings.find((x) => x.id === keybindingId).valueKeys;
-    return ['Enter', 'Delete', 'Space', ' '].indexOf(valueKeys[valueKeys.length - 1]) !== -1;
-  }
-
-  isKeysEdited(keybindingId: string) {
-    const keybinding = this.keybindings.find((x) => x.id === keybindingId);
-    return JSON.stringify(keybinding.valueKeys) !== JSON.stringify(keybinding.previousValueKeys);
-  }
-
-  restoreToDefaults() {
-    this.keybindings = [];
-    this.readKeyboardShortcuts(this.defaultKeyboardShortcuts);
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe.next();
-  }
-
-  eventKeyToUserKey(eventKey) {
-    if (eventKey.length !== 1) {
-      return eventKey;
-    }
-
+  private eventKeyToUserKey(eventKey: string) {
     switch (eventKey) {
       case '~':
         return '`';
@@ -209,5 +176,120 @@ export class KeyboardShortcutsManagementComponent {
       default:
         return eventKey.toLowerCase();
     }
+  }
+
+  isKeyValid(keybindingValue: string) {
+    this.invalidKeys.delete(keybindingValue);
+
+    if (this.isReservedKey(keybindingValue)) {
+      this.invalidKeys.set(
+        keybindingValue,
+        this.translocoService.translate('settings.keyboardShortcutsSettings.reservedKeyValidationMessage')
+      );
+    } else if (this.isDuplicateKey(keybindingValue)) {
+      this.invalidKeys.set(
+        keybindingValue,
+        this.translocoService.translate('settings.keyboardShortcutsSettings.duplicateKeyValidationMessage')
+      );
+    }
+
+    return !this.invalidKeys.has(keybindingValue);
+  }
+
+  cancel() {
+    this.setClientKeyboardShortcutsByCategory(this.serverKeyboardShortcuts);
+  }
+
+  private isDuplicateKey(keybindingValue: string) {
+    let numberAppearances = 0;
+
+    Object.values(this.clientKeyboardShortcutsByCategory).forEach((category) => {
+      Object.values(category).forEach((keybinding) => {
+        if (keybinding === keybindingValue) {
+          numberAppearances++;
+        }
+      });
+    });
+
+    return numberAppearances >= 2;
+  }
+
+  private isReservedKey(keybindingValue: string) {
+    return ['Enter', 'Delete', ' '].includes(keybindingValue);
+  }
+
+  restoreToDefaults() {
+    this.stateService.defaultKeyboardShortcuts$.pipe(take(1)).subscribe((defaultShortcuts) => {
+      this.setClientKeyboardShortcutsByCategory(defaultShortcuts);
+    });
+  }
+
+  save() {
+    if (this.invalidKeys.size > 0) {
+      return;
+    }
+
+    const serverShortcuts: KeyboardShortcuts = {};
+    Object.values(this.clientKeyboardShortcutsByCategory).forEach((category) => {
+      Object.keys(category).forEach((key) => {
+        serverShortcuts[key] = this.mapClientShortcutToServerShortcut(category[key]);
+      });
+    });
+
+    this.saveKeyboardShortcuts.emit({ keyboardShortcuts: serverShortcuts });
+  }
+
+  private mapClientShortcutToServerShortcut(word: string) {
+    return word
+      .split(' + ')
+      .map((part) => {
+        const upperCasePart = part.trim();
+        if (upperCasePart === 'Control') {
+          return 'ctrl';
+        } else if (upperCasePart === 'Pageup') {
+          return 'pageup';
+        } else if (upperCasePart === 'Pagedown') {
+          return 'pagedown';
+        }
+        return part.charAt(0).toLowerCase() + part.slice(1);
+      })
+      .join('+');
+  }
+
+  private mapServerShortcutToClientShortcut(keyboardShortcut: string): string {
+    return keyboardShortcut
+      .split('+')
+      .map((part) => {
+        const lowerCasePart = part.trim().toLowerCase();
+        if (lowerCasePart === 'ctrl') {
+          return 'Control';
+        } else if (lowerCasePart === 'pageup') {
+          return 'Pageup';
+        } else if (lowerCasePart === 'pagedown') {
+          return 'Pagedown';
+        } else if (lowerCasePart === 'alt') {
+          return 'Alt';
+        }
+        return part.charAt(0).toUpperCase() + part.slice(1);
+      })
+      .join(' + ');
+  }
+
+  showPlaceholder(event: FocusEvent, category: string, keybindingLabel: string) {
+    const inputElement = event.target as HTMLInputElement;
+    if (inputElement.value === this.clientKeyboardShortcutsByCategory[category][keybindingLabel]) {
+      inputElement.value = '';
+    }
+  }
+
+  hidePlaceholder(event: FocusEvent, category: string, keybindingLabel: string) {
+    const inputElement = event.target as HTMLInputElement;
+    if (inputElement.value === '') {
+      inputElement.value = this.clientKeyboardShortcutsByCategory[category][keybindingLabel];
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 }

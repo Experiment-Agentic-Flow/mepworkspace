@@ -1,7 +1,9 @@
 import { Input, Directive } from "@angular/core"
 import { BaseButton } from "../base-button";
 
-@Directive()
+@Directive({
+  standalone: false
+})
 // tslint:disable-next-line: directive-class-suffix
 export class TextButton extends BaseButton {
     // Required

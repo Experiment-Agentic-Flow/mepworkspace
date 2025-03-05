@@ -198,9 +198,9 @@
     "Drawing": "No drawing",
     "Labor": "1.551",
     "MeasureType": "",
-    "NetPrice": "779.60",
+    "NetPrice": "779.50",
     "Origin": "Manual",
-    "Price": "779.60",
+    "Price": "779.50",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -210,7 +210,7 @@
     "Size": "",
     "Source": "Estimate Assemblies",
     "TotalLabor": "15.512",
-    "TotalPrice": "7,796.02",
+    "TotalPrice": "7,794.96",
     "Area": "Area 1"
   },
   // 9 Custom Length Only assembly
@@ -245,9 +245,9 @@
     "Drawing": "No drawing",
     "Labor": "0.466",
     "MeasureType": "",
-    "NetPrice": "27.66",
+    "NetPrice": "14.92",
     "Origin": "Manual",
-    "Price": "27.66",
+    "Price": "14.92",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -257,7 +257,7 @@
     "Size": "",
     "Source": "Estimate Assemblies",
     "TotalLabor": "4.659",
-    "TotalPrice": "276.58",
+    "TotalPrice": "149.20",
     "Area": "Area 1"
   },
   // 11 Length Only assembly

@@ -4,6 +4,7 @@ import { first, take } from 'rxjs/operators';
 
 @Directive({
   selector: 'input[mepAutoSelect][ngModel], textarea[mepAutoSelect][ngModel], [mepAutoSelect]',
+  standalone: false
 })
 export class AutoSelectDirective implements OnChanges {
   @Input() public autoSelect: boolean = false;

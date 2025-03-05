@@ -38,8 +38,8 @@ describe('HangersPropertiesClientService', () => {
       path: 'base/sessions/' + sessionId + '/properties/model',
       body: null,
     };
-    spyOn(httpService, 'executeRequest').and.returnValue(of(expectedProperties));
-    spyOn(urlService, 'getURL').and.returnValue('base');
+    jest.spyOn(httpService, 'executeRequest').mockReturnValue(of(expectedProperties));
+    jest.spyOn(urlService, 'getURL').mockReturnValue('base');
     const clientService = new HangersPropertiesClientService(httpService, urlService);
 
     // Act
