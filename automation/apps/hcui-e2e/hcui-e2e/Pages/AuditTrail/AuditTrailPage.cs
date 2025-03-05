@@ -226,6 +226,7 @@ namespace hcui_e2e.Pages.AuditTrail
     public void WaitForNoDataTextToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoData);
 
     public void WaitForReplaceIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byReplaceIcon);
+    public void WaitForAuditTrailToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAuditTrailLink);
     #endregion methods
   }
 }
