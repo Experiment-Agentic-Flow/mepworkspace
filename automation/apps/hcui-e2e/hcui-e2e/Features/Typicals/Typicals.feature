@@ -219,9 +219,9 @@ Examples:
   | regionIndustry |
   | USPro          |
 
-Scenario: Edit Typicals - Change net price of a typical line item
+Scenario:Change net price of a typical line item in Summary page
   Given the estimator for <regionIndustry> has logged in
-  And the estimator takeoff estimate items, select wbs, add quantity to wbs and creates a typical
+  And the estimator creates a typical in an estimate
   When the estimator navigates to summary page and changes net price of a typical line item
   Then the price in audit trail should be updated
   And the price in Typical dialog should be updated
