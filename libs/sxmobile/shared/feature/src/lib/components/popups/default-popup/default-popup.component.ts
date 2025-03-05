@@ -1,7 +1,7 @@
 import { Component, Input, OnChanges, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { BasePopupConfig } from '@hcworkspace/sxmobile/shared/model';
 import { combineLatest, map, Observable } from 'rxjs';
-import { PopupControlService } from '../../../services/popup-control.service';
+import { PopupControlService } from '@hcworkspace/sxmobile/shared/feature';
 import { PopupTypes } from '../../../enums/popup-types.enum';
 import { DefaultPopupTitleComponent } from './default-popup-title/default-popup-title.component';
 
@@ -11,6 +11,7 @@ import { DefaultPopupTitleComponent } from './default-popup-title/default-popup-
   styleUrl: './default-popup.component.scss',
 })
 export class DefaultPopupComponent implements OnInit, OnChanges {
+  @Input() id: string;
   @Input() type: PopupTypes;
   @Input() title: string;
   @Input() titleImage: string;
@@ -29,8 +30,10 @@ export class DefaultPopupComponent implements OnInit, OnChanges {
   ngOnInit(): void {
     this.popupVisible$ = combineLatest([
       this.popupControlService.showProjectPopup,
+      this.popupControlService.showInfoPopup,
+      this.popupControlService.showFiltersPopup,
       this.popupControlService.showProductPopup,
-    ]).pipe(map(([popupVisible, productPopupVisible]) => popupVisible || productPopupVisible));
+    ]).pipe(map(([showProjectPopup, showInfoPopup, showFiltersPopup, showProductPopup]) => showProjectPopup || showInfoPopup || showFiltersPopup || showProductPopup));
     this.setTitleHeight();
     this.setPopupConfig();
   }

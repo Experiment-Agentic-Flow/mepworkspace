@@ -191,6 +191,14 @@ body {
   background-image: url('assets/icons/icon-search.svg');
 }
 
+.icon-filter-black {
+  background-image: url('assets/icons/icon-filter-black.svg');
+}
+
+.icon-filter-white {
+  background-image: url('assets/icons/icon-filter-white.svg');
+}
+
 ng-select#deliverTo {
   .ng-select-container.ng-has-value {
     &:before {

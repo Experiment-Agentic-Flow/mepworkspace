@@ -1,5 +1,5 @@
 import * as ProjectsActions from './projects.actions';
-import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { FilterType, Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
 
 describe('Projects Actions', () => {
@@ -91,5 +91,23 @@ describe('Projects Actions', () => {
 
   it('should return clearAllFilters action', () => {
     expect(ProjectsActions.clearAllFilters().type).toBe('[Projects] Clear All Filters');
+  });
+
+  it('should return applyFilterOption action', () => {
+    expect(
+      ProjectsActions.applyFilterOption({
+        items: [],
+        filterType: FilterType.ItemType,
+      }).type
+    ).toBe('[Projects] Apply filter option');
+  });
+
+  it('should return applyAllFilterOptions action', () => {
+    expect(
+      ProjectsActions.applyAllFilterOptions({
+        active: true,
+        filterType: FilterType.Manufacturer,
+      }).type
+    ).toBe('[Projects] Apply All Filter Options');
   });
 });
