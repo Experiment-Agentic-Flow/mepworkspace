@@ -14,9 +14,13 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, ReplaySubject, of } from 'rxjs';
 import { EditLineItemOrchestratorEffects } from './edit-lineitem-orchestrator.effect';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { signal } from '@angular/core';
+import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 
 describe('EditLineItemOrchestratorEffects', () => {
   let actions$: ReplaySubject<Action>;
+  let hcuiWbsApi: HcuiWbsApi;
 
   beforeEach(() => {
     const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
@@ -63,12 +67,17 @@ describe('EditLineItemOrchestratorEffects', () => {
       }),
     } as any;
 
+    hcuiWbsApi = MockService(HcuiWbsApi, {
+      itemNodesExtended: signal<WbsNodeExtended[]>([]),
+    });
+
     TestBed.configureTestingModule({
       providers: [
         EditLineItemOrchestratorEffects,
         { provide: CoreTakeoffFacade, useFactory: () => MockService(CoreTakeoffFacade, coreTakeoffFacadeStub) },
         { provide: TakeoffWbsBuilderService, useFactory: () => takeoffWbsBuilderServiceStub },
         { provide: TakeoffOrchestratorDataAccessStateServiceInterface, useFactory: () => stateServiceStub },
+        { provide: HcuiWbsApi, useValue: hcuiWbsApi },
         provideMockActions(() => actions$),
         provideMockStore({}),
       ],
@@ -155,7 +164,7 @@ describe('EditLineItemOrchestratorEffects', () => {
       stateService.selectedEstimateId$ = selectedEstimateIdBehaviorSubject.asObservable();
 
       const selectedNodesExtendedBehaviorSubject = new BehaviorSubject(undefined);
-      stateService.selectedNodesExtended$ = selectedNodesExtendedBehaviorSubject.asObservable();
+      hcuiWbsApi.itemNodesExtended = signal<WbsNodeExtended[]>([]);
 
       const activeTakeoff = <any>{
         id: '123456',

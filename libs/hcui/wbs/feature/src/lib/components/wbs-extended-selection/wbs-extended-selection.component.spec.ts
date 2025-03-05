@@ -33,6 +33,7 @@ describe('WbsExtendedSelectionComponent', () => {
       defaultNodeCopies$: of(),
       deletedWbsNodes$: of(),
       setSelectedNodesExtended: jest.fn(),
+      setItemNodesExtended: jest.fn()
     });
     spyOnAllFunctions(wbsFacade);
 
@@ -974,24 +975,48 @@ describe('WbsExtendedSelectionComponent', () => {
       expect(component.itemSelected.emit).toHaveBeenCalledTimes(0);
     });
 
-    it('should NOT call setSelectedNodesExtended() if isSimpleMode is true?', () => {
+    it('should call setSelectedNodesExtended() if isSimpleMode is false', () => {
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       const setSelectedNodesExtendedSpy = jest.spyOn(wbsFacade, 'setSelectedNodesExtended');
       component.isSimpleMode = false;
+      component.isTakeoff = true;
 
       component.onValueChanged({});
 
       expect(setSelectedNodesExtendedSpy).toHaveBeenCalled();
     });
 
-    it('should call setSelectedNodesExtended() if isSimpleMode is false', () => {
+    it('should call setItemNodesExtended() if isSimpleMode is false', () => {
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      const ssetItemNodesExtendedSpy = jest.spyOn(wbsFacade, 'setItemNodesExtended');
+      component.isSimpleMode = false;
+      component.isTakeoff = false;
+
+      component.onValueChanged({});
+
+      expect(ssetItemNodesExtendedSpy).toHaveBeenCalled();
+    });
+
+    it('should  NOT call setSelectedNodesExtended() if isSimpleMode is true', () => {
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       const setSelectedNodesExtendedSpy = jest.spyOn(wbsFacade, 'setSelectedNodesExtended');
       component.isSimpleMode = true;
+      component.isTakeoff = true;
 
       component.onValueChanged({});
 
       expect(setSelectedNodesExtendedSpy).toHaveBeenCalledTimes(0);
+    });
+
+    it('should  NOT call setItemNodesExtended() if isSimpleMode is true', () => {
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      const setItemNodesExtendedSpy = jest.spyOn(wbsFacade, 'setItemNodesExtended');
+      component.isSimpleMode = true;
+      component.isTakeoff = false;
+
+      component.onValueChanged({});
+
+      expect(setItemNodesExtendedSpy).toHaveBeenCalledTimes(0);
     });
   });
 
@@ -1336,7 +1361,7 @@ describe('WbsExtendedSelectionComponent', () => {
     });
   });
 
-  it('should set activeWbsNodesExtended and isSelected on true for the selectedNodesExtended if the selectedItems input is not defined ', () => {
+  it('should set activeWbsNodesExtended and isSelected on true for the selectedNodesExtended and isTakeoff to true if the selectedItems input is not defined ', () => {
     const treeId1 = '123';
     const treeId2 = '1234';
     const colorTree1 = 'blue';
@@ -1401,6 +1426,7 @@ describe('WbsExtendedSelectionComponent', () => {
     component.items = wbsNodes;
     component.selectedKeys = null;
     component.isSimpleMode = false;
+    component.isTakeoff = false;
 
     const wbsTrees: WorkBreakdownTree[] = [
       { id: treeId1, name: nameTree1, color: colorTree1 },
@@ -1423,6 +1449,98 @@ describe('WbsExtendedSelectionComponent', () => {
 
     expect(component.dataSource).not.toBeNull();
     expect(component.activeWbsNodesExtended).toEqual(expectedNodes);
+    expect(component.isTakeoff).toBeTruthy();
+  });
+
+  it('should set activeWbsNodesExtended and isSelected on true for the itemNodesExtended and isTakeoff to false if the selectedItems input is defined ', () => {
+    const treeId1 = '123';
+    const treeId2 = '1234';
+    const colorTree1 = 'blue';
+    const colorTree2 = 'red';
+    const nameTree1 = 'Tree1';
+    const nameTree2 = 'Tree2';
+    const wbsNodes = [
+      {
+        id: 'id',
+        nodeName: 'node1',
+        treeId: treeId1,
+        forestId: 'forestId',
+        treeName: nameTree1,
+        color: colorTree1,
+        isSelected: false,
+      },
+      {
+        id: 'id2',
+        nodeName: 'node2',
+        treeId: treeId2,
+        forestId: 'forestId',
+        treeName: undefined,
+        color: undefined,
+        isSelected: false,
+      },
+    ];
+
+    const usedWorkBreakdowns = [
+      {
+        id: 'id2',
+        nodeName: 'node2',
+        treeId: treeId2,
+        forestId: 'forestId',
+        treeName: nameTree2,
+        color: colorTree2,
+        isSelected: false,
+      },
+    ];
+    const expectedNodes = [
+      {
+        id: 'id',
+        nodeName: 'node1',
+        treeId: treeId1,
+        forestId: 'forestId',
+        treeName: nameTree1,
+        color: colorTree1,
+        isSelected: false,
+      },
+      {
+        id: 'id2',
+        nodeName: 'node2',
+        treeId: treeId2,
+        forestId: 'forestId',
+        treeName: nameTree2,
+        color: colorTree2,
+        isSelected: true,
+      },
+    ];
+
+    fixture.detectChanges();
+
+    component.items = wbsNodes;
+    component.selectedKeys = ['id2'];
+    component.isSimpleMode = false;
+    component.isTakeoff = true;
+
+    const wbsTrees: WorkBreakdownTree[] = [
+      { id: treeId1, name: nameTree1, color: colorTree1 },
+      { id: treeId2, name: nameTree2, color: colorTree2 },
+    ];
+
+    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+    wbsStateService.estimateWbsTreeList$ = new BehaviorSubject<WorkBreakdownTree[]>(wbsTrees);
+
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    wbsFacade.selectedNodesExtended$ = new BehaviorSubject<WbsNodeExtended[]>(usedWorkBreakdowns);
+    component.form = new FormBuilder().group({
+      workBreakdowns: new FormBuilder().group({
+        WorkBreakdown3: <any>{},
+      }),
+    });
+
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(component.dataSource).not.toBeNull();
+    expect(component.activeWbsNodesExtended).toEqual(expectedNodes);
+    expect(component.isTakeoff).toBeFalsy();
   });
 
   it('should display the manageWbsEmpty if isSimpleMode is false and there are no active nodes', () => {
