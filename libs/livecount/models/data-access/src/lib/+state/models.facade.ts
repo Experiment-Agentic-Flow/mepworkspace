@@ -20,8 +20,24 @@ export class ModelsFacade {
   templates$ = this.store.select(ModelsQuery.getTemplates);
   templatesLoaded$ = this.store.select(ModelsQuery.getTemplatesLoaded);
   templateSaveResponse$ = merge(
-    this.actions$.pipe(ofType(ModelsActions.saveTemplateSuccess), map((action) => ({ isSuccess: true, template: action.template }))),
-    this.actions$.pipe(ofType(ModelsActions.saveTemplateFailure), map((action) => ({ isSuccess: false, template: action.template })))
+    this.actions$.pipe(
+      ofType(ModelsActions.saveTemplateSuccess),
+      map((action) => ({ isSuccess: true, template: action.template }))
+    ),
+    this.actions$.pipe(
+      ofType(ModelsActions.saveTemplateFailure),
+      map((action) => ({ isSuccess: false, template: action.template }))
+    )
+  );
+  templateDeleteResponse$ = merge(
+    this.actions$.pipe(
+      ofType(ModelsActions.deleteTemplateSuccess),
+      map((action) => ({ isSuccess: true, template: action.template }))
+    ),
+    this.actions$.pipe(
+      ofType(ModelsActions.deleteTemplateFailure),
+      map((action) => ({ isSuccess: false, template: action.template }))
+    )
   );
   templateSaveChangesResponse$ = merge(
     this.actions$.pipe(ofType(ModelsActions.updateTemplateSuccess), map((action) => ({ isSuccess: true, template: action.template }))),
@@ -66,6 +82,9 @@ export class ModelsFacade {
 
   updateTemplate(template: Template) {
     this.store.dispatch(ModelsActions.updateTemplate({ template }));
+  }
+  deleteTemplate(template: Template) {
+    this.store.dispatch(ModelsActions.deleteTemplate({ template }));
   }
 
   getAllTemplates() {

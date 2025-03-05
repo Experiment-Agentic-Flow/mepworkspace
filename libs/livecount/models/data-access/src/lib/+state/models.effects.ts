@@ -127,15 +127,31 @@ export class ModelsEffects {
       ofType(ModelsActions.saveTemplate),
       withLatestFrom(this.templateGroupKey$),
       switchMap(([action, groupKey]) =>
-        this.applicationSettingsGroupService.saveApplicationSettingsGroup(
-          groupKey,
-          mapTemplateToSettingsGroup(action.template)
-        ).pipe(
-          map((response) => ModelsActions.saveTemplateSuccess({ template: mapSettingsGroupToTemplate(response) })),
-          catchError(() => of(ModelsActions.saveTemplateFailure({ template:  action.template })))
+        this.applicationSettingsGroupService
+          .saveApplicationSettingsGroup(groupKey, mapTemplateToSettingsGroup(action.template))
+          .pipe(
+            map((response) => ModelsActions.saveTemplateSuccess({ template: mapSettingsGroupToTemplate(response) })),
+            catchError(() => of(ModelsActions.saveTemplateFailure({ template: action.template })))
+          )
+      )
+    )
+  );
+
+  deleteTemplate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.deleteTemplate),
+      withLatestFrom(this.templateGroupKey$),
+      concatMap(([action, groupKey]) =>
+        this.applicationSettingsGroupService.deleteApplicationSettingById(groupKey, action.template.id).pipe(
+          map((response) => {
+            if (response) {
+              return ModelsActions.deleteTemplateSuccess({ template: action.template });
+            }
+            return ModelsActions.deleteTemplateFailure({ template: action.template });
+          }),
+          catchError(() => of(ModelsActions.deleteTemplateFailure({ template: action.template })))
         )
-      ),
-      
+      )
     )
   );
 

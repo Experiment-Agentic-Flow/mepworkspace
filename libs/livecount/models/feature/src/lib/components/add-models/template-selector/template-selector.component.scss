@@ -1,10 +1,13 @@
 @import 'trimbleThemes/theme.scss';
-.template-selection {
+::ng-deep .template-selection {
     display: flex;
     gap: 1rem;
     align-items: end;
     .add-model-template-dropdown {
       width: 443px;
+      .ng-select.ng-select-single:not(.ignore-overrides) .ng-option.ng-option-selected::before {
+        right: 21px;
+      }
     }
 }
 
@@ -23,4 +26,33 @@
       justify-content: end;
       gap: 1rem;
     }
+}
+
+.template-dropdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  .delete-template-button {
+    background: none;
+    border: none;
+    color: $col_neutral_gray_6;
+    opacity: 0;
+    transition: opacity 0.3s;
+    i {
+      vertical-align: middle;
+    }
+  }
+  &:hover .delete-template-button {
+    opacity: 1;
+  }
+}
+
+::ng-deep mep-custom-dialog div#modalContainer {
+  div#modalMessage.modal-message{
+    width: 96%;
+  }
+
+  button#modalSubmit.btn.btn-primary.modal-button {
+    background-color: #0063A3 !important;
+  }
 }

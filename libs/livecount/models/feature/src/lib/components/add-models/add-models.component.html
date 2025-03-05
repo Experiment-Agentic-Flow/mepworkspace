@@ -47,10 +47,7 @@
     </div>
     <mep-add-model-template-selector *ngIf="isTemplateFlagEnabled()"></mep-add-model-template-selector>
     <div [ngClass]="[currentStep === addModelSteps.ItemTypeSelection ? 'showPanel' : 'hidePanel']">
-      <mep-select-model-item-types
-        (close)="emitClose()"
-        (continue)="moveToNextStep()"
-      ></mep-select-model-item-types>
+      <mep-select-model-item-types (close)="emitClose()" (continue)="moveToNextStep()"></mep-select-model-item-types>
     </div>
     <div [ngClass]="[currentStep === addModelSteps.PropertiesSelection ? 'showPanel' : 'hidePanel']">
       <mep-select-model-properties-grid
@@ -60,10 +57,7 @@
       ></mep-select-model-properties-grid>
     </div>
     <div [ngClass]="[currentStep === addModelSteps.QuantityMappings ? 'showPanel' : 'hidePanel']">
-      <mep-map-quantities
-        (close)="emitClose()"
-        (continue)="moveToNextStep()"
-      ></mep-map-quantities>
+      <mep-map-quantities (close)="emitClose()" (continue)="moveToNextStep()"></mep-map-quantities>
     </div>
     <div [ngClass]="[currentStep === addModelSteps.TOIBuilder ? 'showPanel' : 'hidePanel']">
       <mep-select-toi-builder-properties

@@ -279,6 +279,38 @@ describe('ModelsFacade', () => {
     });
   });
 
+  describe('deleteTemplate', () => {
+    it('should dispatch a deleteTemplate action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+      const template: Template = {
+        id: 'templateId',
+        name: 'templateName',
+        itemTypes: ['wall'],
+        modelProperties: [
+          'Assembly Code,Identity Data',
+          'NetSurfaceArea,Trimble Connect Quantity Data',
+          'NetVolume,Trimble Connect Quantity Data',
+        ],
+        quantityMappings: [
+          {
+            quantityName: 'Net Volume' as any,
+            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+          },
+          {
+            quantityName: 'Bottom Surface Area',
+            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+          },
+        ],
+        groupProperties: ['Assembly Code,Identity Data'],
+      };
+      subject.deleteTemplate(template);
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(ModelsAction.deleteTemplate({ template }));
+    });
+  });
+
   describe('getAllTemplates', () => {
     it('should dispatch a getAllTemplates action', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -316,6 +348,34 @@ describe('ModelsFacade', () => {
       });
 
       actions$.next(ModelsAction.saveTemplateFailure( { template } ));
+    });
+  });
+
+  describe('templateDeleteResponse$', () => {
+    it('should emit true for success in addition to the template', (done) => {
+      const subject = TestBed.inject(ModelsFacade);
+      const template = { id: 'success' } as Template;
+
+      subject.templateDeleteResponse$.pipe(
+      ).subscribe((value) => {
+        expect(value).toEqual({ template, isSuccess: true });
+        done();
+      });
+
+      actions$.next(ModelsAction.deleteTemplateSuccess( { template } ));
+    });
+
+    it('should emit false for failure in addition to the template', (done) => {
+      const subject = TestBed.inject(ModelsFacade);
+      const template = { id: 'failure' } as Template;
+
+      subject.templateDeleteResponse$.pipe(
+      ).subscribe((value) => {
+        expect(value).toEqual({ template, isSuccess: false });
+        done();
+      });
+
+      actions$.next(ModelsAction.deleteTemplateFailure( { template } ));
     });
   });
 });
