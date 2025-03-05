@@ -76,8 +76,8 @@ export class SelectorFilterComponent<T> {
     const accordionItem = event.target as HTMLElement;
     // This is the shadow element of the modus-accordion.
     // Located in the #shadow-root of the modus-accordion-item.
-    // E.g.: <div id="mwc_id_0_accordion-item" class="body standard collapse show">
-    const shadowElement = accordionItem?.shadowRoot?.querySelector('.body.standard.show.collapse') as HTMLElement;
+    // E.g.: <div id="mwc_id_1_accordion-item" class="body standard show collapse"
+    const shadowElement = accordionItem?.shadowRoot?.querySelector(this.getAccordionShadowSelector()) as HTMLElement;
     if (shadowElement) {
       // When the modus-accordion is collapsed (closed) and afterwards it is expanded (opened),
       // the height of the shadow element is set to a specific value, which in certain cases is either too high or too low.
@@ -85,5 +85,12 @@ export class SelectorFilterComponent<T> {
       // To ensure the shadow element grows dynamically, the height is set to 'auto'.
       shadowElement.style.height = 'auto';
     }
+  }
+
+  // Return the Accordion Shadow Element selector string based on the element class.
+  // The shadow element of the modus-accordion is located in the #shadow-root of the modus-accordion-item.
+  // E.g.: <div id="mwc_id_1_accordion-item" class="body standard show collapse"
+  getAccordionShadowSelector(): string {
+    return '.body.standard.show.collapse';
   }
 }
