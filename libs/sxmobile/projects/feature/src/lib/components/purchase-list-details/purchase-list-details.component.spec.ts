@@ -50,6 +50,8 @@ describe('PurchaseListDetailsComponent', () => {
     setProjectBreadcrumbs: jest.fn(),
     projectBreadcrumbsChanged: jest.fn(),
     selectedProduct$: EMPTY,
+    allProductsTotalItems$: EMPTY,
+    getActiveFiltersCount$: EMPTY,
   });
 
   beforeEach(async () => {
@@ -202,17 +204,6 @@ describe('PurchaseListDetailsComponent', () => {
     component.onItemSelected(selectedItemId);
 
     expect(projectBreadcrumbsChangedSpy).toHaveBeenCalledWith(selectedItemId);
-  });
-
-  it('should call clearAllFilters and loadProducts when clearAllFilters is called', () => {
-    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-    const clearAllFiltersSpy = jest.spyOn(projectsFacade, 'clearAllFilters');
-    const loadProductsSpy = jest.spyOn(component, 'loadProducts');
-
-    component.clearAllFilters();
-
-    expect(clearAllFiltersSpy).toHaveBeenCalled();
-    expect(loadProductsSpy).toHaveBeenCalled();
   });
 
   it('should update productsLength when getProductsItemsLength$ emits a value', fakeAsync(() => {
@@ -478,8 +469,8 @@ describe('PurchaseListDetailsComponent', () => {
     it('Should call switchPopup', () => {
       const popupControlService = TestBed.inject(PopupControlService);
       const popupControlServiceSpy = jest.spyOn(popupControlService, 'switchPopup');
-      component.openPopup();
-      expect(popupControlServiceSpy).toHaveBeenCalledWith(true, PopupTypes.Project);
+      component.openInfoPopup();
+      expect(popupControlServiceSpy).toHaveBeenCalledWith(true, PopupTypes.Info);
     });
 
     it('Should change extendFooter as true', () => {

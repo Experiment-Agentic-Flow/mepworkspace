@@ -13,6 +13,8 @@ import { DefaultPopupTitleComponent } from './components/popups/default-popup/de
 import { DefaultPopupFooterComponent } from './components/popups/default-popup/default-popup-footer/default-popup-footer.component';
 import { SortButtonComponent } from './components/sort-button/sort-button.component';
 import { SubheaderComponent } from './components/subheader/subheader.component';
+import { ButtonComponent } from "./components/button/button.component";
+import { CheckboxAccordionComponent } from "./components/checkbox-accordion/checkbox-accordion.component";
 
 @NgModule({
   imports: [
@@ -34,6 +36,8 @@ import { SubheaderComponent } from './components/subheader/subheader.component';
     DefaultPopupFooterComponent,
     SortButtonComponent,
     SubheaderComponent,
+    ButtonComponent,
+    CheckboxAccordionComponent,
   ],
   exports: [
     CheckboxDropdownComponent,
@@ -44,6 +48,8 @@ import { SubheaderComponent } from './components/subheader/subheader.component';
     DefaultPopupFooterComponent,
     SortButtonComponent,
     SubheaderComponent,
+    ButtonComponent,
+    CheckboxAccordionComponent,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
