@@ -67,6 +67,7 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
     this.toolbarButtonsConfig.arrow,
     this.toolbarButtonsConfig.lineHighlighter,
     this.toolbarButtonsConfig.freehandHighlighter,
+    this.toolbarButtonsConfig.pen,
     this.toolbarButtonsConfig.dimension,
     this.toolbarButtonsConfig.linkedView,
     this.toolbarButtonsConfig.image,

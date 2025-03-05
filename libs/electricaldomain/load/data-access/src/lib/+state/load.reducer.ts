@@ -15,7 +15,6 @@ export interface LoadState extends LoadEntity {
   loadEntity?: LoadEntity;
   calculatedValues?: CalculatedValues;
   validationErrors: Dictionary<string, Dictionary<string, boolean>>;
-  isApplying: boolean;
 }
 
 export interface LoadPartialState {
@@ -27,8 +26,7 @@ export const loadAdapter: EntityAdapter<LoadEntity> = createEntityAdapter<LoadEn
 export const initialLoadState: LoadState = loadAdapter.getInitialState({
   // set initial required properties
   loaded: false,
-  validationErrors: {},
-  isApplying: false
+  validationErrors: {}
 });
 
 const reducer = createReducer(
@@ -405,8 +403,15 @@ const reducer = createReducer(
     }
   })),
 
+  on(LoadActions.calculateTruePower, (state) => ({ 
+    ...state, 
+    loaded: false, 
+    error: null 
+  })),
   on(LoadActions.calculateTruePowerSuccess, LoadActions.setTruePower, (state, { truePower }) => ({
     ...state,
+    error: null, 
+    loaded: true,
     loadEntity: {
       ...state.loadEntity,
       options: {
@@ -418,12 +423,21 @@ const reducer = createReducer(
       }
     }
   })),
+  on(LoadActions.calculateTruePowerFailure, (state, { error }) => ({ 
+    ...state, 
+    error: error, 
+    loaded: true 
+  })),
 
-  on(LoadActions.calculateTruePowerFailure, (state, { error }) => ({ ...state, error, loaded: true })),
-
-
+  on(LoadActions.calculateCurrent, (state) => ({ 
+    ...state, 
+    loaded: false, 
+    error: null 
+  })),
   on(LoadActions.calculateCurrentSuccess, LoadActions.setCurrent, (state, { current }) => ({
     ...state,
+    error: null, 
+    loaded: true,
     loadEntity: {
       ...state.loadEntity,
       currentState: {
@@ -435,8 +449,11 @@ const reducer = createReducer(
       }
     }
   })),
-
-  on(LoadActions.calculateCurrentFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+  on(LoadActions.calculateCurrentFailure, (state, { error }) => ({ 
+    ...state, 
+    error: error, 
+    loaded: true 
+  })),
 
   on(LoadActions.validityChecked, (state: LoadState, { isValid, validationSection, validationGroup, validationName }) => {
     if (isValid) {
