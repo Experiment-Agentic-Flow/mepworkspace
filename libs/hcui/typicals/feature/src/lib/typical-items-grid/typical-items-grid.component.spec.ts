@@ -3,7 +3,7 @@ import { TypicalItemsGridComponent } from './typical-items-grid.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
 import { TypicalItemsGridConfig } from './configuration/typical-items-grid-config';
-import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EMPTY, of } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -499,9 +499,9 @@ describe('TypicalItemsGridComponent', () => {
       initComponent();
 
       component.items = [
-        { id: '0', annotationGroupId: 'group1', catalog: Catalog.Custom } as EstimateLineItem,
-        { id: '1', annotationGroupId: 'group1', catalog: Catalog.TopazComponent } as EstimateLineItem,
-        { id: '2', annotationGroupId: 'group2', catalog: Catalog.Custom } as EstimateLineItem,
+        { id: '0', annotationGroupId: 'group1', isAutomaticFitting: true } as EstimateLineItem,
+        { id: '1', annotationGroupId: 'group1', isAutomaticFitting: null } as EstimateLineItem,
+        { id: '2', annotationGroupId: 'group2', isAutomaticFitting: true } as EstimateLineItem,
       ];
 
       component.isEditTypical = false;
@@ -535,9 +535,9 @@ describe('TypicalItemsGridComponent', () => {
       initComponent();
 
       component.items = [
-        { id: '0', annotationGroupId: 'group1', catalog: Catalog.Custom } as EstimateLineItem,
-        { id: '1', annotationGroupId: 'group1', catalog: Catalog.TopazComponent } as EstimateLineItem,
-        { id: '2', annotationGroupId: 'group2', catalog: Catalog.Custom } as EstimateLineItem,
+        { id: '0', annotationGroupId: 'group1', isAutomaticFitting: true } as EstimateLineItem,
+        { id: '1', annotationGroupId: 'group1', isAutomaticFitting: null } as EstimateLineItem,
+        { id: '2', annotationGroupId: 'group2', isAutomaticFitting: true } as EstimateLineItem,
       ];
 
       component.isEditTypical = true;
