@@ -1,5 +1,6 @@
 import {
-  AssemblyMemberItem
+  AssemblyMemberItem,
+  BrowserListItem
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   CostDto,
@@ -12,7 +13,6 @@ import {
 } from './estimate-model';
 import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { EstimateItem, EstimateDataSource, Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
-import { BrowserListItem } from 'libs/ecui/shared/cost-library/data-access/src/lib/models/browserlist-item';
 
 describe('EstimateModel', () => {
   it('BrowserListWbsItem ', () => {

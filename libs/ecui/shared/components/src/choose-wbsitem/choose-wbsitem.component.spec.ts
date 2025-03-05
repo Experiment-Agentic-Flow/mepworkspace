@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import {
@@ -20,6 +20,7 @@ import { EstimateWbsItemRowComponent } from '../add-estimate-item/estimate-wbs-i
 import { EstimateWbsItemContainerComponent } from '../add-estimate-item/estimate-wbs-items/estimate-wbs-item-container/estimate-wbs-item-container.component';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { UserAppSettingManager } from '../user-appsettings/user-appsettings-manager';
+import { SimpleChange } from '@angular/core';
 
 describe("ChooseWbsItemComponent", () => {
   let component: ChooseWbsItemComponent;
@@ -83,7 +84,11 @@ describe("ChooseWbsItemComponent", () => {
 
   it("should check ngOnChanges - ", () => {
     const spy = spyOn(component, "init").and.callThrough();
-    component.ngOnChanges({});
+    component.ngOnChanges(undefined);
+    expect(spy).not.toHaveBeenCalled();
+    component.ngOnChanges({ });
+    expect(spy).not.toHaveBeenCalled();
+    component.ngOnChanges({ something: {} as SimpleChange});
     expect(spy).toHaveBeenCalled();
   });
 
@@ -96,7 +101,7 @@ describe("ChooseWbsItemComponent", () => {
 
   it("should initFailed", () => {
     component.loading = true;
-    component.initFailed();
+    component.initFailed({error: {}} as HttpErrorResponse);
     expect(component.loading).toBe(false);
   });  
 

@@ -142,6 +142,7 @@ import { HostListener } from '@angular/core';
 import { EstimateViewSortOrGroup } from '../../views/EstimateViewSortOrGroup';
 import { EstimateStatusBar } from './estimate-statusbar';
 import {
+  BrowserListItem,
   CostCategory,
   CostLibraryDto,
   CostLibraryItemService,
@@ -203,7 +204,6 @@ import {
 import { CostItem } from '../../data/CostItem';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { UserDataModelValue } from '@hcworkspace/ecui/shared/components';
-import { BrowserListItem } from 'libs/ecui/shared/cost-library/data-access/src/lib/models/browserlist-item';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
