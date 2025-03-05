@@ -495,7 +495,7 @@ describe('TypicalItemsGridComponent', () => {
       expect(buttonIsDisabled).toBeFalsy();
     });
 
-    it('should remove the row when delete icon is clicked when not in edit mode', async () => {
+    it('should remove the row when delete icon is clicked when in create mode', async () => {
       initComponent();
 
       component.items = [
