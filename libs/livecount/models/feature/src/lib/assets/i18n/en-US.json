@@ -81,7 +81,8 @@
   "templateOptions": {
     "buttonText": "Template options",
     "headerText": "Template Options",
-    "saveAs":"Save as new template"
+    "saveAs":"Save as new template",
+    "saveChanges":"Save changes"
   },
   "saveAs": {
     "copy": "Copy",
@@ -90,6 +91,10 @@
     "saveButton": "Save",
     "cancelButton": "Cancel",
     "successMessage": "Your template {{templateName}} has been saved",
+    "failMessage": "Failed to save"
+  },
+  "saveChanges": {
+    "successMessage": "Changes have been saved to {{templateName}} template",
     "failMessage": "Failed to save"
   },
   "validations": {

@@ -10,6 +10,8 @@
       <dxi-item [id]="'header'" [text]="t('headerText')" [template]="'headerTemplate'"></dxi-item>
       <dxi-item [id]="options.saveAs" [text]="t(options.saveAs)" [disabled]="disableSaveAs"
         [template]="'standardTemplate'"></dxi-item>
+      <dxi-item [id]="options.saveChanges" [text]="t(options.saveChanges)" [disabled]="disableSaveChanges"
+        [template]="'standardTemplate'"></dxi-item>
     </dxi-item>
     <div *dxTemplate="let data of 'headerTemplate'">
       <span class="menu-item header"> {{ data.text }}</span>
