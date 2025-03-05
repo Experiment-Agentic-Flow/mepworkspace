@@ -570,12 +570,12 @@ describe('TypicalItemsGridComponent', () => {
 
   describe('delete items from the grid', () => {
     const mockItems = [
-      { id: '0', annotationGroupId: 'group1', catalog: Catalog.Custom } as EstimateLineItem,
-      { id: '1', annotationGroupId: 'group1', catalog: Catalog.TopazComponent } as EstimateLineItem,
-      { id: '2', annotationGroupId: 'group2', catalog: Catalog.Custom } as EstimateLineItem,
-      { id: '3', annotationGroupId: 'group2', catalog: Catalog.TopazComponent } as EstimateLineItem,
-      { id: '4', annotationGroupId: null, catalog: Catalog.TopazComponent } as EstimateLineItem,
-      { id: '5', annotationGroupId: null, catalog: Catalog.TopazComponent } as EstimateLineItem,
+      { id: '0', annotationGroupId: 'group1', isAutomaticFitting: true } as EstimateLineItem,
+      { id: '1', annotationGroupId: 'group1', isAutomaticFitting: null } as EstimateLineItem,
+      { id: '2', annotationGroupId: 'group2', isAutomaticFitting: true } as EstimateLineItem,
+      { id: '3', annotationGroupId: 'group2', isAutomaticFitting: null } as EstimateLineItem,
+      { id: '4', annotationGroupId: null, isAutomaticFitting: null } as EstimateLineItem,
+      { id: '5', annotationGroupId: null, isAutomaticFitting: null } as EstimateLineItem,
     ];
 
     const createGridMock = (selectedItems: EstimateLineItem[]) => ({
@@ -617,7 +617,7 @@ describe('TypicalItemsGridComponent', () => {
       expect(component.items).toMatchObject(remainedItemsInDataSource);
     };
 
-    it('should, when not in edit mode, delete selected Custom/Non-Custom item and all items sharing its annotationGroupId, or just the selected item if no valid annotationGroupId exists', fakeAsync(() => {
+    it('should, when in create mode, delete selected isAutomaticFitting/Non-isAutomaticFitting item and all items sharing its annotationGroupId, or just the selected item if no valid annotationGroupId exists', fakeAsync(() => {
       const selectedItems = [mockItems[0], mockItems[3], mockItems[5]];
       const { gridInstanceMock, emitSpy } = setupTest(selectedItems, false);
 
@@ -627,7 +627,7 @@ describe('TypicalItemsGridComponent', () => {
       verifyDeletion(gridInstanceMock, ['0', '1', '2', '3', '5'], emitSpy, selectedItems);
     }));
 
-    it('should, when in edit mode, delete selected only Custom items and selected items without annotation group id', fakeAsync(() => {
+    it('should, when in edit mode, delete selected only isAutomaticFitting items and selected items if no valid annotationGroupId exists', fakeAsync(() => {
       const selectedItems = [mockItems[0], mockItems[2], mockItems[4], mockItems[5]];
       const { gridInstanceMock, emitSpy } = setupTest(selectedItems, true);
 
@@ -637,7 +637,7 @@ describe('TypicalItemsGridComponent', () => {
       verifyDeletion(gridInstanceMock, ['0', '2', '4', '5'], emitSpy, selectedItems);
     }));
 
-    it('should, when in edit mode, delete selected Non-Custom item and all items sharing its annotationGroupId and selected items without annotation group id', fakeAsync(() => {
+    it('should, when in edit mode, delete selected Non-isAutomaticFitting item and all items sharing its annotationGroupId and selected items if no valid annotationGroupId exists', fakeAsync(() => {
       const selectedItems = [mockItems[1], mockItems[4], mockItems[5]];
       const { gridInstanceMock, emitSpy } = setupTest(selectedItems, true);
 
