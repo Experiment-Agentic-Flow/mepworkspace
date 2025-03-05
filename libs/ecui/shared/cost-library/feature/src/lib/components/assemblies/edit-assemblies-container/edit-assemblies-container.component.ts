@@ -6,7 +6,8 @@ import {
   AssemblyToggleItem,
   LibraryData,
   Assembly,
-  AssemblyMember
+  AssemblyMember,
+  BrowserListItem
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
@@ -25,7 +26,6 @@ import { TableComponent } from '@hcworkspace/ecui/ui-common';
 import { FormulaDefinitionChanges } from '@hcworkspace/ecui/ui-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { AssemblyMemberType } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { BrowserListItem } from 'libs/ecui/shared/cost-library/data-access/src/lib/models/browserlist-item';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { takeUntil } from 'rxjs/operators';
 import { Router } from '@angular/router';

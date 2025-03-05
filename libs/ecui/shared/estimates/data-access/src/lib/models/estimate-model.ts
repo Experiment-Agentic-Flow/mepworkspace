@@ -1,6 +1,4 @@
-import { WbsItemDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { CostDto, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { ElementRef } from '@angular/core';
+import { BrowserListItem, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Guid } from 'guid-typescript';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
@@ -13,7 +11,6 @@ import {
   EstimateItemParentHeader,
 } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
 import { CostItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/CostItem';
-import { BrowserListItem } from 'libs/ecui/shared/cost-library/data-access/src/lib/models/browserlist-item';
 
 // NOTE:
 // The name for this file, estimate-model.ts, is confusing.  
