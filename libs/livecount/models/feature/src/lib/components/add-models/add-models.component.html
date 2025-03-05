@@ -69,11 +69,13 @@
 
             <ng-template ng-option-tmp let-template="item">
               <div class="template-dropdown-item">
-                <span
-                  >{{ template.name }}
-                  <span *ngIf="templateEdited && selectedTemplate.id == template.id" class="edited-tag">{{
-                    t('newModelList.addModelTemplate.templateEdited')
-                  }}</span>
+                <span>
+                  {{ template.name }}
+                  <span
+                    *ngIf="templateEdited && selectedTemplate.id == template.id"
+                    class="edited-tag">
+                    {{ t('newModelList.addModelTemplate.templateEdited') }}
+                  </span>
                 </span>
                 <button
                   *ngIf="selectedTemplate !== template"

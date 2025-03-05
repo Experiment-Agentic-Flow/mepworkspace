@@ -188,7 +188,7 @@ export class AddModelsComponent implements OnInit, OnDestroy {
     this.deleteTemplate(template);
   }
 
-  public async deleteTemplate(template: Template): Promise<void> {
+  private async deleteTemplate(template: Template): Promise<void> {
     const confirmed = await this.showDeleteTemplateConfirmation(template);
     if (confirmed) {
       this.modelsFacade.deleteTemplate(template);
