@@ -576,6 +576,24 @@ const reducer = createReducer(
       })
     }
   }),
+
+  on(SupplyActions.groupValidityAsserted, (state: SupplyState, { validationSection, validationGroup }) => {
+    
+    const updatedValidationErrors = Object.keys(state.validationErrors[validationSection] ?? {})
+      .filter(key => !key.startsWith(`${validationGroup}.`))
+      .reduce((valErrs, key) => {
+        valErrs[key] = state.validationErrors[validationSection][key];
+        return valErrs;
+      }, {} as Dictionary<string, boolean>);
+  
+    return ({
+      ...state,
+      validationErrors: {
+        ...state.validationErrors,
+        [validationSection]: updatedValidationErrors,
+      },
+    });
+  }),
 );
 
 export function supplyReducer(state: SupplyState | undefined, action: Action) {

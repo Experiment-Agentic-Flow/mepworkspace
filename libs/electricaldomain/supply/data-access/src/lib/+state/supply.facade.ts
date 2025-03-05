@@ -78,6 +78,12 @@ export class SupplyFacade {
         isValid: isValid, validationSection: 'FaultConditions', validationGroup: validationGroup, validationName: validationName })
     );
   }
+  
+  clearFaultConditionsValidationErrors(validationGroup:string): void {
+    this.store.dispatch(
+      SupplyActions.groupValidityAsserted({ validationSection: 'FaultConditions', validationGroup: validationGroup })
+    );
+  }
 
   updateNoParallelSupplies(noParallelSupplies: number) {
     this.store.dispatch(SupplyActions.setNumberInParallel({ numberInParallel: noParallelSupplies }));

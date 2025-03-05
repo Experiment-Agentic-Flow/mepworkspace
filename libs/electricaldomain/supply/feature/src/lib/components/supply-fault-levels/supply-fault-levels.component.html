@@ -65,9 +65,10 @@
                                 name="{{phaseFaultLevelZeInputName}}"
                                 type="number" 
                                 placeholder="{{t('supply.faultLevels.lineFaultImpedance')}}"
-                                #zeLineFaultModel="ngModel"
+                                #phaseFaultLevelZeModel="ngModel"
                                 [(ngModel)]="phaseFaultLevelZe" 
-                                (change)="onPhaseFaultLevelZeEditComplete(zeLineFaultModel.value)" 
+                                (input)="onPhaseFaultLevelZeEditing(phaseFaultLevelZeModel)"
+                                (change)="onPhaseFaultLevelZeEditComplete(phaseFaultLevelZeModel.value)" 
                                 />
                         </div>
                         <label *ngIf="!isValidPhaseFaultLevelZe" class="sub-text error">
@@ -94,6 +95,7 @@
                                 placeholder="{{t('supply.faultLevels.pf')}}"
                                 #phaseFaultLevelPowerFactorModel="ngModel"
                                 [(ngModel)]="phaseFaultLevelPowerFactor" 
+                                (input)="onPhaseFaultLevelPowerFactorEditing(phaseFaultLevelPowerFactorModel)"
                                 (change)="onPhaseFaultLevelPowerFactorEditComplete(phaseFaultLevelPowerFactorModel.value)" 
                                 />
                         </div>
@@ -112,13 +114,15 @@
                             <label>{{t('supply.faultLevels.lineFaultReactance')}} (Ω)</label>
                         </div>
                         <div class="input-container medium" [ngClass]="{'error' : isValidPhaseFaultLevelXe === false }">
-                            <input id="xeLineFault"
-                                name="xelinefault"
+
+                            <input id="phaseFaultLevelXe"
+                                name="{{phaseFaultLevelXeInputName}}"
                                 type="number" 
                                 placeholder="{{t('supply.faultLevels.lineFaultReactance')}}"
-                                #xeLineFaultModel="ngModel"
+                                #phaseFaultLevelXeModel="ngModel"
                                 [(ngModel)]="phaseFaultLevelXe" 
-                                (change)="onPhaseFaultLevelXeEditComplete()" 
+                                (input)="onPhaseFaultLevelXeEditing(phaseFaultLevelXeModel)"
+                                (change)="onPhaseFaultLevelXeEditComplete(phaseFaultLevelXeModel.value)"
                                 />
                         </div>
                         <label *ngIf="!isValidPhaseFaultLevelXe" class="sub-text error">
@@ -137,13 +141,15 @@
                             <label>{{t('supply.faultLevels.lineFaultResistance')}} (Ω)</label>
                         </div>
                         <div class="input-container medium" [ngClass]="{'error' : isValidPhaseFaultLevelRe === false }">
-                            <input id="reLineFault"
-                                name="relinefault"
+
+                            <input id="phaseFaultLevelRe"
+                                name="{{phaseFaultLevelReInputName}}"
                                 type="number" 
                                 placeholder="{{t('supply.faultLevels.lineFaultResistance')}}"
-                                #reLineFaultModel="ngModel"
-                                [(ngModel)]="phaseFaultLevelRe" 
-                                (change)="onPhaseFaultLevelReEditComplete()" 
+                                #phaseFaultLevelReModel="ngModel"
+                                [(ngModel)]="phaseFaultLevelRe"
+                                (input)="onPhaseFaultLevelReEditing(phaseFaultLevelReModel)"
+                                (change)="onPhaseFaultLevelReEditComplete(phaseFaultLevelReModel.value)"
                                 />
                         </div>
                         <label *ngIf="!isValidPhaseFaultLevelRe" class="sub-text error">
@@ -155,7 +161,6 @@
                                 measurementUnit: 'Ω'})}}
                         </label>
                     </div>
-    
                 </div>
     
                 <!--Earth fault-->
@@ -163,7 +168,6 @@
                                 padding: 16px 0px;
                                 align-items: flex-start;
                                 gap: 16px;
-    
                                 align-self: stretch;">
                     <div class="modus-text-input" style="width: 106px">
                         <div class="label-container">
@@ -172,13 +176,14 @@
                         <div class="input-container medium"
                             [ngClass]="{'error' : isValidEarthFaultLevelFaultCurrent === false }">
     
-                            <input id="earthFault"
-                                name="earthfault" 
+                            <input id="earthFaultLevelFaultCurrent"
+                                name="{{earthFaultLevelFaultCurrentInputName}}" 
                                 type="number" 
                                 placeholder="{{t('supply.faultLevels.earthFault')}}"
-                                #earthFaultModel="ngModel"
+                                #earthFaultLevelFaultCurrentModel="ngModel"
                                 [(ngModel)]="earthFaultLevelFaultCurrent"
-                                (change)="onEarthFaultLevelFaultCurrentEditComplete()" 
+                                (input)="onEarthFaultLevelFaultCurrentEditing(earthFaultLevelFaultCurrentModel)"
+                                (change)="onEarthFaultLevelFaultCurrentEditComplete(earthFaultLevelFaultCurrentModel.value)"
                                 />
                         </div>
                         <label *ngIf="!isValidEarthFaultLevelFaultCurrent" class="sub-text error">
@@ -198,13 +203,14 @@
                         </div>
                         <div class="input-container medium" [ngClass]="{'error' : isValidEarthFaultLevelZe === false }">
     
-                            <input id="zeEarthFault" 
-                                name="zeearthfault"
+                            <input id="earthFaultLevelZe" 
+                                name="{{earthFaultLevelZeInputName}}"
                                 type="number" 
                                 placeholder="{{t('supply.faultLevels.earthFaultImpedance')}}"
-                                #zeEarthFaultModel="ngModel"
+                                #earthFaultLevelZeModel="ngModel"
                                 [(ngModel)]="earthFaultLevelZe"
-                                (change)="onEarthFaultLevelZeEditComplete()" 
+                                (input)="onEarthFaultLevelZeEditing(earthFaultLevelZeModel)"
+                                (change)="onEarthFaultLevelZeEditComplete(earthFaultLevelZeModel.value)"
                                 />
                         </div>
                         <label *ngIf="!isValidEarthFaultLevelZe" class="sub-text error">
@@ -225,13 +231,14 @@
                         <div class="input-container medium"
                             [ngClass]="{'error' : isValidEarthFaultLevelPowerFactor === false }">
                             
-                            <input id="pfEarthFault" 
-                                name="pfearthfault" 
+                            <input id="earthFaultLevelPowerFactor" 
+                                name="{{earthFaultLevelPowerFactorInputName}}" 
                                 type="number"
                                 placeholder="{{t('supply.faultLevels.pf')}}"
-                                #pfEarthFaultModel="ngModel"
-                                [(ngModel)]="earthFaultLevelPowerFactor" 
-                                (change)="onEarthFaultLevelPowerFactorEditComplete()" 
+                                #earthFaultLevelPowerFactorModel="ngModel"
+                                [(ngModel)]="earthFaultLevelPowerFactor"
+                                (input)="onEarthFaultLevelPowerFactorEditing(earthFaultLevelPowerFactorModel)"
+                                (change)="onEarthFaultLevelPowerFactorEditComplete(earthFaultLevelPowerFactorModel.value)"
                                 />
                         </div>
                         <label *ngIf="!isValidEarthFaultLevelPowerFactor" class="sub-text error">                     
@@ -250,13 +257,14 @@
                         </div>
                         <div class="input-container medium" [ngClass]="{'error' : isValidEarthFaultLevelXe === false }">
     
-                            <input id="xeEarthFault" 
-                                name="xeearthfault"
+                            <input id="earthFaultLevelXe" 
+                                name="{{earthFaultLevelXeInputName}}"
                                 type="number" 
                                 placeholder="{{t('supply.faultLevels.earthFaultReactance')}}"
-                                #xeEarthFaultModel="ngModel"
+                                #earthFaultLevelXeModel="ngModel"
                                 [(ngModel)]="earthFaultLevelXe"
-                                (change)="onEarthFaultLevelXeEditComplete()" 
+                                (input)="onEarthFaultLevelXeEditing(earthFaultLevelXeModel)"
+                                (change)="onEarthFaultLevelXeEditComplete(earthFaultLevelXeModel.value)"
                                 />
                         </div>
                         <label *ngIf="!isValidEarthFaultLevelXe" class="sub-text error">
@@ -276,13 +284,14 @@
                         </div>
                         <div class="input-container medium" [ngClass]="{'error' : isValidEarthFaultLevelRe === false }">
     
-                            <input id="reEarthFault" 
-                                name="reearthfault"
+                            <input id="earthFaultLevelRe" 
+                                name="{{earthFaultLevelReInputName}}"
                                 type="number" 
                                 placeholder="{{t('supply.faultLevels.earthFaultResistance')}}"
-                                #reEarthFaultModel="ngModel"
+                                #earthFaultLevelReModel="ngModel"
                                 [(ngModel)]="earthFaultLevelRe"
-                                (change)="onEarthFaultLevelReEditComplete()" 
+                                (input)="onEarthFaultLevelReEditing(earthFaultLevelReModel)"
+                                (change)="onEarthFaultLevelReEditComplete(earthFaultLevelReModel.value)"
                                 />
                         </div>
                         <label *ngIf="!isValidEarthFaultLevelRe" class="sub-text error">
@@ -299,5 +308,3 @@
         </div>
     </div>
 }
-
-

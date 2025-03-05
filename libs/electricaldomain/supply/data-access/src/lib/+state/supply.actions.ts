@@ -77,3 +77,7 @@ export const validityChecked = createAction(
     '[Supply Settings] Validity Checked',
      props<{ isValid: boolean, validationSection:string, validationGroup:string, validationName: string }>()
 );
+export const groupValidityAsserted = createAction(
+    '[Supply Settings] Group Validity Asserted',
+     props<{ validationSection:string, validationGroup:string }>()
+);
