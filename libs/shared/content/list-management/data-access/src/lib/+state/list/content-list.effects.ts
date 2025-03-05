@@ -139,7 +139,7 @@ export class ContentListEffects {
         race(
           this.existingCategoryEffectsCancelled$,
           this.contentListManagementService
-            .moveList(action.sourceListId, action.lowerBoundId, action.upperBoundId, action.moveInsideContentId)
+            .moveList(action.sourceListId, action.lowerBoundId, action.upperBoundId, action.destinationListId)
             .pipe(
               map(() => {
                 return ContentListActions.listMovedSuccess({

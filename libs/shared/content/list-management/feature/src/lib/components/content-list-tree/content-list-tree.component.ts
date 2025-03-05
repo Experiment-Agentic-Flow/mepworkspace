@@ -229,10 +229,10 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   }
 
   private handleDropInsideItem(e: DxTreeListTypes.RowDraggingChangeEvent, itemToMove: ContentList) {
-    const dropInsideItemId = e.component.getKeyByRowIndex(e.toIndex);
-    const destinationList = e.component.getNodeByKey(dropInsideItemId).data as ContentList;
+    const destinationListId = e.component.getKeyByRowIndex(e.toIndex);
+    const destinationList = e.component.getNodeByKey(destinationListId).data as ContentList;
 
-    if (dropInsideItemId === itemToMove.id) {
+    if (destinationListId === itemToMove.id) {
       e.cancel = true;
       return;
     }
@@ -243,7 +243,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       return;
     }
 
-    this.contentListFacade.listMoved(itemToMove.id, null, null, dropInsideItemId);
+    this.contentListFacade.listMoved(itemToMove.id, null, null, destinationListId);
   }
 
   private handleMove(e: DxTreeListTypes.RowDraggingChangeEvent, itemToMove: ContentList) {

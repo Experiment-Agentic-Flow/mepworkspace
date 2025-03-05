@@ -331,14 +331,14 @@ describe('ContentListManagementService', () => {
   });
 
   describe('moveList', () => {
-    it('should call the specified URI with selected listId and lowerBoundId, upperBoundId and moveInsideContentId', () => {
+    it('should call the specified URI with selected listId and lowerBoundId, upperBoundId and destinationListId', () => {
       const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(ContentListManagementService);
       const emits = [];
       subject
-        .moveList('list-id', 'lowerBoundId', 'upperBoundId', 'moveInsideContentId')
+        .moveList('list-id', 'lowerBoundId', 'upperBoundId', 'destinationListId')
         .subscribe((response) => emits.push(response));
       const testRequest = httpTestingController.expectOne(`${listManagementURI}/contentlist/lists/list-id/move`);
       testRequest.flush({ data: {} });
@@ -347,7 +347,7 @@ describe('ContentListManagementService', () => {
       expect(testRequest.request.body).toEqual({
         lowerBoundId: 'lowerBoundId',
         upperBoundId: 'upperBoundId',
-        moveInsideContentId: 'moveInsideContentId',
+        destinationListId: 'destinationListId',
       });
     });
   });

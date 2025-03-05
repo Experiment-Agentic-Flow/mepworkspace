@@ -104,16 +104,16 @@ describe('ContentListFacade', () => {
     const sourceListId = '1';
     const lowerBoundId = '2';
     const upperBoundId = '3';
-    const moveInsideContentId = '4';
+    const destinationListId = '4';
 
-    subject.listMoved(sourceListId, lowerBoundId, upperBoundId, moveInsideContentId);
+    subject.listMoved(sourceListId, lowerBoundId, upperBoundId, destinationListId);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       ContentListActions.listMoved({
         sourceListId: sourceListId,
         lowerBoundId: lowerBoundId,
         upperBoundId: upperBoundId,
-        moveInsideContentId: moveInsideContentId,
+        destinationListId: destinationListId,
       })
     );
   });

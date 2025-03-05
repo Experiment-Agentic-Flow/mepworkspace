@@ -84,12 +84,12 @@ export class ContentListManagementService {
     listId: string,
     lowerBoundId?: string,
     upperBoundId?: string,
-    moveInsideContentId?: string
+    destinationListId?: string
   ): Observable<void> {
     const body = {
       lowerBoundId,
       upperBoundId,
-      moveInsideContentId,
+      destinationListId,
     };
 
     return this.httpClient.post<void>(`${this.listManagementBaseURI}/contentlist/lists/${listId}/move`, body);
