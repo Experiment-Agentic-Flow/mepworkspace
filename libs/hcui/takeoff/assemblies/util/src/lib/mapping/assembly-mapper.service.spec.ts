@@ -228,7 +228,7 @@ describe('AssemblyMapperService', () => {
     const subject = TestBed.inject(AssemblyMapperService);
     jest.spyOn(subject, 'getCalculationBaseType');
 
-    const componentLine = {...mockComponentLineItem(), };
+    const componentLine = mockComponentLineItem();
 
     // Act
     const result = subject.mapLineItemToAssemblyItem(componentLine);
