@@ -102,7 +102,6 @@ describe('AppComponent', () => {
         },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
         { provide: AptrinsicService, useFactory: () => MockService(AptrinsicService) },
-        { provide: LoggerConfigService, useValue: {} },
         {
           provide: LogRocketService,
           useFactory: () =>
