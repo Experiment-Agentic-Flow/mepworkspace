@@ -13,7 +13,7 @@ import {
   EstimateItemParentHeader,
 } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
 import { CostItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/CostItem';
-import { BrowserListItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { BrowserListItem } from 'libs/ecui/shared/cost-library/data-access/src/lib/models/browserlist-item';
 
 // NOTE:
 // The name for this file, estimate-model.ts, is confusing.  
@@ -24,13 +24,10 @@ import { BrowserListItem } from '@hcworkspace/ecui/shared/cost-library/data-acce
 // is contains cost library assembly or a cost library item with the ability to change the description
 //
 export class AddEstimateTakeoffItem extends BrowserListItem {
-  constructor(browserListItem?: BrowserListItem) {
+  constructor(dto = new ItemDto()) {
     super();
-    if (browserListItem) {
-      this.loadFromBrowserListItem(browserListItem);
-    }
-
     this.descriptionLogic = new TextInputLogic();
+    this.dto = dto;
   }
 
   assemblyMembersResolved: ItemDto[] = [];
@@ -153,7 +150,8 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
     costLibraryId: string,
     costLibraryItemLookup: (id: string, itemGotDeleted?: boolean) => ItemDto
   ): AddEstimateTakeoffItem {
-    let takeoffItem = new AddEstimateTakeoffItem(browserListItem);
+    let takeoffItem = new AddEstimateTakeoffItem();
+    takeoffItem.loadFromBrowserListItem(browserListItem);
 
     //deep clone the Takeoff item
     let estimateTakeoffItem = cloneDeep(takeoffItem);

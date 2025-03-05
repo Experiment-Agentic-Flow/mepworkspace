@@ -8,7 +8,6 @@ import { TranslocoTestingModule, TranslocoService  } from "@ngneat/transloco";
 import { TestBed } from "@angular/core/testing";
 import { TranslocoHelper } from 'libs/ecui/utils-common/src/lib/test/transloco-helper';
 import { EstimateFieldsLoader } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateFieldsLoader';
-import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
 
 describe('TakeoffServiceEstimateItem', () => {
     let estimate: Estimate;
@@ -87,7 +86,7 @@ describe('TakeoffServiceEstimateItem', () => {
         expect(estItem.total).toBe(0);
 
         let cost = new CostItem("EstimateId", "ci_id");
-        cost.costCategory = CostCategory.Labor;
+        cost.costCategory = 'labor';
         cost.unitCost = 10;
         cost.unitCostAdjusted = 10;
         cost.total = 100;

@@ -386,7 +386,7 @@ export class WbsHierarchy {
       let levelNameAndCodeAndId = nameAndCodeAndId + " Level " + (index+1);
       let wbsType = new WbsType();
       wbsType.order = index+1;
-      wbsType.id = levelNameAndCodeAndId;
+      wbsType.id = "id_" + levelNameAndCodeAndId;
       wbsType.name = levelNameAndCodeAndId;
       wbsType.code = hier.code + "#" + (index + 1);
       wbsType.isOnline = hier.isOnline;
@@ -405,9 +405,9 @@ export class WbsHierarchy {
       }
       
       const wbsItem = new WbsItem();
-      wbsItem.id = "wbsItem " + index.toString();
-      wbsItem.code = "code "  + index.toString();
-      wbsItem.name = "name "  + index.toString();
+      wbsItem.id = "id_wbsItem " + levelNameAndCodeAndId;
+      wbsItem.code = "code wbsitem " + levelNameAndCodeAndId;
+      wbsItem.name = "name wbsitem " + levelNameAndCodeAndId;
       wbsItem.wbsType = wbsType;
       if (wbsTypeParent && wbsTypeParent.wbsItems[0]) {
         wbsItem.parentWbsItem = wbsTypeParent.wbsItems[0];
