@@ -103,10 +103,10 @@ describe('TypicalItemsGridComponent', () => {
         TypicalItemsGridComponent,
       ],
       providers: [
+        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         { provide: TypicalItemsGridConfig, useFactory: () => gridConfigStub },
         { provide: TypicalItemsGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimateApiStub },
-        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
       ],
     })
       .overrideComponent(TypicalItemsGridComponent, {
@@ -686,5 +686,25 @@ describe('TypicalItemsGridComponent', () => {
     component.gridOptions.onContentReady({} as any);
 
     expect(component.hasItems).toBeFalsy();
+  });
+
+  it('should set isEditTypical to true when route param is true', () => {
+    initComponent();
+    const activeRoute = TestBed.inject(ActivatedRoute);
+    jest.spyOn(activeRoute.snapshot.queryParamMap, 'get').mockReturnValue('true');
+
+    component.ngOnInit();
+
+    expect(component.isEditTypical).toBeTruthy();
+  });
+
+  it('should set isEditTypical to false when route param is not true', () => {
+    initComponent();
+    const activeRoute = TestBed.inject(ActivatedRoute);
+    jest.spyOn(activeRoute.snapshot.queryParamMap, 'get').mockReturnValue('false');
+
+    component.ngOnInit();
+
+    expect(component.isEditTypical).toBeFalsy();
   });
 });
