@@ -17,7 +17,10 @@ import { EMPTY, Subject, of } from 'rxjs';
 import { AnnotationColorComponent } from '../annotation-color/annotation-color.component';
 import { AnnotationStyleInputsComponent } from './annotation-style-inputs.component';
 
-@Directive({ selector: '[formGroup]' })
+@Directive({
+  selector: '[formGroup]',
+  standalone: false
+})
 class FormGroupStubDirective {
   @Input() formGroup;
 }

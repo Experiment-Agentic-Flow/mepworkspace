@@ -8,7 +8,8 @@ import {Directive, Output, EventEmitter, OnInit, HostListener, ElementRef} from 
  * to and all of its children.
  */
 @Directive({
-  selector: '[blurbranch]'
+  selector: '[blurbranch]',
+  standalone: false
 })
 export class BlurBranchDirective {
 

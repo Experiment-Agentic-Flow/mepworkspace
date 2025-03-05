@@ -365,7 +365,7 @@ describe('WbsExtendedSelectionComponent', () => {
   });
 
   it('the header name should be translated', () => {
-    const expectedHeader = 'workBreakdownStructure.workBreakdownSelection.workBreakdownSection';
+    const expectedHeader = 'hcuiWbsFeature.wbsSelection.sectionTitle';
 
     fixture.detectChanges();
 

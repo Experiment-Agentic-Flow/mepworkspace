@@ -188,6 +188,7 @@ describe('SummaryGridColumnDefinition', () => {
             {
               type: 'range',
               min: 0.0,
+              max: 10.0,
               message: 'caption',
             },
           ],

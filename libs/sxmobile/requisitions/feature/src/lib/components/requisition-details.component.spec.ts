@@ -9,7 +9,10 @@ import { RequisitionDetails } from '@hcworkspace/sxmobile/requisitions/model';
 import { mockRequisitions } from '../../../../data-access/src/lib/assets/constants/mock-requisition-items.const';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: false
+})
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
