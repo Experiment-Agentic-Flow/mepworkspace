@@ -95,14 +95,14 @@ export class AssemblyMapperService {
 
   getCalculationBaseType = (assemblyItem): CalculationBaseType => {
     if (assemblyItem.assemblyProperties?.calculationBase) {
-      return assemblyItem.assemblyProperties.calculation
+      return assemblyItem.assemblyProperties.calculationBase;
     }
 
     if (assemblyItem.calculationBase) {
       return assemblyItem.calculationBase;
     }
 
-    if (assemblyItem.measureType.toLowerCase() === MeasureType.Length.toLowerCase()){
+    if (assemblyItem.measureType?.toLowerCase() === MeasureType.Length.toLowerCase()){
         return CalculationBaseType.Length
     }
 
