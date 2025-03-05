@@ -1,17 +1,27 @@
 <div class="list-details-container position-relative w-100 d-block"
      [ngClass]="{'list-details-container-collapsed':!displaySearchInput}">
   <mep-subheader
-    (infoBtnClick)="openPopup()"
+    (infoBtnClick)="openInfoPopup()"
     [data]="selectedList"
     [nameProperty]="'name'"
     [navigateDestination]="'/projects/'+selectedProject?.id"
     [displaySearchInput]="displaySearchInput"
     (searchValueChanged)="onSearchChange($event)"
     [displaySearchCancelButton]="true">
+    <div class="filters-wrapper" subheader-content>
+      <mep-button #filtersBtn
+                  [isToggleBtn]="false"
+                  [iconClass]="{'icon-filter-black': !totalFilters, 'icon-filter-white': !!totalFilters}"
+                  [active]="!!totalFilters"
+                  [disabled]="!productsLength"
+                  [buttonText]="filtersButtonText"
+                  (click)="handleFiltersBtnClick()"
+      ></mep-button>
+    </div>
   </mep-subheader>
 </div>
 <div class="products-container d-flex flex-column {{ productsLength ? '' : 'products-container-empty' }}"
-     [mepSpinner]="showSpinner" mepSpinnerSize="large"
+     [mepSpinner]="showSpinner" mepSpinnerSize="medium"
      #productsContainer [ngClass]="displaySearchInput ? 'regular' : 'narrower'"
      [ngStyle]="{ 'max-height': getMaxHeight }">
   <div class="results-wrapper d-flex w-100" *ngIf="productsLength">
@@ -56,13 +66,40 @@
   </div>
 </div>
 
-
-<ng-container *ngIf="popupVisible$ | async">
+<ng-container *ngIf="infoPopupVisible$ | async">
   <mep-default-popup
-    [type]="PopupTypes.Project"
+    [type]="PopupTypes.Info"
     [title]="selectedList.name"
   >
     <div popup-body>
+    </div>
+    <div popup-footer>
+    </div>
+  </mep-default-popup>
+</ng-container>
+
+<ng-container *ngIf="filtersPopupVisible$ | async">
+  <mep-default-popup
+    [id]="PopupTypes.Filters + 'PopupContent'"
+    [type]="PopupTypes.Filters"
+    [title]="'Filters'"
+    [fullScreen]="true"
+    [hideResizeIcon]="true"
+    [showFooter]="true"
+    [extendFooter]="true"
+  >
+    <div popup-body>
+      <mep-filters-popup-content
+        [paginationDetails]="paginationDetails"
+        [searchText]="searchText"
+        (loadProducts)="loadProducts()"
+      ></mep-filters-popup-content>
+    </div>
+    <div popup-footer>
+      <mep-filters-popup-footer
+        [isClearFiltersButtonEnabled]="isClearFiltersButtonEnabled"
+        (loadProducts)="loadProducts()"
+      ></mep-filters-popup-footer>
     </div>
   </mep-default-popup>
 </ng-container>

@@ -27,6 +27,7 @@ export class SxmobileProjectsFacade {
   allPresetListItems$ = this.store.select(projectsQuery.getPresetListItems);
   allProducts$ = this.store.select(projectsQuery.getProducts);
   getActiveFilters$ = this.store.select(projectsQuery.getActiveFilters);
+  getActiveFiltersCount$ = this.store.select(projectsQuery.getActiveFiltersCount);
   getFilterState$ = this.store.select(projectsQuery.getFilterState);
   getFacetsCommodity$ = this.store.select(projectsQuery.getFacetsCommodity);
   getFacetsMaterial$ = this.store.select(projectsQuery.getFacetsMaterial);
@@ -133,12 +134,12 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.resetSearchText());
   }
 
-  applyDropdownFilter(items: FacetsItem[], dropdownId: FilterType) {
-    this.store.dispatch(ProjectsActions.applyDropdownFilter({ items, dropdownId }));
+  applyFilterOption(items: FacetsItem[], filterType: FilterType) {
+    this.store.dispatch(ProjectsActions.applyFilterOption({ items, filterType }));
   }
 
-  toggleDropdownOptions(active: boolean, dropdownId: FilterType) {
-    this.store.dispatch(ProjectsActions.toggleDropdownOptions({ active, dropdownId }));
+  applyAllFilterOptions(active: boolean, filterType: FilterType) {
+    this.store.dispatch(ProjectsActions.applyAllFilterOptions({ active, filterType }));
   }
 
   refreshProducts() {

@@ -14,6 +14,7 @@ import {
 } from '@hcworkspace/sxmobile/projects/model';
 import { MOCK_PURCHASE_LIST_ITEMS, ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { MOCK_FACETS } from '../../../../feature/src/lib/assets/constants/mock-facets.constants';
+import { applyFilterOption } from "./projects.actions";
 
 describe('Projects Reducer', () => {
   const mockBreadcrumbs = [
@@ -802,15 +803,15 @@ describe('Projects Reducer', () => {
     });
   });
 
-  describe('applyDropdownFilter', () => {
+  describe('applyFilterOption', () => {
     it('should update the active state of a facet in a dropdown', () => {
       const initialFacets = {
         ...initialState.facets,
         material: [{ ...MOCK_FACETS.material[0], active: false }],
       };
-      const action = ProjectsActions.applyDropdownFilter({
+      const action = ProjectsActions.applyFilterOption({
         items: [{ ...MOCK_FACETS.material[0], active: true }],
-        dropdownId: FilterType.Material,
+        filterType: FilterType.Material,
       });
       const state = projectsReducer({ ...initialState, facets: initialFacets }, action);
 
@@ -866,9 +867,9 @@ describe('Projects Reducer', () => {
           shouldUpdate: null,
         },
       ];
-      const action = ProjectsActions.applyDropdownFilter({
+      const action = ProjectsActions.applyFilterOption({
         items: [{ ...MOCK_FACETS.material[0], active: false }],
-        dropdownId: FilterType.Material,
+        filterType: FilterType.Material,
       });
       const state = projectsReducer({ ...initialState, filterState, facets: initialFacets }, action);
 
@@ -877,11 +878,11 @@ describe('Projects Reducer', () => {
     });
   });
 
-  describe('toggleDropdownOptions', () => {
+  describe('applyAllFilterOptions', () => {
     it('should toggle the active state of all facets in a dropdown', () => {
-      const action = ProjectsActions.toggleDropdownOptions({
+      const action = ProjectsActions.applyAllFilterOptions({
         active: true,
-        dropdownId: FilterType.Material,
+        filterType: FilterType.Material,
       });
       const changedFacets = {
         ...initialState.facets,
