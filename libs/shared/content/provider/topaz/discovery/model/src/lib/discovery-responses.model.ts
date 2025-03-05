@@ -38,7 +38,7 @@ export class DiscoveryAttributes {
 export class DiscoveryContributor {
   provider: string;
   version: string;
-  data: AccubidData | TraserData | LuckinsData;
+  data: AccubidData | TraserData;
   labor?: DiscoveryLabor;
   pricing?: DiscoveryPricing;
   files: any[];
@@ -74,30 +74,6 @@ export class TraserData {
   uomQuantity?: number;
 }
 
-export class LuckinsData {
-  currency: string;
-  labor: string;
-  listPrice: string;
-  priceEffectiveDate?: string;
-  uom: string;
-  uomQuantity: number;
-}
-
-export class NECAData {
-  ratePik?: number;
-  divisionClass?: string;
-  sectionClass?: string;
-  subSectionClass?: string;
-  classHeader?: string;
-  rateDescription?: string;
-  normalRate?: number;
-  difficultRate?: number;
-  veryDifficultRate?: number;
-  uom?: string;
-  uomQuantity?: number;
-  notes?: string;
-}
-
 export class TopazMultipleItemResponse {
   requestCount: number;
   missingCount: number;
@@ -113,6 +89,6 @@ export class DiscoveryPricing {
 }
 
 export class DiscoveryLabor {
-  rates?: { type: 'com' | 'wam' | 'Luckins'; value: number }[];
+  rates?: { type: 'com' | 'wam' | 'Luckins' | 'Normal' | 'Difficult' | 'VeryDifficult'; value: number }[];
   uomQuantity?: number;
 }
