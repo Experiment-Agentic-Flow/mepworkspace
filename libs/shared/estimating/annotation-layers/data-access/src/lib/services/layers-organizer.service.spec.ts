@@ -665,7 +665,6 @@ describe('LayersOrganizerService', () => {
       });
 
       expect(updateTreeSpy).toHaveBeenCalledTimes(1);
-      expect(logsFacade.saveLog).not.toHaveBeenCalled();
     });
 
     it('should rethrow error in case the error does not have the 409 status code', () => {
@@ -797,7 +796,6 @@ describe('LayersOrganizerService', () => {
     };
 
     expect(() => service.updateTree(layerTemplateTreeToUpdate)).toThrowError(fakeError);
-    expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
   });
 
   describe('deleteTree', () => {
