@@ -226,8 +226,9 @@ describe('AssemblyMapperService', () => {
 
   it('should map a line item to an assembly item', () => {
     const subject = TestBed.inject(AssemblyMapperService);
+    jest.spyOn(subject, 'getCalculationBaseType');
 
-    const componentLine = mockComponentLineItem();
+    const componentLine = {...mockComponentLineItem(), };
 
     // Act
     const result = subject.mapLineItemToAssemblyItem(componentLine);
@@ -254,6 +255,7 @@ describe('AssemblyMapperService', () => {
       unitPrice: componentLine.unitPrice,
       laborValues: {},
     });
+    expect(subject.getCalculationBaseType).toHaveBeenCalledWith(componentLine);
   });
 
   it('should map a line item to an assembly', () => {
@@ -406,6 +408,7 @@ describe('AssemblyMapperService', () => {
 
   it('should map an assembly item to a line item', () => {
     const subject = TestBed.inject(AssemblyMapperService);
+    jest.spyOn(subject, 'getCalculationBaseType');
 
     const assemblyItem: AssemblyItem = {
       estimateLineItemId: 'id',
@@ -458,5 +461,67 @@ describe('AssemblyMapperService', () => {
         unitPrice: assemblyItem.unitPrice,
       })
     );
+    expect(subject.getCalculationBaseType).toHaveBeenCalledWith(assemblyItem);
   });
+
+  describe('getCalculationBaseType', () => {
+    it('should return the assemblyProperties calculation base if set', () => {
+      const subject = TestBed.inject(AssemblyMapperService);
+
+      const assemblyItem = {
+        assemblyProperties: {
+          calculationBase: CalculationBaseType.Length,
+        },
+      };
+
+      // Act
+      const result = subject.getCalculationBaseType(assemblyItem);
+
+      // Assert
+      expect(result).toEqual(CalculationBaseType.Length);
+    });
+
+    it('should return the calculation base if set', () => {
+      const subject = TestBed.inject(AssemblyMapperService);
+
+      const assemblyItem = {
+        calculationBase: CalculationBaseType.Length,
+      };
+
+      // Act
+      const result = subject.getCalculationBaseType(assemblyItem);
+
+      // Assert
+      expect(result).toEqual(CalculationBaseType.Length);
+    });
+
+    it('should return the calculation base length if no calculation base set and measure type is length', () => {
+      const subject = TestBed.inject(AssemblyMapperService);
+
+      const assemblyItem = {
+        measureType: 'LeNgTh',
+      };
+
+      // Act
+      const result = subject.getCalculationBaseType(assemblyItem);
+
+      // Assert
+      expect(result).toEqual(CalculationBaseType.Length);
+    });
+
+    it('should return the calculation base count if no calculation base set and no measure type is set', () => {
+      const subject = TestBed.inject(AssemblyMapperService);
+
+      const assemblyItem = {      
+        measureType: undefined,  
+      };
+
+      // Act
+      const result = subject.getCalculationBaseType(assemblyItem);
+
+      // Assert
+      expect(result).toEqual(CalculationBaseType.Count);
+    });
+  });
+
 });
