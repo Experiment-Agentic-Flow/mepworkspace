@@ -256,7 +256,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
       deletedLineItemIdsWithLinkedAnnotations = this.typicalDefinition.items
         .filter(
           (item) =>
-            item.catalog !== Catalog.Custom && !this.estimateLineItemIds.includes(item.id) && item.annotationGroupId
+            item.isAutomaticFitting === null && !this.estimateLineItemIds.includes(item.id) && item.annotationGroupId
         )
         .map((item) => item.id);
 
