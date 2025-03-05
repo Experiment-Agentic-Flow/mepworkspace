@@ -81,7 +81,8 @@
     "templateOptions": {
       "buttonText": "Options de modèle",
       "headerText": "Options de modèle",
-      "saveAs":"Enregistrer comme nouveau modèle"
+      "saveAs":"Enregistrer comme nouveau modèle",
+      "saveChanges":"Enregistrer les changements"
     },
     "saveAs": {
       "copy": "Copie",
@@ -92,6 +93,10 @@
       "successMessage": "Votre modèle {{templateName}} a été enregistré",
       "failMessage": "Échec de l'enregistrement"
     },
+    "saveChanges": {
+    "successMessage": "Les modifications ont été enregistrées dans le modèle {{templateName}}",
+    "failMessage": "Échec de l'enregistrement"
+  },
     "validations": {
       "modelNameRequiredMessage": "Le nom du modèle est requis"
     }
