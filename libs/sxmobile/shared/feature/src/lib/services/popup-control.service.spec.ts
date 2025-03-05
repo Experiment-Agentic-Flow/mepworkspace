@@ -26,6 +26,30 @@ describe('PopupControlService', () => {
     });
   });
 
+  it('should update showProjectPopup when switchPopup is called with PopupTypes.Info', () => {
+    service.switchPopup(true, PopupTypes.Info);
+    service.showInfoPopup.subscribe((value) => {
+      expect(value).toBe(true);
+    });
+
+    service.switchPopup(false, PopupTypes.Info);
+    service.showInfoPopup.subscribe((value) => {
+      expect(value).toBe(false);
+    });
+  });
+
+  it('should update showProjectPopup when switchPopup is called with PopupTypes.Filters', () => {
+    service.switchPopup(true, PopupTypes.Filters);
+    service.showFiltersPopup.subscribe((value) => {
+      expect(value).toBe(true);
+    });
+
+    service.switchPopup(false, PopupTypes.Filters);
+    service.showFiltersPopup.subscribe((value) => {
+      expect(value).toBe(false);
+    });
+  });
+
   it('should update showProjectPopup when switchPopup is called with PopupTypes.Product', () => {
     service.switchPopup(true, PopupTypes.Product);
     service.showProductPopup.subscribe((value) => {

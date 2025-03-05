@@ -370,4 +370,54 @@ describe('Projects Selectors', () => {
       expect(result).toEqual([]);
     });
   });
+
+  describe('Selectors: getActiveFilters & getActiveFiltersCount', () => {
+    const mockState = {
+      commodity: ['Nipples'],
+      material: ['Steel', 'Aluminum'],
+      size: ['1', '2'],
+      manufacturer: [],
+      itemType: ['Item type'],
+    };
+
+    it('should return active filters correctly', () => {
+      const result = projectsQuery.getActiveFilters.projector(
+        mockState.commodity,
+        mockState.material,
+        mockState.size,
+        mockState.manufacturer,
+        mockState.itemType
+      );
+
+      expect(result).toEqual({
+        commodity: ['Nipples'],
+        material: ['Steel', 'Aluminum'],
+        size: ['1', '2'],
+        manufacturer: [],
+        itemType: ['Item type'],
+      });
+    });
+
+    it('should return the correct active filters count', () => {
+      const filters = projectsQuery.getActiveFilters.projector(
+        mockState.commodity,
+        mockState.material,
+        mockState.size,
+        mockState.manufacturer,
+        mockState.itemType
+      );
+
+      const count = projectsQuery.getActiveFiltersCount.projector(filters);
+
+      expect(count).toBe(6);
+    });
+
+    it('should return zero when no active filters are present', () => {
+      const filters = projectsQuery.getActiveFilters.projector([], [], [], [], []);
+      const count = projectsQuery.getActiveFiltersCount.projector(filters);
+
+      expect(count).toBe(0);
+    });
+  });
+
 });

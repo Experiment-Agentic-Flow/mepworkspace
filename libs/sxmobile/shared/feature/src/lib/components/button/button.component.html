@@ -1,0 +1,4 @@
+<div class="button-wrapper" [ngClass]="{'button-active': active, 'button-disabled': disabled}" (click)="onClick()">
+  <span *ngIf="iconClass" class="icon" [ngClass]="iconClass"></span>
+  <span class="button-text">{{ buttonText }}</span>
+</div>

@@ -11,6 +11,8 @@ import {
 } from '@hcworkspace/sxmobile/projects/model';
 import { filter } from 'rxjs/operators';
 import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
+import { ButtonComponent } from "../../../../../../shared/feature/src/lib/components/button/button.component";
+import { FiltersPopupContentComponent } from "../filters-popup/filters-popup-content/filters-popup-content.component";
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -20,11 +22,14 @@ import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/fe
 })
 export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('productsContainer', { static: true }) productsContainer: ElementRef;
+  @ViewChild('filtersBtn', { static: true }) filtersBtn: ButtonComponent;
+  @ViewChild(FiltersPopupContentComponent) filters: FiltersPopupContentComponent;
   private readonly unsubscribe$ = new Subject<void>();
   selectedProject: ProcurementProject;
   private selectedSortOrder: SortOrder;
   displaySearchInput: boolean = true;
   totalItems$: Observable<number>;
+  totalFilters: number;
   showSpinner: boolean = false;
   selectedList: PurchaseList | PresetList;
   industrySwitcherVisible = false;
@@ -42,7 +47,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     pageSize: 25,
   };
   protected readonly PopupTypes = PopupTypes;
-  popupVisible$: Observable<boolean>;
+  infoPopupVisible$: Observable<boolean>;
+  filtersPopupVisible$: Observable<boolean>;
   productPopupVisible$: Observable<boolean>;
 
   get industryFirstBtn() {
@@ -71,14 +77,28 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     return `calc(100dvh - ${offset}px)`;
   }
 
+  get isClearFiltersButtonEnabled() {
+    return this.filters?.filterConfig?.some((config) => config.items.some((item) => item.active));
+  }
+
+  get filtersButtonText() {
+    return this.totalFilters ? `${PopupTypes.Filters} (${this.totalFilters})` : PopupTypes.Filters;
+  }
+
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
     private popupControlService: PopupControlService
   ) {}
 
   ngOnInit() {
-    this.popupVisible$ = this.popupControlService.showProjectPopup;
+    this.infoPopupVisible$ = this.popupControlService.showInfoPopup;
+    this.filtersPopupVisible$ = this.popupControlService.showFiltersPopup;
     this.productPopupVisible$ = this.popupControlService.showProductPopup;
+    this.popupControlService.showFiltersPopup.pipe(takeUntil(this.unsubscribe$)).subscribe((active: boolean) => {
+      if (!active && this.filtersBtn.active) {
+        this.filtersBtn.changeActive();
+      }
+    });
     this.projectsFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedList) => {
       this.selectedList = selectedList;
     });
@@ -88,6 +108,14 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.setIndustry();
 
     this.totalItems$ = this.projectsFacade.allProductsTotalItems$;
+    this.projectsFacade.getActiveFiltersCount$
+      .pipe(
+        filter((totalFilters) => totalFilters !== undefined),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((totalFilters) => {
+        this.totalFilters = totalFilters;
+      });
     this.projectsFacade.getProductsItemsLength$
       .pipe(
         filter((length) => length !== undefined),
@@ -200,11 +228,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.unsubscribe$.next();
   }
 
-  clearAllFilters() {
-    this.projectsFacade.clearAllFilters();
-    this.loadProducts();
-  }
-
   onPageChange(event: CustomEvent) {
     this.paginationDetails.pageNumber = event.detail;
 
@@ -229,8 +252,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       .subscribe();
   }
 
-  openPopup(): void {
-    this.popupControlService.switchPopup(true, PopupTypes.Project);
+  openInfoPopup(): void {
+    this.popupControlService.switchPopup(true, PopupTypes.Info);
   }
 
   onExtendFooter(value: boolean): void {
@@ -242,5 +265,9 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.searchText = searchText;
 
     this.loadProducts();
+  }
+
+  handleFiltersBtnClick() {
+    this.productsLength && this.popupControlService.switchPopup(true, PopupTypes.Filters);
   }
 }
