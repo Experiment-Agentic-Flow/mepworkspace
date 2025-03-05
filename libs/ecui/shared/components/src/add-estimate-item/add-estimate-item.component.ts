@@ -47,8 +47,7 @@ import { UserAppSettingManager } from '../user-appsettings/user-appsettings-mana
 import { UserAppSettingsAddItemsToEstimateBrowser, UserDataModelValue } from '../models/user-app-data-model';
 import { BrowserListWbsItem, WbsHierarchy, WbsType, WbsItem, } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsItemsBrowser } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
-import { BrowserListItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
-
+import { BrowserListItem } from 'libs/ecui/shared/cost-library/data-access/src/lib/models/browserlist-item';
 // TODO:  This AddEstimateItemComponent component is not really named correctly.
 //        It does not "add" EstimateItems.
 //        It more properly allows the user to browse for a list of AddEstimateTakeoffItem which

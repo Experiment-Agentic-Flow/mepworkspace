@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CostDto, ItemDto, BrowserListItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostDto, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
-
+import { BrowserListItem } from 'libs/ecui/shared/cost-library/data-access/src/lib/models/browserlist-item';
 import { EstimateClItemRowComponent } from './estimate-cl-item-row.component';
 
 describe('EstimateClItemRowComponent', () => {
@@ -41,7 +41,9 @@ describe('EstimateClItemRowComponent', () => {
     const costDto1 = new CostDto();
     costDto1.code = costTypes[1].code;
     itemDto.costs = { [costTypes[0].code]: costDto, [costTypes[1].code]: costDto1};
-    const addEstimateTakeoffItem = new AddEstimateTakeoffItem(BrowserListItem.createFromItemDto(itemDto, ""));
+    const bli = BrowserListItem.createFromItemDto(itemDto, "");
+    const addEstimateTakeoffItem = new AddEstimateTakeoffItem();
+    addEstimateTakeoffItem.loadFromBrowserListItem(bli);
     component.setData = addEstimateTakeoffItem;
     
     component.costTypeCodeToIcons = {};

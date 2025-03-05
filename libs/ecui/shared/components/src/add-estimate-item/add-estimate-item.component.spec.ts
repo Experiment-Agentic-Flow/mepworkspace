@@ -14,13 +14,14 @@ import { EstimateClItemRowComponent } from './estimate-cl-items/estimate-cl-item
 import { EstimateWbsItemContainerComponent } from './estimate-wbs-items/estimate-wbs-item-container/estimate-wbs-item-container.component';
 import { EstimateWbsItemRowComponent } from './estimate-wbs-items/estimate-wbs-item-row/estimate-wbs-item-row.component';
 import { TakeoffItemsComponent } from './takeoff-items/takeoff-items.component';
+import { BrowserListItem } from 'libs/ecui/shared/cost-library/data-access/src/lib/models/browserlist-item';
 
 import {
   CostLibrariesFacade,
   AssembliesFacade,
   AssemblyMemberItem,
-  BrowserListItem
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
+
 import {
   CostLibraryDto,
   CostCenterDto,

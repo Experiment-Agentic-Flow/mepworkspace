@@ -5,13 +5,14 @@ import {
   CostDto,
   ItemDto
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { AssemblyMember, AssemblyDto, BrowserListItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { AssemblyMember, AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { BrowserListWbsItem, WbsItem, WbsItemDto} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import {
-  AddEstimateTakeoffItem
+  AddEstimateTakeoffItem,
 } from './estimate-model';
 import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { EstimateItem, EstimateDataSource, Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
+import { BrowserListItem } from 'libs/ecui/shared/cost-library/data-access/src/lib/models/browserlist-item';
 
 describe('EstimateModel', () => {
   it('BrowserListWbsItem ', () => {
@@ -183,8 +184,8 @@ describe('EstimateModel', () => {
     itemDto.takeoffUnit = 'sqft';
     itemDto.workBreakDownIds = {};
 
-    let addEstimateTakeoffItem = new AddEstimateTakeoffItem(BrowserListItem.createFromAssemblyDto(assemblyDto, ""));
-
+    let addEstimateTakeoffItem = new AddEstimateTakeoffItem();
+    addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromAssemblyDto(assemblyDto, ""));
     addEstimateTakeoffItem.assemblyMembersResolved = [itemDto];
     expect(addEstimateTakeoffItem.keyFieldDisplayValue).toBeDefined();
     expect(addEstimateTakeoffItem.descValue).toBeDefined();
@@ -199,7 +200,7 @@ describe('EstimateModel', () => {
     //MEPTW-2914 bug- the assembly member item in estimate should contain updated description
     expect(estItem.childItems[0].description).toEqual(assemblyMember.description);
 
-    addEstimateTakeoffItem = new AddEstimateTakeoffItem(BrowserListItem.createFromAssemblyDto(undefined, ""));    
+    addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromAssemblyDto(undefined, ""));    
     expect(addEstimateTakeoffItem.id).toEqual('');
     expect(addEstimateTakeoffItem.code).toEqual('');
     expect(addEstimateTakeoffItem.unit).toEqual('');
@@ -209,7 +210,8 @@ describe('EstimateModel', () => {
     expect(addEstimateTakeoffItem.workBreakDownIds).toEqual({});
 
     // else path
-    const addEstimateTakeoffItem2 = new AddEstimateTakeoffItem(BrowserListItem.createFromItemDto(new ItemDto(), ""));    
+    const addEstimateTakeoffItem2 = new AddEstimateTakeoffItem();
+    addEstimateTakeoffItem2.loadFromBrowserListItem(BrowserListItem.createFromItemDto(new ItemDto(), ""));
     addEstimateTakeoffItem2.toEstimateItem(estimate);
     expect(addEstimateTakeoffItem2.code).toEqual('');
     addEstimateTakeoffItem2.code = undefined;

@@ -12,8 +12,8 @@ import {
   AssembliesFacade,
   AssemblyToggleItem,
   CostLibraryConfig,
-  BrowserListItem
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { BrowserListItem } from 'libs/ecui/shared/cost-library/data-access/src/lib/models/browserlist-item';
 import { WbsHierarchy, WbsType, WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
