@@ -267,29 +267,12 @@ describe('Models Reducer', () => {
 
   describe('deleteTemplateSuccess', () => {
     it('should remove the template from the templates list', () => {
-      const template: Template = {
-        id: 'templateId',
-        name: 'templateName',
-        itemTypes: ['wall'],
-        modelProperties: [
-          'Assembly Code,Identity Data',
-          'NetSurfaceArea,Trimble Connect Quantity Data',
-          'NetVolume,Trimble Connect Quantity Data',
-        ],
-        quantityMappings: [
-          {
-            quantityName: 'Net Volume' as any,
-            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-          },
-          {
-            quantityName: 'Bottom Surface Area',
-            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-          },
-        ],
-        groupProperties: ['Assembly Code,Identity Data'],
-      };
+      const template = {
+        id: 'templateId'
+      } as Template;
       const state: ModelsState = { ...initialState, templates: [template] };
       const action = ModelsActions.deleteTemplateSuccess({ template });
+      
       const result: ModelsState = modelsReducer(state, action);
 
       expect(result.templates.length).toBe(0);

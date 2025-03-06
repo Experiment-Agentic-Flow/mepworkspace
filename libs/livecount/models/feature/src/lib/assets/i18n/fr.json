@@ -81,7 +81,7 @@
     "deleteTemplate": {
     "dialog": {
       "title": "Supprimer le modèle",
-      "description": "Êtes-vous sûr de vouloir supprimer le %Template Name% modèle? Cela ne peut pas être annulé.",
+      "description": "Êtes-vous sûr de vouloir supprimer le '{{templateName}}' modèle? Cela ne peut pas être annulé.",
       "cancel": "Annuler",
       "delete": "Supprimer le modèle"
     },
