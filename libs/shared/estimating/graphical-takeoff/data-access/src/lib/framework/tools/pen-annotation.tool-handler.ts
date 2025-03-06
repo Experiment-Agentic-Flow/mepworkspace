@@ -61,9 +61,7 @@ export class PenToolHandler extends CanvasToolHandler {
       const color = this.annotationObjectStyler.convertHexToRGBA(toolStroke, StyleConstants.STYLE_OPTIONS.penOpacity);
 
       this.canvas.freeDrawingBrush.color = color;
-
-      const width = style.strokeWidth < 10 ? 10 : style.strokeWidth;
-      this.canvas.freeDrawingBrush.width = width;
+      this.canvas.freeDrawingBrush.width = style.strokeWidth;
 
       this.options.stroke = toolStroke;
       this.options.opacity = StyleConstants.STYLE_OPTIONS.penOpacity;
