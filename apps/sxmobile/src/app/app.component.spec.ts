@@ -22,11 +22,12 @@ import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-acces
 import { environment } from '../environments/environment';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { SwUpdate, VersionEvent } from '@angular/service-worker';
+import { CustomToastComponent, CustomToastControlService } from '@hcworkspace/sxmobile/shared/feature';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 
 @Directive({
   selector: '[mepSpinner]',
-  standalone: false
+  standalone: false,
 })
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
@@ -42,6 +43,7 @@ describe('AppComponent', () => {
   let mockMepAuthenticateFacade: Partial<MepAuthenticateFacade>;
   let mockAptrinsicService: Partial<AptrinsicService>;
   let mockSwUpdate: Partial<SwUpdate>;
+  let toastServiceMock: jest.Mocked<CustomToastControlService>;
 
   const windowMatchMediaMock = jest.fn().mockImplementation((query) => {
     return {
@@ -123,6 +125,10 @@ describe('AppComponent', () => {
       checkForUpdate: jest.fn(() => Promise.resolve(true)),
     };
 
+    toastServiceMock = {
+      registerToast: jest.fn(),
+    } as unknown as jest.Mocked<CustomToastControlService>;
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -142,6 +148,7 @@ describe('AppComponent', () => {
         MockComponent(LayoutComponent),
         MockComponent(SidebarComponent),
         MepSpinnerDirectiveStub,
+        MockComponent(CustomToastComponent),
       ],
       providers: [
         {
@@ -189,6 +196,7 @@ describe('AppComponent', () => {
         { provide: MepAuthenticateFacade, useValue: mockMepAuthenticateFacade },
         { provide: AptrinsicService, useValue: mockAptrinsicService },
         { provide: SwUpdate, useValue: mockSwUpdate },
+        { provide: CustomToastControlService, useValue: toastServiceMock },
       ],
     }).compileComponents();
 
@@ -196,6 +204,8 @@ describe('AppComponent', () => {
 
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
+
+    component.toastComponent = {} as CustomToastComponent;
   });
 
   afterEach(() => {
@@ -315,6 +325,7 @@ describe('AppComponent', () => {
         {} as any,
         {} as any,
         {} as any,
+        {} as any
       );
     });
 
@@ -353,5 +364,11 @@ describe('AppComponent', () => {
 
       expect(component['mobileView']).toBe(false);
     });
+  });
+
+  it('should register toastComponent in ngAfterViewInit', () => {
+    component.ngAfterViewInit();
+
+    expect(toastServiceMock.registerToast).toHaveBeenCalledWith(component.toastComponent);
   });
 });

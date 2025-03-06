@@ -41,9 +41,7 @@ import {
   StateService as TermsStateServiceInterface,
 } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { TermsStateService } from './module-services/terms-state.service';
-import {
-  SharedApplicationSettingsDataAccessModule,
-} from '@hcworkspace/shared/application-settings/data-access';
+import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import {
@@ -59,18 +57,15 @@ import { SxmobileProjectsFeatureModule } from '@hcworkspace/sxmobile/projects/fe
 import { AppEndpointModule } from './app-endpoint.module';
 import { DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { SidebarComponent } from "./sidebar/sidebar.component";
-import { SxmobileRequisitionsDataAccessModule } from "@hcworkspace/sxmobile/requisitions/data-access";
-import { SxmobileRequisitionsFeatureModule } from "@hcworkspace/sxmobile/requisitions/feature";
+import { SidebarComponent } from './sidebar/sidebar.component';
+import { SxmobileRequisitionsDataAccessModule } from '@hcworkspace/sxmobile/requisitions/data-access';
+import { SxmobileRequisitionsFeatureModule } from '@hcworkspace/sxmobile/requisitions/feature';
 import { SxmobileQuickListFeatureModule } from '@hcworkspace/sxmobile/quick-list/feature';
-import { NavigationBarComponent } from "./navigation-bar/navigation-bar.component";
+import { NavigationBarComponent } from './navigation-bar/navigation-bar.component';
+import { SxmobileSharedFeatureModule } from '@hcworkspace/sxmobile/shared/feature';
 
 @NgModule({
-  declarations: [
-    AppComponent,
-    SidebarComponent,
-    NavigationBarComponent
-  ],
+  declarations: [AppComponent, SidebarComponent, NavigationBarComponent],
   imports: [
     AppEndpointModule,
     BrowserModule,
@@ -116,6 +111,7 @@ import { NavigationBarComponent } from "./navigation-bar/navigation-bar.componen
     DxSelectBoxModule,
     DxTemplateModule,
     SharedUserInterfaceMepSpinnerModule,
+    SxmobileSharedFeatureModule,
   ],
   providers: [
     {
