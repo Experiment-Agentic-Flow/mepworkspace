@@ -7,6 +7,7 @@ import {
   CreateRequisitionRequest,
   CUSTOM_ITEM,
   CustomToastTypesEnum,
+  DeliveryAddresses,
   mainRoutes,
   ProcurementProject,
   ProductItem,
@@ -35,7 +36,7 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   today = new Date().setHours(0, 0, 0, 0);
   isMobile: boolean = false;
   isTablet: boolean = false;
-  formattedAddresses: string[] = [];
+  deliveryAddresses: DeliveryAddresses[] = [];
   isNameEditing: boolean = false;
   quickListName: string = '';
   maxRequisitionNameLength = 100;
@@ -141,12 +142,12 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     this.projectFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
       this.showSpinner = true;
 
-      if (project?.formattedDeliveryAddresses?.length > 0) {
+      if (project?.deliveryAddresses?.length > 0) {
         this.selectedProject = project;
-        this.form.get('deliverTo')?.setValue(project?.formattedDeliveryAddresses[0]);
-        this.formattedAddresses = project?.formattedDeliveryAddresses;
+        this.form.get('deliverTo')?.setValue(project?.deliveryAddresses[0].id);
+        this.deliveryAddresses = project?.deliveryAddresses;
 
-        if (project?.formattedDeliveryAddresses.length <= 1) {
+        if (project?.deliveryAddresses.length <= 1) {
           this.form.get('deliverTo')?.disable();
         } else {
           this.form.get('deliverTo')?.enable();
@@ -225,6 +226,7 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     let payload: CreateRequisitionRequest = {
       projectId: this.selectedProject.id,
       requisitionName: this.quickListName,
+      deliveryAddressId: this.form.get('deliverTo')?.value,
       items: this.prepareRequisitionItems(),
       needByDate: utcMidnight,
     };
@@ -233,10 +235,7 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
       payload = { ...payload, comment: this.form.get('comment')?.value };
     }
 
-    // merge comment field with selected address
-    const selectedAddress = this.form.get('deliverTo')?.value;
-
-    payload = { ...payload, comment: `${payload.comment?.trim() || ''} ${selectedAddress}` };
+    payload = { ...payload, comment: `${payload.comment?.trim() || ''}` };
 
     this.quickListFacade.submitQuickList(payload);
   }
