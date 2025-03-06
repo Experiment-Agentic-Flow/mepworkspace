@@ -51,10 +51,10 @@ const getAdditionalTreesToCreate = createSelector(getWbsState, (state) => state.
 
 //WBS nodes
 const getNodesLoaded = createSelector(getWbsState, (state) => state.nodesLoaded);
-const getSelectedNodesExtended = createSelector(getWbsState, (state) => state.selectedNodesExtended);
-const getItemNodesExtended = createSelector(
+const getSuggestedTags = createSelector(getWbsState, (state) => state.suggestedTags);
+const getSelectedTags = createSelector(
   getWbsState,
-  (state) => state.itemNodesExtended
+  (state) => state.selectedTags
 );
 
 const getAllWbsNodes = createSelector(getWbsState, (state) =>
@@ -103,8 +103,8 @@ export const wbsQuery = {
   getDefaultNodeCopies,
   getFilteredActiveNodes,
   getIsWbsUpdateInProgress,
-  getSelectedNodesExtended,
-  getItemNodesExtended,
+  getSuggestedTags,
+  getSelectedTags,
   getSelectedCategory,
   getCustomerTrees,
   getAllWbsNodes,

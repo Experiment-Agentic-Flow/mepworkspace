@@ -23,8 +23,8 @@ describe('WbsFacade', () => {
     deletedNodes: [],
     lastCreatedNode: <any>{ treeName: 'treeName' },
     nodesLoaded: false,
-    selectedNodesExtended: [],
-    itemNodesExtended: [],
+    suggestedTags: [],
+    selectedTags: [],
     additionalTreesToCreate: [],
     isWbsUpdateInProgress: false,
     defaultNodeCopies: [],
@@ -299,24 +299,24 @@ describe('WbsFacade', () => {
     expect(emits[0]).toEqual(expected);
   });
 
-  it('setSelectedNodesExtended() should dispatch an setSelectedNodesExtended() action', () => {
+  it('setSuggestedTags() should dispatch an setSuggestedTags() action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(WbsFacade);
 
-    subject.setSelectedNodesExtended([]);
+    subject.setSuggestedTags([]);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setSelectedNodesExtended({ wbsNodesExtended: [] }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setSuggestedTags({ wbsNodesExtended: [] }));
   });
 
-  it('setItemNodesExtended() should dispatch an setItemNodesExtended() action', () => {
+  it('setSelectedTags() should dispatch an setSelectedTags() action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(WbsFacade);
 
-    subject.setItemNodesExtended([]);
+    subject.setSelectedTags([]);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setItemNodesExtended({ wbsNodesExtended: [] }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setSelectedTags({ wbsNodesExtended: [] }));
   });
 
   it('setSelectedCategory() should dispatch the categorySelected() action', () => {

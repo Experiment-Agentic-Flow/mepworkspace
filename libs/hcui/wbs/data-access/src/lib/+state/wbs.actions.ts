@@ -112,12 +112,12 @@ export const bulkUpdateDefaultNodesSuccess = createAction(
 
 export const noDefaultNodeToUpdate = createAction('[Wbs] No Default Node To Update');
 
-export const setSelectedNodesExtended = createAction(
-  '[Wbs] Set Selected Nodes Extended',
+export const setSuggestedTags = createAction(
+  '[Wbs] Set Suggested Tags',
   props<{ wbsNodesExtended: WbsNodeExtended[] }>()
 );
 
-export const setItemNodesExtended = createAction(
+export const setSelectedTags = createAction(
   '[Wbs] Set Item Nodes Extended',
   props<{ wbsNodesExtended: WbsNodeExtended[] }>()
 );
@@ -156,7 +156,7 @@ const wbsActions = union({
   bulkUpdateDefaultNodes,
   bulkUpdateDefaultNodesSuccess,
   noDefaultNodeToUpdate,
-  setSelectedNodesExtended,
+  setSuggestedTags,
   categorySelected,
 });
 

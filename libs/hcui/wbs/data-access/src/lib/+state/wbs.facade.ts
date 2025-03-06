@@ -27,8 +27,8 @@ export class WbsFacade {
   lastCreatedNode$ = this.store.select(wbsQuery.getLastCreatedNode);
   nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
   defaultNodeCopies$ = this.store.select(wbsQuery.getDefaultNodeCopies);
-  selectedNodesExtended$ = this.store.select(wbsQuery.getSelectedNodesExtended);
-  itemNodesExtended = this.store.selectSignal(wbsQuery.getItemNodesExtended);
+  suggestedTags$ = this.store.select(wbsQuery.getSuggestedTags);
+  selectedTags = this.store.selectSignal(wbsQuery.getSelectedTags);
   selectedCategory$ = this.store.select(wbsQuery.getSelectedCategory);
   allWbsNodes$ = this.store.select(wbsQuery.getAllWbsNodes);
   isCreateWbsTagPopupVisible: WritableSignal<boolean> = signal(false);
@@ -103,12 +103,12 @@ export class WbsFacade {
     this.store.dispatch(WbsActions.createNode({ node: wbsNode }));
   }
 
-  setSelectedNodesExtended(wbsNodesExtended: WbsNodeExtended[]) {
-    this.store.dispatch(WbsActions.setSelectedNodesExtended({ wbsNodesExtended: wbsNodesExtended }));
+  setSuggestedTags(wbsNodesExtended: WbsNodeExtended[]) {
+    this.store.dispatch(WbsActions.setSuggestedTags({ wbsNodesExtended: wbsNodesExtended }));
   }
 
-  setItemNodesExtended(wbsNodesExtended: WbsNodeExtended[]) {
-    this.store.dispatch(WbsActions.setItemNodesExtended({ wbsNodesExtended: wbsNodesExtended }));
+  setSelectedTags(wbsNodesExtended: WbsNodeExtended[]) {
+    this.store.dispatch(WbsActions.setSelectedTags({ wbsNodesExtended: wbsNodesExtended }));
   }
 
   setSelectedCategory(selectedCategory: {

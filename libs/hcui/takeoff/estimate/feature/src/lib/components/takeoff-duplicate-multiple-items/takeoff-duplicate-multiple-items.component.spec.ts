@@ -64,8 +64,8 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
     });
 
     hcuiWbsApi = MockService(HcuiWbsApi, {
-      itemNodesExtended: signal<WbsNodeExtended[]>([]),
-      setItemNodesExtended: jest.fn(),
+      selectedTags: signal<WbsNodeExtended[]>([]),
+      setSelectedTags: jest.fn(),
     });
 
     TestBed.configureTestingModule({
@@ -220,7 +220,7 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
     });
 
     it('should set the selected wbs tags for selected line items when isVisible', () => {
-      const selectedNodesExtended = [
+      const selectedTags = [
         {
           id: '1234',
           nodeName: 'node1',
@@ -245,15 +245,15 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
           treeId: 'treeId3',
         } as WbsNodeExtended,
       ];
-      jest.spyOn(takeoffWbsService, 'getWbsTagsForLineItems').mockReturnValue(selectedNodesExtended);
+      jest.spyOn(takeoffWbsService, 'getWbsTagsForLineItems').mockReturnValue(selectedTags);
 
       createComponent({ visible: true });
 
-      expect(hcuiWbsApi.setItemNodesExtended).toHaveBeenCalledWith(selectedNodesExtended);
+      expect(hcuiWbsApi.setSelectedTags).toHaveBeenCalledWith(selectedTags);
     });
 
     it('should not set the selected wbs tags for selected line items when isVisible=false', () => {
-      const selectedNodesExtended = [
+      const selectedTags = [
         {
           id: '1234',
           nodeName: 'node1',
@@ -278,11 +278,11 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
           treeId: 'treeId3',
         } as WbsNodeExtended,
       ];
-      jest.spyOn(takeoffWbsService, 'getWbsTagsForLineItems').mockReturnValue(selectedNodesExtended);
+      jest.spyOn(takeoffWbsService, 'getWbsTagsForLineItems').mockReturnValue(selectedTags);
 
       createComponent();
 
-      expect(hcuiWbsApi.setItemNodesExtended).not.toHaveBeenCalled();
+      expect(hcuiWbsApi.setSelectedTags).not.toHaveBeenCalled();
     });
   });
 
@@ -299,7 +299,7 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
 
   describe('onSubmit', () => {
     it('should set the wbs properties for the selected line items', () => {
-      const selectedNodesExtended = [
+      const selectedTags = [
         {
           id: '1234',
           nodeName: 'node1',
@@ -319,7 +319,7 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
           treeId: 'treeId3',
         },
       ] as WbsNodeExtended[];
-      jest.spyOn(hcuiWbsApi, 'itemNodesExtended').mockReturnValue(selectedNodesExtended);
+      jest.spyOn(hcuiWbsApi, 'selectedTags').mockReturnValue(selectedTags);
 
       const selectedItems = [
         { id: '1', quantity: 10 } as EstimateLineItem,
@@ -333,11 +333,11 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
 
       expect(takeoffWbsService.setWbsPropertiesForLineItem).toHaveBeenCalledWith(
         selectedItems[0],
-        selectedNodesExtended
+        selectedTags
       );
       expect(takeoffWbsService.setWbsPropertiesForLineItem).toHaveBeenCalledWith(
         selectedItems[1],
-        selectedNodesExtended
+        selectedTags
       );
     });
 

@@ -62,8 +62,8 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
 
     if(this.selectedKeys == null){
       this.isTakeoff = true;
-      this.wbsFacade.selectedNodesExtended$.pipe(take(1)).subscribe((items) => {
-        //if the selectedKeys input is not defined,the selectedNodesExtended from state will be used
+      this.wbsFacade.suggestedTags$.pipe(take(1)).subscribe((items) => {
+        //if the selectedKeys input is not defined,the suggestedTags from state will be used
         if (!this.isSimpleMode) {
           this.selectedKeys = items.map((item) => item.id);
         }
@@ -196,7 +196,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     if (this.isSimpleMode) {
       this.itemSelected.emit($event);
     } else {
-      this.isTakeoff ? this.wbsFacade.setSelectedNodesExtended(this.selectedNodesExtended) : this.wbsFacade.setItemNodesExtended(this.selectedNodesExtended);
+      this.isTakeoff ? this.wbsFacade.setSuggestedTags(this.selectedNodesExtended) : this.wbsFacade.setSelectedTags(this.selectedNodesExtended);
     }
   }
 
@@ -259,7 +259,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     this.selectedNodesKeys = this.getSelectedNodeKeys();
 
     if (!this.isSimpleMode) {
-      this.isTakeoff ? this.wbsFacade.setSelectedNodesExtended(this.selectedNodesExtended) : this.wbsFacade.setItemNodesExtended(this.selectedNodesExtended);
+      this.isTakeoff ? this.wbsFacade.setSuggestedTags(this.selectedNodesExtended) : this.wbsFacade.setSelectedTags(this.selectedNodesExtended);
 
       //set wbs form controls for each selected nodes, when isSimpleMode is false
       if (this.selectedNodesExtended.length > 0) {

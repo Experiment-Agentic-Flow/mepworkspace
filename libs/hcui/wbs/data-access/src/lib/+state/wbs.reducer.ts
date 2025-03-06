@@ -16,9 +16,9 @@ export interface WbsState {
   deletedNodes: WbsNode[];
   nodesLoaded: boolean;
   //Represents the nodes set during takeoff. Used during takeoff actions
-  selectedNodesExtended: WbsNodeExtended[];
+  suggestedTags: WbsNodeExtended[];
   //Represents the nodes of the estimate line item. Used during edit and duplicate actions
-  itemNodesExtended: WbsNodeExtended[];
+  selectedTags: WbsNodeExtended[];
   //This property is populated only when an estimate line item is created
   lastCreatedNode: WbsNode;
   additionalTreesToCreate: { treeId: string; treeName: string }[];
@@ -38,8 +38,8 @@ export const initialState: WbsState = {
   activeNodes: [],
   deletedNodes: [],
   nodesLoaded: false,
-  selectedNodesExtended: [],
-  itemNodesExtended: [],
+  suggestedTags: [],
+  selectedTags: [],
   lastCreatedNode: null,
   additionalTreesToCreate: [],
   isWbsUpdateInProgress: false,
@@ -66,18 +66,18 @@ export const reducer = createReducer(
   on(WbsActions.loadNodes, (state) => ({
     ...state,
     nodesLoaded: false,
-    selectedNodesExtended: [],
-    itemNodesExtended: [],
+    suggestedTags: [],
+    selectedTags: [],
     activeNodes: [],
     deletedNodes: [],
   })),
-  on(WbsActions.setSelectedNodesExtended, (state, action) => ({
+  on(WbsActions.setSuggestedTags, (state, action) => ({
     ...state,
-    selectedNodesExtended: cloneDeep(action.wbsNodesExtended),
+    suggestedTags: cloneDeep(action.wbsNodesExtended),
   })),
-  on(WbsActions.setItemNodesExtended, (state, action) => ({
+  on(WbsActions.setSelectedTags, (state, action) => ({
     ...state,
-    itemNodesExtended: cloneDeep(action.wbsNodesExtended),
+    selectedTags: cloneDeep(action.wbsNodesExtended),
   })),
   on(WbsActions.loadNodesSuccess, (state, action) => {
     //activeNodes contains only customer nodes and default nodes that have not been copied and marked as deleted

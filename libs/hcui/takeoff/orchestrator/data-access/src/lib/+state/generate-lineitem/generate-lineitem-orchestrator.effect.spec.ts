@@ -32,7 +32,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         id: '',
         annotations: [],
       }),
-      selectedNodesExtended$: of([]),
+      suggestedTags$: of([]),
     };
 
     actions$ = new ReplaySubject(1);
@@ -421,7 +421,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           isSelected: true,
         },
       ];
-      stateService.selectedNodesExtended$ = of(selectedNodes);
+      stateService.suggestedTags$ = of(selectedNodes);
       jest.spyOn(takeoffWbsBuilderService, 'setWbsPropertiesForLineItem');
 
       stateService.currentAnnotation$ = of(<any>{
@@ -534,8 +534,8 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       const selectedEstimateIdBehaviorSubject = new BehaviorSubject(undefined);
       stateService.selectedEstimateId$ = selectedEstimateIdBehaviorSubject.asObservable();
 
-      const selectedNodesExtendedBehaviorSubject = new BehaviorSubject(undefined);
-      stateService.selectedNodesExtended$ = selectedNodesExtendedBehaviorSubject.asObservable();
+      const suggestedTagsBehaviorSubject = new BehaviorSubject(undefined);
+      stateService.suggestedTags$ = suggestedTagsBehaviorSubject.asObservable();
 
       const isFittingGenerationEnabledBehaviorSubject = new BehaviorSubject(undefined);
       autoFittings.isFittingGenerationEnabled$ = isFittingGenerationEnabledBehaviorSubject.asObservable();
@@ -582,7 +582,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       currentAnnotationBehaviorSubject.next(currentAnnotation);
       selectedDrawingBehaviorSubject.next(selectedDrawing);
       selectedEstimateIdBehaviorSubject.next(selectedEstimateId);
-      selectedNodesExtendedBehaviorSubject.next([]);
+      suggestedTagsBehaviorSubject.next([]);
       isFittingGenerationEnabledBehaviorSubject.next(false);
       featureDevAutomaticFittingsPreviewBehaviorSubject.next(false);
       fittingsSolutionsBehaviorSubject.next([]);
@@ -635,7 +635,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       currentAnnotationBehaviorSubject.next(currentAnnotation);
       selectedDrawingBehaviorSubject.next(selectedDrawing);
       selectedEstimateIdBehaviorSubject.next(selectedEstimateId);
-      selectedNodesExtendedBehaviorSubject.next([]);
+      suggestedTagsBehaviorSubject.next([]);
       isFittingGenerationEnabledBehaviorSubject.next(false);
       featureDevAutomaticFittingsPreviewBehaviorSubject.next(false);
       fittingsSolutionsBehaviorSubject.next([]);

@@ -55,7 +55,7 @@ export class WbsTagSelectComponent {
   });
 
   selectedTag = computed<WbsNodeExtended>(() => {
-    return this.wbsFacade.itemNodesExtended()?.find((tag) => tag.treeId === this.wbsTreeId());
+    return this.wbsFacade.selectedTags()?.find((tag) => tag.treeId === this.wbsTreeId());
   });
 
   readonly isClearIconVisible = computed<boolean>(() => {
@@ -92,9 +92,9 @@ export class WbsTagSelectComponent {
       }
     }
     const updatedTags = this.wbsFacade
-      .itemNodesExtended()
+      .selectedTags()
       .map((tag) => (tag.treeId === newSelection.treeId ? newSelection : tag));
-    this.wbsFacade.setItemNodesExtended(updatedTags);
+    this.wbsFacade.setSelectedTags(updatedTags);
   }
 
   onCreateNewTagClick() {

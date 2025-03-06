@@ -21,7 +21,7 @@ describe('TakeoffOrchestratorDataAccessStateService', () => {
   };
 
   const wbsFacadeStub = <any>{
-    selectedNodesExtended$: of([{ id: '12345' }]),
+    suggestedTags$: of([{ id: '12345' }]),
   };
 
   beforeEach(() => {
@@ -74,13 +74,13 @@ describe('TakeoffOrchestratorDataAccessStateService', () => {
     expect(emits[0]).toEqual({ id: '5678' });
   });
 
-  it('should set "selectedNodesExtended$" to value of "selectedNodesExtended$" from the wbs facade', () => {
+  it('should set "suggestedTags$" to value of "suggestedTags$" from the wbs facade', () => {
     const wbsFacade = TestBed.inject(WbsFacade);
-    wbsFacade.selectedNodesExtended$ = of(<any>[{ id: '5678' }]);
+    wbsFacade.suggestedTags$ = of(<any>[{ id: '5678' }]);
 
     const emits = [];
     const subject = TestBed.inject(TakeoffOrchestratorDataAccessStateService);
-    subject.selectedNodesExtended$.subscribe((e) => emits.push(e));
+    subject.suggestedTags$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual([{ id: '5678' }]);
   });
