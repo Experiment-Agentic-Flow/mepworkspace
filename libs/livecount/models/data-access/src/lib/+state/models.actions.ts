@@ -21,6 +21,9 @@ export enum ModelsActionTypes {
   saveTemplate = '[Models] Save Template',
   saveTemplateSuccess = '[Models] Save Template Success',
   saveTemplateFailure = '[Models] Save Template Failure',
+  deleteTemplate = '[Models] Delete Template',
+  deleteTemplateSuccess = '[Models] Delete Template Success',
+  deleteTemplateFailure = '[Models] Delete Template Failure',
   getAllTemplates = '[Models] Get All Templates',
   getAllTemplatesSuccess = '[Models] Get All Templates Success',
 }
@@ -64,5 +67,8 @@ export const saveTemplateFailure = createAction(
   ModelsActionTypes.saveTemplateFailure,
   props<{template: Template }>()
 );
+export const deleteTemplate = createAction(ModelsActionTypes.deleteTemplate, props<{template: Template }>());
+export const deleteTemplateSuccess = createAction(ModelsActionTypes.deleteTemplateSuccess, props<{template: Template }>());
+export const deleteTemplateFailure = createAction(ModelsActionTypes.deleteTemplateFailure, props<{template: Template }>());
 export const getAllTemplates = createAction(ModelsActionTypes.getAllTemplates);
 export const getAllTemplatesSuccess = createAction(ModelsActionTypes.getAllTemplatesSuccess, props<{templates: Template[] }>());

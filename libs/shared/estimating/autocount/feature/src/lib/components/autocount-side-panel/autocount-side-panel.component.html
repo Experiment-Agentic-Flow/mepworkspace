@@ -76,13 +76,16 @@
               <i class="modus-icons" aria-hidden="true" *ngIf="searchResult.isAutomated">stars</i>
             </span>
             <div
-              id="searchItemNameContainer_{{ i }}"
+              id="searchItemNameContainer_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{ i }}"
               class="nameContainer"
               (click)="$event.stopPropagation(); onShowSearchResult(searchResult)"
             >
               {{ getSearchTitle(searchResult) }}
             </div>
-            <div id="searchItemActionContainer_{{ i }}" class="actionsContainer">
+            <div
+              id="searchItemActionContainer_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{ i }}"
+              class="actionsContainer"
+            >
               <span class="searchItemSpinner" [mepSpinner]="!searchResult.isDone" [mepSpinnerSize]="'small'"></span>
               <div
                 class="searchItemMatches"
@@ -92,18 +95,17 @@
                 {{ searchResult.matches?.length - searchResult.totalCounted }}/{{ searchResult.matches?.length }}
               </div>
               <button
-                id="deletePrimarySearchButton{{ i }}"
+                id="deletePrimarySearchButton_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{ i }}"
                 class="ticons ticons-trash_outline searchItemDelete"
                 [disabled]="searchResult.isAutomated"
                 (click)="deleteSearchResult(searchResult.searchId); $event.stopPropagation()"
               ></button>
               <dx-tooltip
                 *ngIf="searchResult.isAutomated"
-                target="#deletePrimarySearchButton{{ i }}"
+                target="#deletePrimarySearchButton_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{ i }}"
                 position="top"
                 showEvent="dxhoverstart"
                 hideEvent="dxhoverend"
-                [hideOnOutsideClick]="false"
               >
                 <div *dxTemplate="let searchResult of 'content'">{{ t('automateTakeoffCannotBeDeleted') }}</div>
               </dx-tooltip>
