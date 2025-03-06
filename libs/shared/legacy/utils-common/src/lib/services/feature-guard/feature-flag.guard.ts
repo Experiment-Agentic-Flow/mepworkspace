@@ -1,44 +1,31 @@
-import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
-import { Observable, of } from 'rxjs';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
-@Injectable({
-  providedIn: 'root',
-})
-export class FeatureFlagGuard  {
-  constructor(private stateService: StateService, private router: Router) {}
+export const canActivateWithFeatureFlag: CanActivateFn = (next) => {
+  const stateService = inject(StateService);
+  const router = inject(Router);
 
-  buildTree(url: string): Observable<UrlTree> {
-    const tree: UrlTree = this.router.parseUrl(url);
-    return of(tree);
+  return stateService.featureFlagData$.pipe(
+    switchMap((featureFlagData) => {
+      if (featureFlagData[next.data?.featureFlagGuard?.name]) {
+        return of(true);
+      }
+
+      // Else: redirect to default home path or a custom path
+      let redirect = '';
+      const redirectTo = next.data?.featureFlagGuard?.redirectTo;
+      const useDefaultRedirect = next.data?.featureFlagGuard?.useDefaultRedirect;
+      if (useDefaultRedirect === false && redirectTo !== '') {
+        redirect = redirectTo;
+      }
+      return buildTree(redirect);
+    })
+  );
+
+  function buildTree(url: string) {
+    return of(router.parseUrl(url));
   }
-
-  canActivate(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
-    return this.activateRoute(next);
-  }
-
-  canActivateChild(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
-    return this.activateRoute(next);
-  }
-
-  activateRoute(next: ActivatedRouteSnapshot) {
-    return this.stateService.featureFlagData$.pipe(
-      switchMap((featureFlagData) => {
-        if (featureFlagData[next.data?.featureFlagGuard?.name]) {
-          return of(true);
-        }
-
-        // Else: redirect to default home path or a custom path
-        let redirect = '';
-        const redirectTo = next.data?.featureFlagGuard?.redirectTo;
-        const useDefaultRedirect = next.data?.featureFlagGuard?.useDefaultRedirect;
-        if (useDefaultRedirect === false && redirectTo !== '') {
-          redirect = redirectTo;
-        }
-        return this.buildTree(redirect);
-      })
-    );
-  }
-}
+};

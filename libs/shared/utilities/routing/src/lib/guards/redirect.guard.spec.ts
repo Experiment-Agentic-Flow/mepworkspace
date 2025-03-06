@@ -1,26 +1,39 @@
-import { TestBed } from '@angular/core/testing';
-
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute } from '@angular/router';
+import { MockService } from 'ng-mocks';
+import { EMPTY, Subject } from 'rxjs';
 import { RedirectGuard } from './redirect.guard';
 
 describe('RedirectGuard', () => {
-  let guard: RedirectGuard;
+  let component: RedirectGuard;
+  let fixture: ComponentFixture<RedirectGuard>;
+  let activatedRoute: ActivatedRoute;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [RedirectGuard],
-      declarations: [],
+  beforeEach(async () => {
+    activatedRoute = MockService(ActivatedRoute, {
+      params: EMPTY,
     });
 
-    guard = TestBed.inject(RedirectGuard);
+    await TestBed.configureTestingModule({
+      providers: [{ provide: ActivatedRoute, useValue: activatedRoute }],
+    }).compileComponents();
   });
 
-  it('should be created', () => {
-    expect(guard).toBeTruthy();
-  });
+  function createComponent() {
+    fixture = TestBed.createComponent(RedirectGuard);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
 
-  it('should set valid external url parameter of route into window.location.href', () => {
-    const route = <any>{ params: { externalUrl: 'valid-url' } };
-    guard.window = <any>{
+    return component;
+  }
+
+  it('should set valid external url parameter of route into window.location.href', async () => {
+    const route = { externalUrl: 'valid-url' };
+    const activatedRoute$ = new Subject<{ externalUrl: string }>();
+    activatedRoute.params = activatedRoute$;
+
+    createComponent();
+    component.window = <any>{
       location: {
         _href: 'default-url',
         get href() {
@@ -32,17 +45,8 @@ describe('RedirectGuard', () => {
       },
     };
 
-    const result = guard.canActivate(route, null);
+    activatedRoute$.next(route);
 
-    expect(result).toEqual(false);
-    expect(guard.window.location.href).toEqual('valid-url');
-  });
-
-  it('should return false when invalid external url parameter of route', () => {
-    const route = <any>{ params: { externalUrl: null } };
-
-    const result = guard.canActivate(route, null);
-
-    expect(result).toEqual(false);
+    expect(component.window.location.href).toEqual('valid-url');
   });
 });

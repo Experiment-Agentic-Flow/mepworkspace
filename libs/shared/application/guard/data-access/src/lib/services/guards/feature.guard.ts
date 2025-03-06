@@ -1,43 +1,31 @@
-import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
-import { Observable, of } from 'rxjs';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
-@Injectable({
-  providedIn: 'root',
-})
-export class FeatureGuard  {
-  constructor(private stateService: StateService, private router: Router) {}
+export const canActivateWithFeature: CanActivateFn = (next) => {
+  const stateService = inject(StateService);
+  const router = inject(Router);
 
-  canActivate(route: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
-    return this.activateRoute(route);
-  }
-  canActivateChild(childRoute: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
-    return this.activateRoute(childRoute);
-  }
+  return stateService.license$.pipe(
+    switchMap((license) => {
+      if (license.features.indexOf(next.data?.featureGuard?.name) > -1) {
+        return of(true);
+      }
 
-  private activateRoute(next: ActivatedRouteSnapshot) {
-    return this.stateService.license$.pipe(
-      switchMap((license) => {
-        if (license.features.indexOf(next.data?.featureGuard?.name) > -1) {
-          return of(true);
-        }
+      // Else: redirect to default home path or a custom path
+      let redirect = '';
+      const redirectTo = next.data?.featureGuard?.redirectTo;
+      const useDefaultRedirect = next.data?.featureGuard?.useDefaultRedirect;
+      if (useDefaultRedirect === false && redirectTo !== '') {
+        redirect = redirectTo;
+      }
+      return buildTree(redirect);
+    })
+  );
 
-        // Else: redirect to default home path or a custom path
-        let redirect = '';
-        const redirectTo = next.data?.featureGuard?.redirectTo;
-        const useDefaultRedirect = next.data?.featureGuard?.useDefaultRedirect;
-        if (useDefaultRedirect === false && redirectTo !== '') {
-          redirect = redirectTo;
-        }
-        return this.buildTree(redirect);
-      })
-    );
+  function buildTree(url: string) {
+    return of(router.parseUrl(url));
   }
-
-  private buildTree(url: string): Observable<UrlTree> {
-    const tree: UrlTree = this.router.parseUrl(url);
-    return of(tree);
-  }
-}
+};

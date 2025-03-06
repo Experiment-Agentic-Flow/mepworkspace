@@ -1,44 +1,56 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { librariesRoutes } from '@hcworkspace/ecui/shared/cost-library/feature';
+import { CostTypeTableComponent } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { estimatingRoutes } from '@hcworkspace/ecui/shared/estimates/feature';
+import { EditFormulaComponent, FormulasComponent } from '@hcworkspace/ecui/shared/formulas/feature';
+import { KeyQuantityTypeTableComponent } from '@hcworkspace/ecui/shared/keyquantitytypes/feature';
 import {
-  WbsCreateComponent,
+  DatabaseResolver,
+  DatabaseTablesResolver,
+  LabEqCrewContainerComponent,
+  LabEqDatabasesContainer,
+  LabEqDatabaseTablesContainer,
+  LabEqRateTableComponent,
+  RateTableMemberResolverService,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { projectsRoutes } from '@hcworkspace/ecui/shared/projects/feature';
+import { UnitComponent, UnitsResolver } from '@hcworkspace/ecui/shared/units/feature';
+import {
   WbsComponent,
+  WbsCreateComponent,
   WbsHierarchyTableComponent,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
-import { UnitComponent, UnitsResolver } from '@hcworkspace/ecui/shared/units/feature';
-import { FormulasComponent } from '@hcworkspace/ecui/shared/formulas/feature';
-import { EditFormulaComponent } from '@hcworkspace/ecui/shared/formulas/feature';
-import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
-import { projectsRoutes } from '@hcworkspace/ecui/shared/projects/feature';
-import { CostTypeTableComponent } from '@hcworkspace/ecui/shared/cost-types/feature';
-import { MepLoginAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { AccessGuard } from './services/guards/access.guard';
-import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
-import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
-import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/estimating/drawings/feature';
-import { ROUTE_PATHS } from './app.constants';
+import { LoginComponent } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
-  LogoutComponent,
   canActivateWithValidAuthentication,
+  LogoutComponent,
 } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import {
-  LabEqRateTableComponent,
-  DatabaseResolver,
-  LabEqDatabasesContainer,
-  DatabaseTablesResolver,
-  LabEqDatabaseTablesContainer,
-  RateTableMemberResolverService,
-  LabEqCrewContainerComponent,
-} from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
-import { KeyQuantityTypeTableComponent } from '@hcworkspace/ecui/shared/keyquantitytypes/feature';
+import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
+import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/estimating/drawings/feature';
+import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
+import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
+import { ROUTE_PATHS } from './app.constants';
+import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
+import { AccessGuard } from './services/guards/access.guard';
 
 const authGuards: any[] = [canActivateWithValidAuthentication, AccessGuard];
 
 const appRoutes: Routes = [
-  { path: ROUTE_PATHS.EXTERNAL_REDIRECT, component: RedirectGuard, canActivate: [RedirectGuard] },
+  {
+    path: ROUTE_PATHS.EXTERNAL_REDIRECT,
+    component: RedirectComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
   {
     path: ROUTE_PATHS.LOGOUT,
     component: LogoutComponent,
@@ -68,8 +80,34 @@ const appRoutes: Routes = [
   },
   { path: ROUTE_PATHS.ACCESS_FORBIDDEN, component: AccessForbiddenComponent },
   { path: '', redirectTo: ROUTE_PATHS.ESTIMATES, pathMatch: 'full' },
-  { path: ROUTE_PATHS.LOGIN, component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
-  { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
+  {
+    path: ROUTE_PATHS.LOGIN,
+    component: LoginComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: 'login/:code',
+    component: LoginComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
   { path: ROUTE_PATHS.LIBRARIES, children: [...librariesRoutes], canActivate: [...authGuards] },
   { path: ROUTE_PATHS.LIBRARIES + '/system-tables', children: [...librariesRoutes], canActivate: [...authGuards] },
   { path: 'wbs/create', component: WbsCreateComponent, canActivate: [...authGuards] },
@@ -172,8 +210,6 @@ const appRoutes: Routes = [
 ];
 
 @NgModule({
-  providers: [RedirectGuard],
-  declarations: [RedirectGuard],
   imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
   exports: [RouterModule],
 })

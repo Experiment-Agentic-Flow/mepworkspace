@@ -8,7 +8,7 @@ export const singleLineDiagramRoutes: Route[] = [
   {
     path: '',
     // canActivate: [canActivateWithValidAuthentication],
-    // canDeactivate: [CanDeactivateGuard],
+    // canDeactivate: [canDeactivate],
     component: SingleLineDiagramComponent,
     // resolve: {
     //   SummaryResolverService,

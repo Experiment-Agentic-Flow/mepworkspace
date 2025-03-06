@@ -1,39 +1,41 @@
-import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot } from '@angular/router';
+import { Component } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { take } from 'rxjs';
 import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
 import { MepCredentialService } from '../services/mep-credential.service';
 
-@Injectable({
-  providedIn: 'root',
+@Component({
+  selector: 'mep-login',
+  template: '',
+  standalone: true,
 })
-export class MepLoginAuthenticateGuard  {
+export class LoginComponent {
   public window = window;
 
   constructor(
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private mepCredentialService: MepCredentialService
-  ) {}
+    activatedRoute: ActivatedRoute,
+    mepAuthenticateFacade: MepAuthenticateFacade,
+    mepCredentialService: MepCredentialService
+  ) {
+    activatedRoute.queryParams.pipe(take(1)).subscribe((queryParams) => {
+      const redirectUrl = mepCredentialService.redirectUrl;
+      const clientIdQ = mepCredentialService.clientIdQ;
+      const clientId = mepCredentialService.consumerKey;
+      const productId = mepCredentialService.productId;
+      const isAutomation = new URL(this.window.location.href).searchParams.get('automation');
+      const { code, accesstoken, token } = queryParams;
 
-  canActivate(route: ActivatedRouteSnapshot): boolean {
-    const redirectUrl = this.mepCredentialService.redirectUrl;
-    const clientIdQ = this.mepCredentialService.clientIdQ;
-    const clientId = this.mepCredentialService.consumerKey;
-    const productId = this.mepCredentialService.productId;
-    const isAutomation = new URL(this.window.location.href).searchParams.get('automation');
-    const { code, accesstoken, token } = route.queryParams;
-
-    const accessToken = accesstoken || token;
-    if (accessToken) {
-      this.mepAuthenticateFacade.authorize(accessToken);
-    } else if (code === undefined) {
-      const tpaasUrl = isAutomation
-        ? this.mepCredentialService.tpaasUrl?.replace('?', '?identity_provider=trimble_automation&')
-        : this.mepCredentialService.tpaasUrl;
-      this.window.location.href = tpaasUrl + redirectUrl + clientIdQ + clientId;
-    } else {
-      this.mepAuthenticateFacade.login(code, productId);
-    }
-
-    return false;
+      const accessToken = accesstoken || token;
+      if (accessToken) {
+        mepAuthenticateFacade.authorize(accessToken);
+      } else if (code === undefined) {
+        const tpaasUrl = isAutomation
+          ? mepCredentialService.tpaasUrl?.replace('?', '?identity_provider=trimble_automation&')
+          : mepCredentialService.tpaasUrl;
+        this.window.location.href = tpaasUrl + redirectUrl + clientIdQ + clientId;
+      } else {
+        mepAuthenticateFacade.login(code, productId);
+      }
+    });
   }
 }

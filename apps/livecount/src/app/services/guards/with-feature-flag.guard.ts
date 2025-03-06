@@ -4,7 +4,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 
-export const canActivateWithFeatureFlag: CanActivateFn = (next) => {
+export const canActivateWithoutFeatureFlag: CanActivateFn = (next) => {
   const featureFlagsApi = inject(FeatureFlagsApi);
   const router = inject(Router);
 

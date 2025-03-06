@@ -1,35 +1,78 @@
 import { Routes } from '@angular/router';
-import { MepLoginAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LoginComponent } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
-  LogoutComponent,
   canActivateWithValidAuthentication,
+  LogoutComponent,
 } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import { canActivateWithValidSelectedCustomerRegionAndAcceptedTerms } from '@hcworkspace/shared/application/guard/data-access';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
-import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
-import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
-import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
-import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
-import {
-  MaterialsComponent,
-  HvacProjectsComponent,
-  ShellComponent,
-  UnderConstructionComponent,
-  StandardsComponent,
-} from '@hcworkspace/shared/hvac/standards/feature';
 import { UserSettingsComponent } from '@hcworkspace/shared/hvac/hvac-settings/feature';
-import { menuType } from './menu/menu-type';
-import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
 import { ProjectIdGuard, ShopGuard } from '@hcworkspace/shared/hvac/standards/data-access';
+import {
+  HvacProjectsComponent,
+  MaterialsComponent,
+  ShellComponent,
+  StandardsComponent,
+  UnderConstructionComponent,
+} from '@hcworkspace/shared/hvac/standards/feature';
+import { canActivateWithFeatureFlag } from '@hcworkspace/shared/legacy/utils-common';
+import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
+import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
+import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
+import { menuType } from './menu/menu-type';
 
 export const routes: Routes = [
-  { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
-  { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
-  { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
+  {
+    path: 'externalRedirect',
+    component: RedirectComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: 'login',
+    component: LoginComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: 'login/:code',
+    component: LoginComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
   { path: '', redirectTo: 'home', pathMatch: 'full' },
   {
     path: 'home',
     component: ShellComponent,
-    canActivate: [canActivateWithValidAuthentication, AccessGuard, FeatureFlagGuard],
+    canActivate: [
+      canActivateWithValidAuthentication,
+      canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
+      canActivateWithFeatureFlag,
+    ],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -49,7 +92,12 @@ export const routes: Routes = [
   {
     path: 'materials',
     component: MaterialsComponent,
-    canActivate: [canActivateWithValidAuthentication, AccessGuard, FeatureFlagGuard, ShopGuard],
+    canActivate: [
+      canActivateWithValidAuthentication,
+      canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
+      canActivateWithFeatureFlag,
+      ShopGuard,
+    ],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -69,7 +117,12 @@ export const routes: Routes = [
   {
     path: 'standards',
     component: StandardsComponent,
-    canActivate: [canActivateWithValidAuthentication, AccessGuard, FeatureFlagGuard, ShopGuard],
+    canActivate: [
+      canActivateWithValidAuthentication,
+      canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
+      canActivateWithFeatureFlag,
+      ShopGuard,
+    ],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -89,7 +142,12 @@ export const routes: Routes = [
   {
     path: 'projects',
     component: HvacProjectsComponent,
-    canActivate: [canActivateWithValidAuthentication, AccessGuard, FeatureFlagGuard, ShopGuard],
+    canActivate: [
+      canActivateWithValidAuthentication,
+      canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
+      canActivateWithFeatureFlag,
+      ShopGuard,
+    ],
     resolve: { data: ProjectsResolverService },
     data: {
       topBarElements: {
@@ -110,7 +168,13 @@ export const routes: Routes = [
   {
     path: 'projects/:projectId/standards',
     component: StandardsComponent,
-    canActivate: [canActivateWithValidAuthentication, AccessGuard, FeatureFlagGuard, ShopGuard, ProjectIdGuard],
+    canActivate: [
+      canActivateWithValidAuthentication,
+      canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
+      canActivateWithFeatureFlag,
+      ShopGuard,
+      ProjectIdGuard,
+    ],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -198,7 +262,7 @@ export const routes: Routes = [
   },
   {
     path: 'usersettings',
-    canActivate: [canActivateWithValidAuthentication, FeatureFlagGuard],
+    canActivate: [canActivateWithValidAuthentication, canActivateWithFeatureFlag],
     component: UserSettingsComponent,
     data: {
       topBarElements: {
