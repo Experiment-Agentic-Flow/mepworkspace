@@ -1,139 +1,83 @@
-import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
-import { EMPTY, of } from 'rxjs';
-import { FeatureGuard } from './feature.guard';
-import { MockService } from 'ng-mocks';
-import { RouterTestingModule } from '@angular/router/testing';
-import { StateService } from '../../application-services/state.service';
 import { TestBed } from '@angular/core/testing';
+import { ActivatedRouteSnapshot, GuardResult, Router, UrlTree } from '@angular/router';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import { MockService } from 'ng-mocks';
+import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { canActivateWithFeature } from './feature.guard';
 
-describe('FeatureGuard', () => {
-  let guard: FeatureGuard;
+describe('canActivateWithFeature', () => {
   let router: Router;
   let state: StateService;
 
   beforeEach(() => {
+    router = MockService(Router, {
+      parseUrl: (url) => {
+        return {
+          toString: () => url,
+        } as UrlTree;
+      },
+    });
+
     state = MockService(StateService);
     state.license$ = EMPTY;
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
-      providers: [{ provide: StateService, useValue: state }],
+      providers: [
+        { provide: Router, useValue: router },
+        { provide: StateService, useValue: state },
+      ],
     });
-    guard = TestBed.inject(FeatureGuard);
-    router = TestBed.inject(Router);
   });
 
-  it('should be created', () => {
-    expect(guard).toBeTruthy();
+  it('should activate the route if license contains the feature', async () => {
+    const next: ActivatedRouteSnapshot = <any>{
+      data: {
+        featureGuard: { name: 'feature' },
+      },
+    };
+    const trimbleLicense = {
+      features: ['feature'],
+    } as TrimbleLicense;
+
+    state.license$ = of(trimbleLicense);
+
+    const result = await TestBed.runInInjectionContext(() =>
+      firstValueFrom(canActivateWithFeature(next, undefined) as Observable<GuardResult>)
+    );
+    expect(result).toBe(true);
   });
 
-  describe('canActivate', () => {
-    it('should activate the route if license contains the feature', (done) => {
+  [
+    { useDefaultRedirect: true, redirectTo: '', expected: '' },
+    { useDefaultRedirect: true, redirectTo: 'url', expected: '' },
+    { useDefaultRedirect: false, redirectTo: '', expected: '' },
+    { useDefaultRedirect: false, redirectTo: 'url', expected: 'url' },
+  ].forEach((testCase) => {
+    it(`should navigate the ${
+      testCase.expected
+    } route if license does NOT contains the feature and use default redirect is ${
+      testCase.useDefaultRedirect
+    } and redirect to is ${JSON.stringify(testCase.redirectTo)}`, async () => {
       const next: ActivatedRouteSnapshot = <any>{
         data: {
-          featureGuard: { name: 'feature' },
+          featureGuard: {
+            name: 'feature',
+            useDefaultRedirect: testCase.useDefaultRedirect,
+            redirectTo: testCase.redirectTo,
+          },
         },
       };
       const trimbleLicense = {
-        features: ['feature'],
+        features: ['feature_CORE'],
       } as TrimbleLicense;
 
       state.license$ = of(trimbleLicense);
 
-      guard.canActivate(next).subscribe((result) => {
-        expect(result).toBe(true);
-        done();
-      });
-    });
-
-    [
-      { useDefaultRedirect: true, redirectTo: '', expected: '' },
-      { useDefaultRedirect: true, redirectTo: 'url', expected: '' },
-      { useDefaultRedirect: false, redirectTo: '', expected: '' },
-      { useDefaultRedirect: false, redirectTo: 'url', expected: 'url' },
-    ].forEach((testCase) => {
-      it(`should navigate the ${
-        testCase.expected
-      } route if license does NOT contains the feature and use default redirect is ${
-        testCase.useDefaultRedirect
-      } and redirect to is ${JSON.stringify(testCase.redirectTo)}`, (done) => {
-        const next: ActivatedRouteSnapshot = <any>{
-          data: {
-            featureGuard: {
-              name: 'feature',
-              useDefaultRedirect: testCase.useDefaultRedirect,
-              redirectTo: testCase.redirectTo,
-            },
-          },
-        };
-        const trimbleLicense = {
-          features: ['feature_CORE'],
-        } as TrimbleLicense;
-
-        state.license$ = of(trimbleLicense);
-
-        guard.canActivate(next).subscribe((result) => {
-          let expected = router.parseUrl(`${testCase.expected}`);
-          expect(result as UrlTree).toEqual(expected);
-          done();
-        });
-      });
-    });
-  });
-
-  describe('canActivateChild', () => {
-    it('should activate the route if license contains the feature', (done) => {
-      const next: ActivatedRouteSnapshot = <any>{
-        data: {
-          featureGuard: { name: 'feature' },
-        },
-      };
-      const trimbleLicense = {
-        features: ['feature'],
-      } as TrimbleLicense;
-
-      state.license$ = of(trimbleLicense);
-
-      guard.canActivateChild(next).subscribe((result) => {
-        expect(result).toBe(true);
-        done();
-      });
-    });
-
-    [
-      { useDefaultRedirect: true, redirectTo: '', expected: '' },
-      { useDefaultRedirect: true, redirectTo: 'url', expected: '' },
-      { useDefaultRedirect: false, redirectTo: '', expected: '' },
-      { useDefaultRedirect: false, redirectTo: 'url', expected: 'url' },
-    ].forEach((testCase) => {
-      it(`should navigate the ${
-        testCase.expected
-      } route if license does NOT contains the feature and use default redirect is ${
-        testCase.useDefaultRedirect
-      } and redirect to is ${JSON.stringify(testCase.redirectTo)}`, (done) => {
-        const next: ActivatedRouteSnapshot = <any>{
-          data: {
-            featureGuard: {
-              name: 'feature',
-              useDefaultRedirect: testCase.useDefaultRedirect,
-              redirectTo: testCase.redirectTo,
-            },
-          },
-        };
-        const trimbleLicense = {
-          features: ['feature_CORE'],
-        } as TrimbleLicense;
-
-        state.license$ = of(trimbleLicense);
-
-        guard.canActivateChild(next).subscribe((result) => {
-          let expected = router.parseUrl(`${testCase.expected}`);
-          console.log(expected);
-          expect(result as UrlTree).toEqual(expected);
-          done();
-        });
-      });
+      const result = await TestBed.runInInjectionContext(() =>
+        firstValueFrom(canActivateWithFeature(next, undefined) as Observable<GuardResult>)
+      );
+      expect((result as UrlTree).toString()).toEqual(testCase.expected);
     });
   });
 });

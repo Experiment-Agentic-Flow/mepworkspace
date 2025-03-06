@@ -26,7 +26,7 @@ import { CompanyWbsComponent } from './containers/company-wbs/company-wbs.compon
 import { CompanyTagsComponent } from './containers/company-tags/company-tags.component';
 import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { CompanyWbsBreadcrumbResolver } from './services/company-wbs-breadcrumb.resolver';
-import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
+import { canActivateWithValidSelectedCustomerRegionAndAcceptedTerms } from '@hcworkspace/shared/application/guard/data-access';
 import { CompanyWbsTagsResolver } from './services/company-wbs-tags.resolver';
 import { EstimateWbsComponent } from './containers/estimate-wbs/estimate-wbs.component';
 import { featureScopeFactory } from './transloco.scope';
@@ -40,7 +40,7 @@ export const companyWbsRoutes: Route[] = [
     path: '',
     component: CompanyWbsComponent,
     pathMatch: 'full',
-    canActivate: [canActivateWithValidAuthentication, AccessGuard],
+    canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
     data: {
       menuType: 'Home',
       menuItemIds: ['menuCompanyWBS'],
@@ -59,7 +59,7 @@ export const companyWbsRoutes: Route[] = [
     path: ':companyWbsCategory',
     component: CompanyTagsComponent,
     pathMatch: 'full',
-    canActivate: [canActivateWithValidAuthentication, AccessGuard],
+    canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
     data: {
       menuType: 'Home',
       menuItemIds: ['menuCompanyWBS'],
@@ -81,7 +81,11 @@ export const estimateWbsRoutes: Route[] = [
     path: '',
     component: EstimateWbsComponent,
     pathMatch: 'full',
-    canActivate: [canActivateWithValidAuthentication, AccessGuard, canActivateEstimateWbs],
+    canActivate: [
+      canActivateWithValidAuthentication,
+      canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
+      canActivateEstimateWbs,
+    ],
     data: {
       estimateWbsGuard: {
         redirectTo: '/all-estimates',
@@ -104,7 +108,11 @@ export const estimateWbsRoutes: Route[] = [
     path: ':estimateWbsCategory',
     component: EstimateTagsComponent,
     pathMatch: 'full',
-    canActivate: [canActivateWithValidAuthentication, AccessGuard, canActivateEstimateWbs],
+    canActivate: [
+      canActivateWithValidAuthentication,
+      canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
+      canActivateEstimateWbs,
+    ],
     data: {
       menuType: 'Estimates',
       menuItemIds: ['menuEstimateWBS'],

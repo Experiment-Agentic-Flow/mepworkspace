@@ -1,23 +1,56 @@
 import { NgModule } from '@angular/core';
+import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
-import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
-import { MepLoginAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LoginComponent } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
+import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
 import { DesktopAccessTokenGuard } from './guards/desktop-access-token.guard';
 import { ProjectIdGuard } from './guards/project-id.guard';
-import { BrowserModule } from '@angular/platform-browser';
 
 const routes: Routes = [
-  { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
+  {
+    path: 'externalRedirect',
+    component: RedirectComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
   {
     path: 'login',
-    component: MepLoginAuthenticateGuard,
-    canActivate: [ProjectIdGuard, MepLoginAuthenticateGuard, DesktopAccessTokenGuard],
+    component: LoginComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+    canActivate: [ProjectIdGuard, DesktopAccessTokenGuard],
   },
   {
     path: 'login/:code',
-    component: MepLoginAuthenticateGuard,
-    canActivate: [MepLoginAuthenticateGuard],
+    component: LoginComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
   },
   {
     path: '',
@@ -28,8 +61,6 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  providers: [RedirectGuard],
-  declarations: [RedirectGuard],
   imports: [BrowserModule, RouterModule.forRoot(routes, {})],
   exports: [RouterModule],
 })

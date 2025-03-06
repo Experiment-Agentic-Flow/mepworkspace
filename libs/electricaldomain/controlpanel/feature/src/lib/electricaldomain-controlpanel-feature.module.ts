@@ -10,7 +10,7 @@ export const controlPanelRoutes: Route[] = [
   {
     path: '',
     // canActivate: [canActivateWithValidAuthentication],
-    // canDeactivate: [CanDeactivateGuard],
+    // canDeactivate: [canDeactivate],
     component: CreateProjectComponent,
     // resolve: {
     //   SummaryResolverService,

@@ -1,21 +1,19 @@
-import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
-import { Injectable, Component } from '@angular/core';
+import { Component } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { take } from 'rxjs';
 
-@Injectable()
 @Component({
   template: '',
-  standalone: false
+  standalone: false,
 })
-// eslint-disable-next-line @angular-eslint/component-class-suffix
-export class RedirectGuard  {
+export class RedirectComponent {
   public window = window;
 
-  constructor() {}
-
-  canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean {
-    if (route.params.externalUrl) {
-      this.window.location.href = route.params.externalUrl;
-    }
-    return false;
+  constructor(activatedRoute: ActivatedRoute) {
+    activatedRoute.params.pipe(take(1)).subscribe((params) => {
+      if (params.externalUrl) {
+        this.window.location.href = params.externalUrl;
+      }
+    });
   }
 }

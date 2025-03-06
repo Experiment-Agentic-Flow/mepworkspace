@@ -4,7 +4,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { ChangeAssociatedProjectComponent, JobsComponent, jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
 import { ModelsResolver } from '@hcworkspace/livecount/models/feature';
 import { ManageProjectComponent, projectRoutes } from '@hcworkspace/livecount/projects/feature';
-import { MepLoginAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LoginComponent } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
   LogoutComponent,
   canActivateWithValidAuthentication,
@@ -13,20 +13,20 @@ import { AUX_OUTLET_NAME, TopBarElements } from '@hcworkspace/shared/application
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
 import { DrawingsResolver, drawingRoutes } from '@hcworkspace/shared/estimating/drawings/feature';
 import { AllEstimatesResolverService } from '@hcworkspace/shared/estimating/estimates/feature';
-import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
+import { canActivateWithFeatureFlag } from '@hcworkspace/shared/legacy/utils-common';
 import {
   CustomerResolverService,
   InvalidLicenseComponent,
   MepCustomerComponent,
 } from '@hcworkspace/shared/platform/mep-license/feature';
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
-import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+import { canDeactivate, RedirectComponent } from '@hcworkspace/shared/utilities/routing';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 import { canActivateCustomerSelection } from './services/guards/customer-selection.guard';
 import { canActivateWithConnectLicense } from './services/guards/with-connect-license.guard';
-import { canActivateWithFeatureFlag } from './services/guards/with-feature-flag.guard';
+import { canActivateWithoutFeatureFlag } from './services/guards/with-feature-flag.guard';
 import { canActivateWithSelectedJob } from './services/guards/with-selected-job.guard';
 import { canActivateWithSelectedProject } from './services/guards/with-selected-project.guard';
 import { canActivateWithStandaloneBrowserApp } from './services/guards/with-standalone-browser-app.guard';
@@ -36,7 +36,20 @@ import { SetJobComponent } from './set-job/set-job.component';
 
 const routes: Routes = [
   { path: '', redirectTo: ROUTE_PATHS.ALL_JOBS, pathMatch: 'full' },
-  { path: ROUTE_PATHS.EXTERNAL_REDIRECT, component: RedirectGuard, canActivate: [RedirectGuard] },
+  {
+    path: ROUTE_PATHS.EXTERNAL_REDIRECT,
+    component: RedirectComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
   {
     path: ROUTE_PATHS.EULA,
     loadChildren: () =>
@@ -127,7 +140,7 @@ const routes: Routes = [
       canActivateWithStandaloneBrowserApp,
       canActivateWithConnectLicense,
     ],
-    canDeactivate: [CanDeactivateGuard],
+    canDeactivate: [canDeactivate],
     resolve: { ProjectsResolverService, AllEstimatesResolverService },
     data: {
       standaloneBrowserAppGuard: { redirectTo: ROUTE_PATHS.DRAWINGS },
@@ -165,7 +178,7 @@ const routes: Routes = [
       canActivateWithValidAuthentication,
       canActivateWithValidSelectedCustomerAndRegion,
       canActivateWithSelectedJob,
-      FeatureFlagGuard,
+      canActivateWithFeatureFlag,
     ],
     resolve: [ModelsResolver],
     data: {
@@ -183,7 +196,7 @@ const routes: Routes = [
       canActivateWithValidAuthentication,
       canActivateWithValidSelectedCustomerAndRegion,
       canActivateWithSelectedJob,
-      canActivateWithFeatureFlag,
+      canActivateWithoutFeatureFlag,
     ],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
@@ -204,7 +217,7 @@ const routes: Routes = [
       canActivateWithValidAuthentication,
       canActivateWithValidSelectedCustomerAndRegion,
       canActivateWithSelectedJob,
-      FeatureFlagGuard,
+      canActivateWithFeatureFlag,
     ],
     resolve: [ModelsResolver],
     data: {
@@ -238,19 +251,63 @@ const routes: Routes = [
     },
   },
   { path: ROUTE_PATHS.TAKEOFF, redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF, pathMatch: 'full' },
-  { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
-  { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
+  {
+    path: 'login',
+    component: LoginComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: 'login/:code',
+    component: LoginComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
   {
     // this route is used for Classic/CM
     path: 'home/login',
-    component: MepLoginAuthenticateGuard,
-    canActivate: [MepLoginAuthenticateGuard],
+    component: LoginComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
   },
   {
     // this route is used for Anywhere
     path: 'home/login2',
-    component: MepLoginAuthenticateGuard,
-    canActivate: [MepLoginAuthenticateGuard],
+    component: LoginComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
   },
   {
     path: ROUTE_PATHS.REGION,
@@ -354,8 +411,6 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  providers: [RedirectGuard],
-  declarations: [RedirectGuard],
   imports: [BrowserModule, RouterModule.forRoot(routes, { paramsInheritanceStrategy: 'always' })],
   exports: [RouterModule],
 })

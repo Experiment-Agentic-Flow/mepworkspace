@@ -35,7 +35,7 @@ import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SummaryNotificationsComponent } from './components/summary-notifications/summary-notifications.component';
 import { NotificationService } from './services/notification.service';
 import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
+import { canDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { SummaryNotficationCellTemplateComponent } from './components/summary-grid/templates/summary-notification-cell-template.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SummaryDrawingGroupingTemplateComponent } from './components/summary-grid/templates/summary-drawing-grouping-template.component';
@@ -59,7 +59,7 @@ export const summaryRoutes: Route[] = [
   {
     path: '',
     canActivate: [canActivateWithValidAuthentication],
-    canDeactivate: [CanDeactivateGuard],
+    canDeactivate: [canDeactivate],
     component: SummaryComponent,
     data: {
       breadcrumb: {
