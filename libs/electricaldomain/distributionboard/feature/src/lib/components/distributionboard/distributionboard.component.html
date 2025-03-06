@@ -12,11 +12,15 @@
                 <mat-nav-list>
                     <mat-list-item routerLink="details" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
-                        {{t('distributionboard.navigation.details')}}
+                        <span [ngClass]="{ 'error':  hasDetailsValidationErrorsSignal() }">
+                            {{t('distributionboard.navigation.details')}}
+                        </span>
                     </mat-list-item>
                     <mat-list-item routerLink="boardloadingmethod" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
-                        {{t('distributionboard.navigation.boardLoadingMethod')}}
+                        <span [ngClass]="{ 'error':  hasBoardLoadingMethodValidationErrorsSignal() }">
+                            {{t('distributionboard.navigation.boardLoadingMethod')}}
+                        </span>
                     </mat-list-item>
                     <mat-list-item routerLink="incomerprotection" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
@@ -39,12 +43,17 @@
     <div class="common-footer">
         <div class="common-footer-button-container">
             <button class="common-footer-button" style="width: 100%;" (click)="saveDb()"
-                [disabled]="!(isApplyEnabled$ | async)">
-                <span *ngIf="(isApplying$ | async)">
-                    <modus-spinner color="white" size=".5rem"></modus-spinner>
-                    &nbsp;{{t('distributionboard.window.applyingState')}}...
-                </span>
-                <span *ngIf="!(isApplying$ | async)">{{t('distributionboard.window.applyBtn')}}</span>
+                [disabled]="!isApplyEnabledSignal()">
+
+                @if (isApplying$ | async) {
+                    <span>
+                        <modus-spinner color="white" size=".5rem"></modus-spinner>
+                        &nbsp;{{t('distributionboard.window.applyingState')}}...
+                    </span>
+                }
+                @else {
+                    <span>{{t('distributionboard.window.applyBtn')}}</span>
+                }
             </button>
         </div>
     </div>

@@ -43,3 +43,12 @@ export const setLocalDemandThreshold = createAction('[Set Db Local Demand Thresh
 export const setVoltageDropReserve = createAction('[Set Db Voltage Drop Reserve]', props<{ voltageDropReserve: number }>());
 
 export const setApplyEnabled = createAction('[Enable Db Apply button]', props<{isApplyEnabled: boolean}>());
+
+export const validityChecked = createAction(
+    '[Distribution Board Settings] Validity Checked',
+     props<{ isValid: boolean, validationSection:string, validationGroup:string, validationName: string }>()
+);
+export const groupValidityAsserted = createAction(
+    '[Distribution Board Settings] Group Validity Asserted',
+     props<{ validationSection:string, validationGroup:string }>()
+);
