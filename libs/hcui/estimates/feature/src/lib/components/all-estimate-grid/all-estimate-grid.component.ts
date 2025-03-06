@@ -7,7 +7,7 @@ import { Estimate, EstimateInfo, LaborUnits } from '@hcworkspace/shared/estimati
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { cloneDeep } from 'lodash';
-import { filter, take, timer, withLatestFrom } from 'rxjs';
+import { filter, timer, withLatestFrom } from 'rxjs';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
@@ -15,7 +15,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { FeatureFlags } from '../../../../../feature-flags';
+// eslint-disable-next-line @nx/enforce-module-boundaries
+import { FeatureFlags } from '../../../../../hcui-estimate-flags';
 
 @Component({
   selector: 'mep-hcui-all-estimate-grid',
@@ -156,6 +157,6 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   }
 
   private isValidMcaaToken() {
-    return !this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_UKLicense) && this.mcaaApi.mcaaAuthDetails().mcaaTokenExpired === false;
+    return !this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_UKLicense)() && this.mcaaApi.mcaaAuthDetails().mcaaTokenExpired === false;
   }
 }
