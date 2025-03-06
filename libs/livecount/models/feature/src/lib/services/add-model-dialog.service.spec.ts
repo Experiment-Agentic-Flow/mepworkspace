@@ -369,5 +369,40 @@ describe('AddModelDialogService', () => {
         expect(templateEditedSpy).not.toHaveBeenCalled();
       });
     });
+
+    describe('getCurrentSelectedData', () => {
+      it('should return current selected data', () => {
+        const selectedItemTypes = [
+          { id: 'wall', name: 'Wall' },
+        ];
+        const selectedModelProperties = [
+          { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
+          { id: 'NetSurfaceArea,Trimble Connect Quantity Data', name: 'NetSurfaceArea', setName: 'Trimble Connect Quantity Data', type: 'number' },
+          { id: 'NetVolume,Trimble Connect Quantity Data', name: 'NetVolume', setName: 'Trimble Connect Quantity Data', type: 'number' },
+        ];
+        const quantityFieldMappings = [
+            { id: 'netVolume' as keyof typeof MappingQuantities, name: 'NetVolume' as MappingQuantities, mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'] },
+            { id: 'bottomSurfaceArea' as keyof typeof MappingQuantities, name: 'BottomSurfaceArea' as MappingQuantities, mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'] },
+        ];
+        const toiBuilderProperties = ['Assembly Code,Identity Data'];
+  
+        jest.spyOn(service[`selectedItemTypes`], 'getValue').mockReturnValue(selectedItemTypes);
+        jest.spyOn(service[`selectedModelProperties`], 'getValue').mockReturnValue(selectedModelProperties);
+        jest.spyOn(service[`selectedQuantityFieldMappings`], 'getValue').mockReturnValue(quantityFieldMappings);
+        jest.spyOn(service[`selectedToiBuilderProperties`], 'getValue').mockReturnValue(toiBuilderProperties);
+  
+        const result = service.getCurrentSelectedData();
+  
+        expect(result).toEqual({
+          selectedItemTypes: ['wall'],
+          selectedProperties: ['Assembly Code,Identity Data', 'NetSurfaceArea,Trimble Connect Quantity Data', 'NetVolume,Trimble Connect Quantity Data'],
+          mappedQuantities: [
+            { quantityName: 'netVolume', mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'] },
+            { quantityName: 'bottomSurfaceArea', mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'] },
+          ],
+          selectedToiBuilderProperties: ['Assembly Code,Identity Data'],
+        });
+      });
+    });
   });
 });
