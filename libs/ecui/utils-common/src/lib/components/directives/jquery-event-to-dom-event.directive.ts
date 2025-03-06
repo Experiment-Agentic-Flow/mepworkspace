@@ -10,8 +10,8 @@ import $ from 'jquery';
  * value of the $event.
  */
 @Directive({
-  // tslint:disable-next-line: directive-selector
-  selector: '[jquery-event-to-dom-event]'
+  selector: '[jquery-event-to-dom-event]',
+  standalone: false
 })
 export class JQueryEventToDomEventDirective implements OnChanges, OnDestroy {
   // It supports multiple events "show.bs.dropdown, hide.bs.dropdown"

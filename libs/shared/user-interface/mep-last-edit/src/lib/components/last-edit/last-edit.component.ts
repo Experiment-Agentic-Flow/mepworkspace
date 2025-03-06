@@ -6,6 +6,7 @@ import { TranslocoService } from '@ngneat/transloco';
   selector: 'mep-grid-last-edit',
   templateUrl: './last-edit.component.html',
   styleUrls: ['./last-edit.component.scss'],
+  standalone: false
 })
 export class MEPLastEditComponent implements OnChanges {
   @Input() lastModifiedDate: Date;

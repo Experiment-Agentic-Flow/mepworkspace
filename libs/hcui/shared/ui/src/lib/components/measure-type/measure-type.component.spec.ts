@@ -8,22 +8,34 @@ import { MeasureTypeComponent } from './measure-type.component';
 import { Component, Directive, Input } from '@angular/core';
 
 
-@Directive({ selector: '[value]' })
+@Directive({
+  selector: '[value]',
+  standalone: false
+})
 class ValueStubDirective {
   @Input() value;
 }
 
-@Directive({ selector: '[disabled]' })
+@Directive({
+  selector: '[disabled]',
+  standalone: false
+})
 class DisabledStubDirective {
   @Input() disabled;
 }
 
-@Directive({ selector: '[ngModel]' })
+@Directive({
+  selector: '[ngModel]',
+  standalone: false
+})
 class NgModelStubDirective {
   @Input() ngModel;
 }
 
-@Component({selector: '[ng-option]', template: ''})
+@Component({
+  selector: '[ng-option]', template: '',
+  standalone: false
+})
 class NgOptionStubComponent{
   @Input() value;
 }

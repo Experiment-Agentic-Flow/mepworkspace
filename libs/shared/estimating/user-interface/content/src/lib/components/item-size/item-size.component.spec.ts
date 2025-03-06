@@ -7,7 +7,10 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { ItemSizeComponent } from './item-size.component';
 
-@Component({ selector: 'ng-option', template: '' })
+@Component({
+  selector: 'ng-option', template: '',
+  standalone: false
+})
 class NgOptionStubComponent {
   @Input() value;
 }

@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CanvasTooltipInfo,
   DecorationSpecialTypes,
@@ -8,6 +9,9 @@ import {
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import DataSerializer from '../core/data-serializer';
+import Utilities from '../core/utilities';
+import { UncountUtils } from '../core/utilities.uncount';
 
 @Injectable({
   providedIn: 'root',
@@ -16,14 +20,31 @@ export class CursorEventsProcessor {
   private mostRecentMouseEvent: MouseEvent;
   private lastCanvasMouseEvent: MouseEvent;
 
-  constructor(private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
+  constructor(
+    private annotatonObjectInfo: AnnotationObjectInfo,
+    private dataSerializer: DataSerializer,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private utilities: Utilities
+  ) {}
 
   onMouseDown(e: MouseEvent, target: FabricObject) {
     this.registerMostRecentMouseEvent(e);
   }
 
-  onMouseUp(e: MouseEvent) {
+  onMouseUp(e: MouseEvent, target: FabricObject) {
     this.registerMostRecentMouseEvent(e);
+
+    if (UncountUtils.isUncountActive() && this.annotatonObjectInfo.isTakeoffType(target)) {
+      target.counted = !target.counted;
+      this.utilities.setObjectSpecialStyle(target);
+      this.dataSerializer.saveGroupByObject(target, {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+        runEnded: false,
+      });
+    }
   }
 
   onMouseOver(e: MouseEvent, target) {

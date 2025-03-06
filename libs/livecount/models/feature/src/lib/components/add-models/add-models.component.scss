@@ -1,5 +1,4 @@
 @import 'trimbleThemes/theme.scss';
-
 ::ng-deep .add-model-dialog {
   #selectItemTypesTitle {
     padding-left: 20px;
@@ -83,19 +82,31 @@
     }
   }
 
-  .add-model-template-dropdown {
-    width: 443px;
-    padding-left: 20px;
-    padding-top: 18px;
+  .template-container {
+    padding: 20px 20px 0 20px;
   }
 
-  .template-dropdown-label{
+  .template-selection {
+    display: flex;
+    gap: 1rem;
+    align-items: end;
+    .add-model-template-dropdown {
+      width: 443px;
+
+      ::ng-deep .ng-select.ng-select-single:not(.ignore-overrides) .ng-option.ng-option-selected::before {
+        right: 21px;
+      }
+    }
+  }
+
+  .template-label{
     font-family: $sans-serif;
     font-weight: $font-weight-bold;
     font-size: $font-size-small;
     line-height: 18px;
     letter-spacing: 0.15px;
     color:  $col_gray_8;
+    margin: 0;
   }
 
   .template-dropdown-header {
@@ -103,6 +114,25 @@
     font-size: $font-size-regular;
     font-family: $primary-font;
     padding-left: 3px;
+  }
+
+  .template-dropdown-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    .delete-template-button {
+      background: none;
+      border: none;
+      color: $col_neutral_gray_6;
+      opacity: 0;
+      transition: opacity 0.3s;
+      i {
+        vertical-align: middle;
+      }
+    }
+    &:hover .delete-template-button {
+      opacity: 1;
+    }
   }
 
   .add-model-templates-count{
@@ -113,6 +143,17 @@
   .ng-dropdown-header {
     border: none;
     padding-top: 7px;
+  }
+
+  .edited-tag {
+    padding: 2px 8px 2px 4px;
+    align-items: center;
+    width: auto;
+    border-radius: 2px;
+    background-color: $col_gray_11;
+    color: $col_gray_13;
+    font-weight: bold;
+    margin-left: 10px;
   }
 }
 
@@ -141,6 +182,16 @@
   }
 }
 
+::ng-deep mep-custom-dialog div#modalContainer {
+  div#modalMessage.modal-message{
+    width: 96%;
+  }
+
+  button#modalSubmit.btn.btn-primary.modal-button {
+    background-color: #0063A3 !important;
+  }
+}
+
 .back-button {
   @extend .theme-button;
   @include theme-btn(
@@ -157,5 +208,30 @@
     null,
     null
   );
+}
+
+.header {
+  font-weight: bold;
+}
+
+.save-as-new-template {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+
+  .input-label {
+    margin-bottom: 0;
+    font-size: $font-size-12;
+  }
+  
+  .buttons-container {
+    display: flex;
+    justify-content: end;
+    gap: 1rem;
+  }
+}
+
+.form-group {
+  margin: 0;
 }
 

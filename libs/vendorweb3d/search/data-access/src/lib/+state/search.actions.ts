@@ -1,12 +1,13 @@
 import { createAction, props } from '@ngrx/store';
-import { TreeNode } from '@hcworkspace/vendorweb3d/search/model';
-import { Paginated, Product } from '@hcworkspace/vendorweb3d/shared/model';
+import { PaginatedProduct, TreeNode } from '@hcworkspace/vendorweb3d/search/model';
+import { Product } from '@hcworkspace/vendorweb3d/shared/model';
 import { Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import { FilterParam, Filters, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dSearchState } from './search.reducer';
 
 export const loadTreeData = createAction('[TreeView] Load Tree Data');
 export const loadTreeDataSuccess = createAction('[TreeView] Load Tree Data Success', props<{ nodes: TreeNode[] }>());
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const loadTreeDataFailure = createAction('[TreeView] Load Tree Data Failure', props<{ errorMessage: any }>());
 
 export const selectSchedule = createAction('[TreeView] Select Schedule', props<{ selectedSchedule: Schedule }>());
@@ -28,8 +29,9 @@ export const loadProducts = createAction(
 );
 export const loadProductsSuccess = createAction(
   '[Search] Load Products Success',
-  props<{ products: Paginated<Product>; mode: string; filters: Filters }>()
+  props<{ products: PaginatedProduct; mode: string; filters: Filters }>()
 );
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const loadProductsFailure = createAction('[Search] Load Products Failure', props<{ errorMessage: any }>());
 
 export const clearSearchResults = createAction('[Search] Clear Search Results');

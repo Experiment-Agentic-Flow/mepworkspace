@@ -9,6 +9,7 @@ import { ColorVm } from './color-vm';
   selector: 'sysque-select-color',
   templateUrl: './sysque-select-color.component.html',
   styleUrls: ['./sysque-select-color.component.scss'],
+  standalone: false
 })
 export class SysqueSelectColorComponent {
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();

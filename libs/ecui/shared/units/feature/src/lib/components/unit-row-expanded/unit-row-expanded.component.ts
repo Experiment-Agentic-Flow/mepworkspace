@@ -5,7 +5,8 @@ import { EditingUnitRow } from '@hcworkspace/ecui/shared/units/data-access';
 @Component({
   selector: 'twineworkspace-unit-row-expanded',
   templateUrl: './unit-row-expanded.component.html',
-  styleUrls: ['./unit-row-expanded.component.scss']
+  styleUrls: ['./unit-row-expanded.component.scss'],
+  standalone: false
 })
 export class UnitRowExpandedComponent implements OnInit {
   @Input() unitRow: EditingUnitRow;

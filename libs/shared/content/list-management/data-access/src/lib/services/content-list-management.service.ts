@@ -84,9 +84,13 @@ export class ContentListManagementService {
     return this.httpClient.patch<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}`, body);
   }
 
-  loadListItems(listId: string, sourceFilters: string[] = []): Observable<ContentListItem[]> {
+  loadListItems(listId: string, sourceFilters: string[] = [], orderBy?: string): Observable<ContentListItem[]> {
     const queryParams = new URLSearchParams();
     sourceFilters.forEach((filter) => queryParams.append('sourceFilters', `${encodeURIComponent(filter)}`));
+
+    if (!!orderBy) {
+      queryParams.append('orderBy', orderBy);
+    }
 
     return this.httpClient
       .get<{
@@ -141,6 +145,15 @@ export class ContentListManagementService {
       `${this.listManagementBaseURI}/contentlist/items/unsetSanitizedProperties`,
       body
     );
+  }
+
+  moveListItem(itemId: string, lowerBoundId?: string, upperBoundId?: string): Observable<void> {
+    const body = {
+      lowerBoundId,
+      upperBoundId,
+    };
+
+    return this.httpClient.post<void>(`${this.listManagementBaseURI}/contentlist/items/${itemId}/move`, body);
   }
 
   private generatePatchOperationsFromPartial(partial: any, basePath: string = ''): any[] {

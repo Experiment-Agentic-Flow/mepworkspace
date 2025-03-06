@@ -6,6 +6,7 @@ import { ValueChangedEvent } from 'devextreme/ui/check_box';
   selector: 'mep-product-tile',
   templateUrl: './product-tile.component.html',
   styleUrl: './product-tile.component.scss',
+  standalone: false
 })
 export class ProductTileComponent {
   @Input() item: Product;
@@ -26,6 +27,10 @@ export class ProductTileComponent {
 
   handleCheckboxClick(event: ValueChangedEvent, data: Product): void {
     event.event?.stopPropagation();
-    event.value ? this.selectProducts.emit(data) : this.removeSelectedProduct.emit(data.id);
+    if (event.value) {
+      this.selectProducts.emit(data);
+    } else {
+      this.removeSelectedProduct.emit(data.id);
+    }
   }
 }

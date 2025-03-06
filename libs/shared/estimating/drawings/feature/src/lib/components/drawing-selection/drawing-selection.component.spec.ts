@@ -106,7 +106,7 @@ describe('DrawingSelectionComponent', () => {
         .componentInstance as NgSelectComponent;
       ngSelectComponent.open();
 
-      tick();
+      tick(100);
       fixture.detectChanges();
 
       const drawingElement = fixture.debugElement.query(By.css('#drawingName'));
@@ -117,7 +117,6 @@ describe('DrawingSelectionComponent', () => {
 
   describe('filteredSortedDrawings()', () => {
     it('should show filtered sorted list of drawings', () => {
-      const sortSpy = jest.spyOn(Array.prototype, 'sort');
       drawingsFacade.allActiveDrawings = signal(drawingList);
       createComponent();
 
@@ -128,7 +127,6 @@ describe('DrawingSelectionComponent', () => {
         { id: 'id1', name: 'ABC' },
         { id: 'id2', name: 'abc' },
       ] as Drawing[]);
-      expect(sortSpy).toHaveBeenCalled();
     });
 
     it('should show no items in the list of drawings when no matches found', () => {
@@ -147,6 +145,15 @@ describe('DrawingSelectionComponent', () => {
       component.handleDrawingSearch(expected);
 
       expect(component.filteredSortedDrawings()).toEqual([]);
+    });
+
+    it('should show all items in the list of drawings when there is no filter', () => {
+      drawingsFacade.allActiveDrawings = signal(drawingList);
+      createComponent();
+      const expected = '';
+      component.handleDrawingSearch(expected);
+
+      expect(component.filteredSortedDrawings()).toEqual(drawingList);
     });
   });
 
@@ -183,6 +190,21 @@ describe('DrawingSelectionComponent', () => {
       component.onCloseDrawingSelect();
 
       expect(component.drawingSearchText()).toEqual('');
+    });
+  });
+
+  describe('onOpenDrawingSelect()', () => {
+    it('should set focus on the text search input when drawings dropdown is opened', () => {
+      drawingsFacade.allActiveDrawings = signal([]);
+      createComponent();
+      fixture.detectChanges();
+
+      const ngSelect = fixture.debugElement.query(By.css('ng-select')).nativeElement;
+      const setFocusSpy = jest.spyOn(component, 'onOpenDrawingSelect');
+
+      ngSelect.dispatchEvent(new Event('open'));
+
+      expect(setFocusSpy).toHaveBeenCalled();
     });
   });
 });

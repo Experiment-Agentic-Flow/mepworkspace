@@ -4,7 +4,7 @@ import { RouterTestingModule } from "@angular/router/testing";
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { createKeyboardEvent, TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
 
-import { DataType } from '@hcworkspace/ecui/utils-common';
+import { DataType } from  '@hcworkspace/ecui/utils-common-model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { filter } from 'rxjs/operators';

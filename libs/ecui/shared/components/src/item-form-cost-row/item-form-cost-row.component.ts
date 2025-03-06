@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges } from "@angular/core";
-import { Observable, Subject, Subscription } from "rxjs";
-import { DataType, DataTypeUtils, FlagField, ValueToText } from "@hcworkspace/ecui/utils-common";
+import { Observable, Subscription } from "rxjs";
+import { DataTypeUtils } from "@hcworkspace/ecui/utils-common";
+import { DataType, ValueToText } from '@hcworkspace/ecui/utils-common-model';
 import { CostType } from "@hcworkspace/ecui/shared/cost-types/data-access";
 import { CostLibraryItemService, ItemDto, Item as CLItem, Cost as CLCostItem, CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
@@ -13,21 +14,22 @@ import { TextInputLogicMode } from "libs/ecui/ui-common/src/lib/components/texti
 import { TextInputRules } from "@hcworkspace/ecui/utils-common";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { DataEntryMode } from "@hcworkspace/ecui/utils-common";
-import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
-import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TrackableChangeUpdate } from "@hcworkspace/ecui/ui-common";
+import { DataEntryMode } from '@hcworkspace/ecui/utils-common-model';
+import { TranslationLanguageChanged, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
+import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from "@hcworkspace/ecui/ui-common";
 import { Item, ItemRow, ItemUpdate, RecalcedChanges } from "libs/ecui/shared/cost-library/feature/src/lib/item-row";
 import { LabEqCrewDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { ChooseCrewResult } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
 import { LabEqService } from "libs/ecui/shared/labor-equip-databases/feature/src/lib/utils/labeq-service";
 
 @Component({
-    // tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "item-form-cost-row",
     templateUrl: "./item-form-cost-row.component.html",
     styleUrls: [
         "./item-form-cost-row.component.css"
-    ]
+    ],
+  standalone: false
 })
 export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
     static selectCrewButtonFieldName = "SelectCrew";

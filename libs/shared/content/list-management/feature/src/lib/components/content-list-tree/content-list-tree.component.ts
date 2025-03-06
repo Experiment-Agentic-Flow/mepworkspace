@@ -41,6 +41,7 @@ import { OperationToastService } from '../../services/operation-toast.service';
   selector: 'mep-content-list-tree',
   templateUrl: './content-list-tree.component.html',
   styleUrls: ['./content-list-tree.component.scss'],
+  standalone: false
 })
 export class ContentListTreeComponent implements OnInit, OnChanges {
   @Input() categories: string[];

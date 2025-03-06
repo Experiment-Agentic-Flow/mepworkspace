@@ -8,6 +8,7 @@ import { takeWhile } from 'rxjs/operators';
   selector: 'mep-subaddquote',
   templateUrl: './subaddquote.component.html',
   styleUrls: ['./subaddquote.component.scss'],
+  standalone: false
 })
 export class SubaddquoteComponent implements OnInit, OnDestroy {
   alive = true;

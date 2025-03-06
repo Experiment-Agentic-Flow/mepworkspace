@@ -45,5 +45,6 @@ export class StyleConstants {
     unlinkedOpacity: 40 / 100,
     circleOpacity: 10 / 100,
     fillOpacity: 10 / 100,
+    penOpacity: 100 / 100,
   };
 }

@@ -12,13 +12,17 @@ validateDevExtremeLicense();
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-download-previous-version-cell-template> </mep-download-previous-version-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [];
   columns = [];
 }
 
-@Pipe({ name: 'transloco' })
+@Pipe({
+  name: 'transloco',
+  standalone: false
+})
 class TranslocoStub implements PipeTransform {
   transform(value: any, ...args: any[]) {
     return value;

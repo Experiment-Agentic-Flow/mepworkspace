@@ -10,12 +10,18 @@ import { Directive, Input } from '@angular/core';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TakeoffMode } from '../../models/takeoff-mode';
 
-@Directive({ selector: '[readOnly]' })
+@Directive({
+  selector: '[readOnly]',
+  standalone: false
+})
 class ReadOlnyStubDirective {
   @Input() readOnly;
 }
 
-@Directive({ selector: '[formGroup]' })
+@Directive({
+  selector: '[formGroup]',
+  standalone: false
+})
 class FormGroupStubDirective {
   @Input() formGroup;
 }

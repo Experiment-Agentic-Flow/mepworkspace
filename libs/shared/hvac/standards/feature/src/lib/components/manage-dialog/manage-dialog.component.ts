@@ -7,7 +7,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
-    selector: 'mep-hvac-manage-dialog',
+  selector: 'mep-hvac-manage-dialog',
     templateUrl: './manage-dialog.component.html',
     styleUrls: ['./manage-dialog.component.scss'],
     standalone: true,

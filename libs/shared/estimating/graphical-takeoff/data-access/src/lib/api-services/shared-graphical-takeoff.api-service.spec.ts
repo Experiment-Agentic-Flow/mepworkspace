@@ -236,6 +236,18 @@ describe('SharedGraphicalTakeoffApiService', () => {
     expect(sharedGraphicalTakeoffFacade.selectAnnotationsByGroupIds).toHaveBeenCalledWith(['group-id'], false);
   });
 
+  it('selectAnnotationsByMeasurementIdsOnDrawing should call facade', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    api.selectAnnotationsByMeasurementIdsOnDrawing(['measurement-id'], 'drawing-id', false);
+
+    expect(sharedGraphicalTakeoffFacade.selectAnnotationsByMeasurementIdsOnDrawing).toHaveBeenCalledWith(
+      ['measurement-id'],
+      'drawing-id',
+      false
+    );
+  });
+
   it('setMergeMode should call facade', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
 

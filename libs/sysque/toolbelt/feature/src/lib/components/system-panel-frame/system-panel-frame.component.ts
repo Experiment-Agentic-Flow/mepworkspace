@@ -53,6 +53,7 @@ import { SystemOperationsService } from '../system-operations/system-operations.
   selector: 'sysque-system-panel-frame',
   templateUrl: './system-panel-frame.component.html',
   styleUrls: ['./system-panel-frame.component.scss'],
+  standalone: false
 })
 export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() addFittingMode: boolean;
@@ -420,6 +421,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.checkBoxConfigs = [];
     this.panelsList = [];
     this.disableApplyBtn = true;
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
   public updateCopyPasteValues(): void {

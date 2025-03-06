@@ -5,7 +5,8 @@ import { TranslocoService } from '@ngneat/transloco';
 @Component({
   selector: 'mep-measure-type',
   templateUrl: './measure-type.component.html',
-  styleUrls: ['./measure-type.component.scss']
+  styleUrls: ['./measure-type.component.scss'],
+  standalone: false
 })
 export class MeasureTypeComponent implements OnInit {
   @Input() selectedMeasureType: ItemMeasureType

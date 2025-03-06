@@ -10,8 +10,8 @@ import { KeyCombination } from "./KeyCombination";
  * ```
  */
 @Directive({
-    // tslint:disable-next-line: directive-selector
-    selector: "[keysdown]"
+  selector: "[keysdown]",
+  standalone: false
 })
 export class KeysDownDirective {
 

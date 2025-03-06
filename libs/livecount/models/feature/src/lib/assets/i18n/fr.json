@@ -1,84 +1,108 @@
 {
-    "noModelList": {
-      "title": "Il n'y a pas de modèles à afficher!",
-      "message": "Cliquez sur Ajouter des modèles pour ajouter votre premier modèle à cette liste."
+  "noModelList": {
+    "title": "Il n'y a pas de modèles à afficher!",
+    "message": "Cliquez sur Ajouter des modèles pour ajouter votre premier modèle à cette liste."
+  },
+  "newModelList": {
+    "name": "Nom",
+    "status": "Statut",
+    "dateFormat": "jj/mm/aaaa",
+    "uploaded": "Téléchargé",
+    "modelStatus": {
+      "none": "Aucun",
+      "inProgress": "En cours",
+      "complete": "Terminé"
     },
-    "newModelList": {
-      "name": "Nom",
-      "status": "Statut",
-      "dateFormat": "jj/mm/aaaa",
-      "uploaded": "Téléchargé",
-      "modelStatus": {
-        "none": "Aucun",
-        "inProgress": "En cours",
-        "complete": "Terminé"
-      },
-      "addModel": "Ajouter un modèle",
-      "addModelTo": "Ajouter le modèle à",
-      "canSelectMoreFiles": ". Un seul modèle peut être ajouté à la fois.",
-      "modelName": "Nom du modèle",
+    "addModel": "Ajouter un modèle",
+    "addModelTo": "Ajouter le modèle à",
+    "canSelectMoreFiles": ". Un seul modèle peut être ajouté à la fois.",
+    "modelName": "Nom du modèle",
+    "cancel": "Annuler",
+    "addModelBtn": "Ajouter un modèle",
+    "close": "Fermer",
+    "delete": "Supprimer",
+    "continue": "Continuer",
+    "goBack": "Retour",
+    "applyFields": "Appliquer les champs",
+    "deleteModel": {
+      "deleteModelAndTakeoffItems": "Supprimer des éléments de modèle et de relevé",
+      "deleteModelAndTakeoffItemsMessage": "La suppression d'un modèle supprimera également tous les éléments de relevé associés dans votre projet. <br/> <br/> Etes-vous sûr de vouloir supprimer le modèle et les éléments de relevé ? Ça ne peut pas être annulé. <br/> <br/>"
+    },
+    "selectItemTypes": {
+      "title": "Sélectionnez les types d'éléments",
+      "description": "Sélectionnez <b>les types d'éléments</b> à utiliser dans votre métré."
+    },
+    "selectProperties": {
+      "title": "Sélectionnez les propriétés",
+      "description": "Sélectionnez les propriétés disponibles parmi les types d'éléments précédemment sélectionnés à utiliser dans votre métré. Ces propriétés seront également utilisées pour définir vos éléments de relevé. Un maximum de <b>40 propriétés</b> peuvent être sélectionnées.",
+      "search": "Rechercher",
+      "numberOfPropertiesSelected": "propriétés sélectionnés",
+      "listHeaders": {
+        "name": "Nom",
+        "propertySet": "Ensemble de propriétés",
+        "type": "Type"
+      }
+    },
+    "mapQuantities": {
+      "title": "Associer des quantités",
+      "description": "Ajoutez les quantités de relevé que vous souhaitez utiliser pour vos données de quantité de modèle, puis associez les propriétés de quantités de modèle aux quantités de relevé respectives. Seules ces quantités associées seront disponibles au relevé.",
+      "message": "Ajoutez une ou plusieurs quantités de relevé pour commencer.",
+      "header": "Quantités de relevé",
+      "addTakeoffQuantity": "Ajouter quantité de relevé"
+    },
+    "toiBuilder": {
+      "title": "Constructeur de TOI",
+      "description": "Organisez les éléments dans votre gestionnaire de métrés en choisissant les propriétés et en les organisant dans l'ordre souhaité. La séquence des valeurs de propriété dictera la manière dont les composantes de relevé sont classés en éléments de relevé dans votre gestionnaire de relevé.",
+      "warningMessage": "Veuillez noter que des éléments de relevé distincts seront créés au cas où les éléments sous-jacents auraient des types d'éléments différents.",
+      "header": "Constructeur d'éléments de relevé",
+      "propertyStructure": "Propriété Structure",
+      "infoText": "You can drag the properties to reorder them.",
+      "selectProperty": "Sélectionnez une propriété..."
+    },
+    "selectContextMenu": {
+      "all": "Tous"
+    },
+    "addModelTemplate": {
+      "templateDropdownLabel": "Modèle",
+      "savedTemplates": "Modèles enregistrés",
+      "selectTemplate": "Sélectionner le modèle...",
+      "templateEdited": "Édité"
+    },
+    "addModelTakeoffItemsCompleted": "Décrochement 3D terminé",
+    "addModelTakeoffItemsFailed": "Le décollage 3D a échoué"
+  },
+  "saveTemplate": {
+    "title": "Enregistrer le modèle",
+    "description": "Souhaitez-vous enregistrer vos sélections en tant que modèle pour une utilisation future?",
+    "textInputLabel": "Nom du modèle",
+    "continueWithoutSavingBtn": "Continuer sans enregistrer",
+    "saveTemplateBtn": "Enregistrer le modèle"
+  },
+  "deleteTemplate": {
+    "dialog": {
+      "title": "Supprimer le modèle",
+      "description": "Êtes-vous sûr de vouloir supprimer le '{{templateName}}' modèle? Cela ne peut pas être annulé.",
       "cancel": "Annuler",
-      "addModelBtn": "Ajouter un modèle",
-      "close": "Fermer",
-      "delete": "Supprimer",
-      "continue": "Continuer",
-      "goBack": "Retour", 
-      "applyFields": "Appliquer les champs",
-      "deleteModel":{
-        "deleteModelAndTakeoffItems": "Supprimer des éléments de modèle et de relevé",
-        "deleteModelAndTakeoffItemsMessage": "La suppression d'un modèle supprimera également tous les éléments de relevé associés dans votre projet. <br/> <br/> Etes-vous sûr de vouloir supprimer le modèle et les éléments de relevé ? Ça ne peut pas être annulé. <br/> <br/>"
-      },
-      "selectItemTypes":{
-        "title": "Sélectionnez les types d'éléments",
-        "description": "Sélectionnez <b>les types d'éléments</b> à utiliser dans votre métré."
-      },
-      "selectProperties":{
-        "title": "Sélectionnez les propriétés",
-        "description": "Sélectionnez les propriétés disponibles parmi les types d'éléments précédemment sélectionnés à utiliser dans votre métré. Ces propriétés seront également utilisées pour définir vos éléments de relevé. Un maximum de <b>40 propriétés</b> peuvent être sélectionnées.",
-        "search": "Rechercher",
-        "numberOfPropertiesSelected": "propriétés sélectionnés",
-        "listHeaders": {
-          "name": "Nom",
-          "propertySet": "Ensemble de propriétés",
-          "type": "Type"
-        }
-      },
-      "mapQuantities": {
-        "title": "Associer des quantités",
-        "description": "Ajoutez les quantités de relevé que vous souhaitez utiliser pour vos données de quantité de modèle, puis associez les propriétés de quantités de modèle aux quantités de relevé respectives. Seules ces quantités associées seront disponibles au relevé.",
-        "message": "Ajoutez une ou plusieurs quantités de relevé pour commencer.",
-        "header": "Quantités de relevé",
-        "addTakeoffQuantity":"Ajouter quantité de relevé"
-      },
-      "toiBuilder": {
-        "title": "Constructeur de TOI",
-        "description": "Organisez les éléments dans votre gestionnaire de métrés en choisissant les propriétés et en les organisant dans l'ordre souhaité. La séquence des valeurs de propriété dictera la manière dont les composantes de relevé sont classés en éléments de relevé dans votre gestionnaire de relevé.",
-        "warningMessage": "Veuillez noter que des éléments de relevé distincts seront créés au cas où les éléments sous-jacents auraient des types d'éléments différents.",
-        "header": "Constructeur d'éléments de relevé",
-        "propertyStructure": "Propriété Structure",
-        "infoText": "You can drag the properties to reorder them.",
-        "selectProperty": "Sélectionnez une propriété..."
-      },    
-      "selectContextMenu": {
-        "all": "Tous"
-      },
-      "addModelTemplate": {
-      "templateDropdownLabel":"Modèle",
-      "savedTemplates":"Modèles enregistrés",
-      "selectTemplate":"Sélectionner le modèle..."
+      "delete": "Supprimer le modèle"
     },
-      "addModelTakeoffItemsCompleted":"Décrochement 3D terminé",
-      "addModelTakeoffItemsFailed":"Le décollage 3D a échoué"
-    },
-    "saveTemplate": {
-      "title": "Enregistrer le modèle",
-      "description": "Souhaitez-vous enregistrer vos sélections en tant que modèle pour une utilisation future?",
-      "textInputLabel": "Nom du modèle",
-      "continueWithoutSavingBtn": "Continuer sans enregistrer",
-      "saveTemplateBtn": "Enregistrer le modèle"
-    },
-    "validations": {
-      "modelNameRequiredMessage": "Le nom du modèle est requis"
-    }
+    "deleteSuccess": "Votre modèle '{{templateName}}' a été supprimé.",
+    "deleteFail": "Échec de la suppression"
+  },
+  "templateOptions": {
+    "buttonText": "Options de modèle",
+    "headerText": "Options de modèle",
+    "saveAs": "Enregistrer comme nouveau modèle"
+  },
+  "saveAs": {
+    "copy": "Copie",
+    "label": "Entrez un nom pour votre nouveau modèle",
+    "placeholder": "Entrez le nom du modèle",
+    "saveButton": "Enregistrer",
+    "cancelButton": "Annuler",
+    "successMessage": "Votre modèle {{templateName}} a été enregistré",
+    "failMessage": "Échec de l'enregistrement"
+  },
+  "validations": {
+    "modelNameRequiredMessage": "Le nom du modèle est requis"
   }
-  
+}

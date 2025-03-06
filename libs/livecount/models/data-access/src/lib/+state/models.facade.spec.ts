@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ReplaySubject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ModelsFacade } from './models.facade';
@@ -8,7 +8,7 @@ import * as ModelsAction from './models.actions';
 import { AddModelDetails, Model3D, Template, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 
 describe('ModelsFacade', () => {
-  let actions$ = new ReplaySubject(1);
+  let actions$ = new Subject<any>();
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -279,6 +279,22 @@ describe('ModelsFacade', () => {
     });
   });
 
+  describe('deleteTemplate', () => {
+    it('should dispatch a deleteTemplate action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+      const template = {
+        id: 'templateId'
+      } as Template;
+
+      subject.deleteTemplate(template);
+
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(ModelsAction.deleteTemplate({ template }));
+    });
+  });
+
   describe('getAllTemplates', () => {
     it('should dispatch a getAllTemplates action', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -288,6 +304,60 @@ describe('ModelsFacade', () => {
       subject.getAllTemplates();
       const action = dispatchSpy.mock.calls[0][0];
       expect(action).toEqual(ModelsAction.getAllTemplates());
+    });
+  });
+
+  describe('templateSaveResponse$', () => {
+    it('should emit true for success in addition to the template', (done) => {
+      const subject = TestBed.inject(ModelsFacade);
+      const template = { id: 'success' } as Template;
+
+      subject.templateSaveResponse$.subscribe((value) => {
+        expect(value).toEqual({ template, isSuccess: true });
+        done();
+      });
+
+      actions$.next(ModelsAction.saveTemplateSuccess( { template } ));
+    });
+
+    it('should emit false for failure in addition to the template', (done) => {
+      const subject = TestBed.inject(ModelsFacade);
+      const template = { id: 'success' } as Template;
+
+      subject.templateSaveResponse$.subscribe((value) => {
+        expect(value).toEqual({ template, isSuccess: false });
+        done();
+      });
+
+      actions$.next(ModelsAction.saveTemplateFailure( { template } ));
+    });
+  });
+
+  describe('templateDeleteResponse$', () => {
+    it('should emit true for success in addition to the template', (done) => {
+      const subject = TestBed.inject(ModelsFacade);
+      const template = { id: 'success' } as Template;
+
+      subject.templateDeleteResponse$.pipe(
+      ).subscribe((value) => {
+        expect(value).toEqual({ template, isSuccess: true });
+        done();
+      });
+
+      actions$.next(ModelsAction.deleteTemplateSuccess( { template } ));
+    });
+
+    it('should emit false for failure in addition to the template', (done) => {
+      const subject = TestBed.inject(ModelsFacade);
+      const template = { id: 'failure' } as Template;
+
+      subject.templateDeleteResponse$.pipe(
+      ).subscribe((value) => {
+        expect(value).toEqual({ template, isSuccess: false });
+        done();
+      });
+
+      actions$.next(ModelsAction.deleteTemplateFailure( { template } ));
     });
   });
 });

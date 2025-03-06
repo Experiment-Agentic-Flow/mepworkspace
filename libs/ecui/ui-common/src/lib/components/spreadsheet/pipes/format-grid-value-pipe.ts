@@ -6,7 +6,10 @@ import { ViewRow } from '../view/view-row'
 /**
  * Formats a spreadsheet grid value according to the row and column information.
  */
-@Pipe({ name: 'formatGridValue' })
+@Pipe({
+  name: 'formatGridValue',
+  standalone: false
+})
 export class FormatGridValuePipe implements PipeTransform {
     transform(value: any, column: ViewColumn, row: ViewRow): string {
         if (row === undefined || column === undefined)

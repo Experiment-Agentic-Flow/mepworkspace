@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductTileComponent } from './product-tile.component';
 import { Product } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxButtonModule } from 'devextreme-angular';
-import { ImageFallbackDirective } from '@hcworkspace/vendorweb3d/shared/feature';
+import { ImageFallbackDirective } from '../../directives/image-fallback.directive';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
 

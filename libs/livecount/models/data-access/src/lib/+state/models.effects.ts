@@ -100,20 +100,19 @@ export class ModelsEffects {
   private modelProperties(modelId: string): Observable<PropertyInfo[]> {
     return this.modelsService.loadModelProperties(modelId).pipe(
       map((psetDefinition) => {
-        let properties: PropertyInfo[] = [];
+        const properties = new Map<string, PropertyInfo>();
         psetDefinition.items.forEach((pset) => {
           pset.props.forEach((prop) => {
-            let id = prop.name + ',' + pset.name;
-            let propName = prop.name;
-            let setName = pset.name;
-            let type = prop.type;
-            let property: PropertyInfo = { id: id, name: propName, setName: setName, type: type };
-            if (!properties.some((item) => item.id === property.id)) {
-              properties.push(property);
-            }
+            let property: PropertyInfo = {
+              id: `${prop.name},${pset.name}`,
+              name: prop.name,
+              setName: pset.name,
+              type: prop.type
+            };
+            properties.set(property.id, property);
           });
         });
-        return properties;
+        return Array.from(properties.values());
       })
     );
   }
@@ -128,12 +127,31 @@ export class ModelsEffects {
       ofType(ModelsActions.saveTemplate),
       withLatestFrom(this.templateGroupKey$),
       switchMap(([action, groupKey]) =>
-        this.applicationSettingsGroupService.saveApplicationSettingsGroup(
-          groupKey,
-          mapTemplateToSettingsGroup(action.template)
+        this.applicationSettingsGroupService
+          .saveApplicationSettingsGroup(groupKey, mapTemplateToSettingsGroup(action.template))
+          .pipe(
+            map((response) => ModelsActions.saveTemplateSuccess({ template: mapSettingsGroupToTemplate(response) })),
+            catchError(() => of(ModelsActions.saveTemplateFailure({ template: action.template })))
+          )
+      )
+    )
+  );
+
+  deleteTemplate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.deleteTemplate),
+      withLatestFrom(this.templateGroupKey$),
+      concatMap(([action, groupKey]) =>
+        this.applicationSettingsGroupService.deleteApplicationSettingById(groupKey, action.template.id).pipe(
+          map((response) => {
+            if (response) {
+              return ModelsActions.deleteTemplateSuccess({ template: action.template });
+            }
+            return ModelsActions.deleteTemplateFailure({ template: action.template });
+          }),
+          catchError(() => of(ModelsActions.deleteTemplateFailure({ template: action.template })))
         )
-      ),
-      map((response) => ModelsActions.saveTemplateSuccess({ template: mapSettingsGroupToTemplate(response) }))
+      )
     )
   );
 

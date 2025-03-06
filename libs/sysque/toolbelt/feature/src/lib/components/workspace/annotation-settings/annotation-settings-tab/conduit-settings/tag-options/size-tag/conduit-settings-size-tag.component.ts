@@ -15,6 +15,7 @@ import { Subscription } from 'rxjs';
   selector: 'conduit-settings-sysque-size-tag',
   templateUrl: './conduit-settings-size-tag.component.html',
   styleUrls: ['./conduit-settings-size-tag.component.scss'],
+  standalone: false
 })
 export class ConduitSettingsSizeTagComponent implements OnInit, OnDestroy {
   constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) { }
