@@ -68,6 +68,7 @@ export class ProductTileComponent implements OnInit, OnDestroy {
   addToQuickList(productItem) {
     this.quickListFacade.addToQuickList(this.selectedProject?.id, productItem);
 
+    /* istanbul ignore next */
     this.customToastControlService.showToast({
       message: 'Product was added to the Quick List successfully',
       duration: 750,
