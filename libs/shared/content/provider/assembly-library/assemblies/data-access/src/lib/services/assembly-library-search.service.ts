@@ -54,17 +54,19 @@ export class AssemblyLibrarySearchService {
     );
   }
 
-  getRootFolders(): Observable<AssemblyLibraryFolderResponse[]> {
+  getRootFolders(scopeId?: string): Observable<AssemblyLibraryFolderResponse[]> {
     let queryParams = new URLSearchParams();
-    queryParams.append('Categories', 'Estimating:Assemblies');
+    let categories = scopeId ? scopeId : 'Estimating:Assemblies';
+    queryParams.append('Categories', categories);
     return this.httpClient.get<AssemblyLibraryFolderResponse[]>(
       `${this.listManagementBaseURI}/contentlist/lists?${queryParams.toString()}`
     ).pipe(map((response) => response.sort((a, b) => a.description.localeCompare(b.description))));
   }
 
-  getFoldersByParentId(parentId: string): Observable<AssemblyLibraryFolderResponse[]> {
+  getFoldersByParentId(parentId: string, scopeId?: string): Observable<AssemblyLibraryFolderResponse[]> {
     let queryParams = new URLSearchParams();
-    queryParams.append('Categories', 'Estimating:Assemblies');
+    let categories = scopeId ? scopeId : 'Estimating:Assemblies';
+    queryParams.append('Categories', categories);
     queryParams.append('ParentId', parentId);
     return this.httpClient.get<AssemblyLibraryFolderResponse[]>(
       `${this.listManagementBaseURI}/contentlist/lists?${queryParams.toString()}`);
@@ -132,7 +134,7 @@ export class AssemblyLibrarySearchService {
     const topazItems = assembly.items.filter(item => item.source.toLowerCase() === AssemblyItemSourceType.Topaz);
     const topazItemIds = topazItems.map((item) => item.sourceId);
 
-    // items from content list manager 
+    // items from content list manager
     const contentListItems = assembly.items.filter(item => item.source.toLowerCase() === AssemblyItemSourceType.ContentListManager);
     const contentListItemIds = contentListItems && contentListItems.length > 0 ? contentListItems.map((item) => item.sourceId) : [];
 
