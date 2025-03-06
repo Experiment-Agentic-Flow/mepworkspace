@@ -202,6 +202,56 @@ describe('objectFactory', () => {
     });
   });
 
+  describe('buildPenPath()', () => {
+    let pathObject;
+
+    beforeEach(() => {
+      pathObject = {
+        type: 'path',
+        groupType: AnnotationGroupType.pen,
+      };
+    });
+
+    it('should set strokeWidth = 10 when it is < 10 in options', () => {
+      const options = {
+        strokeWidth: 5,
+      };
+      const result = objectFactory.buildPenPath(pathObject, options);
+
+      expect(result.strokeWidth).toEqual(10);
+    });
+
+    it('should set strokeWidth from options', () => {
+      const options = {
+        strokeWidth: 15,
+      };
+      const result = objectFactory.buildPenPath(pathObject, options);
+
+      expect(result.strokeWidth).toEqual(15);
+    });
+
+    it('should set baseStroke as options.highlighterStroke', () => {
+      const options = {
+        baseStroke: '#abc',
+      };
+      const result = objectFactory.buildPenPath(pathObject, options);
+
+      expect((result as any).baseStroke).toEqual(options.baseStroke);
+    });
+
+    it('should set baseStroke as default options.baseStroke', () => {
+      jest
+        .spyOn(annotationStylesApi, 'activeStyle')
+        .mockImplementation(signal({ lineColor: 'pink', linePattern: LinePatternType.Solid } as Style));
+      const options = {
+        highlighterStroke: null,
+      };
+      const result = objectFactory.buildPenPath(pathObject, options);
+
+      expect((result as any).baseStroke).toEqual('pink');
+    });
+  });
+
   describe('getWorkspaceIndexedLabel()', () => {
     describe('if ActiveTool.properties.label is NOT defined', () => {
       it('it should use given label', () => {
