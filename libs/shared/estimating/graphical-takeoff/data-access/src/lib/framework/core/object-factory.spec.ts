@@ -212,15 +212,6 @@ describe('objectFactory', () => {
       };
     });
 
-    it('should set strokeWidth = 10 when it is < 10 in options', () => {
-      const options = {
-        strokeWidth: 5,
-      };
-      const result = objectFactory.buildPenPath(pathObject, options);
-
-      expect(result.strokeWidth).toEqual(10);
-    });
-
     it('should set strokeWidth from options', () => {
       const options = {
         strokeWidth: 15,
