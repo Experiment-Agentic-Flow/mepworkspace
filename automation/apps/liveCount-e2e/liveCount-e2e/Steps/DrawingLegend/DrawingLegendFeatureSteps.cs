@@ -15,6 +15,7 @@ namespace liveCount_e2e.Steps.DrawingLegend
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
+    private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
@@ -22,6 +23,7 @@ namespace liveCount_e2e.Steps.DrawingLegend
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private GraphicalTakeoffAnnotationSidePanelHelper _graphicalTakeoffAnnotationSidePanelHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private ImageComparisonHelper _imageComparisonHelper;
     private bool _isMetric;
     private LengthHelper _lengthHelper;
@@ -36,10 +38,12 @@ namespace liveCount_e2e.Steps.DrawingLegend
      (
      CanvasAnnotationHelper canvasAnnotationHelper,
      CanvasContextMenuHelper canvasContextMenuHelper,
+     CanvasLayerHelper canvasLayerHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
      DebugToolsSidePanelHelper debugToolsSidePanelHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
+     GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
      ImageComparisonHelper imageComparisonHelper,
      WaitHelper waitHelper,
      LengthHelper lengthHelper,
@@ -52,10 +56,12 @@ namespace liveCount_e2e.Steps.DrawingLegend
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
+      _canvasLayerHelper = canvasLayerHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _imageComparisonHelper = imageComparisonHelper;
       _waitHelper = waitHelper;
       _lengthHelper = lengthHelper;
@@ -357,6 +363,38 @@ namespace liveCount_e2e.Steps.DrawingLegend
       // Deselect Annotation
       PointCoords[] deSelectCoords = { new(700, 700) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+    }
+
+    #endregion Scenario
+
+    #region Scenario
+
+    [Then(@"the estimator filters out annotations by layer")]
+    public void ThenTheEstimatorFiltersOutAnnotationsByLayer()
+    {
+      throw new PendingStepException();
+    }
+
+    [When(@"the estimator draws multiple annotation types on two separate layers")]
+    public void WhenTheEstimatorDrawsMultipleAnnotationTypesOnTwoSeparateLayers()
+    {
+      PointCoords[] fivePointDrawCoords = { new(200, 350), new(250, 350), new(350, 350), new(425, 350), new(500, 350) };
+      PointCoords[] threepointDrawCoords = { new(200, 400), new(275, 400), new PointCoords(325, 400) };
+      _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
+      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", fivePointDrawCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _canvasLayerHelper.SelectLayerByNameFromDropdown("Default");
+      _manualCountHelper.DrawUnlinkedManualCountAnnotation(threepointDrawCoords);
+      _graphicalTakeoffAnnotationPage.ClickCanvasDrawingLegendButton();
+      _canvasLeftHandNavigationToolbarPage.ClickFilterAnnotationsPanelButton();
+      _waitHelper.PowerNap("large");
+    }
+
+    [When(@"the estimator filters out annotations by linked state")]
+    public void WhenTheEstimatorFiltersOutAnnotationsByLinkedState()
+    {
+      throw new PendingStepException();
     }
 
     #endregion Scenario
