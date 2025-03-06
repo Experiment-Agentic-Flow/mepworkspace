@@ -35,7 +35,6 @@ describe('EditLineItemOrchestratorEffects', () => {
         id: '',
         annotations: [],
       }),
-      suggestedTags$: of([]),
     };
 
     actions$ = new ReplaySubject(1);

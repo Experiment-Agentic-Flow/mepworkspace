@@ -13,11 +13,13 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, ReplaySubject, of } from 'rxjs';
+import { BehaviorSubject, Observable, ReplaySubject, of } from 'rxjs';
 import { GenerateLineItemOrchestratorEffects } from './generate-lineitem-orchestrator.effect';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 
 describe('GenerateLineItemOrchestratorEffects', () => {
   let actions$: ReplaySubject<Action>;
+  let hcuiWbsApi: HcuiWbsApi;
 
   beforeEach(() => {
     const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
@@ -32,7 +34,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         id: '',
         annotations: [],
       }),
-      suggestedTags$: of([]),
     };
 
     actions$ = new ReplaySubject(1);
@@ -73,6 +74,10 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       fittingsSolutions$: of([]),
     } as any;
 
+    hcuiWbsApi = MockService(HcuiWbsApi, {
+      suggestedTags$: of([]),
+    });
+
     TestBed.configureTestingModule({
       providers: [
         GenerateLineItemOrchestratorEffects,
@@ -83,6 +88,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         },
         { provide: TakeoffWbsBuilderService, useFactory: () => takeoffWbsBuilderServiceStub },
         { provide: TakeoffOrchestratorDataAccessStateServiceInterface, useFactory: () => stateServiceStub },
+        { provide: HcuiWbsApi, useValue: hcuiWbsApi },
         provideMockActions(() => actions$),
         provideMockStore({}),
       ],
@@ -421,7 +427,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           isSelected: true,
         },
       ];
-      stateService.suggestedTags$ = of(selectedNodes);
+      hcuiWbsApi.suggestedTags$ = of(selectedNodes);
       jest.spyOn(takeoffWbsBuilderService, 'setWbsPropertiesForLineItem');
 
       stateService.currentAnnotation$ = of(<any>{
@@ -535,7 +541,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       stateService.selectedEstimateId$ = selectedEstimateIdBehaviorSubject.asObservable();
 
       const suggestedTagsBehaviorSubject = new BehaviorSubject(undefined);
-      stateService.suggestedTags$ = suggestedTagsBehaviorSubject.asObservable();
+      hcuiWbsApi.suggestedTags$ = suggestedTagsBehaviorSubject.asObservable();
 
       const isFittingGenerationEnabledBehaviorSubject = new BehaviorSubject(undefined);
       autoFittings.isFittingGenerationEnabled$ = isFittingGenerationEnabledBehaviorSubject.asObservable();
