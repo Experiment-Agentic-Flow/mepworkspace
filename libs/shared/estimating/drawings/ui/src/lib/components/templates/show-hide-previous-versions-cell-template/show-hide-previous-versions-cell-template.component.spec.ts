@@ -22,7 +22,10 @@ class WrapperComponent {
   isGroupingApplied: boolean;
 }
 
-@Pipe({ name: 'transloco' })
+@Pipe({
+  name: 'transloco',
+  standalone: false
+})
 class TranslocoStub implements PipeTransform {
   transform(value: any, ...args: any[]) {
     return value;

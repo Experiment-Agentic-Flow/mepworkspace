@@ -196,7 +196,10 @@ describe('LayersFacade', () => {
       jest.useFakeTimers();
       licenseAccountIdSignal.set('test');
       regionSignal.set('NL');
-      companyStylesSignal.set([{ name: 'Electrical 1', id: 'style-id-1' } as Style]);
+      companyStylesSignal.set([
+        { name: 'Electrical 1', id: 'style-id-1' } as Style,
+        { name: 'Mechanical 1', id: 'style-id-2' } as Style,
+      ]);
 
       const layerTemplatesToCreate: LayerTemplateToCreate[] = [
         {
@@ -274,16 +277,18 @@ describe('LayersFacade', () => {
         },
       ];
 
-      const existingLayerTemplate: LayerTemplateToCreate = {
-        name: 'Layer template',
-        metadata: {
-          description: 'Electrical layers',
-          industries: ['Electrical', 'ICT'],
+      const layerTemplatesToCreate: LayerTemplateToCreate[] = [
+        {
+          name: 'Layer template',
+          metadata: {
+            description: 'Electrical layers',
+            industries: ['Electrical', 'ICT'],
+          },
+          layers: [{ nodeName: 'Electrical 1', metadata: { styleReferenceId: 'style-id-1' } }],
         },
-        layers: [{ nodeName: 'Electrical 1', metadata: { styleReferenceId: 'style-id-1' } }],
-      };
+      ];
 
-      jest.spyOn(defaultLayersProvider, 'getDefaultLayerTemplatesByRegion').mockReturnValue([existingLayerTemplate]);
+      jest.spyOn(defaultLayersProvider, 'getDefaultLayerTemplatesByRegion').mockReturnValue(layerTemplatesToCreate);
 
       const mockStore = TestBed.inject(Store);
 
@@ -305,6 +310,118 @@ describe('LayersFacade', () => {
       await jest.runAllTimersAsync();
 
       expect(mockStore.dispatch).not.toHaveBeenCalled();
+
+      jest.useRealTimers();
+    });
+
+    it('should not dispatch createLayerTemplate action when customer already has styles created', async () => {
+      jest.useFakeTimers();
+      licenseAccountIdSignal.set('test');
+      regionSignal.set('NL');
+      companyStylesSignal.set([{ name: 'Custom User Style', id: 'style-id-custom' } as Style]);
+
+      const layerTemplatesToCreate: LayerTemplateToCreate[] = [
+        {
+          name: 'Layer template',
+          metadata: {
+            description: 'Electrical layers',
+            industries: ['Electrical', 'ICT'],
+          },
+          layers: [{ nodeName: 'Electrical 1', metadata: { styleReferenceId: 'style-id-1' } }],
+        },
+        {
+          name: 'Layer template 2',
+          metadata: {
+            description: 'Mechanical layers',
+            industries: ['Mechanical'],
+          },
+          layers: [{ nodeName: 'Mechanical 1', metadata: { styleReferenceId: 'style-id-2' } }],
+        },
+      ];
+
+      jest.spyOn(defaultLayersProvider, 'getDefaultLayerTemplatesByRegion').mockReturnValue(layerTemplatesToCreate);
+
+      const mockStore = TestBed.inject(Store);
+
+      jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
+        if (selector === layersQuery.getLayerTemplates) {
+          return of([]);
+        }
+        if (selector === layersQuery.getIsLayerTemplateSaveInProgress) {
+          return of(false);
+        }
+        return EMPTY;
+      });
+
+      jest.spyOn(mockStore, 'dispatch').mockImplementation();
+
+      TestBed.inject(LayersFacade);
+
+      jest.advanceTimersByTime(50);
+      await jest.runAllTimersAsync();
+
+      expect(mockStore.dispatch).not.toHaveBeenCalled();
+
+      jest.useRealTimers();
+    });
+
+    it('should filter out default, annotations & notes and annotaties en notities styles', async () => {
+      jest.useFakeTimers();
+      licenseAccountIdSignal.set('test');
+      regionSignal.set('NL');
+      companyStylesSignal.set([
+        { name: 'Default', id: 'style-id-default' },
+        { name: 'Annotations & Notes', id: 'style-id-annotations-notes' },
+        { name: 'Branch Wiring', id: 'style-id-1' },
+        { name: 'Demolition', id: 'style-id-2' },
+      ] as Style[]);
+
+      const layerTemplatesToCreate: LayerTemplateToCreate[] = [
+        {
+          name: 'Layer template',
+          metadata: {
+            description: 'Electrical layers',
+            industries: ['Electrical', 'ICT'],
+          },
+          layers: [{ nodeName: 'Branch Wiring', metadata: { styleReferenceId: 'style-id-1' } }],
+        },
+        {
+          name: 'Layer template 2',
+          metadata: {
+            description: 'Mechanical layers',
+            industries: ['Mechanical'],
+          },
+          layers: [{ nodeName: 'Demolition', metadata: { styleReferenceId: 'style-id-2' } }],
+        },
+      ];
+
+      jest.spyOn(defaultLayersProvider, 'getDefaultLayerTemplatesByRegion').mockReturnValue(layerTemplatesToCreate);
+
+      const mockStore = TestBed.inject(Store);
+
+      jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
+        if (selector === layersQuery.getLayerTemplates) {
+          return of([]);
+        }
+        if (selector === layersQuery.getIsLayerTemplateSaveInProgress) {
+          return of(false);
+        }
+        return EMPTY;
+      });
+      jest.spyOn(mockStore, 'dispatch').mockImplementation();
+
+      TestBed.inject(LayersFacade);
+
+      jest.advanceTimersByTime(50);
+      await jest.runAllTimersAsync();
+
+      expect(mockStore.dispatch).toHaveBeenCalledTimes(2);
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        LayersActions.createLayerTemplate({ layerTemplateToCreate: layerTemplatesToCreate[0] })
+      );
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        LayersActions.createLayerTemplate({ layerTemplateToCreate: layerTemplatesToCreate[1] })
+      );
 
       jest.useRealTimers();
     });

@@ -49,62 +49,99 @@
       <label class="template-label">{{ t('newModelList.addModelTemplate.templateDropdownLabel') }}</label>
       <section class="template-selection" *ngIf="!isSaveAsNewTemplateProcessInitiated">
         <div class="add-model-template-dropdown">
-          <ng-select [items]="templates$ | async" bindLabel="name" [virtualScroll]="true" [clearable]="false"
-            [searchable]="false" [disabled]="currentStep !== addModelSteps.ItemTypeSelection"
-            placeholder="{{ t('newModelList.addModelTemplate.selectTemplate') }}" [(ngModel)]="selectedTemplate"
-            (change)="onTemplateChange($event)">
+          <ng-select
+            [items]="templates$ | async"
+            bindLabel="name"
+            [virtualScroll]="true"
+            [clearable]="false"
+            [searchable]="false"
+            [disabled]="currentStep !== addModelSteps.ItemTypeSelection"
+            placeholder="{{ t('newModelList.addModelTemplate.selectTemplate') }}"
+            [(ngModel)]="selectedTemplate"
+            (change)="onTemplateChange($event)"
+          >
+            <ng-template ng-label-tmp let-template="item">
+              <span id="{{ template.id }}">{{ template.name }}</span>
+              <span *ngIf="templateEdited" id="editedTag" class="edited-tag">
+                {{ t('newModelList.addModelTemplate.templateEdited') }}
+              </span>
+            </ng-template>
+
+            <ng-template ng-option-tmp let-template="item">
+              <div class="template-dropdown-item">
+                <span>
+                  {{ template.name }}
+                  <span
+                    *ngIf="templateEdited && selectedTemplate.id == template.id"
+                    class="edited-tag">
+                    {{ t('newModelList.addModelTemplate.templateEdited') }}
+                  </span>
+                </span>
+                <button
+                  *ngIf="selectedTemplate !== template"
+                  class="delete-template-button"
+                  (click)="handleTemplateDelete($event, template)"
+                >
+                  <i class="modus-icons">delete</i>
+                </button>
+              </div>
+            </ng-template>
+
             <ng-template ng-header-tmp>
               <span class="template-dropdown-header">
                 <strong>{{ t('newModelList.addModelTemplate.savedTemplates') }} </strong>
               </span>
-              <span class="add-model-templates-count">({{(templates$ | async)?.length}})</span>
+              <span class="add-model-templates-count">({{ (templates$ | async)?.length }})</span>
             </ng-template>
           </ng-select>
         </div>
-  
+
         <mep-add-model-template-options
           [disableSaveAs]="!((isInitialStateChanged$ | async) || selectedTemplate)"
           (itemClick)="onTemplateOptionClicked($event)"
         ></mep-add-model-template-options>
       </section>
-  
+
       <section class="save-as-new-template" *ngIf="isSaveAsNewTemplateProcessInitiated">
         <div class="form-group">
           <label for="templateName" class="input-label">
-            {{ t(templateOptions.saveAs + '.label' ) }}
+            {{ t(templateOptions.saveAs + '.label') }}
           </label>
-          <input type="text" [placeholder]="t(templateOptions.saveAs + '.placeholder' )+'...'" id="templateName"
-            [(ngModel)]="saveAsTemplateName" class="form-control" />
+          <input
+            type="text"
+            [placeholder]="t(templateOptions.saveAs + '.placeholder') + '...'"
+            id="templateName"
+            [(ngModel)]="saveAsTemplateName"
+            class="form-control"
+          />
         </div>
         <div class="buttons-container">
           <button class="theme-button-primary-outline" (click)="onTemplateSaveAsConfirmation(false)">
-            {{t(templateOptions.saveAs + '.cancelButton' )}}
+            {{ t(templateOptions.saveAs + '.cancelButton') }}
           </button>
-          <button class="theme-button-primary-outline" (click)="onTemplateSaveAsConfirmation(true)"
-            [disabled]="!(saveAsTemplateName?.trim())">
-            {{t(templateOptions.saveAs + '.saveButton' )}}
+          <button
+            class="theme-button-primary-outline"
+            (click)="onTemplateSaveAsConfirmation(true)"
+            [disabled]="!saveAsTemplateName?.trim()"
+          >
+            {{ t(templateOptions.saveAs + '.saveButton') }}
           </button>
         </div>
       </section>
     </section>
-    
+
     <div [ngClass]="[currentStep === addModelSteps.ItemTypeSelection ? 'showPanel' : 'hidePanel']">
-      <mep-select-model-item-types
-        (close)="emitClose()"
-        (continue)="moveToNextStep()"
-      ></mep-select-model-item-types>
+      <mep-select-model-item-types (close)="emitClose()" (continue)="moveToNextStep()"></mep-select-model-item-types>
     </div>
     <div [ngClass]="[currentStep === addModelSteps.PropertiesSelection ? 'showPanel' : 'hidePanel']">
       <mep-select-model-properties-grid
+        [isVisible]="currentStep === addModelSteps.PropertiesSelection"
         (close)="emitClose()"
         (continue)="moveToNextStep()"
       ></mep-select-model-properties-grid>
     </div>
     <div [ngClass]="[currentStep === addModelSteps.QuantityMappings ? 'showPanel' : 'hidePanel']">
-      <mep-map-quantities
-        (close)="emitClose()"
-        (continue)="moveToNextStep()"
-      ></mep-map-quantities>
+      <mep-map-quantities (close)="emitClose()" (continue)="moveToNextStep()"></mep-map-quantities>
     </div>
     <div [ngClass]="[currentStep === addModelSteps.TOIBuilder ? 'showPanel' : 'hidePanel']">
       <mep-select-toi-builder-properties

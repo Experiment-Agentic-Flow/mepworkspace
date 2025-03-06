@@ -17,7 +17,10 @@ import { EMPTY, Subject, of } from 'rxjs';
 import { AnnotationColorComponent } from '../annotation-color/annotation-color.component';
 import { AnnotationStyleInputsComponent } from './annotation-style-inputs.component';
 
-@Directive({ selector: '[formGroup]' })
+@Directive({
+  selector: '[formGroup]',
+  standalone: false
+})
 class FormGroupStubDirective {
   @Input() formGroup;
 }
@@ -903,6 +906,7 @@ describe('AnnotationStyleInputsComponent', () => {
       { groupType: AnnotationGroupType.circle, expected: 'stylesFeature.style.strokeWidth' },
       { groupType: AnnotationGroupType.manualCountTakeoff, expected: 'stylesFeature.style.strokeWidth' },
       { groupType: AnnotationGroupType.freehandHighlighter, expected: 'stylesFeature.style.highlighterWidth' },
+      { groupType: AnnotationGroupType.pen, expected: 'stylesFeature.style.strokeWidth' },
       { groupType: AnnotationGroupType.lineHighlighter, expected: 'stylesFeature.style.highlighterWidth' },
       { groupType: AnnotationGroupType.linkedView, expected: 'stylesFeature.style.strokeWidth' },
       { groupType: AnnotationGroupType.note, expected: 'stylesFeature.style.strokeWidth' },
@@ -934,6 +938,7 @@ describe('AnnotationStyleInputsComponent', () => {
         groupType: AnnotationGroupType.freehandHighlighter,
         expected: 'stylesFeature.style.highlighterWidthRequired',
       },
+      { groupType: AnnotationGroupType.pen, expected: 'stylesFeature.style.strokeWidthRequired' },
       { groupType: AnnotationGroupType.lineHighlighter, expected: 'stylesFeature.style.highlighterWidthRequired' },
       { groupType: AnnotationGroupType.linkedView, expected: 'stylesFeature.style.strokeWidthRequired' },
       { groupType: AnnotationGroupType.note, expected: 'stylesFeature.style.strokeWidthRequired' },
@@ -961,6 +966,7 @@ describe('AnnotationStyleInputsComponent', () => {
       { groupType: AnnotationGroupType.circle, expected: 'stylesFeature.style.strokeWidthValidation' },
       { groupType: AnnotationGroupType.manualCountTakeoff, expected: 'stylesFeature.style.strokeWidthValidation' },
       { groupType: AnnotationGroupType.freehandHighlighter, expected: 'stylesFeature.style.highlighterValidation' },
+      { groupType: AnnotationGroupType.pen, expected: 'stylesFeature.style.strokeWidthValidation' },
       { groupType: AnnotationGroupType.lineHighlighter, expected: 'stylesFeature.style.highlighterValidation' },
       { groupType: AnnotationGroupType.linkedView, expected: 'stylesFeature.style.strokeWidthValidation' },
       { groupType: AnnotationGroupType.note, expected: 'stylesFeature.style.strokeWidthValidation' },

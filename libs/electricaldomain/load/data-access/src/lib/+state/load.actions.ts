@@ -1,4 +1,4 @@
-import { createAction, props } from '@ngrx/store';
+import { createAction, createActionGroup, emptyProps, props } from '@ngrx/store';
 import { ApplyResponse, ElectricalConnectionType, MaxDisconnectionTimeMode } from '../../../../../common/data-access/src/lib/common.models';
 import { LoadEntity, Loading, ViewLoad } from './load.models';
 
@@ -60,3 +60,8 @@ export const calculateTruePowerFailure = createAction('[Calculate Load True Powe
 export const calculateCurrent = createAction('[Calculate Load Current]');
 export const calculateCurrentSuccess = createAction('[Calculate Load Current Success]', props<{ current: number }>());
 export const calculateCurrentFailure = createAction('[Calculate Load Current Failure]', props<{ error: any }>());
+
+export const validityChecked = createAction(
+    '[Load Settings] Validity Checked',
+     props<{ isValid: boolean, validationSection:string, validationGroup:string, validationName: string }>()
+);

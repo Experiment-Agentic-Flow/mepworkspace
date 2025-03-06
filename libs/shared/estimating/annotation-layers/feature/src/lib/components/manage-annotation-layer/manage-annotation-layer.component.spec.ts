@@ -18,7 +18,10 @@ import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotat
 import { ManageAnnotationLayerComponent } from './manage-annotation-layer.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
-@Directive({ selector: '[cdkTrapFocus]' })
+@Directive({
+  selector: '[cdkTrapFocus]',
+  standalone: false
+})
 class CdkTrapFocusStubDirective {
   @Input() cdkTrapFocus;
 }

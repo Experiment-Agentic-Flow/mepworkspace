@@ -8,7 +8,6 @@ import { Store, StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
 import { HttpMethod, HttpRequest } from '../models/http-request.model';
 import { IssueDefinition } from '../models/issue-definition.model';
-import { IssuePage } from '../models/issue-page.model';
 import { Issue } from '../models/issue.model';
 import { Ticket } from '../models/ticket.model';
 
@@ -62,8 +61,8 @@ describe('HangersModelChecksService', () => {
       path: 'url/sessions/' + sessionId + '/check',
       body: { keys: checkDefinitionKeys },
     };
-    spyOn(httpService, 'executeRequest').and.returnValue(of(expectedTicket));
-    spyOn(urlService, 'getURL').and.returnValue('url');
+    jest.spyOn(httpService, 'executeRequest').mockReturnValue(of(expectedTicket));
+    jest.spyOn(urlService, 'getURL').mockReturnValue('url');
 
     // Act
     const resultTicket$ = clientService.runChecks(sessionId, checkDefinitionKeys);
@@ -88,8 +87,8 @@ describe('HangersModelChecksService', () => {
       path: 'url/modelchecks/' + ticketId + '/issues?Page=' + page,
       body: {},
     };
-    spyOn(httpService, 'executeRequest').and.returnValue(of(issues));
-    spyOn(configService, 'getURL').and.returnValue('url');
+    jest.spyOn(httpService, 'executeRequest').mockReturnValue(of(issues));
+    jest.spyOn(configService, 'getURL').mockReturnValue('url');
 
     // Act
     const resultTicket$ = clientService.getCheckIssues(ticketId, page);
@@ -123,8 +122,8 @@ describe('HangersModelChecksService', () => {
       path: 'url/modelchecks/' + ticketId + '/issuedefinitions?Page=' + page,
       body: {},
     };
-    spyOn(httpService, 'executeRequest').and.returnValue(of(issueDefinition));
-    spyOn(urlService, 'getURL').and.returnValue('url');
+    jest.spyOn(httpService, 'executeRequest').mockReturnValue(of(issueDefinition));
+    jest.spyOn(urlService, 'getURL').mockReturnValue('url');
 
     // Act
     const issueDefinitionsResults$ = clientService.getCheckIssueDefinitions(ticketId, page);

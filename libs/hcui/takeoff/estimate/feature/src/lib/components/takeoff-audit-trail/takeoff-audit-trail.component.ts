@@ -52,7 +52,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_Typicals
   );
-  
+
   @Input() hasGraphicalTakeoff: boolean;
 
   @Output() duplicateItemPanelOpenChange = new EventEmitter<boolean>();
@@ -95,7 +95,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
           this.takeoffOrchestratorApi.createTakeoffHubConnection(selectedEstimateId, userId);
         });
     }
-    
+
     combineLatest([
       this.typicalsApi.isTypicalSuccessfullyCreated$,
       this.typicalsApi.isTypicalSuccessfullyUpdated$,
@@ -103,7 +103,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe(([isTypicalCreated, isTypicalUpdated]) => {
         if (this.isTypicalsEnabled() && (isTypicalCreated || isTypicalUpdated)) {
-          this.typicalsApi.resetTypical();        
+          this.typicalsApi.resetTypical();
           this.reloadAuditTrail();
         }
       });
@@ -112,7 +112,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe((itemsAddedToTypical) => {
         if (this.isTypicalsEnabled() && itemsAddedToTypical) {
-          this.typicalsApi.resetTypical();          
+          this.typicalsApi.resetTypical();
           this.reloadAuditTrail();
         }
       });
@@ -157,8 +157,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   }
 
   onDuplicationSuccess() {
-    this.auditTrailGrid.clearRowSelection();
-    this.refreshAuditTrail();
+    this.reloadAuditTrail();
     this.takeoffFacade.resetIsDuplicatedSuccessfully();
   }
 

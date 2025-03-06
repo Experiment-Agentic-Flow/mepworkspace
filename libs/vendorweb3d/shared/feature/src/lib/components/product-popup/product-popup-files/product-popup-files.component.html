@@ -19,24 +19,24 @@
         <div *dxTemplate="let mkc of 'fileName'">
           <div class="product-data-row">
             <ng-container *ngIf="mkc.data.image; else emptyImage">
-
               <ng-container *ngIf="!productFilesImageLoadStateMap[mkc.data.id]">
-                  <mep-skeleton-image-loader width="40px" height="40px"></mep-skeleton-image-loader>
+                <mep-skeleton-image-loader width="40px" height="40px"></mep-skeleton-image-loader>
               </ng-container>
 
               <ng-container>
-                <img [src]="mkc.data.image"
-                     mepImageFallback="{{ DEFAULT_IMAGE }}"
-                     alt="Product Image"
-                     class="product-image"
-                     [ngClass]="{'hide-product-file-image': !productFilesImageLoadStateMap[mkc.data.id]}"
-                     (load)="setFileImageLoadedState(mkc.data.id)" />
+                <img
+                  [src]="mkc.data.image"
+                  mepImageFallback="{{ DEFAULT_IMAGE }}"
+                  alt="Product Image"
+                  class="product-image"
+                  [ngClass]="{ 'hide-product-file-image': !productFilesImageLoadStateMap[mkc.data.id] }"
+                  (load)="setFileImageLoadedState(mkc.data.id)"
+                />
               </ng-container>
-
             </ng-container>
 
             <ng-template #emptyImage>
-              <img [src]="DEFAULT_IMAGE" alt="No image available" class="product-image"/>
+              <img [src]="DEFAULT_IMAGE" alt="No image available" class="product-image" />
             </ng-template>
 
             <div class="fileName" [title]="mkc.data.fileName">{{ mkc.data.fileName }}</div>
@@ -84,11 +84,25 @@
       >
         <div *dxTemplate="let mkc of 'add'">
           <img
+            id="add-download-file-icon-{{ mkc.data.id }}"
             class="action"
             [src]="icon"
             alt="Add to Download List"
             (click)="onAdd(mkc)"
           />
+          <dx-tooltip
+            target="#add-download-file-icon-{{ mkc.data.id }}"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [position]="{
+              my: 'center',
+              at: 'bottom',
+              offset: '-6 10',
+            }"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data = data of 'content'">Add to download list</div>
+          </dx-tooltip>
         </div>
       </dxi-column>
       <dxi-column
@@ -101,7 +115,26 @@
         [width]="50"
       >
         <div *dxTemplate="let mkc of 'download'">
-          <img class="action" [src]="'/assets/images/icons/download-line.svg'" alt="Download" (click)="onLoad(mkc)" />
+          <img
+            id="download-file-icon-{{ mkc.data.id }}"
+            class="action"
+            [src]="'/assets/images/icons/download-line.svg'"
+            alt="Download"
+            (click)="onLoad(mkc)"
+          />
+          <dx-tooltip
+            target="#download-file-icon-{{ mkc.data.id }}"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [position]="{
+              my: 'center',
+              at: 'bottom',
+              offset: '-6 10',
+            }"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data = data of 'content'">Download</div>
+          </dx-tooltip>
         </div>
       </dxi-column>
     </dx-data-grid>
