@@ -18,7 +18,6 @@ import { CreateTypicalRequest, TypicalDefinition, WbsTagForTypical } from '@hcwo
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { cloneDeep, isEqual } from 'lodash';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'manage-typicals',
