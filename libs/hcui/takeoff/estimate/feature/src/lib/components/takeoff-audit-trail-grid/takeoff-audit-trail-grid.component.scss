@@ -43,3 +43,15 @@
     }
   }
 }
+
+:host ::ng-deep #auditTrailGrid .dx-datagrid-rowsview .dx-master-detail-row>.dx-master-detail-cell{
+  padding-right: 0px;
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+
+:host ::ng-deep #auditTrailGrid .dx-bordered-bottom-view.dx-datagrid-rowsview.dx-scrollable,
+.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated.dx-last-row-border {
+  border-left: 0px;
+  border-right: 0px;
+}
