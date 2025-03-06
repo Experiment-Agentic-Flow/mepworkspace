@@ -80,12 +80,12 @@ export class SupplyFaultLevelsComponent {
     });
 
     supplyFacade.phaseFaultLevels$.pipe(takeUntilDestroyed()).subscribe(phaseFaultLevels => {
-      this.phaseFaultLevels = {...(phaseFaultLevels ?? { faultCurrent: 0, powerFactor: 0, ze: 0, re: 0, xe: 0 })} as FaultLevels;
+      this.phaseFaultLevels = phaseFaultLevels ? {...phaseFaultLevels} : null;
       this.validatePhaseFaultLevels();
     });
 
     supplyFacade.earthFaultLevels$.pipe(takeUntilDestroyed()).subscribe(earthFaultLevels => {
-      this.earthFaultLevels = {...(earthFaultLevels ?? { faultCurrent: 0, powerFactor: 0, ze: 0, re: 0, xe: 0 })} as FaultLevels;
+      this.earthFaultLevels = earthFaultLevels ? {...earthFaultLevels} : null;
       this.validateEarthFaultLevels();
     });
 

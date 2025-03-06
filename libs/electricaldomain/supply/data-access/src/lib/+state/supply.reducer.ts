@@ -87,7 +87,6 @@ const reducer = createReducer(
         nominalSinglePhaseVoltage: voltage
       }
     },
-        // todo: Adjust validationErrors ?
   })),
   on(SupplyActions.update1PhaseVoltageFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
@@ -104,7 +103,6 @@ const reducer = createReducer(
         nominalThreePhaseVoltage: voltage
       }
     },
-        // todo: Adjust validationErrors ?
   })),
   on(SupplyActions.update3PhaseVoltageFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
@@ -131,7 +129,6 @@ const reducer = createReducer(
             }
           }
         },
-        // todo: Adjust validationErrors ?
       });
     }
     else if (typeOfFaultLevel === "Earth") {
@@ -155,7 +152,6 @@ const reducer = createReducer(
             }
           }
         },
-        // todo: Adjust validationErrors ?
       });
     }
     return state;
@@ -506,7 +502,6 @@ const reducer = createReducer(
         tnEarthingSettings: tnEarthingSettingsOptions
       }
     }
-    // todo: Adjust validationErrors ?
   })),
   on(SupplyActions.fetchTnEarthingSettingsOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
@@ -524,7 +519,6 @@ const reducer = createReducer(
         phaseFaultLevels: faultLevelResponse.phaseFaultLevels!
       }
     }
-    // todo: Adjust validationErrors ?
   })),
   on(SupplyActions.calcFaultLevelByTnSupplyFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
