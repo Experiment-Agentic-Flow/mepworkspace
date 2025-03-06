@@ -1,6 +1,9 @@
+@import 'trimbleThemes/theme.scss';
+
 :host #takeoff-audit-trail-assembly-detail-grid-container {
     height: 100%;
     margin-left: 48px;
+    border-left: 3.5px solid $col_trimble_brand_blue;
   
     ::ng-deep .row-selector.read-only-cell {
       border-left: 3.5px solid #217cbb;
@@ -16,7 +19,7 @@
     }
 
     ::ng-deep .dx-datagrid tr.dx-row.dx-header-row td div.dx-datagrid-text-content {
-      padding-top: 8px;
-      padding-bottom: 8px;
+      padding-top: 4px;
+      padding-bottom: 4px;
     }   
   }
