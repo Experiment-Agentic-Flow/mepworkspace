@@ -29,3 +29,5 @@ export const getSelectedFilterCategories = createSelector(filterState, (state) =
 });
 
 export const getIsLoadingFilters = createSelector(filterState, (state) => state.isLoadingFilters);
+
+export const getScopeId = createSelector(filterState, (state) => state.scopeId);

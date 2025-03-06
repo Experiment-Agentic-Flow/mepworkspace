@@ -8,6 +8,7 @@ export class SearchFilterFacade {
   isLoadingfilters$ = this.store.select(SearchFilterQuery.getIsLoadingFilters);
   filterCategories$ = this.store.select(SearchFilterQuery.getFilterCategories);
   selectedFilterCategories$ = this.store.select(SearchFilterQuery.getSelectedFilterCategories);
+  scopeId$ = this.store.select(SearchFilterQuery.getScopeId);
 
   constructor(private store: ScopedStore) {}
 

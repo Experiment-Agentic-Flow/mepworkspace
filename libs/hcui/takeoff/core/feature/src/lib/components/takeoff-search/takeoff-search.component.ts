@@ -11,6 +11,7 @@ import { featureScopeName } from '../../transloco.scope';
 })
 export class TakeoffSearchComponent implements OnInit {
   @Input() providerConfigs: ContentSearchProviderConfig[];
+  @Input() scopeId: string;
   @Output() takeoffClicked = new EventEmitter<{ providerKey: string; item: any }>();
   contentSearchOptions = new ContentSearchOptions();
 

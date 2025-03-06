@@ -1,1 +1,9 @@
-<p>designations works!</p>
+<div id="designationTakeoffContainer">
+  <mep-takeoff-search
+    id="designationTakeoffSearch"
+    data-test="designation-search"
+    [providerConfigs]="providerConfigs$ | async"
+    [scopeId]="scopeId"
+    (takeoffClicked)="onTakeoffClicked($event)"
+  ></mep-takeoff-search>
+</div>

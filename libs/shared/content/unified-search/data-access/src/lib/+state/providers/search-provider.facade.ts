@@ -39,8 +39,8 @@ export class SearchProviderFacade {
     return providerId;
   }
 
-  selectSearchProvider(providerId: string) {
-    this.store.dispatch(SearchProviderActions.searchProviderSelected({ providerId }));
+  selectSearchProvider(providerId: string, scopeId?: string) {
+    this.store.dispatch(SearchProviderActions.searchProviderSelected({ providerId, scopeId }));
   }
 
   removeSearchProviders() {
