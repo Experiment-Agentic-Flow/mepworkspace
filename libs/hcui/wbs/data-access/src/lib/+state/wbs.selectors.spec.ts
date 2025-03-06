@@ -49,8 +49,8 @@ describe('Wbs Selectors', () => {
         customerForest: 'customer_forest',
         customerTrees: [],
         nodesLoaded: true,
-        selectedNodesExtended: [],
-        itemNodesExtended: [],
+        suggestedTags: [],
+        selectedTags: [],
         additionalTreesToCreate: [],
         isWbsUpdateInProgress: false,
         defaultNodeCopies: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
@@ -219,13 +219,13 @@ describe('Wbs Selectors', () => {
     expect(result).toEqual(true);
   });
 
-  it('getSelectedNodesExtended should return if the nodes are loaded', () => {
-    const result = wbsQuery.getSelectedNodesExtended(storeState);
+  it('getSuggestedTags should return if the nodes are loaded', () => {
+    const result = wbsQuery.getSuggestedTags(storeState);
     expect(result).toEqual([]);
   });
 
-  it('itemNodesExtended should return if the nodes are loaded', () => {
-    const result = wbsQuery.getItemNodesExtended(storeState);
+  it('selectedTags should return if the nodes are loaded', () => {
+    const result = wbsQuery.getSelectedTags(storeState);
     expect(result).toEqual([]);
   });
 

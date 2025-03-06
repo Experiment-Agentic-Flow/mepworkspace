@@ -35,7 +35,7 @@ describe('EditLineItemOrchestratorEffects', () => {
         id: '',
         annotations: [],
       }),
-      selectedNodesExtended$: of([]),
+      suggestedTags$: of([]),
     };
 
     actions$ = new ReplaySubject(1);
@@ -68,7 +68,7 @@ describe('EditLineItemOrchestratorEffects', () => {
     } as any;
 
     hcuiWbsApi = MockService(HcuiWbsApi, {
-      itemNodesExtended: signal<WbsNodeExtended[]>([]),
+      selectedTags: signal<WbsNodeExtended[]>([]),
     });
 
     TestBed.configureTestingModule({

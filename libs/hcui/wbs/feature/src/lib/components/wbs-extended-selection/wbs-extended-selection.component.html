@@ -29,8 +29,8 @@
       {{ t('addTag') }}
     </div>
   </ng-template>
-  <div *ngIf="!isSimpleMode && selectedNodesExtended.length > 0" id="wbsselectedTagsView">
-    <mep-wbs-selected-tags-view [items]="selectedNodesExtended" (itemRemoved)="onSelectedNodeRemoval($event)">
+  <div *ngIf="!isSimpleMode && suggestedTags.length > 0" id="wbsselectedTagsView">
+    <mep-wbs-selected-tags-view [items]="suggestedTags" (itemRemoved)="onSelectedNodeRemoval($event)">
     </mep-wbs-selected-tags-view>
   </div>
 

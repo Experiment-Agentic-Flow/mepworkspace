@@ -40,7 +40,7 @@ export class GenerateLineItemOrchestratorEffects {
           this.stateService.currentAnnotation$,
           this.stateService.selectedDrawing$,
           this.stateService.selectedEstimateId$,
-          this.stateService.selectedNodesExtended$,
+          this.stateService.suggestedTags$,
           this.automaticFittingsFacade.isFittingGenerationEnabled$,
           this.automaticFittingsFacade.fittingsSolutions$
         ).pipe(
@@ -51,7 +51,7 @@ export class GenerateLineItemOrchestratorEffects {
               annotationGroup,
               drawing,
               estimateId,
-              selectedNodesExtended,
+              suggestedTags,
               isAutoFittingsEnabled,
               fittingsSolutions,
             ]) => {
@@ -66,7 +66,7 @@ export class GenerateLineItemOrchestratorEffects {
 
               //cant map assembly children wbs data until the child assembly items have been mapped.
               const estimateLineItem: EstimateLineItem = {
-                ...this.mapWbs(partialEstimateLineItem, selectedNodesExtended),
+                ...this.mapWbs(partialEstimateLineItem, suggestedTags),
               } as EstimateLineItem;
 
               //When auto fittings toggle is ON, AF preview ON and has a length based annotation that was drawing on the canvas,

@@ -17,7 +17,7 @@ import * as TakeoffOrchestratorAction from '../takeoff-orchestrator.actions';
 export class EditLineItemOrchestratorEffects {
 
   private readonly hcuiWbsApi = inject(HcuiWbsApi);
-  private itemNodesExtended$: Observable<WbsNodeExtended[]> = toObservable(this.hcuiWbsApi.itemNodesExtended);
+  private selectedTags$: Observable<WbsNodeExtended[]> = toObservable(this.hcuiWbsApi.selectedTags);
 
   constructor(
     private actions$: Actions,
@@ -39,9 +39,9 @@ export class EditLineItemOrchestratorEffects {
           this.coreTakeoffFacade.activeTakeoff$,
           this.stateService.selectedDrawing$,
           this.stateService.selectedEstimateId$,
-          this.itemNodesExtended$
+          this.selectedTags$
         ).pipe(take(1),
-          map(([activeTakeoff, drawing, estimateId, itemNodesExtended]) => {
+          map(([activeTakeoff, drawing, estimateId, selectedTags]) => {
             const partialEstimateLineItem: Partial<EstimateLineItem> = {
               ...action.estimateLineItem,
               ...mapToEstimateLineItem(activeTakeoff, drawing, estimateId, action.estimateLineItem),
@@ -50,7 +50,7 @@ export class EditLineItemOrchestratorEffects {
 
             //cant map assembly children wbs data until the child assembly items have been mapped.
             const estimateLineItem: EstimateLineItem = {
-              ...this.mapWbs(partialEstimateLineItem, itemNodesExtended),
+              ...this.mapWbs(partialEstimateLineItem, selectedTags),
             } as EstimateLineItem;
 
             if (estimateLineItem.isAssembly) {
