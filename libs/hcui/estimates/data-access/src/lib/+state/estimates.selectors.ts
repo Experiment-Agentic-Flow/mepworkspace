@@ -35,6 +35,8 @@ const getIsOnManageEstimate = createSelector(getEstimatesState, (state) => state
 
 const getEstimateToCreate = createSelector(getEstimatesState, (state) => state.estimateToCreate);
 
+const getIsOnCopyEstimateTakeoff = createSelector(getEstimatesState, (state) => state.isOnCopyEstimateTakeoff);
+
 export const hcuiEstimatesQuery = {
   getEstimatesForProjectStatus,
   getWbsTreeList,
@@ -43,4 +45,5 @@ export const hcuiEstimatesQuery = {
   getCreateEstimateInformation,
   getIsOnManageEstimate,
   getEstimateToCreate,
+  getIsOnCopyEstimateTakeoff,
 };
