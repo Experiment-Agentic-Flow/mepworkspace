@@ -311,6 +311,38 @@ describe('ModelsFacade', () => {
     });
   });
 
+  describe('updateTemplate', () => {
+    it('should dispatch a updateTemplate action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+      const template: Template = {
+        id: 'templateId',
+        name: 'templateName',
+        itemTypes: ['wall'],
+        modelProperties: [
+          'Assembly Code,Identity Data',
+          'NetSurfaceArea,Trimble Connect Quantity Data',
+          'NetVolume,Trimble Connect Quantity Data',
+        ],
+        quantityMappings: [
+          {
+            quantityName: 'Net Volume' as any,
+            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+          },
+          {
+            quantityName: 'Bottom Surface Area',
+            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+          },
+        ],
+        groupProperties: ['Assembly Code,Identity Data'],
+      };
+      subject.updateTemplate(template);
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(ModelsAction.updateTemplate({ template }));
+    });
+  });
+
   describe('getAllTemplates', () => {
     it('should dispatch a getAllTemplates action', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -376,6 +408,34 @@ describe('ModelsFacade', () => {
       });
 
       actions$.next(ModelsAction.deleteTemplateFailure( { template } ));
+    });
+  });
+
+  describe('templateSaveChangesResponse$', () => {
+    it('should emit true for success in addition to the template', (done) => {
+      const subject = TestBed.inject(ModelsFacade);
+      const template = { id: 'success' } as Template;
+
+      subject.templateSaveChangesResponse$.pipe(
+      ).subscribe((value) => {
+        expect(value).toEqual({ template, isSuccess: true });
+        done();
+      });
+
+      actions$.next(ModelsAction.updateTemplateSuccess( { template } ));
+    });
+
+    it('should emit false for failure in addition to the template', (done) => {
+      const subject = TestBed.inject(ModelsFacade);
+      const template = { id: 'failure' } as Template;
+
+      subject.templateSaveChangesResponse$.pipe(
+      ).subscribe((value) => {
+        expect(value).toEqual({ template, isSuccess: false });
+        done();
+      });
+
+      actions$.next(ModelsAction.updateTemplateFailure( { template } ));
     });
   });
 });
