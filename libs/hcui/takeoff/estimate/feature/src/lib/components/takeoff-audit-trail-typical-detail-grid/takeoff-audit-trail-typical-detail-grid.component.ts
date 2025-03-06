@@ -76,7 +76,7 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.allowColumnReordering = false;
     this.gridOptions.filterRow.showOperationChooser = true;
-    this.gridOptions.selection.showRowSelector = true;  
+    this.gridOptions.selection.showRowSelector = false;  
     this.gridOptions.toolbarOptions.visible = false;
   }
 
