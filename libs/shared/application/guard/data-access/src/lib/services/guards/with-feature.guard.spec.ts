@@ -4,7 +4,7 @@ import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { canActivateWithFeature } from './feature.guard';
+import { canActivateWithFeature } from './with-feature.guard';
 
 describe('canActivateWithFeature', () => {
   let router: Router;

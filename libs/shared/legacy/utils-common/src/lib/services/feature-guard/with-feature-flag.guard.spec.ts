@@ -3,7 +3,7 @@ import { hot } from 'jasmine-marbles';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { EMPTY, Observable, of } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { FeatureFlagGuard } from './feature-flag.guard';
+import { FeatureFlagGuard } from './with-feature-flag.guard';
 import { StateService } from '../../application-services/state.service';
 
 describe('FeatureFlagGuard', () => {
@@ -68,7 +68,7 @@ describe('FeatureFlagGuard', () => {
       featureFlag: false,
     });
     const expected$ = hot('d|', { d: 'TEST' });
-    jest.spyOn(featureFlagGuard, 'buildTree'). mockImplementation(() => expected$);
+    jest.spyOn(featureFlagGuard, 'buildTree').mockImplementation(() => expected$);
     expect(featureFlagGuard.canActivate(next)).toBeObservable(expected$);
   });
 
@@ -102,7 +102,7 @@ describe('FeatureFlagGuard', () => {
     });
     const expected$ = hot('d|', { d: 'testData' });
 
-    jest.spyOn(featureFlagGuard, 'buildTree'). mockImplementation(() => expected$);
+    jest.spyOn(featureFlagGuard, 'buildTree').mockImplementation(() => expected$);
     expect(featureFlagGuard.canActivateChild(next)).toBeObservable(expected$);
   });
 

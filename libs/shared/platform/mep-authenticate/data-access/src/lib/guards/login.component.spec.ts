@@ -5,7 +5,7 @@ import { MepCredentialService } from '../services/mep-credential.service';
 import { ActivatedRoute } from '@angular/router';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Subject } from 'rxjs';
-import { LoginComponent } from './mep-login-authenticate.guard';
+import { LoginComponent } from './login.component';
 
 describe('LoginComponent', () => {
   let component: LoginComponent;
