@@ -19,6 +19,7 @@ describe('ProjectsFacade', () => {
     items: MOCK_PURCHASE_LIST_ITEMS,
     needByDate: new Date().toISOString(),
     comment: 'test comment',
+    deliveryAddressId: 'deliveryAddressId'
   };
 
   beforeEach(() => {
