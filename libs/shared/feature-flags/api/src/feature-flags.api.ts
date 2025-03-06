@@ -7,7 +7,6 @@ import { Signal } from '@angular/core';
 export abstract class FeatureFlagsApi {
   featureFlagData$: Observable<FeatureToggleData>;
   isUkLicenseFlag$: Observable<boolean>;
-  isUkLicenseFlag: Signal<boolean>;
   isEmsV4$: Observable<boolean>;
   flagsLoaded$: Observable<boolean>;
 

@@ -16,14 +16,13 @@ import { FeatureFlagsFacade } from '../+state/feature-flags/feature-flags.facade
 export class FeatureFlagsApiService implements FeatureFlagsApi {
   featureFlagData$ = this.featureFlagsFacade.featureFlagData$;
   isUkLicenseFlag$ = this.featureFlagsFacade.isUkLicenseFlag$;
-  isUkLicenseFlag = toSignal(this.isUkLicenseFlag$);
   isEmsV4$ = this.featureFlagsFacade.isEmsV4$;
   flagsLoaded$ = this.featureFlagsFacade.flagsLoaded$;
 
   isNALicenseFlag$ = this.featureFlagsFacade.isNALicenseFlag$;
   isEUContent$ = this.featureFlagsFacade.isEUContent$;
 
-  constructor(private featureFlagsFacade: FeatureFlagsFacade) { }
+  constructor(private featureFlagsFacade: FeatureFlagsFacade) {}
 
   featureFlagData = toSignal(this.featureFlagData$);
 
