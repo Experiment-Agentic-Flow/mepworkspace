@@ -10,7 +10,7 @@
     [notFoundText]="noWbsTagsFoundText()"
     (close)="onClose()"
     [closeOnSelect]="true"
-    (open) ="onOpenWbsSelect()"
+    (open)="onOpenWbsSelect()"
     [clearOnBackspace]="false"
     [clearable]="isClearIconVisible()"
   >
@@ -58,4 +58,11 @@
       </div>
     </ng-template>
   </ng-select>
+
+  @if (isCreateWbsPopupVisible()) {
+    <mep-create-wbs-tag
+      [visible]="isCreateWbsPopupVisible()"
+      (canDestroyPopup)="closeCreateNewTagPopUp()"
+    ></mep-create-wbs-tag>
+  }
 </div>

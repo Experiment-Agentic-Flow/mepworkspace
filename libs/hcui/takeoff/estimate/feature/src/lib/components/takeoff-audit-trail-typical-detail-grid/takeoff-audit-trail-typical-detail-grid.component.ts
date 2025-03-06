@@ -1,10 +1,13 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild } from '@angular/core';
+import { MEPGridOptions, MEPGridComponent, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { cloneDeep } from 'lodash';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, take, takeUntil } from 'rxjs';
 import { TakeoffAuditTrailTypicalDetailGridColumnDefinition } from './configuration/takeoff-audit-trail-typical-detail-grid-column-definition';
 import { TakeoffAuditTrailTypicalDetailGridConfig } from './configuration/takeoff-audit-trail-typical-detail-grid.config';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { TakeoffAuditTrailTypicalDetailGridExtensionMethods } from './configuration/takeoff-audit-trail-typical-detail-grid-extension-methods';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-typical-detail-grid', 
@@ -13,6 +16,7 @@ import { TakeoffAuditTrailTypicalDetailGridConfig } from './configuration/takeof
    providers: [
       TakeoffAuditTrailTypicalDetailGridColumnDefinition,  
       TakeoffAuditTrailTypicalDetailGridConfig,
+      EstimateTakeoffFacade,
     ],
 })
 export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDestroy {
@@ -24,16 +28,21 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
   unsubscribe$ = new Subject<void>();  
   gridOptions: MEPGridOptions;
   dataLoaded = false;
+  wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
+  estimateWbsTrees: WorkBreakdownTree[] = [];
 
   constructor(
     private gridConfig: TakeoffAuditTrailTypicalDetailGridConfig,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-  ) { }
+    private takeoffAuditTrailTypicalDetailGridColumnDefinition: TakeoffAuditTrailTypicalDetailGridColumnDefinition,
+    private hcuiEstimatesApi: HcuiEstimatesApi,
+    ) { }
 
   ngOnInit(): void {
-    const options = this.gridConfig.options;
-    this.gridOptions =  cloneDeep(options);
     this.createGridOptions();
+    this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(take(1)).subscribe((estimateTrees) => {
+      this.estimateWbsTrees = estimateTrees;
+    });
 
     this.estimateTakeoffFacade.auditTrailExpandedRowDetails$.pipe(takeUntil(this.unsubscribe$))
     .subscribe((typicalDetails) => {
@@ -62,12 +71,37 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
     });
   }
 
+  loadWbsLookUpData = (cell) => {
+    const treeName = this.getWbsTreeNameFromDatafield(cell.column.dataField);
+    const activeCategoryNodes: WbsNode[] = this.wbsTreeActiveNodesDictionary[treeName] ?? [];
+    const categoryColor = this.estimateWbsTrees.find((tree) => tree.name === treeName)?.color;
+    const wbsColumn = this.takeoffAuditTrailTypicalDetailGridColumnDefinition.wbsColumns.find((col) => col.name === cell.column.name);
+
+    if (cell.column.name === wbsColumn?.name) {
+      return {
+        wbsNodes: activeCategoryNodes,
+        color: categoryColor,
+      };
+    }
+  };
+
+  getWbsTreeNameFromDatafield(dataField: string) {
+    if (dataField === 'workBreakdown1') {
+      return 'Work Breakdown';
+    } else {
+      const fieldName = dataField.charAt(0).toUpperCase() + dataField.slice(1);
+      return fieldName;
+    }
+  }
+
+
   refreshGrid() {
     this.typicalDetailGrid?.dxGrid?.instance.refresh();
   }
-  
 
   private createGridOptions() {  
+    const options = this.gridConfig.options;
+    this.gridOptions =  cloneDeep(options);
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = false;
@@ -78,6 +112,9 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
     this.gridOptions.filterRow.showOperationChooser = true;
     this.gridOptions.selection.showRowSelector = false;  
     this.gridOptions.toolbarOptions.visible = false;
+    this.gridOptions.extensionMethods = createExtensionMethods(<TakeoffAuditTrailTypicalDetailGridExtensionMethods>{
+      loadWbsLookUpData: this.loadWbsLookUpData,
+    });
   }
 
   ngOnDestroy() {

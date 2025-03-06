@@ -105,6 +105,7 @@ export class ObjectEventsProcessor {
       case AnnotationGroupType.autoCountTakeoff:
       case AnnotationGroupType.lineHighlighter:
       case AnnotationGroupType.freehandHighlighter:
+      case AnnotationGroupType.pen:
       case AnnotationGroupType.arrow: {
         Selector.getObjectGroup(object.groupId).forEach((objToSave) => {
           objectsToSave.add(objToSave);

@@ -17,7 +17,6 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { TakeoffDuplicateMultipleItemsComponent } from '../takeoff-duplicate-multiple-items/takeoff-duplicate-multiple-items.component';
 import { signal } from '@angular/core';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { CreateWbsTagComponent } from '@hcworkspace/hcui/wbs/feature';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
@@ -91,7 +90,6 @@ describe('TakeoffAuditTrailComponent', () => {
         MockComponent(TakeoffReplaceItemComponent),
         MockComponent(EditAssemblyPanelComponent),
         MockComponent(TakeoffDuplicateMultipleItemsComponent),
-        MockComponent(CreateWbsTagComponent),
       ],
       providers: [
         { provide: StateService, useValue: estimateTakeoffStateServiceStub },
