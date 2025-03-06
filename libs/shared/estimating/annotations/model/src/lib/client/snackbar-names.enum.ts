@@ -19,4 +19,5 @@ export enum SnackbarNames {
   MultiPageRunNoScale = 'multiPageRunNoScale',
   ManageSymbolPoints = 'manageSymbolPoints',
   DrawingVersioningSuccess = 'drawingVersioningSuccess',
+  CopyEstimateTakeoffInvalidMcaa = 'copyEstimateTakeoffInvalidMcaa'
 }

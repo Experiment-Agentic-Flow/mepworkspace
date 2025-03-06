@@ -121,5 +121,9 @@
     "message": "Le projet pour cette offre n'est plus disponible car il a été supprimé dans Trimble Connect. <br><br> Vous pouvez <b>déplacer cette offre vers un autre projet</b> en éditant l'offre.",
     "okButtonMessage": "OK, je comprends"
   },
-  "notInvitedToProject": "Pas invité au projet"
+  "notInvitedToProject": "Pas invité au projet",
+  "copyEstimateWithMcaa": {
+    "invalidMcaaToken": "Le devis contient des éléments de travail MCAA mais il n'y a pas de jeton MCAA valide. Veuillez ajouter le jeton et réessayer.",
+    "addMcaaTokenBtn": "Ajouter un jeton"
+  }
 }
