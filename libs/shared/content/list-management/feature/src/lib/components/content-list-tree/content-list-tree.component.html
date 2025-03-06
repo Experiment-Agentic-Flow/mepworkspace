@@ -35,23 +35,13 @@
     ></dxo-row-dragging>
     <dxo-selection [mode]="'single'"></dxo-selection>
     <dxi-column dataField="isSeeded" [visible]="false" sortOrder="desc"></dxi-column>
-    @if (isOrderingEnabled()) {
       <dxi-column
         dataField="description"
         [visible]="true"
         cellTemplate="defaultCell"
         sortOrder="asc"
-        [calculateSortValue]="customOrderKeySortValue"
+        [calculateSortValue]="isOrderingEnabled() ? customOrderKeySortValue : customDescriptionSortValue"
       ></dxi-column>
-    } @else {
-      <dxi-column
-        dataField="description"
-        [visible]="true"
-        cellTemplate="defaultCell"
-        sortOrder="asc"
-        [calculateSortValue]="customDescriptionSortValue"
-      ></dxi-column>
-    }
     <dxi-column
       dataField="_"
       [visible]="true"
