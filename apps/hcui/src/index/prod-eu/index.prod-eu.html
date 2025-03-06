@@ -1,9 +1,25 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" style="height: 100%">
   <head>
     <meta charset="utf-8" />
     <title>Estimation MEP</title>
     <base href="/" />
+
+    <!-- Content Security Policy -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="
+     default-src 'self';
+     script-src 'self' data: *.aptrinsic.com *.googletagmanager.com *.google-analytics.com *.lr-ingest.io *.ingest-lr.com  *.newrelic.com *.nr-data.net 'unsafe-eval' 'unsafe-inline';
+     style-src 'self' *.aptrinsic.com fonts.googleapis.com *.jsdelivr.net 'unsafe-inline';
+     img-src 'self' blob: data: *.aptrinsic.com storage.googleapis.com *.google-analytics.com *.trimblecloud.com *.trimbleplatform.net *.trimbleplatform.com *.livecount.cloud *.ytimg.com;
+     font-src 'self' fonts.gstatic.com *.jsdelivr.net;
+     object-src 'self';
+     connect-src 'self' wss: *.google-analytics.com *.connect.trimble.com *.aptrinsic.com *.trimbleplatform.net *.trimbleplatform.com *.livecount.cloud *.ipify.org *.lr-ingest.io *.ingest-lr.com *.nr-data.net *.amazonaws.com *.trimblepaas.com *.trimblecloud.com *.signalr.net *.sketchup.com *.azurewebsites.net *.blob.core.windows.net *.trimble.com;
+     worker-src * blob: data:;
+     frame-src 'self' *.connect.trimble.com play.vidyard.com *.youtube.com *.powerbi.com;
+     "
+    />
 
     <!-- prod-eu Google Tag Manager -->
     <script>
@@ -35,7 +51,10 @@
     <link class="appIcon" rel="icon" sizes="180x180" href="./assets/favicons/estimation-mep-180.png" />
     <link class="appIcon" rel="icon" sizes="195x195" href="./assets/favicons/estimation-mep-195.png" />
     <link class="appIcon" rel="icon" sizes="196x196" href="./assets/favicons/estimation-mep-196.png" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@trimble-oss/modus-icons@1/dist/modus-solid/fonts/modus-icons.css">
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@trimble-oss/modus-icons@1/dist/modus-solid/fonts/modus-icons.css"
+    />
   </head>
   <body>
     <mep-app></mep-app>
