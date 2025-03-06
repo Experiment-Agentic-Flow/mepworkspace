@@ -73,7 +73,6 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       selectedEstimate$: EMPTY,
       selectEstimateItem: (estimateItem: EstimateItem) => {},
       saveAnnotationGroupsByAction: (annotationGroups: AnnotationGroupSaveObject[]) => {},
-      saveNonTakeoffAnnotations: (annotationGroup: AnnotationGroup) => {},
       clearSelectedAnnotationGroup: () => {},
       deleteAnnotationGroupById: (id: string) => {},
     });

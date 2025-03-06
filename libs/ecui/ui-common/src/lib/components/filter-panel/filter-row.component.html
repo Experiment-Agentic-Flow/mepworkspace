@@ -1,5 +1,5 @@
 <div class="row align-items-center sort-row" [ngStyle]="{'padding-bottom': (includeMagicLabel && editingInfo.isNewRow)? '15px': ''}">
-    <div class="col" *transloco="let tl; read:'filter'">
+    <div class="col" *transloco="let tl; read:'filteringPanel'">
         <div *ngIf="row > 0 && !editingInfo.isNewRow" class="row align-items-center row-and-or">
             <!-- 
                 Tab to first and then arrows to others
@@ -14,7 +14,7 @@
             <div class="col mr-2">
                 <field-list-dropdown #fieldListDropdownPanel *ngIf="isEditable; else nonSelectableRowLabel"
                     [id]="'fieldList'" [displayCategories]="fieldInfoDisplayCategories" [disabledMembers]="disabledMembers"
-                    placeholder="{{tl('placeholderToSelectWbs')}}" title="{{tl('placeholderToSelectWbs')}}" width="100%" height="40px"
+                    placeholder="{{tl('placeholderToSelectField')}}" title="{{tl('placeholderToSelectField')}}" width="100%" height="40px"
                     (itemSelected)="onFieldSelection($event)">
                 </field-list-dropdown>
             </div>

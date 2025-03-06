@@ -69,6 +69,8 @@
       ],
       "@hcworkspace/ecui/shared/projects/data-access": ["libs/ecui/shared/projects/data-access/src/index.ts"],
       "@hcworkspace/ecui/shared/projects/feature": ["libs/ecui/shared/projects/feature/src/index.ts"],
+      "@hcworkspace/ecui/shared/spreadsheet/feature": ["libs/ecui/shared/spreadsheet/feature/src/index.ts"],
+      "@hcworkspace/ecui/shared/spreadsheet/model": ["libs/ecui/shared/spreadsheet/model/src/index.ts"],
       "@hcworkspace/ecui/shared/takeoff-calculator/feature": [
         "libs/ecui/shared/takeoff-calculator/feature/src/index.ts"
       ],

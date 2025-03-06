@@ -4,6 +4,7 @@ import { createMEPCellNotification } from '../options/mep-cell-notification-opti
 @Directive({
   selector: '[mepCellNotification]',
   exportAs: 'mepCellNotification',
+  standalone: false
 })
 export class MEPCellNotificationDirective implements OnChanges {
   @Input() notificationOption = createMEPCellNotification();
