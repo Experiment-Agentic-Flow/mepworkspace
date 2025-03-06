@@ -1,13 +1,12 @@
-import { Component, EventEmitter, Input, Output, Signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { combineLatest, distinctUntilChanged, firstValueFrom, map, ObservableInput, Subject, takeUntil } from 'rxjs';
+import { distinctUntilChanged, firstValueFrom, map, Subject, takeUntil } from 'rxjs';
 import { AddModelDialogService } from '../../../services/add-model-dialog.service';
-import { QuantityMappingDetail, Template, TemplateOptions } from '@hcworkspace/livecount/models/model';
+import { Template, TemplateOptions } from '@hcworkspace/livecount/models/model';
 import { featureScopeName } from '../../../transloco.scope';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '@hcworkspace/livecount/models/feature';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
   selector: 'mep-add-model-template-selector',
@@ -31,10 +30,11 @@ export class TemplateSelectorComponent {
     private addModelDialogService: AddModelDialogService,
     private readonly translocoService: TranslocoService,
     private readonly mepToastService: MepToastService,
-    private featureFlagsApi: FeatureFlagsApi
+    private mepDialogService: MepDialogService,
   ) {}
 
   public ngOnInit(): void {
+    this.modelsFacade.getAllTemplates();
     this.addModelDialogService.selectedTemplate$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedTemplate) => {
       this.selectedTemplate = selectedTemplate;
     });
@@ -46,6 +46,47 @@ export class TemplateSelectorComponent {
 
   onTemplateChange(event: Template) {
     this.addModelDialogService.setSelectedTemplate(event);
+  }
+
+  public handleTemplateDelete(event: Event, template: Template): void {
+    event.stopPropagation();
+    this.deleteTemplate(template);
+  }
+
+  public async deleteTemplate(template: Template): Promise<void> {
+    const confirmed = await this.showDeleteTemplateConfirmation(template);
+    if (confirmed) {
+      this.modelsFacade.deleteTemplate(template);
+      const result = await firstValueFrom(this.modelsFacade.templateDeleteResponse$);
+      
+      if (result.isSuccess) {
+        this.mepToastService.success(
+          this.translocoService.translate(`${featureScopeName}.deleteTemplate.deleteSuccess`, 
+          { templateName: template.name })
+        );
+      } else {
+        this.mepToastService.error(
+          this.translocoService.translate(`${featureScopeName}.deleteTemplate.deleteFail`)
+        );
+      }
+    }
+  }
+
+  private async showDeleteTemplateConfirmation(template: Template): Promise<boolean> {
+    const dialog = this.mepDialogService.customDialog({
+      isCloseDisabled: true,
+      dialogHeight: '174px',
+      dialogMinHeight: '120px',
+      dialogWidth: '420px',
+      title: this.translocoService.translate(`${featureScopeName}.deleteTemplate.dialog.title`),
+      message: this.translocoService.translate(`${featureScopeName}.deleteTemplate.dialog.description`, {
+        templateName: template.name,
+      }),
+      primaryButtonText: this.translocoService.translate(`${featureScopeName}.deleteTemplate.dialog.delete`),
+      secondaryButtonText: this.translocoService.translate(`${featureScopeName}.deleteTemplate.dialog.cancel`),
+    });
+
+    return firstValueFrom(dialog.afterClosed$);
   }
 
   public onTemplateOptionClicked(option: TemplateOptions): void {

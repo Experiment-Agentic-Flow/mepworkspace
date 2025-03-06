@@ -102,25 +102,6 @@
     padding-left: 3px;
   }
 
-  .template-dropdown-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    .delete-template-button {
-      background: none;
-      border: none;
-      color: $col_neutral_gray_6;
-      opacity: 0;
-      transition: opacity 0.3s;
-      i {
-        vertical-align: middle;
-      }
-    }
-    &:hover .delete-template-button {
-      opacity: 1;
-    }
-  }
-
   .add-model-templates-count{
     font-size: $font-size-regular;
     font-weight: $font-weight-regular;
@@ -165,16 +146,6 @@
   }
   &:hover .tooltipText-shared {
     opacity: 1;
-  }
-}
-
-::ng-deep mep-custom-dialog div#modalContainer {
-  div#modalMessage.modal-message{
-    width: 96%;
-  }
-
-  button#modalSubmit.btn.btn-primary.modal-button {
-    background-color: #0063A3 !important;
   }
 }
 
