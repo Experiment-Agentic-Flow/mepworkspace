@@ -1,6 +1,6 @@
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Subject, takeUntil, timer } from 'rxjs';
 import { ActivatedRoute, NavigationEnd, NavigationStart, Router } from '@angular/router';
 import {
@@ -19,6 +19,7 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { environment } from '../environments/environment';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { SwUpdate } from '@angular/service-worker';
+import { CustomToastComponent, CustomToastControlService } from '@hcworkspace/sxmobile/shared/feature';
 
 validateDevExtremeLicense();
 
@@ -28,7 +29,9 @@ validateDevExtremeLicense();
   styleUrl: './app.component.scss',
   standalone: false,
 })
-export class AppComponent implements OnInit, OnDestroy {
+export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
+  @ViewChild('toast') toastComponent!: CustomToastComponent;
+
   private unsubscribe$ = new Subject<void>();
   private mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth;
 
@@ -49,7 +52,8 @@ export class AppComponent implements OnInit, OnDestroy {
     private activatedRoute: ActivatedRoute,
     public navigationFacade: NavigationFacade,
     private requisitionsFacade: SxmobileRequisitionsFacade,
-    private swUpdate: SwUpdate
+    private swUpdate: SwUpdate,
+    private customToastControlService: CustomToastControlService
   ) {}
 
   ngOnInit() {
@@ -84,6 +88,10 @@ export class AppComponent implements OnInit, OnDestroy {
         }
       });
     }
+  }
+
+  ngAfterViewInit() {
+    this.customToastControlService.registerToast(this.toastComponent);
   }
 
   private subscribeOnProjectId() {

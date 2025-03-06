@@ -6,6 +6,7 @@ import { combineLatest, debounceTime, distinctUntilChanged, map, Subject, takeUn
 import {
   CreateRequisitionRequest,
   CUSTOM_ITEM,
+  CustomToastTypesEnum,
   mainRoutes,
   ProcurementProject,
   ProductItem,
@@ -15,12 +16,13 @@ import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
+import { CustomToastControlService } from '@hcworkspace/sxmobile/shared/feature';
 
 @Component({
   selector: 'mep-quick-list',
   templateUrl: './quick-list.component.html',
   styleUrl: './quick-list.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('editNameInput') editNameInput!: ElementRef;
@@ -49,7 +51,8 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     private projectFacade: SxmobileProjectsFacade,
     private quickListFacade: SxmobileQuickListFacade,
     private toastService: MepToastService,
-    private breakpointObserver: BreakpointObserver
+    private breakpointObserver: BreakpointObserver,
+    private customToastControlService: CustomToastControlService
   ) {}
 
   navigateBack(): void {
@@ -77,7 +80,12 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
       });
 
     this.quickListFacade.isSubmitRequisitionSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService.success('Request was submitted successfully.', null, 1000);
+      this.customToastControlService.showToast({
+        message: 'Request was submitted successfully.',
+        duration: 1000,
+        customType: CustomToastTypesEnum.CustomSuccess,
+        showCloseButton: true,
+      });
 
       this.showSpinner = false;
 
@@ -87,7 +95,12 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     });
 
     this.quickListFacade.isSubmitRequisitionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService.error('Failed to submit request. Please try again', null, 1000);
+      this.customToastControlService.showToast({
+        message: 'Failed to submit request. Please try again',
+        duration: 1000,
+        customType: CustomToastTypesEnum.CustomError,
+        showCloseButton: true,
+      });
 
       this.showSpinner = false;
     });
