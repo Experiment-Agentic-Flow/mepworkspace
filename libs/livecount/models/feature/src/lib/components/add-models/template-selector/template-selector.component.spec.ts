@@ -426,7 +426,7 @@ describe('TemplateSelectorComponent', () => {
       expect(deleteTemplateSpy).toHaveBeenCalledWith(template);
     });
   });
-
+  
   describe('templateEdited', () => {
     it('should update editedTemplate on templateEdited$ change', () => {
       createComponent();
