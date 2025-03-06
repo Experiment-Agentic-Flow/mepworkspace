@@ -1,16 +1,16 @@
-import { AfterViewChecked, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, Input, OnDestroy, ViewChild } from '@angular/core';
 import { Subject } from 'rxjs';
-import { ProcurementProject, ProductItem, QuantityUom } from '@hcworkspace/sxmobile/shared/model';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { CustomToastTypesEnum, ProcurementProject, ProductItem, QuantityUom } from '@hcworkspace/sxmobile/shared/model';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
+import { CustomToastControlService } from '@hcworkspace/sxmobile/shared/feature';
 
 @Component({
   selector: 'mep-quick-list-item',
   templateUrl: './quick-list-item.component.html',
   styleUrl: './quick-list-item.component.scss',
-  standalone: false
+  standalone: false,
 })
-export class QuickListItemComponent implements OnInit, AfterViewChecked, OnDestroy {
+export class QuickListItemComponent implements AfterViewChecked, OnDestroy {
   @ViewChild('editIconEl') editIconEl!: ElementRef;
   @ViewChild('editNameInput') editNameInput!: ElementRef;
 
@@ -48,14 +48,12 @@ export class QuickListItemComponent implements OnInit, AfterViewChecked, OnDestr
 
   constructor(
     private quickListFacade: SxmobileQuickListFacade,
-    private toastService: MepToastService
+    private customToastControlService: CustomToastControlService
   ) {}
 
   get isCommentVisible(): boolean {
     return this.isCommentFieldVisible;
   }
-
-  ngOnInit() {}
 
   // Focus textarea after view is updated
   ngAfterViewChecked() {
@@ -77,7 +75,12 @@ export class QuickListItemComponent implements OnInit, AfterViewChecked, OnDestr
   removeFromQuickList() {
     this.quickListFacade.removeFromQuickList(this.selectedProject?.id, this.productItem.id);
 
-    this.toastService.success('Product was removed from Quick List successfully', null, 750);
+    this.customToastControlService.showToast({
+      message: 'Product was removed from Quick List successfully',
+      duration: 750,
+      customType: CustomToastTypesEnum.CustomSuccess,
+      showCloseButton: true,
+    });
   }
 
   handleAddComment(): void {

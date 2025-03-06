@@ -6,12 +6,14 @@ import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { MOCK_PURCHASE_LIST_ITEMS, ProcurementProject, QuantityUom } from '@hcworkspace/sxmobile/shared/model';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Router } from '@angular/router';
 
 describe('ProductDetailsPopupFooterComponent', () => {
   let component: ProductDetailsPopupFooterComponent;
   let fixture: ComponentFixture<ProductDetailsPopupFooterComponent>;
   let mockSxMobileProjectFacade: Partial<SxmobileProjectsFacade>;
   let mockSxMobileQuickListFacade: Partial<SxmobileQuickListFacade>;
+  let routerMock: jest.Mocked<Router>;
 
   const mockProduct = { id: '1', name: 'Product A', quantity: 3, thumbnail: 'thumbnail1', quantityUom: QuantityUom.BG };
 
@@ -49,6 +51,10 @@ describe('ProductDetailsPopupFooterComponent', () => {
     changeProductQuantity: jest.fn(),
   });
 
+  routerMock = {
+    navigate: jest.fn(),
+  } as unknown as jest.Mocked<Router>;
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ProductDetailsPopupFooterComponent],
@@ -58,6 +64,7 @@ describe('ProductDetailsPopupFooterComponent', () => {
           useFactory: () => projectsFacadeStub,
         },
         { provide: SxmobileQuickListFacade, useFactory: () => quickListFacadeStub },
+        { provide: Router, useValue: routerMock },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -153,6 +160,15 @@ describe('ProductDetailsPopupFooterComponent', () => {
       expect(component.addedToQuickList).toBeFalsy();
       expect(extendFooterEventSpy).toHaveBeenCalledWith(false);
       expect(quickListFacadeSpy).toHaveBeenCalledWith(mockProject.id, mockProduct);
+    });
+  });
+
+  describe('redirectToQuickList', () => {
+    it('should navigate to quick-list with selectedProject id', () => {
+      component.selectedProject = { id: 123 } as any;
+      component.redirectToQuickList();
+
+      expect(routerMock.navigate).toHaveBeenCalledWith(['quick-list/123']);
     });
   });
 });

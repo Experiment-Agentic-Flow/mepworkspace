@@ -2,4 +2,5 @@
   <mep-sidebar [ngClass]="{'d-none': (navigationFacade.isSidebarExpanded$ | async) === false}" [projects]="allUserProjectsItems"></mep-sidebar>
   <mep-layout [navSettingsIconsVisible]="true"></mep-layout>
   <mep-navigation-bar *ngIf="navigationBar"></mep-navigation-bar>
+  <mep-custom-toast #toast></mep-custom-toast>
 </div>
