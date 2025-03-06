@@ -82,7 +82,7 @@
 
   & .snackbar-content {
     & i {
-      font-size: 24px;
+      font-size: $font-size-24;
       color: $col_white;
     }
   }
@@ -91,8 +91,9 @@
     background-color: transparent;
     color: inherit;
     border-color: $col_white;
+    border-width: $tb_button_border_width;
     border-radius: 4px;
-    border-style: solid;
+    border-style: $tb_button_border_style;
 
     &:focus {
       outline: none;
