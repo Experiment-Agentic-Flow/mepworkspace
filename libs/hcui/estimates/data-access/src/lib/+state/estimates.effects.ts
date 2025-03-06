@@ -9,6 +9,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+
 import {
   HubAction,
   createSignalRHub,
@@ -238,8 +239,8 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       switchMap((_) => {
         this.toastService.success("Copy Estimate Takeoff Success");
         // We don't want to navigate to estimate page if CopyEstimateTakeoff action started.
-        // Delayed action because isOnCopyEstimateTakeoff is used to prevent automatic navigation 
-        // when selectedEstimate is loaded in state. 
+        // Delayed action because isOnCopyEstimateTakeoff is used to prevent automatic navigation
+        // when selectedEstimate is loaded in state.
         return timer(1000).pipe(
           switchMap(() => {
             return of(HcuiEstimateActions.copyEstimateTakeoffSuccess());

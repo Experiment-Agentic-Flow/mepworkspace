@@ -15,6 +15,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { FeatureFlags } from '../../../../../feature-flags';
 
 @Component({
   selector: 'mep-hcui-all-estimate-grid',
@@ -56,9 +57,7 @@ export class HcuiAllEstimateGridComponent implements OnInit {
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.sorting.mode = 'multiple';
 
-    this.authenticateApi.userId$.pipe(take(1)).subscribe((userId) => {
-      this.gridOptions.stateStoring.storageKey = `all-estimates-user-state-${userId}`;
-    });
+    this.gridOptions.stateStoring.storageKey = `all-estimates-user-state-${this.authenticateApi.userId()}`;
 
     this.invalidMcaaSnackbarConfig = {
       id: SnackbarNames.CopyEstimateTakeoffInvalidMcaa,
@@ -157,6 +156,6 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   }
 
   private isValidMcaaToken() {
-    return !this.featureFlagsApi.isUkLicenseFlag() && this.mcaaApi.mcaaAuthDetails().mcaaTokenExpired === false;
+    return !this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_UKLicense) && this.mcaaApi.mcaaAuthDetails().mcaaTokenExpired === false;
   }
 }
