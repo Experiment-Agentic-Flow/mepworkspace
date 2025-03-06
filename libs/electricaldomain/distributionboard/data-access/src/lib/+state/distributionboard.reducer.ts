@@ -2,16 +2,18 @@ import { createReducer, on, Action } from '@ngrx/store';
 
 import * as DistributionBoardActions from './distributionboard.actions';
 import { DistributionBoardEntity } from './distributionboard.models';
-import { ButtonStatus } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Dictionary } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export const DISTRIBUTIONBOARD_FEATURE_KEY = 'db';
 
-export interface DistributionBoardState extends DistributionBoardEntity, ButtonStatus {
+export interface DistributionBoardState extends DistributionBoardEntity {
   projectId?: string | undefined;
   dbId?: string;
+  distributionBoardEntity?: DistributionBoardEntity;
   loaded: boolean;
   error?: string | null;
-  distributionBoardEntity?: DistributionBoardEntity
+  isApplying: boolean;
+  validationErrors: Dictionary<string, Dictionary<string, boolean>>;
 }
 
 export interface DistributionBoardPartialState {
@@ -21,43 +23,68 @@ export interface DistributionBoardPartialState {
 export const initialDistributionBoardState: DistributionBoardState = {
   // set initial required properties
   loaded: false,
-  isApplyEnabled: false,
-  isApplying: false
+  isApplying: false,
+  validationErrors: {}
 };
 
 const reducer = createReducer(
   initialDistributionBoardState,
   
-  on(DistributionBoardActions.getDbOptions, (state) => ({ ...state, loaded: false, error: null, isApplyEnabled: false })),
+  on(DistributionBoardActions.getDbOptions, (state) => ({ 
+    ...state, 
+    loaded: false, 
+    error: null, 
+  })),
   on(DistributionBoardActions.getDbOptionsSuccess, (state, { projectId, dbId, distributionBoard }) => ({
     ...state,
     projectId: projectId,
     dbId: dbId,
+    distributionBoardEntity: distributionBoard,
     loaded: true,
-    isApplyEnabled: true,
-    distributionBoardEntity: distributionBoard
+    validationErrors: {}
   })),
-  on(DistributionBoardActions.getDbOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true, isApplyEnabled: false })),
+  on(DistributionBoardActions.getDbOptionsFailure, (state, { error }) => ({ 
+    ...state, 
+    error: error, 
+    loaded: true, 
+  })),
 
-  on(DistributionBoardActions.updateDbOptions, (state) => ({ ...state, loaded: false, error: null, isApplyEnabled: false })),
+  on(DistributionBoardActions.updateDbOptions, (state) => ({ 
+    ...state, 
+    loaded: false, 
+    error: null, 
+  })),
   on(DistributionBoardActions.updateDbOptionsSuccess, (state, { distributionBoard }) => ({
     ...state,
     loaded: true,
     distributionBoardEntity: distributionBoard,
-    isApplyEnabled: true
+    validationErrors: {}
   })),
-  on(DistributionBoardActions.updateDbOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true, isApplyEnabled: false })),
+  on(DistributionBoardActions.updateDbOptionsFailure, (state, { error }) => ({ 
+    ...state, 
+    error: error, 
+    loaded: true, 
+  })),
 
-  on(DistributionBoardActions.applyDbChanges, (state) => ({ ...state, loaded: false, error: null, isApplyEnabled: false, isApplying: true })),
+  on(DistributionBoardActions.applyDbChanges, (state) => ({ 
+    ...state, 
+    loaded: false, 
+    error: null, 
+    isApplying: true 
+  })),
   on(DistributionBoardActions.applyDbChangesSuccess, (state, { applyResponse }) => ({
     ...state,
     loaded: true,
-    isApplyEnabled: true,
     isApplying: false,
     applySuccess: applyResponse.success,
     applyErrors: applyResponse.errors
   })),
-  on(DistributionBoardActions.applyDbChangesFailure, (state, { error }) => ({ ...state, error: error, loaded: true, isApplyEnabled: false, isApplying: false })),
+  on(DistributionBoardActions.applyDbChangesFailure, (state, { error }) => ({ 
+    ...state, 
+    error: error, 
+    loaded: true, 
+    isApplying: false 
+  })),
 
   on(DistributionBoardActions.setNoOfWays, (state, { noOfWays }) => ({
     ...state,
@@ -438,8 +465,50 @@ const reducer = createReducer(
     }
   )),
 
-  on(DistributionBoardActions.setApplyEnabled, (state, { isApplyEnabled }) => ({ ...state, isApplyEnabled: isApplyEnabled })),
+  on(DistributionBoardActions.validityChecked,
+      (state: DistributionBoardState, { isValid, validationSection, validationGroup, validationName }) => {
+    if (isValid) {
+      return ({
+        ...state,
+        validationErrors: {
+          ...state.validationErrors,
+          [validationSection]: (
+            ({[`${validationGroup}.${validationName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
+          )(state.validationErrors[validationSection] ?? {}),
+        },
+      })
+    }
+    else {
+      return ({
+        ...state,
+        validationErrors: {
+          ...state.validationErrors,
+          [validationSection]: {
+            ...(state.validationErrors[validationSection] ?? {}),
+            [`${validationGroup}.${validationName}`]: true,
+          },
+        },
+      })
+    }
+  }),
 
+  on(DistributionBoardActions.groupValidityAsserted, (state: DistributionBoardState, { validationSection, validationGroup }) => {
+    
+    const updatedValidationErrors = Object.keys(state.validationErrors[validationSection] ?? {})
+      .filter(key => !key.startsWith(`${validationGroup}.`))
+      .reduce((valErrs, key) => {
+        valErrs[key] = state.validationErrors[validationSection][key];
+        return valErrs;
+      }, {} as Dictionary<string, boolean>);
+  
+    return ({
+      ...state,
+      validationErrors: {
+        ...state.validationErrors,
+        [validationSection]: updatedValidationErrors,
+      },
+    });
+  }),
 );
 
 export function distributionBoardReducer(state: DistributionBoardState | undefined, action: Action) {
