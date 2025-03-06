@@ -727,13 +727,9 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
               estimateViewRecManager.fieldWasChangedTrackableChange(estimateItem, trackableChangeUpdate, undefined);
             }
 
-            estimate.updateAlternateActivation(undefined);
             // in case there are items visible whose isActive state has changed
+            estimate.updateAlternateActivation(undefined);
     
-            const viewInfo = this.viewState.getViewInfo();
-            if (viewInfo.key !== ViewInfoKeys.Takeoff)
-              this.viewState.viewTableRowsChangedSync(ViewTableRowsChangedReason.rows)
-              
             this.viewState.invalidateGrid();
 
             modalAdapter.hide();
@@ -741,9 +737,8 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           };
 
           modalAdapter.cancelClicked = (value) => {
-            this.viewState.setFocusOnGrid();
-
             modalAdapter.hide();
+            this.viewState.setFocusOnGrid();
           };
 
           modalAdapter.init({wbsHierarchyId: wbsType.wbsHierarchy.id, initialWbsItemId: wbsCell.wbsItem.id, isUnassignedWbsItem: wbsCell.wbsItem.isUnassignedWbsItem});
