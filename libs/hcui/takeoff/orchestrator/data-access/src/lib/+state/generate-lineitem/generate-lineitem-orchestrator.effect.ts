@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -15,9 +15,12 @@ import { TakeoffOrchestratorDataAccessStateServiceInterface } from '../../applic
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import * as TakeoffOrchestratorAction from '../takeoff-orchestrator.actions';
 import { generateLineItem } from '../takeoff-orchestrator.actions';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 
 @Injectable()
 export class GenerateLineItemOrchestratorEffects {
+  private readonly hcuiWbsApi = inject(HcuiWbsApi);
+
   constructor(
     private actions$: Actions,
     private coreTakeoffFacade: CoreTakeoffFacade,
@@ -40,7 +43,7 @@ export class GenerateLineItemOrchestratorEffects {
           this.stateService.currentAnnotation$,
           this.stateService.selectedDrawing$,
           this.stateService.selectedEstimateId$,
-          this.stateService.suggestedTags$,
+          this.hcuiWbsApi.suggestedTags$,
           this.automaticFittingsFacade.isFittingGenerationEnabled$,
           this.automaticFittingsFacade.fittingsSolutions$
         ).pipe(

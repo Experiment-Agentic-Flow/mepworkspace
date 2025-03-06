@@ -21,7 +21,6 @@ describe('TakeoffOrchestratorDataAccessStateService', () => {
   };
 
   const wbsFacadeStub = <any>{
-    suggestedTags$: of([{ id: '12345' }]),
   };
 
   beforeEach(() => {
@@ -72,17 +71,6 @@ describe('TakeoffOrchestratorDataAccessStateService', () => {
     subject.currentAnnotation$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual({ id: '5678' });
-  });
-
-  it('should set "suggestedTags$" to value of "suggestedTags$" from the wbs facade', () => {
-    const wbsFacade = TestBed.inject(WbsFacade);
-    wbsFacade.suggestedTags$ = of(<any>[{ id: '5678' }]);
-
-    const emits = [];
-    const subject = TestBed.inject(TakeoffOrchestratorDataAccessStateService);
-    subject.suggestedTags$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toEqual([{ id: '5678' }]);
   });
 
   it('should set "annotationGroups$" to value from annotations facade', () => {

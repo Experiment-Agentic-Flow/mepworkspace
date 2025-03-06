@@ -11,4 +11,5 @@ export abstract class HcuiWbsApi {
   customerForestId$: Observable<string>;
   abstract selectedTags: Signal<WbsNodeExtended[]>;
   abstract setSelectedTags(wbsNodesExtended: WbsNodeExtended[]): void;
+  abstract suggestedTags$: Observable<WbsNodeExtended[]>;
 }

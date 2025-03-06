@@ -15,7 +15,6 @@ export class TakeoffOrchestratorDataAccessStateService extends TakeoffOrchestrat
   selectedEstimateId$: Observable<string>;
   selectedDrawing$: Observable<Drawing>;
   currentAnnotation$: Observable<AnnotationGroup>;
-  suggestedTags$: Observable<WbsNodeExtended[]>;
   annotationGroups$: Observable<AnnotationGroup[]>;
 
   constructor(
@@ -28,7 +27,6 @@ export class TakeoffOrchestratorDataAccessStateService extends TakeoffOrchestrat
     this.selectedEstimateId$ = this.estimateFacade.selectedEstimateId$;
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
-    this.suggestedTags$ = this.wbsFacade.suggestedTags$;
     this.annotationGroups$ = this.annotationsFacade.annotationGroups$;
   }
 }
