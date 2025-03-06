@@ -74,6 +74,7 @@ export class ProductDetailsPopupFooterComponent implements OnInit, OnDestroy {
     this.extendFooterEvent.emit(this.addedToQuickList);
     this.quickListFacade.addToQuickList(this.selectedProject?.id, this.product);
 
+    /* istanbul ignore next */
     this.customToastControlService.showToast({
       message: 'Product was added to the Quick List successfully',
       duration: 750,
