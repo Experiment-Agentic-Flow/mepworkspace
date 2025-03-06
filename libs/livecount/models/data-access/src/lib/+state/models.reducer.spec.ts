@@ -264,4 +264,18 @@ describe('Models Reducer', () => {
       expect(result.templatesLoaded).toBe(true);
     });
   });
+
+  describe('deleteTemplateSuccess', () => {
+    it('should remove the template from the templates list', () => {
+      const template = {
+        id: 'templateId'
+      } as Template;
+      const state: ModelsState = { ...initialState, templates: [template] };
+      const action = ModelsActions.deleteTemplateSuccess({ template });
+      
+      const result: ModelsState = modelsReducer(state, action);
+
+      expect(result.templates.length).toBe(0);
+    });
+  });
 });
