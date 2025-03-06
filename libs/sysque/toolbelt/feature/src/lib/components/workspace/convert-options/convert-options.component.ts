@@ -20,6 +20,7 @@ import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-convert-options',
   templateUrl: './convert-options.component.html',
   styleUrls: ['./convert-options.component.scss'],
+  standalone: false
 })
 export class ConvertOptionsComponent implements OnInit {
   @Input() height: number;

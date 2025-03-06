@@ -74,18 +74,6 @@ describe('ItemManagerFacade', () => {
     });
   });
 
-  describe('deleteTakeoff', () => {
-    it('should dispatch an action to delete a takeoff', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(GraphicalTakeoffFacade);
-      subject.deleteTakeoff('line-item-id', 'description');
-      expect(dispatchSpy.mock.calls[0][0]).toEqual(
-        GraphicalTakeoffActions.deleteTakeoff({ estimateLineItemId: 'line-item-id', itemDescription: 'description' })
-      );
-    });
-  });
-
   describe('deleteLineItemsAndAnnotationGroup', () => {
     it('should dispatch an action that deletes line items and annotations', () => {
       const storeStub = TestBed.inject(Store);

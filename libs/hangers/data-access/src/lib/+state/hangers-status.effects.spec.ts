@@ -6,7 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 
 import { HangersStatusEffects } from './hangers-status.effects';
 import * as statusActions from './hangers-status.actions';
@@ -20,8 +20,8 @@ describe('Hangers Distribution Status Effects Tests', () => {
   let actions: Observable<any>;
   
   beforeEach(() => {
-    jasmine.clock().uninstall();
-    jasmine.clock().install();
+    jest.clearAllTimers();
+    jest.useFakeTimers({ legacyFakeTimers: true });
 
     const initialState = {
       hangers: {
@@ -67,7 +67,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
   });
 
   afterEach(() => {
-    jasmine.clock().uninstall();
+    jest.clearAllTimers();
   });
 
   it('PollDistributionStatus should dispatch PollDistributionSuccess', () => {
@@ -83,9 +83,9 @@ describe('Hangers Distribution Status Effects Tests', () => {
       },
     });
 
-    spyOn(service, 'getDistributionStatus').and.callFake(() => of(status));
+    jest.spyOn(service, 'getDistributionStatus').mockImplementation(() => of(status));
 
-    const spyDispatch = spyOn(store, 'dispatch');
+    const spyDispatch = jest.spyOn(store, 'dispatch');
 
     const action = statusActions.PollDistributionStatus();
 
@@ -117,9 +117,9 @@ describe('Hangers Distribution Status Effects Tests', () => {
       },
     });
 
-    spyOn(service, 'getDistributionStatus').and.callFake(() => of(status));
+    jest.spyOn(service, 'getDistributionStatus').mockImplementation(() => of(status));
 
-    const spyDispatch = spyOn(store, 'dispatch');
+    const spyDispatch = jest.spyOn(store, 'dispatch');
 
     const action = statusActions.PollDistributionStatus();
 
@@ -151,9 +151,9 @@ describe('Hangers Distribution Status Effects Tests', () => {
       },
     });
 
-    spyOn(service, 'getDistributionStatus').and.callFake(() => of(status));
+    jest.spyOn(service, 'getDistributionStatus').mockImplementation(() => of(status));
 
-    const spyDispatch = spyOn(store, 'dispatch');
+    const spyDispatch = jest.spyOn(store, 'dispatch');
 
     const action = statusActions.PollDistributionStatus();
 
@@ -167,7 +167,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
       })
     );
 
-    jasmine.clock().tick(500);
+    jest.advanceTimersByTime(500);
     effects.pollDistribution.subscribe(() =>
       expect(spyDispatch).toHaveBeenCalledWith(statusActions.PollDistributionStatus())
     );
@@ -186,9 +186,9 @@ describe('Hangers Distribution Status Effects Tests', () => {
       },
     });
 
-    spyOn(service, 'getDistributionStatus').and.callFake(() => of(status));
+    jest.spyOn(service, 'getDistributionStatus').mockImplementation(() => of(status));
 
-    const spyDispatch = spyOn(store, 'dispatch');
+    const spyDispatch = jest.spyOn(store, 'dispatch');
 
     const action = statusActions.PollDistributionStatus();
 
@@ -202,7 +202,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
       })
     );
 
-    jasmine.clock().tick(500);
+    jest.advanceTimersByTime(500);
     effects.pollDistribution.subscribe(() =>
       expect(spyDispatch).toHaveBeenCalledWith(statusActions.PollDistributionStatus())
     );
@@ -217,9 +217,9 @@ describe('Hangers Distribution Status Effects Tests', () => {
 
     const status = '';
 
-    spyOn(service, 'getDistributionStatus').and.callFake(() => of(status));
+    jest.spyOn(service, 'getDistributionStatus').mockImplementation(() => of(status));
 
-    const spyDispatch = spyOn(store, 'dispatch');
+    const spyDispatch = jest.spyOn(store, 'dispatch');
 
     const action = statusActions.PollDistributionStatus();
 
@@ -233,7 +233,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
       })
     );
 
-    jasmine.clock().tick(500);
+    jest.advanceTimersByTime(500);
     effects.pollDistribution.subscribe(() =>
       expect(spyDispatch).toHaveBeenCalledWith(statusActions.PollDistributionStatus())
     );
@@ -244,7 +244,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     const effects = TestBed.inject<HangersStatusEffects>(HangersStatusEffects);
 
     const store = TestBed.inject<MockStore>(MockStore);
-    const spyDispatch = spyOn(store, 'dispatch');
+    const spyDispatch = jest.spyOn(store, 'dispatch');
     store.setState({
       hangers: {
         progressStatus: 'Success',

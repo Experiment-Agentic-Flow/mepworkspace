@@ -1,15 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { ContentList, ErrorMessage, UpdateResponse } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ErrorMessage } from '@hcworkspace/shared/content/list-management/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { ReplaySubject, Subject, delay, of, throwError } from 'rxjs';
+import { ReplaySubject, Subject, delay, of } from 'rxjs';
 import { ContentListManagementService } from '../../services/content-list-management.service';
 import { ListItemResolverProvider } from '../../services/list-item-resolver-provider.service';
 import * as ContentListActions from './content-list.actions';
-import * as ContextActions from '../context/context.actions';
 import * as ContentListSelectors from './content-list.selectors';
 import * as ContextSelectors from '../context/context.selectors';
 import { ContentListEffects } from './content-list.effects';
@@ -479,9 +478,7 @@ describe('ContentListEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListEffects);
       const errorResponse = new HttpErrorResponse({
-        error: {
-          error: 'ListWithSameDescriptionAlreadyExists',
-        } as UpdateResponse,
+        error: ErrorMessage.ListWithSameDescriptionAlreadyExists,
         status: 400,
         statusText: 'Bad Request',
       });
@@ -571,9 +568,7 @@ describe('ContentListEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListEffects);
       const errorResponse = new HttpErrorResponse({
-        error: {
-          error: ErrorMessage.ListWithSameDescriptionAlreadyExists,
-        } as UpdateResponse,
+        error: ErrorMessage.ListWithSameDescriptionAlreadyExists,
         status: 404,
         statusText: 'Not Found',
       });

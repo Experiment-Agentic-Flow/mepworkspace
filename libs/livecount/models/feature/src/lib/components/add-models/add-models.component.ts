@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, OnDestroy, OnInit, Output, Signal } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
-import { AddModelDetails, QuantityMappingDetail, Template } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, QuantityMappingDetail, Template, TemplateOptions } from '@hcworkspace/livecount/models/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { combineLatest, filter, firstValueFrom, map, Observable, Subject, take } from 'rxjs';
+import { combineLatest, distinctUntilChanged, filter, firstValueFrom, map, Observable, Subject, take, takeUntil } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -11,12 +11,17 @@ import { FeatureFlags } from '@hcworkspace/livecount/models/feature';
 import { AddModelDialogService } from '../../services/add-model-dialog.service';
 import { DialogService } from '@ngneat/dialog';
 import { SaveTemplateComponent } from '../save-template/save-template.component';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
+import { featureScopeName } from '../../transloco.scope';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
   selector: 'mep-add-models',
   templateUrl: './add-models.component.html',
   styleUrls: ['./add-models.component.scss'],
   providers: [AddModelDialogService],
+  standalone: false
 })
 export class AddModelsComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
@@ -31,27 +36,31 @@ export class AddModelsComponent implements OnInit, OnDestroy {
     selectedProjectId: string;
     selectedCustomerId: string;
   };
-  selectedItemTypes: string[] = [];
-  selectedProperties: string[] = [];
-  selectedToiBuilderProperties: string[] = [];
-  mappedQuantities: QuantityMappingDetail[] = [];
   selectedTemplate?: Template;
   templates$ = this.modelsFacade.templates$.pipe(
-    map(templates => [...templates].sort((a, b) => a.name.localeCompare(b.name)))
+    map((templates) => [...templates].sort((a, b) => a.name.localeCompare(b.name)))
   );
   public currentStep: AddModelSteps = AddModelSteps.ModelSelection;
   public addModelSteps = AddModelSteps;
   public readonly isTemplateFlagEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.LC_AddModelTemplate
   );
+  public isInitialStateChanged$ = this.addModelDialogService.isInitialStateChanged$;
+  public isSaveAsNewTemplateProcessInitiated = false;
+  public saveAsTemplateName = '';
+  public templateOptions = TemplateOptions;
   private unsubscribe$ = new Subject<void>();
+  templateEdited: boolean = false;
 
   constructor(
     private modelsFacade: ModelsFacade,
     private estimatesApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
     private dialog: DialogService,
-    private addModelDialogService: AddModelDialogService
+    private mepDialogService: MepDialogService,
+    private addModelDialogService: AddModelDialogService,
+    private readonly mepToastService: MepToastService,
+    private readonly translocoService: TranslocoService
   ) {
     this.estimatesApi.selectedEstimate$
       .pipe(
@@ -65,6 +74,14 @@ export class AddModelsComponent implements OnInit, OnDestroy {
 
   public ngOnInit(): void {
     this.modelsFacade.getAllTemplates();
+
+    this.addModelDialogService.selectedTemplate$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedTemplate) => {
+      this.selectedTemplate = selectedTemplate;
+    });
+
+    this.addModelDialogService.templateEdited$.pipe(distinctUntilChanged()).subscribe((edited) => {
+      this.templateEdited = edited;
+    });
   }
 
   continueToAddItemTypes(selectedModelDetails: {
@@ -81,27 +98,7 @@ export class AddModelsComponent implements OnInit, OnDestroy {
     this.moveToNextStep();
   }
 
-  subscribeToAddModelDialogServices() {
-    combineLatest([
-      this.addModelDialogService.selectedItemTypes$.pipe(take(1)),
-      this.addModelDialogService.selectedModelProperties$.pipe(take(1)),
-      this.addModelDialogService.selectedQuantityFieldMappings$.pipe(take(1)),
-      this.addModelDialogService.selectedToiBuilderProperties$.pipe(take(1)),
-    ]).subscribe(([selectedItemTypes, selectedModelProperties, selectedQuantityFieldMappings, selectedToiBuilderProperties]) => {
-      this.selectedItemTypes = selectedItemTypes.map((itemType) => itemType.id);
-      this.selectedProperties = selectedModelProperties.map((property) => property.id);
-      this.mappedQuantities = selectedQuantityFieldMappings
-        .filter((quantity) => quantity.mappingFields.length > 0)
-        .map((quantity) => ({
-          quantityName: quantity.id,
-          mappingFields: quantity.mappingFields,
-        }));
-      this.selectedToiBuilderProperties = selectedToiBuilderProperties;
-    });
-  }
-
   async addModel(): Promise<void> {
-    this.subscribeToAddModelDialogServices();
     this.emitClose();
     await this.checkAndSaveTemplate();
     this.processModel();
@@ -109,31 +106,30 @@ export class AddModelsComponent implements OnInit, OnDestroy {
 
   private async checkAndSaveTemplate(): Promise<void> {
     if (!this.selectedTemplate && this.isTemplateFlagEnabled()) {
-      const template = await firstValueFrom(this.showSaveTemplatePrompt());
+      const template = await this.showSaveTemplatePrompt();
       if (template) {
         this.modelsFacade.saveTemplate(template);
       }
     }
   }
 
-  private showSaveTemplatePrompt(): Observable<Template | null> {
-    return this.dialog.open(SaveTemplateComponent, { width: '550px' }).afterClosed$.pipe(
-      map((templateName) => {
-        return !templateName
-          ? null
-          : {
-              id: null,
-              name: templateName,
-              itemTypes: this.selectedItemTypes,
-              modelProperties: this.selectedProperties,
-              quantityMappings: this.mappedQuantities,
-              groupProperties: this.selectedToiBuilderProperties,
-            };
-      })
-    );
+  private async showSaveTemplatePrompt(): Promise<Template | null> {
+    const templateName = await firstValueFrom(this.dialog.open(SaveTemplateComponent, { width: '550px' }).afterClosed$);
+    if (!templateName) return null;
+
+    const selectedData = await this.getCurrentSelectedData();
+    return {
+      id: null,
+      name: templateName,
+      itemTypes: selectedData.selectedItemTypes,
+      modelProperties: selectedData.selectedProperties,
+      quantityMappings: selectedData.mappedQuantities,
+      groupProperties: selectedData.selectedToiBuilderProperties,
+    };
   }
 
-  processModel(): void {
+  async processModel(): Promise<void> {
+    const selectedData = await this.getCurrentSelectedData();
     Promise.all(this.selectedModelDetails.allFilesPromises)
       .then((files) => {
         if (files.length > 0) {
@@ -153,10 +149,10 @@ export class AddModelsComponent implements OnInit, OnDestroy {
                 estimateId: this.selectedModelDetails.selectedEstimateId,
                 projectId: this.selectedModelDetails.selectedProjectId,
                 customerId: this.selectedModelDetails.selectedCustomerId,
-                groupProperties: this.selectedToiBuilderProperties,
-                itemTypes: this.selectedItemTypes,
-                modelProperties: this.selectedProperties,
-                quantityMappings: this.mappedQuantities,
+                groupProperties: selectedData.selectedToiBuilderProperties,
+                itemTypes: selectedData.selectedItemTypes,
+                modelProperties: selectedData.selectedProperties,
+                quantityMappings: selectedData.mappedQuantities,
                 isMetricJob: this.isMetricJob,
               };
               this.modelsFacade.addModel(model);
@@ -179,12 +175,133 @@ export class AddModelsComponent implements OnInit, OnDestroy {
 
   public moveToPreviousStep(): void {
     this.currentStep -= 1;
+    this.isSaveAsNewTemplateProcessInitiated = false;
   }
 
   public moveToNextStep(): void {
-    if (this.currentStep !== AddModelSteps.TOIBuilder) {
-      this.currentStep += 1;
+    this.currentStep += 1;
+    this.isSaveAsNewTemplateProcessInitiated = false;
+  }
+
+  public handleTemplateDelete(event: Event, template: Template): void {
+    event.stopPropagation();
+    this.deleteTemplate(template);
+  }
+
+  private async deleteTemplate(template: Template): Promise<void> {
+    const confirmed = await this.showDeleteTemplateConfirmation(template);
+    if (confirmed) {
+      this.modelsFacade.deleteTemplate(template);
+      const result = await firstValueFrom(this.modelsFacade.templateDeleteResponse$);
+      
+      if (result.isSuccess) {
+        this.mepToastService.success(
+          this.translocoService.translate(`${featureScopeName}.deleteTemplate.deleteSuccess`, 
+          { templateName: template.name })
+        );
+      } else {
+        this.mepToastService.error(
+          this.translocoService.translate(`${featureScopeName}.deleteTemplate.deleteFail`)
+        );
+      }
     }
+  }
+
+  private async showDeleteTemplateConfirmation(template: Template): Promise<boolean> {
+    const dialog = this.mepDialogService.customDialog({
+      isCloseDisabled: true,
+      dialogHeight: '174px',
+      dialogMinHeight: '120px',
+      dialogWidth: '420px',
+      title: this.translocoService.translate(`${featureScopeName}.deleteTemplate.dialog.title`),
+      message: this.translocoService.translate(`${featureScopeName}.deleteTemplate.dialog.description`, {
+        templateName: template.name,
+      }),
+      primaryButtonText: this.translocoService.translate(`${featureScopeName}.deleteTemplate.dialog.delete`),
+      secondaryButtonText: this.translocoService.translate(`${featureScopeName}.deleteTemplate.dialog.cancel`),
+    });
+
+    return firstValueFrom(dialog.afterClosed$);
+  }
+
+  public onTemplateOptionClicked(option: TemplateOptions): void {
+    switch (option) {
+      case TemplateOptions.saveAs:
+        this.isSaveAsNewTemplateProcessInitiated = true;
+        if (this.selectedTemplate) {
+          const copyText = this.translocoService.translate(`${featureScopeName}.${option}.copy`);
+          this.saveAsTemplateName = `${this.selectedTemplate.name} (${copyText})`;
+        }
+        break;
+      default:
+        break;
+    }
+  }
+
+  public async onTemplateSaveAsConfirmation(confirmed: boolean): Promise<void> {
+    if (confirmed) {
+      const selectedData = await this.getCurrentSelectedData();
+      const template = {
+        id: null,
+        name: this.saveAsTemplateName,
+        itemTypes: selectedData.selectedItemTypes,
+        modelProperties: selectedData.selectedProperties,
+        quantityMappings: selectedData.mappedQuantities,
+        groupProperties: selectedData.selectedToiBuilderProperties,
+      };
+      this.modelsFacade.saveTemplate(template);
+      const saveResponse = await firstValueFrom(this.modelsFacade.templateSaveResponse$);
+      if (saveResponse.isSuccess) {
+        const message = this.translocoService.translate(
+          `${featureScopeName}.${this.templateOptions.saveAs}.successMessage`,
+          { templateName: saveResponse.template.name }
+        );
+        this.mepToastService.success(message);
+        this.addModelDialogService.setSelectedTemplate(saveResponse.template);
+      } else {
+        const message = this.translocoService.translate(
+          `${featureScopeName}.${this.templateOptions.saveAs}.failMessage`
+        );
+        this.mepToastService.error(message);
+      }
+    }
+    this.isSaveAsNewTemplateProcessInitiated = false;
+    this.saveAsTemplateName = '';
+  }
+
+  private async getCurrentSelectedData(): Promise<{
+    selectedItemTypes: string[];
+    selectedProperties: string[];
+    selectedToiBuilderProperties: string[];
+    mappedQuantities: QuantityMappingDetail[];
+  }> {
+    return firstValueFrom(
+      combineLatest([
+        this.addModelDialogService.selectedItemTypes$,
+        this.addModelDialogService.selectedModelProperties$,
+        this.addModelDialogService.selectedQuantityFieldMappings$,
+        this.addModelDialogService.selectedToiBuilderProperties$,
+      ]).pipe(
+        map(
+          ([
+            selectedItemTypes,
+            selectedModelProperties,
+            selectedQuantityFieldMappings,
+            selectedToiBuilderProperties,
+          ]) => ({
+            selectedItemTypes: selectedItemTypes.map((itemType) => itemType.id),
+            selectedProperties: selectedModelProperties.map((property) => property.id),
+            mappedQuantities: selectedQuantityFieldMappings
+              .filter((quantity) => quantity.mappingFields.length > 0)
+              .map((quantity) => ({
+                quantityName: quantity.id,
+                mappingFields: quantity.mappingFields,
+              })),
+            selectedToiBuilderProperties,
+          })
+        )
+      )
+    );
   }
 
   ngOnDestroy(): void {

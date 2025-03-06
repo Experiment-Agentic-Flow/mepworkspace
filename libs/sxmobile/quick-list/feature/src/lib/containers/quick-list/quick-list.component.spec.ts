@@ -9,7 +9,10 @@ import { CUSTOM_ITEM, ProcurementProject, ProductItem } from '@hcworkspace/sxmob
 import { Router } from '@angular/router';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: false
+})
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;

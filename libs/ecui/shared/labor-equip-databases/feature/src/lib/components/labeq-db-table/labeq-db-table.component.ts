@@ -24,7 +24,8 @@ import { UserAppSettingsLabEqDb, UserDataModelValue } from 'libs/ecui/shared/com
 @Component({
   selector: 'twineworkspace-labor-equipment-dbs-table',
   templateUrl: './labeq-db-table.component.html',
-  styleUrls: ['./labeq-db-table.component.scss']
+  styleUrls: ['./labeq-db-table.component.scss'],
+  standalone: false
 })
 export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {
   @Input() items: LabEqItem[]; //@Input() items: Observable<LabEqItem[]>;

@@ -253,7 +253,7 @@ describe('AssembliesFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.selectAssembly({ assembly: selectedAssembly }));
   });
 
-  it('addAssemblyItem should dispatch addAssemblyItem action', () => {
+  it('addSearchItem should dispatch addAssemblyItem action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const assemblyItem: AssemblyItemUi = {
       id: '1',
@@ -277,9 +277,38 @@ describe('AssembliesFacade', () => {
       finish: 'finish',
     };
 
-    subject.addAssemblyItem(assemblyItem);
+    subject.addSearchItem(assemblyItem);
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.addAssemblyItem({ assemblyItem: assemblyItem }));
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.addSearchItem({ item: assemblyItem }));
+  });
+
+  it('addSearchedAssemblyItems should dispatch addSearchedAssemblyItems action', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+    const assemblyItem: AssemblyItemUi = {
+      id: '1',
+      itemDescription: 'Item 1',
+      sourceId: 'sourceId1',
+      source: 'source1',
+      calculationBase: CalculationBaseType.Count,
+      measureType: MeasureType.Count,
+      quantity: 1,
+      frequency: 2,
+      size: 'small',
+      price: 10,
+      labor: 5,
+      priceUnit: 2,
+      laborUnit: 1,
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: 'installationType',
+      color: 'color',
+      material: 'material',
+      finish: 'finish',
+    };
+
+    subject.addSearchedAssemblyItems(assemblyItem);
+
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.addSearchedAssemblyItems({ item: assemblyItem }));
   });
 
   it('searchForItems should dispatch searchForItems action', () => {
@@ -420,10 +449,11 @@ describe('AssembliesFacade', () => {
   it('deleteAssembly should dispatch deleteAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const expectedId = '123456';
+    const assemblyCategory = ASSEMBLY_CATEGORIES.DESIGNATION;
 
-    subject.deleteAssembly(expectedId);
+    subject.deleteAssembly(expectedId, assemblyCategory);
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssembly({ assemblyId: '123456' }));
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssembly({ assemblyId: '123456', assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION }));
   });
 
   it('duplicateAssembly should dispatch duplicateAssembly action', () => {

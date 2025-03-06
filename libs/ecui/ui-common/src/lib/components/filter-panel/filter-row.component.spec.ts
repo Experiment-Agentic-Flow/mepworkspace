@@ -5,11 +5,11 @@ import { of } from 'rxjs';
 
 import { FilterRowComponent } from './filter-row.component';
 import { FilterModel } from './filter-model';
-import { DataType } from "@hcworkspace/ecui/utils-common";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
-import { FieldInfo, ConditionCriteria } from "@hcworkspace/ecui/utils-common";
+import { FieldInfo, ConditionCriteria } from "@hcworkspace/ecui/utils-common-model";
 import { StateService } from "../../application-services/state.service";
-import { UiCommonModule, FilterChangeEvent, FilterChangeTypes, FieldChooserFieldInfo, ValueChecked, NoneCondition, ViewSettingsDto, ViewConditionInfo } from '@hcworkspace/ecui/ui-common';
+import { UiCommonModule, FilterChangeEvent, FilterChangeTypes, FieldChooserFieldInfo, ValueChecked, NoneCondition, ViewConditionInfo } from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 
 describe('FilterRowComponent', () => {
@@ -19,7 +19,7 @@ describe('FilterRowComponent', () => {
   beforeEach(async() => {
     const stateServiceStub = <any>{
       get userSettings$() {
-        return of({ value: { settings: { Views: new ViewSettingsDto() } } });
+        return of({ value: { views: { pinnedViews: [], userViews: [], defaultViewId: "" }}});
       },
       saveUserSettings: () => {}
     };

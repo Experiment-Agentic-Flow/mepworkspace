@@ -16,10 +16,12 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasTool, LeftNavigationType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, of } from 'rxjs';
+import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonsConfig } from './toolbar-buttons.config';
 
@@ -33,6 +35,7 @@ describe('ToolbarButtonsConfig', () => {
   let stateService: StateService;
   let translocoService: TranslocoService;
   let detachedWindowService: DetachedWindowService;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
     autocountApi = MockService(AutocountApi, {
@@ -87,11 +90,16 @@ describe('ToolbarButtonsConfig', () => {
     measurementsApi = MockService(MeasurementsApi, {
       isSummaryOpen: signal(false),
       setIsSummaryOpen: jest.fn(),
+      downloadSummary: jest.fn(),
     });
     spyOnAllFunctions(measurementsApi);
 
     translocoService = MockService(TranslocoService);
     jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => key as any);
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: jest.fn(),
+    });
 
     TestBed.configureTestingModule({
       providers: [
@@ -105,6 +113,7 @@ describe('ToolbarButtonsConfig', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
         { provide: TranslocoService, useValue: translocoService },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     });
   });
@@ -1608,6 +1617,124 @@ describe('ToolbarButtonsConfig', () => {
     });
   });
 
+  describe('pen', () => {
+    it('should have correct tooltip text', (done) => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.pen.tooltipText$.subscribe((tooltip) => {
+        expect(tooltip).toEqual('takeoff.footer.pen');
+        done();
+      });
+    });
+
+    it('should have correct icon', (done) => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.pen.icon$.subscribe((icon) => {
+        expect(icon).toEqual({ svgSrc: '/assets/estimation/images/pen.svg' });
+        done();
+      });
+    });
+
+    it('should disable when isDigitalDrawingLoaded is true', (done) => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.pen.isDisabled$.subscribe((isDisabled) => {
+        expect(isDisabled).toBeTrue();
+        done();
+      });
+    });
+
+    it('should disabled when activeDrawingScale is not set', (done) => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      drawingsApi.activeDrawingScale$ = of(undefined);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.pen.isDisabled$.subscribe((isDisabled) => {
+        expect(isDisabled).toBeTrue();
+        done();
+      });
+    });
+
+    it('should disable when autocountContext is ReviewingOnDrawing', (done) => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.ReviewingOnDrawing,
+        })
+      );
+
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.pen.isDisabled$.subscribe((isDisabled) => {
+        expect(isDisabled).toBeTrue();
+        done();
+      });
+    });
+
+    it('should disable when autocountContext is AddingMissedSymbols', (done) => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.AddingMissedSymbols,
+        } as AutocountContext)
+      );
+
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.pen.isDisabled$.subscribe((isDisabled) => {
+        expect(isDisabled).toBeTrue();
+        done();
+      });
+    });
+
+    it('should enable when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.pen.isDisabled$.subscribe((isDisabled) => {
+        expect(isDisabled).toBeFalse();
+        done();
+      });
+    });
+
+    it('should toggle pen tool when clicked', () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.pen.onClick();
+
+      expect(sharedGraphicalTakeoffFacade.toggleCanvasTool).toHaveBeenCalledWith({
+        name: AnnotationGroupType.pen,
+      });
+    });
+
+    it('should be active when canvas tool is pen', (done) => {
+      sharedGraphicalTakeoffFacade.canvasTool$ = of({ name: AnnotationGroupType.pen });
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.pen.isActive$.subscribe((isActive) => {
+        expect(isActive).toBeTrue();
+        done();
+      });
+    });
+
+    it('should not be active when canvas tool is not pen', (done) => {
+      sharedGraphicalTakeoffFacade.canvasTool$ = of({ name: AnnotationGroupType.autoCountTakeoff } as CanvasTool);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.pen.isActive$.subscribe((isActive) => {
+        expect(isActive).toBeFalse();
+        done();
+      });
+    });
+
+    it('should have correct dataTestId', () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(config.pen.dataTestId).toBe('canvasToolPen');
+    });
+  });
+
   describe('dimension', () => {
     it('should have correct tooltip text', (done) => {
       const config = TestBed.inject(ToolbarButtonsConfig);
@@ -2827,14 +2954,43 @@ describe('ToolbarButtonsConfig', () => {
   });
 
   describe('measurementSummary', () => {
-    it('should call measurementSummary when clicked', () => {
+    it('should call setIsSummaryOpen when clicked if InAppMeasurementSummary is enabled ', () => {
+      jest.spyOn(measurementsApi, 'isSummaryOpen').mockReturnValue(false);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((featureFlag) => {
+        if (featureFlag === FeatureFlags.LC_InAppMeasurementSummary) {
+          return signal(true);
+        } else if (featureFlag === FeatureFlags.LC_3dQuantityTakeoff) {
+          return signal(false);
+        }
+      });
       const config = TestBed.inject(ToolbarButtonsConfig);
 
       config.measurementSummary.onClick();
 
-      expect(sharedGraphicalTakeoffFacade.measurementSummary).toHaveBeenCalled();
+      expect(measurementsApi.setIsSummaryOpen).toHaveBeenCalledWith(true);
     });
-    ``;
+
+    [
+      { LC_InAppMeasurementSummary: true, LC_3dQuantityTakeoff: true },
+      { LC_InAppMeasurementSummary: false, LC_3dQuantityTakeoff: false },
+      { LC_InAppMeasurementSummary: false, LC_3dQuantityTakeoff: true },
+    ].forEach(({ LC_InAppMeasurementSummary, LC_3dQuantityTakeoff }) => {
+      it('should call downloadSummary when clicked if InAppMeasurementSummary is not enabled', () => {
+        jest.spyOn(measurementsApi, 'isSummaryOpen').mockReturnValue(false);
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((featureFlag) => {
+          if (featureFlag === FeatureFlags.LC_InAppMeasurementSummary) {
+            return signal(LC_InAppMeasurementSummary);
+          } else if (featureFlag === FeatureFlags.LC_3dQuantityTakeoff) {
+            return signal(LC_3dQuantityTakeoff);
+          }
+        });
+        const config = TestBed.inject(ToolbarButtonsConfig);
+
+        config.measurementSummary.onClick();
+
+        expect(measurementsApi.downloadSummary).toHaveBeenCalled();
+      });
+    });
 
     it('should be disabled when isDigitalDrawingLoaded is true', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
@@ -2915,62 +3071,6 @@ describe('ToolbarButtonsConfig', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
 
       expect(config.measurementSummary.dataTestId).toBe('canvasMeasurementSummary');
-    });
-  });
-
-  describe('inAppMeasurementSummary', () => {
-    it('should call setIsSummaryOpen when clicked', () => {
-      jest.spyOn(measurementsApi, 'isSummaryOpen').mockReturnValue(false);
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      config.inAppMeasurementSummary.onClick();
-
-      expect(measurementsApi.setIsSummaryOpen).toHaveBeenCalledWith(true);
-    });
-
-    it('should have the correct tooltip', async () => {
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(await firstValueFrom(config.inAppMeasurementSummary.tooltipText$)).toBe('canvas.measurementSummary');
-    });
-
-    it('should be disabled when isDigitalDrawingLoaded is true', async () => {
-      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
-
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(await firstValueFrom(config.inAppMeasurementSummary.isDisabled$)).toBeTrue();
-    });
-
-    it('should be enabled when isDigitalDrawingLoaded is true and activeDrawingScale is set', async () => {
-      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
-      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
-
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(await firstValueFrom(config.inAppMeasurementSummary.isDisabled$)).toBeFalse();
-    });
-
-    it('should have correct icon', async () => {
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(await firstValueFrom(config.inAppMeasurementSummary.icon$)).toEqual({
-        svgSrc: '/assets/estimation/images/measurement-summary.svg',
-      });
-    });
-
-    it('should have correct dataTestId', () => {
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(config.inAppMeasurementSummary.dataTestId).toBe('canvasInAppMeasurementSummary');
-    });
-
-    it('should be active when isInAppMeasurementSummaryEnabled is true', async () => {
-      jest.spyOn(measurementsApi, 'isSummaryOpen').mockImplementation(signal(true));
-
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(await firstValueFrom(config.inAppMeasurementSummary.isActive$)).toBeTrue();
     });
   });
 

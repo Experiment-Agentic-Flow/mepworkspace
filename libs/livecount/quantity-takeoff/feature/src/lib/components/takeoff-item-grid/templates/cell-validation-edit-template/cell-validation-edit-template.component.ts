@@ -6,6 +6,7 @@ import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantit
   selector: 'mep-cell-validation-edit-template',
   templateUrl: './cell-validation-edit-template.component.html',
   styleUrls: ['./cell-validation-edit-template.component.scss'],
+  standalone: false
 })
 export class CellValidationEditTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: QuantityTakeoffGridExtensionMethods;

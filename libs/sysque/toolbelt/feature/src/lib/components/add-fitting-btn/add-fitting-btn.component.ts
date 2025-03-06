@@ -13,6 +13,7 @@ import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
   selector: 'sysque-add-fitting-btn',
   templateUrl: './add-fitting-btn.component.html',
   styleUrls: ['./add-fitting-btn.component.scss'],
+  standalone: false
 })
 export class AddFittingBtnComponent {
   rootPathValue = "";

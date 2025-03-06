@@ -7,6 +7,7 @@ import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawin
   selector: 'mep-compare-drawings-toolbar',
   templateUrl: './compare-drawings-toolbar.component.html',
   styleUrls: ['./compare-drawings-toolbar.component.scss'],
+  standalone: false
 })
 export class CompareDrawingsToolbarComponent {
   @Input() isInManualAlignMode: boolean;

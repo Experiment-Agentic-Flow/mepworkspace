@@ -1,12 +1,8 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { StateService } from '../../application-services/state.service';
-import { AssemblyType, Catalog, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { MEPGridOptions, MEPGridComponent, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
-import { cloneDeep, take } from 'lodash';
+import { MEPGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { cloneDeep } from 'lodash';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { Subject, takeUntil } from 'rxjs';
-import { TakeoffAuditTrailGridExtensionMethods } from '../takeoff-audit-trail-grid/configuration/takeoff-audit-trail-grid-extension-methods';
 import { TakeoffAuditTrailAssemblyDetailGridColumnDefinition } from './configuration/takeoff-audit-trail-assembly-detail-grid-column-definition';
 import { TakeoffAuditTrailAssemblyDetailGridConfig } from './configuration/takeoff-audit-trail-assembly-detail-grid.config';
 
@@ -18,6 +14,7 @@ import { TakeoffAuditTrailAssemblyDetailGridConfig } from './configuration/takeo
       TakeoffAuditTrailAssemblyDetailGridColumnDefinition,  
       TakeoffAuditTrailAssemblyDetailGridConfig,
     ],
+  standalone: false
 })
 export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) assemblyDetailGrid: MEPGridComponent;
@@ -47,7 +44,8 @@ export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnD
         const lineItem = assemblyDetails.find((item) => item.lineItemId === this.assemblyLineItemId);
         if (lineItem?.rowUpdated === false) {
           if (this.dataLoaded === false) {
-            this.gridOptions.dataSource = lineItem.lineItems;
+            const lineItems = [...lineItem.lineItems];
+            this.gridOptions.dataSource = lineItems;
             //Stop all the rows from refreshing when a new row is expanded
             this.dataLoaded = true;          
             this.refreshGrid();

@@ -169,7 +169,9 @@ Scenario:Add Assembly Item to existing Typicals
   And the estimator creates a typical with assembly items in full screen 
   When the estimator adds assembly item to existing typical
   Then typical added with assembly should be updated in audit trail grid
-  And items added to typicals doesn't exist in Audit Trail grid
+  And assembly added to typicals doesn't exist in Audit Trail grid
+  And assembly items added to typicals exist in Summary grid
+  And area workbreakdown values are displayed correctly
 
 Examples:
   | regionIndustry |
@@ -214,5 +216,16 @@ Scenario:Create Typical without assigning wbs quantity and verify Typical in Sum
   Then items added to typicals does not exist in Summary grid
 
 Examples:
+  | regionIndustry |
+  | USPro          |
+
+Scenario:Change net price of a typical line item in Summary page
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a typical in an estimate
+  When the estimator navigates to summary page and changes net price of a typical line item
+  Then the price in audit trail should be updated
+  And the price in Typical dialog should be updated
+ 
+  Examples:
   | regionIndustry |
   | USPro          |

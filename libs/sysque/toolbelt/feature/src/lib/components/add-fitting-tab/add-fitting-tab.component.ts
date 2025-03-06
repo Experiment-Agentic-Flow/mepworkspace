@@ -17,6 +17,7 @@ import { SysqueTabComponent } from '../../../../../../shared/ui/src/lib/componen
   selector: 'sysque-add-fitting-tab',
   templateUrl: './add-fitting-tab.component.html',
   styleUrls: ['./add-fitting-tab.component.scss'],
+  standalone: false
 })
 export class AddFittingTabComponent implements OnInit {
   @ViewChild('tabPanel') addFittingtabPanel: SysqueTabComponent;

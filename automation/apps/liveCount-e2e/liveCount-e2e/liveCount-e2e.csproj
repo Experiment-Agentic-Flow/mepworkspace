@@ -31,7 +31,7 @@
   <ItemGroup>
     <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="14.4.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
-    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="131.0.6778.8700" />
+    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="133.0.6943.9800" />
     <PackageReference Include="SpecFlow.xUnit" Version="3.9.74" />
   </ItemGroup>
   <ItemGroup>
@@ -72,6 +72,9 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
     <Compile Update="TestData\CommonAnnotationData\CommonAnnotationData.cs">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Update="TestData\Drawings\Drawings.cs">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Compile>
     <Compile Update="TestData\LinkedLength\AddToRun\Imperial.cs">
@@ -178,11 +181,20 @@
     <None Update="TestData\CommonAnnotationData\CommonAnnotationData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\ComparisonImages\BaselineImage\baselineDrawingLegendModified.webp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\ComparisonImages\BaselineImage\baselineRotatedDrawing.webp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\Dimension\DimensionCommon.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\Dimension\DimensionData.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\Drawings\DrawingsData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\GeneralDrawData\GeneralStyleCommonData.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -325,6 +337,7 @@
     <Folder Include="Features\MeasurementSummary\" />
     <Folder Include="Features\Models\" />
     <Folder Include="Features\CanvasNonTakeoff\" />
+    <Folder Include="Features\DrawingLegend\" />
     <Folder Include="Features\TakeoffManager\Views\" />
     <Folder Include="TestData\ComparisonImages\ActualImage\" />
     <Folder Include="TestData\ComparisonImages\ActualCroppedImage\" />

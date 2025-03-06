@@ -23,6 +23,7 @@ import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-electrical-settings',
   templateUrl: './electrical-settings.component.html',
   styleUrls: ['./electrical-settings.component.scss'],
+  standalone: false
 })
 export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();

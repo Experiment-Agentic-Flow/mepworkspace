@@ -7,9 +7,10 @@ import { createEffect, Actions, ofType } from '@ngrx/effects';
 
 import * as HangersApplyModelActions from './hangers-apply-model.actions';
 import { Store } from '@ngrx/store';
-import { map, withLatestFrom } from 'rxjs/operators';
+import { map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import { ClientController } from '../services/client-controller';
 import { ReturnCodes } from '../models/transfer-status.model';
+import { of, timer } from 'rxjs';
 
 @Injectable()
 export class HangersApplyModelEffects {
@@ -36,27 +37,29 @@ export class HangersApplyModelEffects {
     this.action$.pipe(
       ofType(HangersApplyModelActions.PollApplyModel),
       withLatestFrom(this.store$.select((store) => store.hangers)),
-      map(() => {
-        this.clientController.getTransferStatus().subscribe((returnCode) => {
-        switch (returnCode.returnCode) {
-          case ReturnCodes.Succeeded:
-            return HangersApplyModelActions.ApplyModelSuccess();
-          case ReturnCodes.Failed:
-            return HangersApplyModelActions.ApplyModelFailed();
-          case ReturnCodes.InProgress:
-          default:
-            setTimeout(
-              () =>
-                this.store$.dispatch(
-                  HangersApplyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true })
-                ),
-              this.interval
-            );
-            break;
-        }});
-
-        return HangersApplyModelActions.ApplyModelIgnore();
-      })
+      switchMap(() =>
+        this.clientController.getTransferStatus().pipe(
+          mergeMap((transferStatus) => {
+            switch (transferStatus.returnCode) {
+              case ReturnCodes.Succeeded:
+                return of(HangersApplyModelActions.ApplyModelSuccess());
+              case ReturnCodes.Failed:
+                return of(HangersApplyModelActions.ApplyModelFailed());
+              case ReturnCodes.InProgress:
+              default:
+                timer(this.interval).subscribe(() =>
+                  this.store$.dispatch(
+                    HangersApplyModelActions.PollApplyModel({
+                      spinnerLabel: 'footer.updatingModel',
+                      spinnerVisible: true,
+                    })
+                  )
+                );
+                return of(HangersApplyModelActions.ApplyModelIgnore());
+            }
+          })
+        )
+      )
     )
   );
 

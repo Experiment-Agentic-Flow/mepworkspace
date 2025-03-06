@@ -1,0 +1,25 @@
+{
+  "name": "ecui-ui-common-model",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/ecui/ui-common-model/src",
+  "projectType": "library",
+  "prefix": "twineworkspace",
+  "tags": ["scope:ecui-common", "type:model"],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "tsConfig": "libs/ecui/ui-common-model/tsconfig.spec.json",
+        "jestConfig": "libs/ecui/ui-common-model/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/ecui-ui-common-model"]
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/ecui/ui-common-model/**/*.ts", "libs/ecui/ui-common-model/**/*.html"]
+      }
+    }
+  },
+  "generators": {}
+}

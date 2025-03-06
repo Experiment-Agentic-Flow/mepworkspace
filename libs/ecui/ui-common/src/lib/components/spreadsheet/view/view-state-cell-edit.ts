@@ -1,13 +1,13 @@
 import { ViewInfo } from "./view-info";
-import { ColumnInfo } from "@hcworkspace/ecui/utils-common";
+import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { ViewRec } from "./view-rec"
 import { ViewTable } from "./view-table";
-import { DataType } from "@hcworkspace/ecui/utils-common";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FormatParse } from  "@hcworkspace/ecui/utils-common";
 import { FieldFormat, FieldFormatMode, FieldFormatShow } from  "@hcworkspace/ecui/utils-common";
 import { Undefined } from "@hcworkspace/ecui/utils-common";;
-import { DataEntryMode } from "@hcworkspace/ecui/utils-common";
-import { ChangeMethod } from "../../../../../../utils-common/src/lib/components/change/change-method";
+import { DataEntryMode } from '@hcworkspace/ecui/utils-common-model';
+import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 
 // avoid circular reference by providing just what we need from the real ViewState
 interface ViewState {

@@ -9,7 +9,8 @@ import { SearchPipe } from 'libs/ecui/utils-common/src/lib/components/pipes/sear
 @Component({
   selector: 'twineworkspace-field-list',
   templateUrl: './field-list.component.html',
-  styleUrls: ['./field-list.component.scss']
+  styleUrls: ['./field-list.component.scss'],
+  standalone: false
 })
 export class FieldListComponent implements OnChanges {
   @ViewChild('fieldContainer') fieldContainer: ElementRef;

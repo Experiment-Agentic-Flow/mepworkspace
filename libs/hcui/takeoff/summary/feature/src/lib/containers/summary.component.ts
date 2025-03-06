@@ -35,6 +35,7 @@ import { FeatureFlags } from '../../../../summary-flags';
   selector: 'mep-summary',
   templateUrl: './summary.component.html',
   styleUrls: ['./summary.component.scss'],
+  standalone: false
 })
 export class SummaryComponent implements CanComponentDeactivate {
   sendBomHidden = signal(false);
@@ -175,7 +176,7 @@ export class SummaryComponent implements CanComponentDeactivate {
         text: this.translocoService.translate('summaryFeature.updatePricesText'),
         templateClass: signal('theme-button-secondary btn-sm ticons ticons-autorenew'),
         isVisible: computed(() => !this.updatePricesHidden()),
-        isDisabled: this.isGridEmpty,
+        isDisabled: computed(() => !this.manufacturerPriceUpdateFacade.signalRConnected() || this.isGridEmpty()),
         tooltip: computed(() => {
           return this.translocoService.translate(
             this.isGridEmpty() === true ? 'summaryFeature.updatePricesTooltip' : 'summaryFeature.updatePricesText'
@@ -244,20 +245,18 @@ export class SummaryComponent implements CanComponentDeactivate {
   }
 
   onUpdatePricesButtonClicked() {
-    if (this.featureCalculationsStateMachine()) {
-      this.manufacturerPriceUpdateFacade.applyManufacturerPriceUpdates(
-        this.manufacturerPriceUpdateId,
-        this.estimateId,
-        Guid.create().toString()
-      );
-      return;
-    }
+    this.featureCalculationsStateMachine()
+      ? this.manufacturerPriceUpdateFacade.applyManufacturerPriceUpdates(
+          this.manufacturerPriceUpdateId,
+          this.estimateId,
+          Guid.create().toString()
+        )
+      : this.manufacturerPriceUpdateFacade.manufacturerPricingUpdate(
+          this.manufacturerPriceUpdateId,
+          this.estimateId,
+          this.featureTruEstDevTopazPriceUpdateMock()
+        );
 
-    this.manufacturerPriceUpdateFacade.manufacturerPricingUpdate(
-      this.manufacturerPriceUpdateId,
-      this.estimateId,
-      this.featureTruEstDevTopazPriceUpdateMock()
-    );
     this.progressDialogRef = this.dialog.open(MepProgressDialogComponent, {
       closeButton: false,
       enableClose: false,

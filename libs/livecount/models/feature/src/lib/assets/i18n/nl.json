@@ -22,17 +22,17 @@
     "close": "Sluiten",
     "delete": "Verwijderen",
     "continue": "Doorgaan",
-    "goBack": "Terug",    
+    "goBack": "Terug",
     "applyFields": "Velden toepassen",
-    "deleteModel":{
+    "deleteModel": {
       "deleteModelAndTakeoffItems": "Model en items verwijderen",
       "deleteModelAndTakeoffItemsMessage": "Als u een model verwijdert, worden ook alle bijbehorende items met hoeveelheden in uw project verwijderd. <br/> <br/> Weet u zeker dat u het model wilt verwijderen? Dit kan niet ongedaan gemaakt worden. <br/> <br/>"
     },
-    "selectItemTypes":{
+    "selectItemTypes": {
       "title": "Selecteer itemtypen",
       "description": "Selecteer de <b>itemtypen</b> die u bij het bepalen van hoeveelheden wilt gebruiken."
     },
-    "selectProperties":{
+    "selectProperties": {
       "title": "Selecteer eigenschappen",
       "description": "Selecteer de eigenschappen uit de eerder geselecteerde itemtypen om te gebruiken tijdens het kwantificeren. Deze eigenschappen worden ook gebruikt om uw items met hoeveelheden te definiëren. Er kunnen maximaal <b>40 eigenschappen</b> worden geselecteerd.",
       "search": "Zoeken",
@@ -48,7 +48,7 @@
       "description": "Voeg de hoeveelheden toe die u wilt gebruiken voor de hoeveelheidsgegevens uit uw model en wijs vervolgens de hoeveelheidseigenschappen uit het model toe aan de respectievelijke hoeveelheden. Alleen deze toegewezen hoeveelheden zullen beschikbaar zijn tijdens het kwantificatieproces.",
       "message": "Voeg één of meerdere hoeveelheden toe om te beginnen.",
       "header": "Hoeveelheden",
-      "addTakeoffQuantity":"Hoeveelheid toevoegen"
+      "addTakeoffQuantity": "Hoeveelheid toevoegen"
     },
     "toiBuilder": {
       "title": "Items definiëren",
@@ -58,14 +58,15 @@
       "propertyStructure": "Eigenschappen structuur",
       "infoText": "You can drag the properties to reorder them.",
       "selectProperty": "Selecteer eigenschap..."
-    },    
+    },
     "selectContextMenu": {
       "all": "Alle"
     },
     "addModelTemplate": {
-      "templateDropdownLabel":"Template",
-      "savedTemplates":"Opgeslagen templates",
-      "selectTemplate":"Selecteer template..."
+      "templateDropdownLabel": "Template",
+      "savedTemplates": "Opgeslagen templates",
+      "selectTemplate": "Selecteer template...",
+      "templateEdited": "Bewerkt"
     },
     "addModelTakeoffItemsCompleted": "3D Hoeveelheden bepalen voltooid",
     "addModelTakeoffItemsFailed": "3D Hoeveelheden bepalen mislukt"
@@ -76,6 +77,30 @@
     "textInputLabel": "Template naam",
     "continueWithoutSavingBtn": "Doorgaan zonder op te slaan",
     "saveTemplateBtn": "Template opslaan"
+  },
+  "deleteTemplate": {
+    "dialog": {
+      "title": "Template verwijderen",
+      "description": "Weet u zeker dat u de '{{templateName}}' template wilt verwijderen? Dit kan niet ongedaan worden gemaakt.",
+      "cancel": "Annuleren",
+      "delete": "Template verwijderen"
+    },
+    "deleteSuccess": "Uw template '{{templateName}}' is verwijderd.",
+    "deleteFail": "Kon niet worden verwijderd"
+  },
+  "templateOptions": {
+    "buttonText": "Template opties",
+    "headerText": "Template opties",
+    "saveAs": "Opslaan als nieuwe templates"
+  },
+  "saveAs": {
+    "copy": "Kopie",
+    "label": "Voer een naam in voor uw nieuwe template",
+    "placeholder": "Voer template naam in",
+    "saveButton": "Opslaan",
+    "cancelButton": "Annuleren",
+    "successMessage": "Uw template {{templateName}} is opgeslagen",
+    "failMessage": "Kon niet worden opgeslagen"
   },
   "validations": {
     "modelNameRequiredMessage": "Modelnaam is vereist"

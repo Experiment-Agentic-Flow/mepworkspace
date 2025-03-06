@@ -14,6 +14,7 @@
   (onEditCanceled)="onEditCanceled($event)"
   (onFocusedCellChanging)="onFocusedCellChanging($event)"
   (onRowValidating)="onRowValidating($event)"
+  (onContextMenuPreparing)="onGridContextMenuPreparing($event)"
 >
   <dxo-load-panel
     indicatorSrc="assets/shared/images/blueSpinner.gif"
@@ -22,8 +23,9 @@
   ></dxo-load-panel>
 
   <dxo-row-dragging
-    [allowReordering]="!isRowOrderingDisabled()"
+    [allowReordering]="showRowDragAndDropIcons()"
     [showDragIcons]="showRowDragAndDropIcons()"
+    [onDragEnd]="onDragEnd"
   ></dxo-row-dragging>
 
   <mep-common-header-cell-templates

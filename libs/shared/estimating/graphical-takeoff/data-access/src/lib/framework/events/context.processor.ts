@@ -85,6 +85,7 @@ export class ContextProcessor {
       case AnnotationGroupType.lengthTakeoff:
         return contextInfo.runLength >= 3;
       case AnnotationGroupType.freehandHighlighter:
+      case AnnotationGroupType.pen:
       case AnnotationGroupType.manualCountTakeoff:
       case AnnotationGroupType.autoCountTakeoff:
         return contextInfo.runLength >= 1;
@@ -155,6 +156,7 @@ export class ContextProcessor {
       case AnnotationGroupType.areaTakeoff:
       case AnnotationGroupType.lineHighlighter:
       case AnnotationGroupType.freehandHighlighter:
+      case AnnotationGroupType.pen:
       case AnnotationGroupType.autoCountTakeoff:
       case MiscFabricGroupType.manualDrawingAlign:
         return true;
@@ -311,6 +313,18 @@ export class ContextProcessor {
       !isLinkToEstimatingStep &&
       groups.length === 1 &&
       this.annotationObjectInfo.supportIncludeInCount(selectedObject)
+    );
+  }
+
+  canFindInMeasurementSummary(contextInfo: ContextInfo) {
+    const { activeRun, isLinkToEstimatingStep, selectedObject, groups } = contextInfo;
+
+    return (
+      !activeRun &&
+      !isLinkToEstimatingStep &&
+      groups.length === 1 &&
+      Boolean(selectedObject) &&
+      this.annotationObjectInfo.isTakeoffType(selectedObject)
     );
   }
 

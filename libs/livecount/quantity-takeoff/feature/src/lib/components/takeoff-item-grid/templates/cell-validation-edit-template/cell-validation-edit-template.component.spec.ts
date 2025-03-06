@@ -15,6 +15,7 @@ import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco
       [isGroupingApplied]="isGroupingApplied"
     ></mep-cell-validation-edit-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [];

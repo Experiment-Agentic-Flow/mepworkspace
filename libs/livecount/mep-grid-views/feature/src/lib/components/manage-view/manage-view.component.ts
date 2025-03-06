@@ -6,6 +6,7 @@ import { Observable } from 'rxjs';
   selector: 'mep-manage-view',
   templateUrl: './manage-view.component.html',
   styleUrls: ['./manage-view.component.scss'],
+  standalone: false
 })
 export class ManageViewComponent implements OnInit {
   @Input() gridState: any;

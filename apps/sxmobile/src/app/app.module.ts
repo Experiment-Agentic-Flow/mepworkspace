@@ -41,8 +41,6 @@ import {
   StateService as TermsStateServiceInterface,
 } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { TermsStateService } from './module-services/terms-state.service';
-import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
-import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 import {
   SharedApplicationSettingsDataAccessModule,
 } from '@hcworkspace/shared/application-settings/data-access';
@@ -140,7 +138,6 @@ import { SxmobileQuickListFeatureModule } from '@hcworkspace/sxmobile/quick-list
       loader: TranslocoHttpLoader,
     }),
     provideTranslocoLocale(),
-    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,

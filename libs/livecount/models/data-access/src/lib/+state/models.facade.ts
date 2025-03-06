@@ -3,6 +3,8 @@ import { Store, select } from '@ngrx/store';
 import * as ModelsActions from './models.actions';
 import { ModelsQuery } from './models.selectors';
 import { AddModelDetails, Model3D, Template, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
+import { map, merge } from 'rxjs';
+import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable({
   providedIn: 'root',
@@ -17,7 +19,30 @@ export class ModelsFacade {
   model3DProperties$ = this.store.select(ModelsQuery.getModel3DProperties);
   templates$ = this.store.select(ModelsQuery.getTemplates);
   templatesLoaded$ = this.store.select(ModelsQuery.getTemplatesLoaded);
-  constructor(private store: Store<any>) {}
+  templateSaveResponse$ = merge(
+    this.actions$.pipe(
+      ofType(ModelsActions.saveTemplateSuccess),
+      map((action) => ({ isSuccess: true, template: action.template }))
+    ),
+    this.actions$.pipe(
+      ofType(ModelsActions.saveTemplateFailure),
+      map((action) => ({ isSuccess: false, template: action.template }))
+    )
+  );
+  templateDeleteResponse$ = merge(
+    this.actions$.pipe(
+      ofType(ModelsActions.deleteTemplateSuccess),
+      map((action) => ({ isSuccess: true, template: action.template }))
+    ),
+    this.actions$.pipe(
+      ofType(ModelsActions.deleteTemplateFailure),
+      map((action) => ({ isSuccess: false, template: action.template }))
+    )
+  );
+  constructor(
+    private store: Store<any>,
+    private actions$: Actions
+  ) {}
 
   loadModels(estimateId: string) {
     this.store.dispatch(ModelsActions.loadModels({ estimateId }));
@@ -49,6 +74,10 @@ export class ModelsFacade {
 
   saveTemplate(template: Template) {
     this.store.dispatch(ModelsActions.saveTemplate({ template }));
+  }
+
+  deleteTemplate(template: Template) {
+    this.store.dispatch(ModelsActions.deleteTemplate({ template }));
   }
 
   getAllTemplates() {

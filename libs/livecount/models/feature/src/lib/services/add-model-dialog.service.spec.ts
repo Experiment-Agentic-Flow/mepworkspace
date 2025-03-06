@@ -1,5 +1,5 @@
-import { TestBed } from '@angular/core/testing';
-import { BehaviorSubject, of } from 'rxjs';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
 import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { StateService } from '../application-services/state.service';
 import { AddModelDialogService, getQuantityFields } from './add-model-dialog.service';
@@ -74,8 +74,9 @@ describe('AddModelDialogService', () => {
     expect((service as any).allModelProperties.getValue()).toEqual(expectedProperties);
   });
 
-  it('should set selected template and update related properties', () => {
+  it('should set selected template and update related properties and reconcile the grouping and mappings', () => {
     // Arrange
+    let templateEditedSpy = jest.spyOn(service['templateEdited'], 'next');
     const template: Template = {
       id: '1',
       name: 'Template1',
@@ -85,7 +86,7 @@ describe('AddModelDialogService', () => {
         { quantityName: 'length', mappingFields: ['Length,Other'] },
         { quantityName: 'width', mappingFields: ['Width,Other'] },
       ],
-      groupProperties: ['Assembly Code,Identity Data'],
+      groupProperties: ['Assembly Code,Identity Data', 'Length,Other' ],
     };
 
     const allModelProperties = [
@@ -96,14 +97,12 @@ describe('AddModelDialogService', () => {
         setName: 'Identity Data',
         type: 'string',
       },
-      { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
       { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
     ];
 
     const expectedItemTypes = [{ id: 'objectType', name: 'Object' }];
     const expectedSelectedModelProperties: PropertyInfo[] = [
       { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
-      { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
       { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
     ];
     (service as any).allModelProperties.next(allModelProperties);
@@ -112,16 +111,22 @@ describe('AddModelDialogService', () => {
     service.setSelectedTemplate(template);
 
     // Assert
+    expect(templateEditedSpy).toHaveBeenCalledWith(false);
     expect((service as any).selectedItemTypes.getValue()).toEqual(expectedItemTypes);
     expect((service as any).selectedModelProperties.getValue()).toEqual(expectedSelectedModelProperties);
-    expect((service as any).selectedQuantityFieldMappings.getValue()).toEqual(
-      template.quantityMappings.map((mapping) => ({
-        id: mapping.quantityName,
-        name: MappingQuantities[mapping.quantityName],
-        mappingFields: mapping.mappingFields,
-      }))
-    );
-    expect((service as any).selectedToiBuilderProperties.getValue()).toEqual(template.groupProperties);
+    expect((service as any).selectedQuantityFieldMappings.getValue()).toEqual([
+      {
+        id: 'length',
+        name: MappingQuantities.length,
+        mappingFields: [],
+      },
+      {
+        id: 'width',
+        name: MappingQuantities.width,
+        mappingFields: ['Width,Other'],
+      },
+    ]);
+    expect((service as any).selectedToiBuilderProperties.getValue()).toEqual(['Assembly Code,Identity Data']);
   });
 
   it('should set Selected Item Types', () => {
@@ -130,7 +135,7 @@ describe('AddModelDialogService', () => {
     expect((service as any).selectedItemTypes.getValue()).toEqual(itemTypes);
   });
 
-  it('should set Selected Model Properties and reconcile if not template change', () => {
+  it('should set Selected Model Properties and reconcile', () => {
     // Arrange
     const selectedModelProperties: PropertyInfo[] = [
       { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
@@ -146,27 +151,6 @@ describe('AddModelDialogService', () => {
     expect((service as any).selectedModelProperties.getValue()).toEqual(selectedModelProperties);
     expect(reconcileSelectedQuantityFieldMappingsSpy).toHaveBeenCalledWith(selectedModelProperties);
     expect(reconcileSelectedToiBuilderPropertiesSpy).toHaveBeenCalledWith(selectedModelProperties);
-    expect((service as any).isTemplateChange).toBeFalsy();
-  });
-
-  it('should set Selected Model Properties and not reconcile if template change', () => {
-    // Arrange
-    const selectedModelProperties: PropertyInfo[] = [
-      { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
-    ];
-    (service as any).isTemplateChange = true;
-
-    const reconcileSelectedQuantityFieldMappingsSpy = jest.spyOn(service, 'reconcileSelectedQuantityFieldMappings');
-    const reconcileSelectedToiBuilderPropertiesSpy = jest.spyOn(service, 'reconcileSelectedToiBuilderProperties');
-
-    // Act
-    service.setSelectedProperties(selectedModelProperties);
-
-    // Assert
-    expect((service as any).selectedModelProperties.getValue()).toEqual(selectedModelProperties);
-    expect(reconcileSelectedQuantityFieldMappingsSpy).not.toHaveBeenCalled();
-    expect(reconcileSelectedToiBuilderPropertiesSpy).not.toHaveBeenCalled();
-    expect((service as any).isTemplateChange).toBeFalsy();
   });
 
   it('should set Selected Model Properties', () => {
@@ -269,6 +253,121 @@ describe('AddModelDialogService', () => {
 
       // Assert
       expect(actualQuantities).toEqual(expectedQuantityFields);
+    });
+  });
+
+  describe('isInitialStateChanged$', () => {
+    it('should return false initially', async () => {
+      const value = await firstValueFrom(service.isInitialStateChanged$);
+
+      expect(value).toBeFalse();
+    });
+
+    it('should return true when itemTypes have changed', async () => {
+      service[`selectedItemTypes`].next([]);
+
+      const value = await firstValueFrom(service.isInitialStateChanged$);
+
+      expect(value).toBeTrue();
+    });
+
+    it('should return true when there are properties selected', async () => {
+      service[`selectedModelProperties`].next([ { id: 'id1', name: 'name', setName: 'setName', type: 'string' } as PropertyInfo ]);
+
+      const value = await firstValueFrom(service.isInitialStateChanged$);
+
+      expect(value).toBeTrue();
+    });
+
+    it('should return true when there are quantity mappings selected', async () => {
+      service[`selectedQuantityFieldMappings`].next([ { id: 'bottomSurfaceArea', mappingFields: [], name: MappingQuantities.bottomSurfaceArea } ]);
+
+      const value = await firstValueFrom(service.isInitialStateChanged$);
+
+      expect(value).toBeTrue();
+    });
+
+    it('should return true when there are toi builder properties selected', async () => {
+      service[`selectedToiBuilderProperties`].next([ 'Length' ]);
+
+      const value = await firstValueFrom(service.isInitialStateChanged$);
+
+      expect(value).toBeTrue();
+    });
+  });
+
+  describe('templateEdited$', () => {
+    let templateEditedSpy: jest.SpyInstance;
+    const template: Template = {
+      id: '1',
+      name: 'Template1',
+      itemTypes: ['objectType'],
+      modelProperties: ['Assembly Code,Identity Data', 'Length,Other', 'Width,Other'],
+      quantityMappings: [
+        { quantityName: 'length', mappingFields: ['Length,Other'] },
+        { quantityName: 'width', mappingFields: ['Width,Other'] },
+      ],
+      groupProperties: ['Assembly Code,Identity Data', 'Length,Other' ],
+    };
+
+    beforeEach(() => {
+      templateEditedSpy = jest.spyOn(service['templateEdited'], 'next');
+    });
+
+    afterEach(() => {
+      templateEditedSpy.mockClear();
+    });
+
+    describe('when template is selected', () => {
+      beforeEach(() => {
+        service.setSelectedTemplate(template);
+      });
+
+      it('should emit templateEdited as true when item types are edited', () => {
+        service.setSelectedItemTypes([]);
+        expect(templateEditedSpy).toHaveBeenCalledWith(true);
+      });
+
+      it('should emit templateEdited as true when properties are edited', () => {
+        service.setSelectedProperties([]);
+        expect(templateEditedSpy).toHaveBeenCalledWith(true);
+      });
+
+      it('should emit templateEdited as true when quantity field mappings are edited', () => {
+        service.setSelectedQuantityFieldMappings([]);
+        expect(templateEditedSpy).toHaveBeenCalledWith(true);
+      });
+
+      it('should emit templateEdited as true when toi builder is edited', () => {
+        service.setSelectedToiBuilderProperties([]);
+        expect(templateEditedSpy).toHaveBeenCalledWith(true);
+      });
+    });
+
+    describe('when template is not selected', () => {
+      beforeEach(() => {
+        service.setSelectedTemplate(null);
+      });
+
+      it('should not emit templateEdited if item types are edited', () => {
+        service.setSelectedItemTypes([]);
+        expect(templateEditedSpy).not.toHaveBeenCalled();
+      });
+
+      it('should not emit templateEdited if properties are edited', () => {
+        service.setSelectedProperties([]);
+        expect(templateEditedSpy).not.toHaveBeenCalled();
+      });
+
+      it('should not emit templateEdited if quantity field mappings are edited', () => {
+        service.setSelectedQuantityFieldMappings([]);
+        expect(templateEditedSpy).not.toHaveBeenCalled();
+      });
+
+      it('should not emit templateEdited if toi builder is edited', () => {
+        service.setSelectedToiBuilderProperties([]);
+        expect(templateEditedSpy).not.toHaveBeenCalled();
+      });
     });
   });
 });
