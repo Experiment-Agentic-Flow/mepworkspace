@@ -58,6 +58,23 @@ describe('MepFeatureService', () => {
 
       expect(featureFlags).toEqual(expectedFeatureFlags);
     });
+
+    [{ featureFlagsList: null }, { featureFlagsList: [] }].forEach((serviceResponse) => {
+      it('should throw an error when the service returns a null or empty result', () => {
+        const service: MepFeatureService = TestBed.inject(MepFeatureService);
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+        config.featureFlagURI = 'https://dev-featureFlagServiceTest';
+        const errors = [];
+        const group = 'UK';
+
+        service.getFeatureFlagsByGroup(group).subscribe({ error: (result) => errors.push(result) });
+        const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/v3/flags/listavailable/' + group);
+        testRequest.flush(serviceResponse.featureFlagsList);
+
+        expect(errors.length).toBe(1);
+      });
+    });
   });
 
   describe('requestFeatureFlags()', () => {
@@ -93,6 +110,21 @@ describe('MepFeatureService', () => {
       testRequest.flush(expectedFeatureFlags);
 
       expect(featureFlags).toEqual(expectedFeatureFlags);
+    });
+
+    [{ featureFlagsList: null }, { featureFlagsList: [] }].forEach((serviceResponse) => {
+      it('should throw an error when the service returns a null or empty result', () => {
+        const service: MepFeatureService = TestBed.inject(MepFeatureService);
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+        config.featureFlagURI = 'https://dev-featureFlagServiceTest';
+        const errors = [];
+        service.requestFeatureFlags().subscribe({ error: (result) => errors.push(result) });
+        const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/v3/flags/listavailable');
+        testRequest.flush(serviceResponse.featureFlagsList);
+
+        expect(errors.length).toBe(1);
+      });
     });
   });
 
