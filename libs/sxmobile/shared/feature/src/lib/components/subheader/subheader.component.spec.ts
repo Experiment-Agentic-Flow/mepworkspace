@@ -115,33 +115,33 @@ describe('SubheaderComponent', () => {
 
       it('should blur the search input', () => {
         jest.spyOn(component.searchInput.nativeElement, 'blur');
-        component.onEnterSearch();
+        component.onEnterSearch(new KeyboardEvent('keydown', { key: 'Enter' }));
         expect(component.searchInput.nativeElement.blur).toHaveBeenCalled();
       });
 
       it('should emit searchValueChanged if input value is not empty', () => {
         jest.spyOn(component.searchValueChanged, 'emit');
         component.searchControl.setValue('test');
-        component.onEnterSearch();
+        component.onEnterSearch(new KeyboardEvent('keydown', { key: 'Enter' }));
         expect(component.searchValueChanged.emit).toHaveBeenCalledWith('test');
       });
 
       it('should set showCancelBtn to true if input value is not empty', () => {
         component.searchControl.setValue('test');
-        component.onEnterSearch();
+        component.onEnterSearch(new KeyboardEvent('keydown', { key: 'Enter' }));
         expect(component.showCancelBtn).toBeTruthy();
       });
 
       it('should not emit searchValueChanged if input value is empty', () => {
         jest.spyOn(component.searchValueChanged, 'emit');
         component.searchControl.setValue('');
-        component.onEnterSearch();
+        component.onEnterSearch(new KeyboardEvent('keydown', { key: 'Enter' }));
         expect(component.searchValueChanged.emit).not.toHaveBeenCalled();
       });
 
       it('should not set showCancelBtn to true if input value is empty', () => {
         component.searchControl.setValue('');
-        component.onEnterSearch();
+        component.onEnterSearch(new KeyboardEvent('keydown', { key: 'Enter' }));
         expect(component.showCancelBtn).toBeFalsy();
       });
     });
