@@ -19,10 +19,18 @@ describe('Context Selectors', () => {
     };
   });
 
-  it("getCategories should return the 'categories'", () => {
+  it("getIsSanitizedContentShown should return 'isSanitizedContentShown' value", () => {
     contextState.isSanitizedContentShown = true;
 
     const result = ContextSelectors.getIsSanitizedContentShown(storeState);
+
+    expect(result).toBeTruthy();
+  });
+
+  it("getIsOrderedContentShown should return 'showOrderedContent' value", () => {
+    contextState.showOrderedContent = true;
+
+    const result = ContextSelectors.getIsOrderedContentShown(storeState);
 
     expect(result).toBeTruthy();
   });

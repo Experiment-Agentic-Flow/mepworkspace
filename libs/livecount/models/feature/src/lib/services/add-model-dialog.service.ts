@@ -59,12 +59,11 @@ export class AddModelDialogService implements OnDestroy {
   initialize() {
     this.stateService.model3DProperties$
       .pipe(
-        filter((properties) => properties !== undefined),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((properties) => {
         const allModelProperties = [
-          ...properties,
+          ...(properties ?? []),
           ...getPropertiesForAdditionalPSet(AdditionalPsets.ReferenceObject),
           ...getPropertiesForAdditionalPSet(AdditionalPsets.PresentationLayers),
           ...getPropertiesForAdditionalPSet(AdditionalPsets.Product),
