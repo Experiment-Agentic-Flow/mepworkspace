@@ -3,10 +3,10 @@ import { RetryRunner } from './retry-runner';
 
 describe('RetryRunner', () => {
   it('happy', fakeAsync(() => {
-    spyOn(console, 'warn');
-    spyOn(console, 'error');
+    jest.spyOn(console, 'warn').mockImplementation();
+    jest.spyOn(console, 'error').mockImplementation();
 
-    const callback = jasmine.createSpy();
+    const callback = jest.fn();
     const runner = new RetryRunner('test label', 3, [100, 200]);
 
     // attempt #1
@@ -21,7 +21,7 @@ describe('RetryRunner', () => {
       expect(callback).toHaveBeenCalled();
     }
 
-    callback.calls.reset();
+    callback.mockReset();
     // attempt #2
     {
       runner.retry(() => {
@@ -37,7 +37,7 @@ describe('RetryRunner', () => {
       expect(callback).toHaveBeenCalled();
     }
 
-    callback.calls.reset();
+    callback.mockReset();
     // attempt #3
     {
       runner.retry(() => {
@@ -50,7 +50,7 @@ describe('RetryRunner', () => {
       expect(callback).toHaveBeenCalled();
     }
 
-    callback.calls.reset();
+    callback.mockReset();
     // attempt #4 (exceeds max)
     {
       runner.retry(() => {
@@ -64,7 +64,7 @@ describe('RetryRunner', () => {
     }
 
     runner.reset();
-    callback.calls.reset();
+    callback.mockReset();
     // attempt #5 after reset (should not exceed max)
     {
       runner.retry(() => {
