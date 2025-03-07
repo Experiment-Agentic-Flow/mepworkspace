@@ -14,6 +14,7 @@ import { SaveTemplateComponent } from '../save-template/save-template.component'
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../transloco.scope';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
   selector: 'mep-add-models',
@@ -56,6 +57,7 @@ export class AddModelsComponent implements OnInit, OnDestroy {
     private estimatesApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
     private dialog: DialogService,
+    private mepDialogService: MepDialogService,
     private addModelDialogService: AddModelDialogService,
     private readonly mepToastService: MepToastService,
     private readonly translocoService: TranslocoService
@@ -179,6 +181,47 @@ export class AddModelsComponent implements OnInit, OnDestroy {
   public moveToNextStep(): void {
     this.currentStep += 1;
     this.isSaveAsNewTemplateProcessInitiated = false;
+  }
+
+  public handleTemplateDelete(event: Event, template: Template): void {
+    event.stopPropagation();
+    this.deleteTemplate(template);
+  }
+
+  private async deleteTemplate(template: Template): Promise<void> {
+    const confirmed = await this.showDeleteTemplateConfirmation(template);
+    if (confirmed) {
+      this.modelsFacade.deleteTemplate(template);
+      const result = await firstValueFrom(this.modelsFacade.templateDeleteResponse$);
+      
+      if (result.isSuccess) {
+        this.mepToastService.success(
+          this.translocoService.translate(`${featureScopeName}.deleteTemplate.deleteSuccess`, 
+          { templateName: template.name })
+        );
+      } else {
+        this.mepToastService.error(
+          this.translocoService.translate(`${featureScopeName}.deleteTemplate.deleteFail`)
+        );
+      }
+    }
+  }
+
+  private async showDeleteTemplateConfirmation(template: Template): Promise<boolean> {
+    const dialog = this.mepDialogService.customDialog({
+      isCloseDisabled: true,
+      dialogHeight: '174px',
+      dialogMinHeight: '120px',
+      dialogWidth: '420px',
+      title: this.translocoService.translate(`${featureScopeName}.deleteTemplate.dialog.title`),
+      message: this.translocoService.translate(`${featureScopeName}.deleteTemplate.dialog.description`, {
+        templateName: template.name,
+      }),
+      primaryButtonText: this.translocoService.translate(`${featureScopeName}.deleteTemplate.dialog.delete`),
+      secondaryButtonText: this.translocoService.translate(`${featureScopeName}.deleteTemplate.dialog.cancel`),
+    });
+
+    return firstValueFrom(dialog.afterClosed$);
   }
 
   public onTemplateOptionClicked(option: TemplateOptions): void {
