@@ -31,7 +31,6 @@ export class WbsFacade {
   selectedTagsForMultipleDuplicate = this.store.selectSignal(wbsQuery.getSelectedTagsForMultipleDuplicate);
   selectedCategory$ = this.store.select(wbsQuery.getSelectedCategory);
   allWbsNodes$ = this.store.select(wbsQuery.getAllWbsNodes);
-  isCreateWbsTagPopupVisible: WritableSignal<boolean> = signal(false);
   categoryWbsTagId: WritableSignal<string> = signal('');
   createNodeSuccess$: Observable<void>;
   customerForestId =  this.store.selectSignal(wbsQuery.getForestId);

@@ -403,7 +403,10 @@ describe('MainGraphicalTakeoffComponent', () => {
         } as KeyboardShortcutData;
       });
 
-    @Directive({ selector: '[mepSpinner]' })
+    @Directive({
+  selector: '[mepSpinner]',
+  standalone: false
+})
     class MepSpinnerDirectiveStub {
       @Input() mepSpinner;
       @Input() mepSpinnerSize;

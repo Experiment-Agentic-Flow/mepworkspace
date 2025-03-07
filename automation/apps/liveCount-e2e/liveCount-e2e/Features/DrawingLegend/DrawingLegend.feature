@@ -1,7 +1,7 @@
 @DrawingLegend
 Feature: Drawing Legend
 
-@DrawingLegend 
+  @DrawingLegend 
 Scenario: Launch, Move, Resize and Rotate the Drawing Legend
   Given the estimator for LcSelenium has logged in
   When the estimator draws an unlinked length with item description
@@ -24,5 +24,20 @@ Scenario: Verify imperial length quantities of multiple types
   Then the estimator verifies imperial quantities on the drawing legend
   And the estimator update scale then verifies updated imperial quantities on the drawing legend
 
-    
+  @DrawingLegend
+Scenario: Verify metric length quantities of multiple types
+  Given the estimator for LcSelenium has logged in
+  When the estimator draws multiple length runs of varying types
+  Then the estimator verifies metric quantities on the drawing legend
+  And the estimator update scale then verifies updated metric quantities on the drawing legend
 
+      Examples: 
+    | unitOfMeasure                | 
+    | Metric (centimeters, meters) |
+
+  @DrawingLegend
+Scenario: Verify manual count quantities of multiple types
+  Given the estimator for LcSelenium has logged in
+  When the estimator draws multiple manual count groups of varying types
+  Then the estimator verifies manual count quantities on the drawing legend
+  And the estimator updates style properties then verifies the drawing legend

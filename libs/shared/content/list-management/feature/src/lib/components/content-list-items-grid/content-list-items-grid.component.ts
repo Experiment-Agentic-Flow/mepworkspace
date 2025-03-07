@@ -167,12 +167,20 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
   onRowMoved(e: DxDataGridTypes.RowDraggingEndEvent) {
     const itemToMove = e.itemData as ContentListItem;
-    const items = this.getItemsBetweenIndices(
-      this.mepGrid.dxGrid.instance.getVisibleRows(),
-      e.toIndex
-    ) as ContentListItem[];
 
-    this.contentListItemFacade.moveListItem(itemToMove.id, items[0]?.id, items[1]?.id);
+    var lowerBoundKey = null;
+    var upperBoundKey = null;
+    if(e.toIndex > e.fromIndex) // Moved down / back
+    {
+      lowerBoundKey = this.mepGrid.dxGrid.instance.getKeyByRowIndex(e.toIndex)
+      upperBoundKey = this.mepGrid.dxGrid.instance.getKeyByRowIndex(e.toIndex + 1);
+    }
+    else { // Moved up / forward
+      lowerBoundKey = this.mepGrid.dxGrid.instance.getKeyByRowIndex(e.toIndex - 1);
+      upperBoundKey = this.mepGrid.dxGrid.instance.getKeyByRowIndex(e.toIndex);
+    }
+
+    this.contentListItemFacade.moveListItem(itemToMove.id, lowerBoundKey, upperBoundKey);
   }
 
   private configureGridOptions() {
@@ -394,18 +402,6 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       }
     }
   };
-
-  private getItemsBetweenIndices(array: Array<Row<any, any>>, toIndex: number) {
-    if (toIndex === 0) {
-      return [null, array.slice(0, 1).map((item) => item.data)[0]]; // Return null and the first item
-    }
-
-    if (toIndex === array.length - 1) {
-      return [array.slice(-1).map((item) => item.data)[0], null]; // Return the last item and null
-    }
-
-    return array.slice(0, toIndex + 1).map((item) => item.data); // Get items from start to toIndex (inclusive)
-  }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();

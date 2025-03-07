@@ -11,7 +11,10 @@ import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { NewScaleComponent } from './new-scale.component';
 
-@Directive({ selector: '[mepUniqueItemName]' })
+@Directive({
+  selector: '[mepUniqueItemName]',
+  standalone: false
+})
 class UniqueItemNameStubDirective {
   @Input('mepUniqueItemName') originalName;
   @Input('sourceListToCompare') scales$;
