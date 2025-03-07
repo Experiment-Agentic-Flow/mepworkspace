@@ -116,13 +116,13 @@ export class SearchFilterEffects extends ScopedEffects {
       withLatestFrom(
         this.searchFilterFacade.selectedFilterCategories$,
         this.searchProviderFacade.selectedSearchProvider$,
-        this.searchFilterFacade.scopeId$
+        // this.searchFilterFacade.scopeId$
       ),
       filter(([, selectedFilters]) => {
         const lastSelectedFilter = [...selectedFilters].pop();
         return lastSelectedFilter && !lastSelectedFilter.areChildrenLoaded && lastSelectedFilter.hasChildren;
       }),
-      switchMap(([, selectedFilters, selectedProvider, scopeId]) => {
+      switchMap(([, selectedFilters, selectedProvider]) => {
         const lastSelectedFilter = selectedFilters[selectedFilters.length - 1];
         const parentFiltersIndex = selectedFilters.findIndex((filter) => filter.id === lastSelectedFilter.id);
         const parentFilters = selectedFilters.slice(0, parentFiltersIndex);
@@ -131,7 +131,7 @@ export class SearchFilterEffects extends ScopedEffects {
           race(
             this.cancelLoadFilterSubCategories$,
             selectedProvider.searchAdapter
-              .loadFilterSubCategories(lastSelectedFilter.filterKey, lastSelectedFilter.filterValue, parentFilters, scopeId)
+              .loadFilterSubCategories(lastSelectedFilter.filterKey, lastSelectedFilter.filterValue, parentFilters, lastSelectedFilter.scopeId)
               .pipe(
                 map((results) => {
                   return SearchFilterActions.loadFilterSubCategoriesSuccess({

@@ -12,6 +12,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Guid } from 'guid-typescript';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { TranslocoService } from '@ngneat/transloco';
+// import { DesignationsFacade } from '@hcworkspace/shared/content/provider/assembly-library/designations/data-access';
 
 export class DesignationsSearchAdapter implements ContentSearchAdapter {
   cachedLengthCountSearchResults: LengthCountAssemblyDetail[] = [];
@@ -20,11 +21,13 @@ export class DesignationsSearchAdapter implements ContentSearchAdapter {
   keywordSearchSupported = false;
   resultsFilteringSupported = false;
   categorySearchLevel: 'leaf' | 'all' = 'all';
+  scopeId: string;
 
   constructor(
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
+    // private designationsFacade: DesignationsFacade
   ) {}
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
@@ -68,6 +71,7 @@ export class DesignationsSearchAdapter implements ContentSearchAdapter {
   }
 
   loadFilterCategories(scopeId: string): Observable<SearchFilterCategory[]> {
+    this.scopeId = scopeId;
     return this.assemblyLibrarySearchService.getRootFolders(scopeId).pipe(
       map((folders) =>
         folders.map(
@@ -77,14 +81,16 @@ export class DesignationsSearchAdapter implements ContentSearchAdapter {
               filterHeading: folder.description,
               filterKey: folder.id,
               hasChildren: folder.hasChildren,
+              scopeId: scopeId,
             } as SearchFilterCategory)
         )
       )
     )
   }
 
-  loadFilterSubCategories(categoryKey: string, scopeId: string): Observable<SearchFilterCategory[]> {
-    return this.assemblyLibrarySearchService.getFoldersByParentId(categoryKey, scopeId).pipe(
+  // loadFilterSubCategories(categoryKey: string, filterValue: string, parentFilters: SearchFilterCategory[], scopeId: string): Observable<SearchFilterCategory[]> {
+  loadFilterSubCategories(categoryKey: string): Observable<SearchFilterCategory[]> {
+    return this.assemblyLibrarySearchService.getFoldersByParentId(categoryKey, this.scopeId).pipe(
       map((folders) =>
         folders.map(
           (folder) =>
@@ -93,6 +99,7 @@ export class DesignationsSearchAdapter implements ContentSearchAdapter {
               filterHeading: folder.description,
               filterKey: folder.id,
               hasChildren: folder.hasChildren,
+              scopeId: this.scopeId,
             } as SearchFilterCategory)
         )
       )
