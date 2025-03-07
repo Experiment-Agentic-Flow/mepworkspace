@@ -200,7 +200,7 @@ describe('HcuiEstimatesFacade', () => {
 
     [true, false].forEach((value) =>
       it('setIsOnManageEstimate() should dispatch a setIsOnManageEstimate action', () => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => {});
+        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => { });
 
         hcuiEstimatesFacade.setIsOnManageEstimate(value);
 
