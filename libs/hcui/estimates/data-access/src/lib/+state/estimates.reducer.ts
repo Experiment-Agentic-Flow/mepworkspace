@@ -17,6 +17,7 @@ export interface HcuiEstimatesState extends EstimatesState {
   pendingEstimateMode?: PendingEstimateMode;
   createEstimateInformation?: { success: boolean; estimate?: Estimate; errorMessage?: string };
   isOnManageEstimate?: boolean;
+  isOnCopyEstimateTakeoff?: boolean;
   estimateToCreate?: {
     transactionId: string;
     estimateViewModel: Estimate;
@@ -39,6 +40,7 @@ export const hcuiInitialState: HcuiEstimatesState = {
   createEstimateInformation: null,
   isOnManageEstimate: false,
   estimateToCreate: null,
+  isOnCopyEstimateTakeoff: false,
 };
 
 const estimatesReducer = createReducer(
@@ -89,7 +91,15 @@ const estimatesReducer = createReducer(
   on(HcuiEstimateActions.setIsOnManageEstimate, (state, action) => ({
     ...state,
     isOnManageEstimate: action.isOnManageEstimate,
-  }))
+  })),
+  on(HcuiEstimateActions.setIsOnCopyEstimateTakeoff, (state, action) => ({
+    ...state,
+    isOnCopyEstimateTakeoff: action.isOnCopyEstimateTakeoff,
+  })),
+  on(HcuiEstimateActions.copyEstimateTakeoffSuccess, (state) => ({
+    ...state,
+    isOnCopyEstimateTakeoff: false,
+  })),
 );
 
 export function reducer(state: HcuiEstimatesState | undefined, action: Action) {

@@ -40,6 +40,7 @@ import { CreateEstimateResolverService } from './services/create-estimate-resolv
 import { EstimatesProjectGuard } from './services/estimates-project.guard';
 import { UserResolverService } from './services/user-resolver.service';
 import { featureScopeFactory } from './transloco.scope';
+import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
 
 @NgModule({
   imports: [
@@ -72,6 +73,7 @@ import { featureScopeFactory } from './transloco.scope';
     SharedPlatformProjectsFeatureModule,
     SharedEstimatingEstimatesFeatureModule,
     SharedUserInterfaceMepSnackbarModule,
+    HcuiMcaaDataAccessModule.forRoot(),
     DxTooltipModule,
   ],
   declarations: [

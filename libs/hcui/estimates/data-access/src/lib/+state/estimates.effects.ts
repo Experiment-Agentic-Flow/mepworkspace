@@ -9,6 +9,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+
 import {
   HubAction,
   createSignalRHub,
@@ -20,7 +21,7 @@ import {
   stopSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { EMPTY, merge, of } from 'rxjs';
+import { EMPTY, merge, of, timer } from 'rxjs';
 import { catchError, filter, map, mapTo, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
@@ -129,21 +130,21 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
 
         const serviceResponse = this.isTruEst_DEV_EstimateOrchestration()
           ? this.estimateDataService.createEstimateByOrchestrator(
-              estimateToCreate.estimateViewModel,
-              estimateToCreate.generateNewProject,
-              estimateToCreate.projectInfo,
-              estimateToCreate.templateEstimateId,
-              estimateToCreate.customerForest,
-              estimateToCreate.transactionId
-            )
+            estimateToCreate.estimateViewModel,
+            estimateToCreate.generateNewProject,
+            estimateToCreate.projectInfo,
+            estimateToCreate.templateEstimateId,
+            estimateToCreate.customerForest,
+            estimateToCreate.transactionId
+          )
           : this.estimateDataService.createEstimateSaga(
-              estimateToCreate.estimateViewModel,
-              estimateToCreate.generateNewProject,
-              estimateToCreate.projectInfo,
-              estimateToCreate.templateEstimateId,
-              estimateToCreate.customerForest,
-              estimateToCreate.transactionId
-            );
+            estimateToCreate.estimateViewModel,
+            estimateToCreate.generateNewProject,
+            estimateToCreate.projectInfo,
+            estimateToCreate.templateEstimateId,
+            estimateToCreate.customerForest,
+            estimateToCreate.transactionId
+          );
 
         return serviceResponse.pipe(
           switchMap(() => {
@@ -226,6 +227,23 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
             this.toastService.error(this.translocoService.translate('estimates.deleteEstimateError'));
 
             return of(HcuiEstimateActions.deleteAllEstimatesForProjectFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  copyEstimateTakeoff$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.startCopyEstimateTakeoff),
+      switchMap((_) => {
+        this.toastService.success("Copy Estimate Takeoff Success");
+        // We don't want to navigate to estimate page if CopyEstimateTakeoff action started.
+        // Delayed action because isOnCopyEstimateTakeoff is used to prevent automatic navigation
+        // when selectedEstimate is loaded in state.
+        return timer(1000).pipe(
+          switchMap(() => {
+            return of(HcuiEstimateActions.copyEstimateTakeoffSuccess());
           })
         );
       })
