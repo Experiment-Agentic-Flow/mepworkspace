@@ -34,7 +34,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { SaveTemplateComponent } from './components/save-template/save-template.component';
 import { TemplateOptionsComponent } from './components/add-models/template-options/template-options.component';
-import { TemplateSelectorComponent } from './components/add-models/template-selector/template-selector.component';
+import { TemplateComponent } from './components/add-models/template/template.component';
 
 export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerComponent }];
 
@@ -74,7 +74,7 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     AddTakeoffQuantityComponent,
     SaveTemplateComponent,
     TemplateOptionsComponent,
-    TemplateSelectorComponent
+    TemplateComponent
   ],
   exports: [ModelsContainerComponent, ModelGridComponent, RouterModule, ThumbnailCellTemplateComponent],
   providers: [
