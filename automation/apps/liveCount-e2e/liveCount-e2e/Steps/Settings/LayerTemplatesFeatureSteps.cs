@@ -67,14 +67,14 @@ namespace liveCount_e2e.Steps.Settings
     [Then(@"the estimator deletes the layer template")]
     public void ThenTheEstimatorDeletesTheLayerTemplate()
     {
-      _layerTemplatesHelper.ValidateEnterUniqueTemplateName(LayerTemplateProperties.layerTemplateName);
-      _layerTemplatesHelper.DeleteLayerTemplate(LayerTemplateProperties.layerTemplateName);
+      _layerTemplatesHelper.ValidateEnterUniqueTemplateName(LayerTemplateProperties.layerTemplateNames[2]);
+      _layerTemplatesHelper.DeleteLayerTemplate(LayerTemplateProperties.layerTemplateNames[2]);
     }
 
     [Then(@"the estimator validates the created layer template")]
     public void ThenTheEstimatorValidatesTheCreatedLayerTemplate()
     {
-      LayerTemplatesAssertHelper(LayerTemplateProperties.layerTemplateName, LayerTemplateProperties.industryMechanical, LayerTemplateProperties.templateDescription);
+      LayerTemplatesAssertHelper(LayerTemplateProperties.layerTemplateNames[2], LayerTemplateProperties.industryMechanical, LayerTemplateProperties.newLayerTemplateDescription);
     }
 
     [When(@"the estimator creates a new layer template")]
@@ -87,11 +87,16 @@ namespace liveCount_e2e.Steps.Settings
     {
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _layerTemplatesPage.ClickLayerTemplatesLink();
+      _waitHelper.PowerNap("medium");
+      LayerTemplatesAssertHelper(LayerTemplateProperties.layerTemplateNames[0], LayerTemplateProperties.industryElectricalItc, LayerTemplateProperties.existingElecLayerTemplateDescription,0, 1, 2);
+      _waitHelper.PowerNap("medium");
+      LayerTemplatesAssertHelper(LayerTemplateProperties.layerTemplateNames[1], LayerTemplateProperties.industryMechanical, LayerTemplateProperties.existingMechLayerTemplateDescription, 3, 4, 5);
+      _waitHelper.PowerNap("large");
       _layerTemplatesHelper.DeleteLayerTemplateIfOneExistsThenCreate
         (
-        LayerTemplateProperties.layerTemplateName,
+        LayerTemplateProperties.layerTemplateNames,
         LayerTemplateProperties.industryMechanical,
-        LayerTemplateProperties.templateDescription,
+        LayerTemplateProperties.newLayerTemplateDescription,
         LayerTemplateProperties.layer1,
         LayerTemplateProperties.layer2,
         LayerTemplateProperties.style1,
@@ -120,7 +125,7 @@ namespace liveCount_e2e.Steps.Settings
     {
       _layerTemplatesHelper.EditExistingLayerTemplate
         (
-        LayerTemplateProperties.layerTemplateName,
+        LayerTemplateProperties.layerTemplateNames[2],
         LayerTemplateProperties.updatedLayerTemplateName,
         LayerTemplateProperties.industryElectrical,
         LayerTemplateProperties.updatedTemplateDescription
@@ -141,7 +146,7 @@ namespace liveCount_e2e.Steps.Settings
     public void WhenTheEstimatorDeletesExistingLayerTemplate()
     {
       _waitHelper.PowerNap("large");
-      _layerTemplatesHelper.DeleteLayerTemplate(LayerTemplateProperties.layerTemplateName);
+      _layerTemplatesHelper.DeleteLayerTemplate(LayerTemplateProperties.layerTemplateNames[2]);
     }
 
     #endregion Scenario: Delete Layer Template
@@ -153,7 +158,7 @@ namespace liveCount_e2e.Steps.Settings
     {
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _layerTemplatesPage.ClickLayerTemplatesLink();
-      _layerTemplatesHelper.DeleteLayerTemplate(LayerTemplateProperties.layerTemplateName);
+      _layerTemplatesHelper.DeleteLayerTemplate(LayerTemplateProperties.layerTemplateNames[2]);
     }
 
     [Then(@"the estimator validates the imported layer template")]
@@ -172,16 +177,16 @@ namespace liveCount_e2e.Steps.Settings
       CreateLayerTemplate();
       _headerPage.ClickGoBackLink();
       _waitHelper.PowerNap("large");
-      _canvasLayerHelper.ImportLayerTemplate(LayerTemplateProperties.layerTemplateName);
+      _canvasLayerHelper.ImportLayerTemplate(LayerTemplateProperties.layerTemplateNames[2]);
     }
 
-    private void LayerTemplatesAssertHelper(string name, string industry, string description)
+    private void LayerTemplatesAssertHelper(string name, string industry, string description, int indexName=0, int indexIndustry=1, int indexDescription=2)
     {
       _layerTemplatesPage.ClickLayerTemplateListRow(name);
       _waitHelper.PowerNap("large");
-      Assert.Equal(name, _layerTemplatesPage.ReturnTextLayerTemplateListRowName());
-      Assert.Equal(industry, _layerTemplatesPage.ReturnTextLayerTemplateListRowIndustry());
-      Assert.Equal(description, _layerTemplatesPage.ReturnTextLayerTemplateListRowDescription());
+      Assert.Equal(name, _layerTemplatesPage.ReturnTextLayerTemplateListRowName(indexName));
+      Assert.Equal(industry, _layerTemplatesPage.ReturnTextLayerTemplateListRowIndustry(indexIndustry));
+      Assert.Equal(description, _layerTemplatesPage.ReturnTextLayerTemplateListRowDescription(indexDescription));
     }
 
     #endregion Scenario: Import Layer Template to the canvas
