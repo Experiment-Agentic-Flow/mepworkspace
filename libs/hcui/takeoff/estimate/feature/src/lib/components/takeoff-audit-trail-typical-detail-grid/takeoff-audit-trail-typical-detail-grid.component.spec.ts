@@ -54,6 +54,8 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
       stateStoring: { storageKey: '' },
       toolbarOptions: { reorderItems: { isVisible: signal(false), isDisabled: signal(false) } },
       dataSource: [],
+      width: 10,
+      height: 10,
     }
   };
 
@@ -190,12 +192,13 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
     });
 
     describe('grid options', () => {
-      it(`should set the gridoptions and call createGridOptions `, () => {
+      it(`should set the gridoptions and call createGridOptions `, () => {       
         initComponent();
         component.gridOptions = null;
         component.ngOnInit();
   
         expect(component.gridOptions.editing.mode).toEqual('cell');  
+        expect(component.gridOptions.selection.showRowSelector).toEqual(false);
       });
     });
    
