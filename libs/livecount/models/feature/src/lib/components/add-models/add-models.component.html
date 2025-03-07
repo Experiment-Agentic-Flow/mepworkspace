@@ -78,6 +78,7 @@
   
         <mep-add-model-template-options
           [disableSaveAs]="!((isInitialStateChanged$ | async) || selectedTemplate)"
+          [templateEdited]="templateEdited"
           (itemClick)="onTemplateOptionClicked($event)"
         ></mep-add-model-template-options>
       </section>

@@ -81,7 +81,14 @@
   "templateOptions": {
     "buttonText": "Template opties",
     "headerText": "Template opties",
-    "saveAs":"Opslaan als nieuwe templates"
+    "saveAs":"Opslaan als nieuwe templates",
+    "discardChanges": "Wijzigingen voor alle stappen negeren"
+  },
+  "discardChangesDialog": {
+    "title": "Wijzigingen voor alle stappen negeren",
+    "message": "Weet u zeker dat u de wijzigingen in de weergave {{templateName}} wilt negeren? Dit kan niet ongedaan worden gemaakt.",
+    "cancel": "Annuleren",
+    "discard": "Wijzigingen ongedaan maken"
   },
   "saveAs": {
     "copy": "Kopie",
