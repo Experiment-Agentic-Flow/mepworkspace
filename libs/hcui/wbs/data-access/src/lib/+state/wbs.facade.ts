@@ -27,7 +27,7 @@ export class WbsFacade {
   lastCreatedNode$ = this.store.select(wbsQuery.getLastCreatedNode);
   nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
   defaultNodeCopies$ = this.store.select(wbsQuery.getDefaultNodeCopies);
-  suggestedTags$ = this.store.select(wbsQuery.getSuggestedTags);
+  suggestedTags = this.store.selectSignal(wbsQuery.getSuggestedTags);
   selectedTags = this.store.selectSignal(wbsQuery.getSelectedTags);
   selectedCategory$ = this.store.select(wbsQuery.getSelectedCategory);
   allWbsNodes$ = this.store.select(wbsQuery.getAllWbsNodes);

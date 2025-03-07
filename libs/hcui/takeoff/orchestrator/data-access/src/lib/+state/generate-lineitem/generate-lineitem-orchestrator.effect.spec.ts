@@ -1,7 +1,10 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import {
@@ -13,9 +16,8 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, Observable, ReplaySubject, of } from 'rxjs';
+import { BehaviorSubject, ReplaySubject, of } from 'rxjs';
 import { GenerateLineItemOrchestratorEffects } from './generate-lineitem-orchestrator.effect';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 
 describe('GenerateLineItemOrchestratorEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -75,7 +77,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
     } as any;
 
     hcuiWbsApi = MockService(HcuiWbsApi, {
-      suggestedTags$: of([]),
+      suggestedTags: signal<WbsNodeExtended[]>([]),
     });
 
     TestBed.configureTestingModule({
@@ -427,7 +429,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           isSelected: true,
         },
       ];
-      hcuiWbsApi.suggestedTags$ = of(selectedNodes);
+      hcuiWbsApi.suggestedTags = signal<WbsNodeExtended[]>(selectedNodes);
       jest.spyOn(takeoffWbsBuilderService, 'setWbsPropertiesForLineItem');
 
       stateService.currentAnnotation$ = of(<any>{
@@ -540,9 +542,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       const selectedEstimateIdBehaviorSubject = new BehaviorSubject(undefined);
       stateService.selectedEstimateId$ = selectedEstimateIdBehaviorSubject.asObservable();
 
-      const suggestedTagsBehaviorSubject = new BehaviorSubject(undefined);
-      hcuiWbsApi.suggestedTags$ = suggestedTagsBehaviorSubject.asObservable();
-
       const isFittingGenerationEnabledBehaviorSubject = new BehaviorSubject(undefined);
       autoFittings.isFittingGenerationEnabled$ = isFittingGenerationEnabledBehaviorSubject.asObservable();
 
@@ -588,7 +587,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       currentAnnotationBehaviorSubject.next(currentAnnotation);
       selectedDrawingBehaviorSubject.next(selectedDrawing);
       selectedEstimateIdBehaviorSubject.next(selectedEstimateId);
-      suggestedTagsBehaviorSubject.next([]);
       isFittingGenerationEnabledBehaviorSubject.next(false);
       featureDevAutomaticFittingsPreviewBehaviorSubject.next(false);
       fittingsSolutionsBehaviorSubject.next([]);
@@ -640,8 +638,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       activeTakeoffBehaviorSubject.next(activeTakeoff);
       currentAnnotationBehaviorSubject.next(currentAnnotation);
       selectedDrawingBehaviorSubject.next(selectedDrawing);
-      selectedEstimateIdBehaviorSubject.next(selectedEstimateId);
-      suggestedTagsBehaviorSubject.next([]);
       isFittingGenerationEnabledBehaviorSubject.next(false);
       featureDevAutomaticFittingsPreviewBehaviorSubject.next(false);
       fittingsSolutionsBehaviorSubject.next([]);

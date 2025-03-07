@@ -3,19 +3,19 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { mapToEstimateLineItem } from '@hcworkspace/hcui/takeoff/orchestrator/util';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroup, TakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { cloneDeep } from 'lodash';
-import { zip } from 'rxjs';
+import { of, zip } from 'rxjs';
 import { map, switchMap, take } from 'rxjs/operators';
 import { TakeoffOrchestratorDataAccessStateServiceInterface } from '../../application-services/state.service';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import * as TakeoffOrchestratorAction from '../takeoff-orchestrator.actions';
 import { generateLineItem } from '../takeoff-orchestrator.actions';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 
 @Injectable()
 export class GenerateLineItemOrchestratorEffects {
@@ -43,7 +43,7 @@ export class GenerateLineItemOrchestratorEffects {
           this.stateService.currentAnnotation$,
           this.stateService.selectedDrawing$,
           this.stateService.selectedEstimateId$,
-          this.hcuiWbsApi.suggestedTags$,
+          of(this.hcuiWbsApi.suggestedTags()),
           this.automaticFittingsFacade.isFittingGenerationEnabled$,
           this.automaticFittingsFacade.fittingsSolutions$
         ).pipe(
