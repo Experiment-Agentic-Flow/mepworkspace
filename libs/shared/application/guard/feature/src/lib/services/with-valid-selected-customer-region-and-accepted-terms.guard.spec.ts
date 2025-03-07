@@ -1,13 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { Router, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, GuardResult, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TermsOfServiceFacade } from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import { EMPTY, Observable, of } from 'rxjs';
-import { AccessGuard } from './with-valid-selected-customer-region-and-accepted-terms.guard';
+import { MockService } from 'ng-mocks';
+import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
+import { canActivateWithValidSelectedCustomerRegionAndAcceptedTerms } from './with-valid-selected-customer-region-and-accepted-terms.guard';
 
-describe('AccessGuard', () => {
+describe('canActivateWithValidSelectedCustomerRegionAndAcceptedTerms', () => {
+  let router: Router;
+
   beforeEach(() => {
     const customerFacade = {
       get customerSelected$() {
@@ -39,25 +42,28 @@ describe('AccessGuard', () => {
       },
     };
 
-    const routerStub: Router = {
-      parseUrl: () => of(),
-    } as any;
+    router = MockService(Router, {
+      parseUrl: (url) => {
+        return {
+          toString: () => url,
+        } as UrlTree;
+      },
+    });
 
     TestBed.configureTestingModule({
       providers: [
-        AccessGuard,
         { provide: CustomerFacade, useFactory: () => customerFacade },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: TermsOfServiceFacade, useFactory: () => termsOfServiceFacade },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacade },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticationFacade },
 
-        { provide: Router, useFactory: () => routerStub },
+        { provide: Router, useValue: router },
       ],
     });
   });
 
-  it('should activate route when the information about the user and selected customer is acquired', () => {
+  it('should activate route when the information about the user and selected customer is acquired', async () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     const licenseFacade = TestBed.inject(LicenseFacade);
     const termsFacade = TestBed.inject(TermsOfServiceFacade);
@@ -69,18 +75,20 @@ describe('AccessGuard', () => {
     jest.spyOn(appSettingsFacade, 'isValidRegion$', 'get').mockReturnValue(of(true));
     jest.spyOn(termsFacade, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
     jest.spyOn(authfacade, 'sessionAcquired$', 'get').mockReturnValue(of(true));
-    const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
-    jest.spyOn(accessGuard, 'buildTree');
-    const emits = [];
-    (accessGuard.canActivate(<any>{}, <any>{}) as Observable<boolean>).subscribe((result) => emits.push(result));
 
-    expect(accessGuard.buildTree).not.toHaveBeenCalled();
-    expect(emits.length).toEqual(1);
-    expect(emits[0]).toEqual(true);
+    const result = await TestBed.runInInjectionContext(() =>
+      firstValueFrom(
+        canActivateWithValidSelectedCustomerRegionAndAcceptedTerms(
+          {} as ActivatedRouteSnapshot,
+          {} as RouterStateSnapshot
+        ) as Observable<GuardResult>
+      )
+    );
+    expect(result).toEqual(true);
   });
 
   it(`should navigate to customers route when there is no customer selected 
-    and set the return url when returnUrl contains create-estimate`, () => {
+    and set the return url when returnUrl contains create-estimate`, async () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     const licenseFacade = TestBed.inject(LicenseFacade);
     const termsFacade = TestBed.inject(TermsOfServiceFacade);
@@ -93,20 +101,20 @@ describe('AccessGuard', () => {
     jest.spyOn(termsFacade, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
     jest.spyOn(authfacade, 'sessionAcquired$', 'get').mockReturnValue(of(true));
 
-    const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
-    const customerUrl = new UrlTree();
-    jest.spyOn(accessGuard, 'buildTree').mockReturnValue(of(customerUrl));
-    const emits = [];
-    (accessGuard.canActivate(<any>{}, <any>{ url: 'create-estimate?id=123456' }) as Observable<boolean>).subscribe(
-      (result) => emits.push(result)
+    const result = await TestBed.runInInjectionContext(() =>
+      firstValueFrom(
+        canActivateWithValidSelectedCustomerRegionAndAcceptedTerms(
+          {} as ActivatedRouteSnapshot,
+          { url: 'create-estimate?id=123456' } as RouterStateSnapshot
+        ) as Observable<GuardResult>
+      )
     );
 
-    expect(accessGuard.buildTree).toHaveBeenCalledWith('customers', { returnUrl: 'create-estimate?id=123456' });
-    expect(emits.length).toEqual(1);
-    expect(emits[0]).toEqual(customerUrl);
+    expect((result as UrlTree).toString()).toEqual('customers');
+    expect((result as UrlTree).queryParams).toEqual({ returnUrl: 'create-estimate?id=123456' });
   });
 
-  it('should navigate to customers route when there is no customer selected', () => {
+  it('should navigate to customers route when there is no customer selected', async () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     const licenseFacade = TestBed.inject(LicenseFacade);
     const termsFacade = TestBed.inject(TermsOfServiceFacade);
@@ -118,22 +126,20 @@ describe('AccessGuard', () => {
     jest.spyOn(appSettingsFacade, 'isValidRegion$', 'get').mockReturnValue(of(true));
     jest.spyOn(termsFacade, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
     jest.spyOn(authfacade, 'sessionAcquired$', 'get').mockReturnValue(of(true));
-    const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
 
-    const customerUrl = new UrlTree();
-    const spyOnBuildTree = jest.spyOn(accessGuard, 'buildTree').mockReturnValue(of(customerUrl));
-
-    const emits = [];
-    (accessGuard.canActivate(<any>{}, <any>{ url: '' }) as Observable<boolean>).subscribe((result) =>
-      emits.push(result)
+    const result = await TestBed.runInInjectionContext(() =>
+      firstValueFrom(
+        canActivateWithValidSelectedCustomerRegionAndAcceptedTerms(
+          {} as ActivatedRouteSnapshot,
+          { url: '' } as RouterStateSnapshot
+        ) as Observable<GuardResult>
+      )
     );
 
-    expect(emits.length).toEqual(1);
-    expect(emits[0]).toEqual(customerUrl);
-    expect(spyOnBuildTree).toHaveBeenCalledWith('customers');
+    expect((result as UrlTree).toString()).toEqual('customers');
   });
 
-  it('should navigate to region route when there is no region for selected customer', () => {
+  it('should navigate to region route when there is no region for selected customer', async () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     const licenseFacade = TestBed.inject(LicenseFacade);
     const termsFacade = TestBed.inject(TermsOfServiceFacade);
@@ -145,20 +151,20 @@ describe('AccessGuard', () => {
     jest.spyOn(appSettingsFacade, 'isValidRegion$', 'get').mockReturnValue(of(false));
     jest.spyOn(termsFacade, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
     jest.spyOn(authfacade, 'sessionAcquired$', 'get').mockReturnValue(of(true));
-    const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
 
-    const regionUrl = new UrlTree();
-    const spyOnBuildTree = jest.spyOn(accessGuard, 'buildTree').mockReturnValue(of(regionUrl));
+    const result = await TestBed.runInInjectionContext(() =>
+      firstValueFrom(
+        canActivateWithValidSelectedCustomerRegionAndAcceptedTerms(
+          {} as ActivatedRouteSnapshot,
+          {} as RouterStateSnapshot
+        ) as Observable<GuardResult>
+      )
+    );
 
-    const emits = [];
-    (accessGuard.canActivate(<any>{}, <any>{}) as Observable<boolean>).subscribe((result) => emits.push(result));
-
-    expect(emits.length).toEqual(1);
-    expect(emits[0]).toEqual(regionUrl);
-    expect(spyOnBuildTree).toHaveBeenCalledWith('region');
+    expect((result as UrlTree).toString()).toEqual('region');
   });
 
-  it('should navigate to apiError route when the licensing information is not acquired', () => {
+  it('should navigate to apiError route when the licensing information is not acquired', async () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     const licenseFacade = TestBed.inject(LicenseFacade);
     const termsFacade = TestBed.inject(TermsOfServiceFacade);
@@ -170,33 +176,20 @@ describe('AccessGuard', () => {
     jest.spyOn(appSettingsFacade, 'isValidRegion$', 'get').mockReturnValue(of(true));
     jest.spyOn(termsFacade, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
     jest.spyOn(authfacade, 'sessionAcquired$', 'get').mockReturnValue(of(false));
-    const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
 
-    const apiErrorUrl = new UrlTree();
-    const spyOnBuildTree = jest.spyOn(accessGuard, 'buildTree').mockReturnValue(of(apiErrorUrl));
+    const result = await TestBed.runInInjectionContext(() =>
+      firstValueFrom(
+        canActivateWithValidSelectedCustomerRegionAndAcceptedTerms(
+          {} as ActivatedRouteSnapshot,
+          {} as RouterStateSnapshot
+        ) as Observable<GuardResult>
+      )
+    );
 
-    const emits = [];
-    (accessGuard.canActivate(<any>{}, <any>{}) as Observable<boolean>).subscribe((result) => emits.push(result));
-
-    expect(emits.length).toEqual(1);
-    expect(emits[0]).toEqual(apiErrorUrl);
-    expect(spyOnBuildTree).toHaveBeenCalledWith('apiError');
+    expect((result as UrlTree).toString()).toEqual('apiError');
   });
 
-  it('should return a UrlTree on buildTree', () => {
-    const router: Router = TestBed.inject(Router);
-    const urlTree = new UrlTree();
-    jest.spyOn(router, 'parseUrl').mockReturnValue(urlTree);
-
-    const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
-    const emits = [];
-    accessGuard.buildTree('').subscribe((result) => emits.push(result));
-
-    expect(emits.length).toEqual(1);
-    expect(emits[0]).toBe(urlTree);
-  });
-
-  it('should logout when terms are not accepted', () => {
+  it('should logout when terms are not accepted', async () => {
     const customerFacade = TestBed.inject(CustomerFacade);
     const licenseFacade = TestBed.inject(LicenseFacade);
     const termsFacade = TestBed.inject(TermsOfServiceFacade);
@@ -208,15 +201,19 @@ describe('AccessGuard', () => {
     jest.spyOn(appSettingsFacade, 'isValidRegion$', 'get').mockReturnValue(of(true));
     jest.spyOn(termsFacade, 'isTermsAccepted$', 'get').mockReturnValue(of(false));
     jest.spyOn(authfacade, 'sessionAcquired$', 'get').mockReturnValue(of(true));
-    const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
 
     const spylogout = jest.spyOn(authfacade, 'logout');
 
-    const emits = [];
-    (accessGuard.canActivate(<any>{}, <any>{}) as Observable<boolean>).subscribe((result) => emits.push(result));
+    const result = await TestBed.runInInjectionContext(() =>
+      firstValueFrom(
+        canActivateWithValidSelectedCustomerRegionAndAcceptedTerms(
+          {} as ActivatedRouteSnapshot,
+          {} as RouterStateSnapshot
+        ) as Observable<GuardResult>
+      )
+    );
 
-    expect(emits.length).toEqual(1);
-    expect(emits[0]).toBeFalsy();
+    expect(result).toBeFalsy();
     expect(spylogout).toHaveBeenCalled();
   });
 });

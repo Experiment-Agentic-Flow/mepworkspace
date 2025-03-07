@@ -1,8 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
-import { MepCredentialService } from '../services/mep-credential.service';
 
 import { ActivatedRoute } from '@angular/router';
+import { MepAuthenticateFacade, MepCredentialService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Subject } from 'rxjs';
 import { LoginComponent } from './login.component';

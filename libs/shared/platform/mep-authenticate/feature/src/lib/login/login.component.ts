@@ -1,8 +1,7 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { MepAuthenticateFacade, MepCredentialService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { take } from 'rxjs';
-import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
-import { MepCredentialService } from '../services/mep-credential.service';
 
 @Component({
   selector: 'mep-login',
