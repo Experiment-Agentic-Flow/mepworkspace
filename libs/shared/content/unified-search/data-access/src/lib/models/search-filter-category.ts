@@ -16,4 +16,6 @@ export interface SearchFilterCategory {
   areChildrenLoaded?: boolean;
   /** Internal property for loadeded child categories */
   children?: SearchFilterCategory[];
+
+  scopeId?: string;
 }
