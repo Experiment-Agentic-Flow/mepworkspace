@@ -8,6 +8,7 @@ import {
   ActionType,
   DownloadFilesData,
   DownloadScreenType,
+  DownloadState,
   PopupType,
   PRODUCT_DETAILS_MOCK,
   ProductDetails,
@@ -44,7 +45,7 @@ describe('ProductPopupComponent', () => {
       hideRoutePopup: of(false),
     };
     const mockFileDownloadService = {
-      downloading: of({ screen: '', isDownloading: false }),
+      downloading: new Subject<DownloadState>(),
       downloadFilesInit: new Subject<boolean>(),
       initDownloadFiles: jest.fn(),
       resetObservables: jest.fn(),
@@ -376,5 +377,23 @@ describe('ProductPopupComponent', () => {
     component.showToastNotificationChange(false);
 
     expect(component.showToastNotification).toBe(false);
+  });
+
+  it('should update downloading state when fileDownloadService emits a matching DownloadState', () => {
+    component.ngOnInit();
+
+    downloadFilesService.downloading.next({
+      screenType: DownloadScreenType.ProductPopup,
+      isDownloading: true,
+    });
+
+    expect(component.downloading).toBe(true);
+
+    downloadFilesService.downloading.next({
+      screenType: DownloadScreenType.ProductPopup,
+      isDownloading: false,
+    });
+
+    expect(component.downloading).toBe(false);
   });
 });
