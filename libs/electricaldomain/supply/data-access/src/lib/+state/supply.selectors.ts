@@ -40,9 +40,12 @@ export const selectValidationErrors = createSelector(
     (state: SupplyState) => state.validationErrors
 );
 
+export const ConnectionAndVoltageValidationErrorsKey = 'ConnectionAndVoltage';
+
 export const selectConnectionAndVoltageValidationErrors = createSelector(
     selectValidationErrors,
-    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['ConnectionAndVoltage'] ?? {}
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => 
+        validationErrors[ConnectionAndVoltageValidationErrorsKey] ?? {}
 );
 export const selectHasConnectionAndVoltageValidationErrors = createSelector(
     isLoaded,
@@ -50,9 +53,11 @@ export const selectHasConnectionAndVoltageValidationErrors = createSelector(
     (isLoaded: boolean, validationErrors: Dictionary<string, boolean>) => isLoaded && (Object.keys(validationErrors).length !== 0)
 );
 
+export const FaultConditionsValidationErrorsKey = 'FaultConditions';
+
 export const selectFaultConditionsValidationErrors = createSelector(
     selectValidationErrors,
-    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['FaultConditions'] ?? {}
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors[FaultConditionsValidationErrorsKey] ?? {}
 );
 export const selectHasFaultConditionsValidationErrors = createSelector(
     isLoaded,
