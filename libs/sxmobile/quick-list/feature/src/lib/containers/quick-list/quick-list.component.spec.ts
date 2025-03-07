@@ -43,6 +43,12 @@ describe('QuickListComponent', () => {
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
       formattedDeliveryAddresses: ['Address 1', 'Address 2'],
+      deliveryAddresses: [
+        {
+          id: 'id-1',
+          formattedString: 'Address 1',
+        }
+      ]
     },
     {
       id: '2',
@@ -51,6 +57,12 @@ describe('QuickListComponent', () => {
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
       formattedDeliveryAddresses: ['Address 1'],
+      deliveryAddresses: [
+        {
+          id: 'id-2',
+          formattedString: 'Address 2',
+        }
+      ]
     },
   ];
 
@@ -265,9 +277,9 @@ describe('QuickListComponent', () => {
         projectsFacade.selectedProject$.subscribe((project) => {
           expect(component.showSpinner).toBe(true);
           expect(component.selectedProject).toEqual(mockProject);
-          expect(component.formattedAddresses).toEqual(mockProject.formattedDeliveryAddresses);
+          expect(component.deliveryAddresses).toEqual(mockProject.deliveryAddresses);
           expect(component.form.get('deliverTo')?.setValue).toHaveBeenCalledWith(
-            mockProject.formattedDeliveryAddresses[0]
+            mockProject.deliveryAddresses[0]
           );
           expect(component.form.get('deliverTo')?.disable).toHaveBeenCalled();
           expect(component.form.get('deliverTo')?.enable).not.toHaveBeenCalled();
@@ -290,7 +302,7 @@ describe('QuickListComponent', () => {
         projectsFacade.selectedProject$.subscribe((project) => {
           expect(component.showSpinner).toBe(true);
           expect(component.selectedProject).toEqual(undefined);
-          expect(component.formattedAddresses).toBe(undefined);
+          expect(component.deliveryAddresses).toBe(undefined);
           expect(component.form.get('deliverTo')?.setValue).not.toHaveBeenCalled();
           expect(component.form.get('deliverTo')?.disable).not.toHaveBeenCalled();
           expect(component.form.get('deliverTo')?.enable).not.toHaveBeenCalled();
@@ -459,7 +471,7 @@ describe('QuickListComponent', () => {
 
       expect(quickListFacade.submitQuickList).toHaveBeenCalledWith(
         expect.objectContaining({
-          comment: 'Urgent request test address',
+          comment: 'Urgent request',
         })
       );
     });

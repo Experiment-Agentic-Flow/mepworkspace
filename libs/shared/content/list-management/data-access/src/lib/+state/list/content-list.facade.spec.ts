@@ -102,13 +102,17 @@ describe('ContentListFacade', () => {
     jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(ContentListFacade);
     const sourceListId = '1';
-    const destinationListId = '2';
+    const lowerBoundId = '2';
+    const upperBoundId = '3';
+    const destinationListId = '4';
 
-    subject.listMoved(sourceListId, destinationListId);
+    subject.listMoved(sourceListId, lowerBoundId, upperBoundId, destinationListId);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       ContentListActions.listMoved({
         sourceListId: sourceListId,
+        lowerBoundId: lowerBoundId,
+        upperBoundId: upperBoundId,
         destinationListId: destinationListId,
       })
     );

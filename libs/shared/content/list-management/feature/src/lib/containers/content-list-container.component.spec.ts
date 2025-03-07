@@ -94,6 +94,19 @@ describe('ContentListContainerComponent', () => {
       // Assert
       expect(scopeService.setScope).toHaveBeenCalledWith('consumer-scope');
     });
+
+    it('should show ordered content if reordering is enabled', () => {
+      setupFixture();
+      component.options.listItemOptions.isReorderingEnabled = signal(true);
+      const contextFacade = TestBed.inject(ContextFacade);
+      jest.spyOn(contextFacade, 'showOrderedContent');
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      expect(contextFacade.showOrderedContent).toHaveBeenCalled();
+    });
   });
 
   describe('Content list tree', () => {
@@ -228,6 +241,9 @@ describe('ContentListContainerComponent', () => {
       component.options.listItemOptions = {
         searchConfigs: searchConfigs,
         columnOptions: columnOptions,
+        isReorderingEnabled: signal(false),
+        isCreateItemEnabled: signal(false),
+        isAddItemEnabled: signal(false),
       } as ListItemOptions;
       fixture.detectChanges();
 

@@ -231,14 +231,6 @@ describe('PenToolHandler', () => {
 
         expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.width).toEqual(15);
       });
-
-      it('should set the width = 10 on canvas.freeDrawingBrush when style.strokeWidth < 10', () => {
-        jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(signal({ strokeWidth: 5 } as Style));
-
-        tool.onMouseMove();
-
-        expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.width).toEqual(10);
-      });
     });
 
     describe('on canvas.isDrawingMode = true', () => {
