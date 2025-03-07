@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, computed, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup } from '@angular/forms';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -30,6 +30,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   @ViewChild(DxDropDownBoxComponent) dxDropdownBox: DxDropDownBoxComponent;
   gridOptions: MEPGridOptions;
   private readonly unsubscribe$ = new Subject<void>();
+  private useSugestedTags = false;
   dataSource: DataSource;
   activeWbsNodesExtended: WbsNodeExtended[];
   selectedNodesExtended: WbsNodeExtended[] = [];
@@ -38,7 +39,6 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   openDropDown: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isDropDownOpened$ = this.openDropDown.asObservable();
   isManageWbsVisible = false;
-  isTakeoff = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -61,15 +61,13 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     });
 
     if(this.selectedKeys == null){
-      this.isTakeoff = true;
-      this.wbsFacade.suggestedTags$.pipe(take(1)).subscribe((items) => {
-        //if the selectedKeys input is not defined,the suggestedTags from state will be used
-        if (!this.isSimpleMode) {
-          this.selectedKeys = items.map((item) => item.id);
-        }
-      });
+      this.useSugestedTags = true;
+      //if the selectedKeys input is not defined,the suggestedTags from state will be used
+      if (!this.isSimpleMode) {
+        this.selectedKeys = this.wbsFacade.suggestedTags().map((item) => item.id);
+      }
     } else {
-      this.isTakeoff = false;
+      this.useSugestedTags = false;
     }
 
 
@@ -196,7 +194,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     if (this.isSimpleMode) {
       this.itemSelected.emit($event);
     } else {
-      this.isTakeoff ? this.wbsFacade.setSuggestedTags(this.selectedNodesExtended) : this.wbsFacade.setSelectedTags(this.selectedNodesExtended);
+      this.useSugestedTags ? this.wbsFacade.setSuggestedTags(this.selectedNodesExtended) : this.wbsFacade.setSelectedTags(this.selectedNodesExtended);
     }
   }
 
@@ -259,7 +257,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     this.selectedNodesKeys = this.getSelectedNodeKeys();
 
     if (!this.isSimpleMode) {
-      this.isTakeoff ? this.wbsFacade.setSuggestedTags(this.selectedNodesExtended) : this.wbsFacade.setSelectedTags(this.selectedNodesExtended);
+      this.useSugestedTags ? this.wbsFacade.setSuggestedTags(this.selectedNodesExtended) : this.wbsFacade.setSelectedTags(this.selectedNodesExtended);
 
       //set wbs form controls for each selected nodes, when isSimpleMode is false
       if (this.selectedNodesExtended.length > 0) {

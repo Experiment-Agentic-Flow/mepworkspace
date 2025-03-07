@@ -1,5 +1,4 @@
 import { inject, Injectable } from '@angular/core';
-import { toObservable } from '@angular/core/rxjs-interop';
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { mapToEstimateLineItem } from '@hcworkspace/hcui/takeoff/orchestrator/util';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
@@ -7,7 +6,7 @@ import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { Observable, zip } from 'rxjs';
+import { of, zip } from 'rxjs';
 import { map, switchMap, take } from 'rxjs/operators';
 import { TakeoffOrchestratorDataAccessStateServiceInterface } from '../../application-services/state.service';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
@@ -17,7 +16,6 @@ import * as TakeoffOrchestratorAction from '../takeoff-orchestrator.actions';
 export class EditLineItemOrchestratorEffects {
 
   private readonly hcuiWbsApi = inject(HcuiWbsApi);
-  private selectedTags$: Observable<WbsNodeExtended[]> = toObservable(this.hcuiWbsApi.selectedTags);
 
   constructor(
     private actions$: Actions,
@@ -39,7 +37,7 @@ export class EditLineItemOrchestratorEffects {
           this.coreTakeoffFacade.activeTakeoff$,
           this.stateService.selectedDrawing$,
           this.stateService.selectedEstimateId$,
-          this.selectedTags$
+          of(this.hcuiWbsApi.selectedTags())
         ).pipe(take(1),
           map(([activeTakeoff, drawing, estimateId, selectedTags]) => {
             const partialEstimateLineItem: Partial<EstimateLineItem> = {

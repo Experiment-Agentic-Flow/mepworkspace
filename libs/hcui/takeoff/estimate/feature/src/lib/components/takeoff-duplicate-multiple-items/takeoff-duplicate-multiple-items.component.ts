@@ -65,11 +65,11 @@ export class TakeoffDuplicateMultipleItemsComponent {
     effect(
       () => {
         if (this.visible()) {
-          const itemWbsTags = this.takeoffWbsService.getWbsTagsForLineItems(
+          const selectedWbsTags = this.takeoffWbsService.getWbsTagsForLineItems(
             this.selectedItemsSignalService.getSelectedItems(),
             this.wbsTreeList()
           );
-          this.hcuiWbsApi.setSelectedTags(itemWbsTags);
+          this.hcuiWbsApi.setSelectedTags(selectedWbsTags);
         }
       },
       { allowSignalWrites: true }
