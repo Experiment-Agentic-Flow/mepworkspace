@@ -73,3 +73,26 @@ Scenario: Takeoff a Favorites  item with company net price in full screen
   | regionIndustry | MyContent                  | TypeOfItem      |
   | USElec         | Item Library-Trade Service | Trade Service |
 
+Scenario: Takeoff a Trade Service item with company net price and update with user price in Summary 
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  And the estimator adds company value for net price for a Trade Service item
+  And the estimator creates an estimate and takeoff a Trade Service item with company net price
+  When the estimator updates the company net price with user net price in Summary
+  Then the Summary and Audit Trail values are calculated using user price values
+
+  Examples:
+  | regionIndustry | MyContent                  | TypeOfItem      |
+  | USElec         | Item Library-Trade Service | Trade Service |
+
+Scenario: Takeoff a Trade Service item with company labor and update with user labor in Summary 
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  And the estimator adds company value for labor for a Trade Service item
+  And the estimator creates an estimate and takeoff a Trade Service item with company labor
+  When the estimator updates the company net price with user labor in Summary
+  Then the Summary and Audit Trail values are calculated using user labor values
+
+  Examples:
+  | regionIndustry | MyContent                  | TypeOfItem      |
+  | USElec         | Item Library-Trade Service | Trade Service |
