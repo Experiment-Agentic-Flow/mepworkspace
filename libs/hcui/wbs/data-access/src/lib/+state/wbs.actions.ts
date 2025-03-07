@@ -1,9 +1,9 @@
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { createAction, props, union } from '@ngrx/store';
 import { TreeResponse } from 'trimble-connect-sdk/organizer';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from './../models/wbsTreeResponse';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 export const bulkUpdateNodes = createAction(
   '[Wbs] Bulk Update Nodes',

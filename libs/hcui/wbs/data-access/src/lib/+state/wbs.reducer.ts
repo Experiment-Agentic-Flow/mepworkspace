@@ -1,10 +1,10 @@
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as WbsActions from './wbs.actions';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 export const WBS_FEATURE_KEY = 'workBreakdownStructures';
 

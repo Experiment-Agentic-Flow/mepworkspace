@@ -1,17 +1,17 @@
 import { Injectable, signal, WritableSignal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode, WbsNodeExtended, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
+import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { Observable, combineLatest, filter, map } from 'rxjs';
+import { cloneDeep } from 'lodash';
+import { combineLatest, filter, map, Observable } from 'rxjs';
 import { WbsReferenceData } from '../models/wbsReferenceData';
+import { WbsRegion } from '../models/wbsRegion';
+import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as WbsActions from './wbs.actions';
 import { WbsPartialState } from './wbs.reducer';
 import { wbsQuery } from './wbs.selectors';
-import { WbsTreeResponse } from '../models/wbsTreeResponse';
-import { WbsRegion } from '../models/wbsRegion';
-import { cloneDeep } from 'lodash';
-import { Actions, ofType } from '@ngrx/effects';
-import { toSignal } from '@angular/core/rxjs-interop';
 
 @Injectable({
   providedIn: 'root',

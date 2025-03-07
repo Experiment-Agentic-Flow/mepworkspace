@@ -1,10 +1,10 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { SortingService } from '@hcworkspace/shared/utilities/sorting';
+import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WbsState } from './wbs.reducer';
 import { wbsQuery } from './wbs.selectors';
-import { WbsTreeResponse } from '../models/wbsTreeResponse';
-import { SortingService } from '@hcworkspace/shared/utilities/sorting';
 
 describe('Wbs Selectors', () => {
   let storeState: {

@@ -1,17 +1,17 @@
 import { Component, computed, effect, EventEmitter, inject, input, Output } from '@angular/core';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Component({
   selector: 'mep-takeoff-duplicate-multiple-items',

@@ -1,8 +1,8 @@
+import { Tier } from '@hcworkspace/hcui/wbs/model';
+import { SortingService } from '@hcworkspace/shared/utilities/sorting';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WBS_FEATURE_KEY, WbsState } from './wbs.reducer';
-import { Tier } from '@hcworkspace/hcui/wbs/model';
-import { SortingService } from '@hcworkspace/shared/utilities/sorting';
 
 const getWbsState = createFeatureSelector<WbsState>(WBS_FEATURE_KEY);
 
