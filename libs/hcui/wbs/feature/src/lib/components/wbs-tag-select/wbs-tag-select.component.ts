@@ -8,7 +8,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { CommonModule } from '@angular/common';
 import { filter, Subject, withLatestFrom } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-
+import { CreateWbsTagComponent } from '../create-wbs-tag/create-wbs-tag.component';
 
 @Component({
   selector: 'mep-wbs-tag-select',
@@ -21,6 +21,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     DxTooltipModule,
     DxTemplateModule,
     TranslocoModule,
+    CreateWbsTagComponent,
   ],
   templateUrl: './wbs-tag-select.component.html',
   styleUrl: './wbs-tag-select.component.scss',
@@ -35,6 +36,7 @@ export class WbsTagSelectComponent {
   readonly wbsTreeId = input<string>('');
 
   searchText: WritableSignal<string> = signal('');
+  isCreateWbsPopupVisible = signal(false);
   readonly unsubscribe$ = new Subject<void>();
 
   constructor() {
@@ -98,9 +100,13 @@ export class WbsTagSelectComponent {
   }
 
   onCreateNewTagClick() {
-    this.wbsFacade.isCreateWbsTagPopupVisible.set(true);
+    this.isCreateWbsPopupVisible.set(true);
     this.wbsFacade.categoryWbsTagId.set(this.selectedTag().treeId);
     this.ngSelect.close();
+  }
+
+  closeCreateNewTagPopUp() {
+    this.isCreateWbsPopupVisible.set(false);
   }
 
   private trimValues(wbsNodes: WbsNode[]): WbsNode[] {

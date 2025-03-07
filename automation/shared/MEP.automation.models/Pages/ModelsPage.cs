@@ -40,12 +40,15 @@ namespace liveCount_e2e.Pages.Models
     private By _byNoModelMessage = By.ClassName("infographic-container");
     private By _byCancelDelete = By.Id("modalCancel");
     private By _ModelsRows = By.ClassName("thumbnail-body");
-
+    private By _byBackButton = By.Id("go-back");
+    private By _bySelectPropertiesCheckboxesSelected = By.CssSelector("tr[aria-selected='true'] [data-test-field='name']");
+    
     #endregion // By Locators
 
     #region // Methods
 
     public void ClickAddModelButton() => ActionsHelper.Click(_byAddModelButton);
+    public void ClickBackButton() => ActionsHelper.Click(_byBackButton);
 
     public void ClickAddModelConfirmButtonInAddModelDialog() => ActionsHelper.Click(_byAddModelConfirmButtonInAddModelDialog);
 
@@ -102,7 +105,7 @@ namespace liveCount_e2e.Pages.Models
 
       if (ActionsHelper.IsElementDisplayed(titleLocator))
       {
-        By _byPropertyCheckboxes = By.XPath($"//td[@class='read-only-cell' and div[@title='Volume' or @title='Layer1.Material' or @title='NetVolume' or @title='NetSideArea' or @title='Length' or @title='Assembly Description']]/preceding-sibling::td[1]");
+        By _byPropertyCheckboxes = By.XPath($"//td[@class='read-only-cell' and div[@title='Volume' or @title='Layer1.Material' or @title='NetVolume' or @title='NetSideArea' or @title='Length' or @title='Assembly Description' or @title='Application' or @title='Area']]/preceding-sibling::td[1]");
         ActionsHelper.Click(_byPropertyCheckboxes);
       }
     }
@@ -119,6 +122,7 @@ namespace liveCount_e2e.Pages.Models
       for (int i = 0; i < properties.Length; i++)
       {
         SearchPropertiesByName(properties[i]);
+        _waitHelper.PowerNap("large");
         SelectOrDeselectAPropertyCheckboxByValue(properties[i]);
       }
     }
@@ -194,6 +198,12 @@ namespace liveCount_e2e.Pages.Models
 
     public void ClickOnFirstModelThumbnail() => ActionsHelper.Click(_ModelsRows, index: 0);
 
+    public void ClearPropertiesSearchTextInput() => ActionsHelper.Clear(_byPropertiesSearchTextInput);
+    public List<string> GetSelectedValuesofSelectPropertiesCheckboxes()
+    {
+      List<string> selectedValuesofSelectPropertiesCheckboxes = ActionsHelper.ReturnTextFromWebElementsCollection(_bySelectPropertiesCheckboxesSelected);
+      return selectedValuesofSelectPropertiesCheckboxes;
+    }
     #endregion // Methods
   }
 }

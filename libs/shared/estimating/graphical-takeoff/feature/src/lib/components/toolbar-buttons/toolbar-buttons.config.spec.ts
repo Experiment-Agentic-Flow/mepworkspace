@@ -1617,6 +1617,124 @@ describe('ToolbarButtonsConfig', () => {
     });
   });
 
+  describe('pen', () => {
+    it('should have correct tooltip text', (done) => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.pen.tooltipText$.subscribe((tooltip) => {
+        expect(tooltip).toEqual('takeoff.footer.pen');
+        done();
+      });
+    });
+
+    it('should have correct icon', (done) => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.pen.icon$.subscribe((icon) => {
+        expect(icon).toEqual({ svgSrc: '/assets/estimation/images/pen.svg' });
+        done();
+      });
+    });
+
+    it('should disable when isDigitalDrawingLoaded is true', (done) => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.pen.isDisabled$.subscribe((isDisabled) => {
+        expect(isDisabled).toBeTrue();
+        done();
+      });
+    });
+
+    it('should disabled when activeDrawingScale is not set', (done) => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      drawingsApi.activeDrawingScale$ = of(undefined);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.pen.isDisabled$.subscribe((isDisabled) => {
+        expect(isDisabled).toBeTrue();
+        done();
+      });
+    });
+
+    it('should disable when autocountContext is ReviewingOnDrawing', (done) => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.ReviewingOnDrawing,
+        })
+      );
+
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.pen.isDisabled$.subscribe((isDisabled) => {
+        expect(isDisabled).toBeTrue();
+        done();
+      });
+    });
+
+    it('should disable when autocountContext is AddingMissedSymbols', (done) => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.AddingMissedSymbols,
+        } as AutocountContext)
+      );
+
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.pen.isDisabled$.subscribe((isDisabled) => {
+        expect(isDisabled).toBeTrue();
+        done();
+      });
+    });
+
+    it('should enable when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', (done) => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.pen.isDisabled$.subscribe((isDisabled) => {
+        expect(isDisabled).toBeFalse();
+        done();
+      });
+    });
+
+    it('should toggle pen tool when clicked', () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.pen.onClick();
+
+      expect(sharedGraphicalTakeoffFacade.toggleCanvasTool).toHaveBeenCalledWith({
+        name: AnnotationGroupType.pen,
+      });
+    });
+
+    it('should be active when canvas tool is pen', (done) => {
+      sharedGraphicalTakeoffFacade.canvasTool$ = of({ name: AnnotationGroupType.pen });
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.pen.isActive$.subscribe((isActive) => {
+        expect(isActive).toBeTrue();
+        done();
+      });
+    });
+
+    it('should not be active when canvas tool is not pen', (done) => {
+      sharedGraphicalTakeoffFacade.canvasTool$ = of({ name: AnnotationGroupType.autoCountTakeoff } as CanvasTool);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      config.pen.isActive$.subscribe((isActive) => {
+        expect(isActive).toBeFalse();
+        done();
+      });
+    });
+
+    it('should have correct dataTestId', () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(config.pen.dataTestId).toBe('canvasToolPen');
+    });
+  });
+
   describe('dimension', () => {
     it('should have correct tooltip text', (done) => {
       const config = TestBed.inject(ToolbarButtonsConfig);
