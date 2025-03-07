@@ -123,8 +123,7 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
         disableItem$: this.selectedRowsBehavior.pipe(map((rows) => !(rows.length > 0))),
         id: 'copyEstimateTakeoff',
         tooltipText$: this.copyTooltip(),
-        templateCssClass: 'theme-input-icon ticons ticons-file_copy action-icon icon-small',
-        iconOnly: true,
+        templateCssClass: 'theme-input-icon ticons ticons-file_copy action-icon',
         itemClicked: (action: MEPToolbarItem) => {
           this.copyEstimateTakeoff();
         },

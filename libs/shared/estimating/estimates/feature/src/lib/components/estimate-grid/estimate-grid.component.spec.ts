@@ -268,6 +268,24 @@ describe('EstimateGridComponent', () => {
     });
   });
 
+  describe('copyEstimateTakeoff', () => {
+    it('should call copyEstimateTakeoffEvent', () => {
+      createComponent();
+
+      const copyEstimateTakeoffEventSpy = jest.spyOn(component.copyEstimateTakeoffEvent, 'emit');
+
+      component.gridOptions = { scrolling: {}, editing: {}, toolbarOptions: {}, paging: {} } as any;
+      const simpleChanges: SimpleChanges = {
+        gridOptions: new SimpleChange([], {}, false),
+      };
+      component.ngOnChanges(simpleChanges);
+
+      component.gridOptions.toolbarOptions.items[0].itemClicked({} as MEPToolbarItem);
+
+      expect(copyEstimateTakeoffEventSpy).toHaveBeenCalled();
+    });
+  });
+
   describe('deleteEstimate', () => {
     it('should call dialogService.openConfirmationDialog estimatesFacade.deleteEstimate on confirmation ', fakeAsync(() => {
       createComponent();

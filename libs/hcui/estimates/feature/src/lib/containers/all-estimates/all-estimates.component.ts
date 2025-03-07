@@ -58,7 +58,7 @@ export class AllEstimatesComponent implements OnInit, CanComponentDeactivate {
   }
 
   canDeactivate(): boolean | Observable<boolean> {
-    if (this.isOnManageEstimate) {
+    if (this.isOnManageEstimate || this.estimatesFacade.isOnCopyEstimateTakeoff()) {
       return false;
     }
     if (!this.isSelectedEstimateProjectDeleted) {
