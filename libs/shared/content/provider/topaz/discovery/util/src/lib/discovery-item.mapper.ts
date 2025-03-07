@@ -3,8 +3,6 @@ import {
   Contributor,
   DiscoveryItem,
   DiscoveryItemResponse,
-  LuckinsData,
-  NECAData,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LaborValues, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
@@ -116,13 +114,12 @@ const determinePriceLaborDetail = (
     }
 
     // NECA Labor
-    const necaData = response?.contributors?.find((contributor) => contributor.provider === Contributor.NECA)
-      ?.data as NECAData;
+    const necaLabor = response?.contributors?.find((contributor) => contributor.provider === Contributor.NECA)?.labor;
 
-    if (necaData) {
-      laborValues[LaborUnits.NECANormal] = necaData.normalRate;
-      laborValues[LaborUnits.NECADifficult] = necaData.difficultRate;
-      laborValues[LaborUnits.NECAVeryDifficult] = necaData.veryDifficultRate;
+    if (necaLabor) {
+      laborValues[LaborUnits.NECANormal] = necaLabor.rates?.find((r) => r.type === 'Normal')?.value;
+      laborValues[LaborUnits.NECADifficult] = necaLabor.rates?.find((r) => r.type === 'Difficult')?.value;
+      laborValues[LaborUnits.NECAVeryDifficult] = necaLabor.rates?.find((r) => r.type === 'VeryDifficult')?.value;
     }
 
     // The below appears to be attempting to default the price and labor quantities (to match) if one or the other is missing.

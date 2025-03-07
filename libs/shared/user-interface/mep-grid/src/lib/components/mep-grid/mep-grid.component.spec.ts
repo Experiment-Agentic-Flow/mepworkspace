@@ -43,7 +43,7 @@ import { MEPTemplateDirective } from './templates/mep-template.directive';
 
 @Component({
   selector: 'mock-cell-template',
-  standalone: false
+  standalone: false,
 })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
   isGroupingApplied: boolean;
@@ -508,7 +508,6 @@ describe('MEPGridComponent', () => {
             .mockReturnValue({
               items: [{ id: 'selectedItemsCount', text: '1 selected items' }] as MEPToolbarItem[],
             }),
-          repaint: jest.fn().mockName('repaint'),
         },
       } as any;
       const transloco = TestBed.inject(TranslocoService);
@@ -536,7 +535,39 @@ describe('MEPGridComponent', () => {
       const selectedItemsCountItem = toolbarItems.find((item) => item.id === 'selectedItemsCount');
       expect(selectedItemsCountItem).toBeDefined();
       expect(selectedItemsCountItem.text).toEqual(expectedLabelText);
-      expect(component.dxGrid.instance.repaint).toHaveBeenCalled();
+      expect(component.dxGrid.instance.option).toHaveBeenCalledWith('toolbar.items', toolbarItems);
+    });
+
+    it('should not update the count of the selected items showSelectedItemsCount options is not enabled', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = {
+        columns: [{}],
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
+        showSelectedItemsCount: false,
+      } as any;
+      component.dxGrid = {
+        instance: {
+          option: jest
+            .fn()
+            .mockName('toolbar')
+            .mockReturnValue({
+              items: [] as MEPToolbarItem[],
+            }),
+        },
+      } as any;
+      const onSelectionChangedEvent = {
+        selectedRowKeys: ['key1', 'key2'],
+        selectedRowsData: [
+          { id: 1, name: 'Row 1' },
+          { id: 2, name: 'Row 2' },
+        ],
+      };
+
+      component.onSelectionChanged(onSelectionChangedEvent);
+
+      const toolbarItems = component.dxGrid.instance.option('toolbar').items as MEPToolbarItem[];
+      expect(component.dxGrid.instance.option).not.toHaveBeenCalledWith('toolbar.items', toolbarItems);
     });
 
     it('should emit when onSelectionChanged is called and update isRowSelected', () => {
