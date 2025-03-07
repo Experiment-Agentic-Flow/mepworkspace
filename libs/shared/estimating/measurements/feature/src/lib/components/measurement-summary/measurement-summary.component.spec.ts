@@ -13,15 +13,15 @@ import {
   MeasurementsDataAccessModule,
   MeasurementsFacade,
 } from '@hcworkspace/shared/estimating/measurements/data-access';
+import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoDirective, TranslocoTestingModule } from '@ngneat/transloco';
+import CustomStore from 'devextreme/data/custom_store';
 import { Column, ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
 import { MockDirective, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { MeasurementRowData, MeasurementSummaryComponent } from './measurement-summary.component';
-import CustomStore from 'devextreme/data/custom_store';
-import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 
 describe('MeasurementSummaryComponent', () => {
   let component: MeasurementSummaryComponent;
@@ -217,6 +217,63 @@ describe('MeasurementSummaryComponent', () => {
             } as MeasurementRowData,
           ]);
         });
+      });
+
+      it('should filter out measurements that are not found in the active drawings', async () => {
+        drawingsApi.allActiveDrawings$ = of([{ id: 'drawing-id-active', name: 'drawing-name' } as Drawing]);
+
+        createComponent();
+
+        jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
+          signal([
+            {
+              id: 'test-measurement-id-1',
+              layerId: 'layer-id',
+              itemDescription: 'item-description',
+              annotationDescription: 'annotation-description',
+              length: 5,
+              count: 6,
+              area: 7,
+              groupType: AnnotationGroupType.lengthTakeoff,
+              isLinked: true,
+              drawingIds: ['drawing-id-active'],
+              userName: 'user-name',
+            } as Measurement,
+            {
+              id: 'test-measurement-id-2',
+              layerId: 'layer-id',
+              itemDescription: 'item-description',
+              annotationDescription: 'annotation-description',
+              length: 5,
+              count: 6,
+              area: 7,
+              groupType: AnnotationGroupType.lengthTakeoff,
+              isLinked: true,
+              drawingIds: ['drawing-id-inactive'],
+              userName: 'user-name',
+            } as Measurement,
+          ])
+        );
+
+        const data = await loadGridDataSource();
+
+        expect(data).toEqual([
+          {
+            annotationDescription: 'annotation-description',
+            area: 7,
+            count: 6,
+            drawingId: 'drawing-id-active',
+            drawingName: 'drawing-name',
+            id: 'test-measurement-id-1',
+            isLinked: 'measurements.summary.yes',
+            itemDescription: 'item-description',
+            layerId: 'layer-id',
+            length: 5,
+            type: 'measurements.summary.length',
+            uom: 'measurements.summary.meter',
+            userName: 'user-name',
+          },
+        ]);
       });
 
       it('should handle row updates by patching measurement', async () => {
