@@ -10,7 +10,6 @@ import { cloneDeep } from 'lodash';
 import { combineLatest, filter, timer, withLatestFrom } from 'rxjs';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
@@ -21,12 +20,16 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
   standalone: false
 })
 export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
+  private readonly destroy: DestroyRef = inject(DestroyRef);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly router = inject(Router);
+  private readonly authenticateApi = inject(AuthenticateApi);
+
   gridOptions: MEPGridOptions;
   allEstimates: EstimateInfo[] = [];
   hideCreateEstimateButton = false;
   hideCopyEstimateTakeoffButton = false;
   hideEditEstimateButton = false;
-  private readonly destroy: DestroyRef = inject(DestroyRef);
   isDataLoaded: boolean = false;
   isManageEstimatePopUpVisible: boolean;
   estimateViewModel: HcuiEstimateViewModel;
@@ -37,14 +40,23 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
   isSelectedEstimateProjectDeleted = false;
   invalidMcaaSnackbarConfig = null;
 
+  isInvalidMcaaSnackbarVisible = computed(() => {
+    const invalid = this.estimatesFacade.isInvalidMcaaToken();
+    if (invalid) {
+      //'isOnCopyEstimateTakeoff' prevents automatic navigation to selected estimate after 'copyEstimateTakeoff' action started.
+      //Allow user to change page on invalid MCAA but delay flag change so it won't interfere with automatic navigation.
+      timer(1000).subscribe(() => {
+        this.estimatesFacade.setIsOnCopyEstimateTakeoff(false);
+      });
+    }
+    return invalid;
+  });
+
   constructor(
     private gridConfig: AllEstimateGridConfig,
     private estimatesFacade: HcuiEstimatesFacade,
     private route: ActivatedRoute,
     private projectsApi: ProjectsApi,
-    private translocoService: TranslocoService,
-    private authenticateApi: AuthenticateApi,
-    private router: Router
   ) {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
@@ -62,19 +74,6 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
       showCloseBtn: true
     }
   }
-
-  isInvalidMcaaSnackbarVisible = computed(() => {
-    const invalid = this.estimatesFacade.isInvalidMcaaToken();
-    if (invalid) {
-      // We don't want to navigate to estimate page if CopyEstimateTakeoff action started.
-      // Delayed action because isOnCopyEstimateTakeoff is used to prevent automatic navigation
-      // when selectedEstimate is loaded in state.
-      timer(1000).subscribe(() => {
-        this.estimatesFacade.setIsOnCopyEstimateTakeoff(false);
-      });
-    }
-    return invalid;
-  });
 
   ngOnInit(): void {
     this.estimatesFacade.clearSelectedEstimate();

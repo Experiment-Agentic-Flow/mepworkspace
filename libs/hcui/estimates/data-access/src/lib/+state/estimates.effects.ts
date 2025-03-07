@@ -235,7 +235,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
-  copyEstimateTakeoff$ = createEffect(() =>
+  initializeCopyEstimateTakeoff$ = createEffect(() =>
     combineLatest([
       this.actions$.pipe(ofType(HcuiEstimateActions.setIsOnCopyEstimateTakeoff)),
       this.estimatesFacade.selectedEstimate$]).pipe(
@@ -253,9 +253,8 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       ofType(HcuiEstimateActions.startCopyEstimateTakeoff),
       switchMap((_) => {
         this.toastService.success("Copy Estimate Takeoff Success");
-        // We don't want to navigate to estimate page if CopyEstimateTakeoff action started.
-        // Delayed action because isOnCopyEstimateTakeoff is used to prevent automatic navigation
-        // when selectedEstimate is loaded in state.
+        //'isOnCopyEstimateTakeoff' prevents automatic navigation to selected estimate after 'copyEstimateTakeoff' action started.
+        //delay 'copyEstimateTakeoffSuccess' action so it won't interfere with automatic navigation.
         return timer(1000).pipe(
           switchMap(() => {
             return of(HcuiEstimateActions.copyEstimateTakeoffSuccess());

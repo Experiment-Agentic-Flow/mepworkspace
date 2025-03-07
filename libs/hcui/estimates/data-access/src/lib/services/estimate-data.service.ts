@@ -1,9 +1,7 @@
 import { inject, Injectable } from '@angular/core';
-import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
-// eslint-disable-next-line @nx/enforce-module-boundaries
+import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../estimates-flags';
 
 @Injectable({

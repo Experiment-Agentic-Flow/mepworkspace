@@ -55,8 +55,4 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   }) {
     this.store.dispatch(HcuiEstimateActions.startCreateEstimate({ estimateToCreate }));
   }
-
-  startCopyEstimateTakeoff() {
-    this.store.dispatch(HcuiEstimateActions.startCopyEstimateTakeoff());
-  }
 }
