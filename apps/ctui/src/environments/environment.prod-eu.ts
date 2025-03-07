@@ -11,7 +11,6 @@ export const environment: IEnvironment = {
   consumerKey: '3ec4af8d-4f69-4d51-8780-1d01793ced2a',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CRAFTTABLE', licenseType: LicenseType.EmsNamed }],
-  loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   logRocketKey: 'nrtgow/crafttableprod',
   productId: '7e2d0811-adc9-4b59-b126-bf49967f05c4',
@@ -19,7 +18,6 @@ export const environment: IEnvironment = {
   redirectUrl: 'https://workbench-eu.trimble.com/login',
   region: 'EU',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
-  showToasts: true,
   termsCommonTag: 'MEP-COMMON',
   tpassUrl:
     'https://id.trimble.com/oauth/authorize?scope=openid%20mep_workbench_prod_eu&response_type=code&redirect_uri=',
