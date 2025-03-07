@@ -15,11 +15,9 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/utilities/retry-strategy/src/test.ts",
-        "tsConfig": "libs/shared/utilities/retry-strategy/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/utilities/retry-strategy/karma.conf.js"
+        "jestConfig": "libs/shared/utilities/retry-strategy/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-utilities-retry-strategy"]
     }
