@@ -18,7 +18,7 @@ import {
   QuotationBreadcrumbResolver,
 } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
-import { LoginComponent } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LoginComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import {
   LogoutComponent,
   canActivateWithValidAuthentication,
@@ -27,7 +27,7 @@ import { contactsFeatureRoutes } from '@hcworkspace/shared-platform-mep-contacts
 import {
   canActivateWithFeature,
   canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
-} from '@hcworkspace/shared/application/guard/data-access';
+} from '@hcworkspace/shared/application/guard/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';

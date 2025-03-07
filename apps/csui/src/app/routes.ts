@@ -1,10 +1,10 @@
 import { Routes } from '@angular/router';
-import { LoginComponent } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LoginComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import {
   canActivateWithValidAuthentication,
   LogoutComponent,
 } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { canActivateWithValidSelectedCustomerRegionAndAcceptedTerms } from '@hcworkspace/shared/application/guard/data-access';
+import { canActivateWithValidSelectedCustomerRegionAndAcceptedTerms } from '@hcworkspace/shared/application/guard/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { UserSettingsComponent } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { ProjectIdGuard, ShopGuard } from '@hcworkspace/shared/hvac/standards/data-access';

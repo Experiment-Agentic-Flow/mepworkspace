@@ -21,7 +21,7 @@ import {
   WbsCreateComponent,
   WbsHierarchyTableComponent,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
-import { LoginComponent } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LoginComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import {
   canActivateWithValidAuthentication,
   LogoutComponent,

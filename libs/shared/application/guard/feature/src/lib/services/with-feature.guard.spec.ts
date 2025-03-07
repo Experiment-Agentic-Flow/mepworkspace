@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, GuardResult, Router, UrlTree } from '@angular/router';
+import { StateService } from '@hcworkspace/shared/application/guard/data-access';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { canActivateWithFeature } from './with-feature.guard';
 
 describe('canActivateWithFeature', () => {
