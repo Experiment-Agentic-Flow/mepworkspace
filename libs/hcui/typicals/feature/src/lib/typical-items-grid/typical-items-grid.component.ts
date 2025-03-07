@@ -257,8 +257,6 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
 
     if (this.isEditTypical) {
       selectedItemsIds = this.getIdsForEditTypical(selectedItems, validAnnotationGroupIds);
-      // remove duplicates if they exist using Set (only needed in edit mode)
-      selectedItemsIds = [...new Set(selectedItemsIds)];
     } else {
       selectedItemsIds = this.getIdsForCreateTypical(selectedItems, validAnnotationGroupIds);
     }
@@ -272,19 +270,19 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     const ids: string[] = [];
 
     // Get parent item linked to an annotation group
-    const lengthItemsWithAutomaticFittings = this.items.filter(
+    const selectedLengthItemIds  = this.items.filter(
       (item) =>
-        item.isAutomaticFitting === null &&
+        item.measureType === ItemMeasureType.Length &&
         validAnnotationGroupIds.includes(item.annotationGroupId) &&
         selectedItems.some((selectedItem) => selectedItem.id === item.id)
     );
 
     // Add IDs of parent items linked to an annotation group and their automatic fittings
-    if (lengthItemsWithAutomaticFittings.length > 0) {
+    if (selectedLengthItemIds .length > 0) {
       ids.push(
         ...this.items
           .filter((item) =>
-            lengthItemsWithAutomaticFittings.some(
+            selectedLengthItemIds .some(
               (lengthItem) => lengthItem.annotationGroupId === item.annotationGroupId
             )
           )
@@ -299,7 +297,8 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
         .map((item) => item.id)
     );
 
-    return ids;
+    // remove duplicates if they exist using Set (only needed in edit mode)
+    return [...new Set(ids)];
   }
 
   private getIdsForCreateTypical(selectedItems: EstimateLineItem[], validAnnotationGroupIds: string[]): string[] {
