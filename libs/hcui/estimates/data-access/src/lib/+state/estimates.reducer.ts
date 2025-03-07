@@ -4,6 +4,7 @@ import {
   EstimatesState,
   initialState,
   reducer as sharedEstimatesReducer,
+  EstimateActions as SharedEstimatesActions
 } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Action, createReducer, on } from '@ngrx/store';
@@ -18,6 +19,7 @@ export interface HcuiEstimatesState extends EstimatesState {
   createEstimateInformation?: { success: boolean; estimate?: Estimate; errorMessage?: string };
   isOnManageEstimate?: boolean;
   isOnCopyEstimateTakeoff?: boolean;
+  isInvalidMcaaToken?: boolean;
   estimateToCreate?: {
     transactionId: string;
     estimateViewModel: Estimate;
@@ -41,6 +43,7 @@ export const hcuiInitialState: HcuiEstimatesState = {
   isOnManageEstimate: false,
   estimateToCreate: null,
   isOnCopyEstimateTakeoff: false,
+  isInvalidMcaaToken: false,
 };
 
 const estimatesReducer = createReducer(
@@ -96,10 +99,18 @@ const estimatesReducer = createReducer(
     ...state,
     isOnCopyEstimateTakeoff: action.isOnCopyEstimateTakeoff,
   })),
+  on(HcuiEstimateActions.setIsInvalidMcaaToken, (state, action) => ({
+    ...state,
+    isInvalidMcaaToken: action.invalid,
+  })),
   on(HcuiEstimateActions.copyEstimateTakeoffSuccess, (state) => ({
     ...state,
     isOnCopyEstimateTakeoff: false,
   })),
+  on(SharedEstimatesActions.selectEstimate, (state, action) => ({
+    ...state,
+    isInvalidMcaaToken: false,
+  }))
 );
 
 export function reducer(state: HcuiEstimatesState | undefined, action: Action) {

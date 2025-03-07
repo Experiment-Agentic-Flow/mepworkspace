@@ -27,11 +27,12 @@
       [projectId]="projectId"
     ></mep-manage-estimate>
 
-    <mep-snackbar
-      *ngIf="isInvalidMcaaSnackbarVisible"
-      [config]="invalidMcaaSnackbarConfig"
-      (snackbarOk)="onSnackbarAddMcaaTokenClicked()"
-      (snackbarClose)="onInvalidMcaaSnackbarCloseClicked()"
-    ></mep-snackbar>
+    @if (isInvalidMcaaSnackbarVisible()) {
+      <mep-snackbar
+        [config]="invalidMcaaSnackbarConfig"
+        (snackbarOk)="onSnackbarAddMcaaTokenClicked()"
+        (snackbarClose)="onInvalidMcaaSnackbarCloseClicked()"
+      ></mep-snackbar>
+    }
   </ng-container>
 </div>
