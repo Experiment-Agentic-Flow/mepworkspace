@@ -1,13 +1,13 @@
-import { Component, computed, ElementRef, inject, input, signal, ViewChild, WritableSignal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
-import { TranslocoModule } from '@ngneat/transloco';
 import { CommonModule } from '@angular/common';
-import { filter, Subject, withLatestFrom } from 'rxjs';
+import { Component, computed, ElementRef, inject, input, signal, ViewChild, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoModule } from '@ngneat/transloco';
+import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
+import { filter, Subject, withLatestFrom } from 'rxjs';
 import { CreateWbsTagComponent } from '../create-wbs-tag/create-wbs-tag.component';
 
 @Component({

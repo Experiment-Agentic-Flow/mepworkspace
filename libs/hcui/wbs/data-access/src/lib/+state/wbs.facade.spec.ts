@@ -1,18 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
+import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { hot } from 'jasmine-marbles';
 import { EMPTY, of } from 'rxjs';
+import { WbsReferenceData } from '../models/wbsReferenceData';
+import { WbsRegion } from '../models/wbsRegion';
+import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as WbsActions from './wbs.actions';
 import { WbsFacade } from './wbs.facade';
-import { WbsRegion } from '../models/wbsRegion';
 import { WbsPartialState, WbsState } from './wbs.reducer';
 import { wbsQuery } from './wbs.selectors';
-import { WbsReferenceData } from '../models/wbsReferenceData';
-import { WbsTreeResponse } from '../models/wbsTreeResponse';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
 
 describe('WbsFacade', () => {
   const initialState: WbsState = {
@@ -616,7 +616,7 @@ describe('WbsFacade', () => {
       expect(subject.categoryWbsTagId()).toBe('');
     });
   });
-  
+
   describe('createNodeSuccess$', () => {
     it('should emit the createNodeSuccess action on createNodeSuccess$', (done) => {
       const action = WbsActions.createNodeSuccess({
