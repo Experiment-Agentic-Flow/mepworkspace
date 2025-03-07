@@ -3,6 +3,9 @@ import { createReducer, on, Action } from '@ngrx/store';
 import * as SupplyActions from './supply.actions';
 import { SupplyEntity } from './supply.models';
 import { Dictionary } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { SupplyFaultLevelsComponent } from 
+  'libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels.component';
+import { FaultConditionsValidationErrorsKey } from './supply.selectors';
 
 export const SUPPLY_FEATURE_KEY = 'supply';
 
@@ -107,13 +110,29 @@ const reducer = createReducer(
   on(SupplyActions.update3PhaseVoltageFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
   on(SupplyActions.getFaultLevels, (state) => ({ ...state, loaded: false, error: null })),
+  // #region ============================================================================================================================
   on(SupplyActions.getFaultLevelsSuccess, (state, { typeOfFaultLevel, faultLevels }) => {
+
     if (typeOfFaultLevel === "Phase") {
+
+      const commonKeyRoot: string =
+        `${SupplyFaultLevelsComponent.validationGroup}.${SupplyFaultLevelsComponent.phaseFaultLevelValidationNamePrefix}`;
+
+      const updatedValidationErrors = Object.keys(state.validationErrors[FaultConditionsValidationErrorsKey] ?? {})
+        .filter(key => !key.startsWith(commonKeyRoot))
+        .reduce((valErrs, key) => {
+          valErrs[key] = state.validationErrors[FaultConditionsValidationErrorsKey][key];
+          return valErrs;
+        }, {} as Dictionary<string, boolean>);
+
       return ({
         ...state,
         loaded: true,
-        supplyEntity:
-        {
+        validationErrors: {
+          ...state.validationErrors,
+          [FaultConditionsValidationErrorsKey]: updatedValidationErrors,
+        },
+        supplyEntity: {
           ...state.supplyEntity,
           currentState:
           {
@@ -132,11 +151,25 @@ const reducer = createReducer(
       });
     }
     else if (typeOfFaultLevel === "Earth") {
+
+      const commonKeyRoot: string =
+        `${SupplyFaultLevelsComponent.validationGroup}.${SupplyFaultLevelsComponent.earthFaultLevelValidationNamePrefix}`;
+
+      const updatedValidationErrors = Object.keys(state.validationErrors[FaultConditionsValidationErrorsKey] ?? {})
+        .filter(key => !key.startsWith(commonKeyRoot))
+        .reduce((valErrs, key) => {
+          valErrs[key] = state.validationErrors[FaultConditionsValidationErrorsKey][key];
+          return valErrs;
+        }, {} as Dictionary<string, boolean>);
+      
       return ({
         ...state,
         loaded: true,
-        supplyEntity:
-        {
+        validationErrors: {
+          ...state.validationErrors,
+          [FaultConditionsValidationErrorsKey]: updatedValidationErrors,
+        },
+        supplyEntity: {
           ...state.supplyEntity,
           currentState:
           {
@@ -575,6 +608,24 @@ const reducer = createReducer(
     
     const updatedValidationErrors = Object.keys(state.validationErrors[validationSection] ?? {})
       .filter(key => !key.startsWith(`${validationGroup}.`))
+      .reduce((valErrs, key) => {
+        valErrs[key] = state.validationErrors[validationSection][key];
+        return valErrs;
+      }, {} as Dictionary<string, boolean>);
+  
+    return ({
+      ...state,
+      validationErrors: {
+        ...state.validationErrors,
+        [validationSection]: updatedValidationErrors,
+      },
+    });
+  }),
+
+  on(SupplyActions.subGroupValidityAsserted, (state: SupplyState, { validationSection, validationGroup, validationNameStartsWith }) => {
+    
+    const updatedValidationErrors = Object.keys(state.validationErrors[validationSection] ?? {})
+      .filter(key => !key.startsWith(`${validationGroup}.${validationNameStartsWith}`))
       .reduce((valErrs, key) => {
         valErrs[key] = state.validationErrors[validationSection][key];
         return valErrs;

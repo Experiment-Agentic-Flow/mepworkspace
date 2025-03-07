@@ -19,18 +19,20 @@ import { decimalPlaceFormatter, isNumberValid } from "../../../../../../common/d
 })
 export class SupplyFaultLevelsComponent {
   static validationGroup = 'FaultLevels';
+  static phaseFaultLevelValidationNamePrefix = 'phaseFaultLevel';
+  static earthFaultLevelValidationNamePrefix = 'earthFaultLevel';
 
-  readonly phaseFaultLevelFaultCurrentInputName: string = 'phaseFaultLevelFaultCurrent';
-  readonly phaseFaultLevelPowerFactorInputName: string = 'phaseFaultLevelPowerFactor';
-  readonly phaseFaultLevelZeInputName: string = 'phaseFaultLevelZe';
-  readonly phaseFaultLevelReInputName: string = 'phaseFaultLevelRe';
-  readonly phaseFaultLevelXeInputName: string = 'phaseFaultLevelXe';
+  readonly phaseFaultLevelFaultCurrentInputName: string = SupplyFaultLevelsComponent.phaseFaultLevelValidationNamePrefix + 'FaultCurrent';
+  readonly phaseFaultLevelPowerFactorInputName: string = SupplyFaultLevelsComponent.phaseFaultLevelValidationNamePrefix + 'PowerFactor';
+  readonly phaseFaultLevelZeInputName: string = SupplyFaultLevelsComponent.phaseFaultLevelValidationNamePrefix + 'Ze';
+  readonly phaseFaultLevelReInputName: string = SupplyFaultLevelsComponent.phaseFaultLevelValidationNamePrefix + 'Re';
+  readonly phaseFaultLevelXeInputName: string = SupplyFaultLevelsComponent.phaseFaultLevelValidationNamePrefix + 'Xe';
 
-  readonly earthFaultLevelFaultCurrentInputName: string = 'earthFaultLevelFaultCurrent';
-  readonly earthFaultLevelPowerFactorInputName: string = 'earthFaultLevelPowerFactor';
-  readonly earthFaultLevelZeInputName: string = 'earthFaultLevelZe';
-  readonly earthFaultLevelReInputName: string = 'earthFaultLevelRe';
-  readonly earthFaultLevelXeInputName: string = 'earthFaultLevelXe';
+  readonly earthFaultLevelFaultCurrentInputName: string = SupplyFaultLevelsComponent.earthFaultLevelValidationNamePrefix + 'FaultCurrent';
+  readonly earthFaultLevelPowerFactorInputName: string = SupplyFaultLevelsComponent.earthFaultLevelValidationNamePrefix + 'PowerFactor';
+  readonly earthFaultLevelZeInputName: string = SupplyFaultLevelsComponent.earthFaultLevelValidationNamePrefix + 'Ze';
+  readonly earthFaultLevelReInputName: string = SupplyFaultLevelsComponent.earthFaultLevelValidationNamePrefix + 'Re';
+  readonly earthFaultLevelXeInputName: string = SupplyFaultLevelsComponent.earthFaultLevelValidationNamePrefix + 'Xe';
 
   phaseFaultLevels: FaultLevels | null = null;
   earthFaultLevels: FaultLevels | null = null;
