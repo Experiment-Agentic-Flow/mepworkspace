@@ -9,12 +9,12 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
-  selector: 'mep-add-model-template-selector',
-  templateUrl: './template-selector.component.html',
-  styleUrls: ['./template-selector.component.scss'],
+  selector: 'mep-add-model-template',
+  templateUrl: './template.component.html',
+  styleUrls: ['./template.component.scss'],
   standalone: false,
 })
-export class TemplateSelectorComponent {
+export class TemplateComponent {
   selectedTemplate?: Template;
   templateEdited: boolean = false;
   public isInitialStateChanged$ = this.addModelDialogService.isInitialStateChanged$;
@@ -53,7 +53,7 @@ export class TemplateSelectorComponent {
     this.deleteTemplate(template);
   }
 
-  public async deleteTemplate(template: Template): Promise<void> {
+  private async deleteTemplate(template: Template): Promise<void> {
     const confirmed = await this.showDeleteTemplateConfirmation(template);
     if (confirmed) {
       this.modelsFacade.deleteTemplate(template);

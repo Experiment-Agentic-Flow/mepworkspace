@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TemplateSelectorComponent } from './template-selector.component';
+import { TemplateComponent } from './template.component';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { AddModelDialogService } from '../../../services/add-model-dialog.service';
 import { TranslocoService } from '@ngneat/transloco';
@@ -13,9 +13,9 @@ import {
   TemplateOptions,
 } from '@hcworkspace/livecount/models/model';
 
-describe('TemplateSelectorComponent', () => {
-  let component: TemplateSelectorComponent;
-  let fixture: ComponentFixture<TemplateSelectorComponent>;
+describe('TemplateComponent', () => {
+  let component: TemplateComponent;
+  let fixture: ComponentFixture<TemplateComponent>;
   let modelsFacade: jest.Mocked<ModelsFacade>;
   let addModelDialogService: jest.Mocked<AddModelDialogService>;
   let translocoService: jest.Mocked<TranslocoService>;
@@ -46,7 +46,7 @@ describe('TemplateSelectorComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [TemplateSelectorComponent],
+      declarations: [TemplateComponent],
       providers: [
         { provide: ModelsFacade, useValue: modelsFacade },
         { provide: AddModelDialogService, useValue: addModelDialogServiceMock },
@@ -54,14 +54,14 @@ describe('TemplateSelectorComponent', () => {
         { provide: MepToastService, useValue: mepToastServiceSpy },
       ],
     })
-      .overrideComponent(TemplateSelectorComponent, {
+      .overrideComponent(TemplateComponent, {
         set: {
           providers: [{ provide: AddModelDialogService, useValue: addModelDialogServiceMock }],
         },
       })
       .compileComponents();
 
-    fixture = TestBed.createComponent(TemplateSelectorComponent);
+    fixture = TestBed.createComponent(TemplateComponent);
     component = fixture.componentInstance;
     modelsFacade = TestBed.inject(ModelsFacade) as jest.Mocked<ModelsFacade>;
     addModelDialogService = TestBed.inject(AddModelDialogService) as jest.Mocked<AddModelDialogService>;
@@ -80,7 +80,7 @@ describe('TemplateSelectorComponent', () => {
   });
 
   function createComponent() {
-    fixture = TestBed.createComponent(TemplateSelectorComponent);
+    fixture = TestBed.createComponent(TemplateComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
@@ -201,12 +201,6 @@ describe('TemplateSelectorComponent', () => {
       const toiBuilderProperties = ['Assembly Code,Identity Data'];
       beforeEach(async () => {
         component.saveAsTemplateName = saveTemplateName;
-        //   addModelDialogServiceMock.getCurrentSelectedData.mockReturnValue({
-        //   selectedItemTypes: selectedItemTypes,
-        //   selectedProperties: selectedModelProperties,
-        //   mappedQuantities: quantityFieldMappings,
-        //   selectedToiBuilderProperties: toiBuilderProperties
-        // });
       });
 
       it('should make a call to save a new template from the existing selected values', async () => {
@@ -352,72 +346,106 @@ describe('TemplateSelectorComponent', () => {
   });
 
   describe('deleteTemplate()', () => {
-    let deleteTemplateSpy: jest.SpyInstance;
-    let showDeleteTemplateConfirmationSpy: jest.SpyInstance;
+    let mepDialogServiceSpy: jest.SpyInstance;
     let translateSpy: jest.SpyInstance;
     let template: Template;
-    let successMessage: string;
-    let errorMessage: string;
 
     beforeEach(() => {
       createComponent();
-      deleteTemplateSpy = jest.spyOn(modelsFacade, 'deleteTemplate');
-      showDeleteTemplateConfirmationSpy = jest.spyOn(component as any, 'showDeleteTemplateConfirmation');
+      mepDialogServiceSpy = jest.spyOn(component['mepDialogService'], 'customDialog');
       translateSpy = jest.spyOn(component['translocoService'], 'translate');
       template = { id: '1', name: 'Template1' } as Template;
-      successMessage = 'Template deleted successfully';
-      errorMessage = 'Failed to delete template';
+    });
+
+    it('should show dialog with correct configuration', async () => {
+      mepDialogServiceSpy.mockReturnValue({ afterClosed$: of(true) });
+      modelsFacade.templateDeleteResponse$ = of({ isSuccess: true, template });
+      
+      const translatedTitle = 'Delete Template';
+      const translatedMessage = 'Are you sure you want to delete Template1?';
+      const translatedDeleteButton = 'Delete';
+      const translatedCancelButton = 'Cancel';
+
+      translateSpy
+        .mockReturnValueOnce(translatedTitle)
+        .mockReturnValueOnce(translatedMessage)
+        .mockReturnValueOnce(translatedDeleteButton)
+        .mockReturnValueOnce(translatedCancelButton);
+
+      await component[`deleteTemplate`](template);
+
+      expect(mepDialogServiceSpy).toHaveBeenCalledWith({
+        isCloseDisabled: true,
+        dialogHeight: '174px',
+        dialogMinHeight: '120px',
+        dialogWidth: '420px',
+        title: translatedTitle,
+        message: translatedMessage,
+        primaryButtonText: translatedDeleteButton,
+        secondaryButtonText: translatedCancelButton
+      });
     });
 
     describe('when confirmed', () => {
       beforeEach(() => {
-        showDeleteTemplateConfirmationSpy.mockResolvedValue(true);
+        mepDialogServiceSpy.mockReturnValue({ afterClosed$: of(true) });
       });
 
-      it('should call deleteTemplate on modelsFacade', async () => {
-        modelsFacade.templateDeleteResponse$ = of({ isSuccess: true, template: template });
-        await component.deleteTemplate(template);
-        expect(deleteTemplateSpy).toHaveBeenCalledWith(template);
+      it('should call deleteTemplate method with the template', async () => {
+        modelsFacade.templateDeleteResponse$ = of({ isSuccess: true, template });
+
+        await component[`deleteTemplate`](template);
+
+        expect(modelsFacade.deleteTemplate).toHaveBeenCalledWith(template);
       });
 
-      it('should show success toast if delete is successful', async () => {
-        modelsFacade.templateDeleteResponse$ = of({ isSuccess: true, template: template });
-        translateSpy.mockReturnValue(successMessage);
-        await component.deleteTemplate(template);
-        expect(mepToastService.success).toHaveBeenCalledWith(successMessage);
+      it('should show success toast when delete is successful', async () => {
+        modelsFacade.templateDeleteResponse$ = of({ isSuccess: true, template });
+        translateSpy.mockReturnValue('Template deleted successfully');
+
+        await component[`deleteTemplate`](template);
+
+        expect(mepToastService.success).toHaveBeenCalledWith('Template deleted successfully');
+        expect(mepToastService.error).not.toHaveBeenCalled();
       });
 
-      it('should show error toast if delete fails', async () => {
-        modelsFacade.templateDeleteResponse$ = of({ isSuccess: false, template: template });
-        translateSpy.mockReturnValue(errorMessage);
-        await component.deleteTemplate(template);
-        expect(mepToastService.error).toHaveBeenCalledWith(errorMessage);
+      it('should show error toast when delete fails', async () => {
+        modelsFacade.templateDeleteResponse$ = of({ isSuccess: false, template });
+        translateSpy.mockReturnValue('Failed to delete template');
+
+        await component[`deleteTemplate`](template);
+
+        expect(mepToastService.error).toHaveBeenCalledWith('Failed to delete template');
+        expect(mepToastService.success).not.toHaveBeenCalled();
       });
     });
 
     describe('when not confirmed', () => {
       beforeEach(() => {
-        showDeleteTemplateConfirmationSpy.mockResolvedValue(false);
+        mepDialogServiceSpy.mockReturnValue({ afterClosed$: of(false) });
       });
 
-      it('should not call deleteTemplate on modelsFacade', async () => {
-        await component.deleteTemplate(template);
-        expect(deleteTemplateSpy).not.toHaveBeenCalled();
+      it('should not delete template or show toasts', async () => {
+        await component[`deleteTemplate`](template);
+
+        expect(modelsFacade.deleteTemplate).not.toHaveBeenCalled();
+        expect(mepToastService.success).not.toHaveBeenCalled();
+        expect(mepToastService.error).not.toHaveBeenCalled();
       });
     });
   });
 
   describe('handleTemplateDelete()', () => {
-    let deleteTemplateSpy: jest.SpyInstance;
     let event: Event;
     let template: Template;
+    let deleteTemplateSpy: jest.SpyInstance;
 
     beforeEach(() => {
       createComponent();
-      deleteTemplateSpy = jest.spyOn(component, 'deleteTemplate');
       event = new Event('click');
       jest.spyOn(event, 'stopPropagation');
       template = { id: '1', name: 'Template1' } as Template;
+      deleteTemplateSpy = jest.spyOn(component as any, 'deleteTemplate');
     });
 
     it('should stop event propagation and call deleteTemplate', () => {
