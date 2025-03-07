@@ -17,5 +17,5 @@ export interface SearchFilterCategory {
   /** Internal property for loadeded child categories */
   children?: SearchFilterCategory[];
 
-  scopeId?: string;
+  categoryId?: string;
 }

@@ -39,7 +39,6 @@ import { IOutputData } from 'angular-split';
 })
 export class ContentSearchComponent implements OnInit {
   @Input() options: ContentSearchOptions = new ContentSearchOptions();
-  @Input() scopeId: string;
   @Output() searchReady = new EventEmitter<any>();
 
   showSearchFilterPanel$: Observable<boolean>;
@@ -82,7 +81,7 @@ export class ContentSearchComponent implements OnInit {
   ngOnInit() {
     this.currentSliderWidth = localStorage.getItem(this.localStorageName) ?? this.currentSliderWidth;
     this.scopeService.addFeatureScope([this.searchEffects, this.filterEffects, this.resultFilterEffects]);
-    this.contentSearchService.addSearchProviders(this.options.providers, this.options.selectedProviderKey, this.scopeId);
+    this.contentSearchService.addSearchProviders(this.options.providers, this.options.selectedProviderKey);
     this.isFeatureScopeAdded = true;
   }
 

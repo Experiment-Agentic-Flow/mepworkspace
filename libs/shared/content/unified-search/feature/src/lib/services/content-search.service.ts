@@ -54,7 +54,7 @@ export class ContentSearchService {
   /**
    * Register search providers that can will be content sources for search queries
    **/
-  addSearchProviders(searchProviderConfigs: ContentSearchProviderConfig[], defaultProviderKey?: string, scopeId?: string) {
+  addSearchProviders(searchProviderConfigs: ContentSearchProviderConfig[], defaultProviderKey?: string) {
     if (!searchProviderConfigs?.length) {
       throw new Error('Missing provider configuration: At least one provider must be specified');
     }
@@ -68,7 +68,7 @@ export class ContentSearchService {
       }
     });
 
-    this.searchProviderFacade.selectSearchProvider(defaultSelectedProviderId, scopeId);
+    this.searchProviderFacade.selectSearchProvider(defaultSelectedProviderId);
   }
 
   /**

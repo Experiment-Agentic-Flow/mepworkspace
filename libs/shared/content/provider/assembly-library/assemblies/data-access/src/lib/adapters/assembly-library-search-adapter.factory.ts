@@ -5,6 +5,7 @@ import { AssemblyLibrarySearchService } from '../services/assembly-library-searc
 import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
 import { DesignationsSearchAdapter } from './designations-search.adapter';
 import { TranslocoService } from '@ngneat/transloco';
+import { DesignationsApi } from '@hcworkspace/hcui/takeoff/designations/api';
 
 @Injectable({ providedIn: SharedContentProviderAssemblyLibraryAssembliesDataAccessModule })
 export class AssemblyLibrarySearchAdapterFactory {
@@ -12,6 +13,7 @@ export class AssemblyLibrarySearchAdapterFactory {
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
+    private designationsApi: DesignationsApi
   ) {}
 
   createAdapter() {
@@ -27,7 +29,8 @@ export class AssemblyLibrarySearchAdapterFactory {
     const adapter = new DesignationsSearchAdapter(
       this.assemblyLibrarySearchService,
       this.toastService,
-      this.translocoService
+      this.translocoService,
+      this.designationsApi
     );
     return adapter;
   }

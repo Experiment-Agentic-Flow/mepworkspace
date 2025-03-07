@@ -6,6 +6,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { Observable, take } from 'rxjs';
+import { DesignationsFacade } from '@hcworkspace/hcui/takeoff/designations/data-access';
 
 @Component({
   selector: 'mep-designation-takeoff',
@@ -21,16 +22,18 @@ import { Observable, take } from 'rxjs';
 })
 export class DesignationTakeoffSearchComponent implements OnInit {
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;
-  scopeId: string;
+  // categoryId: string;
 
   constructor(
     private designationTakeoffSearchConfigFactoryService: DesignationTakeoffSearchConfigFactoryService,
     private estimatesApi: EstimatesApi,
+    private designationsFacade: DesignationsFacade
   ) {}
 
   ngOnInit() {
     this.providerConfigs$ = this.designationTakeoffSearchConfigFactoryService.searchProviderConfigs$.pipe(take(1));
-    this.scopeId = 'Estimating:Designations_' + this.estimatesApi.selectedEstimateId();
+    // this.categoryId = 'Estimating:Designations_' + this.estimatesApi.selectedEstimateId();
+    this.designationsFacade.designationsActivated('Estimating:Designations_' + this.estimatesApi.selectedEstimateId());
   }
 
   onTakeoffClicked(e) {
