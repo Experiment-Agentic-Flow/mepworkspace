@@ -15,12 +15,11 @@ export interface ContentSearchAdapter {
   runSearchQuery?: (searchParams: SearchParams) => Observable<SearchResults>;
   runPagedSearchQuery?: (pagedSearchParams: PagedSearchParams) => Observable<PagedSearchResults>;
 
-  loadFilterCategories?: (scopeId?: string) => Observable<SearchFilterCategory[]>;
+  loadFilterCategories?: () => Observable<SearchFilterCategory[]>;
   loadFilterSubCategories?: (
     filterKey: string,
     filterValue: any,
     parentCategories: SearchFilterCategory[],
-    scopeId?: string
   ) => Observable<SearchFilterCategory[]>;
 
   loadResultFilters?: (

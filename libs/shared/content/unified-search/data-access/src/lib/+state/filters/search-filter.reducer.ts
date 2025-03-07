@@ -8,14 +8,12 @@ export interface SearchFilterState {
   isLoadingFilters: boolean;
   filterCategories: SearchFilterCategory[];
   selectedFilterKeys: string[];
-  scopeId?: string;
 }
 
 export const initialFilterState: SearchFilterState = {
   isLoadingFilters: false,
   filterCategories: [],
   selectedFilterKeys: [],
-  scopeId: null,
 };
 
 const reducer = createReducer<SearchFilterState>(
@@ -81,13 +79,7 @@ const reducer = createReducer<SearchFilterState>(
   }),
 
   // Non filter actions
-  on(SearchProviderActions.searchProviderSelected, (state, action) => {
-    return {
-      ...initialFilterState,
-      scopeId: action.scopeId,
-    };
-  }),
-  on(SearchActions.clearState, (state, action) => {
+  on(SearchActions.clearState, SearchProviderActions.searchProviderSelected, (state, action) => {
     return {
       ...initialFilterState,
     };

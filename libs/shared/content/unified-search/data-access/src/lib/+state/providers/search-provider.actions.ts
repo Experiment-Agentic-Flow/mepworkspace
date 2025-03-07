@@ -10,5 +10,5 @@ export const removeSearchProviders = createAction('[Content Search] REMOVE_SEARC
 
 export const searchProviderSelected = createAction(
   '[Content Search] SEARCH_PROVIDER_SELECTED',
-  props<{ providerId: string, scopeId?: string }>()
+  props<{ providerId: string }>()
 );
