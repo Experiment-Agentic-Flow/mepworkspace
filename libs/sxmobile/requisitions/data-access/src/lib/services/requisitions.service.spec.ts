@@ -50,6 +50,7 @@ describe('SxmobileRequisitionsService', () => {
     const body: CreateRequisitionRequest = {
       projectId: 'projectId',
       requisitionName: 'requisitionName',
+      deliveryAddressId: 'deliveryAddressId'
     };
 
     subject.submitRequisition(body).subscribe();

@@ -2,16 +2,16 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { TestBed } from '@angular/core/testing';
+import { hot, cold } from 'jest-marbles';
+import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 
 import { HangersPrepareEffects } from './hangers-prepare.effects';
 import * as prepareActions from './hangers-prepare.actions';
 import * as startActions from './hangers-start.actions';
-import { map, Observable, of, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { HangersPropertiesClientService } from '../services/hangers-properties-client.service';
 import { ReturnCodes, TransferStatus } from '../models/transfer-status.model';
 import { ClientController } from '../services/client-controller';
@@ -25,12 +25,11 @@ import { IssueDefinition } from '../models/issue-definition.model';
 import { IssueTypes } from '../models/issue-types.model';
 
 describe('Hangers Prepare Distribution Effects Tests', () => {
-
   let actions: Observable<any>;
 
   beforeEach(() => {
-    jasmine.clock().uninstall();
-    jasmine.clock().install();
+    jest.clearAllTimers();
+    jest.useFakeTimers({ legacyFakeTimers: true });
     const initialState = {
       hangers: {
         accessToken: '',
@@ -86,161 +85,150 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
   });
 
   afterEach(() => {
-    jasmine.clock().uninstall();
+    jest.clearAllTimers();
   });
 
-  it('LoadUserPreferences should dispatch LoadUserPreferencesSuccess', () => {
+  it('LoadUserPreferences should dispatch LoadUserPreferencesSuccess', fakeAsync((
+  ) => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const propertyClientService = TestBed.inject<HangersPropertiesClientService>(HangersPropertiesClientService);
     const expectedValue = { a: 'a' };
 
-    spyOn(propertyClientService, 'getProperties').and.returnValue(of(expectedValue));
+    jest.spyOn(propertyClientService, 'getProperties').mockReturnValue(of(expectedValue));
 
     // Act
     actions = hot('-a', { a: prepareActions.LoadUserPreferences() });
 
-    // Assert
-    effects.loadUserPreferences.subscribe((userPreferences) => {
-      expect(userPreferences).toBeObservable(
-        hot('-a', {
-          a: prepareActions.LoadUserPreferencesSuccess({ distributionProperties: expectedValue }),
-        })
-      );
-    });
+    expect(effects.loadUserPreferences).toBeObservable(
+      hot('-a', {
+        a: prepareActions.LoadUserPreferencesSuccess({ distributionProperties: expectedValue }),
+      })
+    );
 
     // Trigger the observable
-    getTestScheduler().flush();
-  });
+    flush();
+  }));
 
-  it('LoadUserPreferences should catch error', () => {
+  it('LoadUserPreferences should catch error', fakeAsync(() => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const propertyClientService = TestBed.inject<HangersPropertiesClientService>(HangersPropertiesClientService);
-    spyOn(propertyClientService, 'getProperties').and.returnValue(cold('#', {}, 'error'));
+    jest.spyOn(propertyClientService, 'getProperties').mockReturnValue(cold('#', {}, 'error'));
 
     // Act
     actions = hot('-a', { a: prepareActions.LoadUserPreferences() });
 
     // Assert
-    effects.loadUserPreferences.subscribe((result) =>
-    {
-      expect(result).toBeObservable(
-        hot('-a', {
-          a: prepareActions.LoadUserPreferencesFailure(),
-      }));
-    });
+    expect(effects.loadUserPreferences).toBeObservable(
+      hot('-a', {
+        a: prepareActions.LoadUserPreferencesFailure(),
+      })
+    );
 
     // Trigger the observable
-    getTestScheduler().flush();
-  });
+    flush();
+  }));
 
-  it('LoadUserPreferencesFailure should log error and dispatch PrepareDistributionIgnore', () => {
+  it('LoadUserPreferencesFailure should log error and dispatch PrepareDistributionIgnore', fakeAsync(() => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
-    spyOn(console, 'error'); //todo efenech
+    jest.spyOn(console, 'error'); //todo efenech
 
     // Act
     actions = hot('-a', { a: prepareActions.LoadUserPreferencesFailure() });
 
     // Assert
-    effects.loadUserPreferencesFailure.subscribe((status) => {
-      expect(status).toBeObservable(
-        hot('-a', {
-          a: prepareActions.PrepareDistributionIgnore(),
-        })
-      );
-    });
+    expect(effects.loadUserPreferencesFailure).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PrepareDistributionIgnore(),
+      })
+    );
 
     // Trigger the observable
-    getTestScheduler().flush();
+    flush();
     // TODO
     // expect(console.error).toHaveBeenCalledWith(
     //   'Loading property model failed!'
     // );
-  });
+  }));
 
-  it('PollUploadModelStatus should dispatch PollUploadModelStatusSuccess - Message Handler not available', () => {
+  it('PollUploadModelStatus should dispatch PollUploadModelStatusSuccess - Message Handler not available', fakeAsync(() => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const controller = TestBed.inject<ClientController>(ClientController);
 
-    spyOn(controller, 'isAvailable').and.callFake(() => false);
+    jest.spyOn(controller, 'isAvailable').mockImplementation(() => false);
 
     // Act
     actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
 
     // Assert
-    effects.pollUploadModelStatus.subscribe((status) => {
-      expect(status).toBeObservable(
-        hot('-a', {
-          a: prepareActions.PollUploadModelStatusSuccess(),
-        })
-      );
-    });
+    expect(effects.pollUploadModelStatus).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PollUploadModelStatusSuccess(),
+      })
+    );
+    
 
     // Trigger the observable
-    getTestScheduler().flush();
-  });
+    flush();
+  }));
 
-  it('PollUploadModelStatus should dispatch PollUploadModelStatusSuccess - Message Handler available and Transfer Status is Succeded', () => {
+  it('PollUploadModelStatus should dispatch PollUploadModelStatusSuccess - Message Handler available and Transfer Status is Succeded', fakeAsync(() => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const controller = TestBed.inject<ClientController>(ClientController);
 
-    spyOn(controller, 'isAvailable').and.callFake(() => true);
-    spyOn(controller, 'getTransferStatus').and.returnValue(of({ returnCode: ReturnCodes.Succeeded, status: 'dummy' }));
+    jest.spyOn(controller, 'isAvailable').mockImplementation(() => true);
+    jest.spyOn(controller, 'getTransferStatus').mockReturnValue(of({ returnCode: ReturnCodes.Succeeded, status: 'dummy' }));
 
     // Act
     actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
 
     // Assert
-    jasmine.clock().tick(500);
-    effects.pollUploadModelStatus.subscribe((status) => {
-      expect(status).toBeObservable(
-        hot('-a', {
-          a: prepareActions.PollUploadModelStatusSuccess(),
-        })
-      );
-    });
+    jest.advanceTimersByTime(500);
+    expect(effects.pollUploadModelStatus).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PollUploadModelStatusSuccess(),
+      })
+    );
 
     // Trigger the observable
-    getTestScheduler().flush();
-  });
+    flush();
+  }));
 
-  it('PollUploadModelStatus should dispatch PollUploadModelStatusCancelled - Message Handler available and Transfer Status is Cancelled', () => {
+  it('PollUploadModelStatus should dispatch PollUploadModelStatusCancelled - Message Handler available and Transfer Status is Cancelled', fakeAsync(() => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const controller = TestBed.inject<ClientController>(ClientController);
 
-    spyOn(controller, 'isAvailable').and.callFake(() => true);
-    spyOn(controller, 'getTransferStatus').and.returnValue(of({ returnCode: ReturnCodes.Canceled, status: 'dummy' }));
+    jest.spyOn(controller, 'isAvailable').mockImplementation(() => true);
+    jest.spyOn(controller, 'getTransferStatus').mockReturnValue(of({ returnCode: ReturnCodes.Canceled, status: 'dummy' }));
 
     // Act
     actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
 
     // Assert
-    effects.pollUploadModelStatus.subscribe((status) => {
-      expect(status).toBeObservable(
-        hot('-a', {
-          a: prepareActions.PrepareDistributionIgnore(),
-        })
-      );
-    });
+    expect(effects.pollUploadModelStatus).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PrepareDistributionIgnore(),
+      })
+    );
 
     // Trigger the observable
-    getTestScheduler().flush();
-  });
+    flush();
+  }));
 
-  it('PollUploadModelStatus should dispatch PollUploadModelStatus', () => {
+  it('PollUploadModelStatus should dispatch PollUploadModelStatus', fakeAsync(() => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const controller = TestBed.inject<ClientController>(ClientController);
     const store = TestBed.inject<Store<HangersState>>(Store);
-    const spyDispatch = spyOn(store, 'dispatch');
+    const spyDispatch = jest.spyOn(store, 'dispatch');
 
-    spyOn(controller, 'isAvailable').and.callFake(() => true);
-    spyOn(controller, 'getTransferStatus').and.returnValue(new Observable<TransferStatus>(() => {returnCode: ReturnCodes.InProgress; status: 'dummy' }));
+    jest.spyOn(controller, 'isAvailable').mockImplementation(() => true);
+    jest.spyOn(controller, 'getTransferStatus').mockReturnValue(new Observable<TransferStatus>(() => {returnCode: ReturnCodes.InProgress; status: 'dummy' }));
 
     // Act
     actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
@@ -252,21 +240,21 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
           a: prepareActions.PollUploadModelStatusProgress({ status: 'Progress' }),
         })
       );
-      jasmine.clock().tick(700);
+      jest.advanceTimersByTime(700);
       expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollUploadModelStatus())
     });
 
     // Trigger the observable
-    getTestScheduler().flush();
-  });
+    flush();
+  }));
 
-  it('PollUploadModelStatus should dispatch PrepareDistributionFailure - Message Handler available and Transfer Status is Failed', () => {
+  it('PollUploadModelStatus should dispatch PrepareDistributionFailure - Message Handler available and Transfer Status is Failed', fakeAsync(() => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const controller = TestBed.inject<ClientController>(ClientController);
 
-    spyOn(controller, 'isAvailable').and.callFake(() => true);
-    spyOn(controller, 'getTransferStatus').and.returnValue(of({ returnCode: ReturnCodes.Failed, status: 'dummy' }));
+    jest.spyOn(controller, 'isAvailable').mockImplementation(() => true);
+    jest.spyOn(controller, 'getTransferStatus').mockReturnValue(of({ returnCode: ReturnCodes.Failed, status: 'dummy' }));
 
     // Act
     actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
@@ -291,19 +279,17 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
       },
     ];
 
-    effects.pollUploadModelStatus.subscribe((status) => {
-      expect(status).toBeObservable(
-        hot('-a', {
-          a: prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }),
-        })
-      );
-    });
+    expect(effects.pollUploadModelStatus).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }),
+      })
+    );
 
     // Trigger the observable
-    getTestScheduler().flush();
-  });
+    flush();
+  }));
 
-  it('PrepareDistributionFailure should dispatch PrepareDistributionIgnore', () => {
+  it('PrepareDistributionFailure should dispatch PrepareDistributionIgnore', fakeAsync(() => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
 
@@ -330,126 +316,112 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     actions = hot('-a', { a: prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }) }); //todo gfo, navigate errors?
 
     // Assert
-    effects.prepareDistributionFailure.subscribe((distributionFailure) => {
-      expect(distributionFailure).toBeObservable(
-        hot('-a', {
-          a: prepareActions.PrepareDistributionIgnore(),
-        })
-      );
-    });
+    expect(effects.prepareDistributionFailure).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PrepareDistributionIgnore(),
+      })
+    );
 
     // Trigger the observable
-    getTestScheduler().flush();
-  });
+    flush();
+  }));
 
-  it('PollUploadModelStatusSuccess should dispatch StartDistribution', () => {
+  it('PollUploadModelStatusSuccess should dispatch StartDistribution', fakeAsync(() => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const controller = TestBed.inject<ClientController>(ClientController);
     const sessionId = 'dummy-sessionId';
-    spyOn(controller, 'getSessionId').and.callFake(() => of(sessionId));
+    jest.spyOn(controller, 'getSessionId').mockImplementation(() => of(sessionId));
 
     // Act
     actions = hot('-a', { a: prepareActions.PollUploadModelStatusSuccess() });
 
     // Assert
-    effects.pollUploadModelStatusSuccess.subscribe((status) => {
-      expect(status).toBeObservable(
-        hot('-a', {
-          a: startActions.StartDistribution({ sessionId }),
-        })
-      );
-    });
+    expect(effects.pollUploadModelStatusSuccess).toBeObservable(
+      hot('-a', {
+        a: startActions.StartDistribution({ sessionId }),
+      })
+    );
 
     // Trigger the observable
-    getTestScheduler().flush();
-  });
+    flush();
+  }));
 
-  it('StartPreCheck should dispatch PollCheckStatus and PrepareDistributionIgnore', () => {
+  it('StartPreCheck should dispatch PollCheckStatus and PrepareDistributionIgnore', fakeAsync(() => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const modelCheckService = TestBed.inject<HangersModelChecksService>(HangersModelChecksService);
     const ticket: Ticket = { id: '1', status: 'test', job: 'test-job', propertySet: null };
     const store = TestBed.inject<Store<HangersState>>(Store);
-    const spyDispatch = spyOn(store, 'dispatch');
-    spyOn(modelCheckService, 'runChecks').and.returnValue(of(ticket));
+    const spyDispatch = jest.spyOn(store, 'dispatch');
+    jest.spyOn(modelCheckService, 'runChecks').mockReturnValue(of(ticket));
 
     // Act
     actions = hot('-a', { a: prepareActions.StartPreCheck() });
 
     // Assert
-    effects.startPreCheck.subscribe((preCheck) => {
-      expect(preCheck).toBeObservable(
-        hot('-a', {
-          a: prepareActions.PrepareDistributionIgnore(),
-        })
-      );
-
-      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollCheckStatus());
-    });
+    expect(effects.startPreCheck).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PrepareDistributionIgnore(),
+      })
+    );
+    effects.startPreCheck.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollCheckStatus()));
 
     // Trigger the observable
-    getTestScheduler().flush();
-  });
+    flush();
+  }));
 
-  it('StartPreCheck should log error and dispatch PrepareDistributionIgnore', () => {
+  it('StartPreCheck should log error and dispatch PrepareDistributionIgnore', fakeAsync(() => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const modelCheckService = TestBed.inject<HangersModelChecksService>(HangersModelChecksService);
-    spyOn(modelCheckService, 'runChecks').and.returnValue(throwError({ status: 404 }));
-    spyOn(console, 'error');
+    jest.spyOn(modelCheckService, 'runChecks').mockReturnValue(throwError({ status: 404 }));
+    jest.spyOn(console, 'error');
 
     // Act
     actions = hot('-a', { a: prepareActions.StartPreCheck() });
 
     // Assert
-    effects.startPreCheck.subscribe((preCheck) => {
-      expect(preCheck).toBeObservable(
-        hot('-a', {
-          a: prepareActions.PrepareDistributionIgnore(),
-        }))
-    });
+    expect(effects.startPreCheck).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PrepareDistributionIgnore(),
+      })
+    );
 
     // Trigger the observable
-    getTestScheduler().flush();
-  });
+    flush();
+  }));
 
-  it('PollCheckStatus running should dispatch PreapareDistributionIgnore, PollCheckStatus and PollUploadModelStatusProgress', () => {
+  it('PollCheckStatus running should dispatch PreapareDistributionIgnore, PollCheckStatus and PollUploadModelStatusProgress', fakeAsync(() => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const store = TestBed.inject<Store<HangersState>>(Store);
     const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
-    const spyDispatch = spyOn(store, 'dispatch');
-    spyOn(service, 'getDistributionStatus').and.returnValue(of(''));
+    const spyDispatch = jest.spyOn(store, 'dispatch');
+    jest.spyOn(service, 'getDistributionStatus').mockReturnValue(of(''));
 
     // Act
     actions = hot('-a', { a: prepareActions.PollCheckStatus() });
 
     // Assert
-    effects.pollCheckStatus.subscribe(status => 
-      {
-        expect(status).toBeObservable(
-          hot('-a', { 
-            a: prepareActions.PrepareDistributionIgnore() 
-          })
-        );
-
-        jasmine.clock().tick(550);
-        expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollUploadModelStatusProgress({ status: '' }));
-        expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollCheckStatus());
-      }
+    expect(effects.pollCheckStatus).toBeObservable(hot('-a', { a: prepareActions.PrepareDistributionIgnore() }));
+    jest.advanceTimersByTime(550);
+    effects.pollCheckStatus.subscribe(() =>
+      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollUploadModelStatusProgress({ status: '' }))
     );
 
-    // Trigger the observable
-    getTestScheduler().flush();
-  });
+    effects.pollCheckStatus.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollCheckStatus()));
 
-  it('PollCheckStatus failed should dispatch PrepareDistributionFailure ', () => {
+    // Trigger the observable
+    flush();
+  }));
+
+  it('PollCheckStatus failed should dispatch PrepareDistributionFailure ', fakeAsync(() => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const store = TestBed.inject<Store<HangersState>>(Store);
     const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
-    const spyDispatch = spyOn(store, 'dispatch');
+    const spyDispatch = jest.spyOn(store, 'dispatch');
     const issues: Issue[] = [
       {
         issueType: 'Error',
@@ -468,53 +440,53 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
       },
     ];
     
-    spyOn(service, 'getDistributionStatus').and.returnValue(of('Failed'));
+    jest.spyOn(service, 'getDistributionStatus').mockReturnValue(of('Failed'));
 
     // Act
     actions = hot('-a', { a: prepareActions.PollCheckStatus() });
 
     // Assert
-    effects.pollCheckStatus.subscribe((status) => {
-      expect(status).toBeObservable(
-        hot('-a', {
-          a: prepareActions.PrepareDistributionIgnore(),
-        })
-      );
+    expect(effects.pollCheckStatus).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PrepareDistributionIgnore(),
+      })
+    );
 
-      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }));
-    });
+    effects.pollCheckStatus.subscribe(() =>
+      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }))
+    );
 
     // Trigger the observable
-    getTestScheduler().flush();
-  });
+    flush();
+  }));
 
-  it('PollCheckStatus completed should dispatch RunCheckFinished', () => {
+  it('PollCheckStatus completed should dispatch RunCheckFinished', fakeAsync(() => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const store = TestBed.inject<Store<HangersState>>(Store);
     const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
-    const spyDispatch = spyOn(store, 'dispatch');
-    spyOn(service, 'getDistributionStatus').and.returnValue(of('Succeeded'));
+    const spyDispatch = jest.spyOn(store, 'dispatch');
+    jest.spyOn(service, 'getDistributionStatus').mockReturnValue(of('Succeeded'));
 
     // Act
     actions = hot('-a', { a: prepareActions.PollCheckStatus() });
 
     // Assert
-    effects.pollCheckStatus.subscribe((status) => {
-      expect(status).toBeObservable(
-        hot('-a', {
-          a: prepareActions.PrepareDistributionIgnore(),
-        })
-      );
+    expect(effects.pollCheckStatus).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PrepareDistributionIgnore(),
+      })
+    );
 
-      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.RunCheckFinished());
-    });
+    effects.pollCheckStatus.subscribe(() =>
+      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.RunCheckFinished())
+    );
 
     // Trigger the observable
-    getTestScheduler().flush();
-  });
+    flush();
+  }));
 
-  it('RunCheckFinished failed should dispatch PrepareDistributionFailure with Issue Definition', () => {
+  it('RunCheckFinished failed should dispatch PrepareDistributionFailure with Issue Definition', fakeAsync(() => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const store = TestBed.inject<Store<HangersState>>(Store);
@@ -534,32 +506,28 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
       },
     ];
 
-    const spyDispatch = spyOn(store, 'dispatch');
-    spyOn(clientService, 'getTicketFromSession').and.returnValue(of(ticket));
-    spyOn(modelCheckService, 'getCheckIssues').and.returnValue(of(issue));
-    spyOn(modelCheckService, 'getCheckIssueDefinitions').and.returnValue(of(issueDefinition));
+    const spyDispatch = jest.spyOn(store, 'dispatch');
+    jest.spyOn(clientService, 'getTicketFromSession').mockReturnValue(of(ticket));
+    jest.spyOn(modelCheckService, 'getCheckIssues').mockReturnValue(of(issue));
+    jest.spyOn(modelCheckService, 'getCheckIssueDefinitions').mockReturnValue(of(issueDefinition));
 
     // Act
     actions = hot('-a', { a: prepareActions.RunCheckFinished() });
 
     // Assert
-    effects.runCheckFinished.subscribe((status) => {
-      expect(status).toBeObservable(
-        hot('-a', {
-          a: prepareActions.PrepareDistributionIgnore(),
-        })
-      );
+    expect(effects.runCheckFinished).toBeObservable(hot('-a', { a: prepareActions.PrepareDistributionIgnore() }));
 
+    effects.runCheckFinished.subscribe(() =>
       expect(spyDispatch).toHaveBeenCalledWith(
         prepareActions.PrepareDistributionFailure({ issues: issue, issueDefinitions: issueDefinition })
-      );
-    });
+      )
+    );
 
     // Trigger the observable
-    getTestScheduler().flush();
-  });
+    flush();
+  }));
 
-  it('RunCheckFinished failed should dispatch PrepareDistributionFailure IssueTypes = Warning', () => {
+  it('RunCheckFinished failed should dispatch PrepareDistributionFailure IssueTypes = Warning', fakeAsync(() => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const store = TestBed.inject<Store<HangersState>>(Store);
@@ -579,25 +547,24 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
       },
     ];
 
-    const spyDispatch = spyOn(store, 'dispatch');
-    spyOn(clientService, 'getTicketFromSession').and.returnValue(of(ticket));
-    spyOn(modelCheckService, 'getCheckIssues').and.returnValue(of(issue));
-    spyOn(modelCheckService, 'getCheckIssueDefinitions').and.returnValue(of(issueDefinition));
+    const spyDispatch = jest.spyOn(store, 'dispatch');
+    jest.spyOn(clientService, 'getTicketFromSession').mockReturnValue(of(ticket));
+    jest.spyOn(modelCheckService, 'getCheckIssues').mockReturnValue(of(issue));
+    jest.spyOn(modelCheckService, 'getCheckIssueDefinitions').mockReturnValue(of(issueDefinition));
 
     // Act
     actions = hot('-a', { a: prepareActions.RunCheckFinished() });
 
     // Assert
-    effects.runCheckFinished.subscribe((check) => {
-      expect(check).toBeObservable(hot('-a', { a: prepareActions.PrepareDistributionIgnore() }));
-      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.CheckFinished());
-    });
+    expect(effects.runCheckFinished).toBeObservable(hot('-a', { a: prepareActions.PrepareDistributionIgnore() }));
+
+    effects.runCheckFinished.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(prepareActions.CheckFinished()));
     
     // Trigger the observable
-    getTestScheduler().flush();
-  });
+    flush();
+  }));
 
-  it('RunCheckFinished failed should dispatch PrepareDistributionFailure IssueTypes = Information', () => {
+  it('RunCheckFinished failed should dispatch PrepareDistributionFailure IssueTypes = Information', fakeAsync(() => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const store = TestBed.inject<Store<HangersState>>(Store);
@@ -617,30 +584,24 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
       },
     ];
 
-    const spyDispatch = spyOn(store, 'dispatch');
-    spyOn(clientService, 'getTicketFromSession').and.returnValue(of(ticket));
-    spyOn(modelCheckService, 'getCheckIssues').and.returnValue(of(issue));
-    spyOn(modelCheckService, 'getCheckIssueDefinitions').and.returnValue(of(issueDefinition));
+    const spyDispatch = jest.spyOn(store, 'dispatch');
+    jest.spyOn(clientService, 'getTicketFromSession').mockReturnValue(of(ticket));
+    jest.spyOn(modelCheckService, 'getCheckIssues').mockReturnValue(of(issue));
+    jest.spyOn(modelCheckService, 'getCheckIssueDefinitions').mockReturnValue(of(issueDefinition));
 
     // Act
     actions = hot('-a', { a: prepareActions.RunCheckFinished() });
 
     // Assert
-    effects.runCheckFinished.subscribe((status) => {
-      expect(status).toBeObservable(
-        hot('-a', {
-          a: prepareActions.PrepareDistributionIgnore(),
-        })
-      );
+    expect(effects.runCheckFinished).toBeObservable(hot('-a', { a: prepareActions.PrepareDistributionIgnore() }));
 
-      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.CheckFinished());
-    });
+    effects.runCheckFinished.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(prepareActions.CheckFinished()));
 
     // Trigger the observable
-    getTestScheduler().flush();
-  });
+    flush();
+  }));
 
-  it('RunCheckFinished failed should dispatch PrepareDistributionFailure', () => {
+  it('RunCheckFinished failed should dispatch PrepareDistributionFailure', fakeAsync(() => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const store = TestBed.inject<Store<HangersState>>(Store);
@@ -660,30 +621,24 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
       },
     ];
 
-    const spyDispatch = spyOn(store, 'dispatch');
-    spyOn(clientService, 'getTicketFromSession').and.returnValue(of(ticket));
-    spyOn(modelCheckService, 'getCheckIssues').and.returnValue(of(issue));
-    spyOn(modelCheckService, 'getCheckIssueDefinitions').and.returnValue(of(issueDefinition));
+    const spyDispatch = jest.spyOn(store, 'dispatch');
+    jest.spyOn(clientService, 'getTicketFromSession').mockReturnValue(of(ticket));
+    jest.spyOn(modelCheckService, 'getCheckIssues').mockReturnValue(of(issue));
+    jest.spyOn(modelCheckService, 'getCheckIssueDefinitions').mockReturnValue(of(issueDefinition));
 
     // Act
     actions = hot('-a', { a: prepareActions.RunCheckFinished() });
 
     // Assert
-    effects.runCheckFinished.subscribe((status) => {
-      expect(status).toBeObservable(
-        hot('-a', {
-          a: prepareActions.PrepareDistributionIgnore(),
-        })
-      );
+    expect(effects.runCheckFinished).toBeObservable(hot('-a', { a: prepareActions.PrepareDistributionIgnore() }));
 
-      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.CheckFinished());
-    });
+    effects.runCheckFinished.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(prepareActions.CheckFinished()));
 
     // Trigger the observable
-    getTestScheduler().flush();
-  });
+    flush();
+  }));
 
-  it('RunCheckFinished completed should dispatch CheckFinished', () => {
+  it('RunCheckFinished completed should dispatch CheckFinished', fakeAsync(() => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const store = TestBed.inject<Store<HangersState>>(Store);
@@ -693,23 +648,19 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     const ticket: Ticket = { id: '3', status: 'test', job: 'test-job', propertySet: null };
     const issue: Issue[] = [{ id: '1', affectedEntities: [1], issueType: IssueTypes.Information }];
 
-    const spyDispatch = spyOn(store, 'dispatch');
-    spyOn(clientService, 'getTicketFromSession').and.returnValue(of(ticket));
-    spyOn(modelCheckService, 'getCheckIssues').and.returnValue(of(issue));
+    const spyDispatch = jest.spyOn(store, 'dispatch');
+    jest.spyOn(clientService, 'getTicketFromSession').mockReturnValue(of(ticket));
+    jest.spyOn(modelCheckService, 'getCheckIssues').mockReturnValue(of(issue));
 
     // Act
     actions = hot('-a', { a: prepareActions.RunCheckFinished() });
 
     // Assert
-    effects.runCheckFinished.subscribe((checkFinished) => {
-      expect(checkFinished).toBeObservable(
-        hot('-a', { a: prepareActions.PrepareDistributionIgnore() 
-        })
-      );
-      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.CheckFinished());
-    });
+    expect(effects.runCheckFinished).toBeObservable(hot('-a', { a: prepareActions.PrepareDistributionIgnore() }));
+
+    effects.runCheckFinished.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(prepareActions.CheckFinished()));
 
     // Trigger the observable
-    getTestScheduler().flush();
-  });
+    flush();
+  }));
 });

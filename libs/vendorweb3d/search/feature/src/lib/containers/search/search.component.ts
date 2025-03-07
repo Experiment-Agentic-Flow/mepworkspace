@@ -95,10 +95,10 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.searchControlService.setIgnoreToggle(false);
     this.searchService.loadTreeData();
     this.setDefaultFilters();
-    this.subscribeToSchedule();
     this.searchFacade.resetToggleTreeView();
     this.subscribeToToggleTreeView();
     this.subscribeToQueryParams();
+    this.subscribeToSchedule();
     this.subscribeToProducts();
     this.subscribeToFilters();
     this.subscribeToProductSelection();
@@ -164,6 +164,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
           this.runScheduleFilter(path);
         }
         if (mode !== SearchViewModes.TreeView && !ignoreToggle) {
+          this.searchFacade.clearSelectedSchedule();
           this.isActiveSchedule = false;
           this.searchKey = params['searchKey'] || '';
           this.searchService.setResetTreeView();

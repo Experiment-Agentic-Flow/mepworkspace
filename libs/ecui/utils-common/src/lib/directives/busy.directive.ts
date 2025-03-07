@@ -1,7 +1,8 @@
 import { Directive, Input, Renderer2, ElementRef, OnChanges, SimpleChanges } from '@angular/core';
 
 @Directive({
-  selector: '[mepBusy]'
+  selector: '[mepBusy]',
+  standalone: false
 })
 export class BusyDirective implements OnChanges {
   constructor(elementRef: ElementRef, private renderer: Renderer2) {
