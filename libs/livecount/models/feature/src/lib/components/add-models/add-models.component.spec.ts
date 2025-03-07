@@ -19,6 +19,7 @@ import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyInfo, SelectedQuantityFieldMapping, Template, TemplateOptions } from '@hcworkspace/livecount/models/model';
 import { MappingQuantities } from '../../assets/default-data/mapping-quantities';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 // Define the ENVIRONMENT_TYPE token
 export const ENVIRONMENT_TYPE = new InjectionToken<string>('ENVIRONMENT_TYPE');
@@ -42,7 +43,12 @@ describe(AddModelsComponent.name, () => {
       return { afterClosed$: of(undefined) };
     },
   };
-
+  
+  const dialogService= <Partial<MepDialogService>>{
+    customDialog: () => ({
+      afterClosed$: of(true),
+    }),
+  }
   const addModelDialogServiceMock = {
     selectedItemTypes$: new BehaviorSubject<ItemType[]>([]),
     selectedModelProperties$: new BehaviorSubject<PropertyInfo[]>([]),
@@ -51,6 +57,7 @@ describe(AddModelsComponent.name, () => {
     selectedTemplate$: new Subject<Template>(),
     templateEdited$: new Subject<boolean>(),
     setSelectedTemplate: jest.fn(),
+    resetToInitialState: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -93,6 +100,7 @@ describe(AddModelsComponent.name, () => {
         { provide: DialogService, useValue: dialogServiceStub },
         { provide: AddModelDialogService, useValue: addModelDialogServiceMock },
         { provide: MepToastService, useValue: mepToastService },
+        {provide: MepDialogService, useValue: dialogService}
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })
@@ -612,6 +620,23 @@ describe(AddModelsComponent.name, () => {
 
       expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
     });
+
+    describe('When option clicked is "discard changes"', () => {
+      let showDiscardConfirmationDialogSpy: jest.SpyInstance;
+      const mockTemplate: Template = { name: 'Test Template' } as Template;
+
+      beforeEach(() => {
+        showDiscardConfirmationDialogSpy = jest.spyOn(component as any, 'showDiscardConfirmationDialog');
+        component.selectedTemplate = mockTemplate;
+      });
+
+      it('should open the discard confirmation dialog with the selected template', () => {
+        component.onTemplateOptionClicked(TemplateOptions.discardChanges);
+        fixture.detectChanges();
+
+        expect(showDiscardConfirmationDialogSpy).toHaveBeenCalledWith(mockTemplate);
+      });
+    });
   });
 
   describe('onTemplateSaveAsConfirmation', () => {
@@ -729,6 +754,54 @@ describe(AddModelsComponent.name, () => {
           expect(component.saveAsTemplateName).toBe('');
         });
       });
+      describe('showDiscardConfirmationDialog()', () => {
+        let dialogSpy: jest.SpyInstance;
+        let resetToInitialStateSpy: jest.SpyInstance;
+        const mockTemplate: Template = { name: 'Test Template' } as Template;
+      
+        beforeEach(() => {
+          dialogSpy = jest.spyOn(dialogService, 'customDialog');
+          dialogSpy.mockReturnValue({
+            afterClosed$: of(true),
+          } as DialogRef);
+      
+          // Spy on the resetToInitialState method
+          resetToInitialStateSpy = jest.spyOn(addModelDialogService, 'resetToInitialState');
+        });
+      
+        it('should open the confirmation dialog with expected parameters', () => {
+          component['showDiscardConfirmationDialog'](mockTemplate);
+      
+          expect(dialogSpy).toHaveBeenCalledWith({
+            isCloseDisabled: true,
+            dialogHeight: '170px',
+            dialogMinHeight: '120px',
+            dialogWidth: '420px',
+            title: component['translocoService'].translate('modelsFeature.discardChangesDialog.title'),
+            message: component['translocoService'].translate(
+              'modelsFeature.discardChangesDialog.message',
+              { templateName: mockTemplate.name }
+            ),
+            primaryButtonText: component['translocoService'].translate('modelsFeature.discardChangesDialog.discard'),
+            secondaryButtonText: component['translocoService'].translate('modelsFeature.discardChangesDialog.cancel'),
+          });
+        });
+      
+        it('should call resetToInitialState when user confirms the dialog', () => {
+          component['showDiscardConfirmationDialog'](mockTemplate);
+      
+          expect(resetToInitialStateSpy).toHaveBeenCalled();
+        });
+      
+        it('should NOT call resetToInitialState when user cancels the dialog', () => {
+          dialogSpy.mockReturnValueOnce({ afterClosed$: of(false) } as DialogRef);
+      
+          component['showDiscardConfirmationDialog'](mockTemplate);
+      
+          expect(resetToInitialStateSpy).not.toHaveBeenCalled();
+        });
+      });
+      
     });
   });
 });

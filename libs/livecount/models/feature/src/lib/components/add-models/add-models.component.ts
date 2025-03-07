@@ -14,6 +14,7 @@ import { SaveTemplateComponent } from '../save-template/save-template.component'
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../transloco.scope';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
   selector: 'mep-add-models',
@@ -50,12 +51,14 @@ export class AddModelsComponent implements OnInit, OnDestroy {
   public templateOptions = TemplateOptions;
   private unsubscribe$ = new Subject<void>();
   templateEdited: boolean = false;
+  public hasChanges = false;
 
   constructor(
     private modelsFacade: ModelsFacade,
     private estimatesApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
     private dialog: DialogService,
+    private dialogService: MepDialogService,
     private addModelDialogService: AddModelDialogService,
     private readonly mepToastService: MepToastService,
     private readonly translocoService: TranslocoService
@@ -79,7 +82,9 @@ export class AddModelsComponent implements OnInit, OnDestroy {
 
     this.addModelDialogService.templateEdited$.pipe(distinctUntilChanged()).subscribe((edited) => {
       this.templateEdited = edited;
+    
     });
+
   }
 
   continueToAddItemTypes(selectedModelDetails: {
@@ -190,9 +195,34 @@ export class AddModelsComponent implements OnInit, OnDestroy {
           this.saveAsTemplateName = `${this.selectedTemplate.name} (${copyText})`;
         }
         break;
+      case TemplateOptions.discardChanges:
+        
+          this.showDiscardConfirmationDialog(this.selectedTemplate);
+        
+        break;
       default:
         break;
     }
+  }
+
+  private showDiscardConfirmationDialog(template:Template): void {
+    const confirmDialog = this.dialogService.customDialog({
+      isCloseDisabled: true,
+      dialogHeight: '170px',
+      dialogMinHeight: '120px',
+      dialogWidth: '420px',
+      title: this.translocoService.translate('modelsFeature.discardChangesDialog.title'),
+      message: this.translocoService.translate('modelsFeature.discardChangesDialog.message', {templateName: template.name}),
+      primaryButtonText: this.translocoService.translate('modelsFeature.discardChangesDialog.discard'),
+      secondaryButtonText: this.translocoService.translate('modelsFeature.discardChangesDialog.cancel'),
+    });
+
+    confirmDialog.afterClosed$.subscribe((confirmed) => {
+      if (confirmed) {
+        this.addModelDialogService.resetToInitialState();
+
+      }
+    });
   }
 
   public async onTemplateSaveAsConfirmation(confirmed: boolean): Promise<void> {

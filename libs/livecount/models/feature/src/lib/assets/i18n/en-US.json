@@ -78,11 +78,19 @@
     "continueWithoutSavingBtn": "Continue without saving",
     "saveTemplateBtn": "Save template"
   },
-  "templateOptions": {
+ "templateOptions": {
     "buttonText": "Template options",
     "headerText": "Template Options",
-    "saveAs":"Save as new template"
+    "saveAs":"Save as new template",
+    "discardChanges": "Discard changes for all steps"
   },
+  "discardChangesDialog": {
+    "title": "Discard Changes",
+    "message": "Are you sure you wish to discard changes made to '{{templateName}}' template? This cannot be undone.",
+    "cancel": "Cancel",
+    "discard": "Discard changes"
+  },
+
   "saveAs": {
     "copy": "Copy",
     "label": "Enter a name for your new template",
@@ -92,6 +100,7 @@
     "successMessage": "Your template {{templateName}} has been saved",
     "failMessage": "Failed to save"
   },
+
   "validations": {
     "modelNameRequiredMessage": "Model name is required"
   }
