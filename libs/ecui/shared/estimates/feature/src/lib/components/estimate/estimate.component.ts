@@ -34,7 +34,7 @@ import {
 } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
 import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
-import { ContextMenu, EmptyStateData } from "@hcworkspace/ecui/ui-common";
+import { ContextMenu, EmptyStateData, ToolbarHelper, ToolbarItem } from "@hcworkspace/ecui/ui-common";
 import {
   WbsTypeClients,
   WbsEstimateIntersectDto,
