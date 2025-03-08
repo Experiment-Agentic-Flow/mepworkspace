@@ -1069,8 +1069,6 @@
   "estimates": {
     "estimate": {
       "newItemDefaultDescription": "(New Item)",
-      "addItemsFromCostLibraryButton": "Add Items from Cost Library",
-      "addItemsFromCostLibraryTooltip": "Add Items or Assemblies from Cost Library to Estimate",
       "manageTotalsPage": {
         "defaultNetCostsName": "Net Costs",
         "defaultGrandTotalName": "Grand Total",
@@ -1777,17 +1775,21 @@
       "spreadsheetRowCell.CollapseAllRows": "Collapse All Rows",
       "spreadsheetRowCell.ExpandRow": "Expand Row",
       "spreadsheetRowCell.CollapseRow": "Collapse Row",
+      "estimate.AddEstimateItems": "Add Items from Cost Library",
+      "estimate.ManageTotalsPageItems": "Manage",
       "find.ToggleFind": "Find",
       "find.FindPrevious": "Find Previous",
       "find.FindNext": "Find Next",
       "find.MatchCase": "Match Case",
       "find.MatchWholeWord": "Match Whole Word"
     },
-    "tooltips": {
+
+   "tooltips": {
       "spreadsheetRowCell.Delete": "Delete selected cells or rows",
       "estimate.AddEstimateItems": "Add Items or Assemblies from Cost Library to Estimate",
       "estimate.ManageTotalsPageItems": "Manage Totals Page Items"
-    },
+      },
+
     "placeholders": {
       "find.FindTextInput": "Find"
     },
