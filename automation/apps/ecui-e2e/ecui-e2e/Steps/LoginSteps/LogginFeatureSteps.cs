@@ -1,7 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
-using MEP.automation.project.Helper;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -11,12 +10,14 @@ namespace ecui_e2e.Steps.LoginSteps
   public class LogginFeatureSteps
   {
     private WebDriverManager _webDriverManager;
-    private ProjectHelper _projectHelper;
+    private WaitHelper _waitHelper;
+    private NavigationHelper _navigationHelper;
 
-    public LogginFeatureSteps(WebDriverManager webDriverManager, ProjectHelper projectHelper)
+    public LogginFeatureSteps(WebDriverManager webDriverManager, WaitHelper waitHelper, NavigationHelper navigation)
     {
       _webDriverManager = webDriverManager;
-      _projectHelper = projectHelper;
+      _waitHelper = waitHelper;
+      _navigationHelper = navigation;
     }
 
     [Given(@"the estimator for (.*) has logged in")]
@@ -28,10 +29,9 @@ namespace ecui_e2e.Steps.LoginSteps
     [Then(@"the estimator is presented with the estimates page")]
     public void ThenTheEstimatorIsPresentedWithTheAllEstimatesPage()
     {
-      WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("estimates");
+      _waitHelper.WaitUntilUrlContains("estimates");
 
-      string URL = _projectHelper.GetUrl();
+      string URL = _navigationHelper.GetCurrentUrl();
       Assert.Equal(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates", URL);
     }
   }

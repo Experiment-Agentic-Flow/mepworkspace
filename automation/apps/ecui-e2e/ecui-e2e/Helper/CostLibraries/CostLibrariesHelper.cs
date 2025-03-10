@@ -16,10 +16,11 @@ namespace ecui_e2e.Helper.CostLibraries
     private ActionsHelper _actionsHelper;
     private SnackbarPage _snackbarPage;
     private MemoImageTab _memoImageTab;
-    private RandomGeneratorHelper _randomGeneratorHelper;
     private WebDriverManager _webDriverManager;
 
-    public CostLibrariesHelper(CostLibraryCreationWizardPage costLibraryCreationWizardPage, SpinnerContainerPage spinnerContainerPage, CostLibrariesPage costLibrariesPage, ItemsPage itemsPage, ActionsHelper actionsHelper, SnackbarPage snackbarPage, MemoImageTab memoImageTab, RandomGeneratorHelper randomGeneratorHelper, WebDriverManager webDriverManager)
+    public CostLibrariesHelper(CostLibraryCreationWizardPage costLibraryCreationWizardPage, SpinnerContainerPage spinnerContainerPage,
+      CostLibrariesPage costLibrariesPage, ItemsPage itemsPage, ActionsHelper actionsHelper, SnackbarPage snackbarPage,
+      MemoImageTab memoImageTab, WebDriverManager webDriverManager)
     {
       _costLibraryCreationWizardPage = costLibraryCreationWizardPage;
       _spinnerContainerPage = spinnerContainerPage;
@@ -28,7 +29,6 @@ namespace ecui_e2e.Helper.CostLibraries
       _actionsHelper = actionsHelper;
       _snackbarPage = snackbarPage;
       _memoImageTab = memoImageTab;
-      _randomGeneratorHelper = randomGeneratorHelper;
       _webDriverManager = webDriverManager;
     }
 
@@ -49,7 +49,7 @@ namespace ecui_e2e.Helper.CostLibraries
     public void CreateNewCostLibrary()
     {
       _costLibrariesPage.ClickAddCostLibraryButton();
-      _costLibraryCreationWizardPage.EditCostLibraryName(_randomGeneratorHelper.RandomString(5));
+      _costLibraryCreationWizardPage.AddCostLibraryName("costLibraryName");
       this.ClickCreateButtonInTheCLCreationWizard();
     }
 
@@ -99,6 +99,12 @@ namespace ecui_e2e.Helper.CostLibraries
       _memoImageTab.AddImage(filePath);
       _snackbarPage.WaitForSnackbarToBeVisible();
       _snackbarPage.WaitForSnackbarToBeInvisible();
+    }
+
+    public void SelectCostType(string costType)
+    {
+      _itemsPage.ClickCostTypesSelected();
+      _itemsPage.SelectCostType(costType);
     }
   }
 }
