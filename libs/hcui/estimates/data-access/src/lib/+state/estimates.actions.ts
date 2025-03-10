@@ -61,6 +61,11 @@ export const setIsOnCopyEstimateTakeoff = createAction(
   props<{ isOnCopyEstimateTakeoff: boolean }>()
 );
 
+export const setIsInvalidMcaaToken = createAction(
+  '[Estimates] Set Is Invalid Mcaa Token',
+  props<{ invalid: boolean }>()
+);
+
 export const startCopyEstimateTakeoff = createAction(
   '[Estimates] Start Copy Estimate Takeoff')
 
