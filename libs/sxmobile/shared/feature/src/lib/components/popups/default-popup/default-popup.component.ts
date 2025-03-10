@@ -18,8 +18,10 @@ export class DefaultPopupComponent implements OnInit, OnChanges {
   @Input() showFooter: boolean = false;
   @Input() showTitleImage: boolean = false;
   @Input() extendFooter: boolean = false;
+  @Input() noPadding: boolean = false;
   @Input() hideResizeIcon: boolean = false;
   @Input() fullScreen: boolean = false;
+  @Input() showTitleContainer: boolean = true;
   popupVisible$: Observable<boolean>;
   popupConfig: BasePopupConfig;
   titleHeight: number;
@@ -33,7 +35,13 @@ export class DefaultPopupComponent implements OnInit, OnChanges {
       this.popupControlService.showInfoPopup,
       this.popupControlService.showFiltersPopup,
       this.popupControlService.showProductPopup,
-    ]).pipe(map(([showProjectPopup, showInfoPopup, showFiltersPopup, showProductPopup]) => showProjectPopup || showInfoPopup || showFiltersPopup || showProductPopup));
+      this.popupControlService.showQuickSearchPopup,
+    ]).pipe(
+      map(
+        ([showProjectPopup, showInfoPopup, showFiltersPopup, showProductPopup, showQuickSearchPopup]) =>
+          showProjectPopup || showInfoPopup || showFiltersPopup || showProductPopup || showQuickSearchPopup
+      )
+    );
     this.setTitleHeight();
     this.setPopupConfig();
   }
@@ -45,9 +53,21 @@ export class DefaultPopupComponent implements OnInit, OnChanges {
   }
 
   setPopupConfig() {
-    const popupClass = `default-popup${this.showFooter ? ' with-footer' : ''}${this.extendFooter ? ' extend-footer' : ''}`;
+    const classMap = {
+      'with-footer': this.showFooter,
+      'extend-footer': this.extendFooter,
+      'no-padding': this.noPadding,
+    };
+
+    const classes = [
+      'default-popup',
+      ...Object.entries(classMap)
+        .filter(([_, condition]) => condition)
+        .map(([className]) => className),
+    ];
+
     this.popupConfig = {
-      class: popupClass,
+      class: classes.join(' '),
       width: 'auto',
       height: 'auto',
       popupPosition: {
@@ -59,7 +79,7 @@ export class DefaultPopupComponent implements OnInit, OnChanges {
 
   setTitleHeight(): void {
     setTimeout(() => {
-      this.titleHeight = this.titleComponent.titleText.nativeElement.offsetHeight;
+      this.titleHeight = this.titleComponent?.titleText?.nativeElement?.offsetHeight;
     });
   }
 

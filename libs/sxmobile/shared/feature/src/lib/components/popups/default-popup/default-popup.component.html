@@ -2,9 +2,11 @@
   [visible]="popupVisible$ | async"
   [fullScreen]="fullScreen"
   [popupConfig]="popupConfig"
+  [showTitleContainer]="showTitleContainer"
+  [noContentPadding]="noPadding"
   (closePopup)="closePopup()"
 >
-  <div popup-title>
+  <div popup-title *ngIf="showTitleContainer">
     <mep-default-popup-title
       [type]="type"
       [title]="title"

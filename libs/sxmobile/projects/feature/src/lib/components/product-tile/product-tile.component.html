@@ -1,14 +1,14 @@
 <div class="item w-100">
-  <div class="product-item">
-
+  <div class="product-item" [class.compact-view]="isCompactView">
     <div class="d-flex product-item-body">
       <div class="card-text-wrapper"
+
            (click)="openProductPopup(item)">
         <div class="card-manufacturer">
           {{ (item.manufacturerName?.length > 30) ? (item.manufacturerName | slice:0:30) + '...' : (item.manufacturerName) }}
         </div>
         <div class="card-title" *ngIf="item.description">{{ item.description }}</div>
-        <div class="card-catalog-code">
+        <div class="card-catalog-code" *ngIf="!isCompactView">
           <span class="badge badge-text-tertiary badge-gray-light" *ngIf="item.manufacturerCatalogCode">
             <i class="icon-folder-cube-outline"></i>
             <span class="card-catalog-code-text">
@@ -18,7 +18,7 @@
 
         </div>
       </div>
-      <div class="card-image-wrapper">
+      <div class="card-image-wrapper" [class.compact-view]="isCompactView">
         <div class="card-image-inner-wrapper">
           <img [src]="item.thumbnail || '/assets/images/placeholder-image.svg'"
                [ngClass]="{ 'cover-image': !item.thumbnail }"
@@ -51,7 +51,7 @@
           (pointerdown)="removeFromQuickList(item)"
           (touchend)="removeFromQuickList(item)"
         >
-          <img src="/assets/icons/icon-bin-white.svg" class="chevron-icon"/>
+          <img src="/assets/icons/icon-bin-white.svg" class="chevron-icon" />
         </dx-button>
       </ng-container>
     </div>

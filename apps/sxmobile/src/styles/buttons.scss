@@ -47,3 +47,15 @@
     justify-content: space-between;
   }
 }
+
+.theme-button-ghost {
+  &:focus,
+  &:active {
+    background-color: transparent !important;
+  }
+
+  &:hover:enabled {
+    border-color: transparent !important;
+    background-color: transparent !important;
+  }
+}

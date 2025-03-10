@@ -4,6 +4,8 @@
     <mep-subheader [data]="selectedProject"
                    [displaySearchInput]="displaySearchInput"
                    [nameProperty]="'projectName'"
+                   (searchValueChanged)="onSearchClick($event)"
+                   [displaySearchCancelButton]="true"
                    (infoBtnClick)="openPopup()"
     ></mep-subheader>
   </ng-container>
@@ -43,6 +45,20 @@
       <mep-project-details-popup-content
         [project]="selectedProject"
       ></mep-project-details-popup-content>
+    </div>
+  </mep-default-popup>
+</ng-container>
+
+<ng-container *ngIf="quickSearchPopupVisible$ | async">
+  <mep-default-popup
+    [type]="PopupTypes.QuickSearch"
+    [fullScreen]="true"
+    [hideResizeIcon]="true"
+    [showTitleContainer]="false"
+    [noPadding]="true"
+  >
+    <div popup-body>
+      <mep-quick-search-popup [searchString]="searchString"></mep-quick-search-popup>
     </div>
   </mep-default-popup>
 </ng-container>

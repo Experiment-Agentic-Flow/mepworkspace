@@ -94,5 +94,49 @@
         margin-right: 8px;
       }
     }
+
+    &.compact-view {
+      flex-direction: row;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-radius: 0;
+      height: initial;
+
+      .card-text-wrapper {
+        order: 2;
+        min-height: initial;
+        padding: 0 8px;
+
+        .card-title {
+          margin-bottom: 0;
+        }
+      }
+
+      .card-image-wrapper {
+        order: 1;
+        width: 40px;
+        height: 40px;
+
+        .card-image-inner-wrapper {
+          .card-image {
+            width: 40px;
+            height: 40px;
+          }
+        }
+      }
+
+      .quick-list-btn-wrapper {
+        position: relative;
+        bottom: initial;
+        top: initial;
+        right: initial;
+
+        mep-counter-button {
+          margin-right: 48px;
+          position: absolute;
+        }
+      }
+    }
   }
 }

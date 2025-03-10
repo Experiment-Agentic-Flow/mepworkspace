@@ -12,10 +12,11 @@ import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/fe
   selector: 'mep-product-tile',
   templateUrl: './product-tile.component.html',
   styleUrl: './product-tile.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class ProductTileComponent implements OnInit, OnDestroy {
   @Input() item: ProductItem;
+  @Input() isCompactView: boolean = false;
   private readonly unsubscribe$ = new Subject<void>();
   protected readonly ProductTileType = ProductTileType;
   selectedProject: ProcurementProject;
