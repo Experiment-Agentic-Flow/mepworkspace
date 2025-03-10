@@ -7,7 +7,7 @@ import { CellRange, SelectionMode, CellRangeEventArgs, CellEditEndingEventArgs, 
 import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@mescius/wijmo.angular2.grid';
 import { of } from 'rxjs';
-import { StateService } from '@hcworkspace/ecui/ui-common';
+import { StateService, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetComponent } from './spreadsheet.component';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { UnitCustomEditor, UnitEditorComponent } from './unit-editor/unit-editor.component';
@@ -34,7 +34,7 @@ import { createKeyboardEvent } from "libs/ecui/utils-common/src/lib/test/test-he
 import { ColumnInfoOperations, ColumnOperationData, ColumnPopupComponent } from './column-popup.component';
 import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard-instruction.component';
 import { EffectsModule } from '@ngrx/effects';
-import { GridOptions, RowHeight } from '@hcworkspace/ecui/ui-common-model';
+import { GridOptions, RowHeight, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { AutoCompleteCustomEditor } from './spreadsheet.component';
 
 class TestItem {
@@ -795,9 +795,6 @@ describe(SpreadsheetComponent.name, () => {
     state.getActiveViewRec();
     state.getRowAtIndex(0);
 
-    const item = wrapper.currentItem;
-    //wrapper.isCurrentGridItem(EstimateItem.typeId, item.id); // TODOSS - estimates reference, test doesn't validate anything
-    //wrapper.currentItem = item;
     state.notifyFieldChanged(component.flexGrid.rows[0].dataItem, undefined, 'code', ChangeMethod.Unknown);
 
     state.setSelectionToRows(0, 1);
@@ -975,19 +972,19 @@ describe(SpreadsheetComponent.name, () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  // it('should get userAppData Settings', ()=> { // TODOSS
-  //   const userDataModelValue = {} as UserDataModelValue;
-  //   let gridOptions = new GridOptions();
-  //   gridOptions.rowHeight = RowHeight.medium;    
+  it('should get userAppData Settings', ()=> {
+    const userDataModelValue = {} as UserDataModelValue;
+    let gridOptions = new GridOptions();
+    gridOptions.rowHeight = RowHeight.medium;    
 
-  //   const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-  //   const serviceSpyOn = spyOn(service, 'getSettings');  
-  //   userDataModelValue.gridSettings = { gridOptions };
-  //   serviceSpyOn.and.returnValue(of(userDataModelValue));
+    const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+    const serviceSpyOn = spyOn(service, 'getSettings');  
+    userDataModelValue.gridSettings = { gridOptions };
+    serviceSpyOn.and.returnValue(of(userDataModelValue));
 
-  //   component.ngOnInit();
-  //   expect(serviceSpyOn).toHaveBeenCalled();
-  // }); 
+    component.ngOnInit();
+    expect(serviceSpyOn).toHaveBeenCalled();
+  }); 
 
   afterAll(() => {
     TestBed.resetTestingModule();
