@@ -26,7 +26,7 @@ import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 import { canActivateCustomerSelection } from './services/guards/customer-selection.guard';
 import { canActivateWithConnectLicense } from './services/guards/with-connect-license.guard';
-import { canActivateWithoutFeatureFlag } from './services/guards/with-feature-flag.guard';
+import { canActivateWithoutFeatureFlag } from './services/guards/without-feature-flag.guard';
 import { canActivateWithSelectedJob } from './services/guards/with-selected-job.guard';
 import { canActivateWithSelectedProject } from './services/guards/with-selected-project.guard';
 import { canActivateWithStandaloneBrowserApp } from './services/guards/with-standalone-browser-app.guard';
