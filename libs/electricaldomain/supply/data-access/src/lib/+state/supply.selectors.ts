@@ -1,7 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { SUPPLY_FEATURE_KEY, SupplyState} from './supply.reducer';
 import { Dictionary } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { ConnectionAndVoltageValidationErrorsKey, FaultConditionsValidationErrorsKey } from './supply.constants';
+import { ConnectionAndVoltage, FaultConditions } from './supply.constants';
 
 // Lookup the 'Supply' feature state managed by NgRx
 export const getSupplyState = createFeatureSelector<SupplyState>(SUPPLY_FEATURE_KEY);
@@ -44,7 +44,7 @@ export const selectValidationErrors = createSelector(
 export const selectConnectionAndVoltageValidationErrors = createSelector(
     selectValidationErrors,
     (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => 
-        validationErrors[ConnectionAndVoltageValidationErrorsKey] ?? {}
+        validationErrors[ConnectionAndVoltage] ?? {}
 );
 export const selectHasConnectionAndVoltageValidationErrors = createSelector(
     isLoaded,
@@ -54,7 +54,7 @@ export const selectHasConnectionAndVoltageValidationErrors = createSelector(
 
 export const selectFaultConditionsValidationErrors = createSelector(
     selectValidationErrors,
-    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors[FaultConditionsValidationErrorsKey] ?? {}
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors[FaultConditions] ?? {}
 );
 export const selectHasFaultConditionsValidationErrors = createSelector(
     isLoaded,

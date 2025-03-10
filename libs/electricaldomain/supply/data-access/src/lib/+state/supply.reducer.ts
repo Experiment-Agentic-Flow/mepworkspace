@@ -112,7 +112,7 @@ const reducer = createReducer(
     loaded: false, 
     error: null 
   })),
-  // #region ============================================================================================================================
+
   on(SupplyActions.getFaultLevelsSuccess, (state, { typeOfFaultLevel, faultLevels }) => {
 
     if (typeOfFaultLevel === SupplyConstants.Phase) {
@@ -120,10 +120,10 @@ const reducer = createReducer(
       const commonKeyRoot: string =
         `${SupplyConstants.FaultLevels}.${SupplyConstants.phaseFaultLevel}`;
 
-      const updatedValidationErrors = Object.keys(state.validationErrors[SupplyConstants.FaultConditionsValidationErrorsKey] ?? {})
+      const updatedValidationErrors = Object.keys(state.validationErrors[SupplyConstants.FaultConditions] ?? {})
         .filter(key => !key.startsWith(commonKeyRoot))
         .reduce((valErrs, key) => {
-          valErrs[key] = state.validationErrors[SupplyConstants.FaultConditionsValidationErrorsKey][key];
+          valErrs[key] = state.validationErrors[SupplyConstants.FaultConditions][key];
           return valErrs;
         }, {} as Dictionary<string, boolean>);
 
@@ -132,7 +132,7 @@ const reducer = createReducer(
         loaded: true,
         validationErrors: {
           ...state.validationErrors,
-          [SupplyConstants.FaultConditionsValidationErrorsKey]: updatedValidationErrors,
+          [SupplyConstants.FaultConditions]: updatedValidationErrors,
         },
         supplyEntity: {
           ...state.supplyEntity,
@@ -157,10 +157,10 @@ const reducer = createReducer(
       const commonKeyRoot: string =
         `${SupplyConstants.FaultLevels}.${SupplyConstants.earthFaultLevel}`;
 
-      const updatedValidationErrors = Object.keys(state.validationErrors[SupplyConstants.FaultConditionsValidationErrorsKey] ?? {})
+      const updatedValidationErrors = Object.keys(state.validationErrors[SupplyConstants.FaultConditions] ?? {})
         .filter(key => !key.startsWith(commonKeyRoot))
         .reduce((valErrs, key) => {
-          valErrs[key] = state.validationErrors[SupplyConstants.FaultConditionsValidationErrorsKey][key];
+          valErrs[key] = state.validationErrors[SupplyConstants.FaultConditions][key];
           return valErrs;
         }, {} as Dictionary<string, boolean>);
       
@@ -169,7 +169,7 @@ const reducer = createReducer(
         loaded: true,
         validationErrors: {
           ...state.validationErrors,
-          [SupplyConstants.FaultConditionsValidationErrorsKey]: updatedValidationErrors,
+          [SupplyConstants.FaultConditions]: updatedValidationErrors,
         },
         supplyEntity: {
           ...state.supplyEntity,
@@ -308,18 +308,31 @@ const reducer = createReducer(
       }
     }
   })),
+  on(SupplyActions.setVoltageDropSettings, (state, { voltageDropSettings }) => {
 
-  on(SupplyActions.setVoltageDropSettings, (state, { voltageDropSettings }) => ({
-    ...state,
-    supplyEntity:
-    {
-      ...state.supplyEntity,
-      currentState:
+    const updatedValidationErrors = Object.keys(state.validationErrors[SupplyConstants.ConnectionAndVoltage] ?? {})
+      .filter(key => !key.startsWith(SupplyConstants.VoltageDropSettings))
+      .reduce((valErrs, key) => {
+        valErrs[key] = state.validationErrors[SupplyConstants.ConnectionAndVoltage][key];
+        return valErrs;
+      }, {} as Dictionary<string, boolean>);
+
+    return ({
+      ...state,
+      validationErrors: {
+        ...state.validationErrors,
+        [SupplyConstants.ConnectionAndVoltage]: updatedValidationErrors,
+      },
+      supplyEntity:
       {
-        ...state.supplyEntity?.currentState, voltageDropSettings: voltageDropSettings
+        ...state.supplyEntity,
+        currentState:
+        {
+          ...state.supplyEntity?.currentState, voltageDropSettings: voltageDropSettings
+        }
       }
-    }
-  })),
+    });
+  }),
 
   on(SupplyActions.setFaultLevelFaultCurrent, (state, { typeOfFaultLevel, faultLevelFaultCurrent }) => {
     if (typeOfFaultLevel === SupplyConstants.Phase) {
@@ -614,24 +627,6 @@ const reducer = createReducer(
     
     const updatedValidationErrors = Object.keys(state.validationErrors[validationSection] ?? {})
       .filter(key => !key.startsWith(`${validationGroup}.`))
-      .reduce((valErrs, key) => {
-        valErrs[key] = state.validationErrors[validationSection][key];
-        return valErrs;
-      }, {} as Dictionary<string, boolean>);
-  
-    return ({
-      ...state,
-      validationErrors: {
-        ...state.validationErrors,
-        [validationSection]: updatedValidationErrors,
-      },
-    });
-  }),
-
-  on(SupplyActions.subGroupValidityAsserted, (state: SupplyState, { validationSection, validationGroup, validationNameStartsWith }) => {
-    
-    const updatedValidationErrors = Object.keys(state.validationErrors[validationSection] ?? {})
-      .filter(key => !key.startsWith(`${validationGroup}.${validationNameStartsWith}`))
       .reduce((valErrs, key) => {
         valErrs[key] = state.validationErrors[validationSection][key];
         return valErrs;
