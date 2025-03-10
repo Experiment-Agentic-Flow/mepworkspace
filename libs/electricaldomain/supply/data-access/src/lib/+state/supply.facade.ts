@@ -3,6 +3,7 @@ import { select, Store } from '@ngrx/store';
 
 import * as SupplyActions from './supply.actions';
 import * as SupplySelectors from './supply.selectors';
+import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { ElectricalConnectionType, Phase, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
@@ -68,20 +69,20 @@ export class SupplyFacade {
   updateConnectionAndVoltageValidationErrors(isValid: boolean, validationGroup:string, validationName: string): void {
     this.store.dispatch(
       SupplyActions.validityChecked({ 
-        isValid: isValid, validationSection: 'ConnectionAndVoltage', validationGroup: validationGroup, validationName: validationName })
+        isValid: isValid, validationSection: CommonConstants.ConnectionAndVoltage, validationGroup: validationGroup, validationName: validationName })
     );
   }
   
   updateFaultConditionsValidationErrors(isValid: boolean, validationGroup:string, validationName: string): void {
     this.store.dispatch(
       SupplyActions.validityChecked({ 
-        isValid: isValid, validationSection: 'FaultConditions', validationGroup: validationGroup, validationName: validationName })
+        isValid: isValid, validationSection: CommonConstants.FaultConditions, validationGroup: validationGroup, validationName: validationName })
     );
   }
   
   clearFaultConditionsValidationErrors(validationGroup:string): void {
     this.store.dispatch(
-      SupplyActions.groupValidityAsserted({ validationSection: 'FaultConditions', validationGroup: validationGroup })
+      SupplyActions.groupValidityAsserted({ validationSection: CommonConstants.FaultConditions, validationGroup: validationGroup })
     );
   }
 
