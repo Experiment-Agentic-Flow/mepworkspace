@@ -7,6 +7,7 @@ export type ConnectFileOrFolderItem = {
   isAdded: boolean;
   icon: string;
   expanded: boolean;
+  disableSelection?: boolean;
 };
 
 export const FILE_TYPE = 'FILE';

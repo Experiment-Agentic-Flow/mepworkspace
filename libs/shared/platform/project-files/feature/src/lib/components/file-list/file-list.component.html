@@ -31,6 +31,7 @@
               type="checkbox"
               [checked]="file.selected"
               (change)="fileSelectionChanged(file)"
+              [disabled]="file.disableSelection"
             />
           } @else {
             <input
@@ -41,13 +42,29 @@
               [value]="file.id"
               [checked]="file.selected"
               (change)="fileSelectionChanged(file)"
+              [disabled]="file.disableSelection"
             />
           }
           <span class="activeFileName">{{ file.name }}</span>
+          
         </label>
 
         @if (file.isAdded) {
           <div class="addedLabel">{{ t('newFileList.added') }}</div>
+        }
+
+        @if(file.disableSelection) {
+          <div>
+            <i id="warning-icon{{file.id}}" class="modus-icons" tooltip="">alert_outlined</i>
+            <dx-tooltip target="#warning-icon{{file.id}}" showEvent="mouseenter" hideEvent="mouseleave" [hideOnOutsideClick]="false">
+              <div *dxTemplate="let data of 'content'" class="tooltip-wrapper">
+                <span>
+                  This file needs to be converted to TrimBIM format before it can be added to a job.
+                To check status or initiate the conversion open this file in Trimble Connect or at Document Manager in LiveCount.
+                </span>
+              </div>
+            </dx-tooltip>
+          </div>
         }
       </div>
     </dx-scroll-view>

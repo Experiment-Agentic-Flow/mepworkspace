@@ -1,13 +1,15 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
+// eslint-disable-next-line @nx/enforce-module-boundaries
 import { ConnectFileOrFolderItem, FILE_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
-import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
-import { map, take, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
+import { map, switchMap, take, takeUntil } from 'rxjs/operators';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 @Component({
   selector: 'mep-project-files-selector',
   templateUrl: './project-files-selector.component.html',
   styleUrls: ['./project-files-selector.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ProjectFilesSelectorComponent implements OnInit, OnChanges, OnDestroy {
   @Input() filesOrFolders: ConnectFileOrFolderItem[];
@@ -15,7 +17,10 @@ export class ProjectFilesSelectorComponent implements OnInit, OnChanges, OnDestr
   @Input() fileName: string;
   @Input() documentManagerRouteLink: string;
   @Input() multiSelectionEnabled: boolean = true;
+  @Input() disableFilesNotProcessed = false;
   @Output() selectionChanged = new EventEmitter<ConnectFileOrFolderItem[]>();
+
+  public constructor(private readonly projectsApiService: ProjectsApi) {}
 
   readonly filesOrFolders$ = new BehaviorSubject<ConnectFileOrFolderItem[]>([]);
   readonly selectedFileIds$ = new BehaviorSubject<string[]>([]);
@@ -27,22 +32,27 @@ export class ProjectFilesSelectorComponent implements OnInit, OnChanges, OnDestr
     })
   );
 
-  readonly activeFiles$ = combineLatest([this.filesOrFolders$, this.activeFolderId$, this.selectedFileIds$]).pipe(
-    map(([filesOrFolders, activeFolderId, selectedFileIds]) => {
-      return filesOrFolders
-        .filter((fileOrFolder) => fileOrFolder.parentId === activeFolderId && fileOrFolder.type === FILE_TYPE)
-        .map((file) => {
-          return {
-            ...file,
-            selected: selectedFileIds.includes(file.id),
-          };
-        });
-    })
-  );
+  readonly activeFiles$: Observable<ConnectFileOrFolderItem[]> = combineLatest([this.filesOrFolders$, this.activeFolderId$, this.selectedFileIds$]).pipe(
+    switchMap(([filesOrFolders, activeFolderId, selectedFileIds]) => {
+      const filesInSelectedFolder = filesOrFolders
+        .filter(fileOrFolder => fileOrFolder.parentId === activeFolderId && fileOrFolder.type === FILE_TYPE)
+        .map(file => ({
+          ...file,
+          selected: selectedFileIds.includes(file.id),
+        }));
 
-  readonly allActiveFilesSelected$ = this.activeFiles$.pipe(
-    map((activeFiles) => {
-      return activeFiles.every((activeFile) => activeFile.selected);
+      if (!this.disableFilesNotProcessed) return of(filesInSelectedFolder);
+
+      return combineLatest(
+        filesInSelectedFolder.map((file) => this.projectsApiService.getFileProcessingStatus(file.id, 'trb'))
+      ).pipe(
+        map((filesResponse) =>
+          filesResponse.map((fileRes) => ({
+            ...filesInSelectedFolder.find((x) => x.id === fileRes.fileId)!,
+            disableSelection: fileRes.status !== 100,
+          }))
+        )
+      );
     })
   );
 
@@ -76,7 +86,6 @@ export class ProjectFilesSelectorComponent implements OnInit, OnChanges, OnDestr
   onFolderSelectionChanged(folder: ConnectFileOrFolderItem) {
     // When the folder selection is changed the active files should be the ones of the selection changed folder
     this.activateFolder(folder.id);
-
     this.filesOrFolders$.pipe(take(1)).subscribe((filesOrFolders) => {
       const uniqueSelectedFileIds = new Set(this.selectedFileIds$.value);
       filesOrFolders.forEach((fileOrFolder) => {
@@ -113,11 +122,11 @@ export class ProjectFilesSelectorComponent implements OnInit, OnChanges, OnDestr
   }
 
   toggleAllActiveFilesSelection() {
-    combineLatest([this.activeFiles$, this.allActiveFilesSelected$])
+    combineLatest([this.activeFiles$])
       .pipe(take(1))
-      .subscribe(([activeFiles, allActiveFilesSelected]) => {
+      .subscribe(([activeFiles]) => {
         const uniqueSelectedFileIds = new Set(this.selectedFileIds$.value);
-        const shouldSelectActiveFiles = !allActiveFilesSelected;
+        const shouldSelectActiveFiles = !activeFiles.every((x) => x.selected);
         activeFiles.forEach((activeFile) => {
           if (shouldSelectActiveFiles) {
             uniqueSelectedFileIds.add(activeFile.id);

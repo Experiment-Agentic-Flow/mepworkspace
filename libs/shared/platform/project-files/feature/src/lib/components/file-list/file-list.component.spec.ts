@@ -4,6 +4,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxScrollViewComponent } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 import { FileListComponent } from './file-list.component';
+import { ConnectFileOrFolderItem } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('FileListComponent', () => {
   let component: FileListComponent;
@@ -51,5 +52,33 @@ describe('FileListComponent', () => {
     component.fileSelectionChanged(file);
 
     expect(component.onFileSelectionChanged.emit).toHaveBeenCalledWith(file);
+  });
+
+  describe('ngOnChanges', () => {
+    it('should set allActiveFilesSelected to true when all the files are set as selected', () => {
+      component.allActiveFilesSelected = false;
+      const activeFiles = [
+        { selected: true } as ConnectFileOrFolderItem,
+        { selected: true } as ConnectFileOrFolderItem
+      ];
+      component.activeFiles = activeFiles;
+
+      component.ngOnChanges({ activeFiles: {} as any });
+
+      expect(component.allActiveFilesSelected).toBeTrue();
+    });
+
+    it('should set allActiveFilesSelected to false when all the files are NOT set as selected', () => {
+      component.allActiveFilesSelected = true;
+      const activeFiles = [
+        { selected: true } as ConnectFileOrFolderItem,
+        { selected: false } as ConnectFileOrFolderItem
+      ];
+      component.activeFiles = activeFiles;
+
+      component.ngOnChanges({ activeFiles: {} as any });
+
+      expect(component.allActiveFilesSelected).toBeFalse();
+    });
   });
 });
