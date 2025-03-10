@@ -52,7 +52,7 @@ namespace ecui_e2e.Hooks
         webDriverManager.StartWebDriver(scenarioRegionIndustry);
       }
 
-      var _estimatePage = new EstimatesPage(webDriverManager);
+      var _estimatesPage = new EstimatesPage(webDriverManager);
       var waitHelper = new WaitHelper(webDriverManager);
 
       if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
@@ -62,20 +62,21 @@ namespace ecui_e2e.Hooks
         loginHelper.LoginToSite(
                    login.UserName,
                    login.Password);
-        _estimatePage.WaitUntilAddEstimateButtonIsVisible();
+
+        waitHelper.WaitUntilUrlContains("estimates");
         webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
       }
       else
       {
         webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates");
-        _estimatePage.WaitUntilAddEstimateButtonIsVisible();
+        _estimatesPage.WaitUntilAddEstimateButtonIsVisible();
       }
 
       if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates")
       {
         webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates");
         waitHelper.WaitUntilUrlContains("estimates");
-        _estimatePage.WaitUntilAddEstimateButtonIsVisible();
+        _estimatesPage.WaitUntilAddEstimateButtonIsVisible();
       }
 
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);

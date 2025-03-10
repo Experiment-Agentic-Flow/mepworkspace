@@ -1,4 +1,3 @@
-using ecui_e2e.Helper.Common;
 using MEP.automation.core;
 using OpenQA.Selenium;
 
@@ -6,11 +5,9 @@ namespace ecui_e2e.Pages.CostLibraries
 {
   public class ItemsPage : BasePageModel
   {
-    private RandomGeneratorHelper _randomGeneratorHelper;
-
-    public ItemsPage(WebDriverManager webDriverManager, RandomGeneratorHelper randomGeneratorHelper) : base(webDriverManager)
+    public ItemsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
-      _randomGeneratorHelper = randomGeneratorHelper;
+
     }
 
     #region // By Locators
@@ -22,11 +19,14 @@ namespace ecui_e2e.Pages.CostLibraries
     private By _byItemCodeTextInput = By.CssSelector("input[id*=':code']");
     private By _byItemCodeUndefinedRow = By.Id("item::code");
     private By _byItemDescriptionTextInput = By.CssSelector("input[id*=':description']");
+    private By _byTakeoffUnit = By.CssSelector("div[id*=':takeoffUnit'] span");
     private By _byItemRows = By.ClassName("item-row-container");
     private By _byMoreButton = By.CssSelector("button[id='Button']");
     private By _byMoreDelete = By.Id("bsdropdown-noroute-item-Delete");
     private By _byMoreDuplicate = By.Id("bsdropdown-noroute-item-Duplicate");
     private By _byTaxableCheckboxes = By.CssSelector("div[id*=':isTaxable'] span");
+    private By _byGreenToaster = By.Id("snacktest");
+
 
     #endregion // By Locators
 
@@ -53,6 +53,16 @@ namespace ecui_e2e.Pages.CostLibraries
     public void EnterItemCodeForUndefinedRow(string code) => ActionsHelper.SendKeys(_byItemCodeUndefinedRow, code);
 
     public void EnterItemDescription(int index, string description) => ActionsHelper.SendKeys(_byItemDescriptionTextInput, description, index);
+    public void ClickTakeoffUnit(int index) => ActionsHelper.Click(_byTakeoffUnit, index);
+    public void ClickCostTypesSelected() => ActionsHelper.Click(_byCostTypesSelected);
+    public void SelectCostType(string costType)
+    {
+      var checkbox = By.CssSelector($"div.selected-text[title='{costType}'] input[type='checkbox']");
+      if (!ActionsHelper.ReturnIsElementSelected(checkbox))
+      {
+        ActionsHelper.Click(checkbox);
+      }
+    }
 
     public List<string> GetCostTypesSelected(int index)
     {
@@ -75,6 +85,7 @@ namespace ecui_e2e.Pages.CostLibraries
     public List<string> GetListOfItemCodes() => ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byItemCodeTextInput, "title");
 
     public string GetTaxableCheckboxBgColor(int index) => ActionsHelper.ReturnCssValue(_byTaxableCheckboxes, "background-color", index);
+    public void WaitForTheGreenToasterToAppear() => WaitHelper.WaitUntilElementIsVisible(_byGreenToaster);
 
     public bool isItemRowExpanded(int index)
     {
