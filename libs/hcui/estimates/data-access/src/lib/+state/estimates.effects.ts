@@ -22,8 +22,8 @@ import {
   stopSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { combineLatest, EMPTY, merge, of, timer } from 'rxjs';
-import { catchError, filter, map, mapTo, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
+import { EMPTY, merge, of, timer } from 'rxjs';
+import { catchError, filter, map, mapTo, mergeMap, pairwise, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -236,16 +236,22 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   );
 
   initializeCopyEstimateTakeoff$ = createEffect(() =>
-    combineLatest([
-      this.actions$.pipe(ofType(HcuiEstimateActions.setIsOnCopyEstimateTakeoff)),
-      this.estimatesFacade.selectedEstimate$]).pipe(
-        filter(([action, selectedEstimate]) => action.isOnCopyEstimateTakeoff && !!selectedEstimate),
-        switchMap(([_, selectedEstimate]) => {
-          return this.hcuiEstimateService.isValidMcaaToken(selectedEstimate) ?
-            of(HcuiEstimateActions.startCopyEstimateTakeoff()) :
-            of(HcuiEstimateActions.setIsInvalidMcaaToken({ invalid: true }));
-        })
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.setIsOnCopyEstimateTakeoff),
+      filter((action) => action.isOnCopyEstimateTakeoff === true),
+      switchMap((action) =>
+        this.estimatesFacade.selectedEstimate$.pipe(
+          pairwise(),
+          filter(([prev, current]) => !prev && !!current),
+          take(1),
+          switchMap(([_, selectedEstimate]) =>
+            this.hcuiEstimateService.isValidMcaaToken(selectedEstimate)
+              ? of(HcuiEstimateActions.startCopyEstimateTakeoff())
+              : of(HcuiEstimateActions.setIsInvalidMcaaToken({ invalid: true }))
+          )
+        )
       )
+    )
   );
 
   startCopyEstimateTakeoff$ = createEffect(() =>
