@@ -1,7 +1,5 @@
 import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
-import { Guid } from 'guid-typescript';
-import { AssemblyMember } from './assemblyMember';
-import { cloneDeep } from 'lodash';
+import { AssemblyMemberDto } from './assembly-member';
 
 export class AssemblyDto {
   static constraints = {
@@ -20,36 +18,11 @@ export class AssemblyDto {
   variables: Variable[]; // Leave undefined to use regular item formulas
   formulaDefinition: string;
   formulaMetaData: string;
-  members: AssemblyMember[];
+  members: AssemblyMemberDto[];
   note: string;
   imageId: string;
   imageName: string;
   partNumber: string;
   originalId: string;
   isDeleted: boolean;
-  static clone(assembly: AssemblyDto): AssemblyDto {
-    let newAssembly = new AssemblyDto();
-    newAssembly = cloneDeep(assembly);
-    newAssembly.id = undefined;
-    newAssembly.originalId = assembly.id;
-    if (assembly.members) {
-      newAssembly.members = assembly.members.map((m) => {
-        const newAssemblyMember = new AssemblyMember();
-        Object.assign(newAssemblyMember, m);
-        newAssemblyMember.id = Guid.create().toString();
-        return newAssemblyMember;
-      });
-    }
-
-    if (assembly.variables) {
-      newAssembly.variables = assembly.variables.map((v) => {
-        const newAssemblyVariable = new Variable();
-        Object.assign(newAssemblyVariable, v);
-        newAssemblyVariable.id = Guid.create().toString();
-        return newAssemblyVariable;
-      });
-    }
-
-    return newAssembly;
-  }
 }

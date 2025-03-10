@@ -5,6 +5,7 @@ import {
   KeyboardEventKey,
   ViewColumnInfo,
   ViewState,
+  ToolbarHelper
   } from '@hcworkspace/ecui/ui-common';
 
 import {
@@ -13,7 +14,7 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 
 import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-import { ToolbarHelper } from './helpers/ToolbarHelper';
+import { ToolbarHelper } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { EstimateCommands } from './estimate-commands';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
