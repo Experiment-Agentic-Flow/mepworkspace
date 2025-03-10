@@ -54,19 +54,17 @@ export class AssemblyLibrarySearchService {
     );
   }
 
-  getRootFolders(scopeId?: string): Observable<AssemblyLibraryFolderResponse[]> {
+  getRootFolders(categoryId: string): Observable<AssemblyLibraryFolderResponse[]> {
     let queryParams = new URLSearchParams();
-    let categories = scopeId ? scopeId : 'Estimating:Assemblies';
-    queryParams.append('Categories', categories);
+    queryParams.append('Categories', categoryId);
     return this.httpClient.get<AssemblyLibraryFolderResponse[]>(
       `${this.listManagementBaseURI}/contentlist/lists?${queryParams.toString()}`
     ).pipe(map((response) => response.sort((a, b) => a.description.localeCompare(b.description))));
   }
 
-  getFoldersByParentId(parentId: string, scopeId?: string): Observable<AssemblyLibraryFolderResponse[]> {
+  getFoldersByParentId(parentId: string, categoryId: string): Observable<AssemblyLibraryFolderResponse[]> {
     let queryParams = new URLSearchParams();
-    let categories = scopeId ? scopeId : 'Estimating:Assemblies';
-    queryParams.append('Categories', categories);
+    queryParams.append('Categories', categoryId);
     queryParams.append('ParentId', parentId);
     return this.httpClient.get<AssemblyLibraryFolderResponse[]>(
       `${this.listManagementBaseURI}/contentlist/lists?${queryParams.toString()}`);
