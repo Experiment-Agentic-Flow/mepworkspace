@@ -3,7 +3,7 @@ import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 
-import * as SupplyConstants from './supply.constants';
+import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import * as SupplyActions from './supply.actions';
 import { SupplyEntity, GetFaultLevelsRequest } from './supply.models';
 import {
@@ -149,7 +149,7 @@ export class SupplyEffects {
             : checkAndCoerceNumber(supply!.nominalSinglePhaseVoltage, nominalSinglePhaseVoltageOptions!)
         } as GetFaultLevelsRequest;
 
-        if (action.typeOfFaultLevel === SupplyConstants.Phase) {
+        if (action.typeOfFaultLevel === CommonConstants.Phase) {
           getFaultLevelsRequest = {
             ...getFaultLevelsRequest,
             faultCurrent: checkAndCoerceNumber(supply!.phaseFaultLevels!.faultCurrent, phaseFaultLevelsOptions!.faultCurrent),
@@ -158,7 +158,7 @@ export class SupplyEffects {
             re: checkAndCoerceNumber(supply!.phaseFaultLevels!.re, phaseFaultLevelsOptions!.re),
             xe: checkAndCoerceNumber(supply!.phaseFaultLevels!.xe, phaseFaultLevelsOptions!.xe),
           };
-        } else if (action.typeOfFaultLevel === SupplyConstants.Earth) {
+        } else if (action.typeOfFaultLevel === CommonConstants.Earth) {
           getFaultLevelsRequest = {
             ...getFaultLevelsRequest,
             faultCurrent: checkAndCoerceNumber(supply!.earthFaultLevels!.faultCurrent, earthFaultLevelsOptions!.faultCurrent),
@@ -333,7 +333,7 @@ export class SupplyEffects {
           // thus the following code works ok for both NominalVoltage or Phase changes.
           return [
             SupplyActions.getFaultLevels({
-              typeOfFaultLevel: SupplyConstants.Phase,
+              typeOfFaultLevel: CommonConstants.Phase,
               changedProperty: 'NominalVoltage',
               withUlteriorGetEarthFaultLevels: true,
             }),
@@ -354,7 +354,7 @@ export class SupplyEffects {
           // thus the following code works ok for both NominalVoltage or Phase changes.
           return [
             SupplyActions.getFaultLevels({
-              typeOfFaultLevel: SupplyConstants.Earth,
+              typeOfFaultLevel: CommonConstants.Earth,
               changedProperty: 'NominalVoltage',
               withUlteriorGetEarthFaultLevels: false,
             }),
