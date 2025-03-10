@@ -1,9 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 
+import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import * as DistributionBoardActions from './distributionboard.actions';
 import * as DistributionBoardSelectors from './distributionboard.selectors';
-import { BoardLoadingMethodValidationErrorsKey, DetailsValidationErrorsKey } from './distributionboard.selectors';
 import { DiversityMode, ViewDistributionBoard } from './distributionboard.models';
 import { ElectricalConnectionType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
@@ -123,7 +123,7 @@ export class DistributionBoardFacade {
   updateDetailsValidationErrors(isValid: boolean, validationGroup:string, validationName: string): void {
     this.store.dispatch(
       DistributionBoardActions.validityChecked({ 
-        isValid: isValid, validationSection: DetailsValidationErrorsKey, validationGroup: validationGroup, validationName: validationName })
+        isValid: isValid, validationSection: CommonConstants.Details, validationGroup: validationGroup, validationName: validationName })
     );
   }
   
@@ -131,7 +131,7 @@ export class DistributionBoardFacade {
     this.store.dispatch(
       DistributionBoardActions.validityChecked({ 
         isValid: isValid, 
-        validationSection: BoardLoadingMethodValidationErrorsKey, 
+        validationSection: CommonConstants.BoardLoadingMethod, 
         validationGroup: validationGroup, 
         validationName: validationName 
       })
@@ -141,7 +141,7 @@ export class DistributionBoardFacade {
   clearBoardLoadingMethodValidationErrors(validationGroup:string): void {
     this.store.dispatch(
       DistributionBoardActions.groupValidityAsserted({ 
-        validationSection: BoardLoadingMethodValidationErrorsKey, 
+        validationSection: CommonConstants.BoardLoadingMethod, 
         validationGroup: validationGroup 
       })
     );
