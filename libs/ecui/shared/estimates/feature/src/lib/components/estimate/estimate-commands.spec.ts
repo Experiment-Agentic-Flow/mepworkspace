@@ -4,8 +4,7 @@ import {
   CommandRouter,
   KeyboardEventKey,
   ViewColumnInfo,
-  ViewState,
-  ToolbarHelper
+  ViewState
   } from '@hcworkspace/ecui/ui-common';
 
 import {
