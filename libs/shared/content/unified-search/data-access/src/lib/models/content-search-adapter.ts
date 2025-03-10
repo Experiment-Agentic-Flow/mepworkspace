@@ -19,7 +19,7 @@ export interface ContentSearchAdapter {
   loadFilterSubCategories?: (
     filterKey: string,
     filterValue: any,
-    parentCategories: SearchFilterCategory[],
+    parentCategories: SearchFilterCategory[]
   ) => Observable<SearchFilterCategory[]>;
 
   loadResultFilters?: (

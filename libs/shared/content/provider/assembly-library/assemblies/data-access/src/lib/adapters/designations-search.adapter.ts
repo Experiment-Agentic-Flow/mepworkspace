@@ -12,7 +12,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Guid } from 'guid-typescript';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { TranslocoService } from '@ngneat/transloco';
-import { DesignationsApi } from '@hcworkspace/hcui/takeoff/designations/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 export class DesignationsSearchAdapter implements ContentSearchAdapter {
   cachedLengthCountSearchResults: LengthCountAssemblyDetail[] = [];
@@ -27,30 +27,24 @@ export class DesignationsSearchAdapter implements ContentSearchAdapter {
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
-    private designationsApi: DesignationsApi
+    private estimatesApi: EstimatesApi,
   ) {
-      this.categoryId = this.designationsApi.categoryId();
+      this.categoryId = 'Estimating:Designations_' + this.estimatesApi.selectedEstimateId()
   }
 
+  // No keyword search - only return results for the last selected filter
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
     let result: Observable<AssemblyLibrarySearchResponse>;
-    if (!!pagedSearchParams.searchTerm) {
-      result = this.assemblyLibrarySearchService.getAssembliesByKeywordSearch(
-        pagedSearchParams.pageNumber,
-        pagedSearchParams.pageSize,
-        pagedSearchParams.searchTerm
-      );
-    } else {
-      const lastFilter = (pagedSearchParams.filters.length > 0)
-        ? pagedSearchParams.filters[pagedSearchParams.filters.length - 1]
-        : undefined;
 
-      result = this.assemblyLibrarySearchService.getAssemblies(
-        lastFilter?.filterKey,
-        pagedSearchParams.pageNumber,
-        pagedSearchParams.pageSize
-      );
-    }
+    const lastFilter = (pagedSearchParams.filters.length > 0)
+      ? pagedSearchParams.filters[pagedSearchParams.filters.length - 1]
+      : undefined;
+
+    result = this.assemblyLibrarySearchService.getAssemblies(
+      lastFilter?.filterKey,
+      pagedSearchParams.pageNumber,
+      pagedSearchParams.pageSize
+    );
 
     return result.pipe(
       tap((response) => (this.cachedLengthCountSearchResults = [...response.items])),
@@ -82,7 +76,6 @@ export class DesignationsSearchAdapter implements ContentSearchAdapter {
               filterHeading: folder.description,
               filterKey: folder.id,
               hasChildren: folder.hasChildren,
-              scopeId: this.categoryId,
             } as SearchFilterCategory)
         )
       )
@@ -99,7 +92,6 @@ export class DesignationsSearchAdapter implements ContentSearchAdapter {
               filterHeading: folder.description,
               filterKey: folder.id,
               hasChildren: folder.hasChildren,
-              scopeId: this.categoryId,
             } as SearchFilterCategory)
         )
       )

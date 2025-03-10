@@ -115,7 +115,7 @@ export class SearchFilterEffects extends ScopedEffects {
       ofType(SearchFilterActions.filterCategoriesSelected, SearchFilterActions.filterCategoriesAutoSelected),
       withLatestFrom(
         this.searchFilterFacade.selectedFilterCategories$,
-        this.searchProviderFacade.selectedSearchProvider$,
+        this.searchProviderFacade.selectedSearchProvider$
       ),
       filter(([, selectedFilters]) => {
         const lastSelectedFilter = [...selectedFilters].pop();
