@@ -906,7 +906,8 @@ export class EstimateItem extends EstimateItemBase {
     if (!wbsItem) {
       const wbsTypes = this.estimate.wbsTypes.getAll();
       const wbsType = wbsTypes.firstOrDefault((wt) => wt.code === wbsTypeCode);
-      if (wbsType) wbsItem = wbsType.unassignedWbsItem;
+      if (wbsType) 
+        wbsItem = wbsType.unassignedWbsItem;
     }
 
     if (wbsItem) {

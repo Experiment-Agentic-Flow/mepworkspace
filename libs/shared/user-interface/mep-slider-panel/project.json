@@ -15,11 +15,9 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/user-interface/mep-slider-panel/src/test.ts",
-        "tsConfig": "libs/shared/user-interface/mep-slider-panel/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/user-interface/mep-slider-panel/karma.conf.js"
+        "jestConfig": "libs/shared/user-interface/mep-slider-panel/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-slider-panel"]
     }

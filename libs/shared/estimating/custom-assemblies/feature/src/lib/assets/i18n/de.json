@@ -52,6 +52,7 @@
     "editDesignationButtonTooltip": "[Edit a designation]"
   },
   "assemblyDetailsGrid": {
+    "quotedItem": "[Quoted?]",
     "itemDescription": "Artikelbeschreibung",
     "size": "Abmessung",
     "base": "Basis",
