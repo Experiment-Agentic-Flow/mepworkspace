@@ -380,6 +380,19 @@
       ></twineworkspace-add-estimate-item>
     </twineworkspace-bs-component-modal>
 
+    <twineworkspace-bs-component-modal
+      #chooseWbsItemDialog
+      backgroundColor="#F3F3F7"
+      [style]="chooseModalStyle"
+      class="h-100 p-4"
+      >
+      <twineworkspace-choose-wbsitem
+        #chooseWbsItemComponent
+        (okClicked)="closeChooseWbsItemDialog($event, true)"
+        (cancelClicked)="closeChooseWbsItemDialog($event, false)"
+      ></twineworkspace-choose-wbsitem>
+    </twineworkspace-bs-component-modal>
+
     <twineworkspace-bs-component-modal [id]="'choose-modal'" [class]="['h-100', 'p-4']" [backgroundColor]="'#EAEAEF'"
       [style]="chooseModalStyle" #chooseBoxDialog>
       <twineworkspace-choose-box
