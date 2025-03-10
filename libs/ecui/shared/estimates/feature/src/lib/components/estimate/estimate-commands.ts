@@ -8,7 +8,6 @@ import {
   } from '@hcworkspace/ecui/ui-common';
 import {
   FindCommandNames,
-  ToolbarHelper,
   SpreadsheetClipboard
 } from '@hcworkspace/ecui/ui-common';
 import {

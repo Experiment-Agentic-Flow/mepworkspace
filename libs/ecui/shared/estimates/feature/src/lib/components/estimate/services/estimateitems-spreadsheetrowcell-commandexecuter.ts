@@ -20,7 +20,8 @@ import {
   } from '@hcworkspace/ecui/utils-common-model';
 import { ViewInfoKeys } from '@hcworkspace/ecui/ui-common';
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from '@hcworkspace/ecui/ui-common';
-import { CommandState, ViewRec, ToolbarHelper } from '@hcworkspace/ecui/ui-common';
+import { CommandState, ViewRec } from '@hcworkspace/ecui/ui-common';
+import { ToolbarHelper } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import {
   SpreadsheetClipboard,
   SpreadsheetClipboardCell,

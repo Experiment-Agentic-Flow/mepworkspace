@@ -1140,8 +1140,9 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
           if (this.isChoosable && this.isChoosable(dataItem, columnInfo.fieldName).isChoosableColumn) {
             if (isF2) {
               this.cellDblClicked.emit({event: undefined, rowIndex: rowIndex, columnIndex: columnIndex});
-            } else if ( ! this.isAutoCompleteEditor(columnInfo)) 
+            } else if ( ! this.isAutoCompleteEditor(columnInfo)) {
               break;
+            }
           }
 
           if (this.isAutoCompleteEditor(columnInfo) && isF2) {

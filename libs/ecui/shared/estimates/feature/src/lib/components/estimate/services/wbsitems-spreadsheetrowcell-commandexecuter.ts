@@ -2,7 +2,8 @@
 import { ConfirmModalData, SnackbarService, ViewState } from "@hcworkspace/ecui/ui-common";
 import { FormatParse, RepositoryById, UndoRedoStack } from "@hcworkspace/ecui/utils-common";
 import { ChangeMethod, ColumnInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
-import { ViewRow, ViewGroupRow, ViewGroupEndRow, ToolbarHelper } from "@hcworkspace/ecui/ui-common";
+import { ViewRow, ViewGroupRow, ViewGroupEndRow } from "@hcworkspace/ecui/ui-common";
+import { ToolbarHelper } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { CommandState, ViewRec } from "@hcworkspace/ecui/ui-common";
 import { SpreadsheetClipboard, SpreadsheetClipboardCell } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
