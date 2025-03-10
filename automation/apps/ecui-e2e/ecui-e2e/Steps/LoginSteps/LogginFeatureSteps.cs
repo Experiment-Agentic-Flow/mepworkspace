@@ -11,12 +11,13 @@ namespace ecui_e2e.Steps.LoginSteps
   public class LogginFeatureSteps
   {
     private WebDriverManager _webDriverManager;
-    private ProjectHelper _projectHelper;
-
-    public LogginFeatureSteps(WebDriverManager webDriverManager, ProjectHelper projectHelper)
+    private WaitHelper _waitHelper;
+    private NavigationHelper _navigationHelper;
+    public LogginFeatureSteps(WebDriverManager webDriverManager, ProjectHelper projectHelper, WaitHelper wait,NavigationHelper navigationHelper)
     {
       _webDriverManager = webDriverManager;
-      _projectHelper = projectHelper;
+      _waitHelper = wait;
+      _navigationHelper = navigationHelper;
     }
 
     [Given(@"the estimator for (.*) has logged in")]
@@ -28,10 +29,9 @@ namespace ecui_e2e.Steps.LoginSteps
     [Then(@"the estimator is presented with the estimates page")]
     public void ThenTheEstimatorIsPresentedWithTheAllEstimatesPage()
     {
-      WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("estimates");
+      _waitHelper.WaitUntilUrlContains("estimates");
 
-      string URL = _projectHelper.GetUrl();
+      string URL = _navigationHelper.GetCurrentUrl();
       Assert.Equal(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates", URL);
     }
   }
