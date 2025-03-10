@@ -426,6 +426,13 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
   });
 
   describe('total price column ', () => {
+    it('should return null if a quotedItem', () => {
+      const assemblyGridDefinition = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const item = { price: 10, quantity: 5, isQuotedItem: true } as AssemblyItemUi;
+      expect(assemblyGridDefinition['totalPrice'].calculateCellValue(item)).toBeNull();
+
+    });
+
     it('should return the correct total price when call calculateCellValue', () => {
       const assemblyGridDefinition = TestBed.inject(AssemblyDetailsGridColumnDefinition);
       const item = { price: 10, quantity: 5 } as AssemblyItemUi;
