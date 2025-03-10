@@ -1,0 +1,13 @@
+@import 'trimbleThemes/theme.scss';
+
+.popup-content-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: space-between;
+}
+
+.description {
+  padding: 8px 24px;
+  font-size: $font-size-14;
+}

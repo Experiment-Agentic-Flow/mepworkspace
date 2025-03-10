@@ -8,6 +8,7 @@ import {
   PopupResponse,
   PopupType,
   ProductDetailsFile,
+  ReplaceFilesPopupDescription,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { PopupControlService } from '../popup/popup-control.service';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
@@ -20,11 +21,11 @@ describe('DownloadFilesService', () => {
 
   beforeEach(() => {
     const popupControlServiceMock = {
-      popupDescription: new BehaviorSubject<boolean>(false),
-      popupResponse: new BehaviorSubject<boolean>(false),
+      replaceFilesPopupDescription: new BehaviorSubject<ReplaceFilesPopupDescription>(null),
+      popupResponse: new BehaviorSubject<string>(PopupResponse.Replace),
       showFileReplacePopup: new BehaviorSubject<boolean>(false),
       switchPopup: jest.fn(),
-      setPopupDescription: jest.fn(),
+      setReplaceFilesPopupDescription: jest.fn(),
     };
     downloadFiles$ = new BehaviorSubject<DownloadFile[]>([]);
     mockDownloadFilesFacade = {
@@ -290,7 +291,7 @@ describe('DownloadFilesService', () => {
 
       const spySwitchPopup = jest.spyOn(service['popupControlService'], 'switchPopup');
       popupControlService.popupResponse.next(PopupResponse.Replace);
-      popupControlService.popupDescription.next({ fileName: 'test', fileCount: 2 });
+      popupControlService.replaceFilesPopupDescription.next({ fileName: 'test', filesCount: 2 });
 
       const response = await service['showReplacePopup'](existingFileCount, firstExistingFileName);
 

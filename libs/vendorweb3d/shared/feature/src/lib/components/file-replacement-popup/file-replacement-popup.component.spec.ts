@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FileReplacementPopupComponent } from './file-replacement-popup.component';
 import { PopupControlService } from '../../services/popup/popup-control.service';
-import { PopupDescription, PopupResponse, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
+import { ReplaceFilesPopupDescription, PopupResponse, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { BehaviorSubject } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
@@ -14,7 +14,7 @@ describe('FileReplacementPopupComponent', () => {
     const popupControlServiceMock = {
       setPopupResponse: jest.fn(),
       switchPopup: jest.fn(),
-      popupDescription: new BehaviorSubject<PopupDescription>(null),
+      replaceFilesPopupDescription: new BehaviorSubject<ReplaceFilesPopupDescription>(null),
     };
 
     await TestBed.configureTestingModule({
@@ -46,20 +46,20 @@ describe('FileReplacementPopupComponent', () => {
   });
 
   it('should set description correctly for single file', () => {
-    const description: PopupDescription = { fileCount: 1, fileName: 'test' };
+    const description: ReplaceFilesPopupDescription = { filesCount: 1, fileName: 'test' };
     component['setDescription'](description);
     expect(component.description).toBe('“test” already exists. Replacing it will overwrite its existing contents.');
   });
 
   it('should set description correctly for multiple files', () => {
-    const description: PopupDescription = { fileCount: 3, fileName: 'test' };
+    const description: ReplaceFilesPopupDescription = { filesCount: 3, fileName: 'test' };
     component['setDescription'](description);
     expect(component.description).toBe('3 files including “test” already exist. Replacing them will overwrite their existing contents.');
   });
 
-  it('should subscribe to popupDescription on init and update description', () => {
-    const description: PopupDescription = { fileCount: 2, fileName: 'test' };
-    popupControlService.popupDescription.next(description);
+  it('should subscribe to replaceFilesPopupDescription on init and update description', () => {
+    const description: ReplaceFilesPopupDescription = { filesCount: 2, fileName: 'test' };
+    popupControlService.replaceFilesPopupDescription.next(description);
     fixture.detectChanges();
     expect(component.description).toBe('2 files including “test” already exist. Replacing them will overwrite their existing contents.');
   });
