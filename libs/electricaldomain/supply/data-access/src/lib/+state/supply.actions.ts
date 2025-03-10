@@ -81,7 +81,3 @@ export const groupValidityAsserted = createAction(
     '[Supply Settings] Group Validity Asserted',
      props<{ validationSection:string, validationGroup:string }>()
 );
-export const subGroupValidityAsserted = createAction(
-    '[Supply Settings] Subgroup Validity Asserted',
-     props<{ validationSection:string, validationGroup:string, validationNameStartsWith: string }>()
-);
