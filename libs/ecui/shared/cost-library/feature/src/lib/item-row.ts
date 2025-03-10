@@ -173,9 +173,9 @@ export class ItemRow {
 
   get id(): string {
     let id = '';
-    if (this.item && this.item.id) id = this.item.id;
+    if (this.item && this.item.id) 
+      id = this.item.id;
 
-    //console.log("asked for id of item:" + id);
     return id;
   }
 
