@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, ViewChild, OnInit, OnDestroy, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
-import { ContextMenu } from "@hcworkspace/ecui/ui-common";
+import { ContextMenu, ToolbarHelper } from "@hcworkspace/ecui/ui-common";
 import {
   FlexGrid, Row, SelectionMode, KeyAction, CellType, FormatItemEventArgs, CellRangeEventArgs
 } from '@mescius/wijmo.grid';
@@ -33,7 +33,6 @@ import { SpreadsheetColumnCommandNames } from './spreadsheet-command/spreadsheet
 import { ColumnInfoOperations, ColumnOperationData, ColumnPopupComponent } from './column-popup.component';
 import { SpreadsheetRowCellCommandNames } from './spreadsheet-command/spreadsheetrowcell-commandnames';
 import { InputUtils } from '../common/input-utils';
-import { ToolbarHelper } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/helpers/ToolbarHelper';
 import { BannerService } from '../banner/banner-service';
 import { EstimateItemCommandNames } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/services/estimateitem-commandnames";
 import { GridOptions, RowHeight } from './grid-options-popup.component';
