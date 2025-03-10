@@ -3,7 +3,6 @@
  */
 
 import { TestBed } from '@angular/core/testing';
-import { Validators } from '@angular/forms';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SelectionOptions, SelectionService } from './selection.service';
 

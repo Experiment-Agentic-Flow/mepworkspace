@@ -3,7 +3,7 @@ import { QuickListItemComponent } from './quick-list-item.component';
 import { MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { CustomToastControlService } from '@hcworkspace/sxmobile/shared/feature';
 import { By } from '@angular/platform-browser';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
@@ -27,8 +27,8 @@ describe('QuickListItemComponent', () => {
     updateCustomQuickListItemName: jest.fn(),
   });
 
-  const toastService: MepToastService = <any>{
-    success() {},
+  const toastService: CustomToastControlService = <any>{
+    showToast() {},
   };
 
   beforeEach(async () => {
@@ -36,7 +36,7 @@ describe('QuickListItemComponent', () => {
       declarations: [QuickListItemComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-        { provide: MepToastService, useFactory: () => toastService },
+        { provide: CustomToastControlService, useFactory: () => toastService },
         {
           provide: SxmobileQuickListFacade,
           useFactory: () => quickListFacadeStub,
@@ -100,15 +100,15 @@ describe('QuickListItemComponent', () => {
     const component = fixture.componentInstance;
     const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
     const removeFromQuickListSpy = jest.spyOn(quickListFacade, 'removeFromQuickList');
-    const toastService = TestBed.inject(MepToastService);
-    jest.spyOn(toastService, 'success');
+    const toastService = TestBed.inject(CustomToastControlService);
+    jest.spyOn(toastService, 'showToast');
 
     component.selectedProject = mockProjects[0];
     component.productItem = { id: '2', productName: 'prodName' };
     component.removeFromQuickList();
 
     expect(removeFromQuickListSpy).toHaveBeenCalledWith(component.selectedProject.id, component.productItem.id);
-    expect(toastService.success).toHaveBeenCalled();
+    expect(toastService.showToast).toHaveBeenCalled();
   });
 
   describe('handleAddComment', () => {

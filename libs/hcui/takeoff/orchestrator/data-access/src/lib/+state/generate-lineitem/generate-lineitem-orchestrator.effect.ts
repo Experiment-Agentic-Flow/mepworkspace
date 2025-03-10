@@ -1,15 +1,16 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { mapToEstimateLineItem } from '@hcworkspace/hcui/takeoff/orchestrator/util';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroup, TakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { cloneDeep } from 'lodash';
-import { zip } from 'rxjs';
+import { of, zip } from 'rxjs';
 import { map, switchMap, take } from 'rxjs/operators';
 import { TakeoffOrchestratorDataAccessStateServiceInterface } from '../../application-services/state.service';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
@@ -18,6 +19,8 @@ import { generateLineItem } from '../takeoff-orchestrator.actions';
 
 @Injectable()
 export class GenerateLineItemOrchestratorEffects {
+  private readonly hcuiWbsApi = inject(HcuiWbsApi);
+
   constructor(
     private actions$: Actions,
     private coreTakeoffFacade: CoreTakeoffFacade,
@@ -40,7 +43,7 @@ export class GenerateLineItemOrchestratorEffects {
           this.stateService.currentAnnotation$,
           this.stateService.selectedDrawing$,
           this.stateService.selectedEstimateId$,
-          this.stateService.selectedNodesExtended$,
+          of(this.hcuiWbsApi.suggestedTags()),
           this.automaticFittingsFacade.isFittingGenerationEnabled$,
           this.automaticFittingsFacade.fittingsSolutions$
         ).pipe(
@@ -51,7 +54,7 @@ export class GenerateLineItemOrchestratorEffects {
               annotationGroup,
               drawing,
               estimateId,
-              selectedNodesExtended,
+              suggestedTags,
               isAutoFittingsEnabled,
               fittingsSolutions,
             ]) => {
@@ -66,7 +69,7 @@ export class GenerateLineItemOrchestratorEffects {
 
               //cant map assembly children wbs data until the child assembly items have been mapped.
               const estimateLineItem: EstimateLineItem = {
-                ...this.mapWbs(partialEstimateLineItem, selectedNodesExtended),
+                ...this.mapWbs(partialEstimateLineItem, suggestedTags),
               } as EstimateLineItem;
 
               //When auto fittings toggle is ON, AF preview ON and has a length based annotation that was drawing on the canvas,

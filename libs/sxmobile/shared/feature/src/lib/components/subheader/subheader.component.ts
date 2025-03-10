@@ -44,12 +44,14 @@ export class SubheaderComponent implements OnInit {
     this.infoBtnClick.emit(true);
   }
 
-  onEnterSearch(): void {
-    this.searchInput.nativeElement.blur();
-    const value = this.searchControl.value.trim();
-    if (value.length > 0) {
-      this.searchValueChanged.emit(value);
-      this.showCancelBtn = true;
+  onEnterSearch(event: KeyboardEvent): void {
+    if (event.key === 'Enter') {
+      this.searchInput.nativeElement.blur();
+      const value = this.searchControl.value;
+      if (value.length > 0) {
+        this.searchValueChanged.emit(value);
+        this.showCancelBtn = true;
+      }
     }
   }
 

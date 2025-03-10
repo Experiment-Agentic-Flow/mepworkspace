@@ -1,12 +1,12 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { PresetList, ProductTileType, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
+import { ProcurementProject, ProductItem, CustomToastTypesEnum } from '@hcworkspace/sxmobile/shared/model';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { combineLatest, map, Subject, takeUntil } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
-import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
+import { CustomToastControlService, PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-product-tile',
@@ -26,8 +26,9 @@ export class ProductTileComponent implements OnInit, OnDestroy {
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
     private quickListFacade: SxmobileQuickListFacade,
-    private toastService: MepToastService,
-    private popupControlService: PopupControlService
+    private popupControlService: PopupControlService,
+    private customToastControlService: CustomToastControlService,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -67,12 +68,29 @@ export class ProductTileComponent implements OnInit, OnDestroy {
 
   addToQuickList(productItem) {
     this.quickListFacade.addToQuickList(this.selectedProject?.id, productItem);
-    this.toastService.success('Product was added to the Quick List successfully', null, 750);
+
+    /* istanbul ignore next */
+    this.customToastControlService.showToast({
+      message: 'Product was added to the Quick List successfully',
+      duration: 750,
+      customType: CustomToastTypesEnum.CustomSuccess,
+      showCloseButton: true,
+      actionButton: {
+        text: 'Review',
+        callback: () => this.redirectToQuickList(),
+      },
+    });
   }
 
   removeFromQuickList(productItem) {
     this.quickListFacade.removeFromQuickList(this.selectedProject?.id, productItem.id);
-    this.toastService.success('Product was removed from Quick List successfully', null, 750);
+
+    this.customToastControlService.showToast({
+      message: 'Product was removed from Quick List successfully',
+      duration: 750,
+      customType: CustomToastTypesEnum.CustomSuccess,
+      showCloseButton: true,
+    });
   }
 
   findProductInQuickList(product: ProductItem) {
@@ -94,5 +112,9 @@ export class ProductTileComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+  }
+
+  redirectToQuickList(): void {
+    this.router.navigate([`quick-list/${this.selectedProject.id}`]);
   }
 }

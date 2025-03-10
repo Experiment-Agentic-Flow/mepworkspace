@@ -23,7 +23,6 @@ import {
   EstimatesFacade,
   EstimateItemHistoryService,
   EstimateItemsFacade,
-  BrowserListItem,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription } from 'rxjs';
@@ -34,7 +33,7 @@ import {
 } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
 import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
-import { ContextMenu, EmptyStateData } from "@hcworkspace/ecui/ui-common";
+import { ContextMenu, EmptyStateData, ToolbarHelper, ToolbarItem } from "@hcworkspace/ecui/ui-common";
 import {
   WbsTypeClients,
   WbsEstimateIntersectDto,
@@ -83,6 +82,7 @@ import { EstimateItemHelper } from './helpers/EstimateItemHelper';
 import { FormulaEngineManager } from './view/formulaengine-manager';
 import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { AddEstimateItemComponent } from '@hcworkspace/ecui/shared/components';
+import { ChooseWbsItemComponent } from '@hcworkspace/ecui/shared/components';
 import { SidePanelComponent } from 'libs/ecui/ui-common/src/lib/components/side-panel/side-panel.component';
 import {
   BsConfirmModalComponent,
@@ -129,7 +129,6 @@ import { TotalsPageItemDto } from '../../data/totalspageitemdto';
 import { EstimateDataAccess } from '../../services/EstimateDataAccess';
 import { EstimateItemNotifier, EstimateViewRecManager } from '../../data/EstimateViewRecManager';
 import { TypeId } from '../../data/TypeId';
-import { ToolbarHelper } from './helpers/ToolbarHelper';
 import { UnitRepository, UnitService } from '@hcworkspace/ecui/shared/units/data-access';
 import { ModalAdapter } from 'libs/ecui/ui-common/src/lib/components/modals/modal-adapter';
 import { EstimateItemCommandExecuter } from './services/estimateitem-commandexecuter';
@@ -142,6 +141,7 @@ import { HostListener } from '@angular/core';
 import { EstimateViewSortOrGroup } from '../../views/EstimateViewSortOrGroup';
 import { EstimateStatusBar } from './estimate-statusbar';
 import {
+  BrowserListItem,
   CostCategory,
   CostLibraryDto,
   CostLibraryItemService,
@@ -308,6 +308,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild("spreadsheet") spreadsheet: SpreadsheetComponent;
   @ViewChild("estimateAddItemPopup") estimateAddItemPopup: BsComponentModalComponent;
   @ViewChild("estimateAddItem") estimateAddItem: AddEstimateItemComponent;
+  @ViewChild("chooseWbsItemDialog") chooseWbsItemDialog: BsComponentModalComponent;
+  @ViewChild("chooseWbsItemComponent") chooseWbsItemComponent: ChooseWbsItemComponent;
   @ViewChild("sidePanel") sidePanel: SidePanelComponent;
   @ViewChild("viewModal") viewModal: BsComponentModalComponent;
   @ViewChild("viewPopup") viewPopup: ViewPopupComponent;
@@ -370,11 +372,25 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   readonly fieldNameForAlternateIds = Estimate.nameof("info") + "." + EstInfo.nameof("alternateWbsTypeIds");
 
+  toolbarItems: ToolbarItem[] = [
+    new ToolbarItem('refresh', 'refresh', SpreadsheetRowCellCommandNames.Refresh),
+    new ToolbarItem('undo', 'undo', SpreadsheetRowCellCommandNames.Undo),
+    new ToolbarItem('redo', 'redo', SpreadsheetRowCellCommandNames.Redo),
+    new ToolbarItem('addNew', 'add', SpreadsheetRowCellCommandNames.AddNew),
+    new ToolbarItem('delete', 'delete', SpreadsheetRowCellCommandNames.Delete),
+    new ToolbarItem('cut', 'content_cut', SpreadsheetRowCellCommandNames.ClipboardCut),
+    new ToolbarItem('copy', 'content_copy', SpreadsheetRowCellCommandNames.ClipboardCopy),
+    new ToolbarItem('paste', 'content_paste', SpreadsheetRowCellCommandNames.ClipboardPaste),
+    new ToolbarItem('reprice', 'reprice.svg', EstimateItemCommandNames.RepriceEstimateItem, true),
+    new ToolbarItem('print', 'print', SpreadsheetRowCellCommandNames.PrintView),
+    new ToolbarItem('export', 'content_export', SpreadsheetRowCellCommandNames.ExportView)
+  ];
+
   // Helpers
   // tslint:disable: member-ordering
   readonly chipHelper: ChipHelper = new ChipHelper(this.viewState);
   readonly panelToolbarHelper: PanelToolbarHelper = new PanelToolbarHelper(this.createPanelToolbarItems());
-  readonly toolbarHelper: ToolbarHelper = new ToolbarHelper(this.translation);
+  readonly toolbarHelper: ToolbarHelper = new ToolbarHelper(this.translation, this.toolbarItems);
 
   private _gridOptions: GridOptions;
   get gridOptions() {
@@ -1777,6 +1793,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.translationLanguageChanged = undefined;
     }
 
+    if (this.transition.translationLanguageChanged) {
+      this.transition.translationLanguageChanged.destroy();
+      this.transition.translationLanguageChanged = undefined;
+    }
+ 
     if (this._selectionChangedSubscription) {
       this._selectionChangedSubscription.unsubscribe();
       this._selectionChangedSubscription = undefined;
@@ -1814,6 +1835,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.modalAdapters.push(
       new ModalAdapter("estimateItemExplorer", this.itemExplorerDialog, this.itemExplorerComponent)
     );
+    this.modalAdapters.push(new ModalAdapter("chooseWbsItem", this.chooseWbsItemDialog, this.chooseWbsItemComponent));    
     this.modalAdapters.push(new ModalAdapter("chooseBox", this.chooseBoxDialog, this.chooseBoxComponent));    
     this.modalAdapters.push(new ModalAdapter("chooseCrew", this.chooseCrewDialog, this.chooseCrewComponent)
     );    
@@ -1858,6 +1880,21 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
   }
 
+  showChooseWbsItemDialog() {
+    this.executeCommand(EstimateItemCommandNames.ChooseWbsItem);
+  }
+
+  closeChooseWbsItemDialog(event: string, confirmClicked: boolean) {
+    const modalAdapter = this.modalAdapters.firstOrDefault(mw => mw.id == "chooseWbsItem");
+    if (modalAdapter) {
+      if (confirmClicked) {
+        modalAdapter.confirmClicked(event);
+      } else {
+        modalAdapter.cancelClicked();
+      }
+    }
+  }
+
   get viewTypeIsEstimateItem(): boolean {
     const viewInfo = this.viewState.getViewInfo();
     return viewInfo && viewInfo.viewRecTypeId === TypeId.EstimateItem;
@@ -1877,7 +1914,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return true;
   }
 
-  closeEstimateAddItemPopup(event: [AddEstimateTakeoffItem[], string[]], confirmClicked: boolean) {
+  closeEstimateAddItemPopup(event: { takeoffItems?: AddEstimateTakeoffItem[], attributeWbsTypeIds?: string[]}, confirmClicked: boolean) {
     if (this.estimateAddItemPopup) {
       // Hide it first or it'll cover busy spinner
       this.estimateAddItemPopup.hide();
@@ -1885,8 +1922,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       //this.estimateAddItem.clear();
     }
 
-    if (confirmClicked && event[0]) {
-      const takeoffItems = event[0] as AddEstimateTakeoffItem[];
+    if (confirmClicked && event?.takeoffItems) {
+      const takeoffItems = event.takeoffItems;
       if (takeoffItems.length) {
         this.estimateIsLoading = true;
 
@@ -1904,7 +1941,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
 
     //save selected wbs attributes even if cancel the dialog
-    this.estimate.info.attributeWbsTypeIds = event[1];
+    this.estimate.info.attributeWbsTypeIds = event.attributeWbsTypeIds ?? [];
     this.transition.updateEstimate();
   }
 
@@ -3193,6 +3230,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   openChooseBoxDialog() {
+
     const modalAdapter = this.modalAdapters.firstOrDefault(ma => ma.id == "chooseBox");
 
     if (modalAdapter) {
@@ -3275,7 +3313,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   get chooseModalStyle(): { [key: string]: string } {
-    const style = { width: "500px", left: "calc(50% - 250px)", height: "auto" };
+    const style = { width: "600px", left: "calc(50% - 300px)", height: "auto" };
 
     return style;
   }
@@ -3303,7 +3341,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
       if (!(isCostCodeField || isCostCodeByNameField)) {
         if (this.isChoosable && this.isChoosable(row.dataItem, columnInfo.fieldName).canOpenChooser) {
-          this.openChooseBoxDialog();
+          //this.openChooseBoxDialog();
+          this.showChooseWbsItemDialog();          
         }
       } else {
         const cit = estItem.getCostItemAndTypeFromFieldName(columnInfo.fieldName);        
@@ -3345,8 +3384,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       case KeyboardEventKey.F2: {
         const selection = this.viewState.getSelection();
         if (selection.isSingleCell) {
-          //this.openChooseBox(selection.range.row1, selection.range.column1, "k");
-          this.openChooseBoxDialog();
+          //this.openChooseBoxDialog();
+          this.showChooseWbsItemDialog();
         }
 
         break;

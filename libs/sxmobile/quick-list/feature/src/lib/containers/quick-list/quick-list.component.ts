@@ -6,6 +6,8 @@ import { combineLatest, debounceTime, distinctUntilChanged, map, Subject, takeUn
 import {
   CreateRequisitionRequest,
   CUSTOM_ITEM,
+  CustomToastTypesEnum,
+  DeliveryAddresses,
   mainRoutes,
   ProcurementProject,
   ProductItem,
@@ -15,12 +17,13 @@ import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
+import { CustomToastControlService } from '@hcworkspace/sxmobile/shared/feature';
 
 @Component({
   selector: 'mep-quick-list',
   templateUrl: './quick-list.component.html',
   styleUrl: './quick-list.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('editNameInput') editNameInput!: ElementRef;
@@ -33,7 +36,7 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   today = new Date().setHours(0, 0, 0, 0);
   isMobile: boolean = false;
   isTablet: boolean = false;
-  formattedAddresses: string[] = [];
+  deliveryAddresses: DeliveryAddresses[] = [];
   isNameEditing: boolean = false;
   quickListName: string = '';
   maxRequisitionNameLength = 100;
@@ -49,7 +52,8 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     private projectFacade: SxmobileProjectsFacade,
     private quickListFacade: SxmobileQuickListFacade,
     private toastService: MepToastService,
-    private breakpointObserver: BreakpointObserver
+    private breakpointObserver: BreakpointObserver,
+    private customToastControlService: CustomToastControlService
   ) {}
 
   navigateBack(): void {
@@ -77,7 +81,12 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
       });
 
     this.quickListFacade.isSubmitRequisitionSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService.success('Request was submitted successfully.', null, 1000);
+      this.customToastControlService.showToast({
+        message: 'Request was submitted successfully.',
+        duration: 1000,
+        customType: CustomToastTypesEnum.CustomSuccess,
+        showCloseButton: true,
+      });
 
       this.showSpinner = false;
 
@@ -87,7 +96,12 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     });
 
     this.quickListFacade.isSubmitRequisitionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService.error('Failed to submit request. Please try again', null, 1000);
+      this.customToastControlService.showToast({
+        message: 'Failed to submit request. Please try again',
+        duration: 1000,
+        customType: CustomToastTypesEnum.CustomError,
+        showCloseButton: true,
+      });
 
       this.showSpinner = false;
     });
@@ -128,12 +142,12 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     this.projectFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
       this.showSpinner = true;
 
-      if (project?.formattedDeliveryAddresses?.length > 0) {
+      if (project?.deliveryAddresses?.length > 0) {
         this.selectedProject = project;
-        this.form.get('deliverTo')?.setValue(project?.formattedDeliveryAddresses[0]);
-        this.formattedAddresses = project?.formattedDeliveryAddresses;
+        this.form.get('deliverTo')?.setValue(project?.deliveryAddresses[0].id);
+        this.deliveryAddresses = project?.deliveryAddresses;
 
-        if (project?.formattedDeliveryAddresses.length <= 1) {
+        if (project?.deliveryAddresses.length <= 1) {
           this.form.get('deliverTo')?.disable();
         } else {
           this.form.get('deliverTo')?.enable();
@@ -212,6 +226,7 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     let payload: CreateRequisitionRequest = {
       projectId: this.selectedProject.id,
       requisitionName: this.quickListName,
+      deliveryAddressId: this.form.get('deliverTo')?.value,
       items: this.prepareRequisitionItems(),
       needByDate: utcMidnight,
     };
@@ -220,10 +235,7 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
       payload = { ...payload, comment: this.form.get('comment')?.value };
     }
 
-    // merge comment field with selected address
-    const selectedAddress = this.form.get('deliverTo')?.value;
-
-    payload = { ...payload, comment: `${payload.comment?.trim() || ''} ${selectedAddress}` };
+    payload = { ...payload, comment: `${payload.comment?.trim() || ''}` };
 
     this.quickListFacade.submitQuickList(payload);
   }
