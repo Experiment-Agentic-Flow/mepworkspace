@@ -3,9 +3,7 @@ import { createReducer, on, Action } from '@ngrx/store';
 import * as SupplyActions from './supply.actions';
 import { SupplyEntity } from './supply.models';
 import { Dictionary } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { SupplyFaultLevelsComponent } from 
-  'libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels.component';
-import { FaultConditionsValidationErrorsKey } from './supply.selectors';
+import * as SupplyConstants from './supply.constants';
 
 export const SUPPLY_FEATURE_KEY = 'supply';
 
@@ -109,19 +107,23 @@ const reducer = createReducer(
   })),
   on(SupplyActions.update3PhaseVoltageFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
-  on(SupplyActions.getFaultLevels, (state) => ({ ...state, loaded: false, error: null })),
+  on(SupplyActions.getFaultLevels, (state) => ({ 
+    ...state, 
+    loaded: false, 
+    error: null 
+  })),
   // #region ============================================================================================================================
   on(SupplyActions.getFaultLevelsSuccess, (state, { typeOfFaultLevel, faultLevels }) => {
 
-    if (typeOfFaultLevel === "Phase") {
+    if (typeOfFaultLevel === SupplyConstants.Phase) {
 
       const commonKeyRoot: string =
-        `${SupplyFaultLevelsComponent.validationGroup}.${SupplyFaultLevelsComponent.phaseFaultLevelValidationNamePrefix}`;
+        `${SupplyConstants.FaultLevels}.${SupplyConstants.phaseFaultLevel}`;
 
-      const updatedValidationErrors = Object.keys(state.validationErrors[FaultConditionsValidationErrorsKey] ?? {})
+      const updatedValidationErrors = Object.keys(state.validationErrors[SupplyConstants.FaultConditionsValidationErrorsKey] ?? {})
         .filter(key => !key.startsWith(commonKeyRoot))
         .reduce((valErrs, key) => {
-          valErrs[key] = state.validationErrors[FaultConditionsValidationErrorsKey][key];
+          valErrs[key] = state.validationErrors[SupplyConstants.FaultConditionsValidationErrorsKey][key];
           return valErrs;
         }, {} as Dictionary<string, boolean>);
 
@@ -130,7 +132,7 @@ const reducer = createReducer(
         loaded: true,
         validationErrors: {
           ...state.validationErrors,
-          [FaultConditionsValidationErrorsKey]: updatedValidationErrors,
+          [SupplyConstants.FaultConditionsValidationErrorsKey]: updatedValidationErrors,
         },
         supplyEntity: {
           ...state.supplyEntity,
@@ -150,15 +152,15 @@ const reducer = createReducer(
         },
       });
     }
-    else if (typeOfFaultLevel === "Earth") {
+    else if (typeOfFaultLevel === SupplyConstants.Earth) {
 
       const commonKeyRoot: string =
-        `${SupplyFaultLevelsComponent.validationGroup}.${SupplyFaultLevelsComponent.earthFaultLevelValidationNamePrefix}`;
+        `${SupplyConstants.FaultLevels}.${SupplyConstants.earthFaultLevel}`;
 
-      const updatedValidationErrors = Object.keys(state.validationErrors[FaultConditionsValidationErrorsKey] ?? {})
+      const updatedValidationErrors = Object.keys(state.validationErrors[SupplyConstants.FaultConditionsValidationErrorsKey] ?? {})
         .filter(key => !key.startsWith(commonKeyRoot))
         .reduce((valErrs, key) => {
-          valErrs[key] = state.validationErrors[FaultConditionsValidationErrorsKey][key];
+          valErrs[key] = state.validationErrors[SupplyConstants.FaultConditionsValidationErrorsKey][key];
           return valErrs;
         }, {} as Dictionary<string, boolean>);
       
@@ -167,7 +169,7 @@ const reducer = createReducer(
         loaded: true,
         validationErrors: {
           ...state.validationErrors,
-          [FaultConditionsValidationErrorsKey]: updatedValidationErrors,
+          [SupplyConstants.FaultConditionsValidationErrorsKey]: updatedValidationErrors,
         },
         supplyEntity: {
           ...state.supplyEntity,
@@ -189,7 +191,11 @@ const reducer = createReducer(
     }
     return state;
   }),
-  on(SupplyActions.getFaultLevelsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+  on(SupplyActions.getFaultLevelsFailure, (state, { error }) => ({ 
+    ...state, 
+    error, 
+    loaded: true 
+  })),
 
   on(SupplyActions.setConnectionType, (state, { connectionType }) => ({
     ...state,
@@ -316,7 +322,7 @@ const reducer = createReducer(
   })),
 
   on(SupplyActions.setFaultLevelFaultCurrent, (state, { typeOfFaultLevel, faultLevelFaultCurrent }) => {
-    if (typeOfFaultLevel === "Phase") {
+    if (typeOfFaultLevel === SupplyConstants.Phase) {
       return ({
         ...state,
         supplyEntity:
@@ -333,7 +339,7 @@ const reducer = createReducer(
         }
       });
     }
-    else if (typeOfFaultLevel === "Earth") {
+    else if (typeOfFaultLevel === SupplyConstants.Earth) {
       return ({
         ...state,
         supplyEntity:
@@ -354,7 +360,7 @@ const reducer = createReducer(
   }),
 
   on(SupplyActions.setFaultLevelPowerFactor, (state, { typeOfFaultLevel, faultLevelPowerFactor }) => {
-    if (typeOfFaultLevel === "Phase") {
+    if (typeOfFaultLevel === SupplyConstants.Phase) {
       return ({
         ...state,
         supplyEntity:
@@ -371,7 +377,7 @@ const reducer = createReducer(
         }
       });
     }
-    else if (typeOfFaultLevel === "Earth") {
+    else if (typeOfFaultLevel === SupplyConstants.Earth) {
       return ({
         ...state,
         supplyEntity:
@@ -392,7 +398,7 @@ const reducer = createReducer(
   }),
 
   on(SupplyActions.setFaultLevelZe, (state, { typeOfFaultLevel, faultLevelZe }) => {
-    if (typeOfFaultLevel === "Phase") {
+    if (typeOfFaultLevel === SupplyConstants.Phase) {
       return ({
         ...state,
         supplyEntity:
@@ -409,7 +415,7 @@ const reducer = createReducer(
         }
       });
     }
-    else if (typeOfFaultLevel === "Earth") {
+    else if (typeOfFaultLevel === SupplyConstants.Earth) {
       return ({
         ...state,
         supplyEntity:
@@ -430,7 +436,7 @@ const reducer = createReducer(
   }),
 
   on(SupplyActions.setFaultLevelRe, (state, { typeOfFaultLevel, faultLevelRe }) => {
-    if (typeOfFaultLevel === "Phase") {
+    if (typeOfFaultLevel === SupplyConstants.Phase) {
       return ({
         ...state,
         supplyEntity:
@@ -447,7 +453,7 @@ const reducer = createReducer(
         }
       });
     }
-    else if (typeOfFaultLevel === "Earth") {
+    else if (typeOfFaultLevel === SupplyConstants.Earth) {
       return ({
         ...state,
         supplyEntity:
@@ -468,7 +474,7 @@ const reducer = createReducer(
   }),
 
   on(SupplyActions.setFaultLevelXe, (state, { typeOfFaultLevel, faultLevelXe }) => {
-    if (typeOfFaultLevel === "Phase") {
+    if (typeOfFaultLevel === SupplyConstants.Phase) {
       return ({
         ...state,
         supplyEntity:
@@ -485,7 +491,7 @@ const reducer = createReducer(
         }
       });
     }
-    else if (typeOfFaultLevel === "Earth") {
+    else if (typeOfFaultLevel === SupplyConstants.Earth) {
       return ({
         ...state,
         supplyEntity:
