@@ -2,11 +2,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Subject } from 'rxjs';
-import { RedirectGuard } from './redirect.component';
+import { RedirectComponent } from './redirect.component';
 
 describe('RedirectGuard', () => {
-  let component: RedirectGuard;
-  let fixture: ComponentFixture<RedirectGuard>;
+  let component: RedirectComponent;
+  let fixture: ComponentFixture<RedirectComponent>;
   let activatedRoute: ActivatedRoute;
 
   beforeEach(async () => {
@@ -20,7 +20,7 @@ describe('RedirectGuard', () => {
   });
 
   function createComponent() {
-    fixture = TestBed.createComponent(RedirectGuard);
+    fixture = TestBed.createComponent(RedirectComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
