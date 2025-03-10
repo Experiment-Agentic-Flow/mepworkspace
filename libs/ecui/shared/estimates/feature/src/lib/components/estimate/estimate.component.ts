@@ -33,7 +33,7 @@ import {
 } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
 import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
-import { ContextMenu, EmptyStateData } from "@hcworkspace/ecui/ui-common";
+import { ContextMenu, EmptyStateData, ToolbarHelper, ToolbarItem } from "@hcworkspace/ecui/ui-common";
 import {
   WbsTypeClients,
   WbsEstimateIntersectDto,
@@ -129,7 +129,6 @@ import { TotalsPageItemDto } from '../../data/totalspageitemdto';
 import { EstimateDataAccess } from '../../services/EstimateDataAccess';
 import { EstimateItemNotifier, EstimateViewRecManager } from '../../data/EstimateViewRecManager';
 import { TypeId } from '../../data/TypeId';
-import { ToolbarHelper } from './helpers/ToolbarHelper';
 import { UnitRepository, UnitService } from '@hcworkspace/ecui/shared/units/data-access';
 import { ModalAdapter } from 'libs/ecui/ui-common/src/lib/components/modals/modal-adapter';
 import { EstimateItemCommandExecuter } from './services/estimateitem-commandexecuter';
@@ -373,11 +372,25 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   readonly fieldNameForAlternateIds = Estimate.nameof("info") + "." + EstInfo.nameof("alternateWbsTypeIds");
 
+  toolbarItems: ToolbarItem[] = [
+    new ToolbarItem('refresh', 'refresh', SpreadsheetRowCellCommandNames.Refresh),
+    new ToolbarItem('undo', 'undo', SpreadsheetRowCellCommandNames.Undo),
+    new ToolbarItem('redo', 'redo', SpreadsheetRowCellCommandNames.Redo),
+    new ToolbarItem('addNew', 'add', SpreadsheetRowCellCommandNames.AddNew),
+    new ToolbarItem('delete', 'delete', SpreadsheetRowCellCommandNames.Delete),
+    new ToolbarItem('cut', 'content_cut', SpreadsheetRowCellCommandNames.ClipboardCut),
+    new ToolbarItem('copy', 'content_copy', SpreadsheetRowCellCommandNames.ClipboardCopy),
+    new ToolbarItem('paste', 'content_paste', SpreadsheetRowCellCommandNames.ClipboardPaste),
+    new ToolbarItem('reprice', 'reprice.svg', EstimateItemCommandNames.RepriceEstimateItem, true),
+    new ToolbarItem('print', 'print', SpreadsheetRowCellCommandNames.PrintView),
+    new ToolbarItem('export', 'content_export', SpreadsheetRowCellCommandNames.ExportView)
+  ];
+
   // Helpers
   // tslint:disable: member-ordering
   readonly chipHelper: ChipHelper = new ChipHelper(this.viewState);
   readonly panelToolbarHelper: PanelToolbarHelper = new PanelToolbarHelper(this.createPanelToolbarItems());
-  readonly toolbarHelper: ToolbarHelper = new ToolbarHelper(this.translation);
+  readonly toolbarHelper: ToolbarHelper = new ToolbarHelper(this.translation, this.toolbarItems);
 
   private _gridOptions: GridOptions;
   get gridOptions() {
