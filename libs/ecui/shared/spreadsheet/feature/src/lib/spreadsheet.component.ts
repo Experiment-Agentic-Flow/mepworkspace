@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ViewChild, OnInit, OnDestroy, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ViewChild, OnInit, OnDestroy } from '@angular/core';
 import { StateService } from "@hcworkspace/ecui/ui-common";
 import {
   FlexGrid, Row, SelectionMode, KeyAction, CellType, FormatItemEventArgs, CellRangeEventArgs
@@ -30,7 +30,7 @@ import { SpreadsheetColumnCommandExecuter } from './spreadsheet-command/spreadsh
 import { SpreadsheetColumnCommandNames } from './spreadsheet-command/spreadsheetcolumn-commandnames';
 import { ColumnInfoOperations, ColumnOperationData, ColumnPopupComponent } from './column-popup.component';
 import { SpreadsheetRowCellCommandNames } from './spreadsheet-command/spreadsheetrowcell-commandnames';
-import { ToolbarHelper } from './toolbar/toolbar-helper'; // TODOSS - this was imported from estimates before, we have two classes. Which one should be used?
+import { ToolbarHelper } from './toolbar/toolbar-helper';
 
 import { EstimateItemCommandNames } from './estimate/estimateitem-commandnames'
 import { GridOptions, RowHeight } from '@hcworkspace/ecui/ui-common-model';
@@ -63,11 +63,10 @@ export interface AutoCompleteCustomEditor {
 @Component({
   selector: 'twine-spreadsheet',
   templateUrl: './spreadsheet.component.html',
-  // TODO: Merge needed EC to SP
-  styleUrls: ['./spreadsheet.component.css'], //TODOSS - removed estimate style, was it required?
+  styleUrls: ['./spreadsheet.component.css'],
   standalone: false
 })
-export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
+export class SpreadsheetComponent implements OnInit, OnDestroy {
   // Public for UT
   @ViewChild('flex') flexGrid: FlexGrid;
   @ViewChild('ctxMenu') ctxMenu: ContextMenu;
@@ -515,9 +514,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
       this.bannerSub.unsubscribe();
       this.bannerSub = undefined;
     }
-  }
-
-  ngAfterViewInit(): void {
   }
 
   ngAfterViewChecked() {

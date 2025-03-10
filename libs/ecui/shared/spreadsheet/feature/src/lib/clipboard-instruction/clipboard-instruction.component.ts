@@ -4,7 +4,7 @@ import { Component, Output, EventEmitter } from '@angular/core';
   selector: 'twineworkspace-clipboard-instruction',
     templateUrl: './clipboard-instruction.component.html',
     styleUrls: [ 
-      //'../../modals/bs-modal.css' //TODOSS - now in ui-common, do we actually need this?
+      '../../../../../../ui-common/src/lib/components/modals/bs-modal.css'
     ],
   standalone: false
 })

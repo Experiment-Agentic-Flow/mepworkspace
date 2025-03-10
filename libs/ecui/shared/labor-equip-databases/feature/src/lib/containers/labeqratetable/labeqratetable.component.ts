@@ -81,7 +81,7 @@ import {
   DataEntryLogic,
   DataEntryInfo
 } from '@hcworkspace/ecui/shared/components';
-import { ToolbarHelper, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet/feature'; //TODOSS - we have two ToolbarHelpers, which one should be used?
+import { ToolbarHelper, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
 import { HostListener } from '@angular/core';
 import { LabEqRateTableMemberSpreadsheetRowCellCommandExecuter } from './labeqratetable-member-spreadsheetrowcell-commandexecuter';
