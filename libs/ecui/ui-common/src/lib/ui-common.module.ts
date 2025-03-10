@@ -53,13 +53,6 @@ import { BsConfirmModalComponent } from './components/modals/bs-confirm-modal.co
 import { MoreMenuComponent } from './components/more-menu/more-menu.component';
 import { PanelToolbarComponent } from './components/panel-toolbar/panel-toolbar.component';
 import { PlusMinusTextInputComponent } from './components/plus-minus-textinput/plus-minus-textinput.component';
-import { RibbonBarComponent } from './components/ribbonbar/ribbonbar.component';
-import { ToolGroupComponent } from './components/ribbonbar/tool-group/tool-group.component';
-import { RibbonItemComponent } from './components/ribbonbar/ribbon-item/ribbon-item.component';
-import { RibbonButtonComponent } from './components/ribbonbar/ribbon-button/ribbon-button.component';
-import { RibbonDropDownComponent } from './components/ribbonbar/ribbon-dropdown/ribbon-dropdown.component';
-import { RibbonColorPickerComponent } from './components/ribbonbar/ribbon-color/ribbon-color.component';
-import { MoreComponent } from './components/ribbonbar/more/more.Component';
 import { SearchComponent } from './components/search/search.component';
 import { SectionHeaderComponent } from './components/section-header/section-header.component';
 import { ButtonGroupComponent } from './components/button-group/button-group.component';
@@ -163,13 +156,6 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     BsConfirmModalComponent,
     MoreMenuComponent,
     PlusMinusTextInputComponent,
-    RibbonBarComponent,
-    ToolGroupComponent,
-    RibbonItemComponent,
-    RibbonButtonComponent,
-    RibbonDropDownComponent,
-    RibbonColorPickerComponent,
-    MoreComponent,
     SearchComponent,
     SectionHeaderComponent,
     ButtonGroupComponent,
@@ -250,13 +236,6 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     BsConfirmModalComponent,
     MoreMenuComponent,
     PlusMinusTextInputComponent,
-    RibbonBarComponent,
-    ToolGroupComponent,
-    RibbonItemComponent,
-    RibbonButtonComponent,
-    RibbonDropDownComponent,
-    RibbonColorPickerComponent,
-    MoreComponent,
     SearchComponent,
     SectionHeaderComponent,
     ButtonGroupComponent,
