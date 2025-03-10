@@ -10,7 +10,7 @@ import { Observable, Subscription } from 'rxjs';
 
 import { calcVoltageDropLimitPercent, calcVoltageDropMinVoltageLimit, calcVoltageDropVoltageLimit, decimalPlaceFormatter, isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions, SelectionOption, VoltageDropLimit, VoltageDropMode, VoltageDropSettings, VoltageDropSettingsOptions, VoltageDropSupplyType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import * as SupplyConstants from 'libs/electricaldomain/supply/data-access/src/lib/+state/supply.constants';
+import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 export enum VoltageDropSupplyTypeMode {
   Private,
@@ -40,11 +40,11 @@ interface LimitsPercentTable {
 })
 
 export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
-  static validationGroup = SupplyConstants.VoltageDropSettings;
+  static validationGroup = CommonConstants.VoltageDropSettings;
 
-  readonly limitPercentInputName: string = SupplyConstants.limitPercent;
-  readonly limitVoltageInputName: string = SupplyConstants.limitVoltage;
-  readonly minVoltageInputName: string = SupplyConstants.minVoltage;
+  readonly limitPercentInputName: string = CommonConstants.limitPercent;
+  readonly limitVoltageInputName: string = CommonConstants.limitVoltage;
+  readonly minVoltageInputName: string = CommonConstants.minVoltage;
 
   voltageDropSettings: VoltageDropSettings | undefined
   voltageDropSettingsOptions: VoltageDropSettingsOptions | undefined;
