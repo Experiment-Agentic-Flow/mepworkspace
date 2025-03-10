@@ -95,6 +95,20 @@ $maxMobileWidthResolution: 767px;
       @include landscape-padding;
     }
 
+    &.no-padding {
+      .dx-overlay-content {
+        padding: 0 !important;
+      }
+
+      .default-popup-content {
+        padding: 0 !important;
+      }
+
+      .dx-popup-content-scrollable {
+        overflow: hidden !important;
+      }
+    }
+
     &.with-footer {
       .dx-overlay-content {
         padding: 24px 24px 104px;

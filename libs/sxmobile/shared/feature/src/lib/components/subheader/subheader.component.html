@@ -1,5 +1,5 @@
 <div class="subheader-container">
-  <div class="info" [ngClass]="{'display-search-input': displaySearchInput}">
+  <div class="info" [ngClass]="{'display-search-input': displaySearchInput}" *ngIf="displayInfoContainer">
     <span><i class="icon icon-chevron-left" (click)="navigateBack()"></i></span>
     <div class="info-name">{{ data[nameProperty] }}</div>
     <div class="info-actions">
@@ -14,7 +14,7 @@
     <div class="search-box d-flex align-items-center position-relative">
       <div class="search-input-container position-relative w-100">
         <img src="/assets/icons/icon-search.svg" alt="search" />
-        <input placeholder="Quick search products & materials" [formControl]="searchControl"
+        <input [placeholder]="placeholderText" [formControl]="searchControl"
                #searchInput
                (keydown.enter)="onEnterSearch()"
                (focus)="showCancelBtn = true" />

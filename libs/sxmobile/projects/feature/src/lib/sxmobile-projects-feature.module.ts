@@ -43,6 +43,7 @@ import {
 import {
   FiltersPopupFooterComponent
 } from "./components/filters-popup/filters-popup-footer/filters-popup-footer.component";
+import { QuickSearchPopupComponent } from './components/quick-search-popup/quick-search-popup.component';
 
 export const projectRoutes: Route[] = [
   {
@@ -109,6 +110,7 @@ export const projectRoutes: Route[] = [
     ProjectDetailsPopupContentComponent,
     ProductDetailsPopupContentComponent,
     ProductDetailsPopupFooterComponent,
+    QuickSearchPopupComponent,
     FiltersPopupContentComponent,
     FiltersPopupFooterComponent,
   ],

@@ -1,14 +1,14 @@
 @import 'trimbleThemes/theme.scss';
 
 .button-wrapper {
-  display: inline-block;
+  display: inline-flex;
   height: 32px;
   border-radius: 4px;
   background-color: $col_neutral_gray_light;
   padding: 8px;
 
   .icon {
-    display: inline-block;
+    display: inline-flex;
     width: 16px !important;
     height: 16px !important;
     margin-right: 4px;

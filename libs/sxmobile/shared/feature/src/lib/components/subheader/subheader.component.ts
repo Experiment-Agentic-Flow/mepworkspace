@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { Router } from '@angular/router';
 import { PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
@@ -9,13 +9,17 @@ import { FormControl } from '@angular/forms';
   templateUrl: './subheader.component.html',
   styleUrl: './subheader.component.scss',
 })
-export class SubheaderComponent {
+export class SubheaderComponent implements OnInit {
   @Input() data: ProcurementProject | PurchaseList | PresetList;
+  @Input() displayInfoContainer: boolean = true;
   @Input() displaySearchInput: boolean;
   @Input() displaySearchCancelButton: boolean;
   @Input() nameProperty: string;
   @Input() navigateDestination: string = '..';
+  @Input() searchString: string = '';
+  @Input() placeholderText: string = 'Quick search products & materials';
   @Output() infoBtnClick = new EventEmitter<boolean>();
+  @Output() cancelBtnClick = new EventEmitter<boolean>();
   @Output() searchValueChanged: EventEmitter<string> = new EventEmitter<string>();
 
   @ViewChild('searchInput') searchInput: ElementRef;
@@ -24,6 +28,13 @@ export class SubheaderComponent {
   showCancelBtn: boolean;
 
   constructor(private router: Router) {}
+
+  ngOnInit() {
+    if (this.searchString) {
+      this.searchControl.patchValue(this.searchString);
+      this.showCancelBtn = true;
+    }
+  }
 
   navigateBack(): void {
     this.router.navigate([this.navigateDestination]);
@@ -44,6 +55,7 @@ export class SubheaderComponent {
 
   clearSearch() {
     this.searchControl.patchValue('', { emitEvent: false });
+
     setTimeout(() => {
       const input = this.searchInput.nativeElement;
       input.click();
@@ -55,5 +67,6 @@ export class SubheaderComponent {
     this.showCancelBtn = false;
     this.searchControl.patchValue('', { emitEvent: false });
     this.searchValueChanged.emit('');
+    this.cancelBtnClick.emit(true);
   }
 }

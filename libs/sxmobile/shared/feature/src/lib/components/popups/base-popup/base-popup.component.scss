@@ -25,6 +25,8 @@
 
     &.dx-popup-fullscreen {
       max-height: 100dvh;
+      width: 100dvw !important;
+      border-radius: 0 !important;
 
       @media only screen and (orientation: landscape) {
         right: 0;

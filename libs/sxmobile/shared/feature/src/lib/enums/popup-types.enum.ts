@@ -3,4 +3,5 @@ export enum PopupTypes {
   Info = 'info',
   Filters = 'filters',
   Product = 'product',
+  QuickSearch = 'quicksearch',
 }

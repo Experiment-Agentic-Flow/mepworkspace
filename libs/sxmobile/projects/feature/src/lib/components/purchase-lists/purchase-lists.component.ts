@@ -1,5 +1,5 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { Urls } from '../../assets/constants/project.constants';
+import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { combineLatest, debounceTime, fromEvent, Observable, skip, Subject, takeUntil, tap } from 'rxjs';
 import { PresetList, PurchaseList, PurchaseListItemType } from '@hcworkspace/sxmobile/projects/model';
@@ -11,7 +11,7 @@ import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/fe
   selector: 'mep-purchase-lists',
   templateUrl: './purchase-lists.component.html',
   styleUrl: './purchase-lists.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class PurchaseListsComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
@@ -24,6 +24,9 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
   protected readonly PurchaseListItemType = PurchaseListItemType;
   protected readonly PopupTypes = PopupTypes;
   popupVisible$: Observable<boolean>;
+  quickSearchPopupVisible$: Observable<boolean>;
+  searchString: string;
+
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
     private router: Router,
@@ -36,6 +39,7 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
     this.listsErrorsHandler();
     this.onContainerScroll();
     this.popupVisible$ = this.popupControlService.showProjectPopup;
+    this.quickSearchPopupVisible$ = this.popupControlService.showQuickSearchPopup;
   }
 
   handleProjectChange() {
@@ -117,6 +121,14 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
 
   openPopup(): void {
     this.popupControlService.switchPopup(true, PopupTypes.Project);
+  }
+
+  onSearchClick(searchString: string): void {
+    this.searchString = searchString;
+
+    if (searchString) {
+      this.popupControlService.switchPopup(true, PopupTypes.QuickSearch);
+    }
   }
 
   ngOnDestroy(): void {

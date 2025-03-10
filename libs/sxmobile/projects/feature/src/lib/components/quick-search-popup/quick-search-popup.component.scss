@@ -1,0 +1,75 @@
+@import 'trimbleThemes/theme.scss';
+
+:host {
+  .quick-search-popup-container {
+    height: 100dvh;
+  }
+
+  ::ng-deep {
+    .subheader-container {
+      padding: 0 !important;
+    }
+
+    mep-product-tile {
+      .product-item {
+        margin-bottom: 0 !important;
+      }
+    }
+
+    .dx-button {
+      &.dx-state-active {
+        background-color: $col_white !important;
+      }
+    }
+  }
+}
+
+.quick-search-header {
+  padding: 16px 16px 0;
+  position: fixed;
+  z-index: 10000;
+  background: $col_white;
+  width: 100%;
+  top: 0;
+
+  + hr {
+    margin: 0 !important;
+    position: relative;
+    top: 108px !important;
+  }
+}
+
+.filters-container {
+  padding: 16px 0;
+}
+
+.custom-item-container {
+  padding-top: 16px;
+
+  .custom-item-container-title {
+    font-weight: $font-weight-semi-bold;
+    font-size: $font-size-10;
+  }
+
+  + hr {
+    margin: 16px 0 0;
+  }
+
+  #addCustomItemFromQuickSearch {
+    font-size: $font-size-12;
+    height: auto;
+    padding: 0 !important;
+  }
+}
+
+.products-listing {
+  margin-top: 108px; // this is a height of the search header container
+  position: relative;
+  max-height: calc(100vh - 108px);
+  overflow-y: auto;
+}
+
+.no-data-wrapper {
+  top: 108px; // this is a height of the search header container
+  position: relative;
+}
