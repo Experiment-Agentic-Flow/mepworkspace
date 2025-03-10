@@ -4,7 +4,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, SimpleChanges } from '@angular/core';
 import { PopupControlService } from '@hcworkspace/sxmobile/shared/feature';
 import { PopupTypes } from '../../../enums/popup-types.enum';
 import { DefaultPopupTitleComponent } from './default-popup-title/default-popup-title.component';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 
 describe('DefaultPopupComponent', () => {
   let component: DefaultPopupComponent;
@@ -88,6 +88,37 @@ describe('DefaultPopupComponent', () => {
     it('should call popupVisible$ for product type of popup', () => {
       popupService.showProjectPopup = new BehaviorSubject<boolean>(false);
       popupService.showProductPopup = new BehaviorSubject<boolean>(true);
+
+      component.ngOnInit();
+      component.popupVisible$.subscribe((value) => {
+        expect(value).toBe(true);
+      });
+    });
+
+    it('should call popupVisible$ for quick search type of popup', () => {
+      popupService.showProjectPopup = new BehaviorSubject<boolean>(false);
+      popupService.showQuickSearchPopup = new BehaviorSubject<boolean>(true);
+
+      component.ngOnInit();
+      component.popupVisible$.subscribe((value) => {
+        expect(value).toBe(true);
+      });
+    });
+
+    it('should call popupVisible$ for project info type of popup', () => {
+      popupService.showProjectPopup = new BehaviorSubject<boolean>(false);
+      popupService.showInfoPopup = new BehaviorSubject<boolean>(true);
+
+      component.ngOnInit();
+      component.popupVisible$.subscribe((value) => {
+        expect(value).toBe(true);
+      });
+    });
+
+    it('should call popupVisible$ for filters type of popup', () => {
+      popupService.showProjectPopup = new BehaviorSubject<boolean>(false);
+      popupService.showFiltersPopup = new BehaviorSubject<boolean>(true);
+
       component.ngOnInit();
       component.popupVisible$.subscribe((value) => {
         expect(value).toBe(true);

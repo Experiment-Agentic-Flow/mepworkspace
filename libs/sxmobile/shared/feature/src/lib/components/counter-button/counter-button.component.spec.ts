@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
 import { CounterButtonComponent } from './counter-button.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -113,5 +113,30 @@ describe('CounterButtonComponent', () => {
     component.validateInput(event);
 
     expect(event.target.value).toBe('123');
+  });
+
+  describe('toggleEdit', () => {
+    it('should set isEditing to true and focus the input element if counterInput exists', fakeAsync(() => {
+      const counterInputSpy = { nativeElement: { focus: jest.fn(), select: jest.fn() } };
+      component.counterInput = counterInputSpy as any;
+
+      component.toggleEdit();
+
+      tick();
+
+      expect(component.isEditing).toBe(true);
+      expect(counterInputSpy.nativeElement.focus).toHaveBeenCalled();
+      expect(counterInputSpy.nativeElement.select).toHaveBeenCalled();
+    }));
+
+    it('should not call focus or select if counterInput is not available', fakeAsync(() => {
+      component.counterInput = null;
+
+      component.toggleEdit();
+
+      tick();
+
+      expect(component.isEditing).toBe(true);
+    }));
   });
 });
