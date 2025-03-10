@@ -69,7 +69,6 @@ describe('ColumnOptionsRowComponent', () => {
       toData: ['item4', 'item5'],
       toIndex: 1,
     };
-    component.id = 'visibleColumnSection';
     component.enableDragging = true;
     let reorderedColumnsSpy = jest.spyOn(component.reorderedColumns, 'emit');
     component.onReorder(reorderEvent as any);

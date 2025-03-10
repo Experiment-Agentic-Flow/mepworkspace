@@ -10,7 +10,6 @@ type DxoItemDraggingProperties = DxSortableTypes.Properties;
   standalone: false
 })
 export class ColumnOptionsRowComponent implements OnInit {
-  @Input() id: string;
   @Input() dataSource: { id: string; text: string }[];
   @Input() enableDragging: boolean;
   @Input() imageSrc: string;

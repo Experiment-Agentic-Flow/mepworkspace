@@ -34,4 +34,6 @@
   box-shadow: none;
 }
 
-
+::ng-deep dx-scroll-view mep-column-options-row.fixed-visible-column dx-list .column-option-template label {
+  padding-left: 49px;
+}

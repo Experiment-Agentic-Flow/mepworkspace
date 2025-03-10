@@ -21,10 +21,10 @@
           <h4 id="visibleSectionHeader">{{ t('visibleSectionHeader') }}</h4>
           <dx-scroll-view [height]="'93%'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
               <mep-column-options-row
+                class="fixed-visible-column"
                 [dataSource]="fixedVisibleColumnsList"
                 [imageSrc]="'remove_circle'"
                 (onItemButtonClick)="addColumnNameToHiddenList($event)"
-                (reorderedColumns)="reorderedColumnDetails($event)"
                 [enableDragging]="false"
               ></mep-column-options-row>
               <mep-column-options-row
