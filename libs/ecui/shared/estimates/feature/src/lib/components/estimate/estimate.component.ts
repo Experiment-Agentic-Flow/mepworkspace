@@ -33,7 +33,8 @@ import {
 import { GridOptions } from '@hcworkspace/ecui/ui-common-model';
 import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
-import { EmptyStateData, ToolbarHelper, ToolbarItem } from "@hcworkspace/ecui/ui-common";
+import { EmptyStateData } from "@hcworkspace/ecui/ui-common";
+import { ToolbarHelper, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import {
   WbsTypeClients,
   WbsEstimateIntersectDto,
