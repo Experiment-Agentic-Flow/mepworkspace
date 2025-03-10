@@ -41,6 +41,24 @@ describe('SubheaderComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('ngOnInit', () => {
+    it('should patch the value and show cancel button if searchString is provided', () => {
+      component.searchString = 'test search';
+      component.ngOnInit();
+
+      expect(component.searchControl.value).toBe('test search');
+      expect(component.showCancelBtn).toBe(true);
+    });
+
+    it('should not patch the value or show cancel button if searchString is not provided', () => {
+      component.searchString = null;
+      component.ngOnInit();
+
+      expect(component.searchControl.value).toEqual('');
+      expect(component.showCancelBtn).toBe(undefined);
+    });
+  });
+
   it('should navigate back', () => {
     const navigateSpy = jest.spyOn(router, 'navigate');
     component.navigateBack();

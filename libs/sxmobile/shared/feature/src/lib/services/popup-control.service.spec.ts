@@ -62,6 +62,18 @@ describe('PopupControlService', () => {
     });
   });
 
+  it('should update quickSearch popup when switchPopup is called with PopupTypes.Product', () => {
+    service.switchPopup(true, PopupTypes.QuickSearch);
+    service.showProductPopup.subscribe((value) => {
+      expect(value).toBe(true);
+    });
+
+    service.switchPopup(false, PopupTypes.QuickSearch);
+    service.showProductPopup.subscribe((value) => {
+      expect(value).toBe(false);
+    });
+  });
+
   it('should not update showProjectPopup for other popup types', () => {
     service.switchPopup(true, 'OtherPopupType');
     service.showProjectPopup.subscribe((value) => {
