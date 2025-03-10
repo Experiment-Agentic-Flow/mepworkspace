@@ -3,11 +3,13 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Output } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgModel } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
-import { SupplyEntity, SupplyFacade, setFaultLevelFaultCurrent, setFaultLevelPowerFactor, setFaultLevelRe, setFaultLevelXe, setFaultLevelZe, setProtectiveEquipotentialBonding, setSystemEarthing } from '@hcworkspace/electricaldomain/supply/data-access';
 import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
+
+import { SupplyEntity, SupplyFacade, setFaultLevelFaultCurrent, setFaultLevelPowerFactor, setFaultLevelRe, setFaultLevelXe, setFaultLevelZe, setProtectiveEquipotentialBonding, setSystemEarthing } from '@hcworkspace/electricaldomain/supply/data-access';
 import { FaultLevelOptions, FaultLevels, SelectionOptions, SystemEarthing, TtEarthingSettings } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { decimalPlaceFormatter, isNumberValid } from "../../../../../../common/data-access/src/lib/common.functions";
+import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 @Component({
   selector: 'mep-supply-fault-levels',
@@ -18,19 +20,19 @@ import { decimalPlaceFormatter, isNumberValid } from "../../../../../../common/d
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class SupplyFaultLevelsComponent {
-  static validationGroup = 'FaultLevels';
+  static validationGroup: string = CommonConstants.FaultLevels;
 
-  readonly phaseFaultLevelFaultCurrentInputName: string = 'phaseFaultLevelFaultCurrent';
-  readonly phaseFaultLevelPowerFactorInputName: string = 'phaseFaultLevelPowerFactor';
-  readonly phaseFaultLevelZeInputName: string = 'phaseFaultLevelZe';
-  readonly phaseFaultLevelReInputName: string = 'phaseFaultLevelRe';
-  readonly phaseFaultLevelXeInputName: string = 'phaseFaultLevelXe';
+  readonly phaseFaultLevelFaultCurrentInputName: string = CommonConstants.phaseFaultLevel + 'FaultCurrent';
+  readonly phaseFaultLevelPowerFactorInputName: string = CommonConstants.phaseFaultLevel + 'PowerFactor';
+  readonly phaseFaultLevelZeInputName: string = CommonConstants.phaseFaultLevel + 'Ze';
+  readonly phaseFaultLevelReInputName: string = CommonConstants.phaseFaultLevel + 'Re';
+  readonly phaseFaultLevelXeInputName: string = CommonConstants.phaseFaultLevel + 'Xe';
 
-  readonly earthFaultLevelFaultCurrentInputName: string = 'earthFaultLevelFaultCurrent';
-  readonly earthFaultLevelPowerFactorInputName: string = 'earthFaultLevelPowerFactor';
-  readonly earthFaultLevelZeInputName: string = 'earthFaultLevelZe';
-  readonly earthFaultLevelReInputName: string = 'earthFaultLevelRe';
-  readonly earthFaultLevelXeInputName: string = 'earthFaultLevelXe';
+  readonly earthFaultLevelFaultCurrentInputName: string = CommonConstants.earthFaultLevel + 'FaultCurrent';
+  readonly earthFaultLevelPowerFactorInputName: string = CommonConstants.earthFaultLevel + 'PowerFactor';
+  readonly earthFaultLevelZeInputName: string = CommonConstants.earthFaultLevel + 'Ze';
+  readonly earthFaultLevelReInputName: string = CommonConstants.earthFaultLevel + 'Re';
+  readonly earthFaultLevelXeInputName: string = CommonConstants.earthFaultLevel + 'Xe';
 
   phaseFaultLevels: FaultLevels | null = null;
   earthFaultLevels: FaultLevels | null = null;
@@ -297,7 +299,7 @@ export class SupplyFaultLevelsComponent {
 
     console.log("Called the \"setFaultLevelFaultCurrent\" action");
 
-    this.store.dispatch(setFaultLevelFaultCurrent({typeOfFaultLevel:"Phase", faultLevelFaultCurrent: faultCurrent!}));
+    this.store.dispatch(setFaultLevelFaultCurrent({typeOfFaultLevel:CommonConstants.Phase, faultLevelFaultCurrent: faultCurrent!}));
   }
 
   onPhaseFaultLevelPowerFactorEditing(model: NgModel): void {
@@ -322,7 +324,7 @@ export class SupplyFaultLevelsComponent {
 
     console.log("Called the \"setFaultLevelPowerFactor\" action");
 
-    this.store.dispatch(setFaultLevelPowerFactor({typeOfFaultLevel:"Phase", faultLevelPowerFactor: powerFactor!}));
+    this.store.dispatch(setFaultLevelPowerFactor({typeOfFaultLevel:CommonConstants.Phase, faultLevelPowerFactor: powerFactor!}));
   }
 
   onPhaseFaultLevelZeEditing(model: NgModel): void {
@@ -347,7 +349,7 @@ export class SupplyFaultLevelsComponent {
 
     console.log("Called the \"setFaultLevelZe\" action");
     
-    this.store.dispatch(setFaultLevelZe({typeOfFaultLevel:"Phase", faultLevelZe: ze!}));
+    this.store.dispatch(setFaultLevelZe({typeOfFaultLevel:CommonConstants.Phase, faultLevelZe: ze!}));
   }
 
   onPhaseFaultLevelReEditing(model: NgModel): void {
@@ -372,7 +374,7 @@ export class SupplyFaultLevelsComponent {
 
     console.log("Called the \"setFaultLevelRe\" action");
 
-    this.store.dispatch(setFaultLevelRe({typeOfFaultLevel:"Phase", faultLevelRe: re!}));
+    this.store.dispatch(setFaultLevelRe({typeOfFaultLevel:CommonConstants.Phase, faultLevelRe: re!}));
   }
 
   onPhaseFaultLevelXeEditing(model: NgModel): void {
@@ -397,7 +399,7 @@ export class SupplyFaultLevelsComponent {
 
     console.log("Called the \"setFaultLevelXe\" action");
 
-    this.store.dispatch(setFaultLevelXe({typeOfFaultLevel:"Phase", faultLevelXe: xe!}));
+    this.store.dispatch(setFaultLevelXe({typeOfFaultLevel:CommonConstants.Phase, faultLevelXe: xe!}));
   }
 
   //
@@ -426,7 +428,7 @@ export class SupplyFaultLevelsComponent {
 
     console.log("Called the \"setFaultLevelFaultCurrent\" action");
 
-    this.store.dispatch(setFaultLevelFaultCurrent({typeOfFaultLevel:"Earth", faultLevelFaultCurrent: faultCurrent!}));
+    this.store.dispatch(setFaultLevelFaultCurrent({typeOfFaultLevel:CommonConstants.Earth, faultLevelFaultCurrent: faultCurrent!}));
   }
 
   onEarthFaultLevelPowerFactorEditing(model: NgModel): void {
@@ -451,7 +453,7 @@ export class SupplyFaultLevelsComponent {
 
     console.log("Called the \"setFaultLevelPowerFactor\" action");
 
-    this.store.dispatch(setFaultLevelPowerFactor({typeOfFaultLevel:"Earth", faultLevelPowerFactor: powerFactor!}));
+    this.store.dispatch(setFaultLevelPowerFactor({typeOfFaultLevel:CommonConstants.Earth, faultLevelPowerFactor: powerFactor!}));
   }
 
   onEarthFaultLevelZeEditing(model: NgModel): void {
@@ -476,7 +478,7 @@ export class SupplyFaultLevelsComponent {
 
     console.log("Called the \"setFaultLevelZe\" action");
 
-    this.store.dispatch(setFaultLevelZe({typeOfFaultLevel:"Earth", faultLevelZe: ze!}));
+    this.store.dispatch(setFaultLevelZe({typeOfFaultLevel:CommonConstants.Earth, faultLevelZe: ze!}));
   }
 
   onEarthFaultLevelReEditing(model: NgModel): void {
@@ -501,7 +503,7 @@ export class SupplyFaultLevelsComponent {
 
     console.log("Called the \"setFaultLevelRe\" action");
 
-    this.store.dispatch(setFaultLevelRe({typeOfFaultLevel:"Earth", faultLevelRe: re!}));
+    this.store.dispatch(setFaultLevelRe({typeOfFaultLevel:CommonConstants.Earth, faultLevelRe: re!}));
   }
 
   onEarthFaultLevelXeEditing(model: NgModel): void {
@@ -526,7 +528,7 @@ export class SupplyFaultLevelsComponent {
 
     console.log("Called the \"setFaultLevelXe\" action");
 
-    this.store.dispatch(setFaultLevelXe({typeOfFaultLevel:"Earth", faultLevelXe: xe!}));
+    this.store.dispatch(setFaultLevelXe({typeOfFaultLevel:CommonConstants.Earth, faultLevelXe: xe!}));
   }
   
   showSystemNetworkType(): boolean {

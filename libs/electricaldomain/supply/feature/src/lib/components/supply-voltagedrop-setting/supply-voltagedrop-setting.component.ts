@@ -6,9 +6,11 @@ import { MatTableModule } from '@angular/material/table';
 import { SupplyEntity, SupplyFacade, ViewSupply, fetchVoltageDropSettingsOptions, setVoltageDropSettings } from '@hcworkspace/electricaldomain/supply/data-access';
 import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
+import { Observable, Subscription } from 'rxjs';
+
 import { calcVoltageDropLimitPercent, calcVoltageDropMinVoltageLimit, calcVoltageDropVoltageLimit, decimalPlaceFormatter, isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions, SelectionOption, VoltageDropLimit, VoltageDropMode, VoltageDropSettings, VoltageDropSettingsOptions, VoltageDropSupplyType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { Observable, Subscription } from 'rxjs';
+import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 export enum VoltageDropSupplyTypeMode {
   Private,
@@ -38,11 +40,11 @@ interface LimitsPercentTable {
 })
 
 export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
-  static validationGroup = 'VoltageDropSettings';
+  static validationGroup = CommonConstants.VoltageDropSettings;
 
-  readonly limitPercentInputName: string = 'limitPercent';
-  readonly limitVoltageInputName: string = 'limitVoltage';
-  readonly minVoltageInputName: string = 'minVoltage';
+  readonly limitPercentInputName: string = CommonConstants.limitPercent;
+  readonly limitVoltageInputName: string = CommonConstants.limitVoltage;
+  readonly minVoltageInputName: string = CommonConstants.minVoltage;
 
   voltageDropSettings: VoltageDropSettings | undefined
   voltageDropSettingsOptions: VoltageDropSettingsOptions | undefined;
@@ -217,18 +219,6 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
       this.limitVoltage = 0;
       this.minVoltage = 0;
     }
-
-    this.supplyFacade.updateConnectionAndVoltageValidationErrors(
-      true,
-      SupplyVoltagedropSettingComponent.validationGroup,
-      this.limitVoltageInputName
-    );
-
-    this.supplyFacade.updateConnectionAndVoltageValidationErrors(
-      true,
-      SupplyVoltagedropSettingComponent.validationGroup,
-      this.minVoltageInputName
-    );
   }
 
   reCalculateUserDefinedVoltageDrops(nom1pVoltage: number, vds: VoltageDropSettings, options: VoltageDropSettingsOptions): void {
