@@ -1,6 +1,7 @@
 // These are the cost library wbs view model classes
 
-import { WbsItemDto} from "../dto/wbs";
+import { FieldUtils } from "@hcworkspace/ecui/utils-common";
+import { WbsItemDto} from "../dto/wbsitem";
 import { WbsTypeClients, WbsTypeDto } from "../dto/wbstype";
 
 export class WbsType {
@@ -79,10 +80,13 @@ export class WbsType {
 
 
 export class WbsItem {
+  static defaultTitleSeparator = " ";
+
   private _parentWbsItem?: WbsItem;
   private _wbsType: WbsType;
   public wbsItemDto: WbsItemDto;
-
+  public unassignedName = "";
+  
   constructor(wbsItemDto?: WbsItemDto) {
     if (wbsItemDto)
       this.wbsItemDto = wbsItemDto;
@@ -106,7 +110,7 @@ export class WbsItem {
   get parentWbsItemId(): string { return this.wbsItemDto.parentWorkBreakDownId };
   get wbsTypeId(): string { return this.wbsItemDto.workBreakDownTypeId };
 
-  get isUnassignedWbsItem(): boolean { return ! this.code && ! this.name };
+  get isUnassignedWbsItem(): boolean { return ! this.wbsItemDto.code && ! this.wbsItemDto.name };
 
   get id(): string { return this.wbsItemDto.id };
   set id(value: string) { this.wbsItemDto.id = value};
@@ -117,7 +121,7 @@ export class WbsItem {
   get code(): string { return this.wbsItemDto.code };
   set code(value: string) { this.wbsItemDto.code = value};
 
-  get name(): string { return this.wbsItemDto.name };
+  get name(): string { return this.isUnassigedWbsItem ? this.unassignedName : this.wbsItemDto.name };
   set name(value: string) { this.wbsItemDto.name = value};
 
   get keyQuantityType(): string { return this.wbsItemDto.keyQuantityType };
@@ -132,10 +136,32 @@ export class WbsItem {
   get lastModified(): Date { return this.wbsItemDto.lastModified };
   set lastModified(value: Date) { this.wbsItemDto.lastModified = value};
 
-  get isUnassigedWbsItem(): boolean { return ( ! this.code && ! this.name);}
+  get isUnassigedWbsItem(): boolean { return ( ! this.wbsItemDto.code && ! this.wbsItemDto.name);}
 
   get rootWorkBreakDownTypeId(): string { return this.wbsItemDto.rootWorkBreakDownTypeId };
   set rootWorkBreakDownTypeId(value: string) { this.wbsItemDto.rootWorkBreakDownTypeId = value};
+
+  get title(): string {
+    return WbsItem.getTitle(this.code, this.name, WbsItem.defaultTitleSeparator);
+  }
+
+  static getTitle(code: string, name: string, separator = " "): string {
+    let title = "";
+
+    code = code ?? "";
+    name = name ?? "";
+    separator = separator ? separator : WbsItem.defaultTitleSeparator;
+
+    if (code && name)
+      title = code + separator  + name;
+    else if (code) {
+      title = code;
+    } else if (name) {
+      title = name;
+    }
+
+    return title;
+  }
 
   static buildHierarchy(wbsTypes: WbsType[], wbsItems: WbsItem[]) {
     const mapWbsItems: { [id: string]: WbsItem } = {};
@@ -174,6 +200,10 @@ export class WbsItem {
 }
 
 export class WbsHierarchy {
+  // there are times where sending a blank/undefined as an id is not ideal, so we have this special id for None,
+  // can user for a WbsHierarchy id, a WbsType id, or a WbsIItem id as needed.
+  static noneWbsId = "~I-am-the-none-id~";
+
   public wbsHierarchyTypeDto: WbsTypeDto; // on the service, the hierarchies records are stores as WbsType
 
   get id(): string { return this.wbsHierarchyTypeDto.id };
@@ -355,7 +385,8 @@ export class WbsHierarchy {
     for (let index = 0; index < count; ++index) {
       let levelNameAndCodeAndId = nameAndCodeAndId + " Level " + (index+1);
       let wbsType = new WbsType();
-      wbsType.id = levelNameAndCodeAndId;
+      wbsType.order = index+1;
+      wbsType.id = "id_" + levelNameAndCodeAndId;
       wbsType.name = levelNameAndCodeAndId;
       wbsType.code = hier.code + "#" + (index + 1);
       wbsType.isOnline = hier.isOnline;
@@ -374,9 +405,9 @@ export class WbsHierarchy {
       }
       
       const wbsItem = new WbsItem();
-      wbsItem.id = "wbsItem" + index.toString();
-      wbsItem.code = "code "  + index.toString();
-      wbsItem.name = "name "  + index.toString();
+      wbsItem.id = "id_wbsItem " + levelNameAndCodeAndId;
+      wbsItem.code = "code wbsitem " + levelNameAndCodeAndId;
+      wbsItem.name = "name wbsitem " + levelNameAndCodeAndId;
       wbsItem.wbsType = wbsType;
       if (wbsTypeParent && wbsTypeParent.wbsItems[0]) {
         wbsItem.parentWbsItem = wbsTypeParent.wbsItems[0];

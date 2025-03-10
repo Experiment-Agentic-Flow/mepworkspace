@@ -57,7 +57,7 @@ export class Transition {
     private costTypeDtos: CostTypeDto[];
     private keyQuantityTypes: KeyQuantityType[];
     private wbsEstimateIntersectDtos: WbsEstimateIntersectDto[];
-    private translationLanguageChanged: TranslationLanguageChanged;
+    public translationLanguageChanged: TranslationLanguageChanged;
     private totalsForThisView: string;
     public estimateDataSourceParts = new EstimateDataSourceParts();
     public undoRedoStack: UndoRedoStack;

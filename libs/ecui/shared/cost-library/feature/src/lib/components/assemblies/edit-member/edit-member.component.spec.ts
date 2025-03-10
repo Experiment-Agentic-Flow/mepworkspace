@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { AssemblyMember, AssemblyMemberItem, Item, LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { AssemblyMember, AssemblyMemberItem, BrowserListItem, Item, LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CompiledFormulaResult } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { UnitDto, UnitOfMeasureAndMetadata, UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
@@ -186,16 +185,16 @@ describe('EditAssemblyMemberComponent', () => {
   });
 
   it('should show Add assembly item popup and hide', () => {
-    component.estimateAddItemPopup = undefined;
+    component.changeMemberBrowserPopup = undefined;
 
-    component.showAddItemPopup();
-    component.hideAddItemPopup([[], []], 'cancel');
+    component.showChangeMemberBrowserPopup();
+    component.closeChangeMemberBrowserPopup({takeoffItems: []}, false);
     expect(component.itemLogic.focused).toBeFalsy();
     expect(component.addItemFromDialog).toBeFalsy();
 
-    component.estimateAddItemPopup = new BsComponentModalComponent();
+    component.changeMemberBrowserPopup = new BsComponentModalComponent();
     component.library = new LibraryData();
-    component.showAddItemPopup();
+    component.showChangeMemberBrowserPopup();
 
     component.library.wbsHierarchies = [];
     component.library.wbsTypes = [new WbsType()];
@@ -205,18 +204,18 @@ describe('EditAssemblyMemberComponent', () => {
     let wbsHierarchy = WbsHierarchy.createSimpleHierarchy("Test 1", 2);
 
     component.library.wbsHierarchies.push(wbsHierarchy);
-    const spy1 = spyOn(component.estimateAddItemPopup, 'show');
-    component.showAddItemPopup();
+    const spy1 = spyOn(component.changeMemberBrowserPopup, 'show');
+    component.showChangeMemberBrowserPopup();
     expect(spy1).toHaveBeenCalled();
 
     // Requires ids
-    const item1 = new AddEstimateTakeoffItem();
+    const item1 = new BrowserListItem();
     item1.id = 'ei1';
     item1.code = '10:0001';
     // Hide it
-    const spy2 = spyOn(component.estimateAddItemPopup, 'hide');
+    const spy2 = spyOn(component.changeMemberBrowserPopup, 'hide');
 
-    component.hideAddItemPopup([[item1], []], 'ok');
+    component.closeChangeMemberBrowserPopup({takeoffItems: [item1]}, true);
     expect(spy2).toHaveBeenCalled();
     expect(component.itemLogic.focused).toBeFalsy();
   });

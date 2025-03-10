@@ -23,6 +23,7 @@ import {
   DuplicateImage,
   AssembliesFacade,
   CostCategory,
+  BrowserListItem,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ItemDto, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitRepository, UnitsFacade } from '@hcworkspace/ecui/shared/units/data-access';
@@ -32,8 +33,8 @@ import {
   MEPEstimateDto,
   EstimateItemService,
   SharedEstimateService,
-  BrowserListItem,
   EstimateItemsFacade,
+  AddEstimateTakeoffItem,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { CosttypeService, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { StateService } from '../../application-services/state.service';
@@ -358,7 +359,6 @@ export async function estCompBeforeEachAsync() {
 }
 
 export function setupGrid(component: EstimateComponent) {
-  console.log("=============== setupGrid =================");
   const estimate = new MEPEstimateDto();
   estimate.id = '1';
   estimate.name = 'test';
@@ -383,15 +383,10 @@ export function setupGrid(component: EstimateComponent) {
     deletes.push(result);
   });
 
-  console.log("=============== setupGrid =================1");
-
   // REQUIRED or VS will have null grid wrapper
   component.spreadsheet.initializeGrid();
-  console.log("=============== setupGrid =================2");
 
   component.gotEstimate(estimate.id);
-  console.log("=============== setupGrid =================3");
-
 }
 
 export function setupRows(numRows: number, component: EstimateComponent) {
@@ -620,7 +615,7 @@ describe('EstimateComponent', () => {
     expect(component.attributeWbsTypeIds.length).toBe(1);
 
     // Cancel to hide
-    component.closeEstimateAddItemPopup([undefined, undefined], false);
+    component.closeEstimateAddItemPopup({ takeoffItems: []}, false);
 
     // Show w/o attributeWbsTypeIds
     component.estimate.info.attributeWbsTypeIds = undefined;
@@ -633,20 +628,21 @@ describe('EstimateComponent', () => {
     itemDto.code = '10:0001';
 
     // Requires ids
-    const item1 = BrowserListItem.createFromItemDto(itemDto, '').toAddEstimateTakeoffItem();
+    const item1 = new AddEstimateTakeoffItem()
+    item1.loadFromBrowserListItem(BrowserListItem.createFromItemDto(itemDto, ''));
 
     // Hide it
     component.estimate = new Estimate('test', 'test');
     const spy2 = spyOn(component.estimateAddItemPopup, 'hide');
 
-    component.closeEstimateAddItemPopup([[item1], ['wt1']], true);
+    component.closeEstimateAddItemPopup({takeoffItems: [item1], attributeWbsTypeIds: ['wt1']}, true);
     expect(spy2).toHaveBeenCalled();
 
     component.estimateAddItemPopup = undefined;
     component.showEstimateAddItemPopup();
     expect(spy1).toHaveBeenCalled();
 
-    component.closeEstimateAddItemPopup([[item1], ['wt1']], true);
+    component.closeEstimateAddItemPopup({takeoffItems: [item1], attributeWbsTypeIds: ['wt1']}, true);
     expect(spy2).toHaveBeenCalled();
   });
 
