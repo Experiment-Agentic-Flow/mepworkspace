@@ -1,4 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
+
+import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { DISTRIBUTIONBOARD_FEATURE_KEY,  DistributionBoardState } from './distributionboard.reducer';
 import { Dictionary } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
@@ -30,11 +32,9 @@ export const selectValidationErrors = createSelector(
     (state: DistributionBoardState) => state.validationErrors
 );
 
-export const DetailsValidationErrorsKey = 'Details';
-
 export const selectDetailsValidationErrors = createSelector(
     selectValidationErrors,
-    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors[DetailsValidationErrorsKey] ?? {}
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors[CommonConstants.Details] ?? {}
 );
 export const selectHasDetailsValidationErrors = createSelector(
     isLoaded,
@@ -42,11 +42,9 @@ export const selectHasDetailsValidationErrors = createSelector(
     (isLoaded: boolean, validationErrors: Dictionary<string, boolean>) => isLoaded && (Object.keys(validationErrors).length !== 0)
 );
 
-export const BoardLoadingMethodValidationErrorsKey = 'BoardLoadingMethod';
-
 export const selectBoardLoadingMethodValidationErrors = createSelector(
     selectValidationErrors,
-    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors[BoardLoadingMethodValidationErrorsKey] ?? {}
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors[CommonConstants.BoardLoadingMethod] ?? {}
 );
 export const selectHasBoardLoadingMethodValidationErrors = createSelector(
     isLoaded,
