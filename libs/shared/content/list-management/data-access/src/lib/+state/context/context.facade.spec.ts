@@ -5,7 +5,7 @@ import { ReplaySubject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ContextFacade } from './context.facade';
 
-describe('ContextFacae', () => {
+describe('ContextFacade', () => {
   let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
@@ -30,6 +30,20 @@ describe('ContextFacae', () => {
 
       // Assert
       expect(storeMock.dispatch).toHaveBeenCalledWith(ContextActions.showSanitizedContent());
+    });
+  });
+
+  describe('showOrderedContent', () => {
+    it('should dispatch an showOrderedContent action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ContextFacade);
+
+      // Act
+      subject.showOrderedContent();
+
+      // Assert
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ContextActions.showOrderedContent());
     });
   });
 

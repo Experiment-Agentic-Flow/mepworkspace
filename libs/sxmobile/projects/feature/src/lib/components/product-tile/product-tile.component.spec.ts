@@ -13,6 +13,7 @@ import { MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
+import { Router } from '@angular/router';
 
 const MOCK_ITEM: ProductItem = {
   id: '1',
@@ -22,6 +23,7 @@ const MOCK_ITEM: ProductItem = {
 describe('ProductTileComponent', () => {
   let component: ProductTileComponent;
   let fixture: ComponentFixture<ProductTileComponent>;
+  let routerMock: jest.Mocked<Router>;
 
   const mockSelectProject = {
     id: '1',
@@ -76,6 +78,10 @@ describe('ProductTileComponent', () => {
     changeProductQuantity: jest.fn(),
   });
 
+  routerMock = {
+    navigate: jest.fn(),
+  } as unknown as jest.Mocked<Router>;
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -83,6 +89,7 @@ describe('ProductTileComponent', () => {
       providers: [
         { provide: SxmobileProjectsFacade, useValue: projectsFacadeStub },
         { provide: SxmobileQuickListFacade, useValue: quickListFacadeStub },
+        { provide: Router, useValue: routerMock },
       ],
     }).compileComponents();
 
@@ -218,6 +225,15 @@ describe('ProductTileComponent', () => {
       component.handleCounterChange(quantity, mockProduct);
 
       expect(changeProductQuantitySpy).toHaveBeenCalledWith('123', '1', 4);
+    });
+  });
+
+  describe('redirectToQuickList', () => {
+    it('should navigate to quick-list with selectedProject id', () => {
+      component.selectedProject = { id: 123 } as any;
+      component.redirectToQuickList();
+
+      expect(routerMock.navigate).toHaveBeenCalledWith(['quick-list/123']);
     });
   });
 });

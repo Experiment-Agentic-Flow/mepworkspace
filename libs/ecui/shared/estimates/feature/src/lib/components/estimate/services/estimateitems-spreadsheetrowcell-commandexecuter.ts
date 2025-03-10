@@ -21,7 +21,7 @@ import {
   } from '@hcworkspace/ecui/utils-common-model';
 import { ViewInfoKeys } from '@hcworkspace/ecui/ui-common';
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from '@hcworkspace/ecui/ui-common';
-import { CommandState, ViewRec } from '@hcworkspace/ecui/ui-common';
+import { CommandState, ViewRec, ToolbarHelper } from '@hcworkspace/ecui/ui-common';
 import {
   SpreadsheetClipboard,
   SpreadsheetClipboardCell,
@@ -39,7 +39,6 @@ import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { Estimate } from '../../../data/Estimate';
 import { EstimateDataSource } from '../../../data/EstimateDataSource';
 import { TranslocoService } from '@ngneat/transloco';
-import { ToolbarHelper } from '../helpers/ToolbarHelper';
 import { RowCellCommandExecuter } from './rowcell-command-executer';
 import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { LabEqRateTable } from "libs/ecui/shared/labor-equip-databases/feature/src/lib/containers/labeqratetable/labeqratetable-viewrec-manager";

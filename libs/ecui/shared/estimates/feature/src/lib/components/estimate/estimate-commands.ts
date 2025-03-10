@@ -9,6 +9,7 @@ import {
   } from '@hcworkspace/ecui/ui-common';
 import {
   FindCommandNames,
+  ToolbarHelper,
   SpreadsheetClipboard
 } from '@hcworkspace/ecui/ui-common';
 import {
@@ -16,7 +17,6 @@ import {
 } from '@hcworkspace/ecui/utils-common';
 
 import { EstimateItemCommandNames } from './services/estimateitem-commandnames';
-import { ToolbarHelper } from './helpers/ToolbarHelper';
 
 export class EstimateCommands {
 

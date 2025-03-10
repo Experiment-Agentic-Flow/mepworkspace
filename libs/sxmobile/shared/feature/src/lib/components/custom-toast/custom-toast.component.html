@@ -1,0 +1,29 @@
+<dx-toast
+  *ngIf="config"
+  [(visible)]="isVisible"
+  [type]="'custom'"
+  [displayTime]="config.duration || 3000"
+  [width]="config.width || 'auto'"
+  [wrapperAttr]="{class: 'sx-mobile-custom-toast ' + config.customType}"
+  [closeOnClick]="!!config.closeOnClick"
+  [hideOnOutsideClick]="!!config.hideOnOutsideClick"
+>
+
+  <div *dxTemplate="let data of 'content'">
+    <div class="toast-message-wrapper">
+      <div>
+        <img class="toast-icon" src='{{ iconsPathMap[config.customType] }}'>
+        <span class="toast-message">{{ config.message }}</span>
+      </div>
+      <div *ngIf="config.actionButton" (click)="handleAction()">
+        <span class="toast-action-button">{{ config.actionButton.text }}</span>
+      </div>
+      <div *ngIf="config.showCloseButton" (click)="handleClose()">
+        <img class="toast-close-button" src="/assets/icons/icon-close.svg">
+      </div>
+    </div>
+  </div>
+</dx-toast>
+
+
+

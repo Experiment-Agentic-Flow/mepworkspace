@@ -15,11 +15,14 @@ import { SortButtonComponent } from './components/sort-button/sort-button.compon
 import { SubheaderComponent } from './components/subheader/subheader.component';
 import { ButtonComponent } from "./components/button/button.component";
 import { CheckboxAccordionComponent } from "./components/checkbox-accordion/checkbox-accordion.component";
+import { DxToastModule } from 'devextreme-angular';
+import { CustomToastComponent } from './components/custom-toast/custom-toast.component';
 
 @NgModule({
   imports: [
     CommonModule,
     DxButtonModule,
+    DxToastModule,
     FormsModule,
     SharedUserInterfaceMepSpinnerModule,
     DxPopupModule,
@@ -38,6 +41,7 @@ import { CheckboxAccordionComponent } from "./components/checkbox-accordion/chec
     SubheaderComponent,
     ButtonComponent,
     CheckboxAccordionComponent,
+    CustomToastComponent,
   ],
   exports: [
     CheckboxDropdownComponent,
@@ -50,6 +54,7 @@ import { CheckboxAccordionComponent } from "./components/checkbox-accordion/chec
     SubheaderComponent,
     ButtonComponent,
     CheckboxAccordionComponent,
+    CustomToastComponent,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

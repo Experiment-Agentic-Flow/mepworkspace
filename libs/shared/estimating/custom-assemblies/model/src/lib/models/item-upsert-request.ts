@@ -5,4 +5,5 @@ export interface ItemUpsertRequest {
   quantity: number;
   frequency: number;
   sanitizedProps: any;
+  isQuotedItem: boolean;
 }

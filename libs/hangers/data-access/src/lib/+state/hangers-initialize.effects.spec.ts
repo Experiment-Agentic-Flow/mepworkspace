@@ -6,7 +6,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Observable } from 'rxjs';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { TestBed } from '@angular/core/testing';
 
 import * as initActions from './hangers-initialize.actions';

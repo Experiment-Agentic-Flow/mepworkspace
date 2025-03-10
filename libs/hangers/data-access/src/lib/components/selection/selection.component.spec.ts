@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SelectionComponent } from './selection.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DistributionRouter } from '../../distribution-router';
@@ -18,7 +18,7 @@ describe('SelectionComponent', () => {
   let component: SelectionComponent;
   let fixture: ComponentFixture<SelectionComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     TestBed.configureTestingModule({
       imports: [
         DevextremeTestDoublesModule,
@@ -38,7 +38,7 @@ describe('SelectionComponent', () => {
       declarations: [SelectionComponent],
       providers: [DistributionRouter, SelectionService, DotNetRequestMessageService, Store]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SelectionComponent);
@@ -59,7 +59,7 @@ describe('SelectionComponent', () => {
 
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
     const expectedResponse = { result: { item1: 1, item2: 1 }};
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync').and.returnValue(Promise.resolve(expectedResponse));
+    const requestHandlerSpy = jest.spyOn(requestHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(expectedResponse));
    
     await component.sendSelectionMethod(event);
 
@@ -77,7 +77,7 @@ describe('SelectionComponent', () => {
 
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
     const expectedResponse = { result: { item1: 1, item2: 0 }};
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync').and.returnValue(Promise.resolve(expectedResponse));
+    const requestHandlerSpy = jest.spyOn(requestHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(expectedResponse));
     
     await component.sendSelectionMethod(event);
 
@@ -95,7 +95,7 @@ describe('SelectionComponent', () => {
 
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
     const expectedPromise = Promise.resolve({ result: { item1: 0, item2: 0 }});
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync').and.returnValue(expectedPromise);
+    const requestHandlerSpy = jest.spyOn(requestHandler, 'sendRequestAsync').mockReturnValue(expectedPromise);
 
     const expectedResult = await expectedPromise;
 
@@ -114,7 +114,7 @@ describe('SelectionComponent', () => {
     const expectedNumberOfSelectedElement = 0;
     const expectedNumberOfSelectedSystems = 0;
     const router = TestBed.inject<DistributionRouter>(DistributionRouter);
-    const routerSpy = spyOn(router, 'onSelectionCommand');
+    const routerSpy = jest.spyOn(router, 'onSelectionCommand');
 
     component.sendSelectionMethod(event);
 
@@ -135,7 +135,7 @@ describe('SelectionComponent', () => {
     const expectedResult = new Promise<any>(() => null);
     const expectedNumberOfSelectedElement = 0;
     const expectedNumberOfSelectedSystems = 0;
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync').and.returnValue(expectedResult);
+    const requestHandlerSpy = jest.spyOn(requestHandler, 'sendRequestAsync').mockReturnValue(expectedResult);
 
     component.sendSelectionMethod(event);
 
