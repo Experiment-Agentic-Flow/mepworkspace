@@ -20,7 +20,7 @@ import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
-import { ASSEMBLY_CATEGORIES } from '../util/constants';
+import { AssemblyCategory } from '../util/assembly-category.enum';
 
 describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
@@ -212,9 +212,9 @@ describe('AssembliesFacade', () => {
   it('createAssembly should dispatch a createAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
 
-    subject.createAssembly(ASSEMBLY_CATEGORIES.ASSEMBLY);
+    subject.createAssembly(AssemblyCategory.Assembly);
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.createAssembly({assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY}));
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.createAssembly({assemblyCategory: AssemblyCategory.Assembly}));
   });
 
   it('saveAssembly should dispatch saveAssembly action', () => {
@@ -232,10 +232,10 @@ describe('AssembliesFacade', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const description = 'Test Assembly';
 
-    subject.saveNewAssembly(description, ASSEMBLY_CATEGORIES.ASSEMBLY, assemblyItems);
+    subject.saveNewAssembly(description, AssemblyCategory.Assembly, assemblyItems);
 
     expect(store.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.saveNewAssembly({ name: 'Test Assembly', assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY, assemblyItems: assemblyItems })
+      AssembliesActions.saveNewAssembly({ name: 'Test Assembly', assemblyCategory: AssemblyCategory.Assembly, assemblyItems: assemblyItems })
     );
   });
 
@@ -449,11 +449,11 @@ describe('AssembliesFacade', () => {
   it('deleteAssembly should dispatch deleteAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const expectedId = '123456';
-    const assemblyCategory = ASSEMBLY_CATEGORIES.DESIGNATION;
+    const assemblyCategory = AssemblyCategory.Designation;
 
     subject.deleteAssembly(expectedId, assemblyCategory);
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssembly({ assemblyId: '123456', assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION }));
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssembly({ assemblyId: '123456', assemblyCategory: AssemblyCategory.Designation }));
   });
 
   it('duplicateAssembly should dispatch duplicateAssembly action', () => {

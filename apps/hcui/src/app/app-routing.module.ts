@@ -18,8 +18,8 @@ import {
   QuotationBreadcrumbResolver,
 } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
-import { LoginComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import {
+  LoginComponent,
   LogoutComponent,
   canActivateWithValidAuthentication,
 } from '@hcworkspace/shared-platform-mep-authenticate-feature';
@@ -31,7 +31,7 @@ import {
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
-import { ASSEMBLY_CATEGORIES, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssemblyCategory, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   AssembliesComponent,
   AssemblyBuilderComponent,
@@ -52,7 +52,7 @@ import {
   MepCustomerComponent,
 } from '@hcworkspace/shared/platform/mep-license/feature';
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
-import { canDeactivate, RedirectComponent } from '@hcworkspace/shared/utilities/routing';
+import { RedirectComponent, canDeactivate } from '@hcworkspace/shared/utilities/routing';
 import {
   EstimateTakeoffComponent,
   WbsNodesResolverService,
@@ -365,7 +365,7 @@ const appRoutes: Routes = [
       estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
       menuType: menuType.estimates,
       menuItemIds: ['menuDesignations'],
-      assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION,
+      assemblyCategory: AssemblyCategory.Designation,
       featureFlagGuard: {
         name: 'TruEst_Designations',
         redirectTo: '',
@@ -398,7 +398,7 @@ const appRoutes: Routes = [
         redirectTo: '',
         useDefaultRedirect: false,
       },
-      assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION,
+      assemblyCategory: AssemblyCategory.Designation,
     },
   },
   {
@@ -414,7 +414,7 @@ const appRoutes: Routes = [
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
-      assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY,
+      assemblyCategory: AssemblyCategory.Assembly,
     },
     resolve: { TrimbleContentExplorerResolver },
   },
@@ -434,7 +434,7 @@ const appRoutes: Routes = [
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
-      assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY,
+      assemblyCategory: AssemblyCategory.Assembly,
     },
   },
   {
