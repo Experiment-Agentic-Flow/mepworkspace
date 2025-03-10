@@ -1,4 +1,4 @@
-<dx-list [ngClass]="{'visible-column-section': enableDragging}" #list [dataSource]="dataSource" keyExpr="id">
+<dx-list [ngClass]="{'dragging-enabled': enableDragging}" #list [dataSource]="dataSource" keyExpr="id">
   <div class="row col-12 column-option-row">
     <dxo-item-dragging
       *ngIf="enableDragging"
@@ -12,7 +12,7 @@
     >
     </dxo-item-dragging>
     <div *dxTemplate="let item of 'item'; let i = index" class="column-option-template">
-      <label [ngClass]="{'fixed-visible-column-section-label': !enableDragging}" class="col-10 label-style">
+      <label class="col-10 label-style">
         <ng-container *ngFor="let properties of item.text.split(','); let j = index">
           <span [ngClass]="{ output: j == 1, 'label-style': j != 1 }">
             {{ properties }}
