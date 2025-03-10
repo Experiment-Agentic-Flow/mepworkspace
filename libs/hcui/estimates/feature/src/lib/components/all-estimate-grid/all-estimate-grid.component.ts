@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, computed, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -7,15 +7,11 @@ import { Estimate, EstimateInfo, LaborUnits } from '@hcworkspace/shared/estimati
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { cloneDeep } from 'lodash';
-import { filter, take, timer, withLatestFrom } from 'rxjs';
+import { combineLatest, filter, timer, withLatestFrom } from 'rxjs';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { FeatureFlags } from '../../../../../feature-flags';
 
 @Component({
   selector: 'mep-hcui-all-estimate-grid',
@@ -23,13 +19,17 @@ import { FeatureFlags } from '../../../../../feature-flags';
   styleUrls: ['./all-estimate-grid.component.scss'],
   standalone: false
 })
-export class HcuiAllEstimateGridComponent implements OnInit {
+export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
+  private readonly destroy: DestroyRef = inject(DestroyRef);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly router = inject(Router);
+  private readonly authenticateApi = inject(AuthenticateApi);
+
   gridOptions: MEPGridOptions;
   allEstimates: EstimateInfo[] = [];
   hideCreateEstimateButton = false;
   hideCopyEstimateTakeoffButton = false;
   hideEditEstimateButton = false;
-  private readonly destroy: DestroyRef = inject(DestroyRef);
   isDataLoaded: boolean = false;
   isManageEstimatePopUpVisible: boolean;
   estimateViewModel: HcuiEstimateViewModel;
@@ -38,19 +38,25 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   projectId: string;
   selectedEstimateId: string;
   isSelectedEstimateProjectDeleted = false;
-  isInvalidMcaaSnackbarVisible = false;
   invalidMcaaSnackbarConfig = null;
+
+  isInvalidMcaaSnackbarVisible = computed(() => {
+    const invalid = this.estimatesFacade.isInvalidMcaaToken();
+    if (invalid) {
+      //'isOnCopyEstimateTakeoff' prevents automatic navigation to selected estimate after 'copyEstimateTakeoff' action started.
+      //Allow user to change page on invalid MCAA but delay flag change so it won't interfere with automatic navigation.
+      timer(1000).subscribe(() => {
+        this.estimatesFacade.setIsOnCopyEstimateTakeoff(false);
+      });
+    }
+    return invalid;
+  });
 
   constructor(
     private gridConfig: AllEstimateGridConfig,
     private estimatesFacade: HcuiEstimatesFacade,
     private route: ActivatedRoute,
     private projectsApi: ProjectsApi,
-    private translocoService: TranslocoService,
-    private authenticateApi: AuthenticateApi,
-    private featureFlagsApi: FeatureFlagsApi,
-    private mcaaApi: HcuiMcaaApi,
-    private router: Router
   ) {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
@@ -60,7 +66,7 @@ export class HcuiAllEstimateGridComponent implements OnInit {
     this.gridOptions.stateStoring.storageKey = `all-estimates-user-state-${this.authenticateApi.userId()}`;
 
     this.invalidMcaaSnackbarConfig = {
-      id: SnackbarNames.CopyEstimateTakeoffInvalidMcaa,
+      id: 'copyEstimateTakeoffInvalidMcaa',
       icon: 'ticons ticons-solid_alert',
       content: this.translocoService.translate('mepEstimates.copyEstimateWithMcaa.invalidMcaaToken'),
       type: 'snack-warning',
@@ -83,30 +89,14 @@ export class HcuiAllEstimateGridComponent implements OnInit {
         this.isDataLoaded = true;
       });
 
-    this.estimatesFacade.selectedEstimate$
+    combineLatest([this.estimatesFacade.selectedEstimate$, this.estimatesFacade.isOnManageEstimate$])
       .pipe(
-        filter((selectedEstimate) => !!selectedEstimate),
+        filter(([selectedEstimate, isOnManageEstimate]) => !!selectedEstimate && isOnManageEstimate),
         takeUntilDestroyed(this.destroy)
       )
-      .subscribe((selectedEstimate) => {
-        if (this.estimatesFacade.isOnManageEstimate()) {
-          this.setEstimateViewModelAndProjectIdFromSelectedEstimate(selectedEstimate);
-          this.isManageEstimatePopUpVisible = true;
-        }
-        if (this.estimatesFacade.isOnCopyEstimateTakeoff()) {
-          if (selectedEstimate.laborUnits === LaborUnits.MCAALabor && !this.isValidMcaaToken()) {
-            this.isInvalidMcaaSnackbarVisible = true;
-            // We don't want to navigate to estimate page if CopyEstimateTakeoff action started.
-            // Delayed action because isOnCopyEstimateTakeoff is used to prevent automatic navigation
-            // when selectedEstimate is loaded in state.
-            return timer(1000).subscribe(() => {
-              this.estimatesFacade.setIsOnCopyEstimateTakeoff(false);
-            });
-          }
-          else {
-            this.estimatesFacade.startCopyEstimateTakeoff();
-          }
-        }
+      .subscribe(([selectedEstimate, _]) => {
+        this.setEstimateViewModelAndProjectIdFromSelectedEstimate(selectedEstimate);
+        this.isManageEstimatePopUpVisible = true;
       });
     this.user = this.route.snapshot.data['user'];
   }
@@ -134,18 +124,18 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   }
 
   onCopyEstimateTakeoff(estimate: Estimate) {
-    this.estimatesFacade.setIsOnCopyEstimateTakeoff(true);
     this.estimatesFacade.selectEstimate(estimate.id);
+    this.estimatesFacade.setIsOnCopyEstimateTakeoff(true);
   }
 
   onSnackbarAddMcaaTokenClicked() {
-    this.isInvalidMcaaSnackbarVisible = false;
+    this.estimatesFacade.setIsInvalidMcaaToken(false);
     this.estimatesFacade.setIsOnCopyEstimateTakeoff(false);
     this.router.navigate(['/mcaaauthentication']);
   }
 
   onInvalidMcaaSnackbarCloseClicked() {
-    this.isInvalidMcaaSnackbarVisible = false;
+    this.estimatesFacade.setIsInvalidMcaaToken(false);
     this.estimatesFacade.setIsOnCopyEstimateTakeoff(false);
   }
 
@@ -155,7 +145,7 @@ export class HcuiAllEstimateGridComponent implements OnInit {
     this.projectId = selectedEstimate.projectId ?? NO_PROJECT;
   }
 
-  private isValidMcaaToken() {
-    return !this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_UKLicense) && this.mcaaApi.mcaaAuthDetails().mcaaTokenExpired === false;
+  ngOnDestroy(): void {
+    this.estimatesFacade.setIsInvalidMcaaToken(false);
   }
 }

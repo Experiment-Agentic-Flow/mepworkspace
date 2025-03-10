@@ -22,9 +22,10 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   pendingEstimateMode$ = this.store.select(hcuiEstimatesQuery.getPendingEstimateMode);
   createEstimateInformation$ = this.store.select(hcuiEstimatesQuery.getCreateEstimateInformation);
   isOnManageEstimate$ = this.store.select(hcuiEstimatesQuery.getIsOnManageEstimate);
-  isOnManageEstimate = toSignal(this.store.select(hcuiEstimatesQuery.getIsOnManageEstimate));
+  isOnManageEstimate = this.store.selectSignal(hcuiEstimatesQuery.getIsOnManageEstimate);
   estimateToCreate$ = this.store.select(hcuiEstimatesQuery.getEstimateToCreate);
-  isOnCopyEstimateTakeoff = toSignal(this.store.select(hcuiEstimatesQuery.getIsOnCopyEstimateTakeoff));
+  isOnCopyEstimateTakeoff = this.store.selectSignal(hcuiEstimatesQuery.getIsOnCopyEstimateTakeoff);
+  isInvalidMcaaToken = this.store.selectSignal(hcuiEstimatesQuery.getIsInvalidMcaaToken);
 
   constructor(
     protected store: Store<fromEstimates.EstimatesPartialState>
@@ -40,6 +41,10 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(HcuiEstimateActions.setIsOnCopyEstimateTakeoff({ isOnCopyEstimateTakeoff }));
   }
 
+  setIsInvalidMcaaToken(invalid: boolean) {
+    this.store.dispatch(HcuiEstimateActions.setIsInvalidMcaaToken({ invalid }));
+  }
+
   startCreateEstimate(estimateToCreate: {
     transactionId: string;
     estimateViewModel: Estimate,
@@ -49,9 +54,5 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     customerForest: string,
   }) {
     this.store.dispatch(HcuiEstimateActions.startCreateEstimate({ estimateToCreate }));
-  }
-
-  startCopyEstimateTakeoff() {
-    this.store.dispatch(HcuiEstimateActions.startCopyEstimateTakeoff());
   }
 }
