@@ -11,9 +11,9 @@ type DxoItemDraggingProperties = DxSortableTypes.Properties;
 })
 export class ColumnOptionsRowComponent implements OnInit {
   @Input() id: string;
-  @Input() columnDetails: { id: string; text: string }[];
+  @Input() dataSource: { id: string; text: string }[];
+  @Input() enableDragging: boolean;
   @Input() imageSrc: string;
-  @Input() fixedVisibleColumnsList: { id: string; text: string }[];
 
   @Output() onItemButtonClick = new EventEmitter<string>();
   @Output() reorderedColumns = new EventEmitter<{ List: { id: string; text: string }[] }>();
@@ -40,11 +40,9 @@ export class ColumnOptionsRowComponent implements OnInit {
   onReorder: DxoItemDraggingProperties['onReorder'] = (e) => {
     this.onRemove(e as DxSortableTypes.RemoveEvent);
     this.onAdd(e as DxSortableTypes.AddEvent);
-    if (this.id === 'visibleColumnSection') {
+    if (this.enableDragging) {
       this.reorderedColumns.emit({
-        List: this.fixedVisibleColumnsList
-          ? [...this.fixedVisibleColumnsList, ...this.columnDetails]
-          : this.columnDetails,
+        List: this.dataSource
       });
     }
   };
