@@ -28,6 +28,21 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
   describe('configure assemblies details grid columns', () => {
     const cases = [
       {
+        propertyName: 'quotedItem',
+        expected: {
+          dataField: 'isQuotedItem',
+          caption: 'caption',
+          allowResizing: false,
+          allowSorting: false,
+          allowFiltering: false,
+          alignment: 'center',
+          width: 60,
+          allowHiding: false,
+          showEditorAlways: true,
+          allowEditing: true,
+        },
+      },
+      {
         propertyName: 'itemDescription',
         expected: {
           dataField: 'itemDescription',

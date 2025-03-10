@@ -1,5 +1,5 @@
 import { Component, Inject, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AssembliesFacade, ASSEMBLY_CATEGORIES } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
@@ -95,7 +95,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         this.selectedListId = list?.id;
         if (list) {
           this.assembliesFacade.loadAssemblies(this.selectedListId);
-          if (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION)
+          if (this.assemblyCategory === AssemblyCategory.Designation)
           {
             this.listNameItem.text = this.translocoService.translate('assemblies.assembliesGrid.viewDesignationInList', {
               list: list.description,
@@ -145,7 +145,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   deleteSelectedAssembly(assemblyId: string) {
     const dialogOptions = createDialogOptions({
-      message: (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) ?
+      message: (this.assemblyCategory === AssemblyCategory.Designation) ?
         this.translocoService.translate('assemblies.assembliesGrid.permanentlyDeleteDesignation')
         : this.translocoService.translate('assemblies.assembliesGrid.permanentlyDeleteAssembly'),
       primaryButtonText: this.translocoService.translate('assemblies.deleteConfirmButtonText'),
@@ -189,7 +189,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
         tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
           map((row) => {
-            if (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) {
+            if (this.assemblyCategory === AssemblyCategory.Designation) {
               return row
                 ? this.translocoService.translate('assemblies.assembliesGrid.duplicateDesignationButtonTooltip')
                 : this.translocoService.translate('assemblies.assembliesGrid.duplicateDesignationButtonDisabledTooltip')
@@ -217,7 +217,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
         tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
           map((row) => {
-            if (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) {
+            if (this.assemblyCategory === AssemblyCategory.Designation) {
               return row
                 ? this.translocoService.translate('assemblies.assembliesGrid.deleteDesignationButtonTooltip')
                 : this.translocoService.translate('assemblies.assembliesGrid.deleteDesignationButtonDisabledTooltip')
@@ -238,7 +238,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
         tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
           map((row) => {
-            if (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) {
+            if (this.assemblyCategory === AssemblyCategory.Designation) {
               return row
                 ? this.translocoService.translate('assemblies.assembliesGrid.editDesignationButtonTooltip')
                 : this.translocoService.translate('assemblies.assembliesGrid.editDesignationButtonDisabledTooltip')
@@ -301,7 +301,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   createAssemblyButton() {
-    if (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) {
+    if (this.assemblyCategory === AssemblyCategory.Designation) {
       return createToolbarItem({
         ...defaultCreateToolbarItem,
         disableItem$: of(false),

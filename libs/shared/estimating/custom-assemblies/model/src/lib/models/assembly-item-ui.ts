@@ -22,4 +22,5 @@ export interface AssemblyItemUi {
   color: string;
   material: string;
   finish: string;
+  isQuotedItem?: boolean;
 }
