@@ -3,7 +3,7 @@
 .filters-popup-footer {
   display: flex;
   flex-direction: row;
-  gap: 8px;
+  gap: 18px;
 
   @media screen and (max-width: 767px) {
     flex-direction: column-reverse;
@@ -21,6 +21,7 @@
       font-weight: $font-weight-semi-bold;
       line-height: 24px;
       letter-spacing: 0.024px;
+      color: $col_trimble_brand_blue !important;
     }
   }
 

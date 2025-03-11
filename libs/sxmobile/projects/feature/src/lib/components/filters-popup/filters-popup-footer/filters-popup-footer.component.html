@@ -3,7 +3,7 @@
     <dx-button
       stylingMode="text"
       class="clear-all-filters-btn"
-      text="Clear All"
+      text="Clear all"
       type="default"
       [disabled]="!isClearFiltersButtonEnabled"
       (click)="clearAllFilters()">
@@ -15,6 +15,6 @@
     class="mobile-btn-outlined show-results-btn"
     type="default"
     (click)="showResults()">
-    Show Results ({{ (totalItems$ | async) || 0 }})
+    Show results ({{ (totalItems$ | async) || 0 }})
   </dx-button>
 </div>
