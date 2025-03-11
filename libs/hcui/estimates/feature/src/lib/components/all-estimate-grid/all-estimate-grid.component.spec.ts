@@ -1,14 +1,17 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/feature';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -18,8 +21,6 @@ import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { HcuiAllEstimateGridComponent } from './all-estimate-grid.component';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { signal } from '@angular/core';
 
 describe('HcuiAllEstimateGridComponent', () => {
   let component: HcuiAllEstimateGridComponent;
@@ -101,6 +102,7 @@ describe('HcuiAllEstimateGridComponent', () => {
         MockComponent(MepToolbarComponent),
         MockDirective(SpinnerDirective),
         MockComponent(ManageEstimateComponent),
+        MockComponent(SnackbarComponent),
       ],
       providers: [
         { provide: AllEstimateGridConfig, useFactory: () => gridConfigFactoryStub },
@@ -130,6 +132,33 @@ describe('HcuiAllEstimateGridComponent', () => {
   it('should create', () => {
     initComponent();
     expect(component).toBeTruthy();
+  });
+
+  describe('isInvalidMcaaSnackbarVisible ', () => {
+    it('should set isInvalidMcaaSnackbarVisible to true when estimatesFacade.isInvalidMcaaToken is true', () => {
+      jest.spyOn(estimatesFacade, 'isInvalidMcaaToken').mockImplementation(signal(true));
+
+      initComponent();
+
+      const result = component.isInvalidMcaaSnackbarVisible();
+      expect(result).toEqual(true);
+
+      setTimeout(() => {
+        expect(estimatesFacade.setIsOnCopyEstimateTakeoff).toHaveBeenCalledWith(false);
+      }, 1000);
+    });
+
+    it('should set isInvalidMcaaSnackbarVisible to false when estimatesFacade.isInvalidMcaaToken is false', () => {
+      jest.spyOn(estimatesFacade, 'isInvalidMcaaToken').mockImplementation(signal(false));
+      initComponent();
+
+      const result = component.isInvalidMcaaSnackbarVisible();
+      expect(result).toEqual(false);
+
+      setTimeout(() => {
+        expect(estimatesFacade.setIsOnCopyEstimateTakeoff).not.toHaveBeenCalled();
+      }, 1000);
+    });
   });
 
   describe('constructor', () => {
