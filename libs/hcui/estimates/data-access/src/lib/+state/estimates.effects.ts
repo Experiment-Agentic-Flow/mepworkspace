@@ -238,8 +238,8 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   initializeCopyEstimateTakeoff$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiEstimateActions.setIsOnCopyEstimateTakeoff),
-      filter((action) => action.isOnCopyEstimateTakeoff === true),
-      switchMap((action) =>
+      filter((action) => action.isOnCopyEstimateTakeoff),
+      switchMap((_) =>
         this.estimatesFacade.selectedEstimate$.pipe(
           pairwise(),
           filter(([prev, current]) => !prev && !!current),

@@ -1,8 +1,8 @@
-import { EstimateDataService } from './estimate-data.service';
+import { TestBed } from '@angular/core/testing';
 import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { TestBed } from '@angular/core/testing';
+import { EstimateDataService } from './estimate-data.service';
 
 describe('EstimateDataService', () => {
   let service: EstimateDataService;
