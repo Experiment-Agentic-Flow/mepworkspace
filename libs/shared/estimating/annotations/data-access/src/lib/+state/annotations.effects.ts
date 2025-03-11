@@ -17,7 +17,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
-import { Store } from '@ngrx/store';
+import { Action, Store } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
 import { EMPTY, Subject, of } from 'rxjs';
 import { catchError, concatMap, map, mergeMap, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
@@ -199,44 +199,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     )
   );
 
-  saveNonTakeoffAnnotations$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.saveNonTakeoffAnnotations),
-      withLatestFrom(
-        this.stateService.userId$,
-        this.stateService.userName$,
-        this.annotationsFacade.pendingAnnotationGroupsById$
-      ),
-      // for HTTP requests, we use concatMap to dispatch them in sequence so that the latest annotation state reflects the latest saveAnnotations request
-      concatMap(([action, userId, userName, pendingAnnotationGroupsById]) => {
-        if (pendingAnnotationGroupsById[action.payload.id]) {
-          return of(AnnotationActions.setPendingAnnotationGroup(action.payload));
-        }
-
-        if (!action.payload.user) {
-          action.payload.user = {
-            id: userId,
-            name: userName,
-          };
-        }
-
-        return this.annotationsService.saveNonTakeoffAnnotationGroup(action.payload).pipe(
-          retryRequestWithIncrementalDelay(5, 500),
-          map((_) => {
-            this.stateService.notifyActiveAnnotationsUpdated();
-            return AnnotationActions.saveNonTakeoffAnnotationsSuccess(action.payload);
-          }),
-          catchError((_) => {
-            this.toastService.error(
-              this.translocoService.translate('sharedAnnotationsDataAccess.failedToSaveAnnotations')
-            );
-            return of(AnnotationActions.saveNonTakeoffAnnotationsError());
-          })
-        );
-      })
-    )
-  );
-
   commitPendingAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.commitPendingAnnotationGroup),
@@ -251,7 +213,15 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           };
         }
 
-        return this.annotationsService.saveNonTakeoffAnnotationGroup(group).pipe(
+        const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+          {
+            annotationGroup: group,
+            actionType: undefined,
+            crudOperation: CrudOperation.save,
+          },
+        ];
+
+        return this.annotationsService.saveAnnotationGroups(annotationGroupSaveObjects).pipe(
           retryRequestWithIncrementalDelay(5, 500),
           map((_) => {
             this.stateService.notifyActiveAnnotationsUpdated();
@@ -271,10 +241,16 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
   saveAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.saveAnnotationGroups),
-      withLatestFrom(this.stateService.userId$, this.stateService.userName$),
-      concatMap(([action, userId, userName]) => {
-        // Known issue: if the payload includes pending annotation groups they will be sent to the server instead of
-        // being updated as pending, resulting in duplicated annotations until the pending one is committed.
+      withLatestFrom(
+        this.stateService.userId$,
+        this.stateService.userName$,
+        this.annotationsFacade.pendingAnnotationGroupsById$
+      ),
+      // for HTTP requests, we use concatMap to dispatch them in sequence so that the latest annotation state reflects the latest saveAnnotations request
+      concatMap(([action, userId, userName, pendingAnnotationGroupsById]) => {
+        const pendingAnnotationGroups = action.payload
+          .filter((saveObject) => pendingAnnotationGroupsById[saveObject.annotationGroup.id])
+          .map((saveObject) => saveObject.annotationGroup);
 
         action.payload.forEach((saveObject) => {
           if (!saveObject.annotationGroup.user) {
@@ -285,7 +261,28 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           }
         });
 
+        const nonPendingAnnotationGroups = action.payload.filter(
+          (saveObject) => !pendingAnnotationGroupsById[saveObject.annotationGroup.id]
+        );
+
+        const result: Action[] = [];
+        if (pendingAnnotationGroups.length) {
+          result.push(AnnotationActions.setPendingAnnotationGroups(pendingAnnotationGroups));
+        }
+        if (nonPendingAnnotationGroups.length) {
+          result.push(AnnotationActions.saveNonPendingAnnotationGroups(nonPendingAnnotationGroups));
+        }
+        return result;
+      })
+    )
+  );
+
+  saveNonPendingAnnotationGroups$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.saveNonPendingAnnotationGroups),
+      concatMap((action) => {
         return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
+          retryRequestWithIncrementalDelay(5, 500),
           map((_) => {
             this.stateService.notifyActiveAnnotationsUpdated();
             return AnnotationActions.saveAnnotationGroupsSuccess(action.payload);

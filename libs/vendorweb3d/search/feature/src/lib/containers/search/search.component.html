@@ -16,116 +16,158 @@
         <mep-tree-view></mep-tree-view>
       </div>
     </div>
-    <div class="categories-container" [ngClass]="{ 'opened-tree-view': toggleTreeView }" [style.--tree-view-width]="treeContainerWidth+'px'">
+    <div
+      class="categories-container"
+      [ngClass]="{ 'opened-tree-view': toggleTreeView }"
+      [style.--tree-view-width]="treeContainerWidth + 'px'"
+    >
       <div class="toolbar-container">
         <mep-toolbar></mep-toolbar>
       </div>
 
-        <div class="page-title">
-          <ng-container *ngIf="searchKey && !areProductsLoading"> Search Results for "{{ searchKey }}" </ng-container>
+      <div class="page-title">
+        <ng-container *ngIf="searchKey && !areProductsLoading"> Search Results for "{{ searchKey }}" </ng-container>
 
-          <ng-container *ngIf="!searchKey && !areProductsLoading"> All Products </ng-container>
-        </div>
-        <mep-filters *ngIf="items.length || !areProductsLoading"></mep-filters>
-        <div class="no-results" *ngIf="!items.length && !areProductsLoading">
-          <mep-no-results></mep-no-results>
-        </div>
+        <ng-container *ngIf="!searchKey && !areProductsLoading"> All Products </ng-container>
+      </div>
+      <mep-filters *ngIf="items.length || !areProductsLoading"></mep-filters>
+      <div class="no-results" *ngIf="!items.length && !areProductsLoading">
+        <mep-no-results></mep-no-results>
+      </div>
 
-        <div class="result-and-view-controls">
-          <ng-container *ngIf="items.length && !areProductsLoading">
-            <div class="multi-download-container">
-              <ng-container *ngIf="hasExtendedAccess">
-                <mep-multi-select-checkbox
-                  class="check-box-container"
-                  [selectionState]="productsPageSelectionState"
-                  (checkboxChanged)="toggleProductsSelectionPerPage($event)"
-                ></mep-multi-select-checkbox>
-              </ng-container>
+      <div class="result-and-view-controls">
+        <ng-container *ngIf="items.length && !areProductsLoading">
+          <div class="multi-download-container">
+            <ng-container *ngIf="hasExtendedAccess">
+              <mep-multi-select-checkbox
+                class="check-box-container"
+                [selectionState]="productsPageSelectionState"
+                (checkboxChanged)="toggleProductsSelectionPerPage($event)"
+              ></mep-multi-select-checkbox>
+            </ng-container>
 
-              <ng-container *ngIf="!selectedProducts.length">
-                <p class="total-result-count">{{ totalResultCount }} results</p>
-              </ng-container>
+            <ng-container *ngIf="!selectedProducts.length">
+              <p class="total-result-count">{{ totalResultCount }} results</p>
+            </ng-container>
 
-              <ng-container *ngIf="selectedProducts.length">
-                <mep-multi-download-toolbar
-                  [selectedProducts]="selectedProducts"
-                  [totalResultCount]="totalResultCount"
-                ></mep-multi-download-toolbar>
-              </ng-container>
-            </div>
-
-            <div class="view-toggle-container">
-              <div
-                class="card-view"
-                [ngClass]="{ selected: productsViewType === productsViewTypes.GridView }"
-                (click)="toggleProductsView(productsViewTypes.GridView)"
-              >
-                <img [src]="'/assets/images/icons/grid-view-icon.svg'" />
-              </div>
-              <div
-                class="list-view"
-                [ngClass]="{ selected: productsViewType === productsViewTypes.ListView }"
-                (click)="toggleProductsView(productsViewTypes.ListView)"
-              >
-                <img [src]="'/assets/images/icons/list-view-icon.svg'" />
-              </div>
-            </div>
-          </ng-container>
-        </div>
-
-        <ng-container *ngIf="items.length">
-          <ng-container *ngIf="productsViewType === productsViewTypes.GridView">
-            <div class="search-results-wrapper">
-              <div class="search-results-grid" [style.--max-columns-count]="Math.min(5, items.length)" *ngIf="!areProductsLoading">
-                <ng-container *ngFor="let item of items; trackBy:trackProducts">
-                  <mep-product-tile
-                    [item]="item"
-                    [hasExtendedAccess]="hasExtendedAccess"
-                    [selected]="selectionService.selectedProductsPerPage[pageNumber]?.has(item.id) || false"
-                    (productClicked)="fetchAndShowProductDetails($event)"
-                    (selectProducts)="productSelected($event)"
-                    (removeSelectedProduct)="productSelectRemoved($event)">
-                  </mep-product-tile>
-                </ng-container>
-              </div>
-            </div>
-          </ng-container>
-
-          <ng-container *ngIf="productsViewType === productsViewTypes.ListView">
-            <div class="search-results-wrapper">
-              <div class="search-results-list " *ngIf="!areProductsLoading">
-                <div class="list-item-wrapper"
-                     [ngClass]="{'last-item': last}"
-                     *ngFor="let item of items; let last = last; trackBy:trackProducts">
-                  <mep-product-list-item
-                    [item]="item"
-                    [hasExtendedAccess]="hasExtendedAccess"
-                    [selected]="selectionService.selectedProductsPerPage[pageNumber]?.has(item.id) || false"
-                    (productClicked)="fetchAndShowProductDetails($event)"
-                    (selectProducts)="productSelected($event)"
-                    (removeSelectedProduct)="productSelectRemoved($event)"
-                  ></mep-product-list-item>
-                </div>
-              </div>
-            </div>
-          </ng-container>
-          <div class="pagination">
-            <modus-pagination [activePage]="pageNumber"
-                              [maxPage]="totalPages"
-                              min-page="1"
-                              (pageChange)="onPageChange($event)"></modus-pagination>
+            <ng-container *ngIf="selectedProducts.length">
+              <mep-multi-download-toolbar
+                [selectedProducts]="selectedProducts"
+                [totalResultCount]="totalResultCount"
+              ></mep-multi-download-toolbar>
+            </ng-container>
           </div>
-          <div class="toast-container">
-            <mep-toast
-              *ngIf="showToastNotification"
-              [toastConfig]="toastConfig"
-              (showToastNotificationChange)="showToastNotificationChange($event)"
-              (reviewList)="openDownloadList()"
-              (reviewHistory)="openDownloadHistory()"
+
+          <div class="view-toggle-container">
+            <div
+              id="card-view-icon"
+              class="card-view"
+              [ngClass]="{ selected: productsViewType === productsViewTypes.GridView }"
+              (click)="toggleProductsView(productsViewTypes.GridView)"
             >
-            </mep-toast>
+              <img [src]="'/assets/images/icons/grid-view-icon.svg'" />
+              <dx-tooltip
+                target="#card-view-icon"
+                showEvent="mouseenter"
+                hideEvent="mouseleave"
+                [position]="{
+                  my: 'center',
+                  at: 'bottom',
+                  offset: '-6 10',
+                }"
+                [hideOnOutsideClick]="false"
+              >
+                <div *dxTemplate="let data = data of 'content'">Grid view</div>
+              </dx-tooltip>
+            </div>
+            <div
+              id="list-view-icon"
+              class="list-view"
+              [ngClass]="{ selected: productsViewType === productsViewTypes.ListView }"
+              (click)="toggleProductsView(productsViewTypes.ListView)"
+            >
+              <img [src]="'/assets/images/icons/list-view-icon.svg'" />
+
+              <dx-tooltip
+                target="#list-view-icon"
+                showEvent="mouseenter"
+                hideEvent="mouseleave"
+                [position]="{
+                  my: 'center',
+                  at: 'bottom',
+                  offset: '-6 10',
+                }"
+                [hideOnOutsideClick]="false"
+              >
+                <div *dxTemplate="let data = data of 'content'">List view</div>
+              </dx-tooltip>
+            </div>
           </div>
         </ng-container>
+      </div>
+
+      <ng-container *ngIf="items.length">
+        <ng-container *ngIf="productsViewType === productsViewTypes.GridView">
+          <div class="search-results-wrapper">
+            <div
+              class="search-results-grid"
+              [style.--max-columns-count]="Math.min(5, items.length)"
+              *ngIf="!areProductsLoading"
+            >
+              <ng-container *ngFor="let item of items; trackBy: trackProducts">
+                <mep-product-tile
+                  [item]="item"
+                  [hasExtendedAccess]="hasExtendedAccess"
+                  [selected]="selectionService.selectedProductsPerPage[pageNumber]?.has(item.id) || false"
+                  (productClicked)="fetchAndShowProductDetails($event)"
+                  (selectProducts)="productSelected($event)"
+                  (removeSelectedProduct)="productSelectRemoved($event)"
+                >
+                </mep-product-tile>
+              </ng-container>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="productsViewType === productsViewTypes.ListView">
+          <div class="search-results-wrapper">
+            <div class="search-results-list" *ngIf="!areProductsLoading">
+              <div
+                class="list-item-wrapper"
+                [ngClass]="{ 'last-item': last }"
+                *ngFor="let item of items; let last = last; trackBy: trackProducts"
+              >
+                <mep-product-list-item
+                  [item]="item"
+                  [hasExtendedAccess]="hasExtendedAccess"
+                  [selected]="selectionService.selectedProductsPerPage[pageNumber]?.has(item.id) || false"
+                  (productClicked)="fetchAndShowProductDetails($event)"
+                  (selectProducts)="productSelected($event)"
+                  (removeSelectedProduct)="productSelectRemoved($event)"
+                ></mep-product-list-item>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+        <div class="pagination">
+          <modus-pagination
+            [activePage]="pageNumber"
+            [maxPage]="totalPages"
+            min-page="1"
+            (pageChange)="onPageChange($event)"
+          ></modus-pagination>
+        </div>
+        <div class="toast-container">
+          <mep-toast
+            *ngIf="showToastNotification"
+            [toastConfig]="toastConfig"
+            (showToastNotificationChange)="showToastNotificationChange($event)"
+            (reviewList)="openDownloadList()"
+            (reviewHistory)="openDownloadHistory()"
+          >
+          </mep-toast>
+        </div>
+      </ng-container>
     </div>
   </div>
 </div>
@@ -138,3 +180,4 @@
 ></mep-route-folder-popup>
 <mep-guest-popup *ngIf="isGuestPopupVisible$ | async"></mep-guest-popup>
 <mep-file-replacement-popup *ngIf="isFileReplacePopupVisible$ | async"></mep-file-replacement-popup>
+<mep-confirm-download-popup *ngIf="isConfirmDownloadPopupVisible$ | async"></mep-confirm-download-popup>

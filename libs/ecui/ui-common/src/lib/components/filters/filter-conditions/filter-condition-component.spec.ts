@@ -1,8 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
-//import * as fc from "./filter-conditions"
-import { BetweenCondition, NoneCondition } from '@hcworkspace/ecui/ui-common';
+import { BetweenCondition, NoneCondition } from './filter-conditions';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FilterConditionComponent } from "./filter-condition-component";

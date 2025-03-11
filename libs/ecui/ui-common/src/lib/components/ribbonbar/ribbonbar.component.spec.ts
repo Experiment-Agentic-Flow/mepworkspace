@@ -1,5 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-// tslint:disable-next-line: nx-enforce-module-boundaries
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 import { RibbonBarComponent } from './ribbonbar.component';

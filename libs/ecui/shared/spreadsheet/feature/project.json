@@ -1,0 +1,33 @@
+{
+  "name": "ecui-shared-spreadsheet-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/ecui/shared/spreadsheet/feature/src",
+  "prefix": "twineworkspace",
+  "tags": ["scope:ecui-shared", "type:feature"],
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/ecui/shared/spreadsheet/feature/**/*.ts",
+          "libs/ecui/shared/spreadsheet/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ecui/shared/spreadsheet/feature/src/test.ts",
+        "tsConfig": "libs/ecui/shared/spreadsheet/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/ecui/shared/spreadsheet/feature/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/ecui-shared-spreadsheet-feature"]
+    }
+  },
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  }
+}

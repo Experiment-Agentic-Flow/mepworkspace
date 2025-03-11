@@ -175,19 +175,6 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('saveNonTakeoffAnnotations', () => {
-    it('should dispatch an action to save a non-takeoff annotation group', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(AnnotationsFacade);
-      const expected = <any>{ id: 'test' };
-
-      subject.saveNonTakeoffAnnotations(expected);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.saveNonTakeoffAnnotations(expected));
-    });
-  });
-
   describe('saveAnnotationGroups', () => {
     it('should dispatch an action to save a split annotation group', () => {
       const storeStub = TestBed.inject(Store);
@@ -210,7 +197,7 @@ describe('AnnotationsFacade', () => {
 
       subject.setPendingAnnotationGroup(expected);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.setPendingAnnotationGroup(expected));
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.setPendingAnnotationGroups([expected]));
     });
   });
 
