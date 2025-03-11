@@ -273,4 +273,21 @@ describe('HcuiEstimatesReducer', () => {
       expect(result.isInvalidMcaaToken).toBe(false);
     });
   });
+
+  describe('HcuiEstimateActions.copyEstimateTakeoffFailed', () => {
+    it('should set isInvalidMcaaToken and isOnCopyEstimateTakeoff to false', () => {
+      const state = {
+        isInvalidMcaaToken: true,
+        isOnCopyEstimateTakeoff: true,
+      } as HcuiEstimatesState;
+
+      const result = reducer(
+        state,
+        HcuiEstimateActions.copyEstimateTakeoffFailed()
+      );
+
+      expect(result.isInvalidMcaaToken).toBe(false);
+      expect(result.isOnCopyEstimateTakeoff).toBe(false);
+    });
+  });
 });

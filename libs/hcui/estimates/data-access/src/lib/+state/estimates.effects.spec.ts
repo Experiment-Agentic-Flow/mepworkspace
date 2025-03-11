@@ -788,8 +788,6 @@ describe('HcuiEstimatesEffects', () => {
     it('should dispatch startCopyEstimateTakeoff when setIsOnCopyEstimateTakeoff is true and selectedEstimate is valid and token is valid', () => {
       const estimate: Estimate = { id: '1', name: 'Test Estimate' } as Estimate;
       const action = HcuiEstimateActions.setIsOnCopyEstimateTakeoff({ isOnCopyEstimateTakeoff: true });
-      //Todo not working
-      //chiar daca pun false trece testul, dar coverage-ul nu e bun, nu acopera linia asta din efect:  filter(([prev, current]) => !prev && !!current),
       hcuiEstimateDataService.isValidMcaaToken.mockReturnValue(true);
 
       const effects = TestBed.inject(HcuiEstimatesEffects);
@@ -840,8 +838,7 @@ describe('HcuiEstimatesEffects', () => {
       });
     });
 
-    it('should not dispatch any action when selectedEstimate is initially null', () => {
-      const estimate: Estimate = { id: '1', name: 'Test Estimate' } as Estimate;
+    it('should dispatch copyEstimateTakeoffFailed action when selectedEstimate emits only null', () => {
       const action = HcuiEstimateActions.setIsOnCopyEstimateTakeoff({ isOnCopyEstimateTakeoff: true });
 
       const effects = TestBed.inject(HcuiEstimatesEffects);
@@ -852,12 +849,11 @@ describe('HcuiEstimatesEffects', () => {
 
       expect(actions$).toSatisfyOnFlush(() => {
         effects.initializeCopyEstimateTakeoff$.subscribe((result) => {
-          expect(result).toBeNull();
+          expect(result).toEqual(HcuiEstimateActions.copyEstimateTakeoffFailed());
         });
       });
     });
   });
-
 
   describe('startCopyEstimateTakeoff$', () => {
     it('should show success toaster and return startCopyEstimateTakeoffSuccess', (done) => {
