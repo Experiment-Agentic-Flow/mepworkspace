@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { distinctUntilChanged, firstValueFrom, map, Subject, takeUntil } from 'rxjs';
 import { AddModelDialogService } from '../../../services/add-model-dialog.service';
@@ -25,6 +25,7 @@ export class TemplateComponent {
   templates$ = this.modelsFacade.templates$.pipe(
     map((templates) => [...templates].sort((a, b) => a.name.localeCompare(b.name)))
   );
+  @Input() enableTemplate: boolean;
   constructor(
     private modelsFacade: ModelsFacade,
     private addModelDialogService: AddModelDialogService,
