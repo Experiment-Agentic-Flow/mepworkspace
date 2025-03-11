@@ -45,7 +45,7 @@
         ><span class="stepper-number mr-2">4</span><span>{{ t('newModelList.toiBuilder.title') }}</span></span
       >
     </div>
-    <mep-add-model-template *ngIf="isTemplateFlagEnabled()"></mep-add-model-template>
+    <mep-add-model-template *ngIf="isTemplateFlagEnabled()" [enableTemplate]="currentStep === addModelSteps.ItemTypeSelection"></mep-add-model-template>
     <div [ngClass]="[currentStep === addModelSteps.ItemTypeSelection ? 'showPanel' : 'hidePanel']">
       <mep-select-model-item-types (close)="emitClose()" (continue)="moveToNextStep()"></mep-select-model-item-types>
     </div>

@@ -8,6 +8,7 @@
         [virtualScroll]="true"
         [clearable]="false"
         [searchable]="false"
+        [disabled]="!enableTemplate"
         placeholder="{{ t('newModelList.addModelTemplate.selectTemplate') }}"
         [(ngModel)]="selectedTemplate"
         (change)="onTemplateChange($event)"
