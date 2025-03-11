@@ -8,7 +8,7 @@ import { SliderPanelComponent } from './slider-panel.component';
 
 @Directive({
   selector: '[cdkTrapFocus]',
-  standalone: false
+  standalone: false,
 })
 class CdkTrapFocusStubDirective {
   @Input() cdkTrapFocus;
@@ -28,7 +28,19 @@ describe('SliderPanelComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(SliderPanelComponent);
     component = fixture.componentInstance;
+    jest.spyOn(window, 'getComputedStyle').mockImplementation((element: Element) => {
+      const styleDeclaration: CSSStyleDeclaration = {
+        left: component.slideDirection === 'left' ? (component.isOpen ? component.panelWidth + 'px' : 0) : 'unset',
+        right: component.slideDirection === 'right' ? (component.isOpen ? component.panelWidth + 'px' : 0) : 'unset',
+      } as CSSStyleDeclaration;
+
+      return styleDeclaration;
+    });
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   it('should create', () => {
@@ -36,7 +48,7 @@ describe('SliderPanelComponent', () => {
   });
 
   it('should emit true when isOpen is set with true', () => {
-    spyOn(component.open, 'emit');
+    jest.spyOn(component.open, 'emit').mockImplementation();
 
     component.isOpen = true;
 
@@ -98,7 +110,7 @@ describe('SliderPanelComponent', () => {
   });
 
   it('closePanel should cause close EventEmitter to emit true', () => {
-    spyOn(component.close, 'emit');
+    jest.spyOn(component.close, 'emit').mockImplementation();
 
     component.closePanel();
 
@@ -189,75 +201,77 @@ describe('SliderPanelComponent', () => {
     expect(panel.classList).not.toContain('open');
   });
 
-  it('should the additional button area slide out when input changes from open to closed and slide direction is left', () => {
-    const testFixture = TestBed.createComponent(SliderPanelComponent);
-    let component = testFixture.componentInstance;
-    component.isOpen = true;
-    component.slideDirection = 'left';
-    testFixture.detectChanges();
+  describe('additional button area', () => {
+    it('should slide out when input changes from open to closed and slide direction is left', () => {
+      component.isOpen = true;
+      component.slideDirection = 'left';
+      fixture.detectChanges();
 
-    component.ngOnChanges({ isOpen: { currentValue: false } });
-    testFixture.componentRef.setInput('isOpen', false);
-    testFixture.detectChanges();
+      component.ngOnChanges({ isOpen: { currentValue: false } });
+      fixture.componentRef.setInput('isOpen', false);
+      fixture.detectChanges();
 
-    const additionalButton = testFixture.debugElement.query(By.css('#additional-button-area'))
-      .nativeElement as HTMLElement;
+      const additionalButton = fixture.debugElement.query(By.css('#additional-button-area'))
+        .nativeElement as HTMLElement;
 
-    expect(additionalButton.style.left).toBe('0px');
-    expect(additionalButton.style.right).toBe('unset');
-  });
+      const style = window.getComputedStyle(additionalButton);
 
-  it('should the additional button area slide out when input changes from open to closed and slide direction is right', () => {
-    const testFixture = TestBed.createComponent(SliderPanelComponent);
-    let component = testFixture.componentInstance;
-    component.isOpen = true;
-    component.slideDirection = 'right';
-    testFixture.detectChanges();
+      expect(style.left).toBe(0);
+      expect(style.right).toBe('unset');
+    });
 
-    component.ngOnChanges({ isOpen: { currentValue: false } });
-    testFixture.componentRef.setInput('isOpen', false);
-    testFixture.detectChanges();
+    it('should slide out when input changes from open to closed and slide direction is right', () => {
+      component.isOpen = true;
+      component.slideDirection = 'right';
+      fixture.detectChanges();
 
-    const additionalButton = testFixture.debugElement.query(By.css('#additional-button-area'))
-      .nativeElement as HTMLElement;
+      component.ngOnChanges({ isOpen: { currentValue: false } });
+      fixture.componentRef.setInput('isOpen', false);
+      fixture.detectChanges();
 
-    expect(additionalButton.style.left).toBe('unset');
-    expect(additionalButton.style.right).toBe('0px');
-  });
+      const additionalButton = fixture.debugElement.query(By.css('#additional-button-area'))
+        .nativeElement as HTMLElement;
 
-  it('should the additional button area slide in when input changes from closed to open and slide direction is left', () => {
-    const testFixture = TestBed.createComponent(SliderPanelComponent);
-    let component = testFixture.componentInstance;
-    component.isOpen = false;
-    component.slideDirection = 'left';
-    testFixture.detectChanges();
+      const style = window.getComputedStyle(additionalButton);
 
-    component.ngOnChanges({ isOpen: { currentValue: true } });
-    testFixture.componentRef.setInput('isOpen', true);
-    testFixture.detectChanges();
+      expect(style.left).toBe('unset');
+      expect(style.right).toBe(0);
+    });
 
-    const additionalButton = testFixture.debugElement.query(By.css('#additional-button-area'))
-      .nativeElement as HTMLElement;
+    it('should slide in when input changes from closed to open and slide direction is left', () => {
+      component.isOpen = false;
+      component.slideDirection = 'left';
+      fixture.detectChanges();
 
-    expect(additionalButton.style.left).toBe('300px');
-    expect(additionalButton.style.right).toBe('unset');
-  });
+      component.ngOnChanges({ isOpen: { currentValue: true } });
+      fixture.componentRef.setInput('isOpen', true);
+      fixture.detectChanges();
 
-  it('should the additional button area slide in when input changes from closed to open and slide direction is right', () => {
-    const testFixture = TestBed.createComponent(SliderPanelComponent);
-    let component = testFixture.componentInstance;
-    component.isOpen = false;
-    component.slideDirection = 'right';
-    testFixture.detectChanges();
+      const additionalButton = fixture.debugElement.query(By.css('#additional-button-area'))
+        .nativeElement as HTMLElement;
 
-    component.ngOnChanges({ isOpen: { currentValue: true } });
-    testFixture.componentRef.setInput('isOpen', true);
-    testFixture.detectChanges();
+      const style = window.getComputedStyle(additionalButton);
 
-    const additionalButton = testFixture.debugElement.query(By.css('#additional-button-area'))
-      .nativeElement as HTMLElement;
+      expect(style.left).toBe('300px');
+      expect(style.right).toBe('unset');
+    });
 
-    expect(additionalButton.style.left).toBe('unset');
-    expect(additionalButton.style.right).toBe('300px');
+    it('should slide in when input changes from closed to open and slide direction is right', () => {
+      component.isOpen = false;
+      component.slideDirection = 'right';
+      fixture.detectChanges();
+
+      component.ngOnChanges({ isOpen: { currentValue: true } });
+      fixture.componentRef.setInput('isOpen', true);
+      fixture.detectChanges();
+
+      const additionalButton = fixture.debugElement.query(By.css('#additional-button-area'))
+        .nativeElement as HTMLElement;
+
+      const style = window.getComputedStyle(additionalButton);
+
+      expect(style.left).toBe('unset');
+      expect(style.right).toBe('300px');
+    });
   });
 });

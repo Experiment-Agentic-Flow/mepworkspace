@@ -3,13 +3,11 @@ import { CommonModule } from '@angular/common';
 import { WjInputModule } from '@mescius/wijmo.angular2.input';
 import { TrimbleButtonComponent } from './components/trimble-button/trimble-button.component';
 import { TrimbleInputFieldComponent } from './components/trimble-input-field/trimble-input-field.component';
-import { UiCommonComponent } from './containers/ui-common/ui-common.component';
 import { Route, RouterModule } from '@angular/router';
 import { TrimbleInfoBoxComponent } from './components/trimble-info-box/trimble-info-box.component';
 import { UiVersionBannerComponent } from './components/ui-version-banner/ui-version-banner.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-//import { ToolBarDropdownComponent } from './components/toolbar-dropdown/toolbar-dropdown.component';
 import { TitleBarDropdownComponent } from './components/titlebar-dropdown/titlebar-dropdown.component';
 import {
   AttributeListPanelComponent,
@@ -31,7 +29,6 @@ import { CustomCheckBoxComponent } from './components/custom-checkbox/custom-che
 import { CheckBoxComboBoxComponent } from './components/combobox/checkbox-combobox/checkbox-combobox.component';
 import { ComboTitleComponent } from './components/combotitle/combo-title.component';
 import { CreationWizardComponent } from './components/creation-wizard/creation-wizard.component';
-import { DataEntryComponent } from './components/data-entry/data-entry.component';
 import { ExpandoRowComponent } from './components/expando-row/expando-row.component';
 import { FieldListDropdownComponent } from './components/field-list-dropdown/field-list-dropdown.component';
 import { FieldListComponent } from './components/field-list/field-list.component';
@@ -76,7 +73,6 @@ import { UserAvatarComponent } from './components/user-avatar/user-avatar.compon
 import { ViewPopupComponent } from './components/view-popup/view-popup.component';
 import { ViewManagerComponent } from './components/view-manager/view-manager.component';
 import { WaitingTextComponent } from './components/waiting-text/waiting-text.component';
-import { WbsRowComponent } from './components/wbs-row/wbs-row';
 import { ChipPanelComponent } from './components/chip-panel/chip-panel.component';
 import { ChipWbsBoxComponent } from './components/chip-wbsbox/chip-wbsbox.component';
 import { ChipComponent } from './components/chip/chip.component';
@@ -84,23 +80,14 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { ComboBoxComponent } from './components/combobox/combobox.component';
-// tslint:disable-next-line: nx-enforce-module-boundaries
-import { UtilsCommonModule } from 'libs/ecui/utils-common/src/lib/utils-common.module';
-import { EditFormulaDefinitionComponent } from './components/edit-formula-definition/edit-formula-definition.component';
+import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { StatusBarComponent } from './components/statusbar/statusbar.component';
 import { ChangeHistoryComponent } from './components/change-history/change-history.component';
 import { ChangeHistoryRowComponent } from './components/change-history/change-history-row/change-history-row.component';
 import { ChangeFilterComponent } from './components/change-history/change-filter/change-filter.component';
 import { BannerComponent } from './components/banner/banner.component';
-import { SelectDialogComponent } from './components/spreadsheet/select-dialog/select-dialog.component';
 import { EmptyStateComponent } from './components/empty-state/empty-state.component';
-import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
-export const uiCommonRoutes: Route[] = [
-  { path: '', component: UiCommonComponent, canActivate: [MepAuthenticateGuard] },
-];
-//import { AutosizeModule } from 'ngx-autosize'; // Angular 16 compatible issue
-import { TablePopupComponent } from './components/spreadsheet/table-popup/table-popup.component';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
 
@@ -118,18 +105,14 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     ScrollingModule,
     TranslocoModule,
     TranslocoLocaleModule,
-    WjInputModule,    
-   // AutosizeModule,
+    WjInputModule,
   ],
   declarations: [
     TrimbleButtonComponent,
     TrimbleInputFieldComponent,
     TrimbleInfoBoxComponent,
-    UiCommonComponent,
     UiVersionBannerComponent,
-    //ToolBarDropdownComponent,
     TitleBarDropdownComponent,
-    //AttributeComponent,
     AttributeListPanelComponent,
     Attribute,
     AutoCompleteComponent,
@@ -148,7 +131,6 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     CheckBoxComboBoxComponent,
     ComboTitleComponent,
     CreationWizardComponent,
-    DataEntryComponent,
     ExpandoRowComponent,
     FieldListDropdownComponent,
     FieldListComponent,
@@ -185,11 +167,9 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     DateTimeInputComponent,
     UserAvatarComponent,
     WaitingTextComponent,
-    WbsRowComponent,
     ChipComponent,
     ChipPanelComponent,
     ChipWbsBoxComponent,
-    EditFormulaDefinitionComponent,
     FilterPanelComponent,
     FilterRowComponent,
     GroupSortRowComponent,
@@ -202,11 +182,9 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     ChangeHistoryRowComponent,
     ChangeFilterComponent,
     BannerComponent,
-    SelectDialogComponent,
     EmptyStateComponent,
     ImportPopupComponent,
     ListManagerComponent,
-    TablePopupComponent
 
   ],
   exports: [
@@ -215,7 +193,6 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     TrimbleInfoBoxComponent,
     UiVersionBannerComponent,
     TitleBarDropdownComponent,
-    //AttributeComponent,
     AttributeListPanelComponent,
     Attribute,
     AutoCompleteComponent,
@@ -235,7 +212,6 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     ChipLiteModule,
     ComboTitleComponent,
     CreationWizardComponent,
-    DataEntryComponent,
     ExpandoRowComponent,
     FieldListDropdownComponent,
     FieldListComponent,
@@ -272,11 +248,9 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     DateTimeInputComponent,
     UserAvatarComponent,
     WaitingTextComponent,
-    WbsRowComponent,
     ChipPanelComponent,
     ChipWbsBoxComponent,
     TwineCommonSimpleControlsModule,
-    EditFormulaDefinitionComponent,
     FilterPanelComponent,
     FilterRowComponent,
     GroupSortRowComponent,
@@ -289,11 +263,9 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     ChangeHistoryRowComponent,
     ChangeFilterComponent,
     BannerComponent,
-    SelectDialogComponent,
     EmptyStateComponent,
     ImportPopupComponent,
     ListManagerComponent,
-    TablePopupComponent
   ],
 })
 export class UiCommonModule {}

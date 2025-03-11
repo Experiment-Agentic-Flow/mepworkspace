@@ -5,25 +5,15 @@ import {
     Input,
 } from "@angular/core";
 
-
-/**
- *
- */
-@Component({ // TODOSS - not sure what the purpose of this component
+@Component({
     selector: "get-suggestions-data-source",
     template: "",
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
 })
-export class GetSuggestionsDataSourceComponent /*implements OnChanges */ {
-
+export class GetSuggestionsDataSourceComponent  
+{
     constructor(private _cdr: ChangeDetectorRef) {}
-
-    // ngOnChanges(changes: SimpleChanges) {
-        // var getSuggestions = changes.getSuggestions;
-        // if(getSuggestions && getSuggestions.currentValue !== getSuggestions.previousValue)
-
-    // }
 
     @Input() getSuggestions: (value: string) => any[];
 

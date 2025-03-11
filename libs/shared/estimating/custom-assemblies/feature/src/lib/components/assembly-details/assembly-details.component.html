@@ -23,6 +23,7 @@
   <div class="assembly-grid-container fx-flex">
     <mep-assembly-details-grid
       #assemblyGrid
+      [assemblyCategory]="assemblyCategory"
       (validateAssembly)="onValidateAssembly($event)"
     ></mep-assembly-details-grid>
   </div>
