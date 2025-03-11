@@ -128,7 +128,9 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
     this.searchString = searchString;
 
     if (searchString) {
-      this.popupControlService.switchPopup(true, PopupTypes.QuickSearch);
+      setTimeout(() => {
+        this.popupControlService.switchPopup(true, PopupTypes.QuickSearch);
+      }, 500);
     }
   }
 

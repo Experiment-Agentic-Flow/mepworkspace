@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { PurchaseListsComponent } from './purchase-lists.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { SxmobileProjectsActions, SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -358,13 +358,12 @@ describe('PurchaseListsComponent', () => {
       popupControlServiceSpy = jest.spyOn(popupControlService, 'switchPopup');
     });
 
-    it('should update searchString and open the popup if searchString is provided', () => {
-      const searchValue = 'test search';
+    it('should set searchString and trigger popup after 500ms when searchString is provided', fakeAsync(() => {
+      component.onSearchClick('test search');
+      expect(component.searchString).toBe('test search');
 
-      component.onSearchClick(searchValue);
-
-      expect(component.searchString).toBe(searchValue);
-      expect(popupControlServiceSpy).toHaveBeenLastCalledWith(true, 'quicksearch');
-    });
+      tick(500);
+      expect(popupControlServiceSpy).toHaveBeenCalledWith(true, PopupTypes.QuickSearch);
+    }));
   });
 });
